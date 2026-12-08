@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Island view test</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<style>
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+#stage { position: absolute; inset: 0; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* stand-in for the island lane's CSS: Partisan's plate-town / plate-party look */
+.isl-label, .isl-plate { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; padding: 3px 8px 3px 3px;
+  background: #0f0d0ad0; border: 1px solid #000; box-shadow: 0 0 0 1px #8a6a3a99, 0 2px 6px #0006; font: 600 13px/1.1 Georgia, serif; color: #f1e6c8; }
+.isl-label.capital .isl-name { font-size: 15px; } .isl-label.camp { font-style: italic; }
+.isl-label.occupier { box-shadow: 0 0 0 1px #c2402fcc, 0 2px 6px #0006; } .isl-label.resistance { box-shadow: 0 0 0 1px #9fd08c, 0 2px 6px #0006; }
+.isl-label.op::after { content: '!'; color: #f3c64a; } .isl-label.selected { outline: 2px solid #f3c64a; }
+.isl-shield { display: grid; place-items: center; width: 18px; height: 21px; background: var(--c); color: #f6ecd2; font: 700 11px/1 sans-serif;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+.isl-plate { font-size: 11px; padding: 2px 6px 2px 2px; } .isl-plate.occupier .isl-name { color: #ffc9bd; } .isl-plate.resistance .isl-name { color: #d9f5c8; }
+.isl-count { margin-left: 4px; padding-left: 6px; border-left: 1px solid #8a6a3a; color: #e8d29a; }
+</style></head>
+<body>
+<div id="stage"><div id="labels"></div></div>
+<script type="module">
+import {mountIslandView} from './view.js';
+const view = await mountIslandView(document.querySelector('#stage'), document.querySelector('#labels'), {reducedMotion: new URLSearchParams(location.search).has('motion') ? false : true});
+const regions = {};
+for (const id of ['oros-camp', 'agia-marina', 'pelekas', 'korfos', 'fort-orion', 'vrisi', 'myrtia', 'claudov'])
+  regions[id] = {owner: id === 'oros-camp' || id === 'agia-marina' ? 'resistance' : 'occupier', control: id === 'korfos' ? 40 : id === 'oros-camp' || id === 'agia-marina' ? 100 : 0};
+const c = {regions, band: 'korfos', camp: 'oros-camp',
+  columns: [{id: 'c1', at: 'fort-orion', to: 'korfos', strength: 3}, {id: 'c2', at: 'claudov', to: null, strength: 2}],
+  marks: [{region: 'pelekas', kind: 'ambush'}]};
+await view.sync(c);
+const q = new URLSearchParams(location.search);
+if (q.has('select')) view.setSelected(q.get('select'));
+if (q.has('hover')) view.setHover(q.get('hover'));
+if (q.has('focus')) view.focus(q.get('focus'), true);
+if (q.has('at')) { const p = view.debug.parties.where(q.get('at')); if (p) Object.assign(view.debug.cam, {x: p.x, z: p.z, tx: p.x, tz: p.z}); }
+if (q.has('zoom')) view.debug.cam.d = view.debug.cam.td = Number(q.get('zoom'));
+if (q.has('night')) view.setNight(true);
+window.ISL_VIEW = view;
+if (q.has('move')) {
+  await Promise.all([view.moveBand('korfos', 'pelekas'), view.moveColumns([{id: 'c1', from: 'fort-orion', to: 'korfos'}])]);
+  view.mark('fort-orion', 'raid');
+  view.mark('agia-marina', 'freed');
+  window.ISL_PICK = [view.pick(innerWidth / 2, innerHeight / 2), view.pick(5, 5)];
+  console.log('pick', JSON.stringify(window.ISL_PICK));
+}
+// let the models and textures arrive, then flag ready
+await new Promise(r => setTimeout(r, 1500));
+window.ISL_READY = true;
+</script>
+</body></html>

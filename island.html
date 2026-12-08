@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liberation of Yantis | The island</title>
+<link rel="stylesheet" href="island/island.css">
+<style>
+@font-face { font-family: 'Inter'; src: url('assets/fonts/inter/Inter-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('assets/fonts/inter/Inter-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('assets/fonts/barlow-condensed/BarlowCondensed-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+</style>
+<script type="importmap">{"imports":{"three":"./island/vendor/three.module.min.js","three/addons/":"./island/vendor/addons/"}}</script>
+</head>
+<body data-state="map">
+<h1 class="isl-sr">Liberation of Yantis: the island of Yantis</h1>
+<div id="stage" tabindex="-1" aria-label="The island of Yantis. Drag to pan, right-drag or Q and E to turn, scroll to zoom, W A S D to move. Click a region to select it."><div id="labels" aria-hidden="true"></div></div>
+<main id="panels" aria-live="polite"></main>
+<div id="loading" role="status"><span>Raising the island</span></div>
+<script type="module" src="island/page.js"></script>
+</body>
+</html>
