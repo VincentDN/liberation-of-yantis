@@ -1,5 +1,6 @@
-// The parties on the island, after Partisan's map/parties.js: the band as billboard rebels, Occupier pickets at held seats,
-// and Occupier columns as convoys of trucks parked on a road with a dashed red route to where they head. Moves animate.
+// The parties on the island, after Partisan's map/parties.js: the band as militia soldiers, Occupier pickets at held seats and a
+// Resistance picket at free ones, and Occupier columns as convoys of trucks (crew standing by the lead truck while parked) on a road
+// with a dashed red route to where they head. Moves animate; every vehicle faces the way it drives.
 import * as T from 'three';
 import {FACTIONS, REGIONS, region, sample, roadPath, measure, reach} from './geo.js';
 import {vehicle3d} from './view-models.js';
@@ -22,7 +23,7 @@ function plate(layer, side, kind, name) {
   return el;
 }
 
-export function createParties({scene, field, sprites, labelsEl, reducedMotion}) {
+export function createParties({scene, field, soldiers, labelsEl, reducedMotion}) {
   const group = new T.Group();
   group.name = 'parties';
   scene.add(group);
@@ -45,7 +46,7 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
   plates.push(bandPlate);
   async function ensureBand() {
     if (!band) {
-      band = await sprites.figure({side: 'partisan', crowd: 3});
+      band = await soldiers.figure({side: 'partisan', crowd: 3});
       group.add(band.root);
     }
     return band;
@@ -67,29 +68,41 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
     bandAt = id;
   }
 
-  // ---------- Occupier pickets at held seats ----------
-  const pickets = new Map();
+  // ---------- pickets: Occupier soldiers at held seats, the Resistance at free ones ----------
+  const pickets = new Map(); // `${side}:${id}` -> figure
   async function placePickets(owners) {
     for (const r of REGIONS) {
-      const held = owners[r.id] !== 'resistance';
-      if (held && !pickets.has(r.id)) {
-        const f = await sprites.figure({side: 'army', crowd: 2});
-        const p = spot(r.id, r.links[0], -2, -7);
-        f.root.position.set(p.x, ground(p.x, p.z), p.z);
-        f.root.rotation.y = Math.atan2(p.dx, p.dz);
-        group.add(f.root);
-        pickets.set(r.id, f);
+      const owner = owners[r.id] === 'resistance' ? 'partisan' : 'army';
+      for (const side of ['army', 'partisan']) {
+        const key = `${side}:${r.id}`;
+        if (side === owner && !pickets.has(key)) {
+          const f = await soldiers.figure({side, crowd: 2});
+          const p = spot(r.id, r.links[0], -2, -7);
+          f.root.position.set(p.x, ground(p.x, p.z), p.z);
+          f.root.rotation.y = Math.atan2(p.dx, p.dz); // looking out along the road
+          group.add(f.root);
+          pickets.set(key, f);
+        }
+        if (pickets.has(key)) pickets.get(key).root.visible = side === owner;
       }
-      if (pickets.has(r.id)) pickets.get(r.id).root.visible = held;
     }
   }
 
   // ---------- columns ----------
   const columns = new Map(); // id -> {cars, n, route, arrow, plate, at, to}
+  // a vehicle's front is its +x (vehicle3d); turned so +x runs along the road's heading (dx, dz), the way the column drives
   const placeCar = (car, p) => {
     car.position.set(p.x, ground(p.x, p.z), p.z);
     car.rotation.y = Math.atan2(-p.dz, p.dx);
   };
+  /** The crew stands on the verge beside the lead truck, facing its way; they ride (hidden) while it drives. */
+  function placeCrew(col, p) {
+    if (!col.crew) return;
+    const x = p.x + p.dz * 6.5,
+      z = p.z - p.dx * 6.5;
+    col.crew.root.position.set(x, ground(x, z), z);
+    col.crew.root.rotation.y = Math.atan2(p.dx, p.dz);
+  }
   function routeLine(col, at, to) {
     if (col.route) {
       group.remove(col.route, col.arrow);
@@ -97,7 +110,9 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
     }
     if (!to) return;
     const m = measure(roadPath(at, to));
-    const a = reach(region(at)) + 4,
+    const n = col.cars.length;
+    // the route starts just ahead of the parked lead vehicle (it used to be drawn over the trucks)
+    const a = Math.min(m.total * 0.5, reach(region(at)) + 6 + GAP * (n - 1)) + 7,
       b = m.total - reach(region(to)) - 16; // the arrow stops short of the seat, clear of a party standing there
     // the route: short dashes laid flat on the ground along the road (thick enough to read from the whole-island view)
     const dashes = [];
@@ -124,6 +139,8 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
     const m = measure(roadPath(at, via));
     const lead = Math.min(m.total * 0.5, reach(r) + 6 + GAP * (col.cars.length - 1));
     col.cars.forEach((car, i) => placeCar(car, m.at(lead - i * GAP)));
+    placeCrew(col, m.at(lead - 3));
+    if (col.crew) col.crew.root.visible = true;
     col.at = at;
     col.to = to;
     routeLine(col, at, to);
@@ -144,6 +161,10 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
         plates.push(col.plate);
       }
       if (!col.cars.length) col.cars = await Promise.all(Array.from({length: n}, () => vehicle3d('truck').then(v => (group.add(v), v))));
+      if (!col.crew) {
+        col.crew = await soldiers.figure({side: 'army', crowd: 2});
+        group.add(col.crew.root);
+      }
       col.plate.el.querySelector('.isl-count').textContent = String(n);
       parkColumn(col, c.at, c.to || null, slot + 1);
       col.plate.at.copy(col.cars[0].position);
@@ -151,6 +172,7 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
     for (const [id, col] of columns)
       if (!seen.has(id)) {
         for (const car of col.cars) group.remove(car);
+        if (col.crew) group.remove(col.crew.root);
         routeLine(col, null, null);
         col.plate.el.remove();
         plates.splice(plates.indexOf(col.plate), 1);
@@ -188,6 +210,7 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
         const col = columns.get(id);
         if (!col || !from || !to) return null;
         routeLine(col, null, null);
+        if (col.crew) col.crew.root.visible = false; // aboard
         const m = measure(roadPath(from, to)),
           n = col.cars.length;
         const s0 = reach(region(from)) + 6 + GAP * (n - 1),
@@ -196,7 +219,16 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
           const lead = s0 + (s1 - s0) * (k * k * (3 - 2 * k));
           col.cars.forEach((car, i) => placeCar(car, m.at(lead - i * GAP)));
           col.plate.at.copy(col.cars[0].position);
-        }).then(() => (col.at = to));
+        }).then(() => {
+          col.at = to;
+          col.to = null;
+          // parked where it stopped: the crew gets down beside the lead truck
+          if (col.crew) {
+            const lead = s1;
+            placeCrew(col, m.at(lead - 3));
+            col.crew.root.visible = true;
+          }
+        });
       }),
     );
   }
@@ -219,6 +251,11 @@ export function createParties({scene, field, sprites, labelsEl, reducedMotion}) 
     moveBand,
     moveColumns,
     update,
+    /** Where the band ('band') or a column's lead vehicle (its id) stands, for tests and close-ups. */
+    where(id) {
+      const o = id === 'band' ? band?.root : columns.get(id)?.cars[0];
+      return o ? o.position.clone() : null;
+    },
     get bandAt() {
       return bandAt;
     },

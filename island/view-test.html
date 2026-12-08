@@ -32,6 +32,7 @@ const q = new URLSearchParams(location.search);
 if (q.has('select')) view.setSelected(q.get('select'));
 if (q.has('hover')) view.setHover(q.get('hover'));
 if (q.has('focus')) view.focus(q.get('focus'), true);
+if (q.has('at')) { const p = view.debug.parties.where(q.get('at')); if (p) Object.assign(view.debug.cam, {x: p.x, z: p.z, tx: p.x, tz: p.z}); }
 if (q.has('zoom')) view.debug.cam.d = view.debug.cam.td = Number(q.get('zoom'));
 if (q.has('night')) view.setNight(true);
 window.ISL_VIEW = view;

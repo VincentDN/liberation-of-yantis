@@ -121,10 +121,11 @@ vec3 tex2(sampler2D t, vec2 p) { return mix(texture2D(t, p / 26.0).rgb, texture2
   float h = vWorld.y;
   float slope = 1.0 - clamp(vWNormal.y, 0.0, 1.0);
   float n = fbm2(p / 38.0), n2 = fbm2(p / 9.0 + 7.0);
-  vec3 sand = tex2(tSand, p) * vec3(1.08, 1.04, 0.95);
-  vec3 grass = tex2(tGrass, p) * vec3(0.82, 1.08, 0.62); // greener, the spring maquis
-  vec3 dry = tex2(tDry, p) * vec3(1.0, 0.95, 0.85);
-  vec3 rock = tex2(tRock, p) * vec3(0.95, 0.94, 0.9);
+  // LoYa: the warm Mediterranean palette of the v1 island (olive maquis, ochre dry grass, warm sand, sun-baked rock)
+  vec3 sand = tex2(tSand, p) * vec3(1.12, 1.03, 0.84);
+  vec3 grass = tex2(tGrass, p) * vec3(0.9, 0.98, 0.58); // olive, not spring green
+  vec3 dry = tex2(tDry, p) * vec3(1.04, 0.95, 0.76); // ochre dry grass
+  vec3 rock = tex2(tRock, p) * vec3(1.04, 0.95, 0.84);
   vec3 snow = tex2(tSnow, p) * 1.12;
   // lowland: green in the hollows, dry Mediterranean scrub on the knolls and in patches
   float dryness = smoothstep(0.5, 0.7, n + h * 0.005) * 0.85;
@@ -137,11 +138,13 @@ vec3 tex2(sampler2D t, vec2 p) { return mix(texture2D(t, p / 26.0).rgb, texture2
   // snow above the snowline, sliding off the steepest faces
   float snowy = smoothstep(uSnow - 4.0, uSnow + 3.0, h + (n - 0.5) * 12.0) * (1.0 - smoothstep(0.55, 0.75, slope));
   c = mix(c, snow, snowy);
-  // the provinces: a faint wash of the owner's colour and a bright line on the borders
+  // the provinces: a light tint of the owner's colour (the warm land still shows through) and a line on the borders, strong on the
+  // frontier between the sides, faint between regions of one side
   vec4 terr = texture2D(tTerritory, vec2(p.x / uSize.x + 0.5, p.y / uSize.y + 0.5));
   float onLand = smoothstep(0.0, 1.5, h);
-  c = mix(c, terr.rgb, (0.06 + 0.12 * uPolitical + uWash) * onLand);
-  c = mix(c, terr.rgb * 1.35 + 0.1, terr.a * (0.35 + 0.5 * uPolitical) * onLand);
+  c = mix(c, c * mix(vec3(1.0), terr.rgb * 2.2, 0.5), (0.03 + 0.05 * uPolitical + uWash) * onLand);
+  float line = smoothstep(0.6, 1.0, terr.a) + smoothstep(0.3, 0.6, terr.a) * 0.3;
+  c = mix(c, terr.rgb * 1.3 + 0.08, line * (0.45 + 0.4 * uPolitical) * onLand);
   // the region under the cursor lifts a little, the selected one more (LoYa)
   float idx = floor(texture2D(tRegion, vec2(p.x / uSize.x + 0.5, p.y / uSize.y + 0.5)).r * 255.0 / 16.0 + 0.5);
   float lift = (idx == uSelected ? 0.3 : 0.0) + (idx == uHover ? 0.16 : 0.0);

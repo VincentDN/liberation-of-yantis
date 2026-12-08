@@ -1,6 +1,6 @@
-// The sea, ported from Partisan's map/water.js: bright azure over the shelf and turquoise in the shallows, deep blue offshore (from a depth map baked off
-// the heightfield), with moving ripples catching the sun, a sky-coloured sheen at a glance, and foam where it laps
-// the shore. Fog applies, so the far sea hazes into the sky like the land.
+// The sea, ported from Partisan's map/water.js, in the v1 island's warm, deeper teal-blue (LoYa): lighter teal in the shallows, the v1 sea
+// (#3d6670) over the shelf, deeper offshore (from a depth map baked off the heightfield), with gentle ripples catching the sun, a warm
+// sheen at a glance, and foam where it laps the shore. Fog applies, so the far sea hazes into the sky like the land.
 import * as T from 'three';
 
 function depthTexture(field) {
@@ -58,15 +58,15 @@ void main() {
   float a = vnoise(p * 0.22 + vec2(t * 0.35, t * 0.2)) + vnoise(p * 0.5 - vec2(t * 0.25, -t * 0.3)) * 0.5;
   float bx = vnoise(p * 0.22 + vec2(0.7, 0.0) + vec2(t * 0.35, t * 0.2)) + vnoise(p * 0.5 + vec2(0.3, 0.0) - vec2(t * 0.25, -t * 0.3)) * 0.5;
   float bz = vnoise(p * 0.22 + vec2(0.0, 0.7) + vec2(t * 0.35, t * 0.2)) + vnoise(p * 0.5 + vec2(0.0, 0.3) - vec2(t * 0.25, -t * 0.3)) * 0.5;
-  vec3 n = normalize(vec3((a - bx) * 0.9, 1.0, (a - bz) * 0.9));
-  vec3 shallow = vec3(0.22, 0.86, 0.84), azure = vec3(0.07, 0.55, 0.86), deep = vec3(0.03, 0.2, 0.45);
+  vec3 n = normalize(vec3((a - bx) * 0.45, 1.0, (a - bz) * 0.45)); // calmer, closer to v1's flat-shaded sea
+  vec3 shallow = vec3(0.1, 0.3, 0.27), azure = vec3(0.047, 0.133, 0.162), deep = vec3(0.025, 0.08, 0.11); // linear: #5a938c, #3d6670, #2c4f5c
   vec3 c = mix(shallow, azure, smoothstep(0.0, 0.35, depth));
   c = mix(c, deep, smoothstep(0.35, 1.0, depth));
   vec3 view = normalize(cameraPosition - vWorld);
   float fres = pow(1.0 - max(dot(view, n), 0.0), 3.0);
-  c = mix(c, vec3(0.7, 0.85, 0.97), fres * 0.5);
+  c = mix(c, vec3(0.42, 0.5, 0.48), fres * 0.35);
   float spec = pow(max(dot(reflect(-uSun, n), view), 0.0), 120.0);
-  c += vec3(1.0, 0.95, 0.85) * spec * 1.4;
+  c += vec3(1.0, 0.92, 0.78) * spec * 0.9;
   // foam on the beach line, breaking with the swell
   float swell = 0.5 + 0.5 * sin(t * 1.3 + p.x * 0.05 + p.y * 0.04);
   float foam = smoothstep(0.06, 0.0, depth - 0.015 * swell) * smoothstep(0.35, 0.75, vnoise(p * 0.9 + t * 0.4));

@@ -4,9 +4,11 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const VEHICLE_SCALE = 1.3;
+// back: the file's cab ends up at -x once its long side is laid along x, so it is turned round (Partisan's convoy bug: trucks drove
+// backwards; checked on the island close-ups against the column's route arrow)
 const VEHICLES = {
   matv: {file: 'matv.glb', length: 6.3},
-  truck: {file: 'army-truck.glb', length: 8},
+  truck: {file: 'army-truck.glb', length: 8, back: true},
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const parsed = new Map(); // url -> Promise<scene template>
@@ -38,6 +40,7 @@ export async function vehicle3d(id) {
   let box = new T.Box3().setFromObject(model);
   const size = box.getSize(new T.Vector3());
   if (size.z > size.x) model.rotation.y = Math.PI / 2; // the long side along x
+  if (v.back) model.rotation.y += Math.PI; // the cab to +x
   model.updateMatrixWorld(true);
   box = new T.Box3().setFromObject(model);
   const s = (v.length * VEHICLE_SCALE) / box.getSize(new T.Vector3()).x;

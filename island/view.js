@@ -9,14 +9,13 @@ import {createDaylight} from './view-daylight.js';
 import {createRenderBudget} from './view-render-budget.js';
 import {pickGround} from './view-picking.js';
 import {createSightRings} from './view-sight-rings.js';
-import {createSpriteLayer} from './view-sprites.js';
+import {createSoldierLayer} from './view-soldiers.js';
 import {createParties} from './view-parties.js';
 import {createAftermath} from './view-aftermath.js';
 import {campaignAmbience} from './view-ambience.js';
 import {createCampaignCamera} from './view-camera.js';
 import {createLabels} from './view-labels.js';
 
-const SPRITE_LIGHT = new T.Color(0xf4e6cf);
 const KIND = {ambush: 'wreck', raid: 'raid', freed: 'freed'};
 
 /** Mount the island in stageEl (canvas) and labelsEl (DOM labels). Options: {reducedMotion, ambience = true}. */
@@ -31,7 +30,7 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   stageEl.prepend(renderer.domElement);
   const scene = new T.Scene();
-  const HAZE = new T.Color('#b9cfe2');
+  const HAZE = new T.Color('#c9cfc4'); // LoYa: a warmer haze over the warm teal sea
   scene.background = HAZE.clone();
   scene.fog = new T.Fog(HAZE, 300, 1400);
   const camera = new T.PerspectiveCamera(28, 1, 1, 4000); // HD-2D: a longer lens, flatter, more diorama
@@ -41,7 +40,7 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
   sun.shadow.mapSize.setScalar(1024);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.4;
-  const hemi = new T.HemisphereLight('#bcd6f0', '#6b5a3e', 1.1);
+  const hemi = new T.HemisphereLight('#cfd6d8', '#6b5a3e', 1.1);
   scene.add(sun, sun.target, hemi);
   const daylightAt = createDaylight({scene, sun, hemi, renderer});
 
@@ -53,8 +52,8 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
   scene.add(terrain.mesh, water.mesh, props.group);
   const rings = createSightRings({scene, field});
   const labels = createLabels({labelsEl, field});
-  const sprites = await createSpriteLayer({ground: (x, z) => sample(field, x, z)});
-  const parties = createParties({scene, field, sprites, labelsEl, reducedMotion});
+  const soldiers = await createSoldierLayer({ground: (x, z) => Math.max(0, sample(field, x, z)), reducedMotion});
+  const parties = createParties({scene, field, soldiers, labelsEl, reducedMotion});
   const aftermath = createAftermath({scene, field, reduceMotion: reducedMotion});
   const hd2d = createHD2D(renderer);
   const ambience = withAmbience ? campaignAmbience() : null;
@@ -105,6 +104,7 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
     worldT += real;
     rig.keyPan(real);
     parties.update(real);
+    soldiers.update(real);
     ambience?.update(real, {moving: parties.moving});
     const animating = !reducedMotion; // flags, smoke, water and clouds move unless motion is reduced
     if (!needsFrame(frameStart, {active: parties.moving || animating, cameraMoving: rig.moving(), dirty: renderDirty})) return;
@@ -115,13 +115,12 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
     scene.fog.near = cam.d * 1.6;
     scene.fog.far = cam.d * 6 + 500;
     terrain.uniforms.uPolitical.value = Math.max(0.55, T.MathUtils.smoothstep(cam.d, 90, 380));
-    terrain.uniforms.uWash.value = 0.04 + 0.12 * T.MathUtils.smoothstep(cam.d, 200, 700);
+    terrain.uniforms.uWash.value = 0.03 + 0.1 * T.MathUtils.smoothstep(cam.d, 200, 700); // a light owner tint (the frontier line carries the rest)
     const t = reducedMotion ? 0 : worldT;
     terrain.uniforms.uTime.value = t;
     water.uniforms.uTime.value = t;
     props.update(reducedMotion ? 0 : real, t, camera);
     aftermath.update(t);
-    sprites.update(camera, t);
     labels.place(camera, stageEl.clientWidth, stageEl.clientHeight, parties.plates);
     if (frameStart - shadowAt >= 100) {
       placeShadow();
@@ -229,12 +228,10 @@ export async function mountIslandView(stageEl, labelsEl, {reducedMotion = false,
     /** Night (the Partisan daylight at 00:00) or noon. */
     setNight(on) {
       daylightAt(on ? 0 : 12);
-      const k = on ? 0.5 : 1;
-      for (const c of sprites.cards) for (const m of c.members) m.mesh.material.color.copy(SPRITE_LIGHT).multiplyScalar(k);
       renderDirty = true;
     },
     ambience,
-    debug: {scene, camera, cam, renderer, field},
+    debug: {scene, camera, cam, renderer, field, soldiers, parties},
     dispose() {
       renderer.setAnimationLoop(null);
       observer.disconnect();
