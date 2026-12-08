@@ -2727,9 +2727,10 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #menuBg ~ #ui #scr-main .mfoot .link { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(242,238,227,.38); text-decoration: none; }
 #menuBg ~ #ui #scr-main .mfoot .link:hover, #menuBg ~ #ui #scr-main .mfoot .link:focus-visible { color: var(--paper); }
 #menuBg ~ #ui #scr-main #verTag { font-size: 12px; color: rgba(242,238,227,.3); }
-/* LoYa S5 (Sheepdog 8 Dec): the build number tall and bare, no box */
-#scr-main #efcBuild { opacity: .32; background: none; border: 0; border-radius: 0; padding: 0; font: 500 clamp(18px, 2.4vh, 26px)/1 var(--condensed, 'Barlow Condensed', sans-serif); letter-spacing: .06em; transition: opacity .2s; }
-#scr-main #efcBuild:hover, #scr-main #efcBuild:focus-visible { opacity: 1; border: 0; }
+.efc-credits a { color: var(--paper); text-decoration: underline; text-underline-offset: 2px; }
+/* LoYa S5 + Vincent 8 Dec: the build number in the same style as the bottom links (FULLSCREEN, CREDITS), no box */
+#scr-main #efcBuild { opacity: 1; min-height: 0; background: none; border: 0; border-radius: 0; padding: 0; font: 400 13px/normal "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: rgba(242,238,227,.38); transition: color .2s; }
+#scr-main #efcBuild:hover, #scr-main #efcBuild:focus-visible { color: var(--paper); border: 0; }
 .efc-press { display: none; margin: 0; font: 600 clamp(16px, 2vh, 21px)/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); text-shadow: 0 1px 12px rgba(0,0,0,.75); }
 #ui.efc-title .efc-press { display: block; animation: efcRise 1.6s 2.6s ease both, efcBreathe 3.2s 4.2s ease-in-out infinite; }
 #ui.efc-title #scr-main .mlist, #ui.efc-title #scr-main .mfoot, #ui.efc-title #scr-main #efcBuild { opacity: 0; visibility: hidden; }
@@ -2821,7 +2822,6 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
     <footer class="mfoot">
       <button class="link" id="fsBtn" type="button">Plein écran</button>
       <button class="link" id="efcCreditsBtn" type="button" data-go="credits">Credits</button>
-      <a class="link efc-fork" href="https://github.com/BenDBSS/Riposte-Frontline-Source" target="_blank" rel="noopener">A fork of Riposte</a>
       <button class="link efc-off" type="button" data-go="legal">Confidentialité et conditions</button>
       <button class="link efc-off" id="srcBtn" type="button">Code source</button>
       <span id="verTag"></span>
@@ -2985,6 +2985,7 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
       <div class="card efc-cr-top"><p><b>Made by Vincent De Nil.</b> Published by Kaiser Cat Collective. Built with Claude Code.</p>
         <p>Built on Escape From Claudov and Partisan Project. Enjoyed the demo? Support us on OpenGame.</p></div>
       <div class="card"><p class="lbl">Engine</p>
+        <p>Liberation of Yantis is a fork of Riposte: Frontline (<a href="https://github.com/BenDBSS/Riposte-Frontline-Source" target="_blank" rel="noopener">source on GitHub</a>), by way of Escape From Claudov.</p>
         <p>Built on the source code of Riposte: Frontline 5.6.0 by its author, BenDBSS, released under the MIT License. Escape From Claudov is a separate game with its own name and setting. It is not the official Riposte: Frontline and is not endorsed by its author.</p>
         <p>three.js r147, MIT License. PeerJS for online lobbies, MIT License.</p></div>
       <div class="card"><p class="lbl">Textures, skies and lighting</p>
