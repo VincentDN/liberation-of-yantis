@@ -409,5 +409,6 @@ for _k,_v in _dbl.items(): print(f"ATTENTION : prefab défini deux fois, PF.{_k}
 # island.html and the island/ folder are copied as they are into dist/ (plain ES modules, relative paths, no ../).
 if os.path.exists("island.html"):
     shutil.copy("island.html", "dist/island.html")
-    if os.path.isdir("island"): shutil.copytree("island", "dist/island", dirs_exist_ok=True)
+    shutil.rmtree("dist/island", ignore_errors=True)
+    if os.path.isdir("island"): shutil.copytree("island", "dist/island")
     print("île : island.html copiée dans dist/")

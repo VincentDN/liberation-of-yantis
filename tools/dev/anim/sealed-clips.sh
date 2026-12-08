@@ -6,6 +6,8 @@
 #   EFC_ANIM_KEY=... bash tools/dev/anim/sealed-clips.sh open   # restores assets/anim/; a no-op without the key or the sealed file
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
+# a key pasted with a trailing newline or spaces (secrets copied from a text file) still opens: whitespace is never part of the key
+if [[ -n "${EFC_ANIM_KEY:-}" ]]; then EFC_ANIM_KEY=$(printf '%s' "$EFC_ANIM_KEY" | tr -d '[:space:]'); export EFC_ANIM_KEY; fi
 SEALED=assets/anim-sealed.enc
 case "${1:-}" in
   seal)

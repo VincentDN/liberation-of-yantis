@@ -1,0 +1,198 @@
+/* Overworld map: Bannerlord's campaign HUD (dark tooled leather, bronze frames, parchment text) in the Operator
+   Customiser's skin, with the Nokia LCD plates for headings. */
+:root {
+  --leather: #16130f;
+  --leather-2: #241e17;
+  --bronze: #8a6a3a;
+  --bronze-hi: #c9a25e;
+  --ink: #16200f;
+  --lcd: #9fb184;
+  --lcd-hi: #b9cc9a;
+  --parch: #e2d4b0;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #b9cfe2; color: var(--parch); font: 13px/1.35 ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+main { position: fixed; inset: 0; }
+#stage { position: absolute; inset: 0; outline: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+#stage:focus-visible { box-shadow: inset 0 0 0 3px var(--bronze-hi); }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* panels */
+.hud {
+  position: absolute;
+  background: var(--grain), linear-gradient(#241e17ee, #16130fee);
+  border: 2px solid var(--bronze);
+  box-shadow: inset 0 0 0 1px #000a, 0 0 0 1px #000c, 0 6px 18px #0007;
+  border-radius: 3px;
+  color: var(--parch);
+}
+.plate {
+  font: 700 11px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: repeating-linear-gradient(0deg, #0000 0 2px, #16200f10 2px 3px), linear-gradient(var(--lcd-hi), var(--lcd));
+  padding: 6px 8px;
+  margin: 0 0 8px;
+  border: 1px solid #000;
+  box-shadow: inset 0 0 0 1px #ffffff30;
+}
+.note { margin: 6px 0 0; font-size: 11px; color: #bba984; font-style: italic; }
+dl { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin: 0; }
+dt { color: #bba984; }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+dd small { color: #9a8a68; }
+
+.timebar { top: 44px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 14px; }
+.date { font: 600 13px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.02em; white-space: nowrap; }
+.speeds { display: flex; gap: 4px; }
+button {
+  font: 600 12px/1 ui-sans-serif, system-ui, sans-serif;
+  color: var(--parch);
+  background: linear-gradient(#3a2f22, #241d15);
+  border: 1px solid var(--bronze);
+  border-radius: 2px;
+  padding: 7px 10px;
+  min-width: 34px;
+  min-height: 28px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--bronze-hi); color: #fff3d6; }
+button[aria-pressed='true'] { background: linear-gradient(var(--bronze-hi), var(--bronze)); color: var(--leather); }
+button:focus-visible { outline: 2px solid var(--lcd-hi); outline-offset: 2px; }
+/* a link that looks like the panel's buttons: the band panel's way to the full band screen (WP-W15) */
+a.band-screen, a.gun-open { display: inline-flex; align-items: center; margin: 2px 0 8px; font: 600 12px/1 ui-sans-serif, system-ui, sans-serif; color: var(--parch); text-decoration: none; background: linear-gradient(#3a2f22, #241d15); border: 1px solid var(--bronze); border-radius: 2px; padding: 7px 10px; min-height: 28px; box-sizing: border-box; }
+a.band-screen:hover, a.gun-open:hover { border-color: var(--bronze-hi); color: #fff3d6; }
+a.band-screen:focus-visible, a.gun-open:focus-visible { outline: 2px solid var(--lcd-hi); outline-offset: 2px; }
+.kit-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+a.gun-open { margin: 0; }
+
+.legend { top: 44px; left: 12px; padding: 10px 12px; width: 210px; }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; background: var(--c); border: 1px solid #000; vertical-align: -2px; }
+
+.party-card { left: 12px; bottom: 12px; display: flex; gap: 10px; padding: 10px; width: 300px; }
+.portrait { flex: none; width: 58px; height: 72px; display: grid; place-items: center; font: 700 30px/1 Georgia, serif; color: var(--lcd-hi); background: radial-gradient(#2f4a2a, #121a10); border: 2px solid var(--bronze); }
+.party-card > div:last-child { flex: 1; }
+
+.province-card { right: 12px; top: 44px; width: 240px; padding: 10px 12px; border-left: 6px solid var(--c, var(--bronze)); }
+.province-card .owner { margin: 0 0 6px; color: var(--c); font-weight: 700; }
+
+.menu-bar { left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; }
+.menu-bar button[hidden] { display: none; }
+.menu-bar:not(:has(button:not([hidden]))) { display: none; }
+.toast { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); background: #16130fee; border: 1px solid var(--bronze); padding: 8px 12px; border-radius: 3px; }
+.hint { right: 12px; bottom: 12px; margin: 0; padding: 6px 8px; font: 10px/1.2 ui-monospace, monospace; letter-spacing: 0.08em; color: #bba984; max-width: 240px; }
+
+/* nameplates over parties and towns */
+.plate-party, .plate-town {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  padding: 2px 6px 2px 2px;
+  background: #16130fd9;
+  border: 1px solid #000;
+  box-shadow: 0 0 0 1px #8a6a3a99, 0 2px 6px #0006;
+  font: 600 12px/1.1 Georgia, 'Times New Roman', serif;
+  color: #f1e6c8;
+  text-shadow: 0 1px 0 #000;
+  will-change: transform;
+}
+.shield {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 21px;
+  background: var(--c);
+  color: #f6ecd2;
+  font: 700 11px/1 ui-sans-serif, system-ui, sans-serif;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+.pcount { margin-left: 4px; padding-left: 6px; border-left: 1px solid #8a6a3a; font-variant-numeric: tabular-nums; color: #e8d29a; }
+.pcargo { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; width: max-content; max-width: 240px; white-space: normal; text-align: center; padding: 1px 6px; background: #16130fcc; border: 1px solid #000; font-size: 10px; font-weight: 400; line-height: 1.25; color: #f0dfb8; }
+.plate-party.invader { box-shadow: 0 0 0 1px #c2402fcc, 0 2px 6px #0006; }
+.plate-party.invader .pname { color: #ffc9bd; }
+.plate-party.player { box-shadow: 0 0 0 1px #9fd08c, 0 2px 6px #0006; }
+.plate-party.player .pname { color: #d9f5c8; }
+.plate-town { padding: 3px 8px 3px 3px; font-size: 13px; background: #0f0d0ad0; }
+.plate-town.town .tname { font-size: 15px; letter-spacing: 0.03em; }
+.plate-town.camp, .plate-town.base { font-style: italic; }
+
+@media (max-width: 760px) {
+  .legend, .hint { display: none; }
+  .party-card { width: auto; right: 12px; bottom: 64px; }
+  .menu-bar { flex-wrap: wrap; justify-content: center; }
+  .timebar { top: 40px; }
+  .province-card { top: auto; bottom: 170px; }
+}
+
+/* the campaign (map/campaign-ui.js): the encounter panel and the band */
+.encounter, .band-panel { left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; padding: 12px 16px 14px; width: min(420px, 92vw); }
+.band-panel { width: min(820px, 94vw); max-height: 86vh; overflow: auto; }
+.encounter h3, .band-panel h3 { margin: 12px 0 6px; font: 700 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bronze-hi); }
+.enc-mission { margin: 0; font: 600 14px/1.4 Georgia, serif; }
+.enc-fighters, .stash-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.stash-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); font-size: 12px; }
+/* a convoy's cargo on the encounter panel, and where each stash item came from (WP-W14) */
+.enc-cargo { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+.enc-count { margin: 4px 0 0; font-size: 12px; }
+.enc-count.bad { color: #ffb08a; font-weight: 600; }
+/* the ambush start of a convoy (WP-W9) */
+.enc-ambush { margin: 6px 0 0; padding: 4px 8px 6px; border: 1px solid var(--bronze); border-radius: 2px; display: grid; gap: 4px; font-size: 12px; }
+.enc-ambush legend { padding: 0 4px; font-weight: 600; }
+.enc-ambush label { display: block; line-height: 1.35; cursor: pointer; }
+.enc-ambush input { margin: 0 4px 0 0; vertical-align: -2px; }
+.enc-ambush small { opacity: 0.8; }
+.enc-ambush input:disabled ~ * { opacity: 0.5; }
+.stash-list .from { display: block; font-size: 11px; opacity: 0.72; line-height: 1.3; }
+.enc-fighters li { padding: 4px 8px; background: #ffffff0a; border-left: 3px solid var(--lcd); }
+.enc-fighters li.hurt, .band-panel .hurt { color: #e0a98a; border-color: #b0473c; }
+.enc-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.enc-actions button { padding: 7px 14px; }
+.enc-actions .primary { background: linear-gradient(var(--bronze-hi), var(--bronze)); color: var(--leather); font-weight: 700; }
+.enc-actions button:disabled { opacity: 0.45; cursor: not-allowed; } /* every choice that is not open now (WP-W8) */
+.encounter .note, .band-panel .note { color: #c8b994; font-size: 12px; }
+/* the camp's rebel cards (convoy/camp.js) in the map's leather */
+.band-panel .squad-cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 6px 0; }
+.band-panel .squad-cards > * { padding: 8px 10px; background: #ffffff08; border: 1px solid #8a6a3a66; border-radius: 3px; }
+.band-panel .xpbar { height: 5px; margin: 5px 0 3px; background: #ffffff18; border-radius: 3px; overflow: hidden; }
+.band-panel .xpbar i { display: block; height: 100%; background: var(--lcd-hi); }
+.band-panel .paths { display: grid; gap: 5px; margin-top: 6px; }
+.band-panel .path button { font-size: 11px; padding: 3px 7px; }
+.band-panel .path.ready button { color: var(--ink); background: var(--lcd-hi); border-color: var(--lcd-hi); }
+.band-panel .path button:disabled { opacity: 0.7; cursor: not-allowed; }
+.band-panel .needs .ok { color: var(--lcd-hi); }
+.band-panel .needs .no { color: #e0a98a; }
+.band-panel ul { padding-left: 16px; }
+
+/* a camp the Invader overran and burnt (WP-W11) */
+.burnt { filter: grayscale(1) brightness(0.8); }
+.burnt .name, .burnt b { text-decoration: line-through; }
+.note.rebuilding { color: #e9c46a; }
+
+/* the encounter panel's other choices (WP-W8) */
+.enc-sides { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+.enc-actions { flex-wrap: wrap; }
+.enc-rearguard { display: inline-flex; gap: 4px; align-items: center; }
+.enc-rearguard select { font: inherit; font-size: 12px; min-height: 28px; background: #241d15; color: var(--parch); border: 1px solid var(--bronze); border-radius: 2px; }
+
+/* Recovery reports remain reachable on phone screens and with keyboard scrolling. */
+.encounter { max-height: 85dvh; overflow-y: auto; }
+.loot-report { text-align: left; overflow-wrap: anywhere; }
+.loot-report ul { padding-left: 20px; }
+.loot-report li { margin: 4px 0; }
+.loot-report summary { cursor: pointer; padding: 8px 0; }
+
+/* Village barter keeps quantity controls legible on narrow campaign panels. */
+#village-services fieldset { display: grid; gap: 8px; margin: 12px 0; border: 1px solid #8a6a3a66; }
+#village-services label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#village-services input[type=number] { width: 5em; padding: 5px; }
+#village-services input:focus-visible { outline: 2px solid var(--lcd-hi); outline-offset: 2px; }

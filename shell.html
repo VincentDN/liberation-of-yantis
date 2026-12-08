@@ -66,7 +66,7 @@
   --panel: rgba(10,11,9,.8); --panel-2: rgba(14,16,12,.95); --scrim: rgba(4,5,4,.84);
   --line: rgba(242,238,227,.12); --line-2: rgba(242,238,227,.26); --faint: rgba(242,238,227,.14);
   --paper: #F2EEE3; --dim: #B4AE9C; --mute: #8C8675;
-  --xp: #F6C445; --acc: var(--xp); --acc-hi: #FFD76A; --acc-ink: #141005; --acc-soft: rgba(246,196,69,.14); --acc-line: rgba(246,196,69,.55);
+  --xp: #F6C445; --acc: #e9e4d6; --acc-hi: #ffffff; --acc-ink: #0d0f0c; --acc-soft: rgba(233,228,214,.10); --acc-line: rgba(233,228,214,.40); /* LoYa UI rule: neutral accent, no Claudov yellow */
   --ally: #8FD16A; --enemy: #EF5543; --danger: #EF5543;
   --hud: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --display: "Inter", system-ui, "Segoe UI", sans-serif;
@@ -143,7 +143,7 @@ kbd.key.dp.d1::after { top: auto; bottom: 0; } kbd.key.dp.d2::after, kbd.key.dp.
 .hint { margin: 0; color: var(--dim); font-size: var(--fs-s); line-height: 1.4; }
 /* surtitre : majuscules espacées, précédées d'un trait jaune (repère commun à tous les panneaux) */
 .lbl { margin: 0 0 12px; font-size: var(--fs-xs); font-weight: 700; color: var(--dim); letter-spacing: var(--track-w); text-transform: uppercase; }
-.lbl::before { content: ""; display: inline-block; width: 12px; height: 2px; margin: 0 10px 0 0; vertical-align: middle; background: var(--acc); }
+.lbl::before { content: none; } /* LoYa UI rule (Vincent 8 Dec): no accent dash before labels */
 /* panneau : surface sombre translucide, filet fin, angles vifs (plus de liseré gauche) */
 .card { background: var(--panel); border: 1px solid var(--line); padding: 18px 22px; }
 .chip { color: var(--dim); font-size: 17px; margin-right: auto; letter-spacing: .02em; }
@@ -2727,8 +2727,9 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #menuBg ~ #ui #scr-main .mfoot .link { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(242,238,227,.38); text-decoration: none; }
 #menuBg ~ #ui #scr-main .mfoot .link:hover, #menuBg ~ #ui #scr-main .mfoot .link:focus-visible { color: var(--paper); }
 #menuBg ~ #ui #scr-main #verTag { font-size: 12px; color: rgba(242,238,227,.3); }
-#scr-main #efcBuild { opacity: .32; background: none; border-color: transparent; transition: opacity .2s; }
-#scr-main #efcBuild:hover, #scr-main #efcBuild:focus-visible { opacity: 1; border-color: #ffffff30; }
+/* LoYa S5 (Sheepdog 8 Dec): the build number tall and bare, no box */
+#scr-main #efcBuild { opacity: .32; background: none; border: 0; border-radius: 0; padding: 0; font: 500 clamp(18px, 2.4vh, 26px)/1 var(--condensed, 'Barlow Condensed', sans-serif); letter-spacing: .06em; transition: opacity .2s; }
+#scr-main #efcBuild:hover, #scr-main #efcBuild:focus-visible { opacity: 1; border: 0; }
 .efc-press { display: none; margin: 0; font: 600 clamp(16px, 2vh, 21px)/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); text-shadow: 0 1px 12px rgba(0,0,0,.75); }
 #ui.efc-title .efc-press { display: block; animation: efcRise 1.6s 2.6s ease both, efcBreathe 3.2s 4.2s ease-in-out infinite; }
 #ui.efc-title #scr-main .mlist, #ui.efc-title #scr-main .mfoot, #ui.efc-title #scr-main #efcBuild { opacity: 0; visibility: hidden; }
@@ -2791,8 +2792,10 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
       <p class="efc-press" id="efcPress">Press any button</p>
       <nav class="mlist" data-nav data-lm=".mbtn" aria-label="Menu principal">
         <!-- Escape From Claudov: the extraction loop (src/efc/50-efc-ui-menu.js). The engine's entries stay below, hidden. -->
-        <button class="mbtn" type="button" id="efcMmRaid" data-go="raid"><b>Raid</b><span>Solo raid against the Wardens</span></button>
-        <button class="mbtn" type="button" id="efcMmSquad" data-go="multi"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
+        <!-- Liberation of Yantis: Campaign opens the island page (src/efc/90-efc-loya-bridge.js); Squad raid hidden, the demo is solo -->
+        <button class="mbtn" type="button" id="efcMmCampaign"><b>Campaign</b><span>Free Yantis, region by region</span></button>
+        <button class="mbtn" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>One raid against the Occupier</span></button>
+        <button class="mbtn hidden" type="button" id="efcMmSquad" data-go="multi" tabindex="-1"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
         <div class="msep" aria-hidden="true"></div>
         <button class="mbtn m2" type="button" id="efcMmHideout" data-go="hideout"><b>Hideout</b><span id="efcMmStash">Stash and loadout</span></button>
         <button class="mbtn m2" type="button" id="efcMmSettings" data-go="options"><b>Settings</b><span>Game, audio, video, controls</span></button>
@@ -2976,8 +2979,11 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
     <footer class="sfoot"><span class="chip" id="efcHoNote" role="status"></span><button class="deploy" id="efcHoGo" type="button">Start raid</button></footer>
   </section>
   <section class="scr" id="scr-credits">
-    <header class="shead"><button class="back" type="button" data-back>Back</button><div><h2>Credits</h2><p>Escape From Claudov and the work it is built on</p></div></header>
+    <header class="shead"><button class="back" type="button" data-back>Back</button><div><h2>Credits</h2><p>Liberation of Yantis and the work it is built on</p></div></header>
     <div class="ac-wrap efc-credits">
+      <!-- LoYa S8 (Sheepdog 8 Dec): the top line -->
+      <div class="card efc-cr-top"><p><b>Made by Vincent De Nil.</b> Published by Kaiser Cat Collective. Built with Claude Code.</p>
+        <p>Built on Escape From Claudov and Partisan Project. Enjoyed the demo? Support us on OpenGame.</p></div>
       <div class="card"><p class="lbl">Engine</p>
         <p>Built on the source code of Riposte: Frontline 5.6.0 by its author, BenDBSS, released under the MIT License. Escape From Claudov is a separate game with its own name and setting. It is not the official Riposte: Frontline and is not endorsed by its author.</p>
         <p>three.js r147, MIT License. PeerJS for online lobbies, MIT License.</p></div>
@@ -3180,7 +3186,7 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
     <label><input type="checkbox" id="efcDevHealth">Invulnerability</label>
     <label><input type="checkbox" id="efcDevTimer">Freeze raid timer</label>
     <label><input type="checkbox" id="efcDevAggro">No Aggro</label>
-    <label><input type="checkbox" id="efcDevSlowmo">Slow-mo (Caps Lock in a raid, slows everyone online)</label>
+    <label><input type="checkbox" id="efcDevSlowmo">Slow-mo (T in a raid, slows everyone online)</label>
     <button class="btn" type="button" id="efcDevResetStash">Reset Stash</button>
     <p id="efcDevStatus" role="status" hidden></p>
     <a href="showcase/modules/">Module index</a>

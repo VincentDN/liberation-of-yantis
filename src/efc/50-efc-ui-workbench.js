@@ -25,7 +25,7 @@ function efcBenchPreview() {
   const frame = dialog.querySelector('iframe');
   if (frame && location.protocol !== 'file:') {
     frame.contentWindow?.postMessage({ type: 'efc:bench-preview', parts, finish: session.finish }, location.origin);
-  } else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44')) {
+  } else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || def.id === 'ak47')) {
     const image = dialog.querySelector('.efc-bench-stage img');
     const url = efcCall('thumb:weaponVariant', session.item.id, def.key);
     if (image && url) image.src = url;
@@ -102,9 +102,10 @@ function efcBenchDialog() {
   document.body.append(dialog);
   EFC_BENCH.dialog = dialog;
   dialog.querySelector('.efc-bench-close').addEventListener('click', () => dialog.close());
+  for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, (e) => { if (EFC_BENCH.session?.range) e.stopPropagation(); }); // not to the game
   dialog.querySelector('.efc-bench-save').addEventListener('click', () => {
     const session = EFC_BENCH.session;
-    if (efcCall('weaponmods:save', session.where, session.expected, session.parts, session.finish)) dialog.close();
+    if (session.save(session.parts, session.finish)) dialog.close();
     else dialog.querySelector('[role=status]').textContent = 'The build could not be saved. Close and reopen the workbench to refresh your stash.';
   });
   dialog.querySelector('.efc-bench-finish').addEventListener('change', event => {
@@ -113,7 +114,9 @@ function efcBenchDialog() {
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    const range = EFC_BENCH.session?.range;
     EFC_BENCH.session = null;
+    if (range) efcBenchRangeClosed();
     dialog.querySelector('.efc-bench-stage').replaceChildren();
   });
   window.addEventListener('message', event => {
@@ -132,17 +135,23 @@ function efcBenchOpen(where) {
   if (!efcCall('weaponmods:slots', item)?.length) return false;
   const dialog = efcBenchDialog();
   if (dialog.open) return false;
-  const def = efcUiDef(item.id), mods = item.mods || { parts: [], finish: 'stock' };
-  const parts = mods.parts.slice();
-  const available = new Set([...parts, ...stash.items.filter(it => !it.free && efcCall('weaponmods:fit', item, it.id)).map(it => it.id)]);
-  EFC_BENCH.session = { where, expected: JSON.stringify(item), item, parts, finish: mods.finish, available };
+  const mods = item.mods || { parts: [], finish: 'stock' }, expected = JSON.stringify(item);
+  const available = new Set([...mods.parts, ...stash.items.filter(it => !it.free && efcCall('weaponmods:fit', item, it.id)).map(it => it.id)]);
+  EFC_BENCH.session = { where, expected, item, parts: mods.parts.slice(), finish: mods.finish, available,
+    save: (parts, finish) => efcCall('weaponmods:save', where, expected, parts, finish) };
+  efcBenchShow(dialog, item);
+  return true;
+}
+/* The dialog for the session's weapon: title, finishes, the stage, one row per slot, the numbers */
+function efcBenchShow(dialog, item) {
+  const def = efcUiDef(item.id), session = EFC_BENCH.session, available = session.available;
   dialog.querySelector('h2').textContent = def.name + ' workbench';
   dialog.querySelector('[role=status]').textContent = '';
   const finish = dialog.querySelector('.efc-bench-finish');
   finish.replaceChildren(...Object.entries(efcCall('weaponmods:finishOptions')).map(([id, label]) => efcBenchOption(id, label)));
-  finish.value = mods.finish;
+  finish.value = session.finish;
   const stage = dialog.querySelector('.efc-bench-stage');
-  const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
+  const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || def.weapon.wkey === 'ak47' || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
   if (location.protocol !== 'file:' && !useRaidPreview) {
     const frame = document.createElement('iframe');
     frame.title = def.name + ' workbench preview';
@@ -154,6 +163,50 @@ function efcBenchOpen(where) {
   efcBenchPreview();
   dialog.showModal();
   efcEmit('workbench:open');
-  return true;
 }
 efcProvide('weaponmods:open', efcBenchOpen);
+
+/* The range workbench (66-efc-range-workbench.js, owner 8 Dec 2026): the same screen for the AK in hand (a fresh one off the table if
+   the primary is something else), every AK part to hand, saved straight onto the weapon with a full magazine. The match keeps running
+   behind it: the cursor is freed without a pause, and movement keys are held off while it is open. */
+function efcBenchOpenRange() {
+  if (typeof EFC_RANGE === 'undefined' || !EFC_RANGE.active || !EFC.inv || MATCH.state !== 'playing') return false;
+  if (EFC.inv.slots.primary?.id !== 'w_ak47' && !efcRangeTake('ak47')) return false;
+  const dialog = efcBenchDialog();
+  if (dialog.open) return false;
+  const item = EFC.inv.slots.primary, mods = item.mods || { parts: [], finish: 'stock' };
+  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, range: true,
+    available: new Set((efcCall('weaponmods:parts') || []).map(d => d.id)), save: efcBenchRangeSave };
+  for (const k in KEYS) KEYS[k] = false;
+  PL.held = false; PL.queued = false; PL.adsWant = false;
+  // an open overlay, so losing the pointer lock is not a pause (50-efc-ui-raid.js); a hidden marker, as the .efc-ov look would squash the dialog
+  if (!EFC_BENCH.mark) { EFC_BENCH.mark = document.createElement('div'); EFC_BENCH.mark.className = 'efc-ov efc-bench-mark'; EFC_BENCH.mark.style.display = 'none'; }
+  document.body.append(EFC_BENCH.mark);
+  if (document.pointerLockElement) document.exitPointerLock();
+  efcBenchShow(dialog, item);
+  return true;
+}
+function efcBenchRangeSave(parts, finish) {
+  const inv = EFC.inv, weapon = inv?.slots.primary;
+  if (!weapon || weapon.id !== 'w_ak47') return false;
+  const changed = efcModApply(weapon, parts, finish);
+  if (!changed) return false;
+  changed.mag = efcModDef(changed).mag;
+  inv.slots.primary = changed;
+  efcEmit('inv:changed');
+  const i = PL.ent.arms.slots.findIndex((s) => s.def.id === 'ak47');
+  if (i >= 0 && PL.ent.arms.cur !== i) switchWeapon(i);
+  efcRangeAmmo();
+  efcRBenchShow(efcModDef(changed).key);
+  return true;
+}
+function efcBenchRangeClosed() {
+  EFC_BENCH.mark?.remove();
+  for (const k in KEYS) KEYS[k] = false;
+  if (MATCH.state === 'playing' && PL.ent.alive) requestLock();
+}
+efcProvide('weaponmods:openRange', efcBenchOpenRange);
+/* keys typed in the range bench stay in it: the game's own key handlers (movement, Escape to the pause menu) never see them */
+for (const type of ['keydown', 'keyup']) addEventListener(type, (e) => {
+  if (EFC_BENCH.session?.range && EFC_BENCH.dialog?.open && e.code !== 'Escape') { for (const k in KEYS) KEYS[k] = false; }
+}, false);

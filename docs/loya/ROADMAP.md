@@ -38,6 +38,27 @@ already solved. So:
 | F2 | 8 Dec | Slow-mo moves from Caps Lock to **T** and becomes a ranked perk: rank 1 = 0.8x for 2 s, cooldown 35 s; rank 2 0.65x 3 s / 28 s; rank 3 0.5x 4 s / 22 s; costs more than the other perks | raid lane |
 | F3 | 8 Dec | Occupiers keep Claudov's red accents | Kept by construction (Warden outfits untouched) |
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
+| F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
+| F6 | 8 Dec | Simoun as a coastal Mediterranean map | Lowest priority, raid lane after the raid P0s |
+| F7 | 8 Dec | Invisible wall at a starting container | Open: raid lane asked Vincent which map |
+| F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
+
+## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S1 | Shot Wardens fall prone and keep firing back | raid | M |
+| S2 | Player prone (Vincent: high priority); core adds the engine hook the raid lane asks for | raid + core | M |
+| S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
+| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
+| S5 | Build number tall, no box | core | **done** |
+| S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
+| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | M |
+| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen, with the OpenGame support line) |
+| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | M |
+
+Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
+emblems, the sound redesign, the Partisan pivot notes.
 
 ## 1. Jam facts
 

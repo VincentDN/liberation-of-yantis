@@ -1,0 +1,69 @@
+// LoYa: rebel levels and perks on Partisan's fighters, carried over from the v1 island (campaign-data.js, campaign-rebels.js), since
+// Partisan has promotions but no perks. A fighter's `career` is the experience earned in raids (Partisan's own `xp` is spent on
+// promotions, so it cannot give a level). One perk point a level from level 2. Slow-mo (T in a raid) is ranked and dearer: 2 points
+// a rank, 3 ranks (the raid holds its numbers, docs/loya/ROADMAP.md F2); the passives cost 1 point and have one rank.
+export const PERKS = {
+  slowmo: {name: 'Slow-mo', text: 'Press T in a raid for a short slow-motion burst. Each rank slows time more, lasts longer and recharges faster.', cost: 2, ranks: 3},
+  steady: {name: 'Steady hands', text: 'A third less recoil.', cost: 1, ranks: 1},
+  mule: {name: 'Pack mule', text: 'Carries more.', cost: 1, ranks: 1},
+  tough: {name: 'Tough', text: 'More health, bleeds slower.', cost: 1, ranks: 1},
+};
+/** Career experience to reach each level (index = level); level 10 buys every perk and every slow-mo rank. */
+export const LEVEL_XP = [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
+export const MAX_LEVEL = 10;
+
+export function levelOf(f) {
+  const xp = f?.career || 0;
+  let l = 1;
+  while (l < MAX_LEVEL && xp >= LEVEL_XP[l + 1]) l++;
+  return l;
+}
+const taken = f => (Array.isArray(f?.perks) ? f.perks : []);
+/** Rank of a perk (a ranked perk appears once per rank in `perks`). */
+export const perkRank = (f, perk) => taken(f).filter(p => p === perk).length;
+/** Perk points earned (one per level from 2) and not spent. */
+export const perkPoints = f => levelOf(f) - 1 - taken(f).reduce((a, p) => a + (PERKS[p]?.cost ?? 1), 0);
+export const canTakePerk = (f, perk) => !!PERKS[perk] && perkRank(f, perk) < PERKS[perk].ranks && perkPoints(f) >= PERKS[perk].cost;
+export function choosePerk(f, perk) {
+  if (!canTakePerk(f, perk)) return false;
+  f.perks = [...taken(f), perk];
+  return true;
+}
+/** The perks as the raid reads them in `loya-op`: `{slowmo: 0-3, steady: 0|1, mule: 0|1, tough: 0|1}`. */
+export const perkMap = f => Object.fromEntries(Object.keys(PERKS).map(p => [p, perkRank(f, p)]));
+
+/** The perks section of Partisan's band panel: per fighter, level, points and a button per perk. */
+export function perkSection({el, campaign, names, save, refresh, toast}) {
+  const rows = Object.entries(campaign.band.fighters).map(([id, f]) => {
+    const name = names[id] || id,
+      pts = perkPoints(f);
+    return el(
+      'div',
+      {class: 'loya-perks-row'},
+      el('p', {class: 'loya-perks-who'}, `${name} · level ${levelOf(f)} · ${pts} point${pts === 1 ? '' : 's'}`),
+      el(
+        'div',
+        {class: 'kit-buttons'},
+        Object.entries(PERKS).map(([p, def]) => {
+          const rank = perkRank(f, p);
+          const label = `${def.name}${def.ranks > 1 ? ` ${rank}/${def.ranks}` : rank ? ' (taken)' : ''} · ${def.cost} pt${def.cost > 1 ? 's' : ''}`;
+          return el(
+            'button',
+            {
+              title: def.text,
+              disabled: !canTakePerk(f, p),
+              onclick: () => {
+                if (!choosePerk(f, p)) return;
+                save();
+                toast(`${name}: ${def.name}${def.ranks > 1 ? ` rank ${perkRank(f, p)}` : ''}.`);
+                refresh();
+              },
+            },
+            label,
+          );
+        }),
+      ),
+    );
+  });
+  return [el('h3', {}, 'Perks'), el('p', {class: 'note'}, 'Raids earn levels; each level from 2 gives a perk point. Slow-mo costs 2 points a rank.'), ...rows];
+}
