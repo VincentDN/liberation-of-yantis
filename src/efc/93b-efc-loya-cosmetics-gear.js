@@ -1,5 +1,5 @@
 /* LoYa militia cosmetic pieces (P0-1), built in the soldier's rest frame like the Warden outfit pieces (81-efc-warden-outfits.js):
-   neck scarf and head wrap (the face bandana is the engine's own cloth mask, skinMask), knit beanie (the Harbour Guard's watch cap,
+   neck scarf (the engine's dScarf), head wrap (the face bandana is the engine's own cloth mask, skinMask), knit beanie (the Harbour Guard's watch cap,
    efcBeanie) and a boonie hat. Plain fabric tiles, vertex colours from the look (93-efc-loya-cosmetics.js), few segments. */
 function efcLoyaMilModel(B, skin, hi) {
   const look = SKINS[skin].loya;
@@ -18,16 +18,8 @@ function efcLoyaTagHead(B, skin, hi) {
   gBand(B, S, 0.02, 0.004, (p) => p.clone().sub(c), SB.HEA, WH, () => GEAR_TILE.tag, 4);
 }
 
-/* Neck scarf: a loose tube of cloth over the collar, a few folds, and a triangle of it hanging on the chest */
-function efcLoyaNeckScarf(B, skin, hi) {
-  const G = skinGear(skin), C = G.mask, tile = GEAR_TILE.fab, D = C.clone().multiplyScalar(0.8);
-  skinSurf(B, hi ? 24 : 10, hi ? 4 : 2, (u, v, o) => {
-    const ph = (u - 0.5) * TAU, r = 0.082 - 0.016 * v + (hi ? 0.0035 * Math.sin(ph * 5 + v * 2.5) : 0);
-    o.x = Math.sin(ph) * r * 1.08; o.y = 1.468 + v * 0.09; o.z = 0.002 - 0.022 * v - Math.cos(ph) * r;
-    o.w = [[SB.NEC, 0.35 + 0.6 * v], [SB.CHE, 0.65 - 0.6 * v]]; o.col = v > 0.9 || v < 0.1 ? D : C; o.U = tile[0]; o.V = tile[1];
-  });
-  gBox(B, 0.1, 0.07, 0.014, 0.006, gMat(0, 1.415, -0.096, 0.3), SB.CHE, D, 'fab', 0.6);
-}
+/* Neck scarf: the engine's rolled scarf of the challenge outfits (dScarf, 06gc-tenues-defi.js), with its front drop on the chest */
+function efcLoyaNeckScarf(B, skin, hi) { dScarf(B, skinGear(skin).mask, hi, 1.06, 'fab', 0.1); }
 
 /* Head wrap: cloth pulled over the skull from the brow, lower at the nape, knotted at the back with two short tails */
 function efcLoyaHeadWrap(B, skin, hi) {
