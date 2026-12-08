@@ -127,10 +127,8 @@ attachment. No animation or arms from the files are used.
   vertical grip sets (CC BY 4.0, as credited in the v1 archive's CREDITS.md workbench section); the 75-round drum is our own Blender model.
 - `island/` code: ported from the owner's Partisan Project (`map/` and `shared/`). three.js r169 (MIT) vendored, `island/vendor/LICENSE`.
 - `island/assets/terrain/*.jpg`: Poly Haven aerial textures, CC0.
-- `island/assets/models/army-truck.glb`: "low poly military truck" by KolosStudios,
-  https://sketchfab.com/3d-models/9fd961a22cb84b9383570869b2f0efa9 (licence to confirm on the page before shipping).
-- `island/assets/models/matv.glb`: "M-ATV (low-poly)" by ScurvyWoof, https://sketchfab.com/3d-models/32a28aaea1f048b0a70d5f215f288b04
-  (licence to confirm on the page before shipping).
-- `island/assets/audio/*.mp3`: from Partisan Project `assets/audio` (countryside ambience, gravel footstep, radio chatter, voices).
+- `island/assets/models/occupier-truck.glb`, `occupier-truck-wreck.glb`: baked from Escape From Claudov's own procedural army truck
+  (`src/02g-vehicles.js`), MIT.
+- `island/assets/audio/*.mp3`: from Partisan Project `assets/audio` (countryside ambience, gravel footstep, radio chatter, voices), cleared by the owner.
 - `island/assets/models/rebel-militia.glb`, `occupier.glb`: baked by `tools/dev/island/bake-soldiers.mjs` from Claudov's soldier body
   (Riposte MIT body builder, our heavy build, LoYa militia cosmetics / Warden Sentry), procedural motion, no Mixamo data.
