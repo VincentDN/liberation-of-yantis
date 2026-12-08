@@ -49,7 +49,7 @@ function render() {
   const focusedRegion = document.activeElement?.dataset?.region;
   const over = c.result === 'overrun'
     ? el('section', { className: 'panel cmp-over' }, el('h2', { textContent: 'The camp is overrun' }),
-      el('p', { textContent: `The Occupier took ${region(c.camp).name} on turn ${c.turn}. The Resistance scatters.` }), button('Main menu', act.quit, 'go'))
+      el('p', { textContent: `The Occupier took ${region(c.camp).name} on turn ${c.turn}. The Resistance scatters.` }), button('The camp is lost', () => game.go('lost'), 'go'))
     : null;
   game.ui.replaceChildren(...[
     labelLayer(c),
