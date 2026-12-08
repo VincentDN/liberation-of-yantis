@@ -42,6 +42,9 @@ already solved. So:
 | F6 | 8 Dec | Simoun as a coastal Mediterranean map | Lowest priority, raid lane after the raid P0s |
 | F7 | 8 Dec | Invisible wall at a starting container | Open: raid lane asked Vincent which map |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
+| F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
+| F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | Workbench lane |
+| F11 | 8 Dec | **Stretch, only if time at the end:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | Workbench lane, after every P0 |
 
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 

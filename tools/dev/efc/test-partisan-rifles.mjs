@@ -11,7 +11,7 @@ try {
       const arms = makeArms([id]);
       const geo = worldGunGeometry(id);
       const pose = VM_HIP[gun.kind] || VM_HIP.rifle;
-      const shift = gun.gripR.clone().sub(gripsFor(template).R).applyEuler(new THREE.Euler(...pose.slice(3)));
+      const shift = gun.gripR.clone().sub(gripsFor(template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template).R).applyEuler(new THREE.Euler(...pose.slice(3)));
       const eye = gun.efcIron;
       const triangles = level => Object.values(level).reduce((sum, mesh) => sum + (mesh?.index.count || 0) / 3, 0);
       return {

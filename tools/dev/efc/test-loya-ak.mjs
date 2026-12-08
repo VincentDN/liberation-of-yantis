@@ -1,4 +1,4 @@
-// LoYa P0-2 and P0-3: the low-poly AK-47 (18g-efc-loya-ak.js, assets/guns/akm.glb) loads and replaces the engine AK, each workbench part
+// LoYa P0-2 and P0-3: the AKMS (18g-efc-loya-ak.js: Claudov's AK-74M Zenitco with the AKMN wood from assets/guns/akm.glb) loads, each workbench part
 // shows its own mesh and changes the gun's numbers, no other gun is moddable, and the range workbench (66-efc-range-workbench.js)
 // opens the workbench screen for the AK in hand. Run after python3 build.py, over http:
 // EFC_TEST_URL=http://127.0.0.1:8000/index.html node tools/dev/efc/test-loya-ak.mjs
@@ -27,7 +27,7 @@ try {
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
   assert.deepEqual(gun.others, [], 'every other gun stays fixed');
   assert.equal(gun.loot, Object.keys(gun.rows).length);
-  ok(`AK-47 from the gun file, ${gun.loot} parts each with its own mesh, eight at once, no other gun moddable`);
+  ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once, no other gun moddable`);
 
   const bench = await page.evaluate(() => {
     for (let k = 0; k < 30; k++) matchTick(1 / 30, false);

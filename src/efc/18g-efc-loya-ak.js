@@ -1,11 +1,14 @@
-/* LoYa AK-47 (P0-2): the low-poly AKMN gun file (assets/guns/akm.glb) in place of the engine's code-built AK, every workbench part a node of it.
-   The engine AK still builds first, unseen, for its anchors (hands, trigger, magazine path, mounts), and stands in until the file has loaded.
+/* LoYa AKMS (P0-2, owner 8 Dec 2026): Claudov's AK-74M Zenitco (Partisan model, 18-efc-partisan-rifles.js) is the base, its receiver,
+   barrel, irons and magazine as they are; its furniture is swapped for the AKMN wood from our gun file (assets/guns/akm.glb). The
+   Zenitco's own rail, railed handguard, RK-1, RK-3 grip, PT-1 stock and DTK-1 brake are the workbench parts that put them back;
+   the other parts are nodes of the gun file. Until the file has loaded the plain Zenitco stands in.
    The file is in AK units (x forward along the bore, y up, bore at y 0.185); tools: project files liberation-of-yantis/workbench/blender. */
 const EFC_LOYA_AK = {
-  file: 'akm', U: 0.103763, x0: -0.34, bore: 0.185, boreY: 0.032,
-  rear: [0.93, 0.70], front: [4.67, 0.66], // sight line (AK x, y): 2.5 mm over the rear leaf (its low-poly notch is closed), to the front post tip
-  barrel: 4.92, slant: 5.081, receiverEnd: -1.574, rail: 0.743, // bare barrel end, factory slant brake tip, receiver back, B-13 rail top
-  sightDrop: 0, state: '', parts: null, F: null, engine: GUN_MODELS.ak47.build,
+  file: 'akm', U: 0.103763, bore: 0.185, post: 4.67, // AK units: metres per unit, bore height, front post x
+  zen: { x: -0.0044, bore: 0.0558, post: -0.375 }, // the Zenitco: bore centre x and y, front post z
+  barrel: 4.92, slant: 5.081, // bare barrel end, factory slant brake tip
+  fit: { 'handguard-wood': [0, 0, 0.008], 'grip-wood': [0, 0, 0.025], 'stock-wood': [0, 0, -0.017], 'foregrip-stop': [0, 0.001, 0.155] }, // gun metres, per node
+  state: '', parts: null, F: null, model: null,
 };
 /* The workbench parts: [key, slot, name, file node, stat factors, weight kg, value, stash size, extra]. Optics, the suppressor, the vertical
    and angled grips, bipod, laser, light and the 45-round magazine are Claudov's own parts (19-efc-weaponmods.js), kept as they are. */
@@ -23,17 +26,12 @@ const EFC_LOYA_AK_PARTS = [
   ['ak_polymer', 'mag', 'Polymer 30-round magazine', 'mag-polymer', { reload: 0.94 }, 0.25, 750, [1, 2]],
   ['ak_drum', 'mag', '75-round drum', 'mag-drum', { reload: 1.45, ads: 1.15, hip: 1.05, mob: 0.96 }, 1.9, 6400, [2, 2], { rounds: 75 }],
 ];
-const EFC_LOYA_AK_FACTORY = { muzzle: 'muzzle-slant', handguard: 'handguard-wood', grip: 'grip-wood', stock: 'stock-wood', mag: 'mag-30' };
 
-/* AK units to the gun frame: x right, y up, -z forward; then a small tilt about the rear sight that levels the post tip with it */
+/* AK units to the Zenitco's frame (x right, y up, -z forward): bore on its bore, front post on its front post */
 function efcLoyaAkFrame() {
   if (EFC_LOYA_AK.F) return EFC_LOYA_AK.F;
-  const { U, x0, bore, boreY, rear, front } = EFC_LOYA_AK;
-  const F = new THREE.Matrix4().set(0, 0, U, 0, 0, U, 0, boreY - bore * U, -U, 0, 0, x0 * U, 0, 0, 0, 1);
-  const r = new V3(rear[0], rear[1], 0).applyMatrix4(F), f = new V3(front[0], front[1], 0).applyMatrix4(F);
-  const T = new THREE.Matrix4().makeTranslation(0, r.y, r.z).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(r.y - f.y, r.z - f.z)))
-    .multiply(new THREE.Matrix4().makeTranslation(0, -r.y, -r.z));
-  return (EFC_LOYA_AK.F = T.multiply(F));
+  const { U, bore, post, zen } = EFC_LOYA_AK;
+  return (EFC_LOYA_AK.F = new THREE.Matrix4().set(0, 0, U, zen.x, 0, U, 0, zen.bore - bore * U, -U, 0, 0, zen.post + post * U, 0, 0, 0, 1));
 }
 function efcLoyaAkPoint(x, y) { return new V3(x, y, 0).applyMatrix4(efcLoyaAkFrame()); }
 
@@ -45,6 +43,7 @@ function efcLoyaAkBake(gltf) {
     if (!o.isMesh) return;
     let node = o; while (node.parent && node.parent !== root) node = node.parent;
     const geo = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(F, o.matrixWorld));
+    const fit = EFC_LOYA_AK.fit[node.name]; if (fit) geo.translate(...fit);
     geo.computeBoundingSphere();
     const mat = o.material; mat.envMapIntensity = 1;
     (out[node.name] = out[node.name] || []).push({ geo, mat });
@@ -58,50 +57,45 @@ function efcLoyaAkAdd(parent, name, offset) {
     parent.add(m);
   }
 }
-/* The gun: the engine's anchors, then our meshes for the fitted parts */
+/* Which Zenitco pieces this build keeps (EFC_PARTISAN_SIGHTS.akms.drop is set per build; the rest is the Zenitco's own fix) */
+const EFC_LOYA_AK_ZEN = { ak_railhg: 'handguard', ak_rk1: 'foregrip', ak_rk3: 'grip', ak_pt1: 'stock', ak_dtk1: 'muzzle' };
+EFC_PARTISAN_SIGHTS.akms = Object.assign({}, EFC_PARTISAN_SIGHTS['ak-74m zenitco']);
+/* The gun: the Zenitco through Claudov's Partisan build (hands, irons, mounts, magazine), then the wood and our parts */
 function efcLoyaAkBuild(c) {
-  const engine = EFC_LOYA_AK.engine;
-  if (!EFC_LOYA_AK.parts) return engine(c);
-  const { g, info, A } = c;
-  engine(Object.assign({}, c, { g: new THREE.Group() })); // anchors only; its meshes are dropped
-  const fitted = (slot) => A[slot] && EFC_LOYA_AK_PARTS.find(p => p[0] === A[slot]);
-  const nodes = ['base'];
-  for (const slot of ['handguard', 'grip', 'stock']) {
-    const p = fitted(slot);
-    if (p) nodes.push(p[3]);
-    else if (!(slot === 'stock' && A.stock)) nodes.push(EFC_LOYA_AK_FACTORY[slot]);
-  }
-  if (A.under && !A.handguard) nodes[nodes.indexOf('handguard-wood')] = 'handguard-zenitco'; // underbarrel parts need the rail
-  if (A.optic) nodes.push('rail-b13');
-  if (nodes.includes('handguard-zenitco')) { // underbarrel parts on the railed handguard's bottom rail, ahead of what hangs under it
-    const u = efcLoyaAkPoint(3.4, 0.02);
-    info.mount.under = Object.assign({}, info.mount.under, { y: u.y, z: u.z });
-  }
-  // muzzle: the factory slant brake, one of ours, or a Claudov part on the bare barrel
+  const { g, info, A } = c, ready = !!EFC_LOYA_AK.parts;
+  const keep = new Set(['receiver', 'barrel', 'magazine']);
+  if (!ready) for (const s of ['handguard', 'grip', 'stock']) keep.add(s);
+  if (A.optic) keep.add('rail');
+  if (A.under) keep.add('handguard'); // underbarrel parts need the rail
+  for (const slot of ['handguard', 'under', 'grip', 'stock', 'muzzle']) if (EFC_LOYA_AK_ZEN[A[slot]]) keep.add(EFC_LOYA_AK_ZEN[A[slot]]);
+  if (A.stock === 'nostock') keep.delete('stock');
+  EFC_PARTISAN_SIGHTS.akms.drop = ['optic', 'rail', 'handguard', 'foregrip', 'grip', 'stock', 'muzzle'].filter(s => !keep.has(s));
+  efcPartisanBuild(EFC_LOYA_AK.model, c, 'ak47');
+  if (!ready) return;
+  const fitted = (slot) => A[slot] && !EFC_LOYA_AK_ZEN[A[slot]] && EFC_LOYA_AK_PARTS.find(p => p[0] === A[slot]);
+  const nodes = [];
+  if (!keep.has('handguard')) nodes.push('handguard-wood');
+  if (!keep.has('grip')) nodes.push('grip-wood');
+  if (!keep.has('stock') && A.stock !== 'nostock') nodes.push('stock-wood');
+  for (const slot of ['under', 'muzzle']) { const p = fitted(slot); if (p) nodes.push(p[3]); }
+  // muzzle: the factory slant brake, one of ours, the Zenitco's DTK-1 (its own tip), or a Claudov part on the bare barrel
   const mz = fitted('muzzle'), bare = efcLoyaAkPoint(EFC_LOYA_AK.barrel, EFC_LOYA_AK.bore);
-  info.mount.muzzle = { x: 0, y: bare.y, z: bare.z, r: 0.0085 };
-  if (!A.muzzle) nodes.push(EFC_LOYA_AK_FACTORY.muzzle);
-  else if (mz) nodes.push(mz[3]);
-  const tip = efcLoyaAkPoint(mz ? mz[8].tip : A.muzzle ? EFC_LOYA_AK.barrel : EFC_LOYA_AK.slant, EFC_LOYA_AK.bore);
-  info.muzzle.position.set(0, tip.y, tip.z - 0.004);
+  if (!A.muzzle) nodes.push('muzzle-slant');
+  if (A.muzzle !== 'ak_dtk1') {
+    const tip = efcLoyaAkPoint(mz ? mz[8].tip : A.muzzle ? EFC_LOYA_AK.barrel : EFC_LOYA_AK.slant, EFC_LOYA_AK.bore);
+    info.muzzle.position.set(0, tip.y, tip.z - 0.004);
+    info.mount.muzzle = { x: EFC_LOYA_AK.zen.x, y: bare.y, z: bare.z, r: 0.0085 };
+  }
   for (const n of nodes) efcLoyaAkAdd(g, n);
   if (A.under === 'ak_rk1') { // the support hand takes the RK-1 like Claudov's vertical grip (06p underGrip)
-    const p = efcLoyaAkPoint(3.6, -0.5);
-    info.gripDef.L = info.gripDef.L.concat([{ c: [0, p.y, p.z], h: [0.013, 0.045, 0.016], r: 0.009 }]);
-    info.gripL.set(0, p.y, p.z); info.lFrame = 'Lv';
+    const p = EFC_LOYA_AK.model.mount.foregrip;
+    info.gripDef.L = info.gripDef.L.concat([{ c: [p[0], p[1] - 0.04, p[2] + 0.01], h: [0.013, 0.04, 0.016], r: 0.009 }]);
+    info.gripL.set(p[0], p[1] - 0.04, p[2] + 0.01); info.lFrame = 'Lv';
   }
-  // irons: the post tip levelled on the rear-sight ears (efcLoyaAkFrame); optics sit on the B-13 rail
-  const rear = efcLoyaAkPoint(...EFC_LOYA_AK.rear), rail = efcLoyaAkPoint(0, EFC_LOYA_AK.rail);
-  info.sightY = rear.y - EFC_LOYA_AK.sightDrop; info.adsZ = rear.z + 0.204;
-  if (A.optic) info.mount.optic = Object.assign({}, info.mount.optic, { y: rail.y, z: -0.06, len: 0.15 });
-  if (A.stock === 'nostock') info.butt = [0, -0.005, efcLoyaAkPoint(EFC_LOYA_AK.receiverEnd, 0.3).z];
-  // magazine: the mesh around the magazine home; Claudov's extended magazine stretches the steel one down
-  const mag = fitted('mag'), magNode = mag ? mag[3] : EFC_LOYA_AK_FACTORY.mag, home = info.magHome.clone().negate();
-  info.buildMag = (parent, ext) => {
-    if (ext && ext !== 1 && !mag) {
-      const s = new THREE.Group(); s.scale.y = ext; efcLoyaAkAdd(s, magNode, home); parent.add(s);
-    } else efcLoyaAkAdd(parent, magNode, home);
-  };
+  if (A.stock === 'nostock') info.butt = [0, info.butt[1], 0.25];
+  // magazine: the Zenitco's own, or one of ours around the magazine home; Claudov's extended magazine stretches the factory one
+  const mag = fitted('mag'), home = info.magHome.clone().negate();
+  if (mag) info.buildMag = (parent) => efcLoyaAkAdd(parent, mag[3], home);
 }
 function efcLoyaAkLoad() {
   const url = efcGlbGunUrls()[EFC_LOYA_AK.file];
@@ -126,5 +120,9 @@ WEAPONS.ak47.slots = ['optic', 'muzzle', 'handguard', 'under', 'side', 'grip', '
 WEAPONS.ak47.noAtt = ['comp', 'brake', 'fmag', 'hstock', 'long', 'short', 'hp'];
 ATT_MAX.primary = Math.max(ATT_MAX.primary, WEAPONS.ak47.slots.length); // one part per slot on the AK; no other primary is moddable
 delete EFC_SIGHT_CAL.ak47; // measured on the engine AK (18e); this AK sets its own line from the file's sights (sight-calibrate.mjs cannot read its low-poly notch)
+EFC_LOYA_AK.model = Object.assign({}, EFC_PARTISAN_MODELS.ak74m, { name: 'AKMS' }); // its own sight fix entry, akms
+defineGun('ak47engine', 'rifle', GUN_MODELS.ak47.build); // the engine AK, kept as the hold template (not a weapon)
+delete WEAPON_ID_BY_NAME[WEAPONS.ak47.name];
+WEAPONS.ak47.name = 'AKMS'; WEAPONS.ak47.mass = EFC_LOYA_AK.model.weight + 0.6; WEAPON_ID_BY_NAME.AKMS = 'ak47';
 defineGun('ak47', 'rifle', efcLoyaAkBuild);
 efcLoyaAkLoad();
