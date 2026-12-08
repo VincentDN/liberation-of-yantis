@@ -43,6 +43,23 @@ already solved. So:
 | F7 | 8 Dec | Invisible wall at a starting container | Open: raid lane asked Vincent which map |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 
+## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S1 | Shot Wardens fall prone and keep firing back | raid | M |
+| S2 | Player prone (Vincent: high priority); core adds the engine hook the raid lane asks for | raid + core | M |
+| S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
+| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown, clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
+| S5 | Build number tall, no box | core | S |
+| S6 | Music pauses when the tab loses focus | core | S |
+| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | M |
+| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | S |
+| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | M |
+
+Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
+emblems, the sound redesign, the Partisan pivot notes.
+
 ## 1. Jam facts
 
 Deadline **Fri 18 Dec 23:59 Pacific = Sat 19 Dec 08:59 Brussels**; our target Fri 18 Dec 18:00 Brussels. Deploy with the OpenGame

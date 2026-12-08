@@ -43,10 +43,21 @@ function efcLoyaFinish(result) {
 EFC.loya = { keys: EFC_LOYA_KEYS, op: null, test: false, rebel: efcLoyaRebel, finish: efcLoyaFinish, toIsland: efcLoyaToIsland,
   read: efcLoyaRead, write: efcLoyaWrite };
 EFC.loya.op = efcLoyaTakeOp();
-efcOn('ui:init', () => { if (EFC.loya.op) efcEmit('loya:op', EFC.loya.op); });
+/* Once the load has finished and opened the main menu (ui:ready, 09-game.js): every screen is mounted and nothing replaces ours after */
+efcOn('ui:ready', () => { if (EFC.loya.op) efcEmit('loya:op', EFC.loya.op); });
 
 /* Title menu: Campaign opens the island page (a fresh campaign starts there when none is saved) */
 efcOn('ui:init', () => {
   const b = typeof document !== 'undefined' && document.getElementById('efcMmCampaign');
   if (b) b.addEventListener('click', () => efcLoyaToIsland(''));
+});
+
+/* A LoYa operation goes straight in: the operator screen (92) already is the pre-mission screen, so Claudov's deploy screen is
+   passed through as soon as the engine shows it after loading (Ready up -> loading -> raid). Quick raid from the title keeps it. */
+let efcLoyaAutoDeploy = false;
+efcOn('loya:raidStart', () => { efcLoyaAutoDeploy = true; });
+efcOn('ui:screen', (name) => {
+  if (name !== 'deploy' || !efcLoyaAutoDeploy) return;
+  efcLoyaAutoDeploy = false;
+  setTimeout(() => { const go = typeof document !== 'undefined' && document.getElementById('depGo'); if (go) go.click(); }, 0);
 });
