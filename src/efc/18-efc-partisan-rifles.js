@@ -162,7 +162,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
   info.muzzle.position.set(0, tip[1], tip[2]);
   info.eject.position.set(max[0], sight[1] * 0.75, sight[2] + 0.05);
   info.butt = [0, sight[1] * 0.66, max[2]];
-  efcPartisanViewGrip(info, template);
+  efcPartisanViewGrip(info, template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template); // LoYa: ak47 is the AKMS, the engine AK lives on as ak47engine (18g)
   efcPartisanIrons(context, model, muzzle, max, meshes);
   if (fix.grip) info.gripDef = { // hand shapes, so the fingers close on the pistol grip and around the handguard
     R: [{ c: T(fix.grip.R.c), h: fix.grip.R.h, r: fix.grip.R.r, rx: fix.grip.R.rx }],

@@ -159,10 +159,10 @@ function efcDownedPoint(e, out, kind) {
 
 /* ---------- Pose: the soldier model tipped forward onto the ground (animSoldier, after poseSoldier) ---------- */
 const efcDnQ = new THREE.Quaternion(), efcDnAxis = new V3();
-function efcDownedPrePose(e) { if (e.efcDowned && e.alive) { e.crouchAmt = 0; e.sprinting = false; } }
+function efcDownedPrePose(e) { if (efcLying(e)) { e.crouchAmt = 0; e.sprinting = false; } }
 function efcDownedPose(e, dt) {
   const S = e.model; if (!S) return;
-  const on = !!(e.efcDowned && e.alive);
+  const on = !!(e.efcDowned && e.alive); // downed only: prone has its own pose (efcPronePose, 10-efc-raid-prone.js)
   S.efcDn = damp(S.efcDn || 0, on ? 1 : 0, on ? 6 : 4, dt || 0);
   if (!on && S.efcDn < 0.002) { S.efcDn = 0; return; }
   const k = S.efcDn, a = k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);

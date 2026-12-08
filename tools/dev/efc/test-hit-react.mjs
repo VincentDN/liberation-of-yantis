@@ -56,11 +56,13 @@ try {
     Math.random = rnd;
     out.spz = !!d2.efcSpz && d2.alive;
     // (2d) C27-4 tip-over: stacked hits tip a Warden; he lies, then gets back up
-    const e4 = entities.find((e) => e.squad === 'w' && e.alive && e !== b && e !== c && e !== d2) || d2;
+    const e4 = entities.find((e) => e.squad === 'w' && e.alive && !e.efcShwMade && e !== b && e !== c && e !== d2) || d2;
     e4.health = 100; e4.efcStg = null; e4.efcStgS = null; e4.efcTip = null; e4.efcSpz = null;
     e4.lastForce = { dir: dir.clone(), mag: 3, lift: 0.5, part: 'legs' };
+    const chance = EFC_STG.tipChance; EFC_STG.tipChance = 1; // past the threshold a tip is a chance (LoYa, 8 Dec): sure here
     applyDamage(e4, 60, PL.ent, 'test', false, dir);
     if (!e4.efcTip) applyDamage(e4, 40, PL.ent, 'test', false, dir);
+    EFC_STG.tipChance = chance;
     out.tipStart = e4.efcTip ? e4.efcTip.phase : null;
     let headMin = 9, tipFired = 0, phases = new Set();
     for (let i = 0; i < 150 && e4.alive; i++) {

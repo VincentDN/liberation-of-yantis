@@ -22,7 +22,9 @@ const EFC_STG = {
   yawKick: 2.5, flinchKeep: 0.35,
   armK: 0.35, wallR: 0.9,                        // C27-2: severity from which the arm goes out; wall distance that stops a stagger (m)
   spzHealth: 35, spzChance: 0.6, spzDur: 0.9,    // C27-3
-  tipK: 1.0, tipFall: 1.6, tipLie: 0.6, tipUp: 1.1, tipMax: 5, // C27-4: severity, s falling (at most), lying, getting up; stale after
+  tipK: 1.0, tipChance: 0.15, shieldTipK: 1.3, shieldTipChance: 0.06, // C27-4 (LoYa, Vincent 8 Dec: knock-downs cut to ~35 %; past the
+  // threshold a Warden goes down only on this chance, else he staggers harder and his aim is thrown; the Shield Warden is harder still)
+  tipFall: 1.6, tipLie: 0.6, tipUp: 1.1, tipMax: 5, // C27-4: severity, s falling (at most), lying, getting up; stale after
   log: null,
 };
 const _efcStgE = new THREE.Euler(), _efcStgQ = new THREE.Quaternion(), _efcStgQ2 = new THREE.Quaternion();
@@ -70,10 +72,12 @@ function efcStaggerHit(b, dmg, dir) {
   const part = b.model && b.model.hitHead ? 'head' : b.lastForce && b.lastForce.part === 'legs' ? 'legs' : 'body';
   const k = efcStgSeverity(dmg, part), x = dir ? dir.x : 0, z = dir ? dir.z : 0, now = MATCH.time, S = EFC_STG;
   const left = b.efcStg && now < b.efcStg.t0 + b.efcStg.dur ? b.efcStg.k * (1 - (now - b.efcStg.t0) / b.efcStg.dur) : 0;
-  const tip = !b.efcTip && Math.min(S.max, k + left) >= S.tipK;
+  const sh = !!b.efcShwMade, over = !b.efcTip && !b.efcProne && Math.min(S.max, k + left) >= (sh ? S.shieldTipK : S.tipK);
+  const tip = over && Math.random() < (sh ? S.shieldTipChance : S.tipChance);
   const spz = part !== 'head' && b.health < S.spzHealth && (tip || Math.random() < S.spzChance) ? 1 + Math.floor(Math.random() * 1e9) : 0;
   efcStgStart(b, k, x, z, part === 'legs', now, { tip, spz });
-  b.yawV = (b.yawV || 0) + (Math.random() < 0.5 ? -1 : 1) * EFC_STG.yawKick * Math.min(1, k); // the aim is knocked off
+  if (!tip && typeof efcWardenProneHit === 'function') efcWardenProneHit(b, now); // S1: may drop prone and fire back (40e-efc-warden-prone.js)
+  b.yawV = (b.yawV || 0) + (Math.random() < 0.5 ? -1 : 1) * EFC_STG.yawKick * Math.min(1, k) * (over && !tip ? 1.6 : 1); // the aim is knocked off (more when he kept his feet)
   if (b.model && b.model.hitKick) b.model.hitKick *= EFC_STG.flinchKeep; // the engine's fixed flinch keeps a little, so the hit reads at once
   const id = MATCH.online && typeof netIdOf === 'function' ? netIdOf(b) : '';
   if (id && efcIsHost()) netBroadcast({ t: 'efc', k: 'stg', d: { i: id, k: +k.toFixed(3), x: +b.efcStg.x.toFixed(3), z: +b.efcStg.z.toFixed(3), l: part === 'legs' ? 1 : 0, t: tip ? 1 : 0, s: spz } }, true);
@@ -90,6 +94,7 @@ function efcStgU(s, now) { return s ? (now - s.t0) / s.dur : -1; }
 
 /* WARDEN seam, updateBot, after the controller input is set (host or solo): stumble steps and the balance lock */
 function efcStaggerDrive(b, I, now) {
+  if (typeof efcWardenProneDrive === 'function' && efcWardenProneDrive(b, I, now, 1 / 30)) return; // S1: prone, firing from the ground (40e-efc-warden-prone.js)
   const T = b.efcTip;
   if (T && efcStgOn(b)) { // tipped over: no will of his own until he is up; crouched while getting up
     I.mx = 0; I.mz = 0; I.fire = false; I.firePressed = false; I.ads = false; I.sprint = false; I.jump = false;

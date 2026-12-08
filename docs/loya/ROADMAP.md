@@ -42,20 +42,23 @@ already solved. So:
 | F6 | 8 Dec | Simoun as a coastal Mediterranean map | Lowest priority, raid lane after the raid P0s |
 | F7 | 8 Dec | Invisible wall at a starting container | Open: raid lane asked Vincent which map |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
+| F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
+| F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | Workbench lane |
+| F11 | 8 Dec | **Stretch, only if time at the end:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | Workbench lane, after every P0 |
 
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S1 | Shot Wardens fall prone and keep firing back | raid | M |
-| S2 | Player prone (Vincent: high priority); core adds the engine hook the raid lane asks for | raid + core | M |
+| S2 | Player prone (Vincent: high priority): hold C 0.4 s, tap C or Space to crouch, sprint to stand | raid + core | **done** (`10-efc-raid-prone.js` + core hooks) |
 | S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
 | S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
-| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | M |
+| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | banner done; song waits for Vincent to drop the 6 Dec Groma Yantis takes |
 | S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen, with the OpenGame support line) |
-| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | M |
+| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`) |
 
 Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.

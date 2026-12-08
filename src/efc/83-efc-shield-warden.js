@@ -7,7 +7,7 @@
    (on change and every second) and the bash to its victim as 'shb'. Barks: shield_charge, shield_windup, shield_break (voice group h). */
 const EFC_SHW = {
   per: 7, max: 3, minWardens: 5,            // one Shield Warden per 7 Wardens, at most 3, none in a raid of fewer than 5
-  hp: 260, armour: 0.7,                     // shield health (bullet damage); share of damage his body takes (heavy vest)
+  hp: 340, armour: 0.5,                     // shield health (bullet damage); share of damage his body takes (heavy vest)
   w: 0.78, y0: 0.3, y1: 1.86, fwd: 0.5, side: -0.27, // owner 6 Dec: 30 % bigger (was 0.6 x 1.2 m)
   crouchK: 0.72, // the plate, body frame (m)
   advanceR: 32, chargeR: 9, chargeMax: 2.8, windupR: 2.3, windup: 0.6, bash: 0.18, recover: 1.1, cooldown: 5,
