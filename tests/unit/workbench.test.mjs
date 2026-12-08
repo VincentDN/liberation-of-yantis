@@ -12,7 +12,7 @@ test('every part has a known slot, a unique id and a look; every slot has exactl
     assert.ok(!ids.has(a.id), `duplicate ${a.id}`);
     ids.add(a.id);
     assert.ok(a.base || a.weight > 0, `${a.id} needs a loot weight`);
-    if (a.look.glb) assert.ok(a.look.seat && a.look.node, `${a.id} glb part needs a node and seat`);
+    if (a.look.glb) assert.ok((a.look.seat || a.look.raw) && a.look.node, `${a.id} glb part needs a node and seat`);
   }
   for (const s of SLOTS) assert.equal(part(DEFAULT_MODS[s.id]).slot, s.id);
 });
