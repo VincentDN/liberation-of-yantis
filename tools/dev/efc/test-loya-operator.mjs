@@ -66,6 +66,12 @@ try {
   // Ready up: loya:ready with the op and the look (the raid lane's loya:start takes it from there)
   const ready = await page.evaluate(() => new Promise((r) => { efcProvide('loya:start', (p) => r({ op: p.op.id, skin: p.skin, hat: p.look.hat })); document.querySelector('#efcLoActs [data-lo="ready"]').click(); }));
   assert.deepEqual(ready, { op: 'op-1', skin: 'loya~0112', hat: 'boonie' });
+  // a quick raid (title Operator entry, Quick raid's Go): Quick raid title, Back to the main menu
+  await page.evaluate(() => efcEmit('loya:op', { id: 'quick-1', op: 'raid', map: 'claudov', quick: true, rebel: { id: 'r1', name: 'Rebel', level: 1 } }));
+  assert.equal(await page.locator('#efcLoCard h2').textContent(), 'Quick raid');
+  assert.equal(await page.locator('#efcLoActs [data-lo="island"] b').textContent(), 'Back');
+  await page.click('#efcLoActs [data-lo="island"]');
+  assert.equal(await page.evaluate(() => UI.screen), 'main');
   assert.deepEqual(errors, []);
   console.log('loya operator: ok');
 } finally { await browser.close(); }
