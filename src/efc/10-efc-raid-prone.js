@@ -65,3 +65,27 @@ function efcProneCam(dt) {
 efcProvide('prone:state', () => ({ on: efcProneOn(PL.ent), k: efcProneK(), cam: EFC_PRONE.cam || 0 }));
 efcOn('raid:begin', () => { if (typeof PL !== 'undefined') { PL.ent.efcProne = null; PL.ent.efcProneUp = -9; } EFC_PRONE.cam = 0; EFC_PRONE.cHeld = 0; });
 efcOn('died', (v) => { if (typeof PL !== 'undefined' && v === PL.ent) v.efcProne = null; });
+
+/* ---------- The prone body (every soldier: the player seen by others, and prone Wardens, S1). After poseSoldier and the downed pose
+   (animSoldier and the player's own body): hips and legs lie flat behind, as the downed pose lays them; the chest goes down with them,
+   and head, shoulders and arms keep their aimed shape, carried down with the chest (up on the elbows), the weapon with them. ---------- */
+const EFC_PRONE_LOW = [J_PEL, J_CHE, J_HIL, J_KNL, J_FTL, J_HIR, J_KNR, J_FTR], EFC_PRONE_UP = [J_HEAD, J_SHL, J_ELL, J_HAL, J_SHR, J_ELR, J_HAR];
+const _efcPrC = new V3();
+function efcPronePose(e, dt) {
+  const S = e.model; if (!S) return;
+  const on = !!(e.efcProne && e.alive && !e.efcDowned);
+  S.efcPr = damp(S.efcPr || 0, on ? 1 : 0, on ? 7 : 5, dt || 0);
+  if (!on && S.efcPr < 0.002) { S.efcPr = 0; return; }
+  const k = S.efcPr, a = k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), J = S.J;
+  const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), px = e.pos.x, pz = e.pos.z, py0 = e.pos.y + 0.95, py1 = e.pos.y + lerp(0.95, 0.18, k);
+  _efcPrC.copy(J[J_CHE]);
+  for (const i of EFC_PRONE_LOW) {
+    const Q = J[i], rx = Q.x - px, rz = Q.z - pz, u = Q.y - py0, fo = rx * fx + rz * fz, sx = rx - fx * fo, sz = rz - fz * fo;
+    const u2 = u * ca - fo * sa, f2 = fo * ca + u * sa; // tipped forward as the downed pose does: chest ahead of the hips, legs behind
+    Q.set(px + sx + fx * f2, Math.max(e.pos.y + 0.06, py1 + u2 + (i === J_CHE ? 0.14 * k : 0)), pz + sz + fz * f2);
+  }
+  // the chest lies ahead of the hips, a little raised; the upper body follows it as it was posed
+  const dx = J[J_CHE].x - _efcPrC.x, dy = J[J_CHE].y - _efcPrC.y, dz = J[J_CHE].z - _efcPrC.z;
+  for (const i of EFC_PRONE_UP) { const Q = J[i]; Q.set(Q.x + dx, Math.max(e.pos.y + 0.08, Q.y + dy), Q.z + dz); }
+  if (S.gun) { S.gun.position.x += dx; S.gun.position.y += dy; S.gun.position.z += dz; S.gun.visible = true; }
+}
