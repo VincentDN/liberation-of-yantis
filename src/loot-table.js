@@ -1,4 +1,5 @@
 // Loot as data: what crates, bodies and dropped guns hold, rolled from a seeded random source so a raid is repeatable.
+import { rollPartLoot, part as partDef } from './attachments.js';
 
 /**
  * Item shapes handed to the campaign (stashAdd) and the `loot:take` event:
@@ -12,20 +13,14 @@ export const NAMES = {
   ak47: 'AK-47', pm: 'PM pistol', ammo_762: '7.62 rounds', ammo_9: '9 mm rounds', bandage: 'Bandage', medkit: 'Field kit', supplies: 'Supplies',
 };
 
-/** AK-47 parts that can drop, by slot. The workbench lane owns the real list (data/attachments.json); `setPartPool` replaces this. */
-let PARTS = {
-  muzzle: ['muzzle-pbs', 'muzzle-brake'], optic: ['optic-collimator', 'optic-pso'], handguard: ['handguard-rail'],
-  grip: ['grip-vertical', 'grip-afg'], stock: ['stock-folding'], mag: ['mag-45', 'mag-drum'],
-};
-export function setPartPool(pool) { PARTS = pool; }
 
-export const itemName = (it) => (it.kind === 'part' ? `${it.slot}: ${it.id}` : NAMES[it.id] || it.id) + (it.n > 1 ? ` x${it.n}` : '');
+export const itemName = (it) => (it.kind === 'part' ? partDef(it.id)?.name || it.id : NAMES[it.id] || it.id) + (it.n > 1 ? ` x${it.n}` : '');
 
-const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 const ammo = (id, rng, lo, hi) => ({ id, kind: 'ammo', n: lo + Math.floor(rng() * (hi - lo + 1)) });
+/** An AK-47 attachment, weighted by rarity from the workbench lane's list (src/attachments-data.js). */
 function part(rng) {
-  const slot = pick(rng, Object.keys(PARTS));
-  return { id: pick(rng, PARTS[slot]), kind: 'part', slot };
+  const [id] = rollPartLoot(rng, 1);
+  return { id, kind: 'part', slot: partDef(id).slot };
 }
 
 /** What each container kind can hold: [chance, make] pairs, each rolled once. */
