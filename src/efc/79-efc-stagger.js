@@ -72,10 +72,11 @@ function efcStaggerHit(b, dmg, dir) {
   const part = b.model && b.model.hitHead ? 'head' : b.lastForce && b.lastForce.part === 'legs' ? 'legs' : 'body';
   const k = efcStgSeverity(dmg, part), x = dir ? dir.x : 0, z = dir ? dir.z : 0, now = MATCH.time, S = EFC_STG;
   const left = b.efcStg && now < b.efcStg.t0 + b.efcStg.dur ? b.efcStg.k * (1 - (now - b.efcStg.t0) / b.efcStg.dur) : 0;
-  const sh = !!b.efcShwMade, over = !b.efcTip && Math.min(S.max, k + left) >= (sh ? S.shieldTipK : S.tipK);
+  const sh = !!b.efcShwMade, over = !b.efcTip && !b.efcProne && Math.min(S.max, k + left) >= (sh ? S.shieldTipK : S.tipK);
   const tip = over && Math.random() < (sh ? S.shieldTipChance : S.tipChance);
   const spz = part !== 'head' && b.health < S.spzHealth && (tip || Math.random() < S.spzChance) ? 1 + Math.floor(Math.random() * 1e9) : 0;
   efcStgStart(b, k, x, z, part === 'legs', now, { tip, spz });
+  if (!tip && typeof efcWardenProneHit === 'function') efcWardenProneHit(b, now); // S1: may drop prone and fire back (40e-efc-warden-prone.js)
   b.yawV = (b.yawV || 0) + (Math.random() < 0.5 ? -1 : 1) * EFC_STG.yawKick * Math.min(1, k) * (over && !tip ? 1.6 : 1); // the aim is knocked off (more when he kept his feet)
   if (b.model && b.model.hitKick) b.model.hitKick *= EFC_STG.flinchKeep; // the engine's fixed flinch keeps a little, so the hit reads at once
   const id = MATCH.online && typeof netIdOf === 'function' ? netIdOf(b) : '';
@@ -93,6 +94,7 @@ function efcStgU(s, now) { return s ? (now - s.t0) / s.dur : -1; }
 
 /* WARDEN seam, updateBot, after the controller input is set (host or solo): stumble steps and the balance lock */
 function efcStaggerDrive(b, I, now) {
+  if (typeof efcWardenProneDrive === 'function' && efcWardenProneDrive(b, I, now, 1 / 30)) return; // S1: prone, firing from the ground (40e-efc-warden-prone.js)
   const T = b.efcTip;
   if (T && efcStgOn(b)) { // tipped over: no will of his own until he is up; crouched while getting up
     I.mx = 0; I.mz = 0; I.fire = false; I.firePressed = false; I.ads = false; I.sprint = false; I.jump = false;
