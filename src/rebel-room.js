@@ -30,8 +30,6 @@ export function buildRoom() {
   scene.add(box(14, 0.1, 14, dark, 0, -0.05, 2));
   scene.add(box(14, 5, 0.3, concrete, 0, 2.5, 2.6));
   scene.add(box(0.3, 5, 8, concrete, -3.4, 2.5, 0.5), box(0.3, 5, 8, concrete, 3.4, 2.5, 0.5));
-  // painted resistance stripe on the back wall
-  scene.add(box(5.2, 0.32, 0.02, mat(0x7a2219, 0.95), 0.4, 2.05, 2.44));
   for (let i = 0; i < 4; i++) scene.add(locker(-2.6 + i * 0.64, 2.15, 0, green));
   for (let i = 0; i < 3; i++) scene.add(locker(1.55 + i * 0.64, 2.15, 0, green));
   // crates and an ammo can stack to the right, a rack bar on the left

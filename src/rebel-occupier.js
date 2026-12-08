@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/SkeletonUtils.js';
 import { loadGlb, dress, loadPoses, poseTargets } from './rebel.js';
 import { buildAk47 } from './model-ak47.js';
+import { buildPm } from './model-pm.js';
 
 const D2R = Math.PI / 180;
 const X = new THREE.Vector3(1, 0, 0);
@@ -66,9 +67,10 @@ export function occupierBody(kind = 'rifleman') {
   const g0 = data.poses.ready.gun, g1 = data.poses.aim.gun;
   const gq0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...g0.rot.map((d) => d * D2R))), gq1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...g1.rot.map((d) => d * D2R)));
   let gun;
-  if (ak) {
-    gun = ak.clone(true);
-    const fit = data.gunModels.ak47;
+  const pistol = kind === 'officer';
+  if (pistol || ak) {
+    gun = pistol ? buildPm() : ak.clone(true); // officers carry the PM they drop
+    const fit = data.gunModels[pistol ? 'pm' : 'ak47'];
     gun.position.set(...fit.pos);
     gun.rotation.set(...fit.rot.map((d) => d * D2R));
     gun.scale.setScalar(fit.scale);
