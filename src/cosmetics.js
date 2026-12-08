@@ -13,6 +13,8 @@ export const getCatalogue = () => catalogue;
 /** The item record for a slot and id, or the slot's first item when the id is unknown. */
 export function item(slot, id, cat = catalogue) {
   const list = cat[slot];
+  if (typeof id === 'number') return list.filter((i) => i.id !== 'none')[id] || list[0]; // campaign starting looks are indices
+  if (id === null && list[0].id === 'none') return list[0];
   return list.find((i) => i.id === id) || list[0];
 }
 
@@ -20,7 +22,10 @@ export function item(slot, id, cat = catalogue) {
 export function looksFor(rebel, cat = catalogue) {
   const base = cat.defaults[rebel?.id] || {};
   const out = {};
-  for (const slot of cat.slots) out[slot] = item(slot, rebel?.looks?.[slot] ?? base[slot], cat).id;
+  for (const slot of cat.slots) {
+    const v = rebel?.looks?.[slot];
+    out[slot] = item(slot, v === undefined ? base[slot] : v, cat).id;
+  }
   return out;
 }
 

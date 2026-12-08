@@ -58,9 +58,8 @@ function render() {
       button('Edit rebel', () => { S.drawer = 'rebel'; render(); }, 'op-act op-act-rebel'));
   const left = el('aside', { className: 'op-left' },
     el('section', { className: 'op-card' },
-      el('p', { className: 'op-kicker', textContent: `Operation · turn ${c.turn}` }),
       el('h2', { textContent: reg.name }),
-      el('p', { textContent: `${OPS[S.data.level] || 'Strike the Occupier'} · infil on foot` }),
+      el('p', { textContent: `${OPS[S.data.level] || 'Strike the Occupier'}, infil on foot. Turn ${c.turn}.` }),
       el('p', { className: 'op-hint', textContent: 'One rebel, one life. What they carry out goes to the stash.' })),
     el('div', { className: 'op-rebels', role: 'group', ariaLabel: 'Choose the rebel' }, c.rebels.map(tab)),
     actions);
@@ -70,9 +69,18 @@ function render() {
     el('p', { className: 'op-looks', textContent: describe(looksFor(r)) }),
     canDeploy(r) ? null : el('p', { className: 'op-warn', textContent: `${r.name} is wounded and cannot deploy.` }));
   const cancel = button('Esc  Cancel deployment', () => cancelOut(), 'op-cancel');
-  const root = el('div', { className: 'op' }, left, centre, kitPanel(r), cancel);
+  const root = el('div', { className: 'op' }, el('div', { className: 'op-veil', ariaHidden: 'true' }), left, centre, kitPanel(r), cancel);
+  root.querySelectorAll('.op-left button, .op-cancel').forEach(line);
   S.ui.replaceChildren(root);
   (S.drawer ? root.querySelector('.op-drawer button') : ready.disabled ? root.querySelector('.op-act') : ready)?.focus();
+}
+
+/** Menu-line buttons in the shared minimal style: the label in <b>, a green orb shows on hover or focus (CSS). */
+function line(b) {
+  if (b.querySelector('b') || b.classList.contains('op-swatch')) return;
+  const label = el('b', {}, ...b.childNodes);
+  b.replaceChildren(label);
+  b.classList.add('op-line');
 }
 
 function deploy() {

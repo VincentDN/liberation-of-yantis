@@ -98,7 +98,7 @@ const rebel = bake(raw.rebel, rebelRegion, { pants: 'pants', shirt: 'shirt' });
 const occRegion = (sec, bones) => (sec === 'bottes' && bones.filter((b) => HEAD.has(b) || b === 2).length >= 2 ? 'skin' : 'gear');
 const occ = bake(raw.occ, occRegion, {});
 console.log('rebel', rebel.n, 'verts', rebel.tris, 'tris', writeGlb(new URL('rebel.glb', here), rebel, raw.rest, 'rebel'), 'bytes');
-console.log('occupier', occ.n, 'verts', occ.tris, 'tris', writeGlb(new URL('occupier.glb', here), occ, raw.rest, 'occupier'), 'bytes');
+console.log('occupier', occ.n, 'verts', occ.tris, 'tris', writeGlb(new URL('rebel-occupier.glb', here), occ, raw.rest, 'occupier'), 'bytes');
 
 // Poses: local rotations (degrees, XYZ order) per bone, parent-relative, plus the gun on the right hand.
 const deg = (q) => { const e = new THREE.Euler().setFromQuaternion(q, 'XYZ'); return [e.x, e.y, e.z].map((r) => +THREE.MathUtils.radToDeg(r).toFixed(2)); };

@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { useCatalogue, looksFor, cycle, setSlot, sleeveColour, describe } from '../../src/cosmetics.js';
-import { kitOf, equip, options, stashCounts, canDeploy, POCKETS } from '../../src/loadout.js';
+import { kitOf, equip, options, canDeploy } from '../../src/loadout.js';
 import { poseTargets, idleClip } from '../../src/rebel.js';
-import { newCampaign } from '../../src/campaign.js';
+import { newCampaign, stashCount } from '../../src/campaign.js';
 
 const cat = useCatalogue(JSON.parse(readFileSync(new URL('../../data/cosmetics.json', import.meta.url))));
 const poses = JSON.parse(readFileSync(new URL('../../data/poses.json', import.meta.url)));
@@ -40,31 +40,35 @@ test('cycling wraps both ways; setSlot ignores unknown ids; sleeves follow the s
   assert.ok(!describe({ ...l, hat: 'none' }).includes('Bare head'));
 });
 
-test('loadout: kit slots, stash options and swaps keep items conserved', () => {
+test('loadout on the campaign stash: kit slots, options and swaps keep items conserved', () => {
   const c = newCampaign(1);
-  c.stash = { ak: 1, ammo: 60, bandage: 3 };
-  const r1 = c.rebels[0];
-  assert.equal(kitOf(r1).pockets.length, POCKETS);
-  assert.deepEqual(options(c, 'primary'), ['ak47']);
-  equip(c, r1.id, 'primary', 'ak47');
-  assert.equal(r1.kit.primary.id, 'ak47');
-  assert.equal(stashCounts(c.stash).ak47 || 0, 0);
-  assert.equal(stashCounts(c.stash).mosin, 1, 'the Mosin went back to the stash');
-  equip(c, r1.id, 'pocket', 'bandage', 0);
-  assert.equal(kitOf(r1).pockets[0], 'bandage');
-  assert.equal(stashCounts(c.stash).bandage, 2);
-  assert.throws(() => equip(c, r1.id, 'sidearm', 'ak47'), /does not fit/);
-  assert.throws(() => equip(c, r1.id, 'primary', 'ak47'), /stash holds no/);
-  equip(c, r1.id, 'primary', null);
-  assert.equal(r1.kit.primary, null);
+  const mira = c.rebels[0], teo = c.rebels[1];
+  assert.equal(kitOf(mira).pockets.length, 4);
+  assert.equal(mira.kit.primary.id, 'ak47');
+  assert.ok(equip(c, mira.id, 'primary', null), 'unequip');
+  assert.equal(mira.kit.primary, null);
+  assert.equal(stashCount(c, 'ak47'), 1);
+  const ak = options(c, 'primary')[0];
+  assert.equal(ak.id, 'ak47');
+  assert.ok(equip(c, teo.id, 'primary', ak));
+  assert.equal(teo.kit.primary.id, 'ak47');
+  assert.equal(stashCount(c, 'ak47'), 0);
+  assert.equal(equip(c, teo.id, 'sidearm', options(c, 'pocket')[0]), false, 'a bandage is not a sidearm');
+  const before = stashCount(c, 'ammo_762');
+  const ammo = options(c, 'pocket').find((s) => s.id === 'ammo_762');
+  assert.ok(equip(c, teo.id, 'pocket', ammo));
+  assert.equal(stashCount(c, 'ammo_762'), before - 30, 'one pocket takes 30 rounds');
+  assert.ok(equip(c, teo.id, 'pocket', null));
+  assert.equal(stashCount(c, 'ammo_762'), before);
+  assert.ok(!options(c, 'pocket').some((s) => s.id === 'supplies'), 'supplies stay in the camp');
 });
 
-test('loadout also works with a list stash (weapon instances keep their mods)', () => {
+test('campaign looks given as indices map onto the catalogue; wounded rebels cannot deploy', () => {
   const c = newCampaign(1);
-  c.stash = [{ id: 'ak47', mods: { muzzle: 'brake' } }, 'bandage'];
-  equip(c, 'r3', 'primary', 'ak47');
-  assert.deepEqual(c.rebels[2].kit.primary.mods, { muzzle: 'brake' });
-  assert.equal(c.stash.length, 1);
+  const ilka = looksFor(c.rebels[2]);
+  assert.equal(ilka.bandana, cat.bandana.filter((i) => i.id !== 'none')[2].id);
+  assert.equal(ilka.hat, cat.hat.filter((i) => i.id !== 'none')[0].id);
+  assert.equal(looksFor(c.rebels[0]).hat, 'none');
   assert.equal(canDeploy({ wounded: 2 }), false);
   assert.equal(canDeploy(c.rebels[0]), true);
 });
