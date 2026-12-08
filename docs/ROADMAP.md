@@ -33,6 +33,9 @@ The jam rules (https://opengame.io/rules, read 8 Dec 2026) say:
   right to use them.
 - OpenGame "may request development history, source code, or other evidence that a game was created during the Jam."
 
+**Update 8 Dec (Vincent):** reusing Claudov, Riposte and Partisan code and assets is allowed in this repo; the rule-risk is his call
+and the question to OpenGame stays open. Parallel lanes: `docs/LANES.md`.
+
 So the plan below (route A, recommended) builds LoYa **new, in the new repo, from 9 December**, and reuses our **ideas, mechanics
 and assets**, not the two games' code or maps. Route B (section 7) is the original idea, Claudov inside Partisan, published on
 OpenGame **outside** the jam (allowed: "You can publish it on OpenGame, but it can't enter the jam").

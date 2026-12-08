@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node --test tests/unit/*.test.mjs && node tools/check-paths.mjs",
+    "test": "node --import ./tests/unit/setup.mjs --test tests/unit/*.test.mjs && node tools/check-paths.mjs",
     "test:e2e": "node tests/e2e/smoke.mjs"
   },
   "license": "UNLICENSED"

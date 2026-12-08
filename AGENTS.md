@@ -5,8 +5,8 @@ Fri 18 Dec 18:00 Brussels. The plan is [docs/ROADMAP.md](docs/ROADMAP.md); daily
 
 ## Hard rules
 
-- **Jam eligibility.** Everything here is made during the jam. Do not copy code, levels or maps from Escape From Claudov, Riposte or
-  Partisan. Ideas and mechanics are fine; so are our own assets and cleared third-party assets, each listed in `CREDITS.md`.
+- **Credits.** Every asset or code taken from elsewhere (Riposte MIT, CC BY models, our Claudov and Partisan work) gets a line in
+  `CREDITS.md`, with the licence notice where the licence asks for one.
 - **Upload rules.** `index.html` at the root; relative URLs only, no `../` and no absolute paths; no symlinks; no CDN.
   `node tools/check-paths.mjs` enforces it.
 - **Must work** at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, mouse and keyboard, desktop browser, no login.
