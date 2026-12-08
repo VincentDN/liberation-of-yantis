@@ -97,7 +97,7 @@ export async function createFps(opts) {
       await vm.applyAk(weapon.mods, def);
     },
     update(dt) {
-      const live = input.locked || opts.test;
+      const live = (input.locked || opts.test) && !this.frozen;
       if (input.locked !== wasLocked) { hud.setHelp(!input.locked); wasLocked = input.locked; }
       const look = live ? input.look() : (input.look(), [0, 0]);
       const g = guns[slot];
