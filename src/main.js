@@ -13,8 +13,9 @@ import * as raid from './scene-raid.js';
 import * as debrief from './scene-debrief.js';
 import * as end from './scene-end.js';
 import * as range from './scene-range.js';
+import * as operator from './scene-operator.js';
 
-const SCREENS = { title, overworld, raid, debrief, end, range };
+const SCREENS = { title, overworld, raid, debrief, end, range, operator };
 const canvas = document.getElementById('view');
 const ui = document.getElementById('ui');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });

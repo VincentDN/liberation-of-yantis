@@ -1,29 +1,43 @@
-/* Screen chrome for Liberation of Yantis: full-window canvas with a quiet text overlay; scales from 1024x640 to 3440x1440. */
-:root { --ink: #e8e2d0; --dim: #a59f8c; --red: #c8402e; --bg: rgba(12, 14, 12, 0.78); font-size: clamp(14px, 1.1vw, 22px); }
+/* Shared UI theme (owner rule, 8 Dec): the Claudov main-menu look, minimal story-game style. Inter, uppercase lines in grey that turn
+   white with a small green orb on hover or focus. No eyebrow text, no coloured stripes on container edges, no bars, no gradient fills. Font faces live in index.html (URLs relative to the page). */
+:root {
+  --paper: #f2eee3; --ink: #f2eee3; --dim: #b4ae9c; --mute: #8c8675; --line: rgba(242, 238, 227, 0.5);
+  --bg: rgba(6, 7, 7, 0.62); --red: #c8402e; --orb: #78e07e;
+  --display: "Inter", system-ui, "Segoe UI", sans-serif; --condensed: "Barlow Condensed", "Inter", system-ui, sans-serif;
+  font-size: clamp(14px, 1.05vw, 21px);
+}
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0e0c; color: var(--ink); font-family: system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050606; color: var(--paper); font-family: var(--display); }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#ui { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 2rem; }
+#ui { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 2rem 2rem 2rem clamp(40px, 6vw, 116px); }
 #ui > * { pointer-events: auto; }
-.panel { background: var(--bg); padding: 1rem 1.25rem; max-width: 34rem; border-left: 3px solid var(--red); }
-h1 { font-size: 3rem; letter-spacing: 0.08em; margin: 0 0 0.5rem; text-transform: uppercase; }
-h2 { font-size: 1.3rem; margin: 0 0 0.5rem; text-transform: uppercase; letter-spacing: 0.06em; }
-p { margin: 0.3rem 0; color: var(--dim); line-height: 1.4; }
-button { font: inherit; color: var(--ink); background: #2a2d26; border: 1px solid #555; padding: 0.45rem 0.9rem; margin: 0.25rem 0.4rem 0.25rem 0; cursor: pointer; }
-button:hover { background: #3b3f35; }
-button:focus-visible { outline: 3px solid #f1c75b; outline-offset: 2px; }
-button.go { background: var(--red); border-color: var(--red); }
+.panel { background: var(--bg); padding: 1.1rem 1.4rem; max-width: 34rem; border: 0; border-radius: 2px; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
+h1 { font: 700 clamp(2rem, 5vh, 3.4rem)/1.05 var(--display); letter-spacing: 0.08em; margin: 0 0 0.7rem; text-transform: uppercase; color: var(--paper); }
+h2 { font: 600 1.15rem/1.2 var(--display); margin: 0 0 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper); }
+p { margin: 0.3rem 0; color: var(--dim); line-height: 1.45; }
+/* Buttons are menu lines: grey capitals, white when hovered or focused, with the green orb at their left. */
+button { position: relative; font: 600 clamp(15px, 1.9vh, 21px)/1.2 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--line);
+  background: none; border: 0; padding: 0.45rem 1rem 0.45rem 1.4rem; margin: 0.1rem 0.4rem 0.1rem 0; cursor: pointer; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); transition: color 0.2s ease; }
+button::after { content: ""; position: absolute; left: 0.2rem; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #e8ffe4 0%, #78e07e 38%, #2f9b41 100%); box-shadow: 0 0 6px 1px rgba(110, 220, 120, 0.7), 0 0 16px 4px rgba(80, 200, 100, 0.25);
+  opacity: 0; transform: scale(0.3); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+button:hover, button:focus-visible { color: var(--paper); outline: none; }
+button:hover::after, button:focus-visible::after { opacity: 1; transform: none; }
+button.go { color: var(--paper); }
+button:disabled { color: rgba(242, 238, 227, 0.22); cursor: default; }
+button:disabled::after { display: none; }
 ul { list-style: none; padding: 0; margin: 0.4rem 0; }
 .row { display: flex; gap: 1rem; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .hud { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem; }
 .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
 .hud-ammo, .hud-body { background: var(--bg); padding: 0.4rem 0.7rem; }
-.hud-body.bleed { border-left: 3px solid var(--red); }
+.hud-body.bleed { color: #ff8a78; }
 .hud-help { color: var(--dim); font-size: 0.8rem; text-align: center; text-shadow: 0 1px 2px #000; }
 .hud-prompt { align-self: center; margin-top: 55vh; text-shadow: 0 1px 3px #000; }
 .hud-hit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 1.6rem; color: #fff; opacity: 0; text-shadow: 0 0 3px #000; }
 .hud-hit.kill { color: var(--red); }
-.settings-button { position: fixed; right: 1rem; top: 1rem; z-index: 5; opacity: 0.75; }
-.settings-panel { position: fixed; right: 1rem; top: 3.6rem; z-index: 5; max-height: 80vh; overflow: auto; }
-body[data-screen='range'] .settings-button, body[data-screen='raid'] .settings-button { display: none; }
+.settings-button { position: fixed; right: 1rem; bottom: 0.6rem; z-index: 5; opacity: 0.75; font-size: 0.8rem; }
+.settings-panel { position: fixed; right: 1rem; bottom: 3rem; z-index: 5; max-height: 80vh; overflow: auto; }
+body[data-screen='range'] .settings-button, body[data-screen='raid'] .settings-button, body[data-screen='operator'] .settings-button { display: none; }
+.hud-slowmo { position: fixed; left: 50%; bottom: 3.2rem; transform: translateX(-50%); font: 600 0.8rem/1 var(--display); letter-spacing: 0.12em; color: var(--dim); text-shadow: 0 1px 8px #000; pointer-events: none; }

@@ -12,6 +12,8 @@ Fri 18 Dec 18:00 Brussels. The plan is [docs/ROADMAP.md](docs/ROADMAP.md); daily
 - **Must work** at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, mouse and keyboard, desktop browser, no login.
 - **Budgets.** Something renders within 30 s (aim < 10 s), < 50 MB before first frame, >= 45 fps at 1080p, < 1.2 GB memory.
 - **Audio stays muted** on Vincent's PC: checks run headless with `--mute-audio`. Long test runs go to GitHub checks.
+- **UI look:** the shared theme in `src/style.css` (Claudov main-menu fonts and style). Never eyebrow text; never coloured stripes on
+  container edges. See docs/LANES.md rule 7.
 - Keep modules small (< 300 lines), one-line purpose comment at the top of each file, plain ES modules, no bundler.
 
 ## Commands
