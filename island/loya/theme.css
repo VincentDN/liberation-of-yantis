@@ -132,3 +132,12 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .loya-bar a:hover::before, .loya-bar a:focus-visible::before { opacity: 1; }
 .loya-bar .loya-title { color: rgba(242, 238, 227, 0.38); }
 .loya-bar .spacer { flex: 1; }
+
+/* S7: the liberation banner, centred high over the map, Barlow Condensed, no box. */
+.loya-victory { position: fixed; left: 50%; top: 16vh; transform: translateX(-50%); z-index: 30; text-align: center; pointer-events: none;
+  padding: 18px 60px; background: radial-gradient(ellipse at center, rgba(3, 4, 4, 0.7), rgba(3, 4, 4, 0) 70%); transition: opacity 1.4s ease; }
+.loya-victory h2 { margin: 0; font: 600 clamp(34px, 6vh, 72px)/1.05 var(--cond, 'Barlow Condensed'), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #f2eee3;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8); }
+.loya-victory p { margin: 10px 0 0; font: 400 clamp(14px, 1.8vh, 20px)/1.3 var(--font, 'Inter'), sans-serif; color: rgba(242, 238, 227, 0.75); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
+.loya-victory.out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .loya-victory { transition: none; } }

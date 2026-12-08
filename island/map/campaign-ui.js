@@ -27,6 +27,7 @@ import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch} from 'pp/loya/bridge.js';
 import {perkSection} from 'pp/loya/perks.js';
+import {freedSet, celebrate} from 'pp/loya/victory.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
@@ -72,7 +73,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
 
   // ---------- what happened while we were away ----------
   const wasAt = {...campaign.world.party};
+  const freedBefore = freedSet(campaign); // LoYa (S7)
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
+  celebrate(campaign, freedBefore, names); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
     Object.assign(travel.party, {x: campaign.world.party.x, z: campaign.world.party.z, route: null});
