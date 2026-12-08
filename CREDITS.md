@@ -67,3 +67,7 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Parts were cut out
 - `assets/models/attachments/grip-hand-stop.glb`: "Low-Poly AK grips" by notcplkerry, https://sketchfab.com/3d-models/044c2b403fc341738b5af9f3b90fefc9
 - `assets/models/attachments/mag-drum.glb`: "Low poly Ak74 + drum mag + gl" by aayushsahaywork, https://sketchfab.com/3d-models/8ae00f51dc1649b8b5b592d153f3a3f4
 - Mount offsets and part scales follow our own Partisan Project workbench (`workbench/attachments.js`, VincentDN/partisan-project).
+
+## Raid lane
+
+- Occupier bark line ids, English captions and the 0.6 s bark lead follow Escape From Claudov's C16 bark table (our own work, `src/efc/45b-efc-barks.js` on `beta`), ported to `src/ai-barks.js`. Levels, AI, loot and extraction code are new for LoYa.
