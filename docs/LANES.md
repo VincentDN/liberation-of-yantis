@@ -16,7 +16,11 @@ code becomes modules (no globals, `import`/`export`).
    message the core thread with the commit. The core thread merges lane branches into `main`. Never push to `main` yourself.
 5. Audio stays muted on Vincent's PC. Screenshots for Vincent: also save to `outbound/wip-images/YYYY-MM-DD_HHMMSS.png` and commit.
 6. Shared append-only files: `CREDITS.md` (add your lines under your lane's heading), `docs/STATUS.md` (one line per day).
-7. Modules < 300 lines, one-line purpose comment at the top, `feat|fix|docs|test(LOYA-<lane>): subject` with what you verified.
+7. **UI look (Vincent, 8 Dec):** use the shared theme in `src/style.css` (Claudov main-menu look: Inter, uppercase grey lines that
+   turn white with the green orb on hover/focus, dark translucent panels). **Never eyebrow text** (no small overline label above a
+   heading), **never a coloured stripe on the left (or any) edge of a container**, no bars or gradient fills on buttons. Use plain
+   `button` elements and `.panel`; lane CSS only lays things out.
+8. Modules < 300 lines, one-line purpose comment at the top, `feat|fix|docs|test(LOYA-<lane>): subject` with what you verified.
 
 ## Ownership
 

@@ -80,3 +80,8 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Parts were cut out
   "bulk" build on top. No Mixamo clips are in these files; poses come from Riposte's procedural pose code.
   Riposte's MIT licence and copyright notice ship beside the models: `assets/models/rebel-riposte-LICENSE.txt`.
 - Militia hats, bandanas, hair, the armoury backdrop and the operator screen: new for LoYa (8 Dec 2026).
+
+## Core: fonts
+
+- Inter 4.1 (https://github.com/rsms/inter) and Barlow Condensed (https://github.com/google/fonts/tree/main/ofl/barlowcondensed), SIL Open Font
+  License 1.1; licence texts in `assets/fonts/*/OFL.txt`. Same files as Escape From Claudov's menu.
