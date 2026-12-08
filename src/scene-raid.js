@@ -67,3 +67,4 @@ export function frame(dt) {
 }
 
 export const debug = () => ({ fps, run });
+export const debugEnd = (outcome) => end(gameRef, outcome);

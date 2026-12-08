@@ -13,7 +13,7 @@ export const input = {
   /** Returns and clears the mouse movement since the last call. */
   look() { const d = [dx, dy]; dx = dy = 0; return d; },
   endFrame() { pressed.clear(); },
-  lock(el) { el.requestPointerLock?.(); },
+  lock(el) { try { el.requestPointerLock?.()?.catch?.(() => {}); } catch { /* needs a user gesture */ } },
   unlock() { document.exitPointerLock?.(); },
 };
 
