@@ -15,6 +15,9 @@ function efcLoyaTakeOp() {
   if (typeof location === 'undefined' || location.hash !== '#loya-op') return null;
   const op = efcLoyaRead(EFC_LOYA_KEYS.op);
   try { localStorage.removeItem(EFC_LOYA_KEYS.op); } catch (e) { /* storage blocked: the op still runs once */ }
+  if (op && typeof op === 'object' && op.op === 'loadout') { // the island's Loadout entry: the operator screen for that rebel, no raid
+    op.id = op.id || 'loadout-' + Date.now().toString(36); op.loadout = true; return op;
+  }
   return op && typeof op === 'object' && op.id ? op : null;
 }
 
@@ -24,8 +27,18 @@ function efcLoyaRebel(id) {
   return list.find(r => r && r.id === id) || null;
 }
 
+/* The menu song carries into the island (campaign lane, island/loya/music-carry.js plays it on from where it was, then fades it out) */
+function efcLoyaCarryMusic() {
+  try {
+    const L = typeof MUS !== 'undefined' ? MUS.el : null, a = L && !L.dead && L.playing ? L.els[L.cur] : null;
+    if (!a || a.paused || typeof efcMenuTrack !== 'function') return;
+    const id = efcMenuTrack();
+    sessionStorage.setItem('loya-music', JSON.stringify({ id, url: efcMusicUrl(id), at: a.currentTime, t: Date.now(), vol: Settings.music }));
+  } catch (e) { /* no music or no storage: the island starts quiet */ }
+}
 function efcLoyaToIsland(hash) {
   if (typeof location === 'undefined' || EFC.loya.test) return;
+  efcLoyaCarryMusic();
   location.href = 'island.html' + (hash ? '#' + hash : '');
 }
 

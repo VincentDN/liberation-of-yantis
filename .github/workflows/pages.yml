@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 # LoYa (Vincent 8 Dec: publish both): main at the root, beta at /beta/.
 on:
   push:
-    branches: [main, beta]
+    branches: [main] # beta is built and published at /beta/ by every main run; beta-triggered runs failed on the environment rule and cancelled main's
   workflow_dispatch:
 permissions:
   actions: read
@@ -73,6 +73,11 @@ jobs:
         env:
           EFC_BETA_PAGES: '1'
           EFC_PAGES_CHANNEL: unstable
+      - name: Bake the map soldiers' walk for the island (LoYa campaign lane; no-op without the clips)
+        run: |
+          for tree in production staging unstable; do
+            if [[ -f "$tree/tools/dev/island/deploy-motion.sh" ]]; then (cd "$tree" && bash tools/dev/island/deploy-motion.sh); fi
+          done
       - name: Assemble public, beta and unstable paths
         run: |
           mv staging/dist production/dist/beta
