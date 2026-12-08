@@ -1,0 +1,31 @@
+{
+  "note": "Militia cosmetics MVP (P0-1): 3 bandanas, 3 shirts, 3 pants, 2 hats. Colours are sRGB hex. Shapes are built in src/rebel-gear.js.",
+  "slots": ["bandana", "shirt", "pants", "hat"],
+  "bandana": [
+    { "id": "none", "name": "No bandana" },
+    { "id": "face-red", "name": "Red face bandana", "shape": "face", "colour": "#8e2a22", "trim": "#d8c6a0" },
+    { "id": "neck-olive", "name": "Olive neck scarf", "shape": "neck", "colour": "#5d6038", "trim": "#3c3e24" },
+    { "id": "wrap-black", "name": "Black head wrap", "shape": "wrap", "colour": "#1e1f1d", "trim": "#9c9a90" }
+  ],
+  "shirt": [
+    { "id": "work-olive", "name": "Faded olive work shirt", "colour": "#5f6446" },
+    { "id": "denim", "name": "Washed denim shirt", "colour": "#4a5a70" },
+    { "id": "hunting-brown", "name": "Brown hunting jacket", "colour": "#6b4a32" }
+  ],
+  "pants": [
+    { "id": "jeans-black", "name": "Black jeans", "colour": "#26272a" },
+    { "id": "khaki", "name": "Khaki work trousers", "colour": "#8a7b5a" },
+    { "id": "surplus-green", "name": "Surplus green trousers", "colour": "#3f4632" }
+  ],
+  "hat": [
+    { "id": "none", "name": "Bare head" },
+    { "id": "beanie", "name": "Knit beanie", "shape": "beanie", "colour": "#4b5560" },
+    { "id": "boonie", "name": "Boonie hat", "shape": "boonie", "colour": "#6a6648" }
+  ],
+  "defaults": {
+    "r1": { "bandana": "face-red", "shirt": "work-olive", "pants": "jeans-black", "hat": "none" },
+    "r2": { "bandana": "neck-olive", "shirt": "denim", "pants": "khaki", "hat": "beanie" },
+    "r3": { "bandana": "wrap-black", "shirt": "hunting-brown", "pants": "surplus-green", "hat": "none" },
+    "r4": { "bandana": "none", "shirt": "work-olive", "pants": "khaki", "hat": "boonie" }
+  }
+}
