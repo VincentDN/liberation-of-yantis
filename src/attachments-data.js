@@ -45,19 +45,20 @@ export const ATTACHMENTS = [
     look: { glb: D + 'muzzle-hex-suppressor.glb', node: 'full_suppressor_2', scale: 9.64, rot: [0, Math.PI / 2, 0], seat: [4.98, 0.185, 0],
       anchor: ['min', 'c', 'c'] }, tip: 6.71, stats: { suppressed: true, flash: 0.1, recoil: 0.88, ads: 1.12, range: 0.9 } },
 
-  // Optic: sits on the Zenitco B-13 rail (shown with any optic), top at y 0.742, centred at x 0.08. sightY = new aim line.
+  // Optic: sits on the Zenitco B-13 rail (shown with any optic), top at y 0.742, centred at x 0.08. sightY = new aim line = centre
+  // of the optic's own red_emission reticle mesh, measured in the AK frame.
   { id: 'optic-irons', slot: 'optic', name: 'Iron sights', base: true, detail: 'Tangent rear sight and front post.', look: {}, sightY: 0.68,
     stats: {} },
   { id: 'optic-vzor1', slot: 'optic', name: 'Zenitco red dot', weight: 3, detail: 'Compact tube dot on the B-13 rail.', look: { zen: 'vzor1' },
-    sightY: 0.98, stats: { adsFov: 50, spread: 0.85, ads: 1.04 } },
+    sightY: 0.94, stats: { adsFov: 50, spread: 0.85, ads: 1.04 } },
   { id: 'optic-holosun', slot: 'optic', name: 'Open reflex', weight: 4, detail: 'Open-window reflex sight. Light and quick.',
-    look: { glb: D + 'optics.glb', node: 'holosun_510c_4', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.06,
+    look: { glb: D + 'optics.glb', node: 'holosun_510c_4', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.157,
     stats: { adsFov: 50, spread: 0.88, ads: 1.02 } },
   { id: 'optic-aimpoint', slot: 'optic', name: 'Tube red dot', weight: 3, detail: 'Long tube red dot. Steady picture, a touch more zoom.',
-    look: { glb: D + 'optics.glb', node: 'aimpoint_comp_m4_2', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.25,
+    look: { glb: D + 'optics.glb', node: 'aimpoint_comp_m4_2', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.239,
     stats: { adsFov: 46, spread: 0.8, ads: 1.08 } },
   { id: 'optic-eotech', slot: 'optic', name: 'Holographic', weight: 2, detail: 'Box holographic sight with a wide window. Best at range.',
-    look: { glb: D + 'optics.glb', node: 'eotech_exps3_0', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.2,
+    look: { glb: D + 'optics.glb', node: 'eotech_exps3_0', seat: [0.08, 0.742, 0.01], anchor: ['c', 'min', 'c'] }, sightY: 1.289,
     stats: { adsFov: 44, spread: 0.75, ads: 1.1 } },
 
   // Handguard.
