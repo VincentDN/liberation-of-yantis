@@ -1,136 +1,168 @@
-# Liberation of Yantis (LoYa): 10-day jam demo roadmap
+# Escape From Claudov: roadmap
 
-8 December 2026 · owner: Vincent De Nil · target: OpenGame Game Jam #1 · status: **PLAN, waiting on decision D1**
+Development paused 3 December 2026 for omnimovement. See the [archived build](https://github.com/VincentDN/escape-from-claudov/blob/omnimovement-development-paused/PAUSED-OMNIMOVEMENT.md) and [realism pivot](plans/2026-12-03-realism-pivot.md).
 
-> In LoYa, you are the Resistance. This game blends the mechanics of extraction shooters with the overworld and faction building
-> of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
-> his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
+Single status page for the whole project. Updated 6 December 2026, evening (next steps re-ranked; the older tables below date from 28 November). The linked handoffs record what is done, what is assigned, and what needs the owner.
 
-## P0 owner items (Vincent, 8 Dec, on top of everything)
+## Next steps (re-ranked 6 December 2026, evening)
 
-| # | Item | What it means in LoYa (new code, our assets) | Day |
+Partisan is parked; the focus is the core shooter and combat feel, with V4R as the reference.
+
+**Engine: we stay on three.js** (owner, 6 Dec 2026). The engine-choice question is closed; no move to Godot, Unity or
+Unreal. Reopen only if a real-GPU `#bench` misses 60 fps after C7 and a renderer upgrade, the art target turns photoreal,
+or public PvP with anti-cheat or consoles become goals. This also unblocks the r147 to r187 upgrade spike (step 15).
+
+### Done and on `beta` on 6 December 2026
+
+| What | Where |
+| --- | --- |
+| **Maps trimmed to three:** Claudov, Khamsin and Simoun; the other seven flagged `dep` (code kept, `?cartesRetirees=1`). **Simoun raidable** with hand-made raid data. | `src/02-map.js`, `src/efc/82-efc-simoun-raid.js`, `test-simoun-raid.mjs` |
+| **Full test suite green**: 11 failures from deliberate changes fixed, `checks.yml` now runs on every beta push, K9 closed. | `docs/bugs-2026-12.md` |
+| **C27 hit reactions**: Warden stagger (C27-1), balance arm, spasm and tip-over as a powered partial ragdoll (C27-2 to C27-4), **near-miss cues** (whiz and a CRT edge hint; no ringing from gunfire). | [plan](plans/2026-12-06-hit-reactions.md) |
+| **C4 Marksman Warden**: rooftop perches on any map, big scope glint, bark lead, roof-only dashes, falls when killed. | `82-efc-marksman.js`, `82b-efc-marksman-glint.js`, `test-marksman.mjs` |
+| **C4 Shield Warden**: frontal shield to flank or break, charge, bash with knockback and daze, one-handed revolver, own shouts, Riot outfit. | `83-efc-shield-warden.js`, `83b`, `83c`, `test-shield-warden*.mjs` |
+| **Fire selector**: real modes per gun, FAMAS three-round burst, B or pad D-pad right. | dbf7a9d |
+| **Inventory foley**: weighty close-mic sounds by item class and weight, hideout, stash and raid. | 24d55ad |
+| **Barks times four** (16 takes per bank) and a distant, garbled lost-contact radio. | 50d8d6c |
+| **C7 performance, part 1**: screen effects CPU from 10.5 ms to 0.02 ms a frame. | `docs/perf.md` |
+| **Weapon packs deprecated** (owner, 6 Dec): every gun is back on our own models and animations; the pack work is kept on branch `external-weapon-pack-animation-bakes`. | that branch |
+| Owner polish: execution horror, lost-contact radio call, Wardens fight from cover, long and short rifle slots, anthem and lament on the radios, title screen with camp walla, Sentry and Harbour Guard outfits. | `SOL-PROGRESS.md` (6 Dec) |
+
+### Ranked open work
+
+| Order | What | Notes and needs |
+| --- | --- | --- |
+| 1 | **P0 (owner, 7 Dec): C35 FPS weapon rework, models, hands and animation, sound**: every gun rebuilt natively; modelled gloved hands with reloads to the Ravenfield reference; layered, animation-synced handling sound to the Sandstorm reference ([analyses](research/fps-weapon-rework/)); at the quality of the AK-15K and RPK (bolt, charging handle, selector, CNC grips, rails), then the attachments, on the same anchors so the animation keeps working. Colour reference: subtle dark plus tan or olive drab two-tone, accented knobs and dials (IMBEL IA2). Rough idea: "weird guns" such as the IMBEL IA2 and the vz. 58 instead of more M4s and AKs. | Owner, 7 Dec. Card BD-24: contract test, detail kit, AK-47 pilot for the owner, then batches by family. |
+| 1b | **P1 (owner, 7 Dec): C38 sights, muzzle effects and tracers**: iron sights line up with where the shot lands on every gun (measured calibration, shots follow the sight line in aim), flash, smoke and sparks start at the real barrel tip, and nicely visible tracers on every 4th round. | Card BD-27, [plan](plans/2026-12-07-sights-muzzle-tracers.md) with the measured errors and three owner decisions. |
+| 2 | **Beta "Update List" popup** (owner, 6 Dec): on the beta build only, a small popup after the title lists the latest changelog and a "Needs testing" checklist; once per new build, reopen from the menu. | Card BD-00. Uses `EFC_BETA_PAGES` from `build.py`; new `docs/beta-test.md`. |
+| 3 | **P1 (owner, 7 Dec): C36 soldier pain voices, plate hits and squad reactions**: distinct yelps, grunts and "urgh" sounds when a soldier is hit, goes down or takes a hit on his plates; plates for hostiles with their own hit sound; squadmates react by callsign ("Fuck, Echo is down!", "Plates! They hit plates! I'm good!"). | Card BD-25. **Code on beta 7 Dec** (src/efc/45g-efc-pain.js, plates, callsigns, look at the body, lines; test-pain). Voices on beta 7 Dec: pack `pain` (pain voices, plate hits) and new `barks` keys, cut by tools/sfx/c36_pain.py; listen on #c21. Open: owner listen and tuning; old Warden barks in Imperial (follow-up). |
+| 4 | **Flaky two-player Shield Warden test** (`test-shield-warden-net.mjs`), plus the older failures in `check_i18n`, `test-warden-pace` and `test-warden-outfits`. | Keep the suite green; never loosen a check to pass. |
+| 5 | **C25-3c support hand** stays on the handguard through aim, recoil, sprint and reload. | Before 4 and 5 (same viewmodel files). |
+| 6 | **Bren rear-sight leaf**: fold or hide the tall leaf while aiming so the sight line is clear. | Part of an unnamed body mesh. |
+| 7 | **C25-3 turn and stop inertia**: weapon over-rotation on turns and overshoot on stops, from the V4R numbers. | Tunable in the F12 range panel. |
+| 8 | **C4 Breacher Warden**: shotgun, pushes rooms, flashbang or grenade bark first. | Telegraph rule: bark 0.6 s before acting. |
+| 9 | **C4 Heavy Warden**: slow, armoured, LMG suppression with a suppress bark. | Uses the heavy outfit build. |
+| 10 | **C5 AI upgrade** for every hostile: flank, fall back, grenades, all telegraphed. | Cards first, then C5-1. Builds on the 6 Dec cover AI. |
+| 11 | **C27-5 player stagger and C27-6 tuning.** | Rest of C27. |
+| 12 | **C11 raid map and extract flares**: `M` opens a full-screen map with extracts and points of interest; green smoke over open extracts. | Bodycam OSD style. |
+| 12b | **Mid priority (owner, 8 Dec): C39 body-recovery raid**: after a solo death, "Raid again" respawns you in the same raid with the free kit to loot your body back; Wardens you killed stay dead, but extra squads now patrol around your body. A tooltip on the button explains it. | Card BD-28, [plan](plans/2026-12-08-body-recovery-raid.md), R1 to R6, about 2 sessions. Owner decisions D1 to D5 (defaults in the plan). Solo first. |
+| 12c | **C40 looting upgrade** (owner, Sheepdog 7 Dec): a killed Warden drops **the gun he was carrying** as its own distinct world item (today his body is a container with a random `warden` loot roll, so you get nothing or a different gun); **his body itself is the lootable** (no separate crate spawns); a **thin white outline** on every lootable thing you can interact with; the **F to loot prompt is quieter** and only appears after you look straight at the object for about a second. | Card BD-29. Host authority: the gun drop and body contents are host-decided and replicated. Touches `40-efc-wardens.js` (`world:body` on death), `24-efc-loot-tables.js`, `50-efc-ui-raid.js` (F prompt). Pairs with BD-28 (looting your own body). |
+| 12d | **Sadder Yantesian lament** (owner, Sheepdog 7 Dec): the female "Lai-lo Yantis" takes on the radios sound too saccharine; it should be sad. New takes, then replace `radio-lailo-a/b.ogg`. | Card BD-30. ElevenLabs music (approved spend for C21-era audio); download on the owner's PC; audio stays muted on his PC. |
+| 13 | **C26 world art grade**: warm sand, cool shade, bright exposure, flatter textures, behind a Video setting. | From the bodycam brief's target screenshot. |
+| 14 | **P2 (owner, 6 Dec, ranked 7 Dec): C37 "This Is Yantis" intro animatic**: slow pans past a stone church and the snow-capped central range of Yantis ("This is YANTIS..."), helicopters overhead, occupiers loading civilians onto a truck, hands behind their backs, an execution shown without gore; title cards "THEY HAVE TAKEN IT FROM YOU", "THEY HAVE TAKEN YOUR LAND"; then the title screen. | Card BD-26. Khor Virap photos as mood reference (not in the repo). Same mountain as the hideout balcony view. |
+| 15 | **C7 performance, part 2** (lens grain, title grade). | **Waits on the owner's `#bench` run on the laptop.** |
+| 16 | **C21 sound leftovers**: C21-8 source-side space, C21-9 gear rustle and wind (C21-1 real guns by distance is done, eafb115). | |
+| 17 | **three.js upgrade spike**, r147 to r187 (WebGPU renderer with WebGL 2 fallback), on `#range` only. | Unblocked by the three.js decision. |
+| 18 | **C28-4** last shooting-range card; **C17-2 to C17-4** first-person legs. | |
+| 19 | **C6 rival raider squads**, then **C8 raid balance** from scripted raids. | After C5. |
+| 20 | **C30 operator progression**: XP from raids, levels, a perk board; slow-mo becomes the Time Dilation perk (20 % at rank 1, deeper with upgrades). | [Plan](plans/2026-12-06-operator-progression.md), C30-1 to C30-8, about 4 sessions. Owner questions in the plan. |
+| 21 | **Weapon modding W1 to W12**: every raid gun takes parts, parts drop as loot (gunsmith toolboxes), Partisan-style 3D bench as our own code, optics that aim true, field mods. | [Plan](plans/2026-12-06-weapon-modding.md), about 8 to 10 sessions. Owner decisions M1 to M6. Replaces the platform part of C2 and C3. |
+| 22 | **C31 militia player looks and cosmetics**: players as militia (no helmet or chest rig; balaclava, bandana or shemagh), Wardens stay army; a simple free cosmetic screen in the hideout, purely visual. | [Plan](plans/2026-12-06-militia-looks.md), C31-0 to C31-12 (visual gear and transmog added 6 Dec), about 6 to 8 sessions. C31-0 look-dev sheet is a gate for the owner. Owner questions in the plan. |
+| 23 | **C32 range rebels**: three militia rebels in relaxed poses on the range's radio platform (one smoking against the wall, one arms crossed on the railing); they look at you only up close; the arms-crossed one offers "Show controls", a popup of every control from the live key binds. | Owner, 7 Dec. Card BD-21. **Needs the militia models (C31).** |
+| 24 | **C34 rebel hideout**: the whole shooting range becomes a militia hideout inside a mountain cave (rock walls, steel frame, camo nets over a daylight opening, bulbs and lanterns, sandbags, weapon rack, rebels), hidden in the mountains with a balcony looking out on a big blue snow-capped mountain, the central range of Yantis (Khor Virap photos as mood reference, kept out of the repo, shared with C37). | Owner, 7 Dec, with a [keyframe](range-hideout/2026-12-07-keyframe-range-from-spawn.jpg). Card BD-23. Rebels need C31 and C32; the cave can start earlier. |
+| 25 | **C33 omnimovement, second attempt** (low priority): recreate Call of Duty style body movement in first and third person in three.js, starting from the paused C18 work. | Owner, 7 Dec. Card BD-22. **Waits on the owner's reference footage** (first and third person). |
+
+**Burndown:** every row above is a ready-to-run card in
+[`plans/2026-12-06-burndown-roadmap.md`](plans/2026-12-06-burndown-roadmap.md) (BD-00 to BD-20, with lanes, waves and the
+one-line prompt). The progression, modding and militia rows can run in parallel with the combat rows; the waves mix them.
+
+**Parked with Partisan** (do not start): C2, C3 and C14 Partisan and Second World War weapons, and the Partisan split from
+step S3 on ([plan](plans/2026-12-05-partisan-split.md)). **Paused** since the realism pivot: C9 and C18 omnimovement (second attempt: row 23).
+
+**Waiting on the owner:** Call of Duty movement footage for omnimovement (row 23); `#bench` on the laptop; slow prone and mantle (D2, D3, C24); K8 stash names
+(one line or two); C12 dirty-lens reference image; look feedback on the Shield Warden; a listening pass on the barks.
+
+## Done and merged on `main`
+
+| Area | What | Where it was specified |
+| --- | --- | --- |
+| Vertical slice | Raid mode, items and stash, host-owned loot, squads lobby, Wardens, menus, Claudov map | `docs/PLAN.md`, `docs/briefs/` |
+| Polish pass 1 | Hidden spawns and Warden numbers, Partisan handling foley, Warden pace and low ready, leaning, thumbnails, workbench main screen, music and harbour ambience, free SKS loadout, fork credit line | `docs/plans/2026-11-14-polish-pass.md` P1 to P7 |
+| Handoff T1 to T7 | English page metadata, panel events, bench radio, changelog 0.2.0, full test suite in Actions, holster sound, weapon-check proposal | `docs/HANDOFF.md` |
+| Handoff A1 to A9 | Performance route (`#bench`), StG 44 in raids, Scavengers, host migration, container collision, grid inventory data, grid interactions, operator inventory screen, attachments and the hideout workbench | `docs/HANDOFF-ASTRA.md` |
+| Other | Raid-only game (team deathmatch retired), Partisan opening scene and StG 44 studio in `showcase/`, ElevenLabs and CC0 handling takes, Partisan radio tracks | git log |
+
+## Open: third track, tasks C0 to C16
+
+**Design rule (owner, 26 November 2026): telegraphing.** Hostiles announce what they are about to do (spotting, flanking,
+grenades, suppressing, falling back and more) with a caption and a radio voice line, early enough for the player to react.
+Every enemy and AI feature from C16 on emits its bark.
+
+Detailed in [`docs/HANDOFF-CODEX.md`](HANDOFF-CODEX.md) and split into step-by-step cards in [`docs/CODEX-SOL-TASKS.md`](CODEX-SOL-TASKS.md). The owner moved C15 to the next open priority on 27 November 2026. Agents on a five-hour token window work by section 0 of the task cards and keep [`docs/SOL-PROGRESS.md`](SOL-PROGRESS.md) up to date after every step. Each task ends on its own
+mergeable branch.
+
+| Order | Task | What | Size |
 | --- | --- | --- | --- |
-| P0-1 | **Militia cosmetics MVP** | On the operator screen (Edit rebel), customise each rebel: 3 bandanas, 3 shirts, 3 pants, 2 hats. Shown on the rebel in the loadout and as sleeve colour on the first-person arms. Saved per rebel. | 7 |
-| P0-2 | **AK-47 is the only workbench gun** | An AK-47 made from our AK-74M Zenitco model (CC BY 4.0, credited): stripped to a classic AK-47 look, then attachments and modding rebuilt in LoYa (muzzle, optic, handguard, grip, stock, magazine). Parts are looted in raids. Every other gun is fixed. | 2 (gun), 8 (workbench) |
-| P0-3 | **Simple bunker range, not the cave** | LoYa's test range is the older, simpler concrete bunker, with every gun and every AK-47 attachment on a table to try. (Claudov's own beta range is paused with its roadmap: see note in the reply.) | 2 |
-| P0-4 | **Operator screen before each mission, one cool idle pose** | Shown before every raid (layout idea from the Sheepdog 6 Dec reference, our own look): the rebel large in the centre, rendered from the waist up, in **one good idle pose** (rifle held low across the body) with subtle shifting idle movement (breathing, weight shift; still under reduced motion). Left: the operation card, Ready up, Edit loadout, Edit rebel (cosmetics). Right: backpack and loadout slots. Pose kept as data, not hard-coded angles. | 7 |
+| deprecated | L0 | Art style lab (deprecated 5 Dec 2026, superseded by the shooting range; menu entry removed, `#artlab` still opens): `#artlab` loads Claudov empty with live dials (retro/PS1 dither, lens, colour), presets, A/B split, copy and paste of settings (`docs/artlab/README.md`); done, merged into `beta` and live at `/beta/#artlab`; waiting for the owner's chosen settings | medium |
+| first | K1 to K10 | Make `beta` green: K1 to K5, K7 and K10 done (26 November); open are K6 (flaky online lean timing), K9 (flaky SKS time-to-kill order) and K8 (stash names, waits on the owner) | small |
+| done | C0 | Finish the grid inventory: raid drag test (`test-inventory-drag.mjs`), R-key test (`test-inventory-keys.mjs`), unmount cue and one shared sound gap (cards C0-1 to C0-4, PR #15 on `beta`); K10 added a "Drop here to leave it on the ground" zone under the operator, since the raid panel fills the screen | small |
+| 1 | C1 | Raid-start weapon check (P9), from the T7 proposal | medium |
+| 2 | C9 | Omnimovement: dives, slides, prone in every direction, weapon canting with the body | very large, two parts |
+| done | C15 | Minimal HUD hides ammo and weapon name in raids. Tap R to reload and hold R to check the magazine. See [Raid HUD](hud.md). | medium |
+| done | C13 | Weapon handling and workbench Foley. The [shot list](weapon-foley-shot-list.md) covers four takes per applicable action and family. | medium to large |
+| done in beta | C19 | Platform gunfire pass. Two new first-person takes for each of 17 firing profiles, using ElevenLabs attacks layered into CC0 recordings. Verify nearby, distant and suppressed routing and C13 reload coverage in the [beta checklist](../outbound/BETA_PLAYTEST_CHECKLIST.md). | medium |
+| 4 | C16 | Enemy combat barks: every hostile action announced before it happens, with an on-screen caption and an ElevenLabs radio voice in an invented gibberish language (owner, 26 November); plus a downed state and the execution of a downed player (a hostile walks up, taunts, draws a pistol, last line, finishing shot), telegraphed so teammates can save them | large |
+| 4b | C2 | Partisan modern weapons, batch 1: AK-15K, AK-74M Zenitco, RPK, M16, G3. Integrate Partisan’s modding system and assets with Riposte’s base weapons in the same workbench. Use the StG 44 bench only for lighting, background, floor and canted weapon view. | large |
+| 5 | C11 | `M` opens a full-screen map with extracts and points of interest; green smoke flares over open extracts | medium |
+| 6 | C12 | Dirty lens, lens flare and bloom when looking at light sources | medium |
+| 8 | C3 | Remaining modern weapons (MK14, SPEAR) and every remaining attachment through the same Partisan modding system | large |
+| 9 | C4 | Marksman and Shield done on beta (6 Dec 2026); Breacher and Heavy open (Next steps 6 and 7) | medium to large |
+| 10 | C5 | AI behaviour upgrade for every hostile | large |
+| 11 | C6 | Rival raider squads | large |
+| 12 | C7 | Optimisation: part 1 done 6 Dec 2026 (screen effects); part 2 waits on `#bench` | medium |
+| 13 | C8 | Raid balance from scripted raids | medium |
+| 14 | C14 | Second World War weapons: PPSh-41, Bren, Chauchat (in, but after the modern ones) | large |
+| done | C10 | Clean, modern menu fonts instead of the stencil face | small |
 
-We call it a **demo** from now on. The whole Partisan and Escape From Claudov roadmap is **paused** from 8 December until the jam is submitted. Nothing on `beta` or
-`main` of either repo is touched by this plan.
+## Planned: C17 first-person lower body and C18 Omnimovement 2 (owner, 27 November 2026)
 
-## 0. The rule that changes the plan
+Cards in [`docs/plans/2026-11-27-omnimovement-2.md`](plans/2026-11-27-omnimovement-2.md) and in the table of
+[`docs/CODEX-SOL-TASKS.md`](CODEX-SOL-TASKS.md), for Sol or Astra, after C15 is on `beta`.
 
-The jam rules (https://opengame.io/rules, read 8 Dec 2026) say:
-
-- "A fork, reskin or mod of an existing game, open source or not ... can't enter the jam." Escape From Claudov is built on the
-  source of Riposte: Frontline 5.6.0 (`NOTICE.md`), so it is a fork of an existing game.
-- "Pre-existing games, and projects already in development, are not eligible." Partisan and Claudov both are.
-- Not allowed: "Code from a previous game that makes it that game: its gameplay, levels, enemies, progression or other finished
-  systems", and "levels, maps or scenes that were built for another game". That rules out Claudov's raid code, its Wardens, the
-  Claudov / Khamsin / Simoun maps and Partisan's campaign map and island as they are.
-- Allowed: "an idea or a mechanic you used before, in a new game made during the jam"; "general-purpose code ... and your own
-  engine or framework"; asset packs, music, SFX, models and fonts, including AI-generated ones made before the jam, if we have the
-  right to use them.
-- OpenGame "may request development history, source code, or other evidence that a game was created during the Jam."
-
-**Update 8 Dec (Vincent):** reusing Claudov, Riposte and Partisan code and assets is allowed in this repo; the rule-risk is his call
-and the question to OpenGame stays open. Parallel lanes: `docs/LANES.md`.
-
-So the plan below (route A, recommended) builds LoYa **new, in the new repo, from 9 December**, and reuses our **ideas, mechanics
-and assets**, not the two games' code or maps. Route B (section 7) is the original idea, Claudov inside Partisan, published on
-OpenGame **outside** the jam (allowed: "You can publish it on OpenGame, but it can't enter the jam").
-
-## 1. Jam facts that set the schedule
-
-| Fact | Value |
-| --- | --- |
-| Deadline | **Fri 18 Dec 23:59 Pacific = Sat 19 Dec 08:59 Brussels.** Server clock is official; an upload still running at close is late. |
-| Our submit target | **Fri 18 Dec 18:00 Brussels** (15 h buffer) |
-| How to submit | Deploy with the **OpenGame CLI**, submit that release on the entry page, pick one of ten genre tracks, optional sponsor tracks (ElevenLabs, fal, Meshy), description. Max two entries. |
-| Hard tech rules | `index.html` at the root; no absolute paths, no `../`, no symlinks; something renders within 30 s; works at five window sizes from 1024×640 to 3440×1440; desktop, mouse and keyboard, no login, no ads or tracking. |
-| Soft targets (warnings) | < 50 MB before first frame, < 10 s to playable, < 1.2 GB memory, ≥ 45 fps at 1080p |
-| Judging | Five equal criteria: creativity, depth, fun, performance, visual fidelity |
-| Entrant | An individual in their own name (Vincent). Winners announced 30 Dec; a winning game stays online one year. |
-
-## 2. The demo in one paragraph
-
-You start on a low-poly island of Yantis split into **8 regions**, 7 held by the Occupier. Your Resistance is a camp and **4 named
-rebels** with almost nothing. Each overworld turn you move your band one region, see Occupier columns move, and pick an
-**operation** in a region (ambush a patrol, raid a checkpoint, hit a depot). An operation is a **first-person extraction raid**:
-one rebel, one life, loot the Occupier's dead and crates, get out before the timer. What you carry out goes to the **rebel stash**;
-the guns you loot arm your other rebels. Rebels earn **XP and levels** (3 perks each). Winning operations lowers Occupier
-**control** in a region until it flips to you; liberated regions give recruits and supplies, and the Occupier **counter-attacks**.
-Take the capital, **free Yantis**, credits and anthem.
-
-## 3. Owner decisions up front (defaults recommended)
-
-| # | Decision | Recommended default |
+| Task | What | Size |
 | --- | --- | --- |
-| **D1** | **Route**: A = new jam-legal build (enter the jam), B = Claudov inside Partisan (publish only, not entered) | **A.** It is the only route that can win. Optional: ask OpenGame on day 1 whether our own framework modules count as general-purpose code. |
-| **D2** | Create `VincentDN/liberation-of-yantis` | **Private now, public at submission.** First commit = this plan, so the history starts 8 Dec as jam evidence. (I need your yes: my repo creation was blocked.) |
-| D3 | Genre track | **Shooter** (Strategy as second thought) |
-| D4 | Sponsor track | **ElevenLabs** (barks, radio, anthem, songs, foley are ElevenLabs takes). Skip fal and Meshy unless a model is made with them. |
-| D5 | Overworld shape | **Region-node map** (8 regions, turn-based moves), not free-roam Bannerlord travel. Free travel, lords and diplomacy are cut. |
-| D6 | Raid view | **First person, bodycam look** (the Claudov feel, rebuilt lean) |
-| D7 | Rebel goes down in a raid | **Wounded for 2 turns, kit lost on the body.** Permadeath off. |
-| D8 | Solo or co-op | **Solo only.** No networking. |
-| D9 | Which of our assets to reuse | **Our own and cleared ones only**: Partisan low-poly weapon GLBs, ElevenLabs barks / radio / anthem / songs / foley, CC0 textures and music, the seahorse coat of arms, OFL fonts. Each one listed in a `CREDITS.md` the jam requires to be honoured. Nothing with unclear rights; Mixamo clips only if sealed as on Claudov. |
-| D11 | Rebel body for the cosmetics and operator screen | **Bake Claudov's heavy soldier (Riposte's MIT body builder plus our heavy build) into a GLB asset**, credited, with your sealed Mixamo clips. Not the purchased Partisan body. Add it to the OpenGame question. |
-| D10 | Your time | **Two 30-minute play sessions**: Tue 15 Dec evening (loop check) and Thu 17 Dec evening (final feel). Everything else runs without you, checks headless and muted. |
+| C17 | The player always sees their own legs and feet in first person, in every stance and move (C17-1 to C17-4) | medium |
+| C18 | Omnimovement 2, aimed at the feel of Black Ops 6: hold-to-dive in any direction, landings by direction (backward dive lands on the back), free look and firing in the air, momentum chains, per-phase camera and weapon choreography, our own authored body clips made in a new `#omnilab` editor, online replication (C18-1 to C18-16) | very large |
 
-## 4. Day by day
+## Realism pivot: C20 to C27 (owner, 3 to 4 December 2026)
 
-Each day ends with a playable build on the repo's GitHub Pages preview, CI green, and a one-line status in `docs/STATUS.md`.
-Long runs (full Playwright suite) go to GitHub checks, per your rule. All in-browser checks are headless and muted.
+Plans in [`docs/plans/2026-12-03-realism-pivot.md`](plans/2026-12-03-realism-pivot.md),
+[`docs/plans/2026-12-03-realistic-combat-sound.md`](plans/2026-12-03-realistic-combat-sound.md),
+[`docs/plans/2026-12-05-v4r-shooting-drill.md`](plans/2026-12-05-v4r-shooting-drill.md) and the owner's full
+[Claudov BODYCAM rebuild brief](plans/2026-12-03-bodycam-rebuild.md) (with its screenshots and sources).
 
-| Day | Date | Milestone (gate at end of day) |
-| --- | --- | --- |
-| 0 | Tue 8 Dec | This plan; decisions D1, D2 asked |
-| 1 | Wed 9 Dec | **Skeleton and pipeline.** Repo, `index.html` at root, vendored current three.js, relative paths only, state machine (title → overworld → raid → debrief), save in `localStorage` (`loya-save-v1`), CI (lint, `node --test`, Playwright smoke at the 5 window sizes). **First OpenGame CLI test deploy** so submission is never a surprise. |
-| 2 | Thu 10 Dec | **Shooting feels right.** FPS controller (walk, sprint, crouch, lean), the **AK-47 from the Zenitco model (P0-2)** and a pistol, mags, reload, recoil, muzzle flash, tracers, hit marker; health, bleeding, bandage. **Simple bunker range (P0-3).** |
-| 3 | Fri 11 Dec | **The Occupier fights back.** One soldier type with patrol, alert with a bark 0.6 s before acting (telegraphing is core), take cover, shoot, die. Bodies are loot containers, their own gun drops. Raid timer and extraction zones. |
-| 4 | Sat 12 Dec | **Three raid maps, built new** from one modular low-poly kit: Roadblock (patrol ambush), Village checkpoint, Harbour depot. Night/day variant. **A full raid can be won, lost and extracted.** |
-| 5 | Sun 13 Dec | **The island.** New low-poly Yantis with 8 regions, Occupier control per region, band marker, turn button, operations offered per region, launch raid, results flip control. Occupier columns move and counter-attack. |
-| 6 | Mon 14 Dec | **The Resistance grows.** Stash, 4-rebel roster, simple slot kit screen (primary, sidearm, armour, 6 pockets), XP and levels with 3 perks, wounds, recruits and supplies from liberated regions, win (capital freed) and lose (camp overrun) states. **Loop feature-complete.** |
-| 7 | Tue 15 Dec | **Operator screen (P0-4, P0-1).** Rebel body baked from the heavy Claudov soldier (credited), one idle pose with subtle movement, the pre-mission screen, militia cosmetics per rebel. **Your play session 1.** |
-| 8 | Wed 16 Dec | **AK-47 workbench (P0-2) and sound.** Attachments looted in raids, fitted on the workbench; gunshots by distance, foley, barks with English captions, anthem on liberation; mute and volume. |
-| 9 | Thu 17 Dec | **Look, speed, freeze.** Bodycam effect (light), lighting per map, win/lose screens; perf pass (45 fps at 1080p, < 50 MB before first frame, < 10 s to playable); bug bash, the 5 window sizes, entry page text, screenshots, `CREDITS.md`. Content freeze at 18:00. **Your play session 2.** |
-| 10 | Fri 18 Dec | **Submit by 18:00 Brussels** with the OpenGame CLI; play the hosted build headless; repo public. After that, hands off. |
+| Priority | Task | What | Size |
+| --- | --- | --- | --- |
+| P0 | C20 | Roll back omnimovement to Riposte movement; omni kept on `omnimovement-development-paused` | medium |
+| P0 | C21 | Realistic combat sound | large |
+| P1 | C22 | Bodycam lens: vignette with a fisheye feel | medium |
+| P2 | C23 | Animation feel. **Base reference: the V4R drill (C25)**, owner, 4 December 2026; the bodycam frame review is secondary | large |
+| P2 | C25 | **V4R shooting drill.** A scripted `#drill` compared motion for motion with the owner's UE4 V4R demo; match its animation style, smoke puffs, bullet trails and muzzle flashes to 90 % or more. Style only: no weapons, sounds or other assets copied from the demo | large |
+| P2 | C26 | **Bodycam art style and overlay HUD:** the art style of the brief's target screenshot, a small compass as the only raid HUD, ammo type and health only during Check Mag (HUD parts done 5 Dec 2026; round-2 OSD with Yantis decode done as C26-4/C26-5 on 5 Dec; world art style open) | medium |
+| P2 | C27 | **Balance and tipping hit reactions:** non-fatal hits make soldiers stagger, fight to stay upright or spasm; hard hits tip them over (partial powered ragdoll) | large |
+| P2 | C28 | **Shooting range** (`#range`, main menu): every weapon on a table, laid out like the V4R demo's range; the animation test level. C28-1, C28-2 (F12 animation debug panel), C28-3 (grenades, knives), C28-5 (projected Yantis wall text) and C28-6 (combat room with harmless Wardens and a reset button, movement room for vault and mount tests) done 5 Dec 2026, C28-4 open ([plan](plans/2026-12-05-shooting-range.md)) | medium |
+| P3 | C24 | Optional realism re-adds: slow prone, mantle, free-look | medium |
 
-Slip rule: if a day's gate is not met, the next day starts by cutting from section 5, not by moving the deadline. Day 10 is
-protected and gets no new features; day 9 only polishes.
+## Waiting on the owner
 
-## 5. Cut list
+These cannot be done by an agent in a cloud sandbox:
 
-**Out of the jam (cut now):** multiplayer and co-op; Bannerlord free travel, lords, diplomacy and village dialogue; weapon modding
-W1-W12 beyond the AK-47 (other looted guns are fixed); Tetris-grid inventory; omnimovement (slide, dive, prone); operator
-XP plan C30 beyond 3 perks; cosmetics and militia looks C31; body recovery BD-28; Shield and Marksman Wardens; plates and pain-voice
-system C36; slow-mo; Claudov's cave range; operator customiser; the 7 deprecated maps; Claudov's and Partisan's maps and code as such (rules, section 0).
+1. **Play it.** Feel, pacing, difficulty, loot values and the music choice have only been checked by tests. A written list of
+   what feels wrong is the most valuable input for C5, C7 and C8.
+2. **Performance numbers from a real GPU.** Open the deployed game with `#bench` on the target laptop, run all qualities and
+   send the JSON report (`docs/perf.md`). Optimisation part 2 starts from it.
+3. **A real-internet raid.** All network tests run two pages in one browser. Two machines on different networks, one raid,
+   loot, die, extract, and the host leaving mid-raid: note what breaks.
+4. **Soldier animations.** Download the Mixamo animations from your own account; step by step in
+   [`outbound/TODO_VINCENT_MIXAMO.md`](../outbound/TODO_VINCENT_MIXAMO.md). Until then soldiers use the engine's procedural poses.
+5. **Repository settings.** Make `main` the default branch and allow it in the Pages environment, so pushes to `main` deploy.
+6. **Public-server squads.** The engine's public lobby server is not in this repository; squads work in private lobbies only.
+   Decide whether a server is in scope at all.
+7. **Record the V4R reference drill (C25).** The demo is on your PC (`C:\Games\bkitV4Rdemo`). Play the six-step drill in
+   section 0 of the [C25 plan](plans/2026-12-05-v4r-shooting-drill.md) and capture it at 60 fps, 1080p. C25-2 and the
+   C25 score wait on that capture. A Remote Control session on your PC can do the capture if you prefer.
 
-**Cut in this order if behind:** (1) the third raid map, (2) Occupier counter-attacks (control only goes down), (3) perks (levels
-only raise health and carry), (4) night variant, (5) tutorial raid (a text card instead), (6) radio briefings, (7) the pistol.
-**Never cut:** the P0 items, the full loop raid → stash → arm a rebel → region flips → win, the OpenGame deploy, and the
-performance targets.
+## Out of scope until the owner says otherwise
 
-**Later (after the jam, back to the paused roadmap):** what LoYa proves feeds Partisan and Claudov, not the other way round.
-
-## 6. Risks
-
-| Risk | Mitigation |
-| --- | --- |
-| Eligibility challenged | New repo from 8 Dec, daily commits, no Claudov or Partisan code or maps copied; keep this plan as the record. |
-| Ten days is short for a new FPS | One enemy type, three small maps, slot inventory; slip rule; agents work in parallel lanes (shooter / AI / overworld / audio-UI) from day 2. |
-| OpenGame CLI surprises | Test deploy on day 1, again on day 6 and day 9. |
-| Performance on judges' machines | Budgets from day 1, perf pass day 8, no post effects that cost more than 2 ms. |
-| Asset rights | Only our own or cleared assets, `CREDITS.md` from day 1. |
-
-## 7. Route B (if you choose it): Claudov inside Partisan, not entered
-
-The 27 Nov integration plan, phase 2 only, cut to 10 days: the bridge (`host:raid/kit/commit/exit`) in Claudov's mod layer, a
-`combat/` page in Partisan, the Oros Roadblock as the first Claudov fight, one-operator deploy, settle into the stash, maps limited
-to Claudov, Khamsin and Simoun. Published on OpenGame as a normal game, **not a jam entry**. Days: 1-2 split S3/S4, 3-5 bridge and
-fixtures, 6 roadblock map, 7 operator deploy and stash, 8 perf, 9 freeze, 10 publish.
-
----
-Sources: OpenGame jam rules https://opengame.io/rules (read 8 Dec 2026); Claudov `NOTICE.md` and `docs/plans/2026-12-05-partisan-split.md`
-on `beta`; Partisan `docs/partisan-claudov-roadmap.md`.
+Traders and a currency economy, quests, weapon durability, limb health, a dedicated authoritative server and anti-cheat,
+phones and touch, more maps.

@@ -1,30 +1,43 @@
 # Agent instructions - Liberation of Yantis (LoYa)
 
-OpenGame Game Jam #1 entry by Vincent De Nil. Deadline Fri 18 Dec 2026 23:59 Pacific (Sat 19 Dec 08:59 Brussels); we submit by
-Fri 18 Dec 18:00 Brussels. The plan is [docs/ROADMAP.md](docs/ROADMAP.md); daily state is in [docs/STATUS.md](docs/STATUS.md).
+OpenGame Game Jam #1 demo by Vincent De Nil. **LoYa is built on Escape From Claudov** (imported from Claudov `beta` 391dfc8 on
+8 Dec 2026, itself on the Riposte: Frontline 5.6.0 engine: three.js, browser, no bundler). Claudov is the source of truth for the
+whole combat and extraction loop; Partisan Project supplies the island campaign. **Port, never reinvent**: if Claudov or Partisan
+already solves a system, bring that code over. Writing a new version of an existing system needs Vincent's yes.
+
+Read first: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md) (plan, P0s, owner fixes), [docs/loya/LANES.md](docs/loya/LANES.md)
+(who owns which files), [docs/loya/BRIDGE.md](docs/loya/BRIDGE.md) (island page and game page contract),
+[docs/loya/STATUS.md](docs/loya/STATUS.md). Claudov's own docs (`docs/PLAN.md`, `docs/contracts/CONTRACT.md`, `docs/ROADMAP.md`,
+`docs/plans/`) stay as the reference for how the inherited systems work; their roadmap is paused.
+
+Deadline Fri 18 Dec 23:59 Pacific (Sat 19 Dec 08:59 Brussels); we submit Fri 18 Dec 18:00 Brussels with the OpenGame CLI.
+The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pieces from it only where Claudov and Partisan have none.
 
 ## Hard rules
 
-- **Credits.** Every asset or code taken from elsewhere (Riposte MIT, CC BY models, our Claudov and Partisan work) gets a line in
-  `CREDITS.md`, with the licence notice where the licence asks for one.
-- **Upload rules.** `index.html` at the root; relative URLs only, no `../` and no absolute paths; no symlinks; no CDN.
-  `node tools/check-paths.mjs` enforces it.
-- **Must work** at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, mouse and keyboard, desktop browser, no login.
-- **Budgets.** Something renders within 30 s (aim < 10 s), < 50 MB before first frame, >= 45 fps at 1080p, < 1.2 GB memory.
-- **Audio stays muted** on Vincent's PC: checks run headless with `--mute-audio`. Long test runs go to GitHub checks.
-- **UI look:** the shared theme in `src/style.css` (Claudov main-menu fonts and style). Never eyebrow text; never coloured stripes on
-  container edges. See docs/LANES.md rule 7.
-- Keep modules small (< 300 lines), one-line purpose comment at the top of each file, plain ES modules, no bundler.
-
-## Commands
-
-```
-npm test            unit tests (node --test) + path rules
-npm run test:e2e    headless muted smoke test at the 5 window sizes (needs Playwright + Chromium)
-npm run serve       http://localhost:8130/
-```
-
-Commit style: `feat|fix|docs|chore|test(LOYA-N): subject`, body says what was verified. No pull requests unless Vincent asks.
+- **Branches.** Lanes work on `claude/loya-<lane>` from `main` and push there; the core thread merges lanes into `main` (`--no-ff`).
+  No pull requests unless Vincent asks. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
+- **File ownership** per [docs/loya/LANES.md](docs/loya/LANES.md). Do not edit a file another lane owns; ask its owner (through core).
+- **Global scope** (inherited): all `src/**/*.js` is concatenated into one script. New game code goes in `src/efc/NN-efc-<topic>.js`
+  (LoYa-only files: `NN-efc-loya-<topic>.js`), every new top-level name prefixed `EFC`/`efc`. The engine stays French; do not
+  translate it. New code and player text are English.
+- **Build and checks before every commit:** `python3 build.py`, `python3 tools/dev/check_decl.py`, `node tools/dev/efc/smoke.mjs`.
+  `dist/` is build output, not committed, and is the folder we upload. Test game logic with `tools/dev/efc/harness.mjs` and the
+  focused `tools/dev/efc/test-*.mjs`; long runs (the full suite) go to GitHub checks (`checks.yml`, run on `main` or by dispatch).
+- **Upload rules (jam):** `dist/index.html` at the root, relative URLs only, no `../`, no absolute paths, no symlinks, no CDN.
+  Must work at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, desktop, mouse and keyboard, no login.
+  Budgets: renders within 30 s (aim < 10 s), < 50 MB before first frame, >= 45 fps at 1080p, < 1.2 GB memory.
+- **Audio stays muted** on Vincent's PC: browser checks run headless with `--mute-audio`.
+- **UI look:** Claudov's main-menu style everywhere (Inter / Barlow Condensed, grey capital lines, flat green dot on hover).
+  **Never eyebrow text. Never coloured stripes on container edges.**
+- **Art style:** low-poly with minimal texture, like Claudov's AK-74M Zenitco model, for guns, parts, cosmetics and every new asset.
+- **Solo, desktop only.** Multiplayer, lobbies and phones are out of the demo (keep the code, hide the entries).
+- **Not ours to ship** (`NOTICE.md`): the Riposte name and logo, the removed Suno music, plain Mixamo clips (sealed only, as
+  `assets/anim-sealed.enc`), the flashkit hit sample. Keep `assets/sfx/credits.json` and `assets/tex/credits.json` intact.
+  Every asset or code taken from elsewhere (Partisan, CC BY models, v1 archive) gets a line in `NOTICE.md` with its licence.
+- **Original content only:** our own setting, names, items and maps. Reference images that cannot be public go to project files,
+  never the repo.
+- **Images shown to Vincent** also go to project files under `liberation-of-yantis/`.
 
 ## Agent instruction files (standing rule)
 
