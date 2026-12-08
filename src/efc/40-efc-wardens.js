@@ -21,7 +21,7 @@ function efcWardenReset() {
   for (const e of efcWardenBots()) {
     if (e.efcName) { e.name = e.efcName; e.efcName = null; }
     if (e.squad === 'w') e.squad = undefined;
-    e.efcPost = -1; e.efcElite = false; e.efcPatrol = null; e.efcSpot = null; e.efcWaitAt = 0; e.efcDeaths = -1; e.efcOff = false; e.efcStarted = false;
+    e.efcPost = -1; e.efcElite = false; e.efcPatrol = null; e.efcSpot = null; e.efcWaitAt = 0; e.efcDeaths = -1; e.efcOff = false; e.efcStarted = false; e.efcStayDead = false; e.efcRecovery = false;
   }
   for (const e of entities) e.efcGrace = null;
   if (efcRaidMode()) efcWardenAssign();
@@ -43,7 +43,7 @@ function efcWardenAssign() {
   all.forEach((b, k) => {
     if (!b.efcName) b.efcName = b.name;
     b.name = 'Warden ' + EFC_WARDEN_NAMES[k % EFC_WARDEN_NAMES.length];
-    b.squad = 'w'; b.efcPost = -1; b.efcElite = false; b.efcPatrol = null; b.efcSpot = null; b.efcWaitAt = 0; b.efcDeaths = -1; b.efcStarted = false;
+    b.squad = 'w'; b.efcPost = -1; b.efcElite = false; b.efcPatrol = null; b.efcSpot = null; b.efcWaitAt = 0; b.efcDeaths = -1; b.efcStarted = false; b.efcStayDead = false; b.efcRecovery = false;
     b.efcOff = k >= N;
     if (b.efcOff) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } }
   });
@@ -149,6 +149,7 @@ function efcWardenPostOk(p, spot) {
    first; after EFC.cfg.wardenReassign seconds of waiting, the nearest other post that qualifies. */
 function efcWardenCanRespawn(b, now) {
   efcWardenEnsure();
+  if (b.efcStayDead) return false; // killed before a body-recovery raid: stays dead (40d-efc-recovery.js)
   const W = EFC.wd, home = efcWardenPost(b); if (!home) return true;
   if (!b.efcWaitAt) b.efcWaitAt = now;
   const order = [home];
