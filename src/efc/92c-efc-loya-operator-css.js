@@ -1,0 +1,46 @@
+/* LoYa operator screen styles, in Claudov's main-menu look (shell.html "title and main menu"): Inter capitals, grey lines that turn white
+   with the flat green dot on hover or focus; no eyebrow text, no coloured edge stripes, no glow. The page takes the preview's backdrop
+   colour (VW_BG) so the rebel stands in one continuous space. */
+(function efcLoyaOpCss() {
+  if (typeof document === 'undefined' || document.getElementById('efcLoyaOpCss')) return;
+  const st = document.createElement('style'); st.id = 'efcLoyaOpCss';
+  st.textContent = `
+#scr-loyaop { padding: 0; background: #181b14; }
+#ui[data-screen="loyaop"] .ui-shade { background: none; }
+.efc-lo { position: absolute; inset: 0; max-width: 2300px; margin: 0 auto; display: grid; grid-template-columns: clamp(250px, 24vw, 440px) minmax(0, 1fr) clamp(290px, 28vw, 560px); gap: clamp(12px, 2vw, 40px);
+  padding: clamp(24px, 5vh, 72px) clamp(24px, 4vw, 96px); box-sizing: border-box; }
+.efc-lo-left { display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 48px); min-width: 0; z-index: 1; }
+.efc-lo-card h2 { margin: 0 0 14px; font: 700 clamp(26px, 4.2vh, 46px)/1.02 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--paper);
+  text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+.efc-lo-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; font: 500 clamp(14px, 1.8vh, 18px)/1.3 var(--display); }
+.efc-lo-card dt { color: rgba(242,238,227,.45); }
+.efc-lo-card dd { margin: 0; color: rgba(242,238,227,.86); }
+.efc-lo-acts { display: flex; flex-direction: column; }
+.efc-lo-btn { position: relative; display: block; width: 100%; padding: 9px 24px 9px 26px; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; }
+.efc-lo-btn b { font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.5);
+  text-shadow: 0 1px 12px rgba(0,0,0,.7); transition: color .2s ease; }
+.efc-lo-btn::after { content: ""; position: absolute; left: 3px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #1a6b5e;
+  opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.efc-lo-btn:hover b, .efc-lo-btn:focus-visible b, .kbnav .efc-lo-btn:focus b, .padnav .efc-lo-btn:focus b { color: var(--paper); }
+.efc-lo-btn:hover::after, .efc-lo-btn:focus-visible::after, .kbnav .efc-lo-btn:focus::after, .padnav .efc-lo-btn:focus::after { opacity: 1; transform: none; }
+.efc-lo-btn, .efc-lo-btn:hover, .efc-lo-btn:focus, .efc-lo-btn:active { outline: none; border: 0; background: none; box-shadow: none; }
+.efc-lo-row { display: grid; grid-template-columns: 7.5em 2em minmax(0, 1fr) 2em; align-items: center; }
+.efc-lo-row > span { font: 500 clamp(13px, 1.7vh, 16px)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.45); }
+.efc-lo-row .efc-lo-val { padding-left: 18px; padding-right: 8px; }
+.efc-lo-row .efc-lo-val::after { left: 2px; }
+.efc-lo-row .efc-lo-val b { font-size: clamp(14px, 1.8vh, 18px); letter-spacing: .04em; }
+.efc-lo-step { border: 0; background: none; color: rgba(242,238,227,.5); font: 600 clamp(20px, 2.6vh, 28px)/1 var(--display); cursor: pointer; padding: 4px; }
+.efc-lo-step:hover, .efc-lo-step:focus-visible { color: var(--paper); outline: none; }
+.efc-lo-model { position: relative; min-width: 0; }
+.efc-lo-model canvas { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: 100%; aspect-ratio: 3 / 4; transform: translateX(-50%); cursor: grab;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+.efc-lo-model canvas:focus-visible { outline: 1px solid rgba(242,238,227,.35); }
+.efc-lo-right { display: flex; flex-direction: column; justify-content: center; min-width: 0; z-index: 1; }
+.efc-lo-right h3 { margin: 0 0 10px; font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.86); }
+.efc-lo-right .efc-list { overflow: auto; max-height: 72vh; }
+.efc-lo-right .efc-it.efc-thr.noslot { grid-template-columns: 64px minmax(0, 1fr) 2.4em 3.8em 4.2em; }
+.efc-lo-right .efc-it.efc-thr.noslot .efc-th.gun { width: 64px; height: 24px; }
+@media (max-width: 1180px) { .efc-lo-right .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } .efc-lo-right .efc-th.slot { width: 120px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .efc-lo-btn b, .efc-lo-btn::after { transition: none; } }`;
+  document.head.appendChild(st);
+})();
