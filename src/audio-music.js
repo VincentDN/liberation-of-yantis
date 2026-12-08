@@ -78,13 +78,15 @@ export function wireMusic() {
   on('raid:end', (e) => {
     release();
     M.wanted = 'menu';
-    if (e.outcome === 'killed') { playMusic('sting_killed', { hold: true, fade: 0.2 }); setTimeout(lament, 3500); }
-    else playMusic(e.outcome === 'extracted' ? 'sting_extracted' : 'sting_killed', { hold: true, fade: 0.2 });
+    playMusic(e.outcome === 'extracted' ? 'sting_extracted' : 'sting_killed', { hold: true, fade: 0.2 });
   });
   on('extract:near', () => { if (M.key === 'raid_bed') playMusic('sting_extract_start', { hold: true, fade: 0.5 }); });
   on('region:freed', () => { release(); playMusic('anthem', { hold: true, fade: 2 }); });
   on('campaign:won', () => { release(); playMusic('anthem', { hold: true, fade: 2 }); });
-  on('rebel:lost', lament);
+  // The campaign fires rebel:lost from applyRaid after a killed or timed-out raid (rebels are wounded, never gone for good in the
+  // demo); the lament follows the sting rather than cutting it.
+  on('rebel:lost', () => setTimeout(lament, 3500));
+  on('campaign:lost', () => { release(); playMusic('sting_killed', { hold: true, fade: 0.2 }); setTimeout(lament, 3500); });
   // Browsers start audio only after a gesture: try the wanted piece on the first one
   if (typeof window !== 'undefined') {
     const kick = () => { if (!M.key || (M.cur && M.cur.el.paused)) { M.key = null; playMusic(M.wanted); } };

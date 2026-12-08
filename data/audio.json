@@ -85,6 +85,24 @@
     "assets/audio/gun/g_vfar_rifle-3.mp3",
     "assets/audio/gun/g_vfar_rifle-11.mp3"
    ],
+   "g_sup_rifle_pov": [
+    "assets/audio/gun/g_sup_rifle_pov-1.mp3",
+    "assets/audio/gun/g_sup_rifle_pov-2.mp3",
+    "assets/audio/gun/g_sup_rifle_pov-3.mp3"
+   ],
+   "g_sup_pistol_pov": [
+    "assets/audio/gun/g_sup_pistol_pov-1.mp3",
+    "assets/audio/gun/g_sup_pistol_pov-2.mp3",
+    "assets/audio/gun/g_sup_pistol_pov-3.mp3"
+   ],
+   "g_sup_near": [
+    "assets/audio/gun/g_sup_near-1.mp3",
+    "assets/audio/gun/g_sup_near-2.mp3"
+   ],
+   "g_sup_far": [
+    "assets/audio/gun/g_sup_far-1.mp3",
+    "assets/audio/gun/g_sup_far-2.mp3"
+   ],
    "f_dry": [
     "assets/audio/gun/f_dry-1.mp3",
     "assets/audio/gun/f_dry-2.mp3"
@@ -146,6 +164,18 @@
     "assets/audio/gun/wf_rifle_slap_02.mp3",
     "assets/audio/gun/wf_rifle_slap_03.mp3",
     "assets/audio/gun/wf_rifle_slap_04.mp3"
+   ],
+   "wf_rifle_mount": [
+    "assets/audio/gun/wf_rifle_mount_01.mp3",
+    "assets/audio/gun/wf_rifle_mount_02.mp3",
+    "assets/audio/gun/wf_rifle_mount_03.mp3",
+    "assets/audio/gun/wf_rifle_mount_04.mp3"
+   ],
+   "wf_rifle_unmount": [
+    "assets/audio/gun/wf_rifle_unmount_01.mp3",
+    "assets/audio/gun/wf_rifle_unmount_02.mp3",
+    "assets/audio/gun/wf_rifle_unmount_03.mp3",
+    "assets/audio/gun/wf_rifle_unmount_04.mp3"
    ],
    "wf_pistol_magout": [
     "assets/audio/gun/wf_pistol_magout_01.mp3",
@@ -575,6 +605,10 @@
   "g_pistol_mid": -23.9,
   "g_pistol_far": -23.2,
   "g_vfar_rifle": -18.8,
+  "g_sup_rifle_pov": -24.6,
+  "g_sup_pistol_pov": -24.7,
+  "g_sup_near": -24.8,
+  "g_sup_far": -24.0,
   "f_dry": -24.6,
   "f_brass": -21.1,
   "f_brass_soft": -17.6,
@@ -585,6 +619,8 @@
   "wf_rifle_draw": -15.5,
   "wf_rifle_empty": -18.3,
   "wf_rifle_slap": -20.5,
+  "wf_rifle_mount": -16.5,
+  "wf_rifle_unmount": -17.2,
   "wf_pistol_magout": -22.2,
   "wf_pistol_magin": -21.1,
   "wf_pistol_slide_release": -19.1,

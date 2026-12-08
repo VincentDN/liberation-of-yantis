@@ -318,6 +318,76 @@
     "from": "escape-from-claudov g_vfar_rifle-11"
    }
   ],
+  "assets/audio/gun/g_sup_rifle_pov-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,685 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_rifle_pov-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 3,507 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_rifle_pov-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,754 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-3"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 4,958 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 9,528 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,981 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-3"
+   }
+  ],
+  "assets/audio/gun/g_sup_near-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,628 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_near-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_near-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 10,369 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_near-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_far-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 1,243 s (canal gauche) ; passe-haut 110 Hz (vent), réduction de souffle légère, échos secs et impact de la balle adoucis, fondu",
+    "from": "escape-from-claudov g_sup_far-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_far-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 6,976 s (canal gauche) ; passe-haut 110 Hz (vent), réduction de souffle légère, échos secs et impact de la balle adoucis, fondu",
+    "from": "escape-from-claudov g_sup_far-2"
+   }
+  ],
   "assets/audio/gun/f_dry-1.mp3": [
    {
     "source": "ffsl",
@@ -592,6 +662,62 @@
     "source": "elevenlabs-c13-a",
     "detail": "Generated 28 November 2026. Source window 10–99 ms, mono, filtered, transient aligned and level matched.",
     "from": "escape-from-claudov wf_rifle_slap_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_01.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–175 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_02.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 23–345 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_03.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 23–215 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_04.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 237–425 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_01.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–255 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_02.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–75 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_03.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–155 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_04.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–145 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_04"
    }
   ],
   "assets/audio/gun/wf_pistol_magout_01.mp3": [
@@ -2808,6 +2934,13 @@
    "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
    "licence": "ElevenLabs paid-plan terms for generated output",
    "url": "https://elevenlabs.io/app/flows/sbPWdJYHUm2gm0q52jZM",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-e": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/IpKj8tJ7tIsjXdpUzyZG",
    "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
   },
   "filmmakersmanual": {
