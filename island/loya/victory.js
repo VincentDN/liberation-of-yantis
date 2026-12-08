@@ -1,7 +1,11 @@
 // LoYa (card S7): when a raid liberates a settlement, the island greets it with an epic victory song and a banner over the map.
+// Freeing the capital (Kastro) opens the end screen (island/loya/endscreen.js); island.html#end opens it directly.
 // Called by map/campaign-ui.js around Partisan's readResults: the settlements whose owner turned 'resistance' are the freed ones.
 // The song is an original Yantesian war-folk take (island/assets/audio/victory/); if the file is missing the banner shows alone.
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
+import {showEnd} from './endscreen.js';
+
+const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the end screen (S9) follows the banner
 const SONGS = ['pp/assets/audio/victory/groma-yantis-a.mp3', 'pp/assets/audio/victory/groma-yantis-b.mp3'];
 const VOLUME = 0.7;
 
@@ -38,5 +42,8 @@ export function celebrate(c, before, names) {
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
   play();
+  if (freed.includes(CAPITAL)) setTimeout(() => showEnd(), 6000);
   return freed;
 }
+
+if (location.hash === '#end') setTimeout(() => showEnd({onBack: () => history.replaceState(null, '', location.pathname)}), 1500);
