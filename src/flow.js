@@ -4,9 +4,9 @@ export const SCREENS = ['title', 'overworld', 'raid', 'debrief', 'end', 'range']
 const NEXT = {
   title: { start: 'overworld', continue: 'overworld', range: 'range' },
   range: { leave: 'title' },
-  overworld: { launch: 'raid', quit: 'title' },
+  overworld: { launch: 'raid', quit: 'title', lost: 'end' },
   raid: { extracted: 'debrief', killed: 'debrief', timeout: 'debrief' },
-  debrief: { back: 'overworld', won: 'end' },
+  debrief: { back: 'overworld', won: 'end', lost: 'end' },
   end: { again: 'title' },
 };
 

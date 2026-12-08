@@ -75,7 +75,7 @@ export async function createFps(opts) {
       }
     }
     // Recoil: the view climbs, with a little random yaw; it recovers toward where you aimed.
-    const k = aimT > 0.5 ? 0.75 : 1;
+    const k = (aimT > 0.5 ? 0.75 : 1) * (api.recoilScale ?? 1);
     const up = def.recoil.pitch * k * (0.85 + Math.random() * 0.3);
     player.pitch += up;
     climb += up;
@@ -83,8 +83,8 @@ export async function createFps(opts) {
     vm.kick(def.kick);
   }
 
-  return {
-    camera, player, body, guns, hud, fx,
+  const api = {
+    camera, player, body, guns, hud, fx, recoilScale: 1,
     get slot() { return slot; },
     give(s, id, reserve) { guns[s] = makeGun(id, reserve); if (!slot || s === 'primary') { slot = null; equip(s); } },
     addPickup(p) { pickups.push(p); },
@@ -158,4 +158,5 @@ export async function createFps(opts) {
     },
     resize(aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); },
   };
+  return api;
 }
