@@ -39,7 +39,9 @@ overworld|end. Core adds: overworld -(prepare {region})-> **operator** -(ready {
 **Events** (`src/events.js`): `shot {gun, pos, dir, tracer}`, `dry {gun}`, `reload {gun, phase: 'start'|'end'}`, `mode {gun, mode}`,
 `hit {pos, actor?, part?, kill?}`, `impact {pos, normal, surface}`, `player:hurt {damage, from}`, `player:dead`, `bandage {phase}`,
 `footstep {surface, speed}`, `raid:start {region, level, rebelId}`, `raid:end {outcome, loot}`, `loot:take {item}`, `extract:near {name}`,
-`ui:click`, `ui:hover`, `region:freed {id}`, `bark {actor, line, caption}`. Audio listens; nobody waits on audio.
+`ui:click`, `ui:hover`, `region:freed {id}`, `bark {actor, line, caption}`, `screen {name}` (core, every screen change),
+`campaign:won` and `rebel:lost {rebelId}` (campaign lane), `workbench:fit {part, slot}` (workbench lane). `shot` also carries
+`suppressed`; Occupier shots pass `actor` and `dir`; `reload` start carries `empty`. Audio listens; nobody waits on audio.
 
 **Level** (raid lane): `buildLevel(id, seed)` in `src/levels.js` returns `{ group, boxes: THREE.Box3[], spawn: {x, z, yaw},
 enemies: [{x, z, yaw, patrol: [[x, z], ...], kind}], extracts: [{x, z, r, name}], loot: [{x, z, kind, items}], fog, sky }`.
@@ -53,10 +55,11 @@ Each enemy root mesh has `userData.actor = { hurt(damage, part) -> { kill }, dea
 first-person sleeves (`sleeveColour(looks)`). `buildOccupierBody(variant)` for the raid lane once ready (raid uses capsules until then).
 
 **Campaign** (campaign lane): rebels `{ id, name, level, xp, wounded, looks, kit: { primary, sidearm, armour, pockets[] } }`; weapon
-instances `{ id: 'ak47', mods: { muzzle, optic, handguard, grip, stock, mag } }`. Exports `applyRaid(c, regionId, { outcome, rebelId,
+instances `{ id: 'ak47', mods: { muzzle, optic, handguard, foregrip, grip, stock, mag } }` (grip = pistol grip; foregrips need the
+Zenitco handguard); attachment parts live in the stash as counts keyed by part id. Exports `applyRaid(c, regionId, { outcome, rebelId,
 loot, xp })`, `stashAdd(c, items)`, `stashTake(c, item)`, `targets(c)`, `moveBand(c, regionId)`, `endTurn(c)`.
 
 **Workbench** (workbench lane): `ATTACHMENTS` data, `applyMods(akGroup, mods)` (shows/hides model parts; `ZENITCO_PARTS` in
 `src/model-ak47.js` names the nodes), `gunStats(def, mods) -> def'`, `openWorkbench(container, weapon, stash, onChange)`.
 
-**Audio** (audio lane): `initAudio(settings)` called once by core; `setVolume(bus, v)`, `mute(on)`; everything else by events.
+**Audio** (audio lane): `initAudio(settings, { camera })` called once by core (done), listener follows the screen camera; `setVolume(bus, v)`, `mute(on)`; everything else by events.
