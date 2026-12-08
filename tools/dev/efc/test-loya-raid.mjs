@@ -33,6 +33,30 @@ if (!a.result || a.result.opId !== 'op-test' || a.result.outcome !== 'extracted'
 const b = await run('killed');
 console.log('killed', JSON.stringify(b));
 if (!b.result || b.result.outcome !== 'killed' || b.result.items.length || b.result.carriedValue) fails.push('no killed loya-result: ' + JSON.stringify(b.result));
+// rebel perks steady, mule, tough (rank 1): recoil and sway down 15 %, carry +4 kg, damage taken down 10 %; a raid without an operation resets them
+const c = await page.evaluate(async (op) => {
+  const base = { rec: RECOIL.cat.ar.mul, gain: EFC_VM_SWAY.look.gain, bag: EFC.cfg.bagBase };
+  localStorage.removeItem('loya-result');
+  efcCall('loya:start', { op: { ...op, id: 'op-perks', rebel: { ...op.rebel, perks: { slowmo: 0, steady: 1, mule: 1, tough: 1 } } }, rebel: { ...op.rebel, perks: { slowmo: 0, steady: 1, mule: 1, tough: 1 } } });
+  LOCK.fallback = true; startMatch({});
+  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
+  const on = { perks: efcCall('loya:perks'), rec: RECOIL.cat.ar.mul / base.rec, gain: EFC_VM_SWAY.look.gain / base.gain, bag: EFC.cfg.bagBase - base.bag,
+    dmg: efcFilter('damage', 50, PL.ent, null, null, false) };
+  EFC_LOYA_PERK_BASE.on.tough = 0; on.dmg /= efcFilter('damage', 50, PL.ent, null, null, false); EFC_LOYA_PERK_BASE.on.tough = 1;
+  efcRaidExtract(efcCall('map:data').extracts[0]);
+  for (let i = 0; i < 60; i++) matchTick(1 / 30, false);
+  efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
+  LOCK.fallback = true; startMatch({}); // a plain raid, no operation
+  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
+  const off = { rec: RECOIL.cat.ar.mul / base.rec, bag: EFC.cfg.bagBase - base.bag, perks: efcCall('loya:perks') };
+  return { on, off };
+}, op);
+console.log('perks', JSON.stringify(c));
+const near = (a, b) => Math.abs(a - b) < 0.01;
+if (!near(c.on.rec, 0.85) || !near(c.on.gain, 0.85)) fails.push('steady: recoil/sway not cut 15 %');
+if (!near(c.on.bag, 4)) fails.push('mule: carry not +4 kg');
+if (!(c.on.dmg > 0.85 && c.on.dmg < 0.95)) fails.push('tough: damage ratio ' + c.on.dmg);
+if (!near(c.off.rec, 1) || !near(c.off.bag, 0) || c.off.perks.steady) fails.push('perks not reset in a plain raid: ' + JSON.stringify(c.off));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 5));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
