@@ -1,7 +1,7 @@
 // Gun sounds from events: own AK/PM shots, Occupier gunfire by distance (near/mid/far/very far, delayed report, supersonic crack),
 // dry fire, reloads, fire-mode switch and brass. Ported from Escape From Claudov C21 (58-efc-gunfire-bands, 77-efc-own-shot).
 import { on } from './events.js';
-import { A, play, dist, listenerPos, loadPack } from './audio-core.js';
+import { A, play, dist, listenerPos, loadPack, setSlow } from './audio-core.js';
 
 /* Gun id -> sound bank. Unknown guns sound like the AK. */
 export const BANK = { ak47: 'ak', pm: 'pistol' };
@@ -103,5 +103,7 @@ export function wireGuns() {
   on('reload', reload);
   on('workbench:fit', (e) => play(e.part ? 'wf_rifle_mount' : 'wf_rifle_unmount', { kind: 'reload', bus: 'ui' }));
   on('mode', (e) => play(BANK[e.gun] === 'pistol' ? 'wf_pistol_selector' : 'wf_rifle_selector', { kind: 'reload' }));
-  on('raid:start', (e) => { shots = 0; setSpace(LEVEL_SPACE[e.level] || 'open'); loadPack('gun'); loadPack('body'); loadPack('voice'); });
+  on('slowmo', (e) => setSlow(e.phase === 'start' ? e.scale ?? 0.65 : 1));
+  on('raid:end', () => setSlow(1));
+  on('raid:start', (e) => { shots = 0; setSlow(1); setSpace(LEVEL_SPACE[e.level] || 'open'); loadPack('gun'); loadPack('body'); loadPack('voice'); });
 }
