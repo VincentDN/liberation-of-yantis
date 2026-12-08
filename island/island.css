@@ -1,0 +1,100 @@
+/* The island page in the Claudov main-menu look: Inter, grey capital lines that turn white with a flat green dot, dark side shades,
+   no boxes, no stripes on container edges, no eyebrow text. Region labels over the ported Partisan map. */
+:root { --paper: #f2eee3; --dim: rgba(242, 238, 227, 0.55); --faint: rgba(242, 238, 227, 0.36); --dot: #1a6b5e; --free: #8fd18f; --occ: #e0705a; --gold: #e9cf86;
+  --font: 'Inter', system-ui, 'Segoe UI', sans-serif; --cond: 'Barlow Condensed', 'Inter', system-ui, sans-serif; font-size: clamp(13px, 1.05vw, 19px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d0c; color: var(--paper); font-family: var(--font); }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.isl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0d0c; font: 600 1.1rem var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+
+#panels { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; gap: 0.75rem; padding: clamp(14px, 2.4vh, 30px) clamp(20px, 3vw, 64px);
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.72) 0%, rgba(3, 4, 4, 0.3) 21%, rgba(3, 4, 4, 0) 34%, rgba(3, 4, 4, 0) 70%, rgba(3, 4, 4, 0.3) 81%, rgba(3, 4, 4, 0.72) 100%),
+    linear-gradient(180deg, rgba(3, 4, 4, 0.55) 0%, rgba(3, 4, 4, 0) 13%, rgba(3, 4, 4, 0) 87%, rgba(3, 4, 4, 0.55) 100%); }
+#panels > *, .isl-mid > * { pointer-events: auto; }
+.isl-mid { flex: 1; display: flex; justify-content: space-between; gap: 1rem; min-height: 0; pointer-events: none !important; }
+.isl-left, .isl-right { display: flex; flex-direction: column; gap: clamp(12px, 2.2vh, 28px); width: clamp(15rem, 22vw, 24rem); overflow: auto; max-height: 100%; scrollbar-width: thin; }
+h1, h2 { margin: 0 0 0.4rem; text-transform: uppercase; color: var(--paper); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75); }
+h2 { font: 600 clamp(17px, 2.15vh, 24px) / 1.2 var(--font); letter-spacing: 0.08em; }
+h1 { font: 700 clamp(30px, 5vh, 64px) / 1.1 var(--font); letter-spacing: 0.08em; }
+p, small, li { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); }
+p { margin: 0.2rem 0 0.5rem; color: var(--dim); line-height: 1.4; }
+
+/* Menu lines: grey capitals, white with the flat green dot on hover, focus or selection. */
+.isl-line { position: relative; display: block; margin: 0; padding: 7px 20px 7px 24px; text-align: left; background: none; border: 0; box-shadow: none; outline: none;
+  font: 600 clamp(15px, 1.9vh, 21px) / 1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); cursor: pointer;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); transition: color 0.2s ease; }
+.isl-line::after { content: ''; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--dot);
+  opacity: 0; transform: scale(0.3); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.isl-line:hover, .isl-line:focus-visible, .isl-line.sel { color: var(--paper); }
+.isl-line:hover::after, .isl-line:focus-visible::after, .isl-line.sel::after { opacity: 1; transform: none; }
+.isl-line:disabled { cursor: default; color: var(--faint); }
+.isl-line:disabled::after { display: none; }
+.isl-line.small { font-size: clamp(12px, 1.5vh, 15px); padding: 4px 14px 4px 22px; }
+
+.isl-top { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 28px); flex-wrap: wrap; }
+.isl-top h2 { margin: 0; }
+.isl-top .isl-line { padding-right: 8px; }
+.isl-where { color: var(--gold); letter-spacing: 0.04em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.isl-stat { color: var(--dim); font-size: 0.9em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.isl-stat b { color: var(--paper); font-weight: 600; }
+.isl-grow { flex: 1; }
+
+.isl-state { font-size: 0.9em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--occ); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.isl-state.free { color: var(--free); }
+.isl-colnote { color: var(--occ); }
+.isl-who { font-size: 0.9em; }
+.isl-night { display: flex; align-items: center; gap: 0.5rem; padding: 4px 0 4px 24px; color: var(--dim); font-size: 0.9em; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.isl-night input { accent-color: var(--dot); }
+.isl-meter { display: block; height: 2px; margin: 0.3rem 0 0.6rem; background: rgba(242, 238, 227, 0.14); }
+.isl-meter > span { display: block; height: 100%; background: var(--occ); }
+.isl-meter.xp { margin: 0.15rem 0 0.2rem 24px; }
+.isl-meter.xp > span { background: var(--gold); }
+
+.isl-regions { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 0.5rem; }
+.isl-regions li { break-inside: avoid; }
+.isl-regions .isl-line { padding-top: 4px; padding-bottom: 4px; font-size: clamp(12px, 1.5vh, 16px); }
+.isl-reg.resistance b { color: var(--free); }
+.isl-reg i { color: var(--gold); font-style: normal; text-transform: none; font-weight: 400; }
+.isl-reg i.col { color: var(--occ); }
+
+.isl-rcard { padding: 0.25rem 0 0.45rem; }
+.isl-rcard.wounded { opacity: 0.55; }
+.isl-rhead { display: flex; align-items: baseline; justify-content: space-between; }
+.isl-lvl { color: var(--gold); font-size: 0.85em; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.isl-rcard small { display: block; padding-left: 24px; color: var(--faint); }
+.isl-perks { padding-left: 8px; }
+.isl-perks > small { padding-left: 16px; color: var(--gold); }
+
+.isl-foot { pointer-events: none !important; }
+.isl-log { margin: 0; padding-left: 1.2rem; color: var(--faint); font-size: 0.85em; columns: 2; }
+.isl-log li:last-child { color: var(--dim); }
+
+/* Debrief and endings over the island. */
+.isl-over { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; padding-left: clamp(40px, 6vw, 116px); pointer-events: auto;
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.9) 0%, rgba(3, 4, 4, 0.62) 45%, rgba(3, 4, 4, 0.2) 100%); }
+.isl-over ul { margin: 0.4rem 0 1rem; padding: 0; list-style: none; max-width: 36rem; }
+.isl-over li { color: var(--dim); margin: 0.25rem 0; }
+.isl-over li.big { color: var(--paper); }
+.isl-over p { max-width: 36rem; }
+
+/* Region labels from the map (island/view-labels.js): plain capitals over the map, the owner as a small shield, no frames. */
+.isl-label, .isl-plate { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 600 clamp(11px, 1.35vh, 15px) / 1.2 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.7); }
+.isl-label.capital { font-size: clamp(13px, 1.6vh, 18px); }
+.isl-label.op .isl-name::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--dot); vertical-align: middle; box-shadow: 0 0 0 1px rgba(242, 238, 227, 0.5); }
+.isl-label.selected .isl-name { color: var(--gold); }
+.isl-label.hover .isl-name { color: #fff; }
+.isl-shield { display: grid; place-items: center; width: 14px; height: 17px; background: var(--c); color: #f6ecd2; font: 700 9px/1 var(--font);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+.isl-plate { font-size: clamp(10px, 1.15vh, 13px); letter-spacing: 0.06em; }
+.isl-plate.occupier .isl-name { color: #ffc9bd; }
+.isl-plate.resistance .isl-name { color: #d9f5c8; }
+.isl-count { color: var(--gold); margin-left: 2px; }
+
+@media (max-width: 1100px) { .isl-log { columns: 1; } }
+@media (max-height: 760px) { .isl-regions { display: none; } .isl-rcard small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .isl-line, .isl-line::after { transition: none; } }
