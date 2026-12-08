@@ -63,3 +63,12 @@ let builder = capsuleSoldier;
 /** Lets the operator lane's `buildOccupierBody` replace the placeholder (same returned shape: root, gun, eyeHeight, pose). */
 export function setBodyBuilder(fn) { builder = fn; }
 export const buildSoldier = (kind) => builder(kind);
+
+/**
+ * Starts loading the operator lane's baked Occupier body (src/rebel-occupier.js) and swaps it in once loaded. Raids that start
+ * before it arrives, or builds without that module, keep the capsule soldier. Resolves to true when the real body is in use.
+ */
+export const bodiesReady = typeof document === 'undefined' ? Promise.resolve(false) :
+  import('./rebel-occupier.js')
+    .then(async (m) => { await m.preloadOccupiers(); setBodyBuilder(m.occupierBody); return true; })
+    .catch((e) => { console.warn('[raid] Occupier body not loaded, using capsules:', e.message); return false; });

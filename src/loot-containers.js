@@ -1,6 +1,7 @@
 // Lootables in a raid: crates placed by the level, Occupier bodies (the body is the container) and their dropped guns (BD-29).
 import * as THREE from 'three';
 import { emit } from './events.js';
+import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { PAL } from './level-kit.js';
 
 const LOOK = {
@@ -9,10 +10,15 @@ const LOOK = {
   weapons: { size: [1.6, 0.5, 0.6], colour: 0x4b5a3a, name: 'Weapons case' },
   medical: { size: [0.7, 0.45, 0.45], colour: PAL.white, name: 'Medical box' },
 };
-const outlineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, transparent: true, opacity: 0.55, depthWrite: false });
-const gunGeo = new THREE.BoxGeometry(0.9, 0.08, 0.14);
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, transparent: true, opacity: 0.8, depthWrite: false });
+/** A dropped rifle reads as one: receiver and barrel, wooden stock, curved magazine, lying on its side. */
+const gunGeo = mergeGeometries([
+  new THREE.BoxGeometry(0.62, 0.07, 0.05).translate(0.12, 0, 0),
+  new THREE.BoxGeometry(0.3, 0.09, 0.05).translate(-0.33, -0.02, 0),
+  new THREE.BoxGeometry(0.07, 0.05, 0.2).translate(0.05, 0, 0.12),
+].map((g) => g.toNonIndexed()));
 const pistolGeo = new THREE.BoxGeometry(0.22, 0.05, 0.12);
-const gunMat = new THREE.MeshLambertMaterial({ color: 0x3a3226 });
+const gunMat = new THREE.MeshLambertMaterial({ color: 0x6a4a2a });
 
 /** A mesh with a thin white outline shell (backside, 6 % larger), as the BD-29 idea asks for lootables. */
 function outlined(geo, mat) {
@@ -48,7 +54,8 @@ export function syncBodies(state, occupiers) {
     if (a.gunDrop) {
       const pistol = a.gunDrop.item.id === 'pm';
       const mesh = outlined(pistol ? pistolGeo : gunGeo, gunMat);
-      mesh.position.copy(a.gunDrop.pos).setY(o.pos.y + 0.05);
+      mesh.scale.setScalar(1.25);
+      mesh.position.copy(a.gunDrop.pos).setY(o.pos.y + 0.06);
       mesh.rotation.y = o.yaw + 0.6;
       state.scene.add(mesh);
       state.list.push({ kind: 'gun', name: pistol ? 'Dropped PM' : 'Dropped AK-47', pos: a.gunDrop.pos.clone().setY(o.pos.y), items: [a.gunDrop.item], mesh });
