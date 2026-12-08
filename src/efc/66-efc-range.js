@@ -147,7 +147,7 @@ function efcRangeLevel() {
   efcRangeShell();
   efcRangeCabinets();
   efcTestTableLevel(); // the new-guns table on the right-hand wall (66-efc-range-testguns.js)
-  efcAkPartsTableLevel(); // the AK parts table at the spawn end (66-efc-range-akparts.js)
+  efcRBenchLevel(); // the menu workbench at the spawn end (66-efc-range-workbench.js)
   efcRangeBooths();
   efcRangeTargets();
   efcRangePlatform();
@@ -265,7 +265,7 @@ function efcRangeGunsBuild() {
     try { const it = efcRangeExtraPlace(x); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: could not lay out', x[1], e); }
   }
   efcTestGunsBuild(grp); // 66-efc-range-testguns.js
-  efcAkPartsBuild(grp); // 66-efc-range-akparts.js
+  efcRBenchBuild(grp); // 66-efc-range-workbench.js
   try { const it = efcRadioBuild(); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: no radio', e); } // 66-efc-range-radio.js
   scene.add(grp); EFC_RANGE.group = grp;
 }
@@ -283,11 +283,11 @@ function efcRangeHoverSet(gun) {
   for (const g of [EFC_RANGE.hover, gun]) if (g) for (const m of g.meshes) m.material.emissive?.setRGB(g === gun ? 0.22 : 0, g === gun ? 0.18 : 0, g === gun ? 0.08 : 0);
   EFC_RANGE.hover = gun;
   const p = EFC_RANGE.prompt;
-  if (p) { p.classList.toggle('show', !!gun); if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'akpart' ? 'Fit to the AK-47 or remove' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
+  if (p) { p.classList.toggle('show', !!gun); if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
 }
 /* The weapon under the crosshair within reach (2.6 m), every frame */
 function efcRangePick() {
-  if (!EFC_RANGE.active || !EFC_RANGE.guns.length || MATCH.state !== 'playing' || !PL.ent.alive || efcCall('ui:busy')) { efcRangeHoverSet(null); return null; }
+  if (!EFC_RANGE.active || !EFC_RANGE.guns.length || MATCH.state !== 'playing' || !PL.ent.alive || efcCall('ui:busy') || EFC_BENCH.dialog?.open) { efcRangeHoverSet(null); return null; }
   const R = EFC_RANGE.ray || (EFC_RANGE.ray = new THREE.Raycaster());
   camera.updateMatrixWorld(); R.setFromCamera({ x: 0, y: 0 }, camera); R.far = 2.6;
   const hits = R.intersectObjects(EFC_RANGE.guns.map((g) => g.hit), false);
@@ -313,7 +313,7 @@ function efcRangeTakeItem(it) {
   if (it.kind === 'weapon') return efcRangeTake(it.wkey);
   if (it.kind === 'button') { efcRoomsReset(); return true; }
   if (it.kind === 'radio') return efcRadioSwitch();
-  if (it.kind === 'akpart') return efcAkPartFit(it.wkey);
+  if (it.kind === 'bench') return efcCall('weaponmods:openRange') !== false;
   if (it.kind === 'nade') { PL.nadeType = it.wkey; PL.nades = 3; EFC_RANGE.nade = it.wkey; if (typeof updateStreakHud === 'function') updateStreakHud(); }
   else if (it.kind === 'blade') knifeDraw();
   if (typeof sfxUi === 'function') sfxUi('click');
