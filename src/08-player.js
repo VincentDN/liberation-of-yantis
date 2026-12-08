@@ -476,7 +476,7 @@ function updatePlayer(dt, now) {
   const sm = e.model;
   if (sm) {
     if (sm.gunKey !== d.key) setSoldierGun(sm, d.key);
-    e.recoil = 0; efcDownedPrePose(e); poseSoldier(e, dt); efcDownedPose(e, dt); layoutSoldier(sm, true);
+    e.recoil = 0; efcDownedPrePose(e); poseSoldier(e, dt); efcDownedPose(e, dt); efcPronePose(e, dt); layoutSoldier(sm, true);
     efcSelfLegsTick(e);
     sm.root.visible = false; // l'ombre du corps invisible créait une silhouette noire parasite devant le joueur
   }
