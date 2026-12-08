@@ -25,6 +25,13 @@ console.log('loya-op', op);
 let on = [];
 for (let i = 0; i < 12; i++) { await pg.waitForTimeout(1000); on = await pg.evaluate(() => [...document.querySelectorAll('.scr.on')].map(e => e.id)); if (on.includes('scr-loyaop')) break; }
 console.log('screens', on); await pg.screenshot({path: '/tmp/e2e-op.png'});
+// the real deploy: press the operator screen's ready button, the raid must load and go live on the operation's map
+const ready = pg.locator('#scr-loyaop [data-lo=ready]');
+console.log('ready button', await ready.count(), await ready.first().innerText().catch(() => '?'));
+await ready.first().click().catch(e => console.log('ready click failed', e.message));
+let live = null;
+for (let i = 0; i < 90; i++) { await pg.waitForTimeout(1000); live = await pg.evaluate(() => ({state: typeof MATCH !== 'undefined' && MATCH.state, raid: typeof EFC !== 'undefined' && EFC.raid?.state, map: typeof Settings !== 'undefined' && Settings.map, screens: [...document.querySelectorAll('.scr.on')].map(e => e.id), load: document.querySelector('#matchload:not(.hidden) #mlMsg')?.textContent})); if (live.state && live.state !== 'menu' && live.raid === 'live') break; }
+console.log('raid', JSON.stringify(live)); await pg.screenshot({path: '/tmp/e2e-raid.png'});
 const id = JSON.parse(op || '{}').id || (await pg.evaluate(() => typeof EFC !== 'undefined' && EFC.loya.op && EFC.loya.op.id));
 await pg.evaluate(([id, outcome]) => localStorage.setItem('loya-result', JSON.stringify({opId: id, outcome, kills: 3, xp: 160, carriedValue: 900, items: ['ak74']})), [id, outcome]);
 await pg.goto(`${U}/island.html#result`); await pg.waitForTimeout(8000);

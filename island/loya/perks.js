@@ -33,7 +33,7 @@ export function choosePerk(f, perk) {
 export const perkMap = f => Object.fromEntries(Object.keys(PERKS).map(p => [p, perkRank(f, p)]));
 
 /** The perks section of Partisan's band panel: per fighter, level, points and a button per perk. */
-export function perkSection({el, campaign, names, save, refresh, toast}) {
+export function perkSection({el, campaign, names, save, refresh, toast, loadout}) {
   const rows = Object.entries(campaign.band.fighters).map(([id, f]) => {
     const name = names[id] || id,
       pts = perkPoints(f);
@@ -41,6 +41,7 @@ export function perkSection({el, campaign, names, save, refresh, toast}) {
       'div',
       {class: 'loya-perks-row'},
       el('p', {class: 'loya-perks-who'}, `${name} · level ${levelOf(f)} · ${pts} point${pts === 1 ? '' : 's'}`),
+      loadout && el('button', {class: 'loya-loadout', title: `Change ${name}'s kit and looks in the hideout`, onclick: () => loadout(id) || toast('The hideout could not open.')}, 'Loadout and looks'),
       el(
         'div',
         {class: 'kit-buttons'},
@@ -65,5 +66,5 @@ export function perkSection({el, campaign, names, save, refresh, toast}) {
       ),
     );
   });
-  return [el('h3', {}, 'Perks'), el('p', {class: 'note'}, 'Raids earn levels; each level from 2 gives a perk point. Slow-mo costs 2 points a rank.'), ...rows];
+  return [el('h3', {}, 'Rebels'), el('p', {class: 'note'}, 'Change a rebel\'s kit and looks in the hideout. Raids earn levels; each level from 2 gives a perk point. Slow-mo costs 2 points a rank.'), ...rows];
 }

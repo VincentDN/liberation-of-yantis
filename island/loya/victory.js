@@ -6,7 +6,7 @@
 import {showEnd} from './endscreen.js';
 
 const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the end screen (S9) follows the banner
-const SONGS = ['pp/assets/audio/victory/groma-yantis-a.mp3', 'pp/assets/audio/victory/groma-yantis-b.mp3'];
+const SONGS = ['pp/assets/audio/victory/khrapa-yantis.mp3']; // Khrapa Yantis take B (Vincent chose 8 Dec)
 const VOLUME = 0.7;
 
 export const freedSet = c => new Set(Object.entries(c.world.settlements || {}).filter(([, s]) => s?.owner === 'resistance').map(([id]) => id));
