@@ -1,8 +1,9 @@
-// The game's screen flow as a pure state machine: title -> overworld -> raid -> debrief -> overworld (or the end).
-export const SCREENS = ['title', 'overworld', 'raid', 'debrief', 'end'];
+// The game's screen flow as a pure state machine: title -> overworld -> raid -> debrief -> overworld (or the end); title <-> range.
+export const SCREENS = ['title', 'overworld', 'raid', 'debrief', 'end', 'range'];
 
 const NEXT = {
-  title: { start: 'overworld', continue: 'overworld' },
+  title: { start: 'overworld', continue: 'overworld', range: 'range' },
+  range: { leave: 'title' },
   overworld: { launch: 'raid', quit: 'title' },
   raid: { extracted: 'debrief', killed: 'debrief', timeout: 'debrief' },
   debrief: { back: 'overworld', won: 'end' },

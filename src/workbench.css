@@ -1,1 +1,34 @@
-/* Styles owned by the workbench lane (see docs/LANES.md). */
+/* Styles owned by the workbench lane (see docs/LANES.md): the AK-47 workbench panel and turntable. */
+.wb { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem); gap: 1rem; padding: 2rem;
+  background: radial-gradient(ellipse at 35% 50%, #2b2e27 0%, #121410 70%); z-index: 20; pointer-events: auto; }
+.wb-view { position: relative; min-height: 0; }
+.wb-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.wb-canvas:active { cursor: grabbing; }
+.wb-hint { position: absolute; left: 0.5rem; bottom: 0.25rem; font-size: 0.8rem; }
+.wb-side { max-width: none; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+.wb-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.3rem; }
+.wb-slot { margin: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 0.35rem 0.55rem; }
+.wb-slot span { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.wb-slot b { font-weight: 600; font-size: 0.9rem; }
+.wb-slot[aria-selected='true'] { border-color: var(--red); background: #3b2a24; }
+.wb-options { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; }
+.wb-option { width: 100%; margin: 0; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
+.wb-option small { color: var(--dim); font-size: 0.75rem; }
+.wb-option.fitted { border-color: #f1c75b; }
+.wb-option:disabled { opacity: 0.45; cursor: not-allowed; }
+.wb-detail { min-height: 2.8em; }
+.wb-bars { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+.wb-bar { display: grid; grid-template-columns: 7.5rem 1fr 2.5rem; align-items: center; gap: 0.5rem; }
+.wb-track { position: relative; height: 0.5rem; background: #2a2d26; }
+.wb-fill, .wb-up, .wb-down { position: absolute; top: 0; bottom: 0; left: 0; }
+.wb-fill { background: var(--ink); }
+.wb-up { background: #7fbf5a; }
+.wb-down { background: var(--red); }
+.wb-delta { text-align: right; font-variant-numeric: tabular-nums; }
+.wb-delta.up { color: #7fbf5a; }
+.wb-delta.down { color: var(--red); }
+.wb-numbers { font-size: 0.85rem; }
+@media (max-width: 1100px) { .wb { grid-template-columns: minmax(0, 1fr) 20rem; padding: 1rem; } }
+.wb-head { display: flex; justify-content: space-between; align-items: center; }
+.wb-head h2 { margin: 0; }
+@media (max-height: 720px) { .wb-option { padding: 0.25rem 0.6rem; } .wb-side { gap: 0.4rem; } }

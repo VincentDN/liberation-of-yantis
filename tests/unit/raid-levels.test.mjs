@@ -85,3 +85,11 @@ test('bearing words: north is -z', () => {
   assert.equal(bearing(o, { x: 10, z: 0 }), 'E');
   assert.equal(bearing(o, { x: -10, z: 10 }), 'SW');
 });
+
+test('part drops use the workbench list (real ids and slots)', async () => {
+  const { part } = await import('../../src/attachments.js');
+  const rng = seeded(11);
+  let parts = 0;
+  for (let i = 0; i < 40; i++) for (const it of rollLoot('weapons', rng)) if (it.kind === 'part') { parts++; assert.equal(part(it.id).slot, it.slot); assert.ok(!part(it.id).base); }
+  assert.ok(parts > 10);
+});
