@@ -1,4 +1,4 @@
-/* Developer slow-mo (owner, 6 Dec 2026): turned on in the hidden developer menu, then Caps Lock toggles it in a raid. The world runs at
+/* Developer slow-mo (owner, 6 Dec 2026): turned on in the hidden developer menu, then T toggles it in a raid (Caps Lock until LoYa fix F2). The world runs at
    40 % speed (a 60 % slow-down), eased in and out over 0.35 s. Online the host decides and replicates it, so it slows the world for
    everyone (any player with the feature on may ask the host; NET_PROTO 18 keeps older builds out of the lobby). Sound: new sounds play
    20 % lower and longer, and the whole mix passes a crisp chain (mud cut under 120 Hz and at 250 Hz, +5 dB bite at 3.5 kHz, +4 dB air
@@ -6,13 +6,45 @@
    vignette with chromatic edges, slow scanlines and a SLOW-MO tag; reduced motion keeps the tint and drops the movement.
    The engine calls the service 'time:scale' from matchTick (src/09-game.js) and exposes its master limiter as AU.lim (src/05-audio.js). */
 const EFC_SLOWMO = {
-  allowed: false, on: false, by: '', scale: 1, factor: 0.4, ramp: 0.35, rate: 0.8, key: 'CapsLock',
+  allowed: false, on: false, by: '', scale: 1, factor: 0.4, devFactor: 0.4, ramp: 0.35, rate: 0.8, key: 'KeyT',
+  perk: { rank: 0, left: 0, cool: 0 },
   beat: 0, beatGap: 0.95, resend: 0, nodes: null, el: null, tag: null,
 };
+
+/* LoYa perk (owner fix F2, 8 Dec 2026): slow-mo moved from Caps Lock to T and became a ranked rebel perk. Each press gives one burst of
+   `dur` seconds at `factor` speed, then `cool` seconds before the next. Rank 0 = no slow-mo (the developer toggle still works). */
+const EFC_SLOWMO_RANKS = [null, { factor: 0.8, dur: 2, cool: 35 }, { factor: 0.65, dur: 3, cool: 28 }, { factor: 0.5, dur: 4, cool: 22 }];
+function efcSlowmoRank() {
+  const r = efcHas('loya:perkRank') ? Number(efcCall('loya:perkRank', 'slowmo')) : 0;
+  return Number.isFinite(r) ? Math.max(0, Math.min(3, Math.floor(r))) : 0;
+}
+function efcSlowmoPerkTick(dt) {
+  const S = EFC_SLOWMO, P = S.perk, R = EFC_SLOWMO_RANKS[P.rank];
+  if (!R) return;
+  if (P.left > 0) {
+    P.left -= dt;
+    if (P.left <= 0) { P.left = 0; P.cool = R.cool; efcSlowmoAsk(false); }
+  } else if (P.cool > 0) {
+    P.cool -= dt;
+    if (P.cool <= 0 && typeof hudMsg === 'function') hudMsg('Slow-mo ready (T)', 'ally', 2);
+  }
+}
+/* T in a raid: the developer toggle when allowed, else the perk's burst when it is ready. Returns true when T was used. */
+function efcSlowmoPress() {
+  const S = EFC_SLOWMO, P = S.perk, R = EFC_SLOWMO_RANKS[P.rank];
+  if (S.allowed) { S.factor = S.devFactor; efcSlowmoAsk(!S.on); return true; }
+  if (!R || P.left > 0 || S.on) return !!R;
+  if (P.cool > 0) { if (typeof hudMsg === 'function') hudMsg(`Slow-mo in ${Math.ceil(P.cool)} s`, 'enemy', 1.2); return true; }
+  S.factor = R.factor; P.left = R.dur;
+  efcSlowmoAsk(true);
+  return true;
+}
+efcProvide('slowmo:perk', () => Object.assign({}, EFC_SLOWMO.perk, { def: EFC_SLOWMO_RANKS[EFC_SLOWMO.perk.rank] }));
 
 /* ---------- Time ---------- */
 /* Called once per world step with the real step; returns the multiplier for that step and advances the ease */
 function efcSlowmoScale(dt) {
+  efcSlowmoPerkTick(dt);
   const S = EFC_SLOWMO, target = S.on ? S.factor : 1, step = dt / S.ramp * (1 - S.factor);
   S.scale = S.scale > target ? Math.max(target, S.scale - step) : Math.min(target, S.scale + step);
   if (S.on) {
@@ -47,16 +79,16 @@ function efcSlowmoReset() {
   efcSlowmoApply(false, '');
   efcSlowmoView();
 }
-efcOn('raid:begin', efcSlowmoReset);
+efcOn('raid:begin', () => { efcSlowmoReset(); Object.assign(EFC_SLOWMO.perk, { rank: efcSlowmoRank(), left: 0, cool: 0 }); });
 efcOn('raid:over', () => { if (efcIsHost() && EFC_SLOWMO.on) efcSlowmoSend(false, ''); efcSlowmoReset(); });
 efcOn('match:left', efcSlowmoReset);
 
-/* Caps Lock in a live raid, once the developer menu turned the feature on */
+/* T in a live raid (owner fix F2): the rebel's slow-mo perk, or the developer toggle once the developer menu turned it on */
 addEventListener('keydown', (e) => {
-  if (e.code !== EFC_SLOWMO.key || e.repeat || !EFC_SLOWMO.allowed) return;
-  if (!efcRaidLive() || MATCH.state !== 'playing' || (typeof CHAT !== 'undefined' && CHAT.open)) return;
-  e.preventDefault();
-  efcSlowmoAsk(!EFC_SLOWMO.on);
+  if (e.code !== EFC_SLOWMO.key || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!efcRaidLive() || MATCH.state !== 'playing' || MATCH.online || (typeof CHAT !== 'undefined' && CHAT.open)) return;
+  if (!efcSlowmoPress()) return;
+  e.preventDefault(); e.stopImmediatePropagation(); // T is the chat key online; solo it is slow-mo
 }, true);
 /* Kept for the tab's session: the shooting range and leaving a match reload the page (owner, 6 Dec: "does not work on the range") */
 function efcSlowmoAllow(on) {

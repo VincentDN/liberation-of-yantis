@@ -107,3 +107,9 @@ function efcLoyaFinishNow() {
 /* Leaving the summary (either button or Escape) opens a menu screen: that is the moment to go back */
 efcOn('ui:screen', () => { if (EFC_LOYA_RAID.result) efcLoyaFinishNow(); });
 efcProvide('loya:raidState', () => ({ op: EFC_LOYA_RAID.op, result: EFC_LOYA_RAID.result, finished: EFC_LOYA_RAID.finished }));
+
+/* Rank of a rebel perk for this raid (slow-mo reads it at raid:begin, 78-efc-slowmo.js): from the operation's rebel */
+efcProvide('loya:perkRank', (perk) => {
+  const L = EFC_LOYA_RAID, r = (L.rebel && L.rebel.perks) || (L.op && L.op.rebel && L.op.rebel.perks) || {};
+  return L.op ? Number(r[perk]) || 0 : 0;
+});
