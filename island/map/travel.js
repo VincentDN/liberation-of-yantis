@@ -8,6 +8,7 @@ import {buildNav, findPath, advance, groundAt} from 'pp/shared/campaign/nav.js';
 import {createStore} from 'pp/shared/campaign/state.js';
 import {showStale} from 'pp/shared/campaign/stale-notice.js';
 import {settleAbandoned} from 'pp/shared/campaign/encounter.js';
+import {takeResult} from 'pp/loya/bridge.js';
 import {sample, PARTY_SPOTS, provinceAt} from './island.js';
 import {modalOpen} from 'pp/shared/modal.js';
 
@@ -21,13 +22,21 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
   let store = null,
     campaign = null,
     note = '';
-  if (params.has('campaign')) {
+  if (true) {
+    // LoYa: island.html is always the campaign (Partisan's map needs ?campaign); #new starts a fresh one
     try {
       store = createStore(localStorage, {onConflict: showStale});
     } catch {
       store = createStore(null);
     }
+    if (location.hash === '#new') {
+      try {
+        localStorage.removeItem(store.key);
+      } catch {}
+      history.replaceState(null, '', location.pathname);
+    }
     campaign = store.load().campaign;
+    takeResult(campaign); // LoYa: the Claudov raid's loya-result into Partisan's deployment (island/loya/bridge.js)
     store.watch(campaign); // another tab saving this campaign makes this one stale (WP-W24)
     const left = settleAbandoned(campaign);
     if (left) note = left.outcome === 'withdrawn' ? 'The band fell back from an unfinished mission. The fighters are wounded.' : '';

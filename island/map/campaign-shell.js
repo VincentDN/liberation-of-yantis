@@ -6,7 +6,7 @@ export function mountCampaignShell({toggleBand, setSpeed, getSpeed}) {
   side.className = 'command-panel hud';
   side.id = 'campaign-management';
   side.setAttribute('aria-label', 'Resistance command');
-  side.innerHTML = '<header><h2>PARTISAN</h2><p>RESISTANCE COMMAND</p></header><nav class="command-nav" aria-label="Management"></nav>';
+  side.innerHTML = '<header><h2>YANTIS</h2></header><nav class="command-nav" aria-label="Management"></nav>';
   main.append(side);
   const nav = side.querySelector('nav');
   const button = (id, icon, label, action) => {

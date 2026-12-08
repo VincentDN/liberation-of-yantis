@@ -10,7 +10,7 @@ import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
 export const CAMPAIGN_START_STASH = {};
 export const VERSION = 1;
-export const CAMPAIGN_KEY = 'parp-campaign-v1';
+export const CAMPAIGN_KEY = 'loya-campaign-v1'; // LoYa (docs/loya/BRIDGE.md); Partisan's is parp-campaign-v1
 export const BAND_KEY = 'parp-band-v2';
 const LOG_LIMIT = 200;
 
@@ -51,6 +51,10 @@ function cleanFighters(o, fallback) {
           ...(isObj(f.build) && typeof f.build.rifle === 'string' && isObj(f.build.parts)
             ? {build: {rifle: f.build.rifle, parts: {...f.build.parts}, hash: String(f.build.hash || '')}}
             : {}),
+          // LoYa: lifetime experience (levels and perk points, island/loya/perks.js), perks taken, militia look
+          ...(Number.isFinite(f.career) && f.career > 0 ? {career: Math.floor(f.career)} : {}),
+          ...(Array.isArray(f.perks) ? {perks: f.perks.filter(p => typeof p === 'string')} : {}),
+          ...(isObj(f.cosmetics) ? {cosmetics: {...f.cosmetics}} : {}),
         };
   return Object.keys(out).length ? out : fallback;
 }

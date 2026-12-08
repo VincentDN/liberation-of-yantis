@@ -80,10 +80,9 @@ export function createAftermath({scene, field, reduceMotion = false}) {
     if (a.kind !== 'raid') root.add(scorch);
     // the wrecks: the convoy's own models, burnt, slewed across the road
     if (a.kind === 'wreck')
-      for (const [i, id] of ['truck', 'matv'].entries())
+      for (const [i, id] of ['wreck', 'wreck'].entries()) // LoYa: Claudov's burnt truck, already charred
         vehicle3d(id)
           .then(v => {
-            v.traverse(o => o.isMesh && (o.material = CHAR));
             const side = i ? -1 : 1;
             v.position.set(side * (3 + (h % 4)), 0, side * (2 + ((h >> 3) % 3)));
             v.rotation.y = ((h >> (i * 5)) % 628) / 100;

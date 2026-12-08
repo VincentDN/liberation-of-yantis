@@ -38,7 +38,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   stageEl.prepend(renderer.domElement);
   const scene = new T.Scene();
-  const HAZE = new T.Color('#b9cfe2');
+  const HAZE = new T.Color('#c9cfc4'); // LoYa: a warmer haze over the warm teal sea
   scene.background = HAZE;
   scene.fog = new T.Fog(HAZE, 300, 1400);
   const camera = new T.PerspectiveCamera(HD2D ? 28 : 40, 1, 1, 4000); // HD-2D: a longer lens, flatter, more diorama
@@ -49,7 +49,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   sun.shadow.mapSize.setScalar(1024);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.4;
-  const hemi = new T.HemisphereLight('#bcd6f0', '#6b5a3e', 1.1);
+  const hemi = new T.HemisphereLight('#cfd6d8', '#6b5a3e', 1.1); // LoYa: warmer sky light
   scene.add(sun, sun.target, hemi);
   const daylightAt = createDaylight({scene, sun, hemi, renderer}); // night tint from the clock (WP-W4, map/daylight.js)
 

@@ -1,10 +1,10 @@
 // Quiet recorded map ambience: countryside, moving-band footsteps, distant radio and brief command acknowledgements.
 import {audio} from 'pp/shared/sfx.js';
 const FILES = {
-  country: '../assets/audio/shooter/amb-countryside/amb-countryside-1.mp3',
-  feet: '../assets/audio/shooter/footstep-gravel/footstep-gravel-1.mp3',
-  radio: '../assets/audio/warehouse/radio-chatter/radio-chatter-1.mp3',
-  walla: '../assets/audio/warehouse/voices/voices-1.mp3',
+  country: 'pp/assets/audio/shooter/amb-countryside/amb-countryside-1.mp3',
+  feet: 'pp/assets/audio/shooter/footstep-gravel/footstep-gravel-1.mp3',
+  radio: 'pp/assets/audio/warehouse/radio-chatter/radio-chatter-1.mp3',
+  walla: 'pp/assets/audio/warehouse/voices/voices-1.mp3',
 };
 export function campaignAmbience() {
   let ctx,
@@ -57,7 +57,7 @@ export function campaignAmbience() {
       loading ||= Promise.all(
         Object.entries(FILES).map(async ([key, path]) => {
           try {
-            const r = await fetch(new URL(path, import.meta.url));
+            const r = await fetch(new URL(import.meta.resolve(path)));
             if (r.ok) buffers[key] = await ctx.decodeAudioData(await r.arrayBuffer());
           } catch {}
         }),

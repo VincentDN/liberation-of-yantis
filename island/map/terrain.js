@@ -106,10 +106,11 @@ vec3 tex2(sampler2D t, vec2 p) { return mix(texture2D(t, p / 26.0).rgb, texture2
   float h = vWorld.y;
   float slope = 1.0 - clamp(vWNormal.y, 0.0, 1.0);
   float n = fbm2(p / 38.0), n2 = fbm2(p / 9.0 + 7.0);
-  vec3 sand = tex2(tSand, p) * vec3(1.08, 1.04, 0.95);
-  vec3 grass = tex2(tGrass, p) * vec3(0.82, 1.08, 0.62); // greener, the spring maquis
-  vec3 dry = tex2(tDry, p) * vec3(1.0, 0.95, 0.85);
-  vec3 rock = tex2(tRock, p) * vec3(0.95, 0.94, 0.9);
+  // LoYa: the warm Mediterranean palette of the v1 island (olive maquis, ochre dry grass, warm sand, sun-baked rock)
+  vec3 sand = tex2(tSand, p) * vec3(1.12, 1.03, 0.84);
+  vec3 grass = tex2(tGrass, p) * vec3(0.9, 0.98, 0.58); // olive, not spring green
+  vec3 dry = tex2(tDry, p) * vec3(1.04, 0.95, 0.76); // ochre dry grass
+  vec3 rock = tex2(tRock, p) * vec3(1.04, 0.95, 0.84);
   vec3 snow = tex2(tSnow, p) * 1.12;
   // lowland: green in the hollows, dry Mediterranean scrub on the knolls and in patches
   float dryness = smoothstep(0.5, 0.7, n + h * 0.005) * 0.85;

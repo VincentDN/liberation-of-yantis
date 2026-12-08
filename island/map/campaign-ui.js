@@ -25,6 +25,8 @@ import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
+import {launch} from 'pp/loya/bridge.js';
+import {perkSection} from 'pp/loya/perks.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
@@ -46,7 +48,7 @@ const CONTACT = 12, // map units: close enough to fight
   RAID = 22, // around a settlement's centre
   CLEAR = 34; // after Leave, a contact is ignored until the band is this far away
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
-const MISSION_URL = new URL(import.meta.resolve('pp/convoy/'));
+// LoYa: missions are Claudov raids on the game page (island/loya/bridge.js), not Partisan's convoy/ page
 
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -299,10 +301,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       toast('Cannot launch: campaign storage is unavailable. Free browser storage and try again.');
       return;
     }
-    const url = new URL(MISSION_URL);
-    url.searchParams.set('campaign', campaign.id);
-    url.searchParams.set('encounter', e.id);
-    location.href = url.href;
+    if (!launch(campaign, save)) toast('Cannot launch: browser storage is unavailable.');
   }
 
   // ---------- contacts: enemy parties near the band, Invader settlements it marches into ----------
@@ -418,12 +417,13 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         {class: 'note'},
         'Promote a fighter with the experience their class asks and the kit the new class carries; the kit comes out of the stash.',
       ),
-      // the full Rebel Band screen on this campaign's save: fighters, troop stacks, class tree and stash (WP-W15)
-      el('a', {class: 'band-screen', href: `../band/?campaign=${encodeURIComponent(campaign.id)}`}, 'Open the band screen'),
+      // LoYa: Partisan's separate band screen (band/) is not ported; perks follow the squad cards
       hurt.length
         ? el('p', {class: 'hurt'}, hurt.map(([id, f]) => `${NAMES[id] || id} is wounded (${Math.ceil(f.healIn)}h)`).join(' · '))
         : null,
       camp.squadCards({}),
+      // LoYa: perks (slow-mo ranked, 2 points a rank)
+      perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast}),
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
@@ -499,23 +499,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           ),
         ),
       ),
-      // the Weapon Modder for each fighter: only the band's own parts, and the build they carry (WP-W16)
-      el('h3', {}, 'Guns: the Weapon Modder'),
-      el(
-        'div',
-        {class: 'kit-buttons'},
-        Object.keys(campaign.band.fighters).map(id =>
-          el(
-            'a',
-            {
-              class: 'gun-open',
-              'data-id': id,
-              href: `../workbench/?campaign=${encodeURIComponent(campaign.id)}&fighter=${encodeURIComponent(id)}`,
-            },
-            `${NAMES[id] || id}'s gun${campaign.band.fighters[id].build ? ` (${campaign.band.fighters[id].build.rifle.toUpperCase()})` : ''}`,
-          ),
-        ),
-      ),
+      // LoYa: guns are modded on Claudov's workbench, on the game page (the AK-47 with its parts)
+      el('h3', {}, 'Guns: the workbench'),
+      el('div', {class: 'kit-buttons'}, el('a', {class: 'gun-open', href: 'index.html#workbench'}, 'Open the workbench')),
       el('h3', {}, `Stash · ${gear.reduce((a, [, n]) => a + n, 0)} items`),
       el(
         'ul',

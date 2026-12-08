@@ -5,8 +5,7 @@
 // write is refused, the store is `stale` and `onConflict` is called (the page tells the player to reload), so two
 // tabs can never both settle a mission or overwrite each other's progress. `watch()` notices another tab's save as it
 // happens. Pure apart from the storage given (and `addEventListener` for watch).
-import {normalize, newCampaign, migrate, CAMPAIGN_KEY, BAND_KEY} from './state.js';
-import {SQUAD_KEY} from 'pp/convoy/progression.js';
+import {normalize, newCampaign, migrate, CAMPAIGN_KEY} from './state.js';
 
 /** The revision stored under `raw` (0 for none, or for a save from before revisions). */
 function revOf(raw) {
@@ -49,8 +48,9 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
           return {campaign: newCampaign({now: now(), ...opts}), status: 'recovered'};
         }
       }
-      const squad = read(SQUAD_KEY),
-        band = read(BAND_KEY);
+      // LoYa: never migrate Partisan's own saves (same origin on GitHub Pages); a new LoYa campaign starts fresh
+      const squad = null,
+        band = null;
       const campaign = migrate({squad, band}, {now: now(), ...opts});
       return {campaign, status: campaign.migratedFrom.length ? 'migrated' : 'new'};
     },
