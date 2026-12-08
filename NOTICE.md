@@ -125,7 +125,9 @@ attachment. No animation or arms from the files are used.
 - `assets/guns/akm.glb`: AKMN and AKMN Zenitco by suspensy (Sketchfab), CC BY 4.0, reduced to low-poly flat colours; DTK-1 and RK-1
   from the AK-74M Zenitco by D_U (CC BY 4.0); port brake and flash hider from notcplkerry's muzzle pack, hex suppressor and hand stop /
   vertical grip sets (CC BY 4.0, as credited in the v1 archive's CREDITS.md workbench section); the 75-round drum is our own Blender model.
-- `island/` code: ported from the owner's Partisan Project (`map/` and `shared/`). three.js r169 (MIT) vendored, `island/vendor/LICENSE`.
+- `island/` code: the owner's own Partisan Project (main b6d9324) ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
+  rules and `band/troops.js`, plus `convoy/data/inventory-items.json`. No Partisan sprites, music or foley ship. three.js r169 (MIT)
+  vendored, `island/vendor/LICENSE`.
 - `island/assets/terrain/*.jpg`: Poly Haven aerial textures, CC0.
 - `island/assets/models/occupier-truck.glb`, `occupier-truck-wreck.glb`: baked from Escape From Claudov's own procedural army truck
   (`src/02g-vehicles.js`), MIT.
