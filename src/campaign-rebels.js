@@ -1,5 +1,5 @@
 // Rebels and the stash: XP and levels, perks, wounds, kit lost on the body, and stacking stash items.
-import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS, TREAT_COST, SLOWMO } from './campaign-data.js';
+import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS, TREAT_COST } from './campaign-data.js';
 
 /** Stash items are `{ id, n }` when they stack (ammo, bandages) and `{ id, ...rest }` when unique (weapons with mods, armour, parts). */
 const stacks = (item) => typeof item.n === 'number';
@@ -71,7 +71,7 @@ export function rebelStats(r) {
     recoil: has('steady') ? 0.67 : 1,
     pockets: POCKETS + (has('mule') ? 2 : 0),
     bleed: has('tough') ? 0.7 : 1,
-    slowmo: { rank: perkRank(r, 'slowmo'), scale: SLOWMO.scale, burst: SLOWMO.burst[perkRank(r, 'slowmo')], recharge: SLOWMO.recharge[perkRank(r, 'slowmo')] },
+    slowmo: perkRank(r, 'slowmo'),
   };
 }
 

@@ -31,21 +31,21 @@ test('levels from XP, one perk point per level, three passives change stats', ()
   assert.equal(choosePerk(r, 'mule'), false);
   const st = rebelStats(r);
   assert.deepEqual({ ...st, slowmo: undefined }, { health: 140, recoil: 0.67, pockets: 6, bleed: 0.7, slowmo: undefined });
-  assert.equal(st.slowmo.rank, 0);
+  assert.equal(st.slowmo, 0);
 });
 
-test('slow-mo costs 2 points a rank, has 3 ranks, and grows burst and recharge', () => {
+test('slow-mo costs 2 points a rank and has 3 ranks; rebelStats gives the rank', () => {
   const r = newCampaign(1).rebels[0];
   giveXp(r, 100); // level 2: one point
   assert.equal(choosePerk(r, 'slowmo'), false);
   giveXp(r, 150); // level 3: two points
   assert.ok(choosePerk(r, 'slowmo'));
   assert.equal(perkPoints(r), 0);
-  assert.deepEqual(rebelStats(r).slowmo, { rank: 1, scale: 0.2, burst: 1.5, recharge: 40 });
+  assert.equal(rebelStats(r).slowmo, 1);
   giveXp(r, 99999);
   assert.ok(choosePerk(r, 'slowmo') && choosePerk(r, 'slowmo'));
   assert.equal(choosePerk(r, 'slowmo'), false);
-  assert.deepEqual(rebelStats(r).slowmo, { rank: 3, scale: 0.2, burst: 3.5, recharge: 20 });
+  assert.equal(rebelStats(r).slowmo, 3);
   assert.ok(choosePerk(r, 'tough') && choosePerk(r, 'steady') && choosePerk(r, 'mule'));
   assert.equal(perkPoints(r), 0); // level 10 buys everything exactly
 });

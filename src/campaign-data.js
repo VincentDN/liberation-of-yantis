@@ -23,18 +23,15 @@ export const REGIONS = [
 
 /**
  * Perks; a rebel earns one perk point per level from level 2. The three passives cost 1 point and have one rank.
- * Slow-mo is the active perk (T in a raid): time runs at 20 % for a short burst; it costs 2 points a rank and has 3 ranks
- * (longer bursts, faster recharge). Effects are read through `rebelStats`.
+ * Slow-mo is the active perk (T in a raid): a short slow-motion burst; it costs 2 points a rank and has 3 ranks. Core's
+ * src/slowmo.js holds the burst numbers per rank; `rebelStats(r).slowmo` is the rank. Effects are read through `rebelStats`.
  */
 export const PERKS = {
   steady: { name: 'Steady hands', text: 'A third less recoil.', cost: 1, ranks: 1 },
   mule: { name: 'Pack mule', text: 'Two more pockets.', cost: 1, ranks: 1 },
   tough: { name: 'Tough', text: '25 more health and bleeds slower.', cost: 1, ranks: 1 },
-  slowmo: { name: 'Slow-mo', text: 'Press T in a raid: time runs at 20 % for a short burst. Ranks make it last longer and recharge faster.', cost: 2, ranks: 3 },
+  slowmo: { name: 'Slow-mo', text: 'Press T in a raid for a short slow-motion burst. Each rank slows time more, lasts longer and recharges faster.', cost: 2, ranks: 3 },
 };
-
-/** Slow-mo by rank (index = rank): time scale, burst seconds, recharge seconds. */
-export const SLOWMO = { scale: 0.2, burst: [0, 1.5, 2.5, 3.5], recharge: [0, 40, 30, 20] };
 
 /** XP needed to reach each level (index = level). Level 10 is the cap: 9 points buy every perk and every slow-mo rank. */
 export const LEVEL_XP = [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
