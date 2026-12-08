@@ -6,11 +6,11 @@ import { giveXp, levelFor } from '../../src/campaign-rebels.js';
 
 test('stash stacks ammo, keeps weapons unique, takes part of a stack', () => {
   const c = newCampaign(1);
-  stashAdd(c, [{ id: 'ammo-762', n: 10 }, { id: 'ak47', mods: {} }, { id: 'ak47', mods: { muzzle: 'dtk' } }, 'att:muzzle-dtk']);
-  assert.equal(stashCount(c, 'ammo-762'), 100);
+  stashAdd(c, [{ id: 'ammo_762', n: 10 }, { id: 'ak47', mods: {} }, { id: 'ak47', mods: { muzzle: 'dtk' } }, 'att:muzzle-dtk']);
+  assert.equal(stashCount(c, 'ammo_762'), 100);
   assert.equal(stashCount(c, 'ak47'), 2);
-  assert.deepEqual(stashTake(c, { id: 'ammo-762', n: 30 }), { id: 'ammo-762', n: 30 });
-  assert.equal(stashCount(c, 'ammo-762'), 70);
+  assert.deepEqual(stashTake(c, { id: 'ammo_762', n: 30 }), { id: 'ammo_762', n: 30 });
+  assert.equal(stashCount(c, 'ammo_762'), 70);
   assert.equal(stashTake(c, 'att:muzzle-dtk').id, 'att:muzzle-dtk');
   assert.equal(stashTake(c, 'att:muzzle-dtk'), null);
   const modded = c.stash.find((s) => s.id === 'ak47' && s.mods.muzzle);
@@ -42,4 +42,24 @@ test('equip moves a stash item into a slot and puts the old one back', () => {
   assert.equal(stashCount(c, 'ak47'), 1);
   assert.ok(equip(c, 'r2', 'pockets', { id: 'bandage', n: 1 }));
   assert.equal(stashCount(c, 'bandage'), 2);
+});
+
+test('free regions send supplies each turn; supplies treat a wounded rebel', async () => {
+  const { endTurn, treat } = await import('../../src/campaign.js');
+  const c = newCampaign(1);
+  c.rebels[0].wounded = 2;
+  assert.equal(treat(c, 'r1'), false);
+  endTurn(c);
+  assert.equal(stashCount(c, 'supplies'), 3);
+  assert.ok(treat(c, 'r1'));
+  assert.equal(c.rebels[0].wounded, 0);
+  assert.equal(stashCount(c, 'supplies'), 0);
+});
+
+test('raid loot shapes from the raid lane stack in the stash', () => {
+  const c = newCampaign(1);
+  stashAdd(c, [{ id: 'ammo_762', kind: 'ammo', n: 40 }, { id: 'muzzle-pbs', kind: 'part', slot: 'muzzle' }, { id: 'supplies', kind: 'supply', n: 2 }]);
+  assert.equal(stashCount(c, 'ammo_762'), 130);
+  assert.equal(stashCount(c, 'supplies'), 4);
+  assert.equal(c.stash.filter((s) => s.kind === 'part').length, 1);
 });

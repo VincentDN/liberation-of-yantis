@@ -1,5 +1,5 @@
 // Rebels and the stash: XP and levels, perks, wounds, kit lost on the body, and stacking stash items.
-import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS } from './campaign-data.js';
+import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS, TREAT_COST } from './campaign-data.js';
 
 /** Stash items are `{ id, n }` when they stack (ammo, bandages) and `{ id, ...rest }` when unique (weapons with mods, armour, parts). */
 const stacks = (item) => typeof item.n === 'number';
@@ -91,5 +91,14 @@ export function equip(c, rebelId, slot, item) {
   if (item && !got) return false;
   if (r.kit[slot]) stashAdd(c, [r.kit[slot]]);
   r.kit[slot] = got;
+  return true;
+}
+
+/** Spends supplies to heal a wounded rebel at once. */
+export function treat(c, rebelId) {
+  const r = rebelById(c, rebelId);
+  if (!r?.wounded || stashCount(c, 'supplies') < TREAT_COST) return false;
+  stashTake(c, { id: 'supplies', n: TREAT_COST });
+  r.wounded = 0;
   return true;
 }

@@ -59,12 +59,12 @@ test('a rebel killed in a raid is wounded 2 turns and loses the kit; extraction 
   assert.throws(() => launch(c, operations(c)[0], 'r1'));
   endTurn(c);
   assert.equal(mira.wounded, 0);
-  const ammo = c.stash.find((s) => s.id === 'ammo-762').n;
+  const ammo = c.stash.find((s) => s.id === 'ammo_762').n;
   applyRaid(c, 'kervo', { outcome: 'extracted', rebelId: 'r2', op: 'depot', loot: [{ id: 'ak47', mods: {} }], xp: 40 });
   assert.equal(c.rebels[1].xp, 110);
   assert.equal(c.rebels[1].level, 2);
   assert.ok(c.stash.some((s) => s.id === 'ak47'));
-  assert.ok(c.stash.find((s) => s.id === 'ammo-762').n >= ammo + 60);
+  assert.ok(c.stash.find((s) => s.id === 'ammo_762').n >= ammo + 60);
 });
 
 test('columns leave Claudov, retake a free region, and overrun an empty camp', () => {

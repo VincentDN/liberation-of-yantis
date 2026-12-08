@@ -1,11 +1,11 @@
 // Campaign rules for the island: band moves, operations, raid results, end of turn, recruits, supplies, win and lose.
-import { REGIONS, OPS, region, startingRebels, recruit, STARTING_STASH, MAX_REBELS, SAVE_VERSION } from './campaign-data.js';
+import { REGIONS, OPS, region, startingRebels, recruit, STARTING_STASH, MAX_REBELS, SAVE_VERSION, KINDS } from './campaign-data.js';
 import { stashAdd, rebelById, giveXp, downRebel, ready } from './campaign-rebels.js';
 import { occupierTurn, aimColumns, destroyColumn } from './campaign-occupier.js';
 import { emit } from './events.js';
 
 export { REGIONS, OPS, PERKS, region, SAVE_VERSION } from './campaign-data.js';
-export { stashAdd, stashTake, stashCount, rebelStats, choosePerk, perkPoints, equip, ready, rebelById } from './campaign-rebels.js';
+export { stashAdd, stashTake, stashCount, rebelStats, choosePerk, perkPoints, equip, ready, rebelById, treat } from './campaign-rebels.js';
 
 const LOG_LINES = 8;
 
@@ -119,7 +119,7 @@ export function endTurn(c) {
   if (c.result) return c;
   const lines = [];
   for (const r of c.rebels) if (r.wounded) r.wounded -= 1;
-  const supplies = REGIONS.filter((r) => c.regions[r.id].owner === 'resistance').flatMap((r) => Object.entries(r.yields).map(([id, n]) => ({ id, n })));
+  const supplies = REGIONS.filter((r) => c.regions[r.id].owner === 'resistance').flatMap((r) => [...Object.entries(r.yields), ['supplies', 1]].map(([id, n]) => ({ id, kind: KINDS[id], n })));
   stashAdd(c, supplies);
   occupierTurn(c, lines);
   c.turn += 1;
