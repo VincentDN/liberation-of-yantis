@@ -27,6 +27,7 @@ export function frame(dt) {
   world.update(dt, still);
   camera.position.set(Math.sin(t) * 95, 55, Math.cos(t) * 95);
   camera.lookAt(0, 0, 0);
+  camera.translateX(-26); // the island sits right of the menu
   return { scene: world.scene, camera };
 }
 

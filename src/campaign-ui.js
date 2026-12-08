@@ -1,5 +1,5 @@
 // Overworld panels: top bar with turn and stash, region card with operations and move, roster with XP and perks, the turn log.
-import { REGIONS, OPS, PERKS, region, operations, canMove, stashCount, perkPoints, rebelStats, ready } from './campaign.js';
+import { REGIONS, OPS, PERKS, region, operations, canMove, stashCount, perkPoints, rebelStats, ready, perkRank, canTakePerk } from './campaign.js';
 import { LEVEL_XP, MAX_LEVEL, TREAT_COST } from './campaign-data.js';
 import { el, button } from './dom.js';
 
@@ -76,9 +76,15 @@ export function roster(c, rebelId, act) {
       const pts = perkPoints(r);
       return el('div', { className: `cmp-rcard${r.wounded ? ' wounded' : ''}` },
         el('div', { className: 'cmp-rhead' }, pick, el('span', { className: 'cmp-lvl', textContent: `Level ${r.level}` })), bar(r.xp - LEVEL_XP[r.level], next - LEVEL_XP[r.level], 'xp'),
-        el('small', { textContent: `${kit} · ${rebelStats(r).health} hp${r.wounded ? ` · wounded ${r.wounded} turn${r.wounded > 1 ? 's' : ''}` : ''}${r.perks.length ? ` · ${r.perks.map((p) => PERKS[p].name).join(', ')}` : ''}` }),
-        pts > 0 ? el('div', { className: 'cmp-perks' }, Object.entries(PERKS).filter(([k]) => !r.perks.includes(k))
-          .map(([k, p]) => { const b = button(`+ ${p.name}`, () => act.perk(r.id, k), 'cmp-line small'); b.title = p.text; return b; })) : null,
+        el('small', { textContent: `${kit} · ${rebelStats(r).health} hp${r.wounded ? ` · wounded ${r.wounded} turn${r.wounded > 1 ? 's' : ''}` : ''}${r.perks.length ? ` · ${[...new Set(r.perks)].map((p) => (PERKS[p].ranks > 1 ? `${PERKS[p].name} ${perkRank(r, p)}` : PERKS[p].name)).join(', ')}` : ''}` }),
+        pts > 0 ? el('div', { className: 'cmp-perks' }, el('small', { textContent: `${pts} perk point${pts > 1 ? 's' : ''}` }),
+          Object.entries(PERKS).filter(([k]) => perkRank(r, k) < PERKS[k].ranks).map(([k, p]) => {
+            const label = p.ranks > 1 ? `+ ${p.name} ${perkRank(r, k) + 1} (${p.cost} points)` : `+ ${p.name}`;
+            const b = button(label, () => act.perk(r.id, k), 'cmp-line small');
+            b.title = p.text;
+            b.disabled = !canTakePerk(r, k);
+            return b;
+          })) : null,
         r.wounded && stashCount(c, 'supplies') >= TREAT_COST ? button(`Treat ${r.name} (${TREAT_COST} supplies)`, () => act.treat(r.id), 'cmp-line small') : null);
     }));
 }

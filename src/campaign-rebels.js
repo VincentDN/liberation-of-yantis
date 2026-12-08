@@ -1,5 +1,5 @@
 // Rebels and the stash: XP and levels, perks, wounds, kit lost on the body, and stacking stash items.
-import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS, TREAT_COST } from './campaign-data.js';
+import { LEVEL_XP, MAX_LEVEL, PERKS, POCKETS, WOUND_TURNS, TREAT_COST, SLOWMO } from './campaign-data.js';
 
 /** Stash items are `{ id, n }` when they stack (ammo, bandages) and `{ id, ...rest }` when unique (weapons with mods, armour, parts). */
 const stacks = (item) => typeof item.n === 'number';
@@ -39,8 +39,14 @@ export function levelFor(xp) {
   return l;
 }
 
-/** Perk points a rebel has earned (one at levels 2, 3, 4) and not spent yet. */
-export const perkPoints = (r) => Math.min(3, r.level - 1) - r.perks.length;
+/** Rank of a perk on a rebel (perks are a list; a ranked perk appears once per rank). */
+export const perkRank = (r, perk) => r.perks.filter((p) => p === perk).length;
+
+/** Perk points a rebel has earned (one per level from level 2) and not spent yet. */
+export const perkPoints = (r) => r.level - 1 - r.perks.reduce((a, p) => a + (PERKS[p]?.cost ?? 1), 0);
+
+/** Whether a rebel can buy the next rank of a perk now. */
+export const canTakePerk = (r, perk) => !!PERKS[perk] && perkRank(r, perk) < PERKS[perk].ranks && perkPoints(r) >= PERKS[perk].cost;
 
 /** Adds XP; returns the number of levels gained. */
 export function giveXp(r, xp) {
@@ -52,7 +58,7 @@ export function giveXp(r, xp) {
 
 export function choosePerk(r, perk) {
   if (!PERKS[perk]) throw new Error(`no perk ${perk}`);
-  if (r.perks.includes(perk) || perkPoints(r) < 1) return false;
+  if (!canTakePerk(r, perk)) return false;
   r.perks.push(perk);
   return true;
 }
@@ -65,6 +71,7 @@ export function rebelStats(r) {
     recoil: has('steady') ? 0.67 : 1,
     pockets: POCKETS + (has('mule') ? 2 : 0),
     bleed: has('tough') ? 0.7 : 1,
+    slowmo: { rank: perkRank(r, 'slowmo'), scale: SLOWMO.scale, burst: SLOWMO.burst[perkRank(r, 'slowmo')], recharge: SLOWMO.recharge[perkRank(r, 'slowmo')] },
   };
 }
 
