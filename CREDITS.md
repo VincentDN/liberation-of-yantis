@@ -77,6 +77,7 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Parts were cut out
 ## Raid lane
 
 - Occupier bark line ids, English captions and the 0.6 s bark lead follow Escape From Claudov's C16 bark table (our own work, `src/efc/45b-efc-barks.js` on `beta`), ported to `src/ai-barks.js`. Levels, AI, loot and extraction code are new for LoYa.
+- The raid maps `assets/levels/claudov`, `khamsin` and `simoun` (`.glb` geometry and textures, `.json` collisions, relief and raid data) are baked by `assets/levels/bake/bake-maps.mjs` from Escape From Claudov, branch `beta`, commit `391dfc8f5f49f990f815e574530390bf50285393` (our own work, built on the Riposte: Frontline 5.6.0 engine, MIT); their photo surfaces are Poly Haven and ambientCG CC0 1.0 (EFC `assets/tex/credits.json`), and the bake-time encoder `assets/levels/bake/meshopt_encoder.module.js` is meshoptimizer 0.22 by Arseny Kapoulkine (MIT).
 
 
 ## Operator lane (rebel body, poses, cosmetics, operator screen)
