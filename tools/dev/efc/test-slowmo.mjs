@@ -1,4 +1,4 @@
-// Developer slow-mo (src/efc/78-efc-slowmo.js): off until the developer menu allows it, Caps Lock eases the world to 40 % speed,
+// Developer slow-mo (src/efc/78-efc-slowmo.js): off until the developer menu allows it, T eases the world to 40 % speed,
 // the overlay follows, new sounds start lower, and a second press brings the world back to full speed.
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
@@ -7,11 +7,11 @@ const { browser, page, errors } = await openGame();
 try {
   await startSolo(page);
   await simRun(page, 1);
-  const caps = () => page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'CapsLock', bubbles: true })));
+  const caps = () => page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', bubbles: true })));
   const rate = (s) => page.evaluate((s) => { const t0 = MATCH.time; for (let i = 0; i < s * 30; i++) matchTick(1 / 30, false); return (MATCH.time - t0) / s; }, s);
 
   await caps();
-  assert.ok(Math.abs(await rate(1) - 1) < 1e-6, 'Caps Lock does nothing before the developer menu allows it');
+  assert.ok(Math.abs(await rate(1) - 1) < 1e-6, 'T does nothing before the developer menu allows it');
   await page.evaluate(() => { const i = $('efcDevSlowmo'); i.checked = true; i.dispatchEvent(new Event('change')); });
   await caps();
   await simRun(page, 0.5);

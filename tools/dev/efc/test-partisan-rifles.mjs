@@ -29,18 +29,11 @@ try {
           gun.sightY === eye.line && gun.sightX === eye.center),
       };
     });
-    const parts = EFC_PARTISAN_ITEM_PARTS.map(([id, item]) => {
+    // LoYa P0-2: the AK-47 is the only moddable gun, so the Partisan rifles' parts no longer fit anything (their models stay)
+    const parts = EFC_PARTISAN_ITEM_PARTS.filter(([, item]) => ATT[item.part.key].extPart).map(([id, item]) => {
       const base = { id: 'w_' + item.part.weapons[0], n: 1 };
-      const mounted = { ...base, mods: { parts: [id], finish: 'stock' } };
-      const def = efcCall('weaponmods:definition', mounted);
-      const art = ATT[item.part.key].extPart;
-      const gun = buildGunModel(def.key);
-      let seen = false;
-      gun.group.traverse(node => { if (node.geometry === efcPartisanPartMesh(art)) seen = true; });
-      return { id, fit: !!efcCall('weaponmods:fit', base, id), mounted: def.att.includes(item.part.key), seen,
-        normalized: efcItemNorm(mounted)?.mods?.parts[0] === id,
-        mag: art.rounds === null || def.mag === art.rounds,
-        remote: netWeaponDef({ g: def.key }).key === def.key };
+      return { id, fixed: !efcCall('weaponmods:fit', base, id) && !efcCall('weaponmods:slots', base).length,
+        notLoot: !efcCall('weaponmods:parts').some(d => d.id === id), mesh: !!efcPartisanPartMesh(ATT[item.part.key].extPart) };
     });
     const stg = buildGunModel('stg44');
     const alias = ['w_stg44classic', 'w_stg44astraa', 'w_stg44astrab'].map((id) => efcItemNorm({ id, n: 1 })?.id);
@@ -59,27 +52,6 @@ try {
   assert.equal(report.parts.length, 37);
   for (const { id, ...checks } of report.parts) assert.ok(Object.values(checks).every(Boolean), JSON.stringify({ id, ...checks }));
 
-  const part = await page.evaluate(() => {
-    const [id] = EFC_PARTISAN_ITEM_PARTS.find(([, def]) =>
-      def.part.weapons.includes('ak74m') && ATT[def.part.key].slot === 'optic');
-    const stash = efcStash();
-    stash.items = [{ id: 'w_ak74m', n: 1 }, { id, n: 1 }];
-    efcStashSave();
-    uiGo('hideout');
-    return id;
-  });
-  await page.locator('#efcOpStash [data-efc-id="w_ak74m"]').click();
-  await page.locator('[data-op-stash-bench]').click();
-  const bench = page.locator('.efc-bench');
-  const image = bench.locator('.efc-bench-stage img');
-  const stock = await image.getAttribute('src');
-  await bench.locator('[data-part-slot="optic"]').selectOption(part);
-  assert.notEqual(await image.getAttribute('src'), stock);
-  await bench.locator('.efc-bench-save').click();
-  assert.deepEqual(await page.evaluate(() => {
-    efcStashCur = null;
-    return efcCall('stash:get').items.map(item => ({ id: item.id, parts: item.mods?.parts }));
-  }), [{ id: 'w_ak74m', parts: [part] }]);
   assert.deepEqual(errors, []);
   console.log(report.stats.length + ' imported rifle profiles plus the StG 44: hip anchors, iron sight lines, geometry, inventory and remote keys passed');
 } finally {

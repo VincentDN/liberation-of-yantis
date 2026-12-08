@@ -1800,7 +1800,7 @@ Quick slots ⇒ =
 Vicinity ⇒ =
 Open selected weapon in workbench ⇒ =
 Press any button ⇒ =
-Slow-mo (Caps Lock in a raid, slows everyone online) ⇒ =
+Slow-mo (T in a raid, slows everyone online) ⇒ =
 
 Not available on mobile ⇒ =
 Escape From Claudov is a desktop game. Open it on a computer with a keyboard and mouse. ⇒ =
