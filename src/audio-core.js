@@ -46,7 +46,7 @@ export function packOf(key) {
 
 export const A = {
   ctx: null, master: null, bus: {}, verb: {}, buffers: new Map(), packs: new Map(), last: new Map(),
-  listener: null, base: '', log: [],
+  listener: null, base: '', log: [], rate: 1, slowLp: [],
 };
 
 export function audioReady() { return !!A.ctx; }
@@ -61,7 +61,14 @@ export function createGraph(base = '') {
   limiter.threshold.value = -6; limiter.knee.value = 4; limiter.ratio.value = 12; limiter.attack.value = 0.002; limiter.release.value = 0.12;
   A.master = ctx.createGain();
   A.master.connect(limiter).connect(ctx.destination);
-  for (const b of BUSES) { A.bus[b] = ctx.createGain(); A.bus[b].connect(A.master); }
+  for (const b of BUSES) {
+    A.bus[b] = ctx.createGain();
+    if (b === 'sfx' || b === 'voice') { // slow-mo low-pass, wide open until setSlow
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
+      A.bus[b].connect(lp).connect(A.master); A.slowLp.push(lp);
+    } else A.bus[b].connect(A.master);
+  }
   for (const space of ['open', 'urban']) {
     const c = ctx.createConvolver(), g = ctx.createGain();
     g.gain.value = 0.5; c.connect(g).connect(A.bus.sfx);
@@ -92,6 +99,21 @@ export function loadPack(name) {
   });
   A.packs.set(name, p);
   return p;
+}
+
+/* Pure: slow-mo audio for a time scale (1 = normal): low-pass cutoff (Hz) and pitch factor for new sounds */
+export function slowParams(scale = 1) {
+  const k = Math.min(1, Math.max(0, (1 - scale) / 0.5)); // 0 at full speed, 1 at half speed
+  return { cutoff: Math.round(20000 * Math.pow(0.06, k)), rate: 1 - 0.18 * k };
+}
+
+/** Slow-mo on the sfx and voice buses: muffled and a little lower while the raid's time scale is below 1 */
+export function setSlow(scale = 1) {
+  const p = slowParams(scale);
+  A.rate = p.rate;
+  if (!A.ctx) return;
+  const t = A.ctx.currentTime;
+  for (const lp of A.slowLp) lp.frequency.setTargetAtTime(p.cutoff, t, scale < 1 ? 0.08 : 0.25);
 }
 
 export function hasKey(key) {
@@ -144,7 +166,8 @@ export function play(key, opts = {}) {
   const ctx = A.ctx, t = ctx.currentTime + (opts.delay || 0);
   const src = ctx.createBufferSource();
   src.buffer = A.buffers.get(files[i]);
-  src.playbackRate.value = (opts.rate || 1) * (1 + (Math.random() - 0.5) * (opts.vary ?? 0.04));
+  const slow = opts.bus === 'ui' || opts.bus === 'music' ? 1 : A.rate;
+  src.playbackRate.value = slow * (opts.rate || 1) * (1 + (Math.random() - 0.5) * (opts.vary ?? 0.04));
   const g = ctx.createGain();
   g.gain.value = (opts.gain ?? 1) * levelGain(FILES.lufs[key], opts.kind);
   let node = src;

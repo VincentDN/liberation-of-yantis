@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { sliderGain, levelGain, pickTake, airCutoff, setFiles, packOf, TARGET } from '../../src/audio-core.js';
+import { slowParams, sliderGain, levelGain, pickTake, airCutoff, setFiles, packOf, TARGET } from '../../src/audio-core.js';
 import { bandOf, bandKey, reportDelay, bulletPass, RELOAD, BANK } from '../../src/audio-guns.js';
 import { IMPACT, STEP, lootKey } from '../../src/audio-world.js';
 import { barkLine, CAPTIONS, voiceOf, actorPos } from '../../src/audio-voice.js';
@@ -136,4 +136,12 @@ test('settings: defaults, clamping, round trip, bad storage', () => {
   assert.equal(loadAudioSettings(storage).muted, true);
   assert.deepEqual(loadAudioSettings({ getItem: () => '{bad' }), DEFAULTS);
   assert.deepEqual(loadAudioSettings(null), DEFAULTS);
+});
+
+test('slow-mo: muffled and lower as time slows, untouched at full speed', () => {
+  assert.deepEqual(slowParams(1), { cutoff: 20000, rate: 1 });
+  const a = slowParams(0.8), b = slowParams(0.5);
+  assert.ok(b.cutoff < a.cutoff && a.cutoff < 20000);
+  assert.ok(b.rate < a.rate && b.rate >= 0.8);
+  assert.deepEqual(slowParams(0.1), slowParams(0.5), 'clamped');
 });
