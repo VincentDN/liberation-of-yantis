@@ -345,6 +345,14 @@ efcOn('tick', (dt) => {
   efcRoomsTick();
   if ((EFC_RANGE.t += dt) >= 0.5) { EFC_RANGE.t = 0; efcRangeAmmo(); }
 });
+/* Slow-mo at its top rank in the range for everyone (owner, 8 Dec 2026), whatever the rebel's perks: the rank the slow-mo perk
+   reads at raid:begin (78-efc-slowmo.js, through 'loya:perkRank') is 3 while the range is on. This handler runs before slow-mo's own. */
+efcOn('raid:begin', () => {
+  if (EFC_RANGE.slowmoMax) return;
+  const base = EFC.services['loya:perkRank'];
+  efcProvide('loya:perkRank', (perk) => (EFC_RANGE.active && perk === 'slowmo' ? 3 : base ? base(perk) : 0));
+  EFC_RANGE.slowmoMax = true;
+});
 /* The start of a raid announces its clock ("Raid, N minutes to get out", 09y-decompte.js); the range is an all-day raid with no
    clock that matters, so the message is taken down whenever it shows */
 function efcRangeNoRaidBanner() {
