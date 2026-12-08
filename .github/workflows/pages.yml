@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
-# LoYa: off until submission is decided (a Pages site from this private repo would be public). Run by hand only.
+# LoYa (Vincent 8 Dec: publish both): main at the root, beta at /beta/.
 on:
+  push:
+    branches: [main, beta]
   workflow_dispatch:
 permissions:
   actions: read
