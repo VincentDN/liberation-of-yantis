@@ -7,7 +7,6 @@ import {vehicle3d} from './view-models.js';
 
 const PUFFS = 9; // smoke sprites in a column
 const RISE = 46; // map units the smoke climbs before it is gone
-const CHAR = new T.MeshStandardMaterial({color: 0x1e1c19, roughness: 1, metalness: 0.1}); // burnt paint and metal
 
 /** A soft round puff, drawn once and shared. */
 function puffTexture() {
@@ -78,12 +77,11 @@ export function createAftermath({scene, field, reduceMotion = false}) {
     );
     scorch.renderOrder = 1;
     if (a.kind !== 'freed') root.add(scorch);
-    // the wrecks: the convoy's own models, burnt, slewed across the road
+    // the wrecks: two of the convoy's own trucks, burnt out (Claudov's wreck: charred sheet, rust, on its rims), slewed across the road
     if (a.kind === 'wreck')
-      for (const [i, id] of ['truck', 'matv'].entries())
-        vehicle3d(id)
+      for (const i of [0, 1])
+        vehicle3d('wreck')
           .then(v => {
-            v.traverse(o => o.isMesh && (o.material = CHAR));
             const side = i ? -1 : 1;
             v.position.set(side * (3 + (h % 4)), 0, side * (2 + ((h >> 3) % 3)));
             v.rotation.y = ((h >> (i * 5)) % 628) / 100;
