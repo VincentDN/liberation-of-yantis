@@ -23,7 +23,7 @@ body[data-screen='operator'] #ui { padding: 0; }
   background: radial-gradient(circle at 38% 36%, #e8ffe4 0%, #78e07e 38%, #2f9b41 100%); box-shadow: 0 0 6px 1px rgba(110, 220, 120, 0.7), 0 0 16px 4px rgba(80, 200, 100, 0.25);
   opacity: 0; transform: scale(0.3); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .op .op-line:hover b, .op .op-line:focus-visible b, .op .op-line[aria-pressed='true'] b { color: var(--op-paper); }
-.op .op-line:hover::after, .op .op-line:focus-visible::after, .op .op-line[aria-pressed='true']::after { opacity: 1; transform: none; }
+.op .op-line:hover::after, .op .op-line:focus-visible::after { opacity: 1; transform: none; }
 .op .op-line:disabled { cursor: not-allowed; }
 .op .op-line:disabled b { color: rgba(242, 238, 227, 0.25); }
 .op-rebels { display: flex; flex-direction: column; }
