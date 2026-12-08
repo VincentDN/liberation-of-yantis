@@ -1,3 +1,54 @@
 # Credits
 
 - three.js r187 (MIT), `vendor/three/`, licence in `vendor/three/LICENSE`.
+
+## Audio lane
+
+Sounds and music under `assets/audio/` come from Escape From Claudov (our own project, branch `beta`, `assets/sfx/` and `assets/music/`), copied
+by the audio lane's port tool. Every file's source layers and processing are in `assets/audio/credits.json`. All third-party sources are
+CC0 1.0 (no attribution required; credited anyway); the rest is our own work: synthesised by our code, or generated on Vincent De Nil's
+ElevenLabs account (sound effects, enemy voices, and the Yantesian songs with our own lyrics, text prompts only).
+
+Third-party (CC0 1.0):
+
+- RPG Sound Pack by artisticdude (opengameart.org), CC0 1.0, https://github.com/tynatsuhara/swamp.camp/tree/master/static/audio/rpg (body)
+- « ricochet » (freesound 30932) by aust_paul, CC0 1.0, https://freesound.org/people/aust_paul/sounds/30932/ (body)
+- The Free Firearm Sound Library (pistes « Master Tracks » de maniement) by Ben Jaszczak et al. (Still North Media), CC0 1.0, https://github.com/buddingmonkey/FreeFirearmsSFXLibrary (gun, ui)
+- The Free Firearm Sound Library (pistes « Master Tracks » de tir) by Ben Jaszczak et al. (Still North Media), CC0 1.0, https://github.com/buddingmonkey/FreeFirearmsSFXLibrary (gun)
+- « Breaking Glass Sounds » (freesound, pack 12990) by C_Rogers, CC0 1.0, https://freesound.org/people/C_Rogers/packs/12990/ (body)
+- String and piano horror stings by congusbongus, CC0 1.0, https://opengameart.org/content/string-and-piano-horror-stings (music)
+- « Bullet - Concrete Hit », « Bullet - Metal Hit », « Bullet - Hit Body » (bibliothèque « Valhalla », freesound 522307 à 522509) by FilmmakersManual, CC0 1.0, https://freesound.org/people/FilmmakersManual/ (body)
+- « Whip Cracks » (freesound 118068) by G.Lamont, CC0 1.0, https://freesound.org/people/G.Lamont/sounds/118068/ (body)
+- BigSoundBank « Whoosh #4, #5, #9 » (s1796, s1797, s1802) by Joseph Sardin (bigsoundbank.com), CC0 1.0, https://github.com/hugohe3/ppt-master/tree/main/skills/ppt-master/templates/sounds/bigsoundbank (ui)
+- « Radio Sign Off / Squelch » (freesound 524205) by JovianSounds, CC0 1.0, https://freesound.org/people/JovianSounds/sounds/524205/ (ui)
+- Kenney « UI Audio » (miroir Godot de Calinou) by Kenney (www.kenney.nl), CC0 1.0, https://github.com/Calinou/kenney-ui-audio (ui)
+- Kenney « RPG Audio », « Foley Sounds », « Impact Sounds » by Kenney (www.kenney.nl), CC0 1.0, https://github.com/series-ai/jam-ready-assets (body, ui)
+- Dark Stinger 1 by Kresiek The Furry, CC0 1.0, https://opengameart.org/content/dark-stinger-1 (music)
+- « Heart Beating » (freesound 273150) by michorvath, CC0 1.0, https://freesound.org/people/michorvath/sounds/273150/ (body)
+- « Body Hits_Concrete » (freesound 234853) by mlsulli, CC0 1.0, https://freesound.org/people/mlsulli/sounds/234853/ (body)
+- NOX SOUND « Footsteps - Essentials » by Nox_Sound, CC0 1.0, https://github.com/helzpont/home4/tree/main/assets/audio/Footsteps_Essentials_NOX_SOUND (body, gun)
+- « 202 More Sound Effects » (velcro, tissu, pulvérisateur, serrure) by OwlishMedia (opengameart.org), CC0 1.0, https://github.com/1993velezpadilla-source/config-old-3/tree/main/assets/audio/cc0_horror_library/household_foley_owlishmedia (ui)
+- « Headshot.wav » (freesound 511194), « Headshot sound » (660769), « Gore Impact » (641046) by Pablobd, MadPanCake, magnuswaker, CC0 1.0, https://github.com/webdevcody/survive-the-night-fps/tree/main/client/audio/samples (body)
+- Pack Freesound « military sounds » (4366) : choc métallique, explosion, fin de rafale, bip et clics radio by qubodup (enregistrements du gouvernement américain), CC0 1.0, https://github.com/frostburn/amortization2/tree/main/sounds (body)
+- « Distant Gunshot » (freesound 541164) by Resaural, CC0 1.0, https://freesound.org/people/Resaural/sounds/541164/ (gun)
+- « 75 CC0 breaking / falling / hit sfx » by rubberduck (opengameart.org), CC0 1.0, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx (body)
+- « 100 CC0 metal and wood SFX » by rubberduck (opengameart.org), CC0 1.0, https://opengameart.org/content/100-cc0-metal-and-wood-sfx (body)
+- « 40 CC0 water / splash / slime SFX » by rubberduck (opengameart.org), CC0 1.0, https://opengameart.org/content/40-cc0-water-splash-slime-sfx (body)
+- Hypersomnia (dossier content/sfx) by TeamHypersomnia, CC0 1.0, https://github.com/TeamHypersomnia/Hypersomnia/tree/master/hypersomnia/content/sfx (body, gun)
+- Tension by Tsorthan Grove, CC0 1.0, https://opengameart.org/content/tension-0 (music)
+- Dark Ambient Drone by Tsorthan Grove, CC0 1.0, https://opengameart.org/content/dark-ambient-drone (music)
+- Background Drones Vol 1 (Light Through a Pale Window) by Tsorthan Grove, CC0 1.0, https://opengameart.org/content/background-drones-vol-1 (music)
+- « Bone Break » (freesound 630590 à 630594) by Vinni_R, CC0 1.0, https://freesound.org/people/Vinni_R/ (body)
+
+Our own:
+
+- Own-shot gun reports, M4 AK MP5: ElevenLabs for Escape From Claudov; ElevenLabs generated-output terms (gun)
+- C21 combat sound effects: ElevenLabs for Escape From Claudov; ElevenLabs generated-output terms (gun)
+- Inventory handling foley: ElevenLabs for Escape From Claudov; ElevenLabs generated-output terms (body)
+- C16 enemy radio barks: ElevenLabs for Escape From Claudov; ElevenLabs generated-output terms (voice)
+- C36 soldier pain voices, plate hits and reaction lines: ElevenLabs for Escape From Claudov; ElevenLabs generated-output terms (voice)
+- Synthetic impulse responses (C21 spaces): Escape From Claudov (generated by tools/sfx/ir_synth.py); Own work, generated by our code (no third-party material) (gun)
+- Yantis Vardo (Yantis anthem): Escape From Claudov (lyrics ours, music generated with ElevenLabs Music v2.5); our own content (music)
+- Lai-lo Yantis (Yantis lament): Escape From Claudov (lyrics ours, music generated with ElevenLabs Music v2.5); our own content (music)
+- Hit marker and kill confirm sounds: Escape From Claudov (synthesised in tools/sfx/c21_hitmarker.py); Own work (body)
+- ElevenLabs Sound Effects v2: Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov; ElevenLabs paid-plan terms for generated output (gun)
