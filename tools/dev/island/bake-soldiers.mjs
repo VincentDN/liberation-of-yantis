@@ -93,7 +93,7 @@ const raw = await page.evaluate(clips => {
   }
 
   /** Frames of the engine's own procedural pose (poseSoldier through animSoldier, no clips): bones and rifle, root at the origin. */
-  function motion(skin, rel, gun, pose) {
+  function motion(skin, rel, gun, pose, withPoses = false) {
     const M = makeSoldier(skin, rel, gun);
     scene.remove(M.root);
     const e = {model: M, alive: true, vel: new V3(), pos: new V3(), yaw: 0, vy: 0, pitch: 0, leanX: 0, onGround: true, isPlayer: false, deaths: 0, crouchAmt: 0, recoil: 0,
@@ -128,16 +128,31 @@ const raw = await page.evaluate(clips => {
       }
       walk.push(grab());
     }
+    // still poses for the campaign's end screen (S9, island/loya/endscreen.js): 2 s of each, breathing, at 15 frames a second
+    const poses = {};
+    for (const [name, o] of Object.entries(withPoses ? POSES : {})) {
+      e.vel.set(0, 0, 0);
+      Object.assign(e, {crouchAmt: o.crouch || 0, pitch: o.pitch || 0, efcPose: o.aim ? EFC_POSE.combat : pose});
+      const fire = () => (e.lastShotT = o.aim ? MATCH.time : -99);
+      for (let i = 0; i < 90; i++) fire(), animSoldier(e, dt);
+      poses[name] = [];
+      for (let i = 0; i < 60; i++) {
+        fire(), animSoldier(e, dt);
+        if (i % 2 === 0) poses[name].push(grab());
+      }
+    }
     const rifleParts = rifle(M.gun);
-    return {idle, walk, rifle: rifleParts};
+    return {idle, walk, poses, rifle: rifleParts};
   }
 
+  // end-screen poses (S9): rifle low, aiming level, aiming up at the sky, kneeling, kneeling and aiming
+  const POSES = {stand: {}, aim: {aim: 1, pitch: 0.05}, sky: {aim: 1, pitch: 0.55}, kneel: {crouch: 1}, kneelAim: {crouch: 1, aim: 1, pitch: 0.02}};
   const R = soldierRest();
   const rebelLooks = ['r1', 'r2', 'r3'].map(id => efcLoyaSkinId(EFC_LOYA_COSMETICS.defaults[id]));
   const warden = 'sentry';
   return {
     rest: R.mats.map(m => Array.from(m.elements)),
-    rebel: {bodies: clips ? [] : rebelLooks.map(s => ({name: s, ...body(s, 0)})), ...motion(rebelLooks[0], 0, 'ak47', 0)},
+    rebel: {bodies: clips ? [] : rebelLooks.map(s => ({name: s, ...body(s, 0)})), ...motion(rebelLooks[0], 0, 'ak47', 0, !clips)},
     occupier: {bodies: clips ? [] : [{name: warden, ...body(warden, 1)}], ...motion(warden, 1, 'ak47', EFC_POSE.idle)},
   };
 }, CLIPS);
@@ -146,7 +161,7 @@ if (errors.length) console.error(errors.slice(0, 5).join('\n'));
 return raw;
 }
 
-// ---------- GLB writer (glTF 2.0, one skin of 31 body bones + the rifle bone, two clips) ----------
+// ---------- GLB writer (glTF 2.0, one skin of 31 body bones + the rifle bone, idle and walk clips, and for the rebel the end-screen pose-* clips) ----------
 // (dec, cluster and the GLB buffer are shared with bake-trucks.mjs: bake-lib.mjs)
 const NB = raw.rest.length; // 31: every bone sits directly under the root, as in the engine (makeSoldier)
 function writeGlb(file, kind, d) {
@@ -190,7 +205,9 @@ function writeGlb(file, kind, d) {
   for (const [name, frames, fps] of [
     ['idle', d.idle, 15],
     ['walk', d.walk, 30],
+    ...Object.entries(d.poses || {}).map(([p, f]) => [`pose-${p}`, f, 15]),
   ]) {
+    const loops = name === 'idle' || name.startsWith('pose-'); // eased back to the first frame over the last second
     const n = frames.length;
     const times = new Float32Array(n);
     for (let i = 0; i < n; i++) times[i] = i / fps;
@@ -203,7 +220,7 @@ function writeGlb(file, kind, d) {
         for (let k = k0; k < k1; k++) {
           let v = at(frames[f], i, k);
           if (ease) {
-            const w = name === 'idle' ? Math.max(0, (f - (n - fps)) / fps) : f === n - 1 ? 1 : 0;
+            const w = loops ? Math.max(0, (f - (n - fps)) / fps) : f === n - 1 ? 1 : 0;
             v = v * (1 - w) + at(frames[0], i, k) * w;
           }
           out[f * (k1 - k0) + k - k0] = v;
@@ -220,7 +237,7 @@ function writeGlb(file, kind, d) {
       for (let f = 0; f < n; f++) {
         const q0 = at(frames[0], i, 3) * ro[f * 4] + at(frames[0], i, 4) * ro[f * 4 + 1] + at(frames[0], i, 5) * ro[f * 4 + 2] + at(frames[0], i, 6) * ro[f * 4 + 3];
         const s = q0 < 0 ? -1 : 1;
-        const w = name === 'idle' ? Math.max(0, (f - (n - fps)) / fps) : f === n - 1 ? 1 : 0;
+        const w = loops ? Math.max(0, (f - (n - fps)) / fps) : f === n - 1 ? 1 : 0;
         let len = 0;
         for (let k = 0; k < 4; k++) len += (ro[f * 4 + k] = ro[f * 4 + k] * s * (1 - w) + at(frames[0], i, 3 + k) * w) ** 2;
         for (let k = 0; k < 4; k++) ro[f * 4 + k] /= Math.sqrt(len);

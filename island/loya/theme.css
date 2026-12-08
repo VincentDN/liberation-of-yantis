@@ -132,3 +132,31 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .loya-bar a:hover::before, .loya-bar a:focus-visible::before { opacity: 1; }
 .loya-bar .loya-title { color: rgba(242, 238, 227, 0.38); }
 .loya-bar .spacer { flex: 1; }
+
+/* S7: the liberation banner, centred high over the map, Barlow Condensed, no box. */
+.loya-victory { position: fixed; left: 50%; top: 16vh; transform: translateX(-50%); z-index: 30; text-align: center; pointer-events: none;
+  padding: 18px 60px; background: radial-gradient(ellipse at center, rgba(3, 4, 4, 0.7), rgba(3, 4, 4, 0) 70%); transition: opacity 1.4s ease; }
+.loya-victory h2 { margin: 0; font: 600 clamp(34px, 6vh, 72px)/1.05 var(--cond, 'Barlow Condensed'), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #f2eee3;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8); }
+.loya-victory p { margin: 10px 0 0; font: 400 clamp(14px, 1.8vh, 20px)/1.3 var(--font, 'Inter'), sans-serif; color: rgba(242, 238, 227, 0.75); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
+.loya-victory.out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .loya-victory { transition: none; } }
+
+/* S9: the end screen over the map, the copy on the left over a dark side shade, menu lines below it. */
+.loya-end { position: fixed; inset: 0; z-index: 40; background: #0b0d0c; }
+.loya-end canvas { display: block; width: 100%; height: 100%; }
+.loya-end-copy { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 clamp(24px, 4vw, 80px) clamp(28px, 8vh, 96px); background: linear-gradient(0deg, rgba(3, 4, 4, 0.7), rgba(3, 4, 4, 0) 55%); }
+.loya-end-copy > * { max-width: min(38rem, 46vw); pointer-events: auto; }
+.loya-end-copy h2 { margin: 0 0 12px; font: 600 clamp(40px, 8vh, 96px)/1 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #f2eee3;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.7); }
+.loya-end-copy p { margin: 0 0 8px; font: 400 clamp(15px, 2vh, 21px)/1.4 'Inter', sans-serif; color: rgba(242, 238, 227, 0.85); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
+.loya-end-copy .loya-end-support { color: rgba(242, 238, 227, 0.6); }
+.loya-end-copy nav { display: flex; align-items: center; gap: 28px; margin-top: 18px; }
+.loya-end-copy nav > * { display: inline-block; margin: 0; }
+.loya-end-copy nav button, .loya-end-copy nav a { position: relative; padding: 6px 0 6px 20px; background: none; border: 0; cursor: pointer; text-decoration: none;
+  font: 600 clamp(15px, 1.9vh, 20px)/1.2 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242, 238, 227, 0.6); }
+.loya-end-copy nav button::before, .loya-end-copy nav a::before { content: ''; position: absolute; left: 2px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  border-radius: 50%; background: #1a6b5e; opacity: 0; }
+.loya-end-copy nav button:hover, .loya-end-copy nav a:hover, .loya-end-copy nav button:focus-visible, .loya-end-copy nav a:focus-visible { color: #f2eee3; outline: none; }
+.loya-end-copy nav :is(button, a):is(:hover, :focus-visible)::before { opacity: 1; }
