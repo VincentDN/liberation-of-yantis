@@ -16,7 +16,7 @@ export function enter(game, data = {}) {
     el('ul', {}, c.last.lines.map((t) => el('li', { className: /free|level|joins/.test(t) ? 'big' : '', textContent: t })),
       loot ? el('li', { textContent: `Loot to the stash: ${loot}.` }) : null,
       r && perkPoints(r) > 0 ? el('li', { className: 'big', textContent: `${r.name} can choose a perk on the island.` }) : null),
-    c.result ? button(c.result === 'liberated' ? 'Yantis is free' : 'The camp is lost', () => game.go('won'), 'go') : button('Back to the island', () => game.go('back'), 'go'));
+    c.result ? button(c.result === 'liberated' ? 'Yantis is free' : 'The camp is lost', () => game.go(c.result === 'liberated' ? 'won' : 'lost'), 'go') : button('Back to the island', () => game.go('back'), 'go'));
   game.ui.append(el('div'), panel);
   panel.querySelector('button').focus();
 }
