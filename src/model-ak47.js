@@ -14,7 +14,7 @@ const CLASSIC = new Set(['base', 'muzzle-slant', 'handguard-wood', 'grip-wood', 
 export const ZENITCO_PARTS = { grip: 'grip-rk3', rail: 'rail-b13', handguard: 'handguard-zenitco', stock: 'stock-pt1', mag: 'mag-polymer' };
 
 /** In model units (barrel along +x, bore at y 0.185, 1 unit = 0.1038 m). Used by the viewmodel for the muzzle and the sight line. */
-export const AK_POINTS = { muzzle: new THREE.Vector3(5.08, 0.185, 0), sightY: 0.71, length: 10 };
+export const AK_POINTS = { muzzle: new THREE.Vector3(5.08, 0.185, 0), sightY: 0.69, length: 10 };
 
 /** Resolves to a Group: the AK-47 with barrel along +x, origin at the receiver, in model units. */
 export async function buildAk47() {
