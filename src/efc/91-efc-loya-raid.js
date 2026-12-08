@@ -91,7 +91,7 @@ function efcLoyaResultOf(S) {
 }
 efcOn('raid:over', (S) => {
   const L = EFC_LOYA_RAID;
-  if (L.op && !L.finished) { L.result = efcLoyaResultOf(S); efcLoyaSumLabels(); }
+  if (L.op && !L.finished) { L.result = efcLoyaResultOf(S); if (!L.op.quick) efcLoyaSumLabels(); } // quick raid: Claudov's own buttons
   efcLoyaRecoveryLabel();
 });
 /* Body recovery (40d-efc-recovery.js): after a first solo death the primary summary button sends the player back in */

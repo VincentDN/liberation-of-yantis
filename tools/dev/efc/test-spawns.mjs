@@ -101,14 +101,14 @@ for (const id of maps) {
 // one-shot rule (requirement 7), on the last raid
 const os = await page.evaluate(() => {
   const me = PL.ent, ws = entities.filter((e) => e.squad === 'w' && !e.isPlayer), reg = ws.find((e) => !e.efcElite), el = ws.find((e) => e.efcElite);
-  MATCH.time += 1; me.health = 100;
-  const body = efcFilter('damage', 150, me, reg, 'test', false);
-  MATCH.time += 1; me.health = 100; const head = efcFilter('damage', 150, me, reg, 'test', true);
-  MATCH.time += 1; me.health = 100; const elite = el ? efcFilter('damage', 150, me, el, 'test', false) : 150;
-  MATCH.time += 1; me.health = 60; const hurt = efcFilter('damage', 150, me, reg, 'test', false);
-  me.health = 100; return { body, head, elite, hurt };
+  // each hit on a fresh, standing player: the downed rule (23a, after the one-shot cap) turns a lethal body hit into a down at 1 health
+  const hit = (hp, from, head) => { MATCH.time += 1; me.health = hp; me.efcDowned = null; return efcFilter('damage', 150, me, from, 'test', head); };
+  const body = hit(100, reg, false), head = hit(100, reg, true), elite = el ? hit(100, el, false) : 99, hurt = hit(60, reg, false);
+  me.health = 100; me.efcDowned = null; return { body, head, elite, hurt };
 });
-ok(os.body === 100 - 5 && os.head === 150 && os.elite === 150 && os.hurt === 150, 'one-shot rule: body hit capped to leave 5, headshot, elite and a hurt victim unchanged', os);
+// one-shot cap leaves 5 on a full-health body hit; a headshot is not capped; an elite's or a hurt victim's lethal body hit is not
+// capped by the one-shot rule, so the downed rule takes it (health - 1)
+ok(os.body === 100 - 5 && os.head === 150 && os.elite === 99 && os.hurt === 59, 'one-shot rule: body hit capped to leave 5, headshot unchanged, elite and hurt victim go down (downed rule)', os);
 await browser.close();
 console.log('--- one line per map ---');
 for (const l of summary) console.log(`${l.map}: ${l.wardens} Wardens (${l.with4squads} with 4 squads), ${l.posts} posts, ${l.raidable ? 'raidable' : 'NOT raidable'}: ${l.why}` + (l.starts ? `; ${l.starts} starts, nearest Warden at start ${l.minNearAtStart} m, damage in ${l.hurtStarts}, most alive ${l.maxAlive}` : ''));
