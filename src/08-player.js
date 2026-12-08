@@ -353,6 +353,7 @@ function updatePlayer(dt, now) {
   I.mz = fw; I.mx = st; I.sprint = run && !lockMove && !(canShoot && (PL.held || PL.runShot)); I.crouch = PL.crouchToggle || !!KEYS.ControlLeft; I.jump = !!KEYS.Space && !lockMove;
   I.ads = PL.adsWant && !hold && !healing; I.fire = (PL.held || PL.runShot) && !hold; I.firePressed = PL.queued && !hold;
   efcDownedInput(e, I); // raid: downed, crawling, no shot (src/efc/23a-efc-downed.js)
+  efcProneInput(e, I, dt); // raid: prone, crawling (src/efc/10-efc-raid-prone.js)
   efcShieldDazeInput(e, I, dt); // raid: shoved and dazed by a Shield Warden's bash (src/efc/83b-efc-shield-model.js)
   efcRaidMagCheckTick(I, hold);
   if (hold) PL.queued = false; // un tir demandé pendant le décompte ne part pas au départ (une gâchette tenue, si)
@@ -543,6 +544,7 @@ function applyCamera(dt, now, scoped) {
   efcLeanCam(); // se pencher : l'œil se décale et la vue roule (src/efc/42-efc-lean.js)
   efcFreeLookCamera();
   efcDownedCam(dt); // raid: downed, the view low to the ground (src/efc/23a-efc-downed.js)
+  efcProneCam(dt); // raid: prone, the view near the ground (src/efc/10-efc-raid-prone.js)
   PL.yawReal = PL.yaw;
   PL.fovK = damp(PL.fovK || 0, 0, 7, dt);
   const fovT = Settings.fov * lerp(1, d.adsFov, smoothstep(0, 1, EFC_FREE_LOOK.active ? 0 : VM.ads)) * (1 + 0.085 * sw + (e.slideAmt || 0) * 0.09) + PL.fovK * lerp(1, 0.35, VM.ads);
