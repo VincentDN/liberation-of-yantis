@@ -8,7 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 
 const url = f => new URL(import.meta.resolve(`pp/assets/models/${f}`)).href;
-const APC_FILE = null, // 'vehicles/occupier-apc.glb' once the mission maps lane's APC is baked
+const APC_FILE = 'vehicles/occupier-apc.glb', // the missions lane's APC (tools/dev/island/bake-apc.mjs)
  
   TRUCK_FILE = 'vehicles/occupier-truck.glb';
 const GROUND = new URL(import.meta.resolve('pp/assets/textures/terrain/dry_ground_rocks.jpg')).href;
@@ -22,8 +22,8 @@ const CAST = [
   {x: 3.4, z: 1.9, yaw: -1.1, pose: 'aim', look: 1},
   {x: 4.9, z: 3.3, yaw: -0.7, pose: 'kneelAim', look: 2},
   {x: 5.6, z: 0.4, yaw: -1.4, pose: 'sky', look: 0}, // scanning for fast movers
-  {x: -0.6, z: 0.1, yaw: 0.2, pose: 'stand', look: 1, top: true}, // up on the hull
-  {x: 1.4, z: -0.3, yaw: 0.6, pose: 'sky', look: 0, top: true},
+  {x: -2.2, z: 0.1, yaw: 0.2, pose: 'stand', look: 1, top: true}, // up on the rear deck
+  {x: 0.5, z: -0.1, yaw: 0.6, pose: 'sky', look: 0, top: true}, // on the turret
 ];
 
 let open = null;
@@ -92,14 +92,19 @@ export async function showEnd({onBack = () => {}} = {}) {
 
   const loader = new GLTFLoader();
   const load = f => loader.loadAsync(url(f));
-  const [kit, vehicle] = await Promise.all([load('rebel-militia.glb'), (APC_FILE ? load(APC_FILE) : Promise.reject()).catch(() => load(TRUCK_FILE))]);
+  let apc = null;
+  const [kit, vehicle] = await Promise.all([
+    load('rebel-militia.glb'),
+    (APC_FILE ? load(APC_FILE).then(g => (apc = g)) : Promise.reject()).catch(() => load(TRUCK_FILE)),
+  ]);
 
   // the captured vehicle, 7.5 m long, nose to +x, a quarter turned toward the camera
   const v = vehicle.scene;
   v.traverse(o => o.isMesh && ((o.castShadow = o.receiveShadow = true), (o.material.flatShading = true)));
   let box = new T.Box3().setFromObject(v);
   const size = box.getSize(new T.Vector3());
-  if (size.z > size.x) v.rotation.y = -Math.PI / 2; // the baked files carry the cab toward -z
+  // the truck carries its cab toward -z, the APC its nose toward +z: both end up nose to +x
+  if (size.z > size.x) v.rotation.y = vehicle === apc ? Math.PI / 2 : -Math.PI / 2;
   v.updateMatrixWorld(true);
   box = new T.Box3().setFromObject(v);
   v.scale.multiplyScalar(7.5 / box.getSize(new T.Vector3()).x);
@@ -112,7 +117,9 @@ export async function showEnd({onBack = () => {}} = {}) {
   hold.rotation.y = -0.35;
   scene.add(hold);
   hold.updateMatrixWorld(true);
-  const deck = new T.Box3().setFromObject(hold).max.y; // where the two on top stand
+  // where the two on top stand: the vehicle's top surface under their spot
+  const ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0);
+  const standOn = p => (ray.set(p.clone().setY(20), down), ray.intersectObject(hold, true)[0]?.point.y ?? 0);
 
   // the rebels: each a clone of the baked body, one look shown, its pose clip playing (breathing)
   const proto = kit.scene,
@@ -126,8 +133,8 @@ export async function showEnd({onBack = () => {}} = {}) {
       if (o.isMesh) (o.castShadow = true), (o.frustumCulled = false);
     });
     body.rotation.y = Math.PI + s.yaw; // the engine's soldier faces -z; yaw 0 faces the camera (+z)
-    body.position.set(s.x, s.top ? deck - 0.05 : 0, s.z);
-    if (s.top) hold.localToWorld(body.position.set(s.x * 0.7, 0, s.z)).setY(deck - 0.05);
+    body.position.set(s.x, 0, s.z);
+    if (s.top) hold.localToWorld(body.position.set(s.x, 0, s.z)), body.position.setY(standOn(body.position) - 0.02);
     scene.add(body);
     const mixer = new T.AnimationMixer(body);
     const a = mixer.clipAction(clips[`pose-${s.pose}`] || clips.idle);
