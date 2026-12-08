@@ -118,3 +118,7 @@ The gun meshes in `assets/guns/` (used by `src/efc/18d-efc-glbguns.js`) come fro
 Changes (7 December 2026): files shrunk (gltf-transform prune, weld, quantize); in the game the meshes are baked at rest into our gun
 frame, recoloured in our own palette, loose rounds and spare magazines left out, and the G3's sight and magnifier kept apart for a later
 attachment. No animation or arms from the files are used.
+
+## Liberation of Yantis additions
+
+- Militia cosmetics list and idle motion layers from the LoYa v1 operator lane (`archive/loya-v1-loya-operator`), own work.

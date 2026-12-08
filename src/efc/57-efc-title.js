@@ -5,7 +5,7 @@ const EFC_TITLE = { stage: null, pad: null, eatClick: 0 };
 /* Tests skip the title unless they ask for it (window.EFC_TEST_TITLE) */
 function efcTitleWanted() {
   let back = false; try { back = sessionStorage.getItem('efcSkipTitle') === '1'; sessionStorage.removeItem('efcSkipTitle'); } catch (e) { /* storage unavailable */ }
-  if (back || /^#(range|artlab|bench)$/.test(location.hash)) return false; // back from the range, or a developer route
+  if (back || /^#(range|artlab|bench|loya-op)$/.test(location.hash)) return false; // back from the range, a developer route, or a LoYa operation (90-efc-loya-bridge.js)
   return !window.EFC_TEST || !!window.EFC_TEST_TITLE;
 }
 function efcTitleParts() { const m = $('scr-main'); return [m.querySelector('.mlist'), m.querySelector('.mfoot'), $('efcBuild')].filter(Boolean); }
