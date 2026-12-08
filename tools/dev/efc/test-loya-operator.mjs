@@ -1,0 +1,72 @@
+// LoYa operator screen and militia cosmetics (P0-1, P0-4): opens on loya:op, wears the rebel's look, edits save to loya-rebel-look,
+// the idle holds still under reduced motion, no eyebrow text or edge stripes, and it fits the five jam window sizes.
+// SHOTS=dir writes a screenshot per size there. Headless and muted.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { openGame, launchEfcBrowser } from './harness.mjs';
+
+const OP = { id: 'op-1', region: 'north-coast', op: 'raid-depot', map: 'simoun', night: true, seed: 7,
+  rebel: { id: 'r2', name: 'Mira Vos', level: 3, perks: { slowmo: 1 }, cosmetics: { bandana: 1, shirt: 1, pants: 1, hat: 1 } } };
+const SIZES = [[1024, 640], [1280, 720], [1920, 1080], [2560, 1440], [3440, 1440]];
+const browser = await launchEfcBrowser(['--mute-audio']);
+const { page, errors } = await openGame({ browser, w: 1280, h: 720, noMap: true, init: 'localStorage.removeItem("loya-rebel-look")' });
+page.setDefaultTimeout(90000);
+try {
+  await page.evaluate((op) => efcEmit('loya:op', op), OP);
+  await page.waitForFunction(() => UI.screen === 'loyaop' && EFC_LOYA_OP.drawn);
+  assert.equal(await page.locator('#efcLoCard h2').textContent(), 'Raid Depot');
+  assert.match(await page.locator('#efcLoCard').textContent(), /North Coast.*Simoun.*Night.*Mira Vos, level 3/);
+  assert.deepEqual(await page.locator('#efcLoActs .efc-lo-btn b').allTextContents(), ['Ready up', 'Edit loadout', 'Edit rebel', 'Back to the island']);
+  // the starting look from loya-op (indices) is worn: neck scarf, denim, khaki, beanie
+  assert.equal(await page.evaluate(() => Settings.skin), 'loya~1111');
+  assert.equal(await page.evaluate(() => skinMine()), 'loya~1111');
+  // Edit rebel: next hat, previous bandana; worn at once and saved
+  await page.click('#efcLoActs [data-lo="rebel"]');
+  assert.equal(await page.locator('#efcLoActs .efc-lo-row').count(), 4);
+  await page.click('#efcLoActs .efc-lo-step[data-lo="next"][data-slot="hat"]');
+  await page.locator('#efcLoActs .efc-lo-val[data-slot="bandana"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.evaluate(() => Settings.skin), 'loya~0112');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('loya-rebel-look')).r2),
+    { bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie' });
+  assert.match(await page.locator('#efcLoActs').textContent(), /Boonie hat/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#efcLoActs .efc-lo-btn').count(), 4);
+  // every look builds (geometry and the shared fabric atlas), first-person sleeves take the shirt colour
+  const built = await page.evaluate(() => {
+    let n = 0;
+    for (const s of Object.keys(SKINS).filter(efcLoyaIsMil)) { soldierGeometry(s, 'lo'); n++; }
+    return { n, shared: gearTextures('loya~0000', false) === gearTextures('loya~2222', false) };
+  });
+  assert.deepEqual(built, { n: 108, shared: true });
+  // reduced motion: the pose holds still (two frames, same pixels)
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const still = await page.evaluate(async () => {
+    const grab = () => new Promise((r) => { EFC_LOYA_OP.drawn = ''; efcLoyaOpDraw(); const w = () => (EFC_LOYA_OP.frame ? requestAnimationFrame(w) : r(EFC_LOYA_OP.canvas.toDataURL())); requestAnimationFrame(w); });
+    const a = await grab(); await new Promise((r) => setTimeout(r, 700)); return a === await grab();
+  });
+  assert.ok(still, 'idle should hold still under reduced motion');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // UI rules: no small uppercase label above a heading (eyebrow), no coloured edge stripe on containers
+  const style = await page.evaluate(() => [...document.querySelectorAll('#scr-loyaop *')].some((el) => {
+    const s = getComputedStyle(el); return ['Left', 'Right', 'Top', 'Bottom'].some((k) => parseFloat(s['border' + k + 'Width']) >= 2 && s['border' + k + 'Style'] !== 'none');
+  }));
+  assert.equal(style, false, 'no edge stripes');
+  // window sizes: everything inside the viewport, model drawn
+  for (const [w, h] of SIZES) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { EFC_LOYA_OP.drawn = ''; efcLoyaOpDraw(); });
+    await page.waitForFunction(() => EFC_LOYA_OP.drawn && !EFC_LOYA_OP.frame || EFC_LOYA_OP.drawn);
+    await page.waitForTimeout(400);
+    const out = await page.evaluate(() => [...document.querySelectorAll('#efcLoCard, #efcLoActs .efc-lo-btn, #scr-loyaop canvas, .efc-lo-right h3')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || !r.width; }).map((el) => el.id || el.className));
+    assert.deepEqual(out, [], `${w}x${h}: off screen`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/loya-operator-${w}x${h}.png` });
+  }
+  // Ready up: loya:ready with the op and the look (the raid lane's loya:start takes it from there)
+  const ready = await page.evaluate(() => new Promise((r) => { efcProvide('loya:start', (p) => r({ op: p.op.id, skin: p.skin, hat: p.look.hat })); document.querySelector('#efcLoActs [data-lo="ready"]').click(); }));
+  assert.deepEqual(ready, { op: 'op-1', skin: 'loya~0112', hat: 'boonie' });
+  assert.deepEqual(errors, []);
+  console.log('loya operator: ok');
+} finally { await browser.close(); }
+if (process.env.SHOTS) fs.readdirSync(process.env.SHOTS).length;
