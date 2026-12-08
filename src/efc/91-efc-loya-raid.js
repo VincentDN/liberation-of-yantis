@@ -5,23 +5,26 @@
    Escape), EFC.loya.finish({ opId, outcome, kills, xp, carriedValue, items }) writes 'loya-result' and goes back to the island. */
 const EFC_LOYA_RAID = { op: null, rebel: null, result: null, finished: false, test: false };
 
-/* Operation types per map: the target guard post (index into the map's guards) and the brief shown at insertion. Maps without
+/* Operation types per map ('column': an ambush on a truck column, island lane 8 Dec): the target guard post (index into the map's guards) and the brief shown at insertion. Maps without
    hand-made raid data (Khamsin) derive their posts (efcMapFallback, post 0 is the elite one). Unknown types: a seeded insert. */
 const EFC_LOYA_OPS = {
   claudov: {
     ambush: { post: 2, brief: 'Ambush the patrol on the yard road by the loading dock' },
     checkpoint: { post: 4, brief: 'Hit the Occupier checkpoint at the east gate' },
     depot: { post: 0, brief: 'Raid the depot in Warehouse A' },
+    column: { post: 2, brief: 'Ambush the Occupier truck column on the yard road' },
   },
   sable: {
     ambush: { post: 1, brief: 'Ambush the Occupier patrol in the alleys' },
     checkpoint: { post: 2, brief: 'Hit the checkpoint in the old town' },
     depot: { post: 0, brief: 'Raid the Occupier depot in the souk' },
+    column: { post: 1, brief: 'Ambush the Occupier truck column in the alleys' },
   },
   simoun: {
     ambush: { post: 3, brief: 'Ambush the Occupier patrol at the airliner wreck' },
     checkpoint: { post: 1, brief: 'Hit the north camp checkpoint' },
     depot: { post: 0, brief: 'Raid the supply depot on the oasis island' },
+    column: { post: 1, brief: 'Ambush the Occupier truck column by the north convoy' },
   },
 };
 const EFC_LOYA_RESULT = { extracted: 'extracted', out: 'extracted', dead: 'killed', mia: 'timeout' };
