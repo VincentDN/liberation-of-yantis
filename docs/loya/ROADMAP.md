@@ -50,11 +50,11 @@ already solved. So:
 | S1 | Shot Wardens fall prone and keep firing back | raid | M |
 | S2 | Player prone (Vincent: high priority); core adds the engine hook the raid lane asks for | raid + core | M |
 | S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
-| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown, clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
-| S5 | Build number tall, no box | core | S |
-| S6 | Music pauses when the tab loses focus | core | S |
+| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
+| S5 | Build number tall, no box | core | **done** |
+| S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
 | S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | M |
-| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | S |
+| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen, with the OpenGame support line) |
 | S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | M |
 
 Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
