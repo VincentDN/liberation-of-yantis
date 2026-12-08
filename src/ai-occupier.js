@@ -19,7 +19,7 @@ export const AI = { hp: 100, head: 3.5, legs: 0.7, walk: 1.6, run: 4.0, lostAfte
 const rnd = (rng, [a, b]) => a + rng() * (b - a);
 
 /** Spawns one soldier per level enemy into `scene`. Returns the list `updateOccupiers` drives. */
-export function spawnOccupiers(scene, enemies, { boxes = [], half = 60, rng = Math.random } = {}) {
+export function spawnOccupiers(scene, enemies, { boxes = [], half = 60, rng = Math.random, sightScale = 1 } = {}) {
   resetBarks();
   const list = enemies.map((e, i) => {
     const kind = e.kind || 'rifleman';
@@ -44,6 +44,7 @@ export function spawnOccupiers(scene, enemies, { boxes = [], half = 60, rng = Ma
   list.cover = coverPoints(boxes, half);
   list.boxes = boxes;
   list.rng = rng;
+  list.sightScale = sightScale; // night: they see about half as far
   list.now = 0;
   list.heard = [];
   list.loud = false; // becomes true once the player fires: the quiet sneak phase is over
@@ -197,7 +198,7 @@ export function updateOccupiers(list, dt, world) {
     o.tick -= dt;
     if (o.tick <= 0) {
       o.tick += 0.1;
-      o.seen = look(o, world.player, world.raycast);
+      o.seen = look(o, world.player, world.raycast, list.sightScale);
       if (o.seen.seen) {
         if (o.state === 'combat' || o.state === 'alert') { o.lastSeen = world.player.pos.clone(); o.lostT = 0; }
         else {

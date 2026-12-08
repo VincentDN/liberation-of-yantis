@@ -93,3 +93,12 @@ test('part drops use the workbench list (real ids and slots)', async () => {
   for (let i = 0; i < 40; i++) for (const it of rollLoot('weapons', rng)) if (it.kind === 'part') { parts++; assert.equal(part(it.id).slot, it.slot); assert.ok(!part(it.id).base); }
   assert.ok(parts > 10);
 });
+
+test('every third seed is a night raid: dark fog, lamps, shorter Occupier sight', () => {
+  const day = buildLevel('checkpoint', 1), night = buildLevel('checkpoint', 2);
+  assert.equal(day.night, false);
+  assert.equal(night.night, true);
+  assert.ok(night.fog.far < day.fog.far && night.sightScale < 1);
+  assert.ok(night.group.children.filter((c) => c.isPointLight).length >= 1);
+  assert.equal(buildLevel('depot', 1, { night: true }).night, true);
+});

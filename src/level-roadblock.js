@@ -58,6 +58,7 @@ export function build(k, rng) {
       { x: 14, z: 24, kind: 'medical' },
       { x: -16, z: -44, kind: 'crate' },
     ],
+    lamps: [[0, -12], [-11, -19], [9, -16]],
     fog: { colour: 0x7d8a7c, near: 18, far: 95 },
     sky: { top: 0x8fa3a8, bottom: 0xc9c2a6, sun: [30, 45, 10] },
   };
