@@ -50,6 +50,7 @@ const pending = new Set();
 const isOwn = (e) => !e.actor && e.own !== false;
 
 function ownShot(e, bank) {
+  if (e.suppressed) { play(bank === 'pistol' ? 'g_sup_pistol_pov' : 'g_sup_rifle_pov', { kind: 'own', gain: 0.45, verb: 0.15, space }); return; }
   const c = OWN.calibre[bank] || OWN.calibre.ak;
   play(OWN.takes[space], { kind: 'own', gain: OWN.gain * c[1], rate: c[0], verb: OWN.verb * c[2], space, vary: 0.03 });
   if (++shots % 3 === 0) play(space === 'urban' ? 'f_brass' : 'f_brass_soft', { kind: 'foley', delay: 0.35 + Math.random() * 0.2, gain: 0.6 });
@@ -58,6 +59,10 @@ function ownShot(e, bank) {
 function worldShot(e, bank) {
   const d = dist(e.pos), band = bandOf(bank, d);
   if (!band) return;
+  if (e.suppressed) {
+    if (d < 80) play(d < 25 ? 'g_sup_near' : 'g_sup_far', { kind: 'world', pos: e.pos, delay: reportDelay(d), ref: 4, gain: 0.7 });
+    return;
+  }
   const key = bandKey(bank, band);
   play(key, { kind: 'world', pos: e.pos, delay: reportDelay(d), air: BANDS.air[band], ref: 6, verb: band === 'near' ? 0.25 : 0.12, space,
     gain: d > 400 ? 400 / d : 1 });
@@ -96,6 +101,7 @@ export function wireGuns() {
   });
   on('dry', (e) => play(BANK[e.gun] === 'pistol' ? 'wf_pistol_empty' : 'f_dry', { kind: 'reload' }));
   on('reload', reload);
+  on('workbench:fit', (e) => play(e.part ? 'wf_rifle_mount' : 'wf_rifle_unmount', { kind: 'reload', bus: 'ui' }));
   on('mode', (e) => play(BANK[e.gun] === 'pistol' ? 'wf_pistol_selector' : 'wf_rifle_selector', { kind: 'reload' }));
   on('raid:start', (e) => { shots = 0; setSpace(LEVEL_SPACE[e.level] || 'open'); loadPack('gun'); loadPack('body'); loadPack('voice'); });
 }

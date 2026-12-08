@@ -1,13 +1,12 @@
 // Title screen: the island turning slowly behind the game's name, New campaign / Continue.
 import * as THREE from 'three';
-import { buildIsland } from './island.js';
+import { getIsland, reducedMotion } from './campaign-world.js';
 import { el, button } from './dom.js';
 
 let world, camera, t = 0;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function enter(game) {
-  world ??= buildIsland();
+  world ??= getIsland();
   camera ??= new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 500);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -23,7 +22,9 @@ export function enter(game) {
 }
 
 export function frame(dt) {
+  const still = reducedMotion();
   if (!still) t += dt * 0.05;
+  world.update(dt, still);
   camera.position.set(Math.sin(t) * 95, 55, Math.cos(t) * 95);
   camera.lookAt(0, 0, 0);
   return { scene: world.scene, camera };

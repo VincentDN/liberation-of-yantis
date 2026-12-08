@@ -41,7 +41,7 @@ test('every key a module plays is in the manifest', () => {
   const keys = new Set(Object.values(FILES.packs).flatMap((p) => Object.keys(p)));
   const used = ['c21_g3', 'c21_g4', 'c21_a5', 'f_brass', 'f_brass_soft', 'f_dry', 'c21_h1', 'c21_h2', 'c21_h3', 'b_fall', 'i_flesh', 'i_head',
     'i_ric', 'i_whiz', 's_gear', 'p_hurt', 'p_down', 'p_heart', 'invf_med_pick', 'invf_med_place', 'ui_notify', 'ui_click', 'ui_back',
-    'ui_error', 'ui_confirm', 'ui_hover', 'wf_rifle_selector', 'wf_pistol_selector', 'wf_pistol_empty', 'ir_open', 'ir_urban',
+    'ui_error', 'ui_confirm', 'ui_hover', 'wf_rifle_selector', 'wf_pistol_selector', 'wf_pistol_empty', 'ir_open', 'ir_urban', 'g_sup_rifle_pov', 'g_sup_pistol_pov', 'g_sup_near', 'g_sup_far', 'wf_rifle_mount', 'wf_rifle_unmount',
     ...Object.values(IMPACT), ...Object.values(STEP),
     ...Object.values(RELOAD).flatMap((r) => [...r.steps, ...r.empty].map((s) => s[0])),
     ...Object.keys(CAPTIONS).map((l) => 'bark_w_' + l),
@@ -99,6 +99,7 @@ test('barks: lines, aliases, captions, voices, positions', () => {
   assert.equal(barkLine('spot'), 'spot');
   assert.equal(barkLine('Contact'), 'spot');
   assert.equal(barkLine('fall back'), 'fall_back');
+  assert.equal(barkLine('shots'), 'spot');
   assert.equal(barkLine('nonsense'), null);
   const a = {}, b = {};
   assert.equal(voiceOf(a), voiceOf(a));

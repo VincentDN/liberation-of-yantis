@@ -10,7 +10,7 @@ export const CAPTIONS = {
 };
 
 /* Lines the raid lane may send that are spelt differently -> our line */
-const ALIAS = { contact: 'spot', alert: 'spot', grenade: 'frag', cover: 'suppress', advance: 'move_up', retreat: 'fall_back',
+const ALIAS = { shots: 'spot', shots_fired: 'spot', contact: 'spot', alert: 'spot', grenade: 'frag', cover: 'suppress', advance: 'move_up', retreat: 'fall_back',
   clear: 'all_clear', hurt: 'wounded', medic: 'wounded', lost_sight: 'lost' };
 
 /* Pure: our bark line for whatever the raid lane sent, or null */
@@ -73,7 +73,8 @@ export function wireVoice() {
     }
     const pos = e.pos || actorPos(e.actor);
     play('bark_w_' + line, { bus: 'voice', kind: 'bark', pos, ref: 5, vary: 0.02, rate: 0.97 + voiceOf(e.actor) * 0.02 });
-    if (captionsOn) caption(e.caption || CAPTIONS[line]);
+    // The raid HUD draws its own caption for Occupier barks (by: 'occupier'); we caption the rest
+    if (captionsOn && e.by !== 'occupier') caption(e.caption || CAPTIONS[line]);
   });
   on('hit', (e) => {
     if (!e.actor || typeof e.actor !== 'object') return;

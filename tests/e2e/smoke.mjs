@@ -31,8 +31,10 @@ for (const [width, height] of SIZES) {
   if (width === 1920) {
     await page.getByRole('button', { name: 'New campaign', exact: true }).click();
     for (let i = 0; i < 3; i++) {
-      await page.getByRole('button', { name: 'Raid Ilyra Forest', exact: true }).click();
-      await page.getByRole('button', { name: 'Extract', exact: true }).click();
+      await page.locator('.cmp-reg[data-region="ilyra"]').click();
+      await page.getByRole('button', { name: 'Raid the checkpoint', exact: true }).click();
+      await page.waitForFunction(() => window.__loya.current.debug?.().fps, null, { timeout: 30000 });
+      await page.evaluate(() => window.__loya.current.debugEnd('extracted'));
       await page.getByRole('button', { name: 'Back to the island', exact: true }).click();
     }
     const free = await page.locator('li', { hasText: 'Ilyra Forest: free' }).count();
