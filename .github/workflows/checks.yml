@@ -1,11 +1,16 @@
 name: LoYa checks (Claudov full suite)
+# Main only, one run at a time per branch: a newer push cancels the older run. Every beta push used to start a 90-minute
+# suite too; twenty of them filled the runners and Pages deploys waited behind them (8 Dec).
 on:
   push:
-    branches: [main, beta]
+    branches: [main]
     paths-ignore: ['docs/**', '**.md']
   pull_request:
     branches: [main, beta, unstable]
   workflow_dispatch:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
