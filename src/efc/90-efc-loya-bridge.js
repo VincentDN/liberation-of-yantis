@@ -32,6 +32,7 @@ function efcLoyaToIsland(hash) {
 /* Ends the operation: result { outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items }. */
 function efcLoyaFinish(result) {
   const op = EFC.loya.op;
+  if ((op && op.quick) || (result && /^quick-/.test(String(result.opId || '')))) { EFC.loya.op = null; efcEmit('loya:result', result || {}); return result || {}; }
   const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
   efcLoyaWrite(EFC_LOYA_KEYS.result, r);
   EFC.loya.op = null;
@@ -60,4 +61,25 @@ efcOn('ui:screen', (name) => {
   if (name !== 'deploy' || !efcLoyaAutoDeploy) return;
   efcLoyaAutoDeploy = false;
   setTimeout(() => { const go = typeof document !== 'undefined' && document.getElementById('depGo'); if (go) go.click(); }, 0);
+});
+
+/* Vincent 8 Dec: the operator screen (92) is reachable outside the campaign too. Quick raid's Go (map picker) and the title menu's
+   Operator entry open it with a quick operation: no island, the result is not written, the summary returns to the menu as Claudov's does. */
+function efcLoyaQuickOp(mapId) {
+  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), r = c && Array.isArray(c.roster) && c.roster.find((x) => x && !x.wounded) || null;
+  const map = mapId || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
+  return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, night: false, seed: (Math.random() * 1e9) >>> 0,
+    rebel: r ? { id: r.id, name: r.name, level: r.level || 1, perks: r.perks || {}, cosmetics: r.cosmetics || {} } : { id: 'quick', name: 'Rebel', level: 1, perks: {}, cosmetics: {} } };
+}
+function efcLoyaOpenQuick(mapId) {
+  const op = efcLoyaQuickOp(mapId);
+  EFC.loya.op = op;
+  efcEmit('loya:op', op);
+  return op;
+}
+efcOn('ui:init', () => {
+  const go = typeof document !== 'undefined' && document.getElementById('efcRaidGo');
+  if (go) go.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); efcLoyaOpenQuick(); }, true);
+  const op = document.getElementById('efcMmOperator');
+  if (op) op.addEventListener('click', () => efcLoyaOpenQuick());
 });
