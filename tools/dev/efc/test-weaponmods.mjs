@@ -5,7 +5,7 @@ const { browser, page, errors } = await openGame({ noMap: true, w: 1152, h: 720 
 try {
   const models = await page.evaluate(() => {
     const result = [];
-    for (const key of ['stg44', 'ak47']) {
+    for (const key of ['ak47']) {
       const item = { id: 'w_' + key, n: 1 };
       for (const part of efcCall('weaponmods:parts')) {
         if (!efcCall('weaponmods:fit', item, part.id)) continue;
@@ -18,21 +18,30 @@ try {
     return result;
   });
   assert.ok(models.length >= 20 && models.every(row => row.slice(2).every(Boolean)), JSON.stringify(models));
+  // LoYa P0-2: the AK-47 is the only moddable gun (eight slots, the v1 parts as items); every other gun stays fixed, loot is AK parts only
+  assert.deepEqual(await page.evaluate(() => [
+    efcCall('weaponmods:slots', { id: 'w_ak47', n: 1 }).map(s => s.slot),
+    ['stg44', 'm4', 'ak74m', 'rpk'].filter(k => WEAPONS[k] && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 }).length),
+    efcCall('weaponmods:parts').every(d => efcCall('weaponmods:fit', { id: 'w_ak47', n: 1 }, d.id)),
+    ['part_ak_dtk1', 'part_ak_hex', 'part_ak_railhg', 'part_ak_rk1', 'part_ak_rk3', 'part_ak_pt1', 'part_ak_drum', 'part_red', 'part_xmag']
+      .every(id => efcCall('weaponmods:parts').some(d => d.id === id)),
+  ]), [['optic', 'muzzle', 'under', 'side', 'mag', 'handguard', 'grip', 'stock'], [], true, true]);
   await page.evaluate(() => {
     // Bank the optic as at extraction, then open the supported rifle through the normal Hideout.
-    efcStash().items = [{ id: 'w_stg44', n: 1, mag: 25, res: 50 }, { id: 'part_red', n: 1 }, { id: 'part_stg40', n: 1 }];
+    efcStash().items = [{ id: 'w_ak47', n: 1, mag: 25, res: 50 }, { id: 'part_red', n: 1 }, { id: 'part_ak_drum', n: 1 }, { id: 'part_ak_pt1', n: 1 }];
     efcStash().loadout = efcInvNew();
     efcStashSave();
     uiGo('hideout');
   });
-  await page.locator('#efcOpStash [data-efc-id="w_stg44"]').click();
+  await page.locator('#efcOpStash [data-efc-id="w_ak47"]').click();
   await page.locator('[data-op-stash-bench]').click();
   const bench = page.locator('.efc-bench');
   await bench.locator('[data-part-slot=optic]').selectOption('part_red');
-  await bench.locator('[data-part-slot=mag]').selectOption('part_stg40');
+  await bench.locator('[data-part-slot=mag]').selectOption('part_ak_drum');
+  await bench.locator('[data-part-slot=stock]').selectOption('part_ak_pt1');
   await bench.locator('.efc-bench-finish').selectOption('foret');
-  assert.match(await bench.locator('.efc-bench-stats').textContent(), /40 rounds/);
-  // owner, 5 Dec 2026: the StG 44 bench shows our own model in the in-game preview; the iframe bench (Tripo rifle) is AK only now
+  assert.match(await bench.locator('.efc-bench-stats').textContent(), /75 rounds/);
+  // the AK-47 bench shows our own model in the in-game preview (LoYa P0-2), not the iframe bench
   assert.equal(await bench.locator('iframe').count(), 0);
   if (process.env.EFC_TEST_URL?.startsWith('http') && await bench.locator('iframe').count()) {
     const preview = page.frameLocator('.efc-bench iframe');
@@ -88,8 +97,8 @@ try {
     const persisted = efcCall('stash:get').items[0];
     return [st.items.length, clean.mods, persisted.mods, efcCall('weaponmods:definition', persisted).mag];
   });
-  const installed = { parts: ['part_red', 'part_stg40'], finish: 'foret' };
-  assert.deepEqual(saved, [1, installed, installed, 40]);
+  const installed = { parts: ['part_red', 'part_ak_drum', 'part_ak_pt1'], finish: 'foret' };
+  assert.deepEqual(saved, [1, installed, installed, 75]);
   assert.equal(await page.evaluate(() => efcCall('stash:toLoadout', 0)), true);
   await page.evaluate(() => mapEnsure(Settings.map));
   await startSolo(page);
@@ -102,7 +111,7 @@ try {
     const mounted = efcCall('weaponmods:mountCarried', 'primary', index);
     return [current.att, current.mag, picked, mounted, curW().def.att, EFC.inv.bag.some(it => it.id === 'part_red')];
   });
-  assert.deepEqual(raid, [['red', 'stg40'], 40, true, true, ['holo', 'stg40'], true]);
+  assert.deepEqual(raid, [['red', 'ak_drum', 'ak_pt1'], 75, true, true, ['holo', 'ak_drum', 'ak_pt1'], true]);
   if (process.env.EFC_RAID_SHOT) await page.screenshot({ path: process.env.EFC_RAID_SHOT, timeout: 120000 });
   await page.evaluate(() => { GPUX.halt = true; efcUirOpen('inv'); });
   const detach = page.locator('#efcInv [data-op-detach="optic"]');
@@ -110,7 +119,7 @@ try {
   await detach.evaluate(button => button.click());
   assert.deepEqual(await page.evaluate(() => [
     curW().def.att, EFC.inv.bag.some(it => it.id === 'part_holo'), efcCall('ui:busy'),
-  ]), [['stg40'], true, true]);
+  ]), [['ak_drum', 'ak_pt1'], true, true]);
   assert.deepEqual(errors, []);
   console.log('Weapon mods passed supported model builds, ownership, storage, world payload, raid stats and field swaps');
 } finally {
