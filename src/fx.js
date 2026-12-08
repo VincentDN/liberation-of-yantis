@@ -26,13 +26,13 @@ export function createFx(scene) {
   const tmp = new THREE.Vector3();
 
   return {
-    flash(pos, quat) {
+    flash(pos, quat, scale = 1) {
       star.position.copy(pos);
       star.quaternion.copy(quat);
       star.rotateZ(Math.random() * Math.PI);
-      star.scale.setScalar(0.8 + Math.random() * 0.5);
-      star.visible = true;
-      light.intensity = 2.5;
+      star.scale.setScalar((0.8 + Math.random() * 0.5) * scale);
+      star.visible = scale > 0.05;
+      light.intensity = 2.5 * scale;
       flashT = 0.045;
     },
     tracer(from, dir, dist, enemy = false) {

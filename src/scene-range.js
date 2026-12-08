@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import { createFps } from './fps.js';
 import { el, button } from './dom.js';
 import { input } from './input.js';
+import { newAk47, allPartsStash } from './attachments.js';
+import { openWorkbench } from './workbench.js';
 
 const LEN = 62, W = 12, H = 3.6;
 let fps = null, scene = null, gameRef = null, pauseEl = null;
+const rangeBench = { weapon: newAk47(), stash: allPartsStash(9) }; // every part to try (P0-3)
 
 function concrete(c = 0x8b8a84) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true }); }
 
@@ -77,6 +80,11 @@ function rack(scene, fpsRef) {
   const items = [
     { label: 'Take the AK-47', x: -4.4, make: () => fpsRef.give('primary', 'ak47', 120), model: 0x7b3e1c },
     { label: 'Take the PM pistol', x: -3.5, make: () => fpsRef.give('sidearm', 'pm', 32), model: 0x24262a },
+    { label: 'Open the workbench', x: -5.3, model: 0x6b6b6b, again: true, make: () => {
+      input.unlock();
+      const st = rangeBench;
+      openWorkbench(document.body, st.weapon, st.stash, (w, s) => { st.weapon = w; st.stash = s; fpsRef.modAk(w); });
+    } },
     { label: 'Take ammunition', x: -2.6, make: () => { for (const g of Object.values(fpsRef.guns)) g.reserve += g.def.mag * 3; }, model: 0x3d5a2a, again: true },
   ];
   for (const it of items) {
@@ -96,10 +104,11 @@ export async function enter(game) {
   ranges.forEach((d, i) => { targets.push(plate(s, -3 + i * 3, -1.5 - d, 0.25, false)); targets.push(plate(s, -1.5 + i * 3, -1.5 - d, 0, true)); });
   fps = await createFps({ scene: s, ui: game.ui, spawn: { x: 0, z: 2, yaw: 0 }, boxes, targets, guns: { primary: 'ak47', sidearm: 'pm' }, test: game.test });
   rack(s, fps);
+  fps.modAk(rangeBench.weapon);
   s.userData.plates = targets.filter((t) => t.userData.target);
   pauseEl = el('section', { className: 'panel range-pause' },
     el('h2', { textContent: 'Bunker range' }),
-    el('p', { textContent: 'Click to play. Plates at 10, 25 and 50 m; poppers fall and reset. Guns and ammunition on the table behind you.' }),
+    el('p', { textContent: 'Click to play. Plates at 10, 25 and 50 m; poppers fall and reset. Guns, ammunition and the AK-47 workbench on the table behind you.' }),
     button('Back to the menu', () => game.go('leave')));
   game.ui.append(pauseEl);
   game.renderer.domElement.onclick = () => input.lock(game.renderer.domElement);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { buildAk47, AK_POINTS } from './model-ak47.js';
 import { buildPm, PM_POINTS } from './model-pm.js';
+import { applyMods } from './attachments-model.js';
 
 const LENGTH_M = { ak47: 0.88, pm: 0.162 };
 const HIP = { ak47: new THREE.Vector3(0.13, -0.15, -0.3), pm: new THREE.Vector3(0.11, -0.12, -0.3) };
@@ -43,7 +44,7 @@ export async function createViewmodel(camera) {
     gun.add(muzzle);
     holder.visible = false;
     root.add(holder);
-    models[id] = { holder, gun, muzzle, aimY: -pts.sightY * s };
+    models[id] = { holder, gun, muzzle, aimY: -pts.sightY * s, scale: s, pts };
   }
   const st = { current: null, aim: 0, kick: 0, kickRot: 0, sway: new THREE.Vector2(), bob: 0, dip: 0 };
 
@@ -51,6 +52,13 @@ export async function createViewmodel(camera) {
     root,
     show(id) { for (const k in models) models[k].holder.visible = k === id; st.current = id; },
     setSleeve(hex) { h.sleeve.color.setHex(hex); },
+    /** Fit workbench parts on the AK and move the muzzle and the aim line to match (def from gunStats). */
+    async applyAk(mods, def) {
+      const m = models.ak47;
+      await applyMods(m.gun, mods);
+      m.muzzle.position.x = def.muzzleX ?? m.pts.muzzle.x;
+      m.aimY = -(def.sightY ?? m.pts.sightY) * m.scale;
+    },
     kick(amount) { st.kick += amount; st.kickRot += amount * 2.2; },
     /** Muzzle position in world space, for flash and tracers. */
     muzzleWorld(out = new THREE.Vector3()) { return models[st.current].muzzle.getWorldPosition(out); },

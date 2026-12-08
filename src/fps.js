@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { input } from './input.js';
 import { makePlayer, stepPlayer, placeCamera } from './player.js';
-import { makeGun, tick, startReload, cycleMode } from './gun.js';
+import { makeGun, tick, startReload, cycleMode, setDef } from './gun.js';
+import { gunStats } from './attachments.js';
 import { makeBody, tickBody } from './health.js';
 import { createViewmodel } from './viewmodel.js';
 import { createFx } from './fx.js';
@@ -51,11 +52,11 @@ export async function createFps(opts) {
     const h = hits.find((x) => x.object.visible);
     const muzzle = vm.muzzleWorld(new THREE.Vector3());
     camera.getWorldQuaternion(q);
-    fx.flash(muzzle, q);
+    fx.flash(muzzle, q, def.flash ?? 1);
     const dist = h ? h.distance : def.range;
     const tracer = def.tracerEvery && g.shots % def.tracerEvery === 0;
     if (tracer) fx.tracer(muzzle, v.clone().addScaledVector(dir, dist).sub(muzzle).normalize(), dist);
-    emit('shot', { gun: g.id, pos: muzzle, dir: dir.clone(), tracer });
+    emit('shot', { gun: g.id, pos: muzzle, dir: dir.clone(), tracer, suppressed: !!def.suppressed });
     if (h) {
       let o = h.object;
       while (o && !o.userData.actor && !o.userData.target) o = o.parent;
@@ -87,6 +88,14 @@ export async function createFps(opts) {
     get slot() { return slot; },
     give(s, id, reserve) { guns[s] = makeGun(id, reserve); if (!slot || s === 'primary') { slot = null; equip(s); } },
     addPickup(p) { pickups.push(p); },
+    /** Apply a workbench weapon ({ id: 'ak47', mods }) to the primary AK: stats and the model. */
+    async modAk(weapon) {
+      const g = guns.primary;
+      if (!g || g.id !== 'ak47') return;
+      const def = gunStats(g.base || (g.base = g.def), weapon.mods);
+      setDef(g, def);
+      await vm.applyAk(weapon.mods, def);
+    },
     update(dt) {
       const live = input.locked || opts.test;
       if (input.locked !== wasLocked) { hud.setHelp(!input.locked); wasLocked = input.locked; }
