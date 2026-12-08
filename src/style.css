@@ -39,5 +39,5 @@ ul { list-style: none; padding: 0; margin: 0.4rem 0; }
 .hud-hit.kill { color: var(--red); }
 .settings-button { position: fixed; right: 1rem; bottom: 0.6rem; z-index: 5; opacity: 0.75; font-size: 0.8rem; }
 .settings-panel { position: fixed; right: 1rem; bottom: 3rem; z-index: 5; max-height: 80vh; overflow: auto; }
-body[data-screen='range'] .settings-button, body[data-screen='raid'] .settings-button { display: none; }
+body[data-screen='range'] .settings-button, body[data-screen='raid'] .settings-button, body[data-screen='operator'] .settings-button { display: none; }
 .hud-slowmo { position: fixed; left: 50%; bottom: 3.2rem; transform: translateX(-50%); font: 600 0.8rem/1 var(--display); letter-spacing: 0.12em; color: var(--dim); text-shadow: 0 1px 8px #000; pointer-events: none; }
