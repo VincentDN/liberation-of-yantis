@@ -33,6 +33,7 @@ for (const [width, height] of SIZES) {
     for (let i = 0; i < 3; i++) {
       await page.locator('.cmp-reg[data-region="ilyra"]').click();
       await page.getByRole('button', { name: 'Raid the checkpoint', exact: true }).click();
+      await page.getByRole('button', { name: 'Ready up', exact: true }).click({ timeout: 30000 });
       await page.waitForFunction(() => window.__loya.current.debug?.().fps, null, { timeout: 30000 });
       await page.evaluate(() => window.__loya.current.debugEnd('extracted'));
       await page.getByRole('button', { name: 'Back to the island', exact: true }).click();

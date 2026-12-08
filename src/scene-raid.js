@@ -7,6 +7,7 @@ import { hit } from './health.js';
 import { emit } from './events.js';
 import { el, button } from './dom.js';
 import { rebelStats } from './campaign.js';
+import { loadCatalogue, sleeveColour } from './cosmetics.js';
 
 let scene = null, run = null, fps = null, gameRef = null, pauseEl = null, ended = false;
 
@@ -38,6 +39,7 @@ export async function enter(game, data) {
     const st = rebelStats(rebel);
     fps.body.max = fps.body.hp = st.health;
     fps.recoilScale = st.recoil;
+    loadCatalogue().then(() => fps?.setSleeve(sleeveColour(rebel.looks))).catch(() => {});
   }
   emit('raid:start', { region: data.region, level, rebelId: data.rebelId });
   pauseEl = el('section', { className: 'panel raid-pause' },

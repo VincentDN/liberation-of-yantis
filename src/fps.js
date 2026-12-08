@@ -88,6 +88,7 @@ export async function createFps(opts) {
     get slot() { return slot; },
     give(s, id, reserve) { guns[s] = makeGun(id, reserve); if (!slot || s === 'primary') { slot = null; equip(s); } },
     addPickup(p) { pickups.push(p); },
+    setSleeve(hex) { vm.setSleeve(hex); },
     /** Apply a workbench weapon ({ id: 'ak47', mods }) to the primary AK: stats and the model. */
     async modAk(weapon) {
       const g = guns.primary;
