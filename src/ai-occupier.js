@@ -6,7 +6,7 @@ import { look, noticeRate, hearShot, eyeOf, SENSE } from './ai-sense.js';
 import { coverPoints, pickCover, hiddenFrom } from './ai-cover.js';
 import { buildSoldier } from './ai-body.js';
 import { rollLoot, gunOf } from './loot-table.js';
-import { moveToward } from './ai-move.js';
+import { moveToward, pushOut } from './ai-move.js';
 
 /** Weapon handling per kind. Hit chance falls with distance and ramps up the longer a soldier has the player in sight. */
 export const ARMS = {
@@ -93,7 +93,9 @@ function die(o, list) {
   o.state = 'dead';
   if (o.cover) o.cover.taken = null;
   o.actor.loot = { kind: 'body', name: `Occupier ${o.kind}`, items: rollLoot(o.kind === 'officer' ? 'officer' : 'body', list.rng) };
-  o.actor.gunDrop = { item: gunOf(o.kind), pos: o.pos.clone().add(new THREE.Vector3(Math.cos(o.yaw) * 0.6, 0, -Math.sin(o.yaw) * 0.6)) };
+  // he falls backwards, so his gun lands in front of his feet, a little to his right, kept out of walls
+  const [gx, gz] = pushOut(o.pos.x - Math.sin(o.yaw) * 0.9 + Math.cos(o.yaw) * 0.35, o.pos.z - Math.cos(o.yaw) * 0.9 - Math.sin(o.yaw) * 0.35, o.pos.y, list.boxes);
+  o.actor.gunDrop = { item: gunOf(o.kind), pos: new THREE.Vector3(gx, o.pos.y, gz) };
   o.body.gun.visible = false;
   const near = list.filter((b) => !b.dead && b.pos.distanceTo(o.pos) < AI.alertRadius);
   near.sort((a, b) => a.pos.distanceTo(o.pos) - b.pos.distanceTo(o.pos));
