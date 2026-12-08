@@ -57,7 +57,8 @@ Our own:
 - The AK-47 (`assets/models/akm.glb`): "AKMN" (https://sketchfab.com/3d-models/akmn-8a32337fe2eb4d528f82021d44e13bc8) and
   "AKMN ZENITCO" (https://sketchfab.com/3d-models/akmn-zenitco-da587952abc9430fb2a2ae731c28daac) by suspensy, CC BY 4.0.
   Changed: merged in Blender into one file with a node per part, re-scaled and re-oriented, the Zenitco handguard, stock, rail
-  and polymer mag decimated, textures downscaled, and a bakelite-coloured copy of the steel magazine added.
+  and polymer mag decimated, then made low-poly (decimated, flat shading, textures replaced by one flat colour per material),
+  and a bakelite-coloured copy of the steel magazine added.
 - `assets/models/attachments/zenitco-ak74.glb` (DTK-1 brake, red dot, RK-1 foregrip): cut from "low-poly AK-74M Zenitco" by D_U,
   https://sketchfab.com/3d-models/low-poly-ak-74m-zenitco-35ad8e37a513453cbbbd04064fa5fb79, CC BY 4.0.
 - `assets/models/attachments/mag-drum.glb`: our own, modelled in Blender for LoYa (RPK-style 75-round drum).
