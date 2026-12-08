@@ -16,7 +16,8 @@ export function enter(game) {
     el('h1', { textContent: 'Liberation of Yantis' }),
     el('p', { textContent: 'You are the Resistance. Push the Occupier from your land, loot his weapons, level up your rebels. Free Yantis!' }),
     button('New campaign', () => game.go('start'), 'go'),
-    game.campaign && !game.campaign.result ? button('Continue', () => game.go('continue')) : null);
+    game.campaign && !game.campaign.result ? button('Continue', () => game.go('continue')) : null,
+    button('Bunker range', () => game.go('range')));
   game.ui.append(panel);
   panel.querySelector('button').focus();
 }
