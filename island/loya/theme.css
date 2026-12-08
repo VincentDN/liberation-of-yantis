@@ -160,3 +160,31 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
   border-radius: 50%; background: #1a6b5e; opacity: 0; }
 .loya-end-copy nav button:hover, .loya-end-copy nav a:hover, .loya-end-copy nav button:focus-visible, .loya-end-copy nav a:focus-visible { color: #f2eee3; outline: none; }
 .loya-end-copy nav :is(button, a):is(:hover, :focus-visible)::before { opacity: 1; }
+
+/* LoYa: loadout entry (party card and band panel), the menu's plain capital line with the flat green dot on hover */
+.loya-loadout { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 6px 0; background: none; border: 0; color: #e9e4d6;
+  font: 600 13px/1.2 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.loya-loadout::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #1a6b5e; opacity: 0; }
+.loya-loadout:hover::before, .loya-loadout:focus-visible::before { opacity: 1; }
+.loya-loadout:hover, .loya-loadout:focus-visible { color: #fff; outline: none; }
+
+/* Loading (LoYa, Vincent 8 Dec: no Partisan loader): Claudov's match-loading look (shell.html #matchload) over the whole window, the top
+   bar and every panel hidden under it until the map is up. Bottom left: the title, one line, the step in progress and a thin bar.
+   shared/loader.js still drives the text and the bar; its Nokia card styling is undone here. */
+.loya-load.nk-cover { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 clamp(28px, 8vh, 90px) clamp(22px, 6vw, 96px); background: radial-gradient(ellipse at 70% 40%, #1a1c16 0, #070806 70%), #070806; }
+.loya-load.nk-cover[hidden] { display: none; }
+.party-card .loya-loadout { margin: 12px 0 0; }
+.loya-load-copy, .loya-load .nk-loader { position: static; width: min(720px, 88vw); }
+.loya-load-copy { margin-bottom: 40px; }
+body:has(#loading:not([hidden])) .loya-bar, body:has(#loading:not([hidden])) .hud { visibility: hidden; }
+.loya-load-copy h1 { margin: 0; font: 700 clamp(56px, 8.6vw, 116px)/1.08 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #f2eee3; }
+.loya-load-copy p { margin: 10px 0 0; max-width: 54ch; font: 400 19px/1.4 'Inter', system-ui, sans-serif; color: rgba(242, 238, 227, .88); }
+.loya-load .nk-loader { inset: auto; transform: none; display: block; min-width: 0; max-width: none;
+  padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: #f2eee3; }
+.loya-load .nk-spin, .loya-load .nk-progress-text { display: none !important; }
+.loya-load .nk-text { display: block; margin: 0 0 10px; max-height: none; overflow: visible; font: 600 16px/1.35 'Inter', system-ui, sans-serif; letter-spacing: .04em;
+  text-transform: none; color: #f2eee3; }
+.loya-load .nk-text::after { content: none; }
+.loya-load .nk-bar { display: block; width: 100%; max-width: none; flex: none; height: 6px; margin: 0; padding: 0; border: 0; border-radius: 0; background: rgba(242, 238, 227, .16); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); overflow: hidden; }
+.loya-load .nk-bar i { display: block; height: 100%; margin: 0; border-radius: 0; background: #e9e4d6; box-shadow: none; }
+.loya-load .nk-loader[data-state='error'] .nk-text { color: #e9b0a6; }

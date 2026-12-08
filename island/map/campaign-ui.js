@@ -25,7 +25,7 @@ import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
-import {launch} from 'pp/loya/bridge.js';
+import {launch, openLoadout} from 'pp/loya/bridge.js';
 import {perkSection} from 'pp/loya/perks.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
 import {mountWorld} from './campaign-world.js';
@@ -426,7 +426,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         : null,
       camp.squadCards({}),
       // LoYa: perks (slow-mo ranked, 2 points a rank)
-      perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast}),
+      perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
@@ -576,6 +576,14 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     card.replaceChildren(...rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))]));
   }
   renderCard();
+  // LoYa: the lead rebel's kit and looks from the main screen (each rebel's own button is in the band panel)
+  const partyCard = document.querySelector('.party-card dl')?.parentElement;
+  if (partyCard && !partyCard.querySelector('.loya-loadout')) {
+    const lead = Object.keys(campaign.band.fighters)[0];
+    partyCard.append(
+      el('button', {class: 'loya-loadout', title: 'Change the lead rebel\'s kit and looks in the hideout', onclick: () => openLoadout(campaign, lead) || toast('The hideout could not open.')}, 'Loadout and looks'),
+    );
+  }
   const hud = mountCampaignHud({
     campaign,
     travel,

@@ -67,6 +67,18 @@ export function opFor(c) {
   };
 }
 
+/** Loadout and looks for one rebel, between operations: the game's operator screen with no operation (op 'loadout'), its kit from
+ * Claudov's hideout (the stash is the Resistance stash), then back to the map. The game hides Ready up for it (core, 92-efc-loya-operator.js). */
+export function openLoadout(c, id) {
+  const f = c.band.fighters[id];
+  if (!f) return false;
+  const looks = read(LOOK_KEY) || {};
+  const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null};
+  if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
+  location.href = 'index.html#loya-op';
+  return true;
+}
+
 /** After Partisan's deploy() and a durable save: mark it entered (a reload without a result settles as withdrawn, as in
  * Partisan), write loya-op, and open the game page on the operator screen. */
 export function launch(c, save) {
