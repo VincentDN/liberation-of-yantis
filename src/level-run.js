@@ -15,12 +15,12 @@ export const LEVEL_FOR_REGION = { ilyra: 'roadblock', oros: 'roadblock', kervo: 
  * `update(dt, { player, input, hurtPlayer })` runs the AI, loot, extraction and HUD; it returns 'extracted', 'timeout' or null.
  * `player` is core's player ({ pos, yaw, eye, crouch, speed }). While `run.searching` is true the loot panel is open.
  */
-export function startRun(scene, ui, { level: id = 'roadblock', seed = 1, time } = {}) {
-  const level = buildLevel(id, seed);
+export function startRun(scene, ui, { level: id = 'roadblock', seed = 1, time, night } = {}) {
+  const level = buildLevel(id, seed, night === undefined ? {} : { night });
   scene.add(level.group);
   applySky(scene, level);
   const raycast = boxRaycaster(level.boxes);
-  const occupiers = spawnOccupiers(scene, level.enemies, { boxes: level.boxes, half: level.half, rng: seeded(seed + 101) });
+  const occupiers = spawnOccupiers(scene, level.enemies, { boxes: level.boxes, half: level.half, rng: seeded(seed + 101), sightScale: level.sightScale });
   const loot = makeLoot(scene, level.loot);
   const raid = makeRaid(scene, level, time ? { time } : {});
   const hud = makeRaidHud(ui, level);

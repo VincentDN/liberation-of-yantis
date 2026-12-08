@@ -79,6 +79,7 @@ export function build(k, rng) {
       { x: -16.8, z: 10.6, kind: 'crate' },
       { x: 9.5, z: -12, kind: 'weapons' },
     ],
+    lamps: [[-48, 34], [-30, -15], [32, 16], [20, -40]],
     fog: { colour: 0x7f8c94, near: 20, far: 100 },
     sky: { top: 0x7d93a3, bottom: 0xb8b9ad, sun: [-20, 40, -30] },
   };

@@ -34,11 +34,11 @@ export function clearLine(o, point, raycast) {
  * Can this soldier see the player right now? Returns { seen, dist, central } where `central` means within 30 degrees of where
  * he looks. Checks the player's eye and chest so a head over cover still counts.
  */
-export function look(o, player, raycast) {
+export function look(o, player, raycast, sightScale = 1) {
   const dx = player.pos.x - o.pos.x, dz = player.pos.z - o.pos.z;
   const dist = Math.hypot(dx, dz);
   const res = { seen: false, dist, central: false };
-  if (dist > SENSE.sight) return res;
+  if (dist > SENSE.sight * sightScale) return res;
   _fwd.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw));
   const dot = dist > 0.01 ? (_fwd.x * dx + _fwd.z * dz) / dist : 1;
   const alert = o.state !== 'patrol';
