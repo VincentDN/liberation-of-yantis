@@ -2,7 +2,7 @@
 
 Rule zero: **port, never reinvent.** Claudov (this repo) is the combat and extraction loop; Partisan (`VincentDN/partisan-project`
 `main`) is the island campaign; the v1 archive (`archive/loya-v1-*`) only fills gaps. Writing a new version of a system that already
-exists needs Vincent's yes. Branch `claude/loya-<lane>` from `main`; the core thread merges. Lanes talk through the core event bus and
+exists needs Vincent's yes. Branch `claude/loya2-<lane>` from `main`; the core thread merges. Lanes talk through the core event bus and
 `EFC.loya` (docs/loya/BRIDGE.md), never by editing each other's files. Checks before each commit: `python3 build.py`,
 `python3 tools/dev/check_decl.py`, `node tools/dev/efc/smoke.mjs`, plus your focused `tools/dev/efc/test-*.mjs`. Headless and muted.
 

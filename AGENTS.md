@@ -15,7 +15,7 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
 
 ## Hard rules
 
-- **Branches.** Lanes work on `claude/loya-<lane>` from `main` and push there; the core thread merges lanes into `main` (`--no-ff`).
+- **Branches.** Lanes work on `claude/loya2-<lane>` from `main` and push there; the core thread merges lanes into `main` (`--no-ff`).
   No pull requests unless Vincent asks. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
 - **File ownership** per [docs/loya/LANES.md](docs/loya/LANES.md). Do not edit a file another lane owns; ask its owner (through core).
 - **Global scope** (inherited): all `src/**/*.js` is concatenated into one script. New game code goes in `src/efc/NN-efc-<topic>.js`
