@@ -1,7 +1,7 @@
 // Bakes the island's Occupier trucks from Claudov's own procedural army truck (armyTruckBuild, src/02g-vehicles.js): builds the game
 // (python3 build.py), opens dist/ headless and muted, builds the truck with the engine's Maker as a prefab (the tarp as a plain surface, not
 // cloth), bakes what its materials would show into vertex colours (linear, as glTF reads COLOR_0) (vertex tint x the mean of the engine's own procedural surface x the
-// baked occlusion), simplifies it and writes texture-free, low-poly GLBs to island/assets/models/:
+// baked occlusion), simplifies it and writes texture-free, low-poly GLBs to island/assets/models/vehicles/ (map/vehicles.js):
 //   occupier-truck.glb        the tarp-covered army truck, dusty, painted the engine's own olive truck tint (02s-sable.js)
 //   occupier-truck-wreck.glb  the same truck burnt out (o.wreck: burnt sheet and rust, no glass or tyres, sitting on its rims)
 // Claudov's convention is kept: the cab leads toward -z, wheels on y = 0, metres. The red tow shackles are the engine's own.
@@ -11,7 +11,7 @@ import {execSync} from 'node:child_process';
 import {openGame, launchEfcBrowser} from '../efc/harness.mjs';
 import {REPO, dec, cluster, glbBuffer, minmax, cachedRaw} from './bake-lib.mjs';
 
-const OUT = path.join(REPO, 'island/assets/models');
+const OUT = path.join(REPO, 'island/assets/models/vehicles');
 if (!process.argv.includes('--no-build')) execSync('python3 build.py', {cwd: REPO, stdio: 'ignore'});
 
 // the engine's default truck paint (02s-sable.js truck()): a dusty olive drab

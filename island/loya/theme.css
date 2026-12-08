@@ -99,6 +99,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .clock-state { color: #8fd18f; }
 .campaign-active .clock-state[data-paused='true'] { color: #e0705a; }
 .campaign-active .command-controls > button, .campaign-active .speeds button { border-bottom: 0; }
+.campaign-active .command-controls > button::after, .campaign-active .speeds button::after { left: 50%; top: auto; bottom: 4px; margin: 0 0 0 -3px; width: 6px; height: 6px; }
 
 /* Reports, journal, band and encounter panels. */
 .campaign-active .field-reports h2 { background: none; padding: 0; font-size: 18px !important; margin-bottom: 10px; }

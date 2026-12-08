@@ -24,6 +24,8 @@ const OP_OF = {
   cave: 'ambush',
   hilltop: 'ambush',
 };
+/** The op type: Partisan's level, except an attack on a base (Fort Orion) is an 'outpost' raid (the mission maps lane's outpost map). */
+const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?.kind === 'base' ? 'outpost' : OP_OF[d.level] || 'ambush');
 /** Which Claudov map hosts a fight, by the seat nearest to it: towns and the fort are Claudov's streets and yards, the
  * east (Fort Orion's side) is Khamsin ('sable'), the hill villages and the west are Simoun. */
 const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'sable', vrisi: 'sable', myrtia: 'sable'};
@@ -54,7 +56,7 @@ export function opFor(c) {
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
-    op: OP_OF[d.level] || 'ambush',
+    op: opOf(d),
     level: d.level,
     map: mapAt(d.at),
     night: daylight(c.world.clock.hour) < 0.5,

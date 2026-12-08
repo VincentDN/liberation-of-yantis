@@ -42,7 +42,8 @@ export function warmInventoryFoley() {
   if (!preferences().on) return;
   try {
     const {ctx} = output();
-    loading ||= fetch(new URL('manifest.json', base))
+    // LoYa: Partisan's recorded foley bank is not shipped; the synthesised fallback plays
+    loading ||= Promise.resolve({ok: false})
       .then(r => {
         if (!r.ok) throw Error('Foley unavailable');
         return r.json();
