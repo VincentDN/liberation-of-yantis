@@ -12,7 +12,7 @@ const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-red
 const D2R = Math.PI / 180;
 const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 
-const loadGlb = (url) => (cache.has(url) ? cache : cache.set(url, loader.loadAsync(url))).get(url);
+export const loadGlb = (url) => (cache.has(url) ? cache : cache.set(url, loader.loadAsync(url))).get(url);
 export const loadPoses = () => (posesP ??= fetch('data/poses.json').then((r) => r.json()));
 
 /** Base local quaternion, position and scale of each bone for a pose record (degrees XYZ, as stored in data/poses.json). */
@@ -49,7 +49,7 @@ export function idleClip(base, motion, fps = 8) {
   return new THREE.AnimationClip('idle-shift', T, tracks);
 }
 
-function dress(group) {
+export function dress(group) {
   const mats = {};
   group.traverse((o) => {
     if (!o.isMesh) return;
@@ -132,23 +132,4 @@ export async function buildRebel(looks = {}) {
   return { group, mixer, bones, setLooks, idle, pose, hold, update: (dt) => mixer.update(dt), get looks() { return looks; }, get current() { return current; } };
 }
 
-/** Occupier body for the raid lane: same skeleton and poses, helmet, mask and plate carrier baked in. variant is reserved (one look for now). */
-export async function buildOccupierBody(variant = 'rifleman') {
-  const [gltf, data] = await Promise.all([loadGlb('assets/models/occupier.glb'), loadPoses()]);
-  const group = cloneSkinned(gltf.scene);
-  group.name = `occupier-${variant}`;
-  dress(group);
-  const bones = {};
-  group.traverse((o) => { if (o.isBone) bones[o.name] = o; });
-  const restPos = Object.fromEntries(Object.entries(bones).map(([k, b]) => [k, b.position.clone()]));
-  const pose = (name = 'ready') => {
-    for (const [bone, t] of Object.entries(poseTargets(data.poses[name], restPos))) {
-      if (!bones[bone]) continue;
-      bones[bone].quaternion.copy(t.q);
-      if (t.p) bones[bone].position.copy(t.p);
-      bones[bone].scale.setScalar(t.s);
-    }
-  };
-  pose('ready');
-  return { group, bones, pose, mixer: new THREE.AnimationMixer(group) };
-}
+export { buildOccupierBody } from './rebel-occupier.js';
