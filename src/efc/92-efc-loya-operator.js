@@ -30,11 +30,11 @@ function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;
   const rows = [['Region', efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || efcLoyaWords(op.map)], ['Time', op.night ? 'Night' : 'Day'],
     ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`]].filter(([, v]) => v);
-  return `<h2 class="efc-lo-op">${esc(efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  return `<h2 class="efc-lo-op">${esc(op.quick ? 'Quick raid' : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {
   const S = EFC_LOYA_OP, btn = (act, label, extra = '') => `<button type="button" class="efc-lo-btn" data-lo="${act}"${extra}><b>${label}</b></button>`;
-  if (S.mode === 'menu') return btn('ready', 'Ready up') + btn('loadout', 'Edit loadout') + btn('rebel', 'Edit rebel') + btn('island', 'Back to the island');
+  if (S.mode === 'menu') return btn('ready', 'Ready up') + btn('loadout', 'Edit loadout') + btn('rebel', 'Edit rebel') + (S.op.quick ? btn('island', 'Back') : btn('island', 'Back to the island'));
   const C = EFC_LOYA_COSMETICS;
   return C.slots.map((s) => {
     const e = C[s][efcLoyaIndex(s, S.look[s])];
@@ -105,6 +105,7 @@ function efcLoyaOpClick(e) {
   else if (act === 'loadout') uiGo('hideout');
   else if (act === 'rebel' || act === 'done') { S.mode = act === 'rebel' ? 'rebel' : 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
   else if (act === 'prev' || act === 'next') efcLoyaOpStep(b.dataset.slot, act === 'prev' ? -1 : 1);
+  else if (act === 'island' && S.op.quick) uiGo('main');
   else if (act === 'island') { if (EFC.loya?.toIsland) EFC.loya.toIsland('#map'); else location.href = 'island.html'; }
 }
 function efcLoyaOpKey(e) {
