@@ -44,3 +44,9 @@ EFC.loya = { keys: EFC_LOYA_KEYS, op: null, test: false, rebel: efcLoyaRebel, fi
   read: efcLoyaRead, write: efcLoyaWrite };
 EFC.loya.op = efcLoyaTakeOp();
 efcOn('ui:init', () => { if (EFC.loya.op) efcEmit('loya:op', EFC.loya.op); });
+
+/* Title menu: Campaign opens the island page (a fresh campaign starts there when none is saved) */
+efcOn('ui:init', () => {
+  const b = typeof document !== 'undefined' && document.getElementById('efcMmCampaign');
+  if (b) b.addEventListener('click', () => efcLoyaToIsland(''));
+});

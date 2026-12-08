@@ -2791,8 +2791,10 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
       <p class="efc-press" id="efcPress">Press any button</p>
       <nav class="mlist" data-nav data-lm=".mbtn" aria-label="Menu principal">
         <!-- Escape From Claudov: the extraction loop (src/efc/50-efc-ui-menu.js). The engine's entries stay below, hidden. -->
-        <button class="mbtn" type="button" id="efcMmRaid" data-go="raid"><b>Raid</b><span>Solo raid against the Wardens</span></button>
-        <button class="mbtn" type="button" id="efcMmSquad" data-go="multi"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
+        <!-- Liberation of Yantis: Campaign opens the island page (src/efc/90-efc-loya-bridge.js); Squad raid hidden, the demo is solo -->
+        <button class="mbtn" type="button" id="efcMmCampaign"><b>Campaign</b><span>Free Yantis, region by region</span></button>
+        <button class="mbtn" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>One raid against the Occupier</span></button>
+        <button class="mbtn hidden" type="button" id="efcMmSquad" data-go="multi" tabindex="-1"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
         <div class="msep" aria-hidden="true"></div>
         <button class="mbtn m2" type="button" id="efcMmHideout" data-go="hideout"><b>Hideout</b><span id="efcMmStash">Stash and loadout</span></button>
         <button class="mbtn m2" type="button" id="efcMmSettings" data-go="options"><b>Settings</b><span>Game, audio, video, controls</span></button>
