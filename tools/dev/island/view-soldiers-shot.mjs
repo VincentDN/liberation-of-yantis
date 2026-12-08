@@ -21,7 +21,8 @@ const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
 const suffix = process.argv[2] || '';
 const only = process.argv[3] ? process.argv[3].split(',') : null;
 
-// [name, width, height, query, action]: action runs in the page after it is ready ('drive': start the column move and shoot mid-way)
+// [name, width, height, query, action]: action runs in the page after it is ready ('drive': start the column move and shoot mid-way;
+// 'wreck': the camera goes to the ambush wrecks at Pelekas). '&follow' in the query: the camera goes to the moving party before the shot.
 const SHOTS = [
   ['1920', 1920, 1080, ''],
   ['1024', 1024, 640, ''],
@@ -33,6 +34,8 @@ const SHOTS = [
   ['band-near', 1280, 720, '?at=band&zoom=30'],
   ['truck-near', 1280, 720, '?at=c2&zoom=40'],
   ['moved-1024', 1024, 640, '?move&focus=korfos&zoom=110'],
+  ['drive-near', 1280, 720, '?motion&at=c1&zoom=38&follow', 'drive'],
+  ['wreck', 1280, 720, '?zoom=34', 'wreck'],
 ];
 
 const server = http.createServer((req, res) => {
@@ -55,10 +58,21 @@ try {
     const t0 = Date.now();
     await page.goto(`http://localhost:${PORT}/island/view-test.html${query}`, {waitUntil: 'commit', timeout: 120000});
     await page.waitForFunction(() => window.ISL_READY, null, {timeout: 180000});
-    if (action) {
+    if (action === 'wreck') {
+      await page.waitForFunction(() => {
+        let w = null;
+        window.ISL_VIEW.debug.scene.traverse(o => o.name === 'wreck' && (w = o));
+        if (!w) return false;
+        const p = w.getWorldPosition(w.position.clone());
+        Object.assign(window.ISL_VIEW.debug.cam, {x: p.x, z: p.z, tx: p.x, tz: p.z});
+        return true;
+      }, null, {timeout: 60000});
+      await page.waitForTimeout(1500);
+    } else if (action) {
       // the column drives from Fort Orion toward Korfos, or the band walks to Pelekas; SwiftShader frames are slow, so the shot waits on
       // the party's progress (a few map units under way), not on the clock
       const who = action === 'drive' ? 'c1' : 'band';
+      await page.evaluate(follow => (window.ISL_FOLLOW = follow), query.includes('follow'));
       await page.evaluate(who => {
         const v = window.ISL_VIEW;
         window.ISL_FROM = v.debug.parties.where(who);
@@ -71,8 +85,8 @@ try {
           const d = window.ISL_VIEW.debug;
           if (d.parties.where(who).distanceTo(window.ISL_FROM) <= far) return false;
           d.parties.update = d.soldiers.update = () => {};
-          if (who === 'band') {
-            const p = d.parties.where(who); // the camera goes to the walking band
+          if (who === 'band' || window.ISL_FOLLOW) {
+            const p = d.parties.where(who); // the camera goes to the walking band (or the moving party, with &follow)
             Object.assign(d.cam, {x: p.x, z: p.z, tx: p.x, tz: p.z});
           }
           return true;

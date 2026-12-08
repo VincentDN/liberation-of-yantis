@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execSync} from 'node:child_process';
 import {openGame, launchEfcBrowser, REPO} from '../efc/harness.mjs';
+import {dec, cluster, glbBuffer, minmax, cachedRaw} from './bake-lib.mjs';
 import {Matrix4} from '../../../island/vendor/three.module.min.js';
 
 const OUT = path.join(REPO, 'island/assets/models');
@@ -20,9 +21,7 @@ if (!CLIPS && !process.argv.includes('--no-build')) execSync('python3 build.py',
 if (!CLIPS && fs.existsSync(path.join(REPO, 'assets/anim/clips.json'))) throw new Error('assets/anim/clips.json is open here: bake the GLBs without the clips (they must hold no Mixamo-derived motion)');
 
 // BAKE_RAW=<file>: keep the page's dump there and reuse it (tuning the writer without reopening the game)
-const CACHE = process.env.BAKE_RAW;
-const raw = CACHE && fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : await extract();
-if (CACHE) fs.writeFileSync(CACHE, JSON.stringify(raw));
+const raw = await cachedRaw(extract);
 
 async function extract() {
 const browser = await launchEfcBrowser(['--mute-audio']);
@@ -148,77 +147,10 @@ return raw;
 }
 
 // ---------- GLB writer (glTF 2.0, one skin of 31 body bones + the rifle bone, two clips) ----------
-const dec = (s, T) => {
-  const b = Buffer.from(s, 'base64');
-  return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-};
-/**
- * Vertex clustering (low poly for map scale): vertices that fall in the same `cell` (m) and are led by the same bone merge into one
- * (mean position, colour and normal; the first one's weights); triangles that collapse are dropped.
- */
-function cluster(m, cell) {
-  const pos = dec(m.pos, Float32Array), nrm = dec(m.nrm, Float32Array), col = dec(m.col, Uint8Array), idx = dec(m.idx, Uint32Array);
-  const jo = m.joints ? dec(m.joints, Uint8Array) : new Uint8Array(m.n * 4), we = m.weights ? dec(m.weights, Uint8Array) : new Uint8Array(m.n * 4).fill(0);
-  const lead = v => {
-    let b = 0;
-    for (let j = 1; j < 4; j++) if (we[v * 4 + j] > we[v * 4 + b]) b = j;
-    return jo[v * 4 + b];
-  };
-  const keys = new Map(), map = new Int32Array(m.n), sums = [];
-  for (let v = 0; v < m.n; v++) {
-    const k = `${Math.round(pos[v * 3] / cell)},${Math.round(pos[v * 3 + 1] / cell)},${Math.round(pos[v * 3 + 2] / cell)},${lead(v)}`;
-    let c = keys.get(k);
-    if (c === undefined) keys.set(k, (c = sums.length)), sums.push({v, n: 0, p: [0, 0, 0], q: [0, 0, 0], c: [0, 0, 0, 0]});
-    const S = sums[c];
-    S.n++;
-    for (let j = 0; j < 3; j++) (S.p[j] += pos[v * 3 + j]), (S.q[j] += nrm[v * 3 + j]);
-    for (let j = 0; j < 4; j++) S.c[j] += col[v * 4 + j];
-    map[v] = c;
-  }
-  const n = sums.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Uint8Array(n * 4), JO = new Uint8Array(n * 4), WE = new Uint8Array(n * 4);
-  sums.forEach((S, i) => {
-    const l = Math.hypot(...S.q) || 1;
-    for (let j = 0; j < 3; j++) (P[i * 3 + j] = S.p[j] / S.n), (N[i * 3 + j] = S.q[j] / l);
-    for (let j = 0; j < 4; j++) (C[i * 4 + j] = Math.round(S.c[j] / S.n)), (JO[i * 4 + j] = jo[S.v * 4 + j]), (WE[i * 4 + j] = we[S.v * 4 + j]);
-  });
-  const I = [],
-    seen = new Set();
-  for (let t = 0; t < idx.length; t += 3) {
-    const a = map[idx[t]], b = map[idx[t + 1]], c = map[idx[t + 2]];
-    if (a === b || b === c || a === c) continue;
-    const kk = `${a},${b},${c}`;
-    if (seen.has(kk)) continue;
-    seen.add(kk);
-    I.push(a, b, c);
-  }
-  const enc = ta => Buffer.from(ta.buffer, ta.byteOffset, ta.byteLength).toString('base64');
-  return {...m, n, pos: enc(P), nrm: enc(N), col: enc(C), joints: enc(JO), weights: enc(WE), idx: enc(new Uint32Array(I)), tris: I.length / 3};
-}
+// (dec, cluster and the GLB buffer are shared with bake-trucks.mjs: bake-lib.mjs)
 const NB = raw.rest.length; // 31: every bone sits directly under the root, as in the engine (makeSoldier)
 function writeGlb(file, kind, d) {
-  const chunks = [],
-    views = [],
-    accessors = [];
-  let off = 0;
-  const view = (ta, target) => {
-    const pad = (4 - (off % 4)) % 4;
-    if (pad) chunks.push(Buffer.alloc(pad)), (off += pad);
-    views.push({buffer: 0, byteOffset: off, byteLength: ta.byteLength, ...(target ? {target} : {})});
-    chunks.push(Buffer.from(ta.buffer, ta.byteOffset, ta.byteLength));
-    off += ta.byteLength;
-    return views.length - 1;
-  };
-  const SIZE = {SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16};
-  const acc = (ta, type, ct, target, extra = {}) => {
-    accessors.push({bufferView: view(ta, target), componentType: ct, count: ta.length / SIZE[type], type, ...extra});
-    return accessors.length - 1;
-  };
-  const minmax = (a, k) => {
-    const mn = Array(k).fill(Infinity),
-      mx = Array(k).fill(-Infinity);
-    for (let i = 0; i < a.length; i++) (mn[i % k] = Math.min(mn[i % k], a[i])), (mx[i % k] = Math.max(mx[i % k], a[i]));
-    return {min: mn, max: mx};
-  };
+  const {acc, write} = glbBuffer();
   // the rifle joins each body as more vertices on bone NB (the rifle group's frame)
   const meshes = d.bodies.map(b => {
     const n = b.n + d.rifle.n;
@@ -317,23 +249,9 @@ function writeGlb(file, kind, d) {
     materials: [{name: kind, pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9}}],
     skins: [{joints: nodes.slice(0, NB + 1).map((_, i) => i), inverseBindMatrices: aIbm}],
     animations,
-    accessors,
-    bufferViews: views,
-    buffers: [{byteLength: off}],
   };
-  const bin = Buffer.concat(chunks),
-    jb = Buffer.from(JSON.stringify(json));
-  const J = Buffer.concat([jb, Buffer.alloc((4 - (jb.length % 4)) % 4, 0x20)]),
-    Bn = Buffer.concat([bin, Buffer.alloc((4 - (bin.length % 4)) % 4)]);
-  const head = Buffer.alloc(12);
-  head.writeUInt32LE(0x46546c67, 0), head.writeUInt32LE(2, 4), head.writeUInt32LE(12 + 8 + J.length + 8 + Bn.length, 8);
-  const ch = (b, t) => {
-    const h = Buffer.alloc(8);
-    h.writeUInt32LE(b.length, 0), h.writeUInt32LE(t, 4);
-    return h;
-  };
-  fs.writeFileSync(file, Buffer.concat([head, ch(J, 0x4e4f534a), J, ch(Bn, 0x004e4942), Bn]));
-  console.log(`${path.relative(REPO, file)}: ${meshes.map(m => `${m.name} ${m.tris} tris`).join(', ')}; idle ${d.idle.length}, walk ${d.walk.length} frames; ${fs.statSync(file).size} bytes`);
+  const size = write(file, json);
+  console.log(`${path.relative(REPO, file)}: ${meshes.map(m => `${m.name} ${m.tris} tris`).join(', ')}; idle ${d.idle.length}, walk ${d.walk.length} frames; ${size} bytes`);
 }
 /** Inverse of a column-major 4x4 matrix (three's own Matrix4, from the island's vendored copy). */
 const invert = e => new Matrix4().fromArray(e).invert().elements;
