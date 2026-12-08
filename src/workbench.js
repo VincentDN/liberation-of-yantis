@@ -24,8 +24,8 @@ export function openWorkbench(container, weapon, stash, onChange = () => {}, onC
   const done = button('Done', () => close(), 'go');
   const root = el('section', { className: 'wb', role: 'dialog', ariaLabel: 'AK-47 workbench' },
     el('div', { className: 'wb-view' }, canvas, el('p', { className: 'wb-hint', textContent: 'Drag to turn · wheel to zoom' })),
-    el('div', { className: 'wb-side panel' },
-      el('div', { className: 'wb-head' }, el('h2', { textContent: 'AK-47 workbench' }), done),
+    el('div', { className: 'wb-side' },
+      el('div', { className: 'wb-head' }, el('h2', { textContent: 'Workbench' }), done),
       slotList, options, detail, bars, numbers));
   container.append(root);
   const view = makeTurntable(canvas);
@@ -58,7 +58,7 @@ export function openWorkbench(container, weapon, stash, onChange = () => {}, onC
       const b = button('', () => { slot = id; view.focus(id); emit('ui:click'); draw(); }, 'wb-slot');
       b.role = 'tab';
       b.ariaSelected = String(id === slot);
-      b.append(el('span', { textContent: label }), el('b', { textContent: part(state.weapon.mods[id]).name }));
+      b.append(el('b', { textContent: label }), el('span', { textContent: part(state.weapon.mods[id]).name }));
       return b;
     }));
   }

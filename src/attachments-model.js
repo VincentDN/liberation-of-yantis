@@ -1,14 +1,14 @@
-// Shows the fitted parts on an AK-47 model (buildAk47 in model-ak47.js): toggles Zenitco and wood parts, loads looted part models.
+// Shows the fitted parts on an AK-47 model (buildAk47 in model-ak47.js): toggles the model's own part nodes, loads looted part models.
 import * as THREE from 'three';
 import { loadModel } from './loader.js';
 import { ATTACHMENTS, normaliseMods } from './attachments.js';
 
-const ZEN_ROOT = 'GLTF_SceneRootNode';
-const B13 = 'b13'; // Zenitco B-13 rail: shown whenever an optic is fitted
+const RAIL = 'rail-b13'; // the B-13 rail is shown whenever an optic is fitted
 
-function zenNodes(ak) {
-  const root = ak.getObjectByName(ZEN_ROOT);
-  return root ? root.children : [];
+/** The AK model's own part nodes by name (children of the 'akm' scene). */
+function ownNodes(ak) {
+  const root = ak.getObjectByName('akm');
+  return new Map((root ? root.children : []).map((n) => [n.name, n]));
 }
 
 /** Load the part's node out of its file, oriented, scaled and anchored at its seat. Cached per part id. */
@@ -28,6 +28,11 @@ function buildPart(p) {
       const seat = new THREE.Group();
       seat.add(wrap);
       seat.updateMatrixWorld(true);
+      if (p.look.raw) {
+        wrap.position.set(...(p.look.move || [0, 0, 0]));
+        seat.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+        return seat;
+      }
       const box = new THREE.Box3().setFromObject(wrap);
       const at = (i) => {
         const a = p.look.anchor?.[i] || 'c';
@@ -64,14 +69,9 @@ export async function applyMods(ak, mods) {
   const m = normaliseMods(mods);
   const fitted = new Set(Object.values(m));
   const wanted = ATTACHMENTS.filter((a) => fitted.has(a.id));
-  const zen = zenNodes(ak);
-  const furniture = ak.getObjectByName('ak47-furniture')?.children || [];
-  // Everything any part can show starts hidden; the fitted parts switch theirs back on.
-  for (const a of ATTACHMENTS) {
-    if (a.look.zen) for (const n of zen) if (n.name.startsWith(a.look.zen)) n.visible = false;
-    for (const i of [].concat(a.look.furn ?? [])) if (furniture[i]) furniture[i].visible = false;
-  }
-  for (const n of zen) if (n.name.startsWith(B13)) n.visible = m.optic !== 'optic-irons';
+  const own = ownNodes(ak);
+  // Every part node of the model starts hidden except the receiver; the fitted parts switch theirs back on.
+  for (const [name, n] of own) n.visible = name === 'base' || (name === RAIL && m.optic !== 'optic-irons');
   const token = (ak.userData.modsToken = (ak.userData.modsToken || 0) + 1);
   const old = ak.getObjectByName('ak47-parts');
   if (old) ak.remove(old);
@@ -80,14 +80,9 @@ export async function applyMods(ak, mods) {
   ak.add(parts);
   const loads = [];
   for (const a of wanted) {
-    if (a.look.zen) {
-      for (const n of zen) {
-        if (!n.name.startsWith(a.look.zen)) continue;
-        if (a.look.stretch) parts.add(stretched(ak, n, a.look.stretch, a.look.pivotY ?? 0));
-        else n.visible = true;
-      }
-    }
-    for (const i of [].concat(a.look.furn ?? [])) if (furniture[i]) furniture[i].visible = true;
+    const n = a.look.own && own.get(a.look.own);
+    if (n && a.look.stretch) parts.add(stretched(ak, n, a.look.stretch, a.look.pivotY ?? 0));
+    else if (n) n.visible = true;
     if (a.look.glb) loads.push(buildPart(a).then((g) => { if (ak.userData.modsToken === token) parts.add(g); }));
   }
   await Promise.all(loads);
