@@ -1,50 +1,114 @@
-/* Styles owned by the campaign lane (see docs/LANES.md): overworld panels, region labels, roster, debrief and end. */
-body[data-screen='overworld'] #ui { padding: 1rem; gap: 0.75rem; }
-.cmp-top { display: flex; align-items: center; gap: 1.25rem; max-width: none; flex-wrap: wrap; }
-.cmp-top h2 { margin: 0; }
-.cmp-where { color: #f1c75b; }
-.cmp-stash { display: flex; gap: 0.9rem; margin: 0; flex: 1; flex-wrap: wrap; color: var(--dim); }
-.cmp-end { background: #6b5a1f; border-color: #a88a2c; }
-.cmp-mid { flex: 1; display: flex; justify-content: space-between; gap: 1rem; min-height: 0; pointer-events: none !important; }
-.cmp-mid > * { pointer-events: auto; overflow: auto; max-height: 100%; }
-.cmp-left, .cmp-right { display: flex; flex-direction: column; gap: 0.75rem; width: clamp(16rem, 24vw, 26rem); }
-.cmp-left .panel, .cmp-right .panel { max-width: none; }
-.cmp-card button { display: block; width: 100%; text-align: left; }
-.cmp-control { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.4rem 0; color: var(--dim); }
-.cmp-free { color: #8fd18f; font-weight: 600; }
-.cmp-colnote { color: #ff8a70; }
-.cmp-who { font-size: 0.9em; }
-.cmp-bar { display: block; height: 0.45rem; background: #2a2d26; border: 1px solid #444; }
-.cmp-bar > span { display: block; height: 100%; background: var(--red); }
-.cmp-bar.xp { width: 100%; }
-.cmp-bar.xp > span { background: #f1c75b; }
-.cmp-regions { display: grid; grid-template-columns: 1fr; gap: 0.15rem; margin: 0; }
-.cmp-reg { width: 100%; margin: 0; text-align: left; background: transparent; border-color: transparent; padding: 0.2rem 0.4rem; color: var(--dim); }
-.cmp-reg b { color: var(--ink); font-weight: 600; }
-.cmp-reg.resistance b { color: #8fd18f; }
-.cmp-reg.sel { border-color: #f1c75b; background: rgba(241, 199, 91, 0.12); }
-.cmp-reg i { color: #f1c75b; font-style: normal; }
-.cmp-reg i.col { color: #ff8a70; }
-.cmp-rcard { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; align-items: center; padding: 0.35rem 0; border-top: 1px solid #333; }
-.cmp-rcard .cmp-bar, .cmp-rcard small, .cmp-rcard .cmp-perks { grid-column: 1 / -1; }
-.cmp-rcard small { color: var(--dim); }
-.cmp-rcard.wounded { opacity: 0.6; }
-.cmp-rebel { margin: 0; text-align: left; }
-.cmp-rebel.sel { border-color: #f1c75b; background: #4a4020; }
-.cmp-lvl { color: #f1c75b; }
-.cmp-perks button { font-size: 0.85em; padding: 0.2rem 0.5rem; border-color: #f1c75b; }
-.cmp-foot { max-width: none; padding: 0.4rem 1rem; }
-.cmp-log { margin: 0; padding-left: 1.2rem; color: var(--dim); font-size: 0.9em; columns: 2; }
-.cmp-labels { position: fixed; inset: 0; pointer-events: none !important; }
-.cmp-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.1rem 0.4rem;
-  background: rgba(12, 14, 12, 0.7); border-bottom: 2px solid var(--red); color: var(--ink); }
-.cmp-label.resistance { border-color: #5fb36a; }
-.cmp-label.op { box-shadow: 0 0 0 1px #f1c75b; }
-.cmp-over { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); border-left-color: #f1c75b; }
-.cmp-debrief li { color: var(--dim); margin: 0.2rem 0; }
-.cmp-debrief li.big { color: var(--ink); font-weight: 600; }
-@media (max-width: 1100px) { .cmp-log { columns: 1; } .cmp-left, .cmp-right { width: 18rem; } }
-.cmp-treat { grid-column: 1 / -1; font-size: 0.85em; }
+/* Campaign lane styles (docs/LANES.md): overworld, debrief and end in the Claudov main-menu style. Quiet capital-letter text lines over
+   dark side shades, no boxes, no stripes, no eyebrow text; the line under the pointer or focus turns white with a small green orb. */
+body[data-screen='overworld'], body[data-screen='debrief'], body[data-screen='end'] {
+  --c-paper: var(--paper, #f2eee3); --c-dim: rgba(242, 238, 227, 0.5); --c-faint: rgba(242, 238, 227, 0.34);
+  --c-font: var(--display, 'Inter', system-ui, 'Segoe UI', sans-serif); --c-free: #8fd18f; --c-occ: #e0705a; --c-gold: #e9cf86;
+}
+body[data-screen='overworld'] #ui, body[data-screen='debrief'] #ui, body[data-screen='end'] #ui { font-family: var(--c-font); color: var(--c-paper); }
+body[data-screen='overworld'] #ui { padding: clamp(14px, 2.4vh, 30px) clamp(20px, 3vw, 64px); gap: 0.75rem;
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.72) 0%, rgba(3, 4, 4, 0.3) 22%, rgba(3, 4, 4, 0) 36%, rgba(3, 4, 4, 0) 68%, rgba(3, 4, 4, 0.3) 80%, rgba(3, 4, 4, 0.72) 100%),
+    linear-gradient(180deg, rgba(3, 4, 4, 0.55) 0%, rgba(3, 4, 4, 0) 14%, rgba(3, 4, 4, 0) 86%, rgba(3, 4, 4, 0.55) 100%); }
+body[data-screen='debrief'] #ui, body[data-screen='end'] #ui { justify-content: center; padding-left: clamp(40px, 6vw, 116px);
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.85) 0%, rgba(3, 4, 4, 0.55) 40%, rgba(3, 4, 4, 0.1) 75%); }
+
+/* No boxes and no left stripes on any campaign container. */
+body[data-screen='overworld'] .panel, body[data-screen='debrief'] .panel, body[data-screen='end'] .panel { background: none; border: 0; padding: 0; max-width: none; }
 body[data-screen='overworld'] #ui > :not(.cmp-labels) { position: relative; z-index: 1; }
-.cmp-labels { z-index: 0; }
-@media (max-height: 760px) { .cmp-regions li { display: inline; } .cmp-regions .cmp-reg { width: auto; } .cmp-regions .cmp-reg span, .cmp-regions .cmp-reg i { display: none; } }
+#ui h1, #ui h2 { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75); }
+body[data-screen='overworld'] h2, body[data-screen='debrief'] h2 { font: 600 clamp(17px, 2.15vh, 24px) / 1.2 var(--c-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-paper); margin: 0 0 0.4rem; }
+body[data-screen='end'] h1 { font: 700 clamp(30px, 5vh, 64px) / 1.1 var(--c-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-paper); }
+body[data-screen='overworld'] p, body[data-screen='debrief'] p, body[data-screen='end'] p { color: var(--c-dim); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+
+/* Menu lines: grey capitals, white with the green orb on hover or focus. */
+.cmp-line, body[data-screen='debrief'] button, body[data-screen='end'] button, .cmp-over button {
+  position: relative; display: block; width: auto; margin: 0; padding: 7px 20px 7px 24px; text-align: left; background: none; border: 0; box-shadow: none; outline: none;
+  font: 600 clamp(15px, 1.9vh, 21px) / 1.2 var(--c-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-dim);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); transition: color 0.2s ease; cursor: pointer; }
+.cmp-line::after, body[data-screen='debrief'] button::after, body[data-screen='end'] button::after, .cmp-over button::after {
+  content: ''; position: absolute; left: 3px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #e8ffe4 0%, #78e07e 38%, #2f9b41 100%); box-shadow: 0 0 6px 1px rgba(110, 220, 120, 0.7), 0 0 16px 4px rgba(80, 200, 100, 0.25);
+  opacity: 0; transform: scale(0.3); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.cmp-line:hover, .cmp-line:focus-visible, .cmp-line.sel, #ui button.cmp-line:hover,
+body[data-screen='debrief'] button:hover, body[data-screen='debrief'] button:focus-visible, body[data-screen='end'] button:hover, body[data-screen='end'] button:focus-visible,
+.cmp-over button:hover, .cmp-over button:focus-visible { color: var(--c-paper); background: none; outline: none; }
+.cmp-line:hover::after, .cmp-line:focus-visible::after, .cmp-line.sel::after,
+body[data-screen='debrief'] button:hover::after, body[data-screen='debrief'] button:focus-visible::after, body[data-screen='end'] button:hover::after,
+body[data-screen='end'] button:focus-visible::after, .cmp-over button:hover::after, .cmp-over button:focus-visible::after { opacity: 1; transform: none; }
+.cmp-line:disabled { cursor: default; color: var(--c-faint); }
+.cmp-line.small { font-size: clamp(12px, 1.5vh, 15px); padding: 4px 14px 4px 22px; }
+
+/* Top line: turn, band, stash, End turn, Main menu. */
+.cmp-top { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 32px); flex-wrap: wrap; }
+.cmp-top h2 { margin: 0; }
+.cmp-where { color: var(--c-gold); letter-spacing: 0.04em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-stash { display: flex; gap: clamp(10px, 1.2vw, 22px); margin: 0; flex: 1; flex-wrap: wrap; color: var(--c-dim); font-size: 0.9em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-stash b { color: var(--c-paper); font-weight: 600; }
+
+.cmp-mid { flex: 1; display: flex; justify-content: space-between; gap: 1rem; min-height: 0; pointer-events: none !important; }
+.cmp-mid > * { pointer-events: auto; overflow: auto; max-height: 100%; scrollbar-width: thin; }
+.cmp-left, .cmp-right { display: flex; flex-direction: column; gap: clamp(12px, 2.4vh, 30px); width: clamp(15rem, 22vw, 24rem); }
+.cmp-right { text-align: left; }
+
+/* Region card and list. */
+.cmp-card p { margin: 0.2rem 0 0.5rem; }
+.cmp-state { font-size: 0.9em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-occ); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-state.free { color: var(--c-free); }
+.cmp-colnote { color: var(--c-occ) !important; }
+.cmp-who { font-size: 0.9em; }
+.cmp-meter { display: block; height: 2px; margin: 0.3rem 0 0.6rem; background: rgba(242, 238, 227, 0.14); }
+.cmp-meter > span { display: block; height: 100%; background: var(--c-occ); }
+.cmp-meter.xp { margin: 0.15rem 0 0.2rem; }
+.cmp-meter.xp > span { background: var(--c-gold); }
+.cmp-regions { margin: 0; padding: 0; list-style: none; }
+.cmp-regions .cmp-line { padding-top: 4px; padding-bottom: 4px; font-size: clamp(13px, 1.6vh, 17px); }
+.cmp-reg span { font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--c-faint); }
+.cmp-reg.resistance b { color: var(--c-free); }
+.cmp-reg b { font-weight: 600; }
+.cmp-reg i { color: var(--c-gold); font-style: normal; text-transform: none; font-weight: 400; }
+.cmp-reg i.col { color: var(--c-occ); }
+
+/* Roster. */
+.cmp-rcard { padding: 0.25rem 0 0.45rem; }
+.cmp-rcard.wounded { opacity: 0.55; }
+.cmp-rhead { display: flex; align-items: baseline; justify-content: space-between; }
+.cmp-lvl { color: var(--c-gold); font-size: 0.85em; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-rcard small { display: block; padding-left: 24px; color: var(--c-faint); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-rcard .cmp-meter { margin-left: 24px; }
+.cmp-perks { padding-left: 8px; }
+
+/* Log. */
+.cmp-foot { padding: 0; }
+.cmp-log { margin: 0; padding-left: 1.2rem; color: var(--c-faint); font-size: 0.85em; columns: 2; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9); }
+.cmp-log li:last-child { color: var(--c-dim); }
+
+/* Region name labels over the island. */
+.cmp-labels { position: fixed; inset: 0; z-index: 0; pointer-events: none !important; }
+.cmp-label { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 clamp(11px, 1.4vh, 15px) / 1.2 var(--c-font); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--c-paper); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.7); }
+.cmp-label em { font-style: normal; font-weight: 400; color: var(--c-occ); margin-left: 0.4em; }
+.cmp-label.resistance em { color: var(--c-free); }
+.cmp-label.op::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; vertical-align: middle;
+  background: #78e07e; box-shadow: 0 0 6px 1px rgba(110, 220, 120, 0.7); }
+
+/* Overrun, debrief, end. */
+.cmp-over { position: fixed; inset: 0; z-index: 5 !important; display: flex; flex-direction: column; justify-content: center; padding-left: clamp(40px, 6vw, 116px);
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.9) 0%, rgba(3, 4, 4, 0.6) 45%, rgba(3, 4, 4, 0.2) 100%); }
+.cmp-debrief, body[data-screen='end'] .panel { max-width: 36rem !important; }
+.cmp-debrief ul { margin: 0.4rem 0 1rem; padding: 0; list-style: none; }
+.cmp-debrief li { color: var(--c-dim); margin: 0.25rem 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.cmp-debrief li.big { color: var(--c-paper); }
+
+@media (max-width: 1100px) { .cmp-log { columns: 1; } }
+@media (max-height: 760px) { .cmp-regions { display: none; } .cmp-rcard small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cmp-line, .cmp-line::after { transition: none; } }
+
+/* Title: the island turning behind the name and a short left-aligned text menu (the Claudov main menu). */
+body[data-screen='title'] #ui { justify-content: center; padding-left: clamp(40px, 6vw, 116px); font-family: var(--display, 'Inter', system-ui, sans-serif);
+  background: linear-gradient(90deg, rgba(3, 4, 4, 0.6) 0%, rgba(3, 4, 4, 0.25) 32%, rgba(3, 4, 4, 0) 58%); }
+body[data-screen='title'] .panel { background: none; border: 0; padding: 0; max-width: 34rem; }
+.cmp-title h1 { margin: 0 0 clamp(18px, 3vh, 34px) 24px; font: 700 clamp(32px, 5.4vh, 68px) / 1.05 var(--display, 'Inter', system-ui, sans-serif); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--paper, #f2eee3); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); }
+body[data-screen='title'] .cmp-line { --c-dim: rgba(242, 238, 227, 0.5); --c-paper: var(--paper, #f2eee3); font-family: var(--display, 'Inter', system-ui, sans-serif); }
+.cmp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cmp-regions { columns: 2; column-gap: 0.5rem; }
+.cmp-regions li { break-inside: avoid; }

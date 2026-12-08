@@ -11,12 +11,12 @@ export function enter(game) {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   if (game.campaign) world.sync(game.campaign);
-  const panel = el('section', { className: 'panel' },
+  const panel = el('section', { className: 'panel cmp-title' },
     el('h1', { textContent: 'Liberation of Yantis' }),
-    el('p', { textContent: 'You are the Resistance. Push the Occupier from your land, loot his weapons, level up your rebels. Free Yantis!' }),
-    button('New campaign', () => game.go('start'), 'go'),
-    game.campaign && !game.campaign.result ? button('Continue', () => game.go('continue')) : null,
-    button('Bunker range', () => game.go('range')));
+    el('p', { className: 'cmp-sr', textContent: 'You are the Resistance. Push the Occupier from your land, loot his weapons, level up your rebels. Free Yantis!' }),
+    game.campaign && !game.campaign.result ? button('Continue', () => game.go('continue'), 'cmp-line') : null,
+    button('New campaign', () => game.go('start'), 'cmp-line'),
+    button('Bunker range', () => game.go('range'), 'cmp-line'));
   game.ui.append(panel);
   panel.querySelector('button').focus();
 }
@@ -27,6 +27,7 @@ export function frame(dt) {
   world.update(dt, still);
   camera.position.set(Math.sin(t) * 95, 55, Math.cos(t) * 95);
   camera.lookAt(0, 0, 0);
+  camera.translateX(-26); // the island sits right of the menu
   return { scene: world.scene, camera };
 }
 

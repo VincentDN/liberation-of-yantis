@@ -17,10 +17,10 @@ test('stash stacks ammo, keeps weapons unique, takes part of a stack', () => {
   assert.equal(stashTake(c, modded), modded);
 });
 
-test('levels from XP, one perk point at levels 2 to 4, three perks change stats', () => {
+test('levels from XP, one perk point per level, three passives change stats', () => {
   assert.equal(levelFor(0), 1);
   assert.equal(levelFor(100), 2);
-  assert.equal(levelFor(9999), 5);
+  assert.equal(levelFor(99999), 10);
   const r = newCampaign(1).rebels[0];
   assert.equal(perkPoints(r), 0);
   assert.equal(choosePerk(r, 'tough'), false);
@@ -29,7 +29,25 @@ test('levels from XP, one perk point at levels 2 to 4, three perks change stats'
   assert.equal(perkPoints(r), 3);
   assert.ok(choosePerk(r, 'tough') && choosePerk(r, 'steady') && choosePerk(r, 'mule'));
   assert.equal(choosePerk(r, 'mule'), false);
-  assert.deepEqual(rebelStats(r), { health: 140, recoil: 0.67, pockets: 6, bleed: 0.7 });
+  const st = rebelStats(r);
+  assert.deepEqual({ ...st, slowmo: undefined }, { health: 140, recoil: 0.67, pockets: 6, bleed: 0.7, slowmo: undefined });
+  assert.equal(st.slowmo, 0);
+});
+
+test('slow-mo costs 2 points a rank and has 3 ranks; rebelStats gives the rank', () => {
+  const r = newCampaign(1).rebels[0];
+  giveXp(r, 100); // level 2: one point
+  assert.equal(choosePerk(r, 'slowmo'), false);
+  giveXp(r, 150); // level 3: two points
+  assert.ok(choosePerk(r, 'slowmo'));
+  assert.equal(perkPoints(r), 0);
+  assert.equal(rebelStats(r).slowmo, 1);
+  giveXp(r, 99999);
+  assert.ok(choosePerk(r, 'slowmo') && choosePerk(r, 'slowmo'));
+  assert.equal(choosePerk(r, 'slowmo'), false);
+  assert.equal(rebelStats(r).slowmo, 3);
+  assert.ok(choosePerk(r, 'tough') && choosePerk(r, 'steady') && choosePerk(r, 'mule'));
+  assert.equal(perkPoints(r), 0); // level 10 buys everything exactly
 });
 
 test('equip moves a stash item into a slot and puts the old one back', () => {

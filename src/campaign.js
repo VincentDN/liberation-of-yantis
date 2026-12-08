@@ -5,7 +5,7 @@ import { occupierTurn, aimColumns, destroyColumn } from './campaign-occupier.js'
 import { emit } from './events.js';
 
 export { REGIONS, OPS, PERKS, region, SAVE_VERSION } from './campaign-data.js';
-export { stashAdd, stashTake, stashCount, rebelStats, choosePerk, perkPoints, equip, ready, rebelById, treat } from './campaign-rebels.js';
+export { stashAdd, stashTake, stashCount, rebelStats, choosePerk, perkPoints, perkRank, canTakePerk, equip, ready, rebelById, treat } from './campaign-rebels.js';
 
 const LOG_LINES = 8;
 

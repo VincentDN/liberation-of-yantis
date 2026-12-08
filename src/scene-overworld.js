@@ -68,8 +68,7 @@ function labelLayer(c) {
   const ops = new Set(operations(c).map((o) => o.region));
   return el('div', { className: 'cmp-labels', ariaHidden: 'true' }, REGIONS.map((r) => (labels[r.id] = el('span', {
     className: `cmp-label ${c.regions[r.id].owner}${ops.has(r.id) ? ' op' : ''}`,
-    textContent: r.name + (c.regions[r.id].owner === 'occupier' ? ` ${c.regions[r.id].control}%` : ''),
-  }))));
+  }, r.name, el('em', { textContent: c.regions[r.id].owner === 'occupier' ? `${c.regions[r.id].control}%` : 'free' })))));
 }
 
 function onPointer(e) {
@@ -101,7 +100,7 @@ export function enter(g) {
   world.sync(game.campaign);
   selected = null;
   render();
-  game.ui.querySelector('.cmp-card button.go')?.focus();
+  game.ui.querySelector('.cmp-card button.go, .cmp-card button')?.focus();
   addEventListener('pointermove', onPointer);
   addEventListener('click', onPointer);
   addEventListener('keydown', onKey);
