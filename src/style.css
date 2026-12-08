@@ -24,3 +24,6 @@ ul { list-style: none; padding: 0; margin: 0.4rem 0; }
 .hud-prompt { align-self: center; margin-top: 55vh; text-shadow: 0 1px 3px #000; }
 .hud-hit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 1.6rem; color: #fff; opacity: 0; text-shadow: 0 0 3px #000; }
 .hud-hit.kill { color: var(--red); }
+.settings-button { position: fixed; right: 1rem; top: 1rem; z-index: 5; opacity: 0.75; }
+.settings-panel { position: fixed; right: 1rem; top: 3.6rem; z-index: 5; max-height: 80vh; overflow: auto; }
+body[data-screen='range'] .settings-button, body[data-screen='raid'] .settings-button { display: none; }

@@ -28,7 +28,7 @@ export async function createFps(opts) {
   let slot = guns.primary ? 'primary' : guns.sidearm ? 'sidearm' : null;
   if (slot) vm.show(guns[slot].id);
   const pickups = [];
-  let climb = 0, aimT = 0, wasLocked = false;
+  let climb = 0, aimT = 0, wasLocked = false, stride = 0;
 
   function equip(s) {
     if (!guns[s] || s === slot) return;
@@ -104,7 +104,7 @@ export async function createFps(opts) {
       if (live && !body.dead) {
         if (input.hit('Digit1')) equip('primary');
         if (input.hit('Digit2')) equip('sidearm');
-        if (g && input.hit('KeyR') && startReload(g)) emit('reload', { gun: g.id, phase: 'start' });
+        if (g && input.hit('KeyR')) { const empty = g.mag === 0; if (startReload(g)) emit('reload', { gun: g.id, phase: 'start', empty }); }
         if (g && input.hit('KeyB')) emit('mode', { gun: g.id, mode: cycleMode(g) });
       }
       if (g) {
@@ -124,6 +124,11 @@ export async function createFps(opts) {
       const wasBandaging = body.bandaging > 0;
       tickBody(body, dt, holdH);
       if (!wasBandaging && body.bandaging > 0) emit('bandage', { phase: 'start' });
+      // Footsteps every ~0.75 m walked (longer stride sprinting), only on the ground.
+      if (player.onGround && player.speed > 0.6) {
+        stride += player.speed * dt;
+        if (stride > (player.sprint ? 1.1 : 0.75)) { stride = 0; emit('footstep', { surface: opts.surface || 'concrete', speed: player.speed }); }
+      }
       placeCamera(player, camera);
       aimT = vm.update(dt, { aiming: ctl.aiming, look, speed: player.speed, sprint: player.sprint, reloading: g?.reloading > 0, adsTime: g?.def.ads || 0.2 });
       camera.fov = THREE.MathUtils.lerp(72, g?.def.adsFov || 72, aimT);
