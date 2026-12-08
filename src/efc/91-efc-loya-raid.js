@@ -84,11 +84,25 @@ function efcLoyaResultOf(S) {
 }
 efcOn('raid:over', (S) => {
   const L = EFC_LOYA_RAID;
-  if (!L.op || L.finished) return;
-  if (efcHas('loya:recoveryOffer') && efcCall('loya:recoveryOffer', S)) return; // a body-recovery raid continues this one
-  L.result = efcLoyaResultOf(S);
-  efcLoyaSumLabels();
+  if (L.op && !L.finished) { L.result = efcLoyaResultOf(S); efcLoyaSumLabels(); }
+  efcLoyaRecoveryLabel();
 });
+/* Body recovery (40d-efc-recovery.js): after a first solo death the primary summary button sends the player back in */
+function efcLoyaRecoveryLabel() {
+  if (typeof $ !== 'function' || !$('efcSumAgain')) return;
+  const b = $('efcSumAgain'), on = efcHas('raid:recoverable') && efcCall('raid:recoverable');
+  b.title = on ? EFC_RECOVERY_TIP : '';
+  if (on) b.textContent = 'Recovery raid';
+}
+function efcLoyaRecoveryClick(e) {
+  if (e.target !== $('efcSumAgain') || !efcHas('raid:recoverable') || !efcCall('raid:recoverable')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const L = EFC_LOYA_RAID, keep = L.result;
+  L.result = null; // the operation goes on: no result yet
+  if (!efcCall('raid:recover')) L.result = keep;
+  $('efcSumAgain').title = '';
+}
+efcOn('ui:init', () => { const box = $('efcSumAgain') && $('efcSumAgain').parentNode; if (box) box.addEventListener('click', efcLoyaRecoveryClick, true); });
 /* The summary's buttons lead back to the island in a LoYa operation */
 function efcLoyaSumLabels() {
   if (typeof $ !== 'function' || !$('efcSumAgain')) return;
