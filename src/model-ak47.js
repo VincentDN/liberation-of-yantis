@@ -7,7 +7,7 @@ export const ZENITCO_PARTS = { muzzle: 'dtk1', grip: 'rk9', rail: 'b13', handgua
 const HIDE = new RegExp(`^(${Object.values(ZENITCO_PARTS).join('|')})`);
 
 /** In model units (barrel along +x, bore at y 0.19). Used by the viewmodel for the muzzle and the sight line. */
-export const AK_POINTS = { muzzle: new THREE.Vector3(5.36, 0.19, 0), sightY: 0.68, length: 10 };
+export const AK_POINTS = { muzzle: new THREE.Vector3(5.36, 0.19, 0), sightY: 0.71, length: 10 };
 
 const wood = new THREE.MeshStandardMaterial({ color: 0x7b3e1c, roughness: 0.62, metalness: 0, flatShading: true });
 const steel = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.45, metalness: 0.7, flatShading: true });
@@ -27,7 +27,7 @@ function furniture() {
   g.add(extrude([[1.95, 0.44], [3.25, 0.44], [3.2, 0.62], [2.0, 0.62]], 0.28, wood));
   const grip = extrude([[-0.72, -0.05], [-0.42, -0.05], [-0.72, -1.12], [-1.05, -1.08]], 0.3, wood);
   g.add(grip);
-  g.add(extrude([[-1.15, 0.5], [-1.15, -0.12], [-4.15, -0.9], [-4.2, 0.2], [-2.2, 0.38]], 0.36, wood));
+  g.add(extrude([[-1.15, 0.42], [-1.15, -0.12], [-4.15, -0.95], [-4.2, -0.02], [-2.2, 0.22]], 0.36, wood));
   const brake = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.36, 8).rotateZ(Math.PI / 2), steel);
   brake.position.set(5.16, 0.19, 0);
   g.add(brake);
