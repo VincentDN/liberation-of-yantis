@@ -31,3 +31,12 @@ test('no sprint backwards or while aiming; lean returns to 0 when sprinting', ()
   const l = run(makePlayer(0, 0), ctl({ lean: 1 }), 1);
   assert.ok(l.lean > 0.95);
 });
+
+test('standing on a floor box whose top is at 0 does not push the body sideways; low steps are climbed', () => {
+  const floor = new THREE.Box3(new THREE.Vector3(-6, -0.2, -50), new THREE.Vector3(6, 1e-17, 6));
+  const p = run(makePlayer(0, 2), ctl(), 0.5, [floor]);
+  assert.ok(Math.abs(p.pos.x) < 1e-9, `x ${p.pos.x}`);
+  const kerb = new THREE.Box3(new THREE.Vector3(-5, 0, -3), new THREE.Vector3(5, 0.25, -2));
+  const q = run(makePlayer(0, 0), ctl({ fwd: 1 }), 1.5, [kerb]);
+  assert.ok(q.pos.z < -2.5, `climbed z ${q.pos.z}`);
+});
