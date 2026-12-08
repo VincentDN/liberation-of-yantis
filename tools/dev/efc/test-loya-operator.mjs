@@ -72,6 +72,11 @@ try {
   assert.equal(await page.locator('#efcLoActs [data-lo="island"] b').textContent(), 'Back');
   await page.click('#efcLoActs [data-lo="island"]');
   assert.equal(await page.evaluate(() => UI.screen), 'main');
+  // the island's Loadout and looks: no Ready up, no map rows
+  await page.evaluate(() => efcEmit('loya:op', { id: 'loadout-1', op: 'loadout', loadout: true, rebel: { id: 'r3', name: 'Ana', level: 2 } }));
+  assert.equal(await page.locator('#efcLoCard h2').textContent(), 'Loadout and looks');
+  assert.deepEqual(await page.locator('#efcLoActs .efc-lo-btn b').allTextContents(), ['Edit loadout', 'Edit rebel', 'Back to the island']);
+  assert.doesNotMatch(await page.locator('#efcLoCard').textContent(), /Time|Map/);
   assert.deepEqual(errors, []);
   console.log('loya operator: ok');
 } finally { await browser.close(); }
