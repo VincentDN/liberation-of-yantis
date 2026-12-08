@@ -977,7 +977,7 @@ async function boot() {
     await step(_t('Prêt'), 100);
     GPUX.booted = true; GPUX.booting = false;
     MATCH.state = 'menu';
-    $('loading').classList.add('hidden'); uiOpen('main'); newsPopup(); acctArrive(); ecoAsk(); // fenêtre « Quoi de neuf » ; liens reçus par e-mail (09j-compte.js) ; économie d'énergie au doigt (09zl-economie.js)
+    $('loading').classList.add('hidden'); uiOpen('main'); if (typeof efcEmit === 'function') efcEmit('ui:ready'); newsPopup(); acctArrive(); ecoAsk(); // fenêtre « Quoi de neuf » ; liens reçus par e-mail (09j-compte.js) ; économie d'énergie au doigt (09zl-economie.js)
     if (/[?&]diag\b/.test(location.search)) gpuReport(); // ?diag : rapport graphique (01a-gpu.js)
     setTimeout(gpuResume, 400); // partie solo interrompue par un rechargement automatique (01a-gpu.js)
     requestAnimationFrame(frame);
