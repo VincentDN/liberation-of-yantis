@@ -122,3 +122,6 @@ attachment. No animation or arms from the files are used.
 ## Liberation of Yantis additions
 
 - Militia cosmetics list and idle motion layers from the LoYa v1 operator lane (`archive/loya-v1-loya-operator`), own work.
+- `assets/guns/akm.glb`: AKMN and AKMN Zenitco by suspensy (Sketchfab), CC BY 4.0, reduced to low-poly flat colours; DTK-1 and RK-1
+  from the AK-74M Zenitco by D_U (CC BY 4.0); port brake and flash hider from notcplkerry's muzzle pack, hex suppressor and hand stop /
+  vertical grip sets (CC BY 4.0, as credited in the v1 archive's CREDITS.md workbench section); the 75-round drum is our own Blender model.
