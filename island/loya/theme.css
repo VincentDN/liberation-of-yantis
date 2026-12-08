@@ -1,0 +1,134 @@
+/* LoYa: Partisan's campaign interface (map.css, campaign-paper.css, campaign-ui.css) re-dressed in Claudov's main-menu look, loaded
+   last by island.html (which also declares the fonts). Inter and Barlow Condensed, dark shades instead of parchment, grey capital lines
+   that turn white with a flat green dot (#1a6b5e) on hover, no coloured stripes on container edges, no eyebrow text
+   (docs/loya/ROADMAP.md F1, AGENTS.md UI rules). Layout, controls and behaviour stay Partisan's. */
+.campaign-active, .map-theme {
+  --paper: #f2eee3;
+  --paper-dark: #f2eee3;
+  --print: #f2eee3;
+  --muted: rgba(242, 238, 227, 0.6);
+  --faint: rgba(242, 238, 227, 0.38);
+  --olive: #1a6b5e;
+  --bronze: rgba(242, 238, 227, 0.18);
+  --bronze-hi: #1a6b5e;
+  --lcd-hi: #1a6b5e;
+  --parch: #f2eee3;
+  --dot: #1a6b5e;
+  --shade: rgba(8, 10, 9, 0.78);
+  --line: rgba(242, 238, 227, 0.14);
+  --font: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --cond: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+  font-family: var(--font);
+}
+body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--font); }
+
+/* Panels: a dark shade, a hairline, no parchment, no grain, no double borders. */
+.campaign-active .hud, .campaign-active .campaign-help > div, .map-theme .hud {
+  color: var(--paper);
+  background: var(--shade);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.campaign-active .command-panel { top: 34px; border-right: 0; background: linear-gradient(90deg, rgba(3, 4, 4, 0.86), rgba(3, 4, 4, 0.72)); box-shadow: none; }
+.campaign-active h1, .campaign-active h2, .campaign-active h3, .map-theme h2 {
+  font-family: var(--cond) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper) !important;
+}
+.command-panel header { border-bottom: 1px solid var(--line); }
+.command-panel header h2 { font: 600 34px/1 var(--cond) !important; letter-spacing: 0.1em; }
+.command-panel header p, .campaign-active .eyebrow { display: none !important; } /* never eyebrow text */
+.campaign-active dt, .campaign-active .note, .campaign-active .empty-stash, .campaign-active .fighter-readiness,
+.campaign-active .objective-next, .campaign-active small, .campaign-route strong, .campaign-active .campaign-route p { color: var(--muted) !important; }
+.campaign-active dd, .campaign-active p, .campaign-active li { color: var(--paper); }
+.campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; }
+
+/* Buttons: menu lines. Grey capitals, white with the flat green dot on hover, focus or selection; no box. */
+.campaign-active button, .campaign-active a.band-screen, .campaign-active a.gun-open, .map-theme .hud button {
+  position: relative;
+  color: var(--muted);
+  background: none !important;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font: 600 15px/1.2 var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  transition: color 0.2s ease;
+  padding-left: 22px;
+}
+.campaign-active .command-controls > button, .campaign-active .speeds button, .campaign-active #campaign-play { padding-left: 8px; }
+.campaign-active button::after, .campaign-active a.gun-open::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--dot);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  pointer-events: none;
+}
+.campaign-active button:hover, .campaign-active a:hover, .campaign-active button:focus-visible, .campaign-active button[aria-pressed='true'],
+.campaign-active button[aria-current], .campaign-active .enc-actions .primary { color: var(--paper) !important; background: none !important; border-color: var(--line); }
+.campaign-active button:hover::after, .campaign-active button:focus-visible::after, .campaign-active button[aria-pressed='true']::after,
+.campaign-active button[aria-current]::after, .campaign-active .enc-actions .primary::after, .campaign-active a.gun-open:hover::after { opacity: 1; transform: none; }
+.campaign-active button:disabled { color: var(--faint) !important; }
+.campaign-active button:disabled::after { display: none; }
+.campaign-active button:focus-visible, .campaign-active summary:focus-visible, .campaign-active a:focus-visible { outline: 2px solid var(--dot); outline-offset: 2px; }
+.campaign-active .command-nav { border-block: 1px solid var(--line); }
+.campaign-active .command-nav button { font: 600 17px/1.2 var(--font) !important; padding: 11px 12px 11px 26px; border-bottom: 0; }
+.campaign-active .command-nav button span:first-child { display: none; }
+.campaign-active .command-nav button[aria-current] { background: none !important; }
+
+/* The clock bar: the play button a ring, not a bronze coin. */
+.campaign-active .timebar { background: var(--shade); }
+.campaign-active #campaign-play { border: 1px solid rgba(242, 238, 227, 0.4) !important; border-radius: 50%; background: rgba(8, 10, 9, 0.9) !important; color: var(--paper) !important; }
+.campaign-active #campaign-play::after { display: none; }
+#campaign-play > span:first-child { background: var(--paper); }
+#campaign-play span:last-child, .campaign-active .timebar .date { font-family: var(--font) !important; }
+.campaign-active .clock-state { color: #8fd18f; }
+.campaign-active .clock-state[data-paused='true'] { color: #e0705a; }
+.campaign-active .command-controls > button, .campaign-active .speeds button { border-bottom: 0; }
+.campaign-active .command-controls > button::after, .campaign-active .speeds button::after { left: 50%; top: auto; bottom: 4px; margin: 0 0 0 -3px; width: 6px; height: 6px; }
+
+/* Reports, journal, band and encounter panels. */
+.campaign-active .field-reports h2 { background: none; padding: 0; font-size: 18px !important; margin-bottom: 10px; }
+.campaign-active .journal-latest, .journal-recent li { background: rgba(242, 238, 227, 0.05); border-bottom: 1px solid var(--line); }
+.campaign-active .band-panel > h2, .campaign-active .encounter > h2, .campaign-active .band-jumps, .campaign-active .panel-footer,
+.campaign-active .encounter > .enc-actions { color: var(--paper); background: rgba(8, 10, 9, 0.96) !important; }
+.campaign-active .band-panel h3, .campaign-active .band-panel .needs .ok { color: #8fd18f !important; }
+.campaign-active .hurt, .campaign-active .enc-count.bad, .campaign-active .band-panel .needs .no { color: #e0705a !important; }
+.campaign-active select, .campaign-active .enc-rearguard select { color: var(--paper); background: #111412; border: 1px solid var(--line); }
+.campaign-active .toast { color: var(--paper); background: var(--shade); border-color: var(--line); }
+.campaign-active kbd { color: var(--paper); background: rgba(242, 238, 227, 0.1); }
+.loya-perks-who { margin: 10px 0 2px; color: var(--paper); font-weight: 600; }
+
+/* Map labels keep Partisan's banners (they read on the terrain); the loader in the menu colours. */
+.nk-cover { background: #0b0d0c !important; }
+.nk-loader, .nk-text { color: var(--muted) !important; font-family: var(--font) !important; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* The introduction: Partisan's fly-in and story lines, in Barlow Condensed. */
+.campaign-opening .opening-copy { font-family: var(--cond) !important; letter-spacing: 0.08em; }
+.campaign-opening button { color: var(--muted) !important; background: none !important; border: 0 !important; box-shadow: none !important;
+  font: 600 15px/1.2 var(--font) !important; letter-spacing: 0.08em; text-transform: uppercase; }
+.campaign-opening button:hover, .campaign-opening button:focus-visible { color: var(--paper) !important; }
+
+/* The top bar (island/shared/topbar.js): grey capitals on a dark strip, the green dot on hover. */
+.loya-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 22px; height: 34px; padding: 0 18px;
+  background: rgba(3, 4, 4, 0.82); border-bottom: 1px solid var(--line); font: 600 13px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; }
+.loya-bar a { position: relative; color: rgba(242, 238, 227, 0.6); text-decoration: none; padding-left: 14px; }
+.loya-bar a::before { content: ''; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #1a6b5e; opacity: 0; }
+.loya-bar a:hover, .loya-bar a:focus-visible { color: #f2eee3; }
+.loya-bar a:hover::before, .loya-bar a:focus-visible::before { opacity: 1; }
+.loya-bar .loya-title { color: rgba(242, 238, 227, 0.38); }
+.loya-bar .spacer { flex: 1; }
