@@ -1,0 +1,13 @@
+# Unit tests, path rules and the headless muted smoke test on every push and pull request.
+name: checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: npm run test:e2e

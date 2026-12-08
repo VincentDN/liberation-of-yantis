@@ -1,0 +1,17 @@
+// The game's screen flow as a pure state machine: title -> overworld -> raid -> debrief -> overworld (or the end).
+export const SCREENS = ['title', 'overworld', 'raid', 'debrief', 'end'];
+
+const NEXT = {
+  title: { start: 'overworld', continue: 'overworld' },
+  overworld: { launch: 'raid', quit: 'title' },
+  raid: { extracted: 'debrief', killed: 'debrief', timeout: 'debrief' },
+  debrief: { back: 'overworld', won: 'end' },
+  end: { again: 'title' },
+};
+
+/** Returns the next screen, or throws when the event is not allowed on this screen. */
+export function next(screen, event) {
+  const to = NEXT[screen] && NEXT[screen][event];
+  if (!to) throw new Error(`no '${event}' from '${screen}'`);
+  return to;
+}
