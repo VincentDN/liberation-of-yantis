@@ -1,0 +1,46 @@
+/* Liberation of Yantis bridge (docs/loya/BRIDGE.md): the island page and this game page share only localStorage and links.
+   EFC.loya.op is the operation the island launched (from 'loya-op', read once at load), EFC.loya.finish writes 'loya-result' and
+   goes back to the island. Lanes listen to 'loya:op' (emitted after the menus are built) instead of reading the keys themselves. */
+const EFC_LOYA_KEYS = { campaign: 'loya-campaign-v1', op: 'loya-op', result: 'loya-result', look: 'loya-rebel-look' };
+
+function efcLoyaRead(key) {
+  try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+function efcLoyaWrite(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+}
+
+/* The launched operation, only when the page was opened with #loya-op; the key is consumed so a reload does not relaunch it. */
+function efcLoyaTakeOp() {
+  if (typeof location === 'undefined' || location.hash !== '#loya-op') return null;
+  const op = efcLoyaRead(EFC_LOYA_KEYS.op);
+  try { localStorage.removeItem(EFC_LOYA_KEYS.op); } catch (e) { /* storage blocked: the op still runs once */ }
+  return op && typeof op === 'object' && op.id ? op : null;
+}
+
+function efcLoyaRebel(id) {
+  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign);
+  const list = c && Array.isArray(c.roster) ? c.roster : [];
+  return list.find(r => r && r.id === id) || null;
+}
+
+function efcLoyaToIsland(hash) {
+  if (typeof location === 'undefined' || EFC.loya.test) return;
+  location.href = 'island.html' + (hash ? '#' + hash : '');
+}
+
+/* Ends the operation: result { outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items }. */
+function efcLoyaFinish(result) {
+  const op = EFC.loya.op;
+  const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
+  efcLoyaWrite(EFC_LOYA_KEYS.result, r);
+  EFC.loya.op = null;
+  efcEmit('loya:result', r);
+  efcLoyaToIsland('result');
+  return r;
+}
+
+EFC.loya = { keys: EFC_LOYA_KEYS, op: null, test: false, rebel: efcLoyaRebel, finish: efcLoyaFinish, toIsland: efcLoyaToIsland,
+  read: efcLoyaRead, write: efcLoyaWrite };
+EFC.loya.op = efcLoyaTakeOp();
+efcOn('ui:init', () => { if (EFC.loya.op) efcEmit('loya:op', EFC.loya.op); });
