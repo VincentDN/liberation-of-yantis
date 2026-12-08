@@ -59,7 +59,9 @@ function efcRaidPlan(fresh) {
 function efcRaidPlanAdd(s, L) {
   const P = EFC_INS; if (P.by[s] !== undefined || !L.length) return;
   let idx;
-  if (!P.used.length) idx = typeof EFC.cfg.insertForce === 'number' ? ((EFC.cfg.insertForce % L.length) + L.length) % L.length : Math.floor(efcRng(P.seed)() * L.length);
+  const pick = !P.used.length && efcHas('raid:insertPick') ? efcCall('raid:insertPick', L, efcCall('map:data')) : null; // LoYa operation (91-efc-loya-raid.js)
+  if (!P.used.length && typeof pick === 'number') idx = ((pick % L.length) + L.length) % L.length;
+  else if (!P.used.length) idx = typeof EFC.cfg.insertForce === 'number' ? ((EFC.cfg.insertForce % L.length) + L.length) % L.length : Math.floor(efcRng(P.seed)() * L.length);
   else {
     let bd = -1; const free = L.map((p, i) => i).filter((i) => !P.used.includes(i)), pool = free.length ? free : L.map((p, i) => i);
     for (const i of pool) { const d = Math.min(...P.used.map((j) => Math.hypot(L[i].x - L[j].x, L[i].z - L[j].z))); if (d > bd) { bd = d; idx = i; } }
