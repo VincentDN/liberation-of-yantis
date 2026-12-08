@@ -45,6 +45,13 @@ try {
   assert.deepEqual(table.a, ['ak47', ['red', 'ak_drum', 'ak_pt1'], 75]);
   assert.deepEqual(table.b, [['ak_bakelite', 'ak_pt1'], 30]);
   ok(`AK parts table: ${table.n} parts on the cabinet, F fits a part to the AK, swaps a slot and takes a part off`);
+  const slow = await page.evaluate(() => {
+    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
+    for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
+    return r.concat([EFC_SLOWMO.perk.cool > 0]);
+  });
+  assert.deepEqual(slow, [3, true, 0.5, 4, true], 'slow-mo at its top rank in the range');
+  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the cooldown');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally {
