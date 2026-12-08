@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { openGame, startSolo } from './harness.mjs';
 
 const { browser, page, errors } = await openGame();
+const EFC_SHW_HP = 340; // shield health (LoYa, Vincent 8 Dec: tankier; was 260)
 try {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await startSolo(page);
@@ -92,7 +93,7 @@ try {
   assert.ok(r.lane, 'an open lane near the insert');
   assert.equal(r.gun, 'revolver'); assert.ok(r.mesh);
   assert.deepEqual(r.frontHit.ent, false, 'a frontal shot stops on the shield');
-  assert.equal(r.frontHit.health, 100); assert.ok(r.frontHit.hp < 260, 'and dents it');
+  assert.equal(r.frontHit.health, 100); assert.ok(r.frontHit.hp < EFC_SHW_HP, 'and dents it');
   assert.deepEqual(r.backHit, { ent: true, hurt: true });
   for (const p of ['charge', 'windup', 'bash', 'recover']) assert.ok(r.phases.includes(p), 'phase ' + p + ': ' + r.phases.join(' '));
   assert.ok(r.barks.indexOf('shield_charge') >= 0 && r.barks.indexOf('shield_windup') > r.barks.indexOf('shield_charge'), r.barks.join(' '));
