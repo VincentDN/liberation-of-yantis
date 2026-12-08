@@ -1,7 +1,7 @@
 name: LoYa checks (Claudov full suite)
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
     paths-ignore: ['docs/**', '**.md']
   pull_request:
     branches: [main, beta, unstable]
