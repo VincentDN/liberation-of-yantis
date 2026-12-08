@@ -31,14 +31,43 @@ for (const [width, height] of SIZES) {
   if (width === 1920) {
     await page.getByRole('button', { name: 'New campaign', exact: true }).click();
     for (let i = 0; i < 3; i++) {
-      await page.getByRole('button', { name: 'Raid Ilyra Forest', exact: true }).click();
-      await page.getByRole('button', { name: 'Extract', exact: true }).click();
+      await page.locator('.cmp-reg[data-region="ilyra"]').click();
+      await page.getByRole('button', { name: 'Raid the checkpoint', exact: true }).click();
+      await page.waitForFunction(() => window.__loya.current.debug?.().fps, null, { timeout: 30000 });
+      await page.evaluate(() => window.__loya.current.debugEnd('extracted'));
       await page.getByRole('button', { name: 'Back to the island', exact: true }).click();
     }
     const free = await page.locator('li', { hasText: 'Ilyra Forest: free' }).count();
     if (free !== 1) fail('Ilyra Forest not freed after three extractions');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('loya-save-v1')).regions.ilyra.owner);
     if (saved !== 'resistance') fail('save does not hold the freed region');
+  }
+  if (width === 1280) {
+    await page.goto('http://localhost:8131/?test');
+    await page.getByRole('button', { name: 'Bunker range', exact: true }).click();
+    await page.waitForFunction(() => window.__loya.current.debug?.(), null, { timeout: 20000 });
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(async () => {
+      const f = window.__loya.current.debug();
+      const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      window.__loyaInput({ keys: ['KeyB'] }); // auto -> semi
+      await sleep(100);
+      window.__loyaInput({ aimOn: true });
+      await sleep(900);
+      f.player.pitch = -0.0123; // the 25 m plate's centre
+      window.__loyaInput({ fireOn: true });
+      await sleep(150);
+      window.__loyaInput({ fireOn: false });
+      await sleep(300);
+      const hits = window.__loya.current.debugHits();
+      window.__loyaInput({ aimOn: false, keys: ['KeyR'] });
+      for (let i = 0; i < 40 && (f.guns.primary.reloading > 0 || f.guns.primary.mag === 29); i++) await sleep(250); // slow software GL
+
+      return { mode: f.guns.primary.mode, mag: f.guns.primary.mag, reserve: f.guns.primary.reserve, hits };
+    });
+    if (r.mode !== 'semi') fail(`fire mode did not switch: ${r.mode}`);
+    if (r.hits < 1) fail(`the 25 m plate was not hit (${JSON.stringify(r)})`);
+    if (r.mag !== 31 || r.reserve !== 88) fail(`tactical reload wrong: ${JSON.stringify(r)}`);
   }
   if (errors.length) fail(`${width}x${height}: console errors: ${errors.join(' | ')}`);
   console.log(`${width}x${height}: first render check in ${ms} ms`);

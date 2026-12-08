@@ -28,6 +28,14 @@ export function tick(g, dt, trigger) {
   return shots;
 }
 
+/** Swap in a modded definition (workbench); a smaller magazine sends the extra rounds back to the reserve. */
+export function setDef(g, def) {
+  g.def = def;
+  const cap = def.mag + 1;
+  if (g.mag > cap) { g.reserve += g.mag - cap; g.mag = cap; }
+  if (!def.modes.includes(g.mode)) g.mode = def.modes[def.modes.length - 1];
+}
+
 export function startReload(g) {
   if (g.reloading > 0 || g.reserve === 0 || g.mag >= g.def.mag + 1) return false;
   g.reloading = g.mag === 0 ? g.def.reloadEmpty : g.def.reload;

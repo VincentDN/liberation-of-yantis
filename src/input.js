@@ -13,7 +13,7 @@ export const input = {
   /** Returns and clears the mouse movement since the last call. */
   look() { const d = [dx, dy]; dx = dy = 0; return d; },
   endFrame() { pressed.clear(); },
-  lock(el) { el.requestPointerLock?.(); },
+  lock(el) { try { el.requestPointerLock?.()?.catch?.(() => {}); } catch { /* needs a user gesture */ } },
   unlock() { document.exitPointerLock?.(); },
 };
 
@@ -27,8 +27,10 @@ addEventListener('contextmenu', (e) => locked && e.preventDefault());
 document.addEventListener('pointerlockchange', () => { locked = !!document.pointerLockElement; if (!locked) fire = aim = false; });
 
 /** Test hook: drive the input without a real mouse. */
-export function simulate({ keys = [], fireOn, aimOn, look } = {}) {
-  for (const k of keys) { pressed.add(k); }
+export function simulate({ keys = [], hold = [], release = [], fireOn, aimOn, look } = {}) {
+  for (const k of keys) pressed.add(k);
+  for (const k of hold) held.add(k);
+  for (const k of release) held.delete(k);
   if (fireOn !== undefined) fire = fireOn;
   if (aimOn !== undefined) aim = aimOn;
   if (look) { dx += look[0]; dy += look[1]; }

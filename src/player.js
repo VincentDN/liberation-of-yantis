@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 const R = 0.32; // body radius
-const STAND = 1.65, CROUCH = 1.1;
+const STAND = 1.65, CROUCH = 1.1, STEP = 0.32;
 
 export function makePlayer(x, z, yaw = 0) {
   return { pos: new THREE.Vector3(x, 0, z), vel: new THREE.Vector3(), yaw, pitch: 0, eye: STAND, lean: 0, onGround: true, crouch: false, sprint: false, speed: 0 };
@@ -12,8 +12,9 @@ export function makePlayer(x, z, yaw = 0) {
 function collide(p, boxes, axis) {
   const h = p.eye + 0.15;
   for (const b of boxes) {
-    if (p.pos.y + h <= b.min.y || p.pos.y >= b.max.y) continue;
+    if (p.pos.y + h <= b.min.y || p.pos.y >= b.max.y - 0.01) continue;
     if (p.pos.x + R <= b.min.x || p.pos.x - R >= b.max.x || p.pos.z + R <= b.min.z || p.pos.z - R >= b.max.z) continue;
+    if (axis !== 'y' && p.onGround && b.max.y - p.pos.y <= STEP) { p.pos.y = b.max.y; continue; } // step up kerbs and stairs
     if (axis === 'x') p.pos.x = p.vel.x > 0 ? b.min.x - R : b.max.x + R;
     else if (axis === 'z') p.pos.z = p.vel.z > 0 ? b.min.z - R : b.max.z + R;
     else if (p.vel.y <= 0) { p.pos.y = b.max.y; p.vel.y = 0; p.onGround = true; } else { p.pos.y = b.min.y - h; p.vel.y = 0; }

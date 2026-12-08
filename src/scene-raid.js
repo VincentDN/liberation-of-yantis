@@ -1,50 +1,77 @@
-// Raid placeholder (day 1): a lit test yard with crates; Extract or Die end it. The first-person shooter replaces this on days 2-4.
+// The raid: the raid lane's level run (map, Occupier AI, loot, clock, extraction) played in first person with core's fps session.
 import * as THREE from 'three';
-import { region } from './campaign.js';
+import { startRun, LEVEL_FOR_REGION } from './level-run.js';
+import { createFps } from './fps.js';
+import { input } from './input.js';
+import { hit } from './health.js';
+import { emit } from './events.js';
 import { el, button } from './dom.js';
+import { rebelStats } from './campaign.js';
 
-let scene, camera, t = 0;
+let scene = null, run = null, fps = null, gameRef = null, pauseEl = null, ended = false;
 
-function build() {
+function end(game, outcome) {
+  if (ended) return;
+  ended = true;
+  const loot = outcome === 'extracted' ? run.haul() : [];
+  emit('raid:end', { outcome, loot });
+  const kills = run.kills();
+  game.go(outcome, { outcome, loot, kills, xp: kills * 20 + (outcome === 'extracted' ? 40 : 0) });
+}
+
+export async function enter(game, data) {
+  gameRef = game;
+  ended = false;
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x6d7a78);
-  scene.fog = new THREE.Fog(0x6d7a78, 20, 90);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6b6247 }));
-  scene.add(ground, new THREE.HemisphereLight(0xdfe6e0, 0x3a3326, 1.4));
-  const sun = new THREE.DirectionalLight(0xffe8c0, 2);
-  sun.position.set(20, 40, 10);
-  scene.add(sun);
-  const crate = new THREE.BoxGeometry(1.2, 1.2, 1.2);
-  const wood = new THREE.MeshLambertMaterial({ color: 0x6e5a3a });
-  for (let i = 0; i < 24; i++) {
-    const b = new THREE.Mesh(crate, wood);
-    b.position.set(Math.sin(i * 2.4) * (6 + i), 0.6, Math.cos(i * 2.4) * (6 + i));
-    scene.add(b);
+  const c = game.campaign;
+  const level = data.level || LEVEL_FOR_REGION[data.region] || 'roadblock';
+  game.raid = { region: data.region, level, rebelId: data.rebelId };
+  run = startRun(scene, game.ui, { level, seed: (c?.seed || 1) + (c?.turn || 0) });
+  const rebel = c?.rebels?.find((r) => r.id === data.rebelId);
+  const kit = rebel?.kit || {};
+  const primary = typeof kit.primary === 'object' ? kit.primary?.id : kit.primary;
+  const sidearm = typeof kit.sidearm === 'object' ? kit.sidearm?.id : kit.sidearm;
+  const guns = { primary: primary === 'ak47' ? 'ak47' : primary ? null : 'ak47', sidearm: sidearm === 'pm' ? 'pm' : sidearm ? null : 'pm' };
+  fps = await createFps({ scene, ui: game.ui, spawn: run.spawn, boxes: run.level.boxes, targets: [run.level.group, ...run.occupiers.map((o) => o.root)], guns, test: game.test, surface: 'dirt' });
+  if (kit.primary?.mods) fps.modAk(kit.primary);
+  if (rebel) {
+    const st = rebelStats(rebel);
+    fps.body.max = fps.body.hp = st.health;
+    fps.recoilScale = st.recoil;
   }
-  camera = new THREE.PerspectiveCamera(70, 1, 0.05, 300);
+  emit('raid:start', { region: data.region, level, rebelId: data.rebelId });
+  pauseEl = el('section', { className: 'panel raid-pause' },
+    el('h2', { textContent: 'Paused' }),
+    el('p', { textContent: 'Click to fight on. Reach an extraction point before the clock runs out.' }),
+    button('Abandon the raid', () => end(game, 'killed')));
+  game.ui.append(pauseEl);
+  game.renderer.domElement.onclick = () => input.lock(game.renderer.domElement);
+  if (!game.test) input.lock(game.renderer.domElement);
 }
 
-export function enter(game, data) {
-  if (!scene) build();
-  resize(innerWidth / innerHeight);
-  game.raid = { region: data.region };
-  const panel = el('section', { className: 'panel' },
-    el('h2', { textContent: `Raid: ${region(data.region).name}` }),
-    el('p', { textContent: 'Placeholder raid. The first-person extraction raid lands on days 2 to 4.' }),
-    button('Extract', () => game.go('extracted', { outcome: 'extracted' }), 'go'),
-    button('Killed in action', () => game.go('killed', { outcome: 'killed' })));
-  game.ui.append(el('div'), panel);
-  panel.querySelector('button').focus();
+export function exit(game) {
+  input.unlock();
+  game.renderer.domElement.onclick = null;
+  run?.dispose();
+  run = fps = null;
 }
 
-export function resize(aspect) {
-  camera.aspect = aspect;
-  camera.updateProjectionMatrix();
-}
+export function resize(aspect) { fps?.resize(aspect); }
 
 export function frame(dt) {
-  t += dt * 0.2;
-  camera.position.set(0, 1.7, 0);
-  camera.rotation.set(0, t, 0);
-  return { scene, camera };
+  if (!fps || !run) return null;
+  const out = run.update(dt, {
+    player: fps.player,
+    input,
+    hurtPlayer: (damage, from) => { hit(fps.body, damage); emit('player:hurt', { damage, from }); },
+  });
+  fps.frozen = run.searching;
+  fps.update(dt);
+  pauseEl.style.display = input.locked || gameRef.test || run.searching ? 'none' : '';
+  if (fps.body.dead) end(gameRef, 'killed');
+  else if (out) end(gameRef, out);
+  return { scene, camera: fps.camera };
 }
+
+export const debug = () => ({ fps, run });
+export const debugEnd = (outcome) => end(gameRef, outcome);

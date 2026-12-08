@@ -30,7 +30,7 @@ body[data-screen='operator'] #ui { padding: 0; }
 .op-rebel.op-wounded b { text-decoration: line-through; }
 .op-actions, .op-drawer { margin-top: auto; display: flex; flex-direction: column; }
 .op .op-ready b { font-size: clamp(1.5rem, 3.4vh, 2.3rem); color: rgba(242, 238, 227, 0.78); }
-.op-cancel { position: absolute; right: clamp(2rem, 5vw, 7rem); bottom: 1.2rem; }
+.op .op-cancel.op-line, .op .op-cancel.op-line:hover, .op .op-cancel.op-line:focus { position: absolute; right: clamp(2rem, 5vw, 7rem); bottom: 1.2rem; }
 .op .op-cancel b { font-size: 0.85rem; color: rgba(242, 238, 227, 0.38); }
 /* Edit rebel */
 .op-cos-row { display: grid; grid-template-columns: 4.5rem 1fr auto; align-items: center; column-gap: 0.5rem; padding: 0.2rem 0 0.2rem 1.4rem; }
@@ -58,7 +58,7 @@ body[data-screen='operator'] #ui { padding: 0; }
 .op-warn { color: #e0a090 !important; }
 /* right: backpack and loadout, hairline slots */
 .op-right { position: relative; display: flex; flex-direction: column; gap: 1.6rem; justify-content: center; }
-.op-pack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.op-pack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
 .op-kit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
 .op-kit-primary { grid-column: 1 / -1; min-height: 4.2rem; }
 .op-slot { min-height: 3.2rem; padding: 0.4rem 0.5rem; background: rgba(3, 4, 4, 0.35); border: 1px solid rgba(242, 238, 227, 0.14); display: flex; flex-direction: column; justify-content: space-between; }

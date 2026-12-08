@@ -1,0 +1,3127 @@
+{
+ "files": {
+  "assets/audio/ui/ui_click-1.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch10 : début à l'attaque, 0,15 s, passe-haut 110 Hz, +3 dB à 220 Hz",
+    "from": "escape-from-claudov ui_click-1"
+   }
+  ],
+  "assets/audio/ui/ui_click-2.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch11 : début à l'attaque, 0,15 s, passe-haut 110 Hz, +3 dB à 220 Hz",
+    "from": "escape-from-claudov ui_click-2"
+   }
+  ],
+  "assets/audio/ui/ui_click-3.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch2 : début à l'attaque, 0,15 s, passe-haut 110 Hz, +3 dB à 220 Hz",
+    "from": "escape-from-claudov ui_click-3"
+   }
+  ],
+  "assets/audio/ui/ui_hover-1.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch3 : 40 ms depuis l'attaque, passe-bande 250 Hz-4,5 kHz (tic feutré), fondu 28 ms",
+    "from": "escape-from-claudov ui_hover-1"
+   }
+  ],
+  "assets/audio/ui/ui_hover-2.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch5 : 40 ms depuis l'attaque, passe-bande 250 Hz-4,5 kHz (tic feutré), fondu 28 ms",
+    "from": "escape-from-claudov ui_hover-2"
+   }
+  ],
+  "assets/audio/ui/ui_hover-3.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch8 : 40 ms depuis l'attaque, passe-bande 250 Hz-4,5 kHz (tic feutré), fondu 28 ms",
+    "from": "escape-from-claudov ui_hover-3"
+   }
+  ],
+  "assets/audio/ui/ui_confirm.mp3": [
+   {
+    "source": "kenney",
+    "detail": "loquet métallique metalLatch, passe-haut 90 Hz",
+    "from": "escape-from-claudov ui_confirm"
+   }
+  ],
+  "assets/audio/ui/ui_back-1.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch4 transposé -4 demi-tons, passe-bas 5 kHz, 0,2 s",
+    "from": "escape-from-claudov ui_back-1"
+   }
+  ],
+  "assets/audio/ui/ui_back-2.mp3": [
+   {
+    "source": "kenney_ui_audio",
+    "detail": "switch6 transposé -3 demi-tons, passe-bas 5 kHz, 0,2 s",
+    "from": "escape-from-claudov ui_back-2"
+   }
+  ],
+  "assets/audio/ui/ui_error.mp3": [
+   {
+    "source": "kenney",
+    "detail": "coup sourd de bookPlace2 (second choc, 0,08 s), passe-bas 1,6 kHz, transposé -3 demi-tons, doublé 90 ms plus tard un ton plus bas (-2 dB)",
+    "from": "escape-from-claudov ui_error"
+   }
+  ],
+  "assets/audio/ui/ui_open.mp3": [
+   {
+    "source": "owlishmedia",
+    "detail": "velcro Velcro_02 (0,15-0,27 s, passe-bande 300 Hz-9 kHz) + souffle BigSoundBank s1802 (début à -26 dB sous sa crête, -2 dB)",
+    "from": "escape-from-claudov ui_open"
+   },
+   {
+    "source": "bigsoundbank",
+    "detail": "couche de souffle",
+    "from": "escape-from-claudov ui_open"
+   }
+  ],
+  "assets/audio/ui/ui_close.mp3": [
+   {
+    "source": "bigsoundbank",
+    "detail": "souffle s1797 (début à -22 dB sous sa crête) + rabat : Kenney bookClose passe-bas 1,8 kHz (-5 dB, à 0,00 s)",
+    "from": "escape-from-claudov ui_close"
+   },
+   {
+    "source": "kenney",
+    "detail": "couche de rabat",
+    "from": "escape-from-claudov ui_close"
+   }
+  ],
+  "assets/audio/ui/ui_notify.mp3": [
+   {
+    "source": "jovian",
+    "detail": "squelch radio, passe-haut 200 Hz",
+    "from": "escape-from-claudov ui_notify"
+   }
+  ],
+  "assets/audio/ui/ui_equip.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "AR-15 : crosse déployée (D_17, prise 4, 11,715-12,115 s) : fin du glissement relevée de 12 dB puis clac de verrouillage à 42 ms, passe-haut 150 Hz",
+    "from": "escape-from-claudov ui_equip"
+   }
+  ],
+  "assets/audio/gun/c21_g3-1.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2.5 s single 7.62 AK rifle shot outdoors from the shooter's position, deep heavy booming report, concussive blast, long rolling echo off hills and buildings. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g3-1"
+   }
+  ],
+  "assets/audio/gun/c21_g3-2.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2.5 s single 7.62 AK rifle shot outdoors from the shooter's position, deep heavy booming report, concussive blast, long rolling echo off hills and buildings. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g3-2"
+   }
+  ],
+  "assets/audio/gun/c21_g3-3.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2.5 s single 7.62 AK rifle shot outdoors from the shooter's position, deep heavy booming report, concussive blast, long rolling echo off hills and buildings. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g3-3"
+   }
+  ],
+  "assets/audio/gun/c21_g3-4.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2.5 s single 7.62 AK rifle shot outdoors from the shooter's position, deep heavy booming report, concussive blast, long rolling echo off hills and buildings. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g3-4"
+   }
+  ],
+  "assets/audio/gun/c21_g4-1.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2 s single 7.62 AK rifle shot in a narrow concrete street, deep heavy boom, hard slapback and fast flutter echo between walls. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g4-1"
+   }
+  ],
+  "assets/audio/gun/c21_g4-2.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2 s single 7.62 AK rifle shot in a narrow concrete street, deep heavy boom, hard slapback and fast flutter echo between walls. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g4-2"
+   }
+  ],
+  "assets/audio/gun/c21_g4-3.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2 s single 7.62 AK rifle shot in a narrow concrete street, deep heavy boom, hard slapback and fast flutter echo between walls. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g4-3"
+   }
+  ],
+  "assets/audio/gun/c21_g4-4.mp3": [
+   {
+    "source": "elevenlabs-gunshots",
+    "detail": "2 s single 7.62 AK rifle shot in a narrow concrete street, deep heavy boom, hard slapback and fast flutter echo between walls. Original video game sound effect, no music, no voice-over.",
+    "from": "escape-from-claudov c21_g4-4"
+   }
+  ],
+  "assets/audio/gun/c21_a5-1.mp3": [
+   {
+    "source": "elevenlabs-c21",
+    "detail": "Supersonic bullet cracking past one metre from the ear, single sharp snap, no gunshot. Original video game sound effect, no music, no voice-over. (0.6 s, prompt influence 0.6)",
+    "from": "escape-from-claudov c21_a5-1"
+   }
+  ],
+  "assets/audio/gun/c21_a5-2.mp3": [
+   {
+    "source": "elevenlabs-c21",
+    "detail": "Supersonic bullet cracking past one metre from the ear, single sharp snap, no gunshot. Original video game sound effect, no music, no voice-over. (0.6 s, prompt influence 0.6)",
+    "from": "escape-from-claudov c21_a5-2"
+   }
+  ],
+  "assets/audio/gun/g_ak_near-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « near distance, front of shooter », tir à 1,09 s (canal gauche) ; passe-haut, plateau de bas, couche grave du même tir (-25 dB), pointe rabotée de 15 dB, compression parallèle des 150 premières ms, queue remontée de 6 dB et passée au passe-haut 80 Hz, échos secs de la queue adoucis, fin coupée sous -75 dB, fondu",
+    "from": "escape-from-claudov g_ak_near-1"
+   }
+  ],
+  "assets/audio/gun/g_ak_near-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « near distance, front of shooter », tir à 7,149 s (canal droit) ; transposé de -0,2 demi-ton(s) ; passe-haut, plateau de bas, couche grave du même tir (-25 dB), pointe rabotée de 15 dB, compression parallèle des 150 premières ms, queue remontée de 6 dB et passée au passe-haut 80 Hz, échos secs de la queue adoucis, fin coupée sous -75 dB, fondu",
+    "from": "escape-from-claudov g_ak_near-2"
+   }
+  ],
+  "assets/audio/gun/g_ak_mid-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 0,354 s (canal droit) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_mid-1"
+   }
+  ],
+  "assets/audio/gun/g_ak_mid-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 0,662 s (canal droit) ; transposé de -0,2 demi-ton(s) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_mid-2"
+   }
+  ],
+  "assets/audio/gun/g_ak_mid-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 4,417 s (canal droit) ; transposé de 0,2 demi-ton(s) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_mid-3"
+   }
+  ],
+  "assets/audio/gun/g_ak_far-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 0,338 s (canal gauche) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_far-1"
+   }
+  ],
+  "assets/audio/gun/g_ak_far-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 1,023 s (canal droit) ; transposé de -0,2 demi-ton(s) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_far-2"
+   }
+  ],
+  "assets/audio/gun/g_ak_far-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 4,402 s (canal gauche) ; transposé de 0,2 demi-ton(s) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_ak_far-3"
+   }
+  ],
+  "assets/audio/gun/g_pistol_near-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « near distance, front of shooter », tir à 1,407 s (canal droit) ; passe-haut, plateau de bas, couche grave du même tir (-24 dB), pointe rabotée de 15 dB, compression parallèle des 150 premières ms, queue remontée de 6 dB et passée au passe-haut 80 Hz, échos secs de la queue adoucis, fin coupée sous -75 dB, fondu",
+    "from": "escape-from-claudov g_pistol_near-1"
+   }
+  ],
+  "assets/audio/gun/g_pistol_near-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « near distance, front of shooter », tir à 10,66 s (canal gauche) ; transposé de 0,2 demi-ton(s) ; passe-haut, plateau de bas, couche grave du même tir (-24 dB), pointe rabotée de 15 dB, compression parallèle des 150 premières ms, queue remontée de 6 dB et passée au passe-haut 80 Hz, échos secs de la queue adoucis, fin coupée sous -75 dB, fondu",
+    "from": "escape-from-claudov g_pistol_near-2"
+   }
+  ],
+  "assets/audio/gun/g_pistol_mid-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 1,380 s (canal gauche) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_pistol_mid-1"
+   }
+  ],
+  "assets/audio/gun/g_pistol_mid-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 5,489 s (canal gauche) ; transposé de 0,2 demi-ton(s) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS, gain -0,2 dB après encodage (crête vraie)",
+    "from": "escape-from-claudov g_pistol_mid-2"
+   }
+  ],
+  "assets/audio/gun/g_pistol_mid-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « mid distance, front of shooter », tir à 5,537 s (canal gauche) ; transposé de -0,2 demi-ton(s) ; passe-haut 45 Hz, 2,0 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_pistol_mid-3"
+   }
+  ],
+  "assets/audio/gun/g_pistol_far-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 1,083 s (canal gauche) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS, gain -0,3 dB après encodage (crête vraie)",
+    "from": "escape-from-claudov g_pistol_far-1"
+   }
+  ],
+  "assets/audio/gun/g_pistol_far-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 0,930 s (canal gauche) ; transposé de 0,2 demi-ton(s) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS, gain -0,3 dB après encodage (crête vraie)",
+    "from": "escape-from-claudov g_pistol_far-2"
+   }
+  ],
+  "assets/audio/gun/g_pistol_far-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 5,241 s (canal gauche) ; transposé de -0,2 demi-ton(s) ; passe-haut 45 Hz, 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS, gain -0,2 dB après encodage (crête vraie)",
+    "from": "escape-from-claudov g_pistol_far-3"
+   }
+  ],
+  "assets/audio/gun/g_vfar_rifle-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 4,214 s (canal gauche) ; passe-haut 45 Hz, passe-bas 1800 Hz (air sur plusieurs centaines de mètres), 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_vfar_rifle-1"
+   }
+  ],
+  "assets/audio/gun/g_vfar_rifle-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 0,338 s (canal gauche) ; passe-haut 45 Hz, passe-bas 1800 Hz (air sur plusieurs centaines de mètres), 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_vfar_rifle-2"
+   }
+  ],
+  "assets/audio/gun/g_vfar_rifle-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "prise « far distance, front of shooter », tir à 1,023 s (canal droit) ; transposé de -0,2 demi-ton(s) ; passe-haut 45 Hz, passe-bas 1800 Hz (air sur plusieurs centaines de mètres), 2,6 s au plus, fin coupée sous -75 dB, fondu, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_vfar_rifle-3"
+   }
+  ],
+  "assets/audio/gun/g_vfar_rifle-11.mp3": [
+   {
+    "source": "fs-541164",
+    "detail": "distant gunshot heard at night, recorded by the author ; aperçu HQ, 0,00-3,26 s, passe-haut 45 Hz, fondus, crête -1,2 dBFS",
+    "from": "escape-from-claudov g_vfar_rifle-11"
+   }
+  ],
+  "assets/audio/gun/g_sup_rifle_pov-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,685 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_rifle_pov-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 3,507 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_rifle_pov-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,754 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère ; mécanique : culasse d'AR-15 qui revient en avant (Master Tracks/AR-15/D_13.wav, 0,352-0,452 s, passe-haut 250 Hz, -9 dB, 12 ms après le tir), coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_rifle_pov-3"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 4,958 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 9,528 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_pistol_pov-3.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,981 s (somme G+D) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_pistol_pov-3"
+   }
+  ],
+  "assets/audio/gun/g_sup_near-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 0,628 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_near-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_near-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 10,369 s (canal droit) ; passe-haut 110 Hz (vent), réduction de souffle légère, coupé avant l'impact de la balle sur la cible (0,26 s), fondu",
+    "from": "escape-from-claudov g_sup_near-2"
+   }
+  ],
+  "assets/audio/gun/g_sup_far-1.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 1,243 s (canal gauche) ; passe-haut 110 Hz (vent), réduction de souffle légère, échos secs et impact de la balle adoucis, fondu",
+    "from": "escape-from-claudov g_sup_far-1"
+   }
+  ],
+  "assets/audio/gun/g_sup_far-2.mp3": [
+   {
+    "source": "ffsl_tirs",
+    "detail": "tir à 6,976 s (canal gauche) ; passe-haut 110 Hz (vent), réduction de souffle légère, échos secs et impact de la balle adoucis, fondu",
+    "from": "escape-from-claudov g_sup_far-2"
+   }
+  ],
+  "assets/audio/gun/f_dry-1.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "AR-15 : clic à vide (D_16, 0,35-0,55 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu",
+    "from": "escape-from-claudov f_dry-1"
+   }
+  ],
+  "assets/audio/gun/f_dry-2.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "AK-47 : clic à vide (C_7, 0,31-0,51 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu",
+    "from": "escape-from-claudov f_dry-2"
+   }
+  ],
+  "assets/audio/gun/f_brass-1.mp3": [
+   {
+    "source": "hypersomnia",
+    "detail": "douille de laiton : premier choc + shell_floor_hit_second_3.ogg à 0,09 s (-6 dB), passe-bande 300 Hz-16 kHz, chocs calés ; niveau aligné sur les autres variantes (-0,9 dB)",
+    "from": "escape-from-claudov f_brass-1"
+   }
+  ],
+  "assets/audio/gun/f_brass-2.mp3": [
+   {
+    "source": "hypersomnia",
+    "detail": "douille de laiton : premier choc + shell_floor_hit_second_4.ogg à 0,13 s (-6 dB), passe-bande 300 Hz-16 kHz, chocs calés",
+    "from": "escape-from-claudov f_brass-2"
+   }
+  ],
+  "assets/audio/gun/f_brass-3.mp3": [
+   {
+    "source": "hypersomnia",
+    "detail": "douille de laiton : premier choc + shell_floor_hit_second_5.ogg à 0,11 s (-6 dB), passe-bande 300 Hz-16 kHz, chocs calés",
+    "from": "escape-from-claudov f_brass-3"
+   }
+  ],
+  "assets/audio/gun/f_brass-4.mp3": [
+   {
+    "source": "hypersomnia",
+    "detail": "douille de laiton : premier choc + shell_floor_hit_second_1.ogg à 0,15 s (-6 dB), passe-bande 300 Hz-16 kHz, chocs calés ; niveau aligné sur les autres variantes (-2,6 dB)",
+    "from": "escape-from-claudov f_brass-4"
+   }
+  ],
+  "assets/audio/gun/f_brass_soft-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "douille sur terre : pas NOX sur terre transposé +12 demi-tons, amorti en 30 ms + tic de shell_floor_hit_first_3.ogg (passe-haut 2,5 kHz, résonances coupées, -7 dB)",
+    "from": "escape-from-claudov f_brass_soft-1"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de laiton",
+    "from": "escape-from-claudov f_brass_soft-1"
+   }
+  ],
+  "assets/audio/gun/f_brass_soft-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "douille sur terre : pas NOX sur terre transposé +12 demi-tons, amorti en 30 ms + tic de shell_floor_hit_first_4.ogg (passe-haut 2,5 kHz, résonances coupées, -7 dB)",
+    "from": "escape-from-claudov f_brass_soft-2"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de laiton",
+    "from": "escape-from-claudov f_brass_soft-2"
+   }
+  ],
+  "assets/audio/gun/ir_open-1.mp3": [
+   {
+    "source": "efc-ir-synth",
+    "detail": "open ground or forest, no walls: rolling thunder, trees soften the highs; RT60 2.5 s mid, 3.2 s long",
+    "from": "escape-from-claudov ir_open-1"
+   }
+  ],
+  "assets/audio/gun/ir_urban-1.mp3": [
+   {
+    "source": "efc-ir-synth",
+    "detail": "street, no roof, façades 5 to 60 m: sharp slaps; RT60 1.2 s mid, 1.8 s long",
+    "from": "escape-from-claudov ir_urban-1"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magout_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magout_rifle-1. AR-15 : bouton puis chargeur plein retiré (D_5, 1,226-1,83 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu ; niveau aligné sur les autres variantes (-2,2 dB) C13 re-edit window 151–273 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magout_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magout_02.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magout_rifle-2. AK-47 : levier puis chargeur retiré (C_11, 0,29-0,91 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–135 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magout_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magout_03.mp3": [
+   {
+    "source": "elevenlabs-c13",
+    "detail": "Generated 28 November 2026. Source window 260–300 ms, mono, filtered, 6 ms attack alignment and level matched.",
+    "from": "escape-from-claudov wf_rifle_magout_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magout_04.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 48–148 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magout_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magin_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magin_rifle-1. AR-15 : chargeur plein enclenché (D_4, extrait 1,24-1,79 s, début sur le premier clac, second clac 22 ms plus tard) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–111 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magin_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magin_02.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magin_rifle-2. AK-47 : chargeur enclenché (C_10, extrait 0,27-0,82 s coupé à l'attaque : le clac ouvre le son) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–114 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magin_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magin_03.mp3": [
+   {
+    "source": "elevenlabs-c13",
+    "detail": "Generated 28 November 2026. Source window 375–441 ms, mono, filtered, 6 ms attack alignment and level matched.",
+    "from": "escape-from-claudov wf_rifle_magin_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_magin_04.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 100–207 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_magin_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_charge_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_charge_rifle-1. AR-15 : levier tiré puis relâché (D_14, 0,36-0,96 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 163–260 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_charge_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_charge_02.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_charge_rifle-2. AK-47 : culasse tirée puis relâchée (C_14, prise 2, 1,10-1,70 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 278–390 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_charge_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_charge_03.mp3": [
+   {
+    "source": "elevenlabs-c13-b",
+    "detail": "Generated 28 November 2026. Source window 0–310 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_charge_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_charge_04.mp3": [
+   {
+    "source": "elevenlabs-c13-b",
+    "detail": "Generated 28 November 2026. Source window 0–430 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_charge_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_selector_01.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 0–95 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_selector_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_selector_02.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 303–425 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_selector_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_selector_03.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 0–85 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_selector_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_selector_04.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 48–95 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_selector_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_draw_01.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–290 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_draw_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_draw_02.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–265 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_draw_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_draw_03.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–230 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_draw_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_draw_04.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–155 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_draw_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_empty_01.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 88–170 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_empty_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_empty_02.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 148–270 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_empty_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_empty_03.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–75 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_empty_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_empty_04.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–75 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_empty_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_slap_01.mp3": [
+   {
+    "source": "elevenlabs-c13",
+    "detail": "Generated 28 November 2026. Source window 44–107 ms, mono, filtered, 6 ms attack alignment and level matched.",
+    "from": "escape-from-claudov wf_rifle_slap_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_slap_02.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 47–129 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_slap_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_slap_03.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 168–256 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_slap_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_slap_04.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 10–99 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_slap_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_01.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–175 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_02.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 23–345 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_03.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 23–215 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_mount_04.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 237–425 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_mount_04"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_01.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–255 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_01"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_02.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–75 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_02"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_03.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–155 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_03"
+   }
+  ],
+  "assets/audio/gun/wf_rifle_unmount_04.mp3": [
+   {
+    "source": "elevenlabs-c13-e",
+    "detail": "Generated 28 November 2026. Source window 0–145 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_rifle_unmount_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magout_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magout_pistol. Walther PPQ : chargeur plein retiré (X_5, 1,33-1,83 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–127 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magout_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magout_02.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 130–230 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magout_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magout_03.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 408–490 ms, mono, filtered, transient aligned and level matched. Final adjustment +0.75 dB.",
+    "from": "escape-from-claudov wf_pistol_magout_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magout_04.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 448–550 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magout_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magin_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_magin_pistol. Walther PPQ : chargeur plein inséré (X_4, prise 2, 3,01-3,51 s) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 20–178 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magin_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magin_02.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 118–199 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magin_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magin_03.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 103–205 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magin_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_magin_04.mp3": [
+   {
+    "source": "elevenlabs-c13-a",
+    "detail": "Generated 28 November 2026. Source window 165–238 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_magin_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_slide_release_01.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_slide_pistol-1. Walther PPQ : culasse relâchée (X_10, extrait 0,77-1,27 s, début sur le claquement) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–40 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_slide_release_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_slide_release_02.mp3": [
+   {
+    "source": "ffsl",
+    "detail": "From credited legacy Foley f_slide_pistol-2. Walther PPQ : culasse relâchée, chargeur plein (X_17, extrait 1,13-1,63 s, début sur le claquement) ; passe-haut 80 Hz, mono, début à l'attaque, fondu C13 re-edit window 0–45 ms from the legacy cut, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_slide_release_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_slide_release_03.mp3": [
+   {
+    "source": "elevenlabs-c13-b",
+    "detail": "Generated 28 November 2026. Source window 0–430 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_slide_release_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_slide_release_04.mp3": [
+   {
+    "source": "elevenlabs-c13-b",
+    "detail": "Generated 28 November 2026. Source window 203–350 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_slide_release_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_draw_01.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–190 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_draw_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_draw_02.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–525 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_draw_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_draw_03.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–175 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_draw_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_draw_04.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–165 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_draw_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_empty_01.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 0–95 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_empty_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_empty_02.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 108–230 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_empty_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_empty_03.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 178–285 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_empty_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_empty_04.mp3": [
+   {
+    "source": "elevenlabs-c13-d",
+    "detail": "Generated 28 November 2026. Source window 143–265 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_empty_04"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_selector_01.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 28–150 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_selector_01"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_selector_02.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 0–105 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_selector_02"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_selector_03.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 238–360 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_selector_03"
+   }
+  ],
+  "assets/audio/gun/wf_pistol_selector_04.mp3": [
+   {
+    "source": "elevenlabs-c13-c",
+    "detail": "Generated 28 November 2026. Source window 88–200 ms, mono, filtered, transient aligned and level matched.",
+    "from": "escape-from-claudov wf_pistol_selector_04"
+   }
+  ],
+  "assets/audio/body/i_concrete-1.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 1 entière (0,5 s au plus), passe-haut 60 Hz",
+    "from": "escape-from-claudov i_concrete-1"
+   }
+  ],
+  "assets/audio/body/i_concrete-2.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 2 entière (0,5 s au plus), passe-haut 60 Hz",
+    "from": "escape-from-claudov i_concrete-2"
+   }
+  ],
+  "assets/audio/body/i_concrete-3.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 3 entière (0,5 s au plus), passe-haut 60 Hz",
+    "from": "escape-from-claudov i_concrete-3"
+   }
+  ],
+  "assets/audio/body/i_concrete-4.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 4 entière (0,5 s au plus), passe-haut 60 Hz",
+    "from": "escape-from-claudov i_concrete-4"
+   }
+  ],
+  "assets/audio/body/i_dirt-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "souffle de terre : réception Mud_Jump_Land_03, passe-haut 70 Hz",
+    "from": "escape-from-claudov i_dirt-1"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup grave (passe-bas 400 Hz, -6 dB)",
+    "from": "escape-from-claudov i_dirt-1"
+   },
+   {
+    "source": "rubberduck_casse",
+    "detail": "gravillons (passe-haut 900 Hz, -14 dB, à 30 ms)",
+    "from": "escape-from-claudov i_dirt-1"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (20 ms, passe-haut 1,2 kHz, -12 dB)",
+    "from": "escape-from-claudov i_dirt-1"
+   }
+  ],
+  "assets/audio/body/i_dirt-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "souffle de terre : réception DirtyGround_Jump_Land_02, passe-haut 70 Hz",
+    "from": "escape-from-claudov i_dirt-2"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup grave (passe-bas 400 Hz, -6 dB)",
+    "from": "escape-from-claudov i_dirt-2"
+   },
+   {
+    "source": "rubberduck_casse",
+    "detail": "gravillons (passe-haut 900 Hz, -14 dB, à 50 ms)",
+    "from": "escape-from-claudov i_dirt-2"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (20 ms, passe-haut 1,2 kHz, -12 dB)",
+    "from": "escape-from-claudov i_dirt-2"
+   }
+  ],
+  "assets/audio/body/i_dirt-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "souffle de terre : réception Sand_Jump_Land_03, passe-haut 70 Hz",
+    "from": "escape-from-claudov i_dirt-3"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup grave (passe-bas 400 Hz, -6 dB)",
+    "from": "escape-from-claudov i_dirt-3"
+   },
+   {
+    "source": "rubberduck_casse",
+    "detail": "gravillons (passe-haut 900 Hz, -14 dB, à 40 ms)",
+    "from": "escape-from-claudov i_dirt-3"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (20 ms, passe-haut 1,2 kHz, -12 dB)",
+    "from": "escape-from-claudov i_dirt-3"
+   }
+  ],
+  "assets/audio/body/i_metal-1.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise raccourcie : tenue 30 ms puis déclin de 70 ms, passe-haut 120 Hz",
+    "from": "escape-from-claudov i_metal-1"
+   },
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "couche « tonk » de tôle (-5 dB, passe-bas 6 kHz, déclin 60 ms)",
+    "from": "escape-from-claudov i_metal-1"
+   }
+  ],
+  "assets/audio/body/i_metal-2.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise raccourcie : tenue 30 ms puis déclin de 70 ms, passe-haut 120 Hz",
+    "from": "escape-from-claudov i_metal-2"
+   },
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "couche « tonk » de tôle (-5 dB, passe-bas 6 kHz, déclin 60 ms)",
+    "from": "escape-from-claudov i_metal-2"
+   }
+  ],
+  "assets/audio/body/i_metal-3.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise raccourcie : tenue 30 ms puis déclin de 70 ms, passe-haut 120 Hz",
+    "from": "escape-from-claudov i_metal-3"
+   },
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "couche « tonk » de tôle (-5 dB, passe-bas 6 kHz, déclin 60 ms)",
+    "from": "escape-from-claudov i_metal-3"
+   }
+  ],
+  "assets/audio/body/i_metal-4.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise raccourcie : tenue 30 ms puis déclin de 70 ms, passe-haut 120 Hz",
+    "from": "escape-from-claudov i_metal-4"
+   },
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "couche « tonk » de tôle (-5 dB, passe-bas 6 kHz, déclin 60 ms)",
+    "from": "escape-from-claudov i_metal-4"
+   }
+  ],
+  "assets/audio/body/i_wood-1.mp3": [
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "choc de bois wood_hit_02 + éclatement wood_cracking_02 (-6 dB, à 12 ms)",
+    "from": "escape-from-claudov i_wood-1"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement : 25 premières ms, passe-haut 1,8 kHz (-8 dB)",
+    "from": "escape-from-claudov i_wood-1"
+   }
+  ],
+  "assets/audio/body/i_wood-2.mp3": [
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "choc de bois wood_hit_08 + éclatement wood_cracking_04 (-6 dB, à 8 ms)",
+    "from": "escape-from-claudov i_wood-2"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement : 25 premières ms, passe-haut 1,8 kHz (-8 dB)",
+    "from": "escape-from-claudov i_wood-2"
+   }
+  ],
+  "assets/audio/body/i_wood-3.mp3": [
+   {
+    "source": "rubberduck_bois_metal",
+    "detail": "choc de bois wood_hit_04 + éclatement wood_cracking_03 (-6 dB, à 15 ms)",
+    "from": "escape-from-claudov i_wood-3"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement : 25 premières ms, passe-haut 1,8 kHz (-8 dB)",
+    "from": "escape-from-claudov i_wood-3"
+   }
+  ],
+  "assets/audio/body/i_flesh-1.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 3 : 0,3 s, passe-haut 50 Hz",
+    "from": "escape-from-claudov i_flesh-1"
+   }
+  ],
+  "assets/audio/body/i_flesh-2.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 8 : 0,3 s, passe-haut 50 Hz",
+    "from": "escape-from-claudov i_flesh-2"
+   }
+  ],
+  "assets/audio/body/i_flesh-3.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 9 : 0,3 s, passe-haut 50 Hz",
+    "from": "escape-from-claudov i_flesh-3"
+   }
+  ],
+  "assets/audio/body/i_flesh-4.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "prise 6 : 0,3 s, passe-haut 50 Hz",
+    "from": "escape-from-claudov i_flesh-4"
+   }
+  ],
+  "assets/audio/body/i_glass-1.mp3": [
+   {
+    "source": "c_rogers",
+    "detail": "attaque et premiers éclats (0,5 s), passe-haut 150 Hz",
+    "from": "escape-from-claudov i_glass-1"
+   }
+  ],
+  "assets/audio/body/i_glass-2.mp3": [
+   {
+    "source": "c_rogers",
+    "detail": "attaque et premiers éclats (0,5 s), passe-haut 150 Hz",
+    "from": "escape-from-claudov i_glass-2"
+   }
+  ],
+  "assets/audio/body/i_glass-3.mp3": [
+   {
+    "source": "c_rogers",
+    "detail": "attaque et premiers éclats (0,5 s), passe-haut 150 Hz",
+    "from": "escape-from-claudov i_glass-3"
+   }
+  ],
+  "assets/audio/body/i_ric-1.mp3": [
+   {
+    "source": "aust_paul",
+    "detail": "prise 4 : choc + stridence descendante, passe-haut 150 Hz",
+    "from": "escape-from-claudov i_ric-1"
+   }
+  ],
+  "assets/audio/body/i_ric-2.mp3": [
+   {
+    "source": "aust_paul",
+    "detail": "prise 3 : choc + stridence descendante, passe-haut 150 Hz",
+    "from": "escape-from-claudov i_ric-2"
+   }
+  ],
+  "assets/audio/body/i_ric-3.mp3": [
+   {
+    "source": "aust_paul",
+    "detail": "prise 1 : choc + stridence descendante, passe-haut 150 Hz",
+    "from": "escape-from-claudov i_ric-3"
+   }
+  ],
+  "assets/audio/body/i_whiz-1.mp3": [
+   {
+    "source": "g_lamont",
+    "detail": "claquement de fouet : tenue 10 ms, déclin 50 ms, passe-haut 700 Hz",
+    "from": "escape-from-claudov i_whiz-1"
+   },
+   {
+    "source": "qubodup_militaire",
+    "detail": "vraie balle qui passe (80 ms, +0 demi-ton, passe-haut 600 Hz, -5 dB)",
+    "from": "escape-from-claudov i_whiz-1"
+   },
+   {
+    "source": "kenney",
+    "detail": "souffle qui s'éloigne : seconde moitié du souffle (dès 20 ms avant son maximum), +3 demi-tons, déclin 60 ms (-5 dB)",
+    "from": "escape-from-claudov i_whiz-1"
+   }
+  ],
+  "assets/audio/body/i_whiz-2.mp3": [
+   {
+    "source": "g_lamont",
+    "detail": "claquement de fouet : tenue 10 ms, déclin 50 ms, passe-haut 700 Hz",
+    "from": "escape-from-claudov i_whiz-2"
+   },
+   {
+    "source": "qubodup_militaire",
+    "detail": "vraie balle qui passe (80 ms, -1 demi-ton, passe-haut 600 Hz, -5 dB)",
+    "from": "escape-from-claudov i_whiz-2"
+   },
+   {
+    "source": "kenney",
+    "detail": "souffle qui s'éloigne : seconde moitié du souffle (dès 20 ms avant son maximum), +3 demi-tons, déclin 60 ms (-5 dB)",
+    "from": "escape-from-claudov i_whiz-2"
+   }
+  ],
+  "assets/audio/body/i_whiz-3.mp3": [
+   {
+    "source": "g_lamont",
+    "detail": "claquement de fouet : tenue 10 ms, déclin 50 ms, passe-haut 700 Hz",
+    "from": "escape-from-claudov i_whiz-3"
+   },
+   {
+    "source": "qubodup_militaire",
+    "detail": "vraie balle qui passe (80 ms, +1 demi-ton, passe-haut 600 Hz, -5 dB)",
+    "from": "escape-from-claudov i_whiz-3"
+   },
+   {
+    "source": "kenney",
+    "detail": "souffle qui s'éloigne : seconde moitié du souffle (dès 20 ms avant son maximum), +3 demi-tons, déclin 60 ms (-5 dB)",
+    "from": "escape-from-claudov i_whiz-3"
+   }
+  ],
+  "assets/audio/body/i_whiz-4.mp3": [
+   {
+    "source": "g_lamont",
+    "detail": "claquement de fouet : tenue 10 ms, déclin 50 ms, passe-haut 700 Hz",
+    "from": "escape-from-claudov i_whiz-4"
+   },
+   {
+    "source": "qubodup_militaire",
+    "detail": "vraie balle qui passe (80 ms, -2 demi-ton, passe-haut 600 Hz, -5 dB)",
+    "from": "escape-from-claudov i_whiz-4"
+   },
+   {
+    "source": "kenney",
+    "detail": "souffle qui s'éloigne : seconde moitié du souffle (dès 20 ms avant son maximum), +3 demi-tons, déclin 60 ms (-5 dB)",
+    "from": "escape-from-claudov i_whiz-4"
+   }
+  ],
+  "assets/audio/body/i_head-1.mp3": [
+   {
+    "source": "survive_head",
+    "detail": "tir à la tête, prise 2 (0,66-0,96 s), tintement de 8,5 kHz atténué, déclin 40 ms",
+    "from": "escape-from-claudov i_head-1"
+   },
+   {
+    "source": "vinni_r",
+    "detail": "craquement d'os (passe-haut 300 Hz, -7 dB)",
+    "from": "escape-from-claudov i_head-1"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "impact de chair (prise 7, -8 dB)",
+    "from": "escape-from-claudov i_head-1"
+   }
+  ],
+  "assets/audio/body/i_head-2.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "impact de chair (prise 6)",
+    "from": "escape-from-claudov i_head-2"
+   },
+   {
+    "source": "vinni_r",
+    "detail": "craquement d'os (passe-haut 300 Hz, -5 dB)",
+    "from": "escape-from-claudov i_head-2"
+   },
+   {
+    "source": "survive_head",
+    "detail": "tir à la tête, prise 1 (0-0,3 s, -9 dB)",
+    "from": "escape-from-claudov i_head-2"
+   }
+  ],
+  "assets/audio/body/i_water-1.mp3": [
+   {
+    "source": "rubberduck_eau",
+    "detail": "éclaboussure splash_10, passe-haut 100 Hz ; gerbe : splash_13 (passe-haut 1,5 kHz, déclin 120 ms, à 12 ms)",
+    "from": "escape-from-claudov i_water-1"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (15 ms, passe-haut 2,5 kHz, -14 dB)",
+    "from": "escape-from-claudov i_water-1"
+   }
+  ],
+  "assets/audio/body/i_water-2.mp3": [
+   {
+    "source": "rubberduck_eau",
+    "detail": "éclaboussure splash_09, passe-haut 100 Hz ; gerbe : splash_13 (passe-haut 1,5 kHz, déclin 120 ms, à 12 ms)",
+    "from": "escape-from-claudov i_water-2"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (15 ms, passe-haut 2,5 kHz, -14 dB)",
+    "from": "escape-from-claudov i_water-2"
+   }
+  ],
+  "assets/audio/body/i_water-3.mp3": [
+   {
+    "source": "rubberduck_eau",
+    "detail": "éclaboussure splash_02, passe-haut 100 Hz ; gerbe : splash_13 (passe-haut 1,5 kHz, déclin 120 ms, à 12 ms)",
+    "from": "escape-from-claudov i_water-3"
+   },
+   {
+    "source": "filmmakersmanual",
+    "detail": "claquement d'entrée (15 ms, passe-haut 2,5 kHz, -14 dB)",
+    "from": "escape-from-claudov i_water-3"
+   }
+  ],
+  "assets/audio/body/h_head-1.mp3": [
+   {
+    "source": "kenney",
+    "detail": "tintement de casque : tenue 12 ms, déclin 30 ms, passe-haut 900 Hz",
+    "from": "escape-from-claudov h_head-1"
+   }
+  ],
+  "assets/audio/body/h_head-2.mp3": [
+   {
+    "source": "kenney",
+    "detail": "tintement de casque : tenue 12 ms, déclin 30 ms, passe-haut 900 Hz",
+    "from": "escape-from-claudov h_head-2"
+   }
+  ],
+  "assets/audio/body/h_kill-1.mp3": [
+   {
+    "source": "kenney",
+    "detail": "thunk grave : coup de poing lourd, -6 dB sous 90 Hz, passe-bas 2,5 kHz, déclin 70 ms",
+    "from": "escape-from-claudov h_kill-1"
+   },
+   {
+    "source": "mlsulli",
+    "detail": "corps : chute de corps prise 1 (passe-bande 150 Hz-5 kHz, -2 dB)",
+    "from": "escape-from-claudov h_kill-1"
+   }
+  ],
+  "assets/audio/body/h_kill-2.mp3": [
+   {
+    "source": "kenney",
+    "detail": "thunk grave : coup de poing lourd, -6 dB sous 90 Hz, passe-bas 2,5 kHz, déclin 70 ms",
+    "from": "escape-from-claudov h_kill-2"
+   },
+   {
+    "source": "mlsulli",
+    "detail": "corps : chute de corps prise 2 (passe-bande 150 Hz-5 kHz, -2 dB)",
+    "from": "escape-from-claudov h_kill-2"
+   }
+  ],
+  "assets/audio/body/b_fall-1.mp3": [
+   {
+    "source": "mlsulli",
+    "detail": "corps qui heurte le béton, prise 1, passe-haut 50 Hz ; ensemble +4 dB vers 900 Hz",
+    "from": "escape-from-claudov b_fall-1"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup mat (passe-bas 900 Hz, -6 dB)",
+    "from": "escape-from-claudov b_fall-1"
+   }
+  ],
+  "assets/audio/body/b_fall-2.mp3": [
+   {
+    "source": "mlsulli",
+    "detail": "corps qui heurte le béton, prise 2, passe-haut 50 Hz ; ensemble +4 dB vers 900 Hz",
+    "from": "escape-from-claudov b_fall-2"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup mat (passe-bas 900 Hz, -6 dB)",
+    "from": "escape-from-claudov b_fall-2"
+   }
+  ],
+  "assets/audio/body/b_fall-3.mp3": [
+   {
+    "source": "mlsulli",
+    "detail": "corps qui heurte le béton, prise 5, passe-haut 50 Hz ; ensemble +4 dB vers 900 Hz",
+    "from": "escape-from-claudov b_fall-3"
+   },
+   {
+    "source": "kenney",
+    "detail": "coup mat (passe-bas 900 Hz, -6 dB)",
+    "from": "escape-from-claudov b_fall-3"
+   }
+  ],
+  "assets/audio/body/c21_h1-1.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "hit: snap, short dense crunch, body thump and a low tail (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h1-1"
+   }
+  ],
+  "assets/audio/body/c21_h1-2.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "hit: snap, short dense crunch, body thump and a low tail (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h1-2"
+   }
+  ],
+  "assets/audio/body/c21_h1-3.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "hit: snap, short dense crunch, body thump and a low tail (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h1-3"
+   }
+  ],
+  "assets/audio/body/c21_h2-1.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "headshot: the hit with a ringing armour tink and a second snap (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h2-1"
+   }
+  ],
+  "assets/audio/body/c21_h2-2.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "headshot: the hit with a ringing armour tink and a second snap (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h2-2"
+   }
+  ],
+  "assets/audio/body/c21_h2-3.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "headshot: the hit with a ringing armour tink and a second snap (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h2-3"
+   }
+  ],
+  "assets/audio/body/c21_h3-1.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "kill: heavy held crunch over a sub, low rumble tail and a second knock (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h3-1"
+   }
+  ],
+  "assets/audio/body/c21_h3-2.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "kill: heavy held crunch over a sub, low rumble tail and a second knock (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h3-2"
+   }
+  ],
+  "assets/audio/body/c21_h3-3.mp3": [
+   {
+    "source": "efc-synth-hitmarker",
+    "detail": "kill: heavy held crunch over a sub, low rumble tail and a second knock (v2, 5 Dec)",
+    "from": "escape-from-claudov c21_h3-3"
+   }
+  ],
+  "assets/audio/body/s_concrete-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, béton/carrelage, aigus relevés (+5 dB à 3,5 kHz) ; passe-haut 90 Hz, 0,30 s",
+    "from": "escape-from-claudov s_concrete-1"
+   }
+  ],
+  "assets/audio/body/s_concrete-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, béton/carrelage, aigus relevés (+5 dB à 3,5 kHz) ; passe-haut 90 Hz, 0,30 s ; niveau aligné sur les autres variantes (-0,9 dB)",
+    "from": "escape-from-claudov s_concrete-2"
+   }
+  ],
+  "assets/audio/body/s_concrete-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, béton/carrelage, aigus relevés (+5 dB à 3,5 kHz) ; passe-haut 90 Hz, 0,30 s",
+    "from": "escape-from-claudov s_concrete-3"
+   }
+  ],
+  "assets/audio/body/s_concrete-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, béton/carrelage, aigus relevés (+5 dB à 3,5 kHz) ; passe-haut 90 Hz, 0,30 s ; niveau aligné sur les autres variantes (-1,0 dB)",
+    "from": "escape-from-claudov s_concrete-4"
+   }
+  ],
+  "assets/audio/body/s_concrete-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, béton/carrelage, aigus relevés (+5 dB à 3,5 kHz) ; passe-haut 90 Hz, 0,30 s",
+    "from": "escape-from-claudov s_concrete-5"
+   }
+  ],
+  "assets/audio/body/s_dirt-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, terre battue ; passe-haut 70 Hz, 0,30 s ; niveau aligné sur les autres variantes (-1,2 dB)",
+    "from": "escape-from-claudov s_dirt-1"
+   }
+  ],
+  "assets/audio/body/s_dirt-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, terre battue ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_dirt-2"
+   }
+  ],
+  "assets/audio/body/s_dirt-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, terre battue ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_dirt-3"
+   }
+  ],
+  "assets/audio/body/s_dirt-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, terre battue ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_dirt-4"
+   }
+  ],
+  "assets/audio/body/s_dirt-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, terre battue ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_dirt-5"
+   }
+  ],
+  "assets/audio/body/s_grass-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, herbe ; passe-haut 80 Hz, 0,30 s",
+    "from": "escape-from-claudov s_grass-1"
+   }
+  ],
+  "assets/audio/body/s_grass-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, herbe ; passe-haut 80 Hz, 0,30 s ; niveau aligné sur les autres variantes (-5,2 dB)",
+    "from": "escape-from-claudov s_grass-2"
+   }
+  ],
+  "assets/audio/body/s_grass-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, herbe ; passe-haut 80 Hz, 0,30 s ; niveau aligné sur les autres variantes (-2,7 dB)",
+    "from": "escape-from-claudov s_grass-3"
+   }
+  ],
+  "assets/audio/body/s_grass-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, herbe ; passe-haut 80 Hz, 0,30 s",
+    "from": "escape-from-claudov s_grass-4"
+   }
+  ],
+  "assets/audio/body/s_grass-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, herbe ; passe-haut 80 Hz, 0,30 s",
+    "from": "escape-from-claudov s_grass-5"
+   }
+  ],
+  "assets/audio/body/s_gravel-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, gravier ; passe-haut 80 Hz, 0,33 s ; niveau aligné sur les autres variantes (-1,3 dB)",
+    "from": "escape-from-claudov s_gravel-1"
+   }
+  ],
+  "assets/audio/body/s_gravel-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, gravier ; passe-haut 80 Hz, 0,33 s",
+    "from": "escape-from-claudov s_gravel-2"
+   }
+  ],
+  "assets/audio/body/s_gravel-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, gravier ; passe-haut 80 Hz, 0,33 s",
+    "from": "escape-from-claudov s_gravel-3"
+   }
+  ],
+  "assets/audio/body/s_gravel-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, gravier ; passe-haut 80 Hz, 0,33 s",
+    "from": "escape-from-claudov s_gravel-4"
+   }
+  ],
+  "assets/audio/body/s_gravel-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, gravier ; passe-haut 80 Hz, 0,33 s ; niveau aligné sur les autres variantes (-0,4 dB)",
+    "from": "escape-from-claudov s_gravel-5"
+   }
+  ],
+  "assets/audio/body/s_metal-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas sur tôle : passe-haut 110 Hz, +5 dB à 2,5 kHz, -3 dB à 180 Hz + cliquetis de grillage footstep_fence_1.ogg (passe-haut 1,8 kHz, -12 dB)",
+    "from": "escape-from-claudov s_metal-1"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de grillage",
+    "from": "escape-from-claudov s_metal-1"
+   }
+  ],
+  "assets/audio/body/s_metal-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas sur tôle : passe-haut 110 Hz, +5 dB à 2,5 kHz, -3 dB à 180 Hz + cliquetis de grillage footstep_fence_2.ogg (passe-haut 1,8 kHz, -12 dB)",
+    "from": "escape-from-claudov s_metal-2"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de grillage",
+    "from": "escape-from-claudov s_metal-2"
+   }
+  ],
+  "assets/audio/body/s_metal-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas sur tôle : passe-haut 110 Hz, +5 dB à 2,5 kHz, -3 dB à 180 Hz + cliquetis de grillage footstep_fence_3.ogg (passe-haut 1,8 kHz, -12 dB)",
+    "from": "escape-from-claudov s_metal-3"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de grillage",
+    "from": "escape-from-claudov s_metal-3"
+   }
+  ],
+  "assets/audio/body/s_metal-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas sur tôle : passe-haut 110 Hz, +5 dB à 2,5 kHz, -3 dB à 180 Hz + cliquetis de grillage footstep_fence_1.ogg (passe-haut 1,8 kHz, -12 dB)",
+    "from": "escape-from-claudov s_metal-4"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de grillage",
+    "from": "escape-from-claudov s_metal-4"
+   }
+  ],
+  "assets/audio/body/s_metal-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas sur tôle : passe-haut 110 Hz, +5 dB à 2,5 kHz, -3 dB à 180 Hz + cliquetis de grillage footstep_fence_2.ogg (passe-haut 1,8 kHz, -12 dB)",
+    "from": "escape-from-claudov s_metal-5"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche de grillage",
+    "from": "escape-from-claudov s_metal-5"
+   }
+  ],
+  "assets/audio/body/s_wood-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, plancher creux ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_wood-1"
+   }
+  ],
+  "assets/audio/body/s_wood-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, plancher creux ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_wood-2"
+   }
+  ],
+  "assets/audio/body/s_wood-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, plancher creux ; passe-haut 70 Hz, 0,30 s",
+    "from": "escape-from-claudov s_wood-3"
+   }
+  ],
+  "assets/audio/body/s_wood-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, plancher creux ; passe-haut 70 Hz, 0,30 s ; niveau aligné sur les autres variantes (-0,1 dB)",
+    "from": "escape-from-claudov s_wood-4"
+   }
+  ],
+  "assets/audio/body/s_wood-5.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, plancher creux ; passe-haut 70 Hz, 0,30 s ; niveau aligné sur les autres variantes (-0,8 dB)",
+    "from": "escape-from-claudov s_wood-5"
+   }
+  ],
+  "assets/audio/body/s_water-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, pataugeage dans une flaque ; passe-haut 80 Hz, 0,35 s ; niveau aligné sur les autres variantes (-1,9 dB)",
+    "from": "escape-from-claudov s_water-1"
+   }
+  ],
+  "assets/audio/body/s_water-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, pataugeage dans une flaque ; passe-haut 80 Hz, 0,35 s ; niveau aligné sur les autres variantes (-1,9 dB)",
+    "from": "escape-from-claudov s_water-2"
+   }
+  ],
+  "assets/audio/body/s_water-3.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, pataugeage dans une flaque ; passe-haut 80 Hz, 0,35 s",
+    "from": "escape-from-claudov s_water-3"
+   }
+  ],
+  "assets/audio/body/s_water-4.mp3": [
+   {
+    "source": "nox",
+    "detail": "un pas, pataugeage dans une flaque ; passe-haut 80 Hz, 0,35 s",
+    "from": "escape-from-claudov s_water-4"
+   }
+  ],
+  "assets/audio/body/s_gear-1.mp3": [
+   {
+    "source": "artisticdude",
+    "detail": "brigandine artisticdude armor-light + tissu Kenney cloth2, passe-haut, 0,3 s ; niveau aligné sur les autres variantes (-1,9 dB)",
+    "from": "escape-from-claudov s_gear-1"
+   },
+   {
+    "source": "kenney",
+    "detail": "couche d'équipement",
+    "from": "escape-from-claudov s_gear-1"
+   }
+  ],
+  "assets/audio/body/s_gear-2.mp3": [
+   {
+    "source": "kenney",
+    "detail": "sangle et boucle Kenney clothBelt2, passe-haut, 0,3 s",
+    "from": "escape-from-claudov s_gear-2"
+   }
+  ],
+  "assets/audio/body/s_gear-3.mp3": [
+   {
+    "source": "hypersomnia",
+    "detail": "sac Hypersomnia backpack_wear, passe-haut, 0,3 s ; niveau aligné sur les autres variantes (-1,4 dB)",
+    "from": "escape-from-claudov s_gear-3"
+   }
+  ],
+  "assets/audio/body/s_gear-4.mp3": [
+   {
+    "source": "kenney",
+    "detail": "poignée de ceinture Kenney beltHandle2 + tissu cloth4, passe-haut, 0,3 s",
+    "from": "escape-from-claudov s_gear-4"
+   }
+  ],
+  "assets/audio/body/s_land-1.mp3": [
+   {
+    "source": "nox",
+    "detail": "réception NOX Jump_Land + cliquetis d'équipement (-9 dB)",
+    "from": "escape-from-claudov s_land-1"
+   },
+   {
+    "source": "hypersomnia",
+    "detail": "couche d'équipement",
+    "from": "escape-from-claudov s_land-1"
+   }
+  ],
+  "assets/audio/body/s_land-2.mp3": [
+   {
+    "source": "nox",
+    "detail": "réception NOX Jump_Land + cliquetis d'équipement (-9 dB)",
+    "from": "escape-from-claudov s_land-2"
+   },
+   {
+    "source": "kenney",
+    "detail": "couche d'équipement",
+    "from": "escape-from-claudov s_land-2"
+   }
+  ],
+  "assets/audio/body/p_hurt-1.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "balle dans la chair (passe-bande 90 Hz-2,2 kHz, décroissance 70 ms) + coup de poing Kenney kenney-impact-sounds/audio/Audio/impactPunch_heavy_000.ogg (passe-bas 1,5 kHz, -3 dB) + cuir lâché Kenney dropLeather (gilet, -9 dB) + harmoniques 180-900 Hz (-10 dB)",
+    "from": "escape-from-claudov p_hurt-1"
+   },
+   {
+    "source": "kenney",
+    "detail": "couches de coup et de gilet (dropLeather)",
+    "from": "escape-from-claudov p_hurt-1"
+   }
+  ],
+  "assets/audio/body/p_hurt-2.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "balle dans la chair (passe-bande 90 Hz-2,2 kHz, décroissance 70 ms) + coup de poing Kenney kenney-impact-sounds/audio/Audio/impactPunch_heavy_001.ogg (passe-bas 1,5 kHz, -3 dB) + cuir lâché Kenney dropLeather (gilet, -9 dB) + harmoniques 180-900 Hz (-10 dB)",
+    "from": "escape-from-claudov p_hurt-2"
+   },
+   {
+    "source": "kenney",
+    "detail": "couches de coup et de gilet (dropLeather)",
+    "from": "escape-from-claudov p_hurt-2"
+   }
+  ],
+  "assets/audio/body/p_hurt-3.mp3": [
+   {
+    "source": "filmmakersmanual",
+    "detail": "balle dans la chair (passe-bande 90 Hz-2,2 kHz, décroissance 70 ms) + coup de poing Kenney kenney-impact-sounds/audio/Audio/impactPunch_heavy_002.ogg (passe-bas 1,5 kHz, -3 dB) + cuir lâché Kenney dropLeather (gilet, -9 dB) + harmoniques 180-900 Hz (-10 dB)",
+    "from": "escape-from-claudov p_hurt-3"
+   },
+   {
+    "source": "kenney",
+    "detail": "couches de coup et de gilet (dropLeather)",
+    "from": "escape-from-claudov p_hurt-3"
+   }
+  ],
+  "assets/audio/body/p_heart.mp3": [
+   {
+    "source": "michorvath",
+    "detail": "un battement « lub-dub », passe-bas 2 kHz + harmoniques 120-600 Hz (-8 dB) pour les haut-parleurs de téléphone",
+    "from": "escape-from-claudov p_heart"
+   }
+  ],
+  "assets/audio/body/p_down.mp3": [
+   {
+    "source": "mlsulli",
+    "detail": "coup final : corps sur béton -3 demi-tons + coup de poing Kenney -4 demi-tons + choc mou Kenney, passe-bas 2,5 kHz + harmoniques 110-500 Hz (-9 dB)",
+    "from": "escape-from-claudov p_down"
+   },
+   {
+    "source": "kenney",
+    "detail": "couches graves",
+    "from": "escape-from-claudov p_down"
+   }
+  ],
+  "assets/audio/body/invf_rifle_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy steel assault rifle lifted out of a canvas backpack, nylon sling slithering, polymer stock scraping fabric, faint metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_rifle_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_rifle_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy steel assault rifle lifted out of a canvas backpack, nylon sling slithering, polymer stock scraping fabric, faint metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_rifle_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_rifle_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy steel assault rifle lifted out of a canvas backpack, nylon sling slithering, polymer stock scraping fabric, faint metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_rifle_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_short_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: compact steel pistol picked up from a canvas bag, grip scraping fabric, small metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_short_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_short_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: compact steel pistol picked up from a canvas bag, grip scraping fabric, small metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_short_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_short_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: compact steel pistol picked up from a canvas bag, grip scraping fabric, small metal rattle, dry, no reverb",
+    "from": "escape-from-claudov invf_short_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_mag_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: loaded steel rifle magazine picked up from a canvas pouch, rounds shifting inside, metal scraping fabric, dry, no reverb",
+    "from": "escape-from-claudov invf_mag_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_mag_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: loaded steel rifle magazine picked up from a canvas pouch, rounds shifting inside, metal scraping fabric, dry, no reverb",
+    "from": "escape-from-claudov invf_mag_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_mag_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: loaded steel rifle magazine picked up from a canvas pouch, rounds shifting inside, metal scraping fabric, dry, no reverb",
+    "from": "escape-from-claudov invf_mag_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_ammo_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: handful of loose brass rifle cartridges scooped up from a cardboard box, bright metallic jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_ammo_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_ammo_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: handful of loose brass rifle cartridges scooped up from a cardboard box, bright metallic jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_ammo_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_ammo_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: handful of loose brass rifle cartridges scooped up from a cardboard box, bright metallic jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_ammo_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_med_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: soft vacuum-sealed field dressing and plastic med pouch picked up from a backpack, crinkly plastic wrapper, velcro tick, dry, no reverb",
+    "from": "escape-from-claudov invf_med_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_med_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: soft vacuum-sealed field dressing and plastic med pouch picked up from a backpack, crinkly plastic wrapper, velcro tick, dry, no reverb",
+    "from": "escape-from-claudov invf_med_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_med_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: soft vacuum-sealed field dressing and plastic med pouch picked up from a backpack, crinkly plastic wrapper, velcro tick, dry, no reverb",
+    "from": "escape-from-claudov invf_med_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_part_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: aluminium rifle scope and small weapon parts picked up from a padded case, precise metal tick, foam squeak, dry, no reverb",
+    "from": "escape-from-claudov invf_part_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_part_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: aluminium rifle scope and small weapon parts picked up from a padded case, precise metal tick, foam squeak, dry, no reverb",
+    "from": "escape-from-claudov invf_part_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_part_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: aluminium rifle scope and small weapon parts picked up from a padded case, precise metal tick, foam squeak, dry, no reverb",
+    "from": "escape-from-claudov invf_part_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_fabric_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy canvas rucksack lifted by its straps, thick fabric rustling, webbing and metal buckles jingling, gear shifting inside, dry, no reverb",
+    "from": "escape-from-claudov invf_fabric_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_fabric_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy canvas rucksack lifted by its straps, thick fabric rustling, webbing and metal buckles jingling, gear shifting inside, dry, no reverb",
+    "from": "escape-from-claudov invf_fabric_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_fabric_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy canvas rucksack lifted by its straps, thick fabric rustling, webbing and metal buckles jingling, gear shifting inside, dry, no reverb",
+    "from": "escape-from-claudov invf_fabric_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_small_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: small object picked up from a canvas pocket, leather-bound notebook, tobacco tin and key ring, paper rustle and light tin tap, dry, no reverb",
+    "from": "escape-from-claudov invf_small_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_small_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: small object picked up from a canvas pocket, leather-bound notebook, tobacco tin and key ring, paper rustle and light tin tap, dry, no reverb",
+    "from": "escape-from-claudov invf_small_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_small_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: small object picked up from a canvas pocket, leather-bound notebook, tobacco tin and key ring, paper rustle and light tin tap, dry, no reverb",
+    "from": "escape-from-claudov invf_small_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_metal_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy iron machine part and tools lifted out of a canvas bag, dense metal clank, tools shifting against each other, dry, no reverb",
+    "from": "escape-from-claudov invf_metal_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_metal_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy iron machine part and tools lifted out of a canvas bag, dense metal clank, tools shifting against each other, dry, no reverb",
+    "from": "escape-from-claudov invf_metal_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_metal_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy iron machine part and tools lifted out of a canvas bag, dense metal clank, tools shifting against each other, dry, no reverb",
+    "from": "escape-from-claudov invf_metal_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_plate_pick-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy plate carrier with steel armour plates lifted off a table, dense fabric creak, hard plates knocking inside, velcro and buckles rattling, dry, no reverb",
+    "from": "escape-from-claudov invf_plate_pick-1"
+   }
+  ],
+  "assets/audio/body/invf_plate_pick-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy plate carrier with steel armour plates lifted off a table, dense fabric creak, hard plates knocking inside, velcro and buckles rattling, dry, no reverb",
+    "from": "escape-from-claudov invf_plate_pick-2"
+   }
+  ],
+  "assets/audio/body/invf_plate_pick-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: heavy plate carrier with steel armour plates lifted off a table, dense fabric creak, hard plates knocking inside, velcro and buckles rattling, dry, no reverb",
+    "from": "escape-from-claudov invf_plate_pick-3"
+   }
+  ],
+  "assets/audio/body/invf_med_place-1.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: padded nylon trauma kit pouch set down into a backpack, soft muffled thump, plastic packets crinkling inside, zipper pull jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_med_place-1"
+   }
+  ],
+  "assets/audio/body/invf_med_place-2.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: padded nylon trauma kit pouch set down into a backpack, soft muffled thump, plastic packets crinkling inside, zipper pull jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_med_place-2"
+   }
+  ],
+  "assets/audio/body/invf_med_place-3.mp3": [
+   {
+    "source": "elevenlabs-inventory",
+    "detail": "Extreme close-mic ASMR Foley: padded nylon trauma kit pouch set down into a backpack, soft muffled thump, plastic packets crinkling inside, zipper pull jingle, dry, no reverb",
+    "from": "escape-from-claudov invf_med_place-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] VEkar... ta!",
+    "from": "escape-from-claudov bark_w_spot-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] VEkri... ren!",
+    "from": "escape-from-claudov bark_w_spot-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] VEkar... ren!",
+    "from": "escape-from-claudov bark_w_spot-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] VEkri... ta!",
+    "from": "escape-from-claudov bark_w_spot-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] VEkosh... ta!",
+    "from": "escape-from-claudov bark_w_spot-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_spot-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] VEkosh... ta!",
+    "from": "escape-from-claudov bark_w_spot-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEshu... ta.",
+    "from": "escape-from-claudov bark_w_lost-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NElak... ren.",
+    "from": "escape-from-claudov bark_w_lost-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEshu... ren.",
+    "from": "escape-from-claudov bark_w_lost-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NElak... ta.",
+    "from": "escape-from-claudov bark_w_lost-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] NEshra... ta.",
+    "from": "escape-from-claudov bark_w_lost-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_lost-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] NEshra... ta.",
+    "from": "escape-from-claudov bark_w_lost-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvor sen... ta!",
+    "from": "escape-from-claudov bark_w_flank_left-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvri sen... ren!",
+    "from": "escape-from-claudov bark_w_flank_left-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvor sen... ren!",
+    "from": "escape-from-claudov bark_w_flank_left-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvri sen... ta!",
+    "from": "escape-from-claudov bark_w_flank_left-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] TAvek sen... ta!",
+    "from": "escape-from-claudov bark_w_flank_left-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_left-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] TAvek sen... ta!",
+    "from": "escape-from-claudov bark_w_flank_left-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvor dor... ta!",
+    "from": "escape-from-claudov bark_w_flank_right-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvri dor... ren!",
+    "from": "escape-from-claudov bark_w_flank_right-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvor dor... ren!",
+    "from": "escape-from-claudov bark_w_flank_right-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] TAvri dor... ta!",
+    "from": "escape-from-claudov bark_w_flank_right-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] TAvek dor... ta!",
+    "from": "escape-from-claudov bark_w_flank_right-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_flank_right-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] TAvek dor... ta!",
+    "from": "escape-from-claudov bark_w_flank_right-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik karo... ta!",
+    "from": "escape-from-claudov bark_w_frag-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik kari... ren!",
+    "from": "escape-from-claudov bark_w_frag-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik karo... ren!",
+    "from": "escape-from-claudov bark_w_frag-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik kari... ta!",
+    "from": "escape-from-claudov bark_w_frag-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik karu... ta!",
+    "from": "escape-from-claudov bark_w_frag-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_frag-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[shouting a warning] ZHEvik karu... ta!",
+    "from": "escape-from-claudov bark_w_frag-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] KRAvel... ta!",
+    "from": "escape-from-claudov bark_w_suppress-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] KRAvri... ren!",
+    "from": "escape-from-claudov bark_w_suppress-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] KRAvel... ren!",
+    "from": "escape-from-claudov bark_w_suppress-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] KRAvri... ta!",
+    "from": "escape-from-claudov bark_w_suppress-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] KRAvosh... ta!",
+    "from": "escape-from-claudov bark_w_suppress-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_suppress-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] KRAvosh... ta!",
+    "from": "escape-from-claudov bark_w_suppress-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEraku... ta!",
+    "from": "escape-from-claudov bark_w_reload-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEraki... ren!",
+    "from": "escape-from-claudov bark_w_reload-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEraku... ren!",
+    "from": "escape-from-claudov bark_w_reload-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] NEraki... ta!",
+    "from": "escape-from-claudov bark_w_reload-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] NErako... ta!",
+    "from": "escape-from-claudov bark_w_reload-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_reload-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] NErako... ta!",
+    "from": "escape-from-claudov bark_w_reload-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SOvek... ta!",
+    "from": "escape-from-claudov bark_w_move_up-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SOvri... ren!",
+    "from": "escape-from-claudov bark_w_move_up-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SOvek... ren!",
+    "from": "escape-from-claudov bark_w_move_up-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SOvri... ta!",
+    "from": "escape-from-claudov bark_w_move_up-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] SOvra... ta!",
+    "from": "escape-from-claudov bark_w_move_up-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_move_up-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] SOvra... ta!",
+    "from": "escape-from-claudov bark_w_move_up-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] DArosh... ta!",
+    "from": "escape-from-claudov bark_w_fall_back-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] DArok... ren!",
+    "from": "escape-from-claudov bark_w_fall_back-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] DArosh... ren!",
+    "from": "escape-from-claudov bark_w_fall_back-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] DArok... ta!",
+    "from": "escape-from-claudov bark_w_fall_back-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] DArash... ta!",
+    "from": "escape-from-claudov bark_w_fall_back-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_fall_back-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] DArash... ta!",
+    "from": "escape-from-claudov bark_w_fall_back-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] RAkum... ta!",
+    "from": "escape-from-claudov bark_w_help-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] RAkri... ren!",
+    "from": "escape-from-claudov bark_w_help-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] RAkum... ren!",
+    "from": "escape-from-claudov bark_w_help-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] RAkri... ta!",
+    "from": "escape-from-claudov bark_w_help-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] RAkul... ta!",
+    "from": "escape-from-claudov bark_w_help-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_help-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] RAkul... ta!",
+    "from": "escape-from-claudov bark_w_help-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] MAvren... ta!",
+    "from": "escape-from-claudov bark_w_man_down-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] MAvrek... ren!",
+    "from": "escape-from-claudov bark_w_man_down-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] MAvren... ren!",
+    "from": "escape-from-claudov bark_w_man_down-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] MAvrek... ta!",
+    "from": "escape-from-claudov bark_w_man_down-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] MAvrosh... ta!",
+    "from": "escape-from-claudov bark_w_man_down-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_man_down-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] MAvrosh... ta!",
+    "from": "escape-from-claudov bark_w_man_down-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SHAvor... ta.",
+    "from": "escape-from-claudov bark_w_search-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SHAvri... ren.",
+    "from": "escape-from-claudov bark_w_search-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SHAvor... ren.",
+    "from": "escape-from-claudov bark_w_search-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] SHAvri... ta.",
+    "from": "escape-from-claudov bark_w_search-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] SHAvek... ta.",
+    "from": "escape-from-claudov bark_w_search-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_search-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] SHAvek... ta.",
+    "from": "escape-from-claudov bark_w_search-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-1.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] LOren... ta.",
+    "from": "escape-from-claudov bark_w_all_clear-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-2.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] LOrek... ren.",
+    "from": "escape-from-claudov bark_w_all_clear-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-3.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] LOren... ren.",
+    "from": "escape-from-claudov bark_w_all_clear-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-4.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[urgent, clipped radio call] LOrek... ta.",
+    "from": "escape-from-claudov bark_w_all_clear-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-5.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] LOrash... ta.",
+    "from": "escape-from-claudov bark_w_all_clear-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_all_clear-6.mp3": [
+   {
+    "source": "elevenlabs-c16",
+    "detail": "[calm, professional radio call] LOrash... ta.",
+    "from": "escape-from-claudov bark_w_all_clear-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L1",
+    "from": "escape-from-claudov bark_w_wounded-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L1",
+    "from": "escape-from-claudov bark_w_wounded-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-3.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L1",
+    "from": "escape-from-claudov bark_w_wounded-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-4.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L1",
+    "from": "escape-from-claudov bark_w_wounded-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-5.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L2",
+    "from": "escape-from-claudov bark_w_wounded-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_wounded-6.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_wounded_L2",
+    "from": "escape-from-claudov bark_w_wounded-6"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L1",
+    "from": "escape-from-claudov bark_w_plate_ok-1"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L1",
+    "from": "escape-from-claudov bark_w_plate_ok-2"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-3.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L1",
+    "from": "escape-from-claudov bark_w_plate_ok-3"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-4.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L1",
+    "from": "escape-from-claudov bark_w_plate_ok-4"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-5.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L2",
+    "from": "escape-from-claudov bark_w_plate_ok-5"
+   }
+  ],
+  "assets/audio/voice/bark_w_plate_ok-6.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "line_w_plate_ok_L2",
+    "from": "escape-from-claudov bark_w_plate_ok-6"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v0-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v0",
+    "from": "escape-from-claudov pain_w_hit_v0-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v0-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v0",
+    "from": "escape-from-claudov pain_w_hit_v0-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v1-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v1",
+    "from": "escape-from-claudov pain_w_hit_v1-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v1-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v1",
+    "from": "escape-from-claudov pain_w_hit_v1-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v2-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v2",
+    "from": "escape-from-claudov pain_w_hit_v2-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v2-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v2",
+    "from": "escape-from-claudov pain_w_hit_v2-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v3-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v3",
+    "from": "escape-from-claudov pain_w_hit_v3-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_hit_v3-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_hit_v3",
+    "from": "escape-from-claudov pain_w_hit_v3-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v0-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v0",
+    "from": "escape-from-claudov pain_w_death_v0-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v0-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v0",
+    "from": "escape-from-claudov pain_w_death_v0-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v1-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v1",
+    "from": "escape-from-claudov pain_w_death_v1-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v1-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v1",
+    "from": "escape-from-claudov pain_w_death_v1-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v2-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v2",
+    "from": "escape-from-claudov pain_w_death_v2-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v2-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v2",
+    "from": "escape-from-claudov pain_w_death_v2-2"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v3-1.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v3",
+    "from": "escape-from-claudov pain_w_death_v3-1"
+   }
+  ],
+  "assets/audio/voice/pain_w_death_v3-2.mp3": [
+   {
+    "source": "elevenlabs-c36",
+    "detail": "pain_w_death_v3",
+    "from": "escape-from-claudov pain_w_death_v3-2"
+   }
+  ],
+  "assets/audio/music/menu-theme.ogg": [
+   {
+    "source": "tg-tension",
+    "detail": "menu theme: the author's seamless loop played twice (2 min 34 s), fixed gain to -18 LUFS (no compression), Ogg Vorbis q2, 48 kHz stereo",
+    "from": "escape-from-claudov menu-theme"
+   }
+  ],
+  "assets/audio/music/bed-drone.ogg": [
+   {
+    "source": "tg-dark-ambient-drone",
+    "detail": "raid bed: the author's seamless loop (5 min 7 s), fixed gain to -26 LUFS (no compression), Ogg Vorbis q2, 48 kHz stereo",
+    "from": "escape-from-claudov bed-drone"
+   }
+  ],
+  "assets/audio/music/radio-yantis-a.ogg": [
+   {
+    "source": "efc-yantis-anthem",
+    "detail": "shooting-range radio: take A (3 min), loudness to -18 LUFS, mono 22.05 kHz Ogg Vorbis q1 (the radio band stops at 3.4 kHz)",
+    "from": "escape-from-claudov radio-yantis-a"
+   }
+  ],
+  "assets/audio/music/radio-lailo-a.ogg": [
+   {
+    "source": "efc-yantis-lailo",
+    "detail": "shooting-range radio: lament \"Lai-lo Yantis\" take A (3 min, ElevenLabs Music v2.5, 6 Dec 2026, our own Yantesian lyrics), loudness to -18 LUFS, mono 22.05 kHz Ogg Vorbis q1",
+    "from": "escape-from-claudov radio-lailo-a"
+   }
+  ],
+  "assets/audio/music/sting-extracted.ogg": [
+   {
+    "source": "tg-background-drones-1",
+    "detail": "sting, extracted: first 10 s, 0.6 s fade-in, 5 s fade-out, fixed gain to -20 LUFS, Ogg Vorbis q3",
+    "from": "escape-from-claudov sting-extracted"
+   }
+  ],
+  "assets/audio/music/sting-killed.ogg": [
+   {
+    "source": "cb-horror-stings",
+    "detail": "sting, killed: whole take (7.5 s), 1.5 s fade-out, fixed gain to -20 LUFS, Ogg Vorbis q3",
+    "from": "escape-from-claudov sting-killed"
+   }
+  ],
+  "assets/audio/music/sting-extract-start.ogg": [
+   {
+    "source": "ktf-dark-stinger",
+    "detail": "sting, extraction started: first 12 s (the rest is silence and tail), 3 s fade-out, fixed gain to -20 LUFS, Ogg Vorbis q3",
+    "from": "escape-from-claudov sting-extract-start"
+   }
+  ]
+ },
+ "sources": {
+  "kenney_ui_audio": {
+   "nom": "Kenney « UI Audio » (miroir Godot de Calinou)",
+   "auteur": "Kenney (www.kenney.nl)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/Calinou/kenney-ui-audio",
+   "preuve": "addons/kenney_ui_audio/LICENSE.txt : « UI SFX Set by Kenney Vleugels (Kenney.nl) ... License (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ »"
+  },
+  "kenney": {
+   "nom": "Kenney « RPG Audio », « Foley Sounds », « Impact Sounds »",
+   "auteur": "Kenney (www.kenney.nl)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/series-ai/jam-ready-assets",
+   "preuve": "License.txt de chaque pack : « License: (Creative Commons Zero, CC0) http://creativecommons.org/publicdomain/zero/1.0/ »"
+  },
+  "owlishmedia": {
+   "nom": "« 202 More Sound Effects » (velcro, tissu, pulvérisateur, serrure)",
+   "auteur": "OwlishMedia (opengameart.org)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/1993velezpadilla-source/config-old-3/tree/main/assets/audio/cc0_horror_library/household_foley_owlishmedia",
+   "preuve": "SOURCE.txt du dossier : « Title: 202 More Sound Effects ; Creator: OwlishMedia ; License: CC0 / Public Domain dedication ; Source: https://opengameart.org/content/202-more-sound-effects » ; même pack déclaré CC0-1.0 par novincode/atomcut-library"
+  },
+  "bigsoundbank": {
+   "nom": "BigSoundBank « Whoosh #4, #5, #9 » (s1796, s1797, s1802)",
+   "auteur": "Joseph Sardin (bigsoundbank.com)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/hugohe3/ppt-master/tree/main/skills/ppt-master/templates/sounds/bigsoundbank",
+   "preuve": "templates/sounds/THIRD_PARTY_NOTICES.md : « BigSoundBank identifies the selected files as \"CC0 (public domain): Free and royalty-free\" ... The individual source pages identify Joseph Sardin as the author » ; templates/sounds/sounds_index.json : https://bigsoundbank.com/whoosh-4-s1796.html, license CC0-1.0 (même empreinte SHA-256 que les fichiers téléchargés)"
+  },
+  "jovian": {
+   "nom": "« Radio Sign Off / Squelch » (freesound 524205)",
+   "auteur": "JovianSounds",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/JovianSounds/sounds/524205/",
+   "preuve": "CREDITS.md de papegaaij/conceptgame : « assets/sfx/ui-radio-close-r08-a.ogg | Radio Sign Off / Squelch | JovianSounds | freesound 524205 | CC0 1.0 »"
+  },
+  "ffsl": {
+   "nom": "The Free Firearm Sound Library (pistes « Master Tracks » de maniement)",
+   "auteur": "Ben Jaszczak et al. (Still North Media)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
+   "preuve": "LICENSE du dépôt : texte intégral « CC0 1.0 Universal » ; page OpenGameArt : « The team holds CC0 NO RIGHTS RESERVED for this library. It may be used without royalty or credit »"
+  },
+  "elevenlabs-gunshots": {
+   "nom": "Own-shot gun reports, M4 AK MP5",
+   "auteur": "ElevenLabs for Escape From Claudov",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/gOgAtO1tgojA3S1eBzX4",
+   "preuve": "Owner asked for louder, more intense M4, AK and MP5 shots in the style of the C21 A2/A3 takes on 5 December 2026 (ElevenLabs credits approved the same day). Generation IDs and prompts in docs/audio/c21/gunshots.json"
+  },
+  "elevenlabs-c21": {
+   "nom": "C21 combat sound effects",
+   "auteur": "ElevenLabs for Escape From Claudov",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/gOgAtO1tgojA3S1eBzX4",
+   "preuve": "Owner approved the C21-4 pilot on 4 December 2026 and all C21 audio and retakes on 5 December 2026. Generation IDs and original prompts in docs/audio/c21/manifest.json; batch log in docs/audio/c21/README.md"
+  },
+  "ffsl_tirs": {
+   "nom": "The Free Firearm Sound Library (pistes « Master Tracks » de tir)",
+   "auteur": "Ben Jaszczak et al. (Still North Media)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary",
+   "preuve": "LICENSE du dépôt : texte intégral « CC0 1.0 Universal » ; page OpenGameArt : « The team holds CC0 NO RIGHTS RESERVED for this library, and it may be used without royalty or credit for any application, personal or professional »"
+  },
+  "fs-541164": {
+   "nom": "« Distant Gunshot » (freesound 541164)",
+   "auteur": "Resaural",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/Resaural/sounds/541164/",
+   "preuve": "licence donnée par l'API de Freesound (apiv2/sounds/541164) : creativecommons.org/publicdomain/zero/1.0"
+  },
+  "hypersomnia": {
+   "nom": "Hypersomnia (dossier content/sfx)",
+   "auteur": "TeamHypersomnia",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/TeamHypersomnia/Hypersomnia/tree/master/hypersomnia/content/sfx",
+   "preuve": "hypersomnia/content/README.md : « All Hypersomnia game assets (i.e. *everything* under content/) are CC0 (Public Domain) »"
+  },
+  "nox": {
+   "nom": "NOX SOUND « Footsteps - Essentials »",
+   "auteur": "Nox_Sound",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/helzpont/home4/tree/main/assets/audio/Footsteps_Essentials_NOX_SOUND",
+   "preuve": "Essentials_Series_README.pdf livré avec le pack : « All these sounds are under CC0 license. »"
+  },
+  "efc-ir-synth": {
+   "nom": "Synthetic impulse responses (C21 spaces)",
+   "auteur": "Escape From Claudov (generated by tools/sfx/ir_synth.py)",
+   "licence": "Own work, generated by our code (no third-party material)",
+   "url": "tools/sfx/ir_synth.py",
+   "preuve": "Filtered noise and an image-source box model computed by tools/sfx/ir_synth.py; no recording used"
+  },
+  "elevenlabs-c13": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/vQsk8E9AhsFfD2yPfZrR",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-a": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/fGI5t2npBQAFra6A9MhL",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-b": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/HhJxvLtdtOFnrsh8JATL",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-c": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/0YZiBzGUwyNzZRtfJgyA",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-d": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/sbPWdJYHUm2gm0q52jZM",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "elevenlabs-c13-e": {
+   "nom": "ElevenLabs Sound Effects v2",
+   "auteur": "Generated on Vincent De Nil’s ElevenLabs account for Escape From Claudov",
+   "licence": "ElevenLabs paid-plan terms for generated output",
+   "url": "https://elevenlabs.io/app/flows/IpKj8tJ7tIsjXdpUzyZG",
+   "preuve": "The owner confirmed game usage rights on 20 November 2026 (docs/HANDOFF-CODEX.md, C13)."
+  },
+  "filmmakersmanual": {
+   "nom": "« Bullet - Concrete Hit », « Bullet - Metal Hit », « Bullet - Hit Body » (bibliothèque « Valhalla », freesound 522307 à 522509)",
+   "auteur": "FilmmakersManual",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/FilmmakersManual/",
+   "preuve": "README d'ArmorAlley (scottschiller) : « Bullet - Concrete Hit (2-4) ... by FilmmakersManual (CC0) », « Bullet - Metal Hit (2-4) ... (CC0) » ; fichiers *_license.txt de Mooses2k/SecretHistories ; sound/attributions.txt d'Aurora.3 : « part of \"Valhalla\", licensed under CC0 1.0 Universal »"
+  },
+  "rubberduck_casse": {
+   "nom": "« 75 CC0 breaking / falling / hit sfx »",
+   "auteur": "rubberduck (opengameart.org)",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "preuve": "Page OpenGameArt : « 75 CC0 breaking / falling / hit sfx », licence CC0 ; license.txt du miroir fighter-435/Break-the-Battle-Formation renvoie vers cette page"
+  },
+  "rubberduck_bois_metal": {
+   "nom": "« 100 CC0 metal and wood SFX »",
+   "auteur": "rubberduck (opengameart.org)",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+   "preuve": "SOURCE.txt du miroir 1993velezpadilla-source/config-old-3 (cc0_horror_library) : « License: CC0 / Public Domain dedication » ; SUMMARY.json : « CC0/public-domain raw source pool »"
+  },
+  "c_rogers": {
+   "nom": "« Breaking Glass Sounds » (freesound, pack 12990)",
+   "auteur": "C_Rogers",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/C_Rogers/packs/12990/",
+   "preuve": "_readme_and_license.txt généré par Freesound (miroir yGabrielT/MonoCromo) : « Licenses in this pack: Creative Commons 0 »"
+  },
+  "aust_paul": {
+   "nom": "« ricochet » (freesound 30932)",
+   "auteur": "aust_paul",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/aust_paul/sounds/30932/",
+   "preuve": "assets/audio/CREDITS.md de jaher/shadow-six : « ricochet | aust_paul 30932 | CC0-1.0 »"
+  },
+  "g_lamont": {
+   "nom": "« Whip Cracks » (freesound 118068)",
+   "auteur": "G.Lamont",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/G.Lamont/sounds/118068/",
+   "preuve": "assets/sound/MANIFEST.md d'AnthonE/Gates : « Every file here is CC0 ... checked on each source's own page » ; « flyby_0-3 | G.Lamont, 118068, Whip Cracks.WAV »"
+  },
+  "qubodup_militaire": {
+   "nom": "Pack Freesound « military sounds » (4366) : choc métallique, explosion, fin de rafale, bip et clics radio",
+   "auteur": "qubodup (enregistrements du gouvernement américain)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/frostburn/amortization2/tree/main/sounds",
+   "preuve": "sounds/_readme_and_license.txt : « Media created by the US Government is in the Public Domain » ; « Licenses in this Pack: Creative Commons 0 » ; chaque fichier : « license: Creative Commons 0 »"
+  },
+  "survive_head": {
+   "nom": "« Headshot.wav » (freesound 511194), « Headshot sound » (660769), « Gore Impact » (641046)",
+   "auteur": "Pablobd, MadPanCake, magnuswaker",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/webdevcody/survive-the-night-fps/tree/main/client/audio/samples",
+   "preuve": "client/audio/samples/CREDITS.md : « Every recording in this folder is CC0 1.0 » ; ligne hit_head"
+  },
+  "vinni_r": {
+   "nom": "« Bone Break » (freesound 630590 à 630594)",
+   "auteur": "Vinni_R",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/Vinni_R/",
+   "preuve": "licenses/vinni_r_readme_and_license.txt de Weesoid/All-That-Jazz-Project (généré par Freesound) : « Bone Break ... Creative Commons 0 »"
+  },
+  "rubberduck_eau": {
+   "nom": "« 40 CC0 water / splash / slime SFX »",
+   "auteur": "rubberduck (opengameart.org)",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "preuve": "SOURCE.txt du miroir 1993velezpadilla-source/config-old-3 (cc0_horror_library) : « License: CC0 / Public Domain dedication »"
+  },
+  "mlsulli": {
+   "nom": "« Body Hits_Concrete » (freesound 234853)",
+   "auteur": "mlsulli",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/mlsulli/sounds/234853/",
+   "preuve": "README d'ArmorAlley (scottschiller), section Sounds : « Body Hits_Concrete.wav by mlsulli (CC0) »"
+  },
+  "efc-synth-hitmarker": {
+   "nom": "Hit marker and kill confirm sounds",
+   "auteur": "Escape From Claudov (synthesised in tools/sfx/c21_hitmarker.py)",
+   "licence": "Own work",
+   "url": "https://github.com/VincentDN/escape-from-claudov/blob/beta/tools/sfx/c21_hitmarker.py",
+   "preuve": "Owner asked for a hit marker with a hit sound and a kill sound on 5 December 2026. Generated from code only: filtered noise, sine partials and a pitch sweep; no recordings or samples."
+  },
+  "artisticdude": {
+   "nom": "RPG Sound Pack",
+   "auteur": "artisticdude (opengameart.org)",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/tynatsuhara/swamp.camp/tree/master/static/audio/rpg",
+   "preuve": "Page OpenGameArt https://opengameart.org/content/rpg-sound-pack : « RPG Sound Pack » par artisticdude, licence CC0"
+  },
+  "michorvath": {
+   "nom": "« Heart Beating » (freesound 273150)",
+   "auteur": "michorvath",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/people/michorvath/sounds/273150/",
+   "preuve": "docs/CREDITS-sources.md de briossant/ombres : « heartbeat.ogg | freesound 273150 (« Heart Beating ») | michorvath | CC0 1.0 »"
+  },
+  "elevenlabs-inventory": {
+   "nom": "Inventory handling foley",
+   "auteur": "ElevenLabs for Escape From Claudov",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/wHz0zEPnL3UkSnIUX1Pc",
+   "preuve": "Owner asked for weighty ASMR foley when moving items in the hideout, inventory and stash on 6 December 2026; ElevenLabs credits approved for C21 audio on 5 December 2026. Generation IDs and prompts in docs/audio/inventory-foley.json"
+  },
+  "elevenlabs-c16": {
+   "nom": "C16 enemy radio barks",
+   "auteur": "ElevenLabs for Escape From Claudov",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/NHO6gNtb2WRoVt5GmgGy",
+   "preuve": "Owner approved the five-line sample sheet on 5 December 2026. Generation IDs, voices and prompts in docs/audio/c16/manifest.json; batch log in docs/barks.md. x4 batch and lost-contact radio (6 December 2026, owner request): flow https://elevenlabs.io/app/flows/S8csMcfnwTmTqVVlTmBK"
+  },
+  "elevenlabs-c36": {
+   "nom": "C36 soldier pain voices, plate hits and reaction lines",
+   "auteur": "ElevenLabs for Escape From Claudov",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/PwXX5GpsRlXB4Is34v12",
+   "preuve": "Generated 7 December 2026 (owner request, card BD-25), flow https://elevenlabs.io/app/flows/PwXX5GpsRlXB4Is34v12"
+  },
+  "tg-tension": {
+   "nom": "Tension",
+   "auteur": "Tsorthan Grove",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/tension-0",
+   "preuve": "OpenGameArt page, License(s): CC0; Copyright/Attribution Notice: \"CC0 / Public Domain. No Rights Reserved. Free to use, no attribution required.\"",
+   "attribution": "Tension by Tsorthan Grove (opengameart.org/content/tension-0), CC0",
+   "fetched": "2026-11-15"
+  },
+  "tg-dark-ambient-drone": {
+   "nom": "Dark Ambient Drone",
+   "auteur": "Tsorthan Grove",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/dark-ambient-drone",
+   "preuve": "OpenGameArt page, License(s): CC0; Copyright/Attribution Notice: \"CC0 / Public Domain. No Rights Reserved. Free to use, no attribution required.\"",
+   "attribution": "Dark Ambient Drone by Tsorthan Grove (opengameart.org/content/dark-ambient-drone), CC0",
+   "fetched": "2026-11-15"
+  },
+  "efc-yantis-anthem": {
+   "nom": "Yantis Vardo (Yantis anthem)",
+   "auteur": "Escape From Claudov (lyrics ours, music generated with ElevenLabs Music v2.5)",
+   "licence": "our own content",
+   "url": "",
+   "preuve": "Original song made for the project on 5 Dec 2026: our own Yantesian lyrics, generated in the owner's ElevenLabs account (flow POYiuHBAm1reEcHVpBrp). No existing song named or imitated in the prompt.",
+   "attribution": "",
+   "fetched": "2026-12-05"
+  },
+  "efc-yantis-lailo": {
+   "nom": "Lai-lo Yantis (Yantis lament)",
+   "auteur": "Escape From Claudov (lyrics ours, music generated with ElevenLabs Music v2.5)",
+   "licence": "our own content",
+   "url": "",
+   "preuve": "Original song made for the project on 6 Dec 2026: our own Yantesian lyrics, generated in the owner's ElevenLabs account (flow POYiuHBAm1reEcHVpBrp, node er4ne8ogGOpBBkRfVKBZ), text prompt only. No existing song or artist named in the prompt and no reference audio."
+  },
+  "tg-background-drones-1": {
+   "nom": "Background Drones Vol 1 (Light Through a Pale Window)",
+   "auteur": "Tsorthan Grove",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/background-drones-vol-1",
+   "preuve": "OpenGameArt page, License(s): CC0; Copyright/Attribution Notice: \"CC0 / Public Domain. No Rights Reserved. Free to use, no attribution required.\"",
+   "attribution": "Light Through a Pale Window, from Background Drones Vol 1 by Tsorthan Grove (opengameart.org/content/background-drones-vol-1), CC0",
+   "fetched": "2026-11-15"
+  },
+  "cb-horror-stings": {
+   "nom": "String and piano horror stings",
+   "auteur": "congusbongus",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/string-and-piano-horror-stings",
+   "preuve": "OpenGameArt page, Author: congusbongus, License(s): CC0 (\"Two stings for horror games ... Made for an unfinished jam game\")",
+   "attribution": "String and piano horror stings by congusbongus (opengameart.org/content/string-and-piano-horror-stings), CC0",
+   "fetched": "2026-11-15"
+  },
+  "ktf-dark-stinger": {
+   "nom": "Dark Stinger 1",
+   "auteur": "Kresiek The Furry",
+   "licence": "CC0 1.0",
+   "url": "https://opengameart.org/content/dark-stinger-1",
+   "preuve": "OpenGameArt page, Author: Kresiek The Furry, License(s): CC0 (no further notice on the page)",
+   "attribution": "Dark Stinger 1 by Kresiek The Furry (opengameart.org/content/dark-stinger-1), CC0",
+   "fetched": "2026-11-15"
+  }
+ }
+}
