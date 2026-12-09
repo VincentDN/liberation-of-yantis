@@ -62,6 +62,17 @@ function efcLoyaIdlePose(M, key, t) {
    kit: carried gear on the chest (efcOperatorGear). */
 const EFC_LOYA_OP_CAM = [{ y: 1.3, height: 1.12, pitch: 0.03 }, { y: 0.97, height: 2.12, pitch: 0.07 }];
 const _efcLoyaCamAim = new V3();
+let _efcLoyaLights = null;
+/* Operator preview lighting: raised front-quarter key, soft fill on the shadow side, and back rim for separation (soldier faces -z) */
+function efcLoyaOpLights() {
+  if (_efcLoyaLights) return _efcLoyaLights;
+  const g = new THREE.Group();
+  const key = new THREE.DirectionalLight(0xfff1dc, 3.2); key.position.set(-1.3, 2.3, -1.8);
+  const fill = new THREE.DirectionalLight(0xb8cce8, 1.15); fill.position.set(1.8, 1.1, -1.2);
+  const rim = new THREE.DirectionalLight(0xdce8f5, 1.4); rim.position.set(0.9, 2.2, 1.9);
+  g.add(key, fill, rim, new THREE.HemisphereLight(0xe4ecff, 0x3b3428, 0.85));
+  return (_efcLoyaLights = g);
+}
 function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   const S = vwScene(), M = skinPvModel(skin), m = skinPvMat(skin), live = VW.model && VW.model.visible ? VW.model : null;
   skinPvPlace(M, key);
@@ -72,12 +83,15 @@ function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   if (kit) M.bones[SB.CHE].add(kit);
   skinSkel(M);
   if (live) live.visible = false;
-  S.scene.add(M.root);
+  const baseLights = S.scene.children.filter((c) => c.isLight && c.visible), opLights = efcLoyaOpLights();
+  for (const l of baseLights) l.visible = false;
+  S.scene.add(opLights, M.root);
   S.cam.aspect = dw / dh; S.cam.updateProjectionMatrix();
   const [A, B] = EFC_LOYA_OP_CAM, z = clamp(zoom, 0, 1), height = lerp(A.height, B.height, z);
   const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / (dw / dh));
   vwCamPlace(S.cam, a + Math.PI / 2, lerp(A.pitch, B.pitch, z), d, _efcLoyaCamAim.set(0, lerp(A.y, B.y, z), 0));
   try { vwDraw(ctx, dw, dh, dw, dh); } finally {
-    S.scene.remove(M.root); kit?.removeFromParent(); M.gun.visible = gunVisible; M.key = null; if (live) live.visible = true;
+    S.scene.remove(opLights, M.root); for (const l of baseLights) l.visible = true;
+    kit?.removeFromParent(); M.gun.visible = gunVisible; M.key = null; if (live) live.visible = true;
   }
 }
