@@ -57,10 +57,12 @@ function efcLoyaIdlePose(M, key, t) {
   }
 }
 
-/* Draws outfit skin waist-up (camera at the chest, a little from the rebel's right), holding gun key, in its idle at t seconds.
-   The engine's skinDraw with a closer camera (skinDraw frames the whole body). kit: carried gear on the chest (efcOperatorGear). */
-const EFC_LOYA_OP_CAM = { aim: new V3(0, 1.3, 0), height: 1.12, pitch: 0.03 };
-function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t) {
+/* Draws outfit skin (camera a little from the rebel's right), holding gun key, in its idle at t seconds. zoom 0: waist-up, camera at
+   the chest; 1: the whole rebel, head to boots (Vincent 9 Dec: mouse-wheel zoom). The engine's skinDraw with its own camera framing.
+   kit: carried gear on the chest (efcOperatorGear). */
+const EFC_LOYA_OP_CAM = [{ y: 1.3, height: 1.12, pitch: 0.03 }, { y: 0.97, height: 2.12, pitch: 0.07 }];
+const _efcLoyaCamAim = new V3();
+function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   const S = vwScene(), M = skinPvModel(skin), m = skinPvMat(skin), live = VW.model && VW.model.visible ? VW.model : null;
   skinPvPlace(M, key);
   const gunVisible = M.gun.visible;
@@ -72,8 +74,9 @@ function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t) {
   if (live) live.visible = false;
   S.scene.add(M.root);
   S.cam.aspect = dw / dh; S.cam.updateProjectionMatrix();
-  const C = EFC_LOYA_OP_CAM, d = (C.height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / (dw / dh));
-  vwCamPlace(S.cam, a + Math.PI / 2, C.pitch, d, C.aim);
+  const [A, B] = EFC_LOYA_OP_CAM, z = clamp(zoom, 0, 1), height = lerp(A.height, B.height, z);
+  const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / (dw / dh));
+  vwCamPlace(S.cam, a + Math.PI / 2, lerp(A.pitch, B.pitch, z), d, _efcLoyaCamAim.set(0, lerp(A.y, B.y, z), 0));
   try { vwDraw(ctx, dw, dh, dw, dh); } finally {
     S.scene.remove(M.root); kit?.removeFromParent(); M.gun.visible = gunVisible; M.key = null; if (live) live.visible = true;
   }

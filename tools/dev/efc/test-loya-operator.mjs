@@ -66,6 +66,23 @@ try {
   // Ready up: loya:ready with the op and the look (the raid lane's loya:start takes it from there)
   const ready = await page.evaluate(() => new Promise((r) => { efcProvide('loya:start', (p) => r({ op: p.op.id, skin: p.skin, hat: p.look.hat })); document.querySelector('#efcLoActs [data-lo="ready"]').click(); }));
   assert.deepEqual(ready, { op: 'op-1', skin: 'loya~0112', hat: 'boonie' });
+  // camera: the wheel zooms out to the whole rebel, eased (not there at once), arrows turn eased too
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const cam = () => page.evaluate(() => [EFC_LOYA_OP.zoom, EFC_LOYA_OP.zoomT, EFC_LOYA_OP.angle, EFC_LOYA_OP.angleT]);
+  const box = await page.locator('#scr-loyaop canvas').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 300);
+  let c = await cam();
+  assert.equal(c[1], 1, 'zoom target: whole rebel');
+  assert.ok(c[0] < 1, 'zoom eases in');
+  await page.waitForFunction(() => EFC_LOYA_OP.zoom === 1, null, { timeout: 15000 });
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/loya-operator-zoomed-out.png` });
+  await page.locator('#scr-loyaop canvas').focus();
+  await page.keyboard.press('ArrowLeft');
+  c = await cam();
+  assert.ok(c[3] > c[2], 'turn eases');
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+  assert.equal((await cam())[1], 0);
   // a quick raid (title Operator entry, Quick raid's Go): Quick raid title, Back to the main menu
   await page.evaluate(() => efcEmit('loya:op', { id: 'quick-1', op: 'raid', map: 'claudov', quick: true, rebel: { id: 'r1', name: 'Rebel', level: 1 } }));
   assert.equal(await page.locator('#efcLoCard h2').textContent(), 'Quick raid');

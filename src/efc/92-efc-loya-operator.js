@@ -5,7 +5,7 @@
    loya-rebel-look. Claudov's main-menu look: grey capital lines, white with the green dot on hover or focus, no eyebrow text, no
    coloured edge stripes. Opens on the bridge's loya:op event (90-efc-loya-bridge.js, core); Ready up calls the loya:start service
    (raid lane) and emits loya:ready, or falls back to Claudov's raid launch. */
-const EFC_LOYA_OP = { op: null, rebel: null, look: null, skin: '', mode: 'menu', angle: 0.35, t0: 0, frame: 0, drawn: '', canvas: null };
+const EFC_LOYA_OP = { op: null, rebel: null, look: null, skin: '', mode: 'menu', angle: 0.35, angleT: 0.35, zoom: 0, zoomT: 0, eased: 0, t0: 0, frame: 0, drawn: '', canvas: null };
 const EFC_LOYA_MAPS = { claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun' };
 const efcLoyaWords = (s) => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -73,15 +73,26 @@ function efcLoyaOpDraw() {
     const w = Math.min(1100, Math.round(box.width * k)), h = Math.min(1300, Math.round(box.height * k));
     if (w > 1 && h > 1 && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; S.drawn = ''; }
     const G = S.gearView || (S.gearView = {}); G.inv = efcCall('stash:get')?.loadout; const kit = efcOperatorGear(G);
-    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, cv.width, cv.height]);
-    if (S.drawn === stamp && (still || now - S.drawTime < 40)) { if (!still) efcLoyaOpDraw(); return; }
+    // turning and zoom ease towards their targets (a short cinematic lag; instant under reduced motion)
+    const dt = Math.min(0.1, Math.max(0, (now - (S.eased || now)) / 1000)), ke = still ? 1 : 1 - Math.exp(-dt / EFC_LOYA_OP_EASE);
+    S.eased = now;
+    S.angle += (S.angleT - S.angle) * ke; S.zoom += (S.zoomT - S.zoom) * ke;
+    if (Math.abs(S.angleT - S.angle) < 1e-3) S.angle = S.angleT;
+    if (Math.abs(S.zoomT - S.zoom) < 1e-3) S.zoom = S.zoomT;
+    const moving = S.angle !== S.angleT || S.zoom !== S.zoomT;
+    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height]);
+    if (S.drawn === stamp && (still || now - S.drawTime < 40)) { if (!still || moving) efcLoyaOpDraw(); return; }
     try {
-      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000);
+      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom);
       S.drawn = stamp; S.drawTime = now;
     } catch (e) { gpuLog('loya operator: ' + e.message); return; }
-    if (!still) efcLoyaOpDraw();
+    if (!still || moving) efcLoyaOpDraw();
   });
 }
+/* Camera input: drag or arrow keys turn, the wheel or + and - zoom (0 waist-up, 1 whole rebel) */
+const EFC_LOYA_OP_EASE = 0.22; // seconds: time constant of the eased turn and zoom
+function efcLoyaOpTurn(by) { EFC_LOYA_OP.angleT += by; efcLoyaOpDraw(); }
+function efcLoyaOpZoom(by) { const S = EFC_LOYA_OP; S.zoomT = clamp(S.zoomT + by, 0, 1); efcLoyaOpDraw(); }
 
 /* ---------- Actions ---------- */
 function efcLoyaOpStep(slot, dir) {
@@ -122,19 +133,22 @@ function efcLoyaOpMount() {
   sec.className = 'scr'; sec.id = 'scr-loyaop'; sec.setAttribute('aria-label', 'Operator');
   sec.innerHTML = `<div class="efc-lo">
     <div class="efc-lo-left"><div id="efcLoCard" class="efc-lo-card"></div><div id="efcLoActs" class="efc-lo-acts"></div></div>
-    <div class="efc-lo-model"><canvas tabindex="0" aria-label="The rebel. Turn them with the arrow keys or by dragging"></canvas></div>
+    <div class="efc-lo-model"><canvas tabindex="0" aria-label="The rebel. Turn them by dragging or with the left and right arrows; zoom with the mouse wheel or the up and down arrows"></canvas></div>
     <div class="efc-lo-right"><h3>Loadout</h3><div id="efcLoKit" class="efc-list" role="list" aria-label="Loadout and backpack"></div></div>
   </div>`;
   $('scr-hideout').after(sec);
   const cv = EFC_LOYA_OP.canvas = sec.querySelector('canvas');
   let drag = null;
-  cv.addEventListener('pointerdown', (e) => { if (e.button === 0) { drag = { x: e.clientX, a: EFC_LOYA_OP.angle }; cv.setPointerCapture(e.pointerId); } });
-  cv.addEventListener('pointermove', (e) => { if (drag) { EFC_LOYA_OP.angle = drag.a - (e.clientX - drag.x) * 0.008; efcLoyaOpDraw(); } });
+  cv.addEventListener('pointerdown', (e) => { if (e.button === 0) { drag = { x: e.clientX, a: EFC_LOYA_OP.angleT }; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', (e) => { if (drag) { EFC_LOYA_OP.angleT = drag.a - (e.clientX - drag.x) * 0.008; efcLoyaOpDraw(); } });
   cv.addEventListener('lostpointercapture', () => { drag = null; });
   cv.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault(); e.stopPropagation(); EFC_LOYA_OP.angle += e.key === 'ArrowLeft' ? 0.13 : -0.13; efcLoyaOpDraw();
+    const turn = { ArrowLeft: 0.3, ArrowRight: -0.3 }[e.key], zoom = { '+': -0.25, '=': -0.25, '-': 0.25, ArrowUp: -0.25, ArrowDown: 0.25 }[e.key];
+    if (turn === undefined && zoom === undefined) return;
+    e.preventDefault(); e.stopPropagation();
+    if (turn !== undefined) efcLoyaOpTurn(turn); else efcLoyaOpZoom(zoom);
   });
+  sec.querySelector('.efc-lo-model').addEventListener('wheel', (e) => { e.preventDefault(); efcLoyaOpZoom(clamp(e.deltaY / 400, -0.35, 0.35)); }, { passive: false });
   sec.addEventListener('click', efcLoyaOpClick);
   sec.addEventListener('keydown', efcLoyaOpKey, true);
 }
