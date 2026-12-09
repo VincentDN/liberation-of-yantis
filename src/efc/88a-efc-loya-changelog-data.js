@@ -4,6 +4,13 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-09",
   "items": [
    {
+    "sha": "dac84aa",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Menu song carries into the campaign in a real browser; every rebel has slow-mo rank 1",
+    "detail": "Vincent (9 Dec) saw no intro music on the campaign map and no slow-mo on the live build 3c22d37ae812, which is the current beta (deploy verified). Music: Chrome blocks sound on island.html until the player touches it, so the carried song was silent; it now starts at the point it would have reached on the first click or key, and opens from the radio band to full sound once the map is up and plays on instead of…"
+   },
+   {
     "sha": "536a502",
     "kind": "New",
     "area": "Operator",
