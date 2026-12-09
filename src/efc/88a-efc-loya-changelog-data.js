@@ -4,6 +4,13 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-09",
   "items": [
    {
+    "sha": "536a502",
+    "kind": "New",
+    "area": "Operator",
+    "title": "Eased mouse-wheel zoom to the whole rebel, eased turning",
+    "detail": "Vincent 9 Dec: wheel (or up/down arrows, +/-) zooms from waist-up to head-to-boots; zoom and turn (drag, left/right) ease to their targets with a 0.22 s time constant; instant under reduced motion. Loadout rows use compact thumbnails up to 1440 px wide. eased then settles at full body), screenshot checked."
+   },
+   {
     "sha": "7d323da",
     "kind": "New",
     "area": "Game",
