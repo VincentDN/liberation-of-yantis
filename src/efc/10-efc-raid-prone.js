@@ -28,9 +28,26 @@ function efcProneEnd(stand) {
   return true;
 }
 
+/* Dev-only diagnostic for bug F7 (invisible wall at starting container): logs once when movement is held > 1.5 s with < 0.1 m displacement */
+const EFC_F7 = { t: 0, x: 0, z: 0, armed: false, logged: false };
+function efcF7DevOn() {
+  return (typeof EFC_DEV !== 'undefined' && !!(EFC_DEV.f7 || EFC_DEV.on || EFC_DEV.health || EFC_DEV.timer || EFC_DEV.aggro))
+    || (typeof location !== 'undefined' && /[?&]dev=1\b/.test(location.search));
+}
+function efcF7StuckTick(e, I, dt) {
+  if (EFC_F7.logged || !efcRaidMode() || !e.alive || e.out || !efcF7DevOn()) { EFC_F7.armed = false; EFC_F7.t = 0; return; }
+  if (Math.abs(I.mx) <= 0.05 && Math.abs(I.mz) <= 0.05) { EFC_F7.armed = false; EFC_F7.t = 0; return; }
+  if (!EFC_F7.armed || Math.hypot(e.pos.x - EFC_F7.x, e.pos.z - EFC_F7.z) >= 0.1) { EFC_F7.armed = true; EFC_F7.x = e.pos.x; EFC_F7.z = e.pos.z; EFC_F7.t = 0; return; }
+  if ((EFC_F7.t += dt || 0) <= 1.5) return;
+  EFC_F7.logged = true;
+  const ins = efcCall('raid:inserts'), u = ins && ins.used && ins.used[0];
+  console.log('[F7]', JSON.stringify({ pos: [+e.pos.x.toFixed(2), +e.pos.y.toFixed(2), +e.pos.z.toFixed(2)], yaw: +PL.yaw.toFixed(3), map: typeof MAPL !== 'undefined' ? MAPL.id : '', insert: u ? u.i : -1 }));
+}
+
 /* updatePlayer seam, after the controller input is built: crawl, no jump or sprint, no shot while the body moves */
 function efcProneInput(e, I, dt) {
   if (e !== PL.ent) return;
+  efcF7StuckTick(e, I, dt);
   if (e.efcProne && (!e.alive || e.efcDowned || !efcRaidMode())) { e.efcProne = null; return; }
   if (!e.efcProne) {
     const C = KEYS.KeyC && !e.efcDowned ? (EFC_PRONE.cHeld = (EFC_PRONE.cHeld || 0) + (dt || 0)) : (EFC_PRONE.cHeld = 0);
@@ -63,7 +80,7 @@ function efcProneCam(dt) {
   camera.position.y -= Math.max(0, PL.eyeH - EFC_PRONE.eye) * EFC_PRONE.cam;
 }
 efcProvide('prone:state', () => ({ on: efcProneOn(PL.ent), k: efcProneK(), cam: EFC_PRONE.cam || 0 }));
-efcOn('raid:begin', () => { if (typeof PL !== 'undefined') { PL.ent.efcProne = null; PL.ent.efcProneUp = -9; } EFC_PRONE.cam = 0; EFC_PRONE.cHeld = 0; });
+efcOn('raid:begin', () => { if (typeof PL !== 'undefined') { PL.ent.efcProne = null; PL.ent.efcProneUp = -9; } EFC_PRONE.cam = 0; EFC_PRONE.cHeld = 0; EFC_F7.t = 0; EFC_F7.armed = false; EFC_F7.logged = false; });
 efcOn('died', (v) => { if (typeof PL !== 'undefined' && v === PL.ent) v.efcProne = null; });
 
 /* ---------- The prone body (every soldier: the player seen by others, and prone Wardens, S1). After poseSoldier and the downed pose
