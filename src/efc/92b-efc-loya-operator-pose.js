@@ -62,6 +62,15 @@ function efcLoyaIdlePose(M, key, t) {
    kit: carried gear on the chest (efcOperatorGear). */
 const EFC_LOYA_OP_CAM = [{ y: 1.3, height: 1.12, pitch: 0.03 }, { y: 0.97, height: 2.12, pitch: 0.07 }];
 const _efcLoyaCamAim = new V3();
+let _efcLoyaLights = null;
+function efcLoyaOpLights() {
+  if (_efcLoyaLights) return _efcLoyaLights;
+  const key = new THREE.DirectionalLight(0xfff4e4, 3.2); key.position.set(-1.3, 2.1, -2.0);
+  const fill = new THREE.DirectionalLight(0xc8d8f0, 1.35); fill.position.set(1.9, 1.2, -1.4);
+  const rim = new THREE.DirectionalLight(0xfff0d8, 1.45); rim.position.set(0.8, 2.3, 2.0);
+  const hemi = new THREE.HemisphereLight(0xedf2fa, 0x3b3326, 0.9);
+  return (_efcLoyaLights = [key, fill, rim, hemi]);
+}
 function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   const S = vwScene(), M = skinPvModel(skin), m = skinPvMat(skin), live = VW.model && VW.model.visible ? VW.model : null;
   skinPvPlace(M, key);
@@ -72,12 +81,17 @@ function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   if (kit) M.bones[SB.CHE].add(kit);
   skinSkel(M);
   if (live) live.visible = false;
+  const baseLights = S.scene.children.filter((o) => o.isLight), opLights = efcLoyaOpLights();
+  for (const l of baseLights) l.visible = false;
+  for (const l of opLights) S.scene.add(l);
   S.scene.add(M.root);
   S.cam.aspect = dw / dh; S.cam.updateProjectionMatrix();
   const [A, B] = EFC_LOYA_OP_CAM, z = clamp(zoom, 0, 1), height = lerp(A.height, B.height, z);
   const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / (dw / dh));
   vwCamPlace(S.cam, a + Math.PI / 2, lerp(A.pitch, B.pitch, z), d, _efcLoyaCamAim.set(0, lerp(A.y, B.y, z), 0));
   try { vwDraw(ctx, dw, dh, dw, dh); } finally {
+    for (const l of opLights) S.scene.remove(l);
+    for (const l of baseLights) l.visible = true;
     S.scene.remove(M.root); kit?.removeFromParent(); M.gun.visible = gunVisible; M.key = null; if (live) live.visible = true;
   }
 }
