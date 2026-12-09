@@ -15,7 +15,7 @@ EFC.cfg.mkBolt = 2.4;       // s between shots (1.7 until 7 Dec 2026)
 EFC.cfg.mkLose = 2.5;       // s out of sight before he gives up an aim
 EFC.cfg.mkShots = 2;        // shots before he relocates
 EFC.cfg.mkHit = [0, 0.45, 0.65]; // (7 Dec 2026, was 0.35, 0.7, 0.85: the first shot is always a warning) chance that his 1st, 2nd, 3rd+ shot of an engagement is on target (a miss passes close: near-miss cue)
-EFC.cfg.mkSkin = 'tempest'; // the cloaked outfit (06gc-tenues-defi.js)
+EFC.cfg.mkSkin = 'marksman'; // hooded storm cloak + red-lens quad GPNVG-18 (82c-efc-marksman-look.js)
 EFC.cfg.mkWeapon = 'l96';
 
 EFC_BARKS.marksman = { lead: 0.6, cooldown: 0, priority: 4, range: 160, captions: ['Target in my sights.', 'I have you.', 'Hold still.', 'Got one in the open.'] };

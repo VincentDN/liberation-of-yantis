@@ -32,7 +32,12 @@ try {
   });
   assert.equal(setup.count, 1, 'one Marksman on Claudov');
   assert.equal(setup.budget, setup.expected, 'he comes out of the Warden number');
-  assert.equal(setup.skin, 'tempest'); assert.equal(setup.weapon, 'l96');
+  assert.equal(setup.skin, 'marksman'); assert.equal(setup.weapon, 'l96');
+  const lookCheck = await page.evaluate(() => {
+    const hi = soldierGeometry('marksman', 'hi'), lo = soldierGeometry('marksman', 'lo');
+    return { hi: hi.attributes.position.count, lo: lo.attributes.position.count, bulk: !!hi.userData.efcBulk, neon: SKINS.marksman.neon, valid: skinId('marksman') === 'marksman' };
+  });
+  assert.ok(lookCheck.hi > 5000 && lookCheck.lo > 500 && lookCheck.lo < lookCheck.hi && lookCheck.bulk && lookCheck.neon >= 1.2 && lookCheck.valid, 'marksman GPNVG outfit builds cleanly ' + JSON.stringify(lookCheck));
   assert.ok(setup.roofH >= 3.5, 'starts on a roof ' + setup.roofH);
   assert.ok(!setup.inPost, 'not a post member');
   assert.ok(setup.spot, 'found a spot in his view');
@@ -97,7 +102,7 @@ try {
   try {
     await startSolo(page);
     const r = await page.evaluate(() => { const m = entities.find((e) => e.efcMarksman && !e.off); return m ? { h: m.pos.y - gy0(m.pos.x, m.pos.z), skin: m.skin } : null; });
-    assert.ok(r && r.h >= 3.5 && r.skin === 'tempest', 'Marksman on a Khamsin roof ' + JSON.stringify(r));
+    assert.ok(r && r.h >= 3.5 && r.skin === 'marksman', 'Marksman on a Khamsin roof ' + JSON.stringify(r));
     assert.deepEqual(errors, []);
     console.log('Marksman on Khamsin passed', r);
   } finally { await browser.close(); }
