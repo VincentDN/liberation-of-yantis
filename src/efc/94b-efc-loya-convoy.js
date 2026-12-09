@@ -167,5 +167,5 @@ MAP_DEFS.convoy = efcLmDef({
   ],
   efc: EFC_CV_RAID,
 });
-MAPS.push({ id: 'convoy', name: 'Lykos pass', tag: 'Convoy ambush', ok: true, desc: 'An Occupier column halted on the valley road. The charges are already under the lead APC.' });
+MAPS.push({ id: 'convoy', name: 'Lykos pass', tag: 'Convoy ambush', ok: true, campaignOnly: true, desc: 'An Occupier column halted on the valley road. The charges are already under the lead APC.' });
 CLOTH_BREEZE.convoy = [0.9, 0.3, 3.2];
