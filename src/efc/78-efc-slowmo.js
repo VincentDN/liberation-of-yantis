@@ -12,11 +12,13 @@ const EFC_SLOWMO = {
 };
 
 /* LoYa perk (owner fix F2, 8 Dec 2026): slow-mo moved from Caps Lock to T and became a ranked rebel perk. Each press gives one burst of
-   `dur` seconds at `factor` speed, then `cool` seconds before the next. Rank 0 = no slow-mo (the developer toggle still works). */
+   `dur` seconds at `factor` speed, then `cool` seconds before the next. Every rebel starts at rank 1 for the demo (core, 9 Dec: Vincent
+   saw no slow-mo with a fresh rebel); the perk raises it to 2 and 3. Set EFC_SLOWMO_BASE = 0 to make rank 1 a bought perk again. */
+const EFC_SLOWMO_BASE = 1;
 const EFC_SLOWMO_RANKS = [null, { factor: 0.8, dur: 2, cool: 35 }, { factor: 0.65, dur: 3, cool: 28 }, { factor: 0.5, dur: 4, cool: 22 }];
 function efcSlowmoRank() {
   const r = efcHas('loya:perkRank') ? Number(efcCall('loya:perkRank', 'slowmo')) : 0;
-  return Number.isFinite(r) ? Math.max(0, Math.min(3, Math.floor(r))) : 0;
+  return Math.max(EFC_SLOWMO_BASE, Number.isFinite(r) ? Math.min(3, Math.floor(r)) : 0);
 }
 function efcSlowmoPerkTick(dt) {
   const S = EFC_SLOWMO, P = S.perk, R = EFC_SLOWMO_RANKS[P.rank];

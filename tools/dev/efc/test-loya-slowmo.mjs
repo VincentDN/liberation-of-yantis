@@ -1,4 +1,4 @@
-// LoYa fix F2: slow-mo on T is a ranked rebel perk (rank 1 0.8x 2 s / 35 s, rank 2 0.65x 3 s / 28 s, rank 3 0.5x 4 s / 22 s, rank 0 none).
+// LoYa fix F2: slow-mo on T is a ranked rebel perk (rank 1 0.8x 2 s / 35 s, rank 2 0.65x 3 s / 28 s, rank 3 0.5x 4 s / 22 s, no perk = rank 1, the demo base EFC_SLOWMO_BASE).
 import { openGame } from './harness.mjs';
 
 const fails = [];
@@ -25,9 +25,9 @@ for (const rank of [0, 1, 2, 3]) {
     return { rank: perk.rank, slow, after, coolLeft, blocked, again };
   }, rank);
   console.log(JSON.stringify(r));
-  if (r.rank !== rank) fails.push(`rank ${rank}: perk rank read as ${r.rank}`);
-  if (rank === 0) { if (Math.abs(r.slow - 1) > 1e-6) fails.push('rank 0 must not slow the world'); continue; }
-  const [f, d, c] = ranks[rank];
+  const want = Math.max(1, rank); // a rebel without the perk still has rank 1 (core, 9 Dec)
+  if (r.rank !== want) fails.push(`rank ${rank}: perk rank read as ${r.rank}, want ${want}`);
+  const [f, d, c] = ranks[want];
   if (Math.abs(r.slow - f) > 0.02) fails.push(`rank ${rank}: speed ${r.slow}, want ${f}`);
   if (Math.abs(r.after - 1) > 1e-3) fails.push(`rank ${rank}: burst did not end after ${d} s`);
   if (Math.abs(r.coolLeft - (c - (6.5 - d) + 0)) > 1.2) fails.push(`rank ${rank}: cooldown left ${r.coolLeft}, want about ${c - (6.5 - d)}`);
