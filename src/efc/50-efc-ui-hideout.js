@@ -1,7 +1,22 @@
 /* Escape From Claudov UI: the Hideout screen. Left, the stash grouped by kind; right, the loadout (four slots, the bag, carried weight
    against the limit, total value). Every move goes through the ITEMS services (stash:toLoadout, stash:toStash, inv:equip) and the screen
    is drawn again from stash:get after each one. */
-const EFC_HO = { note: '' };
+const EFC_HO = { note: '', filter: null };
+
+function efcHoFilterMatch(id) {
+  return !EFC_HO.filter || typeof efcSlotAccepts !== 'function' || efcSlotAccepts(EFC_HO.filter, id);
+}
+function efcHoFilterBar() {
+  if (!EFC_HO.filter) return '';
+  const entry = EFC_UI_SLOTS.find(([s]) => s === EFC_HO.filter);
+  const label = entry ? entry[1] : EFC_HO.filter;
+  return `<div class="efc-row efc-ho-filter" role="status"><span>Filtered: ${esc(label)}</span><button class="efc-act" type="button" data-act="clear-filter">Show all</button></div>`;
+}
+efcProvide('hideout:filter', (slot) => {
+  EFC_HO.filter = slot && EFC_UI_SLOTS.some(([s]) => s === slot) ? slot : null;
+  if (typeof UI !== 'undefined' && UI.screen === 'hideout') efcHoRender();
+  return EFC_HO.filter;
+});
 
 function efcHoRender() {
   const root = $('scr-hideout'); if (!root) return;
@@ -11,8 +26,8 @@ function efcHoRender() {
     $('efcHoLoad').innerHTML = efcThumbInvHtml(null); $('efcHoTot').innerHTML = efcUiTotHtml(null);
   } else {
     // stash: grouped by kind, each row keeps its index in the stash list
-    const items = (st.items || []).map((it, i) => ({ it, i, d: efcUiDef(it.id) }));
-    let h = '';
+    const items = (st.items || []).map((it, i) => ({ it, i, d: efcUiDef(it.id) })).filter((x) => efcHoFilterMatch(x.it.id));
+    let h = efcHoFilterBar();
     for (const [kind, label] of EFC_UI_KINDS) {
       const g = items.filter((x) => (EFC_UI_KINDS.some((k) => k[0] === x.d.kind) ? x.d.kind : 'loot') === kind);
       if (!g.length) continue;
@@ -22,7 +37,8 @@ function efcHoRender() {
         title: it.n > 1 ? 'Move to the loadout (Ctrl+click moves half)' : 'Move to the loadout',
       })).join('');
     }
-    $('efcHoStash').innerHTML = h || '<p class="efc-none">The stash is empty.</p>';
+    const emptyMsg = EFC_HO.filter ? '<p class="efc-none">No matching items in the stash.</p>' : '<p class="efc-none">The stash is empty.</p>';
+    $('efcHoStash').innerHTML = items.length ? h : (efcHoFilterBar() + emptyMsg);
     const lo = st.loadout;
     $('efcHoLoad').innerHTML = efcThumbInvHtml(lo, {
       slotActs: (slot, it) => efcHoModActs(it),
@@ -34,6 +50,13 @@ function efcHoRender() {
   const definition = equipped && (efcCall('weaponmods:definition', equipped) || WEAPONS[efcUiDef(equipped.id).weapon?.wkey]);
   efcOperatorPanel('efcOpHideout', definition, st?.loadout);
   efcOperatorStash();
+  if (EFC_HO.filter) {
+    const opStash = $('efcOpStash');
+    if (opStash) {
+      opStash.insertAdjacentHTML('afterbegin', efcHoFilterBar());
+      for (const el of opStash.querySelectorAll('.efc-op-item')) el.hidden = !efcHoFilterMatch(el.dataset.efcId);
+    }
+  }
   efcOperatorEquipment('efcOpHideoutGrids', st?.loadout);
   $('efcHoNote').textContent = EFC_HO.note;
   const first = root.querySelector('#efcHoStash .efc-it') || root.querySelector('#efcHoLoad .efc-it:not(.empty)');
@@ -52,7 +75,10 @@ function efcHoMove(fn) {
 function efcHoClick(e) {
   const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset;
-  if (ds.act === 'bench') {
+  if (ds.act === 'clear-filter') {
+    EFC_HO.filter = null;
+    efcHoRender();
+  } else if (ds.act === 'bench') {
     efcCall('weaponmods:open', ds.stash !== undefined ? +ds.stash : ds.slot);
   } else if (ds.act === 'equip') {
     const i = +ds.bag;
@@ -73,7 +99,10 @@ function efcHoClick(e) {
   }
 }
 
-efcOn('ui:screen', (name, fresh) => { if (name === 'hideout') { if (fresh) EFC_HO.note = ''; efcHoRender(); } });
+efcOn('ui:screen', (name, fresh) => {
+  if (name === 'hideout') { if (fresh) EFC_HO.note = ''; efcHoRender(); }
+  else if (EFC_HO.filter) EFC_HO.filter = null;
+});
 efcOn('ui:init', () => {
   $('scr-hideout').addEventListener('click', efcHoClick);
   $('efcHoGo').addEventListener('click', () => uiGo('raid'));

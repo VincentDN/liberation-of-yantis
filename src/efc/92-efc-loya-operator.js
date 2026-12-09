@@ -51,6 +51,13 @@ function efcLoyaOpRender() {
   $('efcLoActs').innerHTML = efcLoyaOpActsHtml();
   const st = efcCall('stash:get');
   $('efcLoKit').innerHTML = efcThumbInvHtml(st ? st.loadout : null);
+  const rows = $('efcLoKit').querySelectorAll(':scope > .efc-row');
+  EFC_UI_SLOTS.forEach(([slot], i) => {
+    const row = rows[i]; if (!row) return;
+    row.dataset.loSlot = slot;
+    const empty = row.querySelector('.efc-it.empty');
+    if (empty) { empty.tabIndex = 0; empty.setAttribute('role', 'button'); empty.style.cursor = 'pointer'; }
+  });
   if (focus) (root.querySelector(`#efcLoActs [data-lo="${focus[0]}"]${focus[1] ? `[data-slot="${focus[1]}"]` : ''}`) || root.querySelector('.efc-lo-btn'))?.focus({ preventScroll: true });
   efcLoyaOpDraw();
 }
@@ -109,11 +116,13 @@ function efcLoyaOpReady() {
   else efcUiRaidLaunch(); // until the raid lane's loya:start lands: Claudov's own launch
 }
 function efcLoyaOpClick(e) {
-  const S = EFC_LOYA_OP, b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.closest('#efcLoKit')) { uiGo('hideout'); return; } // a slot or bag row: change it in the hideout
+  const S = EFC_LOYA_OP;
+  const row = e.target.closest && e.target.closest('#efcLoKit .efc-row');
+  if (row) { efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return; } // a slot (empty or filled) or bag row: open the stash filtered
+  const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
   const act = b.dataset.lo;
   if (act === 'ready' && !S.op.loadout) efcLoyaOpReady();
-  else if (act === 'loadout') uiGo('hideout');
+  else if (act === 'loadout') { efcCall('hideout:filter', null); uiGo('hideout'); }
   else if (act === 'rebel' || act === 'done') { S.mode = act === 'rebel' ? 'rebel' : 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
   else if (act === 'prev' || act === 'next') efcLoyaOpStep(b.dataset.slot, act === 'prev' ? -1 : 1);
   else if (act === 'island' && S.op.quick) uiGo('main');
@@ -121,6 +130,10 @@ function efcLoyaOpClick(e) {
 }
 function efcLoyaOpKey(e) {
   const S = EFC_LOYA_OP, b = document.activeElement;
+  const row = b && b.closest && b.closest('#efcLoKit .efc-row');
+  if (row && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); e.stopPropagation(); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
+  }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); e.stopPropagation(); efcLoyaOpStep(b.dataset.slot, e.key === 'ArrowLeft' ? -1 : 1);
   } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
