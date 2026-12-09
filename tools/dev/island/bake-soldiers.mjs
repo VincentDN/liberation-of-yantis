@@ -7,7 +7,7 @@
 //   node tools/dev/island/bake-soldiers.mjs --clips
 //     Deploy only (pages.yml, after the sealed clips are opened and build.py has run): the same capture through the engine's clip-driven
 //     poseSoldier, written to dist/island/assets/models/soldier-motion.json (never committed: island/ holds a procedural marker there).
-//     The island plays that walk instead of the GLB's when it is present. Idle stays procedural, as in the engine (clips drive moving only).
+//     The island plays that walk instead of the GLB's when it is present. Idle too: the engine plays the pack's idle when standing (06b-soldier.js, LoYa 9 Dec).
 import fs from 'node:fs';
 import path from 'node:path';
 import {execSync} from 'node:child_process';
@@ -279,11 +279,17 @@ function walkJson(d) {
   return {fps: 30, end: close === undefined ? (n - 1) / 30 : (n - 2 + close) / 30,
     frames: d.walk.map((f, i) => (i === n - 1 ? d.walk[0] : f)).map(f => [...f.b.map(b => b.map(r)), [...f.g.map(r), 1]])};
 }
+/** The idle the same way (15 frames a second over 6 s; the loop closes on its first frame). */
+function idleJson(d) {
+  const r = x => Math.round(x * 1e4) / 1e4;
+  const frames = [...d.idle, d.idle[0]].map(f => [...f.b.map(b => b.map(r)), [...f.g.map(r), 1]]);
+  return {fps: 15, end: d.idle.length / 15, frames};
+}
 if (CLIPS) {
   const file = path.join(REPO, 'dist/island/assets/models/soldier-motion.json');
   fs.mkdirSync(path.dirname(file), {recursive: true});
-  fs.writeFileSync(file, JSON.stringify({source: 'clips', rebel: {walk: walkJson(raw.rebel)}, occupier: {walk: walkJson(raw.occupier)}}));
-  console.log(`${path.relative(REPO, file)}: clip-driven walk, ${fs.statSync(file).size} bytes`);
+  fs.writeFileSync(file, JSON.stringify({source: 'clips', rebel: {walk: walkJson(raw.rebel), idle: idleJson(raw.rebel)}, occupier: {walk: walkJson(raw.occupier), idle: idleJson(raw.occupier)}}));
+  console.log(`${path.relative(REPO, file)}: clip-driven walk and idle, ${fs.statSync(file).size} bytes`);
   process.exit(0);
 }
 fs.mkdirSync(OUT, {recursive: true});

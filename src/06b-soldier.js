@@ -300,6 +300,17 @@ function poseSoldier(e, dt) {
     _eu.set(-lean + hr * hz * 0.32, 0, roll - hr * hx * 0.28); _qD.multiply(_qE.setFromEuler(_eu)); _qT.slerp(_qD, kO);
     if (OV === LS) locoSlideUp(_qT, L[J_PEL].y, kO); // glissade : tête vers 0,85 m, comme la caméra du joueur
   }
+  // LoYa (Vincent 9 Dec : « the procedural animations just aren't great ») : à l'arrêt, debout et sans viser, le clip d'attente du pack
+  // (fusil/debout/idle) recouvre bassin, hanches et buste, composés comme ceux du déplacement ; les pieds restent plantés, les bras sur l'arme
+  const kI = clipOK && LOCO.idle && !OV ? kc * (1 - ampV) * (1 - aw) * (1 - c) : 0;
+  if (kI > 0.01) {
+    const IDL = animSample(isP ? LOCO.idleP : LOCO.idle, S.t, LOCO.mi);
+    L[J_PEL].x += kI * IDL.pel.x; L[J_PEL].z += kI * IDL.pel.z;
+    _qY.slerp(IDL.qP, kI);
+    const IC = isP ? LOCO.idleP : LOCO.idle; // (sans le lacet moyen du buste du clip : il tiendrait l'arme de côté)
+    _qC.setFromAxisAngle(UP, -IC.ty).multiply(IDL.qT); _eu.set(0, pYaw + twist, 0); _qD.setFromEuler(_eu).multiply(_qC);
+    _eu.set(-lean + hr * hz * 0.32, 0, roll - hr * hx * 0.28); _qD.multiply(_qE.setFromEuler(_eu)); _qT.slerp(_qD, kI);
+  }
   // réception : flexion du buste du clip (dans son propre repère), dosée par la chute
   if (REC) { _qD.copy(LOCO.rec0.qT).invert().multiply(REC.qT); _qT.multiply(_qE.identity().slerp(_qD, S.rK)); }
   // coup reçu : écart du clip à sa première image, tourné dans le sens du tir et dosé par le coup (bassin, hanches, buste)

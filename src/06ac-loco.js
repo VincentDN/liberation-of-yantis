@@ -52,6 +52,8 @@ function locoInit() {
   if (J.dep && J.vol && J.rec) { LOCO.jump = J; animSample(J.rec, 0.33, LOCO.rec0); }
   LOCO.hit = animClip('actions/coup-recu'); LOCO.mh = animSmp(); LOCO.hit0 = animSmp();
   LOCO.slide = animClip('actions/glissade'); LOCO.ms = animSmp();
+  // LoYa (Vincent 9 Dec): standing still plays the pack's idle too (06b-soldier.js, IDL); the pistol's where the pack has one
+  LOCO.idle = animClip('fusil/debout/idle'); LOCO.idleP = animClip('pistolet/idle') || LOCO.idle; LOCO.mi = animSmp();
   LOCO.thr = animClip('actions/lancer-grenade'); LOCO.rld = animClip('actions/rechargement'); LOCO.mx = animSmp(); LOCO.thr0 = animSmp(); LOCO.rld0 = animSmp();
   if (LOCO.thr) animSample(LOCO.thr, 1.2, LOCO.thr0);
   if (LOCO.rld) animSample(LOCO.rld, 0, LOCO.rld0);

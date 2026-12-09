@@ -16,7 +16,7 @@ const loader = new GLTFLoader();
 const url = f => new URL(import.meta.resolve(`pp/assets/models/${f}`)).href;
 
 /** The clip-driven walk baked on deploy (soldier-motion.json), as an AnimationClip on the GLB's bone names; null when it is procedural. */
-function walkFromMotion(m, names) {
+function walkFromMotion(m, names, name = 'walk') {
   if (!m?.frames?.length) return null;
   const n = m.frames.length,
     times = Float32Array.from(m.frames, (_, i) => (i === n - 1 ? m.end : i / m.fps));
@@ -36,7 +36,7 @@ function walkFromMotion(m, names) {
     tracks.push(new T.VectorKeyframeTrack(`${name}.position`, times, P), new T.QuaternionKeyframeTrack(`${name}.quaternion`, times, Q));
     if (scaled) tracks.push(new T.VectorKeyframeTrack(`${name}.scale`, times, S));
   });
-  return new T.AnimationClip('walk', m.end, tracks);
+  return new T.AnimationClip(name, m.end, tracks);
 }
 
 /** Loads both soldiers and the motion file once; {partisan, army}: {scene, clips: {idle, walk}, looks: [mesh names]}. */
@@ -54,6 +54,8 @@ function loadKit() {
       const names = root.children.filter(o => o.isBone).map(o => o.name);
       const walk = motion?.source === 'clips' ? walkFromMotion(motion[MOTION_KIND[side]]?.walk, names) : null;
       if (walk) clips.walk = walk;
+      const idle = motion?.source === 'clips' ? walkFromMotion(motion[MOTION_KIND[side]]?.idle, names, 'idle') : null;
+      if (idle) clips.idle = idle; // the pack's idle, as the Wardens stand in raids (LoYa 9 Dec)
       gltf.scene.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
