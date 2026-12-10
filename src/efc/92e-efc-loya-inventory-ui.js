@@ -7,10 +7,19 @@ function efcLoyaInvMount() {
   $('efcOpStash')?.before(bar('<button type="button" class="efc-act" data-lo-inv="sort">Sort stash</button>'));
   $('efcOpHideoutGrids')?.before(bar('<button type="button" class="efc-act" data-lo-inv="basic">Stash loot + basic loadout</button>'));
   ho.addEventListener('click', (e) => {
-    const b = e.target.closest && e.target.closest('[data-lo-inv]'); if (!b) return;
-    e.stopPropagation();
-    const ok = efcCall(b.dataset.loInv === 'sort' ? 'loya:sortStash' : 'loya:basicLoadout');
-    if (typeof sfxUi === 'function') sfxUi(ok ? 'move' : 'back');
+    const b = e.target.closest && e.target.closest('[data-lo-inv]');
+    if (b) {
+      e.stopPropagation();
+      const act = b.dataset.loInv, ok = efcCall(act === 'sort' ? 'loya:sortStash' : 'loya:basicLoadout');
+      const foley = ok && typeof efcInvFoleyRummage === 'function' && efcInvFoleyRummage(act);
+      if (!foley && typeof sfxUi === 'function') sfxUi(ok ? 'move' : 'back');
+      return;
+    }
+    const anyBtn = e.target.closest && e.target.closest('button:not(:disabled)');
+    if (anyBtn && typeof sfxUi === 'function') {
+      if (anyBtn.matches('[data-back]')) sfxUi('back');
+      else if (anyBtn.matches('[data-op-bench], [data-op-stash-bench], [data-act], #efcHoGo, .efc-op-slot, .efc-op-item')) sfxUi('click');
+    }
   }, true);
   for (const root of [ho, $('scr-loyaop')].filter(Boolean)) {
     root.addEventListener('pointerover', (e) => efcLoyaAmmoMark(e.target));
@@ -41,6 +50,7 @@ function efcLoyaCtxOpen(e) {
   if (el.dataset.efcId) acts.push(['inspect', 'Inspect']);
   if (!acts.length) return;
   efcLoyaCtxClose();
+  if (typeof sfxUi === 'function') sfxUi('click');
   const m = document.createElement('div');
   m.className = 'efc-lo-ctx'; m.setAttribute('role', 'menu');
   m.innerHTML = acts.map(([k, t]) => `<button type="button" role="menuitem" class="efc-lo-btn" data-ctx="${k}"><b>${t}</b></button>`).join('');
@@ -51,6 +61,7 @@ function efcLoyaCtxOpen(e) {
   m.addEventListener('click', (ev) => {
     const k = ev.target.closest('[data-ctx]')?.dataset.ctx; if (!k) return;
     efcLoyaCtxClose();
+    if (typeof sfxUi === 'function') sfxUi('click');
     if (k === 'ammo') { const n = efcCall('loya:equipAmmo', slot); EFC_HO.note = n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or bag, or already full.'; efcHoRender(); }
     else if (k === 'bench') efcCall('weaponmods:open', slot);
     else if (k === 'inspect') el.focus({ preventScroll: true });

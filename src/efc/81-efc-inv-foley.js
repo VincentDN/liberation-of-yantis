@@ -63,7 +63,27 @@ function efcInvFoleyLoad() {
   EFC_INVF.asked = true;
   sfxLoad(EFC_INVF.pack);
 }
+/* Multi-beat rummaging / kit-packing foley for Hideout stash actions (Sort stash, Stash loot + basic loadout) */
+function efcInvFoleyRummage(kind) {
+  if (typeof initAudio === 'function') try { initAudio(); } catch (e) { /* audio locked */ }
+  efcInvFoleyLoad();
+  if (typeof AU === 'undefined' || !AU.ctx || typeof sfxHas !== 'function' || typeof sfxPlay !== 'function') return false;
+  const out = typeof uiOut === 'function' ? uiOut(1) : AU.bus;
+  if (!out) return false;
+  const seq = kind === 'sort'
+    ? [['invf_fabric_pick', 0, 0.65, 1.02], ['invf_small_pick', 0.11, 0.55, 0.96], ['invf_metal_place', 0.23, 0.6, 1.0]]
+    : [['invf_fabric_place', 0, 0.7, 0.98], ['invf_rifle_equip', 0.12, 0.65, 1.0]];
+  const t0 = AU.ctx.currentTime;
+  let played = false;
+  for (const [bank, dt, gain, rate] of seq) {
+    if (!sfxHas(bank)) continue;
+    const v = sfxPlay(bank, out, t0 + dt, { gain, rate: rate * rand(0.96, 1.04) });
+    if (v) { played = true; if (typeof EFC_SND !== 'undefined' && EFC_SND.log) EFC_SND.log.push({ kind: 'stash_' + kind, id: bank, t: t0 + dt }); }
+  }
+  return played;
+}
 efcOn('tick', efcInvFoleyLoad);
 efcOn('raid:begin', efcInvFoleyLoad);
 efcOn('workbench:open', efcInvFoleyLoad);
 efcOn('ui:panel', efcInvFoleyLoad);
+efcOn('ui:screen', (name) => { if (name === 'hideout' || name === 'loyaop') efcInvFoleyLoad(); });

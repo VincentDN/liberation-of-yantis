@@ -14,8 +14,8 @@ try {
   assert.equal(await page.locator('#efcOpStash [data-efc-id="med_kit"]').getAttribute('data-tone'), 'green');
   assert.equal(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"]').count(), 7); // head, face, armour, rig, pack, long rifle, short rifle
   assert.deepEqual(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"] > span').allTextContents().then((a) => a.filter(Boolean)), ['Head', 'Face', 'Armour', 'Rig', 'Backpack', 'Long rifle', 'Short rifle']);
-  assert.equal(await page.locator('#scr-hideout .efc-op-quick button').count(), 9);
-  assert.match(await page.locator('#scr-hideout .efc-op-hands').textContent(), /AK-47/i);
+  assert.equal(await page.locator('#scr-hideout .efc-op-bottom').count(), 0);
+  assert.match(await page.evaluate(() => EFC_OPERATOR_VIEWS.get('efcOpHideout').skin), /^loya~/);
 
   const angle = () => page.evaluate(() => EFC_OPERATOR_VIEWS.get('efcOpHideout').angle);
   const firstAngle = await angle();
@@ -53,11 +53,6 @@ try {
   assert.equal(await page.evaluate(() => efcCall('stash:get').loadout.bag.filter(item => item.id === 'ammo_rifle')
     .reduce((total, item) => total + item.n, 0)), carriedAmmo + Math.floor(previousAmmo / 2));
 
-  const quick = page.locator('#scr-hideout [data-op-target="quick"][data-op-key="0"]');
-  await page.locator('#efcOpHideoutGrids [data-efc-id="med_kit"]').dragTo(quick);
-  assert.match(await quick.textContent(), /Trauma kit/i);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('efc_operator_quick_v1'))[0]?.id), 'med_kit');
-
   if (process.env.EFC_A8_SHOTS) {
     await page.evaluate(() => { document.activeElement.blur(); efcPvHide(); });
     await page.screenshot({ path: process.env.EFC_A8_SHOTS + '/a8-hideout.png', timeout: 180000 });
@@ -69,6 +64,11 @@ try {
   await page.locator('#efcInv').waitFor();
   assert.equal(await page.evaluate(() => MATCH.state === 'playing' && efcCall('ui:busy') && !PL.held), true);
   assert.equal(await page.locator('#efcInv .efc-op-slot[data-op-target="slot"]').count(), 7);
+  assert.equal(await page.locator('#efcInv .efc-op-quick button').count(), 9);
+  const quick = page.locator('#efcInv [data-op-target="quick"][data-op-key="0"]');
+  await page.locator('#efcOpRaidGrids [data-efc-id="med_kit"]').dragTo(quick);
+  assert.match(await quick.textContent(), /Trauma kit/i);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('efc_operator_quick_v1'))[0]?.id), 'med_kit');
   await page.keyboard.press('Escape');
   await page.locator('#efcInv').waitFor({ state: 'hidden' });
 

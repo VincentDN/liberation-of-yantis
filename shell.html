@@ -2553,7 +2553,9 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 #scr-hideout { --px: clamp(12px, 1.8vw, 36px); --py: clamp(12px, 2.4vh, 28px); }
 .efc-ho { flex: 1 1 0; }
 .efc-ho .efc-col { display: flex; flex-direction: column; }
-#efcOpStash { flex: 0 1 auto; min-height: 0; overflow: auto; }
+#efcOpStash { flex: 1 1 0; min-height: 0; overflow: auto; }
+#scr-hideout #efcHoStash, #scr-hideout #efcHoLoad { display: none; }
+#scr-hideout #efcOpHideoutGrids { flex: 1 1 0; max-height: none; min-height: 0; overflow: auto; }
 #efcHoStash, #efcHoLoad { min-height: 76px; }
 .efc-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
 .efc-gh { margin: 12px 0 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--mute); letter-spacing: var(--track-w); text-transform: uppercase; }
@@ -2990,7 +2992,6 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
       <div id="efcOpHideout" class="efc-op-model card"></div>
       <div class="efc-col card"><div id="efcOpHideoutGrids" class="efc-op-grids"></div><div class="efc-list" id="efcHoLoad" role="list" aria-label="Loadout"></div><div class="efc-tot" id="efcHoTot"></div></div>
     </div>
-    <div class="efc-op-bottom"><div><p class="lbl">Hands</p><p class="efc-op-hands"></p></div><div><p class="lbl">Quick slots</p><div class="efc-op-quick" role="group" aria-label="Quick slots"></div></div></div>
     <footer class="sfoot"><span class="chip" id="efcHoNote" role="status"></span><button class="deploy" id="efcHoGo" type="button">Start raid</button></footer>
   </section>
   <section class="scr" id="scr-credits">

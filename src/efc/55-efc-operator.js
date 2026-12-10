@@ -8,7 +8,7 @@ function efcOperatorPanel(id, weapon, inv) {
     model.innerHTML = '<p class="lbl">Operator</p><canvas width="300" height="400" tabindex="0" data-key="operator" aria-label="Rotate the operator with the arrow keys or by dragging"></canvas>'
       + (hideout ? '' : '<div class="efc-op-ground" data-op-target="ground">Drop here to leave it on the ground</div>');
     const canvas = model.querySelector('canvas');
-    view = { id, root, hideout, canvas, hands: root.querySelector('.efc-op-hands'), angle: 0.55, drag: null, frame: 0, drawn: '' };
+    view = { id, root, hideout, canvas, hands: root.querySelector('.efc-op-hands'), angle: hideout ? 0.35 : 0.55, drag: null, frame: 0, drawn: '' };
     efcOperatorInteractions(view);
     EFC_OPERATOR_VIEWS.set(id, view);
     canvas.addEventListener('pointerdown', event => {
@@ -31,20 +31,22 @@ function efcOperatorPanel(id, weapon, inv) {
   }
   view.inv = inv;
   if (view.selected && !view.selected.isConnected) efcOperatorSelect(view, null);
-  view.skin = skinMine();
+  view.skin = typeof efcLoyaActiveSkin === 'function' ? efcLoyaActiveSkin() : skinMine();
   view.weapon = weapon?.key ?? null;
-  view.hands.textContent = weapon?.name || 'Empty';
-  view.hands.dataset.opTarget = 'hands';
-  const held = ['primary', 'sidearm'].find(slot => {
-    const item = inv?.slots[slot];
-    return item && weapon?.key && (efcCall('weaponmods:definition', item)?.key || efcUiDef(item.id).weapon?.wkey) === weapon.key;
-  });
-  if (held) {
-    Object.assign(view.hands.dataset, { opSource: 'slot', opKey: held, efcId: inv.slots[held].id });
-    view.hands.tabIndex = 0;
-  } else {
-    for (const key of ['opSource', 'opKey', 'efcId']) delete view.hands.dataset[key];
-    view.hands.removeAttribute('tabindex');
+  if (view.hands) {
+    view.hands.textContent = weapon?.name || 'Empty';
+    view.hands.dataset.opTarget = 'hands';
+    const held = ['primary', 'sidearm'].find(slot => {
+      const item = inv?.slots[slot];
+      return item && weapon?.key && (efcCall('weaponmods:definition', item)?.key || efcUiDef(item.id).weapon?.wkey) === weapon.key;
+    });
+    if (held) {
+      Object.assign(view.hands.dataset, { opSource: 'slot', opKey: held, efcId: inv.slots[held].id });
+      view.hands.tabIndex = 0;
+    } else {
+      for (const key of ['opSource', 'opKey', 'efcId']) delete view.hands.dataset[key];
+      view.hands.removeAttribute('tabindex');
+    }
   }
   efcOperatorQuickDraw(view);
   efcOperatorDraw(view);
@@ -97,8 +99,12 @@ function efcOperatorDraw(view) {
     }
     try {
       view.idleStart ??= now;
-      const pose = view.hideout ? model => efcOperatorIdle(model, animated ? (now - view.idleStart) / 1000 : 0) : null;
-      skinDraw(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, 0, view.angle, view.weapon, kit, pose);
+      if (view.hideout && typeof efcLoyaOpDrawWaist === 'function') {
+        efcLoyaOpDrawWaist(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, view.angle, view.weapon || skinPvGunKey(), kit, animated ? (now - view.idleStart) / 1000 : 0, 1);
+      } else {
+        const pose = view.hideout ? model => efcOperatorIdle(model, animated ? (now - view.idleStart) / 1000 : 0) : null;
+        skinDraw(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, 0, view.angle, view.weapon, kit, pose);
+      }
       view.drawn = key;
       view.drawTime = now;
       if (animated) efcOperatorDraw(view);
@@ -227,6 +233,7 @@ function efcOperatorQuickList() {
 function efcOperatorQuickDraw(view) {
   const values = efcOperatorQuickList(), { root, inv } = view;
   const bar = root.querySelector('.efc-op-quick');
+  if (!bar) return;
   const focused = bar.contains(document.activeElement) && document.activeElement.dataset.opKey;
   const next = values.map((entry, i) => {
     const available = entry && (entry.slot ? inv?.slots[entry.slot]?.id === entry.id : inv?.bag.some(item => item.id === entry.id));
