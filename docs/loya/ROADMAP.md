@@ -6,6 +6,13 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
+## Top priority — Stash updates (10 Dec)
+
+- **Rotate gun icon on `R`:** when pressing `R` while dragging a gun in the stash/backpack grid, the gun icon itself must rotate 90°, not only its container box.
+- **Taller weapon equipment slots (3× vertical height):** the weapon slots (`Long rifle`, `Short rifle`) are too small and cause layout/content shift when dragging a rifle into them — give them 3× vertical height so they stay stable.
+- **Bigger weapon and item icons (~10% margin):** scale weapon and item icons up so they fill their container nearly edge to edge with roughly 10% margin.
+- **Minimal Last of Us scrollbars site-wide:** replace bright browser-native scrollbars (seen on the stash container and elsewhere) with clean, minimal dark Last of Us-style scrollbars across the entire site (game page and island page).
+
 ## 0. What changed (8 Dec, 20:33)
 
 Vincent lifted the "no reused code" jam rule, then asked to restart from the top: the first lanes had rebuilt systems Claudov
@@ -49,6 +56,10 @@ already solved. So:
 | F13 | 8 Dec | The operator screen reachable in the normal flow: title menu Operator entry and before every Quick raid (not only campaign operations) | Done by core (`90-efc-loya-bridge.js`) |
 | F14 | 8 Dec | Page title "Liberation of Yantis \| Insurgency Warfare Simulator" (game and island) | Done by core |
 | F15 | 9 Dec | One tap on the build number opens a changelog of every version change in reasonable detail | Done by core (`88-efc-loya-changelog.js`; data from `tools/dev/loya/changelog.mjs`, regenerate before each promotion to main) |
+| F16 | 10 Dec | Stash grid: pressing `R` rotates the gun icon 90° with its container, not only the container box | Open (top priority) |
+| F17 | 10 Dec | Stash equipment: weapon slots (`Long rifle`, `Short rifle`) at 3× vertical height so dragging a rifle in causes no content shift | Open (top priority) |
+| F18 | 10 Dec | Stash/inventory icons: scale weapon and item icons bigger to fill their container nearly edge to edge (~10% margin) | Open (top priority) |
+| F19 | 10 Dec | Site-wide minimal dark Last of Us-style scrollbars replacing bright browser-native scrollbars (stash and everywhere across game & island) | Open (top priority) |
 
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
