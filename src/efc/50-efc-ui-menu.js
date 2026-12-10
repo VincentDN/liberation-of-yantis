@@ -93,8 +93,8 @@ function efcUiNav(root, code) {
 function efcUiOverlayOpen() { return !!document.querySelector('.efc-ov:not(.hidden)'); }
 
 /* ---------- Raid screen: map, Hideout link, loadout on the right, then the engine's loading and deploy flow ---------- */
-/* Maps offered for raids: those that can host one (service 'map:raidable': hidden inserts exist) */
-function efcUiRaidable(id) { return efcCall('map:raidable', id) !== false; }
+/* Maps offered for Quick raids: raidable maps that are not campaign-only (outpost, convoy) */
+function efcUiRaidable(id) { const m = MAPS.find((x) => x.id === id); return efcCall('map:raidable', id) !== false && !(m && m.campaignOnly); }
 function efcUiRaidMap() { const id = EFC_UI.map || (EFC.cfg && EFC.cfg.raidMap) || 'simoun'; return mapById(efcUiRaidable(id) ? id : (EFC.cfg && EFC.cfg.raidMap) || 'simoun'); }
 function efcUiKitNode() {
   const st = efcCall('stash:get'), el = document.createElement('div'); el.className = 'efc-stage';
@@ -143,8 +143,9 @@ const EFC_RAID_PAGES = {
 };
 /* Starts a solo raid on a map: the engine's loading screen, then the deploy screen in its raid view */
 function efcUiRaidLaunch(mapId) {
-  const id = mapById(mapId || efcUiRaidMap().id).id;
-  EFC_UI.map = id; Settings.map = id; Settings.mode = 'raid'; saveSettings();
+  const m = mapById(mapId || efcUiRaidMap().id), id = m.id;
+  if (!m.campaignOnly) EFC_UI.map = id;
+  Settings.map = id; Settings.mode = 'raid'; saveSettings();
   menuLaunch({ online: false, map: id, raid: true, deploy: () => startMatch() });
 }
 /* Deploy screen of a raid (renderDeploy, src/09e-menus.js): the loadout instead of the class picker */

@@ -158,5 +158,5 @@ MAP_DEFS.outpost = efcLmDef({
   ],
   efc: EFC_OP_RAID,
 });
-MAPS.push({ id: 'outpost', name: 'Kastri', tag: 'Occupier outpost', ok: true, desc: 'A walled Occupier outpost in the dry uplands, with its billets in the old hamlet.' });
+MAPS.push({ id: 'outpost', name: 'Kastri', tag: 'Occupier outpost', ok: true, campaignOnly: true, desc: 'A walled Occupier outpost in the dry uplands, with its billets in the old hamlet.' });
 CLOTH_BREEZE.outpost = [0.9, 0.3, 3.2];
