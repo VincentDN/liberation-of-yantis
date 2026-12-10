@@ -18,6 +18,11 @@ const EFC_LOYA_IDLE = {
 const EFC_LOYA_IDLE_JOINTS = { pelvis: [J_PEL], chest: [J_CHE], head: [J_HEAD], shoulders: [J_SHL, J_SHR] };
 const EFC_LOYA_IDLE_BASE = {};
 
+/* Per-gun low-ready hold offset on the operator screen (gun-local metres & radians): aligns AKMS grips with the engine AK-47 */
+const EFC_LOYA_GUN_HOLD = {
+  ak47: { pos: [0.0044, -0.0162, -0.1639], rot: [0, 0, 0] },
+};
+
 /* The base pose for gun key: the engine's preview pose solved at EFC_LOYA_IDLE.aim (its cached pose and SK_POSE are put back) */
 function efcLoyaIdleBase(key) {
   if (EFC_LOYA_IDLE_BASE[key]) return EFC_LOYA_IDLE_BASE[key];
@@ -25,7 +30,13 @@ function efcLoyaIdleBase(key) {
   SK_POSE.aim = EFC_LOYA_IDLE.aim; SK_POSE.pitch = EFC_LOYA_IDLE.pitch; SKV.pose = null;
   try {
     const P = skinPvPose(key);
-    return (EFC_LOYA_IDLE_BASE[key] = { J: P.J.slice(0, 15).map((v) => v.clone()), headQ: P.headQ.clone(), gunP: P.gun.position.clone(), gunQ: P.gun.quaternion.clone() });
+    const gunP = P.gun.position.clone(), gunQ = P.gun.quaternion.clone();
+    const hold = EFC_LOYA_GUN_HOLD[key];
+    if (hold) {
+      gunQ.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(hold.rot[0], hold.rot[1], hold.rot[2])));
+      gunP.add(new V3(hold.pos[0], hold.pos[1], hold.pos[2]).applyQuaternion(gunQ));
+    }
+    return (EFC_LOYA_IDLE_BASE[key] = { J: P.J.slice(0, 15).map((v) => v.clone()), headQ: P.headQ.clone(), gunP, gunQ });
   } finally { [SK_POSE.aim, SK_POSE.pitch, SKV.pose] = keep; }
 }
 
