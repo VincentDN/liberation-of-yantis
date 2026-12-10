@@ -84,7 +84,7 @@ function makeCtx(store) {
   const saved = ls.get(key), migrated = JSON.parse(saved);
   ok(first.v === 2 && first.freeKit && first.loadout.slots.sidearm.mag === 9 && first.loadout.slots.sidearm.res === 13 && !first.loadout.slots.primary, 'v1 migration preserves preference and weapon ammo (an MP5 saved as primary moves to the short rifle slot)');
   ok(first.items.some(it => it.id === 'armor_t3') && first.items.some(it => it.id === 'ammo_rifle'), 'migration banks overflow without deleting paid gear');
-  ok(migrated.grids.stash[0].entries.length === first.items.length && migrated.grids.loadout.pockets.entries.length === first.loadout.bag.length, 'v2 storage includes layouts');
+  ok(migrated.grids.stash[0].entries.length === first.items.length && migrated.grids.loadout.pack.entries.length === first.loadout.bag.length, 'v2 storage includes layouts');
   const second = makeCtx(ls).ctx.call('stash:get');
   ok(JSON.stringify(first) === JSON.stringify(second) && ls.get(key) === saved, 'reloading v2 does not migrate again');
 }

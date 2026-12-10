@@ -2,7 +2,7 @@
    validate both ends of a transfer before committing either one. */
 const EFC_GRID_LIMIT = 512;
 const EFC_GRID_SIZES = {
-  stash: [10, 20], pockets: [6, 3], crate: [8, 6],
+  stash: [10, 20], backpack: [10, 7], pockets: [6, 3], crate: [8, 6],
   locker: [8, 8], bag: [6, 5], body: [20, 20], drop: [6, 3],
 };
 
@@ -132,10 +132,7 @@ function efcGridPin(grid, item, index) {
 
 /* The list UI keeps bag indexes; the grid view carries those indexes through placement. */
 function efcGridLoadout(inv) {
-  const grids = { pockets: efcGridContainer('pockets') };
-  for (const slot of ['armor', 'pack']) {
-    if (inv.slots[slot]) grids[slot] = efcGridContainer(slot, inv.slots[slot].id);
-  }
+  const grids = { pack: efcGridContainer('backpack') };
   const order = inv.bag.map((item, index) => {
     const size = efcGridSize(item);
     return { item, index, area: size ? size[0] * size[1] : 0 };
