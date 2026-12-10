@@ -581,8 +581,8 @@ Photos CC0 ramenées à une plage commune (`tools/build_assets.py`), un fichier 
 | `pathgravel` | gravel_floor_02 | Poly Haven | CC0 1.0 | floreal, lotissement |
 | `pavers` | Concrete012 | ambientCG | CC0 1.0 | Khamsin, givre, embruns, meltem, tephra, lotissement |
 | `pise` | excavated_soil_wall | Poly Haven | CC0 1.0 | Simoun |
-| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, lotissement |
 | `plaster2` | clay_plaster | Poly Haven | CC0 1.0 | Khamsin, embruns |
+| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, lotissement |
 | `reg` | sandy_gravel_02 | Poly Haven | CC0 1.0 | Simoun |
 | `rock` | rock_face | Poly Haven | CC0 1.0 | givre, embruns |
 | `rollshutter` | rusty_metal_shutter | Poly Haven | CC0 1.0 | Khamsin, embruns, lotissement |

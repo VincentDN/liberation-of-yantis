@@ -8,8 +8,13 @@
    - First-person sleeves take the shirt colour (vmSetLook wrapper).
    - Edits are saved to localStorage 'loya-rebel-look' as { rebelId: look } (docs/loya/BRIDGE.md). */
 const EFC_LOYA_COSMETICS = {
-  slots: ['bandana', 'shirt', 'pants', 'hat'],
-  names: { bandana: 'Bandana', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat' },
+  slots: ['face', 'bandana', 'shirt', 'pants', 'hat'],
+  names: { face: 'Face', bandana: 'Bandana', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat' },
+  face: [
+    { id: 'tripo-raw', name: 'Gemini 4 Neon: Tripo P2 Raw (5k)' },
+    { id: 'tripo-remodel', name: 'Gemini 4 Neon: Tripo P2 Remodel (Blender 2k)' },
+    { id: 'parametric', name: 'Gemini 4 Neon: Parametric Model (Engine)' },
+  ],
   bandana: [
     { id: 'none', name: 'No bandana' },
     { id: 'face-red', name: 'Red face bandana', shape: 'face', colour: '#8e2a22' },
@@ -32,10 +37,10 @@ const EFC_LOYA_COSMETICS = {
     { id: 'boonie', name: 'Boonie hat', shape: 'boonie', colour: '#6a6648' },
   ],
   defaults: {
-    r1: { bandana: 'face-red', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' },
-    r2: { bandana: 'neck-olive', shirt: 'denim', pants: 'khaki', hat: 'beanie' },
-    r3: { bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
-    r4: { bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie' },
+    r1: { face: 'tripo-raw', bandana: 'face-red', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' },
+    r2: { face: 'tripo-raw', bandana: 'neck-olive', shirt: 'denim', pants: 'khaki', hat: 'beanie' },
+    r3: { face: 'tripo-raw', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
+    r4: { face: 'tripo-raw', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie' },
   },
 };
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
@@ -69,7 +74,8 @@ function efcLoyaLookSave(rebelId, look) {
 /* ---------- Outfit ids ---------- */
 const efcLoyaIsMil = (s) => typeof s === 'string' && s.startsWith('loya~');
 function efcLoyaSkinId(look) {
-  const id = 'loya~' + EFC_LOYA_COSMETICS.slots.map((s) => efcLoyaIndex(s, look[s])).join('');
+  const f = efcLoyaIndex('face', look.face);
+  const id = 'loya~' + ['bandana', 'shirt', 'pants', 'hat'].map((s) => efcLoyaIndex(s, look[s])).join('') + (f ? String(f) : '');
   efcLoyaRegister(id);
   return id;
 }
@@ -80,9 +86,9 @@ const EFC_LOYA_GEAR = {
   knee: '#4a4436', knit: '#3a3a31', lens: '#141719', patch: '#3a3428', symc: '#d2cdb4', helm: '#575c3d',
 };
 function efcLoyaRegister(id) {
-  if (SKINS[id] || !/^loya~\d{4}$/.test(id)) return !!SKINS[id];
-  const [b, s, p, h] = id.slice(5).split('').map(Number), C = EFC_LOYA_COSMETICS;
-  const look = { bandana: C.bandana[b], shirt: C.shirt[s], pants: C.pants[p], hat: C.hat[h] };
+  if (SKINS[id] || !/^loya~\d{4,5}$/.test(id)) return !!SKINS[id];
+  const [b, s, p, h] = id.slice(5, 9).split('').map(Number), f = id.length > 9 ? Number(id[9]) : 0, C = EFC_LOYA_COSMETICS;
+  const look = { face: C.face[f], bandana: C.bandana[b], shirt: C.shirt[s], pants: C.pants[p], hat: C.hat[h] };
   if (Object.values(look).some((e) => !e)) return false;
   SKINS[id] = {
     name: 'Rebel', role: 'Yantis militia', seed: 1412, sym: 'L', loya: look,
@@ -98,7 +104,8 @@ SKINS.loyamil = { name: 'Rebel', role: 'Yantis militia', seed: 1412, sym: 'L', c
 /* Every look is registered up front (108 small data entries; geometry and materials are built only when a look is worn), so a saved
    Settings.skin or a net sk passes skinId (hasKey) from the first frame. Nothing lists SKINS by key, so they stay out of the Outfits menu. */
 for (let b = 0; b < EFC_LOYA_COSMETICS.bandana.length; b++) for (let s = 0; s < EFC_LOYA_COSMETICS.shirt.length; s++)
-  for (let p = 0; p < EFC_LOYA_COSMETICS.pants.length; p++) for (let h = 0; h < EFC_LOYA_COSMETICS.hat.length; h++) efcLoyaRegister(`loya~${b}${s}${p}${h}`);
+  for (let p = 0; p < EFC_LOYA_COSMETICS.pants.length; p++) for (let h = 0; h < EFC_LOYA_COSMETICS.hat.length; h++)
+    for (let f = 0; f < EFC_LOYA_COSMETICS.face.length; f++) efcLoyaRegister(`loya~${b}${s}${p}${h}${f ? f : ''}`);
 
 /* One fabric atlas for every militia look (the colours are on the vertices) */
 const efcLoyaGearTexturesBase = gearTextures;
