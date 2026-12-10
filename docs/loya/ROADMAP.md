@@ -12,6 +12,7 @@
 - **Taller weapon equipment slots (3× vertical height):** the weapon slots (`Long rifle`, `Short rifle`) are too small and cause layout/content shift when dragging a rifle into them — give them 3× vertical height so they stay stable.
 - **Bigger weapon and item icons (~10% margin):** scale weapon and item icons up so they fill their container nearly edge to edge with roughly 10% margin.
 - **Minimal Last of Us scrollbars site-wide:** replace bright browser-native scrollbars (seen on the stash container and elsewhere) with clean, minimal dark Last of Us-style scrollbars across the entire site (game page and island page).
+- **Hideout rebel hip, knee & foot orientation:** the rebel's hips, knees, and feet are currently twisted awkwardly relative to the torso; rotate the pelvis, knees, and boots to follow the three-quarter torso stance naturally (right leg/knee facing forward-right, left leg set slightly back and turned slightly outward in line with the rifle/body, matching ≥90% similarity to Vincent's 10 Dec reference pose).
 
 ## 0. What changed (8 Dec, 20:33)
 
@@ -60,6 +61,7 @@ already solved. So:
 | F17 | 10 Dec | Stash equipment: weapon slots (`Long rifle`, `Short rifle`) at 3× vertical height so dragging a rifle in causes no content shift | Open (top priority) |
 | F18 | 10 Dec | Stash/inventory icons: scale weapon and item icons bigger to fill their container nearly edge to edge (~10% margin) | Open (top priority) |
 | F19 | 10 Dec | Site-wide minimal dark Last of Us-style scrollbars replacing bright browser-native scrollbars (stash and everywhere across game & island) | Open (top priority) |
+| F20 | 10 Dec | Hideout rebel stance: rotate hips, knees, and feet to follow the three-quarter body orientation naturally (≥90% match to Vincent's 10 Dec reference screenshot) | Open (top priority) |
 
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
