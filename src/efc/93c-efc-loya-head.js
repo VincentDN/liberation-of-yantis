@@ -14,6 +14,7 @@ const EFC_LOYA_HEAD = {
     'tripo-remodel': { state: '', ready: false, geo: null, tex: null, mats: {} },
   },
   soldiers: new Set(),
+  previews: new Set(),
   get ready() { return this.variants['tripo-raw'].ready; },
   get state() { return this.variants['tripo-raw'].state; },
   get geo() { return this.variants['tripo-raw'].geo; },
@@ -99,44 +100,46 @@ function efcLoyaHeadBake(g, def) {
   return { geo, tex };
 }
 
-function efcLoyaHeadMat(fid, rel) {
+function efcLoyaHeadMat(fid, rel, pv = false) {
   const V = EFC_LOYA_HEAD.variants[fid], def = EFC_LOYA_HEAD_DEFS[fid];
-  const k = rel ? 1 : 0;
+  const k = (pv ? 'pv' : 'tp') + (rel ? 1 : 0);
   if (V.mats[k]) return V.mats[k];
   const m = new THREE.MeshStandardMaterial({
     map: V.tex,
     roughness: def.roughness,
     metalness: 0.0,
-    envMapIntensity: 0.45,
+    envMapIntensity: pv ? 0.65 : 0.45,
   });
-  if (k) m.color.setRGB(0.62, 0.62, 0.62);
+  if (rel) m.color.setRGB(0.62, 0.62, 0.62);
   else m.color.setRGB(1.02, 1.02, 1.0);
-  return (V.mats[k] = csmMaterial(m));
+  return (V.mats[k] = pv ? m : csmMaterial(m));
 }
 
-function efcLoyaHeadSync(S, skin, rel) {
-  if (!S || S.shadowOnly || !S.bones || !S.lod) return;
+function efcLoyaHeadSync(S, skin, rel, pv = false) {
+  if (!S || S.shadowOnly || !S.bones) return;
   const fid = efcLoyaHeadFaceId(skin);
   const V = fid ? EFC_LOYA_HEAD.variants[fid] : null;
   if (!V || !V.ready) {
     if (S.loyaHead) S.loyaHead.visible = false;
     return;
   }
+  const skel = S.skel || (S.lod && ((S.lod.hi && S.lod.hi.skeleton) || (S.lod.lo && S.lod.lo.skeleton)));
+  if (!skel) return;
   if (!S.loyaHead) {
-    const skel = (S.lod.hi && S.lod.hi.skeleton) || (S.lod.lo && S.lod.lo.skeleton);
-    if (!skel) return;
-    const m = new THREE.SkinnedMesh(V.geo, efcLoyaHeadMat(fid, rel));
+    const m = new THREE.SkinnedMesh(V.geo, efcLoyaHeadMat(fid, rel, pv));
     m.bind(skel, _RIG_ID);
-    m.customDepthMaterial = SKIN_DEPTH_MAT;
-    m.userData.noPrepass = true;
-    m.castShadow = true;
-    m.receiveShadow = true;
+    if (!pv) {
+      m.customDepthMaterial = SKIN_DEPTH_MAT;
+      m.userData.noPrepass = true;
+      m.castShadow = true;
+      m.receiveShadow = true;
+    }
     m.frustumCulled = false;
     S.bones[SB.PEL].add(m);
     S.loyaHead = m;
   } else {
     if (S.loyaHead.geometry !== V.geo) S.loyaHead.geometry = V.geo;
-    S.loyaHead.material = efcLoyaHeadMat(fid, rel);
+    S.loyaHead.material = efcLoyaHeadMat(fid, rel, pv);
   }
   S.loyaHead.visible = true;
 }
@@ -151,7 +154,18 @@ function efcLoyaHeadOnReady(fid) {
     const L = S && S.lod;
     if (!L || efcLoyaHeadFaceId(L.skin) !== fid) continue;
     for (const k of ['hi', 'lo']) if (L[k]) L[k].geometry = soldierGeometry(L.skin, k);
-    efcLoyaHeadSync(S, L.skin, L.rel);
+    efcLoyaHeadSync(S, L.skin, L.rel, false);
+  }
+  for (const M of EFC_LOYA_HEAD.previews) {
+    const skin = M && M.loyaSkin;
+    if (!skin || efcLoyaHeadFaceId(skin) !== fid) continue;
+    const pel = M.bones && M.bones[SB.PEL];
+    if (pel) {
+      for (const ch of pel.children) {
+        if (ch.isSkinnedMesh && ch !== M.loyaHead) ch.geometry = soldierGeometry(skin, 'hi');
+      }
+    }
+    efcLoyaHeadSync(M, skin, 0, true);
   }
   if (typeof EFC_LOYA_OP !== 'undefined' && EFC_LOYA_OP) {
     EFC_LOYA_OP.drawn = '';
@@ -215,12 +229,24 @@ soldierLook = function (S, skin, rel) {
   efcLoyaHeadSync(S, skin, rel);
 };
 
+const efcLoyaHeadSkinPvBuild = skinPvBuild;
+// eslint-disable-next-line no-global-assign
+skinPvBuild = function (skin) {
+  const M = efcLoyaHeadSkinPvBuild(skin);
+  if (efcLoyaIsMil(skin)) {
+    M.loyaSkin = skin;
+    EFC_LOYA_HEAD.previews.add(M);
+    efcLoyaHeadSync(M, skin, 0, true);
+  }
+  return M;
+};
+
 const efcLoyaHeadMatsCsm = soldierMatsCsm;
 // eslint-disable-next-line no-global-assign
 soldierMatsCsm = function () {
   efcLoyaHeadMatsCsm();
   for (const V of Object.values(EFC_LOYA_HEAD.variants))
-    for (const k in V.mats) csmMaterial(V.mats[k]);
+    for (const k in V.mats) if (k.startsWith('tp')) csmMaterial(V.mats[k]);
 };
 
 efcLoyaHeadLoad();
