@@ -56,10 +56,25 @@ function loadKit() {
       if (walk) clips.walk = walk;
       const idle = motion?.source === 'clips' ? walkFromMotion(motion[MOTION_KIND[side]]?.idle, names, 'idle') : null;
       if (idle) clips.idle = idle; // the pack's idle, as the Wardens stand in raids (LoYa 9 Dec)
+      const bandTint = new T.Color('#245b51'); // dyed-cloth green in the #1a6b5e flag-green family
       gltf.scene.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
           o.frustumCulled = false; // skinned: the bind-pose bounds do not follow the bones
+          if (side === 'partisan') {
+            if (o.material) o.material.emissiveIntensity = 0;
+            const c = o.geometry?.attributes?.color;
+            if (c) {
+              for (let i = 0; i < c.count; i++) {
+                const r = c.getX(i), g = c.getY(i), b = c.getZ(i);
+                if (g > 0.18 && g > r * 1.5 && g > b * 2.2) {
+                  const s = Math.min(1, g / 0.54);
+                  c.setXYZ(i, bandTint.r * s, bandTint.g * s, bandTint.b * s);
+                }
+              }
+              c.needsUpdate = true;
+            }
+          }
         }
       });
       out[side] = {scene: gltf.scene, clips, looks: root.children.filter(o => o.isSkinnedMesh).map(o => o.name), source: walk ? 'clips' : 'procedural'};

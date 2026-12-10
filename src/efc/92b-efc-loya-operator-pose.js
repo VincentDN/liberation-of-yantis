@@ -62,13 +62,16 @@ function efcLoyaIdlePose(M, key, t) {
    kit: carried gear on the chest (efcOperatorGear). */
 const EFC_LOYA_OP_CAM = [{ y: 1.3, height: 1.12, pitch: 0.03 }, { y: 0.97, height: 2.12, pitch: 0.07 }];
 const _efcLoyaCamAim = new V3();
+const EFC_LOYA_BAND_COLOR = 0x245b51; // dyed-cloth armband/headband green in the #1a6b5e flag-green family
 function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   const S = vwScene(), M = skinPvModel(skin), m = skinPvMat(skin), live = VW.model && VW.model.visible ? VW.model : null;
   skinPvPlace(M, key);
   const gunVisible = M.gun.visible;
   M.gun.visible = true; M.key = null;
   efcLoyaIdlePose(M, key, t); layoutSoldier(M, true);
-  skinTone(skin, 0, m.color); skinRelColor(0, m.userData.skU.tag.value);
+  skinTone(skin, 0, m.color);
+  if (efcLoyaIsMil(skin)) { m.userData.skU.tag.value.setHex(EFC_LOYA_BAND_COLOR).convertSRGBToLinear(); m.userData.skU.glow.value = 0; }
+  else skinRelColor(0, m.userData.skU.tag.value);
   if (kit) M.bones[SB.CHE].add(kit);
   skinSkel(M);
   if (live) live.visible = false;

@@ -121,6 +121,21 @@ export async function showEnd({onBack = () => {}} = {}) {
   const ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0);
   const standOn = p => (ray.set(p.clone().setY(20), down), ray.intersectObject(hold, true)[0]?.point.y ?? 0);
 
+  const bandTint = new T.Color('#245b51'); // dyed-cloth green in the #1a6b5e flag-green family
+  kit.scene.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material) o.material.emissiveIntensity = 0;
+    const col = o.geometry?.attributes?.color;
+    if (!col) return;
+    for (let i = 0; i < col.count; i++) {
+      const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
+      if (g > 0.18 && g > r * 1.5 && g > b * 2.2) {
+        const s = Math.min(1, g / 0.54);
+        col.setXYZ(i, bandTint.r * s, bandTint.g * s, bandTint.b * s);
+      }
+    }
+    col.needsUpdate = true;
+  });
   // the rebels: each a clone of the baked body, one look shown, its pose clip playing (breathing)
   const proto = kit.scene,
     clips = Object.fromEntries(kit.animations.map(a => [a.name, a])),
