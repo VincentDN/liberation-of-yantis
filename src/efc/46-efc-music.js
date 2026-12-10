@@ -6,6 +6,7 @@
 const EFC_MUSIC = {
   beds: ['bed-drone', 'bed-machines', 'bed-wastelands'],
   stings: { start: 'sting-extract-start', out: 'sting-extracted', dead: 'sting-killed', late: 'sting-late-extract' },
+  deathAnthem: 'radio-yantis-a', anthemGain: 0.65, anthemIn: 3, anthemOut: 1.2, // Yantis anthem take A faded in on death, out on leave
   firstAt: [20, 45], // game seconds after insertion before the first bed
   play: [150, 300], // seconds a bed plays before fading out
   gap: [90, 240], // seconds of plain ambience between two beds
@@ -14,7 +15,7 @@ const EFC_MUSIC = {
   harbour: { chain: [25, 60], rigging: [18, 40], bell: [30, 70] }, // seconds between two of each harbour sound on Claudov
 };
 const EFCM = { urls: null, live: false, t: 0, next: -1, bed: null, bedId: '', bedEnd: 0, order: [], idx: 0, out: null, duck: 1, duckT: 0,
-  hold: false, holdT: -99, open: {}, played: {}, stingEls: {}, calls: [], hb: null };
+  hold: false, holdT: -99, open: {}, played: {}, stingEls: {}, calls: [], hb: null, anthem: null, anthemId: '', anthemTimer: 0 };
 
 /* The { name: address } table from the page; tests replace it with efcMusicSetUrls */
 function efcMusicUrls() {
@@ -233,16 +234,50 @@ function efcHarbourOne(C, p, gain) {
   efcMusicLog('harbour', 'chain');
 }
 
+/* ---------- Death anthem: Yantis anthem (take A) faded in under death/summary, faded out on leave ---------- */
+function efcMusicAnthemStart() {
+  if (EFCM.anthem) return;
+  const id = EFC_MUSIC.deathAnthem, lvl = efcMusicLevel();
+  if (!id || lvl <= 0) { efcMusicLog('skip', id || 'anthem', { why: 'music volume 0' }); return; }
+  const url = efcMusicUrl(id); if (!url) { efcMusicLog('skip', id, { why: 'missing file' }); return; }
+  const A = EFCM.anthem = efcLoopNew(url, efcMusicOut()); EFCM.anthemId = id;
+  efcLoopPlay(A); efcMusicLog('anthem', id);
+  const t0 = performance.now(), dur = Math.max(1, EFC_MUSIC.anthemIn * 1000);
+  const step = () => {
+    if (EFCM.anthem !== A || A.dead) return;
+    const k = Math.min(1, (performance.now() - t0) / dur);
+    A.vol = EFC_MUSIC.anthemGain * efcMusicLevel() * k * k;
+    efcLoopTick(A);
+    EFCM.anthemTimer = setTimeout(step, 50);
+  };
+  step();
+}
+function efcMusicAnthemStop(fade) {
+  const A = EFCM.anthem; if (!A) return;
+  if (EFCM.anthemTimer) { clearTimeout(EFCM.anthemTimer); EFCM.anthemTimer = 0; }
+  const id = EFCM.anthemId; EFCM.anthem = null; EFCM.anthemId = '';
+  efcMusicLog('anthemStop', id);
+  if (!fade || A.dead || !A.playing) { efcLoopStop(A); return; }
+  const t0 = performance.now(), v0 = A.vol;
+  const step = () => {
+    const k = (performance.now() - t0) / (fade * 1000);
+    A.vol = v0 * Math.max(0, 1 - k); efcLoopTick(A);
+    if (k < 1 && !A.dead) setTimeout(step, 50); else efcLoopStop(A);
+  };
+  step();
+}
+
 /* ---------- Wiring ---------- */
-efcOn('raid:begin', () => efcMusicBegin());
+efcOn('raid:begin', () => { efcMusicAnthemStop(0); efcMusicBegin(); });
+efcOn('raid:recover', () => efcMusicAnthemStop(EFC_MUSIC.anthemOut));
 efcOn('tick', (dt) => efcMusicTick(dt));
-efcOn('died', (victim) => { if (EFCM.live && typeof PL !== 'undefined' && victim === PL.ent) { efcMusicSting('dead'); efcMusicEnd(false); } });
+efcOn('died', (victim) => { if (EFCM.live && typeof PL !== 'undefined' && victim === PL.ent) { efcMusicSting('dead'); efcMusicEnd(false); efcMusicAnthemStart(); } });
 efcOn('raid:over', (s) => {
   if (s && s.result === 'extracted') efcMusicSting('out');
-  else if (s && s.result === 'dead') efcMusicSting('dead');
+  else if (s && s.result === 'dead') { efcMusicSting('dead'); efcMusicAnthemStart(); }
   efcMusicEnd(false);
 });
-efcOn('match:left', () => efcMusicEnd(true));
+efcOn('match:left', () => { efcMusicEnd(true); efcMusicAnthemStop(EFC_MUSIC.anthemOut); });
 /* For the bench radio (src/efc/55-efc-bench*.js): what the menu theme is, and a switch for it (see src/09g-music.js) */
 efcProvide('music:nowPlaying', () => ({ id: efcMenuTrack(), ...EFC_MENU_TRACKS[efcMenuTrack()], on: typeof MUS === 'undefined' || !MUS.off }));
 efcProvide('music:menu', (on) => { if (typeof MUS !== 'undefined') MUS.off = !on; return !MUS.off; });
