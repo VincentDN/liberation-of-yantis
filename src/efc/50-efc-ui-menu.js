@@ -93,8 +93,8 @@ function efcUiNav(root, code) {
 function efcUiOverlayOpen() { return !!document.querySelector('.efc-ov:not(.hidden)'); }
 
 /* ---------- Raid screen: map, Hideout link, loadout on the right, then the engine's loading and deploy flow ---------- */
-/* Maps offered for raids: those that can host one (service 'map:raidable': hidden inserts exist) */
-function efcUiRaidable(id) { return efcCall('map:raidable', id) !== false; }
+/* Maps offered for Quick raids: those that can host one (service 'map:raidable': hidden inserts exist) and are not campaign-only */
+function efcUiRaidable(id) { const m = mapById(id); return !(m && m.campaignOnly) && efcCall('map:raidable', id) !== false; }
 function efcUiRaidMap() { const id = EFC_UI.map || (EFC.cfg && EFC.cfg.raidMap) || 'simoun'; return mapById(efcUiRaidable(id) ? id : (EFC.cfg && EFC.cfg.raidMap) || 'simoun'); }
 function efcUiKitNode() {
   const st = efcCall('stash:get'), el = document.createElement('div'); el.className = 'efc-stage';
