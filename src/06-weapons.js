@@ -272,7 +272,7 @@ const VM = {
   arms: null, flash: null, shells: [], shellIdx: 0,
   ads: 0, sprint: 0, bobT: 0, bobAmt: 0, swayX: 0, swayY: 0, swayTX: 0, swayTY: 0,
   rec: { z: 0, vz: 0, rx: 0, vrx: 0, ry: 0, vry: 0, rz: 0, vrz: 0, y: 0, vy: 0 },
-  fovHip: 58, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
+  fovHip: 52, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
   flashT: 0, flashT0: 0.05, flashM: null, crouch: 0, knifeRig: null, nadeRig: null, sunVis: 1, breath: 0, jump: 0, bobO: new THREE.Vector3(), bobR: new THREE.Vector3(),
 };
 /* Position de l'arme à la hanche, par modèle : décalage x, y, z puis tangage, lacet (le canon converge vers le centre de
@@ -280,8 +280,8 @@ const VM = {
    Retour du propriétaire, « l'arme est un poil haute sur l'écran » : toutes descendues de 1,2 cm (1 cm au pistolet). Les fusils de
    précision, plus longs, sont tenus 2 cm plus près : la main d'appui, loin sur l'avant, gardait le bras presque tendu. */
 const VM_HIP = {
-  rifle: [0.13, -0.15, -0.28, 0.07, 0.12, -0.04], smg: [0.13, -0.14, -0.28, 0.06, 0.12, -0.04], sniper: [0.14, -0.16, -0.26, 0.015, 0.08, -0.02],
-  shotgun: [0.13, -0.144, -0.27, 0.02, 0.09, -0.03], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
+  rifle: [0.112, -0.136, -0.245, 0.078, 0.145, -0.025], smg: [0.115, -0.134, -0.25, 0.055, 0.135, -0.03], sniper: [0.125, -0.146, -0.235, 0.02, 0.10, -0.02],
+  shotgun: [0.115, -0.138, -0.245, 0.03, 0.11, -0.03], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
 };
 /* Position (plus loin et plus haut) que reprend l'arme pendant un rechargement ou une inspection : les chorégraphies de
    06d-reload.js sont réglées pour elle, et l'arme rapprochée de la hanche emplirait l'écran en basculant. Elle revient à la

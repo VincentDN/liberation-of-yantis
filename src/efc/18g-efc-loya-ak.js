@@ -13,6 +13,8 @@ const EFC_LOYA_AK = {
 /* The workbench parts: [key, slot, name, file node, stat factors, weight kg, value, stash size, extra]. Optics, the suppressor, the vertical
    and angled grips, bipod, laser, light and the 45-round magazine are Claudov's own parts (19-efc-weaponmods.js), kept as they are. */
 const EFC_LOYA_AK_PARTS = [
+  ['ak_b33', 'rail', 'B-33 top Picatinny rail', null, { adsAcc: 0.98 }, 0.16, 1400, [2, 1], { models: ['ak47', 'ak74m'] }],
+  ['ak_tube', 'optic', 'CompM4 tubular red dot', null, { ads: 1.04, zoom: 1.15, adsAcc: 0.92 }, 0.34, 2600, [1, 1], { models: ['ak47', 'ak74m'] }],
   ['ak_dtk1', 'muzzle', 'DTK-1 muzzle brake', 'muzzle-dtk1', { vrec: 0.82, kick: 0.9, flash: 1.3, shake: 1.1 }, 0.2, 1900, [1, 1], { tip: 5.652 }],
   ['ak_portbrake', 'muzzle', 'Port brake', 'muzzle-brake', { vrec: 0.9, hrec: 0.8 }, 0.15, 1100, [1, 1], { tip: 5.51 }],
   ['ak_flashhider', 'muzzle', 'Birdcage flash hider', 'muzzle-flash-hider', { flash: 0.35 }, 0.1, 700, [1, 1], { tip: 5.76 }],
@@ -65,7 +67,7 @@ function efcLoyaAkBuild(c) {
   const { g, info, A } = c, ready = !!EFC_LOYA_AK.parts;
   const keep = new Set(['receiver', 'barrel', 'magazine']);
   if (!ready) for (const s of ['handguard', 'grip', 'stock']) keep.add(s);
-  if (A.optic) keep.add('rail');
+  if (A.optic && A.rail !== 'ak_b33' && A.optic !== 'ak_tube') keep.add('rail');
   if (A.under) keep.add('handguard'); // underbarrel parts need the rail
   for (const slot of ['handguard', 'under', 'grip', 'stock', 'muzzle']) if (EFC_LOYA_AK_ZEN[A[slot]]) keep.add(EFC_LOYA_AK_ZEN[A[slot]]);
   if (A.stock === 'nostock') keep.delete('stock');
@@ -109,14 +111,134 @@ function efcLoyaAkLoad() {
   }, undefined, (e) => { EFC_LOYA_AK.state = 'failed'; console.warn('[efc] AK-47: ' + (e && e.message)); });
 }
 
+/* Low-poly faceted B-33 top Picatinny rail and raised CompM4-style tubular red-dot optic for the AK Zenitco / AKMS. */
+function efcAkFlatMat(color, roughness = 0.62, metalness = 0.26) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness, flatShading: true });
+}
+function efcAkFacetPart(parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+  parent.add(m);
+  return m;
+}
+function efcAkHollowTube(rOut, rIn, len, seg = 10) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < seg; i++) {
+    const a = (i / seg) * Math.PI * 2 + Math.PI / seg;
+    const x = Math.cos(a) * rOut, y = Math.sin(a) * rOut;
+    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const hole = new THREE.Path();
+  for (let i = 0; i < seg; i++) {
+    const a = (i / seg) * Math.PI * 2 + Math.PI / seg;
+    const x = Math.cos(a) * rIn, y = Math.sin(a) * rIn;
+    if (i === 0) hole.moveTo(x, y); else hole.lineTo(x, y);
+  }
+  hole.closePath();
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: true, bevelThickness: 0.0014, bevelSize: 0.0012, bevelSegments: 1, curveSegments: 1 });
+  geo.translate(0, 0, -len / 2);
+  return geo;
+}
+function efcBuildAkB33(c) {
+  const { g, info, spec, M } = c;
+  if (info._efcB33Built) return;
+  info._efcB33Built = true;
+  const cx = EFC_LOYA_AK.zen.x; // -0.0044 (receiver centreline)
+  const yBase = 0.1025, yTop = 0.1142, zFront = 0.036, zRear = 0.204, len = zRear - zFront, zMid = (zFront + zRear) / 2;
+  const matBody = spec.camo ? M.metal : efcAkFlatMat(0x2c3036, 0.56, 0.28);
+  const matTeeth = spec.camo ? M.dark : efcAkFlatMat(0x3a3f46, 0.48, 0.3);
+  const railGrp = new THREE.Group();
+  g.add(railGrp);
+  // Lower spine bar seated flush into the dust cover ridge
+  efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.017, 0.0082, len), matBody, cx, yBase + 0.003, zMid);
+  // Wide dovetail side rails along the upper edge
+  efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0216, 0.0034, len - 0.002), matTeeth, cx, yBase + 0.008, zMid);
+  // Crisp notched Picatinny teeth with central sight channel
+  const step = 0.0102, toothZ = 0.0052, toothH = 0.0034;
+  for (let z = zFront + 0.005; z <= zRear - 0.005; z += step) {
+    efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0074, toothH, toothZ), matTeeth, cx - 0.0071, yTop - toothH / 2, z);
+    efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0074, toothH, toothZ), matTeeth, cx + 0.0071, yTop - toothH / 2, z);
+    efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0072, toothH * 0.45, toothZ), matBody, cx, yTop - toothH * 0.78, z);
+  }
+  info.mount.optic = { x: cx, y: yTop, z: 0.072, len: 0.16, D: 0.22 };
+}
+ATT_BUILD.ak_b33 = efcBuildAkB33;
+
+ATT_BUILD.ak_tube = (c) => {
+  const { g, M, info, spec } = c;
+  efcBuildAkB33(c); // always sits cleanly on the B-33 top rail
+  const o = info.mount.optic;
+  const cx = o.x ?? EFC_LOYA_AK.zen.x, y0 = o.y, z0 = 0.072; // forward-middle of the dust-cover rail
+  const matMount = spec.camo ? M.metal : efcAkFlatMat(0x2a2e34, 0.58, 0.28);
+  const matTube = spec.camo ? M.metal : efcAkFlatMat(0x343940, 0.52, 0.26);
+  const matCap = spec.camo ? M.dark : efcAkFlatMat(0x23262b, 0.62, 0.22);
+  const matInner = new THREE.MeshStandardMaterial({ color: 0x090b0d, roughness: 0.9, metalness: 0.05, flatShading: true, side: THREE.BackSide });
+  const grp = new THREE.Group();
+  g.add(grp);
+
+  // 1. Picatinny rail clamp base
+  efcAkFacetPart(grp, new THREE.BoxGeometry(0.0265, 0.008, 0.042), matMount, cx, y0 + 0.0036, z0);
+  // Left-side clamp nut
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0044, 0.0044, 0.0045, 6), matCap, cx - 0.015, y0 + 0.0032, z0 + 0.002, 0, 0, Math.PI / 2);
+
+  // 2. Raised skeletonized / bridge riser pedestal (open rectangular bridge window visible from behind!)
+  const riserH = 0.018, yRiserBot = y0 + 0.0076, yRiserTop = yRiserBot + riserH;
+  const wallT = 0.0052, wallZ = 0.036, wallX = 0.0096;
+  efcAkFacetPart(grp, new THREE.BoxGeometry(wallT, riserH, wallZ), matMount, cx - wallX, yRiserBot + riserH / 2, z0);
+  efcAkFacetPart(grp, new THREE.BoxGeometry(wallT, riserH, wallZ), matMount, cx + wallX, yRiserBot + riserH / 2, z0);
+  // Upper bridge saddle cradling the optic tube
+  efcAkFacetPart(grp, new THREE.BoxGeometry(0.025, 0.0068, 0.040), matMount, cx, yRiserTop + 0.0024, z0);
+
+  // 3. Tubular optic body (CompM2/CompM4 faceted low-poly silhouette)
+  const yA = yRiserTop + 0.021; // optical axis height
+  // Main center tube (open-ended so ADS sees cleanly through the bore!)
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0158, 0.0158, 0.048, 10, 1, true), matTube, cx, yA, z0, Math.PI / 2, 0, 0);
+  // Middle mounting ring band
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0176, 0.0176, 0.019, 10, 1, true), matMount, cx, yA, z0, Math.PI / 2, 0, 0);
+  // Flared rear ocular bell (hollow faceted ring so the recessed ocular lens reads cleanly)
+  efcAkFacetPart(grp, efcAkHollowTube(0.0226, 0.0172, 0.019, 10), matTube, cx, yA, z0 + 0.031);
+  // Taper collar joining center tube to rear bell
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.016, 0.022, 0.011, 10, 1, true), matTube, cx, yA, z0 + 0.019, Math.PI / 2, 0, 0);
+  // Flared front objective bell
+  efcAkFacetPart(grp, efcAkHollowTube(0.0212, 0.0162, 0.018, 10), matTube, cx, yA, z0 - 0.031);
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0208, 0.016, 0.011, 10, 1, true), matTube, cx, yA, z0 - 0.019, Math.PI / 2, 0, 0);
+  // Inner dark tube lining (BackSide, open-ended)
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0156, 0.0156, 0.048, 10, 1, true), matInner, cx, yA, z0, Math.PI / 2, 0, 0);
+
+  // 4. Prominent top elevation / battery turret cap + side windage turret
+  const turretZ = z0 - 0.004;
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0118, 0.0128, 0.014, 10), matMount, cx, yA + 0.0195, turretZ);
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0134, 0.013, 0.006, 10), matCap, cx, yA + 0.0275, turretZ);
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0066, 0.0072, 0.0085, 8), matCap, cx + 0.018, yA, turretZ, 0, 0, Math.PI / 2);
+
+  // 5. Recessed lenses and crisp red-dot reticle for ADS
+  const zLensR = z0 + 0.024, zLensF = z0 - 0.024;
+  const lensRear = new THREE.Mesh(new THREE.CircleGeometry(0.0156, 12), M.lens);
+  lensRear.position.set(cx, yA, zLensR); lensRear.renderOrder = 5; grp.add(lensRear);
+  const lensFront = new THREE.Mesh(new THREE.CircleGeometry(0.015, 12), M.lensR);
+  lensFront.position.set(cx, yA, zLensF); lensFront.rotation.y = Math.PI; lensFront.renderOrder = 5; grp.add(lensFront);
+
+  info.sightX = cx;
+  optSight(c, yA, z0 + 0.042, 0.94);
+  const zDot = zLensR + 0.0006;
+  const dotMesh = optMarks(c, grp, [[new THREE.CircleGeometry(ironW(c, zDot, 0.0065) / 2, 16), 0, 0]], yA, zDot);
+  dotMesh.position.x = cx;
+  info.dot = dotMesh;
+};
+
 /* The parts in the game's attachment catalogue and as stash items (EFC_EXT_ITEM_PARTS, read by 19-efc-weaponmods.js) */
 for (const [key, slot, name, , mods, w, value, size, extra = {}] of EFC_LOYA_AK_PARTS) {
-  ATT[key] = { id: key, slot, name, lvl: 1, fam: ['rifle'], models: ['ak47'], mods, rounds: extra.rounds, loyaAk: true };
-  EFC_EXT_ITEM_PARTS.push(['part_' + key, { id: 'part_' + key, name, kind: 'attachment', w, value, size, part: { key, bench: key, weapons: ['ak47'] } }]);
+  const models = extra.models || ['ak47'];
+  ATT[key] = { id: key, slot, name, lvl: 1, fam: ['rifle'], models, mods, rounds: extra.rounds, loyaAk: true };
+  EFC_EXT_ITEM_PARTS.push(['part_' + key, { id: 'part_' + key, name, kind: 'attachment', w, value, size, part: { key, bench: key, weapons: models } }]);
 }
 ATT.nostock = Object.assign({}, ATT.nostock, { name: 'Sawn-off stock' }); // v1's stock-none: the wood stock cut away
 EFC_EXT_ITEM_PARTS.push(['part_nostock', { id: 'part_nostock', name: 'Sawn-off stock', kind: 'attachment', w: 0.1, value: 300, size: [1, 1], part: { key: 'nostock', bench: 'nostock', weapons: ['ak47'] } }]);
-WEAPONS.ak47.slots = ['optic', 'muzzle', 'handguard', 'under', 'side', 'grip', 'stock', 'mag'];
+WEAPONS.ak47.slots = ['optic', 'rail', 'muzzle', 'handguard', 'under', 'side', 'grip', 'stock', 'mag'];
+if (WEAPONS.ak74m && !WEAPONS.ak74m.slots.includes('rail')) WEAPONS.ak74m.slots.push('rail');
 WEAPONS.ak47.noAtt = ['comp', 'brake', 'fmag', 'hstock', 'long', 'short', 'hp'];
 ATT_MAX.primary = Math.max(ATT_MAX.primary, WEAPONS.ak47.slots.length); // one part per slot on the AK; no other primary is moddable
 delete EFC_SIGHT_CAL.ak47; // measured on the engine AK (18e); this AK sets its own line from the file's sights (sight-calibrate.mjs cannot read its low-poly notch)

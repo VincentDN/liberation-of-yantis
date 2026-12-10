@@ -557,11 +557,11 @@ function lHandFrame(m, G = m.gripL, tag = '', soft = PG.soft) {
    la main ; au pistolet il est plus bas, ce qui fait sortir les avant-bras du bas de l'écran comme dans CoD4. */
 const VM_BODY = {
   // armes longues
-  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.3, -0.14, -0.02),
-  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.04, -0.3, -0.14),
+  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.30, -0.34, 0.08),
+  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.48, -0.70, 0.08),
   poleRs: new V3(0.1, -0.4, 0), poleLs: new V3(-0.1, -0.4, 0), // sprint : coudes vers le bas, sous l'épaule
-  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.3, -0.14, -0.02),
-  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(0.0, -0.3, -0.12),
+  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.26, -0.30, 0.08),
+  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(-0.30, -0.66, 0.08),
   // pistolet : épaules basses et en retrait, si bien que les avant-bras sortent du bas de l'écran au lieu de le traverser
   // à l'horizontale ; en visée, les coudes s'écartent (position isocèle, bras presque tendus) au lieu de tomber : l'avant-bras
   // prolonge alors la poignée et le poignet reste presque droit (déviation ramenée de 29° à 14°)

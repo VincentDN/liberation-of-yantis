@@ -159,6 +159,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
   info.magGrip = new V3(0, -0.065, 0);
   info.gripR.set(...T(model.grip || [0, min[1] * 0.55, max[2] - length * 0.35]));
   info.gripL.set(...hand);
+  if (fix.lFrame) info.lFrame = fix.lFrame;
   info.muzzle.position.set(0, tip[1], tip[2]);
   info.eject.position.set(max[0], sight[1] * 0.75, sight[2] + 0.05);
   info.butt = [0, sight[1] * 0.66, max[2]];
@@ -205,6 +206,7 @@ const EFC_PARTISAN_SIGHTS = {
   'ak-74m zenitco': {
     recolorBox: [{ mesh: 1, min: [-0.03, 0.095, -0.06], max: [0.02, 0.13, 0.035], color: 0x1b1b1b }], // light grey rear sight block
     drop: ['optic', 'rail', 'foregrip', 'muzzle'], own: { y: 0.1144, rear: 0.019, front: [-0.375, 0.112] }, // its AK irons were under the rail
+    hand: [-0.0045, 0.062, -0.125], lFrame: 'Lcc',
     grip: { R: { c: [-0.0044, -0.045, 0.232], h: [0.012, 0.045, 0.016], r: 0.01, rx: -0.36 },
       L: { c: [-0.0045, 0.0705, -0.1], h: [0.0195, 0.026, 0.06], r: 0.012 } }, // the handguard's real width (x -0.024..0.015): narrower, the thumb missed it and stood up
   },
