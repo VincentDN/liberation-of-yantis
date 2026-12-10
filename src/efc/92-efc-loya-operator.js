@@ -93,7 +93,7 @@ function efcLoyaOpDraw() {
     const k = Math.min(devicePixelRatio || 1, 1.5), box = cv.getBoundingClientRect();
     const w = Math.min(1100, Math.round(box.width * k)), h = Math.min(1300, Math.round(box.height * k));
     if (w > 1 && h > 1 && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; S.drawn = ''; }
-    const G = S.gearView || (S.gearView = {}); G.inv = efcCall('stash:get')?.loadout; const kit = efcOperatorGear(G);
+    const G = S.gearView || (S.gearView = {}); G.inv = efcCall('stash:get')?.loadout; G.skin = S.skin; const kit = efcOperatorGear(G);
     // turning and zoom ease towards their targets (a short cinematic lag; instant under reduced motion)
     const dt = Math.min(0.1, Math.max(0, (now - (S.eased || now)) / 1000)), ke = still ? 1 : 1 - Math.exp(-dt / EFC_LOYA_OP_EASE);
     S.eased = now;

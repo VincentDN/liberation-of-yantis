@@ -53,7 +53,8 @@ function efcOperatorPanel(id, weapon, inv) {
 }
 
 function efcOperatorGear(view) {
-  const armor = view.inv?.slots.armor, pack = view.inv?.slots.pack;
+  const hasCosmeticPack = !!(view.skin && SKINS[view.skin]?.loya?.backpack?.shape);
+  const armor = view.inv?.slots.armor, pack = hasCosmeticPack ? null : view.inv?.slots.pack;
   const key = JSON.stringify([armor?.id, pack?.id]);
   if (view.gearKey === key) return view.gear;
   view.gear?.traverse(node => { if (node.isMesh) node.geometry.dispose(); });
