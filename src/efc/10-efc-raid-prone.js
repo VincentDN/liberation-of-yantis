@@ -28,9 +28,35 @@ function efcProneEnd(stand) {
   return true;
 }
 
+/* F7 diagnostic (dev-only, read-only): log once when movement is held > 1.5 s with < 0.1 m displacement */
+const EFC_F7_DIAG = { t: 0, x: 0, z: 0, logged: false };
+function efcF7DevOn() {
+  return (typeof EFC_DEV !== 'undefined' && !!(EFC_DEV.health || EFC_DEV.timer || EFC_DEV.aggro || EFC_DEV.on))
+    || (typeof location !== 'undefined' && /[?&]diag\b/.test(location.search));
+}
+function efcF7DiagCheck(e, I, dt) {
+  const D = EFC_F7_DIAG;
+  if (D.logged || !efcRaidMode() || !e.alive || e.out || !efcF7DevOn()) { D.t = 0; return; }
+  const moving = Math.abs(I.mx || 0) > 0.01 || Math.abs(I.mz || 0) > 0.01;
+  if (!moving) { D.t = 0; return; }
+  if (D.t === 0) { D.x = e.pos.x; D.z = e.pos.z; }
+  if (Math.hypot(e.pos.x - D.x, e.pos.z - D.z) >= 0.1) { D.x = e.pos.x; D.z = e.pos.z; D.t = 0; return; }
+  D.t += dt || 0;
+  if (D.t > 1.5) {
+    D.logged = true;
+    const pos = [+e.pos.x.toFixed(3), +e.pos.y.toFixed(3), +e.pos.z.toFixed(3)];
+    const yaw = +(typeof PL !== 'undefined' && Number.isFinite(PL.yaw) ? PL.yaw : (e.yaw || 0)).toFixed(3);
+    const map = typeof MAPL !== 'undefined' && MAPL.id ? MAPL.id : '';
+    const ins = typeof EFC_INS !== 'undefined' && EFC_INS.by ? (EFC_INS.by[0] ?? null) : null;
+    console.log('[F7]', JSON.stringify({ pos, yaw, map, insert: ins }));
+  }
+}
+efcOn('raid:begin', () => { EFC_F7_DIAG.t = 0; EFC_F7_DIAG.logged = false; });
+
 /* updatePlayer seam, after the controller input is built: crawl, no jump or sprint, no shot while the body moves */
 function efcProneInput(e, I, dt) {
   if (e !== PL.ent) return;
+  efcF7DiagCheck(e, I, dt);
   if (e.efcProne && (!e.alive || e.efcDowned || !efcRaidMode())) { e.efcProne = null; return; }
   if (!e.efcProne) {
     const C = KEYS.KeyC && !e.efcDowned ? (EFC_PRONE.cHeld = (EFC_PRONE.cHeld || 0) + (dt || 0)) : (EFC_PRONE.cHeld = 0);
