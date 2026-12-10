@@ -3,7 +3,7 @@
    efcBeanie) and a boonie hat. Plain fabric tiles, vertex colours from the look (93-efc-loya-cosmetics.js), few segments. */
 function efcLoyaMilModel(B, skin, hi) {
   const look = SKINS[skin].loya;
-  if (look.bandana.shape === 'neck') efcLoyaNeckScarf(B, skin, hi);
+  efcLoyaNeckPiece(B, skin, hi); // always covers the neck-to-head seam (scarf or tactical gaiter)
   if (look.bandana.shape === 'wrap' && look.hat.shape !== 'beanie') efcLoyaHeadWrap(B, skin, hi); // (a beanie covers the wrap)
   if (look.hat.shape === 'beanie') efcBeanie(B, skin, hi);
   if (look.hat.shape === 'boonie') efcLoyaBoonie(B, skin, hi);
@@ -18,8 +18,46 @@ function efcLoyaTagHead(B, skin, hi) {
   gBand(B, S, 0.02, 0.004, (p) => p.clone().sub(c), SB.HEA, WH, () => GEAR_TILE.tag, 4);
 }
 
-/* Neck scarf: the engine's rolled scarf of the challenge outfits (dScarf, 06gc-tenues-defi.js), with its front drop on the chest */
-function efcLoyaNeckScarf(B, skin, hi) { dScarf(B, skinGear(skin).mask, hi, 1.06, 'fab', 0.1); }
+/* Neck item class (always worn): rolled shemagh/knit scarf or snug tactical neck gaiter, extending up to the jawline
+   so the neck-to-head seam is always covered cleanly across all head pitch and ADS poses. */
+function efcLoyaNeckPiece(B, skin, hi) {
+  const look = SKINS[skin].loya, neck = look && look.neck;
+  const col = skinGear(skin).neck || skinGear(skin).mask;
+  const shape = (neck && neck.shape) || 'scarf';
+  const edge = col.clone().multiplyScalar(0.76);
+  const seg = hi ? 16 : 8;
+  const neckWeight = (p) => (p.y > 1.54 ? [[SB.NEC, 0.65], [SB.HEA, 0.35]] : p.y > 1.495 ? [[SB.NEC, 0.72], [SB.CHE, 0.28]] : torsoW(p));
+  if (shape === 'gaiter') {
+    const rings = [
+      [1.460, 0.082, 0.074, 0.078, 0.004],
+      [1.488, 0.075, 0.070, 0.074, 0.003],
+      [1.518, 0.072, 0.068, 0.072, 0.001],
+      [1.546, 0.071, 0.068, 0.071, -0.002],
+      [1.570, 0.068, 0.065, 0.068, -0.005],
+    ];
+    const S = rings.map(([y, w, f, bk, zc]) => ({ c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.1, v: y }));
+    skinLoft(B, S, seg, {
+      wp: neckWeight,
+      col: (a, kk) => (kk === 0 || kk === 4 ? edge : col),
+      uv: () => GEAR_TILE.fab,
+      bump: (a, kk) => (0.004 * Math.sin(a * 6 + kk * 1.6) + 0.002 * Math.sin(kk * 4.2)) * (kk > 0 && kk < 4 ? 1 : 0.25),
+    });
+    return;
+  }
+  // Rolled shemagh / knit scarf (dScarf) plus a snug upper-neck inner fold reaching y = 1.568 so pitch/ADS never opens a seam
+  dScarf(B, col, hi, 1.06, 'fab', 0.1);
+  const cuff = [
+    [1.522, 0.078, 0.074, 0.077, 0.002],
+    [1.546, 0.073, 0.070, 0.073, -0.001],
+    [1.568, 0.068, 0.065, 0.068, -0.005],
+  ].map(([y, w, f, bk, zc]) => ({ c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 2.1, v: y }));
+  skinLoft(B, cuff, seg, {
+    wp: neckWeight,
+    col: (a, kk) => (kk === 2 ? edge : col),
+    uv: () => GEAR_TILE.fab,
+    bump: (a, kk) => 0.004 * Math.sin(a * 5 + kk * 2.1),
+  });
+}
 
 /* Head wrap: cloth pulled over the skull from the brow, lower at the nape, knotted at the back with two short tails */
 function efcLoyaHeadWrap(B, skin, hi) {

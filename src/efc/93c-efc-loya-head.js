@@ -15,16 +15,16 @@ const EFC_LOYA_HEAD = {
   },
   soldiers: new Set(),
   previews: new Set(),
-  get ready() { return this.variants['tripo-raw'].ready; },
-  get state() { return this.variants['tripo-raw'].state; },
-  get geo() { return this.variants['tripo-raw'].geo; },
-  get tex() { return this.variants['tripo-raw'].tex; },
+  get ready() { return this.variants['tripo-remodel'].ready; },
+  get state() { return this.variants['tripo-remodel'].state; },
+  get geo() { return this.variants['tripo-remodel'].geo; },
+  get tex() { return this.variants['tripo-remodel'].tex; },
 };
 
 function efcLoyaHeadFaceId(skin) {
   if (!efcLoyaIsMil(skin)) return null;
   const look = SKINS[skin] && SKINS[skin].loya;
-  const fid = look && look.face ? look.face.id : 'tripo-raw';
+  const fid = look && look.face ? look.face.id : 'tripo-remodel';
   return EFC_LOYA_HEAD_DEFS[fid] ? fid : null;
 }
 function efcLoyaHeadReadyFor(skin) {
