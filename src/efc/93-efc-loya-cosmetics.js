@@ -25,8 +25,8 @@ const EFC_LOYA_COSMETICS = {
   ],
   bandana: [
     { id: 'none', name: 'No bandana' },
+    { id: 'wrap-green', name: 'Green wrap headband', shape: 'headband', colour: '#4e6338' },
     { id: 'face-red', name: 'Red face bandana', shape: 'face', colour: '#8e2a22' },
-    { id: 'neck-olive', name: 'Olive neck scarf', shape: 'neck', colour: '#5d6038' },
     { id: 'wrap-black', name: 'Black head wrap', shape: 'wrap', colour: '#1e1f1d' },
   ],
   shirt: [
@@ -45,8 +45,8 @@ const EFC_LOYA_COSMETICS = {
     { id: 'boonie', name: 'Boonie hat', shape: 'boonie', colour: '#6a6648' },
   ],
   defaults: {
-    r1: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'face-red', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' },
-    r2: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'neck-olive', shirt: 'denim', pants: 'khaki', hat: 'beanie' },
+    r1: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' },
+    r2: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie' },
     r3: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
     r4: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie' },
   },
@@ -107,7 +107,7 @@ function efcLoyaRegister(id) {
       shirt: look.shirt.colour, pants: look.pants.colour, neck: look.neck.colour,
       mask: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
     }),
-    parts: { face: true, carrier: false, glasses: false, patch: false, mask: look.bandana.shape === 'face' ? 'fab' : undefined },
+    parts: { face: true, carrier: false, glasses: false, patch: false },
     tone: [[1.04, 1.04, 1.02], [0.47, 0.47, 0.47]], model: efcLoyaMilModel, tagHead: efcLoyaTagHead, bulk: EFC_BULK_HEAVY,
   };
   return true;
