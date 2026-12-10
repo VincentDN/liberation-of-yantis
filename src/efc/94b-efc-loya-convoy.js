@@ -82,7 +82,7 @@ function efcCvGround() {
    EFC_CV_BLOW.delay s. The blast (the engine's explode: damage, shake, loud sound for the bots, burn mark) is the player's, so a Warden
    killed by it counts as the player's kill; a second, bigger fireball and a cook-off follow. The APC turns into its wreck, and the
    Wardens of the column's posts are warned (no quiet phase for them) and turn to the blast. */
-const EFC_CV_BLOW = { delay: 12, move: 5, radius: 9, dmg: 260, cook: 2.4, armed: false, blown: false, t0: 0, x: 0, z: 0, cookAt: -1 };
+const EFC_CV_BLOW = { delay: 12, move: 5, radius: 42, dmg: 1200, cook: 2.4, armed: false, blown: false, t0: 0, x: 0, z: 0, cookAt: -1 };
 function efcCvArm() {
   const B = EFC_CV_BLOW;
   B.armed = efcRaidMode() && typeof MAPL !== 'undefined' && MAPL.id === 'convoy' && !!EFC_CV.apc;
