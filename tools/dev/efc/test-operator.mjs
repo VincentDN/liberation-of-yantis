@@ -12,8 +12,9 @@ try {
   const drawTime = await page.evaluate(() => EFC_OPERATOR_VIEWS.get('efcOpHideout').drawTime);
   await page.waitForFunction(t => EFC_OPERATOR_VIEWS.get('efcOpHideout').drawTime > t, drawTime);
   assert.equal(await page.locator('#efcOpStash [data-efc-id="med_kit"]').getAttribute('data-tone'), 'green');
-  assert.equal(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"]').count(), 7); // head, face, armour, rig, pack, long rifle, short rifle
-  assert.deepEqual(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"] > span').allTextContents().then((a) => a.filter(Boolean)), ['Head', 'Face', 'Armour', 'Rig', 'Backpack', 'Long rifle', 'Short rifle']);
+  assert.equal(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"]').count(), 6); // head, face, armour, pack, long rifle, short rifle
+  assert.deepEqual(await page.locator('#scr-hideout .efc-op-slot[data-op-target="slot"] > span').allTextContents().then((a) => a.filter(Boolean)), ['Head', 'Face', 'Armour', 'Backpack', 'Long rifle', 'Short rifle']);
+  assert.deepEqual(await page.locator('#efcOpHideoutGrids .efc-op-grid').evaluateAll((els) => els.map((e) => e.dataset.opArea)), ['pack']);
   assert.equal(await page.locator('#scr-hideout .efc-op-bottom').count(), 0);
   assert.match(await page.evaluate(() => EFC_OPERATOR_VIEWS.get('efcOpHideout').skin), /^loya~/);
 
@@ -63,7 +64,7 @@ try {
   await page.keyboard.press('Tab');
   await page.locator('#efcInv').waitFor();
   assert.equal(await page.evaluate(() => MATCH.state === 'playing' && efcCall('ui:busy') && !PL.held), true);
-  assert.equal(await page.locator('#efcInv .efc-op-slot[data-op-target="slot"]').count(), 7);
+  assert.equal(await page.locator('#efcInv .efc-op-slot[data-op-target="slot"]').count(), 6);
   assert.equal(await page.locator('#efcInv .efc-op-quick button').count(), 9);
   const quick = page.locator('#efcInv [data-op-target="quick"][data-op-key="0"]');
   await page.locator('#efcOpRaidGrids [data-efc-id="med_kit"]').dragTo(quick);

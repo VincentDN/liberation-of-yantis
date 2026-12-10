@@ -91,20 +91,20 @@ try {
   await simRun(page, 0.5, KEEP);
   crate.rev = await page.evaluate((id) => (efcCall('world:list') || []).find(c => c.id === id).rev, crate.id);
 
-  // 1. crate grid to pockets, exact cell
-  const c1 = await freeCell({ area: 'pockets' }, crate.first);
-  assert.ok(c1, 'pockets have room');
-  await drag(item('#efcOpLootGrid', crate.first), () => cellPoint(grid('pockets'), ...c1));
+  // 1. crate grid to pack, exact cell
+  const c1 = await freeCell({ area: 'pack' }, crate.first);
+  assert.ok(c1, 'pack has room');
+  await drag(item('#efcOpLootGrid', crate.first), () => cellPoint(grid('pack'), ...c1));
   const took = await page.evaluate((id) => (efcCall('world:list') || []).find(c => c.id === id).rev, crate.id);
   assert.ok(took > crate.rev, 'the crate revision moved on');
-  assert.ok((await entries('pockets')).some(e => e.id === crate.first && e.x === c1[0] && e.y === c1[1]), 'crate item placed in pockets at the cell');
-  ok('crate to pockets at an exact cell');
+  assert.ok((await entries('pack')).some(e => e.id === crate.first && e.x === c1[0] && e.y === c1[1]), 'crate item placed in pack at the cell');
+  ok('crate to pack at an exact cell');
 
-  // 2. pockets to pack, exact cell
+  // 2. pack to another exact cell in pack
   const c2 = await freeCell({ area: 'pack' }, crate.first);
-  await drag(item('#efcLoot .efc-op-grid[data-op-area="pockets"]', crate.first), () => cellPoint(grid('pack'), ...c2));
-  assert.ok((await entries('pack')).some(e => e.id === crate.first && e.x === c2[0] && e.y === c2[1]), 'pockets item placed in the pack at the cell');
-  ok('pockets to pack at an exact cell');
+  await drag(item('#efcLoot .efc-op-grid[data-op-area="pack"]', crate.first), () => cellPoint(grid('pack'), ...c2));
+  assert.ok((await entries('pack')).some(e => e.id === crate.first && e.x === c2[0] && e.y === c2[1]), 'pack item moved to the cell');
+  ok('pack to exact cell');
 
   // 3. pack back to the crate grid
   const revBefore = await page.evaluate((id) => (efcCall('world:list') || []).find(c => c.id === id).rev, crate.id);
@@ -121,7 +121,7 @@ try {
   });
   assert.ok(fit.w > fit.h && fit.rows >= fit.w && fit.x >= 0, 'pack shape allows a rotated rifle ' + JSON.stringify(fit));
   const pack = grid('pack');
-  await drag(item('#efcLoot .efc-op-grid[data-op-area="pockets"]', 'w_ak47').or(item('#efcLoot .efc-op-grid[data-op-area="armor"]', 'w_ak47')).first(),
+  await drag(item('#efcLoot .efc-op-grid[data-op-area="pack"]', 'w_ak47').first(),
     () => cellPoint(pack, fit.x, fit.y), async () => {
       assert.equal(await pack.getAttribute('data-op-drop'), 'invalid', 'rifle over the pack is red ' + JSON.stringify(fit));
       if (process.env.EFC_GRID_SHOTS) await page.screenshot({ path: process.env.EFC_GRID_SHOTS + '/raid-drag-blocked.png', timeout: 120000 });
@@ -133,9 +133,9 @@ try {
   ok('R rotates a long item to fit while dragging');
 
   // 5. a refused drop onto the rifle: the red dot stays where it was
-  const dotBefore = (await entries('pockets')).concat(await entries('armor')).find(e => e.id === 'part_red');
+  const dotBefore = (await entries('pack')).find(e => e.id === 'part_red');
   await drag(carried('part_red'), () => cellPoint(pack, fit.x, fit.y));
-  const dotAfter = (await entries('pockets')).concat(await entries('armor')).find(e => e.id === 'part_red');
+  const dotAfter = (await entries('pack')).find(e => e.id === 'part_red');
   assert.deepEqual(dotAfter, dotBefore, 'refused drop returns the item');
   ok('refused drop returns the item to its origin');
 

@@ -128,7 +128,7 @@ function efcOperatorTone(def) {
   return value >= 350 || def.kind === 'ammo' ? 'green' : 'neutral';
 }
 
-const EFC_OPERATOR_SLOTS = [['head', 'Head'], ['face', 'Face'], ['armor', 'Armour'], ['rig', 'Rig'],
+const EFC_OPERATOR_SLOTS = [['head', 'Head'], ['face', 'Face'], ['armor', 'Armour'],
   ['pack', 'Backpack'], ['primary', 'Long rifle'], ['sidearm', 'Short rifle']]; // owner, 6 Dec 2026: two weapon slots, long and short
 const EFC_OPERATOR_EDITABLE = new Set(['armor', 'pack', 'primary', 'sidearm']);
 
@@ -186,7 +186,7 @@ function efcOperatorEquipment(id, inv) {
     ? '<div class="efc-op-section"><button type="button" class="efc-act" data-op-bench>Open workbench</button></div>' : '';
   $(id).innerHTML = `<p class="lbl">Equipment</p><div class="efc-op-slots">${equipment}</div>${mounts}${bench}`
     + Object.entries(grids || {}).map(([kind, grid]) =>
-      efcOperatorGrid(grid, kind === 'pockets' ? 'Pockets' : efcUiDef(slots[kind].id).name, 'carried', 'bag', null, kind)).join('');
+      efcOperatorGrid(grid, kind === 'pack' ? 'Backpack' : kind === 'pockets' ? 'Pockets' : (slots[kind] ? efcUiDef(slots[kind].id).name : kind), 'carried', 'bag', null, kind)).join('');
 }
 
 function efcOperatorRaidWeapon() {
@@ -560,7 +560,7 @@ function efcOperatorKeyboard(event, view) {
     efcEmit('ui:inventory-gesture', 'pick', source.item);
   }
   const pick = view.pick, [dx, dy] = EFC_CONTAINER_ARROWS[code] || [0, 0];
-  let grid = pick.target || button.closest('.efc-op-grid') || view.root.querySelector('.efc-op-grid[data-op-area="pockets"]');
+  let grid = pick.target || button.closest('.efc-op-grid') || view.root.querySelector('.efc-op-grid[data-op-area="pack"], .efc-op-grid[data-op-area="pockets"]');
   if (!grid) { efcOperatorDragEnd(view, false); return true; }
   let x = pick.cell?.x || 0, y = pick.cell?.y || 0;
   if (!pick.cell && grid.contains(button)) {
