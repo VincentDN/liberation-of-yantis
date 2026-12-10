@@ -11,6 +11,7 @@ try {
     const inventory = await page.locator('#scr-hideout .efc-op-layout').boundingBox();
     const operator = await page.locator('#efcOpHideout').boundingBox();
     assert.equal(await page.locator('#scr-hideout .efc-op-bottom').count(), 0, 'Hideout has no unused quick-slots bottom bar');
+    assert.equal(await page.locator('#scr-hideout .efc-op-attachments').count(), 0, 'Hideout has no long rifle attachments list');
     assert.ok(inventory.width >= width - 72, 'Hideout uses the viewport width with desktop gutters');
     assert.ok(Math.abs(inventory.x * 2 + inventory.width - width) < 2, 'Hideout is centered');
     assert.ok(Math.abs(operator.x * 2 + operator.width - width) < 2, 'Operator stays centered between the grids');

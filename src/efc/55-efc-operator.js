@@ -170,10 +170,10 @@ function efcOperatorEquipment(id, inv) {
   const primary = slots.primary;
   const attachments = primary ? efcCall('weaponmods:slots', primary) : null;
   const hideout = id === 'efcOpHideoutGrids', field = !hideout && efcHas('weaponmods:mountCarried');
-  const mounts = Array.isArray(attachments) && attachments.length ? `<section class="efc-op-section"><p class="lbl">Long rifle attachments</p>
+  const mounts = !hideout && Array.isArray(attachments) && attachments.length ? `<section class="efc-op-section"><p class="lbl">Long rifle attachments</p>
     <ul class="efc-op-attachments">${attachments.map(({ slot, label, item, field: swappable }) => {
       const name = item ? efcUiDef(item.id).name : 'Empty';
-      const editable = hideout ? efcHas('weaponmods:stashDrag') : field && swappable;
+      const editable = field && swappable;
       return `<li><button type="button" class="efc-op-slot"${efcOperatorItemAttrs(item)}
         data-op-target="attachment" data-op-key="${esc(slot)}" data-key="operator-attachment-${esc(slot)}"${editable ? '' : ' disabled'}
         ${item && editable ? 'data-op-source="attachment" aria-pressed="false"' : ''}>
@@ -181,8 +181,8 @@ function efcOperatorEquipment(id, inv) {
         ${item && field && swappable && efcHas('weaponmods:detachCarried')
           ? `<button type="button" class="efc-act" data-op-detach="${esc(slot)}">Detach</button>` : ''}</li>`;
     }).join('')}</ul></section>` : '';
-  const bench = attachments?.length && efcHas('weaponmods:open') && id === 'efcOpHideoutGrids'
-    ? '<button type="button" class="efc-act" data-op-bench>Open workbench</button>' : '';
+  const bench = attachments?.length && efcHas('weaponmods:open') && hideout
+    ? '<div class="efc-op-section"><button type="button" class="efc-act" data-op-bench>Open workbench</button></div>' : '';
   $(id).innerHTML = `<p class="lbl">Equipment</p><div class="efc-op-slots">${equipment}</div>${mounts}${bench}`
     + Object.entries(grids || {}).map(([kind, grid]) =>
       efcOperatorGrid(grid, kind === 'pockets' ? 'Pockets' : efcUiDef(slots[kind].id).name, 'carried', 'bag', null, kind)).join('');
