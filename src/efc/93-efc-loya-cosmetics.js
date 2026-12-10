@@ -90,6 +90,9 @@ function efcLoyaSkinId(look) {
 }
 /* Plain fabric shared by every militia look: near-white cloth with a faint weave, coloured by the vertices */
 const EFC_LOYA_FABRIC = { style: 'poly', base: '#e4e2dc', soft: ['#eceae4', '#dad8d2', '#e2e0da'], mid: [], n: [], branch: [], hi: '#f0eee8' };
+/* Rebel armband and hat-band cloth tint: desaturated dyed cloth in the #1a6b5e flag green family (replaces Claudov's bright 0x8fd16a) */
+const EFC_LOYA_TAG_GREEN = 0x265d53;
+if (typeof SKIN_REL !== 'undefined') SKIN_REL[0] = EFC_LOYA_TAG_GREEN;
 const EFC_LOYA_GEAR = {
   vest: '#4a4436', pouch: '#574f3d', glove: '#3b3a33', boot: '#3f352a', sole: '#1d1b19', belt: '#3a3428', poly: '#2a2a27', cup: '#3a3a33',
   knee: '#4a4436', knit: '#3a3a31', lens: '#141719', patch: '#3a3428', symc: '#d2cdb4', helm: '#575c3d',
