@@ -6,7 +6,7 @@ import { openGame, startSolo } from './harness.mjs';
 
 const { browser, page, errors } = await openGame();
 try {
-  await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; EFC.cfg.insertSeed = 1; Math.random = efcRng(20261209); });
   await startSolo(page);
   const r = await page.evaluate(() => {
     const out = {};
@@ -56,20 +56,26 @@ try {
     Math.random = rnd;
     out.spz = !!d2.efcSpz && d2.alive;
     // (2d) C27-4 tip-over: stacked hits tip a Warden; he lies, then gets back up
-    const e4 = entities.find((e) => e.squad === 'w' && e.alive && !e.efcShwMade && e !== b && e !== c && e !== d2) || d2;
-    e4.health = 100; e4.efcStg = null; e4.efcStgS = null; e4.efcTip = null; e4.efcSpz = null;
-    e4.lastForce = { dir: dir.clone(), mag: 3, lift: 0.5, part: 'legs' };
+    const e4 = entities.find((e) => e.squad === 'w' && e.alive && !e.efcShwMade && !e.efcMarksman && e !== b && e !== c && e !== d2) || d2;
+    e4.health = 100; e4.efcStg = null; e4.efcStgS = null; e4.efcTip = null; e4.efcSpz = null; e4.efcProne = null;
+    e4.efcPlate = { life: e4.spawnAt, hits: 0, said: true };
+    const tipDir = [new V3(1, 0, 0), new V3(-1, 0, 0), new V3(0, 0, 1), new V3(0, 0, -1)].sort((u, v) => efcStgWall(e4, v.x, v.z) - efcStgWall(e4, u.x, u.z))[0];
+    e4.lastForce = { dir: tipDir.clone(), mag: 3, lift: 0.5, part: 'legs' };
+    const tipRnd = Math.random; Math.random = efcRng(20261209); // deterministic test PRNG for ragdoll/AI during get-up
     const chance = EFC_STG.tipChance; EFC_STG.tipChance = 1; // past the threshold a tip is a chance (LoYa, 8 Dec): sure here
-    applyDamage(e4, 60, PL.ent, 'test', false, dir);
-    if (!e4.efcTip) applyDamage(e4, 40, PL.ent, 'test', false, dir);
+    applyDamage(e4, 60, PL.ent, 'test', false, tipDir);
+    if (!e4.efcTip) applyDamage(e4, 40, PL.ent, 'test', false, tipDir);
     EFC_STG.tipChance = chance;
     out.tipStart = e4.efcTip ? e4.efcTip.phase : null;
-    let headMin = 9, tipFired = 0, phases = new Set();
-    for (let i = 0; i < 150 && e4.alive; i++) {
+    let headMin = 9, tipFired = 0, phases = new Set(), stood = 0;
+    const tipTicks = Math.ceil((EFC_STG.tipFall + EFC_STG.tipLie + EFC_STG.tipUp + 3.0) * 30); // documented get-up time + 3 s margin (> tipMax)
+    for (let i = 0; i < tipTicks && e4.alive; i++) {
       matchTick(1 / 30, false);
       if (e4.efcTip) { phases.add(e4.efcTip.phase); if (e4.input.fire || e4.input.firePressed) tipFired++; }
+      else if (++stood >= 15) break; // stood back up after crouch-to-stand blend
       headMin = Math.min(headMin, e4.model.J[J_HEAD].y - e4.pos.y);
     }
+    Math.random = tipRnd;
     out.tip = { alive: e4.alive, headMin: +headMin.toFixed(2), phases: [...phases].join(','), fired: tipFired, done: !e4.efcTip, headEnd: +(e4.model.J[J_HEAD].y - e4.pos.y).toFixed(2) };
     out.wall = typeof efcStgWall(e4, 1, 0) === 'number';
     // (2e) a guest plays the host's 'stg' event: same tip-over and spasm seed
