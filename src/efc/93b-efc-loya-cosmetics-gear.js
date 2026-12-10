@@ -26,6 +26,7 @@ function efcLoyaMilModel(B, skin, hi) {
   if (look.bandana.shape === 'wrap' && look.hat.shape !== 'beanie') efcLoyaHeadWrap(B, skin, hi);
   if (look.hat.shape === 'beanie') efcLoyaBeanie(B, skin, hi);
   if (look.hat.shape === 'boonie') efcLoyaBoonie(B, skin, hi);
+  efcLoyaRucksack(B, skin, hi);
 }
 
 /* Recognition band: round the fitted beanie cuff or boonie crown; none on a bare head or wrap */
@@ -162,4 +163,111 @@ function efcLoyaBoonie(B, skin, hi) {
     v3.set(rim.x + dx * r, rim.y - droop + 0.0035 * Math.sin(t), rim.z + dz * r).applyMatrix4(hm);
     o.x = v3.x; o.y = v3.y; o.z = v3.z; o.w = SB.HEA; o.col = Math.sin(t) < 0 ? D : C; o.U = tile[0]; o.V = tile[1];
   });
+}
+
+/* Large expedition rucksack (default rebel backpack): tan main sack with dark-brown reinforced base, domed top lid,
+   large lower-rear pocket, four side pouches, vertical compression straps with quick-release buckles, and padded shoulder harness. */
+function efcLoyaRucksack(B, skin, hi) {
+  const G = skinGear(skin), CH = SB.CHE;
+  const BODY = G.packBody, BODY_D = BODY.clone().multiplyScalar(0.84);
+  const TRIM = G.packTrim, TRIM_D = TRIM.clone().multiplyScalar(0.76);
+  const FLAP = G.packFlap, STRAP = G.packStrap, STRAP_D = STRAP.clone().multiplyScalar(0.74);
+  const BUCKLE = new THREE.Color('#7f8488').convertSRGBToLinear(), DARK = new THREE.Color('#2a2824').convertSRGBToLinear();
+  const web = (u, v) => atlasUV('web', u, v);
+  const fab = () => GEAR_TILE.fab;
+  const seg = hi ? 24 : 10;
+
+  // 1. Main rucksack hull and reinforced dark-brown bottom base (weighted to SB.CHE so bulk scales uniformly)
+  const hullRings = [
+    [0.994, 0.074, 0.038, 0.044, 0.174, TRIM_D],
+    [1.016, 0.106, 0.062, 0.070, 0.177, TRIM],
+    [1.056, 0.116, 0.072, 0.080, 0.178, TRIM],
+    [1.074, 0.118, 0.074, 0.082, 0.178, BODY_D],
+    [1.140, 0.117, 0.074, 0.082, 0.177, BODY],
+    [1.240, 0.116, 0.074, 0.082, 0.177, BODY],
+    [1.340, 0.115, 0.072, 0.080, 0.176, BODY],
+    [1.415, 0.110, 0.068, 0.074, 0.174, BODY_D],
+    [1.446, 0.102, 0.060, 0.066, 0.172, TRIM],
+  ];
+  skinLoft(B, hullRings.map(([y, w, f, bk, zc, col]) => ({
+    c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 3.2, v: y, col,
+  })), seg, {
+    wp: () => CH,
+    col: (a, k, p, s) => s.col,
+    uv: fab,
+    bump: hi ? (a, k) => 0.0022 * Math.sin(a * 4 + k * 0.9) : undefined,
+    cap0: 0.014, cap1: 0.012,
+  });
+
+  // 2. Domed top lid ("brain") overhanging main pack while clearing neck scarf and skull
+  const lidRings = [
+    [1.422, 0.112, 0.062, 0.072, 0.180, TRIM],
+    [1.446, 0.118, 0.068, 0.080, 0.184, TRIM],
+    [1.464, 0.118, 0.070, 0.082, 0.184, BODY_D],
+    [1.498, 0.113, 0.066, 0.078, 0.182, BODY],
+    [1.528, 0.096, 0.056, 0.066, 0.180, BODY],
+    [1.544, 0.064, 0.036, 0.044, 0.178, BODY],
+  ];
+  skinLoft(B, lidRings.map(([y, w, f, bk, zc, col]) => ({
+    c: new V3(0, y, zc), X: new V3(1, 0, 0), Y: new V3(0, 0, -1), r: [w, w, f, bk], n: 3.0, v: y, col,
+  })), seg, {
+    wp: () => CH,
+    col: (a, k, p, s) => s.col,
+    uv: fab,
+    bump: hi ? (a, k) => (k >= 2 ? 0.002 * Math.cos(a * 2) : 0) : undefined,
+    cap0: 0.010, cap1: 0.018,
+  });
+
+  // 3. Large lower-rear cargo pocket with taupe flap, bottom trim, vertical straps and buckles
+  gBox(B, 0.172, 0.155, 0.068, 0.018, gMat(0, 1.148, 0.276, 0.04), CH, TRIM, 'fab', 0, hi ? 2 : 0);
+  gBox(B, 0.168, 0.024, 0.064, 0.010, gMat(0, 1.076, 0.274, 0.04), CH, TRIM_D, 'fab');
+  gBox(B, 0.178, 0.056, 0.076, 0.014, gMat(0, 1.224, 0.278, -0.10), CH, FLAP, 'fab', 0, hi ? 2 : 0);
+  if (hi) gBox(B, 0.005, 0.120, 0.006, 0.002, gMat(0, 1.142, 0.309, 0.04), CH, TRIM_D, 'fab');
+  for (const sx of [-1, 1]) {
+    gBox(B, 0.016, 0.148, 0.010, 0.003, gMat(sx * 0.048, 1.162, 0.312, 0.03), CH, STRAP_D, web);
+    gBox(B, 0.022, 0.022, 0.012, 0.003, gMat(sx * 0.048, 1.188, 0.316, 0.03), CH, BUCKLE, 'metD');
+  }
+
+  // 4. Four side pockets (upper tan pair + lower dark-brown pair) and 5. Vertical compression straps + buckles
+  for (const sx of [-1, 1]) {
+    // Upper side pocket (tan)
+    gBox(B, 0.052, 0.108, 0.092, 0.014, gMat(sx * 0.128, 1.330, 0.180), CH, BODY, 'fab', 0, hi ? 2 : 0);
+    gBox(B, 0.056, 0.036, 0.096, 0.010, gMat(sx * 0.130, 1.384, 0.180, 0, 0, sx * 0.08), CH, BODY_D, 'fab');
+    gBox(B, 0.008, 0.096, 0.015, 0.002, gMat(sx * 0.155, 1.335, 0.180), CH, STRAP_D, web);
+    if (hi) gBox(B, 0.010, 0.018, 0.020, 0.003, gMat(sx * 0.157, 1.360, 0.180), CH, BUCKLE, 'metD');
+
+    // Lower side pocket (dark brown with lighter taupe flap)
+    gBox(B, 0.058, 0.135, 0.106, 0.016, gMat(sx * 0.132, 1.142, 0.184), CH, TRIM, 'fab', 0, hi ? 2 : 0);
+    gBox(B, 0.062, 0.044, 0.110, 0.012, gMat(sx * 0.135, 1.206, 0.184, 0, 0, sx * 0.10), CH, FLAP, 'fab');
+    gBox(B, 0.008, 0.118, 0.016, 0.002, gMat(sx * 0.162, 1.148, 0.184), CH, STRAP_D, web);
+    if (hi) gBox(B, 0.010, 0.020, 0.022, 0.003, gMat(sx * 0.164, 1.178, 0.184), CH, BUCKLE, 'metD');
+
+    // Main vertical compression strap over the top lid and down the back + quick-release buckle
+    const topStrap = [
+      [sx * 0.052, 1.495, 0.124], [sx * 0.052, 1.548, 0.178], [sx * 0.052, 1.515, 0.242],
+      [sx * 0.052, 1.445, 0.268], [sx * 0.052, 1.355, 0.263], [sx * 0.052, 1.245, 0.264],
+    ].map(([x, y, z]) => new V3(x, y, z));
+    gBand(B, topStrap, 0.022, 0.007, (p) => new V3(0, Math.max(0, p.y - 1.42), p.z - 0.176).normalize(), CH, STRAP, web, hi ? 6 : 4);
+    gBox(B, 0.028, 0.036, 0.014, 0.004, gMat(sx * 0.052, 1.385, 0.269), CH, BUCKLE, 'metD');
+    if (hi) gBox(B, 0.024, 0.008, 0.016, 0.002, gMat(sx * 0.052, 1.385, 0.270), CH, DARK, 'poly');
+
+    // Lower underside compression strap wrapping the bottom of the pack
+    const botStrap = [
+      [sx * 0.052, 1.078, 0.258], [sx * 0.052, 1.015, 0.238], [sx * 0.052, 0.990, 0.178], [sx * 0.052, 1.005, 0.125],
+    ].map(([x, y, z]) => new V3(x, y, z));
+    gBand(B, botStrap, 0.020, 0.007, (p) => new V3(0, Math.min(0, p.y - 1.08), p.z - 0.178).normalize(), CH, STRAP_D, web, hi ? 5 : 3);
+
+    // 6. Shoulder harness (padded tan top strap -> narrower dark webbing under arm to pack base)
+    const shoulder = [
+      [sx * 0.088, 1.445, 0.120], [sx * 0.108, 1.488, 0.030], [sx * 0.118, 1.466, -0.064],
+      [sx * 0.130, 1.385, -0.104], [sx * 0.144, 1.280, -0.095], [sx * 0.156, 1.215, -0.055],
+    ].map(([x, y, z]) => new V3(x, y, z));
+    gBand(B, shoulder, 0.044, 0.013, (p) => new V3(p.x * 0.45, Math.max(0, p.y - 1.26), p.z).normalize(), (p) => torsoW(p), STRAP, fab, hi ? 8 : 4);
+
+    const underarm = [
+      [sx * 0.156, 1.215, -0.055], [sx * 0.168, 1.158, 0.010], [sx * 0.152, 1.105, 0.080], [sx * 0.118, 1.068, 0.124],
+    ].map(([x, y, z]) => new V3(x, y, z));
+    gBand(B, underarm, 0.028, 0.008, (p) => new V3(p.x, 0, p.z).normalize(), (p) => torsoW(p), STRAP_D, web, hi ? 6 : 4);
+  }
+  if (hi) gBox(B, 0.106, 0.016, 0.008, 0.002, gMat(0, 1.318, 0.261), CH, TRIM, web);
 }
