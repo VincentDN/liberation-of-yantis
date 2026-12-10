@@ -31,6 +31,6 @@ export function operation(c) {
     convoy,
     fort,
     complete: convoy && fort && victories >= 3,
-    text: `Operation foothold: ${convoy ? '✓' : '○'} intercept a convoy · ${Math.min(victories, 3)}/3 victories · ${fort ? '✓' : '○'} liberate Fort Orion`,
+    text: `Operation Foothold: ${convoy ? '✓' : '○'} intercept a convoy · ${Math.min(victories, 3)}/3 victories · ${fort ? '✓' : '○'} liberate Fort Orion`,
   };
 }

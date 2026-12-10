@@ -38,7 +38,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh})
   const help = document.createElement('details');
   help.className = 'campaign-help';
   help.innerHTML =
-    '<summary>Controls</summary><div><strong>Move your band</strong><p>Click land to travel. Drag to move the map. Scroll to zoom.</p><p><kbd>F</kbd> find band · <kbd>P</kbd> band and supplies<br><kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>3</kbd> speed<br><kbd>WASD</kbd> pan · <kbd>Q</kbd> / <kbd>E</kbd> rotate</p><p>Map key: green is Resistance, red is Invader, gold is independent.</p><p>Reach a friendly or independent settlement to rest. Loot bodies after combat to find ammunition and better equipment.</p></div>';
+    '<summary>Controls</summary><div><strong>Move your band</strong><p>Click land to travel. Drag to move the map. Scroll to zoom.</p><p><kbd>F</kbd> find band · <kbd>P</kbd> band and supplies<br><kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>3</kbd> speed<br><kbd>WASD</kbd> pan · <kbd>Q</kbd> / <kbd>E</kbd> rotate</p><p>Map key: green is Resistance, red is Invader, gold is Independent.</p><p>Reach a friendly or independent settlement to rest. Loot bodies after combat to find ammunition and better equipment.</p></div>';
   menu.append(help);
   const partyButton = menu.querySelector('[data-label="Party"]');
   if (partyButton) partyButton.textContent = 'Band & supplies · P';

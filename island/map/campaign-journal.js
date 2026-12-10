@@ -70,7 +70,7 @@ export function mountJournal(campaign, names) {
     recent.replaceChildren(...[...list.children].slice(0, 3).map(li => li.cloneNode(true)));
     if (!entries.length)
       recent.textContent = filter ? 'No intelligence reports yet.' : 'No reports yet. Recoveries and field intelligence appear here.';
-    summary.textContent = `Field log · ${entries.length} reports`;
+    summary.textContent = `Field log · ${entries.length} report${entries.length === 1 ? '' : 's'}`;
     status.textContent = entries[0]?.text || 'No reports yet. Recoveries and field intelligence will appear here.';
   }
   update();
