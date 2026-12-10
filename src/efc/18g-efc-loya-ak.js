@@ -147,7 +147,7 @@ function efcBuildAkB33(c) {
   if (info._efcB33Built) return;
   info._efcB33Built = true;
   const cx = EFC_LOYA_AK.zen.x; // -0.0044 (receiver centreline)
-  const yBase = 0.1025, yTop = 0.1142, zFront = 0.036, zRear = 0.204, len = zRear - zFront, zMid = (zFront + zRear) / 2;
+  const yBase = 0.0942, yTop = 0.1060, zFront = 0.036, zRear = 0.204, len = zRear - zFront, zMid = (zFront + zRear) / 2;
   const matBody = spec.camo ? M.metal : efcAkFlatMat(0x2c3036, 0.56, 0.28);
   const matTeeth = spec.camo ? M.dark : efcAkFlatMat(0x3a3f46, 0.48, 0.3);
   const railGrp = new THREE.Group();
@@ -163,6 +163,20 @@ function efcBuildAkB33(c) {
     efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0074, toothH, toothZ), matTeeth, cx + 0.0071, yTop - toothH / 2, z);
     efcAkFacetPart(railGrp, new THREE.BoxGeometry(0.0072, toothH * 0.45, toothZ), matBody, cx, yTop - toothH * 0.78, z);
   }
+  // Sloped rear end-cap ramp terminating the B-33 rail cleanly into the rear dust cover
+  const rampW = 0.0212;
+  const rampShape = new THREE.Shape();
+  rampShape.moveTo(zRear - 0.004, yBase - 0.001);
+  rampShape.lineTo(zRear + 0.022, yBase - 0.001);
+  rampShape.lineTo(zRear + 0.018, yBase + 0.0045);
+  rampShape.lineTo(zRear + 0.002, yTop);
+  rampShape.lineTo(zRear - 0.004, yTop);
+  rampShape.closePath();
+  const rampGeo = new THREE.ExtrudeGeometry(rampShape, { depth: rampW, bevelEnabled: false, curveSegments: 1 });
+  rampGeo.translate(0, 0, -rampW / 2);
+  rampGeo.rotateY(-Math.PI / 2); // map shape X -> +Z (rear), shape Y -> +Y (up), extrude depth -> X (width)
+  efcAkFacetPart(railGrp, rampGeo, matBody, cx, 0, 0);
+
   info.mount.optic = { x: cx, y: yTop, z: 0.072, len: 0.16, D: 0.22 };
 }
 ATT_BUILD.ak_b33 = efcBuildAkB33;
@@ -179,21 +193,21 @@ ATT_BUILD.ak_tube = (c) => {
   const grp = new THREE.Group();
   g.add(grp);
 
-  // 1. Picatinny rail clamp base
-  efcAkFacetPart(grp, new THREE.BoxGeometry(0.0265, 0.008, 0.042), matMount, cx, y0 + 0.0036, z0);
+  // 1. Picatinny rail clamp base (seated flush on lowered B-33 rail)
+  efcAkFacetPart(grp, new THREE.BoxGeometry(0.0265, 0.0075, 0.042), matMount, cx, y0 + 0.0032, z0);
   // Left-side clamp nut
-  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0044, 0.0044, 0.0045, 6), matCap, cx - 0.015, y0 + 0.0032, z0 + 0.002, 0, 0, Math.PI / 2);
+  efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0044, 0.0044, 0.0045, 6), matCap, cx - 0.015, y0 + 0.0028, z0 + 0.002, 0, 0, Math.PI / 2);
 
-  // 2. Raised skeletonized / bridge riser pedestal (open rectangular bridge window visible from behind!)
-  const riserH = 0.018, yRiserBot = y0 + 0.0076, yRiserTop = yRiserBot + riserH;
+  // 2. Raised skeletonized / bridge riser pedestal (lowered to match 03_ feedback)
+  const riserH = 0.0125, yRiserBot = y0 + 0.0068, yRiserTop = yRiserBot + riserH;
   const wallT = 0.0052, wallZ = 0.036, wallX = 0.0096;
   efcAkFacetPart(grp, new THREE.BoxGeometry(wallT, riserH, wallZ), matMount, cx - wallX, yRiserBot + riserH / 2, z0);
   efcAkFacetPart(grp, new THREE.BoxGeometry(wallT, riserH, wallZ), matMount, cx + wallX, yRiserBot + riserH / 2, z0);
   // Upper bridge saddle cradling the optic tube
-  efcAkFacetPart(grp, new THREE.BoxGeometry(0.025, 0.0068, 0.040), matMount, cx, yRiserTop + 0.0024, z0);
+  efcAkFacetPart(grp, new THREE.BoxGeometry(0.025, 0.0062, 0.040), matMount, cx, yRiserTop + 0.0022, z0);
 
-  // 3. Tubular optic body (CompM2/CompM4 faceted low-poly silhouette)
-  const yA = yRiserTop + 0.021; // optical axis height
+  // 3. Tubular optic body (CompM2/CompM4 faceted low-poly silhouette, seated tighter on saddle)
+  const yA = yRiserTop + 0.0160; // optical axis height
   // Main center tube (open-ended so ADS sees cleanly through the bore!)
   efcAkFacetPart(grp, new THREE.CylinderGeometry(0.0158, 0.0158, 0.048, 10, 1, true), matTube, cx, yA, z0, Math.PI / 2, 0, 0);
   // Middle mounting ring band

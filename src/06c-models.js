@@ -509,7 +509,7 @@ const HAND_FRAMES = {
 };
 // prise en « C » des fusils modernes : paume sur le flanc gauche du garde-main, pouce tendu par-dessus vers l'avant,
 // doigts qui passent dessous ; le poignet arrive de l'arrière et de la gauche (main bien visible à l'écran)
-HAND_FRAMES.Lcc = { q: frameZY([-0.15, -0.12, 1], [-0.92, 0.28, 0.1]), off: new V3(0.012, -0.046, -0.042), pose: 'cclamp', side: 1, range: 0.35 };
+HAND_FRAMES.Lcc = { q: frameZY([-0.18, -0.14, 1], [-0.86, 0.42, 0.15]), off: new V3(0.012, -0.046, -0.042), pose: 'cclamp', side: 1, range: 0.35 };
 // le garde-main est un cylindre : la main gauche peut rouler autour du canon sans le lâcher
 for (const k of ['L', 'Lcc']) HAND_FRAMES[k].axis = new V3(0, 0, -1).applyQuaternion(HAND_FRAMES[k].q.clone().invert());
 // poignée d'appui verticale, empoignée comme la main droite tient la sienne (en miroir) : jointures le long de la poignée, index en
@@ -557,11 +557,11 @@ function lHandFrame(m, G = m.gripL, tag = '', soft = PG.soft) {
    la main ; au pistolet il est plus bas, ce qui fait sortir les avant-bras du bas de l'écran comme dans CoD4. */
 const VM_BODY = {
   // armes longues
-  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.30, -0.34, 0.08),
-  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.48, -0.70, 0.08),
+  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.36, -0.32, 0.02),
+  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.60, -0.58, 0.04),
   poleRs: new V3(0.1, -0.4, 0), poleLs: new V3(-0.1, -0.4, 0), // sprint : coudes vers le bas, sous l'épaule
-  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.26, -0.30, 0.08),
-  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(-0.30, -0.66, 0.08),
+  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.30, -0.29, 0.04),
+  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(-0.38, -0.60, 0.05),
   // pistolet : épaules basses et en retrait, si bien que les avant-bras sortent du bas de l'écran au lieu de le traverser
   // à l'horizontale ; en visée, les coudes s'écartent (position isocèle, bras presque tendus) au lieu de tomber : l'avant-bras
   // prolonge alors la poignée et le poignet reste presque droit (déviation ramenée de 29° à 14°)

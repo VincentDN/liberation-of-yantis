@@ -206,7 +206,7 @@ const EFC_PARTISAN_SIGHTS = {
   'ak-74m zenitco': {
     recolorBox: [{ mesh: 1, min: [-0.03, 0.095, -0.06], max: [0.02, 0.13, 0.035], color: 0x1b1b1b }], // light grey rear sight block
     drop: ['optic', 'rail', 'foregrip', 'muzzle'], own: { y: 0.1144, rear: 0.019, front: [-0.375, 0.112] }, // its AK irons were under the rail
-    hand: [-0.0045, 0.062, -0.125], lFrame: 'Lcc',
+    hand: [-0.008, 0.058, -0.145], lFrame: 'Lcc',
     grip: { R: { c: [-0.0044, -0.045, 0.232], h: [0.012, 0.045, 0.016], r: 0.01, rx: -0.36 },
       L: { c: [-0.0045, 0.0705, -0.1], h: [0.0195, 0.026, 0.06], r: 0.012 } }, // the handguard's real width (x -0.024..0.015): narrower, the thumb missed it and stood up
   },

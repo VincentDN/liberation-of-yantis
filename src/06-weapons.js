@@ -280,8 +280,8 @@ const VM = {
    Retour du propriétaire, « l'arme est un poil haute sur l'écran » : toutes descendues de 1,2 cm (1 cm au pistolet). Les fusils de
    précision, plus longs, sont tenus 2 cm plus près : la main d'appui, loin sur l'avant, gardait le bras presque tendu. */
 const VM_HIP = {
-  rifle: [0.112, -0.136, -0.245, 0.078, 0.145, -0.025], smg: [0.115, -0.134, -0.25, 0.055, 0.135, -0.03], sniper: [0.125, -0.146, -0.235, 0.02, 0.10, -0.02],
-  shotgun: [0.115, -0.138, -0.245, 0.03, 0.11, -0.03], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
+  rifle: [0.1125, -0.108, -0.245, 0.017, 0.004, 0.173], smg: [0.115, -0.118, -0.25, 0.02, 0.03, 0.12], sniper: [0.125, -0.132, -0.235, 0.015, 0.04, 0.08],
+  shotgun: [0.115, -0.124, -0.245, 0.02, 0.04, 0.10], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
 };
 /* Position (plus loin et plus haut) que reprend l'arme pendant un rechargement ou une inspection : les chorégraphies de
    06d-reload.js sont réglées pour elle, et l'arme rapprochée de la hanche emplirait l'écran en basculant. Elle revient à la
