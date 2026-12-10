@@ -25,6 +25,20 @@ function efcLoyaOpWear() {
   if (VM_LOOK.hand) vmSetLook(id, 0);
   soldierLookAll();
 }
+/* Active rebel outfit id for Hideout and inventory previews: never falls back to the Riposte camo soldier */
+function efcLoyaActiveSkin() {
+  if (EFC_LOYA_OP.skin) return EFC_LOYA_OP.skin;
+  if (typeof efcLoyaIsMil === 'function' && efcLoyaIsMil(Settings.skin)) return Settings.skin;
+  if (typeof efcLoyaSkinId === 'function' && typeof efcLoyaLookFor === 'function') {
+    const c = EFC.loya?.read ? EFC.loya.read(EFC.loya.keys.campaign) : null;
+    const saved = typeof efcLoyaLookSaved === 'function' ? efcLoyaLookSaved() : {};
+    const rebel = EFC_LOYA_OP.rebel
+      || (c && Array.isArray(c.roster) && c.roster.find((x) => x && !x.wounded))
+      || (saved.quick ? { id: 'quick' } : { id: Object.keys(saved)[0] || 'r1' });
+    return efcLoyaSkinId(efcLoyaLookFor(rebel));
+  }
+  return skinMine();
+}
 
 function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;

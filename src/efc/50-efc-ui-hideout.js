@@ -59,7 +59,7 @@ function efcHoRender() {
   }
   efcOperatorEquipment('efcOpHideoutGrids', st?.loadout);
   $('efcHoNote').textContent = EFC_HO.note;
-  const first = root.querySelector('#efcHoStash .efc-it') || root.querySelector('#efcHoLoad .efc-it:not(.empty)');
+  const first = root.querySelector('[data-lo-inv="sort"]') || root.querySelector('#efcHoGo') || root.querySelector('[data-back]');
   if (first) first.dataset.focus = ''; // where uiGo puts the focus on arrival (src/09e-menus.js)
   efcUiFocusBack(root, mark);
 }
