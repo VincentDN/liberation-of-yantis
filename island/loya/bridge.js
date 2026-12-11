@@ -6,6 +6,7 @@ import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {provinceAt} from 'pp/map/island.js';
 import {NAMES} from 'pp/convoy/camp.js';
+import {logEvent} from 'pp/shared/campaign/state.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
@@ -103,8 +104,42 @@ export function toPartisan(d, r) {
   return {outcome, fighters, kills: r.kills | 0, vehicles: d.cargo ? 3 : 0, destroyed: 0, captured: outcome === 'won' && d.level !== 'convoy'};
 }
 
-/** On opening the map: a waiting loya-result for this deployment is written into it (the map then settles it as usual).
- * Folds loya-rebel-look into the fighters. Returns the raw result or null. */
+/** Claudov's raid maps by the names the player sees there. */
+const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass'};
+
+/** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
+ * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which
+ * the island's Loadout opens. What the campaign takes from it here: the raid's experience for the rebel who played (career, so levels
+ * and perk points), and a journal entry with what was brought home. No deployment is touched and no settlement changes hands: a
+ * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items). */
+export function takeQuick(c, r) {
+  const f = r.rebel && c.band.fighters[r.rebel],
+    xp = Math.max(0, r.xp | 0),
+    before = f ? levelOf(f) : 0;
+  if (f && xp) f.career = (f.career || 0) + xp;
+  const raids = Math.max(1, r.raids | 0),
+    items = Array.isArray(r.items) ? r.items.length : 0;
+  logEvent(c, {
+    kind: 'quick-raid',
+    raids,
+    extracted: Math.max(0, r.extracted | 0),
+    kills: r.kills | 0,
+    items,
+    value: Math.max(0, Math.round(r.carriedValue || 0)),
+    map: MAP_NAMES[r.map] || null,
+    rebel: f ? r.rebel : null,
+    rebelName: f ? NAMES[r.rebel] || r.rebel : null,
+    xp: f ? xp : 0,
+  });
+  const quick = {raids, items, value: Math.max(0, Math.round(r.carriedValue || 0))};
+  report = f
+    ? {id: r.rebel, name: NAMES[r.rebel] || r.rebel, xp, career: f.career || 0, before, after: levelOf(f), points: perkPoints(f), quick}
+    : {quick};
+  return r;
+}
+
+/** On opening the map: a waiting loya-result for this deployment is written into it (the map then settles it as usual); a quick
+ * raid's result goes to takeQuick. Folds loya-rebel-look into the fighters. Returns the raw result or null. */
 export function takeResult(c) {
   const looks = read(LOOK_KEY);
   if (looks) for (const [id, look] of Object.entries(looks)) if (c.band.fighters[id]) c.band.fighters[id].cosmetics = look;
@@ -113,6 +148,7 @@ export function takeResult(c) {
   try {
     localStorage.removeItem(RESULT_KEY);
   } catch {}
+  if (r.quick || /^quick-/.test(String(r.opId || ''))) return takeQuick(c, r);
   const d = c.deployment;
   if (!d || r.opId !== d.id) return null;
   const lead = d.fighters[0],
@@ -134,8 +170,13 @@ export function takeReport() {
 /** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
 export function reportLine(r) {
   if (!r) return '';
+  const q = r.quick;
+  const head = q
+    ? `${q.raids > 1 ? `${q.raids} quick raids` : 'Quick raid'}: ${q.items ? `${q.items} item${q.items === 1 ? '' : 's'} (value ${q.value.toLocaleString('en-US')}) went to the Resistance stash.` : 'nothing extracted.'}`
+    : '';
+  if (q && !r.name) return head;
   const up = r.after > r.before,
     next = r.after < MAX_LEVEL ? ` ${LEVEL_XP[r.after + 1] - r.career} XP to level ${r.after + 1}.` : '';
   const pts = r.points > 0 ? ` ${r.points} perk point${r.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
-  return `${r.name} earned ${r.xp} XP${up ? ` and reached level ${r.after}!` : ` (level ${r.after}).`}${pts}${next}`;
+  return `${head ? head + ' ' : ''}${r.name} earned ${r.xp} XP${up ? ` and reached level ${r.after}!` : ` (level ${r.after}).`}${pts}${next}`;
 }

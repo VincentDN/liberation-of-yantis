@@ -96,8 +96,8 @@ try {
 
   // ---------- Raid: map choice, loading, deploy ----------
   await page.evaluate(() => { uiOpen('main'); uiGo('raid'); });
-  const rs = await page.evaluate(() => ({ prev: $('efcRaidPrev').textContent, rows: [...$('efcRaidList').querySelectorAll('.lrow')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), kit: $('efcRaidStage').textContent.includes('Plate vest') || $('efcRaidStage').textContent.includes('Service pistol') }));
-  check(/Simoun|Claudov/.test(rs.prev) && rs.rows.some((r) => /Map/.test(r)) && rs.kit, 'raid screen shows the map and the loadout', rs);
+  const rs = await page.evaluate(() => ({ prev: $('efcRaidPrev').textContent, rows: [...$('efcRaidList').querySelectorAll('.lrow')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), kit: $('efcRaidStage').textContent.includes('Free loadout') }));
+  check(/Simoun|Claudov/.test(rs.prev) && rs.rows.some((r) => /Map/.test(r)) && rs.kit, 'raid screen shows the map and the free loadout (LoYa Quick raid, 11 Dec)', rs);
   await page.evaluate(() => { LOCK.fallback = true; $('efcRaidGo').click(); });
   // LoYa: a quick raid shows the op card first (92-efc-loya-operator.js); Ready up goes on to the deploy screen
   await page.waitForFunction(() => (UI.screen === 'deploy' || UI.screen === 'loyaop') && !UI.busy, null, { timeout: 120000, polling: 200 });

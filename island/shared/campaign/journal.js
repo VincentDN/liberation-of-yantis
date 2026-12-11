@@ -25,7 +25,14 @@ export function journalEntry(e, names = {}) {
     source = 'Intercepted orders';
   } else if (e.kind === 'retaken') text = `${name(e.target)} has fallen to the occupier.`;
   else if (e.kind === 'rest') text = `Rested ${e.hours} hours at ${name(e.settlement)}.`;
-  else if (e.kind === 'result')
+  else if (e.kind === 'quick-raid') {
+    // LoYa: quick raids from the game's title menu (island/loya/bridge.js takeQuick)
+    const raids = e.raids > 1 ? `${e.raids} quick raids` : 'A quick raid';
+    const got = e.items ? `brought ${e.items} item${e.items === 1 ? '' : 's'} (value ${Number(e.value || 0).toLocaleString('en-US')}) to the Resistance stash` : 'brought nothing home';
+    const by = e.rebel ? ` ${e.rebelName || name(e.rebel)} earned ${e.xp || 0} XP.` : '';
+    text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} occupier${e.kills === 1 ? '' : 's'} down.${by}`;
+    source = 'Quick raid';
+  } else if (e.kind === 'result')
     text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : 'Withdrawal'} at ${name(e.source)}.`;
   else return null;
   return {

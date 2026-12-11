@@ -7,7 +7,7 @@ try {
   if (!process.env.EFC_TEST_URL) throw new Error('Serve dist over HTTP and set EFC_TEST_URL');
   await page.waitForSelector('#menuBg.intro-ready', {timeout: 120000});
   assert.ok(await page.frameLocator('#efcIntroFrame').locator('canvas').isVisible());
-  assert.ok(await page.getByRole('button', {name: 'Quick raid One raid against the Occupier'}).isVisible());
+  assert.ok(await page.getByRole('button', {name: /^Quick raid \( 20min\) Play a quick solo raid/}).isVisible());
   assert.equal(await page.getByRole('link', {name: 'Opening Scene', exact: true}).count(), 0);
   assert.equal(await page.getByRole('link', {name: 'Weapon Workbench', exact: true}).count(), 0);
   const frame = page.frameLocator('#efcIntroFrame');
