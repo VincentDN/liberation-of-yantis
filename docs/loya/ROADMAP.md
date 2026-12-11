@@ -27,7 +27,7 @@ Player-facing options in **Settings**, not behind a dev menu. Port first: Claudo
 - **Taller weapon equipment slots (3× vertical height):** the weapon slots (`Long rifle`, `Short rifle`) are too small and cause layout/content shift when dragging a rifle into them — give them 3× vertical height so they stay stable.
 - **Bigger weapon and item icons (~10% margin):** scale weapon and item icons up so they fill their container nearly edge to edge with roughly 10% margin.
 - **Minimal Last of Us scrollbars site-wide:** replace bright browser-native scrollbars (seen on the stash container and elsewhere) with clean, minimal dark Last of Us-style scrollbars across the entire site (game page and island page).
-- **Hideout rebel hip, knee & foot orientation:** the rebel's hips, knees, and feet are currently twisted awkwardly relative to the torso; rotate the pelvis, knees, and boots to follow the three-quarter torso stance naturally (right leg/knee facing forward-right, left leg set slightly back and turned slightly outward in line with the rifle/body, matching ≥90% similarity to Vincent's 10 Dec reference pose).
+- **Hideout rebel hip, knee & foot orientation:** the rebel's hips, knees, and feet are currently twisted awkwardly relative to the torso; rotate the pelvis, knees, and boots to follow the three-quarter torso stance naturally (right leg/knee facing forward-right, left leg set slightly back and turned slightly outward in line with the rifle/body, matching ≥90% similarity to Vincent's 10 Dec reference pose). (11 Dec: the inventory rebel render is also low-res and static; make it sharp and alive.)
 
 ## 0. What changed (8 Dec, 20:33)
 
@@ -76,7 +76,7 @@ already solved. So:
 | F17 | 10 Dec | Stash equipment: weapon slots (`Long rifle`, `Short rifle`) at 3× vertical height so dragging a rifle in causes no content shift | Open (top priority) |
 | F18 | 10 Dec | Stash/inventory icons: scale weapon and item icons bigger to fill their container nearly edge to edge (~10% margin) | Open (top priority) |
 | F19 | 10 Dec | Site-wide minimal dark Last of Us-style scrollbars replacing bright browser-native scrollbars (stash and everywhere across game & island) | Open (top priority) |
-| F20 | 10 Dec | Hideout rebel stance: rotate hips, knees, and feet to follow the three-quarter body orientation naturally (≥90% match to Vincent's 10 Dec reference screenshot) | Open (top priority) |
+| F20 | 10 Dec | Hideout rebel stance: rotate hips, knees, and feet to follow the three-quarter body orientation naturally (≥90% match to Vincent's 10 Dec reference screenshot). **11 Dec:** the rebel render in the inventory is also low-res and static: render it sharp and give it the operator screen's idle motion | Open (top priority) |
 | F21 | 11 Dec | **Quick raid** tooltip and behaviour: "(🕐 20 min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress." Free loadout in, extracted loot goes to the campaign stash (Claudov stash = Resistance stash) and counts toward campaign progress | **Done** (beta, 11 Dec): free loadout forced; quick result in `loya-result` (quick: true) gives the XP to the first fit rebel, a journal entry and a map line; see BRIDGE.md |
 | F22 | 11 Dec | **Tutorial & Firing Range** replaces "Firing Range" in the menu. Tooltip: "Learn LoYa's mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!" The movement room and combat room merge into one fighting arena: same enemy count spread over both rooms, obstacles and cover reworked for a good fight. The player can die in the combat room and respawns automatically when downed. The developer NPC is S31 | Done on beta 11 Dec (workbench): one 28 x 25 m arena (`66-efc-range-rooms.js`), 6 enemies over both halves, real damage inside, going down = 1.8 s veil then back at the doors at full health; menu line renamed, opt-in hover tooltip (`.mbtn.efc-tip`, shell.html). Neuralfox NPC still S31 |
 
@@ -86,7 +86,7 @@ Vincent's Sheepdog notes are raw thoughts; they are sorted here by area, duplica
 already shipped marked done. Within each group the order is: bugs, then what the player feels most, then polish.
 
 **Merged into existing rows (no new item):** "Campaign bugs" (no Yantis theme on launch, roadblock op boots to menu) = Bug 0 in
-section 3. "Rotate the weapon icon too" = F16. "Minimal loading screens" (S4) now carries the 9 Dec loading-screen card (S16).
+section 3 (fixed, Vincent 11 Dec). "Rotate the weapon icon too" = F16. "Minimal loading screens" (S4) now carries the 9 Dec loading-screen card (S16).
 "FPS view and hands rework" = done by Gemini (30e048a, 912342e, 8723588; WAI for every gun, Vincent 11 Dec). The stash-screen
 card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on Sort stash) and the operator single rifle-up pose
 = done by Gemini (9c27cb0, 8d829e8). Omnimovement stays in the cut list; its note is under S37.
@@ -212,8 +212,7 @@ overrun. Range and workbench from the title and from the camp.
 ## 3. Order of work (replaces the jam day plan)
 
 1. A1 to A4: hold Shift to steady aim, zoom, AI difficulty presets and detailed AI settings in Settings (Vincent, 11 Dec).
-2. Bug 0 (Vincent's 9 Dec recording: no sound on campaign launch; roadblock op boots to the main menu). Runs in parallel in
-   its own lane; it does not wait for 1.
+2. ~~Bug 0~~ (no sound on campaign launch; roadblock op boots to the main menu): **fixed, Vincent confirmed 11 Dec.**
 3. F16 to F20 (stash, top priority since 10 Dec).
 4. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
 5. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
