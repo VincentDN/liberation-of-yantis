@@ -10,7 +10,7 @@ const { browser, page, errors } = await openGame({ hash: '#range', noMap: true, 
 try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; for (let k = 0; k < 60; k++) matchTick(1 / 30, false); for (const el of document.querySelectorAll('.efc-range-h,.efc-range-p')) el.style.display = 'none'; });
-  const views = [
+  const views = process.argv[3] === 'exec' ? [] : [
     ['overhead', { cam: [0, 30, 4], look: [0, 0, -17], fov: 62 }],
     ['west-door', { pos: [-3.6, 0, -6.9], at: [-2, 1.4, -24] }],
     ['east-door', { pos: [3.6, 0, -6.9], at: [1, 1.4, -24] }],
@@ -40,5 +40,22 @@ try {
     await page.screenshot({ path: out, timeout: 300000 });
     console.log(name, out, JSON.stringify(info));
   }
+  // the execution in the arena (owner, 11 Dec 2026): downed, a Warden walks up with his pistol; then the shot's flash and line
+  await page.evaluate(() => { localStorage.removeItem('loya-range-exec-seen'); efcRoomsReset(); PL.ent.pos.set(-7, 0, -8); PL.ent.health = 100; PL.yaw = 0; PL.pitch = 0; });
+  const ex = await page.evaluate(() => {
+    for (let k = 0; k < 30 * 90; k++) {
+      matchTick(1 / 30, false);
+      if (!EFC_ROOMS.down) { PL.ent.pos.x = -7; PL.ent.pos.z = -8; }
+      if (EFC_EXH.final) break;
+    }
+    for (let k = 0; k < 12; k++) matchTick(1 / 30, false);
+    renderFrame(0); renderFrame(0);
+    return { final: EFC_EXH.final, lock: !!(EFC_ROOMS.down && EFC_ROOMS.down.lock) };
+  });
+  await page.screenshot({ path: path.join(dir, 'execution.png'), timeout: 300000 });
+  await page.evaluate(() => { for (let k = 0; k < 30 * 8 && !(EFC_ROOMS.down && EFC_ROOMS.down.dead); k++) matchTick(1 / 30, false); for (let k = 0; k < 45; k++) matchTick(1 / 30, false); renderFrame(0); });
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: path.join(dir, 'execution-shot.png'), timeout: 300000 });
+  console.log('execution', JSON.stringify(ex));
   console.log(errors.length ? errors : 'no page errors');
 } finally { await browser.close(); }
