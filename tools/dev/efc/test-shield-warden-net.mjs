@@ -2,6 +2,7 @@
 // there and dents it on the host (host authority); the host's Warden charges the guest, winds up and bashes: the guest gets the
 // phases, the barks, the hit, the shove and the daze on its own machine.
 import assert from 'node:assert/strict';
+const EFC_SHW_HP = 340; // shield health (LoYa, Vincent 8 Dec: tankier; was 260)
 import { openPair, createLobby, joinLobby, launch, waitInMatch, stepBoth, settle } from './net2.mjs';
 
 const rig = await openPair({ map: 'simoun', settings: { efcWeaponCheck: false } });
@@ -53,7 +54,7 @@ try {
   });
   await step(1.2);
   const seen = await guest.evaluate((id) => { const w = netEntity(id); return w ? { made: !!w.efcShwMade, hp: w.efcShw && w.efcShw.hp, mesh: !!(w.model.efcShield && w.model.efcShield.visible) } : null; }, lane.id);
-  assert.deepEqual(seen, { made: true, hp: 260, mesh: true }, 'the guest sees the shield');
+  assert.deepEqual(seen, { made: true, hp: EFC_SHW_HP, mesh: true }, 'the guest sees the shield');
   // the guest fires at the plate from its own spot: the bullet stops, the host's shield takes it
   const shot = await guest.evaluate(([id, dx, dz]) => {
     const w = netEntity(id), o = new V3(PL.ent.pos.x, PL.ent.pos.y + 1.2, PL.ent.pos.z), P = efcShwPlate(w.pos.x, w.pos.y, w.pos.z, w.yaw, w.crouchAmt), d = new V3(P.cx - o.x, 0, P.cz - o.z).normalize(); // at the plate's centre (it sits left of his body)
@@ -63,7 +64,7 @@ try {
   assert.equal(shot.ent, false, 'the shot stops on the plate');
   await step(0.6);
   const hostHp = await host.evaluate(() => { const b = entities.find((e) => e.efcTest); return { hp: b.efcShw.hp, health: b.health }; });
-  assert.ok(hostHp.hp < 260 && hostHp.health === 100, 'the host dents the shield, not the Warden: ' + JSON.stringify(hostHp));
+  assert.ok(hostHp.hp < EFC_SHW_HP && hostHp.health === 100, 'the host dents the shield, not the Warden: ' + JSON.stringify(hostHp));
   // charge: the host lets him go
   const g0 = await guest.evaluate(() => ({ health: PL.ent.health }));
   await host.evaluate(() => { const b = entities.find((e) => e.efcTest); b.efcShw.cd = 0; });

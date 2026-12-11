@@ -91,7 +91,7 @@ function efcShwHandle(e, out) {
 }
 function efcShieldPose(e, dt) {
   const S = e.model;
-  if (!e.efcShwMade || !S || !S.J || !S.gun || e.efcTip || e.efcDowned || !efcRaidMode()) return;
+  if (!e.efcShwMade || !S || !S.J || !S.gun || e.efcTip || e.efcDowned || !efcRaidMode() || efcShwStowed(e)) return; // stowed: the soldier's own pistol hold
   const J = S.J, cy = Math.cos(e.yaw), sy = Math.sin(e.yaw), rx = cy, rz = -sy, fx = -sy, fz = -cy;
   // right arm: the revolver held out one-handed along its aim, from the right shoulder, past the shield's right edge
   const aim = _efcShD.set(0, 0, -1).applyQuaternion(S.gun.quaternion);

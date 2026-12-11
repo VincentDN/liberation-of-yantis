@@ -59,12 +59,21 @@ function efcShwPlace(e, dt) {
   const S = e.efcShw, show = !!S && S.hp > 0 && e.alive && e.model.root.visible && !e.model.rag;
   if (!show) { if (m.visible && S && S.hp <= 0 && e.alive) efcShwDrop(e, m); m.visible = false; return; }
   m.visible = true;
+  if (S.ph === 'stow') { efcShwPlaceBack(e, m); return; }
   const K = EFC_SHWM.k[S.ph] || EFC_SHWM.k.idle, p = m.userData.p || (m.userData.p = [0, 0, 0]), r = 1 - Math.exp(-dt * (S.ph === 'bash' ? 30 : 12));
   for (let i = 0; i < 3; i++) p[i] += (K[i] - p[i]) * r;
   const P = efcShwPlate(e.pos.x, e.pos.y, e.pos.z, e.yaw, e.crouchAmt, _efcShwP), k = lerp(1, EFC_SHW.crouchK, e.crouchAmt || 0);
   m.position.set(P.cx + P.nx * p[0], P.ya + p[1], P.cz + P.nz * p[0]);
   m.rotation.set(-p[2] * 0.5, e.yaw, 0, 'YXZ'); m.scale.set(1, k, 1);
   const t = efcTallK(e); if (t !== 1) { efcTallPt(e, 1 / t, m.position); m.scale.multiplyScalar(1 / t); } // the taller soldier's root is scaled (83c)
+}
+/* Stowed for an execution: slung flat on his back, its front facing behind him, top above the shoulders */
+function efcShwPlaceBack(e, m) {
+  const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), rx = Math.cos(e.yaw), rz = -Math.sin(e.yaw), k = lerp(1, EFC_SHW.crouchK, e.crouchAmt || 0);
+  const p = m.userData.p || (m.userData.p = [0, 0, 0]); p[0] = 0; p[1] = 0; p[2] = 0; // back up from rest when it comes off the back
+  m.position.set(e.pos.x - fx * 0.26 + rx * 0.02, e.pos.y + 0.3 * k, e.pos.z - fz * 0.26 + rz * 0.02);
+  m.rotation.set(0.12, e.yaw + Math.PI, 0, 'YXZ'); m.scale.set(1, k, 1);
+  const t = efcTallK(e); if (t !== 1) { efcTallPt(e, 1 / t, m.position); m.scale.multiplyScalar(1 / t); }
 }
 /* The shield breaks: a copy of the plate tips over and lies on the ground for a while */
 function efcShwDrop(e, m) {
