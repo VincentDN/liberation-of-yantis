@@ -4,8 +4,8 @@
    28 m wide and 25 m deep through both old doorways in the range's back wall.
    - The same six enemies as the old combat room (four plain Wardens, one Shield Warden, one Marksman on his perch in the back west
      corner), now spread over the whole hall. They move, take cover and shoot like in a raid and never leave the hall.
-   - Their rounds are real inside the hall: a hit that would down the player drops him instead and brings him back, full health, on the
-     range side between the doors after a short fade (efcRoomsDown). The range itself stays harmless.
+   - Their rounds are real inside the hall: the player goes down as in a raid, may be executed, and comes back at full health on the
+     range side between the doors (66-efc-range-down.js). The range itself stays harmless.
    - The movement obstacles became the cover: vault walls (0.5 to 1.2 m), ledges to mount (1.0 to 1.8 m), a wall with a window in the
      middle, a steel platform with a ramp in the back east corner facing the Marksman's perch, pillars and crates in two mirrored halves.
      Baffles inside both doors keep the range out of the line of fire. Height labels stay painted on the obstacles.
@@ -133,7 +133,7 @@ function efcRoomsTick(dt = 1 / 30) {
     e.pos.x = clamp(e.pos.x, A.x0 + m, A.x1 - m); e.pos.z = clamp(e.pos.z, A.z0 + m, A.z1 - m - 0.3);
     e.vel.set(0, 0, 0); e.path = null; e.goal = null;
   }
-  efcRoomsDownTick(dt);
+  efcRoomsDownTick(dt); // 66-efc-range-down.js
 }
 /* Where the reset puts each Warden (x, z, yaw; facing is (-sin yaw, -cos yaw), so yaw PI faces the doors): spread over both halves */
 const EFC_ROOMS_SPOTS = [[-9.8, -13.6, Math.PI + 0.3], [9.6, -17.6, Math.PI - 0.3], [-5.2, -23.4, Math.PI + 0.1], [4.0, -11.2, Math.PI - 0.2], [-1.0, -17.4, Math.PI], [11.0, -22.0, Math.PI - 0.4]];
@@ -172,49 +172,6 @@ function efcRoomsReset() {
   if (typeof sfxUi === 'function') sfxUi('click');
   return EFC_ROOMS.wardens.filter((e) => e.alive).length;
 }
-
-/* ---------- Going down in the hall: a short fade, then back on the range side at full health (owner, 11 Dec 2026) ---------- */
-const EFC_ROOMS_DOWN_S = 1.8;
-/* Damage to the player on the range, both ends of the 'damage' filter chain (66-efc-range.js adds them): outside the hall or while down,
-   nothing hurts; inside, a hit that would end the raid or down the player (the downed rule is off on the range) starts the respawn. */
-function efcRoomsHarmless() { return !EFC_RANGE.active || !PL.ent || !efcRoomsIn(PL.ent, 0) || !!EFC_ROOMS.down; }
-function efcRoomsLethal(dmg, victim) {
-  if (!EFC_RANGE.active || victim !== PL.ent || !(dmg > 0)) return undefined;
-  if (EFC_ROOMS.down) return 0;
-  if (dmg < victim.health) return undefined;
-  efcRoomsDownStart();
-  return 0;
-}
-function efcRoomsDownStart() {
-  EFC_ROOMS.down = { t: 0, pos: PL.ent.pos.clone() };
-  PL.reload = null; PL.adsWant = false; PL.queued = false; PL.held = false; PL.runShot = false;
-  if (PL.nadeState && typeof dropCookedNade === 'function') { dropCookedNade(); PL.nadeState = null; }
-  if (typeof VM !== 'undefined') VM.lowerTarget = 1;
-  let v = document.getElementById('efcArenaDown');
-  if (!v) {
-    v = Object.assign(document.createElement('div'), { id: 'efcArenaDown', className: 'efc-arena-down' });
-    v.setAttribute('role', 'status');
-    v.innerHTML = '<b>Down</b><span>Back at the doors in a moment</span>';
-    document.body.appendChild(v);
-  }
-  v.hidden = false; void v.offsetWidth; v.classList.add('on'); // the reflow lets the fade run
-}
-function efcRoomsDownTick(dt) {
-  const D = EFC_ROOMS.down; if (!D) return;
-  D.t += dt;
-  if (D.t < EFC_ROOMS_DOWN_S) { PL.ent.pos.x = D.pos.x; PL.ent.pos.z = D.pos.z; PL.ent.vel.set(0, 0, 0); if (typeof VM !== 'undefined') VM.lowerTarget = 1; return; }
-  efcRoomsRespawn();
-}
-function efcRoomsRespawn() {
-  const [x, z, yaw] = EFC_ROOMS.respawn, e = PL.ent;
-  EFC_ROOMS.down = null;
-  e.pos.set(x, 0, z); e.vel.set(0, 0, 0); e.health = e.maxHealth || 100; e.efcDowned = null; e.alive = true;
-  PL.yaw = yaw; PL.pitch = 0;
-  if (typeof VM !== 'undefined') VM.lowerTarget = 0;
-  const w = typeof curW === 'function' && curW(); if (w) { w.mag = w.def.mag; w.reserve = w.def.reserve; }
-  const v = document.getElementById('efcArenaDown'); if (v) v.classList.remove('on');
-}
-function efcRoomsDownClear() { EFC_ROOMS.down = null; const v = document.getElementById('efcArenaDown'); if (v) v.remove(); }
 
 /* Enemy radio stays in the hall: their bark voices and captions only reach a player standing inside it (filter 'bark:audible') */
 efcOn('bark:audible', (ok) => (EFC_RANGE.active && PL.ent && !efcRoomsIn(PL.ent, 0) ? false : undefined));

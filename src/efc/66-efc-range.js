@@ -375,6 +375,9 @@ function efcRangeHud() {
     + 'background:rgba(3,4,4,.72);opacity:0;transition:opacity .35s ease;pointer-events:none}.efc-arena-down.on{opacity:1}'
     + '.efc-arena-down b{font:600 clamp(22px,3vh,32px)/1.1 var(--display,"Barlow Condensed",sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#f2eee3}'
     + '.efc-arena-down span{font:400 15px/1.3 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(242,238,227,.55)}'
+    + '.efc-arena-skip{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:46;display:none;pointer-events:none;'
+    + 'font:400 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.72);text-shadow:0 1px 3px #000}'
+    + '.efc-arena-skip.on{display:block}'
     + '@media (prefers-reduced-motion: reduce){.efc-arena-down{transition:none}}';
   document.head.append(css);
   EFC_RANGE.prompt = Object.assign(document.createElement('div'), { className: 'efc-range-p', role: 'status' });
@@ -398,7 +401,6 @@ async function efcRangeStart() {
   EFC.cfg.raidMinutes = 24 * 60; // no raid clock worth the name
   EFC_RANGE.prev.wardenMin = EFC.cfg.wardenMin; EFC.cfg.wardenMin = 6; // six Wardens in the arena: four plain, one Shield Warden, one Marksman (66-efc-range-rooms.js)
   EFC_RANGE.active = true;
-  EFC_RANGE.prev.downedOn = EFC.cfg.downedOn; EFC.cfg.downedOn = false; // going down in the arena respawns (66-efc-range-rooms.js)
   efcRoomsDownClear();
   const D = EFC.hooks.damage || (EFC.hooks.damage = []); if (!D.includes(efcRoomsLethal)) D.push(efcRoomsLethal);
   LOCK.fallback = LOCK.fallback || !!window.EFC_TEST;
@@ -422,7 +424,6 @@ function efcRangeLeave() {
   if (!EFC_RANGE.active) return;
   efcRadioLeave(); // the radio falls silent and hands its song back to the menu's bench radio (66-efc-range-radio.js)
   EFC_RANGE.active = false; EFC_RANGE.last = 0;
-  if (EFC_RANGE.prev && EFC_RANGE.prev.downedOn !== undefined) EFC.cfg.downedOn = EFC_RANGE.prev.downedOn;
   const D = EFC.hooks.damage || [], di = D.indexOf(efcRoomsLethal); if (di >= 0) D.splice(di, 1);
   efcRoomsDownClear();
   efcRdbgLeave(); // the animation debug panel goes, the game's own values come back (66-efc-range-debug.js)
@@ -451,10 +452,10 @@ efcOn('raid:begin', () => {
   EFC_RANGE.freeKit = null;
 });
 efcOn('match:left', () => { if (EFC_RANGE.active) efcRangeLeave(); });
-/* Nothing hurts the player on the range itself; in the arena the rounds are real (owner, 11 Dec 2026) but going down brings the player
-   back at the doors instead of ending the raid (66-efc-range-rooms.js). First in the chain: outside the arena the hit is 0 before anything
-   else sees it. Last in the chain (added at the start, once every file has added its own): what is left of a hit that would down or kill
-   starts the respawn. The downed rule (23a-efc-downed.js) is off while the range runs, so it never turns that hit into a crawl. */
+/* Nothing hurts the player on the range itself; in the arena the rounds are real (owner, 11 Dec 2026): the player goes down and can be
+   executed as in a raid, but death brings him back at the doors instead of ending the raid (66-efc-range-down.js). First in the chain:
+   outside the arena the hit is 0 before anything else sees it. Last in the chain (added at the start, once every file has added its
+   own): what is left of a hit that would kill starts the death moment. */
 (EFC.hooks.damage || (EFC.hooks.damage = [])).unshift((dmg, victim) => (victim === PL.ent && EFC_RANGE.active && efcRoomsHarmless() ? 0 : undefined));
 efcOn('raid:over', () => { if (EFC_RANGE.active) setTimeout(() => efcCall('raid:leave'), 50); }); // straight back to the menu (efcRangeLeave on 'match:left')
 

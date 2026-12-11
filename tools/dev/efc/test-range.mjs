@@ -106,15 +106,30 @@ try {
     let hits = 0; efcOn('damage', (d, v) => { if (v === PL.ent) hits++; return undefined; });
     const W = EFC_ROOMS.wardens, out = { n: W.length };
     const V = THREE.Vector3; out.doors = [-3.6, 3.6].every((x) => lineClear(new V(x, 1.2, -1), new V(x, 1.2, -5.4))); // both doorways open from the range
-    const prevHook = efcRoomsDownStart; let downs = 0, minHp = 100, respawnAt = null;
-    efcRoomsDownStart = function () { downs++; return prevHook(); };
+    // first time: downed, a Warden walks up and executes; a click does not skip it; the flash and line play; back at the doors
+    localStorage.removeItem('loya-range-exec-seen');
+    const click = () => dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, pointerType: 'mouse' }));
+    let minHp = 100, downed = false, execT = 0, deadT = 0, lockSeen = false, clickedThrough = false, flash = 0;
     PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100;
-    for (let k = 0; k < 30 * 40 && !downs; k++) { matchTick(1 / 30, false); if (!EFC_ROOMS.down) { PL.ent.pos.x = -7; PL.ent.pos.z = -8; } minHp = Math.min(minHp, PL.ent.health); }
-    out.hits = hits; out.minHp = minHp; out.downs = downs; out.veil = !!document.querySelector('#efcArenaDown.on');
-    for (let k = 0; k < 30 * 3; k++) matchTick(1 / 30, false);
-    respawnAt = [+PL.ent.pos.x.toFixed(1), +PL.ent.pos.z.toFixed(1)];
-    out.respawn = { at: respawnAt, health: PL.ent.health, alive: PL.ent.alive, state: MATCH.state, outside: !efcRoomsIn(PL.ent, 0), veil: !!document.querySelector('#efcArenaDown.on') };
-    efcRoomsDownStart = prevHook;
+    for (let k = 0; k < 30 * 90; k++) {
+      matchTick(1 / 30, false);
+      const D = EFC_ROOMS.down;
+      if (!D) { if (deadT) break; PL.ent.pos.x = -7; PL.ent.pos.z = -8; minHp = Math.min(minHp, PL.ent.health); continue; }
+      if (PL.ent.efcDowned) downed = true;
+      if (EFC_EXH.on && !execT) execT = MATCH.time;
+      if (D.lock) { lockSeen = true; click(); if (!EFC_ROOMS.down) clickedThrough = true; }
+      if (D.dead && !deadT) { deadT = MATCH.time; flash = EFC_EXH.shot ? 1 : 0; }
+      if (!PL.ent.efcDowned && !D.dead) PL.ent.pos.x = PL.ent.pos.x; // crawling: leave him where he lies
+    }
+    out.hits = hits; out.minHp = minHp; out.first = { downed, exec: !!execT, lockSeen, clickedThrough, dead: !!deadT, flash, seen: localStorage.getItem('loya-range-exec-seen') };
+    out.respawn = { at: [+PL.ent.pos.x.toFixed(1), +PL.ent.pos.z.toFixed(1)], health: PL.ent.health, alive: PL.ent.alive, state: MATCH.state, outside: !efcRoomsIn(PL.ent, 0), downed: !!PL.ent.efcDowned, horror: EFC_EXH.on || EFC_EXH.shot };
+    // second time: downed again, one click respawns at once
+    PL.ent.pos.set(-7, 0, -8); PL.ent.health = 100; let k2 = 0;
+    for (; k2 < 30 * 60 && !EFC_ROOMS.down; k2++) { matchTick(1 / 30, false); if (!EFC_ROOMS.down) { PL.ent.pos.x = -7; PL.ent.pos.z = -8; } }
+    const skip0 = !!EFC_ROOMS.down && !EFC_ROOMS.down.lock;
+    click();
+    out.second = { skippable: skip0, back: !EFC_ROOMS.down && !efcRoomsIn(PL.ent, 0) && PL.ent.health === 100 && !PL.ent.efcDowned, hint: !!document.querySelector('.efc-arena-skip.on') };
+    for (let k = 0; k < 30; k++) matchTick(1 / 30, false);
     // the range side stays harmless
     PL.ent.pos.set(0, 0, 3); out.rangeHit = efcFilter('damage', 500, PL.ent, W[0], W[0].weapon, false); PL.ent.health = 100;
     PL.ent.pos.set(-7, 0, -8);
@@ -139,12 +154,13 @@ try {
   console.log(JSON.stringify(combat));
   assert.ok(combat.hits > 0, 'the Wardens shot at the player');
   assert.ok(combat.minHp < 100, 'their rounds hurt inside the arena');
-  assert.ok(combat.downs >= 1 && combat.veil, 'the player went down, the veil showed');
-  assert.ok(combat.respawn.health === 100 && combat.respawn.alive && combat.respawn.state === 'playing' && combat.respawn.outside && !combat.respawn.veil, 'back at the doors at full health, still playing: ' + JSON.stringify(combat.respawn));
+  assert.ok(combat.first.downed && combat.first.exec && combat.first.lockSeen && !combat.first.clickedThrough && combat.first.dead && combat.first.flash && combat.first.seen === '1', 'first time: downed, executed, the click cannot skip it, the shot plays: ' + JSON.stringify(combat.first));
+  assert.ok(combat.respawn.health === 100 && combat.respawn.alive && combat.respawn.state === 'playing' && combat.respawn.outside && !combat.respawn.downed && !combat.respawn.horror, 'back at the doors at full health, still playing: ' + JSON.stringify(combat.respawn));
+  assert.ok(combat.second.skippable && combat.second.back && !combat.second.hint, 'second time: a click respawns at once: ' + JSON.stringify(combat.second));
   assert.equal(combat.rangeHit, 0, 'nothing hurts on the range side');
   assert.ok(combat.inside, 'nobody left the arena'); assert.ok(combat.audIn === true && combat.audOut === false, 'enemy radio only inside the arena'); assert.ok(/EFC OSD/.test(combat.capFont) && combat.capSize < 20, 'bark caption is a small OSD printout: ' + combat.capFont + ' ' + combat.capSize); assert.ok(combat.doors, 'both doorways are open from the range');
   assert.equal(combat.dead, 0); assert.equal(combat.back, combat.n); assert.equal(combat.buttons, 4);
-  ok(`arena: ${combat.n} Wardens shoot (${combat.hits} hits, real damage), going down respawns at the doors, they stay in, the reset button brings them all back`);
+  ok(`arena: ${combat.n} Wardens shoot (${combat.hits} hits, real damage), executed when downed, the first execution cannot be skipped, a click respawns after that, they stay in, the reset button brings them all back`);
 
   // C28-2 animation debug panel
   const dbg = await page.evaluate(() => {
