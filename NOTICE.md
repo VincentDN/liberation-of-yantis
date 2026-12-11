@@ -17,8 +17,9 @@ What remains under its own terms:
      `weapon_foley` pack combines ElevenLabs generations and credited legacy recordings. See `assets/sfx/credits.json` for sources.
    - First-person firing pack (`assets/sfx/platform_fire/`) layers ElevenLabs Sound Effects v2 attacks into CC0 Free Firearm Sound
      Library recordings. The credits ledger identifies both sources for every mix.
-   - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): an ElevenLabs Sound Effects v3 generation made for
-     Liberation of Yantis on 11 December 2026 under ElevenLabs' generated-output terms; source `elevenlabs-loya-headshot` in the ledger.
+   - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
+     generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
+     own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.
 2. **Textures, skies and HDRI** (`assets/tex/`, `assets/sky/`, `assets/vendor/hdri/`): Poly Haven and ambientCG, CC0 (`assets/tex/credits.json`).
 3. **Libraries**: three.js r147 (MIT, notice at the top of `assets/vendor/three-r147.js`); PeerJS 1.5.5 (MIT), from
    https://registry.npmjs.org/peerjs/-/peerjs-1.5.5.tgz for online lobbies. Its distribution and license are in `assets/vendor/`.
