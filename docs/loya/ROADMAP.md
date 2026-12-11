@@ -77,6 +77,8 @@ already solved. So:
 | F18 | 10 Dec | Stash/inventory icons: scale weapon and item icons bigger to fill their container nearly edge to edge (~10% margin) | Open (top priority) |
 | F19 | 10 Dec | Site-wide minimal dark Last of Us-style scrollbars replacing bright browser-native scrollbars (stash and everywhere across game & island) | Open (top priority) |
 | F20 | 10 Dec | Hideout rebel stance: rotate hips, knees, and feet to follow the three-quarter body orientation naturally (≥90% match to Vincent's 10 Dec reference screenshot) | Open (top priority) |
+| F21 | 11 Dec | **Quick raid** tooltip and behaviour: "(🕐 20 min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress." Free loadout in, extracted loot goes to the campaign stash (Claudov stash = Resistance stash) and counts toward campaign progress | In progress (own thread, 11 Dec): raid + campaign through `loya-result` |
+| F22 | 11 Dec | **Tutorial & Firing Range** replaces "Firing Range" in the menu. Tooltip: "Learn LoYa's mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!" The movement room and combat room merge into one fighting arena: same enemy count spread over both rooms, obstacles and cover reworked for a good fight. The player can die in the combat room and respawns automatically when downed. The developer NPC is S31 | In progress (own thread, 11 Dec): workbench (`66-efc-range*`) + core (menu text) |
 
 ## Sheepdog 9-10 Dec cards (ingested 11 Dec, grouped and deduplicated)
 
@@ -106,7 +108,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | --- | --- | --- | --- |
 | S14 | Mag check (`R`): the bottom-right extract indicator shows an arrow to the nearest extract, and the radar lights up extract locations | raid | S |
 | S15 | Drop the "slow-mo ready" indicator; show a small recharge circle for slow-mo during the mag check instead | raid | S |
-| S16 | Loading screens (merges S4's "minimal loading screens" and Gemini's N14 tips): no eyebrow text, tall title font in the Last of Us Part II manner, gameplay tips under the title; one screen per place, e.g. "Hideout & Tutorial: get familiar with LoYa's combat, try out weapon builds and talk to the game designer" and "Claudov: the original map" | core | M |
+| S16 | Loading screens (merges S4's "minimal loading screens" and Gemini's N14 tips): no eyebrow text, tall title font in the Last of Us Part II manner, gameplay tips under the title; one screen per place, e.g. "Hideout & Tutorial: get familiar with LoYa's combat, try out weapon builds and talk to the game designer, Neuralfox" and "Claudov: the original map" | core | M |
 | S17 | "Click to play" and "Click to resume" in the same clean Last of Us-like style; remove the bottom text and its container | core | S |
 | S18 | Kill feedback: a clean skull icon when you get a kill | raid | S |
 | S19 | Occupier hit yelps and grunts. Port Claudov's recorded hit barks (`46-efc-c21-audition.js`, B1-B14) first; for new ones, ask Vincent to record a sample for ElevenLabs | raid | M |
@@ -141,7 +143,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S31 | Developer NPC on the range: Vincent's character leans on the balcony with a speech bubble; looking at him shows his name and "Game Developer"; unique militia look with an eye patch; "Grey, tester" leans on a wall behind him, smoking. Dialogue options: *Why did you make this game?* (extraction that means something: "Every gun matters, every fighter matters, every bullet matters"), *What is Yantis based on?* (Greece and Bosnia, the Antistasi idea, a fictional Mediterranean-sounding language), *Future plans?* (wider, not deeper; simple 3D, good animations), plus the music and language (enemy language idea from Abiotic Factor). Concept art 9 Dec. **Name to confirm:** the cards say both "Neural Cat" and "Neuralfox" | workbench (range) + operator (look) | L |
+| S31 | Developer NPC on the range: Neuralfox, Vincent's character, leans on the balcony with a speech bubble; looking at him shows his name and "Game Developer"; unique militia look with an eye patch; "Grey, tester" leans on a wall behind him, smoking. Dialogue options: *Why did you make this game?* (extraction that means something: "Every gun matters, every fighter matters, every bullet matters"), *What is Yantis based on?* (Greece and Bosnia, the Antistasi idea, a fictional Mediterranean-sounding language), *Future plans?* (wider, not deeper; simple 3D, good animations), plus the music and language (enemy language idea from Abiotic Factor). Concept art 9 Dec. Name: **Neuralfox** (Vincent, 11 Dec). Lives in Tutorial & Firing Range (F22) | workbench (range) + operator (look) | L |
 
 ### Presentation and marketing (ideas; no code until Vincent asks)
 
