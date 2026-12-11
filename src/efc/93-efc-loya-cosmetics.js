@@ -9,7 +9,7 @@
    - Edits are saved to localStorage 'loya-rebel-look' as { rebelId: look } (docs/loya/BRIDGE.md). */
 const EFC_LOYA_COSMETICS = {
   slots: ['neck', 'bandana', 'shirt', 'pants', 'hat', 'backpack', 'face'],
-  names: { neck: 'Neck', bandana: 'Bandana', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
+  names: { neck: 'Neck and face', bandana: 'Head band', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
   neck: [
     { id: 'scarf-olive', name: 'Olive shemagh scarf', shape: 'scarf', colour: '#5d6038' },
     { id: 'scarf-charcoal', name: 'Charcoal knit scarf', shape: 'scarf', colour: '#2b2d2a' },
@@ -17,6 +17,11 @@ const EFC_LOYA_COSMETICS = {
     { id: 'scarf-sand', name: 'Sand desert shemagh', shape: 'scarf', colour: '#8c7e5e' },
     { id: 'gaiter-olive', name: 'Olive neck gaiter', shape: 'gaiter', colour: '#484d34' },
     { id: 'gaiter-black', name: 'Black neck gaiter', shape: 'gaiter', colour: '#222423' },
+    // face covers: lower-face bandana and neck gaiter in one colour, one slot (Vincent, 11 Dec)
+    { id: 'mask-charcoal', name: 'Charcoal face and neck cover', shape: 'gaiter', face: true, colour: '#3c3d38' },
+    { id: 'mask-olive', name: 'Olive face and neck cover', shape: 'gaiter', face: true, colour: '#4f5438' },
+    { id: 'mask-sand', name: 'Sand face and neck cover', shape: 'gaiter', face: true, colour: '#8a7c5e' },
+    { id: 'mask-black', name: 'Black face and neck cover', shape: 'gaiter', face: true, colour: '#232422' },
   ],
   face: [
     { id: 'tripo-remodel', name: 'Gemini 4 Neon: Tripo P2 Remodel (Approved)' },
@@ -26,10 +31,7 @@ const EFC_LOYA_COSMETICS = {
   bandana: [
     { id: 'none', name: 'No bandana' },
     { id: 'wrap-green', name: 'Green wrap headband', shape: 'headband', colour: '#4e6338' },
-    { id: 'face-red', name: 'Red face bandana', shape: 'face', colour: '#8e2a22' },
     { id: 'wrap-black', name: 'Black head wrap', shape: 'wrap', colour: '#1e1f1d' },
-    { id: 'face-sand', name: 'Sand face scarf', shape: 'face', colour: '#9a8b68' },
-    { id: 'face-charcoal', name: 'Charcoal face scarf', shape: 'face', colour: '#3c3d38' },
   ],
   shirt: [
     { id: 'work-olive', name: 'Faded olive work shirt', colour: '#6d7150' },
@@ -44,7 +46,7 @@ const EFC_LOYA_COSMETICS = {
   hat: [
     { id: 'none', name: 'Bare head' },
     { id: 'beanie', name: 'Knit beanie', shape: 'beanie', colour: '#4b5560' },
-    { id: 'boonie', name: 'Boonie hat', shape: 'boonie', colour: '#6a6648' },
+    { id: 'boonie', name: 'Boonie hat', shape: 'boonie', flat: true, colour: '#6a6648' },
   ],
   backpack: [
     { id: 'rucksack-tan', name: 'Large tan rucksack', shape: 'rucksack', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
@@ -55,11 +57,11 @@ const EFC_LOYA_COSMETICS = {
       rig: '#34362f', rigDark: '#23241f' },
   ],
   defaults: {
-    // four different silhouettes: two open faces, two covered; kit colour (rucksack and chest rig) differs per rebel
-    r1: { neck: 'scarf-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none', backpack: 'rucksack-charcoal' },
-    r2: { neck: 'scarf-charcoal', face: 'tripo-remodel', bandana: 'face-sand', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
-    r3: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
-    r4: { neck: 'gaiter-olive', face: 'tripo-remodel', bandana: 'face-charcoal', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
+    // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel
+    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none', backpack: 'rucksack-charcoal' },
+    r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
+    r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
+    r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
   },
 };
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
@@ -117,7 +119,7 @@ function efcLoyaRegister(id) {
     camo: EFC_LOYA_FABRIC,
     gear: Object.assign({}, EFC_LOYA_GEAR, {
       shirt: look.shirt.colour, pants: look.pants.colour, neck: look.neck.colour,
-      mask: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
+      mask: (look.neck.face ? look.neck.colour : look.bandana.colour) || '#000000', band: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
       packBody: look.backpack.body || '#000000', packTrim: look.backpack.trim || '#000000',
       packFlap: look.backpack.flap || '#000000', packStrap: look.backpack.strap || '#000000',
       rig: look.backpack.rig || '#585d3f', rigDark: look.backpack.rigDark || '#3b3f2b', belt: '#3e3024',

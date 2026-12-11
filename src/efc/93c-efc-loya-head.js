@@ -59,13 +59,17 @@ function efcLoyaHeadBake(g, def) {
   const nMat = new THREE.Matrix3().getNormalMatrix(world);
   const g0 = src.geometry, pos = g0.attributes.position, nrm = g0.attributes.normal, uv = g0.attributes.uv, idx = g0.index;
   const n = pos.count;
-  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2);
+  const P = new Float32Array(n * 3), PF = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2);
   const WI = new Uint16Array(n * 4), WW = new Float32Array(n * 4);
-  const v = new V3(), lv = new V3(), vn = new V3();
+  const v = new V3(), lv = new V3(), vn = new V3(), fv = new V3();
   for (let i = 0; i < n; i++) {
     lv.fromBufferAttribute(pos, i).applyMatrix4(src.matrixWorld);
     v.fromBufferAttribute(pos, i).applyMatrix4(world);
     P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+    // flattened crown for flat-topped hats (EFC_LOYA_FLAT_CROWN, head frame): the skull never pokes through the lid
+    fv.copy(lv); if (fv.y > EFC_LOYA_FLAT_CROWN.skull) fv.y = EFC_LOYA_FLAT_CROWN.skull;
+    fv.applyMatrix4(hm);
+    PF[i * 3] = fv.x; PF[i * 3 + 1] = fv.y; PF[i * 3 + 2] = fv.z;
     if (nrm) {
       vn.fromBufferAttribute(nrm, i).applyMatrix3(nMat).normalize();
       N[i * 3] = vn.x; N[i * 3 + 1] = vn.y; N[i * 3 + 2] = vn.z;
@@ -95,6 +99,10 @@ function efcLoyaHeadBake(g, def) {
   if (!nrm) geo.computeVertexNormals();
   geo.boundingSphere = new THREE.Sphere(new V3(0, 0.1, 0), 1.35);
   geo.userData.shared = true;
+  const geoFlat = geo.clone();
+  geoFlat.setAttribute('position', new THREE.BufferAttribute(PF, 3));
+  geoFlat.boundingSphere = geo.boundingSphere.clone();
+  geoFlat.userData.shared = true;
 
   const srcMat = Array.isArray(src.material) ? src.material[0] : src.material;
   const tex = srcMat && srcMat.map ? srcMat.map : null;
@@ -111,7 +119,7 @@ function efcLoyaHeadBake(g, def) {
     tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
   }
-  return { geo, tex };
+  return { geo, geoFlat, tex };
 }
 
 function efcLoyaHeadMat(fid, rel, pv = false) {
@@ -146,8 +154,9 @@ function efcLoyaHeadSync(S, skin, rel, pv = false) {
   }
   const skel = S.skel || (S.lod && ((S.lod.hi && S.lod.hi.skeleton) || (S.lod.lo && S.lod.lo.skeleton)));
   if (!skel) return;
+  const look = SKINS[skin].loya, geo = look && look.hat.flat && V.geoFlat ? V.geoFlat : V.geo;
   if (!S.loyaHead) {
-    const m = new THREE.SkinnedMesh(V.geo, efcLoyaHeadMat(fid, rel, pv));
+    const m = new THREE.SkinnedMesh(geo, efcLoyaHeadMat(fid, rel, pv));
     m.bind(skel, _RIG_ID);
     if (!pv) {
       m.customDepthMaterial = SKIN_DEPTH_MAT;
@@ -159,7 +168,7 @@ function efcLoyaHeadSync(S, skin, rel, pv = false) {
     S.bones[SB.PEL].add(m);
     S.loyaHead = m;
   } else {
-    if (S.loyaHead.geometry !== V.geo) S.loyaHead.geometry = V.geo;
+    if (S.loyaHead.geometry !== geo) S.loyaHead.geometry = geo;
     S.loyaHead.material = efcLoyaHeadMat(fid, rel, pv);
   }
   S.loyaHead.visible = true;
@@ -205,7 +214,7 @@ function efcLoyaHeadLoad() {
     new THREE.GLTFLoader().load(url, (g) => {
       try {
         const baked = efcLoyaHeadBake(g, def);
-        V.geo = baked.geo; V.tex = baked.tex; V.ready = true; V.state = 'ready';
+        V.geo = baked.geo; V.geoFlat = baked.geoFlat; V.tex = baked.tex; V.ready = true; V.state = 'ready';
         efcLoyaHeadOnReady(fid);
       } catch (e) {
         V.state = 'failed';

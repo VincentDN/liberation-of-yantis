@@ -4,6 +4,9 @@
    - Green wrap headband (folded forehead wrap knotted at back), refitted red face bandana (below eyes), black head wrap
    - Refitted knit beanie and boonie hat seated snugly on the hairline with no floating gap. */
 const EFC_LOYA_HAT = { c: [0, -0.004, 0.004], r: [0.080, 0.126, 0.104] };
+/* Flat-topped hats (hat.flat, the boonie): the crown is cut flat at 'lid' and the Tripo skull under it is flattened to 'skull'
+   (93c bakes a second head geometry), so the head never clips through the lid. Head frame, metres. */
+const EFC_LOYA_FLAT_CROWN = { lid: 0.1, skull: 0.088 };
 function efcLoyaHatRimY(ph) {
   const a = Math.abs(ph);
   return a < 1 ? lerp(0.034, 0.016, smoothstep(0, 1, a)) : lerp(0.016, -0.026, smoothstep(1.1, 2.5, a));
@@ -22,7 +25,7 @@ function efcLoyaMilModel(B, skin, hi) {
   const look = SKINS[skin].loya;
   efcLoyaNeckPiece(B, skin, hi); // always covers the neck-to-head seam (scarf or tactical gaiter)
   if (look.bandana.shape === 'headband') efcLoyaHeadband(B, skin, hi);
-  if (look.bandana.shape === 'face') efcLoyaFaceBandana(B, skin, hi);
+  if (look.bandana.shape === 'face' || (look.neck && look.neck.face)) efcLoyaFaceBandana(B, skin, hi);
   if (look.bandana.shape === 'wrap' && look.hat.shape !== 'beanie') efcLoyaHeadWrap(B, skin, hi);
   if (look.hat.shape === 'beanie') efcLoyaBeanie(B, skin, hi);
   if (look.hat.shape === 'boonie') efcLoyaBoonie(B, skin, hi);
@@ -82,7 +85,7 @@ function efcLoyaNeckPiece(B, skin, hi) {
 
 /* Folded wrap headband: snug across the forehead right above the eyebrows, dipping slightly at the back with a knot and tails */
 function efcLoyaHeadband(B, skin, hi) {
-  const hm = soldierRest().mats[SB.HEA], C = skinGear(skin).mask, D = C.clone().multiplyScalar(0.78), tile = GEAR_TILE.fab, v3 = new V3();
+  const hm = soldierRest().mats[SB.HEA], C = skinGear(skin).band, D = C.clone().multiplyScalar(0.78), tile = GEAR_TILE.fab, v3 = new V3();
   const seg = hi ? 28 : 14, rows = hi ? 5 : 3;
   skinSurf(B, seg, rows, (u, v, o) => {
     const ph = (u - 0.5) * TAU, ap = Math.abs(ph);
@@ -124,7 +127,7 @@ function efcLoyaFaceBandana(B, skin, hi) {
 
 /* Head wrap: cloth pulled snugly over the Tripo skull from the upper brow, lower at the nape, knotted at the back */
 function efcLoyaHeadWrap(B, skin, hi) {
-  const hm = soldierRest().mats[SB.HEA], C = skinGear(skin).mask, tile = GEAR_TILE.fab, v3 = new V3();
+  const hm = soldierRest().mats[SB.HEA], C = skinGear(skin).band, tile = GEAR_TILE.fab, v3 = new V3();
   skinSurf(B, hi ? 28 : 12, hi ? 8 : 3, (u, v, o) => {
     const ph = (u - 0.5) * TAU;
     efcLoyaHatPt(ph, v, 0.003, v3).applyMatrix4(hm);
@@ -151,7 +154,8 @@ function efcLoyaBoonie(B, skin, hi) {
   skinSurf(B, hi ? 28 : 12, hi ? 8 : 3, (u, v, o) => {
     const ph = (u - 0.5) * TAU;
     efcLoyaHatPt(ph, v * 0.96, 0.006 + 0.003 * Math.sin(v * Math.PI), v3);
-    v3.y += 0.010 * (1 - v); // slightly taller flat-topped boonie crown
+    v3.y += 0.010 * (1 - v);
+    if (v3.y > EFC_LOYA_FLAT_CROWN.lid) v3.y = EFC_LOYA_FLAT_CROWN.lid; // flat lid (Vincent, 11 Dec)
     v3.applyMatrix4(hm);
     o.x = v3.x; o.y = v3.y; o.z = v3.z; o.w = SB.HEA; o.col = C; o.U = tile[0]; o.V = tile[1];
   }, { out: true });
