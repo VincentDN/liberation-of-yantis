@@ -91,6 +91,8 @@ section 3. "Rotate the weapon icon too" = F16. "Minimal loading screens" (S4) no
 card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on Sort stash) and the operator single rifle-up pose
 = done by Gemini (9c27cb0, 8d829e8). Omnimovement stays in the cut list; its note is under S37.
 
+**Cancelled by Vincent (11 Dec):** encumbrance warning (was S21), "MG44 hand plate" (was S38).
+
 **Not LoYa** (left out, belong to other projects): Neuralfox Discord bot for FMP tasks; fmp-devops customer-service skills cleanup.
 
 ### Bugs
@@ -112,8 +114,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S17 | "Click to play" and "Click to resume" in the same clean Last of Us-like style; remove the bottom text and its container | core | S |
 | S18 | Kill feedback: a clean skull icon when you get a kill | raid | S |
 | S19 | Occupier hit yelps and grunts. Port Claudov's recorded hit barks (`46-efc-c21-audition.js`, B1-B14) first; for new ones, ask Vincent to record a sample for ElevenLabs | raid | M |
-| S20 | Radio messages restyled to match the CRT look of the rest of the HUD. Idea: the player hears and reads only the Yantian language until they hold a key, then it decodes into captions. **Key conflict:** T is slow-mo (F2), so the decode needs another key; Vincent picks | raid + core | M |
-| S21 | Encumbrance: warn "You are encumbered! Consider extracting" when the backpack is heavy. Claudov has no carry weight, so the weight model is new and **needs Vincent's yes** | stash + raid | M |
+| S20 | Radio messages restyled to match the CRT look of the rest of the HUD. The player hears and reads only the Yantian language until they hold Y, then it decodes into captions. Hold **Y** to decode (Vincent, 11 Dec; T stays slow-mo). Y is free in the current binds | raid + core | M |
 
 ### Raid pressure and AI
 
@@ -155,7 +156,6 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S35 | Update name ideas: The Hearts of the People; The Beauty of Our Struggle; The Strength of Our Arms; The Ghost in the Shell (last one is a film title: avoid) |
 | S36 | Developer diary: art-directing a Blender MCP through review files back and forth (the FPS viewmodel redesign) |
 | S37 | Omnimovement reference (stays cut): capture a full rotation in first and third person from a modern shooter and rebuild the keyframes as reference only, never copied |
-| S38 | Unclear, ask Vincent: "MG44 hand plate idea" |
 
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
@@ -171,7 +171,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen); the OpenGame support line is a jam leftover to remove (core) |
 | S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); drop the OpenGame line (jam leftover) |
 
-Left out on purpose: radio listening mode on hold-T (T is slow-mo; the 9 Dec card brings it back as S20 with another key), canted aiming, gun tuning room, helmet-cam capture mode, squad
+Left out on purpose: radio listening mode on hold-T (T is slow-mo; the 9 Dec card brings it back as S20 on Y), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.
 
 ## 1. Release stance and soft targets
