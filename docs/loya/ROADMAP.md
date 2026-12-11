@@ -10,6 +10,13 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
+## Top priority 0 — Operator screen bugs (Vincent, 11 Dec; logged, not started)
+
+| # | Bug | Lane |
+| --- | --- | --- |
+| B1 | **Operator render cropped on the right:** the rebel's render area cuts off at a hard vertical edge, slicing through his right arm and the rifle's muzzle end; the canvas (or its container) is narrower than the model's framing. Screenshot: project file `liberation-of-yantis/operator-screen/2026-12-11_operator-render-cropped-right.png` | operator |
+| B2 | **Thin vertical line on the left of the operator render:** a 1 px light line runs top to bottom through the empty dark area left of the rebel (likely a canvas or panel edge, border or seam). Screenshot: `liberation-of-yantis/operator-screen/2026-12-11_operator-render-line-left.png` | operator |
+
 ## Top priority 1 — Aim and difficulty settings (Vincent, 11 Dec)
 
 Player-facing options in **Settings**, not behind a dev menu. Port first: Claudov already has the parts named below.
