@@ -57,8 +57,10 @@ const EFC_LOYA_COSMETICS = {
       rig: '#34362f', rigDark: '#23241f' },
   ],
   defaults: {
-    // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel
-    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none', backpack: 'rucksack-charcoal' },
+    // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel.
+    // r1 is also every campaign rebel's look until the player saves one (island ids such as 'player' or 'mila' have no entry here):
+    // boonie, sand face cover, olive shirt, dark rig and rucksack, Vincent's pick for the first-load look (11 Dec)
+    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'boonie', backpack: 'rucksack-charcoal' },
     r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
     r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
     r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },

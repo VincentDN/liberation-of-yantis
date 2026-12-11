@@ -10,6 +10,14 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
+## Top priority 0 — Operator screen and inventory bugs (Vincent, 11 Dec; logged, not started)
+
+| # | Bug | Lane |
+| --- | --- | --- |
+| B1 | **Operator render cropped on the right:** the rebel's render area cuts off at a hard vertical edge, slicing through his right arm and the rifle's muzzle end; the canvas (or its container) is narrower than the model's framing. Screenshot: project file `liberation-of-yantis/operator-screen/2026-12-11_operator-render-cropped-right.png` | operator |
+| B2 | **Thin vertical line on the left of the operator render:** a 1 px light line runs top to bottom through the empty dark area left of the rebel (likely a canvas or panel edge, border or seam). Screenshot: `liberation-of-yantis/operator-screen/2026-12-11_operator-render-line-left.png` | operator |
+| B3 | **Inventory carry stops at 22 units** (Vincent's screenshot shows 22/70). Should be **35 units on an unleveled character, rising with rebel level**. Lead: the Rigger frame pack has `pack: { cap: 22 }` in `src/efc/20-efc-items.js`; check where the 70 comes from. Screenshot: `liberation-of-yantis/operator-screen/2026-12-11_inventory-cap-22-of-70.png` | stash |
+
 ## Top priority 1 — Aim and difficulty settings (Vincent, 11 Dec)
 
 Player-facing options in **Settings**, not behind a dev menu. Port first: Claudov already has the parts named below.
@@ -99,11 +107,12 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
+| S50 | **High priority (Vincent, 11 Dec):** stutters and freezes during play are getting worse. Vincent will try to log them (`#bench` keeps runs in `loya-bench-history`, S39). Log first, then profile; no fix yet | core | M |
 | S10 | Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
 | S11 | Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
 | S13 | Check: does reloading change the gun angle (after the 10 Dec FPS pose change)? | workbench | S |
-| S39 | **Done 11 Dec** (`48-efc-bench-route.js`; `test-bench-route.mjs`). `#bench` performance bench (Sheepdog 8 Dec: "closes on a tab reload, I don't see the test info logged anywhere", missed in that day's import). The reload between quality passes hit the engine's "Leave site?" guard mid-match, which stalled or seemed to kill the run. Now: bench reloads pass the guard, each pass logs `[bench]` lines in the console, a finished run is kept in localStorage (`loya-bench-history`, last 10) and shown again as "Last run" on the next `#bench` visit, a typed `#bench` URL starts it. Claudov has the same bug (not touched) | core | S |
+| S39 | **Done 11 Dec** (`48-efc-bench-route.js`; `test-bench-route.mjs`). `#bench` performance bench (Sheepdog 8 Dec: "closes on a tab reload, I don't see the test info logged anywhere", missed in that day's import). The reload between quality passes hit the engine's "Leave site?" guard mid-match, which stalled or seemed to kill the run. Now: bench reloads pass the guard, each pass logs `[bench]` lines in the console, a finished run is kept in localStorage (`loya-bench-history`, last 10) and shown again as "Last run" on the next `#bench` visit, a typed `#bench` URL starts it. Same fix on Claudov beta. **Pass 2 (11 Dec evening,** Vincent: "plays in full, then boots back to the start of the bench with no results screen"): every quality replays the same flight after a reload with no sign of which pass it was, so a five-quality run (about 9 min) looked like a restart. Now the quality and pass ("High quality, pass 2 of 5") show beside the progress bar and on the loading panel with the results so far, the start panel offers a 90 s current-quality run, and each pass records worst frame, hitches over 50 / 100 ms, freezes of 250 ms or more (time and place, also `[bench] freeze` console warnings) and the 20 slowest frames by engine stage, for S50 | core | S |
 
 ### Raid HUD and feel
 
@@ -114,14 +123,17 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S16 | **Done 11 Dec** (`90b-efc-loya-loading.js`, `shell.html`, `island.html`; `test-loya-loading.mjs`). Loading screens, one pass (11 Dec, merges S4's "minimal loading screens" 8 Dec, the 9 Dec card, Gemini's N14 tips and the 11 Dec font flicker report). **Flicker:** titles drew in a fallback font, then swapped to Barlow Condensed / Inter (fonts load lazily, `font-display: swap`, no preload; the island page also had no 700 face and a white first frame): preload the faces each loading screen uses, hold text until they are in (`font-display: block`, short), dark first frame. **Look:** no eyebrow (drop "RAID · SOLO"), tall title (Barlow Condensed, capitals, the island's Yantis title) in the Last of Us Part II manner, the place's one line, then a gameplay tip under it. **One screen per place:** "Tutorial & Firing Range: learn LoYa's mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!" (F22 wording, replaces 9 Dec's "Hideout & Tutorial"), "Claudov: the original map", Kastri and Lykos pass keep their lines; the game page's start screen shows Liberation of Yantis instead of the Claudov logo. Tips: N14's twelve, keys checked against the binds, shared by the island and the game page. Not in this pass: music through loading (21 Nov card, Bug 0) | core (+ campaign `island.html` fonts) | M |
 | S17 | "Click to play" and "Click to resume" in the same clean Last of Us-like style; remove the bottom text and its container | core | S |
 | S18 | Kill feedback: a clean skull icon when you get a kill | raid | S |
-| S19 | Occupier hit yelps and grunts. Port Claudov's recorded hit barks (`46-efc-c21-audition.js`, B1-B14) first; for new ones, ask Vincent to record a sample for ElevenLabs | raid | M |
+| S19 | Occupier hit yelps and grunts. Port Claudov's recorded hit barks (`46-efc-c21-audition.js`, B1-B14) first; for new ones, ask Vincent to record a sample for ElevenLabs **11 Dec (Vincent):** pain sounds when hit ("arghl", "urghl") and better gasps when they spot you. **Ask Vincent to voice-act them first;** his takes are the basis for the ElevenLabs clips | raid | M |
 | S20 | **Done 11 Dec (`50-efc-ui-radio.js`, test `test-loya-radio-decode.mjs`): bottom left above R CHECK, OSD look, Yantis until Y is held; Y also lifts the call's voice.** **11 Dec, second pass (`78b-efc-loya-listen.js`, test `test-loya-listen.mjs`): Y is a listening mode: louder world, faint enemy silhouettes through walls within 30 m, left hand to a chest radio with the rifle lowered (aim or fire snaps back); bark captions are small Yantis text that decodes while listening; the radio callout is a short Yantis ticker by the Y key cap and the full lines roll in only while listening (Vincent's mockup).** **Third pass: "Y LISTEN" always above R CHECK (LISTEN turns into the Yantis ticker during chatter); bark captions back to the C16 size and box, still coded; listening darkens the world (3D veil) under bright silhouettes, footsteps louder, drier reverb, breathing, strap and squelch foley.** **Fourth pass (11 Dec evening): listening moved to hold **1** (Vincent); a tap on 1 still switches to the primary weapon, only a hold of 0.2 s listens; slow dolly zoom, heartbeat, one big breath.** Radio messages restyled to match the CRT look of the rest of the HUD. The player hears and reads only the Yantian language until they hold Y, then it decodes into captions. Hold **Y** to decode (Vincent, 11 Dec; T stays slow-mo). Y is free in the current binds | raid + core | M |
 
 ### Raid pressure and AI
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements) | raid | M |
+| S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements). **Now part of S53 Escalation** | raid | M |
+| S51 | **When the player goes down (Vincent, 11 Dec; logged, not started):** every radio caption/tooltip decodes to English (no hold Y needed); all soldiers stop running around, casually stop and watch the executioner approach; the executioner walks casually. If he is too far away and the walk would take too long, he fires the finisher with his main rifle instead, telegraphed by a scope glint | raid | M |
+| S52 | **Squad-lost radio chatter that escalates (Vincent, 11 Dec; logged, not started):** more variety in lines and sound clips; HQ ("Actual") answers and dispatches soldiers; chatter gets more frantic as more squads go missing ("deploying special forces", "deploying shield", "rebels spotted in <area>"). **Audio only (Vincent, 11 Dec): actual gameplay and new enemies move to S53 Escalation.** **A written proposal of all the chatter comes first** (the radio thread drafts it) and Vincent approves it before anything goes in game. Ties into S22 escalation and the S20 radio (today one line, `efcRadioLine` in `50-efc-ui-radio.js`) | raid | M |
+| S53 | **Escalation (feature card, Vincent 11 Dec; logged, not started; mid-roadmap priority, with the S40-S49 cards):** a wanted level. The more squads go missing, the more the Occupation escalates on the map: mortar support, elite forces, drones and other escalation. Takes the gameplay half of S52 (S52 is audio only: chatter and HQ replies) and absorbs S22 (more Occupiers the longer you stay); elite Wardens (S23) fit in as a tier | raid | L |
 | S23 | Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
 
 ### Loadout, guns and modding
@@ -169,7 +181,7 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | --- | --- | --- | --- |
 | S40 | **Spot, then aggro:** AI notice you first and fire only after a delay; the gap is telegraphed by a radio line ("Echo, I think I see movement, investigating", "Actual, tango spotted, checking", "Wait, what's that") and maybe a "!" above the head. Read the delay from `efcAiDiff(b)` so the presets and sliders (A3/A4) scale it; radio lines go through the S20 radio (Yantis until decoded on hold 1) | raid | M |
 | S41 | **Encounter tuning environment:** a place to tune encounter difficulty by hand, common knobs first (enemy spot distance, spotting speed, reaction). Start from the A4 sliders and the range arena (F22) rather than a new tool | raid + workbench | M |
-| S42 | **Headshots kill instantly, any weapon** (today: x1.5 head multiplier in `06i-armes.js`, so not a one-shot). Player headshots on AI at least; ask Vincent before applying it to AI shooting the player | raid | S |
+| S42 | **Done 11 Dec** (`45a-efc-loya-headshot.js`; `test-loya-headshot.mjs`). **Headshots kill instantly, any weapon**: a player headshot kills any OPFOR soldier at once (elite and Shield Wardens included; switch: `EFC.cfg.headshotKill`). AI headshots on the player keep the x1.5 head multiplier (`06i-armes.js`), as Vincent asked. A headshot kill plays a CoD-style crunch on top of the kill confirm: the ElevenLabs Sound Effects v3 takes (flow T1eSKGNMnplc8CVSsP1U, import with `tools/sfx/loya_headshot.py`, keys `loya_hs`) once they are in the pack; until then our C21 bone snap (`c21_c3`) | raid | S |
 | S44 | **Blood:** enemies emit a fairly big puff of blood when they go down | raid | S |
 | S45 | **Bug:** a soldier who kills you from prone slides prone toward you for the execution (he should stand or crawl properly) | raid | S |
 | S46 | **Bug:** the dunes on Simoun around the sniper position are easy to clip through | raid (map) | S |
@@ -213,9 +225,10 @@ overrun. Range and workbench from the title and from the camp.
 
 1. A1 to A4: hold Shift to steady aim, zoom, AI difficulty presets and detailed AI settings in Settings (Vincent, 11 Dec).
 2. ~~Bug 0~~ (no sound on campaign launch; roadblock op boots to the main menu): **fixed, Vincent confirmed 11 Dec.**
-3. F16 to F20 (stash, top priority since 10 Dec).
-4. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
-5. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
+3. S50 stutters and freezes (high priority, 11 Dec): wait for Vincent's logs, then profile.
+4. F16 to F20 (stash, top priority since 10 Dec).
+5. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
+6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order (S53 Escalation sits mid-roadmap, with the S40-S49 cards), and the backlog in the core
    handoff.
 
 ## 4. Cut list

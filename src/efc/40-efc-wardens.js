@@ -309,8 +309,17 @@ efcOn('died', (v, a) => {
     if (survivor) efcCall('bark:before', survivor, call ? call.kind : 'man_down', respond, () => a.alive && !a.out, 'man_down', call ? call.data : null);
     else respond();
   }
-  efcCall('world:body', { x: v.pos.x, y: v.pos.y, z: v.pos.z }, efcCall('loot:roll', v.efcElite ? 'warden_elite' : 'warden') || [], v.name);
+  efcCall('world:body', { x: v.pos.x, y: v.pos.y, z: v.pos.z }, efcCall('loot:roll', v.efcElite ? 'warden_elite' : 'warden', undefined, efcWardenGun(v)) || [], v.name);
 });
+/* The gun a Warden fought with, for his body's loot: his long gun even if he died with the execution pistol drawn (45c-efc-execution.js),
+   with the rounds left in it */
+function efcWardenGun(v) {
+  const saved = v.efcExec && v.efcExec.saved, W = (saved && saved.weapon) || v.weapon;
+  if (!W) return undefined;
+  const arms = saved ? saved.arms : v.arms, w = arms && typeof armsW === 'function' ? armsW({ arms }) : null;
+  const mag = w && w.def === W && Number.isFinite(w.mag) ? w.mag : undefined;
+  return { weapon: W.key, mag };
+}
 
 /* ---------- Service ---------- */
 efcProvide('warden:info', () => {
