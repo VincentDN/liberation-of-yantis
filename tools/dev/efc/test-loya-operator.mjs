@@ -17,28 +17,32 @@ try {
   assert.equal(await page.locator('#efcLoCard h2').textContent(), 'Raid Depot');
   assert.match(await page.locator('#efcLoCard').textContent(), /North Coast.*Simoun.*Night.*Mira Vos, level 3/);
   assert.deepEqual(await page.locator('#efcLoActs .efc-lo-btn b').allTextContents(), ['Ready up', 'Edit loadout', 'Edit rebel', 'Back to the island']);
-  // the starting look from loya-op (indices) is worn: neck scarf, denim, khaki, beanie
-  assert.equal(await page.evaluate(() => Settings.skin), 'loya~1111');
-  assert.equal(await page.evaluate(() => skinMine()), 'loya~1111');
+  // the starting look from loya-op (indices) is worn: green band, denim, khaki, beanie; r2's defaults fill the other slots
+  // (olive face and neck cover = neck 7, Tripo remodel face 0, olive rucksack 1), id 'loya~<b><s><p><h><n><f><k>' (93-efc-loya-cosmetics.js)
+  assert.equal(await page.evaluate(() => Settings.skin), 'loya~1111701');
+  assert.equal(await page.evaluate(() => skinMine()), 'loya~1111701');
   // Edit rebel: next hat, previous bandana; worn at once and saved
   await page.click('#efcLoActs [data-lo="rebel"]');
-  assert.equal(await page.locator('#efcLoActs .efc-lo-row').count(), 4);
+  assert.equal(await page.locator('#efcLoActs .efc-lo-row').count(), await page.evaluate(() => EFC_LOYA_COSMETICS.slots.length));
   await page.click('#efcLoActs .efc-lo-step[data-lo="next"][data-slot="hat"]');
   await page.locator('#efcLoActs .efc-lo-val[data-slot="bandana"]').focus();
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await page.evaluate(() => Settings.skin), 'loya~0112');
+  assert.equal(await page.evaluate(() => Settings.skin), 'loya~0112701');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('loya-rebel-look')).r2),
-    { bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie' });
+    { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-olive' });
   assert.match(await page.locator('#efcLoActs').textContent(), /Boonie hat/);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#efcLoActs .efc-lo-btn').count(), 4);
-  // every look builds (geometry and the shared fabric atlas), first-person sleeves take the shirt colour
+  // every look is registered (one per combination of the seven slots); building all of them is too slow since the 11 Dec look pass,
+  // so build every bandana/shirt/trousers/hat combination plus every neck, face and rucksack on one base, and share one fabric atlas
   const built = await page.evaluate(() => {
+    const C = EFC_LOYA_COSMETICS, want = C.slots.reduce((m, s) => m * C[s].length, 1), all = Object.keys(SKINS).filter(efcLoyaIsMil);
     let n = 0;
-    for (const s of Object.keys(SKINS).filter(efcLoyaIsMil)) { soldierGeometry(s, 'lo'); n++; }
-    return { n, shared: gearTextures('loya~0000', false) === gearTextures('loya~2222', false) };
+    for (const s of all.filter((id) => id.length === 9)) { soldierGeometry(s, 'lo'); n++; }
+    for (const s of all.filter((id) => id.startsWith('loya~0000'))) { soldierGeometry(s, 'lo'); n++; }
+    return { all: all.length === want, n: n > 100, shared: gearTextures('loya~0000', false) === gearTextures('loya~2222951', false) };
   });
-  assert.deepEqual(built, { n: 108, shared: true });
+  assert.deepEqual(built, { all: true, n: true, shared: true });
   // reduced motion: the pose holds still (two frames, same pixels)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const still = await page.evaluate(async () => {
@@ -65,7 +69,7 @@ try {
   }
   // Ready up: loya:ready with the op and the look (the raid lane's loya:start takes it from there)
   const ready = await page.evaluate(() => new Promise((r) => { efcProvide('loya:start', (p) => r({ op: p.op.id, skin: p.skin, hat: p.look.hat })); document.querySelector('#efcLoActs [data-lo="ready"]').click(); }));
-  assert.deepEqual(ready, { op: 'op-1', skin: 'loya~0112', hat: 'boonie' });
+  assert.deepEqual(ready, { op: 'op-1', skin: 'loya~0112701', hat: 'boonie' });
   // camera: the wheel zooms out to the whole rebel, eased (not there at once), arrows turn eased too
   await page.setViewportSize({ width: 1280, height: 720 });
   const cam = () => page.evaluate(() => [EFC_LOYA_OP.zoom, EFC_LOYA_OP.zoomT, EFC_LOYA_OP.angle, EFC_LOYA_OP.angleT]);
