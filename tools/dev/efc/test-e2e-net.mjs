@@ -7,10 +7,11 @@ const ok = (c, name, info) => { console.log((c ? 'ok   ' : 'FAIL ') + name + (in
 const count = (l) => l.reduce((s, it) => s + (it.n || 1), 0);
 const rig = await openPair({ map: MAP, init: 'try{localStorage.removeItem("efc_stash_v1")}catch(e){}' });
 const { host, guest } = rig, both = [host, guest];
+// LoYa: the AK-47 is the only moddable gun (06e794b)
 const importedBuild = await host.evaluate(() => {
-  const part = efcCall('weaponmods:parts').find(item => item.part.weapons.includes('ak74m')
+  const part = efcCall('weaponmods:parts').find(item => item.part.weapons.includes('ak47')
     && ATT[item.part.key].slot === 'optic');
-  const weapon = efcItemNorm({ id: 'w_ak74m', n: 1, mods: { parts: [part.id], finish: 'stock' } });
+  const weapon = efcItemNorm({ id: 'w_ak47', n: 1, mods: { parts: [part.id], finish: 'stock' } });
   efcStash().loadout.slots.primary = weapon;
   efcStashSave();
   return efcCall('weaponmods:definition', weapon).key;
