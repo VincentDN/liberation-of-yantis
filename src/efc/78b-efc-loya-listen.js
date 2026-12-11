@@ -4,6 +4,9 @@
    - the world gets intense and close (Vincent, 11 Dec): AU.bus (footsteps, foley, voices) up by EFC_LISTEN.gain, footsteps up again by
      EFC_LISTEN.steps (sfxStep wrapper), the reverb send dried to EFC_LISTEN.verb; a radio squelch and a strap rustle as the hand goes to
      the radio, and slow audible breathing while held (the steady-aim breath recipe, 76e-efc-steady-sound.js, synthesised),
+   - a dolly zoom as Y goes down (Vincent, 11 Dec): the world FOV widens while the weapon's narrows, the two pulling against each other,
+     with a slight tremble while held (factors on efcSteadyFov and vmFovAt, both wrapped once below; off with reduced motion),
+   - an audible heartbeat while held (the engine's sfxHeart, as at low health),
    - the world darkens (TLOU II style): a screen-space veil drawn in the 3D pass, under
    - every hostile within EFC_LISTEN.range m, highlighted as a pale silhouette through walls, fading out towards the edge of that range
      (a second skinned mesh on the soldier's own skeleton, 06g-body.js makeSoldier, drawn without depth test after the veil),
@@ -24,7 +27,9 @@ const EFC_LISTEN = {
   veil: 0.68, // darkening of the world at the centre (more at the edges; blended in linear light, so it reads as about half)
   alpha: 0.55, // silhouette opacity at close range: highlighted over the darkened world
   color: 0xf4f1e8, // OSD ink
-  veilK: 0, veilMesh: null, breathT: 0, breathIn: true,
+  veilK: 0, veilMesh: null, breathT: 0, breathIn: true, heartT: 0,
+  dolly: { world: 1.12, gun: 0.86, in: 0.6, out: 0.35, tremble: 0.007, k: 0, t: 0 }, // FOV factors at full pull, ease times (s), tremble share
+  heart: 0.8, // s between heartbeats
   on: false, block: false, ghosts: new Map(), el: null, gainSet: 1, log: null,
 };
 
@@ -179,7 +184,7 @@ EFC_LISTEN.pose = { in: 0.32, dur: 0.64 };
 EFC_WEAPON_CHECK_TIMELINES.listen = {
   dur: EFC_LISTEN.pose.dur, ev: [],
   gun: [[0, 0, 0, 0, 0, 0, 0], [0.32, 0.015, -0.04, 0, -0.12, -0.04, -0.14], [0.64, 0, 0, 0, 0, 0, 0]],
-  lh: [[0, 0, 0, 0, 3, 0, 2, 0], [0.12, 0, -0.03, 0.04, 3, 1, 3, 0], [0.32, -0.26, -0.06, 0.24, 3, 1, 2, 0],
+  lh: [[0, 0, 0, 0, 3, 0, 2, 0], [0.12, 0, -0.03, 0.04, 3, 1, 3, 0], [0.32, -0.21, -0.035, 0.24, 3, 1, 2, 0],
     [0.52, 0, -0.03, 0.04, 3, 1, 3, 0], [0.64, 0, 0, 0, 3, 0, 2, 0]],
 };
 function efcListenPoseData() { return VM.action === 'raidCheck' && VM.actionData && VM.actionData.kind === 'listen' ? VM.actionData : null; }
@@ -199,14 +204,34 @@ function efcListenPose(on) {
 /* Snap back: the pose goes at once */
 function efcListenPoseDrop() { if (efcListenPoseData()) efcWeaponCheckResetPose(); }
 
+/* ---------- Dolly zoom ---------- */
+function efcListenDollyStep(on, dt) {
+  const D = EFC_LISTEN.dolly;
+  if (efcYantisCalm()) { D.k = 0; return; }
+  D.k = clamp(D.k + (on ? dt / D.in : -dt / D.out), 0, 1); D.t += dt;
+}
+/* Eased pull, 0 to 1, and the tremble (two detuned wobbles, a few tenths of a percent of the FOV) */
+function efcListenDollyPull() { const k = EFC_LISTEN.dolly.k; return k * k * (3 - 2 * k); }
+function efcListenTremble() { const D = EFC_LISTEN.dolly; return D.tremble * efcListenDollyPull() * (0.6 * Math.sin(D.t * 47) + 0.4 * Math.sin(D.t * 29 + 1.3)); }
+function efcListenWorldFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.world, efcListenDollyPull()) * (1 + efcListenTremble()) : 1; }
+function efcListenGunFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.gun, efcListenDollyPull()) * (1 - efcListenTremble()) : 1; }
+const efcListenSteadyFovBase = efcSteadyFov;
+// eslint-disable-next-line no-global-assign
+efcSteadyFov = function () { return efcListenSteadyFovBase() * efcListenWorldFov(); };
+const efcListenVmFovBase = vmFovAt;
+// eslint-disable-next-line no-global-assign
+vmFovAt = function (base, ads) { return efcListenVmFovBase(base, ads) * efcListenGunFov(); };
+
 /* ---------- Frame ---------- */
 function efcListenSet(on, dt = 0) {
   const L = EFC_LISTEN;
   if (on !== L.on) {
     L.on = on; if (L.log) L.log.push({ t: MATCH.time, k: on ? 'on' : 'off' }); efcEmit('listen:change', on);
-    efcListenFoley(on); L.breathT = 0.9; L.breathIn = true;
+    efcListenFoley(on); L.breathT = 0.9; L.breathIn = true; L.heartT = 0.25;
   }
   if (on && (L.breathT -= dt) <= 0) { efcListenBreath(L.breathIn); L.breathT = L.breathIn ? 1.5 : 1.9; L.breathIn = !L.breathIn; }
+  if (on && (L.heartT -= dt) <= 0) { if (!(PL.ent && PL.ent.health < 40)) sfxHeart(); L.heartT = L.heart; } // below 40 the engine beats already
+  efcListenDollyStep(on, dt);
   L.veilK = efcYantisCalm() ? (on ? 1 : 0) : clamp(L.veilK + (on ? dt / 0.25 : -dt / 0.35), 0, 1);
   efcListenVeil(L.veilK);
   if (L.el) L.el.classList.toggle('on', on);
@@ -217,7 +242,7 @@ function efcListenSet(on, dt = 0) {
 }
 efcOn('tick', (dt) => {
   if (typeof KEYS !== 'undefined' && !KEYS.KeyY) EFC_LISTEN.block = false;
-  if (!EFC_LISTEN.on && !EFC_LISTEN.ghosts.size && !EFC_LISTEN.veilK && !efcListenWant()) return;
+  if (!EFC_LISTEN.on && !EFC_LISTEN.ghosts.size && !EFC_LISTEN.veilK && !EFC_LISTEN.dolly.k && !efcListenWant()) return;
   efcListenSet(efcListenWant(), dt || 0);
 });
 /* Aim or fire: straight back to the weapon */
@@ -226,7 +251,7 @@ if (typeof addEventListener === 'function') addEventListener('mousedown', (ev) =
   EFC_LISTEN.block = true; efcListenSet(false); efcListenPoseDrop();
   if (ev.button === 2 && !adsToggleMode()) PL.adsWant = true;
 }, true);
-function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.veilK = 0; efcListenVeil(0); EFC_LISTEN.on = false; EFC_LISTEN.block = false; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
+function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.dolly.k = 0; EFC_LISTEN.veilK = 0; efcListenVeil(0); EFC_LISTEN.on = false; EFC_LISTEN.block = false; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
 efcOn('ui:init', efcListenInit);
 efcOn('raid:begin', () => { efcListenInit(); efcListenReset(); });
 efcOn('raid:over', efcListenReset);

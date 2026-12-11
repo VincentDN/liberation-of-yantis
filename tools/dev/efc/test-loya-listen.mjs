@@ -17,6 +17,7 @@ try {
     const letters = (y) => y.spans.filter((s, i) => /\p{L}/u.test(y.text[i]));
     const english = (y) => letters(y).filter((s) => s.className === '').length;
     R.log = []; EFC_LISTEN.log = [];
+    window.__hb = 0; const hb0 = sfxHeart; sfxHeart = () => { window.__hb++; hb0(); }; // eslint-disable-line no-global-assign
     step(2);
     const vis = (q) => getComputedStyle($('efcRadio').querySelector(q)).display !== 'none';
     const idle = { cls: $('efcRadio').className, lbl: vis('.efcr-lbl') && $('efcRadio').querySelector('.efcr-lbl').textContent, tick: vis('.efcr-tick'), key: $('efcRadio').querySelector('.efcr-k').textContent };
@@ -51,7 +52,7 @@ try {
     const near = [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible), mat = near[0] && near[0].material;
     const ghost = { n: near.length, depthTest: mat && mat.depthTest, op: mat && mat.opacity, skinned: near[0] && near[0].isSkinnedMesh,
       far: entities.filter((e) => efcListenHostile(e) && e.pos.distanceTo(PL.ent.pos) > EFC_LISTEN.range && EFC_LISTEN.ghosts.get(e)?.visible).length,
-      gain: EFC_LISTEN.gainSet, ads: PL.adsWant, pose: VM.action === 'raidCheck' && VM.actionData.kind === 'listen', poseT: VM.rlS };
+      gain: EFC_LISTEN.gainSet, ads: PL.adsWant, dolly: [+efcListenWorldFov().toFixed(3), +efcListenGunFov().toFixed(3)], fov: +camera.fov.toFixed(1), base: Settings.fov, pose: VM.action === 'raidCheck' && VM.actionData.kind === 'listen', poseT: VM.rlS };
     // a click snaps back to the weapon; Y has to be pressed again
     dispatchEvent(new MouseEvent('mousedown', { button: 2 })); step(5);
     const snap = { on: efcListenOn(), block: EFC_LISTEN.block, ghosts: [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible).length, ads: PL.adsWant, pose: VM.action };
@@ -61,7 +62,7 @@ try {
     efcEmit('radio:intercept', { text: 'Column moving to the north road.' }); step(2);
     const other = { text: el.querySelector('.efcr-ln:last-child').textContent, yantis: letters(R.y).every((s) => s.className === 'efc-y') };
     step(30 * 12);
-    return { idle, before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
+    return { hb: window.__hb, idle, before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
       bind: bindOf('radioDecode'), slowmo: EFC_SLOWMO.key, canon: keyCanon('KeyY'), log: EFC_LISTEN.log.map((x) => x.k).join(',') };
   });
   assert.ok(/idle/.test(r.idle.cls) && r.idle.lbl === 'LISTEN' && !r.idle.tick && r.idle.key === 'Y', 'Y LISTEN always shown ' + JSON.stringify(r.idle));
@@ -80,6 +81,7 @@ try {
   assert.ok(r.bark.yantis && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Yantis text ' + JSON.stringify(r.bark));
   assert.ok(r.bark.decoded, 'listening decodes a bark caption');
   assert.ok(r.ghost.n >= 1 && r.ghost.depthTest === false && r.ghost.op > 0.4 && r.ghost.skinned && r.ghost.far === 0, 'silhouettes ' + JSON.stringify(r.ghost));
+  assert.ok(r.ghost.dolly[0] > 1.08 && r.ghost.dolly[1] < 0.9 && r.ghost.fov > r.ghost.base * 1.05, 'dolly zoom: world wider, gun narrower ' + JSON.stringify(r.ghost));
   assert.ok(r.ghost.gain > 1.5 && r.ghost.ads === false, 'louder world, no aiming while listening ' + JSON.stringify(r.ghost));
   assert.deepEqual(r.snap, { on: false, block: true, ghosts: 0, ads: true, pose: null }, 'aiming snaps back to the weapon');
   assert.ok(r.ghost.pose && r.ghost.poseT >= EFC_POSE_IN, 'hand on the radio while listening ' + JSON.stringify(r.ghost));
@@ -87,6 +89,7 @@ try {
   assert.ok(r.other.yantis && r.other.text === 'Column moving to the north road.', JSON.stringify(r.other));
   assert.ok(r.gone && !r.off && r.gainOff === 1, 'line gone, listening off, sound back');
   assert.deepEqual([r.bind, r.canon, r.slowmo], ['KeyY', 'KeyY', 'KeyT']);
+  assert.ok(r.hb >= 3, 'heartbeat while listening ' + r.hb);
   assert.deepEqual(errors, []);
   console.log('listen and decode ok', JSON.stringify({ half: r.half, held: r.held, ghosts: r.ghost.n, log: r.log }));
 } finally { await browser.close(); }
