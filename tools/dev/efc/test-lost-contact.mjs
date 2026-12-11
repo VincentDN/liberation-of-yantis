@@ -38,7 +38,7 @@ try {
   assert.ok(r.sentT - r.callT >= 0.6, 'the call telegraphs the investigation by at least 0.6 s');
   assert.ok(r.walkers.length >= 1 && r.walkers.length <= 2, 'one or two Wardens walk to the wiped post ' + JSON.stringify(r));
   assert.ok(r.ui.includes(`We lost contact with squad ${r.call}! Investigate.`), r.ui);
-  assert.equal(r.color, 'rgb(157, 255, 138)', 'radio green, not the white bark captions');
+  assert.equal(r.color, 'rgb(169, 245, 154)', 'radio green, not the white bark captions');
   assert.equal(r.radio.length, 1);
   // x4 batch: the distant intercept plays the squad's own callsign take, then order and ack; without them, the old fallback banks
   const plan = await page.evaluate(() => {
