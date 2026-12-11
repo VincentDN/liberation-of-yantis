@@ -111,9 +111,10 @@ jobs:
           if [[ -f production/dist/unstable/version.json ]]; then prefixes+=('unstable/'); fi
           for prefix in "${prefixes[@]}"; do
             expected=$(jq -r .build "production/dist/${prefix}version.json")
-            # Pages can take a few minutes to serve a new deployment (10 Dec: 4 of 12 runs gave up after 60 s while the
-            # deploy itself was fine). Wait up to 6 minutes; the pages group keeps the next deploy queued until this ends.
-            for attempt in {1..36}; do
+            # Pages can serve the previous build for minutes after a deploy (10 Dec: 4 of 12 runs gave up after 60 s with no
+            # overlapping run; 11 Dec again). Its CDN caches up to 10 minutes, so wait up to 11; the pages group keeps the
+            # next deploy queued until this ends.
+            for attempt in {1..66}; do
               actual=$(curl -fsSL --max-time 8 "${SITE_URL%/}/${prefix}version.json?build=$expected&try=$attempt" | jq -r .build) || actual=''
               if [[ "$actual" == "$expected" ]]; then break; fi
               sleep 10
