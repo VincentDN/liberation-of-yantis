@@ -273,6 +273,8 @@ const OPT_TABS = [
     ['range', 'fov', _t('Champ de vision'), 50, 80, 1, (v) => Math.round(v) + '°', () => { if (MATCH.state === 'menu') { camera.fov = Settings.fov; camera.updateProjectionMatrix(); } }],
     ['check', 'invertY', _t('Inverser l\u0027axe vertical')],
     ['check', 'adsToggle', _t('Visée en bascule à la souris (un clic droit épaule, un autre range l\u0027arme)'), () => trackpadSync(), null, 'desk'],
+    ['check', 'efcSteadyAim', 'Steady aim: hold Shift while aiming to hold your breath (the sight drifts a little otherwise)'],
+    ['check', 'efcSteadyZoom', 'Zoom in while steadying'],
     ['select', 'aimAssist', _t('Assistance à la visée (au doigt, à la manette, au pavé tactile)'), [['normal', _t('Normale')], ['off', _t('Désactivée')]], null, 'assist'],
     ['head', _t('Manette')],
     ['range', 'padSens', _t('Sensibilité de la manette'), 0.3, 2.5, 0.05, (v) => v.toFixed(2)],

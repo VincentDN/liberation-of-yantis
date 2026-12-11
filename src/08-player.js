@@ -447,8 +447,7 @@ function updatePlayer(dt, now) {
   PL.yaw = e.yaw; PL.pitch = e.pitch;
   // souffle retenu en lunette
   const scoped = !EFC_FREE_LOOK.active && d.scope && VM.ads > 0.9;
-  PL.holding = scoped && (KEYS.ShiftLeft || PAD.l3) && PL.breath > 0;
-  PL.breath = clamp(PL.breath + (PL.holding ? -dt / 4 : dt / 5), 0, 1);
+  efcSteadyTick(dt, scoped); // hold Shift while aiming: steady aim and zoom on every sight, not only scopes (src/efc/76d-efc-steady-aim.js)
   // régénération
   if (MATCH.mode !== 'raid' && now - PL.lastDmgT > 4.5 && e.health < 100) e.health = Math.min(100, e.health + 45 * dt);
   if (e.health < 40) { PL.heartT -= dt; if (PL.heartT <= 0) { sfxHeart(); PL.heartT = 0.9; } }
@@ -514,8 +513,9 @@ function applyCamera(dt, now, scoped) {
   PL.shake = Math.max(0, PL.shake - dt * 1.6);
   const sh = PL.shake * PL.shake * 0.04 + PL.suppress * 0.004;
   let sx = 0, sy = 0;
-  if (scoped) {
-    const k = PL.holding ? 0.08 : 1, t = now;
+  const swayK = efcSteadySway(scoped); // scope drift, now also a share of it on other sights, calmed by the hold (76d-efc-steady-aim.js)
+  if (swayK) {
+    const k = swayK, t = now;
     sx = (Math.sin(t * 0.83) * 0.0065 + Math.sin(t * 1.91) * 0.003) * k; sy = (Math.sin(t * 1.13) * 0.005 + Math.cos(t * 0.57) * 0.0035) * k;
   }
   const bob = PL.bobA * (1 - VM.ads * 0.8), sw = e.arms.sprintW; // en sprint, la tête marque davantage les foulées
@@ -547,7 +547,7 @@ function applyCamera(dt, now, scoped) {
   efcProneCam(dt); // raid: prone, the view near the ground (src/efc/10-efc-raid-prone.js)
   PL.yawReal = PL.yaw;
   PL.fovK = damp(PL.fovK || 0, 0, 7, dt);
-  const fovT = Settings.fov * lerp(1, d.adsFov, smoothstep(0, 1, EFC_FREE_LOOK.active ? 0 : VM.ads)) * (1 + 0.085 * sw + (e.slideAmt || 0) * 0.09) + PL.fovK * lerp(1, 0.35, VM.ads);
+  const fovT = Settings.fov * lerp(1, d.adsFov, smoothstep(0, 1, EFC_FREE_LOOK.active ? 0 : VM.ads)) * (1 + 0.085 * sw + (e.slideAmt || 0) * 0.09) * efcSteadyFov() + PL.fovK * lerp(1, 0.35, VM.ads);
   if (Math.abs(camera.fov - fovT) > 0.01) { camera.fov = damp(camera.fov, fovT, 26, dt); camera.updateProjectionMatrix(); onResizeFx(); }
   const vf = vmFovAt(VM.fovHip, VM.ads);
   if (Math.abs(vmCamera.fov - vf) > 0.01) { vmCamera.fov = vf; vmCamera.updateProjectionMatrix(); }
