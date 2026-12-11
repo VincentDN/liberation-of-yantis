@@ -1086,13 +1086,6 @@
    "url": "https://elevenlabs.io/app/flows/T1eSKGNMnplc8CVSsP1U",
    "preuve": "Vincent asked for a satisfying headshot crunch made with ElevenLabs on 11 December 2026 (roadmap S42). Sound Effects v3, prompt: Video game headshot kill confirm: short punchy bone crunch with a sharp metallic tick, dry close-mic, heavy low thump, under half a second"
   },
-  "fs-justinbw-70107": {
-   "nom": "« power-on » (freesound 70107)",
-   "auteur": "justinbw",
-   "licence": "CC0 1.0",
-   "url": "https://freesound.org/s/70107/",
-   "preuve": "Supplied by the owner as CC0 on 11 December 2026 (LoYa radio beeps); the Freesound page could not be opened from the cloud to confirm."
-  },
   "fs-soundbitersfx-732209": {
    "nom": "« Walkie Talkie Beep » (freesound 732209)",
    "auteur": "soundbitersfx",
@@ -1105,13 +1098,6 @@
    "auteur": "sef7",
    "licence": "CC0 1.0",
    "url": "https://freesound.org/s/701326/",
-   "preuve": "Supplied by the owner as CC0 on 11 December 2026 (LoYa radio beeps); the Freesound page could not be opened from the cloud to confirm."
-  },
-  "fs-kijadzel-170608": {
-   "nom": "« radio beep » (freesound 170608)",
-   "auteur": "kijadzel",
-   "licence": "CC0 1.0",
-   "url": "https://freesound.org/s/170608/",
    "preuve": "Supplied by the owner as CC0 on 11 December 2026 (LoYa radio beeps); the Freesound page could not be opened from the cloud to confirm."
   }
  },
@@ -20500,38 +20486,17 @@
    "detail": "[low, grim] VEkri dun... RAvesh vor, tho."
   },
   {
-   "id": "radio_on-1",
-   "pack": "barks",
-   "source": "fs-justinbw-70107",
-   "fichier": "70107__justinbw__power-on.wav",
-   "detail": "walkie-talkie beep, trimmed and levelled"
-  },
-  {
    "id": "radio_key_in-1",
    "pack": "barks",
-   "source": "fs-kijadzel-170608",
-   "fichier": "170608__kijadzel__radio-beep.wav",
-   "detail": "walkie-talkie beep, trimmed and levelled"
-  },
-  {
-   "id": "radio_key_in-2",
-   "pack": "barks",
-   "source": "fs-soundbitersfx-732209",
-   "fichier": "732209__soundbitersfx__walkie-talkie-beep.wav",
+   "source": "fs-sef7-701326",
+   "fichier": "701326__sef7__walkie-talkie-famous-beep.wav",
    "detail": "walkie-talkie beep, trimmed and levelled"
   },
   {
    "id": "radio_key_out-1",
    "pack": "barks",
-   "source": "fs-kijadzel-170608",
-   "fichier": "170608__kijadzel__radio-beep.wav",
-   "detail": "walkie-talkie beep, trimmed and levelled"
-  },
-  {
-   "id": "radio_key_out-2",
-   "pack": "barks",
-   "source": "fs-sef7-701326",
-   "fichier": "701326__sef7__walkie-talkie-famous-beep.wav",
+   "source": "fs-soundbitersfx-732209",
+   "fichier": "732209__soundbitersfx__walkie-talkie-beep.wav",
    "detail": "walkie-talkie beep, trimmed and levelled"
   }
  ]

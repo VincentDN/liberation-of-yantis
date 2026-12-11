@@ -199,10 +199,9 @@ function efcListenFoley(on) {
   const t = AU.ctx.currentTime, o = uiOut(1);
   nz(o, t, 0.22, 'bandpass', 2600, 1800, 0.8, 0.09, 0.02); // webbing and glove
   nz(o, t + 0.12, 0.18, 'bandpass', 1700, 2400, 0.9, 0.06, 0.02);
-  // the set itself (Vincent's CC0 walkie-talkie picks, 50-efc-ui-radio.js efcRadioBeep): power-on and a key-up beep in, a key-down beep out
-  const n = (Math.random() * 4) | 0;
-  if (on) { if (efcRadioBeep(o, t + 0.2, 'on')) efcRadioBeep(o, t + 0.55, 'in', n); else efcRadioSquelch(o, t + 0.28, 0.22); }
-  else efcRadioBeep(o, t + 0.05, 'out', n);
+  // the set itself (Vincent's walkie-talkie in and out sounds, 50-efc-ui-radio.js efcRadioBeep)
+  if (on) { if (!efcRadioBeep(o, t + 0.25, 'in')) efcRadioSquelch(o, t + 0.28, 0.22); }
+  else efcRadioBeep(o, t + 0.05, 'out');
 }
 
 /* ---------- First-person pose ---------- */
