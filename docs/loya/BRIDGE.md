@@ -17,6 +17,12 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 0-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
 - `loya-result` (game writes, island consumes and deletes):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
+  Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
+  rebel, outcome, kills, xp, carriedValue, items }`. A Quick raid takes Claudov's free loadout (SKS, 30 rounds); its extracted items
+  are banked in Claudov's stash (the Resistance stash) as any raid's are. Quick raids played before the island opens add up in one
+  result; a waiting operation result is never overwritten. The island (`island/loya/bridge.js` takeQuick) gives the XP to `rebel` (the
+  band's first fit fighter, chosen by the game page from `c.band.fighters`), writes a `quick-raid` journal entry and says it on the
+  map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
