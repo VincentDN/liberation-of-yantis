@@ -156,9 +156,24 @@ function efcLoyaFaceWrap(B, skin, hi) {
     v3.set(Math.sin(ph) * r, y, H.cz - Math.cos(ph) * r).applyMatrix4(hm);
     o.x = v3.x; o.y = v3.y; o.z = v3.z; o.w = y < -0.105 ? [[SB.HEA, 0.8], [SB.NEC, 0.2]] : SB.HEA; o.col = col; o.U = T[0]; o.V = T[1];
   };
-  skinSurf(B, nu, nv, (u, v, o) => {
-    const ph = (u - 0.5) * TAU, y = lerp(yTop(ph), yBot(ph), v);
-    put(ph, y, rad(ph, y) + 0.0012 * Math.sin(ph * 7 + v * 4) * v, o, v > 0.88 ? D : C);
+  // one seamless piece: the face part (head frame) runs on down the neck to the collar (rest frame), no separate gaiter
+  const ne = hi ? 6 : 3, rows = nv + ne, hb = new V3(), cz = 0.004;
+  const collar = (ph) => { const c = Math.cos(ph); return [Math.sin(ph) * 0.084, 1.455, cz - c * (c > 0 ? 0.077 : 0.08)]; };
+  const neckW = (y) => (y > 1.54 ? [[SB.HEA, 0.5], [SB.NEC, 0.5]] : y > 1.495 ? [[SB.NEC, 0.72], [SB.CHE, 0.28]] : [[SB.NEC, 0.3], [SB.CHE, 0.7]]);
+  skinSurf(B, nu, rows, (u, vv, o) => {
+    const ph = (u - 0.5) * TAU, j = vv * rows;
+    if (j <= nv) {
+      const v = j / nv, y = lerp(yTop(ph), yBot(ph), v);
+      put(ph, y, rad(ph, y) + 0.0012 * Math.sin(ph * 7 + v * 4) * v, o, C);
+      return;
+    }
+    // neck: from the face part's bottom edge (rest frame) down to the collar ring, easing in so the profile has no step
+    const yb = yBot(ph); hb.set(Math.sin(ph) * rad(ph, yb), yb, H.cz - Math.cos(ph) * rad(ph, yb)).applyMatrix4(hm);
+    const t = (j - nv) / ne, [cx, cy, czz] = collar(ph), e = smoothstep(0, 1, t);
+    const fr = Math.max(0, Math.cos(ph)), k = e * (1 - 0.85 * fr * fr); // the front drapes straight down from the chin onto the chest
+    const rb = Math.hypot(hb.x, hb.z - cz), rc = Math.hypot(cx, czz - cz), r = lerp(rb, rc, k) + 0.004 * Math.sin(Math.PI * t);
+    const y = lerp(hb.y, cy - 0.025 * fr * fr, t), a = Math.atan2(lerp(hb.x, cx, k), -(lerp(hb.z, czz, k) - cz));
+    o.x = Math.sin(a) * r; o.y = y; o.z = cz - Math.cos(a) * r; o.w = neckW(y); o.col = C; o.U = T[0]; o.V = T[1];
   }, { out: true });
   // closing rim on top, from the cloth's outer edge in to the skin, facing up (both windings: a flat ring has no inside)
   for (const out of [true, false]) {

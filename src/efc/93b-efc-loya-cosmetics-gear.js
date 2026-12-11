@@ -24,10 +24,12 @@ function efcLoyaHatPt(ph, f, grow, out) {
 
 function efcLoyaMilModel(B, skin, hi) {
   const look = SKINS[skin].loya;
-  efcLoyaNeckPiece(B, skin, hi); // always covers the neck-to-head seam (scarf or tactical gaiter)
+  const tripo = look.face && look.face.id !== 'parametric', face = look.bandana.shape === 'face' || (look.neck && look.neck.face);
+  // face and neck cover on a Tripo head: one seamless wrap from the nose to the collar (93e); otherwise scarf or gaiter + bandana
+  const wrapped = face && tripo && efcLoyaFaceWrap(B, skin, hi);
+  if (!wrapped) efcLoyaNeckPiece(B, skin, hi); // always covers the neck-to-head seam (scarf or tactical gaiter)
   if (look.bandana.shape === 'headband') efcLoyaHeadband(B, skin, hi);
-  const tripo = look.face && look.face.id !== 'parametric';
-  if (look.bandana.shape === 'face' || (look.neck && look.neck.face)) { if (!tripo || !efcLoyaFaceWrap(B, skin, hi)) efcLoyaFaceBandana(B, skin, hi); }
+  if (face && !wrapped) efcLoyaFaceBandana(B, skin, hi);
   if (tripo) efcLoyaEyes(B, skin, hi); // mesh eyes and brows over the painted ones (93e)
   if (look.bandana.shape === 'wrap' && look.hat.shape !== 'beanie') efcLoyaHeadWrap(B, skin, hi);
   if (look.hat.shape === 'beanie') efcLoyaBeanie(B, skin, hi);
