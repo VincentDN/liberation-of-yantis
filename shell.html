@@ -2791,6 +2791,15 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #pause .pm-rail .mbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #pause .pm-rail .mbtn:hover b, #pause .pm-rail .mbtn:focus-visible b, .kbnav #pause .pm-rail .mbtn:focus b, .padnav #pause .pm-rail .mbtn:focus b, #pause .pm-rail .mbtn.on b { color: var(--paper); }
 #pause .pm-rail .mbtn:hover::after, #pause .pm-rail .mbtn:focus-visible::after, .kbnav #pause .pm-rail .mbtn:focus::after, .padnav #pause .pm-rail .mbtn:focus::after { opacity: 1; transform: none; }
+/* LoYa (Vincent 9 and 11 Dec): "Click to resume" in the loading screens' Last of Us look: no panel, no icon, no hint line, tall
+   capitals over a dim veil. The in-raid notes and dialogs lose the Riposte coloured top stripe (standing rule: never coloured stripes on
+   container edges); a thin neutral outline keeps their edge. */
+#lockPrompt { background: radial-gradient(ellipse at 50% 50%, rgba(5,6,4,.45) 0%, rgba(5,6,4,.72) 100%); }
+#lockPrompt .lp { gap: 0; max-width: 90vw; padding: 0; background: none; border: 0; box-shadow: none; }
+#lockPrompt svg, #lockPrompt span { display: none; }
+#lockPrompt b { font-family: var(--hud); font-weight: 700; font-size: clamp(44px, 6.4vw, 88px); line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--paper); text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+#lockNote, .wn-box, .av-box, .gl-box, .gr-box, .nl-box, .po-box { border-top: 1px solid var(--line-2); }
+#death .box { border-top: 0; }
 /* LoYa loading screens (S16, Vincent 8-11 Dec): one look for the start screen, every map load and the island (island/loya/theme.css):
    no eyebrow line, a tall title in capitals (Barlow Condensed, the Last of Us Part II manner), the place's one line, a gameplay tip,
    then the step in progress and a thin bar. Bottom left over a dark field. */
