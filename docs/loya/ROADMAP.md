@@ -145,7 +145,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S31 | Developer NPC on the range: Neuralfox, Vincent's character, leans on the balcony with a speech bubble; looking at him shows his name and "Game Developer"; unique militia look with an eye patch; "Grey, tester" leans on a wall behind him, smoking. Dialogue options: *Why did you make this game?* (extraction that means something: "Every gun matters, every fighter matters, every bullet matters"), *What is Yantis based on?* (Greece and Bosnia, the Antistasi idea, a fictional Mediterranean-sounding language), *Future plans?* (wider, not deeper; simple 3D, good animations), plus the music and language (enemy language idea from Abiotic Factor). Concept art 9 Dec. Name: **Neuralfox** (Vincent, 11 Dec). Lives in Tutorial & Firing Range (F22) | workbench (range) + operator (look) | L |
+| S31 | Developer NPC on the range: Neuralfox, Vincent's character, leans on the balcony with a speech bubble; looking at him shows his name and "Game Developer"; unique militia look with an eye patch; "Grey, tester" leans on a wall behind him, smoking. Dialogue options: *Why did you make this game?* (extraction that means something: "Every gun matters, every fighter matters, every bullet matters"), *What is Yantis based on?* (Greece and Bosnia, the Antistasi idea, a fictional Mediterranean-sounding language), *Future plans?* (wider, not deeper; simple 3D, good animations), plus the music and language (enemy language idea from Abiotic Factor). Concept art 9 Dec. Name: **Neuralfox** (Vincent, 11 Dec). Lives in Tutorial & Firing Range (F22) **11 Dec design (replaces the eye patch):** green kitsune fox mask, knitted neck wrap, militia fatigues, leaning on the yellow range railing; every earlier "developer you can chat to" card folds into this row | workbench (range) + operator (look) | L |
 
 ### Presentation and marketing (ideas; no code until Vincent asks)
 
@@ -158,13 +158,32 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S36 | Developer diary: art-directing a Blender MCP through review files back and forth (the FPS viewmodel redesign) |
 | S37 | Omnimovement reference (stays cut): capture a full rotation in first and third person from a modern shooter and rebuild the keyframes as reference only, never copied |
 
+## Sheepdog 11 Dec cards (ingested 11 Dec evening; Vincent: middling priority)
+
+Cards posted 11 Dec 09:25-16:19 UTC, grouped by area. **Already done on beta, no new row:** Quick Raid = F21, Firing Range
+changes = F22, "shift + right click hold breath and zoom" = A1/A2. **Merged into existing rows:** inventory three buttons = S3,
+Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The no game jam play" and "The Two Roads part II"
+(Neuralfox channel and marketing strategy) belong to another project. **Cancelled by Vincent (11 Dec):** SKS damage buff to match the AK (was S43). No Gemini commits since 10 Dec 20:03 UTC.
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S40 | **Spot, then aggro:** AI notice you first and fire only after a delay; the gap is telegraphed by a radio line ("Echo, I think I see movement, investigating", "Actual, tango spotted, checking", "Wait, what's that") and maybe a "!" above the head. Read the delay from `efcAiDiff(b)` so the presets and sliders (A3/A4) scale it; radio lines go through the S20 radio (Yantis until decoded on hold Y) | raid | M |
+| S41 | **Encounter tuning environment:** a place to tune encounter difficulty by hand, common knobs first (enemy spot distance, spotting speed, reaction). Start from the A4 sliders and the range arena (F22) rather than a new tool | raid + workbench | M |
+| S42 | **Headshots kill instantly, any weapon** (today: x1.5 head multiplier in `06i-armes.js`, so not a one-shot). Player headshots on AI at least; ask Vincent before applying it to AI shooting the player | raid | S |
+| S44 | **Blood:** enemies emit a fairly big puff of blood when they go down | raid | S |
+| S45 | **Bug:** a soldier who kills you from prone slides prone toward you for the execution (he should stand or crawl properly) | raid | S |
+| S46 | **Bug:** the dunes on Simoun around the sniper position are easy to clip through | raid (map) | S |
+| S47 | **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
+| S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
+| S49 | **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
+
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S1 | Shot Wardens fall prone and keep firing back | raid | M |
 | S2 | Player prone (Vincent: high priority): hold C 0.4 s, tap C or Space to crouch, sprint to stand | raid + core | **done** (`10-efc-raid-prone.js` + core hooks) |
-| S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
+| S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort. **11 Dec:** three buttons at the top, STASH LOOT, EQUIP BASIC LOADOUT, EQUIP AMMO, each with a hover tooltip; basic loadout = the cheapest armour you own plus up to two healing items | operator | M |
 | S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens (now S16), the anthem on death | core | S-M |
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
