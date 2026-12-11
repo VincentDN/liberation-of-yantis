@@ -7,7 +7,7 @@ try {
   if (!process.env.EFC_TEST_URL) throw new Error('Serve dist over HTTP and set EFC_TEST_URL');
   await page.waitForSelector('#menuBg.intro-ready', {timeout: 120000});
   assert.ok(await page.frameLocator('#efcIntroFrame').locator('canvas').isVisible());
-  assert.ok(await page.getByRole('button', {name: 'Raid Solo raid against the Wardens'}).isVisible());
+  assert.ok(await page.getByRole('button', {name: 'Quick raid One raid against the Occupier'}).isVisible());
   assert.equal(await page.getByRole('link', {name: 'Opening Scene', exact: true}).count(), 0);
   assert.equal(await page.getByRole('link', {name: 'Weapon Workbench', exact: true}).count(), 0);
   const frame = page.frameLocator('#efcIntroFrame');
@@ -31,14 +31,16 @@ try {
   await page.evaluate(() => uiGo('main'));
   await page.waitForSelector('#menuBg.intro-ready');
   const build = page.getByRole('button', { name: /^Build [0-9a-f]+/ });
-  for (let i = 0; i < 6; i++) await build.click();
-  assert.ok(await page.getByRole('dialog', { name: 'Developer menu' }).isHidden());
-  await build.click();
+  // LoYa F15: one tap opens the changelog, seven quick taps the developer menu; tap in-page so the taps stay quick
+  // (the changelog dialog would otherwise cover the button between Playwright clicks)
+  assert.ok(await build.isVisible());
+  assert.ok(await page.evaluate(() => { for (let i = 0; i < 6; i++) $('efcBuild').click(); return !$('efcDevMenu').open; }));
+  await page.evaluate(() => $('efcBuild').click());
   const dialog = page.getByRole('dialog', { name: 'Developer menu' });
   assert.ok(await dialog.isVisible());
   await dialog.getByRole('checkbox', { name: 'Invulnerability' }).check();
   await dialog.getByRole('checkbox', { name: 'Freeze raid timer' }).check();
-  await dialog.getByRole('checkbox', { name: 'No Aggro' }).check();
+  await dialog.getByRole('checkbox', { name: 'No aggro' }).check();
   const saved = await page.evaluate(() => {
     efcCall('stash:toStash', 'primary');
     efcCall('stash:setFreeKit', true);

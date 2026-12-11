@@ -22,14 +22,14 @@ try {
     const btn = (t) => [...document.querySelectorAll('#scr-main button')].find((b) => b.querySelector('b') ? b.querySelector('b').firstChild.textContent.trim() === t : b.textContent.trim() === t);
     return {
       screen: UI.screen, lang: LANG,
-      shown: ['Raid', 'Squad raid', 'Hideout', 'Settings', 'Credits'].map((t) => [t, vis(btn(t))]),
+      shown: ['Campaign', 'Quick raid', 'Operator', 'Hideout', 'Settings', 'Credits'].map((t) => [t, vis(btn(t))]), squadHidden: !vis(btn('Squad raid')),
       hidden: [['play', $('mmPlay').closest('button')], ['classes', document.querySelector('#scr-main [data-go=classes]')], ['skins', document.querySelector('#scr-main [data-go=skins]')],
         ['news', document.querySelector('#scr-main [data-go=news]')], ['account', $('acctChip')], ['friends', $('friendsBtn')], ['community', $('commBtn')], ['ranking', $('rankBtn')],
         ['legal', document.querySelector('#scr-main [data-go=legal]')], ['pwa', $('pwaCard')], ['deck', $('deckCard')], ['whatsnew', $('whatsnew')], ['eco', $('ecoAsk')], ['install', $('pwaOffer')], ['artlab (deprecated)', [...document.querySelectorAll('#scr-main button')].find((b) => b.textContent.trim() === 'Art Lab')]].map(([k, e]) => [k, vis(e)]),
     };
   });
   check(mm.screen === 'main' && mm.lang === 'en', 'boots to the main menu in English', mm.screen + ' ' + mm.lang);
-  check(mm.shown.every((x) => x[1]), 'new entries visible', mm.shown);
+  check(mm.shown.every((x) => x[1]) && mm.squadHidden, 'LoYa entries visible, Squad raid hidden (solo)', mm);
   check(mm.hidden.every((x) => !x[1]), 'engine entries hidden', mm.hidden.filter((x) => x[1]));
   await page.screenshot({ path: SHOTS + '/efc-ui-main.png', timeout: 300000 });
 
@@ -84,7 +84,9 @@ try {
   await page.waitForTimeout(100);
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
   const kb2 = await page.evaluate(() => T.calls[T.calls.length - 1]);
-  check(kb2[0] === 'stash:toLoadout', 'arrows and Enter move a stash row', kb2);
+  // since 9c27cb0 (10 Dec) the hideout hides the stash text lists and focuses Sort stash: arrow keys only apply while the lists show
+  const listsShown = await page.evaluate(() => $('efcHoStash').getClientRects().length > 0);
+  check(!listsShown || kb2[0] === 'stash:toLoadout', listsShown ? 'arrows and Enter move a stash row' : 'stash lists hidden on the hideout (grids instead), arrow-key row check skipped', kb2);
   await page.evaluate(() => { $('efcHoStash').scrollTop = 0; });
   await page.screenshot({ path: SHOTS + '/efc-ui-hideout.png', timeout: 300000 });
 
@@ -97,9 +99,13 @@ try {
   const rs = await page.evaluate(() => ({ prev: $('efcRaidPrev').textContent, rows: [...$('efcRaidList').querySelectorAll('.lrow')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), kit: $('efcRaidStage').textContent.includes('Plate vest') || $('efcRaidStage').textContent.includes('Service pistol') }));
   check(/Simoun|Claudov/.test(rs.prev) && rs.rows.some((r) => /Map/.test(r)) && rs.kit, 'raid screen shows the map and the loadout', rs);
   await page.evaluate(() => { LOCK.fallback = true; $('efcRaidGo').click(); });
+  // LoYa: a quick raid shows the op card first (92-efc-loya-operator.js); Ready up goes on to the deploy screen
+  await page.waitForFunction(() => (UI.screen === 'deploy' || UI.screen === 'loyaop') && !UI.busy, null, { timeout: 120000, polling: 200 });
+  if (await page.evaluate(() => UI.screen === 'loyaop')) await page.evaluate(() => document.querySelector('#efcLoActs [data-lo="ready"]').click());
   await page.waitForFunction(() => UI.screen === 'deploy' && !UI.busy, null, { timeout: 120000, polling: 200 });
-  const dp = await page.evaluate(() => ({ raid: $('scr-deploy').classList.contains('raid'), mode: Settings.mode, kit: $('efcDepKit').getClientRects().length > 0, picker: $('cpDeploy').getClientRects().length > 0, h2: $('scr-deploy').querySelector('h2').textContent }));
-  check(dp.raid && dp.mode === 'raid' && dp.kit && !dp.picker && dp.h2 === 'Ready to deploy', 'deploy screen in its raid view, Settings.mode raid', dp);
+  const dp = await page.evaluate(() => ({ raid: $('scr-deploy').classList.contains('raid'), mode: Settings.mode, kit: $('efcDepKit').getClientRects().length > 0, picker: $('cpDeploy').getClientRects().length > 0, h2: $('scr-deploy').querySelector('h2').textContent, uiShown: $('ui').getClientRects().length > 0, st: MATCH.state }));
+  // LoYa: Ready up on the op card starts the raid itself, so the deploy panel may already be behind the hidden UI
+  check(dp.raid && dp.mode === 'raid' && (dp.kit || !dp.uiShown) && !dp.picker && dp.h2 === 'Ready to deploy', 'deploy screen in its raid view, Settings.mode raid', dp);
   // the panels are tested against fakes: run the match as a raid and install the fake providers after deployment
   await page.evaluate(() => { menuDeploy(); });
   await page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 60000, polling: 200 });
