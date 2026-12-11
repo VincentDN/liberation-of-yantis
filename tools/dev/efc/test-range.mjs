@@ -19,21 +19,21 @@ try {
       return b.min.y < top - 0.01 || b.min.y > top + 0.05 || b.min.x < C.x0 - 0.15 || b.max.x > C.x1 + 0.15 || b.max.z > C.z0 + C.n * C.len;
     }).map((g) => g.wkey);
     return {
-      map: MAPL.id, state: MATCH.state, hostiles: entities.filter((e) => !e.isPlayer && (e.alive || !e.off) && !EFC_ROOMS.wardens.includes(e)).length, room: EFC_ROOMS.wardens.filter((e) => e.alive && efcRoomsIn(e)).length, shield: EFC_ROOMS.wardens.filter((e) => e.alive && e.efcShwMade && e.weapon.id === 'revolver').length, mk: EFC_ROOMS.wardens.filter((e) => e.alive && e.efcMarksman).map((e) => ({ y: +e.pos.y.toFixed(1), in: efcRoomsIn(e) })), deep: EFC_ROOMS.combat.z0,
+      map: MAPL.id, state: MATCH.state, hostiles: entities.filter((e) => !e.isPlayer && (e.alive || !e.off) && !EFC_ROOMS.wardens.includes(e)).length, room: EFC_ROOMS.wardens.filter((e) => e.alive && efcRoomsIn(e)).length, shield: EFC_ROOMS.wardens.filter((e) => e.alive && e.efcShwMade && e.weapon.id === 'revolver').length, mk: EFC_ROOMS.wardens.filter((e) => e.alive && e.efcMarksman).map((e) => ({ y: +e.pos.y.toFixed(1), in: efcRoomsIn(e) })), deep: EFC_ROOMS.arena.z0, halves: [EFC_ROOMS.wardens.filter((e) => e.alive && e.pos.x < 0).length, EFC_ROOMS.wardens.filter((e) => e.alive && e.pos.x >= 0).length],
       banner: document.getElementById('msg').textContent + '|' + document.getElementById('msg').className, guns: EFC_RANGE.guns.filter((g) => g.kind === 'weapon' && !g.test).length, extras: EFC_RANGE.guns.filter((g) => g.kind !== 'weapon').map((g) => g.kind + ':' + g.wkey), weapons: keys.length, off, savedMap: JSON.parse(localStorage.getItem('dc_settings')).map,
       yaw: Math.round((PL.efcRangeYaw = PL.yaw) * 100) / 100, weapon: EFC.inv && EFC.inv.slots.primary && EFC.inv.slots.primary.id, pos: [PL.ent.pos.x, PL.ent.pos.z].map((v) => Math.round(v * 10) / 10),
     };
   });
   console.log(JSON.stringify(boot));
-  assert.equal(boot.map, 'range'); assert.equal(boot.state, 'playing'); assert.equal(boot.hostiles, 0); assert.ok(boot.room >= 5, 'Wardens in the combat room: ' + boot.room);
+  assert.equal(boot.map, 'range'); assert.equal(boot.state, 'playing'); assert.equal(boot.hostiles, 0); assert.ok(boot.room >= 5, 'Wardens in the arena: ' + boot.room);
   assert.equal(boot.shield, 1, 'one Shield Warden with his revolver'); assert.equal(boot.mk.length, 1, 'one Marksman'); assert.ok(boot.mk[0].y > 2 && boot.mk[0].in, 'the Marksman on his raised perch in the room: ' + JSON.stringify(boot.mk));
-  assert.ok(Math.abs((-3.5 - boot.deep) / 18 - 1.4) < 0.01, 'the combat room is 40 % deeper');
+  assert.ok(Math.abs(boot.deep + 28.7) < 0.01, 'the arena runs as deep as the old combat room'); assert.ok(boot.halves[0] >= 1 && boot.halves[1] >= 1, 'enemies in both halves of the arena: ' + boot.halves);
   assert.equal(boot.guns, boot.weapons); assert.ok(boot.guns >= 10);
   assert.deepEqual(boot.off, [], 'every weapon rests on the cabinet top');
   assert.equal(boot.savedMap, 'claudov', 'the saved map is the player\'s own');
   assert.equal(boot.weapon, 'w_sks', 'the free kit');
   assert.ok(!/Raid, \d+ minutes/.test(boot.banner) && !/show/.test(boot.banner), 'no raid clock banner: ' + boot.banner);
-  ok(`#range boots the range: ${boot.guns} weapons on the table, ${boot.room} Wardens in the combat room and no other hostiles, free kit, saved settings untouched`);
+  ok(`#range boots the range: ${boot.guns} weapons on the table, ${boot.room} Wardens in the arena and no other hostiles, free kit, saved settings untouched`);
 
   // look at each weapon in turn from in front of the table, press F, it is in hand
   const takes = await page.evaluate(async () => {
@@ -100,14 +100,24 @@ try {
   for (const w of extra.walls) assert.ok(w.p0 === 0 && w.decoded && w.scramble && w.back, 'wall text decodes and re-encodes: ' + JSON.stringify(w));
   ok(`grenades and knives can be taken; the ${extra.walls.length} wall texts read Yantis, decode to English when looked at and go back`);
 
-  // C28-6 combat room: they shoot, nothing hurts, nobody leaves, the button brings them back
+  // Arena (owner, 11 Dec 2026): they shoot and their rounds are real inside; going down brings the player back at the doors at full health
+  // (never the end of the raid); the range side stays harmless; nobody leaves; the button brings them back
   const combat = await page.evaluate(() => {
     let hits = 0; efcOn('damage', (d, v) => { if (v === PL.ent) hits++; return undefined; });
     const W = EFC_ROOMS.wardens, out = { n: W.length };
     const V = THREE.Vector3; out.doors = [-3.6, 3.6].every((x) => lineClear(new V(x, 1.2, -1), new V(x, 1.2, -5.4))); // both doorways open from the range
+    const prevHook = efcRoomsDownStart; let downs = 0, minHp = 100, respawnAt = null;
+    efcRoomsDownStart = function () { downs++; return prevHook(); };
     PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100;
-    for (let k = 0; k < 30 * 25; k++) { matchTick(1 / 30, false); PL.ent.pos.x = -7; PL.ent.pos.z = -8; }
-    out.hits = hits; out.health = PL.ent.health; out.alive = PL.ent.alive;
+    for (let k = 0; k < 30 * 40 && !downs; k++) { matchTick(1 / 30, false); if (!EFC_ROOMS.down) { PL.ent.pos.x = -7; PL.ent.pos.z = -8; } minHp = Math.min(minHp, PL.ent.health); }
+    out.hits = hits; out.minHp = minHp; out.downs = downs; out.veil = !!document.querySelector('#efcArenaDown.on');
+    for (let k = 0; k < 30 * 3; k++) matchTick(1 / 30, false);
+    respawnAt = [+PL.ent.pos.x.toFixed(1), +PL.ent.pos.z.toFixed(1)];
+    out.respawn = { at: respawnAt, health: PL.ent.health, alive: PL.ent.alive, state: MATCH.state, outside: !efcRoomsIn(PL.ent, 0), veil: !!document.querySelector('#efcArenaDown.on') };
+    efcRoomsDownStart = prevHook;
+    // the range side stays harmless
+    PL.ent.pos.set(0, 0, 3); out.rangeHit = efcFilter('damage', 500, PL.ent, W[0], W[0].weapon, false); PL.ent.health = 100;
+    PL.ent.pos.set(-7, 0, -8);
     const bk = { id: W[0].id, kind: 'contact', line: 'Contact!', pos: [W[0].pos.x, W[0].pos.y, W[0].pos.z] };
     out.audIn = efcFilter('bark:audible', true, bk);
     efcBarkCaptionShow(bk); const cap = document.querySelector('.efc-bark-caption');
@@ -128,10 +138,13 @@ try {
   });
   console.log(JSON.stringify(combat));
   assert.ok(combat.hits > 0, 'the Wardens shot at the player');
-  assert.ok(combat.health === 100 && combat.alive, 'their rounds did no harm');
-  assert.ok(combat.inside, 'nobody left the room'); assert.ok(combat.audIn === true && combat.audOut === false, 'enemy radio only inside the combat room'); assert.ok(/EFC OSD/.test(combat.capFont) && combat.capSize < 20, 'bark caption is a small OSD printout: ' + combat.capFont + ' ' + combat.capSize); assert.ok(combat.doors, 'both doorways are open from the range');
-  assert.equal(combat.dead, 0); assert.equal(combat.back, combat.n); assert.equal(combat.buttons, 2);
-  ok(`combat room: ${combat.n} Wardens shoot (${combat.hits} hits, no damage), stay in the room, the reset button brings them all back`);
+  assert.ok(combat.minHp < 100, 'their rounds hurt inside the arena');
+  assert.ok(combat.downs >= 1 && combat.veil, 'the player went down, the veil showed');
+  assert.ok(combat.respawn.health === 100 && combat.respawn.alive && combat.respawn.state === 'playing' && combat.respawn.outside && !combat.respawn.veil, 'back at the doors at full health, still playing: ' + JSON.stringify(combat.respawn));
+  assert.equal(combat.rangeHit, 0, 'nothing hurts on the range side');
+  assert.ok(combat.inside, 'nobody left the arena'); assert.ok(combat.audIn === true && combat.audOut === false, 'enemy radio only inside the arena'); assert.ok(/EFC OSD/.test(combat.capFont) && combat.capSize < 20, 'bark caption is a small OSD printout: ' + combat.capFont + ' ' + combat.capSize); assert.ok(combat.doors, 'both doorways are open from the range');
+  assert.equal(combat.dead, 0); assert.equal(combat.back, combat.n); assert.equal(combat.buttons, 4);
+  ok(`arena: ${combat.n} Wardens shoot (${combat.hits} hits, real damage), going down respawns at the doors, they stay in, the reset button brings them all back`);
 
   // C28-2 animation debug panel
   const dbg = await page.evaluate(() => {
