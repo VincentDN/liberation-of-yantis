@@ -1,0 +1,88 @@
+// LoYa S20 (Vincent 8, 9 and 11 Dec 2026; 78b-efc-loya-listen.js, 50-efc-ui-radio.js, 50-efc-ui-barks.js): holding Y is a listening
+// mode. Radio intercepts (bottom left, behind a Y key cap) and bark captions show in the Yantis script and decode into English only while
+// listening; released, decoded letters stay. Listening shows hostiles within range as silhouettes, lifts the world bus, blocks aiming, and
+// a click snaps back to the weapon until Y is pressed again. T stays slow-mo.
+import assert from 'node:assert/strict';
+import { openGame, startSolo, simRun } from './harness.mjs';
+
+const EFC_POSE_IN = 0.32; // EFC_LISTEN.pose.in
+
+const { browser, page, errors } = await openGame({ w: 960, h: 540 });
+try {
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; Settings.mode = 'raid'; });
+  await startSolo(page);
+  await simRun(page, 0.5);
+  const r = await page.evaluate(() => {
+    const R = EFC_RADIO_UI, step = (n) => { for (let i = 0; i < n; i++) matchTick(1 / 30, false); };
+    const letters = (y) => y.spans.filter((s, i) => /\p{L}/u.test(y.text[i]));
+    const english = (y) => letters(y).filter((s) => s.className === '').length;
+    R.log = []; EFC_LISTEN.log = [];
+    efcEmit('radio:lostContact', { post: 2, call: 'Echo', at: MATCH.time });
+    step(3);
+    const el = $('efcRadio'), cs = getComputedStyle(el), box = el.getBoundingClientRect();
+    const before = { shown: el.classList.contains('show'), key: el.querySelector('.k').textContent, keyShown: getComputedStyle(el.querySelector('.k')).display !== 'none',
+      yantis: letters(R.y).every((s) => s.className === 'efc-y'), yfont: getComputedStyle(letters(R.y)[0]).fontFamily, text: el.querySelector('.ln:last-child').textContent,
+      left: box.left, bottom: innerHeight - box.bottom, border: cs.borderTopWidth, bg: cs.backgroundImage, font: cs.fontFamily,
+      full: getComputedStyle(el.querySelector('.full')).display, tick: getComputedStyle(el.querySelector('.tick')).display,
+      run: el.querySelector('.run').textContent.startsWith('We lost contact'), runFont: getComputedStyle(el.querySelector('.run')).fontFamily,
+      tickW: el.querySelector('.tick').getBoundingClientRect().width };
+    KEYS.KeyY = true; step(15); // half the radio decode time
+    const half = { english: english(R.y), of: letters(R.y).length, on: efcListenOn(), dim: $('efcListen').classList.contains('on'),
+      full: getComputedStyle(el.querySelector('.full')).display, tick: getComputedStyle(el.querySelector('.tick')).display };
+    KEYS.KeyY = false; step(30); // released: the line stays where it got to
+    const held = english(R.y);
+    KEYS.KeyY = true; step(45); KEYS.KeyY = false; step(1);
+    const after = { done: R.y.done, all: english(R.y) === letters(R.y).length, text: el.querySelector('.ln:last-child').textContent,
+      keyShown: getComputedStyle(el.querySelector('.k')).display !== 'none', log: R.log.map((x) => x.k || 'call') };
+    // bark captions: Yantis, small, no box; decoded while listening
+    const w = entities.find((e) => !e.isPlayer && e.alive && e.squad === 'w');
+    efcEmit('bark', { id: w.id, pos: w.pos.toArray(), line: 'Contact!' }); step(1);
+    const row = EFC_BARK_CAPTIONS.rows.at(-1), bcs = getComputedStyle(row.element);
+    const bark = { yantis: letters(row.y).every((s) => s.className === 'efc-y'), bg: bcs.backgroundImage, shadow: bcs.boxShadow, size: parseFloat(bcs.fontSize), op: +bcs.opacity };
+    KEYS.KeyY = true; step(20);
+    bark.decoded = row.y.done && row.element.classList.contains('done') && row.element.textContent === 'Contact!';
+    // silhouettes and sound while listening
+    for (const e of entities) if (!e.isPlayer && e.alive && e.squad === 'w') { e.pos.copy(PL.ent.pos); e.pos.x += 6; break; }
+    step(2);
+    const near = [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible), mat = near[0] && near[0].material;
+    const ghost = { n: near.length, depthTest: mat && mat.depthTest, op: mat && mat.opacity, skinned: near[0] && near[0].isSkinnedMesh,
+      far: entities.filter((e) => efcListenHostile(e) && e.pos.distanceTo(PL.ent.pos) > EFC_LISTEN.range && EFC_LISTEN.ghosts.get(e)?.visible).length,
+      gain: EFC_LISTEN.gainSet, ads: PL.adsWant, pose: VM.action === 'raidCheck' && VM.actionData.kind === 'listen', poseT: VM.rlS };
+    // a click snaps back to the weapon; Y has to be pressed again
+    dispatchEvent(new MouseEvent('mousedown', { button: 2 })); step(5);
+    const snap = { on: efcListenOn(), block: EFC_LISTEN.block, ghosts: [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible).length, ads: PL.adsWant, pose: VM.action };
+    dispatchEvent(new MouseEvent('mouseup', { button: 2 })); KEYS.KeyY = false; step(2);
+    KEYS.KeyY = true; step(2); const again = efcListenOn(); KEYS.KeyY = false; step(2);
+    // the generic net line
+    efcEmit('radio:intercept', { text: 'Column moving to the north road.' }); step(2);
+    const other = { text: el.querySelector('.ln:last-child').textContent, yantis: letters(R.y).every((s) => s.className === 'efc-y') };
+    step(30 * 12);
+    return { before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
+      bind: bindOf('radioDecode'), slowmo: EFC_SLOWMO.key, canon: keyCanon('KeyY'), log: EFC_LISTEN.log.map((x) => x.k).join(',') };
+  });
+  assert.ok(r.before.shown && r.before.keyShown && r.before.key === 'Y', JSON.stringify(r.before));
+  assert.ok(r.before.full === 'none' && r.before.tick === 'block' && r.before.run && /EFC Yantis/.test(r.before.runFont) && r.before.tickW < 960 * 0.15,
+    'collapsed: a short Yantis ticker by the Y key cap ' + JSON.stringify(r.before));
+  assert.ok(r.half.full === 'flex' && r.half.tick === 'none', 'listening: the full lines, no ticker ' + JSON.stringify(r.half));
+  assert.ok(r.before.yantis && /EFC Yantis/.test(r.before.yfont), 'every letter shows in Yantis before Y is held');
+  assert.equal(r.before.text, 'We lost contact with squad Echo! Investigate.');
+  assert.ok(r.before.left < 960 * 0.2 && r.before.bottom < 540 * 0.25, 'bottom left ' + JSON.stringify(r.before));
+  assert.equal(r.before.border, '0px', 'no edge line'); assert.equal(r.before.bg, 'none', 'no box');
+  assert.match(r.before.font, /EFC OSD/);
+  assert.ok(r.half.on && r.half.dim && r.half.english > 0 && r.half.english < r.half.of, 'half a hold decodes part of the line ' + JSON.stringify(r.half));
+  assert.equal(r.held, r.half.english, 'releasing Y keeps the decoded letters');
+  assert.ok(r.after.done && r.after.all && r.after.keyShown && r.after.log.includes('decoded'), JSON.stringify(r.after));
+  assert.ok(r.bark.yantis && r.bark.bg === 'none' && r.bark.shadow === 'none' && r.bark.op < 0.7, 'bark captions: faint Yantis, no box ' + JSON.stringify(r.bark));
+  assert.ok(r.bark.size <= 5 * 540 / 540 * 1.01, 'bark captions are small ' + r.bark.size);
+  assert.ok(r.bark.decoded, 'listening decodes a bark caption');
+  assert.ok(r.ghost.n >= 1 && r.ghost.depthTest === false && r.ghost.op > 0.1 && r.ghost.skinned && r.ghost.far === 0, 'silhouettes ' + JSON.stringify(r.ghost));
+  assert.ok(r.ghost.gain > 1.5 && r.ghost.ads === false, 'louder world, no aiming while listening ' + JSON.stringify(r.ghost));
+  assert.deepEqual(r.snap, { on: false, block: true, ghosts: 0, ads: true, pose: null }, 'aiming snaps back to the weapon');
+  assert.ok(r.ghost.pose && r.ghost.poseT >= EFC_POSE_IN, 'hand on the radio while listening ' + JSON.stringify(r.ghost));
+  assert.ok(r.again, 'Y again listens again');
+  assert.ok(r.other.yantis && r.other.text === 'Column moving to the north road.', JSON.stringify(r.other));
+  assert.ok(r.gone && !r.off && r.gainOff === 1, 'line gone, listening off, sound back');
+  assert.deepEqual([r.bind, r.canon, r.slowmo], ['KeyY', 'KeyY', 'KeyT']);
+  assert.deepEqual(errors, []);
+  console.log('listen and decode ok', JSON.stringify({ half: r.half, held: r.held, ghosts: r.ghost.n, log: r.log }));
+} finally { await browser.close(); }
