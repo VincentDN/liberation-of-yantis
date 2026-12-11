@@ -20,7 +20,7 @@ try {
       const px = p0.x + rnd(-40, 40), pz = p0.z + rnd(-40, 40), py = groundHeight(px, pz, 60);
       const yaw = rnd(0, Math.PI * 2), r = rnd(4.5, 5.5), x = px - Math.sin(yaw) * r, z = pz - Math.cos(yaw) * r, y = groundHeight(x, z, 60);
       let flat = true; for (let f = 0.1; f < 1; f += 0.1) flat = flat && Math.abs(groundHeight(px + (x - px) * f, pz + (z - pz) * f, 60) - py) < 0.35;
-      if (!flat || Math.abs(y - py) > 0.3 || rayWorld(px, py + 1, pz, 0, 1, 0, 20) || rayWorld(x, y + 1, z, 0, 1, 0, 20)) continue;
+      if (!flat || py < -0.5 || Math.abs(y - py) > 0.3 || rayWorld(px, py + 1, pz, 0, 1, 0, 20) || rayWorld(x, y + 1, z, 0, 1, 0, 20)) continue;
       if (!lineClear(new V3(x, y + 1.2, z), new V3(px, py + 1.6, pz)) || !lineClear(new V3(x, y + 0.3, z), new V3(px, py + 0.3, pz))) continue;
       spot = { x, y, z, yaw }; me.pos.set(px, py, pz);
     }
@@ -36,8 +36,10 @@ try {
     bot.pos.set(s.x, s.y, s.z); bot.vel.set(0, 0, 0); bot.yaw = s.yaw + Math.PI; bot.target = null; bot.health = 100;
     PL.yaw = me.yaw = s.yaw; PL.pitch = me.pitch = -0.16; PL.vrollP = 0; me.crouchAmt = 0; me.leanX = 0;
     for (let i = 0; i < 3; i++) { matchTick(1 / 30, false); window.__away(); bot.pos.set(s.x, s.y, s.z); bot.vel.set(0, 0, 0); }
-    const dir = new V3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)), at = entChest(bot, new V3());
+    renderFrame(0); // poses the soldiers (entChest reads the drawn joints)
+    const dir = new V3(-Math.sin(s.yaw), 0, -Math.cos(s.yaw)), at = new V3(bot.pos.x, bot.pos.y + 1.2, bot.pos.z);
     const n0 = FX.blood.n, d0 = FX.splats.i;
+    camera.position.set(me.pos.x, me.pos.y + 1.6, me.pos.z); // matchTick(dt, false) leaves the camera where the last frame put it
     bloodFx(at, dir, false); const hit = FX.blood.n - n0;
     bot.lastForce = { dir: dir.clone(), mag: 4, lift: 1, part: 'body' };
     for (let k = 0; k < 6 && bot.alive; k++) applyDamage(bot, 300, me, 'test', false, dir);
@@ -55,6 +57,20 @@ try {
   assert.ok(on.burst >= 60 && off.burst === 0, `burst ${on.burst} vs ${off.burst}`);
   assert.deepEqual(on.log.filter((k) => k !== 'hit'), ['burst', 'pool', 'pool', 'pool']);
   assert.ok(on.decals > off.decals + 5, `decals ${on.decals} vs ${off.decals}`);
+  // developer tuning: rows only in developer mode; burst 0 and pool 0 take those parts out
+  const dev = await page.evaluate(() => {
+    const root = $('optMenu'), tabs = root.querySelector('.tabs'), audio = [...tabs.children].findIndex((b) => /audio/i.test(b.textContent));
+    const rows = () => { tabs.children[audio].click(); return [...root.querySelectorAll('.orow input[type=range]')].length; };
+    efcDevMode(false); const before = rows(); efcDevMode(true); const after = rows();
+    const knobs = EFC_GORE_TUNE.length;
+    efcDevMode(false);
+    return { before, after, knobs };
+  });
+  assert.equal(dev.after - dev.before, dev.knobs, JSON.stringify(dev));
+  await page.evaluate(() => { Settings.efcGoreBurst = 0; Settings.efcGoreMist = 0; Settings.efcGorePool = 0; });
+  const zero = await kill({ i: 6, on: true, after: 6 }); await clear();
+  await page.evaluate(() => { for (const [k] of EFC_GORE_TUNE) Settings[k] = 1; });
+  assert.equal(zero.burst, 0, 'burst and mist at 0'); assert.deepEqual(zero.log.filter((k) => k === 'pool'), []);
   if (process.env.GORE_SHEET) {
     const tiles = [];
     const shot = async (label, o) => { const r = await kill({ ...o, shot: true }); tiles.push([label, r.url]); await clear(); };
