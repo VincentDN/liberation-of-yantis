@@ -46,6 +46,7 @@ function onKey(e, down) {
     efcRaidMagCheckRelease();
     return;
   }
+  if (!down && efcRaidMode() && keyCanon(e.code) === 'Digit1') { KEYS.Digit1 = false; efcListenKey(false); return; } // tap = primary, hold = listen (78b)
   if (CHAT.open) return; // saisie d'un message : les touches ne commandent plus le soldat
   if (down && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF') && (MATCH.state === 'killcam' || (MATCH.state === 'playing' && !PL.ent.alive))) { e.preventDefault(); kcSkip(); return; }
   if (MATCH.state !== 'playing' && MATCH.state !== 'paused') return;
@@ -64,7 +65,7 @@ function onKey(e, down) {
     if (!efcRaidMode()) startReload();
     else if (!e.repeat) efcRaidMagCheckPress();
   }
-  else if (c === 'Digit1') switchWeapon(0);
+  else if (c === 'Digit1') { if (efcRaidMode()) efcListenKey(true); else switchWeapon(0); }
   else if (c === 'Digit2') switchWeapon(1);
   else if (c === 'KeyQ' && e.getModifierState && !e.getModifierState('Control')) quickSwap();
   else if (c === 'KeyF') knifeButton(true, true);

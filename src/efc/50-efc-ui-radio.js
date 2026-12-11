@@ -1,10 +1,10 @@
-/* Escape From Claudov radio intercept (owner, 6 Dec 2026), decoded on hold Y in LoYa (roadmap S20, Vincent 8, 9 and 11 Dec 2026).
+/* Escape From Claudov radio intercept (owner, 6 Dec 2026), decoded on hold 1 in LoYa (Y until 11 Dec) (roadmap S20, Vincent 8, 9 and 11 Dec 2026).
    What the player hears and reads when the Wardens lose contact with a wiped post ('radio:lostContact', 40b-efc-lost-contact.js; a post
    wiped by silent takedowns, 10-efc-raid-takedown.js, ends here too, since those kills raise no call of their own). A squelch and radio
    static open the call, Warden command calls the lost squad by callsign into silence, then orders the search and a Warden acknowledges,
    in our invented language (pack barks, keys radio_*; see efcRadioSound), as a quiet, distant, garbled transmission.
    S20 (Vincent's mockup and notes, 11 Dec): bottom left, on the line above the "R CHECK" key hint and drawn like the bodycam OSD
-   (64-efc-bodycam-hud.js: EFC OSD type, chromatic fringe, slight curve; no edge line, no label above it), "Y LISTEN" shows for the
+   (64-efc-bodycam-hud.js: EFC OSD type, chromatic fringe, slight curve; no edge line, no label above it), "1 LISTEN" shows for the
    whole raid. While enemy radio chatter is on the net, LISTEN turns into a short dark box where the newest line scrolls round in the
    Yantis script. Holding Y, the listening mode (78b-efc-loya-listen.js; T stays slow-mo), shows the full lines (up to three), which
    roll in above the key cap and decode letter by letter into English, and lifts the call's voice. Decoded letters stay decoded; a line stays up while the player is still decoding it. Other systems can put a line on the same net with
@@ -18,7 +18,7 @@ const EFC_RADIO_UI = {
   decodeSecs: 1.2, // s of listening to decode a whole line
   after: 3, // s a decoded line stays up at least
   tickRate: 0.11, // s per character of the collapsed ticker's scroll
-  listen: 1.8, // voice gain while Y is held
+  listen: 1.8, // voice gain while 1 is held
   out: null, // { node, base } of the call that plays now
 };
 
@@ -61,12 +61,12 @@ function efcRadioUiInit() {
 }
 function efcRadioLine(call) { return `We lost contact with squad ${call}! Investigate.`; }
 function efcRadioHeld() { return typeof efcListenOn === 'function' && efcListenOn(); }
-/* "Y LISTEN" for the whole live raid, while the player is up */
+/* "1 LISTEN" for the whole live raid, while the player is up */
 function efcRadioIdle() {
   const R = EFC_RADIO_UI;
   if (!efcRaidLive() || !PL.ent || !PL.ent.alive || PL.ent.efcDowned) { if (R.root) R.root.classList.remove('idle'); return; }
   if (!R.root) efcRadioUiInit();
-  const k = R.root.querySelector('.efcr-k'), key = keyLabel(bindOf('radioDecode'));
+  const k = R.root.querySelector('.efcr-k'), key = keyLabel(bindOf('w1'));
   if (k.textContent !== key) k.textContent = key;
   R.root.classList.add('idle');
 }
@@ -82,7 +82,7 @@ function efcRadioTicker() {
 function efcRadioShow(text, secs = 0) {
   const R = EFC_RADIO_UI;
   if (!R.root) efcRadioUiInit();
-  R.root.querySelector('.efcr-k').textContent = keyLabel(bindOf('radioDecode'));
+  R.root.querySelector('.efcr-k').textContent = keyLabel(bindOf('w1'));
   const el = document.createElement('div'); el.className = 'efcr-ln';
   R.full.appendChild(el);
   R.lines.push({ el, y: efcYantisMake(el, text), until: MATCH.time + Math.max(R.dur, secs + 1.5) });
@@ -112,7 +112,7 @@ function efcRadioDecode(dt) {
   R.t = R.lines.length ? Math.max(...R.lines.map((l) => l.until)) : 0;
   if (!R.lines.length) R.root.classList.remove('show');
 }
-/* Listening in: the call's voice comes up while Y is held */
+/* Listening in: the call's voice comes up while 1 is held */
 function efcRadioListen() {
   const o = EFC_RADIO_UI.out; if (!o || !AU.ctx) return;
   const want = o.base * (efcRadioHeld() ? EFC_RADIO_UI.listen : 1);
