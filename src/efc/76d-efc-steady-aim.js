@@ -37,10 +37,12 @@ function efcSteadyTick(dt, scoped) {
   const can = PL.breath > 0 && !S.release && !(S.out && PL.breath < S.restart);
   PL.holding = aimed && key && can;
   PL.breath = clamp(PL.breath + (PL.holding ? -dt / S.drain : dt / S.refill), 0, 1);
-  if (PL.holding && PL.breath <= 0) { S.out = true; S.release = true; PL.holding = false; }
+  let ranOut = false;
+  if (PL.holding && PL.breath <= 0) { S.out = true; S.release = true; PL.holding = false; ranOut = true; }
   if (S.out && PL.breath >= S.recover) S.out = false;
   S.k = damp(S.k, PL.holding ? 1 : 0, S.ease, dt);
   efcSteadyHud(aimed && !scoped && on);
+  efcSteadySoundTick(PL.holding, ranOut); // breath and focus mix (76e-efc-steady-sound.js)
 }
 
 /* Aim drift share for applyCamera: 0 when not aiming; scopes get the full engine drift, other sights adsSway of it */

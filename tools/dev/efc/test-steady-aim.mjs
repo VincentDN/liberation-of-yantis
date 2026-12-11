@@ -5,14 +5,16 @@ import { openGame, startSolo, simRun } from './harness.mjs';
 
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (extra !== undefined ? ' ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
-const { browser, page, errors } = await openGame({ settings: { map: 'claudov' } });
+const { browser, page, errors } = await openGame({ settings: { map: 'claudov' }, browser: await (await import('./harness.mjs')).launchEfcBrowser(['--mute-audio', '--autoplay-policy=no-user-gesture-required']) });
 try {
   await startSolo(page);
+  await page.evaluate(() => { try { initAudio(); } catch (e) { /* no audio: the mix checks below are skipped */ } });
   await simRun(page, 2);
   // keep the player alive and alone, standing still
   const freeze = 'PL.ent.health = 100; for (const b of entities) if (b !== PL.ent) b.alive = false;';
   const st = () => page.evaluate(() => ({ breath: PL.breath, holding: PL.holding, k: EFC_STEADY.k, ads: VM.ads, sprint: PL.sprinting, fov: camera.fov,
-    sway: efcSteadySway(false), zoom: efcSteadyFov(), out: EFC_STEADY.out, aimed: EFC_STEADY.aimed }));
+    sway: efcSteadySway(false), zoom: efcSteadyFov(), snd: EFC_STEADY_SND.last, focus: EFC_STEADY_SND.focus,
+    lp: EFC_STEADY_SND.nodes ? EFC_STEADY_SND.nodes.lp.frequency.value : null, au: !!AU.ready, out: EFC_STEADY.out, aimed: EFC_STEADY.aimed }));
 
   // aim, no Shift: drift on, no hold
   await page.evaluate(() => { PL.adsWant = true; KEYS.ShiftLeft = false; });
@@ -30,12 +32,16 @@ try {
   ok(hold.sway < aim.sway * 0.2, 'drift calmed by the hold', { before: aim.sway, after: hold.sway });
   ok(hold.fov < aim.fov * 0.9, 'view zooms in', { before: aim.fov, after: hold.fov });
   ok(hold.breath < 0.8 && hold.breath > 0.6, 'breath drains (4 s per breath)', hold.breath);
+  ok(hold.snd === 'in' && hold.focus === 1, 'inhale and focus mix on hold', { snd: hold.snd, focus: hold.focus });
+  if (hold.au) ok(hold.lp < 5000, 'world low-pass closes while holding', hold.lp); else console.log('SKIP audio context not running');
 
   // run it out: winded, no hold until Shift is let go
   await simRun(page, 3.5, freeze);
   const out = await st();
   ok(out.out && !out.holding, 'breath runs out and the hold stops', out);
   ok(out.sway > aim.sway, 'winded aim drifts harder', { normal: aim.sway, winded: out.sway });
+  ok(out.snd === 'gasp' && out.focus === 0, 'gasp when the breath runs out, focus released', { snd: out.snd, focus: out.focus });
+  if (out.au) ok(out.lp > hold.lp * 2, 'world low-pass opening again (audio clock runs slower than the sim)', out.lp);
   await simRun(page, 1.5, freeze);
   ok(!(await st()).holding, 'no new hold while Shift stays down');
   await page.evaluate(() => { KEYS.ShiftLeft = false; });
@@ -43,6 +49,10 @@ try {
   await page.evaluate(() => { KEYS.ShiftLeft = true; });
   await simRun(page, 0.3, freeze);
   ok((await st()).holding, 'hold again after a release once some breath is back');
+  await page.evaluate(() => { KEYS.ShiftLeft = false; });
+  await simRun(page, 0.2, freeze);
+  ok((await st()).snd === 'out', 'exhale on release');
+  ok(await page.evaluate(() => efcGunVolume() === 0.5), 'gunshot volume at 50 % by default');
 
   // hip: Shift sprints
   await page.evaluate(() => { PL.adsWant = false; KEYS.ShiftLeft = true; KEYS.KeyW = true; });

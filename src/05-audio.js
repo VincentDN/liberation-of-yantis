@@ -346,7 +346,7 @@ function sfxGun(kind, pos, who) {
   // à l'intérieur (peu de ciel au-dessus du joueur) : la queue extérieure enregistrée s'éteint plus tôt et la salle prend le relais
   const inside = 1 - clamp(VM.sky === undefined ? 1 : VM.sky, 0, 1);
   const H = (!pos || d < GUN_NEAR) && !S.sup ? S.heavy : null; // poids des armes lourdes (GUN_HEAVY)
-  const g0 = ctx.createGain(); g0.gain.value = (pos ? S.world * (d < GUN_NEAR ? GUN_SMP.near : GUN_SMP.far) : S.fp * GUN_SMP.pov * EFC_POV_SHOT_TRIM) * (S.smp || 1) * (GUN_CLS_GAIN[S.cls] || 1) * (H ? H.drive : 1) * (B ? B.gain : 1) * (typeof efcGunLoud === 'function' ? efcGunLoud(pos) : 1) * rand(0.93, 1.0);
+  const g0 = ctx.createGain(); g0.gain.value = (pos ? S.world * (d < GUN_NEAR ? GUN_SMP.near : GUN_SMP.far) : S.fp * GUN_SMP.pov * EFC_POV_SHOT_TRIM) * (S.smp || 1) * (GUN_CLS_GAIN[S.cls] || 1) * (H ? H.drive : 1) * (B ? B.gain : 1) * (typeof efcGunLoud === 'function' ? efcGunLoud(pos) : 1) * efcGunVolume() * rand(0.93, 1.0); // gunshot volume (src/efc/59b-efc-gun-volume.js)
   const sampleGain = own ? own.gain : alt ? S.pov2Gain : 1;
   const v = sfxPlay(own ? own.id : platform || alt || id, g0, t, { rate: rand(0.97, 1.03) * (own ? own.rate : S.rate || 1), gain: sampleGain }); if (!v) return;
   let out = g0;
@@ -421,7 +421,7 @@ function sfxGunSynth(kind, pos, d) {
   // à l'intérieur (peu de ciel au-dessus du joueur), les réflexions sont plus proches et plus fortes
   const inside = 1 - clamp(VM.sky === undefined ? 1 : VM.sky, 0, 1);
   const src = ctx.createBufferSource(); src.buffer = B[v]; src.playbackRate.value = rand(0.97, 1.03);
-  const g0 = ctx.createGain(); g0.gain.value = (pos ? S.world : S.fp * EFC_POV_SHOT_TRIM) * rand(0.93, 1.0);
+  const g0 = ctx.createGain(); g0.gain.value = (pos ? S.world : S.fp * EFC_POV_SHOT_TRIM) * efcGunVolume() * rand(0.93, 1.0);
   src.connect(g0);
   if (pos) g0.connect(auOut(pos, 0.2 + inside * 0.12, 1, 0.8, 5, AU.wpn));
   else { g0.connect(AU.fpBus); const vb = ctx.createGain(); vb.gain.value = 0.26 + inside * 0.2; g0.connect(vb); vb.connect(AU.verb); }
