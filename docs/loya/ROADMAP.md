@@ -132,7 +132,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements). **Now part of S53 Escalation** | raid | M |
 | S51 | **When the player goes down (Vincent, 11 Dec; logged, not started):** every radio caption/tooltip decodes to English (no hold Y needed); all soldiers stop running around, casually stop and watch the executioner approach; the executioner walks casually. If he is too far away and the walk would take too long, he fires the finisher with his main rifle instead, telegraphed by a scope glint | raid | M |
 | S52 | **Squad-lost radio chatter that escalates (Vincent, 11 Dec; logged, not started):** more variety in lines and sound clips; HQ ("Actual") answers and dispatches soldiers; chatter gets more frantic as more squads go missing ("deploying special forces", "deploying shield", "rebels spotted in <area>"). **Audio only (Vincent, 11 Dec): actual gameplay and new enemies move to S53 Escalation.** **A written proposal of all the chatter comes first** (the radio thread drafts it) and Vincent approves it before anything goes in game. Ties into S22 escalation and the S20 radio (today one line, `efcRadioLine` in `50-efc-ui-radio.js`) | raid | M |
-| S53 | **Escalation (feature card, Vincent 11 Dec; logged, not started):** a wanted level. The more squads go missing, the more the Occupation escalates on the map: mortar support, elite forces, drones and other escalation. Takes the gameplay half of S52 (S52 is audio only: chatter and HQ replies) and absorbs S22 (more Occupiers the longer you stay); elite Wardens (S23) fit in as a tier | raid | L |
+| S53 | **Escalation (feature card, Vincent 11 Dec; logged, not started; mid-roadmap priority, with the S40-S49 cards):** a wanted level. The more squads go missing, the more the Occupation escalates on the map: mortar support, elite forces, drones and other escalation. Takes the gameplay half of S52 (S52 is audio only: chatter and HQ replies) and absorbs S22 (more Occupiers the longer you stay); elite Wardens (S23) fit in as a tier | raid | L |
 | S23 | Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
 
 ### Loadout, guns and modding
@@ -227,7 +227,7 @@ overrun. Range and workbench from the title and from the camp.
 3. S50 stutters and freezes (high priority, 11 Dec): wait for Vincent's logs, then profile.
 4. F16 to F20 (stash, top priority since 10 Dec).
 5. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
-6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
+6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order (S53 Escalation sits mid-roadmap, with the S40-S49 cards), and the backlog in the core
    handoff.
 
 ## 4. Cut list
