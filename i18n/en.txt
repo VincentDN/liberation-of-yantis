@@ -849,7 +849,7 @@ Touchez la carte pour lancer la frappe ⇒ Tap the map to call in the strike
 Clic gauche ⇒ Left click
 Molette ⇒ Wheel
 Clic droit ⇒ Right click
-Cliquez pour jouer ⇒ Click to play
+Cliquez pour jouer ⇒ Click to resume
 Un clic ou une touche reprend la capture de la souris. Échap met en pause. ⇒ A click or a key press resumes mouse capture. Esc pauses.
 Capture de la souris refusée par le navigateur. La visée suit la souris tant qu'elle reste dans la fenêtre. Passez en plein écran pour un meilleur confort. Échap met en pause. ⇒ Mouse capture was refused by the browser. Aiming follows the mouse as long as it stays inside the window. Go fullscreen for better comfort. Esc pauses.
 
