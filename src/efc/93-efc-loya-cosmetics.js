@@ -65,6 +65,9 @@ const EFC_LOYA_COSMETICS = {
   },
 };
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
+/* Heavy build without the 1.15x head growth: the Tripo head is its own mesh (93c) and keeps its size, so everything fitted on the
+   head bone (hats, bands, eyes, face cover) must keep it too or it floats above the head (the cause of the high hats). */
+const EFC_LOYA_BULK = Object.assign({}, EFC_BULK_HEAVY, { head: 1 });
 
 /* Index of an entry in a slot (accepts an id or an index, as the campaign's starting looks may use either); unknown = 0 */
 function efcLoyaIndex(slot, v) {
@@ -125,7 +128,7 @@ function efcLoyaRegister(id) {
       rig: look.backpack.rig || '#585d3f', rigDark: look.backpack.rigDark || '#3b3f2b', belt: '#3e3024',
     }),
     parts: { face: true, carrier: false, glasses: false, patch: false },
-    tone: [[1.1, 1.1, 1.08], [0.47, 0.47, 0.47]], model: efcLoyaMilModel, tagHead: efcLoyaTagHead, bulk: EFC_BULK_HEAVY,
+    tone: [[1.1, 1.1, 1.08], [0.47, 0.47, 0.47]], model: efcLoyaMilModel, tagHead: efcLoyaTagHead, bulk: EFC_LOYA_BULK,
   };
   return true;
 }

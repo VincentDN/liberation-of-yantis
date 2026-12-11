@@ -89,6 +89,7 @@ function efcLoyaHeadBake(g, def) {
     }
   }
   if (nrm && def.smooth) efcLoyaHeadSmooth(P, N, n);
+  const restP = P.slice(); // head frame positions (93e hull)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   if (nrm) geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
@@ -99,6 +100,7 @@ function efcLoyaHeadBake(g, def) {
   if (!nrm) geo.computeVertexNormals();
   geo.boundingSphere = new THREE.Sphere(new V3(0, 0.1, 0), 1.35);
   geo.userData.shared = true;
+  geo.userData.restP = restP;
   const geoFlat = geo.clone();
   geoFlat.setAttribute('position', new THREE.BufferAttribute(PF, 3));
   geoFlat.boundingSphere = geo.boundingSphere.clone();
@@ -132,6 +134,9 @@ function efcLoyaHeadMat(fid, rel, pv = false) {
     metalness: 0.0,
     envMapIntensity: pv ? 0.65 : 0.45,
   });
+  // pushed back a hair in depth: the mesh eyes, brows and face cover sit 2 to 4 mm off the skin, closer than a 16-bit depth
+  // buffer (the operator preview's render target) can separate at 1.5 m
+  m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 4;
   if (rel) m.color.setRGB(0.62, 0.62, 0.62);
   else m.color.setRGB(1.02, 1.02, 1.0);
   // flatten the painted-in shading of the Tripo texture towards a mid skin tone, so the face takes the scene's light like the
@@ -139,7 +144,7 @@ function efcLoyaHeadMat(fid, rel, pv = false) {
   if (def.flat) m.userData.patch = m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { vec3 skMid = vec3(0.36, 0.22, 0.16); float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-    diffuseColor.rgb = mix(diffuseColor.rgb, skMid * (0.85 + 0.3 * l / 0.35), ${def.flat.toFixed(2)}); }`);
+    diffuseColor.rgb = mix(diffuseColor.rgb, skMid * (0.85 + 0.3 * l / 0.35), ${def.flat.toFixed(2)} * smoothstep(0.12, 0.3, l)); }`); // (skin only: dark hair keeps its colour)
   };
   return (V.mats[k] = pv ? m : csmMaterial(m));
 }
