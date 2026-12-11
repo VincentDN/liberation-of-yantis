@@ -6,6 +6,7 @@
 const EFC_WOUND = {
   gap: 1.2, // s between two vocals of one body (plan section 5)
   last: new Map(), // victim key -> raid time of its last vocal (host)
+  breathOn: false, // the player's wounded breathing loop (B13): off since 11 Dec (Vincent)
   breath: null, // player's own breathing: the looping B13 voice while wounded, or null
   log: null, // array: every reaction played { k, x, z } (tests)
 };
@@ -86,7 +87,8 @@ function efcWoundBreathStop() {
 }
 efcOn('tick', () => {
   const e = PL.ent;
-  if (!AU.ready || !efcWoundReady() || !e.alive || e.health >= 60 || !efcWoundOn()) { if (EFC_WOUND.breath) efcWoundBreathStop(); return; }
+  // Vincent, 11 Dec 2026: "remove the quick breathing gasping sound when a player is wounded": the loop stays off (breathOn)
+  if (!AU.ready || !efcWoundReady() || !e.alive || e.health >= 60 || !efcWoundOn() || !EFC_WOUND.breathOn) { if (EFC_WOUND.breath) efcWoundBreathStop(); return; }
   const t = AU.ctx.currentTime, low = e.health < 30, gain = low ? 0.5 : 0.32, rate = low ? 1.06 : 1;
   let v = EFC_WOUND.breath;
   if (!v) {
