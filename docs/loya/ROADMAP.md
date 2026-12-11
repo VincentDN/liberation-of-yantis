@@ -1,6 +1,10 @@
-# Liberation of Yantis (LoYa): jam demo roadmap, restart
+# Liberation of Yantis (LoYa): roadmap
 
-8 December 2026, evening · owner: Vincent De Nil · target: OpenGame Game Jam #1 · submit Fri 18 Dec 18:00 Brussels
+8 December 2026, evening, updated 11 Dec · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
+
+> 11 Dec: Vincent dropped the OpenGame Game Jam. The jam facts, day plan and date-driven cut list are gone; the old budgets stay
+> only as soft targets (section 1). Work goes by priority: P0s, owner fixes (F-rows), then section 4. Gemini agents also commit
+> here (`neon/*`, `LOYA-ui`); read new non-Claude commits on `beta` before each task.
 
 > In LoYa, you are the Resistance. This game blends the mechanics of extraction shooters with the overworld and faction building
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
@@ -74,21 +78,20 @@ already solved. So:
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
 | S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | banner done; song waits for Vincent to drop the 6 Dec Groma Yantis takes |
-| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen, with the OpenGame support line) |
-| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`) |
+| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen); the OpenGame support line is a jam leftover to remove (core) |
+| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); drop the OpenGame line (jam leftover) |
 
 Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.
 
-## 1. Jam facts
+## 1. Release stance and soft targets
 
-Deadline **Fri 18 Dec 23:59 Pacific = Sat 19 Dec 08:59 Brussels**; our target Fri 18 Dec 18:00 Brussels. Deploy with the OpenGame
-CLI (folder = `dist/`), pick a genre track (Shooter) and optionally ElevenLabs. Hard rules: `index.html` at the root, relative paths,
-no `../`, no symlinks, renders within 30 s, five window sizes 1024x640 to 3440x1440, desktop, no login. Soft: < 50 MB before first
-frame, < 10 s to playable, >= 45 fps at 1080p, < 1.2 GB. Judged on creativity, depth, fun, performance and visual fidelity.
-The eligibility question to OpenGame (reused Claudov/Partisan code) is Vincent's call and stays open.
+Stealth build: no jam, no submission, no deadline. Vincent decides on a public release later. Soft targets, not gates:
+< 50 MB before first frame (18 MB on 9 Dec, `docs/loya/qa/dist-size.md`), < 10 s to playable, >= 45 fps at 1080p, < 1.2 GB,
+clean from 1280x720 to 3440x1440. Relative URLs stay good practice (Pages serves under `/liberation-of-yantis/`);
+`tools/dev/loya/check-dist.mjs` is advisory now.
 
-## 2. The demo loop
+## 2. The game loop
 
 Title (Claudov's, retitled) → **Campaign** → the island page (Partisan's campaign map, 8 regions, Occupier control, band, turns,
 columns) → pick an operation in a region → game page: **operator screen** (P0-4, P0-1) → Claudov raid on the map the region uses
@@ -96,34 +99,25 @@ columns) → pick an operation in a region → game page: **operator screen** (P
 flips, rebel XP, wounds, perks. Loot goes to Claudov's stash, which is the Resistance stash. Win: capital freed, anthem. Lose: camp
 overrun. Range and workbench from the title and from the camp.
 
-## 3. Days
+## 3. Order of work (replaces the jam day plan)
 
-| Day | Date | Gate at end of day |
-| --- | --- | --- |
-| 0 | Tue 8 Dec | Restart: Claudov imported, archive branches, this plan, lanes restarted |
-| 1 | Wed 9 Dec | Core: LoYa title and branding, solo-only menu, `dist/` passes the jam path check, first OpenGame CLI test deploy. Island page runs Partisan's map on the LoYa save. Raid lane: operation → map launch from a URL. |
-| 2 | Thu 10 Dec | Bridge works both ways: island → raid → island with the result. Bunker range back. |
-| 3 | Fri 11 Dec | Operator screen and cosmetics on the Claudov body. AK-47 GLB in the workbench. Slow-mo perk on T. |
-| 4 | Sat 12 Dec | **Loop feature-complete**: win and lose states, wounds, XP and perks from raids. |
-| 5 | Sun 13 Dec | Perf pass 1 (first-frame size, load time, 1080p fps); second CLI deploy. |
-| 6 | Mon 14 Dec | Polish from Vincent's fixes; tutorial card; entry text. |
-| 7 | Tue 15 Dec | **Vincent plays** (30 min). |
-| 8 | Wed 16 Dec | Fixes from the play session; perf pass 2. |
-| 9 | Thu 17 Dec | Content freeze 18:00; 5 window sizes, bug bash; **Vincent plays** again. |
-| 10 | Fri 18 Dec | **Submit by 18:00 Brussels.** No features. |
+1. Bug 0 (Vincent's 9 Dec recording: no sound on campaign launch; roadblock op boots to the main menu).
+2. F16 to F20 (stash, top priority since 10 Dec).
+3. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
+4. The rest of the open F-rows and the backlog in the core handoff, in its order.
 
 ## 4. Cut list
 
 Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); the 7 deprecated maps; omnimovement; weapon
 modding beyond the AK-47; Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
-Cut in this order if behind: (1) night variant, (2) Occupier counter-attacks on the island, (3) perks beyond slow-mo and one more,
-(4) a third map in the campaign. Never cut: the P0s, the full loop, the CLI deploy, the budgets.
+Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island, (3) perks beyond
+slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
 
 ## 5. Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| Size: `dist/` is 115 MB | Lazy-load per map; first frame must stay < 50 MB (core perf pass, day 5). |
+| Size: `dist/` is 127 MB | Soft target only: first frame is 18 MB; lazy-load per map, trim unused `showcase/` files. |
 | Sealed Mixamo clips need `EFC_ANIM_KEY` | Vincent adds the secret to this repo; without it soldiers use procedural poses. |
 | Two pages (island, game) with different three.js versions | Each page vendors its own; they share only `localStorage` (BRIDGE.md). |
-| Eligibility challenged | Vincent's call; reuse is credited in `NOTICE.md`. |
+| Several agents (Claude, Gemini) on one repo | Read new non-Claude commits before each task; lanes in `LANES.md`; main moves only from beta. |

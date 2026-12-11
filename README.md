@@ -1,6 +1,6 @@
 # Liberation of Yantis
 
-OpenGame Game Jam #1 demo, built on Escape From Claudov (below). Plan: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md).
+PvE extraction shooter by Vincent De Nil (stealth build), built on Escape From Claudov (below). Plan: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md).
 
 ---
 

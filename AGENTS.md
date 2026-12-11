@@ -1,6 +1,6 @@
 # Agent instructions - Liberation of Yantis (LoYa)
 
-OpenGame Game Jam #1 demo by Vincent De Nil. **LoYa is built on Escape From Claudov** (imported from Claudov `beta` 391dfc8 on
+PvE extraction shooter by Vincent De Nil, built in stealth mode (no jam, no fixed deadline; public release decided later). **LoYa is built on Escape From Claudov** (imported from Claudov `beta` 391dfc8 on
 8 Dec 2026, itself on the Riposte: Frontline 5.6.0 engine: three.js, browser, no bundler). Claudov is the source of truth for the
 whole combat and extraction loop; Partisan Project supplies the island campaign. **Port, never reinvent**: if Claudov or Partisan
 already solves a system, bring that code over. Writing a new version of an existing system needs Vincent's yes.
@@ -10,13 +10,13 @@ Read first: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md) (plan, P0s, owner fixes
 [docs/loya/STATUS.md](docs/loya/STATUS.md). Claudov's own docs (`docs/PLAN.md`, `docs/contracts/CONTRACT.md`, `docs/ROADMAP.md`,
 `docs/plans/`) stay as the reference for how the inherited systems work; their roadmap is paused.
 
-Deadline Fri 18 Dec 23:59 Pacific (Sat 19 Dec 08:59 Brussels); we submit Fri 18 Dec 18:00 Brussels with the OpenGame CLI.
 The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pieces from it only where Claudov and Partisan have none.
 
 ## Hard rules
 
 - **Branches (Claudov setup, Vincent 8 Dec).** Lanes work on `claude/loya2-<lane>` from `beta` and push there; the core thread merges
-  lanes into `beta` (`--no-ff`). `main` gets only tested builds from `beta` and is what we submit to the jam.
+  lanes into `beta` (`--no-ff`). `main` gets only tested builds from `beta` (what Vincent plays); never commit to `main` directly.
+  Gemini agents also commit (`neon/<task>` branches into `beta`): read new non-Claude commits before each task and build on them.
   No pull requests unless Vincent asks. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
 - **File ownership** per [docs/loya/LANES.md](docs/loya/LANES.md). Do not edit a file another lane owns; ask its owner (through core).
 - **Global scope** (inherited): all `src/**/*.js` is concatenated into one script. New game code goes in `src/efc/NN-efc-<topic>.js`
@@ -25,9 +25,9 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
 - **Build and checks before every commit:** `python3 build.py`, `python3 tools/dev/check_decl.py`, `node tools/dev/efc/smoke.mjs`.
   `dist/` is build output, not committed, and is the folder we upload. Test game logic with `tools/dev/efc/harness.mjs` and the
   focused `tools/dev/efc/test-*.mjs`; long runs (the full suite) go to GitHub checks (`checks.yml`, run on `main` or by dispatch).
-- **Upload rules (jam):** `dist/index.html` at the root, relative URLs only, no `../`, no absolute paths, no symlinks, no CDN.
-  Must work at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, desktop, mouse and keyboard, no login.
-  Budgets: renders within 30 s (aim < 10 s), < 50 MB before first frame, >= 45 fps at 1080p, < 1.2 GB memory.
+- **Hosting good practice (was the jam upload rules; soft targets now):** `dist/index.html` at the root, relative URLs only, no `../`, no absolute paths, no symlinks, no CDN.
+  Should work at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440, desktop, mouse and keyboard, no login.
+  Soft targets: renders within 30 s (aim < 10 s), < 50 MB before first frame, >= 45 fps at 1080p, < 1.2 GB memory.
 - **Audio stays muted** on Vincent's PC: browser checks run headless with `--mute-audio`.
 - **UI look:** Claudov's main-menu style everywhere (Inter / Barlow Condensed, grey capital lines, flat green dot on hover).
   **Never eyebrow text. Never coloured stripes on container edges.**
