@@ -1035,7 +1035,7 @@
    "auteur": "ElevenLabs for Escape From Claudov",
    "licence": "ElevenLabs generated-output terms",
    "url": "https://elevenlabs.io/app/flows/NHO6gNtb2WRoVt5GmgGy",
-   "preuve": "Owner approved the five-line sample sheet on 5 December 2026. Generation IDs, voices and prompts in docs/audio/c16/manifest.json; batch log in docs/barks.md. x4 batch and lost-contact radio (6 December 2026, owner request): flow https://elevenlabs.io/app/flows/S8csMcfnwTmTqVVlTmBK"
+   "preuve": "Owner approved the five-line sample sheet on 5 December 2026. Generation IDs, voices and prompts in docs/audio/c16/manifest.json; batch log in docs/barks.md. x4 batch and lost-contact radio (6 December 2026, owner request): flow https://elevenlabs.io/app/flows/S8csMcfnwTmTqVVlTmBK. S52 escalating radio chatter (11 December 2026, owner request): flow https://elevenlabs.io/app/flows/nvhUBGkzJGHQwF44hD4b"
   },
   "elevenlabs-magcheck": {
    "nom": "Magazine check and reload foley",
@@ -19826,6 +19826,650 @@
    "source": "elevenlabs-loya-headshot",
    "fichier": "elevenlabs-headshot-qVsMWEpZdeDsECdGfAUR.mp3",
    "detail": "leading silence trimmed, 20 ms fade out, levelled"
+  },
+  {
+   "id": "radio_s1a_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "8jvgiFhRW2ST1Msrru2k",
+   "detail": "[bored radio operator] VOrek tho... VOrek? ... KEsh vorek, tho."
+  },
+  {
+   "id": "radio_s1a_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "8fj6mFJbzIaXDi3GVrBa",
+   "detail": "[bored radio operator] VOrek tho... VOrek? ... KEsh vorek, tho."
+  },
+  {
+   "id": "radio_s1a_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "uDd5orXySLvV1G8eCPuO",
+   "detail": "[bored, routine] Tavi SOvek... SHAvor tho. NEshu batrak, vek."
+  },
+  {
+   "id": "radio_s1a_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "IcF5uLzOp8lgumaen2w2",
+   "detail": "[bored, routine] Tavi SOvek... SHAvor tho. NEshu batrak, vek."
+  },
+  {
+   "id": "radio_s1a_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "BXqABldyRkpKKRXkmHMb",
+   "detail": "[casual radio reply] LOren... SOvra ta."
+  },
+  {
+   "id": "radio_s1a_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "ZX8lTDXzngvVlGzdqHlP",
+   "detail": "[casual radio reply] LOren... SOvra ta."
+  },
+  {
+   "id": "radio_s1b_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "IiS5OGGGQMJ5svUb3mdQ",
+   "detail": "[mildly annoyed radio operator] NEshu vorek... NElak tho."
+  },
+  {
+   "id": "radio_s1b_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "4NbbyIsQs7LWpHgtuWrQ",
+   "detail": "[mildly annoyed radio operator] NEshu vorek... NElak tho."
+  },
+  {
+   "id": "radio_s1b_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6Rt1nIzEiIHEsiDFWwMs",
+   "detail": "[casual, half-interested] SHAvor, ta? SHAvri ren?"
+  },
+  {
+   "id": "radio_s1b_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "h81bXOJ5gXPyQYEAaNG6",
+   "detail": "[casual, half-interested] SHAvor, ta? SHAvri ren?"
+  },
+  {
+   "id": "radio_s1b_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "lp3dBXgJcK5RZ9FwQjvt",
+   "detail": "[flat, routine] SOvek. VOrek dun, tho."
+  },
+  {
+   "id": "radio_s1b_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "qKM5eqsnqwaEPEeyzp0Z",
+   "detail": "[flat, routine] SOvek. VOrek dun, tho."
+  },
+  {
+   "id": "radio_s1c_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "KlYftLLOw3Cyg46YcGqc",
+   "detail": "[bored radio operator] KEsh VEkar...? ... SOvek, SHAvor tho."
+  },
+  {
+   "id": "radio_s1c_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "PQi8qp0YUnyWBvRYKne9",
+   "detail": "[bored radio operator] KEsh VEkar...? ... SOvek, SHAvor tho."
+  },
+  {
+   "id": "radio_s1c_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "BVKyt9Y21hnY05tD1KrE",
+   "detail": "[short, casual] LOren ta."
+  },
+  {
+   "id": "radio_s1c_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "FzZfkT4Cvj00FH6YV085",
+   "detail": "[short, casual] LOren ta."
+  },
+  {
+   "id": "radio_s1d_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "fsZMnPWIEEHBMsLLPIJW",
+   "detail": "[relaxed radio report] Actual... NEshu vorek, ta."
+  },
+  {
+   "id": "radio_s1d_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Is6NTSBd6Q8GiCsdKYqU",
+   "detail": "[relaxed radio report] Actual... NEshu vorek, ta."
+  },
+  {
+   "id": "radio_s1d_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6OtChDfdDkRzWxMVChTb",
+   "detail": "[calm, dismissive] SHAvor... na KRAvel, tho."
+  },
+  {
+   "id": "radio_s1d_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "5tz80pcKBGCKSFLqYe9D",
+   "detail": "[calm, dismissive] SHAvor... na KRAvel, tho."
+  },
+  {
+   "id": "radio_s1d_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "nYdWP3b10xPHgKFkhqjH",
+   "detail": "[quiet acknowledgement] LOren... ren."
+  },
+  {
+   "id": "radio_s1d_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "qUspV4bF7eg0aRCjQkPw",
+   "detail": "[quiet acknowledgement] LOren... ren."
+  },
+  {
+   "id": "radio_s2a_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "5Ip9enBVmM6pIPfNyhIU",
+   "detail": "[clipped, tense radio operator] TAvi NEshu... TAvi! ... VOrek, VOrek dun, tho!"
+  },
+  {
+   "id": "radio_s2a_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Aouy1FVBD2wV9MeaSQ3b",
+   "detail": "[clipped, tense radio operator] TAvi NEshu... TAvi! ... VOrek, VOrek dun, tho!"
+  },
+  {
+   "id": "radio_s2a_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "O2G7uBEezm9urO6yBog2",
+   "detail": "[two quick radio check-ins] LOren ta. ... LOrek ren."
+  },
+  {
+   "id": "radio_s2a_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "69xt8JTJM1mZNLudjPAL",
+   "detail": "[two quick radio check-ins] LOren ta. ... LOrek ren."
+  },
+  {
+   "id": "radio_s2a_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "ZiLELGoDqvy4T8bg6vr2",
+   "detail": "[businesslike, firm] KRAvesh SOvek... VEkar dun, tho."
+  },
+  {
+   "id": "radio_s2a_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "lmhbMA9Jz4X47kfiAeZL",
+   "detail": "[businesslike, firm] KRAvesh SOvek... VEkar dun, tho."
+  },
+  {
+   "id": "radio_s2b_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6UDQarfyuzVG4FVRnT4J",
+   "detail": "[uneasy radio report] Actual... NEshu, NEshu ta. SAma vor."
+  },
+  {
+   "id": "radio_s2b_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "XuDBwuDNkBnZQdlcBSYG",
+   "detail": "[uneasy radio report] Actual... NEshu, NEshu ta. SAma vor."
+  },
+  {
+   "id": "radio_s2b_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "q79pRTV4qsjKl1SWxkfq",
+   "detail": "[firm, clipped] Na batrak. KRAvesh SOvek, tho."
+  },
+  {
+   "id": "radio_s2b_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "e5JKUPQHfw2IIsbnPwEA",
+   "detail": "[firm, clipped] Na batrak. KRAvesh SOvek, tho."
+  },
+  {
+   "id": "radio_s2b_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "vvdDkX1ciEzJQlccrfN8",
+   "detail": "[tense acknowledgement] LOren. KVAr SOvra, ta."
+  },
+  {
+   "id": "radio_s2b_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "vyEte7cOvC50APwiQG68",
+   "detail": "[tense acknowledgement] LOren. KVAr SOvra, ta."
+  },
+  {
+   "id": "radio_s2c_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "RI6lZV8OPj7HOYPItaLZ",
+   "detail": "[calling into static, then tense] VOrek...? VOrek...? ... DUnar, RAvesh vekar. VEkri dun, tho."
+  },
+  {
+   "id": "radio_s2c_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "JrB9f8jSzoOrwvCozDq0",
+   "detail": "[calling into static, then tense] VOrek...? VOrek...? ... DUnar, RAvesh vekar. VEkri dun, tho."
+  },
+  {
+   "id": "radio_s2c_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "zVfjHEf71lLUUUZxdUFa",
+   "detail": "[short, alert] LOren, VEkri ta."
+  },
+  {
+   "id": "radio_s2c_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "HMgD0vxYT9OhkgIZOvsL",
+   "detail": "[short, alert] LOren, VEkri ta."
+  },
+  {
+   "id": "radio_s2d_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "hiH7BIm56bfsuC00ehG1",
+   "detail": "[nervous, defensive] NEshu, NEshu... na VEkar ta. Na."
+  },
+  {
+   "id": "radio_s2d_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "9cbWkfLLtbka5TXK5dXI",
+   "detail": "[nervous, defensive] NEshu, NEshu... na VEkar ta. Na."
+  },
+  {
+   "id": "radio_s2d_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "rwJdyabvLcWBtT5jrBDZ",
+   "detail": "[impatient, sharp] SOvek! KRAvesh SOvek, ULdun, tho!"
+  },
+  {
+   "id": "radio_s2d_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "qv7Iu4pBjbQkjvPNKjF7",
+   "detail": "[impatient, sharp] SOvek! KRAvesh SOvek, ULdun, tho!"
+  },
+  {
+   "id": "radio_s3a_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "xkcS02T4v0NwkewrGbSv",
+   "detail": "[alarmed, fast radio report] Actual! NEshu... NEshu ta, NEshu!"
+  },
+  {
+   "id": "radio_s3a_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "coh3nEAaqLvyd0TIhJ2M",
+   "detail": "[alarmed, fast radio report] Actual! NEshu... NEshu ta, NEshu!"
+  },
+  {
+   "id": "radio_s3a_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6e3tTqFuwXXsFjiXJ9ul",
+   "detail": "[tense, fast radio operator] RAvesh VEkar, DOrim... KORvash SOvek, tho!"
+  },
+  {
+   "id": "radio_s3a_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "k7sHhHMoFMyOxrQZmvGa",
+   "detail": "[tense, fast radio operator] RAvesh VEkar, DOrim... KORvash SOvek, tho!"
+  },
+  {
+   "id": "radio_s3a_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "PrzupT9NEAoiosw62r6r",
+   "detail": "[deep, steady, determined] KORvash SOvra, ta."
+  },
+  {
+   "id": "radio_s3a_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "ezvHNpoWrUdd6ve0H1zb",
+   "detail": "[deep, steady, determined] KORvash SOvra, ta."
+  },
+  {
+   "id": "radio_s3b_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "H8Htrtx1V8v3z6y4VLWs",
+   "detail": "[breathless, unsure, on the radio] VEkar...! VEkri... na, na sha..."
+  },
+  {
+   "id": "radio_s3b_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Amp4TIpdX5wh3k2lgA3p",
+   "detail": "[breathless, unsure, on the radio] VEkar...! VEkri... na, na sha..."
+  },
+  {
+   "id": "radio_s3b_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "QhBoQ0goNyo0BpC7KPos",
+   "detail": "[sharp, stressed] NA sha... dun! KORvash, tho!"
+  },
+  {
+   "id": "radio_s3b_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "ynIHEGwWOlqw9BTrbazD",
+   "detail": "[sharp, stressed] NA sha... dun! KORvash, tho!"
+  },
+  {
+   "id": "radio_s3b_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "VrylNUaqM4tocypzcKKi",
+   "detail": "[scared, fast] DArosh, ta? DArok?"
+  },
+  {
+   "id": "radio_s3b_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "eG651Ny4WYE9dg1ZKbSm",
+   "detail": "[scared, fast] DArosh, ta? DArok?"
+  },
+  {
+   "id": "radio_s3b_4-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "wyYpu4EPc16kwPqrwAVv",
+   "detail": "[shouting into the radio] NA DArosh! KRAvel vor, tho!"
+  },
+  {
+   "id": "radio_s3b_4-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "VRDdELr4jKdqIeaZaTu5",
+   "detail": "[shouting into the radio] NA DArosh! KRAvel vor, tho!"
+  },
+  {
+   "id": "radio_s3c_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "kHY8CS1o2yUHdXtlS2ge",
+   "detail": "[stressed, almost shouting] TREL! TREL NEshu, tho! ... Na SOvek MOna. KORvash DUren!"
+  },
+  {
+   "id": "radio_s3c_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "sAeLiQMTAF2Atr1YB88I",
+   "detail": "[stressed, almost shouting] TREL! TREL NEshu, tho! ... Na SOvek MOna. KORvash DUren!"
+  },
+  {
+   "id": "radio_s3c_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6MKR9oDAIJ6IpcQpeFw5",
+   "detail": "[gruff, determined] LOren. KORvash, ta."
+  },
+  {
+   "id": "radio_s3c_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "hqzqIJeLbfq6FX2AXSzQ",
+   "detail": "[gruff, determined] LOren. KORvash, ta."
+  },
+  {
+   "id": "radio_s3d_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Nccjm3uknZUcURGCBYh9",
+   "detail": "[panicked, fast] RAvesh... VOR, VOR, MAvren ta!"
+  },
+  {
+   "id": "radio_s3d_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "W4j91JfTU4TfrZVmaxCT",
+   "detail": "[panicked, fast] RAvesh... VOR, VOR, MAvren ta!"
+  },
+  {
+   "id": "radio_s3d_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "DUYSejBgB2NL2bbY4r0v",
+   "detail": "[cold, fast, angry] Na VOR dun. KORvash SOvek, ULdun, tho!"
+  },
+  {
+   "id": "radio_s3d_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "0xrOWCwDCAwKV0AYVn4U",
+   "detail": "[cold, fast, angry] Na VOR dun. KORvash SOvek, ULdun, tho!"
+  },
+  {
+   "id": "radio_s4a_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Bihfr6cMh0pg6miKlom1",
+   "detail": "[screaming over gunfire] MAvren! MAvren DUN, ta! MAvren!"
+  },
+  {
+   "id": "radio_s4a_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "RSlI5LqlEQzkFAKneA6k",
+   "detail": "[screaming over gunfire] MAvren! MAvren DUN, ta! MAvren!"
+  },
+  {
+   "id": "radio_s4a_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "kYZy3g92Z15UWtbCvo19",
+   "detail": "[shouting, strained radio operator] KESH! KESH vorek! ... ULdren SOvek... KRAvel vor, tho!"
+  },
+  {
+   "id": "radio_s4a_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "sOKDu573I16Sb2bKpdmd",
+   "detail": "[shouting, strained radio operator] KESH! KESH vorek! ... ULdren SOvek... KRAvel vor, tho!"
+  },
+  {
+   "id": "radio_s4b_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "e1FZkmDU2y6pAFkfT8DL",
+   "detail": "[desperate, strained radio call] KOmmar, Actual... ULdren! ULdren ULdun, tho..."
+  },
+  {
+   "id": "radio_s4b_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "MN9V2n9SXPKtbawTMfqH",
+   "detail": "[desperate, strained radio call] KOmmar, Actual... ULdren! ULdren ULdun, tho..."
+  },
+  {
+   "id": "radio_s4b_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "vT47g4VPfTeHAsg64lCF",
+   "detail": "[panicked, into static] Actual? ... Actual! VOrek, VOrek!"
+  },
+  {
+   "id": "radio_s4b_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "r9CoZFvhAffRH3dzNUq3",
+   "detail": "[panicked, into static] Actual? ... Actual! VOrek, VOrek!"
+  },
+  {
+   "id": "radio_s4c_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "lgEoFGNJXu5Fkxz6tey7",
+   "detail": "[terrified whisper, then a shout] VEkri... VEkri ta... VEKAR!"
+  },
+  {
+   "id": "radio_s4c_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "BkLNjqfhjt7XUPyIMrK0",
+   "detail": "[terrified whisper, then a shout] VEkri... VEkri ta... VEKAR!"
+  },
+  {
+   "id": "radio_s4c_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "fxJDBziKHiujiyhC0BHX",
+   "detail": "[shouting, strained] DArosh! DArosh vor! ULdren SOvek, tho!"
+  },
+  {
+   "id": "radio_s4c_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "6BchaZhExwKu3i4CmbST",
+   "detail": "[shouting, strained] DArosh! DArosh vor! ULdren SOvek, tho!"
+  },
+  {
+   "id": "radio_s4d_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "zHt1M2n3rp70AmGK0jCG",
+   "detail": "[screaming over gunfire] RAvesh! RAvesh DUN, ta!"
+  },
+  {
+   "id": "radio_s4d_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "iSyHZg4zvYwo1jkwemJZ",
+   "detail": "[screaming over gunfire] RAvesh! RAvesh DUN, ta!"
+  },
+  {
+   "id": "radio_s4d_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "75ZKcnXGixjL7LVK7aCv",
+   "detail": "[shouting, fast] KORvash! ULdren, TAvi MInut, tho!"
+  },
+  {
+   "id": "radio_s4d_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "xnuwuXObqkgKMO9Hwtps",
+   "detail": "[shouting, fast] KORvash! ULdren, TAvi MInut, tho!"
+  },
+  {
+   "id": "radio_s4d_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "L0lYLlxQ52fQIrzDOYPd",
+   "detail": "[panicked, shouting] Na TAvi MInut! NA, ta!"
+  },
+  {
+   "id": "radio_s4d_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "u2x73cbG19d2V26YkMeO",
+   "detail": "[panicked, shouting] Na TAvi MInut! NA, ta!"
+  },
+  {
+   "id": "radio_hold_a_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "2EiTq93iaSpMNsheqYno",
+   "detail": "[calm, weary] VOrek dun... tho."
+  },
+  {
+   "id": "radio_hold_a_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "EmVhhLVDOx6XpLQ4MFD8",
+   "detail": "[calm, weary] VOrek dun... tho."
+  },
+  {
+   "id": "radio_hold_a_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "WGhC1tufSkNvILyubEwE",
+   "detail": "[quiet, tired] LOren... sha, ta."
+  },
+  {
+   "id": "radio_hold_a_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "lCcuWXvxIL3B5TmEz72O",
+   "detail": "[quiet, tired] LOren... sha, ta."
+  },
+  {
+   "id": "radio_hold_a_3-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "C3C07xDKtItw6PM2XrZb",
+   "detail": "[low, uneasy] Sha... RAvesh sha, tho."
+  },
+  {
+   "id": "radio_hold_a_3-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "e1BGney5U5Ljag44YGdR",
+   "detail": "[low, uneasy] Sha... RAvesh sha, tho."
+  },
+  {
+   "id": "radio_hold_b_1-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "Z3b5n3KV0sAJvW10unJN",
+   "detail": "[tired, uneasy] NEshu... DUN neshu, ren."
+  },
+  {
+   "id": "radio_hold_b_1-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "3Z3nuS8kjPq8I8kSuOm4",
+   "detail": "[tired, uneasy] NEshu... DUN neshu, ren."
+  },
+  {
+   "id": "radio_hold_b_2-1",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "PvekSpYdI6jOFj7DLc1G",
+   "detail": "[low, grim] VEkri dun... RAvesh vor, tho."
+  },
+  {
+   "id": "radio_hold_b_2-2",
+   "pack": "barks",
+   "source": "elevenlabs-c16",
+   "fichier": "5lHrnGFjbyF31dZw6X5i",
+   "detail": "[low, grim] VEkri dun... RAvesh vor, tho."
   }
  ]
 }

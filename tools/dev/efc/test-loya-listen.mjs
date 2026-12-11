@@ -30,7 +30,7 @@ try {
     step(2);
     const vis = (q) => getComputedStyle($('efcRadio').querySelector(q)).display !== 'none';
     const idle = { cls: $('efcRadio').className, lbl: vis('.efcr-lbl') && $('efcRadio').querySelector('.efcr-lbl').textContent, tick: vis('.efcr-tick'), key: $('efcRadio').querySelector('.efcr-k').textContent };
-    efcEmit('radio:lostContact', { post: 2, call: 'Echo', at: MATCH.time });
+    efcEmit('radio:lostContact', { post: 2, call: 'Echo', at: MATCH.time }); R.queue.length = 0; // only the first line of the S52 exchange
     step(3);
     const el = $('efcRadio'), cs = getComputedStyle(el), box = el.getBoundingClientRect();
     const before = { shown: el.classList.contains('show'), key: el.querySelector('.efcr-k').textContent, keyShown: getComputedStyle(el.querySelector('.efcr-k')).display !== 'none',

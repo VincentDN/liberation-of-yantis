@@ -17,6 +17,9 @@ What remains under its own terms:
      `weapon_foley` pack combines ElevenLabs generations and credited legacy recordings. See `assets/sfx/credits.json` for sources.
    - First-person firing pack (`assets/sfx/platform_fire/`) layers ElevenLabs Sound Effects v2 attacks into CC0 Free Firearm Sound
      Library recordings. The credits ledger identifies both sources for every mix.
+   - Enemy radio voices (`assets/sfx/barks/`, keys `bark_*` and `radio_*`, including the S52 escalating chatter of 11 December 2026):
+     ElevenLabs eleven_v4 generations in our invented Yantian language, made on the owner's account (source `elevenlabs-c16` in
+     `assets/sfx/credits.json`, with every generation ID; prompts in `docs/audio/c16/manifest.json`).
    - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
      generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.

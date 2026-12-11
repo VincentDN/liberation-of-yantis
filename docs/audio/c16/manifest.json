@@ -6846,5 +6846,741 @@
   "voice": "Rich (specials)",
   "prompt": "[terse, cold radio command] VOrek nul... SHAvor, SHAvor ta.",
   "credits": 0
+ },
+ {
+  "cue": "radio_s1a_1_1",
+  "id": "8jvgiFhRW2ST1Msrru2k",
+  "session": "UjSMYhPuCvZSjndQyBDH",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored radio operator] VOrek tho... VOrek? ... KEsh vorek, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1a_1_2",
+  "id": "8fj6mFJbzIaXDi3GVrBa",
+  "session": "pMz5jcyTbr8ottQyhbzV",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored radio operator] VOrek tho... VOrek? ... KEsh vorek, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1a_2_1",
+  "id": "uDd5orXySLvV1G8eCPuO",
+  "session": "iqiR10m1o7Zc0Nbp1GQ2",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored, routine] Tavi SOvek... SHAvor tho. NEshu batrak, vek.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1a_2_2",
+  "id": "IcF5uLzOp8lgumaen2w2",
+  "session": "Syqq4o4bwdkkyc5uTi9D",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored, routine] Tavi SOvek... SHAvor tho. NEshu batrak, vek.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1a_3_1",
+  "id": "BXqABldyRkpKKRXkmHMb",
+  "session": "PUmVXkEZG1XlThpcG9ps",
+  "voice": "Akh (Wardens)",
+  "prompt": "[casual radio reply] LOren... SOvra ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1a_3_2",
+  "id": "ZX8lTDXzngvVlGzdqHlP",
+  "session": "QLuIlKLDBwSLTn20anq3",
+  "voice": "Akh (Wardens)",
+  "prompt": "[casual radio reply] LOren... SOvra ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_1_1",
+  "id": "IiS5OGGGQMJ5svUb3mdQ",
+  "session": "NbqZSHo74usFveFp9E0u",
+  "voice": "Rich (Actual)",
+  "prompt": "[mildly annoyed radio operator] NEshu vorek... NElak tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_1_2",
+  "id": "4NbbyIsQs7LWpHgtuWrQ",
+  "session": "WKlmKCwMpgHvPhH7nw0Y",
+  "voice": "Rich (Actual)",
+  "prompt": "[mildly annoyed radio operator] NEshu vorek... NElak tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_2_1",
+  "id": "6Rt1nIzEiIHEsiDFWwMs",
+  "session": "BMcc2UYw2HaiyiMHdE6t",
+  "voice": "Akh (Wardens)",
+  "prompt": "[casual, half-interested] SHAvor, ta? SHAvri ren?",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_2_2",
+  "id": "h81bXOJ5gXPyQYEAaNG6",
+  "session": "CYfpSrj7Fvloo2hazCPr",
+  "voice": "Akh (Wardens)",
+  "prompt": "[casual, half-interested] SHAvor, ta? SHAvri ren?",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_3_1",
+  "id": "lp3dBXgJcK5RZ9FwQjvt",
+  "session": "l6BaMtrYMxLehZHqBZzM",
+  "voice": "Rich (Actual)",
+  "prompt": "[flat, routine] SOvek. VOrek dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1b_3_2",
+  "id": "qKM5eqsnqwaEPEeyzp0Z",
+  "session": "vEfjkIZaozlIj7jOofBB",
+  "voice": "Rich (Actual)",
+  "prompt": "[flat, routine] SOvek. VOrek dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1c_1_1",
+  "id": "KlYftLLOw3Cyg46YcGqc",
+  "session": "vrEiksqCGBsS5t2Vpi0e",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored radio operator] KEsh VEkar...? ... SOvek, SHAvor tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1c_1_2",
+  "id": "PQi8qp0YUnyWBvRYKne9",
+  "session": "4dLnZNTqnw9PY5lpn0nu",
+  "voice": "Rich (Actual)",
+  "prompt": "[bored radio operator] KEsh VEkar...? ... SOvek, SHAvor tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1c_2_1",
+  "id": "BVKyt9Y21hnY05tD1KrE",
+  "session": "SkofB58d28e4IvvNcyLx",
+  "voice": "Akh (Wardens)",
+  "prompt": "[short, casual] LOren ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1c_2_2",
+  "id": "FzZfkT4Cvj00FH6YV085",
+  "session": "NxCsHvN0r8ErsSNQNbza",
+  "voice": "Akh (Wardens)",
+  "prompt": "[short, casual] LOren ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_1_1",
+  "id": "fsZMnPWIEEHBMsLLPIJW",
+  "session": "jOyqKVrOQ9GVYlS0pqtK",
+  "voice": "Akh (Wardens)",
+  "prompt": "[relaxed radio report] Actual... NEshu vorek, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_1_2",
+  "id": "Is6NTSBd6Q8GiCsdKYqU",
+  "session": "MLlbkJmNwd81sjstuoBW",
+  "voice": "Akh (Wardens)",
+  "prompt": "[relaxed radio report] Actual... NEshu vorek, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_2_1",
+  "id": "6OtChDfdDkRzWxMVChTb",
+  "session": "CCUD3bzWzO6wk9xXp425",
+  "voice": "Rich (Actual)",
+  "prompt": "[calm, dismissive] SHAvor... na KRAvel, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_2_2",
+  "id": "5tz80pcKBGCKSFLqYe9D",
+  "session": "uhddyFwdEi0d6CBBi4VH",
+  "voice": "Rich (Actual)",
+  "prompt": "[calm, dismissive] SHAvor... na KRAvel, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_3_1",
+  "id": "nYdWP3b10xPHgKFkhqjH",
+  "session": "hFPOjPrgIVamxnpqGYc7",
+  "voice": "Akh (Wardens)",
+  "prompt": "[quiet acknowledgement] LOren... ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s1d_3_2",
+  "id": "qUspV4bF7eg0aRCjQkPw",
+  "session": "SZJqmVHmvq34DFf2k56v",
+  "voice": "Akh (Wardens)",
+  "prompt": "[quiet acknowledgement] LOren... ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_1_1",
+  "id": "5Ip9enBVmM6pIPfNyhIU",
+  "session": "3WpQQRclDqgqYwPfuR3f",
+  "voice": "Rich (Actual)",
+  "prompt": "[clipped, tense radio operator] TAvi NEshu... TAvi! ... VOrek, VOrek dun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_1_2",
+  "id": "Aouy1FVBD2wV9MeaSQ3b",
+  "session": "d4xaLywAvQZWdHWXw2m3",
+  "voice": "Rich (Actual)",
+  "prompt": "[clipped, tense radio operator] TAvi NEshu... TAvi! ... VOrek, VOrek dun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_2_1",
+  "id": "O2G7uBEezm9urO6yBog2",
+  "session": "ZPJbOFRk0F2rIqOoxcPa",
+  "voice": "Akh (Wardens)",
+  "prompt": "[two quick radio check-ins] LOren ta. ... LOrek ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_2_2",
+  "id": "69xt8JTJM1mZNLudjPAL",
+  "session": "aZYlK7QdDbquVuGi2bnQ",
+  "voice": "Akh (Wardens)",
+  "prompt": "[two quick radio check-ins] LOren ta. ... LOrek ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_3_1",
+  "id": "ZiLELGoDqvy4T8bg6vr2",
+  "session": "OKdheV9YIdBG8bX2XbYU",
+  "voice": "Rich (Actual)",
+  "prompt": "[businesslike, firm] KRAvesh SOvek... VEkar dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2a_3_2",
+  "id": "lmhbMA9Jz4X47kfiAeZL",
+  "session": "tyNaNmX3AfJxPvaev5Ea",
+  "voice": "Rich (Actual)",
+  "prompt": "[businesslike, firm] KRAvesh SOvek... VEkar dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_1_1",
+  "id": "6UDQarfyuzVG4FVRnT4J",
+  "session": "qEOXfbfwpuI2Ma0Dwcwh",
+  "voice": "Akh (Wardens)",
+  "prompt": "[uneasy radio report] Actual... NEshu, NEshu ta. SAma vor.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_1_2",
+  "id": "XuDBwuDNkBnZQdlcBSYG",
+  "session": "6pFPeaydlmL3kiV1K9d3",
+  "voice": "Akh (Wardens)",
+  "prompt": "[uneasy radio report] Actual... NEshu, NEshu ta. SAma vor.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_2_1",
+  "id": "q79pRTV4qsjKl1SWxkfq",
+  "session": "nsmKYBwcI4ad5Tf8OeKu",
+  "voice": "Rich (Actual)",
+  "prompt": "[firm, clipped] Na batrak. KRAvesh SOvek, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_2_2",
+  "id": "e5JKUPQHfw2IIsbnPwEA",
+  "session": "sazcTiE5C3kW34mAXx9V",
+  "voice": "Rich (Actual)",
+  "prompt": "[firm, clipped] Na batrak. KRAvesh SOvek, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_3_1",
+  "id": "vvdDkX1ciEzJQlccrfN8",
+  "session": "lUioe7USRqCjkvc7BuXz",
+  "voice": "Akh (Wardens)",
+  "prompt": "[tense acknowledgement] LOren. KVAr SOvra, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2b_3_2",
+  "id": "vyEte7cOvC50APwiQG68",
+  "session": "A4nmXZRdwH2znceKAxLq",
+  "voice": "Akh (Wardens)",
+  "prompt": "[tense acknowledgement] LOren. KVAr SOvra, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2c_1_1",
+  "id": "RI6lZV8OPj7HOYPItaLZ",
+  "session": "kkDyjI1laPlfx0QtScNY",
+  "voice": "Rich (Actual)",
+  "prompt": "[calling into static, then tense] VOrek...? VOrek...? ... DUnar, RAvesh vekar. VEkri dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2c_1_2",
+  "id": "JrB9f8jSzoOrwvCozDq0",
+  "session": "QgsSOgZ58YF8WZ7AlrSk",
+  "voice": "Rich (Actual)",
+  "prompt": "[calling into static, then tense] VOrek...? VOrek...? ... DUnar, RAvesh vekar. VEkri dun, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2c_2_1",
+  "id": "zVfjHEf71lLUUUZxdUFa",
+  "session": "qQe7d6FWubAEtoCJ99A6",
+  "voice": "Akh (Wardens)",
+  "prompt": "[short, alert] LOren, VEkri ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2c_2_2",
+  "id": "HMgD0vxYT9OhkgIZOvsL",
+  "session": "vwIYiWhvvMwMcuesXHD2",
+  "voice": "Akh (Wardens)",
+  "prompt": "[short, alert] LOren, VEkri ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2d_1_1",
+  "id": "hiH7BIm56bfsuC00ehG1",
+  "session": "K5e6swBGJyY7xBdcGqOx",
+  "voice": "Akh (Wardens)",
+  "prompt": "[nervous, defensive] NEshu, NEshu... na VEkar ta. Na.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2d_1_2",
+  "id": "9cbWkfLLtbka5TXK5dXI",
+  "session": "WCSW6ZKJJdATIA9W02ME",
+  "voice": "Akh (Wardens)",
+  "prompt": "[nervous, defensive] NEshu, NEshu... na VEkar ta. Na.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2d_2_1",
+  "id": "rwJdyabvLcWBtT5jrBDZ",
+  "session": "KDvX4NaxqhnUoGnm1WAx",
+  "voice": "Rich (Actual)",
+  "prompt": "[impatient, sharp] SOvek! KRAvesh SOvek, ULdun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s2d_2_2",
+  "id": "qv7Iu4pBjbQkjvPNKjF7",
+  "session": "toGrhXxw9L9dgmpFTN1k",
+  "voice": "Rich (Actual)",
+  "prompt": "[impatient, sharp] SOvek! KRAvesh SOvek, ULdun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_1_1",
+  "id": "xkcS02T4v0NwkewrGbSv",
+  "session": "RWLUP4ogze4r2uSykXzM",
+  "voice": "Akh (Wardens)",
+  "prompt": "[alarmed, fast radio report] Actual! NEshu... NEshu ta, NEshu!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_1_2",
+  "id": "coh3nEAaqLvyd0TIhJ2M",
+  "session": "VmyGx3H9htoGDE9Pecih",
+  "voice": "Akh (Wardens)",
+  "prompt": "[alarmed, fast radio report] Actual! NEshu... NEshu ta, NEshu!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_2_1",
+  "id": "6e3tTqFuwXXsFjiXJ9ul",
+  "session": "lcAtygfmzwG6Db5ASDBe",
+  "voice": "Rich (Actual)",
+  "prompt": "[tense, fast radio operator] RAvesh VEkar, DOrim... KORvash SOvek, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_2_2",
+  "id": "k7sHhHMoFMyOxrQZmvGa",
+  "session": "mIB6F5kbEXvTdKhab86e",
+  "voice": "Rich (Actual)",
+  "prompt": "[tense, fast radio operator] RAvesh VEkar, DOrim... KORvash SOvek, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_3_1",
+  "id": "PrzupT9NEAoiosw62r6r",
+  "session": "U7c0U4SLPpMPL1J8lMGQ",
+  "voice": "Joe (shield lead)",
+  "prompt": "[deep, steady, determined] KORvash SOvra, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3a_3_2",
+  "id": "ezvHNpoWrUdd6ve0H1zb",
+  "session": "VZX23worMKMiXP2El7Pf",
+  "voice": "Joe (shield lead)",
+  "prompt": "[deep, steady, determined] KORvash SOvra, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_1_1",
+  "id": "H8Htrtx1V8v3z6y4VLWs",
+  "session": "ISO4V5d7NWYt5Yt0kz9W",
+  "voice": "Q. Patrick (spotter)",
+  "prompt": "[breathless, unsure, on the radio] VEkar...! VEkri... na, na sha...",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_1_2",
+  "id": "Amp4TIpdX5wh3k2lgA3p",
+  "session": "N7NjljHvxcMfm4b1HF3T",
+  "voice": "Q. Patrick (spotter)",
+  "prompt": "[breathless, unsure, on the radio] VEkar...! VEkri... na, na sha...",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_2_1",
+  "id": "QhBoQ0goNyo0BpC7KPos",
+  "session": "OrGHLmcJ4lZ2QGVkH0Gl",
+  "voice": "Rich (Actual)",
+  "prompt": "[sharp, stressed] NA sha... dun! KORvash, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_2_2",
+  "id": "ynIHEGwWOlqw9BTrbazD",
+  "session": "ulipSSEcVNZd6k1XH2zp",
+  "voice": "Rich (Actual)",
+  "prompt": "[sharp, stressed] NA sha... dun! KORvash, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_3_1",
+  "id": "VrylNUaqM4tocypzcKKi",
+  "session": "4ytdTQPqUGJXph8zCeXD",
+  "voice": "Akh (Wardens)",
+  "prompt": "[scared, fast] DArosh, ta? DArok?",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_3_2",
+  "id": "eG651Ny4WYE9dg1ZKbSm",
+  "session": "4ZGAGPYjP1nXekbsVLxs",
+  "voice": "Akh (Wardens)",
+  "prompt": "[scared, fast] DArosh, ta? DArok?",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_4_1",
+  "id": "wyYpu4EPc16kwPqrwAVv",
+  "session": "fShpKEsSJNa3e46UXU2D",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting into the radio] NA DArosh! KRAvel vor, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3b_4_2",
+  "id": "VRDdELr4jKdqIeaZaTu5",
+  "session": "lD30hvJ9w1wwLk4hkfvU",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting into the radio] NA DArosh! KRAvel vor, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3c_1_1",
+  "id": "kHY8CS1o2yUHdXtlS2ge",
+  "session": "c8d5BQMzuYITZGFABxHD",
+  "voice": "Rich (Actual)",
+  "prompt": "[stressed, almost shouting] TREL! TREL NEshu, tho! ... Na SOvek MOna. KORvash DUren!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3c_1_2",
+  "id": "sAeLiQMTAF2Atr1YB88I",
+  "session": "rIwhEbms3gL6s6hTDZ2t",
+  "voice": "Rich (Actual)",
+  "prompt": "[stressed, almost shouting] TREL! TREL NEshu, tho! ... Na SOvek MOna. KORvash DUren!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3c_2_1",
+  "id": "6MKR9oDAIJ6IpcQpeFw5",
+  "session": "MGxlNTQIJ567eOfkhYtV",
+  "voice": "Joe (shield lead)",
+  "prompt": "[gruff, determined] LOren. KORvash, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3c_2_2",
+  "id": "hqzqIJeLbfq6FX2AXSzQ",
+  "session": "Ac1KMNIUKFciVAg8BHfN",
+  "voice": "Joe (shield lead)",
+  "prompt": "[gruff, determined] LOren. KORvash, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3d_1_1",
+  "id": "Nccjm3uknZUcURGCBYh9",
+  "session": "YdWja6QF678spZbcN7oM",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, fast] RAvesh... VOR, VOR, MAvren ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3d_1_2",
+  "id": "W4j91JfTU4TfrZVmaxCT",
+  "session": "heTQ1fKhxMnY7EGEaF6L",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, fast] RAvesh... VOR, VOR, MAvren ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3d_2_1",
+  "id": "DUYSejBgB2NL2bbY4r0v",
+  "session": "3erILrRJsrdecrfKWAIN",
+  "voice": "Rich (Actual)",
+  "prompt": "[cold, fast, angry] Na VOR dun. KORvash SOvek, ULdun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s3d_2_2",
+  "id": "0xrOWCwDCAwKV0AYVn4U",
+  "session": "Q34bGUc1tp6u9dWtgOR3",
+  "voice": "Rich (Actual)",
+  "prompt": "[cold, fast, angry] Na VOR dun. KORvash SOvek, ULdun, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4a_1_1",
+  "id": "Bihfr6cMh0pg6miKlom1",
+  "session": "VYENtwW9W6adY4JL349l",
+  "voice": "Akh (Wardens)",
+  "prompt": "[screaming over gunfire] MAvren! MAvren DUN, ta! MAvren!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4a_1_2",
+  "id": "RSlI5LqlEQzkFAKneA6k",
+  "session": "lhUHXY01H6uPW4RO5btB",
+  "voice": "Akh (Wardens)",
+  "prompt": "[screaming over gunfire] MAvren! MAvren DUN, ta! MAvren!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4a_2_1",
+  "id": "kYZy3g92Z15UWtbCvo19",
+  "session": "uhN5ilsskO0iVK0Fnrpo",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, strained radio operator] KESH! KESH vorek! ... ULdren SOvek... KRAvel vor, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4a_2_2",
+  "id": "sOKDu573I16Sb2bKpdmd",
+  "session": "hZzGUloJ98jupqU7IQKJ",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, strained radio operator] KESH! KESH vorek! ... ULdren SOvek... KRAvel vor, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4b_1_1",
+  "id": "e1FZkmDU2y6pAFkfT8DL",
+  "session": "TB450cUB6HaEswSoaJsI",
+  "voice": "Rich (Actual)",
+  "prompt": "[desperate, strained radio call] KOmmar, Actual... ULdren! ULdren ULdun, tho...",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4b_1_2",
+  "id": "MN9V2n9SXPKtbawTMfqH",
+  "session": "DLK19NyWKKhT7sdbpdLF",
+  "voice": "Rich (Actual)",
+  "prompt": "[desperate, strained radio call] KOmmar, Actual... ULdren! ULdren ULdun, tho...",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4b_2_1",
+  "id": "vT47g4VPfTeHAsg64lCF",
+  "session": "ExvgpFkHDACIyB1uubpd",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, into static] Actual? ... Actual! VOrek, VOrek!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4b_2_2",
+  "id": "r9CoZFvhAffRH3dzNUq3",
+  "session": "AaLOKsZmcpSnsPgAVbRc",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, into static] Actual? ... Actual! VOrek, VOrek!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4c_1_1",
+  "id": "lgEoFGNJXu5Fkxz6tey7",
+  "session": "Y1KiFUkzgLomQb6OGdaK",
+  "voice": "Akh (Wardens)",
+  "prompt": "[terrified whisper, then a shout] VEkri... VEkri ta... VEKAR!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4c_1_2",
+  "id": "BkLNjqfhjt7XUPyIMrK0",
+  "session": "lL9wVpZahoJICiLSREoL",
+  "voice": "Akh (Wardens)",
+  "prompt": "[terrified whisper, then a shout] VEkri... VEkri ta... VEKAR!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4c_2_1",
+  "id": "fxJDBziKHiujiyhC0BHX",
+  "session": "WPhkt5V2PXp1pt3Ue90v",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, strained] DArosh! DArosh vor! ULdren SOvek, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4c_2_2",
+  "id": "6BchaZhExwKu3i4CmbST",
+  "session": "7tJbyw8VCXwAbzqG8a4a",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, strained] DArosh! DArosh vor! ULdren SOvek, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_1_1",
+  "id": "zHt1M2n3rp70AmGK0jCG",
+  "session": "UpoGlnYLh3dopvCTU9Wk",
+  "voice": "Q. Patrick (spotter)",
+  "prompt": "[screaming over gunfire] RAvesh! RAvesh DUN, ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_1_2",
+  "id": "iSyHZg4zvYwo1jkwemJZ",
+  "session": "FGVZbt5kev1tOWBevvIB",
+  "voice": "Q. Patrick (spotter)",
+  "prompt": "[screaming over gunfire] RAvesh! RAvesh DUN, ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_2_1",
+  "id": "75ZKcnXGixjL7LVK7aCv",
+  "session": "uiESlIcZ00zas6D5K9sz",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, fast] KORvash! ULdren, TAvi MInut, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_2_2",
+  "id": "xnuwuXObqkgKMO9Hwtps",
+  "session": "BbPsXqlvrR7902OQ6oi3",
+  "voice": "Rich (Actual)",
+  "prompt": "[shouting, fast] KORvash! ULdren, TAvi MInut, tho!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_3_1",
+  "id": "L0lYLlxQ52fQIrzDOYPd",
+  "session": "Nhrh6A5FjtX6xGMVjtJo",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, shouting] Na TAvi MInut! NA, ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_s4d_3_2",
+  "id": "u2x73cbG19d2V26YkMeO",
+  "session": "pFmA3qGJRaGUHLBESYkk",
+  "voice": "Akh (Wardens)",
+  "prompt": "[panicked, shouting] Na TAvi MInut! NA, ta!",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_1_1",
+  "id": "2EiTq93iaSpMNsheqYno",
+  "session": "yuMDsXPQtVGS8nrJXX7C",
+  "voice": "Rich (Actual)",
+  "prompt": "[calm, weary] VOrek dun... tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_1_2",
+  "id": "EmVhhLVDOx6XpLQ4MFD8",
+  "session": "b01QpgmaQ8kHJTCOnp5o",
+  "voice": "Rich (Actual)",
+  "prompt": "[calm, weary] VOrek dun... tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_2_1",
+  "id": "WGhC1tufSkNvILyubEwE",
+  "session": "ji6hbvpnrGnfdvssttaR",
+  "voice": "Akh (Wardens)",
+  "prompt": "[quiet, tired] LOren... sha, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_2_2",
+  "id": "lCcuWXvxIL3B5TmEz72O",
+  "session": "qVMWQCxIEwLhGy6rv3sB",
+  "voice": "Akh (Wardens)",
+  "prompt": "[quiet, tired] LOren... sha, ta.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_3_1",
+  "id": "C3C07xDKtItw6PM2XrZb",
+  "session": "LyOH32azM8UUyK77esSU",
+  "voice": "Rich (Actual)",
+  "prompt": "[low, uneasy] Sha... RAvesh sha, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_a_3_2",
+  "id": "e1BGney5U5Ljag44YGdR",
+  "session": "BCsWgWHEuJmqrC0rMegF",
+  "voice": "Rich (Actual)",
+  "prompt": "[low, uneasy] Sha... RAvesh sha, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_b_1_1",
+  "id": "Z3b5n3KV0sAJvW10unJN",
+  "session": "RnKri0ClNLCcULQrGxWZ",
+  "voice": "Akh (Wardens)",
+  "prompt": "[tired, uneasy] NEshu... DUN neshu, ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_b_1_2",
+  "id": "3Z3nuS8kjPq8I8kSuOm4",
+  "session": "ZBo4j45kw9ExaH0StI9S",
+  "voice": "Akh (Wardens)",
+  "prompt": "[tired, uneasy] NEshu... DUN neshu, ren.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_b_2_1",
+  "id": "PvekSpYdI6jOFj7DLc1G",
+  "session": "t470OEjO1y5lXxUolNYp",
+  "voice": "Rich (Actual)",
+  "prompt": "[low, grim] VEkri dun... RAvesh vor, tho.",
+  "credits": 0
+ },
+ {
+  "cue": "radio_hold_b_2_2",
+  "id": "5lHrnGFjbyF31dZw6X5i",
+  "session": "MuEfW04KLY08MxW3d8Vk",
+  "voice": "Rich (Actual)",
+  "prompt": "[low, grim] VEkri dun... RAvesh vor, tho.",
+  "credits": 0
  }
 ]
