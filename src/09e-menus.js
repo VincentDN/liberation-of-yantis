@@ -597,6 +597,7 @@ async function menuLoading(F) {
   bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; msg.textContent = _t('Chargement de la carte');
   if (MAPL.id === m.id) show(MAPL.p, MAPL.msg, m.id); // carte déjà chargée, ou en cours (salon)
   void bar.offsetWidth; bar.style.transition = '';
+  await efcCall('load:screen', m, F); // Liberation of Yantis: the place's title, line and a tip, fonts in before it shows (90b-efc-loya-loading.js)
   $('matchload').classList.remove('hidden');
   const t0 = performance.now();
   MAPL.subs.add(show);
