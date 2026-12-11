@@ -36,7 +36,7 @@ try {
     const banks = Object.entries(EFC_RADIO_EXCHANGES).flatMap(([id, ls]) => ls.map((_, i) => `radio_${id}_${i + 1}`));
     const missing = banks.filter((b) => !sfxHas(b));
     efcEmit('raid:over', {}); const reset = C.lost;
-    return { calls, listenBeeps, shown, deck: deck.size, area, first, hold, banks: banks.length, missing, reset };
+    return { calls, listenBeeps, takes: [SFX.bank.get('radio_key_in').length, SFX.bank.get('radio_key_out').length], shown, deck: deck.size, area, first, hold, banks: banks.length, missing, reset };
   });
   assert.deepEqual(r.calls.map((c) => c.stage), [1, 2, 3, 4, 4, 4], 'one stage up per lost squad, capped at 4 ' + JSON.stringify(r.calls));
   assert.ok(r.calls.slice(0, 4).every((c, i) => c.id.startsWith('s' + (i + 1))), 'each stage plays its own exchanges ' + JSON.stringify(r.calls));
@@ -44,7 +44,8 @@ try {
   assert.ok(r.calls.every((c) => c.queued >= 2), 'every line of an exchange gets a caption ' + JSON.stringify(r.calls));
   assert.equal(r.shown, 6);
   assert.ok(r.calls.every((c) => c.ins === c.queued && c.outs === c.queued), 'every line keys up and lets go: in and out beeps ' + JSON.stringify(r.calls));
-  assert.equal(r.listenBeeps, 'radio_on,radio_key_in,radio_key_out', 'listening: power-on and key-up in, key-down out');
+  assert.equal(r.listenBeeps, 'radio_key_in,radio_key_out', 'listening: the in sound on, the out sound off');
+  assert.deepEqual(r.takes, [1, 1], 'one in sound and one out sound');
   assert.ok(r.calls.every((c) => c.secs > 3), 'every exchange plays its voices ' + JSON.stringify(r.calls));
   assert.equal(r.deck, 4, 'a stage deals all its exchanges before repeating');
   assert.ok(!r.area.includes('[area]'), r.area);

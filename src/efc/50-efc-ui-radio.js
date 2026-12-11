@@ -132,11 +132,12 @@ function efcRadioSquelch(dest, t, gain) {
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
   s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + 0.2);
 }
-/* Walkie-talkie key beeps (Vincent's CC0 picks, 11 Dec 2026; tools/sfx/c52_radio_beeps.py): 'in' as a speaker keys up, 'out' as he lets
-   go, 'on' for the set itself. Returns the beep's length in s, or 0 when the pack is not loaded (callers fall back to the squelch). */
-const EFC_RADIO_BEEP = { in: 0.42, out: 0.42, on: 0.5 };
+/* Walkie-talkie key beeps (Vincent's CC0 picks, 11 Dec 2026, simplified the same night to one of each; tools/sfx/c52_radio_beeps.py):
+   'in' as a speaker keys up, 'out' as he lets go. Returns the beep's length in s, or 0 when the pack is not loaded (callers fall back
+   to the squelch). */
+const EFC_RADIO_BEEP = { in: 0.42, out: 0.42 };
 function efcRadioBeep(dest, t, kind, n = 0) {
-  const bank = kind === 'on' ? 'radio_on' : 'radio_key_' + kind;
+  const bank = 'radio_key_' + kind;
   if (typeof sfxHas !== 'function' || !sfxHas(bank)) return 0;
   const e = efcRadioTake(bank, n);
   return sfxPlay(bank, dest, t, { e, gain: EFC_RADIO_BEEP[kind] }) ? e.d : 0;
