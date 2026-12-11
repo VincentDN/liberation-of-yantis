@@ -9,7 +9,7 @@
    - Edits are saved to localStorage 'loya-rebel-look' as { rebelId: look } (docs/loya/BRIDGE.md). */
 const EFC_LOYA_COSMETICS = {
   slots: ['neck', 'bandana', 'shirt', 'pants', 'hat', 'backpack', 'face'],
-  names: { neck: 'Neck', bandana: 'Bandana', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
+  names: { neck: 'Neck and face', bandana: 'Head band', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
   neck: [
     { id: 'scarf-olive', name: 'Olive shemagh scarf', shape: 'scarf', colour: '#5d6038' },
     { id: 'scarf-charcoal', name: 'Charcoal knit scarf', shape: 'scarf', colour: '#2b2d2a' },
@@ -17,6 +17,11 @@ const EFC_LOYA_COSMETICS = {
     { id: 'scarf-sand', name: 'Sand desert shemagh', shape: 'scarf', colour: '#8c7e5e' },
     { id: 'gaiter-olive', name: 'Olive neck gaiter', shape: 'gaiter', colour: '#484d34' },
     { id: 'gaiter-black', name: 'Black neck gaiter', shape: 'gaiter', colour: '#222423' },
+    // face covers: lower-face bandana and neck gaiter in one colour, one slot (Vincent, 11 Dec)
+    { id: 'mask-charcoal', name: 'Charcoal face and neck cover', shape: 'gaiter', face: true, colour: '#3c3d38' },
+    { id: 'mask-olive', name: 'Olive face and neck cover', shape: 'gaiter', face: true, colour: '#4f5438' },
+    { id: 'mask-sand', name: 'Sand face and neck cover', shape: 'gaiter', face: true, colour: '#8a7c5e' },
+    { id: 'mask-black', name: 'Black face and neck cover', shape: 'gaiter', face: true, colour: '#232422' },
   ],
   face: [
     { id: 'tripo-remodel', name: 'Gemini 4 Neon: Tripo P2 Remodel (Approved)' },
@@ -26,37 +31,43 @@ const EFC_LOYA_COSMETICS = {
   bandana: [
     { id: 'none', name: 'No bandana' },
     { id: 'wrap-green', name: 'Green wrap headband', shape: 'headband', colour: '#4e6338' },
-    { id: 'face-red', name: 'Red face bandana', shape: 'face', colour: '#8e2a22' },
     { id: 'wrap-black', name: 'Black head wrap', shape: 'wrap', colour: '#1e1f1d' },
   ],
   shirt: [
-    { id: 'work-olive', name: 'Faded olive work shirt', colour: '#5f6446' },
-    { id: 'denim', name: 'Washed denim shirt', colour: '#4a5a70' },
-    { id: 'hunting-brown', name: 'Brown hunting jacket', colour: '#6b4a32' },
+    { id: 'work-olive', name: 'Faded olive work shirt', colour: '#6d7150' },
+    { id: 'denim', name: 'Washed denim shirt', colour: '#5a6b82' },
+    { id: 'hunting-brown', name: 'Brown hunting jacket', colour: '#7a5a40' },
   ],
   pants: [
-    { id: 'jeans-black', name: 'Black jeans', colour: '#26272a' },
+    { id: 'jeans-black', name: 'Washed black jeans', colour: '#3d3f44' },
     { id: 'khaki', name: 'Khaki work trousers', colour: '#8a7b5a' },
-    { id: 'surplus-green', name: 'Surplus green trousers', colour: '#3f4632' },
+    { id: 'surplus-green', name: 'Surplus green trousers', colour: '#4d5439' },
   ],
   hat: [
     { id: 'none', name: 'Bare head' },
     { id: 'beanie', name: 'Knit beanie', shape: 'beanie', colour: '#4b5560' },
-    { id: 'boonie', name: 'Boonie hat', shape: 'boonie', colour: '#6a6648' },
+    { id: 'boonie', name: 'Boonie hat', shape: 'boonie', flat: true, colour: '#6a6648' },
   ],
   backpack: [
-    { id: 'rucksack-tan', name: 'Large tan rucksack', shape: 'rucksack', body: '#b4a27b', trim: '#5f523e', flap: '#8a7a5c', strap: '#9d8e6b' },
-    { id: 'rucksack-olive', name: 'Large olive rucksack', shape: 'rucksack', body: '#626845', trim: '#3d412e', flap: '#50553a', strap: '#555b3e' },
-    { id: 'rucksack-charcoal', name: 'Large dark rucksack', shape: 'rucksack', body: '#3e403d', trim: '#252624', flap: '#323431', strap: '#363835' },
+    { id: 'rucksack-tan', name: 'Large tan rucksack', shape: 'rucksack', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
+      rig: '#8a7b5b', rigDark: '#5e533f' },
+    { id: 'rucksack-olive', name: 'Large olive rucksack', shape: 'rucksack', body: '#5e6443', trim: '#3b3f2d', flap: '#4d5238', strap: '#52583c',
+      rig: '#585d3f', rigDark: '#3b3f2b' },
+    { id: 'rucksack-charcoal', name: 'Large dark rucksack', shape: 'rucksack', body: '#45473f', trim: '#282926', flap: '#373933', strap: '#3b3d37',
+      rig: '#34362f', rigDark: '#23241f' },
   ],
   defaults: {
-    r1: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none', backpack: 'rucksack-tan' },
-    r2: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-tan' },
-    r3: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
-    r4: { neck: 'scarf-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
+    // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel
+    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'none', backpack: 'rucksack-charcoal' },
+    r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
+    r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
+    r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
   },
 };
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
+/* Heavy build without the 1.15x head growth: the Tripo head is its own mesh (93c) and keeps its size, so everything fitted on the
+   head bone (hats, bands, eyes, face cover) must keep it too or it floats above the head (the cause of the high hats). */
+const EFC_LOYA_BULK = Object.assign({}, EFC_BULK_HEAVY, { head: 1 });
 
 /* Index of an entry in a slot (accepts an id or an index, as the campaign's starting looks may use either); unknown = 0 */
 function efcLoyaIndex(slot, v) {
@@ -94,7 +105,8 @@ function efcLoyaSkinId(look) {
   return id;
 }
 /* Plain fabric shared by every militia look: near-white cloth with a faint weave, coloured by the vertices */
-const EFC_LOYA_FABRIC = { style: 'poly', base: '#e4e2dc', soft: ['#eceae4', '#dad8d2', '#e2e0da'], mid: [], n: [], branch: [], hi: '#f0eee8' };
+// (faint mottling and a few worn facets so a plain shirt reads as cloth, not rubber; kept low contrast so it never reads as camo)
+const EFC_LOYA_FABRIC = { style: 'poly', base: '#e4e2dc', soft: ['#f3f1eb', '#cfccc5', '#e9e6df'], mid: ['#d3d0c8', '#ebe8e1'], n: [16, 14], branch: [], hi: '#f6f4ee' };
 const EFC_LOYA_GEAR = {
   vest: '#4a4436', pouch: '#574f3d', glove: '#3b3a33', boot: '#3f352a', sole: '#1d1b19', belt: '#3a3428', poly: '#2a2a27', cup: '#3a3a33',
   knee: '#4a4436', knit: '#3a3a31', lens: '#141719', patch: '#3a3428', symc: '#d2cdb4', helm: '#575c3d',
@@ -110,12 +122,13 @@ function efcLoyaRegister(id) {
     camo: EFC_LOYA_FABRIC,
     gear: Object.assign({}, EFC_LOYA_GEAR, {
       shirt: look.shirt.colour, pants: look.pants.colour, neck: look.neck.colour,
-      mask: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
+      mask: (look.neck.face ? look.neck.colour : look.bandana.colour) || '#000000', band: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
       packBody: look.backpack.body || '#000000', packTrim: look.backpack.trim || '#000000',
       packFlap: look.backpack.flap || '#000000', packStrap: look.backpack.strap || '#000000',
+      rig: look.backpack.rig || '#585d3f', rigDark: look.backpack.rigDark || '#3b3f2b', belt: '#3e3024',
     }),
     parts: { face: true, carrier: false, glasses: false, patch: false },
-    tone: [[1.04, 1.04, 1.02], [0.47, 0.47, 0.47]], model: efcLoyaMilModel, tagHead: efcLoyaTagHead, bulk: EFC_BULK_HEAVY,
+    tone: [[1.1, 1.1, 1.08], [0.47, 0.47, 0.47]], model: efcLoyaMilModel, tagHead: efcLoyaTagHead, bulk: EFC_LOYA_BULK,
   };
   return true;
 }
@@ -137,6 +150,19 @@ gearTextures = (skin, fp) => efcLoyaGearTexturesBase(efcLoyaIsMil(skin) ? 'loyam
 /* Shirt and trouser colours: the body's own fabric (camo atlas region) is tinted per garment. The base body builds the legs and the
    trouser seat first (up to its 'pantalon' mark), then the torso, collar and sleeves. */
 const EFC_LOYA_CAMO_UV = [0, 0.75, 0.25, 1]; // u0, u1, v0, v1 of ATLAS_R.camo
+/* Wear on a plain garment (rest-pose position): faded knees and shoulders, darker hems, seat and armpits, and a soft mottle so a
+   flat colour breaks up like used cloth. Multiplier around 1. */
+function efcLoyaWear(x, y, z, legs) {
+  const mottle = 0.05 * Math.sin(x * 31 + y * 17) * Math.sin(z * 23 - y * 11);
+  if (legs) {
+    const knee = Math.exp(-(((y - 0.5) / 0.07) ** 2)) * (z < 0 ? 0.14 : 0.04), hem = smoothstep(0.24, 0.1, y) * 0.16;
+    const seat = z > 0 ? Math.exp(-(((y - 0.9) / 0.08) ** 2)) * 0.08 : 0;
+    return 1 + knee - hem - seat + mottle;
+  }
+  const shoulder = smoothstep(1.33, 1.45, y) * smoothstep(0.08, 0.16, Math.abs(x)) * 0.1, hem = smoothstep(1.06, 0.98, y) * 0.1;
+  const pit = Math.exp(-(((y - 1.3) / 0.06) ** 2)) * smoothstep(0.13, 0.19, Math.abs(x)) * smoothstep(0.26, 0.2, Math.abs(x)) * 0.1;
+  return 1 + shoulder - hem - pit + mottle;
+}
 const efcLoyaSoldierBaseBase = soldierBase;
 // eslint-disable-next-line no-global-assign
 soldierBase = function (B, skin, hi, mark = () => {}) {
@@ -147,8 +173,8 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   for (let i = v0; i < B.count; i++) {
     const u = B.uv[i * 2], v = B.uv[i * 2 + 1];
     if (u < u0 || u > u1 || v < w0 || v > w1) continue;
-    const c = i < seat ? G.pants : G.shirt;
-    B.c[i * 3] *= c.r; B.c[i * 3 + 1] *= c.g; B.c[i * 3 + 2] *= c.b;
+    const c = i < seat ? G.pants : G.shirt, w = efcLoyaWear(B.p[i * 3], B.p[i * 3 + 1], B.p[i * 3 + 2], i < seat);
+    B.c[i * 3] *= c.r * w; B.c[i * 3 + 1] *= c.g * w; B.c[i * 3 + 2] *= c.b * w;
   }
 };
 

@@ -5,8 +5,8 @@
    Each GLB is loaded once via THREE.GLTFLoader (<meta name="efc-fppack">), baked into the soldier's rest-pose space on SB.HEA
    with smooth SB.HEA -> SB.NEC -> SB.CHE skinning down into the shirt collar, and mounted as a SkinnedMesh on militia soldiers. */
 const EFC_LOYA_HEAD_DEFS = {
-  'tripo-raw': { file: 'loya-rebel-head-raw', nearest: false, roughness: 0.85 },
-  'tripo-remodel': { file: 'loya-rebel-head', nearest: true, roughness: 0.88 },
+  'tripo-raw': { file: 'loya-rebel-head-raw', nearest: false, roughness: 0.85, scale: 1, flat: 0.35, smooth: true },
+  'tripo-remodel': { file: 'loya-rebel-head', nearest: false, roughness: 0.88, scale: 1, flat: 0.35, smooth: true },
 };
 const EFC_LOYA_HEAD = {
   variants: {
@@ -32,6 +32,19 @@ function efcLoyaHeadReadyFor(skin) {
   return !!(fid && EFC_LOYA_HEAD.variants[fid] && EFC_LOYA_HEAD.variants[fid].ready);
 }
 
+/* Smooth the Tripo head's faceted normals: vertices that share a position (split per face or per UV island) take their average
+   normal, so the face shades softly like the procedural body instead of showing every low-poly facet under the key light */
+function efcLoyaHeadSmooth(P, N, n) {
+  const acc = new Map(), key = (i) => `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`;
+  for (let i = 0; i < n; i++) {
+    const k = key(i), a = acc.get(k) || [0, 0, 0];
+    a[0] += N[i * 3]; a[1] += N[i * 3 + 1]; a[2] += N[i * 3 + 2]; acc.set(k, a);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = acc.get(key(i)), l = Math.hypot(a[0], a[1], a[2]) || 1;
+    N[i * 3] = a[0] / l; N[i * 3 + 1] = a[1] / l; N[i * 3 + 2] = a[2] / l;
+  }
+}
 function efcLoyaHeadBake(g, def) {
   const root = g.scene;
   root.updateMatrixWorld(true);
@@ -42,17 +55,21 @@ function efcLoyaHeadBake(g, def) {
   });
   if (!src) throw new Error(def.file + ': no Head mesh in GLB');
   const hm = soldierRest().mats[SB.HEA];
-  const world = new THREE.Matrix4().multiplyMatrices(hm, src.matrixWorld);
+  const world = new THREE.Matrix4().multiplyMatrices(hm, new THREE.Matrix4().makeScale(def.scale || 1, def.scale || 1, def.scale || 1)).multiply(src.matrixWorld);
   const nMat = new THREE.Matrix3().getNormalMatrix(world);
   const g0 = src.geometry, pos = g0.attributes.position, nrm = g0.attributes.normal, uv = g0.attributes.uv, idx = g0.index;
   const n = pos.count;
-  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2);
+  const P = new Float32Array(n * 3), PF = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2);
   const WI = new Uint16Array(n * 4), WW = new Float32Array(n * 4);
-  const v = new V3(), lv = new V3(), vn = new V3();
+  const v = new V3(), lv = new V3(), vn = new V3(), fv = new V3();
   for (let i = 0; i < n; i++) {
     lv.fromBufferAttribute(pos, i).applyMatrix4(src.matrixWorld);
     v.fromBufferAttribute(pos, i).applyMatrix4(world);
     P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+    // flattened crown for flat-topped hats (EFC_LOYA_FLAT_CROWN, head frame): the skull never pokes through the lid
+    fv.copy(lv); if (fv.y > EFC_LOYA_FLAT_CROWN.skull) fv.y = EFC_LOYA_FLAT_CROWN.skull;
+    fv.applyMatrix4(hm);
+    PF[i * 3] = fv.x; PF[i * 3 + 1] = fv.y; PF[i * 3 + 2] = fv.z;
     if (nrm) {
       vn.fromBufferAttribute(nrm, i).applyMatrix3(nMat).normalize();
       N[i * 3] = vn.x; N[i * 3 + 1] = vn.y; N[i * 3 + 2] = vn.z;
@@ -71,6 +88,8 @@ function efcLoyaHeadBake(g, def) {
       WW[i * 4] = 1 - t; WW[i * 4 + 1] = t;
     }
   }
+  if (nrm && def.smooth) efcLoyaHeadSmooth(P, N, n);
+  const restP = P.slice(); // head frame positions (93e hull)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
   if (nrm) geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
@@ -81,6 +100,11 @@ function efcLoyaHeadBake(g, def) {
   if (!nrm) geo.computeVertexNormals();
   geo.boundingSphere = new THREE.Sphere(new V3(0, 0.1, 0), 1.35);
   geo.userData.shared = true;
+  geo.userData.restP = restP;
+  const geoFlat = geo.clone();
+  geoFlat.setAttribute('position', new THREE.BufferAttribute(PF, 3));
+  geoFlat.boundingSphere = geo.boundingSphere.clone();
+  geoFlat.userData.shared = true;
 
   const srcMat = Array.isArray(src.material) ? src.material[0] : src.material;
   const tex = srcMat && srcMat.map ? srcMat.map : null;
@@ -97,7 +121,7 @@ function efcLoyaHeadBake(g, def) {
     tex.encoding = THREE.sRGBEncoding;
     tex.needsUpdate = true;
   }
-  return { geo, tex };
+  return { geo, geoFlat, tex };
 }
 
 function efcLoyaHeadMat(fid, rel, pv = false) {
@@ -110,8 +134,18 @@ function efcLoyaHeadMat(fid, rel, pv = false) {
     metalness: 0.0,
     envMapIntensity: pv ? 0.65 : 0.45,
   });
+  // pushed back a hair in depth: the mesh eyes, brows and face cover sit 2 to 4 mm off the skin, closer than a 16-bit depth
+  // buffer (the operator preview's render target) can separate at 1.5 m
+  m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 4;
   if (rel) m.color.setRGB(0.62, 0.62, 0.62);
   else m.color.setRGB(1.02, 1.02, 1.0);
+  // flatten the painted-in shading of the Tripo texture towards a mid skin tone, so the face takes the scene's light like the
+  // vertex-coloured body does instead of carrying its own baked shadows (def.flat: 0 = texture as is)
+  if (def.flat) m.userData.patch = m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 skMid = vec3(0.36, 0.22, 0.16); float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    diffuseColor.rgb = mix(diffuseColor.rgb, skMid * (0.85 + 0.3 * l / 0.35), ${def.flat.toFixed(2)} * smoothstep(0.12, 0.3, l)); }`); // (skin only: dark hair keeps its colour)
+  };
   return (V.mats[k] = pv ? m : csmMaterial(m));
 }
 
@@ -125,8 +159,9 @@ function efcLoyaHeadSync(S, skin, rel, pv = false) {
   }
   const skel = S.skel || (S.lod && ((S.lod.hi && S.lod.hi.skeleton) || (S.lod.lo && S.lod.lo.skeleton)));
   if (!skel) return;
+  const look = SKINS[skin].loya, geo = look && look.hat.flat && V.geoFlat ? V.geoFlat : V.geo;
   if (!S.loyaHead) {
-    const m = new THREE.SkinnedMesh(V.geo, efcLoyaHeadMat(fid, rel, pv));
+    const m = new THREE.SkinnedMesh(geo, efcLoyaHeadMat(fid, rel, pv));
     m.bind(skel, _RIG_ID);
     if (!pv) {
       m.customDepthMaterial = SKIN_DEPTH_MAT;
@@ -138,7 +173,7 @@ function efcLoyaHeadSync(S, skin, rel, pv = false) {
     S.bones[SB.PEL].add(m);
     S.loyaHead = m;
   } else {
-    if (S.loyaHead.geometry !== V.geo) S.loyaHead.geometry = V.geo;
+    if (S.loyaHead.geometry !== geo) S.loyaHead.geometry = geo;
     S.loyaHead.material = efcLoyaHeadMat(fid, rel, pv);
   }
   S.loyaHead.visible = true;
@@ -184,7 +219,7 @@ function efcLoyaHeadLoad() {
     new THREE.GLTFLoader().load(url, (g) => {
       try {
         const baked = efcLoyaHeadBake(g, def);
-        V.geo = baked.geo; V.tex = baked.tex; V.ready = true; V.state = 'ready';
+        V.geo = baked.geo; V.geoFlat = baked.geoFlat; V.tex = baked.tex; V.ready = true; V.state = 'ready';
         efcLoyaHeadOnReady(fid);
       } catch (e) {
         V.state = 'failed';
