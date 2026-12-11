@@ -66,7 +66,7 @@ function efcLoyaNeckPiece(B, skin, hi) {
     });
     return;
   }
-  dScarf(B, col, hi, 1.06, 'fab', 0.1);
+  dScarf(B, col, hi, 1.0, 'fab', 0); // rolled collar, no bib: the chest rig carries the chest (Vincent, 11 Dec)
   const cuff = [
     [1.522, 0.078, 0.074, 0.077, 0.002],
     [1.546, 0.073, 0.070, 0.073, -0.001],
