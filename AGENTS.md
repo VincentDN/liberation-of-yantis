@@ -17,7 +17,11 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
 - **Branches (Claudov setup, Vincent 8 Dec).** Lanes work on `claude/loya2-<lane>` from `beta` and push there; the core thread merges
   lanes into `beta` (`--no-ff`). `main` gets only tested builds from `beta` (what Vincent plays); never commit to `main` directly.
   Gemini agents also commit (`neon/<task>` branches into `beta`): read new non-Claude commits before each task and build on them.
-  No pull requests unless Vincent asks. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
+  No pull requests unless Vincent asks.
+- **Push to `beta`, never to `main` (every agent: Claude, Gemini, Codex, anyone; Vincent 11 Dec).** A push to `beta` redeploys
+  https://vincentdn.github.io/liberation-of-yantis/beta/ by itself within minutes (`pages-beta.yml` runs `pages.yml` on main).
+  Do not push to `main`, commit there, or dispatch Pages to "force" a beta deploy. Only the core thread moves `main`, with
+  `git push origin beta:main` after the checks pass, when Vincent says to promote. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
 - **File ownership** per [docs/loya/LANES.md](docs/loya/LANES.md). Do not edit a file another lane owns; ask its owner (through core).
 - **Global scope** (inherited): all `src/**/*.js` is concatenated into one script. New game code goes in `src/efc/NN-efc-<topic>.js`
   (LoYa-only files: `NN-efc-loya-<topic>.js`), every new top-level name prefixed `EFC`/`efc`. The engine stays French; do not

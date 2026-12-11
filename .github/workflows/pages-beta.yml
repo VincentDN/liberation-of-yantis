@@ -1,0 +1,19 @@
+name: Redeploy Pages on beta push
+# LoYa (Vincent 11 Dec): a push to beta must refresh /beta/ on its own. The github-pages environment only accepts runs on
+# main (beta-triggered deploys failed on that rule), so this asks pages.yml to run on main. That run builds main at the root
+# (unchanged) and the new beta at /beta/. pages.yml queues in its own "pages" group: a burst of beta pushes collapses into
+# one waiting deploy, and no two deploys ever overlap.
+on:
+  push:
+    branches: [beta]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask pages.yml to deploy (main at the root, beta at /beta/)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
