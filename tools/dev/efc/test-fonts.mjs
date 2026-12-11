@@ -89,9 +89,11 @@ try {
 } finally {
   await browser.close();
 }
+// LoYa is solo (AGENTS.md): Squad raid is hidden in the menu, but the lobby code stays; open its screen directly then
 const rig = await openPair({ map: 'claudov' });
 try {
-  await activate(rig.host, '#efcMmSquad');
+  if (await rig.host.locator('#efcMmSquad').isVisible()) await activate(rig.host, '#efcMmSquad');
+  else await rig.host.evaluate(() => uiGo('multi'));
   await rig.host.locator('#scr-multi').waitFor({ state: 'visible', timeout: 45_000 });
   await createLobby(rig.host, { map: 'claudov', mode: 'raid' });
   await screen(rig.host, 'lobby', '#scr-multi.lobby');
