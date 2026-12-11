@@ -20,6 +20,8 @@ const EFC_RADIO_UI = {
   tickRate: 0.11, // s per character of the collapsed ticker's scroll
   listen: 1.8, // voice gain while 1 is held
   out: null, // { node, base } of the call that plays now
+  queue: [], // [{ t, text, secs }] captions waiting for their line's voice (S52 exchanges)
+  gap: 2.4, // s between captions when no voice plays
 };
 
 function efcRadioUiInit() {
@@ -134,30 +136,37 @@ function efcRadioTake(bank, n) { const takes = SFX.bank.get(bank); return takes[
 /* The banks and pauses of one intercept: [bank, take index seed, pause after] */
 function efcRadioPlan(d) {
   const has = (b) => typeof sfxHas === 'function' && sfxHas(b), call = 'radio_call_' + String(d.call || '').split(' ')[0].toLowerCase(), k = d.post | 0;
+  const ex = d.exchange; // S52 (50b-efc-radio-chatter.js): the lines of one exchange, gaps shorter as the stage climbs (4 steps on itself)
+  if (ex && ex.lines.every((l) => has(l.bank))) {
+    const gap = [0.55, 0.4, 0.22, -0.12][Math.min(4, ex.stage || 1) - 1];
+    return { far: true, stage: ex.stage || 1, steps: ex.lines.map((l, i) => [l.bank, (Math.random() * 8) | 0, l.bank.startsWith('radio_call_') ? EFC_RADIO_GAIN.silence : gap, i]) };
+  }
   if (has(call) && has('radio_order') && has('radio_ack'))
-    return { far: true, steps: [[call, k, EFC_RADIO_GAIN.silence], ['radio_order', k * 3 + 1, 0.45], ['radio_ack', k * 5 + 2, 0.2]] };
-  return { far: false, steps: [['bark_x_lost', k, 0.35], ['bark_w_search', k + 1, 0.35]].filter((s) => has(s[0])) };
+    return { far: true, stage: 1, steps: [[call, k, EFC_RADIO_GAIN.silence], ['radio_order', k * 3 + 1, 0.45], ['radio_ack', k * 5 + 2, 0.2]] };
+  return { far: false, stage: 1, steps: [['bark_x_lost', k, 0.35], ['bark_w_search', k + 1, 0.35]].filter((s) => has(s[0])) };
 }
 function efcRadioSound(d) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise || !AU.hud) return 0;
-  const plan = efcRadioPlan(d), ctx = AU.ctx, t = ctx.currentTime + 0.05, out = ctx.createGain();
-  out.gain.value = plan.far ? EFC_RADIO_GAIN.far : EFC_RADIO_GAIN.fallback; out.connect(AU.hud);
+  const plan = efcRadioPlan(d), ctx = AU.ctx, t = ctx.currentTime + 0.05, out = ctx.createGain(), rough = (plan.stage || 1) - 1; // 0..3
+  out.gain.value = (plan.far ? EFC_RADIO_GAIN.far : EFC_RADIO_GAIN.fallback) * (1 + 0.1 * rough); out.connect(AU.hud);
   const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), drive = ctx.createWaveShaper();
   hp.type = 'highpass'; hp.frequency.value = plan.far ? 300 : 500; lp.type = 'lowpass'; lp.frequency.value = plan.far ? 3200 : 2400;
-  const curve = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; curve[i] = Math.tanh((plan.far ? 1 : 2.6) * x); } drive.curve = curve;
+  const curve = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; curve[i] = Math.tanh((plan.far ? 1 + 0.55 * rough : 2.6) * x); } drive.curve = curve;
   hp.connect(lp); lp.connect(drive); drive.connect(out);
   EFC_RADIO_UI.out = { node: out, base: out.gain.value };
   efcRadioSquelch(out, t, 0.35);
   let at = t + 0.22, end = at + 1.2;
   const voice = typeof Settings === 'undefined' || Settings.efcBarkVoice !== false;
-  for (const [bank, n, pause] of voice ? plan.steps : []) {
+  if (d.exchange) d.exchange.at = [];
+  for (const [bank, n, pause, line] of voice ? plan.steps : []) {
     const e = efcRadioTake(bank, n), v = sfxPlay(bank, hp, at, { e, gain: plan.far ? 1 : 1.1 });
     if (!v) continue;
+    if (d.exchange && line !== undefined) d.exchange.at[line] = at - t; // when each line starts, for its caption
     at += e.d + pause; end = at;
     if (!plan.far) efcRadioSquelch(out, at - 0.3, 0.25);
   }
   // static under the whole call, softer when the takes carry their own
-  const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(), bedGain = EFC_RADIO_GAIN.staticBed * (plan.far ? 0.6 : 1);
+  const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(), bedGain = EFC_RADIO_GAIN.staticBed * (plan.far ? 0.6 : 1) * (1 + 0.45 * rough);
   s.buffer = AU.noise; s.loop = true; sf.type = 'bandpass'; sf.frequency.value = 1500; sf.Q.value = 0.8;
   sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(bedGain, t + 0.1); sg.gain.setValueAtTime(bedGain, end); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
   s.connect(sf); sf.connect(sg); sg.connect(out); s.start(t); s.stop(end + 0.3);
@@ -165,13 +174,27 @@ function efcRadioSound(d) {
   return end - t + 0.4;
 }
 
+/* One exchange on the net (S52): its sound, then each line's caption as its voice starts (every EFC_RADIO_UI.gap s without voices) */
+function efcRadioPlayExchange(ex, d = {}) {
+  const R = EFC_RADIO_UI, secs = efcRadioSound({ ...d, exchange: ex });
+  if (R.log) R.log.push({ t: MATCH.time, call: d.call, secs, exchange: ex.id, stage: ex.stage });
+  if (typeof Settings !== 'undefined' && Settings.efcBarkCaptions === false) return secs;
+  ex.lines.forEach((l, i) => {
+    const at = ex.at && ex.at[i] !== undefined ? ex.at[i] : i * R.gap, next = ex.at && ex.at[i + 1] !== undefined ? ex.at[i + 1] : at + R.gap;
+    R.queue.push({ t: MATCH.time + at, text: l.text, secs: Math.max(1, (secs || next) - at) });
+  });
+  efcRadioQueue();
+  return secs;
+}
+function efcRadioQueue() {
+  const R = EFC_RADIO_UI;
+  while (R.queue.length && R.queue[0].t <= MATCH.time) { const q = R.queue.shift(); efcRadioShow(q.text, q.secs); }
+}
 efcOn('radio:lostContact', (d) => {
   if (!efcRaidMode() || !d) return;
-  const secs = efcRadioSound(d);
-  const R = EFC_RADIO_UI;
-  if (R.log) R.log.push({ t: MATCH.time, call: d.call, secs });
-  if (typeof Settings !== 'undefined' && Settings.efcBarkCaptions === false) return;
-  efcRadioShow(efcRadioLine(d.call), secs);
+  const ex = efcRadioEscalate(d);
+  if (ex.lines[0].bank.startsWith('radio_call_')) ex.lines[0].text = efcRadioLine(d.call);
+  efcRadioPlayExchange(ex, d);
 });
 efcOn('radio:intercept', (d) => {
   if (!efcRaidMode() || !d || !d.text) return;
@@ -179,11 +202,12 @@ efcOn('radio:intercept', (d) => {
   efcRadioShow(d.text, +d.secs || 0);
 });
 efcOn('tick', (dt) => {
+  efcRadioQueue();
   efcRadioIdle();
   efcRadioDecode(dt || 0);
   efcRadioListen();
 });
-function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen', 'idle'); efcRadioTicker(); } R.t = 0; R.out = null; }
+function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.queue = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen', 'idle'); efcRadioTicker(); } R.t = 0; R.out = null; }
 efcOn('raid:begin', efcRadioUiHide);
 efcOn('raid:over', efcRadioUiHide);
 efcOn('match:left', efcRadioUiHide);

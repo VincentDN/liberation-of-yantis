@@ -198,3 +198,11 @@ Kinds: `hit` (sharp yelp), `plate` (winded, breath knocked out), `down` (cry whi
 - `plate_ok` once a life after a plate hit the soldier survives (55 %, 0.9 s later); `wounded` once a life when a flesh hit leaves under half health (60 %, 0.8 s later).
 - A death: the nearest post mate (Wardens) or the nearest Scavenger within 30 m looks at the body, says `buddy_down` with the fallen soldier's callsign (each soldier gets one at raid start), and only then (1.2 s later) responds to the shooter. One line per death.
 - Takes: ElevenLabs flow PwXX5GpsRlXB4Is34v12, eleven_v4, 336 voice takes, and 8 plate sounds (eleven_text_to_sound_v3). Cut by `python3 tools/sfx/c36_pain.py <download folder>`: pain voices at -18 LUFS, capped at 1.2 s (hit), 1.8 s (plate), 1.5 s (death), 2.6 s (down) with a short fade; plate sounds peak at -3 dBFS; lines through the C16 radio chain at -16 LUFS. Pack `pain` 3.1 MB. On the #c21 page (efcC21PainHtml). Raw takes on the owner's PC (Downloads-Temp/claudov-c36); generation IDs per row in the project files (c36-pain/gens.txt).
+
+## S52 escalating radio chatter (11 Dec 2026)
+
+Vincent, 11 Dec 2026: "do them all now. We are doing audio only for the time being" (proposal: https://claude.ai/artifact/CJgcBbpVmbmcqgHVMRLjdN). Gameplay (shield teams, special forces, mortars, drones) is roadmap S53 Escalation.
+
+- 18 exchanges between Warden command (callsign Actual) and the posts: four per stage (1 routine, 2 concern, 3 alarm, 4 panic) and two holding exchanges after a long quiet spell. 46 lines, two takes each: banks `radio_<exchange>_<line>`, takes -1 and -2. English captions in src/efc/50b-efc-radio-chatter.js; Yantian prompts in docs/audio/c52/plan.json.
+- Voices: Rich (Actual, as the 6 Dec callsign calls), Akh (posts), Q. Patrick (spotter), Joe - Deep Villain (shield lead). Delivery tags climb from [bored radio operator] to [screaming over gunfire].
+- Processing: `python3 tools/sfx/c52_radio_chatter.py <download folder>` (urls.tsv + raw/r<row>_t<take>.mp3), through tools/sfx/radio_far.py at -28 LUFS like the lost-contact calls; the game adds drive, static and gain per stage and shortens the gaps (stage 4 lines step on each other). Flow nvhUBGkzJGHQwF44hD4b, eleven_v4, about 2,400 credits. Raw takes on the owner's PC (Downloads-Temp/loya-c52-radio).
