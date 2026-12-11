@@ -103,6 +103,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S11 | Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
 | S13 | Check: does reloading change the gun angle (after the 10 Dec FPS pose change)? | workbench | S |
+| S39 | **Done 11 Dec** (`48-efc-bench-route.js`; `test-bench-route.mjs`). `#bench` performance bench (Sheepdog 8 Dec: "closes on a tab reload, I don't see the test info logged anywhere", missed in that day's import). The reload between quality passes hit the engine's "Leave site?" guard mid-match, which stalled or seemed to kill the run. Now: bench reloads pass the guard, each pass logs `[bench]` lines in the console, a finished run is kept in localStorage (`loya-bench-history`, last 10) and shown again as "Last run" on the next `#bench` visit, a typed `#bench` URL starts it. Claudov has the same bug (not touched) | core | S |
 
 ### Raid HUD and feel
 
