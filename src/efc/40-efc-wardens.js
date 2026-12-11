@@ -302,7 +302,7 @@ efcProvide('damage:oneShot', efcOneShotCap);
 efcOn('died', (v, a) => {
   if (!efcRaidMode() || !v || v.isPlayer || v.isRemote || v.squad !== 'w') return;
   v.efcPatrol = null; v.efcWaitAt = 0;
-  if (a && a !== v) {
+  if (a && a !== v && !efcCall('takedown:silent', v)) { // a silent takedown (10-efc-raid-takedown.js) is not called in
     const survivor = efcWardenPost(v)?.members.find((member) => member !== v && member.alive && !member.off);
     const respond = () => efcWardenAlert(v, a, MATCH.time, true);
     const call = survivor ? efcCall('pain:downCall', v, survivor) : null; // C36: name the fallen by callsign (45g-efc-pain.js)
