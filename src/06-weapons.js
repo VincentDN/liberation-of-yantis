@@ -457,7 +457,8 @@ function updateViewmodel(dt, S) {
   VM.breath += dt;
 
   const a = smoothstep(0, 1, VM.ads), sp = VM.sprint * (1 - a);
-  const bobS = VM.bobAmt * (1 - a * (1 - SB.adsKeep)), lookA = 1 - a * (1 - SL.adsKeep);
+  const stK = efcSteadyVmK(); // hold Shift while aiming calms the look lag and walk bob (src/efc/76d-efc-steady-aim.js)
+  const bobS = VM.bobAmt * (1 - a * (1 - SB.adsKeep)) * stK, lookA = (1 - a * (1 - SL.adsKeep)) * stK;
   // saut et réception en visée : la mire reste devant l'œil (retour du propriétaire : « l'arme bouge mal quand on garde le zoom et qu'on saute ») ;
   // il ne reste que 15 % de la montée en l'air, 10 % de la bascule et 30 % du ressort de réception
   const airK = 1 - a * 0.85, landK = 1 - a * 0.7;
