@@ -25,8 +25,8 @@ import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
-import {launch, openLoadout} from 'pp/loya/bridge.js';
-import {perkSection} from 'pp/loya/perks.js';
+import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
+import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
@@ -85,7 +85,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  if (lines.length) toast(lines.join(' '), 7000);
+  // LoYa: the raid's experience and a level up for the lead rebel, first (island/loya/bridge.js)
+  const raidLine = reportLine(takeReport());
+  if (raidLine || lines.length) toast([raidLine, ...lines].filter(Boolean).join(' '), raidLine ? 10000 : 7000);
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     for (const l of townLabels) {
@@ -563,6 +565,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const rows = [
       ['Fit fighters', `${f.filter(x => !x.wounded).length} / ${f.length}`],
       ['Wounded', f.filter(x => x.wounded).length],
+      // LoYa: the lead rebel's level and the band's unspent perk points (spent in Rebel band, P)
+      ['Lead level', levelOf(f[0])],
+      ['Perk points', f.reduce((n, x) => n + Math.max(0, perkPoints(x)), 0)],
       ['Carried rounds', f.reduce((n, x) => n + kitRounds(x.kit), 0)],
       ['Reserve items', Object.values(campaign.stash).reduce((a, n) => a + n, 0)],
       ['Response', response(campaign).label],

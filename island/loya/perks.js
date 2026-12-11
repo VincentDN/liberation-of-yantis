@@ -32,6 +32,13 @@ export function choosePerk(f, perk) {
 /** The perks as the raid reads them in `loya-op`: `{slowmo: 0-3, steady: 0|1, mule: 0|1, tough: 0|1}`. */
 export const perkMap = f => Object.fromEntries(Object.keys(PERKS).map(p => [p, perkRank(f, p)]));
 
+/** Raid experience toward the next level, as the band panel shows it: "160 / 250 XP" (or "2700 XP, top level"). */
+export const xpLine = f => {
+  const l = levelOf(f),
+    xp = f?.career || 0;
+  return l < MAX_LEVEL ? `${xp} / ${LEVEL_XP[l + 1]} XP` : `${xp} XP, top level`;
+};
+
 /** The perks section of Partisan's band panel: per fighter, level, points and a button per perk. */
 export function perkSection({el, campaign, names, save, refresh, toast, loadout}) {
   const rows = Object.entries(campaign.band.fighters).map(([id, f]) => {
@@ -40,7 +47,7 @@ export function perkSection({el, campaign, names, save, refresh, toast, loadout}
     return el(
       'div',
       {class: 'loya-perks-row'},
-      el('p', {class: 'loya-perks-who'}, `${name} · level ${levelOf(f)} · ${pts} point${pts === 1 ? '' : 's'}`),
+      el('p', {class: 'loya-perks-who'}, `${name} · level ${levelOf(f)} · ${xpLine(f)} · ${pts} point${pts === 1 ? '' : 's'}`),
       loadout && el('button', {class: 'loya-loadout', title: `Change ${name}'s kit and looks in the hideout`, onclick: () => loadout(id) || toast('The hideout could not open.')}, 'Loadout and looks'),
       el(
         'div',

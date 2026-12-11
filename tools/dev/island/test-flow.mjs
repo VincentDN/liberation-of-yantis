@@ -37,6 +37,8 @@ await pg.evaluate(([id, outcome]) => localStorage.setItem('loya-result', JSON.st
 await pg.goto(`${U}/island.html#result`); await pg.waitForTimeout(8000);
 await pg.screenshot({path: '/tmp/e2e-back.png'});
 console.log(await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('loya-campaign-v1')); return JSON.stringify({deployment: c.deployment, settled: c.settled, log: c.log.slice(-2), lead: Object.entries(c.band.fighters).slice(0, 3).map(([id, f]) => [id, f.xp, f.career, f.wounded])}); }));
-console.log(await pg.locator('.toast').innerText().catch(() => ''));
+console.log(await pg.locator(".toast").allInnerTexts().catch(() => []));
+console.log(await pg.locator(".party-card dl").innerText().catch(() => ""));
+await pg.screenshot({path: "/tmp/e2e-back2.png"});
 console.log(errs.slice(0, 8).join('\n'));
 await b.close(); srv.close();

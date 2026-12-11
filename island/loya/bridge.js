@@ -6,7 +6,7 @@ import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {provinceAt} from 'pp/map/island.js';
 import {NAMES} from 'pp/convoy/camp.js';
-import {levelOf, perkMap} from './perks.js';
+import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
   RESULT_KEY = 'loya-result',
@@ -115,7 +115,27 @@ export function takeResult(c) {
   } catch {}
   const d = c.deployment;
   if (!d || r.opId !== d.id) return null;
-  for (const f of d.fighters) c.band.fighters[f] && (c.band.fighters[f].career = (c.band.fighters[f].career || 0) + (f === d.fighters[0] ? r.xp | 0 : 0));
+  const lead = d.fighters[0],
+    f = c.band.fighters[lead],
+    before = levelOf(f);
+  if (f) f.career = (f.career || 0) + Math.max(0, r.xp | 0);
   writeResult(c, d.id, toPartisan(d, r));
+  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f)};
   return r;
+}
+
+/** What the last raid did for the lead rebel, said once on the map (map/campaign-ui.js): experience, a new level, perk points. */
+let report = null;
+export function takeReport() {
+  const r = report;
+  report = null;
+  return r;
+}
+/** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
+export function reportLine(r) {
+  if (!r) return '';
+  const up = r.after > r.before,
+    next = r.after < MAX_LEVEL ? ` ${LEVEL_XP[r.after + 1] - r.career} XP to level ${r.after + 1}.` : '';
+  const pts = r.points > 0 ? ` ${r.points} perk point${r.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
+  return `${r.name} earned ${r.xp} XP${up ? ` and reached level ${r.after}!` : ` (level ${r.after}).`}${pts}${next}`;
 }
