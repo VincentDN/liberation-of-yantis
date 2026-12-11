@@ -378,6 +378,7 @@ function efcRangeHud() {
     + '.efc-arena-skip{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:46;display:none;pointer-events:none;'
     + 'font:400 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.72);text-shadow:0 1px 3px #000}'
     + '.efc-arena-skip.on{display:block}'
+    + 'body.efc-arena-dead #efcDowned{display:none!important}' // the downed screen gives way to the death moment (66-efc-range-down.js)
     + '@media (prefers-reduced-motion: reduce){.efc-arena-down{transition:none}}';
   document.head.append(css);
   EFC_RANGE.prompt = Object.assign(document.createElement('div'), { className: 'efc-range-p', role: 'status' });

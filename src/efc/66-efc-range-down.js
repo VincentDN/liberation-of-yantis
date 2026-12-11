@@ -8,7 +8,7 @@
    - Any other death: a dim veil ("Down / Back at the doors in a moment") for EFC_RDOWN.hold seconds.
    - A left click respawns at once, while downed or dead, except through the very first execution the player ever sees (kept in
      localStorage): that one plays to the end. */
-const EFC_RDOWN = { hold: 2.5, key: 'loya-range-exec-seen', hint: null };
+const EFC_RDOWN = { hold: 2.5, wait: 8, key: 'loya-range-exec-seen', hint: null };
 function efcRoomsExecSeen() { try { return localStorage.getItem(EFC_RDOWN.key) === '1'; } catch (e) { return true; } }
 function efcRoomsExecMark() { try { localStorage.setItem(EFC_RDOWN.key, '1'); } catch (e) { /* storage unavailable */ } }
 /* An execution under way against the player (its taunt was barked: 45e started the horror build-up) */
@@ -24,7 +24,10 @@ function efcRoomsLethal(dmg, victim) {
   efcRoomsDie();
   return 0;
 }
-/* The death moment: the execution's shot effects (as 45e plays them on 'died'), else the veil */
+/* The death moment: the execution's shot effects (as 45e plays them on 'died'), else the veil. The player stays on the ground
+   (owner, 11 Dec 2026: he stood back up and the Wardens took aim again): he keeps a downed mark until the respawn, so the camera stays
+   low, the body stays lying, and the Wardens' eyes skip him (07-bots.js botSense ignores a downed human in a raid). The downed screen is
+   hidden under the moment, the bleed-out clock is stopped, and no Warden comes for a second execution before the respawn. */
 function efcRoomsDie() {
   const D = EFC_ROOMS.down || (EFC_ROOMS.down = { t: 0, lock: false });
   const me = PL.ent, exec = typeof EFC_EXH !== 'undefined' && EFC_EXH.on;
@@ -34,7 +37,13 @@ function efcRoomsDie() {
     X.shot = true; efcExhStopBuild(true); efcExhBang(); efcExhFlash(); efcExhMessage(); X.on = false;
     D.hold = X.hold; efcRoomsExecMark();
   } else { D.hold = EFC_RDOWN.hold; efcRoomsVeil(true); }
-  const was = !!me.efcDowned; me.efcDowned = null; if (was) efcEmit('downed', me, false); // the job and the downed screen end
+  D.fake = !me.efcDowned; // a headshot on a standing player: lying from here on all the same (no 'downed' event, it never was)
+  me.efcDowned = { since: MATCH.time, by: me.efcDowned ? me.efcDowned.by : '' }; // since: the bleed-out (30 s) cannot run out under the moment
+  document.body.classList.add('efc-arena-dead');
+  if (typeof EFC_EXEC !== 'undefined') { // the executioner puts his pistol away; nobody else starts one before the respawn
+    const job = EFC_EXEC.jobs.get(me); if (job) efcExecEnd(job, 'done');
+    EFC_EXEC.retry.set(me, MATCH.time + D.hold + 2);
+  }
   PL.reload = null; PL.adsWant = false; PL.queued = false; PL.held = false; PL.runShot = false;
   if (PL.nadeState && typeof dropCookedNade === 'function') { dropCookedNade(); PL.nadeState = null; }
   VM.lowerTarget = 1;
@@ -62,11 +71,14 @@ function efcRoomsSkippable() { const D = EFC_ROOMS.down; return !!D && !D.lock; 
 function efcRoomsDownTick(dt) {
   const me = PL.ent;
   let D = EFC_ROOMS.down;
-  if (!D && me.efcDowned && me.alive) D = EFC_ROOMS.down = { t: 0, lock: false, dead: false };
+  // before the first execution ever, a click cannot skip from the moment he goes down (a reflex click while a Warden is still on his
+  // way stood him back up); if no Warden comes within EFC_RDOWN.wait seconds, the click works again
+  if (!D && me.efcDowned && me.alive) D = EFC_ROOMS.down = { t: 0, lock: !efcRoomsExecSeen(), dead: false, at: MATCH.time };
   if (!D) return;
   if (!D.dead) {
     if (!me.efcDowned) { efcRoomsDownEnd(); return; } // revived (no one can, solo, but keep it right)
     if (efcRoomsExecOn() && !D.execSeen) { D.execSeen = true; D.lock = !efcRoomsExecSeen(); } // the first execution ever: no skip
+    else if (D.lock && !D.execSeen && MATCH.time - D.at > EFC_RDOWN.wait) D.lock = false;
     // the bleed-out would kill for real (23a ticks before this file): it becomes the death moment just before
     if (MATCH.time - me.efcDowned.since >= EFC.cfg.downedBleed - 0.2) efcRoomsDie();
   }
@@ -77,8 +89,8 @@ function efcRoomsDownTick(dt) {
   if (D.t >= D.hold) efcRoomsRespawn();
 }
 function efcRoomsRespawn() {
-  const [x, z, yaw] = EFC_ROOMS.respawn, e = PL.ent;
-  const was = !!e.efcDowned;
+  const [x, z, yaw] = EFC_ROOMS.respawn, e = PL.ent, D = EFC_ROOMS.down;
+  const was = !!e.efcDowned && !(D && D.fake);
   efcRoomsDownEnd();
   e.pos.set(x, 0, z); e.vel.set(0, 0, 0); e.health = e.maxHealth || 100; e.efcDowned = null; e.alive = true;
   if (was) efcEmit('downed', e, false);
@@ -86,15 +98,30 @@ function efcRoomsRespawn() {
   PL.yaw = yaw; PL.pitch = 0; PL.crouchToggle = false;
   VM.lowerTarget = 0;
   const w = typeof curW === 'function' && curW(); if (w) { w.mag = w.def.mag; w.reserve = w.def.reserve; }
+  efcRoomsCalm();
+}
+/* After a respawn the arena forgets the player: no executioner left, and every Warden drops him as a target and goes back to its
+   own routine (the attention gauge, the last known spot, the chase and the hunt all cleared), so a fresh walk in is a fresh fight. */
+function efcRoomsCalm() {
+  const me = PL.ent;
+  if (typeof EFC_EXEC !== 'undefined') { const job = EFC_EXEC.jobs.get(me); if (job) efcExecEnd(job, 'off'); EFC_EXEC.retry.delete(me); }
+  for (const b of EFC_ROOMS.wardens || []) {
+    if (!b || !b.alive || b.isRemote) continue;
+    if (b.aw) b.aw.delete(me);
+    if (b.target === me || b.chaseE === me) { b.target = null; b.visible = false; b.chaseE = null; b.aimT = null; }
+    b.lastSeenT = -99; b.contactT = -99; b.heardT = MATCH.time; b.searchP = null; b.lostWeak = false;
+    if (b.lastKnown && b.efcSpot) b.lastKnown.copy(b.efcSpot);
+    b.tactic = 'roam'; b.decideT = 0; b.path = null; b.goal = null;
+  }
 }
 /* The moment is over: the horror's sound and screen back to normal, the veil and the hint gone */
 function efcRoomsDownEnd() {
-  EFC_ROOMS.down = null;
+  EFC_ROOMS.down = null; document.body.classList.remove('efc-arena-dead');
   if (typeof efcExhReset === 'function' && typeof EFC_EXH !== 'undefined' && (EFC_EXH.on || EFC_EXH.shot)) efcExhReset();
   efcRoomsVeil(false); efcRoomsHint(false);
 }
 function efcRoomsDownClear() {
-  EFC_ROOMS.down = null;
+  EFC_ROOMS.down = null; document.body.classList.remove('efc-arena-dead');
   const v = document.getElementById('efcArenaDown'); if (v) v.remove();
   if (EFC_RDOWN.hint) { EFC_RDOWN.hint.remove(); EFC_RDOWN.hint = null; }
 }
