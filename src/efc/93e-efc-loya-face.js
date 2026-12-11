@@ -71,6 +71,7 @@ function efcLoyaFacePiece(B, nu, nv, f, off, col) {
   }, { out: true });
 }
 function efcLoyaEyes(B, skin, hi) {
+  if (typeof EFC_LOYA_EYE_MESH !== 'undefined' && EFC_LOYA_EYE_MESH.length) return efcLoyaEyesMesh(B);
   const E = EFC_LOYA_EYE, C = {};
   for (const k in EFC_LOYA_EYE_COL) C[k] = new THREE.Color(EFC_LOYA_EYE_COL[k]).convertSRGBToLinear();
   const n = hi ? 10 : 5;
@@ -99,6 +100,21 @@ function efcLoyaEyes(B, skin, hi) {
       const mid = lerp(0.0075, 0.0165, Math.sin(t * Math.PI * 0.62)), th = lerp(0.0105, 0.0055, t);
       return [x, mid + th * (0.5 - v)];
     }, 0.0034, C.brow);
+  }
+}
+
+/* Hand-modelled eyes (93f): one side as modelled, mirrored across x for the other, flat colour per part, on the head bone. */
+function efcLoyaEyesMesh(B) {
+  const hm = soldierRest().mats[SB.HEA], v = new V3(), T = GEAR_TILE.skin;
+  for (const part of EFC_LOYA_EYE_MESH) {
+    const col = new THREE.Color(part.col).convertSRGBToLinear(), P = part.P, I = part.I;
+    for (const sx of [1, -1]) {
+      B.begin();
+      const v0 = B.count;
+      for (let i = 0; i < P.length; i += 3) { v.set(sx * P[i], P[i + 1], P[i + 2]).applyMatrix4(hm); B.vert(v.x, v.y, v.z, T[0], T[1], col, SB.HEA); }
+      for (let i = 0; i < I.length; i += 3) { if (sx > 0) B.tri(v0 + I[i], v0 + I[i + 1], v0 + I[i + 2]); else B.tri(v0 + I[i], v0 + I[i + 2], v0 + I[i + 1]); }
+      B.end(false);
+    }
   }
 }
 
