@@ -1078,6 +1078,13 @@
    "licence": "ElevenLabs generated-output terms",
    "url": "https://elevenlabs.io/app/flows/PwXX5GpsRlXB4Is34v12",
    "preuve": "Generated 7 December 2026 (owner request, card BD-25), flow https://elevenlabs.io/app/flows/PwXX5GpsRlXB4Is34v12"
+  },
+  "elevenlabs-loya-headshot": {
+   "nom": "S42 headshot kill crunch",
+   "auteur": "ElevenLabs for Liberation of Yantis",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/T1eSKGNMnplc8CVSsP1U",
+   "preuve": "Vincent asked for a satisfying headshot crunch made with ElevenLabs on 11 December 2026 (roadmap S42). Sound Effects v3, prompt: Video game headshot kill confirm: short punchy bone crunch with a sharp metallic tick, dry close-mic, heavy low thump, under half a second"
   }
  },
  "sons": [
@@ -19812,6 +19819,13 @@
    "source": "elevenlabs-c36",
    "fichier": "URRSL32nMtzQAB4so1Wj",
    "detail": "sfx_plate_break"
+  },
+  {
+   "id": "loya_hs-1",
+   "pack": "realism_body",
+   "source": "elevenlabs-loya-headshot",
+   "fichier": "elevenlabs-headshot-FQj6CZy5ZKK5jxJN1ixa.mp3",
+   "detail": "leading silence trimmed, 20 ms fade out, levelled"
   }
  ]
 }
