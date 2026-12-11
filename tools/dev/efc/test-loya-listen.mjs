@@ -17,30 +17,34 @@ try {
     const letters = (y) => y.spans.filter((s, i) => /\p{L}/u.test(y.text[i]));
     const english = (y) => letters(y).filter((s) => s.className === '').length;
     R.log = []; EFC_LISTEN.log = [];
+    step(2);
+    const vis = (q) => getComputedStyle($('efcRadio').querySelector(q)).display !== 'none';
+    const idle = { cls: $('efcRadio').className, lbl: vis('.efcr-lbl') && $('efcRadio').querySelector('.efcr-lbl').textContent, tick: vis('.efcr-tick'), key: $('efcRadio').querySelector('.efcr-k').textContent };
     efcEmit('radio:lostContact', { post: 2, call: 'Echo', at: MATCH.time });
     step(3);
     const el = $('efcRadio'), cs = getComputedStyle(el), box = el.getBoundingClientRect();
-    const before = { shown: el.classList.contains('show'), key: el.querySelector('.k').textContent, keyShown: getComputedStyle(el.querySelector('.k')).display !== 'none',
-      yantis: letters(R.y).every((s) => s.className === 'efc-y'), yfont: getComputedStyle(letters(R.y)[0]).fontFamily, text: el.querySelector('.ln:last-child').textContent,
+    const before = { shown: el.classList.contains('show'), key: el.querySelector('.efcr-k').textContent, keyShown: getComputedStyle(el.querySelector('.efcr-k')).display !== 'none',
+      yantis: letters(R.y).every((s) => s.className === 'efc-y'), yfont: getComputedStyle(letters(R.y)[0]).fontFamily, text: el.querySelector('.efcr-ln:last-child').textContent,
       left: box.left, bottom: innerHeight - box.bottom, border: cs.borderTopWidth, bg: cs.backgroundImage, font: cs.fontFamily,
-      full: getComputedStyle(el.querySelector('.full')).display, tick: getComputedStyle(el.querySelector('.tick')).display,
-      run: el.querySelector('.run').textContent.startsWith('We lost contact'), runFont: getComputedStyle(el.querySelector('.run')).fontFamily,
-      tickW: el.querySelector('.tick').getBoundingClientRect().width };
+      full: getComputedStyle(el.querySelector('.efcr-full')).display, tick: getComputedStyle(el.querySelector('.efcr-tick')).display,
+      run: el.querySelector('.efcr-run').textContent.startsWith('We lost contact'), runFont: getComputedStyle(el.querySelector('.efcr-run')).fontFamily,
+      tickW: el.querySelector('.efcr-tick').getBoundingClientRect().width, lbl: vis('.efcr-lbl') };
     KEYS.KeyY = true; step(15); // half the radio decode time
     const half = { english: english(R.y), of: letters(R.y).length, on: efcListenOn(), dim: $('efcListen').classList.contains('on'),
-      full: getComputedStyle(el.querySelector('.full')).display, tick: getComputedStyle(el.querySelector('.tick')).display };
+      full: getComputedStyle(el.querySelector('.efcr-full')).display, tick: getComputedStyle(el.querySelector('.efcr-tick')).display, lbl: vis('.efcr-lbl'),
+      veil: !!EFC_LISTEN.veilMesh && EFC_LISTEN.veilMesh.visible && EFC_LISTEN.veilMesh.material.uniforms.k.value > 0.9 && EFC_LISTEN.veilMesh.renderOrder < 990 };
     KEYS.KeyY = false; step(30); // released: the line stays where it got to
     const held = english(R.y);
     KEYS.KeyY = true; step(45); KEYS.KeyY = false; step(1);
-    const after = { done: R.y.done, all: english(R.y) === letters(R.y).length, text: el.querySelector('.ln:last-child').textContent,
-      keyShown: getComputedStyle(el.querySelector('.k')).display !== 'none', log: R.log.map((x) => x.k || 'call') };
+    const after = { done: R.y.done, all: english(R.y) === letters(R.y).length, text: el.querySelector('.efcr-ln:last-child').textContent,
+      keyShown: getComputedStyle(el.querySelector('.efcr-k')).display !== 'none', log: R.log.map((x) => x.k || 'call') };
     // bark captions: Yantis, small, no box; decoded while listening
     const w = entities.find((e) => !e.isPlayer && e.alive && e.squad === 'w');
     efcEmit('bark', { id: w.id, pos: w.pos.toArray(), line: 'Contact!' }); step(1);
     const row = EFC_BARK_CAPTIONS.rows.at(-1), bcs = getComputedStyle(row.element);
-    const bark = { yantis: letters(row.y).every((s) => s.className === 'efc-y'), bg: bcs.backgroundImage, shadow: bcs.boxShadow, size: parseFloat(bcs.fontSize), op: +bcs.opacity };
+    const bark = { yantis: letters(row.y).every((s) => s.className === 'efc-y'), bg: bcs.backgroundImage, size: parseFloat(bcs.fontSize) };
     KEYS.KeyY = true; step(20);
-    bark.decoded = row.y.done && row.element.classList.contains('done') && row.element.textContent === 'Contact!';
+    bark.decoded = row.y.done && row.element.textContent === 'Contact!';
     // silhouettes and sound while listening
     for (const e of entities) if (!e.isPlayer && e.alive && e.squad === 'w') { e.pos.copy(PL.ent.pos); e.pos.x += 6; break; }
     step(2);
@@ -55,15 +59,16 @@ try {
     KEYS.KeyY = true; step(2); const again = efcListenOn(); KEYS.KeyY = false; step(2);
     // the generic net line
     efcEmit('radio:intercept', { text: 'Column moving to the north road.' }); step(2);
-    const other = { text: el.querySelector('.ln:last-child').textContent, yantis: letters(R.y).every((s) => s.className === 'efc-y') };
+    const other = { text: el.querySelector('.efcr-ln:last-child').textContent, yantis: letters(R.y).every((s) => s.className === 'efc-y') };
     step(30 * 12);
-    return { before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
+    return { idle, before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
       bind: bindOf('radioDecode'), slowmo: EFC_SLOWMO.key, canon: keyCanon('KeyY'), log: EFC_LISTEN.log.map((x) => x.k).join(',') };
   });
-  assert.ok(r.before.shown && r.before.keyShown && r.before.key === 'Y', JSON.stringify(r.before));
+  assert.ok(/idle/.test(r.idle.cls) && r.idle.lbl === 'LISTEN' && !r.idle.tick && r.idle.key === 'Y', 'Y LISTEN always shown ' + JSON.stringify(r.idle));
+  assert.ok(r.before.shown && r.before.keyShown && r.before.key === 'Y' && !r.before.lbl, JSON.stringify(r.before));
   assert.ok(r.before.full === 'none' && r.before.tick === 'block' && r.before.run && /EFC Yantis/.test(r.before.runFont) && r.before.tickW < 960 * 0.15,
     'collapsed: a short Yantis ticker by the Y key cap ' + JSON.stringify(r.before));
-  assert.ok(r.half.full === 'flex' && r.half.tick === 'none', 'listening: the full lines, no ticker ' + JSON.stringify(r.half));
+  assert.ok(r.half.full === 'flex' && r.half.tick === 'none' && r.half.lbl && r.half.veil, 'listening: the full lines, LISTEN, the veil ' + JSON.stringify(r.half));
   assert.ok(r.before.yantis && /EFC Yantis/.test(r.before.yfont), 'every letter shows in Yantis before Y is held');
   assert.equal(r.before.text, 'We lost contact with squad Echo! Investigate.');
   assert.ok(r.before.left < 960 * 0.2 && r.before.bottom < 540 * 0.25, 'bottom left ' + JSON.stringify(r.before));
@@ -72,10 +77,9 @@ try {
   assert.ok(r.half.on && r.half.dim && r.half.english > 0 && r.half.english < r.half.of, 'half a hold decodes part of the line ' + JSON.stringify(r.half));
   assert.equal(r.held, r.half.english, 'releasing Y keeps the decoded letters');
   assert.ok(r.after.done && r.after.all && r.after.keyShown && r.after.log.includes('decoded'), JSON.stringify(r.after));
-  assert.ok(r.bark.yantis && r.bark.bg === 'none' && r.bark.shadow === 'none' && r.bark.op < 0.7, 'bark captions: faint Yantis, no box ' + JSON.stringify(r.bark));
-  assert.ok(r.bark.size <= 5 * 540 / 540 * 1.01, 'bark captions are small ' + r.bark.size);
+  assert.ok(r.bark.yantis && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Yantis text ' + JSON.stringify(r.bark));
   assert.ok(r.bark.decoded, 'listening decodes a bark caption');
-  assert.ok(r.ghost.n >= 1 && r.ghost.depthTest === false && r.ghost.op > 0.1 && r.ghost.skinned && r.ghost.far === 0, 'silhouettes ' + JSON.stringify(r.ghost));
+  assert.ok(r.ghost.n >= 1 && r.ghost.depthTest === false && r.ghost.op > 0.4 && r.ghost.skinned && r.ghost.far === 0, 'silhouettes ' + JSON.stringify(r.ghost));
   assert.ok(r.ghost.gain > 1.5 && r.ghost.ads === false, 'louder world, no aiming while listening ' + JSON.stringify(r.ghost));
   assert.deepEqual(r.snap, { on: false, block: true, ghosts: 0, ads: true, pose: null }, 'aiming snaps back to the weapon');
   assert.ok(r.ghost.pose && r.ghost.poseT >= EFC_POSE_IN, 'hand on the radio while listening ' + JSON.stringify(r.ghost));

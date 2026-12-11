@@ -1,10 +1,12 @@
 /* Listening mode on hold Y (LoYa roadmap S20, Vincent 8, 9 and 11 Dec 2026: "Y should always be available as a Last of Us style listening
    mode where you can also see nearby enemy silhouettes"). In a live raid (the range included), holding Y (bind 'radioDecode', rebindable
    in Controls; T stays slow-mo):
-   - the world around gets louder (AU.bus, the footsteps, foley and voices bus, up by EFC_LISTEN.gain; the gun buses are left alone),
-   - every hostile within EFC_LISTEN.range m shows as a faint pale silhouette, through walls, fading out towards the edge of that range
-     (a second skinned mesh on the soldier's own skeleton, 06g-body.js makeSoldier, drawn without depth test),
-   - the screen edges dim a little,
+   - the world gets intense and close (Vincent, 11 Dec): AU.bus (footsteps, foley, voices) up by EFC_LISTEN.gain, footsteps up again by
+     EFC_LISTEN.steps (sfxStep wrapper), the reverb send dried to EFC_LISTEN.verb; a radio squelch and a strap rustle as the hand goes to
+     the radio, and slow audible breathing while held (the steady-aim breath recipe, 76e-efc-steady-sound.js, synthesised),
+   - the world darkens (TLOU II style): a screen-space veil drawn in the 3D pass, under
+   - every hostile within EFC_LISTEN.range m, highlighted as a pale silhouette through walls, fading out towards the edge of that range
+     (a second skinned mesh on the soldier's own skeleton, 06g-body.js makeSoldier, drawn without depth test after the veil),
    - Yantian text decodes into English: the radio intercept (50-efc-ui-radio.js) and the bark captions (50-efc-ui-barks.js) both show in
      the Yantis script until then (efcYantisMake / efcYantisAdvance below, the same left-to-right decode as the bodycam OSD).
    The player has a hand on the radio (Vincent, 11 Dec): in first person the rifle drops and cants, and the left hand leaves the handguard
@@ -16,9 +18,13 @@ BIND_DEFS.push(['radioDecode', 'KeyY', 'Listen in and decode enemy speech (hold)
 bindRebuild();
 const EFC_LISTEN = {
   range: 30, // m: hostiles shown as silhouettes
-  gain: 1.8, // world bus while listening (about +5 dB)
-  alpha: 0.14, // silhouette opacity at close range (faint, Vincent's 8 Dec card)
-  color: 0xd8d5cc, // OSD ink, a little dimmer
+  gain: 2.0, // world bus while listening (about +6 dB)
+  steps: 1.7, // footsteps on top of that
+  verb: 0.15, // reverb send while listening (the engine's is 0.5): drier, closer
+  veil: 0.68, // darkening of the world at the centre (more at the edges; blended in linear light, so it reads as about half)
+  alpha: 0.55, // silhouette opacity at close range: highlighted over the darkened world
+  color: 0xf4f1e8, // OSD ink
+  veilK: 0, veilMesh: null, breathT: 0, breathIn: true,
   on: false, block: false, ghosts: new Map(), el: null, gainSet: 1, log: null,
 };
 
@@ -67,11 +73,7 @@ function efcListenInit() {
   st.textContent = `
     .efc-y { font-family: "EFC Yantis", "EFC OSD", ui-monospace, monospace; }
     .efc-g { opacity: .7; }
-    #efcListen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
-      background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(8,10,9,.42) 100%); }
-    #efcListen.on { opacity: 1; }
-    body #hud.efc-raid.efc-hud-bodycam > #efcListen { visibility: visible; }
-    @media (prefers-reduced-motion: reduce) { #efcListen { transition: none; } }`;
+    #efcListen { position: absolute; inset: 0; pointer-events: none; }`; /* state marker; the darkening is the 3D veil (efcListenVeil) */
   document.head.append(st);
   const el = document.createElement('div'); el.id = 'efcListen'; el.setAttribute('aria-hidden', 'true');
   $('hud').prepend(el); EFC_LISTEN.el = el;
@@ -117,13 +119,56 @@ function efcListenGhosts(on) {
   }
 }
 
+/* ---------- Veil ---------- */
+/* Screen-space quad in the world pass, transparent and without depth test, drawn before the silhouettes (renderOrder): the world goes
+   dark and cold, a little more at the edges; the viewmodel and the HUD stay as they are */
+function efcListenVeil(k) {
+  const L = EFC_LISTEN;
+  if (!L.veilMesh) {
+    if (k <= 0 || typeof scene === 'undefined') return;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { k: { value: 0 }, a: { value: L.veil } }, transparent: true, depthTest: false, depthWrite: false, fog: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform float k; uniform float a; varying vec2 vUv;\n'
+        + 'void main() { float d = distance(vUv, vec2(0.5)); gl_FragColor = vec4(0.015, 0.02, 0.03, k * min(0.92, a + 0.32 * smoothstep(0.2, 0.75, d))); }',
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    m.frustumCulled = false; m.renderOrder = 980; m.userData.noAO = true; m.userData.noPrepass = true; m.userData.efcListen = true;
+    scene.add(m); L.veilMesh = m;
+  }
+  if (L.veilMesh.parent !== scene) scene.add(L.veilMesh); // a new map rebuilt the scene
+  L.veilMesh.material.uniforms.k.value = k;
+  L.veilMesh.visible = k > 0.003;
+}
+
 /* ---------- Sound ---------- */
 function efcListenSound(on) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.bus) return;
   const want = on ? EFC_LISTEN.gain : 1;
   if (EFC_LISTEN.gainSet === want && EFC_LISTEN.gainCtx === AU.ctx) return;
   EFC_LISTEN.gainSet = want; EFC_LISTEN.gainCtx = AU.ctx;
-  AU.bus.gain.setTargetAtTime(want, AU.ctx.currentTime, on ? 0.12 : 0.25);
+  const t = AU.ctx.currentTime;
+  AU.bus.gain.setTargetAtTime(want, t, on ? 0.12 : 0.25);
+  if (AU.verb) AU.verb.gain.setTargetAtTime(on ? EFC_LISTEN.verb : 0.5, t, on ? 0.15 : 0.3);
+}
+/* Footsteps while listening: louder again on top of the bus (the engine's sfxStep, wrapped once) */
+const efcListenStepBase = sfxStep;
+// eslint-disable-next-line no-global-assign
+sfxStep = function (pos, gain = 0.3, surface = 'concrete') { return efcListenStepBase(pos, EFC_LISTEN.on ? gain * EFC_LISTEN.steps : gain, surface); };
+/* Breath while held, the steady-aim recipe a little slower and louder (filtered noise, nz in 05-audio.js) */
+function efcListenBreath(inhale) {
+  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || typeof nz !== 'function') return;
+  const t = AU.ctx.currentTime, v = 0.075, o = uiOut(1);
+  if (inhale) { nz(o, t, 0.85, 'bandpass', 650, 1400, 1.1, v, 0.45); nz(o, t + 0.05, 0.7, 'highpass', 2300, 3000, 0.7, v * 0.3, 0.4); }
+  else { nz(o, t, 1.1, 'bandpass', 1200, 420, 0.9, v * 0.85, 0.06); nz(o, t, 0.8, 'lowpass', 850, 300, 0.7, v * 0.5, 0.05); }
+}
+/* The hand to the radio and back: a strap rustle, and a squelch as the set is keyed */
+function efcListenFoley(on) {
+  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || typeof nz !== 'function') return;
+  const t = AU.ctx.currentTime, o = uiOut(1);
+  nz(o, t, 0.22, 'bandpass', 2600, 1800, 0.8, 0.09, 0.02); // webbing and glove
+  nz(o, t + 0.12, 0.18, 'bandpass', 1700, 2400, 0.9, 0.06, 0.02);
+  if (on && typeof efcRadioSquelch === 'function') efcRadioSquelch(o, t + 0.28, 0.22);
 }
 
 /* ---------- First-person pose ---------- */
@@ -155,19 +200,25 @@ function efcListenPose(on) {
 function efcListenPoseDrop() { if (efcListenPoseData()) efcWeaponCheckResetPose(); }
 
 /* ---------- Frame ---------- */
-function efcListenSet(on) {
+function efcListenSet(on, dt = 0) {
   const L = EFC_LISTEN;
-  if (on !== L.on) { L.on = on; if (L.log) L.log.push({ t: MATCH.time, k: on ? 'on' : 'off' }); efcEmit('listen:change', on); }
+  if (on !== L.on) {
+    L.on = on; if (L.log) L.log.push({ t: MATCH.time, k: on ? 'on' : 'off' }); efcEmit('listen:change', on);
+    efcListenFoley(on); L.breathT = 0.9; L.breathIn = true;
+  }
+  if (on && (L.breathT -= dt) <= 0) { efcListenBreath(L.breathIn); L.breathT = L.breathIn ? 1.5 : 1.9; L.breathIn = !L.breathIn; }
+  L.veilK = efcYantisCalm() ? (on ? 1 : 0) : clamp(L.veilK + (on ? dt / 0.25 : -dt / 0.35), 0, 1);
+  efcListenVeil(L.veilK);
   if (L.el) L.el.classList.toggle('on', on);
   if (on) PL.adsWant = false; // a hand on the radio
   efcListenPose(on);
   efcListenGhosts(on);
   efcListenSound(on);
 }
-efcOn('tick', () => {
+efcOn('tick', (dt) => {
   if (typeof KEYS !== 'undefined' && !KEYS.KeyY) EFC_LISTEN.block = false;
-  if (!EFC_LISTEN.on && !EFC_LISTEN.ghosts.size && !efcListenWant()) return;
-  efcListenSet(efcListenWant());
+  if (!EFC_LISTEN.on && !EFC_LISTEN.ghosts.size && !EFC_LISTEN.veilK && !efcListenWant()) return;
+  efcListenSet(efcListenWant(), dt || 0);
 });
 /* Aim or fire: straight back to the weapon */
 if (typeof addEventListener === 'function') addEventListener('mousedown', (ev) => {
@@ -175,7 +226,7 @@ if (typeof addEventListener === 'function') addEventListener('mousedown', (ev) =
   EFC_LISTEN.block = true; efcListenSet(false); efcListenPoseDrop();
   if (ev.button === 2 && !adsToggleMode()) PL.adsWant = true;
 }, true);
-function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.on = false; EFC_LISTEN.block = false; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
+function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.veilK = 0; efcListenVeil(0); EFC_LISTEN.on = false; EFC_LISTEN.block = false; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
 efcOn('ui:init', efcListenInit);
 efcOn('raid:begin', () => { efcListenInit(); efcListenReset(); });
 efcOn('raid:over', efcListenReset);

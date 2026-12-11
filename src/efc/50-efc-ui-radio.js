@@ -3,11 +3,11 @@
    wiped by silent takedowns, 10-efc-raid-takedown.js, ends here too, since those kills raise no call of their own). A squelch and radio
    static open the call, Warden command calls the lost squad by callsign into silence, then orders the search and a Warden acknowledges,
    in our invented language (pack barks, keys radio_*; see efcRadioSound), as a quiet, distant, garbled transmission.
-   S20 (Vincent's mockup, 11 Dec): bottom left, on the line above the "R CHECK" key hint and drawn like the bodycam OSD
-   (64-efc-bodycam-hud.js: EFC OSD type, chromatic fringe, slight curve; no edge line, no label above it): a Y key cap and a short dark
-   box where the newest line scrolls round in the Yantis script. Holding Y, the listening mode (78b-efc-loya-listen.js; T stays
-   slow-mo), swaps the box for the full lines (up to three), which roll in above the key cap and decode letter by letter into English,
-   and lifts the call's voice. Decoded letters stay decoded; a line stays up while the player is still decoding it. Other systems can put a line on the same net with
+   S20 (Vincent's mockup and notes, 11 Dec): bottom left, on the line above the "R CHECK" key hint and drawn like the bodycam OSD
+   (64-efc-bodycam-hud.js: EFC OSD type, chromatic fringe, slight curve; no edge line, no label above it), "Y LISTEN" shows for the
+   whole raid. While enemy radio chatter is on the net, LISTEN turns into a short dark box where the newest line scrolls round in the
+   Yantis script. Holding Y, the listening mode (78b-efc-loya-listen.js; T stays slow-mo), shows the full lines (up to three), which
+   roll in above the key cap and decode letter by letter into English, and lifts the call's voice. Decoded letters stay decoded; a line stays up while the player is still decoding it. Other systems can put a line on the same net with
    efcEmit('radio:intercept', { text, secs }) (secs: how long the sound runs, 0 for text only).
    Heard by every player in the raid, wherever they are (it is the enemy net, picked up). Captions follow Settings.efcBarkCaptions;
    voices follow Settings.efcBarkVoice. Reduced motion: no scramble, Y decodes at once. */
@@ -31,33 +31,45 @@ function efcRadioUiInit() {
       text-shadow: calc(-.5 * var(--ca) * var(--bp)) 0 0 rgba(235,52,40,.8), calc(.5 * var(--ca) * var(--bp)) 0 0 rgba(70,140,255,.8),
         0 0 calc(1.3 * var(--bp)) rgba(0,0,0,.75), 0 0 calc(2.5 * var(--bp)) rgba(246,244,236,.16);
       transform: rotateX(-5deg) rotateY(6deg); transform-origin: 0 100%; }
-    #efcRadio.show { display: flex; }
+    #efcRadio.show, #efcRadio.idle { display: flex; }
     #hud:has(#efcOsdBL.show) > #efcRadio { bottom: calc(84 * var(--bp)); }
-    #efcRadio .full { display: none; flex-direction: column; gap: calc(2 * var(--bp)); }
-    #efcRadio.listen .full { display: flex; }
-    #efcRadio .ln { animation: efc-radio-roll .25s steps(4, end); }
-    #efcRadio .bar { display: flex; align-items: center; gap: calc(3 * var(--bp)); height: calc(14 * var(--bp)); }
-    #efcRadio .k { flex: none; display: inline-block; min-width: calc(7 * var(--bp)); height: calc(11 * var(--bp)); padding: 0 calc(2 * var(--bp)); line-height: calc(11 * var(--bp));
+    #efcRadio .efcr-full { display: none; flex-direction: column; gap: calc(2 * var(--bp)); }
+    #efcRadio.listen .efcr-full { display: flex; }
+    #efcRadio .efcr-ln { animation: efc-radio-roll .25s steps(4, end); }
+    #efcRadio .efcr-bar { display: flex; align-items: center; gap: calc(3 * var(--bp)); height: calc(14 * var(--bp)); }
+    #efcRadio .efcr-k { flex: none; display: inline-block; min-width: calc(7 * var(--bp)); height: calc(11 * var(--bp)); padding: 0 calc(2 * var(--bp)); line-height: calc(11 * var(--bp));
       text-align: center; color: #101010; background: #e6e6e0; text-shadow: none;
       box-shadow: calc(-.5 * var(--ca) * var(--bp)) 0 0 rgba(235,52,40,.6), calc(.5 * var(--ca) * var(--bp)) 0 0 rgba(70,140,255,.6); }
-    #efcRadio .tick { display: block; width: calc(64 * var(--bp)); height: calc(11 * var(--bp)); overflow: hidden; background: rgba(28,28,26,.55); }
-    #efcRadio.listen .tick { display: none; }
-    #efcRadio .run { display: inline-block; padding-left: calc(2 * var(--bp)); white-space: pre; line-height: calc(11 * var(--bp)); font-family: "EFC Yantis", "EFC OSD", monospace;
+    #efcRadio .efcr-lbl { display: none; }
+    #efcRadio.idle .efcr-lbl, #efcRadio.listen .efcr-lbl { display: inline; }
+    #efcRadio.show:not(.listen) .efcr-lbl { display: none; }
+    #efcRadio .efcr-tick { display: none; }
+    #efcRadio.show:not(.listen) .efcr-tick { display: block; width: calc(64 * var(--bp)); height: calc(11 * var(--bp)); overflow: hidden; background: rgba(28,28,26,.55); }
+    #efcRadio .efcr-run { display: inline-block; padding-left: calc(2 * var(--bp)); white-space: pre; line-height: calc(11 * var(--bp)); font-family: "EFC Yantis", "EFC OSD", monospace;
       animation: efc-radio-tick linear infinite; }
     @keyframes efc-radio-tick { to { transform: translateX(-50%); } }
     @keyframes efc-radio-roll { from { transform: translateY(70%); opacity: .4; } to { transform: none; opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { #efcRadio .run, #efcRadio .ln { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { #efcRadio .efcr-run, #efcRadio .efcr-ln { animation: none; } }
     body #hud.efc-raid.efc-hud-bodycam > #efcRadio { visibility: visible; }`;
   document.head.append(style);
   const R = EFC_RADIO_UI;
   R.root = document.createElement('div');
   R.root.id = 'efcRadio'; R.root.setAttribute('role', 'status'); R.root.setAttribute('aria-live', 'polite');
-  R.root.innerHTML = '<div class="full"></div><div class="bar"><span class="k"></span><span class="tick"><span class="run"></span></span></div>';
-  R.full = R.root.firstChild; R.run = R.root.querySelector('.run');
+  R.root.innerHTML = '<div class="efcr-full"></div><div class="efcr-bar"><span class="efcr-k"></span><span class="efcr-lbl">LISTEN</span><span class="efcr-tick"><span class="efcr-run"></span></span></div>';
+  R.full = R.root.firstChild; R.run = R.root.querySelector('.efcr-run');
   $('hud').append(R.root);
 }
 function efcRadioLine(call) { return `We lost contact with squad ${call}! Investigate.`; }
 function efcRadioHeld() { return typeof efcListenOn === 'function' && efcListenOn(); }
+/* "Y LISTEN" for the whole live raid, while the player is up */
+function efcRadioIdle() {
+  const R = EFC_RADIO_UI;
+  if (!efcRaidLive() || !PL.ent || !PL.ent.alive || PL.ent.efcDowned) { if (R.root) R.root.classList.remove('idle'); return; }
+  if (!R.root) efcRadioUiInit();
+  const k = R.root.querySelector('.efcr-k'), key = keyLabel(bindOf('radioDecode'));
+  if (k.textContent !== key) k.textContent = key;
+  R.root.classList.add('idle');
+}
 
 /* The collapsed callout (Vincent's 11 Dec mockup): the newest line in Yantis, scrolling round in a short box beside the Y key cap */
 function efcRadioTicker() {
@@ -70,8 +82,8 @@ function efcRadioTicker() {
 function efcRadioShow(text, secs = 0) {
   const R = EFC_RADIO_UI;
   if (!R.root) efcRadioUiInit();
-  R.root.querySelector('.k').textContent = keyLabel(bindOf('radioDecode'));
-  const el = document.createElement('div'); el.className = 'ln';
+  R.root.querySelector('.efcr-k').textContent = keyLabel(bindOf('radioDecode'));
+  const el = document.createElement('div'); el.className = 'efcr-ln';
   R.full.appendChild(el);
   R.lines.push({ el, y: efcYantisMake(el, text), until: MATCH.time + Math.max(R.dur, secs + 1.5) });
   while (R.lines.length > R.max) R.lines.shift().el.remove();
@@ -83,9 +95,10 @@ function efcRadioShow(text, secs = 0) {
 /* Listening shows the full lines and moves their decode fronts; a line stays up while it is still being decoded */
 function efcRadioDecode(dt) {
   const R = EFC_RADIO_UI;
-  if (!R.root || !R.lines.length) return;
+  if (!R.root) return;
   const held = efcRadioHeld();
   R.root.classList.toggle('listen', held);
+  if (!R.lines.length) return;
   for (const l of R.lines) {
     if (held && !l.y.done) l.until = Math.max(l.until, MATCH.time + 1.5);
     if (efcYantisAdvance(l.y, held ? dt : 0, R.decodeSecs)) {
@@ -97,7 +110,7 @@ function efcRadioDecode(dt) {
   R.lines = R.lines.filter((l) => { if (MATCH.time <= l.until) return true; l.el.remove(); return false; });
   if (R.lines.length !== before) efcRadioTicker();
   R.t = R.lines.length ? Math.max(...R.lines.map((l) => l.until)) : 0;
-  if (!R.lines.length) R.root.classList.remove('show', 'listen');
+  if (!R.lines.length) R.root.classList.remove('show');
 }
 /* Listening in: the call's voice comes up while Y is held */
 function efcRadioListen() {
@@ -166,10 +179,11 @@ efcOn('radio:intercept', (d) => {
   efcRadioShow(d.text, +d.secs || 0);
 });
 efcOn('tick', (dt) => {
+  efcRadioIdle();
   efcRadioDecode(dt || 0);
   efcRadioListen();
 });
-function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen'); efcRadioTicker(); } R.t = 0; R.out = null; }
+function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen', 'idle'); efcRadioTicker(); } R.t = 0; R.out = null; }
 efcOn('raid:begin', efcRadioUiHide);
 efcOn('raid:over', efcRadioUiHide);
 efcOn('match:left', efcRadioUiHide);

@@ -1,6 +1,6 @@
 /* C16 bark captions. The event carries the host's text choice and source position.
-   LoYa S20 (Vincent 8 and 11 Dec 2026): the Wardens speak Yantian, so a caption is small, faint and in the Yantis script, with no box;
-   while the player listens (hold Y, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s and brightens.
+   LoYa S20 (Vincent 11 Dec 2026): the Wardens speak Yantian, so a caption keeps its C16 size and box but shows in the Yantis script;
+   while the player listens (hold Y, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s.
    A caption being decoded stays up at least until it is readable. */
 Settings.efcBarkCaptions ??= true;
 const EFC_BARK_CAPTIONS = { duration: 2.5, limit: 3, decode: 0.45, read: 1.2, rows: [], root: null, feed: null };
@@ -13,17 +13,19 @@ function efcBarkCaptionInit() {
     /* small DOS / CRT printout in the bodycam OSD type (64-efc-bodycam-hud.js): pixel font, caps, red-blue fringe, faint scanlines */
     #efcBarkCaptions { position: absolute; inset: 0; pointer-events: none; --bp: var(--p, calc(var(--app-h, 100vh) / 540)); }
     #efcBarkCaptionFeed { position: absolute; right: calc(44 * var(--bp)); bottom: 27%; display: grid; justify-items: end; gap: calc(3 * var(--bp)); }
-    .efc-bark-caption { padding: calc(1 * var(--bp)) calc(2 * var(--bp)); color: #f6f4ec; opacity: .55; white-space: pre; transition: opacity .2s;
-      font: 400 calc(5 * var(--bp))/calc(7 * var(--bp)) "EFC OSD", ui-monospace, monospace; letter-spacing: 0; text-transform: uppercase;
-      text-shadow: calc(-.4 * var(--bp)) 0 0 rgba(235,52,40,.7), calc(.4 * var(--bp)) 0 0 rgba(70,140,255,.7), 0 0 calc(1.3 * var(--bp)) rgba(0,0,0,.8);
+    .efc-bark-caption { padding: calc(1.5 * var(--bp)) calc(4 * var(--bp)); color: #f6f4ec; opacity: .82; white-space: pre;
+      font: 400 calc(7 * var(--bp))/calc(9 * var(--bp)) "EFC OSD", ui-monospace, monospace; letter-spacing: 0; text-transform: uppercase;
+      background: repeating-linear-gradient(rgba(8,9,8,.62) 0 calc(1 * var(--bp)), rgba(8,9,8,.5) calc(1 * var(--bp)) calc(2 * var(--bp)));
+      box-shadow: inset 0 0 0 calc(.5 * var(--bp)) rgba(246,244,236,.22);
+      text-shadow: calc(-.5 * var(--bp)) 0 0 rgba(235,52,40,.8), calc(.5 * var(--bp)) 0 0 rgba(70,140,255,.8), 0 0 calc(1.3 * var(--bp)) rgba(0,0,0,.75);
       animation: efc-bark-enter .18s steps(3, end); }
-    .efc-bark-caption.done { opacity: .85; }
+    .efc-bark-caption::before { content: '> '; opacity: .6; }
     .efc-bark-caption[data-mode="speaker"] { position: absolute; transform: translate(-50%, -100%); }
     .efc-bark-caption b { display: inline-block; width: 0; height: 0; margin-right: calc(4 * var(--bp)); vertical-align: middle;
       border-left: calc(2.5 * var(--bp)) solid transparent; border-right: calc(2.5 * var(--bp)) solid transparent;
       border-bottom: calc(4 * var(--bp)) solid rgba(246,244,236,.7); }
     .efc-bark-caption[data-mode="speaker"] b { display: none; }
-    @keyframes efc-bark-enter { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes efc-bark-enter { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: .82; clip-path: inset(0 0 0 0); } }
     @media (prefers-reduced-motion: reduce) { .efc-bark-caption { animation: none; } }
   `;
   document.head.append(style);
@@ -58,7 +60,7 @@ function efcBarkCaptionUpdate(dt = 0) {
   for (let i = state.rows.length - 1; i >= 0; i--) {
     const row = state.rows[i];
     if (listening && !row.y.done) row.expires = Math.max(row.expires, MATCH.time + 0.3);
-    if (efcYantisAdvance(row.y, listening ? dt : 0, state.decode)) { row.element.classList.add('done'); row.expires = Math.max(row.expires, MATCH.time + state.read); }
+    if (efcYantisAdvance(row.y, listening ? dt : 0, state.decode)) { row.expires = Math.max(row.expires, MATCH.time + state.read); }
     if (MATCH.time >= row.expires) {
       row.element.remove();
       state.rows.splice(i, 1);
