@@ -414,6 +414,7 @@ function mountOptions(root) {
       if (PAD_KEYS.has(r[1]) && !PAD.seen) continue; // réglages de la manette : une fois qu'une manette s'est manifestée
       if (cls === 'touch' && !TOUCH.on) continue; // réglage des commandes tactiles : seulement avec les commandes tactiles
       if (cls === 'desk' && TOUCH.on) continue; // réglage du HUD de l'ordinateur et de la manette : inutile au doigt
+      if (cls === 'dev' && !(typeof EFC_DEV !== 'undefined' && EFC_DEV.on)) continue; // LoYa: tuning rows in developer mode only (56-efc-devmenu.js)
       if (head) { const h = document.createElement('h4'); h.className = 'og'; h.textContent = head; body.appendChild(h); head = null; }
       const kind = r[0], row = document.createElement(kind === 'button' || kind === 'select' ? 'div' : 'label'); row.className = 'orow';
       if (cls === 'trackpad' || (cls === 'assist' && !TOUCH.on && !PAD.seen)) row.dataset.tp = '1'; // au pavé tactile seulement (shell.html) ; l'assistance à la visée : au doigt, à la manette ou au pavé, jamais à la souris
@@ -483,6 +484,7 @@ function mountOptions(root) {
     b.addEventListener('click', () => { show(i); sfxUi('tab'); }); tabs.appendChild(b);
   });
   O.rebuild = () => show(cur);
+  O.reshow = () => show(cur); // LoYa: developer mode on or off redraws the open tab
   show(0); OPTS.push(O); return O;
 }
 /* Met à jour les autres instances (menu et pause) après un changement */

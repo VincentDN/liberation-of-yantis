@@ -3,6 +3,19 @@
    once it has fallen, hits throw more blood with drops on the ground below, and a badly wounded soldier drips as he moves.
    No new art: the engine's smoke sprite and blood decal, tinted dark red. Settings.efcGore === false gives Claudov's level back. */
 Settings.efcGore ??= true;
+/* Developer tuning (Settings > Game > Blood tuning, shown in developer mode only): multipliers, 1 = the 11 Dec defaults, 0 = off */
+const EFC_GORE_TUNE = [
+  ['efcGoreBurst', 'Burst spray (drops thrown when a soldier goes down)'],
+  ['efcGoreMist', 'Burst mist (size and hang time of the red cloud)'],
+  ['efcGoreHit', 'Hit spray (extra blood on every hit)'],
+  ['efcGoreSplat', 'Wall and floor splats (size)'],
+  ['efcGorePool', 'Pool under the body (size; 0 = none)'],
+  ['efcGoreDrip', 'Wounded drip (how much badly hurt soldiers bleed)'],
+];
+for (const [k] of EFC_GORE_TUNE) Settings[k] ??= 1;
+function efcGoreK(k) { const v = +Settings[k]; return Number.isFinite(v) ? Math.max(0, v) : 1; }
+/* A count scaled by a multiplier, the fraction kept as a chance (0.5 x 3 drops = 1 or 2) */
+function efcGoreN(n, k) { const x = n * efcGoreK(k); return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); }
 const EFC_LGORE = {
   q: [], // delayed pools { t (MATCH.time), e (body), s (scale) }
   drip: new WeakMap(), // wounded soldier -> next drip time
@@ -33,12 +46,13 @@ const efcGoreBloodBase = bloodFx;
 bloodFx = function (p, dir, head) { // eslint-disable-line no-func-assign
   efcGoreBloodBase(p, dir, head);
   if (!efcGoreOn() || p.distanceToSquared(camera.position) < 2.5) return; // the player's own wounds: the view stays clear
-  const n = head ? 18 : 10;
+  const n = efcGoreN(head ? 18 : 10, 'efcGoreHit'), kh = efcGoreK('efcGoreHit'), ks = efcGoreK('efcGoreSplat');
+  if (kh <= 0) return;
   for (let i = 0; i < n; i++) efcGoreDrop(p, dir.x * rand(1.5, 5) + rand(-1.6, 1.6), rand(-0.3, 2.8), dir.z * rand(1.5, 5) + rand(-1.6, 1.6), rand(0.4, 0.9), rand(0.05, 0.11));
-  FX.blood.spawn(p.x, p.y, p.z, dir.x * 1.2, 0.3, dir.z * 1.2, 0.7, 0.3, head ? 1.6 : 1.1, 0.32, 0.02, 0.02, 0.8, 0, 0, 1.6, rand(-1, 1));
+  FX.blood.spawn(p.x, p.y, p.z, dir.x * 1.2, 0.3, dir.z * 1.2, 0.7, 0.3, (head ? 1.6 : 1.1) * Math.min(kh, 2), 0.32, 0.02, 0.02, 0.8, 0, 0, 1.6, rand(-1, 1));
   const h = rayWorld(p.x, p.y, p.z, dir.x, dir.y, dir.z, 5);
-  if (h) { const w = new V3(p.x + dir.x * h.t, p.y + dir.y * h.t, p.z + dir.z * h.t); FX.splats.add(w, new V3(h.nx, h.ny, h.nz), head ? 1.8 : 1.2); }
-  efcGoreFloor(new V3(p.x + dir.x * rand(0.3, 1.2), p.y, p.z + dir.z * rand(0.3, 1.2)), head ? 0.9 : 0.6);
+  if (h && ks > 0) { const w = new V3(p.x + dir.x * h.t, p.y + dir.y * h.t, p.z + dir.z * h.t); FX.splats.add(w, new V3(h.nx, h.ny, h.nz), (head ? 1.8 : 1.2) * ks); }
+  if (ks > 0) efcGoreFloor(new V3(p.x + dir.x * rand(0.3, 1.2), p.y, p.z + dir.z * rand(0.3, 1.2)), (head ? 0.9 : 0.6) * ks);
   efcGoreLog('hit', n);
 };
 
@@ -47,41 +61,42 @@ function efcGoreBurst(at, dir, head) {
   if (!efcGoreOn()) return 0;
   const d = new V3(dir ? dir.x : 0, 0, dir ? dir.z : 1); if (d.lengthSq() < 1e-4) d.set(0, 0, 1); d.normalize();
   const p = at.clone(); if (head) p.y += 0.35;
-  let n = 0;
+  let n = 0; const km = efcGoreK('efcGoreMist'), ks = efcGoreK('efcGoreSplat'), sb = efcGoreN(46, 'efcGoreBurst'), hv = efcGoreN(10, 'efcGoreBurst');
   // the cloud: big soft red mist that opens out and hangs for a second and a half
-  for (let i = 0; i < 9; i++, n++) {
+  for (let i = 0, nm = efcGoreN(9, 'efcGoreMist'); i < nm; i++, n++) {
     const t = rand(0, TAU), r = rand(0.3, 1.1);
     FX.blood.spawn(p.x + rand(-0.15, 0.15), p.y + rand(-0.2, 0.25), p.z + rand(-0.15, 0.15), d.x * rand(0.6, 2) + Math.cos(t) * r, rand(-0.3, 0.35), d.z * rand(0.6, 2) + Math.sin(t) * r,
-      rand(1.2, 2), rand(0.35, 0.6), rand(1.6, 2.6), rand(0.28, 0.36), 0.015, 0.02, rand(0.6, 0.8), 0, 0, 1.3, rand(-0.8, 0.8));
+      rand(1.2, 2) * Math.max(0.3, km), rand(0.35, 0.6), rand(1.6, 2.6) * Math.min(Math.max(km, 0.3), 2.5), rand(0.28, 0.36), 0.015, 0.02, rand(0.6, 0.8), 0, 0, 1.3, rand(-0.8, 0.8));
   }
   // the spray: a cone of drops thrown out of the exit wound, and a ring around the body
-  for (let i = 0; i < 46; i++, n++) {
-    const cone = i < 30, t = rand(0, TAU), sp = cone ? rand(3, 8) : rand(1, 3.5);
+  for (let i = 0; i < sb; i++, n++) {
+    const cone = i < sb * 0.65, t = rand(0, TAU), sp = cone ? rand(3, 8) : rand(1, 3.5);
     const vx = cone ? d.x * sp + rand(-1.8, 1.8) : Math.cos(t) * sp, vz = cone ? d.z * sp + rand(-1.8, 1.8) : Math.sin(t) * sp;
     efcGoreDrop(p, vx, rand(0.2, 4), vz, rand(0.6, 1.3), rand(0.08, 0.2));
   }
   // heavy drops that land and leave marks a few metres out
-  for (let i = 0; i < 10; i++, n++) FX.blood.spawn(p.x, p.y, p.z, d.x * rand(2, 6) + rand(-1, 1), rand(1, 3.5), d.z * rand(2, 6) + rand(-1, 1), rand(0.9, 1.4), 0.16, 0.12, 0.22, 0, 0, 1, 1, 12, 0.3);
-  for (let i = 0; i < 5; i++) efcGoreFloor(new V3(p.x + d.x * rand(0.6, 3.5) + rand(-0.6, 0.6), p.y, p.z + d.z * rand(0.6, 3.5) + rand(-0.6, 0.6)), rand(0.7, 1.4));
+  for (let i = 0; i < hv; i++, n++) FX.blood.spawn(p.x, p.y, p.z, d.x * rand(2, 6) + rand(-1, 1), rand(1, 3.5), d.z * rand(2, 6) + rand(-1, 1), rand(0.9, 1.4), 0.16, 0.12, 0.22, 0, 0, 1, 1, 12, 0.3);
+  if (ks > 0) for (let i = 0; i < 5; i++) efcGoreFloor(new V3(p.x + d.x * rand(0.6, 3.5) + rand(-0.6, 0.6), p.y, p.z + d.z * rand(0.6, 3.5) + rand(-0.6, 0.6)), rand(0.7, 1.4) * ks);
   // the wall behind takes the big splash
   const h = rayWorld(p.x, p.y, p.z, d.x, 0.05, d.z, 6);
-  if (h) for (let i = 0; i < 3; i++) FX.splats.add(new V3(p.x + d.x * h.t + rand(-0.3, 0.3), p.y + rand(-0.4, 0.2), p.z + d.z * h.t + rand(-0.3, 0.3)), new V3(h.nx, h.ny, h.nz), rand(1.6, 2.4));
+  if (h && ks > 0) for (let i = 0; i < 3; i++) FX.splats.add(new V3(p.x + d.x * h.t + rand(-0.3, 0.3), p.y + rand(-0.4, 0.2), p.z + d.z * h.t + rand(-0.3, 0.3)), new V3(h.nx, h.ny, h.nz), rand(1.6, 2.4) * ks);
   efcGoreLog('burst', n);
   return n;
 }
 
 /* The pool: three growing stains under the chest after the body has landed (1, 2.5 and 5 s) */
 function efcGorePool(e, s) {
-  if (!efcGoreOn() || !e) return;
+  const k = efcGoreK('efcGorePool'); if (!efcGoreOn() || !e || k <= 0) return;
   const c = entChest(e, new V3()), y = groundHeight(c.x, c.z, c.y + 0.4, 0);
   if (!(Math.abs(c.y - y) < 1.2)) return; // fell off something: no pool in the air
-  FX.splats.add(new V3(c.x + rand(-0.1, 0.1), y, c.z + rand(-0.1, 0.1)), new V3(0, 1, 0), s);
-  efcGoreLog('pool', s);
+  FX.splats.add(new V3(c.x + rand(-0.1, 0.1), y, c.z + rand(-0.1, 0.1)), new V3(0, 1, 0), s * k);
+  efcGoreLog('pool', s * k);
 }
 
 const efcGoreKillBase = killEnt;
 killEnt = function (v, a, weapon, head, dir, life) { // eslint-disable-line no-func-assign
-  const at = v && !v.isPlayer ? entChest(v, new V3()) : null;
+  let at = v && !v.isPlayer ? entChest(v, new V3()) : null;
+  if (at && (Math.hypot(at.x - v.pos.x, at.z - v.pos.z) > 2 || Math.abs(at.y - v.pos.y) > 2.5)) at.set(v.pos.x, v.pos.y + 1.1, v.pos.z); // pose not drawn yet
   const r = efcGoreKillBase(v, a, weapon, head, dir, life);
   if (at && efcGoreOn()) {
     efcGoreBurst(at, dir, head);
@@ -99,12 +114,25 @@ updateFx = function (dt) { // eslint-disable-line no-func-assign
   if (EFC_LGORE.q.length) EFC_LGORE.q = EFC_LGORE.q.filter((j) => { if (now < j.t) return true; if (j.e && !j.e.alive) efcGorePool(j.e, j.s); return false; });
   if (typeof entities === 'undefined') return;
   for (const e of entities) {
+    const kd = efcGoreK('efcGoreDrip'); if (kd <= 0) break;
     if (!e.alive || e.isPlayer || e.off || !(e.health < 45) || !e.model) continue;
     const nx = EFC_LGORE.drip.get(e) || 0; if (now < nx) continue;
     EFC_LGORE.drip.set(e, now + rand(0.3, 0.7));
     const c = entChest(e, new V3()); if (c.distanceToSquared(camera.position) > 60 * 60) continue;
-    for (let i = 0; i < 3; i++) efcGoreDrop(new V3(c.x + rand(-0.12, 0.12), c.y - 0.2, c.z + rand(-0.12, 0.12)), rand(-0.3, 0.3), rand(-0.5, 0), rand(-0.3, 0.3), 0.8, rand(0.05, 0.08));
-    if (Math.random() < 0.5) efcGoreFloor(c, rand(0.25, 0.45));
+    for (let i = 0, nd = efcGoreN(3, 'efcGoreDrip'); i < nd; i++) efcGoreDrop(new V3(c.x + rand(-0.12, 0.12), c.y - 0.2, c.z + rand(-0.12, 0.12)), rand(-0.3, 0.3), rand(-0.5, 0), rand(-0.3, 0.3), 0.8, rand(0.05, 0.08));
+    if (Math.random() < Math.min(1, 0.5 * kd)) efcGoreFloor(c, rand(0.25, 0.45) * Math.min(kd, 2));
   }
 };
 efcOn('raid:begin', () => { EFC_LGORE.q = []; });
+/* Developer mode (seven taps on the build number, 56-efc-devmenu.js) shows the tuning rows; it stays on across reloads until left */
+function efcGoreDevOn() { return typeof EFC_DEV !== 'undefined' && !!EFC_DEV.on; }
+function efcGoreTuneRows() {
+  const pct = (v) => Math.round(v * 100) + '%';
+  return [['head', 'Blood tuning (developer)'], ...EFC_GORE_TUNE.map(([k, label]) => ['range', k, label, 0, 3, 0.05, pct, null, 'dev']),
+    ['button', 'Reset blood tuning', () => { for (const [k] of EFC_GORE_TUNE) Settings[k] = 1; saveSettings(); syncOptions(); }, null, null, 'dev']];
+}
+/* The rows go right after "Heavy blood" (09e-menus.js, Raid realism) */
+for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) {
+  const i = rows ? rows.findIndex((r) => r[1] === 'efcGore') : -1;
+  if (i >= 0) { rows.splice(i + 1, 0, ...efcGoreTuneRows()); break; }
+}
