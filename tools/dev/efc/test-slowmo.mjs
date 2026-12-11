@@ -10,8 +10,13 @@ try {
   const caps = () => page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', bubbles: true })));
   const rate = (s) => page.evaluate((s) => { const t0 = MATCH.time; for (let i = 0; i < s * 30; i++) matchTick(1 / 30, false); return (MATCH.time - t0) / s; }, s);
 
+  // LoYa F2: before the developer menu, T is every rebel's rank-1 perk burst (0.8x for 2 s, EFC_SLOWMO_BASE), never the 40 % toggle
   await caps();
-  assert.ok(Math.abs(await rate(1) - 1) < 1e-6, 'T does nothing before the developer menu allows it');
+  const perk = await rate(1);
+  assert.ok(perk > 0.6 && perk < 1, 'T before the developer menu is the rank-1 perk burst, got ' + perk);
+  await page.evaluate(() => { EFC_SLOWMO.perk.left = 0; efcSlowmoAsk(false); }); // end the burst (it runs on the frame clock)
+  await simRun(page, 0.5);
+  assert.ok(Math.abs(await rate(1) - 1) < 1e-6, 'full speed after the burst');
   await page.evaluate(() => { const i = $('efcDevSlowmo'); i.checked = true; i.dispatchEvent(new Event('change')); });
   await caps();
   await simRun(page, 0.5);

@@ -10,7 +10,9 @@ try {
   await launch(host);
   await Promise.all(pages.map((page) => waitInMatch(page)));
   for (const page of pages) await page.evaluate(() => { const i = $('efcDevSlowmo'); i.checked = true; i.dispatchEvent(new Event('change')); });
-  const caps = (page) => page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'CapsLock', bubbles: true })));
+  // LoYa F2 moved slow-mo from Caps Lock to T, which stays the chat key online (multiplayer is hidden in LoYa, the code is kept):
+  // press the slow-mo action itself to test the host-decided replication
+  const caps = (page) => page.evaluate(() => efcSlowmoPress());
   const scale = () => Promise.all(pages.map((p) => p.evaluate(() => [EFC_SLOWMO.on, EFC_SLOWMO.scale])));
   const keep = 'PL.ent.health = 100;';
 
