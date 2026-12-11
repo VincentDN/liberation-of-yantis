@@ -5,8 +5,8 @@
    Each GLB is loaded once via THREE.GLTFLoader (<meta name="efc-fppack">), baked into the soldier's rest-pose space on SB.HEA
    with smooth SB.HEA -> SB.NEC -> SB.CHE skinning down into the shirt collar, and mounted as a SkinnedMesh on militia soldiers. */
 const EFC_LOYA_HEAD_DEFS = {
-  'tripo-raw': { file: 'loya-rebel-head-raw', nearest: false, roughness: 0.85, scale: 0.95, flat: 0.35, smooth: true },
-  'tripo-remodel': { file: 'loya-rebel-head', nearest: false, roughness: 0.88, scale: 0.95, flat: 0.35, smooth: true },
+  'tripo-raw': { file: 'loya-rebel-head-raw', nearest: false, roughness: 0.85, scale: 1, flat: 0.35, smooth: true },
+  'tripo-remodel': { file: 'loya-rebel-head', nearest: false, roughness: 0.88, scale: 1, flat: 0.35, smooth: true },
 };
 const EFC_LOYA_HEAD = {
   variants: {
