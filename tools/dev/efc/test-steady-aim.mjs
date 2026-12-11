@@ -54,6 +54,11 @@ try {
   ok((await st()).snd === 'out', 'exhale on release');
   ok(await page.evaluate(() => efcGunVolume() === 0.5), 'gunshot volume at 50 % by default');
 
+  // wounded: no breathing loop (Vincent, 11 Dec)
+  const bodyReady = await page.evaluate(async () => { EFC_WOUND.breathOn = !!globalThis.EFC_T_ON; try { await sfxLoad('realism_body'); } catch (e) { /* offline pack */ } return efcWoundReady(); });
+  ok(bodyReady, 'wound sound pack loaded (so the next check means something)');
+  await simRun(page, 1, 'PL.ent.health = 20;');
+  ok(await page.evaluate(() => EFC_WOUND.breath === null && PL.ent.health < 60), 'no wounded breathing loop below 60 health');
   // hip: Shift sprints
   await page.evaluate(() => { PL.adsWant = false; KEYS.ShiftLeft = true; KEYS.KeyW = true; });
   await simRun(page, 1.5, 'PL.ent.health = 100;');
