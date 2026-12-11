@@ -51,14 +51,21 @@
 <link rel="icon" type="image/png" sizes="64x64" href="__ICON_FAVICON__">
 <link rel="apple-touch-icon" href="__ICON_APPLE__">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- LoYa S16 (11 Dec): the loading screens' fonts are fetched with the page, so no title draws in a fallback font first and then swaps -->
+<link rel="preload" href="assets/fonts/barlow-condensed/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-condensed/BarlowCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-condensed/BarlowCondensed-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter/Inter-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
 :root {
   /* Jetons de l'interface : une seule couleur d'accent, le jaune signal de l'illustration du menu ; le jaune marque l'action
      principale et ce qui est choisi, le blanc le focus (clavier, manette), le rouge le danger et l'ennemi, le vert l'allié. */
@@ -2784,6 +2791,21 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #pause .pm-rail .mbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #pause .pm-rail .mbtn:hover b, #pause .pm-rail .mbtn:focus-visible b, .kbnav #pause .pm-rail .mbtn:focus b, .padnav #pause .pm-rail .mbtn:focus b, #pause .pm-rail .mbtn.on b { color: var(--paper); }
 #pause .pm-rail .mbtn:hover::after, #pause .pm-rail .mbtn:focus-visible::after, .kbnav #pause .pm-rail .mbtn:focus::after, .padnav #pause .pm-rail .mbtn:focus::after { opacity: 1; transform: none; }
+/* LoYa loading screens (S16, Vincent 8-11 Dec): one look for the start screen, every map load and the island (island/loya/theme.css):
+   no eyebrow line, a tall title in capitals (Barlow Condensed, the Last of Us Part II manner), the place's one line, a gameplay tip,
+   then the step in progress and a thin bar. Bottom left over a dark field. */
+.ml-mode { display: none; }
+.ml-inner .title, #loading .ld-title { margin: 0; font-family: var(--hud); font-weight: 700; font-size: clamp(56px, 8.6vw, 116px); line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--paper); text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.ml-tip, #loading .ld-tip { margin: 14px 0 0; max-width: 54ch; font-size: 17px; line-height: 1.45; color: rgba(242,238,227,.62); }
+.ml-tip:empty, #loading .ld-tip:empty { display: none; }
+.ml-desc, .ml-tip, #matchload .load-msg, #loading .ld-line, #loading .ld-tip, #loading .load-msg { font-family: var(--display); } /* the lines in Inter, as on the island's loading screen */
+.ml-desc { -webkit-line-clamp: 3; }
+#loading { place-items: end start; padding: 0 0 clamp(28px, 8vh, 90px) clamp(22px, 6vw, 96px); background: radial-gradient(ellipse at 70% 40%, #1a1c16 0, #070806 70%), #070806; }
+#loading .load-inner { width: min(720px, 88vw); }
+#loading .ld-title, #loading .ld-line, #loading .ld-tip { order: 0; }
+#loading .ld-line { margin: 10px 0 0; max-width: 54ch; font-size: 19px; line-height: 1.4; color: rgba(242,238,227,.88); }
+#loading .load-msg { order: 1; min-height: 1.35em; margin: 40px 0 10px; color: var(--paper); font-size: 16px; font-weight: 600; letter-spacing: .04em; line-height: 1.35; }
+#loading .bar { order: 2; height: 6px; margin-top: 0; background: rgba(242,238,227,.16); }
 @media (prefers-reduced-motion: reduce) {
   #efcFade { transition-duration: .4s; }
   #ui.efc-title .efc-press, #ui.efc-title #scr-main .brand, #ui.efc-reveal #scr-main .mlist > *, #ui.efc-reveal #scr-main .mfoot { animation: none; }
@@ -2795,14 +2817,18 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 <canvas id="game" aria-label="Vue du jeu"></canvas>
 <div id="menuBg" aria-hidden="true"><div id="efcFade"></div></div>
 
+<script id="loyaTips" type="application/json">["Hold R in cover to check your magazine before stepping into an Occupier patrol.","Hold C to drop prone. Low profile and tighter fire keep rebels alive on open ground.","Press T when contact breaks out. Slow-mo buys the second you need to line up the shot.","Hold H to patch wounds behind cover. Bleeding out leaves your kit on the street.","Occupier patrols radio their post on sight. Drop the spotter or shift ground fast.","Every piece of kit you carry into a raid is at stake until you reach an extract.","Ambush Occupier convoys along the pass to arm new rebels without draining camp scrip.","Switch fire modes with B. Semi-auto saves scarce rounds when holding a ridge.","Search fallen Occupiers and crates with F, then pull out before reinforcements arrive.","Lean around corners with Q and E. Never give a checkpoint sentry your whole chest.","Rest wounded rebels in friendly villages. A dead fighter cannot be replaced in a day.","Yantis is won region by region. Take checkpoints, starve the Occupier, then strike."]</script>
 <div id="loading">
   <div class="load-inner">
-    <h1 class="logo" role="img" aria-label="Escape From Claudov"></h1>
+    <h1 class="ld-title">Liberation of Yantis</h1>
+    <p class="ld-line">Insurgency warfare simulator</p>
+    <p class="ld-tip" id="loadTip"></p>
     <p class="load-msg" id="loadMsg">Chargement de three.js</p>
     <div class="bar"><i id="loadBar"></i></div>
     <div class="btns load-fail hidden" id="loadFail"><button type="button" class="btn primary" id="loadSafe">Réessayer en mode économique</button><button type="button" class="btn" id="loadRep">Rapport graphique</button></div>
   </div>
 </div>
+<script>(function(){try{var a=JSON.parse(document.getElementById("loyaTips").textContent);document.getElementById("loadTip").textContent=a[Math.floor(Math.random()*a.length)]||""}catch(e){}})();</script>
 
 <div id="ui" class="hidden" data-screen="main">
   <div class="ui-shade"></div>
@@ -2822,7 +2848,7 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
         <!-- Escape From Claudov: the extraction loop (src/efc/50-efc-ui-menu.js). The engine's entries stay below, hidden. -->
         <!-- Liberation of Yantis: Campaign opens the island page (src/efc/90-efc-loya-bridge.js); Squad raid hidden, the demo is solo -->
         <button class="mbtn" type="button" id="efcMmCampaign"><b>Campaign</b><span>Free Yantis, region by region</span></button>
-        <button class="mbtn efc-tip" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>One raid against the Occupier</span></button>
+        <button class="mbtn efc-tip" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>(<svg width="0.95em" height="0.95em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-0.12em"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.6"/></svg> 20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress</span></button>
         <button class="mbtn hidden" type="button" id="efcMmSquad" data-go="multi" tabindex="-1"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
         <div class="msep" aria-hidden="true"></div>
         <button class="mbtn m2" type="button" id="efcMmOperator"><b>Operator</b><span>Your rebel, look and loadout</span></button>
@@ -3096,6 +3122,7 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
     <p class="ml-mode" id="mlMode">Raid</p>
     <h1 class="title" id="mlName">Khamsin</h1>
     <p class="ml-desc" id="mlDesc"></p>
+    <p class="ml-tip" id="mlTip"></p>
     <p class="load-msg" id="mlMsg">Chargement de la carte</p>
     <div class="bar"><i id="mlBar"></i></div>
     <p class="ml-wait hidden" id="mlWait" aria-live="polite"></p>

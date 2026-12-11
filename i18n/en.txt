@@ -1806,9 +1806,9 @@ Liberation of Yantis is a fork of Riposte: Frontline ( ⇒ =
 Made by Vincent De Nil. ⇒ =
 Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0). ⇒ =
 No aggro ⇒ =
-One raid against the Occupier ⇒ =
 Operator ⇒ =
 Published by Kaiser Cat Collective. Built with Claude Code. ⇒ =
+20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress ⇒ =
 Quick raid ⇒ =
 Raid music: Dark Ambient Drone, Machines and Wastelands by Tsorthan Grove. ⇒ =
 Reset stash ⇒ =
@@ -1818,3 +1818,5 @@ Woodpecker by Benboncan (freesound.org/s/66955), CC BY 3.0, cut and filtered. �
 Yantis Resistance seahorse arms, on the site icon and the menu flag. Original art for Escape From Claudov. ⇒ =
 Your rebel, look and loadout ⇒ =
 source on GitHub ⇒ =
+Liberation of Yantis ⇒ =
+Insurgency warfare simulator ⇒ =

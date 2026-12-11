@@ -11,7 +11,7 @@ const efcLoyaWords = (s) => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w
 
 function efcLoyaOpOpen(op) {
   const S = EFC_LOYA_OP;
-  S.op = op || {}; S.rebel = S.op.rebel || { id: 'r1', name: 'Rebel', level: 1 };
+  S.op = op || {}; S.freeInv = null; S.rebel = S.op.rebel || { id: 'r1', name: 'Rebel', level: 1 };
   S.look = efcLoyaLookFor(S.rebel); S.mode = 'menu'; S.t0 = performance.now();
   efcLoyaOpWear();
   if (UI.screen !== 'loyaop') uiGo('loyaop'); else efcLoyaOpRender();
@@ -43,12 +43,12 @@ function efcLoyaActiveSkin() {
 function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;
   const rows = [['Region', efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || efcLoyaWords(op.map)], ['Time', op.map ? (op.night ? 'Night' : 'Day') : ''],
-    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`]].filter(([, v]) => v);
+    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['Loadout', op.free ? 'Free: SKS and 30 rounds' : '']].filter(([, v]) => v);
   return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {
   const S = EFC_LOYA_OP, btn = (act, label, extra = '') => `<button type="button" class="efc-lo-btn" data-lo="${act}"${extra}><b>${label}</b></button>`;
-  if (S.mode === 'menu') return (S.op.loadout ? '' : btn('ready', 'Ready up')) + btn('loadout', 'Edit loadout') + btn('rebel', 'Edit rebel') + (S.op.quick ? btn('island', 'Back') : btn('island', 'Back to the island'));
+  if (S.mode === 'menu') return (S.op.loadout ? '' : btn('ready', 'Ready up')) + (S.op.free ? '' : btn('loadout', 'Edit loadout')) + btn('rebel', 'Edit rebel') + (S.op.quick ? btn('island', 'Back') : btn('island', 'Back to the island'));
   const C = EFC_LOYA_COSMETICS;
   return C.slots.map((s) => {
     const e = C[s][efcLoyaIndex(s, S.look[s])];
@@ -63,22 +63,28 @@ function efcLoyaOpRender() {
   const focus = document.activeElement && root.contains(document.activeElement) ? [document.activeElement.dataset.lo, document.activeElement.dataset.slot] : null;
   $('efcLoCard').innerHTML = efcLoyaOpCardHtml();
   $('efcLoActs').innerHTML = efcLoyaOpActsHtml();
-  const st = efcCall('stash:get');
-  $('efcLoKit').innerHTML = efcThumbInvHtml(st ? st.loadout : null);
+  $('efcLoKit').innerHTML = efcThumbInvHtml(efcLoyaOpInv());
+  $('scr-loyaop').querySelector('.efc-lo-right h3').textContent = EFC_LOYA_OP.op.free ? 'Free loadout' : 'Loadout';
   const rows = $('efcLoKit').querySelectorAll(':scope > .efc-row');
   EFC_UI_SLOTS.forEach(([slot], i) => {
     const row = rows[i]; if (!row) return;
     row.dataset.loSlot = slot;
     const empty = row.querySelector('.efc-it.empty');
-    if (empty) { empty.tabIndex = 0; empty.setAttribute('role', 'button'); empty.style.cursor = 'pointer'; }
+    if (empty && !EFC_LOYA_OP.op.free) { empty.tabIndex = 0; empty.setAttribute('role', 'button'); empty.style.cursor = 'pointer'; }
   });
   if (focus) (root.querySelector(`#efcLoActs [data-lo="${focus[0]}"]${focus[1] ? `[data-slot="${focus[1]}"]` : ''}`) || root.querySelector('.efc-lo-btn'))?.focus({ preventScroll: true });
   efcLoyaOpDraw();
 }
 
+/* The kit shown and worn: a Quick raid's free loadout (op.free, Vincent 11 Dec; the raid takes the same kit), else the stash loadout */
+function efcLoyaOpInv() {
+  const S = EFC_LOYA_OP;
+  if (S.op && S.op.free) return S.freeInv || (S.freeInv = efcCall('raid:freeKit') || null);
+  return efcCall('stash:get')?.loadout || null;
+}
 /* Model: the loadout's long rifle (or the menu's gun), equipped pack and armour on the chest, idle loop while the screen is on */
 function efcLoyaOpGun() {
-  const lo = efcCall('stash:get')?.loadout, it = lo && (lo.slots.primary || lo.slots.sidearm);
+  const lo = efcLoyaOpInv(), it = lo && (lo.slots.primary || lo.slots.sidearm);
   const key = it && (efcCall('weaponmods:definition', it)?.key || efcUiDef(it.id).weapon?.wkey);
   return key && WEAPONS[key] ? key : skinPvGunKey();
 }
@@ -93,7 +99,7 @@ function efcLoyaOpDraw() {
     const k = Math.min(devicePixelRatio || 1, 1.5), box = cv.getBoundingClientRect();
     const w = Math.min(1100, Math.round(box.width * k)), h = Math.min(1300, Math.round(box.height * k));
     if (w > 1 && h > 1 && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; S.drawn = ''; }
-    const G = S.gearView || (S.gearView = {}); G.inv = efcCall('stash:get')?.loadout; G.skin = S.skin; const kit = efcOperatorGear(G);
+    const G = S.gearView || (S.gearView = {}); G.inv = efcLoyaOpInv(); G.skin = S.skin; const kit = efcOperatorGear(G);
     // turning and zoom ease towards their targets (a short cinematic lag; instant under reduced motion)
     const dt = Math.min(0.1, Math.max(0, (now - (S.eased || now)) / 1000)), ke = still ? 1 : 1 - Math.exp(-dt / EFC_LOYA_OP_EASE);
     S.eased = now;
@@ -132,6 +138,7 @@ function efcLoyaOpReady() {
 function efcLoyaOpClick(e) {
   const S = EFC_LOYA_OP;
   const row = e.target.closest && e.target.closest('#efcLoKit .efc-row');
+  if (row && S.op.free) return; // the free loadout is not edited
   if (row) { efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return; } // a slot (empty or filled) or bag row: open the stash filtered
   const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
   const act = b.dataset.lo;
@@ -145,7 +152,7 @@ function efcLoyaOpClick(e) {
 function efcLoyaOpKey(e) {
   const S = EFC_LOYA_OP, b = document.activeElement;
   const row = b && b.closest && b.closest('#efcLoKit .efc-row');
-  if (row && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
+  if (row && !S.op.free && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault(); e.stopPropagation(); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
   }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {

@@ -21,10 +21,25 @@ function efcLoyaTakeOp() {
   return op && typeof op === 'object' && op.id ? op : null;
 }
 
-function efcLoyaRebel(id) {
+/* The campaign save keeps its rebels as Partisan's band (c.band.fighters: { id: { career, perks, wounded, cosmetics } }); older notes
+   spoke of c.roster, still read when present. Level and perk ranks as island/loya/perks.js counts them (keep EFC_LOYA_LEVEL_XP in step). */
+const EFC_LOYA_LEVEL_XP = [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
+function efcLoyaFighter(id, f) {
+  if (!f || typeof f !== 'object') return null;
+  let level = 1; const xp = Number(f.career) || 0;
+  while (level < 10 && xp >= EFC_LOYA_LEVEL_XP[level + 1]) level++;
+  const perks = {}; for (const p of Array.isArray(f.perks) ? f.perks : []) perks[p] = (perks[p] || 0) + 1;
+  const name = id === 'player' ? 'Lead rebel' : String(id).charAt(0).toUpperCase() + String(id).slice(1);
+  return { id, name, level, perks, cosmetics: f.cosmetics || {}, wounded: !!f.wounded };
+}
+function efcLoyaRoster() {
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign);
-  const list = c && Array.isArray(c.roster) ? c.roster : [];
-  return list.find(r => r && r.id === id) || null;
+  if (c && Array.isArray(c.roster)) return c.roster.filter(Boolean);
+  const F = c && c.band && c.band.fighters;
+  return F && typeof F === 'object' ? Object.entries(F).map(([id, f]) => efcLoyaFighter(id, f)).filter(Boolean) : [];
+}
+function efcLoyaRebel(id) {
+  return efcLoyaRoster().find(r => r && r.id === id) || null;
 }
 
 /* The menu song carries into the island (campaign lane, island/loya/music-carry.js plays it on from where it was, then fades it out) */
@@ -42,10 +57,32 @@ function efcLoyaToIsland(hash) {
   location.href = 'island.html' + (hash ? '#' + hash : '');
 }
 
+/* A quick raid's result for the island (Vincent 11 Dec: what you extract goes to the campaign's faction stash and counts towards the
+   campaign). The items themselves are already banked in Claudov's stash, which is the Resistance stash (raid:commit, 22-efc-stash.js);
+   'loya-result' carries the rest with quick: true and no navigation. Quick raids played before the island is opened again add up in
+   one result (raids, kills, xp, value, items); a campaign operation's result still waiting there is never overwritten. */
+function efcLoyaQuickResult(op, result) {
+  const r = Object.assign({ outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
+  const q = { opId: (op && op.id) || r.opId || 'quick-' + Date.now().toString(36), quick: true, raids: 1, extracted: r.outcome === 'extracted' ? 1 : 0,
+    map: (op && op.map) || null, rebel: (op && op.rebel && op.rebel.id) || null, outcome: r.outcome, kills: r.kills | 0,
+    xp: Math.max(0, Math.round(r.xp || 0)), carriedValue: Math.max(0, Math.round(r.carriedValue || 0)), items: Array.isArray(r.items) ? r.items.slice() : [] };
+  const prev = efcLoyaRead(EFC_LOYA_KEYS.result);
+  if (prev && !prev.quick) return q; // a campaign operation's result is waiting for the island: leave it alone
+  if (prev && prev.quick) {
+    q.raids += prev.raids | 0; q.extracted += prev.extracted | 0; q.kills += prev.kills | 0; q.xp += prev.xp | 0;
+    q.carriedValue += prev.carriedValue | 0; q.items = (Array.isArray(prev.items) ? prev.items : []).concat(q.items).slice(-200);
+    if (prev.rebel && q.rebel && prev.rebel !== q.rebel) q.xp = Math.max(0, Math.round(r.xp || 0)); // a different rebel: only this raid's XP is theirs
+  }
+  efcLoyaWrite(EFC_LOYA_KEYS.result, q);
+  return q;
+}
+
 /* Ends the operation: result { outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items }. */
 function efcLoyaFinish(result) {
   const op = EFC.loya.op;
-  if ((op && op.quick) || (result && /^quick-/.test(String(result.opId || '')))) { EFC.loya.op = null; efcEmit('loya:result', result || {}); return result || {}; }
+  if ((op && op.quick) || (result && /^quick-/.test(String(result.opId || '')))) {
+    const q = efcLoyaQuickResult(op, result); EFC.loya.op = null; efcEmit('loya:result', q); return q;
+  }
   const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
   efcLoyaWrite(EFC_LOYA_KEYS.result, r);
   EFC.loya.op = null;
@@ -77,22 +114,40 @@ efcOn('ui:screen', (name) => {
 });
 
 /* Vincent 8 Dec: the operator screen (92) is reachable outside the campaign too. Quick raid's Go (map picker) and the title menu's
-   Operator entry open it with a quick operation: no island, the result is not written, the summary returns to the menu as Claudov's does. */
-function efcLoyaQuickOp(mapId) {
-  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), r = c && Array.isArray(c.roster) && c.roster.find((x) => x && !x.wounded) || null;
+   Operator entry open it with a quick operation: no island trip, the summary returns to the menu as Claudov's does, and the result
+   goes to the island as a quick result (efcLoyaQuickResult). Vincent 11 Dec: Quick raid is a 20-minute solo raid with the free
+   loadout (op.free); the rebel is the campaign's first fit fighter, who earns the raid's XP on the island. */
+function efcLoyaQuickOp(mapId, opt) {
+  const list = efcLoyaRoster(), r = list.find((x) => x && !x.wounded) || null;
   const map = mapId || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
-  return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, night: false, seed: (Math.random() * 1e9) >>> 0,
+  return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, free: !!(opt && opt.free), night: false, seed: (Math.random() * 1e9) >>> 0,
     rebel: r ? { id: r.id, name: r.name, level: r.level || 1, perks: r.perks || {}, cosmetics: r.cosmetics || {} } : { id: 'quick', name: 'Rebel', level: 1, perks: {}, cosmetics: {} } };
 }
-function efcLoyaOpenQuick(mapId) {
-  const op = efcLoyaQuickOp(mapId);
+function efcLoyaOpenQuick(mapId, opt) {
+  const op = efcLoyaQuickOp(mapId, opt);
   EFC.loya.op = op;
   efcEmit('loya:op', op);
   return op;
 }
 efcOn('ui:init', () => {
   const go = typeof document !== 'undefined' && document.getElementById('efcRaidGo');
-  if (go) go.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); efcLoyaOpenQuick(); }, true);
+  if (go) go.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); efcLoyaOpenQuick(null, { free: true }); }, true);
   const op = document.getElementById('efcMmOperator');
   if (op) op.addEventListener('click', () => efcLoyaOpenQuick());
 });
+
+/* The raid kit follows the operation: the free loadout for a Quick raid (op.free), the player's own loadout otherwise (what the operator
+   screen shows). Claudov keeps the choice in the stash (stash:setFreeKit, read by raid:kit at raid start), so it is set for this raid
+   and put back once the raid is over, as the range and the art lab do. */
+const EFC_LOYA_KIT = { prev: null };
+function efcLoyaKitRestore() {
+  if (EFC_LOYA_KIT.prev === null) return;
+  efcCall('stash:setFreeKit', EFC_LOYA_KIT.prev); EFC_LOYA_KIT.prev = null;
+}
+efcOn('loya:raidStart', (e) => {
+  if (!efcHas('stash:setFreeKit') || !e || !e.op) return;
+  if (EFC_LOYA_KIT.prev === null) { const st = efcCall('stash:get'); EFC_LOYA_KIT.prev = !!(st && st.freeKit); }
+  efcCall('stash:setFreeKit', !!e.op.free);
+});
+efcOn('raid:over', efcLoyaKitRestore);
+efcOn('ui:screen', (name) => { if (name === 'main') efcLoyaKitRestore(); });
