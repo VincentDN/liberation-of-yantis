@@ -267,6 +267,20 @@ function makeCtx(store) {
   ok(C('loot:roll', 'nope').length === 0 && Array.isArray(C('loot:roll', 'crate')), 'unknown table empty, default rng works');
   const val = (t) => { let v = 0; for (let s = 1; s <= 200; s++) v += C('loot:roll', t, ctx.rngOf(s)).reduce((a, i) => a + C('item:def', i.id).value * i.n, 0); return v; };
   ok(val('warden_elite') > val('warden') * 1.5, 'elites carry better');
+  // Vincent, 11 Dec 2026: every Warden body carries a health item, and the gun he fought with
+  let medAll = true, gunAll = true, magOk = true, bare = true;
+  for (const t of ['warden', 'warden_elite']) for (let s = 1; s <= 300; s++) {
+    if (!C('loot:roll', t, ctx.rngOf(s)).some((i) => C('item:def', i.id).kind === 'med')) medAll = false;
+    const wk = ['m4', 'mp5', 'l96', 'm1014'][s % 4], items = C('loot:roll', t, ctx.rngOf(s), { weapon: wk, mag: s % 6 });
+    const guns = items.filter((i) => C('item:def', i.id).kind === 'weapon');
+    if (guns.length !== 1 || guns[0].id !== 'w_' + wk) { gunAll = false; console.error('gun', t, wk, guns); }
+    else { if (guns[0].mag !== Math.min(s % 6, ctx.WEAPONS[wk].mag)) magOk = false; if (guns[0].mods) bare = false; }
+    if (!items.some((i) => C('item:def', i.id).kind === 'med')) medAll = false;
+  }
+  ok(medAll, 'every Warden body carries at least one health item');
+  ok(gunAll, 'a Warden body drops the gun he fought with, and only that gun');
+  ok(magOk && bare, 'with the rounds left in it, no part mounted');
+  ok(C('loot:roll', 'warden', ctx.rngOf(3), { weapon: 'sks', mag: 4 }).some((i) => i.id === 'w_sks'), 'a Warden fighting with the SKS drops it');
 }
 
 /* ---------- vitals ---------- */

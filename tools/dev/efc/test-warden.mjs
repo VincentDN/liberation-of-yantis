@@ -126,15 +126,19 @@ const d0 = await page.evaluate(() => {
   // elite damage filter, checked on the same path the raid uses
   const el = entities.find((e) => e.efcElite), fe = el ? [efcFilter('damage', 100, el, PL.ent, 'test', false), efcFilter('damage', 100, el, PL.ent, 'test', true)] : null, fn = efcFilter('damage', 100, w, PL.ent, 'test', false);
   T.inv = true; PL.ent.pos.set(...PARK);
+  const gun = w.weapon.key, rounds = armsW(w).mag = Math.max(0, w.weapon.mag - 3);
   applyDamage(w, 500, PL.ent, 'test', false, new V3(0, 0, -1));
   const body = T.bodies[0];
   // the player moves near that post: 20 m off its centre on the nav mesh
   let near = null; for (let id = 0; id < NAV.count && !near; id++) if (NAV.comp[id] === NAV.mainComp && Math.abs(hyp(NAV.nx[id] - p.x, NAV.nz[id] - p.z) - 20) < 1) near = [NAV.nx[id], NAV.ny[id], NAV.nz[id]];
   window.NEAR = near || [p.x, p.y, p.z];
-  return { name: w.name, post: w.efcPost, alive: w.alive, bodies: T.bodies.length, bodyD: body ? +hyp(body.p.x - at.x, body.p.z - at.z).toFixed(2) : null, items: body ? body.items : null, bodyName: body && body.name, elite: fe, plain: fn };
+  return { name: w.name, post: w.efcPost, alive: w.alive, bodies: T.bodies.length, bodyD: body ? +hyp(body.p.x - at.x, body.p.z - at.z).toFixed(2) : null, items: body ? body.items : null, bodyName: body && body.name, elite: fe, plain: fn, gun, rounds };
 });
 ok(!d0.alive, '(d) the Warden died through applyDamage', d0.name);
 ok(d0.bodies === 1 && d0.bodyD < 1.5 && d0.bodyName === d0.name && Array.isArray(d0.items), '(d) world:body called once at the body with the loot roll', d0);
+const d0g = (d0.items || []).filter((i) => i.id.startsWith('w_'));
+ok(d0g.length === 1 && d0g[0].id === 'w_' + d0.gun && d0g[0].mag === d0.rounds, '(d) the body drops the gun the Warden fought with, rounds left in it', { gun: d0.gun, rounds: d0.rounds, guns: d0g });
+ok((d0.items || []).some((i) => i.id === 'med_bandage' || i.id === 'med_kit'), '(d) the body carries a health item', d0.items);
 ok(d0.plain === 100 && (!d0.elite || (Math.abs(d0.elite[0] - 60) < 1e-9 && d0.elite[1] === 100)), '(d) damage filter: elite non-headshot x0.6, headshot and plain Warden unchanged', { elite: d0.elite, plain: d0.plain });
 const ranD = await simRun(page, RESPAWN + 10, 'PL.ent.pos.set(...NEAR); PL.ent.vel.set(0, 0, 0);');
 const d1 = await page.evaluate(() => ({ alive: W.alive, t: W.respawnT }));

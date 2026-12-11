@@ -1,4 +1,4 @@
-/* Escape From Claudov loot tables: 'loot:roll'(table, rng) -> Item[] for containers and Warden bodies. rng() returns 0..1
+/* Escape From Claudov loot tables: 'loot:roll'(table, rng, opts) -> Item[] for containers and Warden bodies. rng() returns 0..1
    (default Math.random); the host passes a seeded one (efcRng) so a raid's loot can be replayed. Rolled by the host only. */
 
 /* Entry: [weight, item id, min count, max count] (counts matter for stackables only) */
@@ -55,28 +55,43 @@ function efcLootEntry(rng, e) {
   return efcItemNorm({ id: e[1], n: lo + Math.floor(efcRand(rng) * (hi - lo + 1)) });
 }
 function efcAmmoFor(wid) { const d = efcItemDef(wid); return d && d.weapon ? 'ammo_' + d.weapon.fam : null; }
-/* A Warden body: a weapon with partial ammo, some rounds for it, sometimes medicine, armour or a valuable. Elites carry better. */
-function efcLootWarden(rng, elite) {
+/* The weapon item of an engine weapon key ('w_' + key; the SKS too, since a Warden fighting with it drops it), or null */
+function efcWeaponItemOf(wkey) {
+  if (!wkey) return null;
+  const d = efcItemDef('w_' + wkey);
+  if (d && d.kind === 'weapon') return d.id;
+  const any = Object.values(EFC_ITEMS).find((x) => x.kind === 'weapon' && x.weapon && x.weapon.wkey === wkey);
+  return any ? any.id : null;
+}
+/* A Warden body: a weapon with partial ammo, some rounds for it, always medicine (Vincent, 11 Dec 2026: every body carries at least one
+   health item), sometimes armour or a valuable. Elites carry better. opts.weapon (engine key) is the gun he fought with: the body drops
+   that gun, bare as he carried it, with opts.mag rounds in it when given (Vincent, 11 Dec 2026); a part he would have had mounted lies
+   loose in the body instead. Without opts.weapon the gun is rolled (tests, old callers). */
+function efcLootWarden(rng, elite, opts) {
   const out = [], add = (it) => { if (it) efcStackInto(out, it); };
+  const carried = efcWeaponItemOf(opts && opts.weapon);
   const cats = elite ? (efcRand(rng) < 0.3 ? ['sniper'] : ['ar']) : (efcRand(rng) < 0.25 ? ['pistol'] : efcRand(rng) < 0.5 ? ['smg', 'shotgun'] : ['ar', 'smg']);
-  const ids = efcWeaponIds(cats), wid = ids.length ? efcPickWeapon(rng, ids) : null;
+  const ids = carried ? [carried] : efcWeaponIds(cats), wid = ids.length ? (carried || efcPickWeapon(rng, ids)) : null;
   if (wid) {
     const weapon = efcLootWeapon(rng, wid, elite ? 0.4 : 0.1, elite ? 1 : 0.7);
+    if (weapon && carried && Number.isFinite(opts.mag)) weapon.mag = Math.max(0, Math.min(Math.round(opts.mag), efcItemNorm({ id: wid, n: 1 }).mag));
     const mounted = efcRand(rng) < (elite ? 0.58 : 0.18) && efcLootPart(rng, !elite, weapon);
-    if (mounted) weapon.mods = { parts: [mounted.id], finish: 'stock' };
+    if (mounted && carried) add(mounted); else if (mounted) weapon.mods = { parts: [mounted.id], finish: 'stock' };
     add(weapon);
     const aid = efcAmmoFor(wid), k = elite ? 0.4 + efcRand(rng) * 0.6 : 0.1 + efcRand(rng) * 0.35; // share of one full stack
     add(efcItemNorm({ id: aid, n: Math.max(1, Math.round(efcStackMax(aid) * k)) }));
   }
   if (efcRand(rng) < (elite ? 0.35 : 0.1)) add(efcLootPart(rng, !elite));
-  if (efcRand(rng) < (elite ? 0.6 : 0.25)) add(efcItemNorm({ id: elite && efcRand(rng) < 0.4 ? 'med_kit' : 'med_bandage', n: 1 }));
+  const kit = efcRand(rng) < (elite ? 0.4 : 0.1); // always one health item; elites more often a trauma kit
+  add(efcItemNorm({ id: kit ? 'med_kit' : 'med_bandage', n: 1 }));
+  if (efcRand(rng) < (elite ? 0.35 : 0.15)) add(efcItemNorm({ id: 'med_bandage', n: 1 })); // and sometimes a spare dressing
   if (efcRand(rng) < (elite ? 0.5 : 0.12)) add(efcItemNorm({ id: elite ? (efcRand(rng) < 0.3 ? 'armor_t3' : 'armor_t2') : 'armor_t1', n: 1 }));
   if (efcRand(rng) < (elite ? 0.5 : 0.15)) add(efcLootEntry(rng, efcPickW(rng, elite ? [[4, 'loot_keys'], [3, 'loot_sextant'], [2, 'loot_chrono'], [1, 'loot_dispatch']] : [[5, 'loot_tobacco', 1, 2], [3, 'loot_ledger'], [1, 'loot_keys']])));
   return out;
 }
-function efcLootRoll(table, rng) {
+function efcLootRoll(table, rng, opts) {
   if (typeof rng !== 'function') rng = Math.random;
-  if (table === 'warden' || table === 'warden_elite') return efcLootWarden(rng, table === 'warden_elite');
+  if (table === 'warden' || table === 'warden_elite') return efcLootWarden(rng, table === 'warden_elite', opts);
   const T = EFC_LOOT[table]; if (!T) return [];
   const out = [], n = T.rolls[0] + Math.floor(efcRand(rng) * (T.rolls[1] - T.rolls[0] + 1));
   for (let i = 0; i < n; i++) { const it = efcLootEntry(rng, efcPickW(rng, T.e)); if (it) efcStackInto(out, it); }
