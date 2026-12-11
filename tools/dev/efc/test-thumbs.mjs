@@ -116,12 +116,15 @@ try {
       pend: imgs.filter((i) => i.dataset.pend !== undefined).length };
   });
   check(ho.imgs > 0 && ho.imgs === ho.rows && ho.cells > 0 && ho.cellsOk, 'every hideout row and grid item has one thumbnail', ho);
-  // the A8 operator layout (shell.html .efc-op-layout .efc-it) gives list thumbnails a 53 px column (72 px for slots), at most 46 px tall
-  check(String(ho.gun) === '53,46' && String(ho.sq) === '53,46' && String(ho.slot) === '72,46', 'row boxes 53x46 (weapons and items), slots 72x46', ho);
+  // since 9c27cb0 (10 Dec, stash rework) the hideout hides the #efcHoStash / #efcHoLoad text lists: the grids carry the pictures.
+  // While hidden their boxes measure 0x0; if the lists come back they must keep the A8 sizes (53x46 rows, 72x46 slots).
+  const listsHidden = String(ho.gun) === '0,0' && String(ho.sq) === '0,0' && String(ho.slot) === '0,0';
+  check(listsHidden || (String(ho.gun) === '53,46' && String(ho.sq) === '53,46' && String(ho.slot) === '72,46'), 'list rows hidden on the hideout, or boxes 53x46 (weapons and items), slots 72x46', ho);
   check(ho.fit, 'every thumbnail fits inside its row (row height raised)');
   check(ho.line && ho.named, 'item rows keep name, weight and value on one line, names readable', ho);
   check(ho.pend === 0, 'pictures already rendered show at once');
-  const row = page.locator('#efcHoStash .efc-it[data-efc-id="w_m82"]');
+  // hover the M82 where the player sees it: the stash grid (the list row while the lists are shown)
+  const row = page.locator(listsHidden ? '#scr-hideout .efc-op-item[data-efc-id="w_m82"]' : '#efcHoStash .efc-it[data-efc-id="w_m82"]').first();
   await row.hover();
   await page.waitForFunction(() => { const i = document.querySelector('#efcPrev img'); return i && i.dataset.pend === undefined && /webp|png/.test(i.src); }, null, { timeout: 60000 });
   const pv = await page.evaluate(() => {

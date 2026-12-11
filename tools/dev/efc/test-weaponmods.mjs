@@ -18,14 +18,14 @@ try {
     return result;
   });
   assert.ok(models.length >= 20 && models.every(row => row.slice(2).every(Boolean)), JSON.stringify(models));
-  // LoYa P0-2: the AK-47 is the only moddable gun (eight slots, the v1 parts as items); every other gun stays fixed, loot is AK parts only
+  // LoYa P0-2: the AK-47 is the only moddable gun (nine slots incl. the B-33 top rail (30e048a), the v1 parts as items); every other gun stays fixed, loot is AK parts only
   assert.deepEqual(await page.evaluate(() => [
     efcCall('weaponmods:slots', { id: 'w_ak47', n: 1 }).map(s => s.slot),
     ['stg44', 'm4', 'ak74m', 'rpk'].filter(k => WEAPONS[k] && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 }).length),
     efcCall('weaponmods:parts').every(d => efcCall('weaponmods:fit', { id: 'w_ak47', n: 1 }, d.id)),
     ['part_ak_dtk1', 'part_ak_hex', 'part_ak_railhg', 'part_ak_rk1', 'part_ak_rk3', 'part_ak_pt1', 'part_ak_drum', 'part_red', 'part_xmag']
       .every(id => efcCall('weaponmods:parts').some(d => d.id === id)),
-  ]), [['optic', 'muzzle', 'under', 'side', 'mag', 'handguard', 'grip', 'stock'], [], true, true]);
+  ]), [['optic', 'muzzle', 'under', 'side', 'mag', 'rail', 'handguard', 'grip', 'stock'], [], true, true]);
   await page.evaluate(() => {
     // Bank the optic as at extraction, then open the supported rifle through the normal Hideout.
     efcStash().items = [{ id: 'w_ak47', n: 1, mag: 25, res: 50 }, { id: 'part_red', n: 1 }, { id: 'part_ak_drum', n: 1 }, { id: 'part_ak_pt1', n: 1 }];

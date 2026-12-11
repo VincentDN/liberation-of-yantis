@@ -35,7 +35,7 @@ try {
     return { found: !!it, gunOnTop: b.min.y > EFC_RBENCH.top - 0.01 && b.min.y < EFC_RBENCH.top + 0.05, open: efcRangeTakeItem(it),
       dialog: EFC_BENCH.dialog.open, overlay: efcUiOverlayOpen(), held: curW().def.id, slots: EFC_BENCH.dialog.querySelectorAll('[data-part-slot]').length };
   });
-  assert.deepEqual(bench, { found: true, gunOnTop: true, open: true, dialog: true, overlay: true, held: 'ak47', slots: 8 });
+  assert.deepEqual(bench, { found: true, gunOnTop: true, open: true, dialog: true, overlay: true, held: 'ak47', slots: 9 });
   const dlg = page.locator('.efc-bench');
   await dlg.locator('[data-part-slot=optic]').selectOption('part_red');
   await dlg.locator('[data-part-slot=mag]').selectOption('part_ak_drum');
@@ -48,7 +48,7 @@ try {
     return [EFC_BENCH.dialog.open, efcUiOverlayOpen(), MATCH.state, curW().def.att.slice(), curW().mag, onBench];
   });
   assert.deepEqual(saved, [false, false, 'playing', ['red', 'ak_drum', 'ak_pt1'], 75, true]);
-  ok('range workbench: F opens the workbench screen for the AK in hand, all eight slots, the saved build is in hand and on the bench');
+  ok('range workbench: F opens the workbench screen for the AK in hand, all nine slots, the saved build is in hand and on the bench');
   const slow = await page.evaluate(() => {
     const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
     for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
