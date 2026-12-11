@@ -132,6 +132,15 @@ function efcRadioSquelch(dest, t, gain) {
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
   s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + 0.2);
 }
+/* Walkie-talkie key beeps (Vincent's CC0 picks, 11 Dec 2026; tools/sfx/c52_radio_beeps.py): 'in' as a speaker keys up, 'out' as he lets
+   go, 'on' for the set itself. Returns the beep's length in s, or 0 when the pack is not loaded (callers fall back to the squelch). */
+const EFC_RADIO_BEEP = { in: 0.42, out: 0.42, on: 0.5 };
+function efcRadioBeep(dest, t, kind, n = 0) {
+  const bank = kind === 'on' ? 'radio_on' : 'radio_key_' + kind;
+  if (typeof sfxHas !== 'function' || !sfxHas(bank)) return 0;
+  const e = efcRadioTake(bank, n);
+  return sfxPlay(bank, dest, t, { e, gain: EFC_RADIO_BEEP[kind] }) ? e.d : 0;
+}
 function efcRadioTake(bank, n) { const takes = SFX.bank.get(bank); return takes[((n % takes.length) + takes.length) % takes.length]; }
 /* The banks and pauses of one intercept: [bank, take index seed, pause after] */
 function efcRadioPlan(d) {
@@ -154,15 +163,18 @@ function efcRadioSound(d) {
   const curve = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; curve[i] = Math.tanh((plan.far ? 1 + 0.55 * rough : 2.6) * x); } drive.curve = curve;
   hp.connect(lp); lp.connect(drive); drive.connect(out);
   EFC_RADIO_UI.out = { node: out, base: out.gain.value };
-  efcRadioSquelch(out, t, 0.35);
+  if (!efcRadioBeep(out, t, 'in', 0)) efcRadioSquelch(out, t, 0.35);
   let at = t + 0.22, end = at + 1.2;
   const voice = typeof Settings === 'undefined' || Settings.efcBarkVoice !== false;
   if (d.exchange) d.exchange.at = [];
   for (const [bank, n, pause, line] of voice ? plan.steps : []) {
-    const e = efcRadioTake(bank, n), v = sfxPlay(bank, hp, at, { e, gain: plan.far ? 1 : 1.1 });
+    const e = efcRadioTake(bank, n), keyed = line > 0 && efcRadioBeep(out, at, 'in', n) ? 0.2 : 0; // each speaker keys up...
+    const v = sfxPlay(bank, hp, at + keyed, { e, gain: plan.far ? 1 : 1.1 });
     if (!v) continue;
-    if (d.exchange && line !== undefined) d.exchange.at[line] = at - t; // when each line starts, for its caption
-    at += e.d + pause; end = at;
+    if (d.exchange && line !== undefined) d.exchange.at[line] = at + keyed - t; // when each line starts, for its caption
+    at += keyed + e.d;
+    const off = efcRadioBeep(out, at - 0.06, 'out', n + (line | 0)); // ...and lets go
+    at += (off ? off * 0.6 : 0) + pause; end = at;
     if (!plan.far) efcRadioSquelch(out, at - 0.3, 0.25);
   }
   // static under the whole call, softer when the takes carry their own
@@ -170,7 +182,7 @@ function efcRadioSound(d) {
   s.buffer = AU.noise; s.loop = true; sf.type = 'bandpass'; sf.frequency.value = 1500; sf.Q.value = 0.8;
   sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(bedGain, t + 0.1); sg.gain.setValueAtTime(bedGain, end); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
   s.connect(sf); sf.connect(sg); sg.connect(out); s.start(t); s.stop(end + 0.3);
-  efcRadioSquelch(out, end, 0.3);
+  if (!plan.steps.length || !voice) efcRadioSquelch(out, end, 0.3);
   return end - t + 0.4;
 }
 

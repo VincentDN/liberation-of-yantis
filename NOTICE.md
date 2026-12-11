@@ -20,6 +20,9 @@ What remains under its own terms:
    - Enemy radio voices (`assets/sfx/barks/`, keys `bark_*` and `radio_*`, including the S52 escalating chatter of 11 December 2026):
      ElevenLabs eleven_v4 generations in our invented Yantian language, made on the owner's account (source `elevenlabs-c16` in
      `assets/sfx/credits.json`, with every generation ID; prompts in `docs/audio/c16/manifest.json`).
+   - Walkie-talkie key beeps and power-on (`assets/sfx/barks/radio_key_*`, `radio_on-1`): Freesound 70107 (justinbw), 732209
+     (soundbitersfx), 701326 (sef7) and 170608 (kijadzel), CC0 1.0 as supplied by the owner on 11 December 2026; trimmed and levelled
+     by `tools/sfx/c52_radio_beeps.py`.
    - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
      generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.

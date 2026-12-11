@@ -14,14 +14,18 @@ try {
   const r = await page.evaluate(() => {
     const C = EFC_RADIO_CHATTER, R = EFC_RADIO_UI, step = (n) => { for (let i = 0; i < n; i++) matchTick(1 / 30, false); };
     C.log = []; R.log = [];
+    const beeps = []; const play0 = sfxPlay; sfxPlay = (id, ...a) => { if (/^radio_(key|on)/.test(id)) beeps.push(id); return play0(id, ...a); }; // eslint-disable-line no-global-assign
     const calls = [];
     for (let i = 0; i < 6; i++) {
       R.queue.length = 0;
       efcEmit('radio:lostContact', { post: i, call: EFC_CALLSIGNS[i], at: MATCH.time, pos: [12, 0, -34] });
-      const ex = C.log.at(-1), sound = R.log.at(-1); calls.push({ stage: ex.stage, id: ex.id, queued: R.queue.length + 1, secs: sound.secs });
+      const ex = C.log.at(-1), sound = R.log.at(-1); calls.push({ stage: ex.stage, id: ex.id, queued: R.queue.length, secs: sound.secs,
+        ins: beeps.filter((b) => b === 'radio_key_in').length, outs: beeps.filter((b) => b === 'radio_key_out').length });
+      beeps.length = 0;
       step(30 * 16);
     }
     const shown = R.log.filter((x) => x.exchange).length;
+    beeps.length = 0; efcListenFoley(true); efcListenFoley(false); const listenBeeps = beeps.join(',');
     // a deck of 4 deals all 4 before repeating
     efcRadioChatterReset(); const deck = new Set(); for (let i = 0; i < 4; i++) deck.add(efcRadioDeal(3));
     const area = (C.area = efcRadioArea([12, 0, -34]), efcRadioExchange(3).lines.map((l) => l.text).join(' | '));
@@ -32,13 +36,15 @@ try {
     const banks = Object.entries(EFC_RADIO_EXCHANGES).flatMap(([id, ls]) => ls.map((_, i) => `radio_${id}_${i + 1}`));
     const missing = banks.filter((b) => !sfxHas(b));
     efcEmit('raid:over', {}); const reset = C.lost;
-    return { calls, shown, deck: deck.size, area, first, hold, banks: banks.length, missing, reset };
+    return { calls, listenBeeps, shown, deck: deck.size, area, first, hold, banks: banks.length, missing, reset };
   });
   assert.deepEqual(r.calls.map((c) => c.stage), [1, 2, 3, 4, 4, 4], 'one stage up per lost squad, capped at 4 ' + JSON.stringify(r.calls));
   assert.ok(r.calls.slice(0, 4).every((c, i) => c.id.startsWith('s' + (i + 1))), 'each stage plays its own exchanges ' + JSON.stringify(r.calls));
   assert.notEqual(r.calls[3].id, r.calls[4].id, 'no repeat in a row');
   assert.ok(r.calls.every((c) => c.queued >= 2), 'every line of an exchange gets a caption ' + JSON.stringify(r.calls));
   assert.equal(r.shown, 6);
+  assert.ok(r.calls.every((c) => c.ins === c.queued && c.outs === c.queued), 'every line keys up and lets go: in and out beeps ' + JSON.stringify(r.calls));
+  assert.equal(r.listenBeeps, 'radio_on,radio_key_in,radio_key_out', 'listening: power-on and key-up in, key-down out');
   assert.ok(r.calls.every((c) => c.secs > 3), 'every exchange plays its voices ' + JSON.stringify(r.calls));
   assert.equal(r.deck, 4, 'a stage deals all its exchanges before repeating');
   assert.ok(!r.area.includes('[area]'), r.area);
