@@ -99,6 +99,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
+| S50 | **High priority (Vincent, 11 Dec):** stutters and freezes during play are getting worse. Vincent will try to log them (`#bench` keeps runs in `loya-bench-history`, S39). Log first, then profile; no fix yet | core | M |
 | S10 | Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
 | S11 | Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
@@ -213,9 +214,10 @@ overrun. Range and workbench from the title and from the camp.
 
 1. A1 to A4: hold Shift to steady aim, zoom, AI difficulty presets and detailed AI settings in Settings (Vincent, 11 Dec).
 2. ~~Bug 0~~ (no sound on campaign launch; roadblock op boots to the main menu): **fixed, Vincent confirmed 11 Dec.**
-3. F16 to F20 (stash, top priority since 10 Dec).
-4. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
-5. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
+3. S50 stutters and freezes (high priority, 11 Dec): wait for Vincent's logs, then profile.
+4. F16 to F20 (stash, top priority since 10 Dec).
+5. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
+6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
    handoff.
 
 ## 4. Cut list
