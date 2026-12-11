@@ -130,6 +130,8 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements) | raid | M |
+| S51 | **When the player goes down (Vincent, 11 Dec; logged, not started):** every radio caption/tooltip decodes to English (no hold Y needed); all soldiers stop running around, casually stop and watch the executioner approach; the executioner walks casually. If he is too far away and the walk would take too long, he fires the finisher with his main rifle instead, telegraphed by a scope glint | raid | M |
+| S52 | **Squad-lost radio chatter that escalates (Vincent, 11 Dec; logged, not started):** more variety in lines and sound clips; HQ ("Actual") answers and dispatches soldiers; chatter gets more frantic as more squads go missing ("deploying special forces", "deploying shield", "rebels spotted in <area>"). **A written proposal of all the chatter comes first** (the radio thread drafts it) and Vincent approves it before anything goes in game. Ties into S22 escalation and the S20 radio (today one line, `efcRadioLine` in `50-efc-ui-radio.js`) | raid | M |
 | S23 | Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
 
 ### Loadout, guns and modding
