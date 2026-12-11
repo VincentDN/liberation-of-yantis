@@ -52,7 +52,7 @@ try {
     const near = [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible), mat = near[0] && near[0].material;
     const ghost = { n: near.length, depthTest: mat && mat.depthTest, op: mat && mat.opacity, skinned: near[0] && near[0].isSkinnedMesh,
       far: entities.filter((e) => efcListenHostile(e) && e.pos.distanceTo(PL.ent.pos) > EFC_LISTEN.range && EFC_LISTEN.ghosts.get(e)?.visible).length,
-      gain: EFC_LISTEN.gainSet, ads: PL.adsWant, dolly: [+efcListenWorldFov().toFixed(3), +efcListenGunFov().toFixed(3)], fov: +camera.fov.toFixed(1), base: Settings.fov, pose: VM.action === 'raidCheck' && VM.actionData.kind === 'listen', poseT: VM.rlS };
+      gain: EFC_LISTEN.gainSet, ads: PL.adsWant, dolly: [+efcListenWorldFov().toFixed(3), +efcListenGunFov().toFixed(3)], din: EFC_LISTEN.dolly.in, steady: (() => { const a = efcListenWorldFov(); matchTick(1 / 30, false); const k = EFC_LISTEN.dolly.k; return k < 1 || efcListenWorldFov() === a; })(), fov: +camera.fov.toFixed(1), base: Settings.fov, pose: VM.action === 'raidCheck' && VM.actionData.kind === 'listen', poseT: VM.rlS };
     // a click snaps back to the weapon; Y has to be pressed again
     dispatchEvent(new MouseEvent('mousedown', { button: 2 })); step(5);
     const snap = { on: efcListenOn(), block: EFC_LISTEN.block, ghosts: [...EFC_LISTEN.ghosts.values()].filter((g) => g.visible).length, ads: PL.adsWant, pose: VM.action };
@@ -81,7 +81,7 @@ try {
   assert.ok(r.bark.yantis && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Yantis text ' + JSON.stringify(r.bark));
   assert.ok(r.bark.decoded, 'listening decodes a bark caption');
   assert.ok(r.ghost.n >= 1 && r.ghost.depthTest === false && r.ghost.op > 0.4 && r.ghost.skinned && r.ghost.far === 0, 'silhouettes ' + JSON.stringify(r.ghost));
-  assert.ok(r.ghost.dolly[0] > 1.08 && r.ghost.dolly[1] < 0.9 && r.ghost.fov > r.ghost.base * 1.05, 'dolly zoom: world wider, gun narrower ' + JSON.stringify(r.ghost));
+  assert.ok(r.ghost.dolly[0] > 1.0 && r.ghost.dolly[1] < 1 && r.ghost.fov > r.ghost.base && r.ghost.din >= 2.4 && r.ghost.steady, 'dolly zoom: world wider, gun narrower ' + JSON.stringify(r.ghost));
   assert.ok(r.ghost.gain > 1.5 && r.ghost.ads === false, 'louder world, no aiming while listening ' + JSON.stringify(r.ghost));
   assert.deepEqual(r.snap, { on: false, block: true, ghosts: 0, ads: true, pose: null }, 'aiming snaps back to the weapon');
   assert.ok(r.ghost.pose && r.ghost.poseT >= EFC_POSE_IN, 'hand on the radio while listening ' + JSON.stringify(r.ghost));

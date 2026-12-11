@@ -4,8 +4,9 @@
    - the world gets intense and close (Vincent, 11 Dec): AU.bus (footsteps, foley, voices) up by EFC_LISTEN.gain, footsteps up again by
      EFC_LISTEN.steps (sfxStep wrapper), the reverb send dried to EFC_LISTEN.verb; a radio squelch and a strap rustle as the hand goes to
      the radio, and slow audible breathing while held (the steady-aim breath recipe, 76e-efc-steady-sound.js, synthesised),
-   - a dolly zoom as Y goes down (Vincent, 11 Dec): the world FOV widens while the weapon's narrows, the two pulling against each other,
-     with a slight tremble while held (factors on efcSteadyFov and vmFovAt, both wrapped once below; off with reduced motion),
+   - a slow dolly zoom as Y goes down (Vincent, 11 Dec): over EFC_LISTEN.dolly.in s the world FOV widens while the weapon's narrows, the
+     two pulling against each other, under one large drawn-in breath; a long exhale on release (factors on efcSteadyFov and vmFovAt,
+     both wrapped once below; off with reduced motion; the breaths are synthesised, so there is no sample to credit),
    - an audible heartbeat while held (the engine's sfxHeart, as at low health),
    - the world darkens (TLOU II style): a screen-space veil drawn in the 3D pass, under
    - every hostile within EFC_LISTEN.range m, highlighted as a pale silhouette through walls, fading out towards the edge of that range
@@ -28,7 +29,7 @@ const EFC_LISTEN = {
   alpha: 0.55, // silhouette opacity at close range: highlighted over the darkened world
   color: 0xf4f1e8, // OSD ink
   veilK: 0, veilMesh: null, breathT: 0, breathIn: true, heartT: 0,
-  dolly: { world: 1.12, gun: 0.86, in: 0.6, out: 0.35, tremble: 0.007, k: 0, t: 0 }, // FOV factors at full pull, ease times (s), tremble share
+  dolly: { world: 1.12, gun: 0.86, in: 2.4, out: 0.6, k: 0 }, // FOV factors at full pull, ease times (s) (Vincent: 4x slower in, no tremble)
   heart: 0.8, // s between heartbeats
   on: false, block: false, ghosts: new Map(), el: null, gainSet: 1, log: null,
 };
@@ -167,6 +168,19 @@ function efcListenBreath(inhale) {
   if (inhale) { nz(o, t, 0.85, 'bandpass', 650, 1400, 1.1, v, 0.45); nz(o, t + 0.05, 0.7, 'highpass', 2300, 3000, 0.7, v * 0.3, 0.4); }
   else { nz(o, t, 1.1, 'bandpass', 1200, 420, 0.9, v * 0.85, 0.06); nz(o, t, 0.8, 'lowpass', 850, 300, 0.7, v * 0.5, 0.05); }
 }
+/* One large breath under the dolly: drawn in deep and slow as Y goes down, let go long on release (filtered noise, as above) */
+function efcListenBigBreath(inhale) {
+  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || typeof nz !== 'function') return;
+  const t = AU.ctx.currentTime + 0.08, o = uiOut(1);
+  if (inhale) {
+    nz(o, t, 1.9, 'bandpass', 480, 1500, 1.0, 0.16, 1.35); // throat and mouth, rising
+    nz(o, t + 0.1, 1.8, 'highpass', 1900, 3600, 0.7, 0.05, 1.25); // air at the lips
+    nz(o, t, 1.7, 'lowpass', 260, 520, 0.7, 0.09, 1.15); // chest filling
+  } else {
+    nz(o, t, 1.35, 'bandpass', 1400, 380, 0.9, 0.15, 0.07);
+    nz(o, t, 1.15, 'lowpass', 820, 240, 0.7, 0.09, 0.06);
+  }
+}
 /* The hand to the radio and back: a strap rustle, and a squelch as the set is keyed */
 function efcListenFoley(on) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || typeof nz !== 'function') return;
@@ -208,13 +222,12 @@ function efcListenPoseDrop() { if (efcListenPoseData()) efcWeaponCheckResetPose(
 function efcListenDollyStep(on, dt) {
   const D = EFC_LISTEN.dolly;
   if (efcYantisCalm()) { D.k = 0; return; }
-  D.k = clamp(D.k + (on ? dt / D.in : -dt / D.out), 0, 1); D.t += dt;
+  D.k = clamp(D.k + (on ? dt / D.in : -dt / D.out), 0, 1);
 }
-/* Eased pull, 0 to 1, and the tremble (two detuned wobbles, a few tenths of a percent of the FOV) */
+/* Eased pull, 0 to 1 */
 function efcListenDollyPull() { const k = EFC_LISTEN.dolly.k; return k * k * (3 - 2 * k); }
-function efcListenTremble() { const D = EFC_LISTEN.dolly; return D.tremble * efcListenDollyPull() * (0.6 * Math.sin(D.t * 47) + 0.4 * Math.sin(D.t * 29 + 1.3)); }
-function efcListenWorldFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.world, efcListenDollyPull()) * (1 + efcListenTremble()) : 1; }
-function efcListenGunFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.gun, efcListenDollyPull()) * (1 - efcListenTremble()) : 1; }
+function efcListenWorldFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.world, efcListenDollyPull()) : 1; }
+function efcListenGunFov() { const D = EFC_LISTEN.dolly; return D.k ? lerp(1, D.gun, efcListenDollyPull()) : 1; }
 const efcListenSteadyFovBase = efcSteadyFov;
 // eslint-disable-next-line no-global-assign
 efcSteadyFov = function () { return efcListenSteadyFovBase() * efcListenWorldFov(); };
@@ -227,7 +240,7 @@ function efcListenSet(on, dt = 0) {
   const L = EFC_LISTEN;
   if (on !== L.on) {
     L.on = on; if (L.log) L.log.push({ t: MATCH.time, k: on ? 'on' : 'off' }); efcEmit('listen:change', on);
-    efcListenFoley(on); L.breathT = 0.9; L.breathIn = true; L.heartT = 0.25;
+    efcListenFoley(on); efcListenBigBreath(on); L.breathT = 2.7; L.breathIn = false; L.heartT = 0.25; // the slow breathing picks up after the big one
   }
   if (on && (L.breathT -= dt) <= 0) { efcListenBreath(L.breathIn); L.breathT = L.breathIn ? 1.5 : 1.9; L.breathIn = !L.breathIn; }
   if (on && (L.heartT -= dt) <= 0) { if (!(PL.ent && PL.ent.health < 40)) sfxHeart(); L.heartT = L.heart; } // below 40 the engine beats already
