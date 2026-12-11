@@ -34,7 +34,8 @@ const r = await page.evaluate(() => {
   stage(a, true); b.pos.set(me.pos.x + 20, me.pos.y, me.pos.z); b.yaw = b.lookYaw = -Math.PI / 2; // faces +x, away
   const post = efcWardenPost(a); if (post) post.alertT = -99; b.efcPost = a.efcPost;
   out.pick = !!efcTakedownPick();
-  key('keydown'); tick(0.6); key('keyup');
+  key('keydown'); tick(2 / 30); out.slow = EFC_TAKEDOWN.scale; out.seq = !!EFC_TAKEDOWN.seq; tick(0.6); key('keyup');
+  out.force = a.lastForce && { mag: a.lastForce.mag, lift: a.lastForce.lift };
   out.silentDead = !a.alive; out.bWarn = b.warnT > MATCH.time; out.bChase = b.chaseE === me; out.log1 = EFC_TAKEDOWN.log.slice();
   tick(3); out.bChaseLater = b.chaseE === me; out.bWarnLater = b.warnT > MATCH.time;
   // (2) from behind, a mate 8 m away looking at the victim: loud
@@ -49,8 +50,9 @@ const r = await page.evaluate(() => {
   const [f] = ws(); stage(f, false);
   out.frontPick = !!efcTakedownPick();
   // (4) behind but the hostile already knows him: no takedown
-  stage(f, true); f.aw.set(me, 0.9);
-  out.awarePick = !!efcTakedownPick();
+  stage(f, true); f.aw.set(me, 0.8); out.heardPick = !!efcTakedownPick(); f.aw.set(me, 1); f.visible = true; f.target = me;
+  out.awarePick = !!efcTakedownPick(); f.visible = false; f.target = null;
+  tick(1); out.scaleBack = EFC_TAKEDOWN.scale; out.seqGone = !EFC_TAKEDOWN.seq;
   // (5) behind, out of reach
   stage(f, true, 3); out.farPick = !!efcTakedownPick();
   return out;
@@ -63,9 +65,36 @@ ok(!r.bWarn && !r.bChase && !r.bChaseLater && !r.bWarnLater, '(1) the mate of it
 ok(r.loudDead && r.loudLog.some((x) => x.k === 'hit' && !x.silent), '(2) with a witness the kill is loud', r.loudLog);
 ok(r.dAlerted, '(2) the witness reacts');
 ok(!r.frontPick, '(3) from the front: no takedown (F stays the engine knife)');
-ok(!r.awarePick, '(4) an aware hostile: no takedown');
+ok(r.heardPick, '(4) a hostile that only heard something (awareness under 1) can still be taken down');
+ok(!r.awarePick, '(4) a hostile that has the player in sight: no takedown');
+ok(r.seq && r.slow < 1, '(1) time slows during the move', r.slow);
+ok(r.force && r.force.mag < 3 && r.force.lift === 0, '(1) the body slumps forward, not thrown', r.force);
+ok(r.scaleBack === 1 && r.seqGone, '(6) time back to normal after the move', [r.scaleBack, r.seqGone]);
 ok(!r.farPick, '(5) out of reach: no takedown');
 await browser.close();
+// (7) the Tutorial & Firing Range arena: its Wardens can be taken down too
+{
+  const g = await openGame({ hash: '#range', noMap: true, w: 960, h: 540, settings: { map: 'claudov', mode: 'raid', quality: 'low' } });
+  await g.page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
+  const q = await g.page.evaluate(() => {
+    window.requestAnimationFrame = () => 0;
+    const tick = (s) => { for (let i = 0; i < Math.round(s * 30); i++) matchTick(1 / 30, false); };
+    tick(1); EFC_TAKEDOWN.log = [];
+    const me = PL.ent, t = EFC_ROOMS.wardens.find((e) => e.alive);
+    const calm = () => { t.yaw = t.lookYaw = 0; t.vel.set(0, 0, 0); t.aw.clear(); t.visible = false; t.target = null; };
+    me.pos.set(t.pos.x, t.pos.y, t.pos.z + 1.4); me.vel.set(0, 0, 0); calm(); PL.yaw = me.yaw = 0; PL.pitch = me.pitch = -0.3; tick(2 / 30);
+    me.pos.set(t.pos.x, t.pos.y, t.pos.z + 1.4); calm();
+    const c = entChest(t, new V3()), d = c.clone().sub(camera.position); PL.yaw = me.yaw = Math.atan2(-d.x, -d.z); PL.pitch = me.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); tick(1 / 30); calm();
+    const pick = !!efcTakedownPick();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true })); tick(0.8);
+    document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF', bubbles: true }));
+    return { pick, dead: !t.alive, log: EFC_TAKEDOWN.log };
+  });
+  console.log('arena', JSON.stringify(q));
+  ok(q.pick && q.dead && q.log.some((x) => x.k === 'hit'), '(7) range arena: a Warden from behind is taken down', q);
+  await g.browser.close();
+  if (g.errors.length) fails.push(...g.errors.slice(0, 5));
+}
 if (errors.length) fails.push(...errors.slice(0, 5));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
 console.log('test-loya-takedown ok');

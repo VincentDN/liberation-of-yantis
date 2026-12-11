@@ -54,7 +54,7 @@ function efcSlowmoScale(dt) {
     if (MATCH.online && efcIsHost() && (S.resend -= dt) <= 0) { S.resend = 2; efcNetToAll('slowmo', { on: true, by: S.by }); } // late joiners, lost packets
   }
   efcSlowmoView();
-  return S.scale;
+  return S.scale * (typeof efcTakedownTimeScale === 'function' ? efcTakedownTimeScale(dt) : 1); // a takedown's own slow (10-efc-raid-takedown.js)
 }
 efcProvide('time:scale', efcSlowmoScale);
 
