@@ -2730,6 +2730,17 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
   opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
 #menuBg ~ #ui #scr-main .mbtn b, #menuBg ~ #ui #scr-main .mbtn.m2 b { font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.5); text-shadow: 0 1px 12px rgba(0,0,0,.7); transition: color .2s ease; }
 #menuBg ~ #ui #scr-main .mbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* LoYa 11 Dec (Vincent: Quick raid and Tutorial & Firing Range need a tooltip): the line's description shows as a tooltip to the right of the
+   hovered or focused line, for lines with the class efc-tip only (the other lines keep their descriptions hidden), in the menu look: dark panel, hairline border, grey condensed text, no coloured edge. Screen readers keep reading it. */
+#menuBg ~ #ui #scr-main .mbtn.efc-tip:is(:hover, :focus-visible) span, .kbnav #scr-main .mbtn.efc-tip:focus span, .padnav #scr-main .mbtn.efc-tip:focus span {
+  left: calc(100% + 6px); top: 50%; width: max-content; max-width: min(340px, 36vw); height: auto; overflow: visible; clip: auto; white-space: normal;
+  transform: translateY(-50%); padding: 9px 13px; background: rgba(8,9,8,.88); border: 1px solid rgba(242,238,227,.14);
+  font: 400 15px/1.35 "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .03em; color: rgba(242,238,227,.78);
+  text-align: left; pointer-events: none; z-index: 5; animation: efcTip .18s ease both; }
+#menuBg ~ #ui #scr-main .mbtn.efc-tip { width: fit-content; } /* the tooltip sits beside the words, not at the end of the 420 px column */
+#menuBg ~ #ui #scr-main .mbtn span:empty { display: none; }
+@keyframes efcTip { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #menuBg ~ #ui #scr-main .mbtn span { animation: none; } }
 #menuBg ~ #ui #scr-main .mbtn:hover b, #menuBg ~ #ui #scr-main .mbtn:focus-visible b, .kbnav #scr-main .mbtn:focus b, .padnav #scr-main .mbtn:focus b { color: var(--paper); }
 #menuBg ~ #ui #scr-main .mbtn:hover::after, #menuBg ~ #ui #scr-main .mbtn:focus-visible::after, .kbnav #scr-main .mbtn:focus::after, .padnav #scr-main .mbtn:focus::after { opacity: 1; transform: none; }
 #menuBg ~ #ui #scr-main .mfoot { left: clamp(40px, 6vw, 116px); gap: 20px; }
@@ -2837,7 +2848,7 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
         <!-- Escape From Claudov: the extraction loop (src/efc/50-efc-ui-menu.js). The engine's entries stay below, hidden. -->
         <!-- Liberation of Yantis: Campaign opens the island page (src/efc/90-efc-loya-bridge.js); Squad raid hidden, the demo is solo -->
         <button class="mbtn" type="button" id="efcMmCampaign"><b>Campaign</b><span>Free Yantis, region by region</span></button>
-        <button class="mbtn" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>(<svg width="0.95em" height="0.95em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-0.12em"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.6"/></svg> 20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress</span></button>
+        <button class="mbtn efc-tip" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>(<svg width="0.95em" height="0.95em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-0.12em"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.6"/></svg> 20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress</span></button>
         <button class="mbtn hidden" type="button" id="efcMmSquad" data-go="multi" tabindex="-1"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
         <div class="msep" aria-hidden="true"></div>
         <button class="mbtn m2" type="button" id="efcMmOperator"><b>Operator</b><span>Your rebel, look and loadout</span></button>

@@ -151,7 +151,7 @@ function efcRangeLevel() {
   efcRangeBooths();
   efcRangeTargets();
   efcRangePlatform();
-  efcRoomsLevel(); // the combat and movement rooms behind the spawn end (66-efc-range-rooms.js)
+  efcRoomsLevel(); // the arena behind the spawn end (66-efc-range-rooms.js)
   efcRadioLevel(); // the crate under the radio (66-efc-range-radio.js)
   efcRangeGround();
 }
@@ -181,7 +181,8 @@ MAP_DEFS.range = {
   after() { MAPL.root.add(efcRangeWallTexts()); efcSteelBuild(MAPL.root); }, // the projected and painted Yantis texts (66-efc-range-script.js)
   unload() { efcRangeGunsClear(); efcSteelClear(); EFC_WALL.texts = []; EFC_WALL.projector = null; },
   spawns: [[EFC_RANGE_SPAWN.x, EFC_RANGE_SPAWN.z]],
-  poi: [[-11, 0, -7, 'L'], [-4, 0, -8, 'M'], [-11, 0, -18, 'L'], [-6, 0, -17, 'M', 1], [-2, 0, -12, 'E'], [-10, 0, -12, 'L', 1], [-7, 0, -23.5, 'M'], [-3, 0, -26, 'E', 1]], // the combat room
+  poi: [[-10, 0, -12, 'L'], [-4, 0, -10, 'M'], [5, 0, -11, 'M', 1], [10, 0, -12, 'E'], [-9, 0, -18, 'L', 1], [-2, 0, -20, 'M'], [5, 0, -16, 'E', 1], [10, 0, -19, 'E'],
+    [-8, 0, -24, 'L'], [0, 0, -24, 'M', 1], [5, 0, -25, 'E'], [-3, 0, -13, 'M']], // the arena (66-efc-range-rooms.js)
   dom: [[0, 2], [0, 10], [0, 17]],
   mecha: [],
   lane: (x) => (x < -2 ? 'L' : x > 2 ? 'E' : 'M'),
@@ -193,7 +194,7 @@ MAP_DEFS.range = {
   zones: [['Firing line', -EFC_RANGE_W, EFC_RANGE_W, EFC_RANGE_LINE - 2, EFC_RANGE_LINE + 1], ['Downrange', -EFC_RANGE_W, EFC_RANGE_W, EFC_RANGE_LINE + 1, 47], ['Weapon table', -EFC_RANGE_W, EFC_RANGE_W, -4, EFC_RANGE_LINE - 2]],
   skyPhoto: { key: 'kloofendal_48d', rot: 0.35, gain: 1.4 },
   atmo: EFC_RANGE_ATMO,
-  efc: { inserts: [EFC_RANGE_INSERT], extracts: [], containers: [], guards: [{ x: -7.5, z: -17, r: 8, n: 6, elite: false }] }, // the combat room's post
+  efc: { inserts: [EFC_RANGE_INSERT], extracts: [], containers: [], guards: [{ x: 0, z: -17, r: 11, n: 6, elite: false }] }, // the arena's post
 };
 
 /* ---------- Weapons on the table ---------- */
@@ -342,7 +343,7 @@ function efcRangeLoop(now) {
 efcOn('tick', (dt) => {
   if (!EFC_RANGE.active) return;
   efcRangeNoRaidBanner();
-  efcRoomsTick();
+  efcRoomsTick(dt);
   if ((EFC_RANGE.t += dt) >= 0.5) { EFC_RANGE.t = 0; efcRangeAmmo(); }
 });
 /* Slow-mo at its top rank in the range for everyone (owner, 8 Dec 2026), whatever the rebel's perks: the rank the slow-mo perk
@@ -368,10 +369,16 @@ function efcRangeHud() {
     + 'background:rgba(10,12,12,.62);color:#e8ebe6;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;z-index:40;pointer-events:none}'
     + '.efc-range-p.show{display:flex}.efc-range-p b{display:inline-grid;place-items:center;min-width:22px;height:22px;border:1px solid #e8ebe6;border-radius:3px;font-size:13px}'
     + '.efc-range-p span{opacity:.7}.efc-range-h{position:fixed;left:14px;top:12px;color:rgba(232,235,230,.85);font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;'
-    + 'text-transform:uppercase;z-index:40;pointer-events:none;text-shadow:0 1px 2px #000}';
+    + 'text-transform:uppercase;z-index:40;pointer-events:none;text-shadow:0 1px 2px #000}'
+    // going down in the arena (66-efc-range-rooms.js): a dim veil and two grey capital lines, Claudov menu look, no box edges
+    + '.efc-arena-down{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;'
+    + 'background:rgba(3,4,4,.72);opacity:0;transition:opacity .35s ease;pointer-events:none}.efc-arena-down.on{opacity:1}'
+    + '.efc-arena-down b{font:600 clamp(22px,3vh,32px)/1.1 var(--display,"Barlow Condensed",sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#f2eee3}'
+    + '.efc-arena-down span{font:400 15px/1.3 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(242,238,227,.55)}'
+    + '@media (prefers-reduced-motion: reduce){.efc-arena-down{transition:none}}';
   document.head.append(css);
   EFC_RANGE.prompt = Object.assign(document.createElement('div'), { className: 'efc-range-p', role: 'status' });
-  EFC_RANGE.hint = Object.assign(document.createElement('div'), { className: 'efc-range-h', textContent: 'Shooting range · look at a weapon and press F to take it · F12 animation debug · Esc to leave' });
+  EFC_RANGE.hint = Object.assign(document.createElement('div'), { className: 'efc-range-h', textContent: 'Tutorial & Firing Range · look at a weapon and press F to take it · arena behind you · F12 animation debug · Esc to leave' });
   document.body.append(EFC_RANGE.prompt, EFC_RANGE.hint);
 }
 
@@ -389,8 +396,11 @@ async function efcRangeStart() {
   await mapEnsure('range');
   window.MATCH_COUNTDOWN = 0;
   EFC.cfg.raidMinutes = 24 * 60; // no raid clock worth the name
-  EFC_RANGE.prev.wardenMin = EFC.cfg.wardenMin; EFC.cfg.wardenMin = 6; // six Wardens in the combat room: four plain, one Shield Warden, one Marksman (66-efc-range-rooms.js)
+  EFC_RANGE.prev.wardenMin = EFC.cfg.wardenMin; EFC.cfg.wardenMin = 6; // six Wardens in the arena: four plain, one Shield Warden, one Marksman (66-efc-range-rooms.js)
   EFC_RANGE.active = true;
+  EFC_RANGE.prev.downedOn = EFC.cfg.downedOn; EFC.cfg.downedOn = false; // going down in the arena respawns (66-efc-range-rooms.js)
+  efcRoomsDownClear();
+  const D = EFC.hooks.damage || (EFC.hooks.damage = []); if (!D.includes(efcRoomsLethal)) D.push(efcRoomsLethal);
   LOCK.fallback = LOCK.fallback || !!window.EFC_TEST;
   startMatch();
   EFC.cfg.raidMinutes = EFC_RANGE.prev.raidMinutes; EFC.cfg.wardenMin = EFC_RANGE.prev.wardenMin;
@@ -412,6 +422,9 @@ function efcRangeLeave() {
   if (!EFC_RANGE.active) return;
   efcRadioLeave(); // the radio falls silent and hands its song back to the menu's bench radio (66-efc-range-radio.js)
   EFC_RANGE.active = false; EFC_RANGE.last = 0;
+  if (EFC_RANGE.prev && EFC_RANGE.prev.downedOn !== undefined) EFC.cfg.downedOn = EFC_RANGE.prev.downedOn;
+  const D = EFC.hooks.damage || [], di = D.indexOf(efcRoomsLethal); if (di >= 0) D.splice(di, 1);
+  efcRoomsDownClear();
   efcRdbgLeave(); // the animation debug panel goes, the game's own values come back (66-efc-range-debug.js)
   efcRangeHoverSet(null);
   efcRangeGunsClear();
@@ -419,10 +432,10 @@ function efcRangeLeave() {
   const i = MAPS.findIndex((m) => m.id === 'range'); if (i >= 0) MAPS.splice(i, 1); // out of the map pickers again
   history.replaceState(null, '', location.pathname + location.search);
 }
-/* Raid start on the range: every bot but the combat room's Wardens leaves play and the free kit is used, so the stored loadout never goes in (as the art lab) */
+/* Raid start on the range: every bot but the arena's Wardens leaves play and the free kit is used, so the stored loadout never goes in (as the art lab) */
 efcOn('raid:placed', () => {
   if (!EFC_RANGE.active) return;
-  EFC_ROOMS.wardens = efcRoomsWardens(); EFC_ROOMS.mk = null; // the combat room keeps the Wardens of its post (66-efc-range-rooms.js)
+  EFC_ROOMS.wardens = efcRoomsWardens(); EFC_ROOMS.mk = null; // the arena keeps the Wardens of its post (66-efc-range-rooms.js)
   for (const e of entities) {
     if (e.isPlayer || e.isRemote || EFC_ROOMS.wardens.includes(e)) continue;
     e.efcOff = true; e.off = true; e.alive = false; e.respawnT = Infinity; e.target = null;
@@ -438,17 +451,19 @@ efcOn('raid:begin', () => {
   EFC_RANGE.freeKit = null;
 });
 efcOn('match:left', () => { if (EFC_RANGE.active) efcRangeLeave(); });
-/* Nothing hurts the player on the range: the combat room's rounds, their own grenades, a fall */
-// first in the chain, so the downed rule (23a-efc-downed.js) never sees a lethal round here (the range Marksman's rifle hits for 100+)
-(EFC.hooks.damage || (EFC.hooks.damage = [])).unshift((dmg, victim) => (EFC_RANGE.active && victim === PL.ent ? 0 : undefined));
+/* Nothing hurts the player on the range itself; in the arena the rounds are real (owner, 11 Dec 2026) but going down brings the player
+   back at the doors instead of ending the raid (66-efc-range-rooms.js). First in the chain: outside the arena the hit is 0 before anything
+   else sees it. Last in the chain (added at the start, once every file has added its own): what is left of a hit that would down or kill
+   starts the respawn. The downed rule (23a-efc-downed.js) is off while the range runs, so it never turns that hit into a crawl. */
+(EFC.hooks.damage || (EFC.hooks.damage = [])).unshift((dmg, victim) => (victim === PL.ent && EFC_RANGE.active && efcRoomsHarmless() ? 0 : undefined));
 efcOn('raid:over', () => { if (EFC_RANGE.active) setTimeout(() => efcCall('raid:leave'), 50); }); // straight back to the menu (efcRangeLeave on 'match:left')
 
-/* Main menu entry, under Hideout and Settings */
+/* Main menu entry, under Hideout and Settings (owner, 11 Dec 2026: "Tutorial & Firing Range"; its line shows as the hover tooltip, shell.html) */
 function efcRangeMenuEntry() {
   const after = document.getElementById('efcMmSettings'); if (!after || document.getElementById('efcMmRange')) return;
   const b = document.createElement('button');
-  b.className = 'mbtn m2'; b.type = 'button'; b.id = 'efcMmRange';
-  b.innerHTML = '<b>Shooting range</b><span>Every weapon on a table, animation test</span>';
+  b.className = 'mbtn m2 efc-tip'; b.type = 'button'; b.id = 'efcMmRange';
+  b.innerHTML = '<b>Tutorial &amp; Firing Range</b><span>Learn LoYa\'s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!</span>';
   b.addEventListener('click', efcRangeOpen);
   after.after(b);
 }
@@ -472,7 +487,7 @@ async function efcRangeOpen() {
   } catch (e) { console.error('[efc] the shooting range could not start', e); } finally { EFC_RANGE.opening = false; }
 }
 function efcRangeRegister() {
-  if (!MAPS.some((m) => m.id === 'range')) MAPS.push({ id: 'range', name: 'Shooting range', tag: 'Animation test', ok: true, desc: 'Every weapon on a table, steel downrange.' });
+  if (!MAPS.some((m) => m.id === 'range')) MAPS.push({ id: 'range', name: 'Tutorial & Firing Range', tag: 'Tutorial', ok: true, desc: 'Every weapon on a table, steel downrange, an arena behind.' });
   CLOTH_BREEZE.range = [0.4, 0.2, 1.5];
 }
 efcRangeMenuEntry();
