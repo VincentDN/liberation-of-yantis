@@ -1,6 +1,6 @@
 # Liberation of Yantis (LoYa): roadmap
 
-8 December 2026, evening, updated 11 Dec · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
+8 December 2026, evening, updated 11 Dec (Sheepdog 9-10 Dec ingested; aim and AI settings on top) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
 
 > 11 Dec: Vincent dropped the OpenGame Game Jam. The jam facts, day plan and date-driven cut list are gone; the old budgets stay
 > only as soft targets (section 1). Work goes by priority: P0s, owner fixes (F-rows), then section 4. Gemini agents also commit
@@ -10,9 +10,20 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
-## Top priority — Stash updates (10 Dec)
+## Top priority 1 — Aim and difficulty settings (Vincent, 11 Dec)
 
-- **Rotate gun icon on `R`:** when pressing `R` while dragging a gun in the stash/backpack grid, the gun icon itself must rotate 90°, not only its container box.
+Player-facing options in **Settings**, not behind a dev menu. Port first: Claudov already has the parts named below.
+
+| # | Item | How, on the Claudov base | Lane |
+| --- | --- | --- | --- |
+| A1 | **Hold Shift to steady aim** | While aiming down sights, holding Shift (the sprint key, idle during ADS) calms sway and breathing for a few seconds; when the hold runs out the sway comes back stronger until it recovers. Built on the existing sway and breath (`VM.breath`, `EFC_VM_SWAY` in `76-efc-vm-sway.js`, the sight post in `18f-efc-sight-cal.js`), not a new aim model. On by default, can be turned off in Settings (Controls). | workbench (`76`, `18f`) + core (engine hook in `06-weapons.js`, key bind) |
+| A2 | **Zoom while steadying** | The same hold also zooms in a little on top of the optic's own magnification (`zoom` in the optic stats, `18a`/`18g`), eased in and out. Read as one CoD-style "hold breath and zoom" mechanic; if Vincent meant a separate zoom key, it becomes its own bind. Setting: zoom on hold on/off. | workbench + core |
+| A3 | **AI difficulty presets in Settings: Easy, Casual, Gamer Dad, Skynet 💀** | Claudov's bot table `DIFF` (`07-bots.js`: Recrue, Régulier, Vétéran, 15 knobs each, read through `botDiff()` and `Settings.difficulty`) becomes the four presets: Easy = Recrue, Casual = Régulier, Gamer Dad = Vétéran, Skynet = a new fourth row past Vétéran (the level elite posts already force). The preset picker lives in Settings (Gameplay), with one-line hints like Claudov's `DIFF_HINT`. Elite Wardens keep playing one step above the chosen preset. | core (`07-bots.js`, `09e-menus.js`, `50-efc-ui-menu.js`, `i18n/`) |
+| A4 | **Detailed AI settings** under the presets | A "Custom" panel below the four presets exposes the `DIFF` knobs in plain words: reaction time, aim error and settle time, headshot chance, damage to the player, how many enemies may aim at you at once, grenade use, spotting speed, memory, chase time, turn speed. Changing any slider switches the preset label to Custom; "Reset to preset" restores it. Saved with the other settings. | core |
+
+## Top priority 2 — Stash updates (10 Dec)
+
+- **Rotate gun icon on `R`:** when pressing `R` while dragging a gun in the stash/backpack grid, the gun icon itself must rotate 90°, not only its container box. (Sheepdog 9 Dec repeats it: the rotated icon must still fill its box.)
 - **Taller weapon equipment slots (3× vertical height):** the weapon slots (`Long rifle`, `Short rifle`) are too small and cause layout/content shift when dragging a rifle into them — give them 3× vertical height so they stay stable.
 - **Bigger weapon and item icons (~10% margin):** scale weapon and item icons up so they fill their container nearly edge to edge with roughly 10% margin.
 - **Minimal Last of Us scrollbars site-wide:** replace bright browser-native scrollbars (seen on the stash container and elsewhere) with clean, minimal dark Last of Us-style scrollbars across the entire site (game page and island page).
@@ -67,6 +78,83 @@ already solved. So:
 | F19 | 10 Dec | Site-wide minimal dark Last of Us-style scrollbars replacing bright browser-native scrollbars (stash and everywhere across game & island) | Open (top priority) |
 | F20 | 10 Dec | Hideout rebel stance: rotate hips, knees, and feet to follow the three-quarter body orientation naturally (≥90% match to Vincent's 10 Dec reference screenshot) | Open (top priority) |
 
+## Sheepdog 9-10 Dec cards (ingested 11 Dec, grouped and deduplicated)
+
+Vincent's Sheepdog notes are raw thoughts; they are sorted here by area, duplicates merged into existing rows, and the ones
+already shipped marked done. Within each group the order is: bugs, then what the player feels most, then polish.
+
+**Merged into existing rows (no new item):** "Campaign bugs" (no Yantis theme on launch, roadblock op boots to menu) = Bug 0 in
+section 3. "Rotate the weapon icon too" = F16. "Minimal loading screens" (S4) now carries the 9 Dec loading-screen card (S16).
+"FPS view and hands rework" = done by Gemini (30e048a, 912342e, 8723588; WAI for every gun, Vincent 11 Dec). The stash-screen
+card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on Sort stash) and the operator single rifle-up pose
+= done by Gemini (9c27cb0, 8d829e8). Omnimovement stays in the cut list; its note is under S37.
+
+**Not LoYa** (left out, belong to other projects): Neuralfox Discord bot for FMP tasks; fmp-devops customer-service skills cleanup.
+
+### Bugs
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S10 | Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
+| S11 | Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
+| S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
+| S13 | Check: does reloading change the gun angle (after the 10 Dec FPS pose change)? | workbench | S |
+
+### Raid HUD and feel
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S14 | Mag check (`R`): the bottom-right extract indicator shows an arrow to the nearest extract, and the radar lights up extract locations | raid | S |
+| S15 | Drop the "slow-mo ready" indicator; show a small recharge circle for slow-mo during the mag check instead | raid | S |
+| S16 | Loading screens (merges S4's "minimal loading screens" and Gemini's N14 tips): no eyebrow text, tall title font in the Last of Us Part II manner, gameplay tips under the title; one screen per place, e.g. "Hideout & Tutorial: get familiar with LoYa's combat, try out weapon builds and talk to the game designer" and "Claudov: the original map" | core | M |
+| S17 | "Click to play" and "Click to resume" in the same clean Last of Us-like style; remove the bottom text and its container | core | S |
+| S18 | Kill feedback: a clean skull icon when you get a kill | raid | S |
+| S19 | Occupier hit yelps and grunts. Port Claudov's recorded hit barks (`46-efc-c21-audition.js`, B1-B14) first; for new ones, ask Vincent to record a sample for ElevenLabs | raid | M |
+| S20 | Radio messages restyled to match the CRT look of the rest of the HUD. Idea: the player hears and reads only the Yantian language until they hold a key, then it decodes into captions. **Key conflict:** T is slow-mo (F2), so the decode needs another key; Vincent picks | raid + core | M |
+| S21 | Encumbrance: warn "You are encumbered! Consider extracting" when the backpack is heavy. Claudov has no carry weight, so the weight model is new and **needs Vincent's yes** | stash + raid | M |
+
+### Raid pressure and AI
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements) | raid | M |
+| S23 | Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
+
+### Loadout, guns and modding
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S24 | Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (source and licence to confirm with Vincent, NOTICE line needed) | workbench + raid (`24` loot tables) | L |
+| S25 | AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
+| S26 | Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
+| S27 | **Later (bottom of the list):** barrel types Heavy (heavier rifle rounds, lower RPM), Short (between SMG and assault rifle: high rate of fire, less damage) and Long, each swapping furniture and barrel and changing stats; a separate Paint setting for furniture: Wood, Bakelite (dark red), Feldgrau, Black, Grey | workbench | L |
+
+### Screens, characters and art
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S28 | Operator screen buttons get UI sounds, like the stash buttons | operator | S |
+| S29 | Faces: the improved Tripo heads with slightly smaller eyes (less cartoony); determined or neutral expressions only, no sad faces. The low-poly look in Vincent's 9 Dec reference is approved. Hero-pose reference (10 Dec) for the operator screen | operator | M |
+| S30 | Extract result: stats screen (enemies killed, loot value), then a dramatic level-up screen with filling bars and rising whoosh sounds | campaign (XP) + core (screen) | M |
+
+### Hideout, tutorial and the developer NPC
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S31 | Developer NPC on the range: Vincent's character leans on the balcony with a speech bubble; looking at him shows his name and "Game Developer"; unique militia look with an eye patch; "Grey, tester" leans on a wall behind him, smoking. Dialogue options: *Why did you make this game?* (extraction that means something: "Every gun matters, every fighter matters, every bullet matters"), *What is Yantis based on?* (Greece and Bosnia, the Antistasi idea, a fictional Mediterranean-sounding language), *Future plans?* (wider, not deeper; simple 3D, good animations), plus the music and language (enemy language idea from Abiotic Factor). Concept art 9 Dec. **Name to confirm:** the cards say both "Neural Cat" and "Neuralfox" | workbench (range) + operator (look) | L |
+
+### Presentation and marketing (ideas; no code until Vincent asks)
+
+| # | Card |
+| --- | --- |
+| S32 | Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
+| S33 | Trailer capture mode in Settings or a capture menu: helmet cam (Claudov bodycam lens `62`/`64`), super slow-mo and 120 fps capture, double-tap Alt free look (port `71-efc-free-look.js`), vertical capture for phones; record and play back movements; barrel camera pointing back at the operator during a breach |
+| S34 | Taglines: "Kill the invader. Take their weapons. Grow the Resistance. Free Yantis." Mobile site idea: "You are the Resistance. Destroy the invader, take his weapons, and grow the revolution." |
+| S35 | Update name ideas: The Hearts of the People; The Beauty of Our Struggle; The Strength of Our Arms; The Ghost in the Shell (last one is a film title: avoid) |
+| S36 | Developer diary: art-directing a Blender MCP through review files back and forth (the FPS viewmodel redesign) |
+| S37 | Omnimovement reference (stays cut): capture a full rotation in first and third person from a modern shooter and rebuild the keyframes as reference only, never copied |
+| S38 | Unclear, ask Vincent: "MG44 hand plate idea" |
+
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
 | # | Card | Lane | Size |
@@ -74,14 +162,14 @@ already solved. So:
 | S1 | Shot Wardens fall prone and keep firing back | raid | M |
 | S2 | Player prone (Vincent: high priority): hold C 0.4 s, tap C or Space to crouch, sprint to stand | raid + core | **done** (`10-efc-raid-prone.js` + core hooks) |
 | S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort | operator | M |
-| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens, the anthem on death | core | S-M |
+| S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens (now S16), the anthem on death | core | S-M |
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
 | S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | banner done; song waits for Vincent to drop the 6 Dec Groma Yantis takes |
 | S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen); the OpenGame support line is a jam leftover to remove (core) |
 | S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); drop the OpenGame line (jam leftover) |
 
-Left out on purpose: radio listening mode on hold-T (T is slow-mo), canted aiming, gun tuning room, helmet-cam capture mode, squad
+Left out on purpose: radio listening mode on hold-T (T is slow-mo; the 9 Dec card brings it back as S20 with another key), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.
 
 ## 1. Release stance and soft targets
@@ -101,10 +189,13 @@ overrun. Range and workbench from the title and from the camp.
 
 ## 3. Order of work (replaces the jam day plan)
 
-1. Bug 0 (Vincent's 9 Dec recording: no sound on campaign launch; roadblock op boots to the main menu).
-2. F16 to F20 (stash, top priority since 10 Dec).
-3. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
-4. The rest of the open F-rows and the backlog in the core handoff, in its order.
+1. A1 to A4: hold Shift to steady aim, zoom, AI difficulty presets and detailed AI settings in Settings (Vincent, 11 Dec).
+2. Bug 0 (Vincent's 9 Dec recording: no sound on campaign launch; roadblock op boots to the main menu). Runs in parallel in
+   its own lane; it does not wait for 1.
+3. F16 to F20 (stash, top priority since 10 Dec).
+4. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
+5. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order, and the backlog in the core
+   handoff.
 
 ## 4. Cut list
 
