@@ -18,4 +18,4 @@ files and build on them. Checks before each commit: `python3 build.py`,
 | **workbench** | `50-efc-ui-workbench.js`, `22-efc-stash-mods.js`, `18*-efc-*.js` gun files, `66-efc-range*.js`, `assets/guns/` | P0-2 AK-47 from Claudov's AK-74M Zenitco model (CC BY), low-poly minimal texture (F4), as the only moddable gun with v1's 7 slots / 26 parts on Claudov's workbench and stash mods; P0-3 bunker range (older simple room, every gun and AK part on tables) |
 
 Engine files (`src/*.js`, French) belong to core: a lane that needs an engine hook asks core with the exact change. (10 Dec: the
-workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`; they affect every gun's viewmodel.)
+workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`; they affect every gun's viewmodel: WAI, Vincent 11 Dec.)
