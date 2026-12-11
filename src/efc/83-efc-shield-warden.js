@@ -14,8 +14,8 @@ const EFC_SHW = {
   reach: 2.4, cone: 0.9, bashDmg: 22, knock: 7.5, knockT: 0.32, daze: 2.4, turn: 5,
   log: null,
 };
-const EFC_SHW_PH = { idle: 0, charge: 1, windup: 2, bash: 3, recover: 4 };
-const EFC_SHW_PHN = ['idle', 'charge', 'windup', 'bash', 'recover'];
+const EFC_SHW_PH = { idle: 0, charge: 1, windup: 2, bash: 3, recover: 4, stow: 5 };
+const EFC_SHW_PHN = ['idle', 'charge', 'windup', 'bash', 'recover', 'stow'];
 Object.assign(EFC_BARKS, {
   shield_charge: { lead: 0.6, cooldown: 0, priority: 4, range: 45, captions: ['Charging!', 'Here I come!'] },
   shield_windup: { lead: 0, cooldown: 0, priority: 4, range: 45, captions: ['Hrrah!', 'Down you go!'] },
@@ -41,7 +41,9 @@ Object.assign(EFC_BARKS, {
 }
 
 function efcShwOn(e) { return efcRaidMode() && !!e && !!e.efcShw && e.alive; }
-function efcShwUp(e) { return efcShwOn(e) && e.efcShw.hp > 0; }
+function efcShwUp(e) { return efcShwOn(e) && e.efcShw.hp > 0 && e.efcShw.ph !== 'stow'; }
+/* The shield slung on his back (phase 'stow'): no bullet stops on it, no charge, no bash, the soldier's own walk and pistol hold */
+function efcShwStowed(e) { return !!e && !!e.efcShw && e.efcShw.ph === 'stow'; }
 
 /* ---------- Who carries a shield (host or solo) ---------- */
 /* Pure: from the posts (each a list of Wardens), n carriers, each from a different post with a mate to back him, elite posts last */
@@ -155,6 +157,7 @@ function efcShwPhase(b, ph, now) {
 function efcShieldDrive(b, I, dt, now) {
   if (!efcShwOn(b) || !efcIsHost()) return;
   const S = b.efcShw, C = EFC_SHW, T = b.target, ok = T && T.alive && !T.out && efcIsHumanEnt(T) && !T.efcDowned;
+  if (S.ph === 'stow') return; // slung for an execution (efcShwStowTick)
   if (S.hp <= 0) { if (S.ph !== 'idle') efcShwPhase(b, 'idle', now); return; } // shield gone: an ordinary (armoured) Warden
   const dx = ok ? T.pos.x - b.pos.x : 0, dz = ok ? T.pos.z - b.pos.z : 0, d = hyp(dx, dz), vis = ok && b.visible;
   const u = now - S.t;
@@ -231,6 +234,17 @@ efcNetOnClient('shw', (d) => {
   }
   for (const e of entities) if (e.isRemote && e.efcShwMade && !seen.has(e)) { e.efcShw = null; e.efcShwMade = false; }
 });
-efcOn('tick', () => { if (MATCH.online && efcIsHost() && MATCH.time - efcShwSentAt > 1) efcShwSend(true); });
+/* Host: an executioner (45c-efc-execution.js, b.efcExec) slings his shield on his back and walks up like any Warden (Vincent 11 Dec:
+   "he should stow his shield and go into a normal walking stance for the execution"); when the job ends, the shield comes back up */
+function efcShwStowTick() {
+  if (!efcIsHost()) return;
+  for (const e of entities) {
+    if (!e.efcShwMade || e.isRemote || !e.efcShw || e.efcShw.hp <= 0) continue;
+    const want = !!e.efcExec && e.alive, S = e.efcShw;
+    if (want && S.ph !== 'stow') { S.asked = false; efcShwPhase(e, 'stow', MATCH.time); }
+    else if (!want && S.ph === 'stow') efcShwPhase(e, 'idle', MATCH.time);
+  }
+}
+efcOn('tick', () => { efcShwStowTick(); if (MATCH.online && efcIsHost() && MATCH.time - efcShwSentAt > 1) efcShwSend(true); });
 efcOn('raid:begin', () => { if (EFC_SHW.log) EFC_SHW.log.length = 0; efcShwSentAt = -99; });
 efcProvide('shield:info', () => entities.filter((e) => e.efcShwMade).map((e) => ({ name: e.name, alive: e.alive, hp: e.efcShw ? e.efcShw.hp : 0, ph: e.efcShw ? e.efcShw.ph : '' })));
