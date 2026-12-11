@@ -133,7 +133,7 @@ function efcPainDownCall(v, mate) {
 efcProvide('pain:downCall', efcPainDownCall);
 /* Scavengers have no posts: the nearest living Scavenger within range reacts */
 efcOn('died', (v, a) => {
-  if (!efcRaidMode() || !efcIsHost() || !v || v.isPlayer || v.isRemote || v.squad !== 's' || !a || a === v) return;
+  if (!efcRaidMode() || !efcIsHost() || !v || v.isPlayer || v.isRemote || v.squad !== 's' || !a || a === v || efcCall('takedown:silent', v)) return; // silent takedown: no one saw it
   let mate = null, best = EFC_PAIN.buddyRange ** 2;
   for (const o of entities) {
     if (o === v || !o.alive || o.off || o.isPlayer || o.isRemote || o.squad !== 's') continue;
