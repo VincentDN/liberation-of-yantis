@@ -1,6 +1,6 @@
 /* C16 bark captions. The event carries the host's text choice and source position.
    LoYa S20 (Vincent 11 Dec 2026): the Wardens speak Yantian, so a caption keeps its C16 size and box but shows in the Yantis script;
-   while the player listens (hold Y, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s.
+   while the player listens (hold 1, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s.
    A caption being decoded stays up at least until it is readable. */
 Settings.efcBarkCaptions ??= true;
 const EFC_BARK_CAPTIONS = { duration: 2.5, limit: 3, decode: 0.45, read: 1.2, rows: [], root: null, feed: null };

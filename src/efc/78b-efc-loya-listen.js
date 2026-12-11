@@ -1,10 +1,10 @@
-/* Listening mode on hold Y (LoYa roadmap S20, Vincent 8, 9 and 11 Dec 2026: "Y should always be available as a Last of Us style listening
-   mode where you can also see nearby enemy silhouettes"). In a live raid (the range included), holding Y (bind 'radioDecode', rebindable
-   in Controls; T stays slow-mo):
+/* Listening mode on hold 1 (LoYa roadmap S20, Vincent 8, 9 and 11 Dec 2026: "Y should always be available as a Last of Us style listening
+   mode where you can also see nearby enemy silhouettes"). In a live raid (the range included), holding 1 (the Primary weapon key, bind 'w1';
+   moved from Y on Vincent's word, 11 Dec: a tap still switches to the primary, only a hold of EFC_LISTEN.hold s listens; T stays slow-mo):
    - the world gets intense and close (Vincent, 11 Dec): AU.bus (footsteps, foley, voices) up by EFC_LISTEN.gain, footsteps up again by
      EFC_LISTEN.steps (sfxStep wrapper), the reverb send dried to EFC_LISTEN.verb; a radio squelch and a strap rustle as the hand goes to
      the radio, and slow audible breathing while held (the steady-aim breath recipe, 76e-efc-steady-sound.js, synthesised),
-   - a slow dolly zoom as Y goes down (Vincent, 11 Dec): over EFC_LISTEN.dolly.in s the world FOV widens while the weapon's narrows, the
+   - a slow dolly zoom as 1 goes down (Vincent, 11 Dec): over EFC_LISTEN.dolly.in s the world FOV widens while the weapon's narrows, the
      two pulling against each other, under one large drawn-in breath; a long exhale on release (factors on efcSteadyFov and vmFovAt,
      both wrapped once below; off with reduced motion; the breaths are synthesised, so there is no sample to credit),
    - an audible heartbeat while held (the engine's sfxHeart, as at low health),
@@ -15,13 +15,13 @@
      the Yantis script until then (efcYantisMake / efcYantisAdvance below, the same left-to-right decode as the bodycam OSD).
    The player has a hand on the radio (Vincent, 11 Dec): in first person the rifle drops and cants, and the left hand leaves the handguard
    for a chest-strap radio at the bottom left of the view (a 'raidCheck' viewmodel action of kind 'listen' on the C1 hand solver,
-   10-efc-weapon-check.js timelines, its clock held while Y is held; efcListenPose). Aiming is blocked while listening, and aiming or
-   firing snaps straight back to the weapon (listening stays off until Y is pressed again). Reduced motion: no scramble, text decodes at once. Off when downed or dead. Solo and host alike:
+   10-efc-weapon-check.js timelines, its clock held while 1 is held; efcListenPose). Aiming is blocked while listening, and aiming or
+   firing snaps straight back to the weapon (listening stays off until 1 is pressed again). Reduced motion: no scramble, text decodes at once. Off when downed or dead. Solo and host alike:
    nothing here is replicated, it is what this player perceives. */
-BIND_DEFS.push(['radioDecode', 'KeyY', 'Listen in and decode enemy speech (hold)']);
-bindRebuild();
 const EFC_LISTEN = {
   range: 30, // m: hostiles shown as silhouettes
+  hold: 0.2, // s: the 1 key held this long listens; released sooner, it is a tap and switches to the primary weapon
+  press: null, // { t, held } while the key is down
   gain: 2.0, // world bus while listening (about +6 dB)
   steps: 1.7, // footsteps on top of that
   verb: 0.15, // reverb send while listening (the engine's is 0.5): drier, closer
@@ -67,10 +67,22 @@ function efcYantisAdvance(o, dt, secs) {
 }
 
 /* ---------- State ---------- */
+/* The 1 key in a raid (08-player.js onKey): down starts a press, up ends it; a press released before EFC_LISTEN.hold s is a tap */
+function efcListenKey(down) {
+  const L = EFC_LISTEN;
+  if (down) { L.press = { t: performance.now(), held: false }; return; }
+  const p = L.press; L.press = null; L.block = false;
+  if (p && !p.held) switchWeapon(0);
+}
+function efcListenHeld() {
+  const p = EFC_LISTEN.press;
+  if (p && !p.held && performance.now() - p.t >= EFC_LISTEN.hold * 1000) p.held = true;
+  return !!(p && p.held);
+}
 function efcListenOn() { return efcListenWant(); } // live, so files that tick before this one see this frame's key
 function efcListenWant() {
   const e = typeof PL !== 'undefined' && PL.ent;
-  return !!(typeof KEYS !== 'undefined' && KEYS.KeyY) && !EFC_LISTEN.block && efcRaidMode() && MATCH.state === 'playing'
+  return efcListenHeld() && !EFC_LISTEN.block && efcRaidMode() && MATCH.state === 'playing'
     && !!e && e.alive && !e.efcDowned && !e.out;
 }
 function efcListenInit() {
@@ -168,7 +180,7 @@ function efcListenBreath(inhale) {
   if (inhale) { nz(o, t, 0.85, 'bandpass', 650, 1400, 1.1, v, 0.45); nz(o, t + 0.05, 0.7, 'highpass', 2300, 3000, 0.7, v * 0.3, 0.4); }
   else { nz(o, t, 1.1, 'bandpass', 1200, 420, 0.9, v * 0.85, 0.06); nz(o, t, 0.8, 'lowpass', 850, 300, 0.7, v * 0.5, 0.05); }
 }
-/* One large breath under the dolly: drawn in deep and slow as Y goes down, let go long on release (filtered noise, as above) */
+/* One large breath under the dolly: drawn in deep and slow as 1 goes down, let go long on release (filtered noise, as above) */
 function efcListenBigBreath(inhale) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || typeof nz !== 'function') return;
   const t = AU.ctx.currentTime + 0.08, o = uiOut(1);
@@ -254,7 +266,7 @@ function efcListenSet(on, dt = 0) {
   efcListenSound(on);
 }
 efcOn('tick', (dt) => {
-  if (typeof KEYS !== 'undefined' && !KEYS.KeyY) EFC_LISTEN.block = false;
+  if (EFC_LISTEN.press && typeof KEYS !== 'undefined' && !KEYS.Digit1) { EFC_LISTEN.press = null; EFC_LISTEN.block = false; } // key lost (blur)
   if (!EFC_LISTEN.on && !EFC_LISTEN.ghosts.size && !EFC_LISTEN.veilK && !EFC_LISTEN.dolly.k && !efcListenWant()) return;
   efcListenSet(efcListenWant(), dt || 0);
 });
@@ -264,7 +276,7 @@ if (typeof addEventListener === 'function') addEventListener('mousedown', (ev) =
   EFC_LISTEN.block = true; efcListenSet(false); efcListenPoseDrop();
   if (ev.button === 2 && !adsToggleMode()) PL.adsWant = true;
 }, true);
-function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.dolly.k = 0; EFC_LISTEN.veilK = 0; efcListenVeil(0); EFC_LISTEN.on = false; EFC_LISTEN.block = false; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
+function efcListenReset() { efcListenPoseDrop(); EFC_LISTEN.dolly.k = 0; EFC_LISTEN.veilK = 0; efcListenVeil(0); EFC_LISTEN.on = false; EFC_LISTEN.block = false; EFC_LISTEN.press = null; if (EFC_LISTEN.el) EFC_LISTEN.el.classList.remove('on'); efcListenClear(); efcListenSound(false); }
 efcOn('ui:init', efcListenInit);
 efcOn('raid:begin', () => { efcListenInit(); efcListenReset(); });
 efcOn('raid:over', efcListenReset);
