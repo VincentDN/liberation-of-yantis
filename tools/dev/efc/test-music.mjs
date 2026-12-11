@@ -73,7 +73,9 @@ const bed = r.calls.find((c) => c.what === 'bed');
 check('(b) raid on Claudov', r.map === 'claudov' && ran >= 59, { map: r.map, ran });
 check('(b) a bed starts within 60 game seconds, not at once', bed && bed.t >= 15 && bed.t <= 60, bed);
 check('(b) the bed plays through the ducked mix bus', r.bed && r.bed.playing && r.bed.routed && r.out, r.bed);
-r = await ev(() => { for (let i = 0; i < 40; i++) musicTick(0.1); return { vol: MUS.vol }; });
+// the radio carries the song for EFC_BRADIO_CARRY real seconds into the match (56-efc-bench-radio.js); the sim runs faster, so wait it out
+await page.waitForFunction(() => performance.now() > EFC_BRADIO.carryEnd, null, { timeout: 30000 });
+r = await ev(() => { for (let i = 0; i < 40; i++) musicTick(0.1); return { vol: MUS.vol, dead: MUS.dead, url: MUS.url, eldead: MUS.el && MUS.el.dead, playing: MUS.el && MUS.el.playing, want: efcMenuMusicWant(), now: performance.now(), end: EFC_BRADIO.carryEnd, h: EFC_BRADIO.handover, st: MATCH.state, off: MUS.off, hid: document.hidden }; });
 check('(b) the menu theme is silent during the raid', r.vol < 0.01, r);
 
 // (c) harbour layer on Claudov: chains, rigging and bell scheduled into the ambience output (the map's sound pack loads asynchronously)

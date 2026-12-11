@@ -54,7 +54,7 @@ function efcLoopPlay(L) {
   const a = L.els[L.cur]; if (!a.paused) { L.playing = true; return; }
   L.pending = true; L.playing = true;
   let p; try { p = a.play(); } catch (e) { p = null; }
-  if (p && p.then) p.then(() => { L.pending = false; }, (e) => { L.pending = false; if (e && e.name === 'NotAllowedError') L.blocked = true; else L.dead = true; });
+  if (p && p.then) p.then(() => { L.pending = false; }, (e) => { L.pending = false; if (e && e.name === 'NotAllowedError') L.blocked = true; else if (e && e.name === 'AbortError') L.playing = !a.paused; else L.dead = true; }); // AbortError = a pause() or new src cut the start short (a fade, the raid starting): not broken, play again later
   else L.pending = false;
 }
 function efcLoopPause(L) { if (!L) return; L.playing = false; L.xfT = -1; for (const a of L.els) if (!a.paused) a.pause(); }

@@ -55,5 +55,5 @@ function musicTick(dt) {
   if (want && target > 0 && !M.el.playing) efcLoopPlay(M.el);
   M.el.vol = clamp(M.vol, 0, 1);
   efcLoopTick(M.el);
-  if (!want && M.vol < 0.003 && M.el.playing) efcLoopPause(M.el);
+  if ((!want || target <= 0) && M.vol < 0.003 && M.el.playing) efcLoopPause(M.el); // volume musique à 0 : en pause aussi
 }
