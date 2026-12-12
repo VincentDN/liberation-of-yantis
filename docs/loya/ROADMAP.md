@@ -206,7 +206,7 @@ and landmarks (a domed cathedral or parliament, the harbour, the high-rise clust
 (one sub-card per map). Lanes: raid (maps) + core (menu, map list, loading screens).
 
 **What exists (`src/02-map.js`, `MAPS`).** Riposte shipped ten maps; Vincent retired seven on 6 Dec. Their code and assets are
-still in the repo. They are only hidden (`dep: true`; `?cartesRetirees=1` or `window.EFC_DEPRECATED_MAPS = true` brings them back
+still in the repo (Stratus stays retired; the other six are candidates). They are only hidden (`dep: true`; `?cartesRetirees=1` or `window.EFC_DEPRECATED_MAPS = true` brings them back
 in development):
 
 | Map (id) | Riposte theme today | Files | Yantov idea (proposal, Vincent decides) |
@@ -217,7 +217,7 @@ in development):
 | French Dream (`lotissement`) | Suburban housing estate | `02ym`-`02yn` | **Suburbs**: villas and modern blocks on the edge of the city |
 | Val-Blanc (`givre`) | Snowy mountain railway station | `02t-givre.js`, `02i-hiver.js`, `02j-rail.js` | **Central station / rail yards**, snow off (or a hill station above the city) |
 | Tephra (`tephra`) | Volcano research station in eruption | `02yg`-`02yh` | **Outskirts**: quarry or industrial zone on the hills (the eruption only if Yantis has a volcano) |
-| Stratus (`stratus`) | Floating islands with rope bridges | `02yi`-`02yj` | Hardest fit. **High-rise rooftops** of the business district, joined by walkways and cranes, or cut |
+| Stratus (`stratus`) | Floating islands with rope bridges | `02yi`-`02yj` | **Stays retired** (Vincent, 12 Dec: floating islands make no sense in this setting) |
 | Khamsin (`sable`), Simoun (`simoun`) | Desert village, oasis in dunes (kept, played today) | `02s-sable.js`, `02yk`-`02yl` | Open question: keep them as desert outskirts or bring them into the Yantov look too |
 | Claudov (`efc/60-efc-claudov.js`) | Claudov's own raid map (kept) | | Stays as it is unless Vincent says otherwise |
 
