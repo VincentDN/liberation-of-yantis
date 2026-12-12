@@ -44,12 +44,13 @@ function efcHitXShow(head, kill) {
 /* Our own tick and confirm; a short dip of the player's own gunfire leaves room for them, like the engine's */
 function efcHitXSound(head, kill) {
   if (typeof AU === 'undefined' || !AU.ready || !sfxReady('realism_body')) return;
-  const id = kill ? 'c21_h3' : head ? 'c21_h2' : 'c21_h1';
+  // Vincent 12 Dec: every kill, body or head, plays only the S42 crunch (loya_hs, 45a-efc-loya-headshot.js) until better sounds ship
+  const crunch = kill && sfxHas('loya_hs'), id = crunch ? 'loya_hs' : kill ? 'c21_h3' : head ? 'c21_h2' : 'c21_h1';
   if (!SFX.bank.get(id)) return;
   const t = AU.ctx.currentTime, fp = AU.fpBus && AU.fpBus.gain;
   if (fp) { fp.cancelScheduledValues(t); fp.setValueAtTime(fp.value, t); fp.linearRampToValueAtTime(kill ? 0.35 : 0.6, t + 0.003); fp.linearRampToValueAtTime(1, t + (kill ? 0.22 : 0.09)); }
-  sfxPlay(id, uiOut(kill ? 0.75 : 0.55), t, { rate: rand(0.98, 1.02) });
-  if (kill && head) sfxPlay('c21_h2', uiOut(0.35), t + 0.01, { rate: rand(0.98, 1.02) });
+  sfxPlay(id, uiOut(crunch ? 0.8 : kill ? 0.75 : 0.55), t, { rate: rand(0.98, 1.02) });
+  if (kill && head && !crunch) sfxPlay('c21_h2', uiOut(0.35), t + 0.01, { rate: rand(0.98, 1.02) });
 }
 function efcHitConfirm(head, kill) {
   EFC_HITX.n++;

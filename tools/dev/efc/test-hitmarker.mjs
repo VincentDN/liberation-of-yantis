@@ -31,8 +31,8 @@ try {
   assert.equal(r.engine, 'none');
   assert.ok(r.w > 2, 'marker arms are drawn');
   assert.equal(r.kill, 'head kill on');
-  // the headshot kill also gets the S42 crunch (45a-efc-loya-headshot.js): the ElevenLabs take, or our bone snap until it is in the pack
-  assert.deepEqual(r.played.map((k) => (k === 'loya_hs' ? 'c21_c3' : k)), ['c21_h1', 'c21_c3', 'c21_h3', 'c21_h2']);
+  // Vincent 12 Dec: a kill plays the S42 crunch alone (loya_hs), no confirm, tick or bone snap
+  assert.deepEqual(r.played, ['c21_h1', 'loya_hs']);
   assert.equal(r.off, ''); assert.equal(r.offPlayed, 0);
   assert.deepEqual(errors, []);
   console.log('hit marker ok');

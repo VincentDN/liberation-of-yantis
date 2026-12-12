@@ -3,7 +3,8 @@
    (40-efc-wardens.js, 23a-efc-downed.js). The filter sits early in the 'damage' chain (45a, after the elite and armour cuts of 40 that
    skip headshots anyway), so the wounds (56), gore (56c) and pain (45g) listeners see the lethal hit.
    Crunch: Vincent's pick of the ElevenLabs Sound Effects v3 takes (pack realism_body, key loya_hs-1, imported with
-   tools/sfx/loya_headshot.py), with our own bone snap (c21_c3) layered under it at 40 % (EFC_HS_SNAP); the snap alone if the take is missing. Played on the 'hit:confirm' the raid hit marker (75-efc-hitmarker.js) also hears. */
+   tools/sfx/loya_headshot.py). Since 12 Dec (Vincent) it alone is the kill sound for every kill, body or head, played by the raid
+   hit marker (75-efc-hitmarker.js); hit ticks are unchanged. */
 
 EFC.cfg.headshotKill ??= true;
 const EFC_HS = { log: null }; // log: array of { name, dmg, out } (tests)
@@ -18,14 +19,4 @@ function efcHeadshotKill(dmg, victim, attacker, weapon, head) {
 }
 efcOn('damage', efcHeadshotKill);
 
-const EFC_HS_SNAP = 0.4;
-function efcHeadshotCrunch(head, kill) {
-  if (!head || !kill || Settings.efcHitMarker === false) return;
-  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !sfxReady('realism_body')) return;
-  const t = AU.ctx.currentTime + 0.012;
-  const hs = sfxHas('loya_hs');
-  if (hs) sfxPlay('loya_hs', uiOut(0.8), t, { rate: rand(0.97, 1.03) });
-  // Vincent 11 Dec: the old bone snap stays layered under the crunch at 40 % of its level
-  if (sfxHas('c21_c3')) sfxPlay('c21_c3', uiOut(hs ? 0.8 * EFC_HS_SNAP : 0.6), t, { rate: rand(1.05, 1.15) });
-}
-efcOn('hit:confirm', efcHeadshotCrunch);
+// The kill sound itself (the crunch alone for every kill, Vincent 12 Dec) is played by the raid hit marker, 75-efc-hitmarker.js
