@@ -197,6 +197,40 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
 | S49 | **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
 
+## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; logged, not started)
+
+**Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
+Yantis: a Mediterranean capital that mixes classical stone (colonnades, domes, arcades, terracotta roofs), post-war modern concrete
+blocks and a high-rise glass business district on the skyline. Each map should read as one piece of the same city, so the skyline
+and landmarks (a domed cathedral or parliament, the harbour, the high-rise cluster) stay consistent from map to map. Size **L**
+(one sub-card per map). Lanes: raid (maps) + core (menu, map list, loading screens).
+
+**What exists (`src/02-map.js`, `MAPS`).** Riposte shipped ten maps; Vincent retired seven on 6 Dec. Their code and assets are
+still in the repo. They are only hidden (`dep: true`; `?cartesRetirees=1` or `window.EFC_DEPRECATED_MAPS = true` brings them back
+in development):
+
+| Map (id) | Riposte theme today | Files | Yantov idea (proposal, Vincent decides) |
+| --- | --- | --- | --- |
+| Kervénec (`embruns`) | Breton fishing port, fish market | `02u-embruns.js`, `02l-port.js`, `02m-water.js` | **Yantov harbour**: port, fish market, waterfront |
+| Meltem (`meltem`) | Cycladic white village by the sea | `02yb`-`02yf` | **Old town**: whitewashed stepped lanes below the citadel |
+| Hortus (`floreal`) | Botanical garden, big glasshouse, Paris-style boulevard ring outside | `02v-floreal.js`, `02q`-`02r`, `02w`, `02y-paris.js` | **Classical centre**: the city's botanical garden; the mansard ring becomes Mediterranean stone with the dome and towers behind |
+| French Dream (`lotissement`) | Suburban housing estate | `02ym`-`02yn` | **Suburbs**: villas and modern blocks on the edge of the city |
+| Val-Blanc (`givre`) | Snowy mountain railway station | `02t-givre.js`, `02i-hiver.js`, `02j-rail.js` | **Central station / rail yards**, snow off (or a hill station above the city) |
+| Tephra (`tephra`) | Volcano research station in eruption | `02yg`-`02yh` | **Outskirts**: quarry or industrial zone on the hills (the eruption only if Yantis has a volcano) |
+| Stratus (`stratus`) | Floating islands with rope bridges | `02yi`-`02yj` | Hardest fit. **High-rise rooftops** of the business district, joined by walkways and cranes, or cut |
+| Khamsin (`sable`), Simoun (`simoun`) | Desert village, oasis in dunes (kept, played today) | `02s-sable.js`, `02yk`-`02yl` | Open question: keep them as desert outskirts or bring them into the Yantov look too |
+| Claudov (`efc/60-efc-claudov.js`) | Claudov's own raid map (kept) | | Stays as it is unless Vincent says otherwise |
+
+**How (port, never reinvent).** Keep each map's layout, collisions, nav and spawns, and re-dress it with the existing kit
+(`02a-kit.js`, `02d-archi.js`, `02f-props.js`, the texture lab). Add new classical, modern and high-rise pieces only where the kit
+has none, in the low-poly, minimal-texture style. Each map needs LoYa raid setup on top: Wardens, loot, extracts and a loading-screen
+line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district names; no French or real place names remain.
+**No Riposte round-start sound** (removed in R1) and no Riposte branding come back with them.
+
+**Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
+map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
+and its districts on the island campaign map.
+
 ## Sheepdog 8 Dec cards (Vincent: only what really improves the demo or is easy)
 
 | # | Card | Lane | Size |
@@ -236,7 +270,7 @@ overrun. Range and workbench from the title and from the camp.
 3. S50 stutters and freezes (high priority, 11 Dec): wait for Vincent's logs, then profile.
 4. F16 to F20 (stash, top priority since 10 Dec).
 5. CI back to green (full suite on main), then promote `beta` to `main` so Vincent plays it.
-6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order (S53 Escalation sits mid-roadmap, with the S40-S49 cards), and the backlog in the core
+6. Sheepdog bugs S10 to S13, then the rest of the open F-rows, the Sheepdog groups in their order (S53 Escalation and S56 Escape From Yantov sit mid-roadmap, with the S40-S49 cards), and the backlog in the core
    handoff.
 
 ## 4. Cut list
