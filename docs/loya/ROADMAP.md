@@ -10,6 +10,12 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
+## Top priority — Remove the Riposte round-start sound (Vincent, 12 Dec)
+
+| # | Item | Lane |
+| --- | --- | --- |
+| R1 | **Done 12 Dec.** **No Riposte round-start sound:** the orchestral "match starts" hit (`st_start`, Riposte's countdown "go") still played when the firing range (and every raid) opened, because LoYa skips the countdown but `cdGo` still fired the sting. Removed the whole round-start sound set in `09y-decompte.js`: the `st_start` sting, the per-second tick and the 3-2-1 radio beep (`cdSound`). Deleted `assets/sfx/series/st_start.mp3` and its `meta.json` entry, its generator in `tools/sfx/series.py` and its line in `tools/dev/audio.js`. The countdown logic itself stays (it releases bots, spawn timers and the clock at the start; LoYa keeps it at 0 s, silent). `st_ready`, `st_capture`, `st_lost` (other engine stings) are untouched. | core |
+
 ## Top priority 0 — Operator screen and inventory bugs (Vincent, 11 Dec; logged, not started)
 
 | # | Bug | Lane |

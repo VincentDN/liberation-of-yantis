@@ -63,7 +63,7 @@ const SONS = {
   series: [
     ['fin-victoire', 4.6, "sfxMatchEnd('win')"], ['fin-defaite', 7.8, "sfxMatchEnd('loss')"], ['fin-egalite', 3.0, "sfxMatchEnd('draw')"], ['montee-niveau', 4.6, 'rankUpSound()'],
     ['annonce-uav', 3.0, "sfxAnnounce('uav_ready', 'st_ready'); annTick()"], ['annonce-frappe-ennemie', 3.0, "sfxAnnounce('air_enemy'); annTick()"],
-    ['capture', 2.0, "sfxAnnounce('cap', 'st_capture')"], ['perte', 2.0, "sfxAnnounce('lost', 'st_lost')"], ['debut-partie', 2.5, "sfxAnnounce(null, 'st_start')"],
+    ['capture', 2.0, "sfxAnnounce('cap', 'st_capture')"], ['perte', 2.0, "sfxAnnounce('lost', 'st_lost')"],
     ['terminal-appui', 1.0, "sfxKs('press')"], ['verrouillage', 1.0, "sfxKs('lock')"], ['bombe', 2.5, 'sfxBomb(new V3(10, 0, 0), 1.05)'],
   ],
   pas: ['concrete', 'gravel', 'grass', 'dirt', 'snow', 'metal', 'wood', 'water'].map((k) => [`pas-${k}`, 0.6, `sfxStep(null, 0.26, '${k}')`])

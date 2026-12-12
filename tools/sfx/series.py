@@ -659,7 +659,7 @@ def tenue(rel, note, dur, points):
 
 
 def stingers():
-    """st_ready, st_capture, st_lost, st_start : courtes ponctuations orchestrales militaires (sans voix).
+    """st_ready, st_capture, st_lost : courtes ponctuations orchestrales militaires (sans voix).
     Chaque accord joint l'attaque des cuivres staccato à la même note tenue (corps de l'accord, qui s'éteint)."""
     caisse = [inst(r) for r in CAISSE]
     gc = inst(GROSSE_CAISSE)
@@ -714,17 +714,7 @@ def stingers():
     sortir(PAQ, 'st_lost', fin(x, 1.5, 0.3), 'vsco', 'Brass/*/stac, Brass/*/sus, Percussion, Strings/Cello Section/trem',
            "accord de fa mineur grave (tuba, trombone, cors) : attaque staccato et notes tenues qui enflent puis "
            "s'éteignent, timbale, grosse caisse, trémolo de violoncelles en mi (seconde mineure) en crescendo")
-    # début de partie : impact (grosse caisse, timbale, fa en octaves aux cuivres, caisse claire) puis tension :
-    # trémolos de violoncelles et d'altos en fa et mi (neuvième mineure) qui enflent et s'éteignent
-    env = [(0, -40), (0.12, -14), (0.8, 0), (1.35, -1), (2.0, -30)]
-    x = C.mix((gc, 0, db(-2)), (timb_f, 0, db(-4)), (inst(tuba, 'F2'), 0, db(-3)), (inst(tbn_g, 'F2'), 0, db(-6)),
-              (inst(tbn, 'F3'), 0, db(-7)), (inst(cor_f, 'F3'), 0, db(-8)), (caisse[0], 0, db(-10)),
-              (tenue(vlc_f, 'F3', 2.0, env), 0.0, db(-2)), (tenue(vla_f, 'F4', 2.0, env), 0.0, db(-6)),
-              (tenue(vlc_e, 'E2', 2.0, env), 0.0, db(-3)))
-    sortir(PAQ, 'st_start', fin(x, 2.0, 0.25), 'vsco', 'Percussion, Brass/*/stac, Strings/*/trem',
-           "impact (grosse caisse, timbale, fa en octaves au tuba, trombones et cor, caisse claire) puis trémolos de "
-           "violoncelles et d'altos (fa, mi : neuvième mineure) qui enflent jusqu'à 0,8 s et s'éteignent à 2 s")
-
+    # (st_start, la ponctuation de début de partie, est retirée de LoYa le 12 Dec 2026 : plus de son de départ)
 
 def verrou():
     """st_lock : alarme de verrouillage radar courte (0,5 s, rejouée en boucle par le jeu) : trois bips aigus."""
