@@ -15,8 +15,8 @@
    Habillage (#cd, shell.html) : au centre, à la place du réticule, le chiffre au pochoir qui claque à chaque seconde (il arrive gros, se tasse, puis un
    écho en contour s'élargit et s'efface) avec « La partie commence dans » en surtitre, sans barre ni rappel de l'objectif (il est déjà au score) ;
    les trois dernières secondes en jaune ; puis « En avant ! » (#cdGo) qui claque et s'efface, avec la ponctuation de
-   départ. Sons : un tic par seconde, un bip pour 3, 2, 1 (paquets ui et series). Aucune voix : ni phrase radio au début, ni chiffres, ni
-   « En avant ! » dit (le chiffre et le texte à l'écran suffisent). Tout en transformations et opacité, une écriture par seconde.
+   départ. Aucun son (LoYa, 12 Dec 2026 : Vincent retire tout le son de départ hérité de Riposte, la ponctuation orchestrale st_start, le
+   tic par seconde et le bip 3, 2, 1) et aucune voix. Tout en transformations et opacité, une écriture par seconde.
    Outils de test : window.MATCH_COUNTDOWN (secondes, 0 : pas de décompte), posé avant la page par tools/dev/visual/common.js.
    ========================================================================== */
 const CD = { len: 5, wait: false, waitT: 0, done: true, shown: -2, last: 0, end: 0 };
@@ -55,7 +55,7 @@ function cdTick() {
   else if (MATCH.state === 'playing') MATCH.cd = Math.max(0, MATCH.cd - rdt); // solo : la pause arrête le décompte
   if (MATCH.cd <= 0) { cdGo(false); return; }
   const n = Math.ceil(MATCH.cd);
-  if (n !== CD.shown) { const first = CD.shown < 0; CD.shown = n; cdShow(n, first); cdSound(n); }
+  if (n !== CD.shown) { const first = CD.shown < 0; CD.shown = n; cdShow(n, first); }
 }
 /* Seconde n (5 à 1) : chiffre posé de nouveau (deux noms d'animation qui alternent : elle repart sans relire la mise en page ; data-n nourrit son
    écho), trois dernières secondes en jaune */
@@ -73,15 +73,6 @@ function cdShowWait() {
   $('cdKick').textContent = _t('En attente de l\u0027hôte');
   el.className = 'cd show wait in';
 }
-/* Sons : un tic par seconde, puis le bip de liaison radio pour 3, 2, 1 (sans voix) */
-function cdSound(n) {
-  if (!AU.ready) return;
-  const t = AU.ctx.currentTime;
-  if (n > CD_HOT) { sfxPlay('ui_tick', uiOut(0.62), t, { rate: 0.82 }) || sfxClick(null, 900, 0.22); return; }
-  const B = SFX.bank.get('r_beep');
-  if (!(B && B.length && sfxPlay('r_beep', uiOut(0.42), t, { e: B[0] }))) sfxBeep(1500, 1); // toujours la même prise (la seconde est un double bip)
-}
-
 /* Départ : la partie commence (chrono, bots, commandes). late : sans décompte (outil de test, ou invité arrivé dans une partie lancée) :
    le rappel de l'objectif passe alors par un message, comme avant le décompte */
 function cdGo(late) {
@@ -91,7 +82,7 @@ function cdGo(late) {
   for (const e of entities) if (e.alive) e.spawnAt = MATCH.time; // délai de changement de classe et protection : comptés depuis le départ
   $('hud').classList.remove('counting');
   const el = $('cd'); if (el.classList.contains('show')) el.className = 'cd out';
-  sfxAnnounce(null, 'st_start'); // la ponctuation seule, sans voix
+  // (LoYa : plus de son de départ ; la ponctuation st_start de Riposte est retirée, 12 Dec 2026)
   if (late) { const MD = modeDef(); hudMsg(MATCH.mode === 'raid' ? 'Raid, ' + EFC.cfg.raidMinutes + ' minutes to get out' : `${MD.name} : ${MATCH.limit} ${MD.unit}`, 'xp', 3); return; }
   const go = $('cdGo'); go.textContent = _t('En avant !'); go.classList.remove('show'); void go.offsetWidth; go.classList.add('show');
   lanePump(); // une annonce retenue pendant le décompte passe maintenant
