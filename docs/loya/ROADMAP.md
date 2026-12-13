@@ -251,6 +251,12 @@ and its districts on the island campaign map.
 Left out on purpose: radio listening mode on hold-T (T is slow-mo; the 9 Dec card brings it back as S20 on Y), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.
 
+## Low priority — The Occupier speaks Imperial (Vincent, 13 Dec; logged, not started)
+
+| # | Item | Lane |
+| --- | --- | --- |
+| S57 | **Occupiers speak Imperial, not Yantesian** (Vincent, 13 Dec: "Occupiers should speak Imperial", low priority). Today the enemy radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`). Rename it Imperial in code, comments and player text (`50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`); give Imperial its own hard, angular glyphs (the Yantis script stays for rebels, songs and signs); re-record the S52 lines and the older Warden barks in Imperial (rules in `docs/barks.md` C36; `docs/audio/c52/plan.json` prompts). Background: `docs/loya/YANTIS.md` X1 | raid + core | M |
+
 ## 1. Release stance and soft targets
 
 Stealth build: no jam, no submission, no deadline. Vincent decides on a public release later. Soft targets, not gates:

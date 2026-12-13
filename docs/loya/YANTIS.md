@@ -106,7 +106,7 @@ Found while reading the code and lore on 13 Dec. Each fix is small.
 
 | # | Problem | Where | Fix |
 | --- | --- | --- | --- |
-| X1 | **The invader speaks the island's language.** The radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`, `LOren`: open vowels and `sh`, the opposite of Imperial). If the invader speaks your language, he is not an invader; it reads as a civil war. | `50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`, `docs/audio/c52/plan.json` | Call it Imperial everywhere; give Imperial its own hard, angular glyphs (Yantesian keeps the Yantis script for songs, signs and rebels); re-record the S52 lines in Imperial when credits allow. **Decision for Vincent.** |
+| X1 | **The invader speaks the island's language.** The radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`, `LOren`: open vowels and `sh`, the opposite of Imperial). If the invader speaks your language, he is not an invader; it reads as a civil war. | `50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`, `docs/audio/c52/plan.json` | Call it Imperial everywhere; give Imperial its own hard, angular glyphs (Yantesian keeps the Yantis script for songs, signs and rebels); re-record the S52 lines in Imperial when credits allow. **Vincent, 13 Dec: Imperial, low priority (roadmap S57).** |
 | X2 | **Real places and the real world.** Agia Marina, Pelekas and Korfos are real Greek villages. The rebel banter mentions the Venetians, Turks and Germans, an Athens radio station, Panathinaikos and drachmas. Every real anchor turns Yantis back into Greece, and AGENTS.md asks for original names. | `island/map/island.js`, `island/convoy/banter-lines.js` | Yantesian names for those three villages; Yantis' own history, money and football club in the banter. |
 | X3 | **Two capitals.** The campaign's capital is Kastro (freeing it wins the game); S56 makes Yantov the capital. | `island/map/island.js`, S56 | Make it one story: *Yantov* is the true name, *Kastro* ("the castle") is the garrison's name for it. The map says Kastro while it is occupied and Yantov once it is free. |
 | X4 | **Volunteers have no names.** A recruit is saved as "Vrisi volunteer 3". A person from home becomes a number, which is exactly what the occupier does. | `island/shared/campaign/village.js` `recruit()` | A Yantesian first name, and keep the home village with the fighter ("Ana, from Vrisi"). |
@@ -188,7 +188,7 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 
 ## 8. Questions for you
 
-1. **Which tongue does the occupier speak?** Imperial (recommended) or Yantesian as today. This is the one that decides the most.
+1. **Which tongue does the occupier speak?** Answered 13 Dec: Imperial, low priority (roadmap S57).
 2. **Kastro and Yantov:** one city with two names (recommended), or two places?
 3. **What does *khrapa* mean?** If it means *free*, then *Khrapa Yantis* is "Free Yantis", and it should be the one Yantesian phrase
    every player learns: shouted by the band on every liberation, written on walls in the Yantis script.
