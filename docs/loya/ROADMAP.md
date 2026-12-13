@@ -10,6 +10,9 @@
 > of games like Bannerlord. Push the Occupier from your land by fighting an insurgency struggle across the island of Yantis. Loot
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
+> 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
+> [YANTIS.md](YANTIS.md) (proposal, waits for Vincent's yes).
+
 ## Top priority — Remove the Riposte round-start sound (Vincent, 12 Dec)
 
 | # | Item | Lane |
