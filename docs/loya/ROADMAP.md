@@ -13,6 +13,18 @@
 > 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
 > [YANTIS.md](YANTIS.md) (proposal, waits for Vincent's yes).
 
+## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; logged, not started)
+
+The 10 Dec FPS pose change made for the AK (Gemini: 30e048a, 912342e, 8723588) patched every gun, not only the AK, and broke the
+viewmodel on the others. It changed the engine-wide tables: the hip pose per class `VM_HIP` (rifle, smg, sniper, shotgun; pistol
+untouched) and `fovHip` 58 -> 52 in `src/06-weapons.js`, and the arm IK targets and elbow poles (`L`, `LA`, `poleL`, `poleLA`) in
+`src/06c-models.js`, plus the AK support-hand frame `Lcc` and `hand` in `src/efc/18-efc-partisan-rifles.js`.
+
+| # | Item | Lane |
+| --- | --- | --- |
+| V1 | **Every non-AK gun gets its viewmodel back as it was before the change** (values at 30e048a^): hip pose, hip FOV and arm targets restored for them. Keep the new values as an AK-only override (by model template `ak47`: AKMS, AK-74M, AK-15K, RPK) instead of the shared class tables | workbench + core (`06-weapons.js`, `06c-models.js`) |
+| V2 | **AK-class guns keep the new angles for idle and shooting** (Vincent: they look good there), but **mag check, reload and inspect** go back to roughly how they looked before the change: today they block too much of the screen | workbench |
+
 ## Top priority — Remove the Riposte round-start sound (Vincent, 12 Dec)
 
 | # | Item | Lane |
@@ -199,6 +211,12 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S47 | **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
 | S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
 | S49 | **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
+
+## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; logged, not started)
+
+| # | Item | Lane |
+| --- | --- | --- |
+| V3 | **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; logged, not started)
 
