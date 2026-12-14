@@ -218,6 +218,17 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | --- | --- | --- |
 | V3 | **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
 
+## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; logged, not started)
+
+Reference only: uncappedraven's Ravenfield videos (Steam Workshop collection 3245739806). None of that stack's models, animations
+or sounds may be used: Workshop mods carry no licence, and several are ripped from other games (EFT, COD, Squad sounds, "stolen"
+GMod audio). The feel comes from scripted camera, recoil and post-process layers, which Claudov already has. Tune ours; add no new
+system and no outside asset.
+
+| # | Item | Lane |
+| --- | --- | --- |
+| V4 | **Bodycam feel tuning pass**, after V1 to V3: chest-mounted camera offset and the camera lagging behind the gun (`76-efc-vm-sway.js`, `42-efc-lean.js`), camera shake that scales with recoil (`68-efc-recoil-v4r.js`), stronger fisheye, grain and sharpening (`62-efc-lens.js`), a short suppression blur. Sound side, same rule: tune our supersonic crack and flyby (`efcGunCrack`, `sfxWhiz` in `05-audio.js`) toward a louder crack and whiz; any new sound comes from our own pipeline (ElevenLabs SFX or a licensed pack logged in `assets/sfx/credits.json`). Values stay data, behind a Settings switch | core + raid |
+
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; logged, not started)
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
