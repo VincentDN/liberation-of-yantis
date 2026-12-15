@@ -256,3 +256,12 @@ Copy to `docs/loya/ab/<task>.md` for each round (the referee fills it; the A/B m
 - Winner: <A/B/neither> · merged to beta as <sha> by core on <date>
 - Lessons for the next round:
 ```
+
+## 5. Informal data points (outside the protocol)
+
+Not scored and not blind; logged so the trend is on record next to the formal rounds.
+
+| Date | Project | Task | What happened | Edge |
+| --- | --- | --- | --- | --- |
+| 10 Dec 2026 | LoYa | AK first-person pose (30e048a, 912342e, 8723588) | Gemini wrote the AK pose into the shared tables and broke every other gun (section 1, ROADMAP V1/V2) | Neither yet: round 1 scores it |
+| 15 Dec 2026 | Dungeons of Drakkenheim (another project) | Simple HTML/CSS work | Gemini broke it; Claude went in afterwards and fixed it (Vincent, 15 Dec) | Claude |
