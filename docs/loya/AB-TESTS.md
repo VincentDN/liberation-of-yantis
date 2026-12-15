@@ -1,6 +1,7 @@
 # Model A/B tests: Gemini vs Opus on LoYa work
 
-15 December 2026 · owner: Vincent De Nil · status: **protocol ready, no run started** (Vincent picks the first task)
+15 December 2026 · owner: Vincent De Nil · status: **round 1 (V1 + V2) running**: Vincent approved it 15 Dec; the Opus side is done,
+Gemini runs 16 Dec. Then both go into the in-range review build (2.5).
 
 Why: Gemini (Neon 4, Antigravity) commits to this repo next to Claude. Its 10 Dec viewmodel change broke every non-AK gun
 (ROADMAP V1, V2). Before Gemini gets more LoYa work, we measure it against a "red team" Opus 5.5 doing the **same task, from the
@@ -104,7 +105,7 @@ The contestant's own screenshots and claims are not evidence; the referee regene
 4. **Same visuals on both:** the task's screenshot set at the same seed, size and settings. For viewmodel tasks:
    `tools/dev/efc/weapon-check-sheet.mjs` for every gun (not only the one in the task), hip, ADS, reload and inspect.
    Images go to project files under `liberation-of-yantis/ab-tests/<task>/A|B/`.
-5. **Scoring:** mechanical rows (checks, files touched, regressions) by the referee; visual and feel rows by Vincent, looking at
+5. **Scoring:** Vincent plays A and B in the review build (2.5). Mechanical rows (checks, files touched, regressions) by the referee; visual and feel rows by Vincent, looking at
    A and B side by side without the mapping. Cost and time are filled in last, after unsealing.
 6. **Unseal, pick, merge.** Vincent opens the mapping and picks the winner (or neither). Core merges the winner's `ab/` branch into
    `beta` with `--no-ff` and the usual checks. The loser stays on its `ab/` branch for reference; nothing from it is cherry-picked
@@ -136,6 +137,28 @@ Maximum 84. Cost and time weigh little on purpose: a cheap run that breaks the b
 **Decision rule after three rounds:** Gemini is trusted for a kind of work (a lane, or a task type such as "UI layout") when it
 passed every gate in those rounds and scored within 10 % of Opus on average. One gate failure in a lane resets its count there.
 Until then, Gemini work on LoYa goes through an `ab/` or `neon/` branch and core review, never straight to `beta`.
+
+### 2.5 In-engine review build: A and B in the firing range (Vincent, 15 Dec)
+
+Vincent judges both results in the game itself, flipping between them in the firing range.
+
+- **Where:** `beta/ab.html` on the beta site, while a round is loaded. It opens both builds in the firing range, one after the
+  other (A first, then B, about a minute in all), with two big **A** and **B** buttons at the top right. Hovering them shows what
+  to look for in this round. **F8** in game flips too. The gun in hand, the position and the view carry over; one click in the
+  game takes the mouse back.
+- **How it is built:** `tools/dev/loya/ab_review.py`, run at the end of `build.py` on the Pages beta build (or locally with
+  `EFC_AB=1`), only while `docs/loya/ab/active.json` names a round. It copies the tree, applies `docs/loya/ab/<task>/a.patch` (and
+  `b.patch`), builds each, and writes `dist/ab-a.html`, `dist/ab-b.html` and `dist/ab.html`. The normal game is not changed, and a
+  failed review build only prints a warning. `ab-bridge.js` is added to the two review pages only: it lets `ab.html` read the
+  player's gun and position (the game's security policy refuses `eval`).
+- **Loading a round (referee):** after both runs, flip a coin for the A/B mapping and write it to the sealed project file. Then
+  `git diff <base> origin/ab/<task>-<model> -- src assets shell.html > docs/loya/ab/<task>/<a|b>.patch` for each side, and write
+  `docs/loya/ab/active.json`:
+  `{"task": "<task>", "title": "<short name>", "gun": "<weapon key held at start, or empty>", "lookFor": ["<point>", ...]}`.
+  Commit both to beta; the beta deploy builds the review pages. When Vincent has picked, delete `active.json`.
+- **Test:** `EFC_AB=1 python3 build.py`, then `node tools/dev/loya/test-ab-review.mjs` (both builds reach the range, a flip
+  carries the gun and the position; `AB_SHOTS=<dir>` writes screenshots).
+- The patches are code only; commit messages, branch names and trailers never reach the review pages.
 
 ## 3. Ready-to-paste prompt
 
