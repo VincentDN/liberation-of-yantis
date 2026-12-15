@@ -286,6 +286,41 @@ emblems, the sound redesign, the Partisan pivot notes.
 | --- | --- | --- |
 | S57 | **Occupiers speak Imperial, not Yantesian** (Vincent, 13 Dec: "Occupiers should speak Imperial", low priority). Today the enemy radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`). Rename it Imperial in code, comments and player text (`50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`); give Imperial its own hard, angular glyphs (the Yantis script stays for rebels, songs and signs); re-record the S52 lines and the older Warden barks in Imperial (rules in `docs/barks.md` C36; `docs/audio/c52/plan.json` prompts). Background: `docs/loya/YANTIS.md` X1 | raid + core | M |
 
+## Parked — Licensed AAA-realism sound libraries (Vincent, 15 Dec; research done, nothing bought)
+
+Vincent asked to park this so he can come back to it. Full report with every category, licence quotes and store links: Claude Doc
+https://claude.ai/artifact/2kneBFoDr5xYg2oKoBbXYz (copy in project files `liberation-of-yantis/sound-research/2026-12-15_aaa-sound-libraries-comparison.md`).
+Prices are USD excluding VAT, single user, as listed on 15 Dec. Only vendor-recorded, properly licensed packs; nothing ripped.
+
+| # | Item | Lane |
+| --- | --- | --- |
+| SND1 | **Choose a buy list** (Vincent): recommended list about $1,140 to $1,300, or budget list $243.70 (tables below). Nobody buys or makes accounts but Vincent. BOOM sells to commercial customers only | owner |
+| SND2 | **Ship bought sounds sealed, never as loose files in `dist/`.** A browser build lets players download every audio file. Sound Ideas, Soundsnap and the Unity store require that players cannot extract the raw sounds; A Sound Effect and BOOM forbid use "in the clear" or as accessible stems. Pack and encrypt bought audio and decode it into memory at load, the way the Mixamo clips are sealed; keep raw WAVs out of the repo; log each pack in `assets/sfx/credits.json`. Our own, ElevenLabs and CC0 sounds can stay loose. Needed before the first bought sound ships | core |
+
+**Recommended list (about $1,140 to $1,300; BOOM edition prices show only in the cart):**
+
+| Pick | Why | Price | Listen |
+| --- | --- | --- | --- |
+| BOOM Library Tactical Guns, Bundle | Only top-tier set with our Eastern-bloc guns: AK-47, PKM, SVD, Saiga-12, Skorpion, AKS-74U handling; 8 mic positions, 0 to 100 m | $269 | [Designed MP3](https://assets.boomlibrary.com/mp3/boom-library-tactical-guns-designed-demo-910e5ecf.mp3), [CK MP3](https://assets.boomlibrary.com/mp3/boom-library-tactical-guns-construction-kit-demo-78dd4594.mp3), [video](https://www.youtube.com/watch?v=_RjXNpYYLLY) |
+| BOOM Library Silencers, Designed | Suppressed AK-47 and 30 more | $139 | [Designed MP3](https://assets.boomlibrary.com/mp3/boom-library-silencers-designed-demo-067a92b8.mp3), [video](https://www.youtube.com/watch?v=4-P4UkmOPAs) |
+| Pole Position Indoor Gun Acoustics | AK47 in a stone hall, cafeteria, catacomb, corridor | $149 | [MP3](https://demos.asoundeffect.com/sc/472318887.mp3) |
+| Pole Position Outdoor Gun Acoustics | AK47 on a forest road, valley, container camp | $149 | [MP3](https://demos.asoundeffect.com/sc/472315707.mp3) |
+| Flysound AK-74 (Sonniss) | Real AK-74M fired and handled by a Russian military shooter | $43 | [Artlist clip, same name](https://artlist.io/sfx/track/ak-74---rifle-burst-of-shots-2-rounds-close-distance/33808) |
+| Diegetix Bullet Impacts | Impacts by surface, body hits, passbys | $35 | [MP3](https://demos.asoundeffect.com/sc/195502901.mp3) |
+| BOOM Library Urban Explosions, Designed | Real blasts in an abandoned town, indoor and outdoor | $139 | [Designed MP3](https://assets.boomlibrary.com/mp3/boom-library-urban-explosions-designed-demo-b9728828.mp3), [video](https://www.youtube.com/watch?v=CoGdM20NHoo) |
+| The Sound Keeper Cinematic Gore | Bone breaks, flesh tears, blood | $55 | [SoundCloud](https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/222730057) |
+| Sonic Moods Tactical Gear Foley (Cubebrush, commercial licence) | Armour walks, runs, crouch, buckles | $25 | no public preview |
+| whizbangsound Combat Cloth | Cloth movement layers | $50 | [SoundCloud](https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/778841893) |
+| Bluezone Interception Radio Transmission | Static, interference, walkie clicks for radio decode | $20.70 | [Sonniss page player](https://sonniss.com/product/interception-radio-transmission/) |
+| Álvaro G. Zorrilla Gun Reflections | Gun tails rolling over forest and valleys | $65 | [video](https://www.youtube.com/watch?v=WHPZxqwLBuE) |
+
+Also worth a listen: Pole Position Warfare 2, real grenades and claymores from a military exercise, price not shown
+([MP3](https://demos.asoundeffect.com/sc/1196239615.mp3)).
+
+**Budget list ($243.70):** Flysound AK-74 $43, Diegetix Bullet Impacts $35, Gun Reflections $65, Cinematic Gore $55, Sonic Moods
+Tactical Gear $25, Bluezone radio $20.70, plus the free Sonniss GDC bundles and ElevenLabs for gaps. It loses the PKM, SVD and
+Saiga, the indoor acoustics and the real explosions. Upgrade path: Tactical Guns first, then the two Pole Position libraries.
+
 ## 1. Release stance and soft targets
 
 Stealth build: no jam, no submission, no deadline. Vincent decides on a public release later. Soft targets, not gates:
