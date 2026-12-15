@@ -25,6 +25,8 @@ untouched) and `fovHip` 58 -> 52 in `src/06-weapons.js`, and the arm IK targets 
 | V1 | **Every non-AK gun gets its viewmodel back as it was before the change** (values at 30e048a^): hip pose, hip FOV and arm targets restored for them. Keep the new values as an AK-only override (by model template `ak47`: AKMS, AK-74M, AK-15K, RPK) instead of the shared class tables | workbench + core (`06-weapons.js`, `06c-models.js`) |
 | V2 | **AK-class guns keep the new angles for idle and shooting** (Vincent: they look good there), but **mag check, reload and inspect** go back to roughly how they looked before the change: today they block too much of the screen | workbench |
 
+Post-mortem of the 10 Dec change and the Gemini vs Opus A/B protocol (V1 + V2 is the first candidate round): [AB-TESTS.md](AB-TESTS.md).
+
 ## Top priority — Remove the Riposte round-start sound (Vincent, 12 Dec)
 
 | # | Item | Lane |
