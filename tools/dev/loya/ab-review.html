@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A/B review: __AB_TITLE__</title>
+<!-- Blind A/B review page (tools/dev/loya/ab_review.py, docs/loya/AB-TESTS.md 2.5). Both builds run in the firing range, one frame each;
+     the A and B buttons (or F8) flip between them and carry the held gun, the position and the view across. Nothing here says which
+     model is which. -->
+<style>
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-SemiBold.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/fonts/barlow-condensed/BarlowCondensed-Bold.woff2") format("woff2"); font-weight: 700; }
+:root { --ink: #070806; --paper: #F2EEE3; --dim: #B4AE9C; --mute: #8C8675; --line: rgba(242,238,227,.12); --line-2: rgba(242,238,227,.26); --ally: #8FD16A; --hud: "Barlow Condensed", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--paper); font-family: var(--hud); }
+iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: var(--ink); }
+iframe.on { display: block; }
+#ab { position: fixed; top: 62px; right: 14px; z-index: 10; display: flex; gap: 10px; align-items: stretch; opacity: .45; transition: opacity .2s; }
+#ab:hover, #ab.wake { opacity: 1; }
+.abb { position: relative; width: 84px; height: 84px; border: 1px solid var(--line-2); background: rgba(10,11,9,.82); color: var(--dim); font: 700 56px/1 var(--hud); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.abb::after { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--ally); opacity: 0; transition: opacity .12s; }
+.abb:hover::after, .abb:focus-visible::after { opacity: 1; }
+.abb.cur { color: var(--paper); border-color: var(--paper); background: rgba(24,26,20,.92); }
+.abb small { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font: 600 12px/1 var(--hud); letter-spacing: .12em; color: var(--mute); text-transform: uppercase; }
+.abb:disabled { cursor: wait; opacity: .5; }
+#tip { position: absolute; top: 96px; right: 0; width: 420px; padding: 14px 16px; background: rgba(10,11,9,.94); border: 1px solid var(--line-2); display: none; }
+#ab:hover #tip { display: block; }
+#tip h1 { margin: 0 0 8px; font: 700 20px/1.1 var(--hud); letter-spacing: .06em; text-transform: uppercase; color: var(--paper); }
+#tip p, #tip li { margin: 0; font: 600 16px/1.35 var(--hud); color: var(--dim); }
+#tip ul { margin: 8px 0 10px; padding-left: 18px; }
+#tip li { margin: 3px 0; }
+#tip p.keys { color: var(--mute); border-top: 1px solid var(--line); padding-top: 8px; }
+#msg { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10; font: 600 16px/1 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); background: rgba(10,11,9,.82); padding: 8px 14px; border: 1px solid var(--line); }
+#msg:empty { display: none; }
+</style>
+</head>
+<body>
+<iframe id="fa" title="Build A" allow="fullscreen; autoplay"></iframe>
+<iframe id="fb" title="Build B" allow="fullscreen; autoplay"></iframe>
+<div id="ab">
+  <button class="abb" id="ba" type="button" disabled>A<small>loading</small></button>
+  <button class="abb" id="bb" type="button" disabled>B<small>waiting</small></button>
+  <div id="tip">
+    <h1 id="tiph"></h1>
+    <p>Two builds of the same task, side by side in the firing range. Take a gun, then flip between A and B and compare.</p>
+    <ul id="tipl"></ul>
+    <p class="keys">Press Esc, then click A or B. Or press F8 in game to flip. Your gun, position and view carry over; click once in the game to take the mouse again.</p>
+  </div>
+</div>
+<div id="msg"></div>
+<script>
+const AB = __AB_CONF__;
+const F = { a: document.getElementById('fa'), b: document.getElementById('fb') };
+const BTN = { a: document.getElementById('ba'), b: document.getElementById('bb') };
+const ready = { a: false, b: false };
+let cur = 'a';
+document.getElementById('tiph').textContent = 'What to look for: ' + AB.title;
+const ul = document.getElementById('tipl');
+for (const t of AB.lookFor) { const li = document.createElement('li'); li.textContent = t; ul.append(li); }
+const msg = (t) => { document.getElementById('msg').textContent = t || ''; };
+// the game's own scope is reached through window.efcAb (ab-bridge.js); its security policy refuses eval
+const api = (side) => { try { return F[side].contentWindow.efcAb || null; } catch (e) { return null; } };
+function inRange(side) { const a = api(side); try { return !!a && a.inRange(); } catch (e) { return false; } }
+function label(side, t) { BTN[side].querySelector('small').textContent = t; }
+function hookKeys(side) {
+  try {
+    F[side].contentWindow.addEventListener('keydown', (e) => {
+      if (e.code !== 'F8' || e.repeat) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      flip(cur === 'a' ? 'b' : 'a');
+    }, true);
+  } catch (e) { /* frame not ready */ }
+}
+function load(side) {
+  F[side].src = 'ab-' + side + '.html#range';
+  label(side, 'loading');
+  const t = setInterval(() => {
+    if (!inRange(side)) return;
+    clearInterval(t);
+    ready[side] = true; BTN[side].disabled = false; label(side, side === cur ? 'showing' : 'ready');
+    hookKeys(side);
+    if (AB.gun) api(side).take(AB.gun);
+    if (side === 'a') load('b'); // one build at a time: B starts once A stands in the range
+    if (ready.a && ready.b) msg('');
+  }, 500);
+}
+// what the player holds and where they stand, carried from one build to the other
+function grab(side) { try { return api(side).grab(); } catch (e) { return null; } }
+function put(side, s) { try { api(side).put(s); } catch (e) { /* the other build keeps its own spot */ } }
+function flip(to) {
+  if (to === cur || !ready[to]) { if (!ready[to]) msg('Build ' + to.toUpperCase() + ' is still loading'); return; }
+  put(to, grab(cur));
+  F[cur].classList.remove('on'); BTN[cur].classList.remove('cur'); label(cur, 'ready');
+  cur = to;
+  F[cur].classList.add('on'); BTN[cur].classList.add('cur'); label(cur, 'showing');
+  F[cur].focus();
+  try { api(cur).lock(); } catch (e) { /* the game shows its own click-to-play */ } // the game asks for the mouse; if the browser wants a click, it says so
+  const ab = document.getElementById('ab'); ab.classList.add('wake'); setTimeout(() => ab.classList.remove('wake'), 1200);
+}
+BTN.a.onclick = () => flip('a');
+BTN.b.onclick = () => flip('b');
+F.a.classList.add('on'); BTN.a.classList.add('cur');
+msg('Loading build A, then build B');
+load('a');
+</script>
+</body>
+</html>

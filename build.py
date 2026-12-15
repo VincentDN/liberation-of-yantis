@@ -412,3 +412,8 @@ if os.path.exists("island.html"):
     shutil.rmtree("dist/island", ignore_errors=True)
     if os.path.isdir("island"): shutil.copytree("island", "dist/island")
     print("île : island.html copiée dans dist/")
+# LoYa blind A/B review pages (docs/loya/AB-TESTS.md 2.5): only on the Pages beta build or with EFC_AB=1, and only while
+# docs/loya/ab/active.json names a round; never fails this build
+if os.path.exists("tools/dev/loya/ab_review.py"):
+    import importlib.util as _ilu
+    _abs = _ilu.spec_from_file_location("efc_ab_review", "tools/dev/loya/ab_review.py"); _abm = _ilu.module_from_spec(_abs); _abs.loader.exec_module(_abm); _abm.main()
