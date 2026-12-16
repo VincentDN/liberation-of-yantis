@@ -9,7 +9,7 @@
    the finisher with his own rifle after at least execGlint seconds of aiming, telegraphed by the Marksman's scope glint
    (82b-efc-marksman-glint.js, e.efcExecGlint); every other hostile who sees the downed player stops and watches the executioner. */
 for (const [k, v] of Object.entries({ execGuard: 15, execRange: 45, execStop: 2, execDraw: 0.8, execAim: 1.5, execWindow: 4, execRetry: 3,
-  execPace: 0.55, execFar: 24, execGlint: 2.6, execWatchHurt: 4 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
+  execPace: 0.55, execFar: 24, execGlint: 2.6, execWatchHurt: 4, execGetUp: 0.8 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
 const EFC_EXEC = { jobs: new Map(), next: 0, retry: new WeakMap(), log: null };
 
 function efcExecStanding(e) { return efcIsHuman(e) && e.alive && !e.off && !e.out && !e.efcDowned; }
@@ -100,6 +100,11 @@ efcProvide('exec:update', (b, dt, now) => {
   const job = b.efcExec; if (!efcIsHost()) return false;
   if (!job) return efcExecWatch(b, dt, now);
   const v = job.victim, I = b.input, C = EFC.cfg;
+  // S45 (16 Dec 2026): a Warden who downed you from prone (40e-efc-warden-prone.js) used to slide over flat for the execution: this
+  // update replaces his prone drive, so nothing stood him up. He gets up first and walks once he is on his feet (execGetUp s). A far
+  // executioner (S51) fires from where he lies.
+  if (b.efcProne && !job.far && typeof efcWardenProneEnd === 'function') efcWardenProneEnd(b, now, 'exec');
+  const rising = now - (b.efcProneUp ?? -99) < C.execGetUp;
   const eye = entEye(b, new V3()), aim = entChest(v, new V3()).sub(eye), dist = hyp(v.pos.x - b.pos.x, v.pos.z - b.pos.z);
   let dir = null;
   if (job.phase === 'taunt' && now >= job.at && job.far) { // S51: too far to walk: the rifle, with the scope glint as the warning
@@ -109,7 +114,7 @@ efcProvide('exec:update', (b, dt, now) => {
     efcExecLog('final', job, { line: bark ? bark.line : '', far: true });
   }
   if (job.phase === 'taunt' && now >= job.at) { job.phase = 'walk'; efcExecLog('walk', job); }
-  if (job.phase === 'walk') {
+  if (job.phase === 'walk' && !rising) {
     if (dist <= C.execStop) { job.phase = 'draw'; job.at = now + C.execDraw; b.path = null; efcExecDraw(job); efcExecLog('draw', job); }
     else {
       if (now >= job.repath || !b.path) { job.repath = now + 1; setPath(b, v.pos.clone()); }
@@ -128,7 +133,7 @@ efcProvide('exec:update', (b, dt, now) => {
   if (dir && job.phase === 'walk') { b.yaw = Math.atan2(-dir[0], -dir[1]); b.pitch = 0; }
   else { b.yaw = Math.atan2(-aim.x, -aim.z); b.pitch = Math.atan2(aim.y, hyp(aim.x, aim.z)); }
   b.lookYaw = b.yaw;
-  I.mx = 0; I.mz = dir ? C.execPace : 0; I.sprint = false; I.jump = false; I.fire = false; I.firePressed = false; I.reload = false;
+  I.mx = 0; I.mz = dir ? C.execPace : 0; I.sprint = false; I.jump = false; I.fire = false; I.firePressed = false; I.reload = false; I.crouch = false;
   I.ads = job.phase === 'final' || job.phase === 'shot';
   const leg = dir && b.path && b.path[b.pathI];
   if (leg && leg.jump && b.onGround && b.pathI > 0 && botLeapNow(b, b.path[b.pathI - 1], leg)) I.jump = true;

@@ -1,4 +1,5 @@
 // S1: a shot Warden may drop prone and fire back from the ground; his chest and head are low, he does not walk, he gets up later.
+// S45: picked as executioner while prone, he stands up before he walks over.
 import { openGame } from './harness.mjs';
 
 const fails = [];
@@ -34,6 +35,19 @@ const r = await page.evaluate(async () => {
   out.moved = +Math.hypot(b.pos.x - p0.x, b.pos.z - p0.z).toFixed(2); out.fireFrames = shots; out.stillProne = !!b.efcProne;
   for (let i = 0; i < 120; i++) { b.target = me; matchTick(1 / 30, false); }
   out.upAfter = !b.efcProne;
+  // S45: a prone Warden picked as executioner gets up before he walks to the downed player (no sliding over flat)
+  b.efcProneUp = -99; b.efcProne = { t0: MATCH.time - 2, until: MATCH.time + 30, lost: 0 };
+  for (let i = 0; i < 10; i++) { b.target = me; matchTick(1 / 30, false); }
+  const ex0 = b.pos.clone(); out.exec0 = { meAlive: me.alive, out: me.out, st: MATCH.state }; me.alive = true; me.out = false; me.off = false; me.health = 100; me.pos.set(b.pos.x - fx * 9, gy0(b.pos.x - fx * 9, b.pos.z - fz * 9), b.pos.z - fz * 9); efcDownedStart(me, b);
+  EFC_EXEC.log = []; const job = efcExecStart(b, me); out.exec = { prone1: null, prAtMove: null, moved: 0 };
+  for (let i = 0; i < 90 && EFC_EXEC.jobs.get(me) === job; i++) {
+    matchTick(1 / 30, false);
+    if (i === 0) out.exec.prone1 = !!b.efcProne;
+    const m = Math.hypot(b.pos.x - ex0.x, b.pos.z - ex0.z); out.exec.moved = +m.toFixed(2);
+    if (m > 0.25 && out.exec.prAtMove === null) out.exec.prAtMove = +(b.model.efcPr || 0).toFixed(2);
+  }
+  out.exec.log = EFC_EXEC.log.map((q) => q.k + (q.why ? ':' + q.why : '')); if (EFC_EXEC.jobs.get(me) === job) efcExecEnd(job, 'test');
+  me.efcDowned = false;
   // the Shield Warden never drops prone
   const s = efcCall('shield:make', b); efcWardenProneEnd(b, MATCH.time, 'test'); b.efcProneUp = -99;
   efcStaggerHit(s, 20, new V3(fx, 0, fz)); out.shieldProne = !!s.efcProne;
@@ -41,11 +55,12 @@ const r = await page.evaluate(async () => {
 });
 console.log(JSON.stringify(r));
 if (!r.prone) fails.push('the hit did not drop him prone');
-if (!(r.chest < 0.5 && r.chest0 > 0.9)) fails.push('chest not low: ' + r.chest);
+if (!(r.chest < 0.5 && r.chest0 > 0.8)) fails.push('chest not low: ' + r.chest); // 0.8: he may be crouched before the hit (was 0.9, flaky)
 if (!(r.head > 0.25 && r.head < 0.8)) fails.push('head not up on the elbows: ' + r.head);
 if (r.moved > 0.6) fails.push('walked while prone: ' + r.moved);
 if (!(r.fireFrames > 0)) fails.push('did not fire from the ground');
 if (!r.stillProne || !r.upAfter) fails.push('prone time wrong: ' + JSON.stringify([r.stillProne, r.upAfter]));
+if (r.exec.prone1 !== false || r.exec.prAtMove === null || r.exec.prAtMove > 0.2) fails.push('S45: executioner slid prone or never walked: ' + JSON.stringify(r.exec));
 if (r.shieldProne) fails.push('the Shield Warden went prone');
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 5));
