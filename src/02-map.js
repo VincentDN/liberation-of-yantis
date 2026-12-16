@@ -196,6 +196,8 @@ function efcQueryRuntimeCell(key) {
 }
 function queryBoxes(x0, z0, x1, z1) {
   queryBegin();
+  // LoYa S50 : un point très loin (ragdoll instable, ~6e300) faisait tourner la boucle sans fin (x++ ne change plus x) ; la recherche reste près de la carte
+  x0 = Math.max(x0, MAP.x0 - 200); x1 = Math.min(x1, MAP.x1 + 200); z0 = Math.max(z0, MAP.z0 - 200); z1 = Math.min(z1, MAP.z1 + 200);
   for (let x = Math.floor(x0 / HCELL); x <= Math.floor(x1 / HCELL); x++)
     for (let z = Math.floor(z0 / HCELL); z <= Math.floor(z1 / HCELL); z++) {
       const key = x * 1000 + z, a = HASH.get(key); if (a) queryCell(a);
