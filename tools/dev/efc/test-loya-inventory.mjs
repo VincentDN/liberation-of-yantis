@@ -1,4 +1,5 @@
-// LoYa inventory improvements (card S3): basic loadout, Equip ammo (4 magazines), stash sort, ammo highlight, right-click menu.
+// LoYa inventory improvements (card S3): Stash loot (auto-sort), Equip basic loadout, Equip ammo (4 magazines), stash sort, the quick
+// buttons and their tooltips, ammo highlight, right-click menu.
 // SHOT=file writes a hideout screenshot with the menu open. Headless and muted.
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -18,14 +19,31 @@ try {
   assert.deepEqual([s.loadout.slots.primary.mag, s.loadout.slots.primary.res], [30, 90]);
   assert.equal(s.items.filter((it) => it.id === 'ammo_rifle').reduce((a, it) => a + it.n, 0), 0);
   assert.equal(await page.evaluate(() => efcCall('loya:equipAmmo', 'primary')), 0); // full now
-  // basic loadout: bag to stash, best armour worn (old one banked), two medical items, weapons and pack kept
-  assert.ok(await page.evaluate(() => efcCall('loya:basicLoadout')));
+  // equip ammo, both weapons: nothing more to load (AK full, no sidearm)
+  assert.equal(await page.evaluate(() => efcCall('loya:equipAmmoAll')), 0);
+  // basic loadout: the cheapest armour owned (the worn work vest stays, the plate carrier is dearer), the bag topped up to two healing
+  // items cheapest first; weapons, pack and the rest of the bag kept
+  assert.deepEqual(await page.evaluate(() => efcCall('loya:basicLoadout')), { armor: null, meds: 2 });
   s = await st();
-  assert.equal(s.loadout.slots.armor.id, 'armor_t2');
-  assert.deepEqual(s.loadout.bag.map((it) => [it.id, it.n]), [['med_bandage', 1], ['med_kit', 1]]);
+  assert.equal(s.loadout.slots.armor.id, 'armor_t1');
+  assert.deepEqual(s.loadout.bag.map((it) => [it.id, it.n]), [['loot_keys', 1], ['ammo_smg', 30], ['med_bandage', 1], ['med_kit', 1]]);
   assert.equal(s.loadout.slots.primary.id, 'w_ak47');
   assert.equal(s.loadout.slots.pack.id, 'pack_s');
-  for (const id of ['armor_t1', 'loot_keys', 'ammo_smg']) assert.ok(s.items.some((it) => it.id === id), id + ' banked');
+  assert.equal(await page.evaluate(() => efcCall('loya:basicLoadout')), null); // already basic: nothing to do
+  // wearing the plate carrier, basic loadout swaps it for the cheaper vest and banks the carrier
+  await page.evaluate(() => { const n = efcClone(efcStash()); const i = n.items.findIndex((it) => it.id === 'armor_t2');
+    const t1 = n.loadout.slots.armor; n.loadout.slots.armor = n.items.splice(i, 1)[0]; n.items.push(t1); efcStashPublish(n); });
+  assert.deepEqual(await page.evaluate(() => efcCall('loya:basicLoadout')), { armor: 'armor_t1', meds: 0 });
+  s = await st();
+  assert.equal(s.loadout.slots.armor.id, 'armor_t1');
+  assert.ok(s.items.some((it) => it.id === 'armor_t2'), 'plate carrier banked');
+  // stash loot: the bag to the stash, then the stash sorts itself
+  assert.equal(await page.evaluate(() => efcCall('loya:stashLoot')), 4);
+  s = await st();
+  assert.deepEqual(s.loadout.bag, []);
+  for (const id of ['loot_keys', 'ammo_smg', 'med_bandage', 'med_kit']) assert.ok(s.items.some((it) => it.id === id), id + ' banked');
+  assert.equal(await page.evaluate((items) => efcItemDef(items[0].id).kind, s.items), 'ammo'); // auto-sorted
+  assert.equal(await page.evaluate(() => efcCall('loya:stashLoot')), 0); // bag empty
   // sort: ammo first, then medical (none left), then small loot, then the rest; the grid places them from the top
   assert.ok(await page.evaluate(() => efcCall('loya:sortStash')));
   s = await st();
@@ -35,7 +53,15 @@ try {
   // hideout: buttons, ammo highlight, right-click menu
   await page.evaluate(() => uiOpen('hideout'));
   await page.locator('[data-lo-inv="basic"]').waitFor();
-  assert.equal(await page.locator('[data-lo-inv="sort"]').count(), 1);
+  assert.deepEqual(await page.locator('.efc-lo-invacts [data-lo-inv] b').allTextContents(), ['Sort stash', 'Stash loot', 'Equip basic loadout', 'Equip ammo']);
+  // tooltips: hidden until hover, then shown under the button
+  const tip = page.locator('[data-lo-inv="ammo"] .efc-lo-tip');
+  assert.ok((await tip.boundingBox()).width <= 1);
+  await page.locator('[data-lo-inv="ammo"]').hover();
+  assert.ok((await tip.boundingBox()).width > 100);
+  if (process.env.SHOT_TIP) await page.screenshot({ path: process.env.SHOT_TIP });
+  await page.locator('[data-lo-inv="basic"]').click();
+  assert.match(await page.locator('#efcHoNote').textContent(), /healing items packed|Nothing to equip/);
   const marks = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.efc-lo-ammo')].map((e) => e.dataset.efcId))]);
   await page.locator('#efcOpStash [data-efc-id="w_m9"]').first().hover();
   assert.deepEqual(await marks(), ['ammo_pistol']); // the pistol's rounds
