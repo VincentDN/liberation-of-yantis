@@ -64,11 +64,15 @@ const body2 = await page.evaluate(() => { const l = (efcCall('world:list') || []
 check(body.dead && body2.n === body.n0 + 1 && body2.items > 0, 'a killed Warden leaves a body with loot', { ...body, ...body2 });
 
 // extract
+console.log('step: to the extract'); // (step lines: this test stopped here for 40 min in CI on 16 Dec, never locally)
 await page.evaluate(() => { const x = efcCall('raid:state').extracts.find((e) => !e.openAt); PL.ent.pos.set(x.x, gy0(x.x, x.z), x.z); PL.ent.vel.set(0, 0, 0); });
+console.log('step: hold 3 s');
 await simRun(page, 3, KEEP);
 const mid = await page.evaluate(() => { const r = efcCall('raid:state'); return { state: r.state, hold: r.hold }; });
 check(mid.state === 'live' && mid.hold > 2, 'the extraction hold is counting', mid);
+console.log('step: hold 5 s');
 await simRun(page, 5, KEEP);
+console.log('step: summary');
 await page.waitForTimeout(300);
 const out = await page.evaluate(() => ({ state: efcCall('raid:state').state, sum: !$('efcSum') || !$('efcSum').classList.contains('hidden'), text: ($('efcSum') || document.body).innerText.slice(0, 300) }));
 check(out.state === 'out' && /Extracted/.test(out.text), 'extracted, and the summary says so', out);

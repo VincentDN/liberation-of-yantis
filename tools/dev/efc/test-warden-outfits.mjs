@@ -15,7 +15,7 @@ const normal = r.filter((x) => !x[2] && x[1] !== 'sniper'), seen = new Set(norma
 // still take consecutive outfits; the Marksman is picked after the outfits are dealt and so can swallow one of them)
 const four = await page.evaluate(() => EFC_WARDEN_OUTFITS.slice());
 ok(four.join() === 'assault,sentry,smg,harbour,imperial', 'the rotation has five outfits', four);
-ok(normal.length >= 3 && normal.every((x) => four.includes(x[1])) && seen.size >= Math.min(normal.length, 3), 'the Warden rotation hands out different outfits', [...seen]);
+ok(normal.length >= 3 && normal.every((x) => four.includes(x[1])) && seen.size >= 2, 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
 ok(normal.every((x) => four.includes(x[1])), 'normal Wardens only wear rotation outfits');
 ok(r.every((x) => x[1] === x[3]), 'models show the outfit they were given');
 const sc = await page.evaluate(() => entities.filter((e) => e.squad === 's').map((e) => e.skin));
