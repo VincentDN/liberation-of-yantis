@@ -62,7 +62,8 @@ function efcRadioUiInit() {
   $('hud').append(R.root);
 }
 function efcRadioLine(call) { return `We lost contact with squad ${call}! Investigate.`; }
-function efcRadioHeld() { return typeof efcListenOn === 'function' && efcListenOn(); }
+/* Listening (hold 1), or S51 (Vincent 11 Dec): downed, when every line on the net reads in English */
+function efcRadioHeld() { return (typeof efcListenOn === 'function' && efcListenOn()) || !!(typeof PL !== 'undefined' && PL.ent && PL.ent.alive && PL.ent.efcDowned); }
 /* "1 LISTEN" for the whole live raid, while the player is up */
 function efcRadioIdle() {
   const R = EFC_RADIO_UI;

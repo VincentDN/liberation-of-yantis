@@ -1,9 +1,10 @@
 /* C16 bark captions. The event carries the host's text choice and source position.
    LoYa S20 (Vincent 11 Dec 2026): the Wardens speak Yantian, so a caption keeps its C16 size and box but shows in the Yantis script;
    while the player listens (hold 1, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s.
+   S54 (Vincent 12 Dec): a caption the crosshair rests on decodes as well, without listening; S51: all of them while downed.
    A caption being decoded stays up at least until it is readable. */
 Settings.efcBarkCaptions ??= true;
-const EFC_BARK_CAPTIONS = { duration: 2.5, limit: 3, decode: 0.45, read: 1.2, rows: [], root: null, feed: null };
+const EFC_BARK_CAPTIONS = { duration: 2.5, limit: 3, decode: 0.45, read: 1.2, look: 0.1, rows: [], root: null, feed: null };
 const efcBarkCaptionPoint = new V3(), efcBarkCaptionView = new V3();
 
 function efcBarkCaptionInit() {
@@ -44,6 +45,11 @@ function efcBarkCaptionClear() {
   rows.length = 0;
 }
 
+/* Every caption decodes while listening (hold 1) and, S51 (Vincent 11 Dec), while the player is downed */
+function efcBarkCaptionDecodeAll() {
+  return (typeof efcListenOn === 'function' && efcListenOn()) || !!(PL.ent && PL.ent.efcDowned);
+}
+
 function efcBarkCaptionVisible() {
   return Settings.efcBarkCaptions && efcRaidLive() && PL.ent.alive;
 }
@@ -51,7 +57,7 @@ function efcBarkCaptionVisible() {
 function efcBarkCaptionUpdate(dt = 0) {
   const state = EFC_BARK_CAPTIONS;
   if (!state.rows.length) return;
-  const listening = typeof efcListenOn === 'function' && efcListenOn();
+  const listening = efcBarkCaptionDecodeAll();
   if (!efcBarkCaptionVisible()) {
     efcBarkCaptionClear();
     return;
@@ -59,8 +65,6 @@ function efcBarkCaptionUpdate(dt = 0) {
   camera.updateMatrixWorld();
   for (let i = state.rows.length - 1; i >= 0; i--) {
     const row = state.rows[i];
-    if (listening && !row.y.done) row.expires = Math.max(row.expires, MATCH.time + 0.3);
-    if (efcYantisAdvance(row.y, listening ? dt : 0, state.decode)) { row.expires = Math.max(row.expires, MATCH.time + state.read); }
     if (MATCH.time >= row.expires) {
       row.element.remove();
       state.rows.splice(i, 1);
@@ -77,6 +81,11 @@ function efcBarkCaptionUpdate(dt = 0) {
     const x = efcBarkCaptionView.x, y = efcBarkCaptionView.y;
     const onScreen = inFront && efcBarkCaptionView.z >= -1 && efcBarkCaptionView.z < 1 &&
       Math.abs(x) <= 0.92 && Math.abs(y) <= 0.92 && lineClear(camera.position, efcBarkCaptionPoint);
+    // S54: a caption the player looks straight at decodes too (crosshair within EFC_BARK_CAPTIONS.look of its anchor, screen heights)
+    const looked = onScreen && Math.hypot(x * (camera.aspect || 1), y) * 0.5 <= state.look;
+    const decoding = listening || looked;
+    if (decoding && !row.y.done) row.expires = Math.max(row.expires, MATCH.time + 0.3);
+    if (efcYantisAdvance(row.y, decoding ? dt : 0, state.decode)) { row.expires = Math.max(row.expires, MATCH.time + state.read); }
     const parent = onScreen ? state.root : state.feed;
     if (row.element.parentElement !== parent) {
       // Walk newest-first but keep the feed ordered oldest-first.

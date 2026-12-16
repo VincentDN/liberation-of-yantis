@@ -48,6 +48,9 @@ body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility:
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(3 * var(--p)), transparent calc(3 * var(--p)) calc(4 * var(--p)));
   mask-image: repeating-linear-gradient(90deg, #000 0 calc(3 * var(--p)), transparent calc(3 * var(--p)) calc(4 * var(--p))); }
 .efc-osd .efcb-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+.efc-osd .efcb-arw { display: inline-block; width: 0; height: 0; border-left: calc(3 * var(--p)) solid transparent; border-right: calc(3 * var(--p)) solid transparent;
+  border-bottom: calc(7 * var(--p)) solid var(--ink); filter: drop-shadow(0 0 calc(1 * var(--p)) rgba(0,0,0,.75)); }
+.efc-osd .efcb-arw.off { display: none; }
 .efc-osd .efcb-tk { gap: 0; }
 .efc-osd .efcb-ticks { display: block; height: calc(7 * var(--p)); background: repeating-linear-gradient(90deg, var(--ink) 0 var(--p), transparent var(--p) calc(3 * var(--p))); }
 .efc-osd .efcb-ticks.e { opacity: .3; }
@@ -160,6 +163,15 @@ function efcBhudBar(line, frac) {
   if (!line.firstChild) line.innerHTML = '<span class="efcb-bar"><i></i></span>';
   hudStyle(line.firstChild.firstChild, 'transform', `scaleX(${Math.max(0, Math.min(1, frac)).toFixed(3)})`);
 }
+/* LoYa S14 (Vincent): an arrow before the extract distance, pointing at the extract relative to where the camera looks */
+function efcBhudArrow(line, ex, heading) {
+  if (!line.querySelector('.efcb-arw')) line.innerHTML = '<i class="efcb-arw"></i><span></span>';
+  const a = line.firstChild;
+  hudCls(a, 'off', !ex);
+  if (!ex || typeof PL === 'undefined') return;
+  const brg = Math.atan2(ex.x - PL.ent.pos.x, -(ex.z - PL.ent.pos.z)) * 180 / Math.PI;
+  hudStyle(a, 'transform', `rotate(${Math.round(((brg - heading) % 360 + 540) % 360 - 180)}deg)`);
+}
 function efcBhudScale(el) { const m = el && /scaleX\(([\d.]+)\)/.exec(el.style.transform); return m ? Number(m[1]) : 0; }
 function efcBhudShow(id, on) { const o = $(id); if (o) hudCls(o, 'show', !!on); }
 
@@ -191,7 +203,8 @@ function efcBhudUpdate() {
     efcBhudText(O.ammo, exact ? (Number.isFinite(check.res) ? `${check.mag}/${check.res}` : `${check.mag}`) : rough.toUpperCase(), EFC_BHUD.stagger);
     const tk = exact && n ? `<span class="efcb-ticks" style="width:calc(${3 * m} * var(--p))"></span><span class="efcb-ticks e" style="width:calc(${3 * (n - m)} * var(--p))"></span>` : '';
     if (O.ticks.__h !== tk) { O.ticks.__h = tk; O.ticks.innerHTML = tk; }
-    efcBhudText(O.dist, ex ? `${ex.name.split(' ').pop().toUpperCase()} ${Math.round(ex.d)}m` : '', EFC_BHUD.stagger * 2);
+    efcBhudArrow(O.dist, ex, efcBhudHeading(typeof efcFreeLookYaw === 'function' ? efcFreeLookYaw() : PL.yaw)); // S14: arrow to it
+    efcBhudText(O.dist.lastChild, ex ? `${ex.name.split(' ').pop().toUpperCase()} ${Math.round(ex.d)}m` : '', EFC_BHUD.stagger * 2);
   }
   const pr = $('efcPrompt'), promptOn = !!pr && pr.classList.contains('show');
   if (extracting) {
