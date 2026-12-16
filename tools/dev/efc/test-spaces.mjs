@@ -44,11 +44,16 @@ try {
   assert.ok(verb.len > 2.5, 'open ground keeps its long tail');
   // occlusion: a shot behind the first wall in some direction is muffled, a shot in the open is not
   const occl = await page.evaluate(() => {
+    // from the listener, or, when the raid start is a tight spot with walls all round within 2 m (1 run in 3, 16 Dec), from nav nodes
     const p = camera.position; let wall = null, open = null;
-    for (let i = 0; i < 32; i++) {
-      const a = i / 32 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), h = rayWorld(p.x, p.y, p.z, dx, 0, dz, 40, 2);
-      if (h && h.t > 2 && !wall) wall = new V3(p.x + dx * (h.t + 4), p.y, p.z + dz * (h.t + 4));
-      if (!h && !open) open = new V3(p.x + dx * 30, p.y, p.z + dz * 30);
+    for (let id = -1; id < NAV.count && !(wall && open); id += 97) {
+      if (id >= 0) { if (NAV.comp[id] !== NAV.mainComp) continue; p.set(NAV.nx[id], NAV.ny[id] + 1.6, NAV.nz[id]); camera.updateMatrixWorld(); }
+      wall = open = null;
+      for (let i = 0; i < 32; i++) {
+        const a = i / 32 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), h = rayWorld(p.x, p.y, p.z, dx, 0, dz, 40, 2);
+        if (h && h.t > 2 && !wall) wall = new V3(p.x + dx * (h.t + 4), p.y, p.z + dz * (h.t + 4));
+        if (!h && !open) open = new V3(p.x + dx * 30, p.y, p.z + dz * 30);
+      }
     }
     const dst = AU.ctx.createGain(), shooter = {};
     const node = wall && efcGunOcclude(wall, shooter, dst);

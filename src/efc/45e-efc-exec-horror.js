@@ -4,13 +4,13 @@
    cluster of thin dissonant tones, the C21 heartbeat take (d4) speeding up and the world dulled; his final line adds a noise riser.
    The shot cuts all of it: a white flash that settles on a fully white screen (S55), a very loud bang, then the C21 ear-ringing take (d3) at half level (S55) with a high tone
    while the world stays muffled (the one exception to the owner's rule that only explosions ring the ears; Audio, Ear ringing off
-   silences it), and the line "OPFOR got you... better luck next time, human". The raid summary waits EFC_EXH.hold seconds for it.
+   silences it), and the line "OPFOR got you. Better luck next time, rebel" (Vincent 16 Dec). The raid summary waits EFC_EXH.hold seconds for it.
    One flash, never repeated. Reduced motion: the turn is instant and the flash fades faster. Synth parts are ours (Web Audio). */
 const EFC_EXH = {
   on: false, ex: null, exId: null, t0: 0, final: false, shot: false, nodes: null, hb: null, ring: null, el: null, flash: null,
   hold: 6.5, // seconds from the fatal shot to the raid summary (2.5 for other deaths)
   turn: 3.2, // view turn rate towards the executioner (1/s, eased)
-  msg: 'OPFOR got you... better luck next time, human',
+  msg: 'OPFOR got you. Better luck next time, rebel',
   ringGain: 0.5, // S55 (Vincent 12 Dec): the ear-ringing after an execution at half its first level, too loud at 1
   log: null,
 };
@@ -144,7 +144,7 @@ function efcExhFlash() {
 function efcExhMessage() {
   efcExhEls();
   const el = EFC_EXH.el;
-  el.innerHTML = '<b>OPFOR</b> got you... better luck next time, human';
+  el.innerHTML = '<b>OPFOR</b>' + esc(EFC_EXH.msg.slice(5));
   setTimeout(() => { if (EFC_EXH.shot) el.classList.add('show'); }, 900);
 }
 function efcExhHide() {
