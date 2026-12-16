@@ -27,6 +27,16 @@ try {
     await dialog.locator(width > 960 ? '.efc-bench-close' : '.efc-bench-save').click();
     assert.equal(await dialog.isVisible(), false);
   }
+  // resolution sweep (16 Dec): the Hideout backpack grid fits whole in its column at the small window sizes (no inner scroll, no cut)
+  await page.evaluate(() => { document.querySelector('.efc-bench')?.remove(); uiOpen('hideout'); });
+  for (const viewport of [{ width: 1024, height: 640 }, { width: 1280, height: 720 }, { width: 2560, height: 1440 }]) {
+    await page.setViewportSize(viewport);
+    const fit = await page.evaluate(() => {
+      const box = document.querySelector('#efcOpHideoutGrids'), grid = box.querySelector('.efc-op-section:last-child > .efc-op-grid');
+      return { scroll: box.scrollHeight - box.clientHeight, inside: grid.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom + 1 };
+    });
+    assert.deepEqual(fit, { scroll: 0, inside: true }, `${viewport.width}x${viewport.height}: backpack grid fits`);
+  }
   await page.evaluate(() => {
     EFC.inv = efcCall('inv:new');
     efcUirOpen('inv');
