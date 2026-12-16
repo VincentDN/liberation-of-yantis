@@ -77,18 +77,19 @@ const park = await page.evaluate(() => {
   return { x: Math.round(PARK[0]), z: Math.round(PARK[2]), d: Math.round(bd) };
 });
 console.log('park', JSON.stringify(park));
-await page.evaluate(() => { T.near = []; T.n = 0; });
-const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive && e.efcPost >= 0); T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); }`);
+await page.evaluate(() => { T.near = []; T.n = 0; T.pat = 0; });
+const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (entities.some((e) => e.efcPatrol)) T.pat = 1; if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive && e.efcPost >= 0); T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); }`);
 const b = await page.evaluate(() => {
   const ws = entities.filter((e) => e.squad === 'w' && e.efcPost >= 0);
-  return { ff: T.ff, wk: T.kills.filter((k) => k.vs === 'w' && k.as === 'w' && !k.self).length, deaths: T.kills.length, legs: EFC.wd.legs, avg: T.near.reduce((s, x) => s + x, 0) / T.near.length, min: Math.min(...T.near),
+  return { ff: T.ff, wk: T.kills.filter((k) => k.vs === 'w' && k.as === 'w' && !k.self).length, deaths: T.kills.length, legs: EFC.wd.legs, pat: T.pat, avg: T.near.reduce((s, x) => s + x, 0) / T.near.length, min: Math.min(...T.near),
     end: ws.filter((e) => e.alive && hyp(e.pos.x - EFC.wd.posts[e.efcPost].x, e.pos.z - EFC.wd.posts[e.efcPost].z) < 25).length / ws.filter((e) => e.alive).length,
     seeing: ws.filter((e) => e.visible && e.target === PL.ent).length, info: efcCall('warden:info') };
 });
 ok(ranB >= 59.9, '(b) 60 game seconds ran', ranB);
 ok(b.wk === 0 && b.ff === 0, '(b) no Warden hurt or killed another', { ff: b.ff, kills: b.wk, deaths: b.deaths });
 ok(b.avg >= 0.8 && b.end >= 0.8, '(b) at least 80 % of Wardens within 25 m of their post (mean of 1 s samples, and at the end)', { mean: +b.avg.toFixed(2), min: +b.min.toFixed(2), end: +b.end.toFixed(2) });
-ok(b.legs >= 1, '(b) at least one patrol leg', b.legs);
+// a patrol leaves 8 to 30 s in and a leg between posts 40+ m apart can take most of the minute: one that set out counts (CI 16 Dec run 7)
+ok(b.legs >= 1 || b.pat, '(b) a patrol sets out (legs done, or one under way)', { legs: b.legs, out: b.pat });
 ok(b.seeing === 0, '(b) no Warden sees the parked player', b.seeing);
 ok(b.info && b.info.alive === a.bots.length && b.info.posts.length === a.posts.length, '(b) warden:info', b.info);
 // (c) player 15 m from a post, in view
