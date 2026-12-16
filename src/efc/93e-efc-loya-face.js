@@ -103,11 +103,40 @@ function efcLoyaEyes(B, skin, hi) {
   }
 }
 
+/* S29 (Vincent, 9-10 Dec): slightly smaller eyes, less cartoony, and a determined or neutral look, never sad or angry.
+   Applied to his hand-modelled mesh as data: eye parts (white, pupil, lid line) shrink round the eye centre; the brow loses part of
+   its steep inner-down slant (a flatter, calmer brow) and sits a little lower over the smaller eye. Each moved vertex keeps its
+   own height over the face (front depth re-sampled at its new place), so nothing sinks into the skin or floats off it.
+   eye: scale of the eye parts; lid: extra thinning of the lid line (vertical); brow: { tilt: slope removed (m per m outward),
+   drop: lowered (m), thin: vertical scale round its centre line } */
+const EFC_LOYA_FACE_FIT = { eye: 0.82, lid: 0.85, cx: -0.0318, cy: -0.0025, brow: { tilt: 0.06, drop: -0.0008, thin: 0.72, x0: -0.0068 } };
+function efcLoyaFitPart(part, P) {
+  const F = EFC_LOYA_FACE_FIT, Q = new Float32Array(P.length), eye = part !== 'Brow';
+  let by = 0;
+  if (!eye) { for (let i = 1; i < P.length; i += 3) by += P[i]; by /= P.length / 3; }
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2];
+    let nx, ny;
+    if (eye) {
+      const k = F.eye, ky = part === 'Lid_Line' ? k * F.lid : k;
+      nx = F.cx + (x - F.cx) * k; ny = F.cy + (y - F.cy) * ky;
+    } else {
+      const B = F.brow, out = Math.abs(x) - Math.abs(B.x0); // 0 at the inner end, grows outward
+      nx = x; ny = by + (y - by) * B.thin - B.tilt * (out - 0.028) - B.drop;
+    }
+    const lift = z - efcLoyaFaceDepth(x, y); // its own height off the face (negative: in front)
+    Q[i] = nx; Q[i + 1] = ny; Q[i + 2] = efcLoyaFaceDepth(nx, ny) + lift;
+  }
+  return Q;
+}
 /* Hand-modelled eyes (93f): one side as modelled, mirrored across x for the other, flat colour per part, on the head bone. */
+const EFC_LOYA_EYE_FITTED = {};
 function efcLoyaEyesMesh(B) {
-  const hm = soldierRest().mats[SB.HEA], v = new V3(), T = GEAR_TILE.skin;
+  const hm = soldierRest().mats[SB.HEA], v = new V3(), T = GEAR_TILE.skin, ready = !!efcLoyaFrontTris();
   for (const part of EFC_LOYA_EYE_MESH) {
-    const col = new THREE.Color(part.col).convertSRGBToLinear(), P = part.P, I = part.I;
+    // fitted once the real head is loaded (exact front depth); before that, on the sampled table
+    const P = ready ? (EFC_LOYA_EYE_FITTED[part.part] || (EFC_LOYA_EYE_FITTED[part.part] = efcLoyaFitPart(part.part, part.P))) : efcLoyaFitPart(part.part, part.P);
+    const col = new THREE.Color(part.col).convertSRGBToLinear(), I = part.I;
     for (const sx of [1, -1]) {
       B.begin();
       const v0 = B.count;

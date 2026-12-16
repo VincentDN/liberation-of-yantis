@@ -1,0 +1,63 @@
+// S53 Escalation (96-efc-loya-escalation.js): a wiped guard post raises the wanted level; tier 1 telegraphs a reinforcement squad on the
+// enemy net, which walks in later from a post far from the player, out of the spare bots; tier 2 fires a mortar mission (ranging round
+// plus barrage) on the last sighting; tier 3 squads come as elites hunting the sighting; tier 4 launches a kamikaze drone. Squad size
+// follows the AI preset (Easy smaller than Skynet).
+// Run: node tools/dev/efc/test-loya-escalation.mjs
+import assert from 'node:assert/strict';
+import { openGame, startSolo, simRun } from './harness.mjs';
+
+const { browser, page, errors } = await openGame({ settings: { map: 'claudov' } });
+try {
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await startSolo(page);
+  await simRun(page, 0.5);
+  const r = await page.evaluate(() => {
+    const me = PL.ent, radio = [], step = (s) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; matchTick(1 / 30, false); } };
+    efcOn('radio:intercept', (d) => radio.push(d.text));
+    EFC_DEV.aggro = true; EFC_ESC.log = [];
+    Settings.efcAiPreset = '1'; efcAiPresetPick(); // Casual
+    const D = efcEscD(), pool0 = efcEscPool().length;
+    const posts = efcCall('warden:posts'), p = posts.find((q) => q.members.length && q.members.every((b) => b.alive));
+    for (const b of p.members) applyDamage(b, 500, me, 'test', true, new V3(0, 0, -1));
+    step(1);
+    const t1 = { tier: EFC_ESC.tier, radio: radio.slice(), arrivedEarly: EFC_ESC.log.some((l) => l.k === 'arrive') };
+    step(D.lead + 2);
+    const arrive = EFC_ESC.log.find((l) => l.k === 'arrive');
+    const reinf = entities.filter((b) => b.efcEsc && b.alive);
+    const minDist = Math.min(...EFC_ESC.log.filter((l) => l.k === 'arrive').map(() => Math.min(...reinf.map((b) => hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z)))));
+    // tier 2: a Warden saw the player just now
+    const w = reinf[0]; w.chaseE = me; w.lastSeenT = MATCH.time; w.lastKnown.copy(me.pos);
+    radio.length = 0; efcEscHeat(D.tiers[1] - EFC_ESC.heat, 'test', null);
+    const mortar = { tier: EFC_ESC.tier, radio: radio.slice() };
+    for (let i = 0; i < 30 * 25; i++) { me.health = 1e6; w.lastSeenT = MATCH.time; matchTick(1 / 30, false); }
+    const shells = EFC_ESC.log.filter((l) => l.k === 'shell').length;
+    // tier 3 (room in the pool and the cap for one more squad), then tier 4
+    EFC_ESC.squads = 0;
+    efcEscHeat(D.tiers[2] - EFC_ESC.heat, 'test', p);
+    efcEscHeat(D.tiers[3] - EFC_ESC.heat, 'test', p);
+    const elite = EFC_ESC.log.filter((l) => l.k === 'say').map((l) => l.kind);
+    for (let i = 0; i < 30 * (D.lead + 8); i++) { me.health = 1e6; w.lastSeenT = MATCH.time; matchTick(1 / 30, false); }
+    const arrivals = EFC_ESC.log.filter((l) => l.k === 'arrive');
+    const out = { pool0, D, t1, arrive, reinfN: reinf.length, minDist, mortar, shells, elite, arrivals, drone: EFC_ESC.log.filter((l) => l.k === 'drone'), level: efcCall('esc:level') };
+    // squad size by preset
+    out.sizes = [0, 3].map((i) => { Settings.efcAiPreset = String(i); efcAiPresetPick(); return efcEscD().squad; });
+    Settings.efcAiPreset = '1'; efcAiPresetPick();
+    return out;
+  });
+  console.log(JSON.stringify(r));
+  assert.ok(r.pool0 >= 2, 'spare bots for reinforcements ' + r.pool0);
+  assert.equal(r.t1.tier, 1, 'a wiped post is tier 1');
+  assert.ok(r.t1.radio.some((t) => /squad/i.test(t)), 'tier 1 is called on the enemy net first ' + JSON.stringify(r.t1.radio));
+  assert.equal(r.t1.arrivedEarly, false, 'the squad arrives after the lead, not with the call');
+  assert.ok(r.arrive && r.arrive.n === r.D.squad, 'a squad of the preset size arrives ' + JSON.stringify(r.arrive));
+  assert.ok(r.minDist >= 40, 'reinforcements appear far from the player ' + r.minDist);
+  assert.equal(r.mortar.tier, 2);
+  assert.ok(r.mortar.radio.some((t) => /fire mission|mortar/i.test(t)), 'the fire mission is announced');
+  assert.equal(r.shells, r.D.rounds + 1, 'ranging round plus barrage');
+  assert.ok(r.elite.includes('elite'), 'tier 3 announces elites ' + JSON.stringify(r.elite));
+  assert.ok(r.arrivals.some((a) => a.elite), 'an elite squad arrives ' + JSON.stringify(r.arrivals));
+  assert.ok(r.drone.length >= 1, 'tier 4 launches a drone');
+  assert.ok(r.sizes[0] < r.sizes[1], 'Easy sends smaller squads than Skynet');
+  assert.deepEqual(errors, []);
+  console.log('test-loya-escalation ok');
+} finally { await browser.close(); }

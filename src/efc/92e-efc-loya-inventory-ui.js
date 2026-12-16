@@ -1,17 +1,41 @@
-/* LoYa inventory improvements, the hideout side (card S3): the Stash loot + basic loadout and Sort stash buttons, the right-click menu of
-   items (Equip ammo and Workbench on a worn weapon, Inspect on any item; also the context-menu key or Shift+F10), and the ammo highlight
-   while pointing at or focusing an item. Claudov's hideout markup is left as it is: the buttons are added once beside its panels. */
+/* LoYa inventory improvements, the hideout side (card S3): the quick buttons with hover tooltips (STASH LOOT, EQUIP BASIC LOADOUT,
+   EQUIP AMMO above the loadout, Vincent 11 Dec; SORT STASH above the stash), the right-click menu of items (Equip ammo and Workbench on
+   a worn weapon, Inspect on any item; also the context-menu key or Shift+F10), and the ammo highlight while pointing at or focusing an
+   item. Claudov's hideout markup is left as it is: the buttons are added once beside its panels. */
+const EFC_LOYA_INV_BTNS = {
+  loot: ['Stash loot', 'Move everything in your backpack to the stash. The stash sorts itself afterwards.'],
+  basic: ['Equip basic loadout', 'Wear the cheapest armour you own and top your backpack up to two healing items.'],
+  ammo: ['Equip ammo', 'Load your equipped weapons to four magazines each from matching rounds in the stash, then the backpack.'],
+  sort: ['Sort stash', 'Ammo first, then medical, then small items, then the rest by size. Stacks are merged.'],
+};
+function efcLoyaInvBtn(k) {
+  const [label, tip] = EFC_LOYA_INV_BTNS[k];
+  return `<button type="button" class="efc-act efc-lo-tipbtn" data-lo-inv="${k}"><b>${label}</b><span class="efc-lo-tip">${tip}</span></button>`;
+}
+/* Runs one quick button; returns [changed, note for the footer] */
+function efcLoyaInvRun(act) {
+  if (act === 'loot') { const n = efcCall('loya:stashLoot'); return [!!n, n ? `Stashed ${n} item${n > 1 ? 's' : ''}. The stash is sorted.` : 'The backpack is already empty.']; }
+  if (act === 'ammo') { const n = efcCall('loya:equipAmmoAll'); return [!!n, n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or backpack, or the weapons are already full.']; }
+  if (act === 'sort') { const ok = efcCall('loya:sortStash'); return [!!ok, ok ? 'Stash sorted.' : '']; }
+  const r = efcCall('loya:basicLoadout');
+  if (!r) return [false, 'Nothing to equip: no cheaper armour or healing items in the stash, or the backpack is full.'];
+  const parts = [];
+  if (r.armor) parts.push('wearing the ' + efcUiDef(r.armor).name);
+  if (r.meds) parts.push(`${r.meds} healing item${r.meds > 1 ? 's' : ''} packed`);
+  return [true, 'Basic loadout: ' + parts.join(', ') + '.'];
+}
 function efcLoyaInvMount() {
   const ho = $('scr-hideout'); if (!ho || ho.querySelector('.efc-lo-invacts')) return;
-  const bar = (html) => { const d = document.createElement('div'); d.className = 'efc-lo-invacts'; d.innerHTML = html; return d; };
-  $('efcOpStash')?.before(bar('<button type="button" class="efc-act" data-lo-inv="sort">Sort stash</button>'));
-  $('efcOpHideoutGrids')?.before(bar('<button type="button" class="efc-act" data-lo-inv="basic">Stash loot + basic loadout</button>'));
+  const bar = (keys) => { const d = document.createElement('div'); d.className = 'efc-lo-invacts'; d.innerHTML = keys.map(efcLoyaInvBtn).join(''); return d; };
+  $('efcOpStash')?.before(bar(['sort']));
+  $('efcOpHideoutGrids')?.before(bar(['loot', 'basic', 'ammo']));
   ho.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-lo-inv]');
     if (b) {
       e.stopPropagation();
-      const act = b.dataset.loInv, ok = efcCall(act === 'sort' ? 'loya:sortStash' : 'loya:basicLoadout');
-      const foley = ok && typeof efcInvFoleyRummage === 'function' && efcInvFoleyRummage(act);
+      const act = b.dataset.loInv, [ok, note] = efcLoyaInvRun(act);
+      EFC_HO.note = note; efcHoRender();
+      const foley = ok && typeof efcInvFoleyRummage === 'function' && efcInvFoleyRummage(act === 'sort' || act === 'loot' ? 'sort' : act);
       if (!foley && typeof sfxUi === 'function') sfxUi(ok ? 'move' : 'back');
       return;
     }
@@ -80,8 +104,18 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
   if (typeof document === 'undefined' || document.getElementById('efcLoyaInvCss')) return;
   const st = document.createElement('style'); st.id = 'efcLoyaInvCss';
   st.textContent = `
-.efc-lo-invacts { display: flex; gap: 8px; margin: 0 0 10px; }
+.efc-lo-invacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .efc-lo-invacts .efc-act { min-height: 30px; }
+/* S3 quick buttons: the tooltip in the main-menu look (dark panel, hairline border, grey condensed text, no coloured edge), under the button */
+.efc-lo-tipbtn { position: relative; }
+.efc-lo-tipbtn b { font-weight: inherit; }
+.efc-lo-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.efc-lo-tipbtn:hover .efc-lo-tip, .kbnav .efc-lo-tipbtn:focus .efc-lo-tip, .padnav .efc-lo-tipbtn:focus .efc-lo-tip { left: 0; top: calc(100% + 6px); width: max-content; max-width: min(300px, 30vw); height: auto;
+  overflow: visible; clip: auto; white-space: normal; padding: 9px 13px; background: rgba(8,9,8,.94); border: 1px solid rgba(242,238,227,.14);
+  font: 400 15px/1.35 "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .03em; text-transform: none;
+  color: rgba(242,238,227,.78); text-align: left; pointer-events: none; z-index: 20; animation: efcTip .18s ease both; }
+.efc-lo-invacts .efc-lo-tipbtn:last-child:not(:first-child) .efc-lo-tip { left: auto; right: 0; }
+@media (prefers-reduced-motion: reduce) { .efc-lo-tip { animation: none !important; } }
 .efc-lo-ammo { outline: 2px solid #1a6b5e; outline-offset: -2px; }
 .efc-lo-ctx { position: fixed; z-index: 60; min-width: 180px; padding: 6px 0; background: rgba(12,14,12,.96); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
 .efc-lo-ctx .efc-lo-btn { padding: 7px 18px 7px 24px; }
