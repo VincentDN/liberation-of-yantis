@@ -16,7 +16,7 @@ function fixture() {
     AU: { ready: true, ctx: { currentTime: 0 }, bus: 'bus', hud: 'hud' },
     SFX: { bank: new Map() },
     efcRaidMode: () => ctx.raid, efcRaidLive: () => ctx.raid, efcIsHost: () => true, efcIsHumanEnt: () => false, entities: [],
-    efcOn: (k, f) => hooks.set(k, [...(hooks.get(k) || []), f]), efcEmit: () => {}, efcProvide: () => {},
+    efcOn: (k, f) => hooks.set(k, [...(hooks.get(k) || []), f]), efcEmit: () => {}, efcProvide: () => {}, efcFilter: (name, v) => v, // (45d asks 'bark:audible' since the range rooms)
     sfxHas: (b) => ctx.SFX.bank.has(b), sfxLoad: () => {},
     auOut: (pos, a, b, c, d, bus) => ({ pos, bus }),
     sfxPlay: (bank, dest, t, o) => { played.push({ bank, bus: dest.bus, t, e: o.e }); return {}; },
@@ -38,9 +38,12 @@ test('banks follow the voice group and every kind of the catalogue has a recorde
   const files = readdirSync(new URL('../../../assets/sfx/barks/', import.meta.url));
   const kinds = runInNewContext(src('45b-efc-barks.js') + '\nObject.keys(EFC_BARKS)', { efcOn() {}, efcProvide() {} });
   for (const g of 'wsx') for (const k of kinds) {
-    const n = files.filter((f) => f.startsWith(`bark_${g}_${k}-`)).length;
-    assert.equal(n, 16, `bark_${g}_${k}: 16 takes (x4 batch, 6 Dec 2026)`);
-    for (let i = 1; i <= 16; i++) assert.ok(meta.s[`bark_${g}_${k}-${i}`], `meta for bark_${g}_${k}-${i}`);
+    // buddy_down is recorded per callsign (C36: bark_w_buddy_down_alpha-1, 2 takes each); without a callsign it falls back to man_down
+    if (k === 'buddy_down') { assert.ok(files.some((f) => f.startsWith(`bark_${g}_buddy_down_`)), `bark_${g}_buddy_down_<callsign> banks`); continue; }
+    // 16 takes from the 6 Dec x4 batch; the kinds added with C36 pain voices (7 Dec: plate_ok 12, wounded 8) were recorded with fewer
+    const n = files.filter((f) => f.startsWith(`bark_${g}_${k}-`)).length, want = { plate_ok: 12, wounded: 8 }[k] || 16;
+    assert.equal(n, want, `bark_${g}_${k}: ${want} takes`);
+    for (let i = 1; i <= n; i++) assert.ok(meta.s[`bark_${g}_${k}-${i}`], `meta for bark_${g}_${k}-${i}`);
   }
 });
 

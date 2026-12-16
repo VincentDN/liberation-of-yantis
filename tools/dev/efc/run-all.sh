@@ -46,6 +46,7 @@ run node tools/dev/efc/test-thumbs.mjs
 run node tools/dev/efc/test-sounds.mjs
 run node tools/dev/efc/test-wounds.mjs
 run node tools/dev/efc/test-pain.mjs
+run node tools/dev/efc/test-bark-voice.mjs
 run node tools/dev/efc/test-spaces.mjs
 run node tools/dev/efc/test-slapback.mjs
 run node tools/dev/efc/test-gunfire.mjs
