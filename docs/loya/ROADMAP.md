@@ -154,12 +154,12 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S22 | Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements). **Now part of S53 Escalation** | raid | M |
+| S22 | **Done 16 Dec on unstable** (0107cf8, absorbed by S53). Escalation: more Occupiers arrive the longer the player stays in one area (radio call-ins, reinforcements). **Now part of S53 Escalation** | raid | M |
 | S51 | **Done 16 Dec on unstable** (`45c-efc-execution.js`: walk at 55 %, rifle finisher with the Marksman glint beyond 24 m, other hostiles who see it stop and watch; captions and radio decode while downed; test `test-loya-exec-far.mjs`). **When the player goes down (Vincent, 11 Dec; logged, not started):** every radio caption/tooltip decodes to English (no hold Y needed); all soldiers stop running around, casually stop and watch the executioner approach; the executioner walks casually. If he is too far away and the walk would take too long, he fires the finisher with his main rifle instead, telegraphed by a scope glint | raid | M |
 | S55 | **Done 16 Dec on unstable** (`45e-efc-exec-horror.js`: ringing at 0.5, white screen held, the line in dark ink). **Execution death screen (Vincent, 12 Dec; logged, not started):** lower the ear-ringing sound when you get executed by 50 % (too loud), and make the screen go fully white after the execution | raid | S |
-| S52 | **Squad-lost radio chatter that escalates (Vincent, 11 Dec; logged, not started):** more variety in lines and sound clips; HQ ("Actual") answers and dispatches soldiers; chatter gets more frantic as more squads go missing ("deploying special forces", "deploying shield", "rebels spotted in <area>"). **Audio only (Vincent, 11 Dec): actual gameplay and new enemies move to S53 Escalation.** **A written proposal of all the chatter comes first** (the radio thread drafts it) and Vincent approves it before anything goes in game. Ties into S22 escalation and the S20 radio (today one line, `efcRadioLine` in `50-efc-ui-radio.js`) | raid | M |
-| S53 | **Escalation (feature card, Vincent 11 Dec; logged, not started; mid-roadmap priority, with the S40-S49 cards):** a wanted level. The more squads go missing, the more the Occupation escalates on the map: mortar support, elite forces, drones and other escalation. Takes the gameplay half of S52 (S52 is audio only: chatter and HQ replies) and absorbs S22 (more Occupiers the longer you stay); elite Wardens (S23) fit in as a tier | raid | L |
-| S23 | Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
+| S52 | **Squad-lost radio chatter that escalates (Vincent, 11 Dec). Done: audio shipped 11 Dec (beta dfea1a3, `50b-efc-radio-chatter.js`, 18 exchanges, 46 lines, test `test-loya-radio-chatter.mjs`); proposal approved first as asked. Still to do under S57: re-record in Imperial.** more variety in lines and sound clips; HQ ("Actual") answers and dispatches soldiers; chatter gets more frantic as more squads go missing ("deploying special forces", "deploying shield", "rebels spotted in <area>"). **Audio only (Vincent, 11 Dec): actual gameplay and new enemies move to S53 Escalation.** **A written proposal of all the chatter comes first** (the radio thread drafts it) and Vincent approves it before anything goes in game. Ties into S22 escalation and the S20 radio (today one line, `efcRadioLine` in `50-efc-ui-radio.js`) | raid | M |
+| S53 | **Done 16 Dec on unstable** (0107cf8). **Escalation (feature card, Vincent 11 Dec; logged, not started; mid-roadmap priority, with the S40-S49 cards):** a wanted level. The more squads go missing, the more the Occupation escalates on the map: mortar support, elite forces, drones and other escalation. Takes the gameplay half of S52 (S52 is audio only: chatter and HQ replies) and absorbs S22 (more Occupiers the longer you stay); elite Wardens (S23) fit in as a tier | raid | L |
+| S23 | **Done 16 Dec on unstable** (a53883c). Elite Wardens dash and roll away from incoming fire (Destiny/Halo elite feel); fits the Skynet preset (A3) | raid | M |
 
 ### Loadout, guns and modding
 
@@ -175,7 +175,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S28 | Operator screen buttons get UI sounds, like the stash buttons. **Done 16 Dec (unstable):** hover, confirm on Ready up, back, tick on look steps | operator | S |
-| S29 | Faces: the improved Tripo heads with slightly smaller eyes (less cartoony); determined or neutral expressions only, no sad faces. The low-poly look in Vincent's 9 Dec reference is approved. Hero-pose reference (10 Dec) for the operator screen | operator | M |
+| S29 | **Done 16 Dec on unstable** (17c4fa2). Faces: the improved Tripo heads with slightly smaller eyes (less cartoony); determined or neutral expressions only, no sad faces. The low-poly look in Vincent's 9 Dec reference is approved. Hero-pose reference (10 Dec) for the operator screen | operator | M |
 | S30 | **Done on unstable 16 Dec (`91b-efc-loya-levelup.js`, test `test-loya-levelup.mjs`).** Summary of a LoYa raid adds enemies killed, headshots, accuracy, XP earned (no eyebrow line); leaving it opens the level-up screen: XP rows (kills, extracted, loot) fill one by one, then the level bar fills from the XP before the raid (Riposte end-of-match XP badge and bar, ported), badge pops per level, synthesized rising whooshes; Escape or click skips, reduced motion jumps to the end. The island still books the XP from `loya-result`. Original card: Extract result: stats screen (enemies killed, loot value), then a dramatic level-up screen with filling bars and rising whoosh sounds | campaign (XP) + core (screen) | M |
 
 ### Hideout, tutorial and the developer NPC
@@ -212,7 +212,7 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S46 | **Done 16 Dec on unstable** (c9451a6). **Bug:** the dunes on Simoun around the sniper position are easy to clip through | raid (map) | S |
 | S47 | **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
 | S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
-| S49 | **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
+| S49 | **Done 16 Dec on unstable** (17c4fa2). **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
 
 ## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; logged, not started)
 
@@ -269,9 +269,9 @@ and its districts on the island campaign map.
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S1 | Shot Wardens fall prone and keep firing back | raid | M |
+| S1 | **Done 16 Dec on unstable** (a53883c). Shot Wardens fall prone and keep firing back | raid | M |
 | S2 | Player prone (Vincent: high priority): hold C 0.4 s, tap C or Space to crouch, sprint to stand | raid + core | **done** (`10-efc-raid-prone.js` + core hooks) |
-| S3 | Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort. **11 Dec:** three buttons at the top, STASH LOOT, EQUIP BASIC LOADOUT, EQUIP AMMO, each with a hover tooltip; basic loadout = the cheapest armour you own plus up to two healing items | operator | M |
+| S3 | **Done 16 Dec on unstable** (56f200b). Inventory: "Stash loot + basic loadout" button, Equip ammo, ammo highlighting, stash auto-sort. **11 Dec:** three buttons at the top, STASH LOOT, EQUIP BASIC LOADOUT, EQUIP AMMO, each with a hover tooltip; basic loadout = the cheapest armour you own plus up to two healing items | operator | M |
 | S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens (now S16), the anthem on death | core | S-M |
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
@@ -286,7 +286,7 @@ emblems, the sound redesign, the Partisan pivot notes.
 
 | # | Item | Lane |
 | --- | --- | --- |
-| S57 | **Occupiers speak Imperial, not Yantesian** (Vincent, 13 Dec: "Occupiers should speak Imperial", low priority). Today the enemy radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`). Rename it Imperial in code, comments and player text (`50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`); give Imperial its own hard, angular glyphs (the Yantis script stays for rebels, songs and signs); re-record the S52 lines and the older Warden barks in Imperial (rules in `docs/barks.md` C36; `docs/audio/c52/plan.json` prompts). Background: `docs/loya/YANTIS.md` X1 | raid + core | M |
+| S57 | **Done 16 Dec on unstable** (a7fb002). **Occupiers speak Imperial, not Yantesian** (Vincent, 13 Dec: "Occupiers should speak Imperial", low priority). **Text half done on unstable (16 Dec): radio and bark captions are called Imperial and drawn in the new EFC Imperial glyphs (angular runes, `tools/build_osd_fonts.py`, `EFC-Imperial.woff2`; helpers `efcImperialMake`/`efcImperialAdvance`); the Yantis script stays for the player HUD, range walls and rebels. Still open: re-record the S52 lines and older Warden barks in Imperial (needs ElevenLabs credits and the PC).** Today the enemy radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`). Rename it Imperial in code, comments and player text (`50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`); give Imperial its own hard, angular glyphs (the Yantis script stays for rebels, songs and signs); re-record the S52 lines and the older Warden barks in Imperial (rules in `docs/barks.md` C36; `docs/audio/c52/plan.json` prompts). Background: `docs/loya/YANTIS.md` X1 | raid + core | M |
 
 ## Parked — Licensed AAA-realism sound libraries (Vincent, 15 Dec; research done, nothing bought)
 

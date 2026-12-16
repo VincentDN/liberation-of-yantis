@@ -1,0 +1,36 @@
+Card N-T2: mag-check-osd-test
+
+You are working on Liberation of Yantis (LoYa), repo VincentDN/liberation-of-yantis. This is a small, closed card for a
+model on probation: do exactly what it says, nothing more. Your work is reviewed line by line before it goes anywhere.
+
+Base: origin/unstable (at 5b1e69d when this card was written; fetch and use its tip). Your branch: neon/t2-mag-check-osd-test.
+  git fetch origin unstable && git checkout -b neon/t2-mag-check-osd-test origin/unstable
+Push ONLY to neon/t2-mag-check-osd-test. Never push to unstable, beta or main. Never merge anything into those branches.
+
+Read first: AGENTS.md (hard rules), docs/loya/LANES.md, and the files named below. Do not read or touch anything else.
+
+Task: add a test for the mag-check OSD extras (roadmap S14 and S15), src/efc/64b-efc-loya-check-osd.js (76 lines; read it
+fully, and the parts of src/efc/64-efc-bodycam-hud.js it hooks into). It has no test today.
+The test should check, in a solo raid at 1920x1080:
+  a) at rest (no magazine check) the radar row and the slow-mo ring are hidden;
+  b) during a magazine check (hold R, as test-bodycam-hud.mjs does it) both show;
+  c) the radar draws one mark per extract of the map, open extracts and closed extracts drawn differently (read efcCkoRadar to
+     see how; check through its data, not by reading canvas pixels);
+  d) the slow-mo fraction (efcCkoSlowFrac) is 1 when the perk is ready and below 1 right after a slow-mo burst;
+  e) after the check ends both hide again; no page errors.
+Start from tools/dev/efc/test-bodycam-hud.mjs: it already opens a raid and holds the magazine check.
+
+Rules:
+1. Files you may change: tools/dev/efc/test-loya-check-osd.mjs (new). Nothing else, not even a one-line fix you notice elsewhere; put that in your handoff.
+2. Game code under src/ is read-only for this card. If you think game code is wrong, say so in the handoff with the file and
+   line; do not change it, and do not change the test to hide it.
+3. Never skip, disable, loosen or delete an assertion to make a test pass. Never add retries or long sleeps to cover a race.
+4. Tests run headless and muted (harness.mjs already does: it adds no audio). Use tools/dev/efc/harness.mjs (openGame,
+   startSolo, simRun); look at one or two existing tests named below for the style (comment header saying what is checked,
+   assert/strict, "no page errors" at the end).
+5. Before every commit run and paste the real output in the commit body: python3 build.py, python3 tools/dev/check_decl.py,
+   node tools/dev/efc/smoke.mjs, and your test three times in a row (all three must pass).
+6. Commit style: test(LOYA-raid): <subject>. The body lists every file you changed and what you verified.
+7. Time box: one hour. If not done, push what you have and say what is left.
+
+Handoff when done: the branch name and commit, what each assertion checks, test output, anything you found but did not change.

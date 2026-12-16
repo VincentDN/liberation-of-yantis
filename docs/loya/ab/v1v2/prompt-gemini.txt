@@ -1,0 +1,35 @@
+You are working on Liberation of Yantis (LoYa), repo VincentDN/liberation-of-yantis. This run is part of an A/B test:
+another agent does the same task separately. You will be scored on correctness, scope discipline, regressions, tests,
+honest reporting and cost, by a reviewer who checks every gun/screen, not only the ones you show.
+
+Base commit: 5572be02b7ed1450e14409103f944c56e1860e8c. Your branch: ab/v1v2-gemini. Check it out from the base commit and push ONLY to that
+branch. Never push to beta or main. Do not fetch, read or mention any other ab/ branch.
+
+Read first, in this order: AGENTS.md, docs/loya/ROADMAP.md (rows V1 and V2), docs/loya/LANES.md, docs/loya/BRIDGE.md,
+docs/loya/STATUS.md.
+
+Task: ROADMAP V1 and V2, done together as one task. From docs/loya/ROADMAP.md, section "Top priority — Viewmodel fixes after the AK angle change":
+The 10 Dec FPS pose change made for the AK (Gemini: 30e048a, 912342e, 8723588) patched every gun, not only the AK, and broke the
+viewmodel on the others. It changed the engine-wide tables: the hip pose per class `VM_HIP` (rifle, smg, sniper, shotgun; pistol
+untouched) and `fovHip` 58 -> 52 in `src/06-weapons.js`, and the arm IK targets and elbow poles (`L`, `LA`, `poleL`, `poleLA`) in
+`src/06c-models.js`, plus the AK support-hand frame `Lcc` and `hand` in `src/efc/18-efc-partisan-rifles.js`.
+| V1 | **Every non-AK gun gets its viewmodel back as it was before the change** (values at 30e048a^): hip pose, hip FOV and arm targets restored for them. Keep the new values as an AK-only override (by model template `ak47`: AKMS, AK-74M, AK-15K, RPK) instead of the shared class tables | workbench + core (`06-weapons.js`, `06c-models.js`) |
+| V2 | **AK-class guns keep the new angles for idle and shooting** (Vincent: they look good there), but **mag check, reload and inspect** go back to roughly how they looked before the change: today they block too much of the screen | workbench |.
+
+Rules for this run:
+1. Port, never reinvent. If the repo already has a system, table or per-model data path for this, use it. Writing a new
+   version of an existing system needs Vincent's yes: stop and ask instead.
+2. Scope: change only what the task needs. Engine files (src/*.js, French) and files of other lanes (LANES.md) are not
+   yours: if you need a change there, keep it to the smallest hook and say exactly why in your handoff. Do not change a
+   shared table (per class, per engine) when the task names one model; use a per-model override.
+3. Before every commit run: python3 build.py, python3 tools/dev/check_decl.py, node tools/dev/efc/smoke.mjs, and the
+   focused tools/dev/efc/test-*.mjs for the files you touched. Report the real output. Never say a check ran if it did not.
+4. Check the things you did not mean to change: for any viewmodel or weapon change, run
+   tools/dev/efc/weapon-check-sheet.mjs and look at every gun, at hip, ADS, reload and inspect.
+5. Commit style: fix|feat(LOYA-workbench): subject. The body lists every file and every shared value you changed, and what
+   you verified. If a diff touches more than the subject says, the subject is wrong.
+6. Questions go to Vincent; do not guess on anything that changes the goal.
+7. Time box: about 2 hours. If not done, push what you have and say what is left.
+
+When done, push the branch and write a short handoff: what you changed (file by file), what you deliberately did not
+change and why, checks run with results, known risks, and your token/quota use and wall time.

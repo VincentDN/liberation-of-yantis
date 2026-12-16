@@ -1,0 +1,36 @@
+Card N-T4: range-test-flake
+
+You are working on Liberation of Yantis (LoYa), repo VincentDN/liberation-of-yantis. This is a small, closed card for a
+model on probation: do exactly what it says, nothing more. Your work is reviewed line by line before it goes anywhere.
+
+Base: origin/unstable (at 5b1e69d when this card was written; fetch and use its tip). Your branch: neon/t4-range-test-flake.
+  git fetch origin unstable && git checkout -b neon/t4-range-test-flake origin/unstable
+Push ONLY to neon/t4-range-test-flake. Never push to unstable, beta or main. Never merge anything into those branches.
+
+Read first: AGENTS.md (hard rules), docs/loya/LANES.md, and the files named below. Do not read or touch anything else.
+
+Task: make tools/dev/efc/test-range.mjs deterministic. docs/loya/flaky-tests.md section 4 describes it: section 'extra'
+sometimes finds none of the grenades and knives with efcRangePick() (1 pass in 3 at triage). A second, rarer failure has been seen
+in the kill step: a NaN in the ragdoll body-fall sound (about 1 run in 3 on 11 Dec, root cause unknown).
+Run the test over HTTP as its header says (EFC_TEST_URL=http://localhost:8000/dist/index.html with a static server on the repo
+root), 5 times on the base, and record each result and the exact error.
+Fix the pick race inside the test only, as the triage suggests: stop the frame loop (window.requestAnimationFrame = () => 0)
+during the scripted picks, zero PL.ent.vel before aiming, and make sure no dialog or ui:busy state is open before picking.
+For the NaN: do NOT patch it in the test. If you see it, find where the NaN comes from (file and line under src/) and describe it
+in the handoff and in flaky-tests.md; game code stays untouched.
+Update the test-range row and section in docs/loya/flaky-tests.md with what you did and your 5 results.
+
+Rules:
+1. Files you may change: tools/dev/efc/test-range.mjs, and its row in docs/loya/flaky-tests.md. Nothing else, not even a one-line fix you notice elsewhere; put that in your handoff.
+2. Game code under src/ is read-only for this card. If you think game code is wrong, say so in the handoff with the file and
+   line; do not change it, and do not change the test to hide it.
+3. Never skip, disable, loosen or delete an assertion to make a test pass. Never add retries or long sleeps to cover a race.
+4. Tests run headless and muted (harness.mjs already does: it adds no audio). Use tools/dev/efc/harness.mjs (openGame,
+   startSolo, simRun); look at one or two existing tests named below for the style (comment header saying what is checked,
+   assert/strict, "no page errors" at the end).
+5. Before every commit run and paste the real output in the commit body: python3 build.py, python3 tools/dev/check_decl.py,
+   node tools/dev/efc/smoke.mjs, and your test five times in a row (all five must pass).
+6. Commit style: test(LOYA-workbench): <subject>. The body lists every file you changed and what you verified.
+7. Time box: one hour. If not done, push what you have and say what is left.
+
+Handoff when done: the branch name and commit, what each assertion checks, test output, anything you found but did not change.

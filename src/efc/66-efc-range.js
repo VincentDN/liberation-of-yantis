@@ -153,6 +153,7 @@ function efcRangeLevel() {
   efcRangePlatform();
   efcRoomsLevel(); // the arena behind the spawn end (66-efc-range-rooms.js)
   efcRadioLevel(); // the crate under the radio (66-efc-range-radio.js)
+  efcFoxLevel(); // Neuralfox and Grey stand on the platform (66-efc-range-fox.js)
   efcRangeGround();
 }
 const EFC_RANGE_ATMO = Object.assign({}, ATMO_DEFAULT, {
@@ -268,9 +269,11 @@ function efcRangeGunsBuild() {
   efcTestGunsBuild(grp); // 66-efc-range-testguns.js
   efcRBenchBuild(grp); // 66-efc-range-workbench.js
   try { const it = efcRadioBuild(); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: no radio', e); } // 66-efc-range-radio.js
+  efcFoxBuild(grp); // Neuralfox and Grey (66-efc-range-fox.js)
   scene.add(grp); EFC_RANGE.group = grp;
 }
 function efcRangeGunsClear() {
+  efcFoxClear();
   if (EFC_RANGE.group) {
     scene.remove(EFC_RANGE.group);
     for (const gun of EFC_RANGE.guns) { for (const m of gun.meshes) m.material.dispose(); gun.hit.geometry.dispose(); gun.hit.material.dispose(); }
@@ -284,14 +287,14 @@ function efcRangeHoverSet(gun) {
   for (const g of [EFC_RANGE.hover, gun]) if (g) for (const m of g.meshes) m.material.emissive?.setRGB(g === gun ? 0.22 : 0, g === gun ? 0.18 : 0, g === gun ? 0.08 : 0);
   EFC_RANGE.hover = gun;
   const p = EFC_RANGE.prompt;
-  if (p) { p.classList.toggle('show', !!gun); if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
+  if (p) { p.classList.toggle('show', !!gun); if (gun && (gun.kind === 'npc' || gun.kind === 'tag')) p.innerHTML = efcFoxPrompt(gun); else if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
 }
-/* The weapon under the crosshair within reach (2.6 m), every frame */
+/* The weapon under the crosshair within reach (2.6 m; Neuralfox and Grey 4.5 m), every frame */
 function efcRangePick() {
-  if (!EFC_RANGE.active || !EFC_RANGE.guns.length || MATCH.state !== 'playing' || !PL.ent.alive || efcCall('ui:busy') || EFC_BENCH.dialog?.open) { efcRangeHoverSet(null); return null; }
+  if (!EFC_RANGE.active || !EFC_RANGE.guns.length || MATCH.state !== 'playing' || !PL.ent.alive || efcCall('ui:busy') || EFC_BENCH.dialog?.open || EFC_FOX_TALK.open) { efcRangeHoverSet(null); return null; }
   const R = EFC_RANGE.ray || (EFC_RANGE.ray = new THREE.Raycaster());
-  camera.updateMatrixWorld(); R.setFromCamera({ x: 0, y: 0 }, camera); R.far = 2.6;
-  const hits = R.intersectObjects(EFC_RANGE.guns.map((g) => g.hit), false);
+  camera.updateMatrixWorld(); R.setFromCamera({ x: 0, y: 0 }, camera); R.far = 4.5;
+  const hits = R.intersectObjects(EFC_RANGE.guns.map((g) => g.hit), false).filter((h) => h.distance <= 2.6 || /^(npc|tag)$/.test(h.object.userData.gun.kind)); // people from 4.5 m
   const gun = hits.length ? hits[0].object.userData.gun : null;
   efcRangeHoverSet(gun);
   return gun;
@@ -314,6 +317,8 @@ function efcRangeTakeItem(it) {
   if (it.kind === 'weapon') return efcRangeTake(it.wkey);
   if (it.kind === 'button') { efcRoomsReset(); return true; }
   if (it.kind === 'radio') return efcRadioSwitch();
+  if (it.kind === 'npc') return efcFoxTalk();
+  if (it.kind === 'tag') return false;
   if (it.kind === 'bench') return efcCall('weaponmods:openRange') !== false;
   if (it.kind === 'nade') { PL.nadeType = it.wkey; PL.nades = 3; EFC_RANGE.nade = it.wkey; if (typeof updateStreakHud === 'function') updateStreakHud(); }
   else if (it.kind === 'blade') knifeDraw();

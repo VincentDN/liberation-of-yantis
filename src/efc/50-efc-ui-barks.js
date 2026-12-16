@@ -1,5 +1,5 @@
 /* C16 bark captions. The event carries the host's text choice and source position.
-   LoYa S20 (Vincent 11 Dec 2026): the Wardens speak Yantian, so a caption keeps its C16 size and box but shows in the Yantis script;
+   LoYa S20 (Vincent 11 Dec 2026): the Wardens speak Imperial (S57), so a caption keeps its C16 size and box but shows in the Imperial script;
    while the player listens (hold 1, 78b-efc-loya-listen.js) it decodes into English in EFC_BARK_CAPTIONS.decode s.
    S54 (Vincent 12 Dec): a caption the crosshair rests on decodes as well, without listening; S51: all of them while downed.
    A caption being decoded stays up at least until it is readable. */
@@ -85,7 +85,7 @@ function efcBarkCaptionUpdate(dt = 0) {
     const looked = onScreen && Math.hypot(x * (camera.aspect || 1), y) * 0.5 <= state.look;
     const decoding = listening || looked;
     if (decoding && !row.y.done) row.expires = Math.max(row.expires, MATCH.time + 0.3);
-    if (efcYantisAdvance(row.y, decoding ? dt : 0, state.decode)) { row.expires = Math.max(row.expires, MATCH.time + state.read); }
+    if (efcImperialAdvance(row.y, decoding ? dt : 0, state.decode)) { row.expires = Math.max(row.expires, MATCH.time + state.read); }
     const parent = onScreen ? state.root : state.feed;
     if (row.element.parentElement !== parent) {
       // Walk newest-first but keep the feed ordered oldest-first.
@@ -113,7 +113,7 @@ function efcBarkCaptionShow(bark) {
   arrow.setAttribute('aria-hidden', 'true');
   const text = document.createElement('span');
   element.append(arrow, text);
-  state.rows.push({ bark, element, arrow, y: efcYantisMake(text, bark.line), expires: MATCH.time + state.duration });
+  state.rows.push({ bark, element, arrow, y: efcImperialMake(text, bark.line), expires: MATCH.time + state.duration });
   efcBarkCaptionUpdate();
 }
 
