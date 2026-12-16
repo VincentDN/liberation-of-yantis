@@ -10,7 +10,7 @@ Produite à partir du code par `python3 tools/dev/assets.py`, que `build.py` lan
 | --- | --- | --- | --- |
 | Khamsin | `src/02s-sable.js` | plaster, plaster2, stone, brick, cobble, pavers, asphalt, rooftiles, wood, shutter, ashlar, concrete, crate, canvas, linge, cardboard, rollshutter, steel, paintwood, burlap, timber, palmbark | qwantani_dusk_2 |
 | givre | `src/02t-givre.js` | plaster, stone, cobble, pavers, asphalt, wood, shutter, snow, snowpack, rock, boards, slate, barkw, ashlar, concrete, canvas, rust, steel, paintwood, burlap, timber | kloppenheim_02 |
-| embruns | `src/02u-embruns.js` | plaster, plaster2, stone, brick, cobble, pavers, asphalt, rooftiles, wood, shutter, concrete, rock, boards, slate, crate, canvas, linge, rust, rollshutter, steel, paintwood, timber | kloofendal_misty_morning |
+| Kervénec | `src/02u-embruns.js` | plaster, plaster2, stone, brick, cobble, pavers, asphalt, rooftiles, wood, shutter, concrete, rock, boards, slate, crate, canvas, linge, rust, rollshutter, steel, paintwood, timber | kloofendal_misty_morning |
 | floreal | `src/02v-floreal.js` | plaster, stone, wood, lawn, humus, flagstone, pathgravel, bark, ashlar, slate, concrete, steel, timber, shutter | sunflowers |
 | meltem | `src/02yf-meltem.js` | plaster, stone, cobble, pavers, wood, shutter, drystone, sand, canvas, linge, steel, paintwood, burlap, timber | kloofendal_48d |
 | tephra | `src/02yh-tephra.js` | asphalt, pavers, ash, steel, wood, timber | wasteland_feu |
@@ -29,7 +29,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
 | `crate` | s = 1.1 | Caisse en planches : panneaux, tasseaux sur les arêtes, écharpes en diagonale | 02k-dynprops, 02yi-stratus-kit, 02yj-stratus (stratus) |
-| `pallet` |  | Palette en bois (1,2 x 0,8) | 02l-port, 02s-sable (Khamsin), 02t-givre (givre), 02u-embruns (embruns) |
+| `pallet` |  | Palette en bois (1,2 x 0,8) | 02l-port, 02s-sable (Khamsin), 02t-givre (givre), 02u-embruns (Kervénec) |
 | `barrel` |  | Fût métallique de 200 L : cerclages de roulement, bondes | 02k-dynprops |
 | `jerrycan` |  | Jerrican (20 L, modèle militaire d'après photos) : caisse à bords arrondis, X emboutis sur les flancs, cordon de soudure tout autour, trois poignées en travers du dessus, bec et bouchon à levier sur... | 02k-dynprops |
 | `gasBottle` |  | Bouteille de gaz butane (bleue ou orange) | 02k-dynprops |
@@ -61,8 +61,8 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | `manhole` |  | Bouche d'égout (plaque en fonte) et grille d'avaloir, affleurantes | 02s-sable (Khamsin), 02yn-french-dream (lotissement) |
 | `drain` |  |  | 02s-sable (Khamsin), 02yn-french-dream (lotissement) |
 | `pebbles` | seed = 1 | Gravillons et petits débris épars (menus détails) | 02s-sable (Khamsin) |
-| `bollard` |  | Borne anti-stationnement | 02u-embruns (embruns) |
-| `dumpster` |  | Benne à ordures à chargement frontal (d'après photos) : cuve à face avant inclinée et dos droit, rebord, nervures verticales, fourreaux de levage sur les bouts, deux couvercles de plastique noir... | 02s-sable (Khamsin), 02u-embruns (embruns) |
+| `bollard` |  | Borne anti-stationnement | 02u-embruns (Kervénec) |
+| `dumpster` |  | Benne à ordures à chargement frontal (d'après photos) : cuve à face avant inclinée et dos droit, rebord, nervures verticales, fourreaux de levage sur les bouts, deux couvercles de plastique noir... | 02s-sable (Khamsin), 02u-embruns (Kervénec) |
 | `tire` |  | Pile de pneus | 02k-dynprops |
 | `pole` |  | Poteau électrique en bois avec traverse et isolateurs | 02t-givre (givre) |
 
@@ -101,7 +101,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | `table` |  | Table en bois (2 x 1 m, d'après photos de tables de ferme) : plateau de quatre planches à joints, ceinture sous le plateau, pieds fuselés, entretoise ; ses chaises sont des props physiques posées... | 02k-dynprops |
 | `rugFloor` |  | Tapis posé au sol (2,4 x 1,6 m) | 02s-sable (Khamsin), 02t-givre (givre) |
 | `fountain` |  | Fontaine octogonale : bassin, margelle moulurée, eau, colonne et vasque | 02s-sable (Khamsin) |
-| `forklift` |  | Chariot élévateur jaune (frontal à contrepoids, classe 1,5 t, d'après des photos de chariots thermiques) : caisse au profil découpé sur les roues, contrepoids arrondi, capot et siège, colonne de... | 02s-sable (Khamsin), 02u-embruns (embruns) |
+| `forklift` |  | Chariot élévateur jaune (frontal à contrepoids, classe 1,5 t, d'après des photos de chariots thermiques) : caisse au profil découpé sur les roues, contrepoids arrondi, capot et siège, colonne de... | 02s-sable (Khamsin), 02u-embruns (Kervénec) |
 | `tent` |  | Tente militaire (7 x 4,4 m) : parois de toile, toit à deux pans, mâts, haubans, porte roulée. | 02s-sable (Khamsin), 02t-givre (givre), 02yl-simoun (Simoun) |
 | `gateLeaf` |  | Vantail de portail : planches cloutées, pentures en fer (ouvert, plaqué contre le mur ; épaisseur en x) | 02s-sable (Khamsin) |
 | `iBeam` | h | Poutre en I (poteau), hauteur h | 02s-sable (Khamsin) |
@@ -120,13 +120,13 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | --- | --- | --- | --- |
 | `car` | model = 'sedan', o = {} | Voiture : model 'sedan' (berline), 'hatch' (citadine), 'suv', 'mpv', 'cross' (familiales hautes), 'offroad' (4x4) ; o : { dust, wreck, rack } (voir carBuild, offroadBuild). | 02g-vehicles, 02s-sable (Khamsin), 02yl-simoun (Simoun) |
 | `bicycle` |  |  | 02k-dynprops |
-| `moped` |  | Mobylette (cyclomoteur) sur sa béquille | 02s-sable (Khamsin), 02u-embruns (embruns) |
+| `moped` |  | Mobylette (cyclomoteur) sur sa béquille | 02s-sable (Khamsin), 02u-embruns (Kervénec) |
 
 **Camions**
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `truck` | model = 'army', o = {} | Camion : model 'army' (militaire à cabine avancée, façon GBC), 'cargo' (porteur à cabine avancée), 'box' (fourgon de livraison) ; o : { load, reefer, dust, wreck }. Ancienne écriture : PF.truck()... | 02g-vehicles, 02s-sable (Khamsin), 02u-embruns (embruns), 02yl-simoun (Simoun), 02yn-french-dream (lotissement) |
+| `truck` | model = 'army', o = {} | Camion : model 'army' (militaire à cabine avancée, façon GBC), 'cargo' (porteur à cabine avancée), 'box' (fourgon de livraison) ; o : { load, reefer, dust, wreck }. Ancienne écriture : PF.truck()... | 02g-vehicles, 02s-sable (Khamsin), 02u-embruns (Kervénec), 02yl-simoun (Simoun), 02yn-french-dream (lotissement) |
 | `busWreck` |  | Bus incendié (11 m) : carcasse percée de baies vides, intérieur calciné, sur les jantes |  |
 
 ### `src/02h-nature.js`
@@ -180,7 +180,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `boulder` | seed = 1, rx = 3, ry = 2.5, rz = 2.5 | Bloc de roche facetté (demi-axes rx, ry, rz) : sphère bosselée tranchée par des plans tirés au hasard ; posé sur y = 0 | 02i-hiver, 02t-givre (givre), 02u-embruns (embruns) |
+| `boulder` | seed = 1, rx = 3, ry = 2.5, rz = 2.5 | Bloc de roche facetté (demi-axes rx, ry, rz) : sphère bosselée tranchée par des plans tirés au hasard ; posé sur y = 0 | 02i-hiver, 02t-givre (givre), 02u-embruns (Kervénec) |
 
 **Neige posée, lumières, bois**
 
@@ -205,7 +205,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `platformBench` |  | Banc de quai : pieds en fonte, lattes de bois, dossier | 02t-givre (givre), 02u-embruns (embruns) |
+| `platformBench` |  | Banc de quai : pieds en fonte, lattes de bois, dossier | 02t-givre (givre), 02u-embruns (Kervénec) |
 | `stationClock` |  | Horloge de quai à deux cadrans, sur potence (accrochée à un mur ou une colonne, repère de façade : mur en z = 0) | 02t-givre (givre) |
 | `luggageCart` |  | Chariot à bagages : plateau sur quatre roues, timon, malles, valises et sacs postaux | 02t-givre (givre) |
 | `railSignal` |  | Signal ferroviaire : mât, cible ronde, feux (le rouge allumé), échelle | 02t-givre (givre) |
@@ -239,7 +239,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `barque` |  | Coque de 3,4 m sur 1,3 m, fond plat, étrave relevée, tableau arrière ; plat-bord blanc, deux bancs, deux avirons. | 02k-dynprops, 02u-embruns (embruns) |
+| `barque` |  | Coque de 3,4 m sur 1,3 m, fond plat, étrave relevée, tableau arrière ; plat-bord blanc, deux bancs, deux avirons. | 02k-dynprops, 02u-embruns (Kervénec) |
 
 ### `src/02l-port.js`
 
@@ -247,37 +247,37 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `trawler` | o | Chalutier (pêche arrière) : coque, timonerie à deux niveaux (fenêtres inclinées, portes, hublots), mât et radar, portique arrière avec enrouleur de filet, panneaux de chalut, treuil, panneau de cale,... | 02u-embruns (embruns) |
+| `trawler` | o | Chalutier (pêche arrière) : coque, timonerie à deux niveaux (fenêtres inclinées, portes, hublots), mât et radar, portique arrière avec enrouleur de filet, panneaux de chalut, treuil, panneau de cale,... | 02u-embruns (Kervénec) |
 | `lifeRing` |  | Bouée couronne (orange, bandes blanches), dans le plan xy, centre en y = 0 | 02l-port |
 | `ropeCoil` |  | Glène de cordage lovée sur le pont | 02k-dynprops, 02l-port, 02ye-cyclades-deco |
 | `fishBin` |  |  | 02l-port |
 | `fishBinSolid` |  | Bac à poisson physique, vide (avec sa collision), et bac du haut d'une pile : lit de glace compris, collision jusqu'à la glace | 02k-dynprops |
 | `fishBinIce` |  |  | 02k-dynprops |
-| `fishBinStackDyn` | n = 2, k = 0 | Pile de bacs physiques (au sol, hors des bateaux qui bougent) : mêmes bacs et mêmes teintes que fishBinStack, poissons dynamiques | 02l-port, 02u-embruns (embruns), 02yf-meltem (meltem) |
+| `fishBinStackDyn` | n = 2, k = 0 | Pile de bacs physiques (au sol, hors des bateaux qui bougent) : mêmes bacs et mêmes teintes que fishBinStack, poissons dynamiques | 02l-port, 02u-embruns (Kervénec), 02yf-meltem (meltem) |
 | `fishOne` |  | Un poisson de 30 cm, couché (repère : son centre), teinte de l'estampille | 02k-dynprops |
 | `fishBinStack` | n = 2, k = 0 |  | 02l-port |
-| `canot` | hull = [0.85, 0.85, 0.82], seed = 1 | Canot à moteur (5,6 m) : coque ouverte, banc, console, moteur hors-bord ; pour flotter (floatAdd) ou reposer sur un ber | 02u-embruns (embruns) |
-| `sailboat` | seed = 1 | Voilier au mouillage (lointain) : coque blanche, rouf, mât et bôme, voile ferlée | 02u-embruns (embruns), 02yf-meltem (meltem) |
-| `bitt` |  | Bitte d'amarrage en fonte (bollard à tête renflée) sur sa platine | 02u-embruns (embruns), 02yf-meltem (meltem), 02yj-stratus (stratus) |
+| `canot` | hull = [0.85, 0.85, 0.82], seed = 1 | Canot à moteur (5,6 m) : coque ouverte, banc, console, moteur hors-bord ; pour flotter (floatAdd) ou reposer sur un ber | 02u-embruns (Kervénec) |
+| `sailboat` | seed = 1 | Voilier au mouillage (lointain) : coque blanche, rouf, mât et bôme, voile ferlée | 02u-embruns (Kervénec), 02yf-meltem (meltem) |
+| `bitt` |  | Bitte d'amarrage en fonte (bollard à tête renflée) sur sa platine | 02u-embruns (Kervénec), 02yf-meltem (meltem), 02yj-stratus (stratus) |
 
 **Matériel de quai**
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `netPile` | seed = 1, w = 2.2, d = 1.6, h = 0.9 | Tas de filet de pêche : amas bosselé (deux teintes de nappe), flotteurs orange, ralingue ; collision basse | 02u-embruns (embruns), 02ye-cyclades-deco |
+| `netPile` | seed = 1, w = 2.2, d = 1.6, h = 0.9 | Tas de filet de pêche : amas bosselé (deux teintes de nappe), flotteurs orange, ralingue ; collision basse | 02u-embruns (Kervénec), 02ye-cyclades-deco |
 | `lobsterPot` |  | Casier à crustacés : armature cylindrique couchée, filet, goulotte ; empilés par rangées | 02k-dynprops |
-| `lobsterPots` | nx = 3, ny = 2, nz = 2, seed = 1 |  | 02u-embruns (embruns), 02yf-meltem (meltem) |
+| `lobsterPots` | nx = 3, ny = 2, nz = 2, seed = 1 |  | 02u-embruns (Kervénec), 02yf-meltem (meltem) |
 | `buoy` | c = [0.95, 0.42, 0.1], r = 0.3 | Bouée de corps-mort ou de casier (sphère orange ou blanche et son anneau) | 02k-dynprops |
-| `quayLadder` | depth = 2.2 | Échelle de quai : montants et barreaux de fer scellés dans le parement (repère : face du quai en z = 0, l'eau vers +z) | 02u-embruns (embruns), 02yf-meltem (meltem) |
-| `lifeRingStand` |  | Poteau de bouée couronne : potelet, boîte à bouée, la bouée accrochée | 02u-embruns (embruns), 02yf-meltem (meltem) |
-| `quayCrane` | reach = 9 | Grue de déchargement (grue de quai sur fût, d'après des photos de grues portuaires à flèche treillis) : semelle boulonnée, fût conique, couronne d'orientation, plateforme tournante avec la salle des... | 02u-embruns (embruns) |
-| `portique` | w = 11, L = 25, H = 10 | Portique de manutention (élévateur à bateaux) enjambant la darse : quatre jambes sur roues, deux poutres le long de z, palans et sangles. | 02u-embruns (embruns) |
-| `iceMachine` |  | Machine à glace en écailles (d'après photos de machines de criée) : pieds, bac à glace en inox à panneaux et trappe, tambour évaporateur et son motoréducteur, groupe de condensation à deux... | 02u-embruns (embruns) |
-| `etal` | seed = 1 | Étal de criée (2,4 x 1,1 m) : table inox sur tréteaux, lit de glace et poissons, ardoise de prix ou balance | 02u-embruns (embruns) |
-| `cadran` |  | Cadran des ventes : caisson lumineux suspendu, deux faces (repère : centre du caisson) | 02u-embruns (embruns) |
-| `conveyor` | L = 10 | Tapis de vente (convoyeur à bande de criée, d'après photos) de longueur L le long de x, hauteur 0,9 m : longerons en U, tambours aux deux bouts, bande dessus et brin de retour dessous, pieds... | 02u-embruns (embruns) |
-| `coldRoom` | w = 4, d = 3, h = 3 | Chambre froide en panneaux isolants (d'après photos) : panneaux blancs à joints verticaux sur les quatre faces, cornières d'aluminium aux arêtes, porte coulissante à joint et poignée, rail, plinthe... | 02u-embruns (embruns) |
-| `icePallet` |  | Palette de sacs de glace (filmée) | 02u-embruns (embruns) |
+| `quayLadder` | depth = 2.2 | Échelle de quai : montants et barreaux de fer scellés dans le parement (repère : face du quai en z = 0, l'eau vers +z) | 02u-embruns (Kervénec), 02yf-meltem (meltem) |
+| `lifeRingStand` |  | Poteau de bouée couronne : potelet, boîte à bouée, la bouée accrochée | 02u-embruns (Kervénec), 02yf-meltem (meltem) |
+| `quayCrane` | reach = 9 | Grue de déchargement (grue de quai sur fût, d'après des photos de grues portuaires à flèche treillis) : semelle boulonnée, fût conique, couronne d'orientation, plateforme tournante avec la salle des... | 02u-embruns (Kervénec) |
+| `portique` | w = 11, L = 25, H = 10 | Portique de manutention (élévateur à bateaux) enjambant la darse : quatre jambes sur roues, deux poutres le long de z, palans et sangles. | 02u-embruns (Kervénec) |
+| `iceMachine` |  | Machine à glace en écailles (d'après photos de machines de criée) : pieds, bac à glace en inox à panneaux et trappe, tambour évaporateur et son motoréducteur, groupe de condensation à deux... | 02u-embruns (Kervénec) |
+| `etal` | seed = 1 | Étal de criée (2,4 x 1,1 m) : table inox sur tréteaux, lit de glace et poissons, ardoise de prix ou balance | 02u-embruns (Kervénec) |
+| `cadran` |  | Cadran des ventes : caisson lumineux suspendu, deux faces (repère : centre du caisson) | 02u-embruns (Kervénec) |
+| `conveyor` | L = 10 | Tapis de vente (convoyeur à bande de criée, d'après photos) de longueur L le long de x, hauteur 0,9 m : longerons en U, tambours aux deux bouts, bande dessus et brin de retour dessous, pieds... | 02u-embruns (Kervénec) |
+| `coldRoom` | w = 4, d = 3, h = 3 | Chambre froide en panneaux isolants (d'après photos) : panneaux blancs à joints verticaux sur les quatre faces, cornières d'aluminium aux arêtes, porte coulissante à joint et poignée, rail, plinthe... | 02u-embruns (Kervénec) |
+| `icePallet` |  | Palette de sacs de glace (filmée) | 02u-embruns (Kervénec) |
 
 ### `src/02p-plantes.js`
 
@@ -555,17 +555,17 @@ Photos CC0 ramenées à une plage commune (`tools/build_assets.py`), un fichier 
 | `adobe` | clay_block_wall | Poly Haven | CC0 1.0 | Simoun |
 | `ash` | gravel_stones | Poly Haven | CC0 1.0 | tephra |
 | `ashlar` | seaworn_sandstone_brick | Poly Haven | CC0 1.0 | Khamsin, givre, floreal |
-| `asphalt` | Asphalt021 | ambientCG | CC0 1.0 | Khamsin, givre, embruns, tephra, lotissement |
+| `asphalt` | Asphalt021 | ambientCG | CC0 1.0 | Khamsin, givre, Kervénec, tephra, lotissement |
 | `bark` | bark_willow_02 | Poly Haven | CC0 1.0 | floreal, stratus, lotissement |
 | `barkw` | pine_bark | Poly Haven | CC0 1.0 | givre |
-| `boards` | wooden_planks | Poly Haven | CC0 1.0 | givre, embruns |
-| `brick` | Bricks066 | ambientCG | CC0 1.0 | Khamsin, embruns |
+| `boards` | wooden_planks | Poly Haven | CC0 1.0 | givre, Kervénec |
+| `brick` | Bricks066 | ambientCG | CC0 1.0 | Khamsin, Kervénec |
 | `burlap` | hessian_230 | Poly Haven | CC0 1.0 | Khamsin, givre, meltem, stratus, Simoun |
-| `canvas` | Fabric066 | ambientCG | CC0 1.0 | Khamsin, givre, embruns, meltem, stratus, Simoun, lotissement |
+| `canvas` | Fabric066 | ambientCG | CC0 1.0 | Khamsin, givre, Kervénec, meltem, stratus, Simoun, lotissement |
 | `cardboard` | Cardboard004 | ambientCG | CC0 1.0 | Khamsin, lotissement |
-| `cobble` | cobblestone_floor_001 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, meltem |
-| `concrete` | concrete_wall_009 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, lotissement |
-| `crate` | brown_planks_09 | Poly Haven | CC0 1.0 | Khamsin, embruns |
+| `cobble` | cobblestone_floor_001 | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, meltem |
+| `concrete` | concrete_wall_009 | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, lotissement |
+| `crate` | brown_planks_09 | Poly Haven | CC0 1.0 | Khamsin, Kervénec |
 | `dirt` | forest_ground_04 | Poly Haven | CC0 1.0 | stratus, Simoun, lotissement |
 | `drystone` | stone_wall | Poly Haven | CC0 1.0 | meltem |
 | `flagstone` | stone_pathway | Poly Haven | CC0 1.0 | floreal, stratus |
@@ -573,32 +573,32 @@ Photos CC0 ramenées à une plage commune (`tools/build_assets.py`), un fichier 
 | `humus` | forest_leaves_02 | Poly Haven | CC0 1.0 | floreal, stratus |
 | `laine` | Fabric031 | ambientCG | CC0 1.0 | Simoun |
 | `lawn` | aerial_grass_rock | Poly Haven | CC0 1.0 | floreal, stratus, lotissement |
-| `linge` | rough_linen | Poly Haven | CC0 1.0 | Khamsin, embruns, meltem |
+| `linge` | rough_linen | Poly Haven | CC0 1.0 | Khamsin, Kervénec, meltem |
 | `mecha` | green_metal_rust | Poly Haven | CC0 1.0 |  |
 | `mechadark` | blue_metal_plate | Poly Haven | CC0 1.0 |  |
-| `paintwood` | distressed_painted_planks | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, meltem, lotissement |
+| `paintwood` | distressed_painted_planks | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, meltem, lotissement |
 | `palmbark` | palm_tree_bark | Poly Haven | CC0 1.0 | Khamsin, Simoun |
 | `pathgravel` | gravel_floor_02 | Poly Haven | CC0 1.0 | floreal, lotissement |
-| `pavers` | Concrete012 | ambientCG | CC0 1.0 | Khamsin, givre, embruns, meltem, tephra, lotissement |
+| `pavers` | Concrete012 | ambientCG | CC0 1.0 | Khamsin, givre, Kervénec, meltem, tephra, lotissement |
 | `pise` | excavated_soil_wall | Poly Haven | CC0 1.0 | Simoun |
-| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, lotissement |
-| `plaster2` | clay_plaster | Poly Haven | CC0 1.0 | Khamsin, embruns |
+| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem, lotissement |
+| `plaster2` | clay_plaster | Poly Haven | CC0 1.0 | Khamsin, Kervénec |
 | `reg` | sandy_gravel_02 | Poly Haven | CC0 1.0 | Simoun |
-| `rock` | rock_face | Poly Haven | CC0 1.0 | givre, embruns |
-| `rollshutter` | rusty_metal_shutter | Poly Haven | CC0 1.0 | Khamsin, embruns, lotissement |
-| `rooftiles` | clay_roof_tiles_03 | Poly Haven | CC0 1.0 | Khamsin, embruns, lotissement |
-| `rust` | rust_coarse_01 | Poly Haven | CC0 1.0 | givre, embruns |
+| `rock` | rock_face | Poly Haven | CC0 1.0 | givre, Kervénec |
+| `rollshutter` | rusty_metal_shutter | Poly Haven | CC0 1.0 | Khamsin, Kervénec, lotissement |
+| `rooftiles` | clay_roof_tiles_03 | Poly Haven | CC0 1.0 | Khamsin, Kervénec, lotissement |
+| `rust` | rust_coarse_01 | Poly Haven | CC0 1.0 | givre, Kervénec |
 | `sand` | dense_sand | Poly Haven | CC0 1.0 | meltem, Simoun, lotissement |
-| `shutter` | wood_shutter | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem |
-| `slate` | roof_slates_03 | Poly Haven | CC0 1.0 | givre, embruns, floreal, lotissement |
+| `shutter` | wood_shutter | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem |
+| `slate` | roof_slates_03 | Poly Haven | CC0 1.0 | givre, Kervénec, floreal, lotissement |
 | `snow` | snow_02 | Poly Haven | CC0 1.0 | givre |
 | `snowpack` | snow_01 | Poly Haven | CC0 1.0 | givre |
-| `steel` | Metal062C | ambientCG | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, tephra, Simoun, lotissement |
-| `stone` | rustic_stone_wall_02 | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, stratus, Simoun |
+| `steel` | Metal062C | ambientCG | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem, tephra, Simoun, lotissement |
+| `stone` | rustic_stone_wall_02 | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem, stratus, Simoun |
 | `strata` | cliff_side | Poly Haven | CC0 1.0 | stratus, Simoun |
-| `timber` | rough_wood | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, tephra, stratus, Simoun, lotissement |
+| `timber` | rough_wood | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem, tephra, stratus, Simoun, lotissement |
 | `vase` | mud_cracked_dry_riverbed_002 | Poly Haven | CC0 1.0 | Simoun |
-| `wood` | weathered_brown_planks | Poly Haven | CC0 1.0 | Khamsin, givre, embruns, floreal, meltem, tephra, stratus, Simoun, lotissement |
+| `wood` | weathered_brown_planks | Poly Haven | CC0 1.0 | Khamsin, givre, Kervénec, floreal, meltem, tephra, stratus, Simoun, lotissement |
 
 ## Surfaces procédurales
 

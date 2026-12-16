@@ -143,7 +143,11 @@ function efcRadioBeep(dest, t, kind, n = 0) {
   const e = efcRadioTake(bank, n);
   return sfxPlay(bank, dest, t, { e, gain: EFC_RADIO_BEEP[kind] }) ? e.d : 0;
 }
-function efcRadioTake(bank, n) { const takes = SFX.bank.get(bank); return takes[((n % takes.length) + takes.length) % takes.length]; }
+function efcRadioTake(bank, n) {
+  const takes = SFX.bank.get(bank), e = takes[((n % takes.length) + takes.length) % takes.length];
+  if (e.b || typeof sfxWake !== 'function') return e;
+  sfxWake(e); const j = sfxDecodedIdx(takes); return j >= 0 ? takes[j] : e; // S50: take not decoded yet (decoded on first use): a ready one this time
+}
 /* The banks and pauses of one intercept: [bank, take index seed, pause after] */
 function efcRadioPlan(d) {
   const has = (b) => typeof sfxHas === 'function' && sfxHas(b), call = 'radio_call_' + String(d.call || '').split(' ')[0].toLowerCase(), k = d.post | 0;
