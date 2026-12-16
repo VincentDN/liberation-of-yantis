@@ -95,7 +95,14 @@ EFC.loya = { keys: EFC_LOYA_KEYS, op: null, test: false, rebel: efcLoyaRebel, fi
   read: efcLoyaRead, write: efcLoyaWrite };
 EFC.loya.op = efcLoyaTakeOp();
 /* Once the load has finished and opened the main menu (ui:ready, 09-game.js): every screen is mounted and nothing replaces ours after */
-efcOn('ui:ready', () => { if (EFC.loya.op) efcEmit('loya:op', EFC.loya.op); });
+efcOn('ui:ready', () => { if (EFC.loya.op) efcEmit('loya:op', efcLoyaOpMap(EFC.loya.op)); });
+/* Convoy ambushes and base attacks are fought on their own maps (94c-efc-loya-missions.js): set op.map before any listener draws the
+   operation, so the operator screen names the map the raid really happens on (Lykos pass, Kastri), not the region's */
+function efcLoyaOpMap(op) {
+  const m = op && typeof efcLoyaMissionMap === 'function' ? efcLoyaMissionMap(op) : null;
+  if (m) op.map = m;
+  return op;
+}
 
 /* Title menu: Campaign opens the island page (a fresh campaign starts there when none is saved) */
 efcOn('ui:init', () => {

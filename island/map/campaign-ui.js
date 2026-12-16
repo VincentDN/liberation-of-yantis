@@ -74,6 +74,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // ---------- what happened while we were away ----------
   const wasAt = {...campaign.world.party};
   const freedBefore = freedSet(campaign); // LoYa (S7)
+  // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
+  const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
   celebrate(campaign, freedBefore, names); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
@@ -630,6 +632,12 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     if (ignored && !near(at, ignored.at, CLEAR)) ignored = null;
     const c = contactAt(at);
     if (c && c.id !== ignored?.id) showEncounter(c);
+  }
+  // LoYa: back from a raid, the band still stands on the party it just fought; that fight is over, so its panel does not open again
+  // at once (it would after every lost raid); as after Leave, the contact counts again once the band has moved off
+  if (travel.party && justFought.size) {
+    const c = contactAt({x: travel.party.x, z: travel.party.z});
+    if (c && justFought.has(c.id)) ignored = c;
   }
   return {
     update,

@@ -83,9 +83,12 @@ efcOn('raid:begin', () => {
 
 /* ---------- Result ---------- */
 function efcLoyaResultOf(S) {
-  const outcome = EFC_LOYA_RESULT[S && S.result] || 'killed', kills = (S && S.kills) | 0, value = Math.max(0, Math.round((S && S.value) || 0));
-  const X = EFC_LOYA_XP, items = [];
-  for (const it of (outcome === 'extracted' && S.items) || []) if (it && it.id) items.push(it.id); // one id per stack (ammo counts stay in the stash)
+  const outcome = EFC_LOYA_RESULT[S && S.result] || 'killed', kills = (S && S.kills) | 0;
+  // the free kit (a Quick raid's SKS and rounds, free: true) is not banked in the stash (raid:commit), so it is neither loot nor value here
+  const kept = ((outcome === 'extracted' && S.items) || []).filter((it) => it && it.id && !it.free);
+  const free = ((S && S.items) || []).some((it) => it && it.free);
+  const value = Math.max(0, Math.round(free && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
+  const X = EFC_LOYA_XP, items = kept.map((it) => it.id); // one id per stack (ammo counts stay in the stash)
   const xp = kills * X.kill + (outcome === 'extracted' ? X.extracted + Math.min(X.valueCap, Math.round(value * X.perValue)) : 0);
   return { opId: EFC_LOYA_RAID.op ? EFC_LOYA_RAID.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items };
 }
