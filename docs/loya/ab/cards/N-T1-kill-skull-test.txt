@@ -1,0 +1,34 @@
+Card N-T1: kill-skull-test
+
+You are working on Liberation of Yantis (LoYa), repo VincentDN/liberation-of-yantis. This is a small, closed card for a
+model on probation: do exactly what it says, nothing more. Your work is reviewed line by line before it goes anywhere.
+
+Base: origin/unstable (at 5b1e69d when this card was written; fetch and use its tip). Your branch: neon/t1-kill-skull-test.
+  git fetch origin unstable && git checkout -b neon/t1-kill-skull-test origin/unstable
+Push ONLY to neon/t1-kill-skull-test. Never push to unstable, beta or main. Never merge anything into those branches.
+
+Read first: AGENTS.md (hard rules), docs/loya/LANES.md, and the files named below. Do not read or touch anything else.
+
+Task: add a test for the S18 kill skull, src/efc/75b-efc-loya-kill-skull.js (35 lines; read it fully). It has no test today.
+The test should check, in a solo match on the default map:
+  a) a player kill shows the skull: #efcSkull exists, gets the class 'on', and its SVG is inside it;
+  b) with the hit-marker setting off (Settings.efcHitMarker = false) a kill shows no skull;
+  c) two kills in a row restart the animation (the element is reused, not duplicated: one #efcSkull in the page);
+  d) no page errors.
+Find how a kill reaches efcSkullShow (read the last lines of 75b and the event it listens to) and trigger it the way the game does,
+not by calling efcSkullShow directly. See tools/dev/efc/test-bodycam-hud.mjs and test-loya-headshot.mjs for style.
+
+Rules:
+1. Files you may change: tools/dev/efc/test-loya-kill-skull.mjs (new). Nothing else, not even a one-line fix you notice elsewhere; put that in your handoff.
+2. Game code under src/ is read-only for this card. If you think game code is wrong, say so in the handoff with the file and
+   line; do not change it, and do not change the test to hide it.
+3. Never skip, disable, loosen or delete an assertion to make a test pass. Never add retries or long sleeps to cover a race.
+4. Tests run headless and muted (harness.mjs already does: it adds no audio). Use tools/dev/efc/harness.mjs (openGame,
+   startSolo, simRun); look at one or two existing tests named below for the style (comment header saying what is checked,
+   assert/strict, "no page errors" at the end).
+5. Before every commit run and paste the real output in the commit body: python3 build.py, python3 tools/dev/check_decl.py,
+   node tools/dev/efc/smoke.mjs, and your test three times in a row (all three must pass).
+6. Commit style: test(LOYA-raid): <subject>. The body lists every file you changed and what you verified.
+7. Time box: one hour. If not done, push what you have and say what is left.
+
+Handoff when done: the branch name and commit, what each assertion checks, test output, anything you found but did not change.

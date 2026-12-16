@@ -1,9 +1,11 @@
-/* LoYa inventory improvements (Sheepdog 8 Dec, card S3), on Claudov's own stash, grids and hideout (22-efc-stash.js, 25-efc-grid.js,
-   50-efc-ui-hideout.js, 55-efc-operator.js); every change goes through the stash's own copy-and-publish (efcClone, efcStashPublish).
-   - Stash loot + basic loadout: the bag goes to the stash, the best armour owned is worn, two medical items go in the bag (dressings
-     first). Weapons and pack stay. Service 'loya:basicLoadout'.
-   - Equip ammo: an equipped weapon is loaded to four magazines (one in the gun, three in reserve) from matching ammo in the stash, then
-     the bag. Service 'loya:equipAmmo'(slot). In the right-click menu of a weapon slot, with Workbench and Inspect.
+/* LoYa inventory improvements (Sheepdog 8 Dec, card S3; three buttons 11 Dec), on Claudov's own stash, grids and hideout (22-efc-stash.js,
+   25-efc-grid.js, 50-efc-ui-hideout.js, 55-efc-operator.js); every change goes through the stash's own copy-and-publish (efcClone,
+   efcStashPublish). The buttons and tooltips are in 92e-efc-loya-inventory-ui.js.
+   - Stash loot: everything in the bag goes to the stash, which then sorts itself (auto-sort). Service 'loya:stashLoot'.
+   - Equip basic loadout: the cheapest armour you own is worn (a dearer worn one goes back to the stash) and the bag is topped up to two
+     healing items, cheapest first (dressings, then trauma kits). Weapons, pack and the rest of the bag stay. Service 'loya:basicLoadout'.
+   - Equip ammo: each equipped weapon is loaded to four magazines (one in the gun, three in reserve) from matching ammo in the stash, then
+     the bag. Service 'loya:equipAmmo'(slot) for one slot (right-click menu), 'loya:equipAmmoAll' for both.
    - Ammo highlight: pointing at or focusing a weapon marks its ammo everywhere on screen, and pointing at ammo marks the weapons it feeds.
    - Sort stash: ammo first, then medical, then small items, then the rest by size; stacks merged; the grid packs them from the top.
      Service 'loya:sortStash'. */
@@ -17,32 +19,59 @@ function efcLoyaStashCommit(next) {
 }
 const efcLoyaBare = (it) => { const c = efcClone(it); delete c.cell; return c; };
 
+/* Stack order for a stash: ammo, medical, small items, then the rest by size (merged stacks, no grid cells: the grid repacks them) */
+function efcLoyaSorted(items) {
+  const D = (it) => efcItemDef(it.id) || {};
+  const area = (it) => { const s = D(it).size || [1, 1]; return s[0] * s[1]; };
+  const rank = (it) => [EFC_LOYA_SORT[D(it).kind] ?? 9, area(it), String(D(it).name)];
+  const sorted = items.map(efcLoyaBare).sort((a, b) => {
+    const A = rank(a), B = rank(b);
+    return A[0] - B[0] || A[1] - B[1] || A[2].localeCompare(B[2]);
+  });
+  const out = [];
+  for (const it of sorted) efcStackInto(out, it);
+  return out;
+}
+
+/* The bag to the stash (free items stay behind, as on banking), then the stash sorts itself. Returns the items moved (0: bag empty). */
+function efcLoyaStashLoot() {
+  const next = efcClone(efcStash()), inv = next.loadout;
+  const moved = inv.bag.filter((it) => !it.free);
+  if (!moved.length) return 0;
+  for (const it of moved) efcStackInto(next.items, efcLoyaBare(it));
+  inv.bag = inv.bag.filter((it) => it.free);
+  next.items = efcLoyaSorted(next.items);
+  return efcLoyaStashCommit(next) ? moved.length : 0;
+}
+
+/* Cheapest armour owned plus up to two healing items in the bag. Returns { armor: id or null, meds: added } or null when nothing changed. */
 function efcLoyaBasicLoadout() {
-  const st = efcStash(), next = efcClone(st), inv = next.loadout;
-  // the bag to the stash (free items stay behind, as on banking)
-  for (const it of inv.bag) if (!it.free) efcStackInto(next.items, efcLoyaBare(it));
-  inv.bag = [];
-  // best armour owned: the worn one or one from the stash, by tier then value
-  const tier = (it) => { const d = it && efcItemDef(it.id); return d && d.armor ? d.armor.tier * 1e6 + d.value : -1; };
-  let best = -1;
-  next.items.forEach((it, i) => { if (tier(it) > (best < 0 ? tier(inv.slots.armor) : tier(next.items[best]))) best = i; });
-  if (best >= 0) {
-    const worn = inv.slots.armor;
-    inv.slots.armor = efcLoyaBare(next.items.splice(best, 1)[0]);
+  const next = efcClone(efcStash()), inv = next.loadout, D = (it) => it && efcItemDef(it.id);
+  const cost = (it) => { const d = D(it); return d && d.armor ? d.armor.tier * 1e6 + d.value : Infinity; };
+  let armor = null, cheap = -1;
+  next.items.forEach((it, i) => { if (cost(it) < (cheap < 0 ? Infinity : cost(next.items[cheap]))) cheap = i; });
+  if (cheap >= 0 && cost(next.items[cheap]) < cost(inv.slots.armor)) {
+    const worn = inv.slots.armor, pick = next.items[cheap];
+    if (pick.n > 1) pick.n--; else next.items.splice(cheap, 1);
+    inv.slots.armor = { ...efcLoyaBare(pick), n: 1 };
     if (worn && !worn.free) efcStackInto(next.items, efcLoyaBare(worn));
+    armor = inv.slots.armor.id;
   }
-  // two medical items: dressings first, then trauma kits
-  let want = 2;
-  for (const id of ['med_bandage', 'med_kit']) {
+  // top the bag up to two healing items, cheapest first
+  const isMed = (it) => D(it)?.kind === 'med';
+  let want = Math.max(0, 2 - inv.bag.filter(isMed).reduce((a, it) => a + it.n, 0)), meds = 0;
+  const order = [...new Set(next.items.filter(isMed).sort((a, b) => D(a).value - D(b).value).map((it) => it.id))];
+  for (const id of order) {
     for (let i = 0; i < next.items.length && want > 0; i++) {
       const it = next.items[i]; if (it.id !== id) continue;
       const n = Math.min(want, it.n);
-      if (!efcInvAdd(inv, { id, n })) break;
-      it.n -= n; want -= n;
+      if (!efcInvAdd(inv, { id, n })) { want = 0; break; }
+      it.n -= n; want -= n; meds += n;
       if (!it.n) next.items.splice(i--, 1);
     }
   }
-  return efcLoyaStashCommit(next);
+  if (!armor && !meds) return null;
+  return efcLoyaStashCommit(next) ? { armor, meds } : null;
 }
 
 /* Loads the weapon in slot to EFC_LOYA_MAGS magazines. Returns the rounds added (0 when nothing matched or it was full). */
@@ -68,17 +97,18 @@ function efcLoyaEquipAmmo(slot) {
 }
 
 function efcLoyaSortStash() {
-  const st = efcStash(), next = efcClone(st), D = (it) => efcItemDef(it.id) || {};
-  const area = (it) => { const s = D(it).size || [1, 1]; return s[0] * s[1]; };
-  const rank = (it) => [EFC_LOYA_SORT[D(it).kind] ?? 9, area(it), String(D(it).name)];
-  const sorted = next.items.map(efcLoyaBare).sort((a, b) => {
-    const A = rank(a), B = rank(b);
-    return A[0] - B[0] || A[1] - B[1] || A[2].localeCompare(B[2]);
-  });
-  next.items = [];
-  for (const it of sorted) efcStackInto(next.items, it);
+  const next = efcClone(efcStash());
+  next.items = efcLoyaSorted(next.items);
   return efcLoyaStashCommit(next);
 }
+/* Both equipped weapons to four magazines. Returns the rounds added. */
+function efcLoyaEquipAmmoAll() {
+  let got = 0;
+  for (const slot of ['primary', 'sidearm']) got += efcLoyaEquipAmmo(slot) || 0;
+  return got;
+}
+efcProvide('loya:stashLoot', efcLoyaStashLoot);
+efcProvide('loya:equipAmmoAll', efcLoyaEquipAmmoAll);
 efcProvide('loya:basicLoadout', efcLoyaBasicLoadout);
 efcProvide('loya:equipAmmo', efcLoyaEquipAmmo);
 efcProvide('loya:sortStash', efcLoyaSortStash);

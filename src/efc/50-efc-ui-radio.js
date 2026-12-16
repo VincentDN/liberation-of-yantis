@@ -6,14 +6,14 @@
    S20 (Vincent's mockup and notes, 11 Dec): bottom left, on the line above the "R CHECK" key hint and drawn like the bodycam OSD
    (64-efc-bodycam-hud.js: EFC OSD type, chromatic fringe, slight curve; no edge line, no label above it), "1 LISTEN" shows for the
    whole raid. While enemy radio chatter is on the net, LISTEN turns into a short dark box where the newest line scrolls round in the
-   Yantis script. Holding Y, the listening mode (78b-efc-loya-listen.js; T stays slow-mo), shows the full lines (up to three), which
+   Imperial script (S57). Holding Y, the listening mode (78b-efc-loya-listen.js; T stays slow-mo), shows the full lines (up to three), which
    roll in above the key cap and decode letter by letter into English, and lifts the call's voice. Decoded letters stay decoded; a line stays up while the player is still decoding it. Other systems can put a line on the same net with
    efcEmit('radio:intercept', { text, secs }) (secs: how long the sound runs, 0 for text only).
    Heard by every player in the raid, wherever they are (it is the enemy net, picked up). Captions follow Settings.efcBarkCaptions;
    voices follow Settings.efcBarkVoice. Reduced motion: no scramble, Y decodes at once. */
 const EFC_RADIO_UI = {
   root: null, full: null, run: null, t: 0, dur: 6, log: null,
-  lines: [], // [{ el, y, until }] oldest first: the lines on the net now (efcYantisMake decodes)
+  lines: [], // [{ el, y, until }] oldest first: the lines on the net now (efcImperialMake decodes)
   max: 3, // lines shown at once while listening
   decodeSecs: 1.2, // s of listening to decode a whole line
   after: 3, // s a decoded line stays up at least
@@ -47,7 +47,7 @@ function efcRadioUiInit() {
     #efcRadio.show:not(.listen) .efcr-lbl { display: none; }
     #efcRadio .efcr-tick { display: none; }
     #efcRadio.show:not(.listen) .efcr-tick { display: block; width: calc(64 * var(--bp)); height: calc(11 * var(--bp)); overflow: hidden; background: rgba(28,28,26,.55); }
-    #efcRadio .efcr-run { display: inline-block; padding-left: calc(2 * var(--bp)); white-space: pre; line-height: calc(11 * var(--bp)); font-family: "EFC Yantis", "EFC OSD", monospace;
+    #efcRadio .efcr-run { display: inline-block; padding-left: calc(2 * var(--bp)); white-space: pre; line-height: calc(11 * var(--bp)); font-family: "EFC Imperial", "EFC OSD", monospace;
       animation: efc-radio-tick linear infinite; }
     @keyframes efc-radio-tick { to { transform: translateX(-50%); } }
     @keyframes efc-radio-roll { from { transform: translateY(70%); opacity: .4; } to { transform: none; opacity: 1; } }
@@ -74,21 +74,21 @@ function efcRadioIdle() {
   R.root.classList.add('idle');
 }
 
-/* The collapsed callout (Vincent's 11 Dec mockup): the newest line in Yantis, scrolling round in a short box beside the Y key cap */
+/* The collapsed callout (Vincent's 11 Dec mockup): the newest line in Imperial, scrolling round in a short box beside the Y key cap */
 function efcRadioTicker() {
   const R = EFC_RADIO_UI, last = R.lines[R.lines.length - 1], text = last ? last.y.text.join('') : '';
   if (R.run.__t === text) return;
   R.run.__t = text; R.run.textContent = text ? `${text}   ${text}   ` : '';
   R.run.style.animationDuration = `${Math.max(3, (text.length + 3) * R.tickRate).toFixed(2)}s`;
 }
-/* A new line on the net: every letter in Yantis, nothing decoded. Shown in full only while listening; otherwise in the ticker. */
+/* A new line on the net: every letter in Imperial, nothing decoded. Shown in full only while listening; otherwise in the ticker. */
 function efcRadioShow(text, secs = 0) {
   const R = EFC_RADIO_UI;
   if (!R.root) efcRadioUiInit();
   R.root.querySelector('.efcr-k').textContent = keyLabel(bindOf('w1'));
   const el = document.createElement('div'); el.className = 'efcr-ln';
   R.full.appendChild(el);
-  R.lines.push({ el, y: efcYantisMake(el, text), until: MATCH.time + Math.max(R.dur, secs + 1.5) });
+  R.lines.push({ el, y: efcImperialMake(el, text), until: MATCH.time + Math.max(R.dur, secs + 1.5) });
   while (R.lines.length > R.max) R.lines.shift().el.remove();
   R.y = R.lines[R.lines.length - 1].y; // newest line (tests)
   efcRadioTicker();
@@ -104,7 +104,7 @@ function efcRadioDecode(dt) {
   if (!R.lines.length) return;
   for (const l of R.lines) {
     if (held && !l.y.done) l.until = Math.max(l.until, MATCH.time + 1.5);
-    if (efcYantisAdvance(l.y, held ? dt : 0, R.decodeSecs)) {
+    if (efcImperialAdvance(l.y, held ? dt : 0, R.decodeSecs)) {
       l.until = Math.max(l.until, MATCH.time + R.after);
       if (R.log) R.log.push({ t: MATCH.time, k: 'decoded', text: l.y.text.join('') });
     }

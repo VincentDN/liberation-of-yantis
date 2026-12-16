@@ -4,7 +4,7 @@
    ladder, capped at 4: 1 routine, 2 concern, 3 alarm, 4 panic. Each stage has its own exchanges between Warden command (callsign
    Actual) and the posts; one is dealt from a shuffled deck so none repeats before the others have played. Stages 1 and 2 still open
    with command calling the lost squad by callsign (the 6 Dec radio_call_<callsign> takes). After EFC_RADIO_CHATTER.quiet s with no new
-   loss, a calmer holding exchange plays once. The lines are in Yantian (pack barks, banks radio_<exchange>_<line>, two takes each,
+   loss, a calmer holding exchange plays once. The lines are in the older bark language until S57 re-records them in Imperial (pack barks, banks radio_<exchange>_<line>, two takes each,
    tools/sfx/c52_radio_chatter.py; script in docs/audio/c52/plan.json) and decode into the English below while the player listens
    (hold 1). [area] becomes the named place nearest the lost post (EFC_RADIO_AREAS per map, else 'their post'). Radio processing gets
    rougher with the stage (efcRadioSound in 50-efc-ui-radio.js). */
