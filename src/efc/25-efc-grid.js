@@ -130,10 +130,10 @@ function efcGridPin(grid, item, index) {
   return pinned;
 }
 
-/* B3 (Vincent 16 Dec): the backpack carries a number of squares set by the rebel's level, 35 at level 1 rising to the full 70
+/* B3 (Vincent 16 Dec): the backpack carries a number of squares set by the rebel's level, 45 at level 1 rising to the full 70
    squares at level 10; the counter over the backpack reads used/limit. The rebel is the running operation's, else the campaign's
    first fit fighter (as Quick raid picks), else level 1. The level is read at most twice a second (it lives in the campaign save). */
-const EFC_CARRY = { base: 35, top: 70, maxLevel: 10, at: -1e9, level: 1, off: false }; // off: Claudov's rule (full grid, kg limit only)
+const EFC_CARRY = { base: 45, top: 70, maxLevel: 10, at: -1e9, level: 1, off: false }; // off: Claudov's rule (full grid, kg limit only)
 function efcCarryLevel() {
   const C = EFC_CARRY, now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   if (now - C.at < 500) return C.level;
