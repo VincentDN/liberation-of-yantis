@@ -76,18 +76,20 @@ function makePortMaterials(M) {
 /* ---------- Atlas dessinés ---------- */
 /* Enseignes du port (1024², 8 panneaux de 512 x 256) */
 const SIGNS3 = { criee: 0, marine: 1, glace: 2, mareyage: 3, coop: 4, capitainerie: 5, poissonnerie: 6, ventes: 7 };
+/* Panneaux de l'atlas : fond, texte, libellé, police, corps, cadre (une carte peut les remplacer le temps de sa construction) */
+const PORT_SIGNS = [
+  ['#f2efe6', '#1d3a63', 'CRIÉE\nDE KERVÉNEC', 'Arial, sans-serif', 78, '#1d3a63'],
+  ['#1d3a63', '#f3e9d2', 'CAFÉ DE LA MARINE', 'Georgia, serif', 56, '#e9c46a'],
+  ['#2e6f8e', '#f4f4ee', 'FABRIQUE\nDE GLACE', 'Arial, sans-serif', 76, '#f4f4ee'],
+  ['#efe9da', '#8c2f22', 'MAREYAGE\nEXPÉDITIONS', 'Arial, sans-serif', 62, '#8c2f22'],
+  ['#2f5b3f', '#f1ead6', 'COOPÉRATIVE\nMARITIME', 'Georgia, serif', 64, '#f1ead6'],
+  ['#f4f2ec', '#1d3a63', 'CAPITAINERIE', 'Arial, sans-serif', 74, '#b3261e'],
+  ['#9a2b20', '#f6efdf', 'POISSONNERIE', 'Georgia, serif', 70, '#f6efdf'],
+  ['#f6d64a', '#1a1a1a', 'SALLE DES VENTES\nACHETEURS AGRÉÉS', 'Arial, sans-serif', 46, '#1a1a1a'],
+];
 function portSignAtlas() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), R = rngOf(97);
-  const P = [
-    ['#f2efe6', '#1d3a63', 'CRIÉE\nDE KERVÉNEC', 'Arial, sans-serif', 78, '#1d3a63'],
-    ['#1d3a63', '#f3e9d2', 'CAFÉ DE LA MARINE', 'Georgia, serif', 56, '#e9c46a'],
-    ['#2e6f8e', '#f4f4ee', 'FABRIQUE\nDE GLACE', 'Arial, sans-serif', 76, '#f4f4ee'],
-    ['#efe9da', '#8c2f22', 'MAREYAGE\nEXPÉDITIONS', 'Arial, sans-serif', 62, '#8c2f22'],
-    ['#2f5b3f', '#f1ead6', 'COOPÉRATIVE\nMARITIME', 'Georgia, serif', 64, '#f1ead6'],
-    ['#f4f2ec', '#1d3a63', 'CAPITAINERIE', 'Arial, sans-serif', 74, '#b3261e'],
-    ['#9a2b20', '#f6efdf', 'POISSONNERIE', 'Georgia, serif', 70, '#f6efdf'],
-    ['#f6d64a', '#1a1a1a', 'SALLE DES VENTES\nACHETEURS AGRÉÉS', 'Arial, sans-serif', 46, '#1a1a1a'],
-  ];
+  const P = PORT_SIGNS;
   P.forEach(([bg, fg, txt, font, size, border], i) => {
     const x = (i % 2) * 512, y = Math.floor(i / 2) * 256;
     g.fillStyle = bg; g.fillRect(x, y, 512, 256);
@@ -858,10 +860,13 @@ const PAL_BZH = {
 /* Toit d'ardoise à deux pans sur le bloc [x0, x1] x [z0, z1], égout à y : faîtage en lignolet, rives, pignons de granit
    montés en cheminées, lucarnes côté face (o.dormers : façade 'n','s','e','w'). o : alongX, pitch, R, gable (teinte des
    pignons), dormers, chimneys (0, 1 ou 2) */
+/* Toit par défaut (matière, teinte, pente, lucarnes) : ardoise bretonne ; une carte peut le changer le temps de sa construction (Yantov,
+   src/efc/84b-efc-yantov-harbour.js : tuiles de terre cuite, pente faible, sans lucarnes) */
+const PORT_ROOF = { mat: 'slate', tint: [0.62, 0.64, 0.7], pitch: 0.82, dormers: true };
 function slateRoof(x0, x1, z0, z1, y, o = {}) {
   const M = DECOR, alongX = o.alongX !== undefined ? o.alongX : x1 - x0 >= z1 - z0, span = alongX ? z1 - z0 : x1 - x0, len = alongX ? x1 - x0 : z1 - z0;
-  const R = o.R || rngOf(Math.round(x0 * 7 + z0 * 13 + y)), pitch = o.pitch || 0.82, tn = Math.tan(pitch), rise = (span / 2) * tn, ov = 0.25, drop = ov * tn;
-  const hs = span / 2 + ov, nl = hyp(hs, rise + drop), tint = o.tint || [0.62, 0.64, 0.7], gt = o.gable || R.pick(PAL_BZH.granite), mat = o.mat || 'slate';
+  const R = o.R || rngOf(Math.round(x0 * 7 + z0 * 13 + y)), pitch = o.pitch || PORT_ROOF.pitch, tn = Math.tan(pitch), rise = (span / 2) * tn, ov = 0.25, drop = ov * tn;
+  const hs = span / 2 + ov, nl = hyp(hs, rise + drop), tint = o.tint || PORT_ROOF.tint, gt = o.gable || R.pick(PAL_BZH.granite), mat = o.mat || PORT_ROOF.mat;
   M.save();
   if (alongX) M.move(x0, y, (z0 + z1) / 2); else M.move((x0 + x1) / 2, y, z1).rotY(Math.PI / 2);
   for (const s of [1, -1]) {
@@ -888,7 +893,7 @@ function slateRoof(x0, x1, z0, z1, y, o = {}) {
     M.color([0.62, 0.36, 0.26]); for (const zz of [-0.22, 0.22]) { M.save().move(xx, rise + 1.25, zz); M.cyl('rooftiles', 0.1, 0.35, 8, { r1: 0.08 }); M.restore(); }
   }
   // lucarnes sur le pan avant (s = 1 : vers +z du repère du toit)
-  for (const [s, n] of o.dormers || []) for (let i = 0; i < n; i++) {
+  for (const [s, n] of PORT_ROOF.dormers ? o.dormers || [] : []) for (let i = 0; i < n; i++) {
     const xc = len * (i + 0.5) / n, zf = s * span * 0.5 * 0.7, yb = (span / 2 - Math.abs(zf)) * tn, w = 1.1, hh = 1.35;
     M.save().move(xc, 0, zf).rotY(s > 0 ? 0 : Math.PI);
     M.color(R.pick(PAL_BZH.wash)).world(1); M.boxB('plaster', -w / 2, w / 2, yb - 0.3, yb + hh, -1.6, 0, { skip: 'z' });
