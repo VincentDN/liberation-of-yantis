@@ -38,7 +38,7 @@ export async function showEnd({onBack = () => {}} = {}) {
   root.setAttribute('aria-labelledby', 'loya-end-title');
   root.innerHTML = `<div class="loya-end-copy"><h2 id="loya-end-title">Yantis is free</h2>
     <p>Thank you for playing Liberation of Yantis.</p>
-    <p class="loya-end-support">Built on Escape From Claudov and Partisan Project. Enjoyed the demo? Support us on OpenGame.</p>
+    <p class="loya-end-support">Built on Escape From Claudov and Partisan Project.</p>
     <nav><button type="button" class="loya-end-map">Back to the island</button><a class="loya-end-menu" href="index.html">Main menu</a></nav></div>`;
   document.body.append(root);
 

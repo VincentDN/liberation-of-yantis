@@ -7,7 +7,7 @@
   st.textContent = `
 #scr-loyaop { padding: 0; background: #181b14; }
 #ui[data-screen="loyaop"] .ui-shade { background: none; }
-.efc-lo { position: absolute; inset: 0; max-width: 2300px; margin: 0 auto; display: grid; grid-template-columns: clamp(250px, 24vw, 440px) minmax(0, 1fr) clamp(290px, 28vw, 560px); gap: clamp(12px, 2vw, 40px);
+.efc-lo { --lo-ext: calc(clamp(12px, 2vw, 40px) + clamp(250px, 24vw, 440px) * .75); position: absolute; inset: 0; max-width: 2300px; margin: 0 auto; display: grid; grid-template-columns: clamp(250px, 24vw, 440px) minmax(0, 1fr) clamp(290px, 28vw, 560px); gap: clamp(12px, 2vw, 40px);
   padding: clamp(24px, 5vh, 72px) clamp(24px, 4vw, 96px); box-sizing: border-box; }
 .efc-lo-left { display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 48px); min-width: 0; z-index: 1; }
 .efc-lo-card h2 { margin: 0 0 14px; font: 700 clamp(26px, 4.2vh, 46px)/1.02 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--paper);
@@ -32,9 +32,12 @@
 .efc-lo-step { border: 0; background: none; color: rgba(242,238,227,.5); font: 600 clamp(20px, 2.6vh, 28px)/1 var(--display); cursor: pointer; padding: 4px; }
 .efc-lo-step:hover, .efc-lo-step:focus-visible { color: var(--paper); outline: none; }
 .efc-lo-model { position: relative; min-width: 0; }
-.efc-lo-model canvas { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: 100%; aspect-ratio: 3 / 4; transform: translateX(-50%); cursor: grab;
-  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
-.efc-lo-model canvas:focus-visible { outline: 1px solid rgba(242,238,227,.35); }
+.efc-lo-model canvas { position: absolute; top: 0; height: 100%; left: calc(-1 * var(--lo-ext)); width: calc(100% + 2 * var(--lo-ext)); cursor: grab;
+  -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, #000 90%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect; }
+.efc-lo-model canvas:focus-visible { outline: none; }
+.efc-lo-model:has(canvas:focus-visible)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: rgba(242,238,227,.35); pointer-events: none; }
 .efc-lo-right { display: flex; flex-direction: column; justify-content: center; min-width: 0; z-index: 1; }
 .efc-lo-right h3 { margin: 0 0 10px; font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.86); }
 .efc-lo-right .efc-list { overflow: auto; max-height: 72vh; }

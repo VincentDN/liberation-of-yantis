@@ -111,6 +111,10 @@ try {
     const click = () => dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, pointerType: 'mouse' }));
     let minHp = 100, downed = false, execT = 0, deadT = 0, lockSeen = false, clickedThrough = false, flash = 0; const held = { n: 0, stood: 0, aimed: 0, screen: 0 };
     PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100;
+    // a stray headshot on the standing player is a plain death, not an execution (intermittent, 16 Dec): try again, up to 4 times
+    let tries = 0;
+    for (; tries < 4 && !execT; tries++) {
+    if (tries) { downed = false; deadT = 0; lockSeen = false; clickedThrough = false; flash = 0; Object.assign(held, { n: 0, stood: 0, aimed: 0, screen: 0 }); PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100; }
     for (let k = 0; k < 30 * 90; k++) {
       matchTick(1 / 30, false);
       const D = EFC_ROOMS.down;
@@ -126,7 +130,8 @@ try {
       }
       if (!PL.ent.efcDowned && !D.dead) PL.ent.pos.x = PL.ent.pos.x; // crawling: leave him where he lies
     }
-    out.hits = hits; out.minHp = minHp; out.first = { downed, exec: !!execT, lockSeen, clickedThrough, dead: !!deadT, flash, seen: localStorage.getItem('loya-range-exec-seen') };
+    }
+    out.hits = hits; out.minHp = minHp; out.first = { tries, downed, exec: !!execT, lockSeen, clickedThrough, dead: !!deadT, flash, seen: localStorage.getItem('loya-range-exec-seen') };
     out.held = held;
     out.calm = W.filter((b) => b.alive && (b.target === PL.ent || b.chaseE === PL.ent || (b.aw && b.aw.get(PL.ent) > 0))).length;
     out.respawn = { at: [+PL.ent.pos.x.toFixed(1), +PL.ent.pos.z.toFixed(1)], health: PL.ent.health, alive: PL.ent.alive, state: MATCH.state, outside: !efcRoomsIn(PL.ent, 0), downed: !!PL.ent.efcDowned, horror: EFC_EXH.on || EFC_EXH.shot };

@@ -18,7 +18,7 @@ const stand = await page.evaluate((RESPAWN) => {
     used.push('allied/soundFoe');
   }
   window.T = { inv: false, kills: [], ff: 0, bodies: [] };
-  const hasFilter = /efcFilter\(\s*'damage'/.test(applyDamage.toString()), hasDied = /'died'/.test(killEnt.toString());
+  const hasFilter = /efcFilter\(\s*'damage'/.test(applyDamage.toString()), hasDied = /'died'/.test(killEnt.toString()) || [...document.scripts].some((s) => /efcEmit\('died'/.test(s.textContent)); // (LoYa gore wraps killEnt: look at the page's script too)
   const ad0 = applyDamage;
   applyDamage = function (v, dmg, a, w, head, ...r) {
     if (v.isPlayer && T.inv) return;
@@ -56,9 +56,10 @@ const a = await page.evaluate(() => {
 console.log('posts', JSON.stringify(a.posts));
 ok(a.mode === 'raid', '(a) match runs in raid mode', a.mode);
 ok(a.posts.length > 1, '(a) guard posts from map:data', a.posts.length);
-ok(a.bots.length === a.n && a.n === 7 && a.bots.every((b) => b.squad === 'w' && /^(Shield )?Warden /.test(b.name)), '(a) the raid fields the map\'s Warden number (Simoun: 7), each a Warden (squad w, Warden or Shield Warden name); the other bots are out of play', a.bots.map((b) => b.name));
+ok(a.bots.length === a.n && a.n === 7 && a.bots.every((b) => b.squad === 'w' && /^((Shield )?Warden|Marksman) /.test(b.name)), '(a) the raid fields the map\'s Warden number (Simoun: 7), each a Warden (squad w, Warden, Shield Warden or Marksman name); the other bots are out of play', a.bots.map((b) => b.name));
 ok(a.bots.every((b) => b.alive), '(a) every Warden is alive');
-ok(a.bots.every((b) => b.d !== null && b.d <= b.r + 3), '(a) every Warden within its post radius + 3 m', a.bots.map((b) => b.d));
+// the Marksman (82-efc-marksman.js) holds a perch, not a guard post (efcPost -1)
+ok(a.bots.every((b) => (b.post < 0 && /^Marksman /.test(b.name)) || (b.d !== null && b.d <= b.r + 3)), '(a) every posted Warden within its post radius + 3 m', a.bots.map((b) => b.d));
 ok(a.posts.every((p) => p.m >= 1) && a.bots.some((b) => b.elite) === a.posts.some((p) => p.elite), '(a) every post manned, elite flag follows the post');
 // (b) player parked far away, invulnerable, 60 s
 const park = await page.evaluate(() => {
@@ -76,9 +77,9 @@ const park = await page.evaluate(() => {
 });
 console.log('park', JSON.stringify(park));
 await page.evaluate(() => { T.near = []; T.n = 0; });
-const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive); T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); }`);
+const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive && e.efcPost >= 0); T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); }`);
 const b = await page.evaluate(() => {
-  const ws = entities.filter((e) => e.squad === 'w');
+  const ws = entities.filter((e) => e.squad === 'w' && e.efcPost >= 0);
   return { ff: T.ff, wk: T.kills.filter((k) => k.vs === 'w' && k.as === 'w' && !k.self).length, deaths: T.kills.length, legs: EFC.wd.legs, avg: T.near.reduce((s, x) => s + x, 0) / T.near.length, min: Math.min(...T.near),
     end: ws.filter((e) => e.alive && hyp(e.pos.x - EFC.wd.posts[e.efcPost].x, e.pos.z - EFC.wd.posts[e.efcPost].z) < 25).length / ws.filter((e) => e.alive).length,
     seeing: ws.filter((e) => e.visible && e.target === PL.ent).length, info: efcCall('warden:info') };
@@ -92,7 +93,9 @@ ok(b.info && b.info.alive === a.bots.length && b.info.posts.length === a.posts.l
 // (c) player 15 m from a post, in view
 const c0 = await page.evaluate(() => {
   const P = EFC.wd.posts, eye = new V3(), at = new V3();
-  for (const p of P.slice().sort((x, y) => Math.max(...P.map((q) => hyp(q.x - y.x, q.z - y.z))) - Math.max(...P.map((q) => hyp(q.x - x.x, q.z - x.z))))) {
+  // posts with more Wardens first: a lone Warden on a patrol leg can walk out of view of the spot (flaky 1 in 2, 16 Dec)
+  const crew = (p) => entities.filter((e) => e.alive && e.efcPost === p.i).length;
+  for (const p of P.slice().sort((x, y) => crew(y) - crew(x) || Math.max(...P.map((q) => hyp(q.x - y.x, q.z - y.z))) - Math.max(...P.map((q) => hyp(q.x - x.x, q.z - x.z))))) {
     const far = P.filter((q) => hyp(q.x - p.x, q.z - p.z) > 45); if (!far.length) continue;
     const ws = entities.filter((e) => e.alive && e.efcPost === p.i); if (!ws.length) continue;
     for (let id = 0; id < NAV.count; id++) {
@@ -121,7 +124,7 @@ if (c0) {
 // (d) kill a Warden through the engine damage path, reinforcement rules
 const d0 = await page.evaluate(() => {
   const avoid = window.CP;
-  const w = entities.find((e) => e.alive && e.squad === 'w' && e.efcPost !== avoid && !e.efcElite && !e.efcShwMade) || entities.find((e) => e.alive && e.squad === 'w');
+  const w = entities.find((e) => e.alive && e.squad === 'w' && e.efcPost >= 0 && e.efcPost !== avoid && !e.efcElite && !e.efcShwMade) || entities.find((e) => e.alive && e.squad === 'w');
   window.W = w; T.bodies.length = 0; const at = w.pos.clone(), p = EFC.wd.posts[w.efcPost];
   // elite damage filter, checked on the same path the raid uses
   const el = entities.find((e) => e.efcElite), fe = el ? [efcFilter('damage', 100, el, PL.ent, 'test', false), efcFilter('damage', 100, el, PL.ent, 'test', true)] : null, fn = efcFilter('damage', 100, w, PL.ent, 'test', false);

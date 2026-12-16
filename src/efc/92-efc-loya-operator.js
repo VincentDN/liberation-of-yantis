@@ -96,8 +96,11 @@ function efcLoyaOpDraw() {
     const cv = S.canvas;
     if (UI.screen !== 'loyaop' || !cv || !cv.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const k = Math.min(devicePixelRatio || 1, 1.5), box = cv.getBoundingClientRect();
-    const w = Math.min(1100, Math.round(box.width * k)), h = Math.min(1300, Math.round(box.height * k));
+    // the canvas runs under the side columns (B1: the rifle is never cut at a hard edge); one scale for both axes, at most ~2.4 Mpx
+    const box = cv.getBoundingClientRect(), col = cv.parentElement.getBoundingClientRect();
+    const k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / Math.max(1, box.width * box.height)));
+    const w = Math.min(2048, Math.round(box.width * k)), h = Math.min(2048, Math.round(box.height * k));
+    const fit = Math.min(0.75, col.width / Math.max(1, col.height)); // framing as before: the rebel fits the middle column
     if (w > 1 && h > 1 && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; S.drawn = ''; }
     const G = S.gearView || (S.gearView = {}); G.inv = efcLoyaOpInv(); G.skin = S.skin; const kit = efcOperatorGear(G);
     // turning and zoom ease towards their targets (a short cinematic lag; instant under reduced motion)
@@ -107,10 +110,10 @@ function efcLoyaOpDraw() {
     if (Math.abs(S.angleT - S.angle) < 1e-3) S.angle = S.angleT;
     if (Math.abs(S.zoomT - S.zoom) < 1e-3) S.zoom = S.zoomT;
     const moving = S.angle !== S.angleT || S.zoom !== S.zoomT;
-    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height]);
+    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height, fit]);
     if (S.drawn === stamp && (still || now - S.drawTime < 40)) { if (!still || moving) efcLoyaOpDraw(); return; }
     try {
-      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom);
+      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom, fit);
       S.drawn = stamp; S.drawTime = now;
     } catch (e) { gpuLog('loya operator: ' + e.message); return; }
     if (!still || moving) efcLoyaOpDraw();
@@ -127,7 +130,7 @@ function efcLoyaOpStep(slot, dir) {
   S.look[slot] = list[(i + dir + list.length) % list.length].id;
   S.look = efcLoyaLookSave(S.rebel.id, S.look);
   efcLoyaOpWear(); efcLoyaOpRender();
-  if (typeof sfxUi === 'function') sfxUi('move');
+  efcLoyaOpSnd('tick');
 }
 function efcLoyaOpReady() {
   const S = EFC_LOYA_OP, payload = { op: S.op, rebel: S.rebel, look: S.look, skin: S.skin };
@@ -153,11 +156,31 @@ function efcLoyaOpKey(e) {
   const S = EFC_LOYA_OP, b = document.activeElement;
   const row = b && b.closest && b.closest('#efcLoKit .efc-row');
   if (row && !S.op.free && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
-    e.preventDefault(); e.stopPropagation(); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
+    e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('open'); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
   }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); e.stopPropagation(); efcLoyaOpStep(b.dataset.slot, e.key === 'ArrowLeft' ? -1 : 1);
-  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+}
+
+/* S28: the stash's UI sounds on this screen: the soft hover on lines, steps and loadout rows (and keyboard focus moves), the menus' click on press,
+   the confirm on Ready up, back on the way out. Arrow steps in Edit rebel tick (efcLoyaOpStep). */
+const EFC_LOYA_OP_HOVER = '.efc-lo-btn, .efc-lo-step, #efcLoKit .efc-row';
+function efcLoyaOpSnd(kind) { if (typeof sfxUi === 'function') sfxUi(kind); }
+function efcLoyaOpSounds(sec) {
+  sec.addEventListener('pointerover', (e) => {
+    const el = e.target.closest?.(EFC_LOYA_OP_HOVER);
+    if (el && !el.disabled && !el.contains(e.relatedTarget) && !(el.matches('.efc-row') && EFC_LOYA_OP.op?.free)) efcLoyaOpSnd('hover');
+  });
+  sec.addEventListener('focusin', (e) => { if (document.body.classList.contains('kbnav') && e.target.closest?.(EFC_LOYA_OP_HOVER)) efcLoyaOpSnd('hover'); });
+  sec.addEventListener('click', (e) => {
+    const row = e.target.closest?.('#efcLoKit .efc-row');
+    if (row) { if (!EFC_LOYA_OP.op?.free) efcLoyaOpSnd('open'); return; }
+    const b = e.target.closest?.('button'); if (!b || b.disabled) return;
+    const act = b.dataset.lo;
+    if (act === 'ready') efcLoyaOpSnd('confirm');
+    else if (act === 'island' || act === 'done') efcLoyaOpSnd('back');
+  }, true); // any other button: the menus' own click (UI_CLICK in 09q); sfxUi keeps the strongest sound of one tick
 }
 
 /* ---------- Screen ---------- */
@@ -184,6 +207,7 @@ function efcLoyaOpMount() {
   });
   sec.querySelector('.efc-lo-model').addEventListener('wheel', (e) => { e.preventDefault(); efcLoyaOpZoom(clamp(e.deltaY / 400, -0.35, 0.35)); }, { passive: false });
   sec.addEventListener('click', efcLoyaOpClick);
+  efcLoyaOpSounds(sec);
   sec.addEventListener('keydown', efcLoyaOpKey, true);
 }
 efcOn('ui:init', efcLoyaOpMount);

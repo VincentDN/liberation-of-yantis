@@ -28,7 +28,7 @@ function efcSlowmoPerkTick(dt) {
     if (P.left <= 0) { P.left = 0; P.cool = R.cool; efcSlowmoAsk(false); }
   } else if (P.cool > 0) {
     P.cool -= dt;
-    if (P.cool <= 0 && typeof hudMsg === 'function') hudMsg('Slow-mo ready (T)', 'ally', 2);
+    if (P.cool <= 0) P.cool = 0; // S15: no "ready" message; the mag check shows a recharge circle (64b-efc-loya-check-osd.js)
   }
 }
 /* T in a raid: the developer toggle when allowed, else the perk's burst when it is ready. Returns true when T was used. */

@@ -62,7 +62,7 @@ function efcShwPlace(e, dt) {
   if (S.ph === 'stow') { efcShwPlaceBack(e, m); return; }
   const K = EFC_SHWM.k[S.ph] || EFC_SHWM.k.idle, p = m.userData.p || (m.userData.p = [0, 0, 0]), r = 1 - Math.exp(-dt * (S.ph === 'bash' ? 30 : 12));
   for (let i = 0; i < 3; i++) p[i] += (K[i] - p[i]) * r;
-  const P = efcShwPlate(e.pos.x, e.pos.y, e.pos.z, e.yaw, e.crouchAmt, _efcShwP), k = lerp(1, EFC_SHW.crouchK, e.crouchAmt || 0);
+  const P = efcShwPlate(e.pos.x, e.pos.y, e.pos.z, e.yaw, e.crouchAmt, _efcShwP, efcShwFit(e, dt)), k = lerp(1, EFC_SHW.crouchK, e.crouchAmt || 0);
   m.position.set(P.cx + P.nx * p[0], P.ya + p[1], P.cz + P.nz * p[0]);
   m.rotation.set(-p[2] * 0.5, e.yaw, 0, 'YXZ'); m.scale.set(1, k, 1);
   const t = efcTallK(e); if (t !== 1) { efcTallPt(e, 1 / t, m.position); m.scale.multiplyScalar(1 / t); } // the taller soldier's root is scaled (83c)

@@ -1796,7 +1796,7 @@ Escape From Claudov is a desktop game. Open it on a computer with a keyboard and
 Go to the experience home page ⇒ =
 Liberation of Yantis | Insurgency Warfare Simulator ⇒ =
 ), by way of Escape From Claudov. ⇒ =
-Built on Escape From Claudov and Partisan Project. Enjoyed the demo? Support us on OpenGame. ⇒ =
+Built on Escape From Claudov and Partisan Project. ⇒ =
 Campaign ⇒ =
 Free Yantis, region by region ⇒ =
 Grenade pin pull by CGEffex (freesound.org/s/93837), CC BY 4.0, cut and filtered. ⇒ =
@@ -1820,3 +1820,6 @@ Your rebel, look and loadout ⇒ =
 source on GitHub ⇒ =
 Liberation of Yantis ⇒ =
 Insurgency warfare simulator ⇒ =
+Developer mode is on: Settings > Audio > Raid realism shows the blood tuning sliders. ⇒ =
+Leave developer mode ⇒ =
+Continue ⇒ =

@@ -85,9 +85,10 @@ efcOn('damage', (dmg, v, a, weapon, head) => (efcRaidMode() && v && v.efcShwMade
 
 /* ---------- The shield as a plate in space (every machine) ---------- */
 /* Pure: the plate of a soldier at pos (x, y, z), yaw, crouch share c: centre, normal (its front), right axis, height range */
-function efcShwPlate(x, y, z, yaw, c, out = {}) {
+function efcShwPlate(x, y, z, yaw, c, out = {}, fit = null) { // fit: { f, s } forward and side offsets near a wall (83d-efc-shield-fit.js)
   const S = EFC_SHW, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), k = lerp(1, S.crouchK, c || 0);
-  out.cx = x + fx * S.fwd + rx * S.side; out.cz = z + fz * S.fwd + rz * S.side;
+  const fw = fit ? fit.f : S.fwd, sd = fit ? fit.s : S.side;
+  out.cx = x + fx * fw + rx * sd; out.cz = z + fz * fw + rz * sd;
   out.nx = fx; out.nz = fz; out.rx = rx; out.rz = rz; out.ya = y + S.y0 * k; out.yb = y + S.y1 * k;
   return out;
 }
@@ -104,7 +105,7 @@ function efcShieldRay(shooter, o, d, maxT) {
   let best = null;
   for (const e of entities) {
     if (e === shooter || !efcShwUp(e)) continue;
-    const t = efcShwRayT(efcShwPlate(e.pos.x, e.pos.y, e.pos.z, e.efcShwYaw ?? e.yaw, e.crouchAmt, _efcShwP), o, d, maxT);
+    const t = efcShwRayT(efcShwPlate(e.pos.x, e.pos.y, e.pos.z, e.efcShwYaw ?? e.yaw, e.crouchAmt, _efcShwP, e.efcShwFit), o, d, maxT);
     if (t >= 0 && (!best || t < best.t)) best = { e, t, nx: _efcShwP.nx, nz: _efcShwP.nz };
   }
   return best;

@@ -2,7 +2,7 @@
    the local downed player for an execution (its execute_taunt bark, src/efc/45c-efc-execution.js), the view turns on its own to that
    soldier and keeps him in frame while he walks up (the mouse can nudge it, it is pulled back). Sound builds up: a low drone, a
    cluster of thin dissonant tones, the C21 heartbeat take (d4) speeding up and the world dulled; his final line adds a noise riser.
-   The shot cuts all of it: a white flash over the whole screen, a very loud bang, then the C21 ear-ringing take (d3) with a high tone
+   The shot cuts all of it: a white flash that settles on a fully white screen (S55), a very loud bang, then the C21 ear-ringing take (d3) at half level (S55) with a high tone
    while the world stays muffled (the one exception to the owner's rule that only explosions ring the ears; Audio, Ear ringing off
    silences it), and the line "OPFOR got you... better luck next time, human". The raid summary waits EFC_EXH.hold seconds for it.
    One flash, never repeated. Reduced motion: the turn is instant and the flash fades faster. Synth parts are ours (Web Audio). */
@@ -11,6 +11,7 @@ const EFC_EXH = {
   hold: 6.5, // seconds from the fatal shot to the raid summary (2.5 for other deaths)
   turn: 3.2, // view turn rate towards the executioner (1/s, eased)
   msg: 'OPFOR got you... better luck next time, human',
+  ringGain: 0.5, // S55 (Vincent 12 Dec): the ear-ringing after an execution at half its first level, too loud at 1
   log: null,
 };
 const EFC_EXH_RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -97,7 +98,7 @@ function efcExhBang() {
   }
   if (typeof Settings !== 'undefined' && Settings.efcEarRing === false) return;
   const rg = ctx.createGain(); rg.gain.value = 0; rg.connect(AU.hud);
-  rg.gain.setTargetAtTime(1, t + 0.15, 0.2); rg.gain.setTargetAtTime(0, t + 5.5, 1.4);
+  rg.gain.setTargetAtTime(EFC_EXH.ringGain, t + 0.15, 0.2); rg.gain.setTargetAtTime(0, t + 5.5, 1.4);
   const tone = ctx.createOscillator(), tg = ctx.createGain(); tone.type = 'sine'; tone.frequency.value = 5400; tone.frequency.setTargetAtTime(5150, t, 3);
   tg.gain.value = 0.08; tone.connect(tg); tg.connect(rg); tone.start(t + 0.1); tone.stop(t + 11);
   let take = null;
@@ -125,6 +126,7 @@ function efcExhEls() {
       text-shadow: 0 0 18px #000, 0 2px 4px #000; opacity: 0; transition: opacity 1.6s ease-in; }
     #efcExhMsg b { color: #c8201a; font-weight: 700; }
     #efcExhMsg.show { opacity: 1; }
+    #efcExhMsg.white { color: #1b1c19; text-shadow: none; }
     @media (prefers-reduced-motion: reduce) { #efcExhMsg { transition: none; } }`;
   document.head.append(style);
   EFC_EXH.flash = document.createElement('div'); EFC_EXH.flash.id = 'efcExhFlash'; EFC_EXH.flash.setAttribute('aria-hidden', 'true');
@@ -135,7 +137,9 @@ function efcExhFlash() {
   efcExhEls();
   const f = EFC_EXH.flash, rm = !!(EFC_EXH_RM && EFC_EXH_RM.matches);
   f.getAnimations().forEach((a) => a.cancel());
-  f.animate([{ opacity: 1 }, { opacity: 1, offset: rm ? 0.05 : 0.08 }, { opacity: 0 }], { duration: rm ? 600 : 1800, easing: 'ease-out' });
+  // S55 (Vincent 12 Dec): the flash no longer fades back to the world; it settles on a fully white screen until the summary
+  f.animate([{ opacity: 1 }, { opacity: 0.82, offset: 0.12 }, { opacity: 1 }], { duration: rm ? 300 : 1400, easing: 'ease-in-out', fill: 'forwards' });
+  EFC_EXH.el.classList.add('white');
 }
 function efcExhMessage() {
   efcExhEls();
@@ -144,7 +148,7 @@ function efcExhMessage() {
   setTimeout(() => { if (EFC_EXH.shot) el.classList.add('show'); }, 900);
 }
 function efcExhHide() {
-  if (EFC_EXH.el) EFC_EXH.el.classList.remove('show');
+  if (EFC_EXH.el) EFC_EXH.el.classList.remove('show', 'white');
   if (EFC_EXH.flash) { EFC_EXH.flash.getAnimations().forEach((a) => a.cancel()); EFC_EXH.flash.style.opacity = '0'; }
 }
 

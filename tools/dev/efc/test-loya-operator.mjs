@@ -1,5 +1,5 @@
 // LoYa operator screen and militia cosmetics (P0-1, P0-4): opens on loya:op, wears the rebel's look, edits save to loya-rebel-look,
-// the idle holds still under reduced motion, no eyebrow text or edge stripes, and it fits the five jam window sizes.
+// the idle holds still under reduced motion, the buttons make the stash's UI sounds (S28), no eyebrow text or edge stripes, and it fits the five jam window sizes.
 // SHOTS=dir writes a screenshot per size there. Headless and muted.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,6 +21,10 @@ try {
   // (olive face and neck cover = neck 7, Tripo remodel face 0, olive rucksack 1), id 'loya~<b><s><p><h><n><f><k>' (93-efc-loya-cosmetics.js)
   assert.equal(await page.evaluate(() => Settings.skin), 'loya~1111701');
   assert.equal(await page.evaluate(() => skinMine()), 'loya~1111701');
+  // S28 UI sounds, like the stash: hover on lines and rows, click on press, tick on a look step, back on Escape (recorded, not played)
+  await page.evaluate(() => { window.__snd = []; const f = sfxUi; window.sfxUi = (k) => { __snd.push(k); return f(k); }; });
+  await page.hover('#efcLoActs [data-lo="loadout"]'); await page.hover('#efcLoKit .efc-row');
+  assert.deepEqual(await page.evaluate(() => __snd.splice(0)), ['hover', 'hover']);
   // Edit rebel: next hat, previous bandana; worn at once and saved
   await page.click('#efcLoActs [data-lo="rebel"]');
   assert.equal(await page.locator('#efcLoActs .efc-lo-row').count(), await page.evaluate(() => EFC_LOYA_COSMETICS.slots.length));
@@ -33,6 +37,7 @@ try {
   assert.match(await page.locator('#efcLoActs').textContent(), /Boonie hat/);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#efcLoActs .efc-lo-btn').count(), 4);
+  assert.deepEqual(await page.evaluate(() => __snd.splice(0).filter((k) => k !== 'hover')), ['click', 'tick', 'click', 'tick', 'back']);
   // every look is registered (one per combination of the seven slots); building all of them is too slow since the 11 Dec look pass,
   // so build every bandana/shirt/trousers/hat combination plus every neck, face and rucksack on one base, and share one fabric atlas
   const built = await page.evaluate(() => {

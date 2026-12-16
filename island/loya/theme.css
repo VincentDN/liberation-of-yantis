@@ -190,3 +190,12 @@ body:has(#loading:not([hidden])) .loya-bar, body:has(#loading:not([hidden])) .hu
 .loya-load .nk-bar { display: block; width: 100%; max-width: none; flex: none; height: 6px; margin: 0; padding: 0; border: 0; border-radius: 0; background: rgba(242, 238, 227, .16); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); overflow: hidden; }
 .loya-load .nk-bar i { display: block; height: 100%; margin: 0; border-radius: 0; background: #e9e4d6; box-shadow: none; }
 .loya-load .nk-loader[data-state='error'] .nk-text { color: #e9b0a6; }
+/* LoYa F19 (Vincent 10 Dec): minimal dark scrollbars everywhere, in the Last of Us manner: thin, no arrows, a dim thumb on a clear
+   track that lightens on hover. The standard properties cover Chrome 121+ and Firefox; the ::-webkit-scrollbar rules cover older WebKit. */
+html { color-scheme: dark; }
+* { scrollbar-width: thin; scrollbar-color: rgba(242,238,227,.2) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(242,238,227,.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(242,238,227,.38); }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }

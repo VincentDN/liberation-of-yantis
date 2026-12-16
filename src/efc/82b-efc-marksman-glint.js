@@ -32,7 +32,7 @@ function efcMkGlintSprite(e) {
 }
 /* Glint strength for the camera: 0 when he does not aim, up to 1 when the rifle points at the viewer (a 40 degree cone, softened) */
 function efcMkGlintLevel(e, cam) {
-  if (!e.efcMarksman || !e.alive || !(e.efcMkGlint > 0)) return 0;
+  if (!(e.efcMarksman || e.efcExecGlint) || !e.alive || !(e.efcMkGlint > 0 || e.efcExecGlint > 0)) return 0; // also a far executioner (45c, S51)
   const fx = -Math.sin(e.yaw) * Math.cos(e.pitch || 0), fy = Math.sin(e.pitch || 0), fz = -Math.cos(e.yaw) * Math.cos(e.pitch || 0);
   const dx = cam.x - e.pos.x, dy = cam.y - (e.pos.y + 1.5), dz = cam.z - e.pos.z, d = Math.hypot(dx, dy, dz) || 1;
   const dot = (fx * dx + fy * dy + fz * dz) / d;
@@ -42,7 +42,7 @@ function efcMkGlintUpdate() {
   const cam = camera.position, now = performance.now() / 1000;
   for (const [e, s] of EFC_MKG.sprites) if (!entities.includes(e)) { scene.remove(s); EFC_MKG.sprites.delete(e); }
   for (const e of entities) {
-    if (!e.efcMarksman || e === PL.ent) continue;
+    if (!(e.efcMarksman || e.efcExecGlint || EFC_MKG.sprites.has(e)) || e === PL.ent) continue;
     const k = efcMkGlintLevel(e, cam), s = k > 0 || EFC_MKG.sprites.has(e) ? efcMkGlintSprite(e) : null;
     if (!s) continue;
     s.visible = k > 0.02;

@@ -66,6 +66,12 @@ try {
   assert.equal(await page.evaluate(() => MATCH.state === 'playing' && efcCall('ui:busy') && !PL.held), true);
   assert.equal(await page.locator('#efcInv .efc-op-slot[data-op-target="slot"]').count(), 6);
   assert.equal(await page.locator('#efcInv .efc-op-quick button').count(), 9);
+  // F20: the raid inventory's rebel is sharp (canvas buffer at the box's pixel size) and idles like the operator screen
+  await page.waitForFunction(() => EFC_OPERATOR_VIEWS.get('efcOpRaid')?.drawn);
+  const raidT = await page.evaluate(() => EFC_OPERATOR_VIEWS.get('efcOpRaid').drawTime);
+  await page.waitForFunction((t) => EFC_OPERATOR_VIEWS.get('efcOpRaid').drawTime > t, raidT);
+  assert.ok(await page.evaluate(() => { const c = EFC_OPERATOR_VIEWS.get('efcOpRaid').canvas, r = c.getBoundingClientRect(); return Math.abs(c.width - Math.min(900, Math.round(r.width * Math.min(devicePixelRatio, 1.5)))) <= 1; }));
+  if (process.env.EFC_A8_SHOTS) { await page.evaluate(() => { document.activeElement.blur(); efcPvHide(); }); await page.screenshot({ path: process.env.EFC_A8_SHOTS + '/a8-raid-inventory.png', timeout: 180000 }); }
   const quick = page.locator('#efcInv [data-op-target="quick"][data-op-key="0"]');
   await page.locator('#efcOpRaidGrids [data-efc-id="med_kit"]').dragTo(quick);
   assert.match(await quick.textContent(), /Trauma kit/i);
