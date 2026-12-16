@@ -13,6 +13,8 @@ EFC.cfg.mkFov = 1.25;       // rad, half-angle of his field of view around where
 EFC.cfg.mkAim = 2.0;        // s of glint before his first shot of an engagement (never less than the bark lead; 1.4 until 7 Dec 2026)
 EFC.cfg.mkBolt = 2.4;       // s between shots (1.7 until 7 Dec 2026)
 EFC.cfg.mkLose = 2.5;       // s out of sight before he gives up an aim
+EFC.cfg.mkReAim = 1.0;      // s of glint before the first shot when he reacquires someone he remembers (S10, 16 Dec 2026)
+EFC.cfg.mkReNotice = 0.35;  // share of the notice time for someone he remembers
 EFC.cfg.mkShots = 2;        // shots before he relocates
 EFC.cfg.mkHit = [0, 0.45, 0.65]; // (7 Dec 2026, was 0.35, 0.7, 0.85: the first shot is always a warning) chance that his 1st, 2nd, 3rd+ shot of an engagement is on target (a miss passes close: near-miss cue)
 EFC.cfg.mkSkin = 'marksman'; // hooded storm cloak + red-lens quad GPNVG-18 (82c-efc-marksman-look.js)
@@ -145,14 +147,14 @@ efcProvide('mk:spawn', (b) => {
 
 /* ---------- Host brain (updateBot seam; true: the engine's tactics are skipped) ---------- */
 function efcMkThreat(b, M) {
-  const eye = entEye(b, new V3()), at = new V3(), C = EFC.cfg, look = b.lookYaw;
+  const eye = entEye(b, new V3()), at = new V3(), C = EFC.cfg, look = b.lookYaw, mem = efcMkMem(b, M, MATCH.time), known = (e) => e === M.target || (mem && e === mem.e);
   let best = null, bd = Infinity;
   for (const e of entities) {
     if (!efcIsHuman(e) || !e.alive || e.off || e.out || e.efcDowned || efcCall('dev:ignorePlayer', e)) continue;
     if (typeof efcWardenGrace === 'function' && efcWardenGrace(e)) continue;
-    const d = e.pos.distanceTo(b.pos); if (d > C.mkRange * (e !== M.target && efcAiHumanQuiet(e) ? C.mkQuietRange : 1)) continue; // quiet phase (40-efc-wardens.js)
+    const d = e.pos.distanceTo(b.pos); if (d > C.mkRange * (!known(e) && efcAiHumanQuiet(e) ? C.mkQuietRange : 1)) continue; // quiet phase (40-efc-wardens.js)
     const dir = Math.atan2(-(e.pos.x - b.pos.x), -(e.pos.z - b.pos.z));
-    if (e !== M.target && Math.abs(angDiff(look, dir)) > C.mkFov) continue;
+    if (!known(e) && Math.abs(angDiff(look, dir)) > C.mkFov) continue;
     if (!lineClear(eye, entChest(e, at))) continue;
     if (d < bd) { bd = d; best = e; }
   }
@@ -160,19 +162,36 @@ function efcMkThreat(b, M) {
 }
 /* Seconds of continuous sight before he settles on someone: quicker up close and on a runner */
 function efcMkNotice(b, e) { const d = e.pos.distanceTo(b.pos); return (0.35 + d / 90 - (e.sprinting ? 0.25 : 0)) * (efcAiHumanQuiet(e) ? EFC.cfg.mkQuietNotice : 1); }
+/* S10 (16 Dec 2026): he remembers whom he engaged (or who shot him) and where, for the bot row's chase time (efcAiDiff through botDiff):
+   after a relocation, a duck or a lost line he watches that spot, notices that person again quickly and anywhere in sight, and glints
+   for mkReAim instead of the full aim. Before this he went back to a blind sweep of his perch's view and had to notice you from scratch. */
+function efcMkRemember(M, e, pos, now) { if (e && pos) M.mem = { e, pos: pos.clone(), at: now }; }
+function efcMkMem(b, M, now) {
+  const m = M.mem;
+  if (!m || !m.e.alive || m.e.out || m.e.off || m.e.efcDowned || now - m.at > botDiff(b).chase) return null;
+  return m;
+}
+/* Who shot him: the human he is most aware of (botHurt marks the attacker in b.aw), at the spot botHurt guessed (b.lastKnown) */
+function efcMkShooter(b) {
+  let best = null, bw = 0.5;
+  if (b.aw) for (const [e, w] of b.aw) if (efcIsHuman(e) && e.alive && w > bw) { bw = w; best = e; }
+  return best;
+}
 function efcMkLog(k, b, extra) { if (EFC_MK.log) EFC_MK.log.push(Object.assign({ k, t: MATCH.time, glint: b.efcMkGlint }, extra || {})); }
 
 /* The telegraph: a 'marksman' bark (priority 4: never dropped, on the radio bus), then at least its lead before any shot */
 function efcMkWarn(b, M, now) {
   const bark = efcBark(b, 'marksman', { actionWarning: true });
   M.bark = bark ? bark.at : now;
-  M.readyAt = Math.max(now + EFC.cfg.mkAim, M.bark + EFC_BARKS.marksman.lead);
+  const re = M.target && M.mem && M.mem.e === M.target && now - M.mem.at <= botDiff(b).chase;
+  M.readyAt = Math.max(now + (re ? EFC.cfg.mkReAim : EFC.cfg.mkAim), M.bark + EFC_BARKS.marksman.lead);
   b.efcMkGlint = 1; M.state = 'aim'; M.shots0 = 0;
-  efcMkLog('warn', b, { barked: !!bark, readyAt: M.readyAt });
+  efcMkLog('warn', b, { barked: !!bark, readyAt: M.readyAt, re });
 }
 
 function efcMkRelocate(b, M, now) {
   const roof = M.roof, cur = M.perch, others = roof ? roof.perches.filter((p) => p !== cur) : [];
+  if (M.target && (!M.mem || M.mem.e !== M.target)) efcMkRemember(M, M.target, M.target.pos, now);
   b.efcMkGlint = 0; M.target = null; M.shots = 0; M.seenFor = 0;
   if (!others.length) { M.state = 'hide'; M.hideT = now + 3.5; efcMkLog('hide', b); return; } // a single perch: duck behind the edge, come back up
   const dist = (p) => Math.hypot(p.x - cur.x, p.z - cur.z), near = others.filter((p) => dist(p) >= 5 && dist(p) <= 22); // a short dash, not a stroll
@@ -189,7 +208,12 @@ efcProvide('mk:update', (b, dt, now) => {
   if (!efcIsHost()) return true;
   const M = b.efcMk, I = b.input, C = EFC.cfg;
   if (M.target && (!M.target.alive || M.target.out || M.target.efcDowned)) { M.target = null; b.efcMkGlint = 0; if (M.state === 'aim') M.state = 'scan'; }
-  if (b.lastHitT > (M.hurtAt ?? -99) && now - b.lastHitT < 0.5 && M.state !== 'move') { M.hurtAt = b.lastHitT; efcMkRelocate(b, M, now); } // hit: he leaves the spot
+  if (b.lastHitT > (M.hurtAt ?? -99) && now - b.lastHitT < 0.5 && M.state !== 'move') { // hit: he leaves the spot, and remembers the shooter
+    M.hurtAt = b.lastHitT;
+    const s = M.target || efcMkShooter(b);
+    if (s) efcMkRemember(M, s, s === M.target ? s.pos : b.lastKnown, now);
+    efcMkRelocate(b, M, now);
+  }
   // sight, four times a second
   if (now >= M.next) {
     M.next = now + 0.25;
@@ -197,10 +221,11 @@ efcProvide('mk:update', (b, dt, now) => {
     if (M.state === 'scan' && t) {
       if (t === M.cand) M.seenFor += now - (M.candAt ?? now); else { M.cand = t; M.seenFor = 0; }
       M.candAt = now;
-      if (M.seenFor >= efcMkNotice(b, t)) { M.target = t; M.seenAt = now; efcMkWarn(b, M, now); }
+      const mem = efcMkMem(b, M, now), need = efcMkNotice(b, t) * (mem && mem.e === t ? C.mkReNotice : 1);
+      if (M.seenFor >= need) { M.target = t; M.seenAt = now; efcMkWarn(b, M, now); efcMkRemember(M, t, t.pos, now); }
     } else if (M.state === 'scan') { M.cand = null; M.seenFor = 0; }
     if (M.state === 'aim') {
-      if (t === M.target) M.seenAt = now;
+      if (t === M.target) { M.seenAt = now; efcMkRemember(M, t, t.pos, now); }
       else if (now - M.seenAt > C.mkLose) { M.target = null; b.efcMkGlint = 0; M.state = 'scan'; efcMkLog('lost', b); }
     }
   }
@@ -217,7 +242,11 @@ efcProvide('mk:update', (b, dt, now) => {
     if (dir) { b.yaw = Math.atan2(-dir[0], -dir[1]); b.pitch = 0; }
     else { M.state = 'scan'; b.path = null; M.yaw0 = M.perch.yaw; }
   } else {
-    b.yaw = (M.yaw0 ?? b.yaw) + Math.sin(now * 0.7 + b.id) * 0.8; b.pitch = -0.12;
+    const mem = efcMkMem(b, M, now);
+    if (mem) { // watch where he last saw them, a narrow sweep either side
+      const dx = mem.pos.x - b.pos.x, dz = mem.pos.z - b.pos.z;
+      b.yaw = Math.atan2(-dx, -dz) + Math.sin(now * 0.9 + b.id) * 0.3; b.pitch = Math.atan2(mem.pos.y + 1.2 - (b.pos.y + 1.6), hyp(dx, dz));
+    } else { b.yaw = (M.yaw0 ?? b.yaw) + Math.sin(now * 0.7 + b.id) * 0.8; b.pitch = -0.12; }
   }
   b.lookYaw = b.yaw;
   const moving = M.state === 'move' && !!b.path;
