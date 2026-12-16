@@ -98,7 +98,6 @@ function efcRoomsLevel() {
   EFC_ROOMS.buttons.length = 0;
   efcRoomsShell();
   efcRoomsArena();
-  efcFallenBeam(); // names of the fallen on a beam between the doors (66b-efc-loya-fallen.js)
 }
 
 /* ---------- Wall prompts (Yantis, decoding), height labels ---------- */
@@ -112,7 +111,6 @@ function efcRoomsTexts() {
   out.push(efcWallText({ lines: ['MOVE LIKE A REBEL', 'VAULT THE LOW WALLS: 0.5 TO 1.2 M.', 'MOUNT THE LEDGES: 1.0 TO 1.8 M.', 'CLIMB THROUGH THE WINDOW.', 'TAKE THE PLATFORM, SHOOT THE PLATES.'],
     s: 9, style: 'projected', color: 'rgb(255,238,206)', w: 8, pos: [A.x1 - 0.03, 2.9, -11.5], rotY: -Math.PI / 2 }));
   for (const L of EFC_ROOMS_LABELS) out.push(efcWallText({ lines: [L.text], s: 12, style: 'painted', color: 'rgb(30,30,30)', w: L.w, pos: L.pos, rotY: L.rotY }));
-  out.push(...efcFallenTexts());
   return out;
 }
 
