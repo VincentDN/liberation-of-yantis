@@ -254,7 +254,7 @@ function efcAiHear(b, e) { return efcAiQuiet(b, e) ? EFC.cfg.aiQuietHear : 1; }
 /* botSense seam: extra reaction time (s) of a Warden that had not noticed anything when it first sees an enemy far away */
 function efcWardenReact(b, foe, now) {
   if (b.efcPost === undefined || b.efcPost < 0 || now - b.lastSeenT < 6 || now < b.warnT) return 0;
-  return clamp((hyp(foe.pos.x - b.pos.x, foe.pos.z - b.pos.z) - 25) / 50, 0, 0.7);
+  return clamp((hyp(foe.pos.x - b.pos.x, foe.pos.z - b.pos.z) - 25) / 50, 0, 0.7) + efcWardenSpotStart(b, foe, now); // S40 (40f-efc-warden-spot.js)
 }
 
 /* ---------- Insertion grace: Wardens cannot see or hear a human for EFC.cfg.graceTime s after insertion, until it fires or has moved
