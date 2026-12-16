@@ -14,6 +14,8 @@ try {
   const r = await page.evaluate(() => {
     const me = PL.ent, radio = [], step = (s) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; matchTick(1 / 30, false); } };
     efcOn('radio:intercept', (d) => radio.push(d.text));
+    const ann = [], huds = [], ann0 = window.sfxAnnounce, hud0 = window.hudMsg; // spies: the engine's arena announcer and HUD banner
+    window.sfxAnnounce = (l, ...a) => { ann.push(l); return ann0(l, ...a); }; window.hudMsg = (m, ...a) => { huds.push(String(m)); return hud0(m, ...a); };
     EFC_DEV.aggro = true; EFC_ESC.log = [];
     Settings.efcAiPreset = '1'; efcAiPresetPick(); // Casual
     const D = efcEscD(), pool0 = efcEscPool().length;
@@ -38,7 +40,7 @@ try {
     const elite = EFC_ESC.log.filter((l) => l.k === 'say').map((l) => l.kind);
     for (let i = 0; i < 30 * (D.lead + 8); i++) { me.health = 1e6; w.lastSeenT = MATCH.time; matchTick(1 / 30, false); }
     const arrivals = EFC_ESC.log.filter((l) => l.k === 'arrive');
-    const out = { pool0, D, t1, arrive, reinfN: reinf.length, minDist, mortar, shells, elite, arrivals, drone: EFC_ESC.log.filter((l) => l.k === 'drone'), level: efcCall('esc:level') };
+    const out = { pool0, D, t1, arrive, reinfN: reinf.length, minDist, mortar, shells, elite, arrivals, drone: EFC_ESC.log.filter((l) => l.k === 'drone'), level: efcCall('esc:level'), ann, huds, drones: DRONES.length };
     // squad size by preset
     out.sizes = [0, 3].map((i) => { Settings.efcAiPreset = String(i); efcAiPresetPick(); return efcEscD().squad; });
     Settings.efcAiPreset = '1'; efcAiPresetPick();
@@ -57,6 +59,7 @@ try {
   assert.ok(r.elite.includes('elite'), 'tier 3 announces elites ' + JSON.stringify(r.elite));
   assert.ok(r.arrivals.some((a) => a.elite), 'an elite squad arrives ' + JSON.stringify(r.arrivals));
   assert.ok(r.drone.length >= 1, 'tier 4 launches a drone');
+  assert.ok(!r.ann.some((l) => /fpv/.test(l)) && !r.huds.some((m) => /drone/i.test(m)), 'no English arena announcer or HUD banner for the drone ' + JSON.stringify([r.ann, r.huds]));
   assert.ok(r.sizes[0] < r.sizes[1], 'Easy sends smaller squads than Skynet');
   assert.deepEqual(errors, []);
   console.log('test-loya-escalation ok');

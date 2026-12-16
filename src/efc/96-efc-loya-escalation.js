@@ -157,7 +157,7 @@ function efcEscShell(job) {
 /* ---------- Tier 4: drones ---------- */
 function efcEscDroneCall() {
   const E = EFC_ESC, D = efcEscD(), now = MATCH.time, seen = efcEscSighting();
-  if (typeof fpvLaunch !== 'function' || !seen || now - seen.t > D.seen * 2 || now - E.droneAt < D.droneGap) return false;
+  if (typeof fpvSpawn !== 'function' || !seen || now - seen.t > D.seen * 2 || now - E.droneAt < D.droneGap) return false;
   const me = seen.who, ws = entities.filter((b) => !b.isPlayer && !b.isRemote && b.squad === 'w' && b.alive && !b.efcExec && hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z) > EFC.cfg.escDroneMin)
     .sort((a, b) => hyp(a.pos.x - me.pos.x, a.pos.z - me.pos.z) - hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z));
   if (!ws.length || (typeof fpvOf === 'function' && fpvOf(ws[0]))) return false;
@@ -165,6 +165,15 @@ function efcEscDroneCall() {
   efcEscSay('drone', null);
   E.jobs.push({ k: 'drone', at: now + 5, who: ws[0] });
   return true;
+}
+
+/* The bot branch of the engine's fpvLaunch (08e-fpv.js), without its arena announcer: that one plays the English killstreak voice
+   ("enemy kamikaze drone") and an English HUD banner. In a raid the Imperial radio call above is the only warning, plus the drone's buzz. */
+function efcEscDroneLaunch(b) {
+  if (typeof fpvSpawn !== 'function' || (typeof fpvOf === 'function' && fpvOf(b))) return;
+  const p = b.pos.clone(); p.y += 2.1; // above his head, as the engine does
+  const d = fpvSpawn(b, p, b.yaw, 0.3, true); d.ai = true; d.vel.set(0, 4, 0);
+  efcEscLog({ k: 'drone', who: b.name });
 }
 
 /* ---------- Tick ---------- */
@@ -176,7 +185,7 @@ function efcEscTick() {
     E.jobs.splice(E.jobs.indexOf(job), 1);
     if (job.k === 'squad') efcEscSquadArrive(job, now);
     else if (job.k === 'shell') { efcEscShell(job); if (job.whistled && job.at > now) E.jobs.push(job); }
-    else if (job.k === 'drone' && job.who.alive) { fpvLaunch(job.who); efcEscLog({ k: 'drone', who: job.who.name }); }
+    else if (job.k === 'drone' && job.who.alive) efcEscDroneLaunch(job.who);
   }
   if (now < E.next) return;
   E.next = now + 0.5;
