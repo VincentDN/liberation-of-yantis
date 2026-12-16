@@ -268,8 +268,19 @@ function efcNavRuntimeClear(x, y, z) {
   return true;
 }
 
+/* Any runtime box cell within NAV_R of the box spanned by two points? (the cells every efcNavRuntimeClear sample along that edge looks at) */
+function efcNavRuntimeNear(x0, z0, x1, z1) {
+  const r = NAV_R;
+  for (let cx = Math.floor((Math.min(x0, x1) - r) / HCELL); cx <= Math.floor((Math.max(x0, x1) + r) / HCELL); cx++)
+    for (let cz = Math.floor((Math.min(z0, z1) - r) / HCELL); cz <= Math.floor((Math.max(z0, z1) + r) / HCELL); cz++) {
+      const bucket = EFC_RUNTIME_CELLS.get(cx * 1000 + cz);
+      if (bucket && bucket.size) return true;
+    }
+  return false;
+}
 function efcNavRuntimeEdge(from, to) {
   const nx = NAV.nx, ny = NAV.ny, nz = NAV.nz;
+  if (!efcNavRuntimeNear(nx[from], nz[from], nx[to], nz[to])) return true; // LoYa S50 #3: no runtime box near the edge (most of them), no sampling
   if (!efcNavRuntimeClear(nx[to], ny[to], nz[to])) return false;
   const steps = Math.ceil(hyp(nx[from] - nx[to], nz[from] - nz[to]) / 0.45);
   for (let i = 1; i < steps; i++) {
@@ -291,6 +302,39 @@ function efcNavEdgeStates() {
   } else if (c.revision !== efcRuntimeBoxRevision) c.states.fill(0);
   c.revision = efcRuntimeBoxRevision;
   return c.states;
+}
+
+/* LoYa S50 #6: a goal walled in by runtime boxes (containers, sandbags placed for the raid) is unreachable, but A* only learns it after
+   visiting the whole map (30000 steps, 8 to 15 ms in one bot's frame, every replan). Before searching, the nodes that can still reach
+   the goal are flooded backwards from it, up to EFC_NAV_POCKET.max; a flood that closes below that is a pocket, kept per runtime box
+   revision, and a start outside it fails at once. Reverse edges are built once per graph (one-way drops and jumps count right). */
+const EFC_NAV_POCKET = { max: 1500, graph: null, rs: null, ra: null, rev: -1, memo: new Map(), q: null, seen: null, gen: 0 };
+function efcNavPocket(e, edgeStates) {
+  const P = EFC_NAV_POCKET, n = NAV.adjStart.length - 1;
+  if (P.graph !== NAV.adj) { // reverse adjacency (CSR): for each node, the forward edge indices that end at it
+    const rs = new Int32Array(n + 1), ra = new Int32Array(NAV.adj.length);
+    for (let j = 0; j < NAV.adj.length; j++) rs[NAV.adj[j] + 1]++;
+    for (let i = 0; i < n; i++) rs[i + 1] += rs[i];
+    const fill = rs.slice(0, n);
+    for (let m = 0; m < n; m++) for (let j = NAV.adjStart[m]; j < NAV.adjStart[m + 1]; j++) ra[fill[NAV.adj[j]]++] = j;
+    const src = new Int32Array(NAV.adj.length); for (let m = 0; m < n; m++) for (let j = NAV.adjStart[m]; j < NAV.adjStart[m + 1]; j++) src[j] = m;
+    Object.assign(P, { graph: NAV.adj, rs, ra, src, rev: -1, q: new Int32Array(P.max + 1), seen: new Uint32Array(n), gen: 0 });
+  }
+  if (P.rev !== efcRuntimeBoxRevision) { P.rev = efcRuntimeBoxRevision; P.memo.clear(); }
+  if (P.memo.has(e)) return P.memo.get(e);
+  const gen = ++P.gen, q = P.q; let h = 0, t = 0, open = false; q[t++] = e; P.seen[e] = gen;
+  while (h < t) {
+    const v = q[h++];
+    for (let k = P.rs[v]; k < P.rs[v + 1]; k++) {
+      const j = P.ra[k], m = P.src[j]; if (P.seen[m] === gen) continue;
+      if ((edgeStates[j] || (edgeStates[j] = efcNavRuntimeEdge(m, v) ? 1 : 2)) === 2) continue;
+      if (t >= P.max) { open = true; break; }
+      P.seen[m] = gen; q[t++] = m;
+    }
+    if (open) break;
+  }
+  const pocket = open ? null : new Set(q.subarray(0, t));
+  P.memo.set(e, pocket); return pocket;
 }
 
 function navNode(x, y, z) {
@@ -334,6 +378,7 @@ function findPath(from, to, sid = -1) {
   if (s < 0 || e < 0) return null;
   const gen = ++NAV.gen, g = NAV.g, f = NAV.f, fr = NAV.from, st = NAV.stamp, cl = NAV.closed, kd = NAV.kind;
   const ex = NAV.nx[e], ey = NAV.ny[e], ez = NAV.nz[e], edgeStates = efcNavEdgeStates();
+  if (edgeStates && s !== e) { const pk = efcNavPocket(e, edgeStates); if (pk && !pk.has(s)) return null; } // goal walled in: no full-map search
   HEAP.n = 0; st[s] = gen; g[s] = 0; f[s] = hyp(NAV.nx[s] - ex, NAV.nz[s] - ez); fr[s] = -1; heapPush(s);
   let iter = 0, found = false;
   while (HEAP.n > 0 && iter++ < 30000) {

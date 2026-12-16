@@ -4,14 +4,16 @@
    cluster of thin dissonant tones, the C21 heartbeat take (d4) speeding up and the world dulled; his final line adds a noise riser.
    The shot cuts all of it: a white flash that settles on a fully white screen (S55), a very loud bang, then the C21 ear-ringing take (d3) at half level (S55) with a high tone
    while the world stays muffled (the one exception to the owner's rule that only explosions ring the ears; Audio, Ear ringing off
-   silences it), and the line "OPFOR got you. Better luck next time, rebel" (Vincent 16 Dec). The raid summary waits EFC_EXH.hold seconds for it.
+   silences it), and the line "OPFOR got you. Better luck next time, rebel" (Vincent 16 Dec); a breath later "Yantis remembers." is
+   brushed in under it, with the rebel's name in the campaign (YANTIS.md hook 12). The raid summary waits EFC_EXH.hold seconds for it.
    One flash, never repeated. Reduced motion: the turn is instant and the flash fades faster. Synth parts are ours (Web Audio). */
 const EFC_EXH = {
-  on: false, ex: null, exId: null, t0: 0, final: false, shot: false, nodes: null, hb: null, ring: null, el: null, flash: null,
+  on: false, ex: null, exId: null, t0: 0, final: false, shot: false, nodes: null, hb: null, ring: null, el: null, flash: null, mem: null,
   hold: 6.5, // seconds from the fatal shot to the raid summary (2.5 for other deaths)
   turn: 3.2, // view turn rate towards the executioner (1/s, eased)
   msg: 'OPFOR got you. Better luck next time, rebel',
   ringGain: 0.5, // S55 (Vincent 12 Dec): the ear-ringing after an execution at half its first level, too loud at 1
+  remember: 3.2, // s after the shot before "Yantis remembers." is brushed in under the line (YANTIS.md hook 12)
   log: null,
 };
 const EFC_EXH_RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -127,11 +129,37 @@ function efcExhEls() {
     #efcExhMsg b { color: #c8201a; font-weight: 700; }
     #efcExhMsg.show { opacity: 1; }
     #efcExhMsg.white { color: #1b1c19; text-shadow: none; }
-    @media (prefers-reduced-motion: reduce) { #efcExhMsg { transition: none; } }`;
+    #efcExhMem { position: fixed; left: 50%; top: 60%; transform: translate(-50%, 0); z-index: 61; pointer-events: none; width: min(60vw, 760px); height: auto;
+      opacity: 0; transition: opacity 1.8s ease-in; }
+    #efcExhMem.show { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { #efcExhMsg, #efcExhMem { transition: none; } }`;
   document.head.append(style);
   EFC_EXH.flash = document.createElement('div'); EFC_EXH.flash.id = 'efcExhFlash'; EFC_EXH.flash.setAttribute('aria-hidden', 'true');
   EFC_EXH.el = document.createElement('div'); EFC_EXH.el.id = 'efcExhMsg'; EFC_EXH.el.setAttribute('role', 'status');
-  document.body.append(EFC_EXH.flash, EFC_EXH.el);
+  EFC_EXH.mem = document.createElement('canvas'); EFC_EXH.mem.id = 'efcExhMem'; EFC_EXH.mem.setAttribute('role', 'img');
+  document.body.append(EFC_EXH.flash, EFC_EXH.el, EFC_EXH.mem);
+}
+/* Hook 12 (docs/loya/YANTIS.md): after the white, the rebel's name (campaign fighters only) and "Yantis remembers." in brush strokes,
+   drawn with the range wall's own brush hand (efcGlyphDraw, 66-efc-range-script.js) in ink on the white screen */
+function efcExhRememberLines() {
+  const r = typeof EFC_LOYA_OP !== 'undefined' && EFC_LOYA_OP.rebel, n = r && typeof r.name === 'string' ? r.name.trim() : '';
+  const named = n && !/^(lead )?rebel$/i.test(n) && !/volunteer/i.test(n) && /^[A-Za-z' -]{2,24}$/.test(n);
+  return named ? [n.toUpperCase() + '.', 'YANTIS REMEMBERS.'] : ['YANTIS REMEMBERS.'];
+}
+function efcExhRemember() {
+  efcExhEls();
+  const cv = EFC_EXH.mem, lines = efcExhRememberLines(), s = 10, pad = 24, cols = Math.max(...lines.map((l) => l.length));
+  cv.width = Math.ceil(cols * 6 * s + pad * 2); cv.height = Math.ceil(lines.length * 10.5 * s + pad * 2);
+  cv.setAttribute('aria-label', lines.join(' '));
+  const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = s * 0.95; g.strokeStyle = g.fillStyle = 'rgb(27,28,25)'; g.globalAlpha = 0.92;
+  lines.forEach((line, li) => {
+    const x0 = pad + (cols - line.length) * 3 * s; // centred
+    [...line].forEach((ch, ci) => { const rows = efcGlyphOf(ch, 'l'); if (rows) efcGlyphDraw(g, rows, x0 + ci * 6 * s, pad + li * 10.5 * s, s, 4111 + li * 97 + ci * 131); });
+  });
+  g.globalAlpha = 1;
+  cv.classList.add('show');
+  if (EFC_EXH.log) EFC_EXH.log.push({ k: 'remember', t: MATCH.time, lines });
 }
 function efcExhFlash() {
   efcExhEls();
@@ -146,9 +174,11 @@ function efcExhMessage() {
   const el = EFC_EXH.el;
   el.innerHTML = '<b>OPFOR</b>' + esc(EFC_EXH.msg.slice(5));
   setTimeout(() => { if (EFC_EXH.shot) el.classList.add('show'); }, 900);
+  setTimeout(() => { if (EFC_EXH.shot) efcExhRemember(); }, EFC_EXH.remember * 1000);
 }
 function efcExhHide() {
   if (EFC_EXH.el) EFC_EXH.el.classList.remove('show', 'white');
+  if (EFC_EXH.mem) EFC_EXH.mem.classList.remove('show');
   if (EFC_EXH.flash) { EFC_EXH.flash.getAnimations().forEach((a) => a.cancel()); EFC_EXH.flash.style.opacity = '0'; }
 }
 

@@ -1,6 +1,6 @@
 # Yantis: make them believe
 
-13 December 2026 · for Vincent · a design proposal, not built. Everything below that changes the game waits for your yes.
+13 December 2026 · for Vincent · **approved by Vincent on 16 December 2026** ("Yantis beliefs approved, Yantov is the capitol"). New names and words still go to Vincent before they ship.
 
 > Yantis is not a map you raid. It is a home you are taking back, one gun at a time.
 
@@ -134,7 +134,7 @@ means a new piece of an existing system or a new system: it needs your yes befor
 | 10 | **The invader's fear says the island's name.** Stage 3 and 4 chatter gets lines like *"It's not a squad. It's the island."* | S52 ladder | Tweak (captions; audio later) | S |
 | 11 | **Taken back, not looted.** The extract summary counts what the Resistance took back (*"3 rifles taken back for the band"*) instead of only loot value | Raid summary, S30 | Tweak (text) | S |
 | 12 | **After the white.** When S55's execution white screen lands, one line in brush script holds for a breath: the rebel's name and *Yantis remembers.* | Execution death screen (S55, `45c`, `45e`) | Small proposal on S55 | S |
-| 13 | **Names on the beam.** The hideout (Tutorial & Firing Range) carries the names of the save's fallen, carved on a wooden beam; the valve radio there already plays the lament | Range rooms (`66-efc-range-rooms.js`), range radio, `loya-campaign-v1` | Proposal | M |
+| 13 | **Names on the beam.** The hideout (Tutorial & Firing Range) carries the names of the save's fallen, carved on a wooden beam; the valve radio there already plays the lament | Range rooms (`66-efc-range-rooms.js`), range radio, `loya-campaign-v1` | Proposal. **Vincent 16 Dec: waits for permadeath** (campaign fighters come home wounded, so nobody has fallen yet) | M |
 | 14 | **The song with a voice missing.** After a fighter falls, the camp and the range radio play the song without one voice for the next few raids | Range radio, island ambience | Proposal (needs stems or extra takes) | M |
 | 15 | **Liberation gives something back you can see**: green cloth on doors, a bell, one volunteer standing in a doorway on the island map | Liberation banner, island map props | Proposal | M |
 | 16 | **"This Is Yantis" opener** (S32 and the RPG ambush in the Partisan handbook): the single strongest belief moment, already on the roadmap | Bodycam combat, range or a raid map | Proposal (already S32) | L |
@@ -189,10 +189,10 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 ## 8. Questions for you
 
 1. **Which tongue does the occupier speak?** Answered 13 Dec: Imperial, low priority (roadmap S57).
-2. **Kastro and Yantov:** one city with two names (recommended), or two places?
+2. **Kastro and Yantov:** answered 16 Dec: **Yantov is the capital.** Kastro stays only as the occupier's name for it, as recommended ("Kastro is Yantov again" on liberation).
 3. **What does *khrapa* mean?** If it means *free*, then *Khrapa Yantis* is "Free Yantis", and it should be the one Yantesian phrase
    every player learns: shouted by the band on every liberation, written on walls in the Yantis script.
-4. **New names** for Agia Marina, Pelekas and Korfos: shall I propose a short list in Yantesian for you to pick from?
+4. **New names** for Agia Marina, Pelekas and Korfos: the approval covers replacing them; propose a short Yantesian list and Vincent picks before they ship.
 
 Sources read: `docs/loya/` (ROADMAP, LANES, BRIDGE, STATUS), `docs/barks.md` (C36 Imperial), the Partisan handbook
 (`partisan-project/docs/game-design-master-doc.html`, culture and intro sections), `island/` (map, campaign, banter, end screen),

@@ -86,7 +86,8 @@ function efcOperatorDraw(view) {
     if (!canvas.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
     // F20: every operator preview (hideout and the raid inventory) renders at the box's pixel size with the operator screen's idle
     const waist = typeof efcLoyaOpDrawWaist === 'function';
-    const animated = (view.hideout || waist) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the idle holds while an item is being dragged: the ghost and drop targets get the frames (and a slow GPU keeps up with the pointer)
+    const animated = (view.hideout || waist) && !view.pick?.started && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scale = Math.min(devicePixelRatio || 1, 1.5), box = canvas.getBoundingClientRect();
     const width = Math.min(900, Math.round(box.width * scale)), height = Math.min(1100, Math.round(box.height * scale));
     if (width > 1 && height > 1 && (width !== canvas.width || height !== canvas.height)) {
@@ -517,6 +518,7 @@ function efcOperatorRotate(event, view) {
 function efcOperatorDragEnd(view, commit) {
   const pick = view.pick;
   view.pick = null;
+  if (pick.started) efcOperatorDraw(view); // the idle picks up again
   pick.target?.removeAttribute('data-op-drop');
   pick.preview?.remove();
   pick.ghost?.remove();

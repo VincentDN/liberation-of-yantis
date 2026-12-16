@@ -599,6 +599,8 @@ function embrunsBackdrop() {
   digue([[-30, 240], [-120, 205], [-128, 120], [-118, 30]], 6);
   lighthouse(-118, -26, 15, [0.78, 0.12, 0.1], 2.4);
   lighthouse(-118, 26, 15, [0.12, 0.52, 0.22], 2.4);
+  // Yantov (src/efc/84b-efc-yantov-harbour.js) : la ville, ses repères et ses collines remplacent la côte bretonne et le clocher
+  if (typeof efcYvHarbourBackdrop === 'function' && efcYvHarbourBackdrop()) { WORLD.force = null; embrunsMoorings(R); return; }
   // côte lointaine : collines au nord et au sud, maisons blanches à toits d'ardoise sur les pentes
   for (const s of [1, -1]) {
     M.save().color([0.62, 0.66, 0.5]).local(1); M.cls = 1;
@@ -616,7 +618,10 @@ function embrunsBackdrop() {
     M.restore();
   }
   WORLD.force = null;
-  // voiliers et caseyeurs au mouillage dans l'avant-port
+  embrunsMoorings(R);
+}
+/* Voiliers et caseyeurs au mouillage dans l'avant-port */
+function embrunsMoorings(R) {
   for (const [x, z, k] of [[-62, -44, 1], [-78, 18, 2], [-66, 62, 3], [-92, -8, 4], [-84, 92, 5], [-58, 108, 6]]) floatAdd(PF.sailboat(k), x, z, R() * TAU, { L: 9, B: 3, draft: 0.05, roll: 0.05 });
   for (const [x, z] of [[-55, 30], [-70, -90]]) floatAdd(PF.canot(R.pick([[0.85, 0.85, 0.82], [0.2, 0.42, 0.62], [0.7, 0.18, 0.12]]), Math.round(x)), x, z, R() * TAU, { L: 5.6, B: 2.1, roll: 0.05 });
 }
