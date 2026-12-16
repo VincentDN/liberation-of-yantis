@@ -11,7 +11,7 @@ const EFC_FOX_TALK = {
       'LoYa exists because of one simple idea: what if extraction meant something? In Yantis you don\'t fight and kill because you\'re a mercenary. You\'re here to take back your land. Every gun matters, every fighter matters, every bullet matters.',
       'That\'s it, really. It\'s not bigger than that.'] },
     { q: 'What is Yantis based on?', a: [
-      'Yantis is heavily inspired by Greece and Bosnia. Greece was the setting of the Antistasi mod, where this idea began, and I\'ve hiked through both countries a lot.',
+      'Yantis is heavily inspired by Greece and Bosnia. Greece was the setting of the Antistasi mod, where this idea began. I hiked extensively in both Bosnia and Greece, and the people, culture and landscape always spoke to me.',
       'Rather than set LoYa in a real place, I had this idea of a fictional country lost in time: rustic, up against a technological and evil Empire.'] },
     { q: 'What is that music? And the language?', a: [
       'I asked Claude to design a fictional language for me, loosely based on the Mediterranean. So the music is folksy, and that\'s what you\'re hearing: the made-up language makes it sound much more natural.',
