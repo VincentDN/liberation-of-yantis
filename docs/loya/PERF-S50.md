@@ -137,3 +137,72 @@ bots, player, logic. GPU time could not be measured (no GPU timer on SwiftShader
 - **#4 sound memory, partly.** The `barks*` packs (enemy voices and radio, encoded at 24 kHz) decode at 24 kHz mono on desktop too:
   barks 235 MB instead of 431 MB. Lazy decode per voice not done (changes when the first line of each bank can play).
 - **Bench label.** The `ultra` row is now named Minimum, like Settings.
+
+## Part 2 (16 Dec): #3 match start, #4 sound memory, #6 AI spikes
+
+Same machine and method as above (headless SwiftShader, 320 x 180, audio muted). Probe scripts and raw data: project files
+`liberation-of-yantis/perf/s50-part2/` (`start-probe.mjs`, `spike-probe.mjs`, `sfx-cost.mjs`, `bench-sum.py`).
+
+**#3 Match start.** Profiled the first frame after `startMatch` with audio already running (as in the real game: the menus start it;
+without that, the workbench radio graph and `initAudio` also land in the first frame, a harness artefact). The first frame did, for
+the first time: the support hand's frame for the player's gun (`lHandFrame`, samples the gun mesh under the palm, 85 to 110 ms), every
+bot's first path search with a cold runtime-box edge cache (55 ms: each edge sampled every 0.45 m against the boxes), the late
+shader compiles of 89b, texture uploads (23 to 31 ms) and the bodycam HUD's first update (21 ms). Fixes:
+- `src/efc/89c-efc-loya-startwarm.js`: when the deploy screen shows (LoYa's auto-deploy has not clicked yet; the screen waits for the
+  lazy gun pack), the raid kit's guns are built as first-person models and their hand frames computed. The kit is read the way
+  `raid:kit` will hand it over, without taking it out of the stash. 34 to 63 ms there instead of in the first frame.
+- `03-nav.js` `efcNavRuntimeEdge`: an edge with no runtime box cell within reach of it is clear without sampling (most edges).
+  First-frame path searches 55 ms to 3 ms.
+- `89b` late warm-up: on desktop with `KHR_parallel_shader_compile` its programs compile in the driver's background like the loading
+  ones (`gpuCompileScene`). SwiftShader has no such extension, so this does not show here.
+
+| First frame after startMatch, Low, our code (ms) | Total | Player | Bots | Logic | Render |
+|---|---|---|---|---|---|
+| Before (unstable c64b279 + e91e05a) | 329 | 109 | 24 | 64 | 124 |
+| After | 223 | 31 | 25 | 45 | 113 |
+
+Worst frame of frames 1 to 29: 36 to 28 ms. Left: shader link read-back and texture uploads in the render stage (GPU work; much
+shorter on a real GPU), the bodycam HUD's first DOM update, and `startMatch` itself (about 1.1 to 1.4 s here, mostly soldier
+textures painted on canvases: a still screen after the Deploy click, not part of the fade).
+
+**#4 Sound memory.** Every pack now decodes only the first take of each bank when it loads; the other takes keep their MP3 and decode
+the first time they are drawn (`sfxWake`, one at a time outside the frame), a take that is already decoded playing in their place
+that once. So no bank is ever silent once its pack is ready, and packs are ready sooner. Exceptions decoded in full: `ui`, `fin`,
+`realism_space`, `amb_*` (looped ambience), impulse responses (`ir_*`) and gunshots (`g_*`, whose takes alternate from the second
+shot). Radio lines and barks that ask for a given take get a ready one (`efcRadioTake`, `45d` uses the take that played);
+the take audition page (`46-efc-c21-audition.js`) decodes all of them. `sfx-cost.mjs`, every pack loaded (Claudov, Low):
+
+| | Decoded PCM | Decodes | Last pack ready |
+|---|---|---|---|
+| Before | 510 MB (barks 235, pain 56, realism_body 51, realism_fire 49) | 2474 | 267 s after deploy |
+| After | 154 MB (barks 42, amb 19, realism_fire 16, realism_body 16) | 642 | 102 s after deploy |
+
+The figure grows during a raid as more takes are drawn (bounded by the old total). Gunshots were made eager after this measurement
+(a few MB more).
+
+**#6 AI and logic spikes.** `spike-probe.mjs` (real loop, aggro Wardens, 150 to 200 s, every frame whose bots or logic stage passes 7 to
+8 ms, with per-bot time, path searches and a CPU profile of that frame). The real cause: a bot replanning towards a goal walled in by
+the raid's runtime boxes (containers, sandbags). A* only learns it is unreachable after 30000 steps: 8 to 15 ms in one bot's frame,
+again at each replan (3 times in 200 s for one Warden here). Fix in `03-nav.js` (`efcNavPocket`): before searching, the nodes that
+can still reach the goal are flooded backwards (reverse edges, so one-way drops and jumps count), up to 1500 nodes; a flood that
+closes is a pocket, kept per runtime-box revision, and a start outside it fails at once (0.5 ms in the test). The other frames over
+the limit had no time in our code in their profile: a major GC landing in that frame (the 72 ms one: 34 ms GC) or the container
+descheduling the tab. Less decoded audio (#4) means fewer full GCs.
+
+**Bench** (#bench route, 90 s per preset, before and after; the route flies a camera, so it shows neither deploy nor barks):
+
+| Preset | Our code before / after (ms) | Render | Bots | Max heap before / after (MB) |
+|---|---|---|---|---|
+| Auto (Minimum here) | 7.46 / 7.89 | 3.53 / 3.80 | 1.44 / 1.66 | 665 / 457 |
+| High | 11.88 / 10.41 | 6.58 / 5.45 | 2.00 / 1.74 | 559 / 466 |
+| Medium | 11.33 / 10.24 | 6.15 / 5.54 | 1.95 / 1.58 | 553 / 444 |
+| Low | 10.60 / 8.93 | 6.06 / 5.00 | 1.71 / 1.45 | 583 / 478 |
+| Minimum | 12.86 / 6.71 | 6.43 / 3.21 | 2.61 / 1.45 | 627 / 454 |
+
+Per-frame cost is the same within noise (the after run shared the 4 cores with test runs; the before Minimum pass was the noisy one).
+Peak heap is 90 to 210 MB lower on every preset. The bench's own first second (its camera start, not a deploy) stays 110 to 260 ms.
+
+Test: `tools/dev/efc/test-loya-s50-stutter.mjs` (in run-all): path answers identical with and without the pocket test on 120 random
+pairs, a goal boxed in by four runtime walls fails without a full search, first takes ready and the rest decoded on use, deploy
+warm-up builds the gun the raid hands over. `test-sounds.mjs` decodes every take before its level checks (111 passed);
+`test-bark-voice.mjs` fails the same 4 subtests as on base unstable; radio chatter and radio mix tests pass.

@@ -30,6 +30,10 @@ function efcLateWarm(roots) {
   const objs = [...seen.values()];
   if (objs.length) {
     const lit0 = flashLights.map((f) => f.light.visible);
+    // S50 #3: on desktop with KHR_parallel_shader_compile the driver compiles these in the background, as at loading (gpuCompileScene):
+    // no error read-back per program here, so deploy does not wait for each one; the first frame waits only for one still unfinished
+    const par = !COARSE && renderer.extensions.has('KHR_parallel_shader_compile'), chk = renderer.debug.checkShaderErrors;
+    if (par) renderer.debug.checkShaderErrors = false;
     try {
       for (const lit of RQ.q.lights > 0 ? [true, false] : [false]) {
         setFlashLightsVisible(lit);
@@ -37,6 +41,7 @@ function efcLateWarm(roots) {
       }
     } finally {
       delete scene.traverse;
+      if (par) renderer.debug.checkShaderErrors = chk;
       flashLights.forEach((f, i) => { f.light.visible = lit0[i]; });
     }
   }
