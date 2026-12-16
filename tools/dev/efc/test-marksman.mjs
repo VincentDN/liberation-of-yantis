@@ -5,7 +5,9 @@
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
 
-const { browser, page, errors } = await openGame({ settings: { map: 'claudov', minutes: 60 } });
+// Seeded Math.random (the roof, his relocation, hit or miss): the same run on every machine
+const SEEDED = 'Math.random = (() => { let a = 20261216; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();';
+const { browser, page, errors } = await openGame({ settings: { map: 'claudov', minutes: 60 }, init: SEEDED });
 try {
   await startSolo(page);
   const setup = await page.evaluate(() => {
@@ -16,14 +18,20 @@ try {
       roofH: m ? m.pos.y - gy0(m.pos.x, m.pos.z) : 0, inPost: EFC.wd.posts.some((q) => q.members.includes(m)) };
     // a clear ground spot in his field of view, 35 to 55 m out (inside his quiet range: the player has not fired)
     const eye = entEye(m, new V3()), yaw0 = m.efcMk.yaw0;
-    let spot = null;
-    for (let i = 0; i < NAV.count && !spot; i += 2) {
+    // S10: he relocates to another perch of his roof and must be able to reacquire the player from there, so the spot is seen from
+    // as many of the roof's perches as possible (all of them when one exists; CI failed when the new perch had no line to it)
+    const perches = m.efcMk.roof.perches.map((q) => new V3(q.x, q.y + 1.6, q.z));
+    let spot = null, best = -1;
+    for (let i = 0; i < NAV.count && best < perches.length; i += 2) {
       if (NAV.comp[i] !== NAV.mainComp || NAV.ny[i] - gy0(NAV.nx[i], NAV.nz[i]) > 0.5) continue;
       const dx = NAV.nx[i] - m.pos.x, dz = NAV.nz[i] - m.pos.z, d = Math.hypot(dx, dz);
       if (d < 35 || d > 55 || Math.abs(angDiff(yaw0, Math.atan2(-dx, -dz))) > 0.5) continue;
-      if (lineClear(eye, new V3(NAV.nx[i], NAV.ny[i] + 1.3, NAV.nz[i]))) spot = [NAV.nx[i], NAV.ny[i], NAV.nz[i]];
+      const at = new V3(NAV.nx[i], NAV.ny[i] + 1.3, NAV.nz[i]);
+      if (!lineClear(eye, at)) continue;
+      const seen = perches.filter((q) => lineClear(q, at)).length;
+      if (seen > best) { best = seen; spot = [NAV.nx[i], NAV.ny[i], NAV.nz[i]]; }
     }
-    out.spot = spot;
+    out.spot = spot; out.seenFrom = [best, perches.length];
     for (const e of entities) if (e !== m && !e.isPlayer) { e.alive = false; e.off = true; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
     EFC.cfg.mkHit = [0, 0, 0]; // every shot a deliberate near miss: the player stays up for the whole scenario
     EFC_MK.log = []; window.mkBarks = []; window.mkTrack = { minRoofH: 99, glintSeen: 0, glintPub: 0 };
@@ -42,6 +50,7 @@ try {
   assert.ok(setup.roofH >= 3.5, 'starts on a roof ' + setup.roofH);
   assert.ok(!setup.inPost, 'not a post member');
   assert.ok(setup.spot, 'found a spot in his view');
+  assert.ok(setup.seenFrom[0] === setup.seenFrom[1], 'the spot is in sight of every perch of his roof ' + JSON.stringify(setup.seenFrom));
 
   for (let k = 0; k < 8 && (await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'shot').length)) < 2; k++) { // up to 40 s: noticing a quiet player takes a sweep
     await simRun(page, 5, `
