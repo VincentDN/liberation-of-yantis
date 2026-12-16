@@ -2,7 +2,7 @@
 
 Rule zero: **port, never reinvent.** Claudov (this repo) is the combat and extraction loop; Partisan (`VincentDN/partisan-project`
 `main`) is the island campaign; the v1 archive (`archive/loya-v1-*`) only fills gaps. Writing a new version of a system that already
-exists needs Vincent's yes. Branch `claude/loya2-<lane>` from `beta`; the core thread merges lanes into `beta`, and promotes tested builds from `beta` to `main` (what Vincent plays) with `git push origin beta:main`; nobody commits to `main` directly. Lanes talk through the core event bus and
+exists needs Vincent's yes. Branch `claude/loya2-<lane>` from `beta`; the core thread merges lanes into `beta`, and promotes tested builds from `beta` to `main` (what Vincent plays) with `git push origin beta:main`; nobody commits to `main` directly. **Burndown (Vincent 16 Dec):** burndown threads branch from `unstable` and push there (served at `/unstable/`); Vincent promotes `unstable` into `beta`. Lanes talk through the core event bus and
 `EFC.loya` (docs/loya/BRIDGE.md), never by editing each other's files. Gemini agents also work here on `neon/<task>` branches and merge into `beta`; before each task read new non-Claude commits in your
 files and build on them. Checks before each commit: `python3 build.py`,
 `python3 tools/dev/check_decl.py`, `node tools/dev/efc/smoke.mjs`, plus your focused `tools/dev/efc/test-*.mjs`. Headless and muted.

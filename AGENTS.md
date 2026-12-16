@@ -21,7 +21,12 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
 - **Push to `beta`, never to `main` (every agent: Claude, Gemini, Codex, anyone; Vincent 11 Dec).** A push to `beta` redeploys
   https://vincentdn.github.io/liberation-of-yantis/beta/ by itself within minutes (`pages-beta.yml` runs `pages.yml` on main).
   Do not push to `main`, commit there, or dispatch Pages to "force" a beta deploy. Only the core thread moves `main`, with
-  `git push origin beta:main` after the checks pass, when Vincent says to promote. Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
+  `git push origin beta:main` after the checks pass, when Vincent says to promote.
+- **Burndown threads push to `unstable` (Vincent 16 Dec).** Burndown work branches from `origin/unstable` and lands there
+  (`git fetch origin unstable && git merge --no-edit FETCH_HEAD`, rebuild and smoke, push; merge, never force-push). A push to
+  `unstable` redeploys https://vincentdn.github.io/liberation-of-yantis/unstable/ by itself. Burndown threads do not push to `beta`;
+  Vincent tries `unstable` and says when it is promoted into `beta`. Same origin as /beta/ and the root, so saves are shared.
+  Commit style `feat|fix|docs|chore|test(LOYA-<lane>): subject`, body says what was verified.
 - **File ownership** per [docs/loya/LANES.md](docs/loya/LANES.md). Do not edit a file another lane owns; ask its owner (through core).
 - **Global scope** (inherited): all `src/**/*.js` is concatenated into one script. New game code goes in `src/efc/NN-efc-<topic>.js`
   (LoYa-only files: `NN-efc-loya-<topic>.js`), every new top-level name prefixed `EFC`/`efc`. The engine stays French; do not
