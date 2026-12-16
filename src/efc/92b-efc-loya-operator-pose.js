@@ -70,7 +70,7 @@ function efcLoyaIdlePose(M, key, t) {
 
 /* Draws outfit skin (camera a little from the rebel's right), holding gun key, in its idle at t seconds. zoom 0: waist-up, camera at
    the chest; 1: the whole rebel, head to boots (Vincent 9 Dec: mouse-wheel zoom). The engine's skinDraw with its own camera framing.
-   kit: carried gear on the chest (efcOperatorGear). */
+   kit: carried gear on the chest (efcOperatorGear). fit: width/height of the area the rebel must fit (the canvas may be wider). */
 const EFC_LOYA_OP_CAM = [{ y: 1.3, height: 1.12, pitch: 0.03 }, { y: 0.97, height: 2.12, pitch: 0.07 }];
 const _efcLoyaCamAim = new V3();
 const EFC_LOYA_BAND_COLOR = 0x245b51; // dyed-cloth armband/headband green in the #1a6b5e flag-green family
@@ -83,7 +83,7 @@ function efcLoyaOpLights() {
   const hemi = new THREE.HemisphereLight(0xedf2fa, 0x3b3326, 0.9);
   return (_efcLoyaLights = [key, fill, rim, hemi]);
 }
-function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
+function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0, fit = dw / dh) {
   const S = vwScene(), M = skinPvModel(skin), m = skinPvMat(skin), live = VW.model && VW.model.visible ? VW.model : null;
   skinPvPlace(M, key);
   const gunVisible = M.gun.visible;
@@ -101,7 +101,7 @@ function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0) {
   S.scene.add(M.root);
   S.cam.aspect = dw / dh; S.cam.updateProjectionMatrix();
   const [A, B] = EFC_LOYA_OP_CAM, z = clamp(zoom, 0, 1), height = lerp(A.height, B.height, z);
-  const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / (dw / dh));
+  const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / fit);
   vwCamPlace(S.cam, a + Math.PI / 2, lerp(A.pitch, B.pitch, z), d, _efcLoyaCamAim.set(0, lerp(A.y, B.y, z), 0));
   try { vwDraw(ctx, dw, dh, dw, dh); } finally {
     for (const l of opLights) S.scene.remove(l);

@@ -96,8 +96,11 @@ function efcLoyaOpDraw() {
     const cv = S.canvas;
     if (UI.screen !== 'loyaop' || !cv || !cv.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const k = Math.min(devicePixelRatio || 1, 1.5), box = cv.getBoundingClientRect();
-    const w = Math.min(1100, Math.round(box.width * k)), h = Math.min(1300, Math.round(box.height * k));
+    // the canvas runs under the side columns (B1: the rifle is never cut at a hard edge); one scale for both axes, at most ~2.4 Mpx
+    const box = cv.getBoundingClientRect(), col = cv.parentElement.getBoundingClientRect();
+    const k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / Math.max(1, box.width * box.height)));
+    const w = Math.min(2048, Math.round(box.width * k)), h = Math.min(2048, Math.round(box.height * k));
+    const fit = Math.min(0.75, col.width / Math.max(1, col.height)); // framing as before: the rebel fits the middle column
     if (w > 1 && h > 1 && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; S.drawn = ''; }
     const G = S.gearView || (S.gearView = {}); G.inv = efcLoyaOpInv(); G.skin = S.skin; const kit = efcOperatorGear(G);
     // turning and zoom ease towards their targets (a short cinematic lag; instant under reduced motion)
@@ -107,10 +110,10 @@ function efcLoyaOpDraw() {
     if (Math.abs(S.angleT - S.angle) < 1e-3) S.angle = S.angleT;
     if (Math.abs(S.zoomT - S.zoom) < 1e-3) S.zoom = S.zoomT;
     const moving = S.angle !== S.angleT || S.zoom !== S.zoomT;
-    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height]);
+    const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height, fit]);
     if (S.drawn === stamp && (still || now - S.drawTime < 40)) { if (!still || moving) efcLoyaOpDraw(); return; }
     try {
-      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom);
+      efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom, fit);
       S.drawn = stamp; S.drawTime = now;
     } catch (e) { gpuLog('loya operator: ' + e.message); return; }
     if (!still || moving) efcLoyaOpDraw();
