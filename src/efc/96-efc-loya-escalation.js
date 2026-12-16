@@ -19,12 +19,12 @@ const EFC_ESC = {
    call to the squad's arrival, mortar rounds after the ranging shot, round spread (m), damage at the centre, seconds a sighting stays
    good for a fire mission, gap between missions, S22 loiter seconds per heat point, drone gap */
 const EFC_ESC_DIFF = [
-  { tiers: [1, 3, 5, 7], squad: 2, maxSquads: 2, lead: 40, rounds: 2, spread: 11, dmg: 55, seen: 20, mortarGap: 150, loiter: 360, droneGap: 200 }, // Easy
-  { tiers: [1, 2, 4, 6], squad: 2, maxSquads: 3, lead: 30, rounds: 3, spread: 9, dmg: 70, seen: 25, mortarGap: 110, loiter: 240, droneGap: 150 }, // Casual
-  { tiers: [1, 2, 3, 5], squad: 3, maxSquads: 4, lead: 25, rounds: 4, spread: 7, dmg: 85, seen: 30, mortarGap: 90, loiter: 180, droneGap: 110 }, // Gamer Dad
-  { tiers: [1, 2, 3, 4], squad: 4, maxSquads: 5, lead: 18, rounds: 5, spread: 5.5, dmg: 95, seen: 40, mortarGap: 70, loiter: 120, droneGap: 80 }, // Skynet
+  { tiers: [1, 3, 5, 7], squad: 2, maxSquads: 2, lead: 40, rounds: 2, spread: 11, dmg: 55, seen: 20, mortarGap: 150, loiter: 360, droneGap: 200, drones: 1 }, // Easy
+  { tiers: [1, 2, 4, 6], squad: 2, maxSquads: 3, lead: 30, rounds: 3, spread: 9, dmg: 70, seen: 25, mortarGap: 110, loiter: 240, droneGap: 150, drones: 2 }, // Casual
+  { tiers: [1, 2, 3, 5], squad: 3, maxSquads: 4, lead: 25, rounds: 4, spread: 7, dmg: 85, seen: 30, mortarGap: 90, loiter: 180, droneGap: 110, drones: 3 }, // Gamer Dad
+  { tiers: [1, 2, 3, 4], squad: 4, maxSquads: 5, lead: 18, rounds: 5, spread: 5.5, dmg: 95, seen: 40, mortarGap: 70, loiter: 120, droneGap: 80, drones: 4 }, // Skynet
 ];
-for (const [k, v] of Object.entries({ escLoiterR: 40, escMortarBlast: 7, escMortarRoof: 0.3, escEntryMin: 70, escDroneMin: 25 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
+for (const [k, v] of Object.entries({ escLoiterR: 40, escMortarBlast: 7, escMortarRoof: 0.3, escEntryMin: 70, escDroneFrom: 150, escDroneUp: 30 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
 /* Enemy-net lines (Warden side, in the S52 register: Actual is HQ). Picked at random per tier; [post] becomes the lost post's callsign. */
 const EFC_ESC_LINES = {
   tier1: ['Actual: reinforcement squad dispatched to [post]. Hold until they arrive.', 'Actual: sending a squad to [post]. Nobody moves alone.'],
@@ -40,7 +40,7 @@ function efcEscLog(o) { if (EFC_ESC.log) EFC_ESC.log.push({ t: +MATCH.time.toFix
 function efcEscSay(kind, post) {
   const L = EFC_ESC_LINES[kind], callsign = post && post.i >= 0 ? efcCall('lost:call', post.i) : null;
   const text = L[Math.floor(Math.random() * L.length)].split('[post]').join(callsign ? callsign + "'s post" : 'their post');
-  efcEmit('radio:intercept', { text, secs: 0 });
+  efcEmit('radio:intercept', { text, secs: 0, efcEsc: Math.max(1, EFC_ESC.tier) });
   efcEscLog({ k: 'say', kind, text });
 }
 /* Heat up by n. Every tier passed fires its answer once (1 squad, 2 mortars, 3 elite squad, 4 drone); a wiped post at tier 1 or more
@@ -49,7 +49,7 @@ function efcEscHeat(n, why, post) {
   const E = EFC_ESC, D = efcEscD(), was = E.tier; E.heat += n;
   const tier = D.tiers.filter((h) => E.heat >= h).length;
   efcEscLog({ k: 'heat', heat: E.heat, tier, why });
-  E.tier = tier;
+  E.tier = tier; efcEscPaint();
   let sent = false;
   for (let t = was + 1; t <= tier; t++) {
     if (t === 1 || t === 3) { efcEscSquadCall(post, t === 1 ? 'tier1' : 'elite'); sent = true; }
@@ -158,22 +158,31 @@ function efcEscShell(job) {
 function efcEscDroneCall() {
   const E = EFC_ESC, D = efcEscD(), now = MATCH.time, seen = efcEscSighting();
   if (typeof fpvSpawn !== 'function' || !seen || now - seen.t > D.seen * 2 || now - E.droneAt < D.droneGap) return false;
-  const me = seen.who, ws = entities.filter((b) => !b.isPlayer && !b.isRemote && b.squad === 'w' && b.alive && !b.efcExec && hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z) > EFC.cfg.escDroneMin)
-    .sort((a, b) => hyp(a.pos.x - me.pos.x, a.pos.z - me.pos.z) - hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z));
-  if (!ws.length || (typeof fpvOf === 'function' && fpvOf(ws[0]))) return false;
-  E.droneAt = now; E.drones++;
+  E.droneAt = now; E.drones += D.drones;
   efcEscSay('drone', null);
-  E.jobs.push({ k: 'drone', at: now + 5, who: ws[0] });
+  for (let i = 0; i < D.drones; i++) E.jobs.push({ k: 'drone', at: now + 5 + i * rand(1.2, 2.2), aim: new V3(seen.x, seen.y, seen.z) });
   return true;
 }
-
+/* Where a drone comes from: off the player's screen at the map edge (Vincent 16 Dec: "the drone can spawn offmap"), escDroneFrom m out
+   from the sighting along a random bearing, or at the map bound (3 m inside it: the engine blows up a drone that leaves the map) when
+   that comes first; escDroneUp m above the ground */
+function efcEscDroneFrom(aim) {
+  const a = Math.random() * TAU, dx = Math.sin(a), dz = Math.cos(a), m = 3;
+  let t = EFC.cfg.escDroneFrom;
+  if (dx) t = Math.min(t, ((dx > 0 ? MAP.x1 - m : MAP.x0 + m) - aim.x) / dx);
+  if (dz) t = Math.min(t, ((dz > 0 ? MAP.z1 - m : MAP.z0 + m) - aim.z) / dz);
+  t = Math.max(t, 0);
+  const x = aim.x + dx * t, z = aim.z + dz * t;
+  return new V3(x, groundHeight(x, z, 200) + EFC.cfg.escDroneUp, z);
+}
 /* The bot branch of the engine's fpvLaunch (08e-fpv.js), without its arena announcer: that one plays the English killstreak voice
-   ("enemy kamikaze drone") and an English HUD banner. In a raid the Imperial radio call above is the only warning, plus the drone's buzz. */
-function efcEscDroneLaunch(b) {
-  if (typeof fpvSpawn !== 'function' || (typeof fpvOf === 'function' && fpvOf(b))) return;
-  const p = b.pos.clone(); p.y += 2.1; // above his head, as the engine does
-  const d = fpvSpawn(b, p, b.yaw, 0.3, true); d.ai = true; d.vel.set(0, 4, 0);
-  efcEscLog({ k: 'drone', who: b.name });
+   ("enemy kamikaze drone") and an English HUD banner. In a raid the Imperial radio call is the only warning, plus the drone's buzz. A
+   Warden owns it (its blast spares his side); it flies itself (d.ai) to the nearest enemy. */
+function efcEscDroneLaunch(job) {
+  const owner = efcEscOwner(); if (!owner) return;
+  const p = efcEscDroneFrom(job.aim), yaw = Math.atan2(-(job.aim.x - p.x), -(job.aim.z - p.z));
+  const d = fpvSpawn(owner, p, yaw, 0, true); d.ai = true; d.vel.set(0, 2, 0); d.efcEsc = true;
+  efcEscLog({ k: 'drone', from: [+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1)] });
 }
 
 /* ---------- Tick ---------- */
@@ -185,7 +194,7 @@ function efcEscTick() {
     E.jobs.splice(E.jobs.indexOf(job), 1);
     if (job.k === 'squad') efcEscSquadArrive(job, now);
     else if (job.k === 'shell') { efcEscShell(job); if (job.whistled && job.at > now) E.jobs.push(job); }
-    else if (job.k === 'drone' && job.who.alive) efcEscDroneLaunch(job.who);
+    else if (job.k === 'drone') efcEscDroneLaunch(job);
   }
   if (now < E.next) return;
   E.next = now + 0.5;
@@ -198,7 +207,31 @@ function efcEscReset() {
   const E = EFC_ESC;
   E.heat = 0; E.tier = 0; E.wiped.clear(); E.squads = 0; E.mortars = 0; E.drones = 0; E.jobs.length = 0; E.next = 0; E.mortarAt = -1e9; E.droneAt = -1e9; E.loiter = null;
   if (typeof entities !== 'undefined') for (const b of entities) b.efcEsc = false;
+  efcEscPaint();
 }
+/* ---------- Wanted level on the radio scroller (Vincent 16 Dec: colour coding so the player sees it rising) ----------
+   The bottom-left radio (#efcRadio, 50-efc-ui-radio.js) gets data-efc-wanted = tier: its running ticker takes the tier's colour, and every
+   escalation call keeps the colour of the tier it was made at (class efc-esc-t<tier> on its line). Text colour only, no edge stripes. */
+const EFC_ESC_INK = ['#f6f4ec', '#f2d04b', '#f39237', '#ec4a3a', '#ff3b6b']; // none, 1 amber, 2 orange, 3 red, 4 crimson
+function efcEscPaint() {
+  const R = typeof EFC_RADIO_UI !== 'undefined' ? EFC_RADIO_UI : null; if (!R || !R.root) return;
+  if (!EFC_ESC.css) {
+    EFC_ESC.css = document.createElement('style');
+    EFC_ESC.css.textContent = EFC_ESC_INK.slice(1).map((c, i) => `#efcRadio[data-efc-wanted="${i + 1}"] .efcr-run, #efcRadio .efcr-ln.efc-esc-t${i + 1} { color: ${c}; }`).join('\n')
+      + '\n#efcRadio[data-efc-wanted="4"] .efcr-tick { animation: efc-esc-pulse 1.2s ease-in-out infinite; }'
+      + '\n@keyframes efc-esc-pulse { 50% { opacity: .55; } }'
+      + '\n@media (prefers-reduced-motion: reduce) { #efcRadio[data-efc-wanted="4"] .efcr-tick { animation: none; } }';
+    document.head.append(EFC_ESC.css);
+  }
+  if (EFC_ESC.tier) R.root.dataset.efcWanted = String(EFC_ESC.tier); else delete R.root.dataset.efcWanted;
+}
+/* Runs after the radio's own listener (this file loads later): the line it just added is the newest */
+efcOn('radio:intercept', (d) => {
+  if (!efcRaidMode() || !d || !d.efcEsc) return;
+  const R = typeof EFC_RADIO_UI !== 'undefined' ? EFC_RADIO_UI : null, l = R && R.lines[R.lines.length - 1];
+  if (l) l.el.classList.add('efc-esc', 'efc-esc-t' + d.efcEsc);
+  efcEscPaint();
+});
 efcOn('tick', efcEscTick);
 efcOn('raid:begin', efcEscReset);
 efcOn('raid:over', efcEscReset);
