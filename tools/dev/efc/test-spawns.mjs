@@ -6,6 +6,7 @@
 import { openGame } from './harness.mjs';
 const STARTS = +(process.env.STARTS || 10), IDLE = +(process.env.IDLE || 30), LONG = +(process.env.LONG || 200);
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov', mode: 'raid' } });
+await page.evaluate(() => { GPUX.halt = true; if (typeof EFC_ESC !== 'undefined') EFC_ESC.off = true; }); // no 3D frames: the test steps the raid itself (77+ min in CI with frames); LoYa S53 escalation brings extra squads on purpose (test-loya-escalation.mjs), off here
 const fails = [], ok = (cond, msg, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (info !== undefined ? ' ' + JSON.stringify(info) : '')); if (!cond) fails.push(msg); };
 const all = await page.evaluate(() => MAPS.filter((m) => m.ok).map((m) => m.id));
 const maps = process.env.MAPS ? process.env.MAPS.split(',') : ['claudov'].concat(all.filter((id) => id !== 'claudov'));

@@ -73,7 +73,7 @@ run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
-run env STARTS=4 node tools/dev/efc/test-spawns.mjs # (the default STARTS=10 by hand: 77+ min in CI)
+run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
