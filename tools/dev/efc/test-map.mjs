@@ -90,7 +90,7 @@ await page.evaluate((seed) => {
 await startSolo(page);
 const sim = await page.evaluate((secs) => {
   // the player is out of play: invulnerable in the far corner of the checkpoint
-  const dt = 1 / 30, bots = entities.filter((e) => !e.isPlayer && !e.off), B = MAP;
+  const dt = 1 / 30, bots = entities.filter((e) => !e.isPlayer && !e.off && !e.efcMarksman), B = MAP; // (LoYa's Marksman holds a roof perch: he moves only to relocate)
   const st = new Map(bots.map((e) => [e, { trail: [], still: 0, maxStill: 0, w: [], cm: 0, lost: 0, bumpT: 0, maxBump: 0, dist: 0, prev: e.pos.clone() }]));
   let out = 0, steps = 0;
   for (; steps < secs * 30 && MATCH.state === 'playing'; steps++) {
