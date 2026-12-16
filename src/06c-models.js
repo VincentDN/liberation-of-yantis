@@ -557,11 +557,11 @@ function lHandFrame(m, G = m.gripL, tag = '', soft = PG.soft) {
    la main ; au pistolet il est plus bas, ce qui fait sortir les avant-bras du bas de l'écran comme dans CoD4. */
 const VM_BODY = {
   // armes longues
-  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.36, -0.32, 0.02),
-  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.60, -0.58, 0.04),
+  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.3, -0.14, -0.02),
+  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.04, -0.3, -0.14),
   poleRs: new V3(0.1, -0.4, 0), poleLs: new V3(-0.1, -0.4, 0), // sprint : coudes vers le bas, sous l'épaule
-  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.30, -0.29, 0.04),
-  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(-0.38, -0.60, 0.05),
+  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.3, -0.14, -0.02),
+  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(0.0, -0.3, -0.12),
   // pistolet : épaules basses et en retrait, si bien que les avant-bras sortent du bas de l'écran au lieu de le traverser
   // à l'horizontale ; en visée, les coudes s'écartent (position isocèle, bras presque tendus) au lieu de tomber : l'avant-bras
   // prolonge alors la poignée et le poignet reste presque droit (déviation ramenée de 29° à 14°)
@@ -586,6 +586,7 @@ function placeHands(m, gR, gL) {
   const ka = smoothstep(0, 1, VM.ads), sp = VM.sprK; // (pose de sprint effective : effacée pendant un rechargement, updateViewmodel)
   _sR.lerpVectors(pistol ? VM_BODY.Rp : VM_BODY.R, pistol ? VM_BODY.RAp : VM_BODY.RA, ka); _sL.lerpVectors(pistol ? VM_BODY.Lp : VM_BODY.L, pistol ? VM_BODY.LAp : VM_BODY.LA, ka);
   _pR.lerpVectors(pistol ? VM_BODY.poleRp : VM_BODY.poleR, pistol ? VM_BODY.poleRAp : VM_BODY.poleRA, ka); _pL.lerpVectors(pistol ? VM_BODY.poleLp : VM_BODY.poleL, pistol ? VM_BODY.poleLAp : VM_BODY.poleLA, ka);
+  if (!pistol && typeof efcVmBodyApply === 'function') efcVmBodyApply(m, ka, _sL, _pL);
   // sprint : l'arme baissée met la main gauche dans l'axe épaule-pôle, où le repère du coude devient instable (il bascule
   // d'une image à l'autre et le coude jaillit dans l'écran) ; le pôle passe donc sous l'épaule, vers l'extérieur
   if (sp > 0) { _pR.lerp(VM_BODY.poleRs, sp); _pL.lerp(VM_BODY.poleLs, sp); }

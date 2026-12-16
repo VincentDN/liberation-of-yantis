@@ -163,7 +163,9 @@ function efcPartisanBuild(model, context, template = 'stg44') {
   info.muzzle.position.set(0, tip[1], tip[2]);
   info.eject.position.set(max[0], sight[1] * 0.75, sight[2] + 0.05);
   info.butt = [0, sight[1] * 0.66, max[2]];
-  efcPartisanViewGrip(info, template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template); // LoYa: ak47 is the AKMS, the engine AK lives on as ak47engine (18g)
+  const refTemplate = template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template; // LoYa: ak47 is the AKMS, the engine AK lives on as ak47engine (18g)
+  efcPartisanViewGrip(info, refTemplate);
+  if (template === 'ak47') efcVmPoseAttach(info, refTemplate);
   efcPartisanIrons(context, model, muzzle, max, meshes);
   if (fix.grip) info.gripDef = { // hand shapes, so the fingers close on the pistol grip and around the handguard
     R: [{ c: T(fix.grip.R.c), h: fix.grip.R.h, r: fix.grip.R.r, rx: fix.grip.R.rx }],
@@ -180,6 +182,76 @@ function efcPartisanViewGrip(info, template) {
   const hip = VM_HIP[info.kind] || VM_HIP.rifle;
   const hipRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(hip[3], hip[4], hip[5]));
   info.efcHip = new V3().subVectors(referenceGrip, info.gripR).applyQuaternion(hipRotation);
+}
+
+/* Per-template AK viewmodel override (V1/V2): keeps the 10 Dec AK hip pose, 52 deg hip FOV and left-arm IK targets on
+   ak47-template guns only (AKMS, AK-74M, AK-15K, RPK, RPK Custom), while smoothly blending back to the pre-change baseline
+   (VM_HIP, VM.fovHip, VM_BODY, efcHip) during mag check, reload and inspect so those actions do not block the screen. */
+const EFC_AK_VM = {
+  hip: [0.1125, -0.108, -0.228, 0.017, 0.004, 0.173],
+  fovHip: 52,
+  body: {
+    L: new V3(-0.36, -0.32, 0.02), poleL: new V3(-0.60, -0.58, 0.04),
+    LA: new V3(-0.30, -0.29, 0.04), poleLA: new V3(-0.38, -0.60, 0.05),
+  },
+  rateIn: 10, rateOut: 10,
+};
+const EFC_AK_VM_STATE = {
+  m: null, raw: 0, blend: 0, wasWant: false,
+  hip: [0, 0, 0, 0, 0, 0], off: new V3(), tmp: new V3(), out: null,
+};
+EFC_AK_VM_STATE.out = { hip: EFC_AK_VM_STATE.hip, off: EFC_AK_VM_STATE.off };
+
+function efcVmPoseAttach(info, refTemplate) {
+  const refGrip = gripsFor(refTemplate).R;
+  const h = EFC_AK_VM.hip;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(h[3], h[4], h[5]));
+  info.efcVm = {
+    hip: h, fovHip: EFC_AK_VM.fovHip, body: EFC_AK_VM.body,
+    hipOff: new V3().subVectors(refGrip, info.gripR).applyQuaternion(q),
+  };
+}
+function efcVmActBack() {
+  const act = VM.action;
+  if (act === 'reload' || act === 'inspect') return true;
+  if (act === 'raidCheck') {
+    const D = VM.actionData;
+    return !!(D && (D.magazine || D.kind === 'mag' || D.kind === 'magHeld'));
+  }
+  return false;
+}
+function efcVmPoseStep(m, hBase, dt) {
+  const S = EFC_AK_VM_STATE;
+  if (m !== S.m) { S.m = m; S.raw = 0; S.blend = 0; S.wasWant = false; }
+  const ov = m && m.efcVm;
+  if (!ov) return null;
+  const want = efcVmActBack();
+  if (!want && S.wasWant) S.raw = S.blend;
+  S.wasWant = want;
+  S.raw = damp(S.raw, want ? 1 : 0, want ? EFC_AK_VM.rateIn : EFC_AK_VM.rateOut, dt);
+  let fOut = 1;
+  if (want && Number.isFinite(VM.actionDur)) {
+    const w = Math.min(VM_FAR_OUT, VM.actionDur);
+    if (w > 0) fOut = 1 - smoothstep(VM.actionDur - w, VM.actionDur, VM.actionT);
+    if (VM.action === 'inspect') fOut = Math.min(fOut, VM.actK);
+  }
+  const k = S.blend = smoothstep(0, 1, S.raw) * fOut;
+  for (let i = 0; i < 6; i++) S.hip[i] = lerp(ov.hip[i], hBase[i], k);
+  if (m.efcHip && ov.hipOff) S.off.lerpVectors(ov.hipOff, m.efcHip, k);
+  else S.off.set(0, 0, 0);
+  return S.out;
+}
+function efcVmFovHip(m, base) {
+  const ov = m && m.efcVm;
+  return ov ? lerp(ov.fovHip, base, EFC_AK_VM_STATE.blend) : base;
+}
+function efcVmBodyApply(m, ka, sL, pL) {
+  const B = m && m.efcVm && m.efcVm.body;
+  if (!B) return;
+  const w = 1 - EFC_AK_VM_STATE.blend;
+  if (w <= 0) return;
+  sL.lerp(EFC_AK_VM_STATE.tmp.lerpVectors(B.L, B.LA, ka), w);
+  pL.lerp(EFC_AK_VM_STATE.tmp.lerpVectors(B.poleL, B.poleLA, ka), w);
 }
 
 /* Sights (BUG-1205-4, owner 5 Dec 2026): a rifle whose model carries a working optic of its own (SPEAR) aims through it and gets no

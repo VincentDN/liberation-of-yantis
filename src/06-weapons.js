@@ -263,7 +263,8 @@ const WORLD_GUN_KEYS = ['light', 'dark', 'wood', 'woodR', 'woodB', 'taupe', 'gra
 /* Champ de la vue de l'arme, de la hanche (base) à la visée (44°). Une optique qui grossit (ACOG : info.vmFov) resserre la vue de l'arme
    jusqu'à ce que son oculaire remplisse l'écran ; le grossissement suit alors la tangente du demi-champ, régulier pendant la mise en joue */
 function vmFovAt(base, ads) {
-  const f = VM.cur && VM.cur.vmFov;
+  const m = VM.cur, f = m && m.vmFov;
+  if (m && typeof efcVmFovHip === 'function') base = efcVmFovHip(m, base);
   if (!f) return lerp(base, 44, ads);
   return Math.atan(lerp(Math.tan(base * Math.PI / 360), Math.tan(f * Math.PI / 360), ads)) * 360 / Math.PI;
 }
@@ -272,7 +273,7 @@ const VM = {
   arms: null, flash: null, shells: [], shellIdx: 0,
   ads: 0, sprint: 0, bobT: 0, bobAmt: 0, swayX: 0, swayY: 0, swayTX: 0, swayTY: 0,
   rec: { z: 0, vz: 0, rx: 0, vrx: 0, ry: 0, vry: 0, rz: 0, vrz: 0, y: 0, vy: 0 },
-  fovHip: 52, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
+  fovHip: 58, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
   flashT: 0, flashT0: 0.05, flashM: null, crouch: 0, knifeRig: null, nadeRig: null, sunVis: 1, breath: 0, jump: 0, bobO: new THREE.Vector3(), bobR: new THREE.Vector3(),
 };
 /* Position de l'arme à la hanche, par modèle : décalage x, y, z puis tangage, lacet (le canon converge vers le centre de
@@ -280,8 +281,8 @@ const VM = {
    Retour du propriétaire, « l'arme est un poil haute sur l'écran » : toutes descendues de 1,2 cm (1 cm au pistolet). Les fusils de
    précision, plus longs, sont tenus 2 cm plus près : la main d'appui, loin sur l'avant, gardait le bras presque tendu. */
 const VM_HIP = {
-  rifle: [0.1125, -0.108, -0.228, 0.017, 0.004, 0.173], smg: [0.115, -0.118, -0.235, 0.02, 0.03, 0.12], sniper: [0.125, -0.132, -0.22, 0.015, 0.04, 0.08],
-  shotgun: [0.115, -0.124, -0.23, 0.02, 0.04, 0.10], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
+  rifle: [0.13, -0.15, -0.28, 0.07, 0.12, -0.04], smg: [0.13, -0.14, -0.28, 0.06, 0.12, -0.04], sniper: [0.14, -0.16, -0.26, 0.015, 0.08, -0.02],
+  shotgun: [0.13, -0.144, -0.27, 0.02, 0.09, -0.03], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
 };
 /* Position (plus loin et plus haut) que reprend l'arme pendant un rechargement ou une inspection : les chorégraphies de
    06d-reload.js sont réglées pour elle, et l'arme rapprochée de la hanche emplirait l'écran en basculant. Elle revient à la
@@ -474,11 +475,13 @@ function updateViewmodel(dt, S) {
     fOut = 1 - smoothstep(VM.actionDur - w, VM.actionDur, VM.actionT);
     if (VM.action === 'inspect') fOut = Math.min(fOut, VM.actK);
   }
-  const h0 = VM_HIP[m.kind] || VM_HIP.rifle, h1 = VM_HIP_ACT[m.kind] || h0, fk = smoothstep(0, 1, VM.farK) * fOut, hip = _hipK;
+  const hBase = VM_HIP[m.kind] || VM_HIP.rifle, efcOv = typeof efcVmPoseStep === 'function' ? efcVmPoseStep(m, hBase, dt) : null;
+  const h0 = efcOv ? efcOv.hip : hBase, h1 = VM_HIP_ACT[m.kind] || h0, fk = smoothstep(0, 1, VM.farK) * fOut, hip = _hipK;
   for (let i = 0; i < 6; i++) hip[i] = lerp(h0[i], h1[i], fk);
-  const px = lerp(hip[0] + (m.efcHip?.x || 0), -(m.sightX || 0), a);
-  const py = lerp(hip[1] + (m.efcHip?.y || 0), -m.sightY, a);
-  const pz = lerp(hip[2] + (m.efcHip?.z || 0), -m.adsZ, a);
+  const ho = efcOv ? efcOv.off : m.efcHip;
+  const px = lerp(hip[0] + (ho?.x || 0), -(m.sightX || 0), a);
+  const py = lerp(hip[1] + (ho?.y || 0), -m.sightY, a);
+  const pz = lerp(hip[2] + (ho?.z || 0), -m.adsZ, a);
   // balancement en « sourire » : l'arme glisse d'un côté à l'autre et descend au milieu, sans rebond
   // brusque aux extrémités (cos 2θ au lieu de |sin θ|)
   const bx = Math.cos(VM.bobT), by = (Math.cos(2 * VM.bobT) - 1) * 0.5;
