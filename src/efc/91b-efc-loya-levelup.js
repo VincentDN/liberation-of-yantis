@@ -1,0 +1,155 @@
+/* Liberation of Yantis extract result and level-up (ROADMAP S30). The raid summary of a LoYa raid (campaign operation or Quick raid)
+   gains the raid's stats (enemies killed, headshots, accuracy, XP earned); leaving it opens the level-up screen first: the rebel's XP
+   rows fill one by one (enemies killed, getting out, loot), then the level bar fills from the XP before the raid, with a rising whoosh,
+   and every level crossed pops the badge. Continue (or Escape) goes on to the island or the menu as the summary would have. Ported from
+   the Riposte end-of-match XP block (endXpHtml, 09-game.js: hex badge, +XP, bar filling from the XP before); levels are the island's
+   (EFC_LOYA_LEVEL_XP, 90-efc-loya-bridge.js), XP rules are the raid lane's (EFC_LOYA_XP, 91-efc-loya-raid.js). The island still books
+   the XP from 'loya-result' as before: this screen only shows what it will book. */
+const EFC_LVL = { plan: null, open: false, to: null, pass: false, t: 0, raf: 0, last: 0, shown: 0, rowsSeen: 0, barOn: false, force: false };
+const EFC_LVL_T = { lead: 0.35, row: 0.5, gap: 0.12, barMin: 0.9, perLevel: 0.6, barMax: 3.2 }; // seconds
+const EFC_LVL_RM = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+/* Level, XP into it and XP it needs, as the island counts them (level 1 to 10) */
+function efcLvlAt(xp) {
+  const T = EFC_LOYA_LEVEL_XP, top = T.length - 1;
+  let l = 1;
+  while (l < top && xp >= T[l + 1]) l++;
+  return l < top ? { level: l, into: xp - T[l], need: T[l + 1] - T[l] } : { level: l, into: 0, need: 0 };
+}
+
+/* What the screen will show for this raid, or null (no LoYa raid, no campaign rebel to give the XP to, nothing earned) */
+function efcLvlPlan() {
+  const L = EFC_LOYA_RAID, r = L.result, op = L.op, id = op && op.rebel && op.rebel.id;
+  if (!r || !id || !(r.xp > 0)) return null;
+  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), f = c && c.band && c.band.fighters && c.band.fighters[id];
+  if (!f) return null; // a Quick raid without a campaign: the XP goes nowhere
+  let before = Math.max(0, Number(f.career) || 0);
+  if (op.quick) { const p = efcLoyaRead(EFC_LOYA_KEYS.result); if (p && p.quick && p.rebel === id) before += Math.max(0, p.xp | 0); } // earlier quick raids the island has not booked yet
+  const X = EFC_LOYA_XP, out = r.outcome === 'extracted', kx = r.kills * X.kill, ox = out ? X.extracted : 0;
+  const rows = [
+    { label: 'Enemies killed', n: String(r.kills), xp: kx },
+    { label: 'Extracted', n: '', xp: ox },
+    { label: 'Loot brought out', n: efcUiVal(r.carriedValue), xp: Math.max(0, r.xp - kx - ox) },
+  ].filter((w) => w.xp > 0);
+  return { name: op.rebel.name || 'Rebel', before, gain: r.xp, after: before + r.xp, rows };
+}
+
+/* ---------- Summary: the raid's stats ---------- */
+function efcLvlStats(S) {
+  const L = EFC_LOYA_RAID, r = L.result, box = typeof $ === 'function' && $('efcSumStats');
+  if (!r || !box) return;
+  for (const s of box.querySelectorAll('.st span')) if (s.textContent === 'Kills') s.textContent = 'Enemies killed';
+  const shots = typeof PL !== 'undefined' ? PL.shots | 0 : 0, hits = typeof PL !== 'undefined' ? Math.min(PL.hits | 0, shots) : 0;
+  const hs = typeof PL !== 'undefined' ? Math.min(PL.hsKills | 0, (S && S.kills) | 0) : 0;
+  const st = (label, v) => `<div class="st"><span>${label}</span><b>${esc(v)}</b></div>`;
+  box.insertAdjacentHTML('beforeend', st('Headshots', hs) + st('Accuracy', shots ? Math.round((hits / shots) * 100) + ' %' : '-') + st('XP earned', '+' + r.xp));
+}
+
+efcOn('raid:over', (S) => {
+  EFC_LVL.plan = null; EFC_LVL.pass = false;
+  if (!EFC_LOYA_RAID.result) return;
+  efcLvlStats(S);
+  if (!EFC_LOYA_RAID.test || EFC_LVL.force) EFC_LVL.plan = efcLvlPlan(); // the lane tests leave the summary straight away
+});
+
+/* ---------- Leaving the summary goes through the level-up screen ---------- */
+efcProvide('sum:leave', (to) => {
+  const V = EFC_LVL;
+  if (V.open) { if (efcLvlBusy()) efcLvlSkip(); else efcLvlDone(); return true; } // Escape on the level-up screen
+  if (V.pass || !V.plan || !EFC_LOYA_RAID.result) return false;
+  V.to = to; efcLvlShow();
+  return true;
+});
+
+function efcLvlShow() {
+  const V = EFC_LVL, P = V.plan, el = $('efcLvl');
+  $('efcSum').classList.add('hidden');
+  $('efcLvlName').textContent = P.name;
+  $('efcLvlRows').innerHTML = P.rows.map((w) => `<div class="efc-lvl-row"><span>${esc(w.label)}</span><em>${esc(w.n)}</em><i><i></i></i><b>+0</b></div>`).join('');
+  V.open = true; V.t = 0; V.shown = efcLvlAt(P.before).level; V.rowsSeen = 0; V.barOn = false; V.last = performance.now();
+  efcLvlRender(P.before, 0);
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => $('efcLvlGo').focus({ preventScroll: true }));
+  if (EFC_LVL_RM && EFC_LVL_RM.matches) { efcLvlSkip(); return; }
+  V.raf = requestAnimationFrame(efcLvlFrame);
+}
+
+/* Timeline: rows one after another, then the level bar */
+function efcLvlTimes() {
+  const P = EFC_LVL.plan, T = EFC_LVL_T, crossed = efcLvlAt(P.after).level - efcLvlAt(P.before).level;
+  const barAt = T.lead + P.rows.length * (T.row + T.gap), barDur = Math.min(T.barMax, T.barMin + crossed * T.perLevel);
+  return { barAt, barDur, end: barAt + barDur };
+}
+function efcLvlBusy() { return EFC_LVL.open && EFC_LVL.t < efcLvlTimes().end; }
+function efcLvlEase(p) { return 1 - Math.pow(1 - p, 3); }
+
+function efcLvlFrame(now) {
+  const V = EFC_LVL;
+  if (!V.open) return;
+  V.t += Math.min(0.1, (now - V.last) / 1000); V.last = now;
+  efcLvlStep();
+  if (efcLvlBusy()) V.raf = requestAnimationFrame(efcLvlFrame);
+}
+function efcLvlStep() {
+  const V = EFC_LVL, P = V.plan, T = EFC_LVL_T, tm = efcLvlTimes(), rows = $('efcLvlRows').children;
+  let poured = 0;
+  P.rows.forEach((w, i) => {
+    const t0 = T.lead + i * (T.row + T.gap), p = Math.max(0, Math.min(1, (V.t - t0) / T.row)), el = rows[i];
+    if (p > 0 && i >= V.rowsSeen) { V.rowsSeen = i + 1; efcLvlSnd('row', i); }
+    if (!el) return;
+    el.classList.toggle('on', p > 0);
+    el.querySelector('i > i').style.transform = `scaleX(${(efcLvlEase(p) * w.xp / P.gain).toFixed(3)})`;
+    el.querySelector('b').textContent = '+' + Math.round(w.xp * efcLvlEase(p));
+  });
+  const bp = Math.max(0, Math.min(1, (V.t - tm.barAt) / tm.barDur));
+  if (bp > 0 && !V.barOn) { V.barOn = true; efcLvlSnd('bar', tm.barDur); }
+  poured = P.gain * efcLvlEase(bp);
+  efcLvlRender(P.before + poured, poured);
+}
+function efcLvlRender(xp, poured) {
+  const V = EFC_LVL, P = V.plan, a = efcLvlAt(Math.round(xp));
+  $('efcLvlBadge').textContent = a.level;
+  $('efcLvlBar').style.transform = `scaleX(${(a.need ? a.into / a.need : 1).toFixed(3)})`;
+  $('efcLvlGain').textContent = `+${Math.round(poured)} XP`;
+  $('efcLvlNext').textContent = a.need ? `${a.into} / ${a.need} XP to level ${a.level + 1}` : 'Top level';
+  if (a.level > V.shown) { // a level crossed: the badge pops
+    V.shown = a.level;
+    $('efcLvlUp').textContent = `Level ${a.level}`;
+    const b = $('efcLvl').querySelector('.ex-badge');
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    efcLvlSnd('up');
+  }
+  $('efcLvl').dataset.up = a.level > efcLvlAt(P.before).level ? '1' : '';
+}
+/* Click, Enter or Escape while it fills: straight to the end */
+function efcLvlSkip() {
+  const V = EFC_LVL;
+  cancelAnimationFrame(V.raf);
+  V.rowsSeen = V.plan.rows.length; V.barOn = true; V.t = efcLvlTimes().end;
+  efcLvlStep();
+}
+function efcLvlDone() {
+  const V = EFC_LVL;
+  cancelAnimationFrame(V.raf);
+  V.open = false; V.plan = null; V.pass = true;
+  $('efcLvl').classList.add('hidden');
+  efcSumLeave(V.to || 'hideout');
+  V.pass = false;
+}
+
+/* Sounds, synthesized: a short rising whoosh per row, a long one under the level bar, a low hit and the unlock chime per level */
+function efcLvlSnd(kind, arg) {
+  if (typeof AU === 'undefined' || !AU.ready) return;
+  const t = AU.ctx.currentTime + 0.01, o = uiOut(0.9);
+  if (kind === 'row') { const k = 1 + (arg | 0) * 0.18; nz(o, t, 0.38, 'bandpass', 380 * k, 1900 * k, 1.6, 0.18, 0.3); }
+  else if (kind === 'bar') { const d = Math.max(0.6, arg); nz(o, t, d, 'bandpass', 240, 3400, 1.4, 0.26, d * 0.85); tn(o, t, d, 90, 360, 'sine', 0.08, d * 0.85); }
+  else if (kind === 'up') { tn(o, t, 0.7, 80, 34, 'sine', 0.9, 0.003); nz(o, t, 0.3, 'lowpass', 2400, 220, 0.7, 0.5, 0.002); sfxUi('unlock'); }
+}
+
+efcOn('ui:init', () => {
+  const go = $('efcLvlGo');
+  if (!go) return;
+  go.addEventListener('click', () => { if (efcLvlBusy()) efcLvlSkip(); else efcLvlDone(); });
+  $('efcLvl').addEventListener('pointerdown', (e) => { if (e.target !== go && efcLvlBusy()) efcLvlSkip(); });
+});
+efcProvide('loya:levelup', () => ({ open: EFC_LVL.open, plan: EFC_LVL.plan, busy: efcLvlBusy() }));

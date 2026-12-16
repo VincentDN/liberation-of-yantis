@@ -1,6 +1,7 @@
 // C4 Marksman Warden: one per raid on Claudov and Khamsin, on a roof, Tempest outfit, out of the Warden number; a bark and a glint at
 // least 0.6 s before every engagement's first shot; relocates after two shots without leaving the roof; falls off when killed and does
 // not respawn; host authority (a guest's copy only mirrors p.mks). Run: EFC_TEST_URL=http://127.0.0.1:8231/ node tools/dev/efc/test-marksman.mjs
+// S10 (16 Dec 2026): after a relocation he remembers you and reacquires quickly.
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
 
@@ -13,13 +14,13 @@ try {
     const wardens = entities.filter((e) => e.squad === 'w' && !e.efcOff && !e.off), scavs = entities.filter((e) => e.squad === 's' && !e.off);
     const out = { count: mk.length, budget: wardens.length + scavs.length, expected: efcWardenNumber(1), skin: m && m.skin, weapon: m && m.weapon.id,
       roofH: m ? m.pos.y - gy0(m.pos.x, m.pos.z) : 0, inPost: EFC.wd.posts.some((q) => q.members.includes(m)) };
-    // a clear ground spot in his field of view, 35 to 80 m out
+    // a clear ground spot in his field of view, 35 to 55 m out (inside his quiet range: the player has not fired)
     const eye = entEye(m, new V3()), yaw0 = m.efcMk.yaw0;
     let spot = null;
     for (let i = 0; i < NAV.count && !spot; i += 2) {
       if (NAV.comp[i] !== NAV.mainComp || NAV.ny[i] - gy0(NAV.nx[i], NAV.nz[i]) > 0.5) continue;
       const dx = NAV.nx[i] - m.pos.x, dz = NAV.nz[i] - m.pos.z, d = Math.hypot(dx, dz);
-      if (d < 35 || d > 80 || Math.abs(angDiff(yaw0, Math.atan2(-dx, -dz))) > 0.5) continue;
+      if (d < 35 || d > 55 || Math.abs(angDiff(yaw0, Math.atan2(-dx, -dz))) > 0.5) continue;
       if (lineClear(eye, new V3(NAV.nx[i], NAV.ny[i] + 1.3, NAV.nz[i]))) spot = [NAV.nx[i], NAV.ny[i], NAV.nz[i]];
     }
     out.spot = spot;
@@ -58,6 +59,13 @@ try {
   assert.ok(run.track.glintSeen > 0.6, 'glint strong toward his target ' + run.track.glintSeen);
   assert.ok(run.track.glintPub > 0, 'guests are told he aims (p.mks = 2)');
   assert.ok(run.log.some((r) => r.k === 'move' || r.k === 'hide'), 'relocates after two shots');
+  // S10: after the relocation he still knows where you are: he looks back at you and reacquires on the short glint (mkReAim)
+  const moved = run.log.find((r) => r.k === 'move' || r.k === 'hide');
+  await simRun(page, 10, `const p = PL.ent; p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;`);
+  const re = await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'warn' && r.re));
+  assert.ok(re.length >= 1 && re[0].t > moved.t, 'he reacquires the remembered player after relocating ' + JSON.stringify(await page.evaluate(() => EFC_MK.log)));
+  assert.ok(re[0].readyAt - re[0].t <= 1.05, 'short glint on a reacquire ' + JSON.stringify(re[0]));
+  assert.ok(re[0].t - moved.t < 8, 'reacquired within 8 s of moving ' + (re[0].t - moved.t));
   assert.ok(run.track.minRoofH >= 2.0, 'stays on the roof ' + run.track.minRoofH);
 
   // host authority: a guest's copy does nothing itself; it mirrors p.mks
