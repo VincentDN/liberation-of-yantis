@@ -146,6 +146,31 @@ function smRockTint(y, y0, top, vn, k) {
    Collisions : une boîte par rectangle, du pied au dessus. La paroi ne rentre jamais derrière le bord des collisions (on voit où l'on bute) ;
    au pied elle n'avance que de quelques centimètres (les jambes n'y entrent pas), plus haut elle se bossèle et avance en corniche sur les
    couches dures. Rend le contour (stOutline). */
+/* S46 (LoYa, 16 Dec 2026): the wall bulges out past its collision boxes (minimum advance up to 0.75 m, then the buttresses), which the
+   design keeps above head height by measuring from y0. Simoun's sand lies about a metre above y0 around the gara and the rocks, so a
+   player pressed against a box had his camera (0.36 m from the box, near plane 0.15 m) inside the rock and saw through it. For every
+   point of the outline, the wall's furthest reach over body heights above the sand there gets a thin collision box, so the body stops
+   with the wall no more than EFC_SM_WALLGAP outside it. Under the walk-on edge (top - 0.6 and up) nothing changes: the drift onto the
+   top still steps up. No light occlusion (the box is inside the rock mesh). */
+const SM_WALLGAP = 0.12, SM_WALLS = []; // SM_WALLS: what the boxes cover, for tools/dev/efc/test-simoun-walls.mjs
+function smMassifBodyCol(I, loop, ring, Ys, y0, top) {
+  const y1 = top - 0.6;
+  if (SM_WALLS.length > 3000) SM_WALLS.length = 0;
+  for (let k = 0; k < loop.length; k++) {
+    const p = loop[k], g = Math.max(y0, gy0(p.x + p.nx * 0.8, p.z + p.nz * 0.8));
+    let dmax = 0;
+    for (let j = 0; j < Ys.length; j++) {
+      if (Ys[j] < g - 0.3 || Ys[j] > g + 2.1) continue;
+      const q = ring[j][k], d = (q[0] - p.x) * p.nx + (q[2] - p.z) * p.nz;
+      if (d > dmax) dmax = d;
+    }
+    const e = dmax - SM_WALLGAP; if (g + 0.3 >= y1) continue;
+    SM_WALLS.push({ seed: I.seed, x: p.x, z: p.z, nx: p.nx, nz: p.nz, g, d: dmax });
+    if (e < 0.04) continue;
+    const ax = p.x - p.nx * 0.05, az = p.z - p.nz * 0.05, bx = p.x + p.nx * e, bz = p.z + p.nz * e, w = 0.22;
+    DECOR.col(Math.min(ax, bx) - w * Math.abs(p.nz), Math.max(ax, bx) + w * Math.abs(p.nz), y0, y1, Math.min(az, bz) - w * Math.abs(p.nx), Math.max(az, bz) + w * Math.abs(p.nx), 'concrete', false, false);
+  }
+}
 function smMassif(I) {
   const M = DECOR, O = stOutline(I.rects), N = makeNoise(I.seed), R = rngOf(I.seed * 7 + 3), y0 = I.y0 || 0, top = I.top, bulge = I.bulge !== undefined ? I.bulge : 0.9;
   if (I.col !== false) for (const q of I.rects) DECOR.col(q[0], q[1], y0, top, q[2], q[3], 'concrete');
@@ -200,6 +225,7 @@ function smMassif(I) {
     const jy = j > 1 && j < nR - 2 ? (N.fbm(t, j / 7, K, 2, 2) - 0.5) * 0.35 : 0;
     return [p.x + p.nx * d, y + jy, p.z + p.nz * d];
   }));
+  if (I.col !== false) smMassifBodyCol(I, loop, ring, Ys, y0, top);
   // normales : différences le long de la boucle et d'un rang à l'autre ; vers l'extérieur
   const norm = [];
   for (let j = 0; j < nR; j++) for (let k = 0; k < nL; k++) {

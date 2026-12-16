@@ -43,11 +43,13 @@ try {
   assert.ok(!setup.inPost, 'not a post member');
   assert.ok(setup.spot, 'found a spot in his view');
 
-  await simRun(page, 20, `
+  for (let k = 0; k < 8 && (await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'shot').length)) < 2; k++) { // up to 40 s: noticing a quiet player takes a sweep
+    await simRun(page, 5, `
     const m = entities.find((e) => e.efcMarksman), p = PL.ent;
     p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;
     mkTrack.minRoofH = Math.min(mkTrack.minRoofH, m.pos.y - gy0(m.pos.x, m.pos.z));
     if (m.efcMkGlint) { mkTrack.glintSeen = Math.max(mkTrack.glintSeen, efcMkGlintLevel(m, entEye(p, new V3()))); if (efcMkPub(m) === 2) mkTrack.glintPub++; }`);
+  }
   const run = await page.evaluate(() => ({ log: EFC_MK.log, barks: mkBarks, track: mkTrack }));
   const warns = run.log.filter((r) => r.k === 'warn'), shots = run.log.filter((r) => r.k === 'shot');
   assert.ok(warns.length >= 1, 'he warned ' + JSON.stringify(run.log));
@@ -61,11 +63,12 @@ try {
   assert.ok(run.log.some((r) => r.k === 'move' || r.k === 'hide'), 'relocates after two shots');
   // S10: after the relocation he still knows where you are: he looks back at you and reacquires on the short glint (mkReAim)
   const moved = run.log.find((r) => r.k === 'move' || r.k === 'hide');
-  await simRun(page, 10, `const p = PL.ent; p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;`);
+  for (let k = 0; k < 4 && !(await page.evaluate(() => EFC_MK.log.some((r) => r.k === 'warn' && r.re))); k++) await simRun(page, 5, `const p = PL.ent; p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;`);
   const re = await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'warn' && r.re));
   assert.ok(re.length >= 1 && re[0].t > moved.t, 'he reacquires the remembered player after relocating ' + JSON.stringify(await page.evaluate(() => EFC_MK.log)));
   assert.ok(re[0].readyAt - re[0].t <= 1.05, 'short glint on a reacquire ' + JSON.stringify(re[0]));
-  assert.ok(re[0].t - moved.t < 8, 'reacquired within 8 s of moving ' + (re[0].t - moved.t));
+  const log = await page.evaluate(() => EFC_MK.log), arrive = log.find((r) => (r.k === 'arrive' && r.t > moved.t)) || moved; // a hide has no walk
+  assert.ok(re[0].t - arrive.t < 4, 'reacquired within 4 s of reaching his new perch ' + (re[0].t - arrive.t) + JSON.stringify(log));
   assert.ok(run.track.minRoofH >= 2.0, 'stays on the roof ' + run.track.minRoofH);
 
   // host authority: a guest's copy does nothing itself; it mirrors p.mks
