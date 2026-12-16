@@ -24,7 +24,7 @@ const EFC_YV_HARBOUR = {
     'Café de la Marine': 'Harbour café', 'Calvaire': 'Wayside cross', 'Venelle': 'Back lane', 'Ruelles': 'Alleys', 'Rue du Port': 'Harbour street' },
   roof: { mat: 'rooftiles', tint: [0.8, 0.46, 0.32], pitch: 0.42, dormers: false },
   // light: low gold sun over the city to the east, clear air, a thin haze left on the water
-  atmo: { sunColor: 0xffd29a, sunI: 3.3, vmSun: 0xffd29a, fog: [0.7, 0.74, 0.78], fogD: 0.0017, fogH: [4, 0], fogSun: 1.6,
+  atmo: { sunColor: 0xffd29a, sunI: 3.3, vmSun: 0xffd29a, fog: [0.86, 0.76, 0.6], fogD: 0.0055, fogH: [10, 0], fogSun: 2.2, // warm summer haze (Vincent 16 Dec: keep the old density, it softens the low poly)
     hemi: [0xc4d0dc, 0x8a7a64, 0.7], vmHemi: [0xc4d0dc, 0x8a7a64], envGround: 0x7a6e5e, bounce: [1.08, 0.98, 0.84], dust: [0.78, 0.72, 0.62],
     grade: { lo: [0.95, 0.98, 1.06], hi: [1.12, 1.03, 0.86], exp: 1.04, sat: 1.06 }, rays: [1.35, 1.1, 0.8], winLit: 0.1, lamps: 0.6 },
   water: { deep: [0.0, 0.035, 0.12], shallow: [0.0, 0.1, 0.17], scatter: [0.01, 0.08, 0.13], foam: [0.82, 0.86, 0.86], refl: 1.0, floor: [2.6, 9, 28], abs: [0.45, 0.12, 0.04], sand: [0.55, 0.56, 0.56], caus: 1, foamK: 0.4 },
@@ -67,7 +67,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.embruns && EFC_YV_HARBOUR.on) {
       [PORT_ROOF, 'mat', H.roof.mat], [PORT_ROOF, 'tint', H.roof.tint], [PORT_ROOF, 'pitch', H.roof.pitch], [PORT_ROOF, 'dormers', H.roof.dormers]], () => build0.call(this));
   };
   D.after = () => waterBuild(H.water); // the engine's harbour water, Aegean colours
-  D.atmo = Object.assign({}, D.atmo, H.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.74, 0.76, 0.76], glow: [1.3, 1.05, 0.7] }) });
+  D.atmo = Object.assign({}, D.atmo, H.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
   D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // Meltem's clear sky, turned onto this map's sun
   D.landmarks = [[-118, 17, -26, 'red harbour light'], [-118, 17, 26, 'green harbour light'], [Y.cathedral[0], 46, Y.cathedral[1], 'cathedral dome'], [Y.towers[0], 104, Y.towers[1], 'glass towers']];
   D.zones = D.zones.map(([n, ...r]) => [H.zones[n] || H.zones[Object.keys(H.zones).find((k) => _t(k) === n)] || n, ...r]);
