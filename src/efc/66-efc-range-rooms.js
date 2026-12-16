@@ -169,9 +169,24 @@ function efcRoomsReset() {
     e.respawnT = Infinity;
   });
   efcRoomsRoles();
+  efcRoomsKit(true);
   if (typeof sfxUi === 'function') sfxUi('click');
   return EFC_ROOMS.wardens.filter((e) => e.alive).length;
 }
 
 /* Enemy radio stays in the hall: their bark voices and captions only reach a player standing inside it (filter 'bark:audible') */
 efcOn('bark:audible', (ok) => (EFC_RANGE.active && PL.ent && !efcRoomsIn(PL.ent, 0) ? false : undefined));
+
+/* The player's range kit (Vincent, 16 Dec 2026): he starts on the range with 2 field dressings, and the reset button (heal true)
+   also brings him back to full health with his dressings topped back to 2 (extra ones he picked up go too). */
+const EFC_ROOMS_BANDAGES = 2;
+function efcRoomsKit(heal) {
+  const inv = EFC.inv, me = PL.ent;
+  if (inv && Array.isArray(inv.bag)) {
+    inv.bag = inv.bag.filter((s) => s.id !== 'med_bandage');
+    efcInvAdd(inv, { id: 'med_bandage', n: EFC_ROOMS_BANDAGES });
+    efcEmit('inv:changed');
+  }
+  if (heal && me && me.alive && !me.efcDowned) me.health = me.maxHealth || 100;
+}
+efcOn('raid:begin', () => { if (EFC_RANGE.active) efcRoomsKit(false); });
