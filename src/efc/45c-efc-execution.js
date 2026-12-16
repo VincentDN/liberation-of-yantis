@@ -7,9 +7,11 @@
    Guests see the walk and the pistol through the engine's bot replication and the captions through the replicated barks.
    LoYa S51 (Vincent 11 Dec): the walk is casual (execPace of a walk); an executioner farther than execFar metres stays put and fires
    the finisher with his own rifle after at least execGlint seconds of aiming, telegraphed by the Marksman's scope glint
-   (82b-efc-marksman-glint.js, e.efcExecGlint); every other hostile who sees the downed player stops and watches the executioner. */
+   (82b-efc-marksman-glint.js, e.efcExecGlint); every other hostile who sees the downed player stops and watches the executioner.
+   Stuck on the walk (Vincent 16 Dec: a ramp kept one from ever arriving): no 0.4 m of progress in execStuck seconds and he takes the
+   shot from where he stands, the rifle with the glint (or the pistol if he has no long gun); no line of sight then means a retry. */
 for (const [k, v] of Object.entries({ execGuard: 15, execRange: 45, execStop: 2, execDraw: 0.8, execAim: 1.5, execWindow: 4, execRetry: 3,
-  execPace: 0.55, execFar: 24, execGlint: 2.6, execWatchHurt: 4, execGetUp: 0.8 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
+  execPace: 0.55, execFar: 24, execGlint: 2.6, execWatchHurt: 4, execGetUp: 0.8, execStuck: 3 })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
 const EFC_EXEC = { jobs: new Map(), next: 0, retry: new WeakMap(), log: null };
 
 function efcExecStanding(e) { return efcIsHuman(e) && e.alive && !e.off && !e.out && !e.efcDowned; }
@@ -115,7 +117,16 @@ efcProvide('exec:update', (b, dt, now) => {
   }
   if (job.phase === 'taunt' && now >= job.at) { job.phase = 'walk'; efcExecLog('walk', job); }
   if (job.phase === 'walk' && !rising) {
-    if (dist <= C.execStop) { job.phase = 'draw'; job.at = now + C.execDraw; b.path = null; efcExecDraw(job); efcExecLog('draw', job); }
+    if (job.best === undefined || dist < job.best - 0.4) { job.best = dist; job.bestAt = now; }
+    if (dist > C.execStop && now - job.bestAt > C.execStuck) { // stuck: the shot from here
+      job.far = true; b.path = null; efcExecLog('stuck', job, { dist });
+      if (b.weapon && b.weapon.key !== 'm9' && !b.weapon.melee) {
+        const bark = efcBark(b, 'execute_final', { actionWarning: true });
+        job.phase = 'final'; b.efcExecGlint = 1;
+        job.shotAt = Math.max((bark ? bark.at : now) + C.execGlint, job.t0 + C.execWindow);
+        efcExecLog('final', job, { line: bark ? bark.line : '', far: true });
+      } else { job.phase = 'draw'; job.at = now + C.execDraw; efcExecDraw(job); efcExecLog('draw', job); }
+    } else if (dist <= C.execStop) { job.phase = 'draw'; job.at = now + C.execDraw; b.path = null; efcExecDraw(job); efcExecLog('draw', job); }
     else {
       if (now >= job.repath || !b.path) { job.repath = now + 1; setPath(b, v.pos.clone()); }
       const pd = b.path && b.path.length ? pathDir(b) : null;

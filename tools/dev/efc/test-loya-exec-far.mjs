@@ -64,6 +64,30 @@ try {
   assert.ok(r.watchMoved >= 0 && r.watchMoved < 1, 'standing still (a settle on the slope allowed) ' + r.watchMoved);
   assert.equal(r.decodeAll, true); assert.equal(r.radioHeld, true);
 
+  // stuck on the walk (Vincent 16 Dec, a ramp): held in place, he takes the shot from there after EFC.cfg.execStuck s
+  const stuck = await page.evaluate((calm) => {
+    if (MATCH.state !== 'menu') { endMatch(); toMenu('main'); }
+    Settings.mode = 'raid'; LOCK.fallback = true; startMatch({});
+    const step = new Function(calm);
+    for (let i = 0; i < 15; i++) { matchTick(1 / 30, false); step(); }
+    const me = PL.ent, ex = entities.find((e) => !e.isPlayer && e.alive && e.squad === 'w');
+    me.health = 99; me.protT = 0;
+    let at = null;
+    for (let a = 0; a < 32 && !at; a++) {
+      const yaw = a * Math.PI / 16, x = me.pos.x - Math.sin(yaw) * 10, z = me.pos.z - Math.cos(yaw) * 10, y = groundHeight(x, z, me.pos.y + 2);
+      if (Math.abs(y - me.pos.y) < 1.5 && lineClear(new V3(x, y + 1.6, z), new V3(me.pos.x, me.pos.y + 0.22, me.pos.z))) at = new V3(x, y, z);
+    }
+    if (!at) return null;
+    ex.pos.copy(at); ex.efcTest = true; ex.vel.set(0, 0, 0); EFC_EXEC.log = [];
+    applyDamage(me, 400, ex, 'test', false, new V3(0, 0, -1));
+    for (let i = 0; i < 20 * 30 && me.alive && MATCH.state === 'playing'; i++) { matchTick(1 / 30, false); step(); ex.pos.copy(at); ex.vel.set(0, 0, 0); }
+    return { alive: me.alive, log: EFC_EXEC.log.map((x) => x.k), msg: EFC_EXH.el && EFC_EXH.el.textContent };
+  }, calm);
+  assert.ok(stuck, 'found a spot at 10 m');
+  assert.ok(stuck.log.includes('stuck'), 'stuck detected ' + JSON.stringify(stuck));
+  assert.equal(stuck.alive, false, 'the execution still comes ' + JSON.stringify(stuck));
+  assert.equal(stuck.msg, 'OPFOR got you. Better luck next time, rebel');
+
   // a caption the crosshair rests on decodes without listening (S54); one off to the side does not
   const look = await page.evaluate(() => {
     if (MATCH.state !== 'menu') { endMatch(); toMenu('main'); }
