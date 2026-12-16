@@ -18,7 +18,7 @@ What remains under its own terms:
    - First-person firing pack (`assets/sfx/platform_fire/`) layers ElevenLabs Sound Effects v2 attacks into CC0 Free Firearm Sound
      Library recordings. The credits ledger identifies both sources for every mix.
    - Enemy radio voices (`assets/sfx/barks/`, keys `bark_*` and `radio_*`, including the S52 escalating chatter of 11 December 2026):
-     ElevenLabs eleven_v4 generations in our invented Yantian language, made on the owner's account (source `elevenlabs-c16` in
+     ElevenLabs eleven_v4 generations in our invented enemy bark language (to be re-recorded in Imperial, roadmap S57), made on the owner's account (source `elevenlabs-c16` in
      `assets/sfx/credits.json`, with every generation ID; prompts in `docs/audio/c16/manifest.json`).
    - Walkie-talkie key beeps (`assets/sfx/barks/radio_key_in-1`, `radio_key_out-1`): Freesound 701326 (sef7) and 732209
      (soundbitersfx), CC0 1.0 as supplied by the owner on 11 December 2026; trimmed and levelled by `tools/sfx/c52_radio_beeps.py`.
