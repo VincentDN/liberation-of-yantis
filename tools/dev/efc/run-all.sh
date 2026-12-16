@@ -5,12 +5,17 @@ export NODE_PATH="${NODE_PATH:-/opt/node22/lib/node_modules}"
 fail=0
 test_number=0
 if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then mkdir -p "$EFC_TEST_LOG_DIR" || exit 1; fi
+# EFC_SHARD=i/n (CI): this run takes every n-th check from the i-th (0-based); the build always runs (checks.yml runs n shards side by side)
+shard_i=-1; shard_n=1
+if [ -n "${EFC_SHARD:-}" ]; then shard_i=${EFC_SHARD%/*}; shard_n=${EFC_SHARD#*/}; fi
 run() {
-  echo "### $*"
   test_number=$((test_number + 1))
+  if [ "$shard_i" -ge 0 ] && [ "$*" != "python3 build.py" ] && [ $(( (test_number - 2) % shard_n )) -ne "$shard_i" ]; then return; fi
+  echo "### $*"
   local log=/tmp/efc-run.log
   if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then log="$EFC_TEST_LOG_DIR/$test_number.log"; fi
-  if "$@" > "$log" 2>&1; then tail -1 "$log"; else grep -vE "^\s+at " "$log" | tail -25; echo "FAILED: $*"; fail=1; fi
+  # one test may not hold the whole run: EFC_TEST_TIMEOUT seconds each (default 40 min; test-spawns ran 77 min and was cut, 16 Dec)
+  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-2400}" "$@" > "$log" 2>&1; then tail -1 "$log"; else grep -vE "^\s+at " "$log" | tail -25; echo "FAILED: $*"; fail=1; fi
 }
 run python3 build.py
 # Some tests need the game over HTTP (the workbench iframe, the #bench route). CI sets EFC_TEST_URL; locally, serve dist/ here.
@@ -68,7 +73,7 @@ run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
-run node tools/dev/efc/test-spawns.mjs
+run env STARTS=4 node tools/dev/efc/test-spawns.mjs # (the default STARTS=10 by hand: 77+ min in CI)
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs

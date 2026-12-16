@@ -48,7 +48,8 @@ try {
     // (3) limbs and the head skip the plate; the plate breaks after its hits; then flesh
     post.health = 100; const n0 = plates.length;
     hit(20, 'legs'); out.legs = { plated: plates.length > n0, health: +post.health.toFixed(1) };
-    post.health = 100; hit(10, 'head', true); out.head = plates.length > n0;
+    // (head: through the 'damage' filter only, since LoYa's headshot rule (test-loya-headshot.mjs) kills on any head hit)
+    post.health = 100; post.lastForce = { dir: dir.clone(), mag: 2, part: 'body' }; efcFilter('damage', 10, post, e, 'AK-47', true); out.head = plates.length > n0;
     post.health = 100;
     for (let i = 0; i < 8; i++) { hit(30, 'body'); post.health = 100; }
     out.broke = plates.filter((p) => p.broke).length; out.platesTotal = plates.length;

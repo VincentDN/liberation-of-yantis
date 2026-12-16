@@ -161,12 +161,13 @@ const r0 = await page.evaluate(() => {
 });
 ok(!!r0, '(6) an idle Warden with the player put 9 to 13 m in front of it, in view', r0);
 if (r0) {
-  await simRun(page, 6, each + ` PRS.n++; const t = PRS.n / 30;
+  // 10 s: LoYa adds the S40 spot hold (40f-efc-warden-spot.js, about 1.6 s at Casual) and the quiet phase slows the first sighting
+  await simRun(page, 10, each + ` PRS.n++; const t = PRS.n / 30;
     if (PRS.trans < 0 && PRW.efcState !== 'idle') { PRS.trans = t; PRS.raiseT = PRW.efcRaiseT - MATCH.time + t; PRS.st = PRW.efcState; }
     if (PRS.trans >= 0 && PRS.mid === null && t >= PRS.trans + 0.2) PRS.mid = PRW.model.efcRaise;
     if (PRS.shot < 0 && PRW.arms.shots > PRS.s0) PRS.shot = t;`);
   const r = await page.evaluate(() => ({ ...PRS, raiseFire: PM.raiseFire }));
-  ok(r.trans >= 0 && r.shot > 0, '(6) the Warden leaves idle and fires within 6 s', r);
+  ok(r.trans >= 0 && r.shot > 0, '(6) the Warden leaves idle and fires within 10 s', r);
   ok(r.shot >= r.raiseT - 1e-6 && r.shot - r.trans >= cfg.raise - 1e-6, `(6) its first shot comes after the ${cfg.raise} s raise`, { trans: r.trans, raiseEnds: r.raiseT, shot: r.shot });
   ok(r.mid > 0.2 && r.mid < 0.8, '(6) the weapon is half way up 0.2 s into the raise (visible raise)', r.mid);
   ok(r.raiseFire === 0, '(6) no Warden fired during a raise in the whole raid run', r.raiseFire);
