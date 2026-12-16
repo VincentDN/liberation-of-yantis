@@ -14,8 +14,8 @@ run() {
   echo "### $*"
   local log=/tmp/efc-run.log
   if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then log="$EFC_TEST_LOG_DIR/$test_number.log"; fi
-  # one test may not hold the whole run: EFC_TEST_TIMEOUT seconds each (default 40 min; test-spawns ran 77 min and was cut, 16 Dec)
-  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-2400}" "$@" > "$log" 2>&1; then tail -1 "$log"; else grep -vE "^\s+at " "$log" | tail -25; echo "FAILED: $*"; fail=1; fi
+  # one test may not hold the whole run: EFC_TEST_TIMEOUT seconds each (default 15 min; the slowest check takes about 3 min since 16 Dec)
+  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-900}" "$@" > "$log" 2>&1; then tail -1 "$log"; else grep -vE "^\s+at " "$log" | tail -25; echo "FAILED: $*"; fail=1; fi
 }
 run python3 build.py
 # Some tests need the game over HTTP (the workbench iframe, the #bench route). CI sets EFC_TEST_URL; locally, serve dist/ here.
