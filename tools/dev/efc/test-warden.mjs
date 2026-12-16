@@ -32,6 +32,7 @@ const stand = await page.evaluate((RESPAWN) => {
   { const real = EFC.services['world:body']; efcProvide('world:body', (p, items, name) => { T.bodies.push({ p, items, name }); if (real) real(p, items, name); }); if (!real) used.push('world:body'); } // records, and passes on to the real WORLD service when it is loaded
   if (!efcHas('loot:roll')) { efcProvide('loot:roll', (t) => [{ id: 'test_' + t, n: 1 }]); used.push('loot:roll'); }
   EFC.cfg.wardenRespawn = RESPAWN;
+  if (typeof EFC_ESC !== 'undefined') { EFC_ESC.off = true; used.push('escalation off'); } // LoYa S53 sends reinforcements when a post falls: tested in test-loya-escalation.mjs
   return used;
 }, RESPAWN);
 console.log('stand-ins:', stand.join(', ') || 'none');
@@ -98,15 +99,24 @@ const c0 = await page.evaluate(() => {
   for (const p of P.slice().sort((x, y) => crew(y) - crew(x) || Math.max(...P.map((q) => hyp(q.x - y.x, q.z - y.z))) - Math.max(...P.map((q) => hyp(q.x - x.x, q.z - x.z))))) {
     const far = P.filter((q) => hyp(q.x - p.x, q.z - p.z) > 45); if (!far.length) continue;
     const ws = entities.filter((e) => e.alive && e.efcPost === p.i); if (!ws.length) continue;
+    // of the spots in view of the post and a Warden, take the one that sees most of the post's ground: its Wardens roam inside the
+    // radius and a spot with a narrow view lost them behind cover (flaky, 16 Dec)
+    const area = []; for (let id = 0; id < NAV.count; id += 2) if (NAV.comp[id] === NAV.mainComp && hyp(NAV.nx[id] - p.x, NAV.nz[id] - p.z) < p.r) area.push(id);
+    let best = null;
     for (let id = 0; id < NAV.count; id++) {
       if (NAV.comp[id] !== NAV.mainComp) continue;
       const d = hyp(NAV.nx[id] - p.x, NAV.nz[id] - p.z); if (d < 14 || d > 16) continue;
       eye.set(NAV.nx[id], NAV.ny[id] + 1.6, NAV.nz[id]);
       if (!lineClear(eye, at.set(p.x, p.y + 1.5, p.z)) || !ws.some((w) => lineClear(eye, entChest(w, at)))) continue;
+      const view = area.filter((a) => lineClear(eye, at.set(NAV.nx[a], NAV.ny[a] + 1.3, NAV.nz[a]))).length / Math.max(1, area.length);
+      if (!best || view > best.view) best = { id, d, view };
+    }
+    if (best) {
+      const id = best.id, d = best.d;
       window.SPOT = [NAV.nx[id], NAV.ny[id], NAV.nz[id]]; window.CP = p.i; window.FAR = far.map((q) => q.i);
       // the Wardens of those posts that are at home (not off on a patrol or a chase near the spot)
       window.FARW = entities.filter((e) => e.alive && FAR.includes(e.efcPost) && hyp(e.pos.x - P[e.efcPost].x, e.pos.z - P[e.efcPost].z) < P[e.efcPost].r + 5);
-      return { post: p.i, d: +d.toFixed(1), far: FAR, farWardens: FARW.length };
+      return { post: p.i, d: +d.toFixed(1), view: +best.view.toFixed(2), far: FAR, farWardens: FARW.length };
     }
   }
   return null;
@@ -147,8 +157,8 @@ const ranD = await simRun(page, RESPAWN + 10, 'PL.ent.pos.set(...NEAR); PL.ent.v
 const d1 = await page.evaluate(() => ({ alive: W.alive, t: W.respawnT }));
 ok(ranD >= RESPAWN + 9.9 && !d1.alive, `(d) player near the post: still dead after the delay (${RESPAWN} s) + 10 s`, d1);
 await page.evaluate(() => { T.backT = -1; T.n = 0; });
-await simRun(page, 10, 'PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); T.n++; if (T.backT < 0 && W.alive) T.backT = T.n / 30;');
-const d2 = await page.evaluate(() => { const p = EFC.wd.posts[W.efcPost]; return { alive: W.alive, after: T.backT, post: W.efcPost, d: +hyp(W.pos.x - p.x, W.pos.z - p.z).toFixed(1), r: p.r }; });
+await simRun(page, 10, 'PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); T.n++; if (T.backT < 0 && W.alive) { T.backT = T.n / 30; T.backAt = [W.pos.x, W.pos.z]; }');
+const d2 = await page.evaluate(() => { const p = EFC.wd.posts[W.efcPost]; return { alive: W.alive, after: T.backT, post: W.efcPost, d: T.backAt ? +hyp(T.backAt[0] - p.x, T.backAt[1] - p.z).toFixed(1) : null, r: p.r }; }); // (where he came back: a lone post's Warden sets off on patrol at once)
 ok(d2.alive && d2.d <= d2.r + 6, '(d) player far away: the Warden is back at a post (within its radius + 6 m)', d2);
 ok(errors.length === 0, 'no page errors', errors.slice(0, 10));
 await browser.close();
