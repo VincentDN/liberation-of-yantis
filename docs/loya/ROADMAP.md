@@ -13,6 +13,12 @@
 > 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
 > [YANTIS.md](YANTIS.md) (proposal, waits for Vincent's yes).
 
+## P1 — Rebel leg stance (Vincent, 16 Dec: "promote the leg fix, make it P1")
+
+| # | Item | Lane |
+| --- | --- | --- |
+| L1 | **Done 16 Dec on unstable.** **Rebel legs follow the body** (was the stash list's "hip, knee & foot orientation" and F20): right leg forward with knee and boot facing forward-right, left leg set slightly back and turned slightly out, in line with the rifle and body; knees solved over the boots. Data: `EFC_LOYA_IDLE.stance` in `92b-efc-loya-operator-pose.js` (hips 8°, boots 14° / -24°, boot spots); shared by the operator screen, hideout and raid inventory. Renders: project files `liberation-of-yantis/operator-screen/2026-12-16_p1-leg-fix_*` | operator |
+
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; logged, not started)
 
 The 10 Dec FPS pose change made for the AK (Gemini: 30e048a, 912342e, 8723588) patched every gun, not only the AK, and broke the
@@ -58,7 +64,7 @@ Player-facing options in **Settings**, not behind a dev menu. Port first: Claudo
 - **Taller weapon equipment slots (3× vertical height):** the weapon slots (`Long rifle`, `Short rifle`) are too small and cause layout/content shift when dragging a rifle into them — give them 3× vertical height so they stay stable.
 - **Bigger weapon and item icons (~10% margin):** scale weapon and item icons up so they fill their container nearly edge to edge with roughly 10% margin.
 - **Minimal Last of Us scrollbars site-wide:** replace bright browser-native scrollbars (seen on the stash container and elsewhere) with clean, minimal dark Last of Us-style scrollbars across the entire site (game page and island page).
-- **Hideout rebel hip, knee & foot orientation:** the rebel's hips, knees, and feet are currently twisted awkwardly relative to the torso; rotate the pelvis, knees, and boots to follow the three-quarter torso stance naturally (right leg/knee facing forward-right, left leg set slightly back and turned slightly outward in line with the rifle/body, matching ≥90% similarity to Vincent's 10 Dec reference pose). (11 Dec: the inventory rebel render is also low-res and static; make it sharp and alive.)
+- **Promoted to P1 L1 (16 Dec, done on unstable).** **Hideout rebel hip, knee & foot orientation:** the rebel's hips, knees, and feet are currently twisted awkwardly relative to the torso; rotate the pelvis, knees, and boots to follow the three-quarter torso stance naturally (right leg/knee facing forward-right, left leg set slightly back and turned slightly outward in line with the rifle/body, matching ≥90% similarity to Vincent's 10 Dec reference pose). (11 Dec: the inventory rebel render is also low-res and static; make it sharp and alive.)
 
 ## 0. What changed (8 Dec, 20:33)
 

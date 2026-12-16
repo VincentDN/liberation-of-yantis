@@ -73,6 +73,14 @@ try {
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.efc-lo-ctx').count(), 0);
+  // Quick raid screen: clicking the weapon or any slot of the Free loadout panel opens the loadout (Vincent 16 Dec); Back returns
+  for (const n of [0, 2]) {
+    await page.evaluate(() => uiGo('raid'));
+    await page.locator('#efcRaidStage .efc-stage .efc-it').nth(n).click();
+    assert.equal(await page.evaluate(() => UI.screen), 'hideout');
+    await page.locator('#scr-hideout [data-back]').click();
+    assert.equal(await page.evaluate(() => UI.screen), 'raid');
+  }
   assert.deepEqual(errors, []);
   console.log('loya inventory: ok');
 } finally { await browser.close(); }

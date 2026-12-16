@@ -5,9 +5,11 @@
    (55-efc-operator-idle.js). Under reduced motion the time stays 0: the base pose, still. */
 const EFC_LOYA_IDLE = {
   aim: 0, pitch: -0.12, period: 12,
-  // F20: the legs follow the bladed upper body (right shoulder and right foot back): the hips turn by hips degrees about the pelvis,
-  // each toe turns by toes degrees (left, right; negative = towards the rebel's right), the knees are solved again over the toes
-  stance: { hips: 12, toes: [-10, -26] },
+  // F20, P1 leg fix (Vincent 10 and 16 Dec): right leg forward with its knee and boot facing forward-right, left leg set slightly back
+  // and turned slightly out, in line with the rifle and body. hips: degrees the hips turn about the pelvis (positive brings the right
+  // hip forward); toes: boot turns in degrees, left then right (positive = towards the rebel's left); feet: where the boots stand,
+  // [x, z] metres in the soldier frame (-z is forward), left then right. The knees are solved again over the boots.
+  stance: { hips: 8, toes: [14, -24], feet: [[-0.15, 0.065], [0.15, -0.07]] },
   layers: [
     { what: 'breathing', joints: ['chest', 'head', 'shoulders'], move: [0, 0.006, 0], cycles: 3 },
     { what: 'breathing', joints: ['chest', 'head'], move: [0, 0, 0.003], cycles: 3, phase: 0.1 },
@@ -43,13 +45,14 @@ function efcLoyaIdleBase(key) {
   } finally { [SK_POSE.aim, SK_POSE.pitch, SKV.pose] = keep; }
 }
 
-/* F20 stance on the posed joints of M: hips turned about the pelvis, feet kept where they stand with their toes turned, knees re-solved
+/* F20 stance on the posed joints of M: hips turned about the pelvis, boots placed and turned (EFC_LOYA_IDLE.stance), knees re-solved
    with the engine's two-bone solver (pole: ahead of the hip, in the direction of the toe, a little outward, as poseSoldier does) */
 function efcLoyaStance(M, base) {
   const st = EFC_LOYA_IDLE.stance, R = THREE.MathUtils.degToRad, J = M.J, T = _efcLoyaIdle;
   if (!M.fy) M.fy = base.fy.slice();
   for (const [i, side, hip, knee, foot] of [[0, -1, J_HIL, J_KNL, J_FTL], [1, 1, J_HIR, J_KNR, J_FTR]]) {
-    J[hip].sub(J[J_PEL]).applyAxisAngle(UP, -R(st.hips)).add(J[J_PEL]);
+    J[hip].sub(J[J_PEL]).applyAxisAngle(UP, R(st.hips)).add(J[J_PEL]);
+    if (st.feet) J[foot].set(st.feet[i][0], J[foot].y, st.feet[i][1]);
     M.fy[i] = base.fy[i] + R(st.toes[i]);
     const pole = T.v.set(side * 0.08, -0.1, -1).applyAxisAngle(UP, M.fy[i]).add(J[hip]);
     ik2(J[hip], J[foot].clone(), SD.thigh, SD.shin, pole, J[knee], J[foot]);
