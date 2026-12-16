@@ -210,7 +210,11 @@ function efcGunshipPlace() {
 
 /* ---------- Wiring ---------- */
 function efcGunshipReset() { efcGunshipStop(); EFC_GUNSHIP.at = -1; }
-efcOn('raid:placed', () => { efcGunshipReset(); efcGunshipPlace(); efcGunshipSchedule(); });
+efcOn('raid:placed', () => {
+  efcGunshipReset();
+  if (typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active) { efcGunshipWreckClear(); return; } // the range: no wreck, no random pass (its test button calls one)
+  efcGunshipPlace(); efcGunshipSchedule();
+});
 efcOn('tick', efcGunshipTick);
 efcOn('raid:over', efcGunshipReset);
 efcOn('match:left', () => { efcGunshipReset(); efcGunshipWreckClear(); });
@@ -218,3 +222,52 @@ efcProvide('gunship:state', () => {
   const G = EFC_GUNSHIP, h = G.fly, w = G.wreckObj;
   return { at: G.at, flying: !!h, pos: h ? h.pos.toArray() : null, wreck: w ? { x: w.spot.x, z: w.spot.z, boxes: w.boxes.length } : null };
 });
+
+/* ---------- Range test button (Vincent 16 Dec, "just as a test") ----------
+   A yellow plate with a dark button on the range side of the back wall, east of the east reset button: F calls a fly-over at once
+   (one at a time). Added to the range's own list of things under the crosshair from here, so the range files stay as they are. */
+const EFC_GUNSHIP_BTN = { x: 7.2, y: 1.3, z: -3.0 };
+function efcGunshipBtnTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#1c1f1b'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = '#e8e3d4'; g.font = '700 34px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('GUNSHIP', 128, 46); g.font = '600 24px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(232,227,212,.6)'; g.fillText('FLY-OVER TEST', 128, 88);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function efcGunshipBtnBuild(grp) {
+  try {
+    const B = EFC_GUNSHIP_BTN, z = B.z + 0.02;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.03), new THREE.MeshStandardMaterial({ color: 0xc7a332, roughness: 0.7 }));
+    plate.position.set(B.x, B.y, z); grp.add(plate);
+    const knob = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.08), new THREE.MeshStandardMaterial({ color: 0x2b2e2a, roughness: 0.5, metalness: 0.3 }));
+    knob.position.set(B.x, B.y, z + 0.05); grp.add(knob);
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshStandardMaterial({ map: efcGunshipBtnTex(), roughness: 0.95 }));
+    label.position.set(B.x, B.y + 0.42, z); grp.add(label);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.3), new THREE.MeshBasicMaterial());
+    hit.position.set(B.x, B.y + 0.15, z + 0.1); hit.visible = false; grp.add(hit);
+    const it = { kind: 'gunship', wkey: 'gunship', name: 'Gunship fly-over (test)', pistol: false, obj: plate, hit, meshes: [plate, knob, label] };
+    hit.userData.gun = it; EFC_RANGE.guns.push(it);
+  } catch (e) { console.error('[efc] range: no gunship button', e); }
+}
+function efcGunshipRangeCall() {
+  if (EFC_GUNSHIP.fly) { if (typeof hudMsg === 'function') hudMsg('The gunship is already in the air', 'none', 1.8); return true; }
+  const p = EFC_GUNSHIP.pass; EFC_GUNSHIP.pass = 15; // close by, so it is seen and heard
+  efcGunshipStart(); EFC_GUNSHIP.pass = p;
+  if (typeof sfxUi === 'function') sfxUi('click');
+  return true;
+}
+if (typeof efcRangeGunsBuild === 'function') {
+  const base = efcRangeGunsBuild;
+  // eslint-disable-next-line no-global-assign
+  efcRangeGunsBuild = function () { base(); if (EFC_RANGE.group) efcGunshipBtnBuild(EFC_RANGE.group); };
+}
+if (typeof efcRangeTakeItem === 'function') {
+  const base = efcRangeTakeItem;
+  // eslint-disable-next-line no-global-assign
+  efcRangeTakeItem = function (it) { return it && it.kind === 'gunship' ? efcGunshipRangeCall() : base(it); };
+}
+if (typeof efcRangeHoverSet === 'function') {
+  const base = efcRangeHoverSet;
+  // eslint-disable-next-line no-global-assign
+  efcRangeHoverSet = function (gun) { base(gun); if (gun && gun.kind === 'gunship' && EFC_RANGE.prompt) EFC_RANGE.prompt.innerHTML = `<b>F</b><span>Press</span> ${esc(gun.name)}`; };
+}
