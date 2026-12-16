@@ -147,14 +147,14 @@ function efcOperatorGrid(grid, name, target, source, container, area = target, p
     return size ? [{ item, w: size[0], h: size[1], x, y, rotated, index: index ?? i }] : [];
   });
   const filled = items.reduce((sum, item) => sum + item.w * item.h, 0);
-  return `<section class="efc-op-section"><p class="lbl">${esc(name)} <span>${filled}/${grid.cols * grid.rows}</span></p>
+  return `<section class="efc-op-section"><p class="lbl">${esc(name)} <span>${filled}/${grid.limit ?? grid.cols * grid.rows}</span></p>
     <div class="efc-op-grid" aria-label="${esc(name)}" data-op-target="${target}" data-op-area="${area}" data-op-page="${page}"
       data-op-cols="${grid.cols}" data-op-rows="${grid.rows}" style="--cols:${grid.cols};--rows:${grid.rows}">
     ${items.map(({ item, w, h, x, y, rotated, index }) => {
       const d = efcUiDef(item.id), count = item.n > 1 ? ' ×' + item.n : '';
       return `<button type="button" class="efc-op-item" data-tone="${efcOperatorTone(d)}"${efcOperatorItemAttrs(item)} data-op-source="${source}" data-op-key="${index}" data-key="${source}-${index}" aria-pressed="false"
         data-op-x="${x}" data-op-y="${y}" data-op-rotated="${rotated ? '1' : '0'}" ${container ? `data-op-container="${esc(container.id)}" data-op-rev="${container.rev}"` : ''}
-        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(d.name + count)}">${efcThumbImg(item.id, d.kind, 'slot')}<span>${esc(d.name + count)}</span></button>`;
+        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(d.name + count)}">${efcThumbImg(item.id, d.kind, 'cell')}<span>${esc(d.name + count)}</span></button>`;
     }).join('')}</div></section>`;
 }
 
@@ -166,7 +166,7 @@ function efcOperatorEquipment(id, inv) {
     const editable = EFC_OPERATOR_EDITABLE.has(slot);
     return `<button type="button" class="efc-op-slot"${d ? ` data-tone="${efcOperatorTone(d)}"` : ''} data-op-target="slot" data-op-key="${slot}" data-key="operator-slot-${slot}"${editable ? '' : ' disabled'}
       ${item ? 'data-op-source="slot" aria-pressed="false"' : ''}${efcOperatorItemAttrs(item)} aria-label="${esc(label + ' · ' + (d?.name || (editable ? 'Empty' : 'Unavailable')))}">
-      <span>${esc(label)}</span>${d ? efcThumbImg(item.id, d.kind, 'slot') : ''}<b>${esc(d?.name || (editable ? 'Empty' : '—'))}</b></button>`;
+      <span>${esc(label)}</span>${d ? efcThumbImg(item.id, d.kind, 'cell') : ''}<b>${esc(d?.name || (editable ? 'Empty' : '—'))}</b></button>`;
   }).join('');
   const primary = slots.primary;
   const attachments = primary ? efcCall('weaponmods:slots', primary) : null;
@@ -507,6 +507,7 @@ function efcOperatorRotate(event, view) {
     const size = efcCall('grid:size', pick.source.item);
     if (size && size[0] !== size[1]) {
       pick.rotated = !pick.rotated;
+      if (pick.ghost) pick.ghost.dataset.opRotated = pick.rotated ? '1' : '0'; // F16: the icon turns with its box
       efcOperatorDragMove(view, pick, ...pick.last, pick.keyboard ? pick.target : null);
       efcEmit('ui:inventory-gesture', 'rotate', pick.source.item);
     }

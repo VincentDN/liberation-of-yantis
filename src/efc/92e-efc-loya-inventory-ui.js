@@ -85,6 +85,24 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
 .efc-lo-ammo { outline: 2px solid #1a6b5e; outline-offset: -2px; }
 .efc-lo-ctx { position: fixed; z-index: 60; min-width: 180px; padding: 6px 0; background: rgba(12,14,12,.96); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
 .efc-lo-ctx .efc-lo-btn { padding: 7px 18px 7px 24px; }
-.efc-lo-ctx .efc-lo-btn b { font-size: 15px; }`;
+.efc-lo-ctx .efc-lo-btn b { font-size: 15px; }
+/* F18 (Vincent 10 Dec): grid icons fill their box (the 'cell' pictures are framed tight); the name sits small along the bottom edge */
+.efc-op-item > .efc-th.slot, .efc-op-ghost > .efc-th.slot { position: absolute; inset: 0; width: 100%; height: 100%; container-type: size; }
+.efc-op-item > .efc-th.slot img { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh; transform: translate(-50%, -50%); }
+.efc-op-item > span:last-child { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 4px; font-size: 10px; background: #080a0899; }
+/* F16: a rotated item (placed, or turned with R while dragging) turns its picture with its box, muzzle up */
+.efc-op-item[data-op-rotated="1"] > .efc-th.slot img, .efc-op-ghost[data-op-rotated="1"] > .efc-th.slot img {
+  width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(-90deg); }
+/* F17: the long and short rifle slots (and the backpack beside them) are three times as tall as the top row, empty or full, so
+   equipping a rifle shifts nothing; every slot has a fixed height and its picture fills what is left under the label */
+.efc-op-slots { grid-auto-rows: clamp(15px, 2.1vh, 30px); }
+.efc-op-slots > .efc-op-slot { grid-row: span 2; min-height: 0; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
+.efc-op-slots > .efc-op-slot:is([data-op-key="pack"], [data-op-key="primary"], [data-op-key="sidearm"]) { grid-row: span 6; }
+.efc-op-slots > .efc-op-slot .efc-th.slot { width: 100%; height: 100%; min-height: 0; }
+.efc-op-slots > .efc-op-slot .efc-th.slot img { object-fit: contain; }
+.efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
+.efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > .efc-th.slot { grid-column: 2; grid-row: 1 / span 2; }
+.efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > b { grid-column: 1; grid-row: 2; align-self: end; }`;
   document.head.appendChild(st);
 })();

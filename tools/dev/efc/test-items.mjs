@@ -25,6 +25,7 @@ function makeCtx(store) {
   ctx.hudMsg = (t) => ctx.msgs.push(t);
   vm.createContext(ctx);
   const src = FILES.map((f) => fs.readFileSync(path.join(REPO, 'src/efc', f), 'utf8')).join('\n')
+    + '\nEFC_CARRY.off = true;' // these checks cover Claudov's kg carry rule; LoYa's squares-by-level rule (B3) is test-inventory-carry.mjs
     + '\nglobalThis.EFC = EFC; globalThis.call = efcCall; globalThis.emit = efcEmit; globalThis.filter = efcFilter; globalThis.provide = efcProvide; globalThis.rngOf = efcRng;';
   vm.runInContext(src, ctx, { filename: 'efc-items-bundle.js' });
   ctx.provide('world:put', (id, item) => ctx.puts.push([id, item]));

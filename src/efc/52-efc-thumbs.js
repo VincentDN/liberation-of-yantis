@@ -15,9 +15,16 @@ const EFC_TH_VAR = {
   row: { w: [256, 96], p: [128, 128], ss: 2 },
   slot: { w: [440, 168], p: [440, 168], ss: 2 },
   big: { w: [840, 320], p: [840, 320], ss: 1.5 },
+  // F18 (Vincent 10 Dec): grid cells. The picture has the item's own grid shape (cell px per square) and is framed tight, every item
+  // filling about 90 % of its box, so stash and backpack icons reach nearly edge to edge. Rotated items turn the picture in CSS (F16).
+  cell: { cell: 112, ss: 1.5, tight: 0.9 },
 };
 const EFC_TH_REF = 1.25; // metres: a gun this long fills 92 % of the width; shorter guns shrink with the square root of their length
-function efcThumbSize(kind, v) { const V = EFC_TH_VAR[v] || EFC_TH_VAR.row; return kind === 'weapon' ? V.w : V.p; }
+function efcThumbSize(kind, v, def) {
+  const V = EFC_TH_VAR[v] || EFC_TH_VAR.row;
+  if (V.cell) { const s = (def && def.size) || [1, 1]; return [s[0] * V.cell, s[1] * V.cell]; }
+  return kind === 'weapon' ? V.w : V.p;
+}
 
 /* ---------- Placeholder silhouettes by kind (shown until the picture is ready) ---------- */
 const EFC_TH_SIL = {
@@ -72,7 +79,7 @@ function efcThumbObject(def, weaponKey) {
 const _efcThV = new THREE.Vector3();
 /* Places the orthographic camera (side view for guns, three-quarter for props) for a picture of aspect A, fits it to what it sees, aims
    the lights. Returns whether the muzzle ends up on the left (the picture is then mirrored so it points right) */
-function efcThumbFrame(o, A) {
+function efcThumbFrame(o, A, tight) {
   const S = efcThumbStudio(), cam = S.cam, obj = o.obj;
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -90,7 +97,8 @@ function efcThumbFrame(o, A) {
   if (x0 > x1) { x0 = y0 = z0 = -1; x1 = y1 = z1 = 1; }
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = (x1 - x0) / 2, hh = (y1 - y0) / 2;
   let halfW;
-  if (o.gun) { // same rule for every gun: the share of the width grows with the square root of the length
+  if (tight) halfW = Math.max(hw / tight, (hh / tight) * A);
+  else if (o.gun) { // same rule for every gun: the share of the width grows with the square root of the length
     const fill = Math.min(0.92, Math.max(0.56, 0.9 * Math.sqrt(size.z / EFC_TH_REF)));
     halfW = Math.max(hw / fill, (hh / 0.82) * A);
   } else halfW = Math.max(hw / 0.86, (hh / 0.84) * A);
@@ -154,9 +162,9 @@ function efcThumbRender(id, v, weaponKey) {
   let o = null;
   try {
     o = efcThumbObject(def, weaponKey); if (!o || !o.obj) throw new Error('no model');
-    const S = efcThumbStudio(), [W, H] = efcThumbSize(def.kind, v), V = EFC_TH_VAR[v] || EFC_TH_VAR.row;
+    const S = efcThumbStudio(), [W, H] = efcThumbSize(def.kind, v, def), V = EFC_TH_VAR[v] || EFC_TH_VAR.row;
     S.scene.add(o.obj);
-    const mirror = efcThumbFrame(o, W / H);
+    const mirror = efcThumbFrame(o, W / H, V.tight);
     EFC_TH.url[key] = efcThumbDraw(W, H, V.ss, mirror, o.gun, o.gun ? 1.25 : 1.1);
     S.scene.remove(o.obj);
   } catch (e) {
@@ -191,7 +199,7 @@ function efcThumbStep() {
   } while (Q.length && performance.now() - t0 < 6);
   requestAnimationFrame(efcThumbStep);
 }
-/* variant: 'row' (default), 'slot' or 'big'; first: put it at the head of the queue (the hovered item's preview) */
+/* variant: 'row' (default), 'slot', 'cell' or 'big'; first: put it at the head of the queue (the hovered item's preview) */
 efcProvide('thumb:get', (id, v, first) => {
   if (typeof id !== 'string') return null;
   const key = efcThumbKey(id, v);
@@ -207,7 +215,7 @@ efcOn('thumb:ready', (id, v) => {
 
 /* ---------- Rows with a thumbnail ---------- */
 function efcThumbImg(id, kind, v) {
-  const url = efcCall('thumb:get', id, v), box = v === 'slot' ? 'slot' : kind === 'weapon' ? 'gun' : 'sq';
+  const url = efcCall('thumb:get', id, v), box = v === 'slot' || v === 'cell' ? 'slot' : kind === 'weapon' ? 'gun' : 'sq';
   return `<span class="efc-th ${box}" aria-hidden="true"><img alt="" draggable="false" data-efc-thumb="${esc(id)}" data-efc-var="${v}" src="${url || efcThumbSil(kind)}"${url ? '' : ' data-pend=""'}></span>`;
 }
 /* efcUiRow (50-efc-ui-menu.js) with the thumbnail as the first cell of the row button; slots (o.slot) get the larger one. The button

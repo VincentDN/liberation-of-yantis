@@ -14,7 +14,11 @@ function efcInvWeight(inv) { return efcInvOk(inv) ? efcBagWeight(inv.bag) : 0; }
 function efcPackCap(pack) { const d = pack && efcItemDef(pack.id); return d && d.pack ? d.pack.cap : 0; }
 function efcInvCap(inv) {
   const base = typeof EFC !== 'undefined' && EFC.cfg && Number.isFinite(EFC.cfg.bagBase) ? EFC.cfg.bagBase : 8;
-  return base + (efcInvOk(inv) ? efcPackCap(inv.slots.pack) : 0);
+  const kg = base + (efcInvOk(inv) ? efcPackCap(inv.slots.pack) : 0);
+  // B3 (Vincent 16 Dec): the backpack's squares are the carry limit (25-efc-grid.js); the weight limit is at least one kg per square,
+  // so it only bites on loads heavier than that (a bag of Barretts), never before the squares on ordinary loot
+  const squares = typeof efcCarrySquares === 'function' ? efcCarrySquares() : null;
+  return squares != null ? Math.max(kg, squares) : kg;
 }
 /* Small tolerance so float sums such as 0.1 * 3 never refuse an exact fit */
 function efcFits(weight, cap) { return weight <= cap + 1e-6; }

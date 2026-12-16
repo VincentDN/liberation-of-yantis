@@ -130,6 +130,30 @@ function efcGridPin(grid, item, index) {
   return pinned;
 }
 
+/* B3 (Vincent 16 Dec): the backpack carries a number of squares set by the rebel's level, 35 at level 1 rising to the full 70
+   squares at level 10; the counter over the backpack reads used/limit. The rebel is the running operation's, else the campaign's
+   first fit fighter (as Quick raid picks), else level 1. The level is read at most twice a second (it lives in the campaign save). */
+const EFC_CARRY = { base: 35, top: 70, maxLevel: 10, at: -1e9, level: 1, off: false }; // off: Claudov's rule (full grid, kg limit only)
+function efcCarryLevel() {
+  const C = EFC_CARRY, now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - C.at < 500) return C.level;
+  C.at = now;
+  let lv = 1;
+  const op = typeof EFC !== 'undefined' && EFC.loya && EFC.loya.op;
+  if (op && op.rebel) lv = +op.rebel.level || 1;
+  else if (typeof efcLoyaRoster === 'function') { const r = efcLoyaRoster().find(x => x && !x.wounded); if (r) lv = +r.level || 1; }
+  return (C.level = Math.max(1, Math.min(C.maxLevel, Math.floor(lv))));
+}
+function efcCarrySquares(level) {
+  const C = EFC_CARRY;
+  if (C.off) return null;
+  if (level === undefined) level = efcCarryLevel();
+  return Math.round(C.base + (C.top - C.base) * (Math.max(1, Math.min(C.maxLevel, level)) - 1) / (C.maxLevel - 1));
+}
+function efcGridUsed(grid) {
+  return (grid?.entries || []).reduce((sum, entry) => { const s = efcGridSize(entry.item, entry.rotated); return sum + (s ? s[0] * s[1] : 0); }, 0);
+}
+
 /* The list UI keeps bag indexes; the grid view carries those indexes through placement. */
 function efcGridLoadout(inv) {
   const grids = { pack: efcGridContainer('backpack') };
@@ -159,6 +183,9 @@ function efcGridLoadout(inv) {
     }
     if (!placed) return null;
   }
+  const limit = efcCarrySquares();
+  if (limit != null && efcGridUsed(grids.pack) > limit) return null;
+  if (limit != null) grids.pack.limit = limit;
   return grids;
 }
 
@@ -259,6 +286,8 @@ efcProvide('inv:sendGridItem', (inv, source, preview = false) => {
 });
 
 efcProvide('grid:loadout', efcGridLoadout);
+efcProvide('carry:squares', efcCarrySquares);
+efcProvide('carry:level', efcCarryLevel);
 efcProvide('grid:container', efcGridContainer);
 efcProvide('grid:new', efcGridNew);
 efcProvide('grid:size', efcGridSize);
