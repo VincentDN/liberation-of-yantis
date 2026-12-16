@@ -16,6 +16,9 @@ try {
   await startSolo(page);
   const run = await page.evaluate(() => {
     const dt = 1 / 60, def = weaponDef('ak47', ['red']);
+    // a few real frames first (rAF is stubbed): without them the viewmodel was never laid out and the dot sat behind the eye, so the lag
+    // hit its 2 cm depth floor (0.07 mm); it depended on what ran before (red on unstable since 16 Dec)
+    for (let i = 0; i < 3; i++) frame(performance.now() + i * 16);
     vmEquip(def); VM.ads = 1;
     const dot = VM.cur.dot; if (!dot) return { dot: false };
     efcReticleLag(dt); const rest = dot.userData.efcRest.clone();
