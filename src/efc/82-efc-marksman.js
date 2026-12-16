@@ -240,7 +240,7 @@ efcProvide('mk:update', (b, dt, now) => {
   } else if (M.state === 'move') {
     const dir = pathDir(b);
     if (dir) { b.yaw = Math.atan2(-dir[0], -dir[1]); b.pitch = 0; }
-    else { M.state = 'scan'; b.path = null; M.yaw0 = M.perch.yaw; }
+    else { M.state = 'scan'; b.path = null; M.yaw0 = M.perch.yaw; efcMkLog('arrive', b); }
   } else {
     const mem = efcMkMem(b, M, now);
     if (mem) { // watch where he last saw them, a narrow sweep either side
