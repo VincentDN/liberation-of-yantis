@@ -58,7 +58,7 @@ bloodFx = function (p, dir, head) { // eslint-disable-line no-func-assign
 
 /* S44: the big puff when a soldier goes down. at: the chest; dir: the killing shot (horizontal is fine); head: headshot */
 function efcGoreBurst(at, dir, head) {
-  if (!efcGoreOn()) return 0;
+  if (!efcGoreOn() || !efcGoreSane(at)) return 0;
   const d = new V3(dir ? dir.x : 0, 0, dir ? dir.z : 1); if (d.lengthSq() < 1e-4) d.set(0, 0, 1); d.normalize();
   const p = at.clone(); if (head) p.y += 0.35;
   let n = 0; const km = efcGoreK('efcGoreMist'), ks = efcGoreK('efcGoreSplat'), sb = efcGoreN(46, 'efcGoreBurst'), hv = efcGoreN(10, 'efcGoreBurst');
@@ -84,10 +84,17 @@ function efcGoreBurst(at, dir, head) {
   return n;
 }
 
+/* A point we can safely look the ground up at: finite and within a few hundred metres of the map */
+function efcGoreSane(p) {
+  return !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z) && p.x > MAP.x0 - 200 && p.x < MAP.x1 + 200 && p.z > MAP.z0 - 200 && p.z < MAP.z1 + 200;
+}
+
 /* The pool: three growing stains under the chest after the body has landed (1, 2.5 and 5 s) */
 function efcGorePool(e, s) {
   const k = efcGoreK('efcGorePool'); if (!efcGoreOn() || !e || k <= 0) return;
-  const c = entChest(e, new V3()), y = groundHeight(c.x, c.z, c.y + 0.4, 0);
+  const c = entChest(e, new V3());
+  if (!efcGoreSane(c)) return; // S50: a broken ragdoll (NaN or far off the map) gets no pool
+  const y = groundHeight(c.x, c.z, c.y + 0.4, 0);
   if (!(Math.abs(c.y - y) < 1.2)) return; // fell off something: no pool in the air
   FX.splats.add(new V3(c.x + rand(-0.1, 0.1), y, c.z + rand(-0.1, 0.1)), new V3(0, 1, 0), s * k);
   efcGoreLog('pool', s * k);

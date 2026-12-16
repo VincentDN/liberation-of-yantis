@@ -8,7 +8,7 @@ const EFC_BENCH_CAPTURE = { start: null, heap: null, calls: 0, triangles: 0, gpu
   worst: 0, over50: 0, over100: 0, freezes: [] };
 /* LoYa S50 (stutters and freezes): every frame of a pass is checked, long ones included (the engine recorder 09zo drops gaps over 1 s) */
 const EFC_BENCH_FREEZE_MS = 250;
-const EFC_BENCH_NAMES = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low', ultra: 'Ultra' };
+const EFC_BENCH_NAMES = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low', ultra: 'Minimum' }; // the engine's 'ultra' tier is its LOWEST preset (Settings: Minimum), not the heaviest (S50)
 const efcBenchmarkHeap = () => performance.memory?.usedJSHeapSize ?? null;
 
 function efcBenchmarkPoint(fraction) {

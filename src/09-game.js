@@ -91,7 +91,7 @@ function killEnt(v, a, weapon, head, dir, life) {
     if (!raid) showDeathScreen(a, weapon, head); else PL.efcKiller = a !== v ? a.name : ''; // raid: the raid HUD says who (10-efc-raidhud.js)
   } else {
     v.respawnT = modeDef().botRespawn; v.target = null; v.path = null;
-    if (!v.lastForce) v.lastForce = { dir: dir.clone().normalize(), mag: 2.5, part: head ? 'head' : 'body' };
+    if (!v.lastForce) v.lastForce = { dir: dir.clone().normalize(), mag: 2.5, lift: 0.5, part: head ? 'head' : 'body' }; // LoYa S50 : sans lift, ragKnock donnait NaN à tout le corps
     v.model.rag = null;
   }
   const enemyKill = a !== v && !allied(a, v) && !MATCH.finalPending && !MATCH.fin; // la partie annoncée ne marque plus

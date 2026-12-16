@@ -75,17 +75,18 @@ function ragKnock(e, R, f) {
   const P = R.p, V = R.v;
   if (!f) f = { dir: new V3(rand(-1, 1), 0, rand(-1, 1)), mag: 2, lift: 0.5, part: 'body' };
   const dir = _rg.a.set(f.dir.x, 0, f.dir.z); if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
-  const dx = dir.x, dz = dir.z, mag = f.mag;
+  // LoYa S50 : une poussée sans lift ni mag (chute, zone, kills scriptés) donnait NaN à toutes les articulations
+  const dx = dir.x, dz = dir.z, mag = Number.isFinite(f.mag) ? f.mag : 2, lift = Number.isFinite(f.lift) ? f.lift : 0;
   const idx = f.part === 'head' ? J_HEAD : f.part === 'legs' ? (Math.random() < 0.5 ? J_KNL : J_KNR) : J_CHE;
   const add = (i, x, y, z) => { V[i].x += x; V[i].y += y; V[i].z += z; };
   for (let i = 0; i < 15; i++) {
     const hi = clamp((P[i].y - e.pos.y) / 1.6, 0, 1);
     if (f.radial) {
       // explosion : tout le corps part, comme un sac jeté
-      add(i, dx * mag * 0.85, f.lift * 0.8 * (0.75 + hi * 0.25), dz * mag * 0.85);
+      add(i, dx * mag * 0.85, lift * 0.8 * (0.75 + hi * 0.25), dz * mag * 0.85);
     } else {
       const near = Math.exp(-P[i].distanceTo(P[idx]) / 0.5), w = (0.3 + 0.7 * hi) * (0.8 + 0.4 * near);
-      add(i, dx * mag * RAG.knock * w, f.lift * 0.1 * hi, dz * mag * RAG.knock * w);
+      add(i, dx * mag * RAG.knock * w, lift * 0.1 * hi, dz * mag * RAG.knock * w);
     }
   }
   if (!f.radial) {

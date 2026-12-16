@@ -42,8 +42,10 @@ function sfxDecode(ctx, b64) {
 /* Contexte de décodage d'un son : celui du jeu sur ordinateur ; sur téléphone, un contexte hors ligne à fréquence réduite
    (le tampon garde sa fréquence, la lecture rééchantillonne), sauf pour une réponse impulsionnelle (ir_*) */
 function sfxDecodeCtx(key, id) {
-  if (!COARSE || /^ir_/.test(id)) return AU.ctx;
-  const sr = Math.min(AU.ctx.sampleRate, /^(amb_|voix_|fin$)/.test(key) ? 24000 : 32000); // fin : musiques de fin de partie, 11 s stéréo
+  // LoYa S50 : les voix des ennemis (barks, radio) sont encodées à 24 kHz ; décodées à 48 kHz elles pesaient 431 Mo en mémoire, sur ordinateur aussi
+  const bark = /^barks/.test(key);
+  if ((!COARSE && !bark) || /^ir_/.test(id)) return AU.ctx;
+  const sr = Math.min(AU.ctx.sampleRate, bark || /^(amb_|voix_|fin$)/.test(key) ? 24000 : 32000); // fin : musiques de fin de partie, 11 s stéréo
   if (sr >= AU.ctx.sampleRate) return AU.ctx;
   if (!SFX.dec.has(sr)) {
     let c = null;

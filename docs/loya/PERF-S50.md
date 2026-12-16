@@ -1,6 +1,6 @@
 # S50 stutters and freezes: profiling report (16 Dec 2026)
 
-Report only, no code changed. Build: `unstable` e00092d (16 Dec). Measured headless in a cloud container: Chromium 158,
+Report written with no code changed; **fixes since, on `unstable` (16 Dec): see "Fixed" at the end.** Build: `unstable` e00092d (16 Dec). Measured headless in a cloud container: Chromium 158,
 SwiftShader (software GPU), 4 cores, audio muted, 320 x 180 viewport (at 1280 x 720 the software GPU gave about 1 fps).
 Raw data, probe scripts and Chrome trace: project files `liberation-of-yantis/perf/`.
 
@@ -123,3 +123,17 @@ bots, player, logic. GPU time could not be measured (no GPU timer on SwiftShader
   For a raid, tick Settings, Video, "Show performance" and open "Performance report" after the raid: its per-second rows
   have heap, long tasks, explosions and kills, and the worst hitches list the events around them. A spike on the first
   explosion or first shot points to 2; a hang about a second after a kill points to 1.
+
+## Fixed (16 Dec, after the report)
+
+- **#1 hard freeze.** `killEnt`'s fallback force has `lift: 0.5`; `ragKnock` treats a missing `lift` or `mag` as 0 or 2 (void and
+  zone deaths had none either); `queryBoxes` keeps its search within 200 m of the map (no caller can loop it again); `efcGoreBurst`
+  and `efcGorePool` skip a point that is not finite or is off the map. Test `tools/dev/efc/test-loya-ragdoll-nan.mjs` (in run-all):
+  hangs on the old code, passes now. `hang-repro.mjs` 3 of 3 clean in the real render loop. test-range kills with `killEnt` and no
+  `lastForce` (line 156), the same path: this is the likely cause of its NaN ragdoll body-fall flake.
+- **#2 mid-raid shader compiles.** `src/efc/89b-efc-loya-latewarm.js` compiles, on `raid:begin`, the loot containers, the gunship
+  wreck and the raid's shot sparks and smoke (built on first use before), lit and unlit. `progs.mjs`: 0 new programs on the first
+  kill and the first mortar blast at Low and Medium (was 2 to 4, up to 245 ms). Costs about 57 ms at deploy on the software GPU.
+- **#4 sound memory, partly.** The `barks*` packs (enemy voices and radio, encoded at 24 kHz) decode at 24 kHz mono on desktop too:
+  barks 235 MB instead of 431 MB. Lazy decode per voice not done (changes when the first line of each bank can play).
+- **Bench label.** The `ultra` row is now named Minimum, like Settings.
