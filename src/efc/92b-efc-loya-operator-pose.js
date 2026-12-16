@@ -5,6 +5,9 @@
    (55-efc-operator-idle.js). Under reduced motion the time stays 0: the base pose, still. */
 const EFC_LOYA_IDLE = {
   aim: 0, pitch: -0.12, period: 12,
+  // F20: the legs follow the bladed upper body (right shoulder and right foot back): the hips turn by hips degrees about the pelvis,
+  // each toe turns by toes degrees (left, right; negative = towards the rebel's right), the knees are solved again over the toes
+  stance: { hips: 12, toes: [-10, -26] },
   layers: [
     { what: 'breathing', joints: ['chest', 'head', 'shoulders'], move: [0, 0.006, 0], cycles: 3 },
     { what: 'breathing', joints: ['chest', 'head'], move: [0, 0, 0.003], cycles: 3, phase: 0.1 },
@@ -36,10 +39,22 @@ function efcLoyaIdleBase(key) {
       gunQ.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(hold.rot[0], hold.rot[1], hold.rot[2])));
       gunP.add(new V3(hold.pos[0], hold.pos[1], hold.pos[2]).applyQuaternion(gunQ));
     }
-    return (EFC_LOYA_IDLE_BASE[key] = { J: P.J.slice(0, 15).map((v) => v.clone()), headQ: P.headQ.clone(), gunP, gunQ });
+    return (EFC_LOYA_IDLE_BASE[key] = { J: P.J.slice(0, 15).map((v) => v.clone()), headQ: P.headQ.clone(), gunP, gunQ, fy: P.fy.slice() });
   } finally { [SK_POSE.aim, SK_POSE.pitch, SKV.pose] = keep; }
 }
 
+/* F20 stance on the posed joints of M: hips turned about the pelvis, feet kept where they stand with their toes turned, knees re-solved
+   with the engine's two-bone solver (pole: ahead of the hip, in the direction of the toe, a little outward, as poseSoldier does) */
+function efcLoyaStance(M, base) {
+  const st = EFC_LOYA_IDLE.stance, R = THREE.MathUtils.degToRad, J = M.J, T = _efcLoyaIdle;
+  if (!M.fy) M.fy = base.fy.slice();
+  for (const [i, side, hip, knee, foot] of [[0, -1, J_HIL, J_KNL, J_FTL], [1, 1, J_HIR, J_KNR, J_FTR]]) {
+    J[hip].sub(J[J_PEL]).applyAxisAngle(UP, -R(st.hips)).add(J[J_PEL]);
+    M.fy[i] = base.fy[i] + R(st.toes[i]);
+    const pole = T.v.set(side * 0.08, -0.1, -1).applyAxisAngle(UP, M.fy[i]).add(J[hip]);
+    ik2(J[hip], J[foot].clone(), SD.thigh, SD.shin, pole, J[knee], J[foot]);
+  }
+}
 /* Poses preview soldier M (already placed for gun key by skinPvPlace) at t seconds of the idle loop */
 const _efcLoyaIdle = { off: [], e: new THREE.Euler(), q: new THREE.Quaternion(), g: new V3(), v: new V3() };
 function efcLoyaIdlePose(M, key, t) {
@@ -53,6 +68,7 @@ function efcLoyaIdlePose(M, key, t) {
     if (L.gun) for (let k = 0; k < 3; k++) gun[k] += L.gun[k] * s;
   }
   for (let i = 0; i < 15; i++) M.J[i].add(T.off[i]);
+  efcLoyaStance(M, base);
   M.headQ = base.headQ.clone().multiply(T.q.setFromEuler(T.e.set(R(head[0]), R(head[1]), R(head[2]))));
   // the rifle rides with the chest, with a slight settle in the hands
   M.gun.position.copy(base.gunP).add(T.off[J_CHE]);

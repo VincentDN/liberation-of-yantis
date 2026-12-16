@@ -84,13 +84,13 @@ function efcOperatorDraw(view) {
     view.frame = 0;
     const canvas = view.canvas;
     if (!canvas.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
-    const animated = view.hideout && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (view.hideout) {
-      const scale = Math.min(devicePixelRatio || 1, 1.5), box = canvas.getBoundingClientRect();
-      const width = Math.min(900, Math.round(box.width * scale)), height = Math.min(1100, Math.round(box.height * scale));
-      if (width > 1 && height > 1 && (width !== canvas.width || height !== canvas.height)) {
-        canvas.width = width; canvas.height = height; view.drawn = '';
-      }
+    // F20: every operator preview (hideout and the raid inventory) renders at the box's pixel size with the operator screen's idle
+    const waist = typeof efcLoyaOpDrawWaist === 'function';
+    const animated = (view.hideout || waist) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scale = Math.min(devicePixelRatio || 1, 1.5), box = canvas.getBoundingClientRect();
+    const width = Math.min(900, Math.round(box.width * scale)), height = Math.min(1100, Math.round(box.height * scale));
+    if (width > 1 && height > 1 && (width !== canvas.width || height !== canvas.height)) {
+      canvas.width = width; canvas.height = height; view.drawn = '';
     }
     const kit = efcOperatorGear(view);
     const key = JSON.stringify([view.skin, view.weapon, view.gearKey, view.angle]);
@@ -100,7 +100,7 @@ function efcOperatorDraw(view) {
     }
     try {
       view.idleStart ??= now;
-      if (view.hideout && typeof efcLoyaOpDrawWaist === 'function') {
+      if (waist) {
         efcLoyaOpDrawWaist(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, view.angle, view.weapon || skinPvGunKey(), kit, animated ? (now - view.idleStart) / 1000 : 0, 1);
       } else {
         const pose = view.hideout ? model => efcOperatorIdle(model, animated ? (now - view.idleStart) / 1000 : 0) : null;
@@ -114,8 +114,7 @@ function efcOperatorDraw(view) {
 }
 
 function efcOperatorResumeDraw() {
-  const view = EFC_OPERATOR_VIEWS.get('efcOpHideout');
-  if (view) { view.drawn = ''; efcOperatorDraw(view); }
+  for (const view of EFC_OPERATOR_VIEWS.values()) { view.drawn = ''; efcOperatorDraw(view); }
 }
 addEventListener('resize', efcOperatorResumeDraw);
 document.addEventListener('visibilitychange', efcOperatorResumeDraw);
