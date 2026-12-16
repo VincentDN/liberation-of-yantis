@@ -47,6 +47,9 @@ if os.path.exists("assets/raid-models/partisan.json"):
     with open("dist/" + raid_models_name, "w", encoding="utf-8") as output:
         output.write("const EFC_PARTISAN_MODELS = " + raid_models + ";\nconst EFC_PARTISAN_PARTS = " + raid_parts + ";\n")
     tags += '<script src="' + raid_models_name + '"></script>\n'
+# Account avatars (src/09j-compte.js, 09p-avatar.js; accounts are out of the solo demo): page-relative, so the build has no root-absolute URL
+# (the page sits at the site root wherever accounts exist, so api/avatar is the same address there; under /beta/ or /unstable/ nothing serves it either way)
+js = re.sub(r"""(["'`])/api/avatar\?""", r"\1api/avatar?", js)
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
     # GitHub Pages project sites on the same account share an origin and browser storage.
