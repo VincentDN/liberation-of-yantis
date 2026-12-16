@@ -4,7 +4,7 @@ Usage (from the repository root):
   python3 tools/sfx/c52_radio_chatter.py <download folder>
 
 The download folder holds urls.tsv (row, take, session, generation, duration, url; written when the takes were made) and the raw
-takes as raw/r<row>_t<take>.mp3. Raw takes stay out of git. The lines (exchange, line, speaker, English, Yantian prompt) are in
+takes as raw/r<row>_t<take>.mp3. Raw takes stay out of git. The lines (exchange, line, speaker, English, prompt in the older bark language; S57 re-records them in Imperial) are in
 docs/audio/c52/plan.json; the English text the player decodes lives in src/efc/50b-efc-radio-chatter.js.
 
 Each plan row <exchange>, <line> becomes the bank radio_<exchange>_<line> with takes -1 and -2, mastered through

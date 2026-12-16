@@ -1,5 +1,5 @@
 // LoYa S20 (Vincent 8, 9 and 11 Dec 2026; 78b-efc-loya-listen.js, 50-efc-ui-radio.js, 50-efc-ui-barks.js): holding 1 is a listening
-// mode. Radio intercepts (bottom left, behind a 1 key cap) and bark captions show in the Yantis script and decode into English only while
+// mode. Radio intercepts (bottom left, behind a 1 key cap) and bark captions show in the Imperial script and decode into English only while
 // listening; released, decoded letters stay. Listening shows hostiles within range as silhouettes, lifts the world bus, blocks aiming, and
 // a click snaps back to the weapon until 1 is pressed again. T stays slow-mo.
 // 1 is also the primary weapon key: a tap switches weapon and never listens, a hold listens and never switches.
@@ -34,7 +34,7 @@ try {
     step(3);
     const el = $('efcRadio'), cs = getComputedStyle(el), box = el.getBoundingClientRect();
     const before = { shown: el.classList.contains('show'), key: el.querySelector('.efcr-k').textContent, keyShown: getComputedStyle(el.querySelector('.efcr-k')).display !== 'none',
-      yantis: letters(R.y).every((s) => s.className === 'efc-y'), yfont: getComputedStyle(letters(R.y)[0]).fontFamily, text: el.querySelector('.efcr-ln:last-child').textContent,
+      imperial: letters(R.y).every((s) => s.className === 'efc-imp'), yfont: getComputedStyle(letters(R.y)[0]).fontFamily, text: el.querySelector('.efcr-ln:last-child').textContent,
       left: box.left, bottom: innerHeight - box.bottom, border: cs.borderTopWidth, bg: cs.backgroundImage, font: cs.fontFamily,
       full: getComputedStyle(el.querySelector('.efcr-full')).display, tick: getComputedStyle(el.querySelector('.efcr-tick')).display,
       run: el.querySelector('.efcr-run').textContent.startsWith('We lost contact'), runFont: getComputedStyle(el.querySelector('.efcr-run')).fontFamily,
@@ -48,11 +48,11 @@ try {
     press(); step(45); release(); step(1);
     const after = { done: R.y.done, all: english(R.y) === letters(R.y).length, text: el.querySelector('.efcr-ln:last-child').textContent,
       keyShown: getComputedStyle(el.querySelector('.efcr-k')).display !== 'none', log: R.log.map((x) => x.k || 'call') };
-    // bark captions: Yantis, small, no box; decoded while listening
+    // bark captions: Imperial, small, no box; decoded while listening
     const w = entities.find((e) => !e.isPlayer && e.alive && e.squad === 'w');
     efcEmit('bark', { id: w.id, pos: w.pos.toArray(), line: 'Contact!' }); step(1);
     const row = EFC_BARK_CAPTIONS.rows.at(-1), bcs = getComputedStyle(row.element);
-    const bark = { yantis: letters(row.y).every((s) => s.className === 'efc-y'), bg: bcs.backgroundImage, size: parseFloat(bcs.fontSize) };
+    const bark = { imperial: letters(row.y).every((s) => s.className === 'efc-imp'), bg: bcs.backgroundImage, size: parseFloat(bcs.fontSize) };
     press(); step(20);
     bark.decoded = row.y.done && row.element.textContent === 'Contact!';
     efcEmit('bark', { id: w.id, pos: w.pos.toArray(), line: 'Moving up!' }); step(20); // arrives while listening
@@ -71,17 +71,17 @@ try {
     press(); step(2); const again = efcListenOn(); release(); step(2);
     // the generic net line
     efcEmit('radio:intercept', { text: 'Column moving to the north road.' }); step(2);
-    const other = { text: el.querySelector('.efcr-ln:last-child').textContent, yantis: letters(R.y).every((s) => s.className === 'efc-y') };
+    const other = { text: el.querySelector('.efcr-ln:last-child').textContent, imperial: letters(R.y).every((s) => s.className === 'efc-imp') };
     step(30 * 12);
     return { hb: window.__hb, idle, before, half, held, after, bark, ghost, snap, again, other, gone: !el.classList.contains('show'), off: efcListenOn(), gainOff: EFC_LISTEN.gainSet,
       tap, bind: bindOf('w1'), slowmo: EFC_SLOWMO.key, canon: keyCanon('KeyY'), log: EFC_LISTEN.log.map((x) => x.k).join(',') };
   });
   assert.ok(/idle/.test(r.idle.cls) && r.idle.lbl === 'LISTEN' && !r.idle.tick && r.idle.key === '1', '1 LISTEN always shown ' + JSON.stringify(r.idle));
   assert.ok(r.before.shown && r.before.keyShown && r.before.key === '1' && !r.before.lbl, JSON.stringify(r.before));
-  assert.ok(r.before.full === 'none' && r.before.tick === 'block' && r.before.run && /EFC Yantis/.test(r.before.runFont) && r.before.tickW < 960 * 0.15,
-    'collapsed: a short Yantis ticker by the Y key cap ' + JSON.stringify(r.before));
+  assert.ok(r.before.full === 'none' && r.before.tick === 'block' && r.before.run && /EFC Imperial/.test(r.before.runFont) && r.before.tickW < 960 * 0.15,
+    'collapsed: a short Imperial ticker by the Y key cap ' + JSON.stringify(r.before));
   assert.ok(r.half.full === 'flex' && r.half.tick === 'none' && r.half.lbl && r.half.veil, 'listening: the full lines, LISTEN, the veil ' + JSON.stringify(r.half));
-  assert.ok(r.before.yantis && /EFC Yantis/.test(r.before.yfont), 'every letter shows in Yantis before 1 is held');
+  assert.ok(r.before.imperial && /EFC Imperial/.test(r.before.yfont), 'every letter shows in Imperial before 1 is held');
   assert.equal(r.before.text, 'We lost contact with squad Echo! Investigate.');
   assert.ok(r.before.left < 960 * 0.2 && r.before.bottom < 540 * 0.25, 'bottom left ' + JSON.stringify(r.before));
   assert.equal(r.before.border, '0px', 'no edge line'); assert.equal(r.before.bg, 'none', 'no box');
@@ -89,7 +89,7 @@ try {
   assert.ok(r.half.on && r.half.dim && r.half.english > 0 && r.half.english < r.half.of, 'half a hold decodes part of the line ' + JSON.stringify(r.half));
   assert.equal(r.held, r.half.english, 'releasing 1 keeps the decoded letters');
   assert.ok(r.after.done && r.after.all && r.after.keyShown && r.after.log.includes('decoded'), JSON.stringify(r.after));
-  assert.ok(r.bark.yantis && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Yantis text ' + JSON.stringify(r.bark));
+  assert.ok(r.bark.imperial && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Imperial text ' + JSON.stringify(r.bark));
   assert.ok(r.bark.decoded && r.bark.live, 'listening decodes bark captions, old and new ' + JSON.stringify(r.bark));
   assert.ok(r.tap.from === 1 && r.tap.to === 0 && !r.tap.listened, 'a tap on 1 switches to the primary and does not listen ' + JSON.stringify(r.tap));
   assert.ok(r.tap.holdOn && r.tap.holdWi === 1, 'a hold on 1 listens and keeps the weapon ' + JSON.stringify(r.tap));
@@ -99,7 +99,7 @@ try {
   assert.deepEqual(r.snap, { on: false, block: true, ghosts: 0, ads: true, pose: null }, 'aiming snaps back to the weapon');
   assert.ok(r.ghost.pose && r.ghost.poseT >= EFC_POSE_IN, 'hand on the radio while listening ' + JSON.stringify(r.ghost));
   assert.ok(r.again, '1 again listens again');
-  assert.ok(r.other.yantis && r.other.text === 'Column moving to the north road.', JSON.stringify(r.other));
+  assert.ok(r.other.imperial && r.other.text === 'Column moving to the north road.', JSON.stringify(r.other));
   assert.ok(r.gone && !r.off && r.gainOff === 1, 'line gone, listening off, sound back');
   assert.deepEqual([r.bind, r.canon, r.slowmo], ['Digit1', 'KeyY', 'KeyT']);
   assert.ok(r.hb >= 3, 'heartbeat while listening ' + r.hb);
