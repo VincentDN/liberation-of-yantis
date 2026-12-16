@@ -72,6 +72,10 @@ try {
   await page.waitForFunction((t) => EFC_OPERATOR_VIEWS.get('efcOpRaid').drawTime > t, raidT);
   assert.ok(await page.evaluate(() => { const c = EFC_OPERATOR_VIEWS.get('efcOpRaid').canvas, r = c.getBoundingClientRect(); return Math.abs(c.width - Math.min(900, Math.round(r.width * Math.min(devicePixelRatio, 1.5)))) <= 1; }));
   if (process.env.EFC_A8_SHOTS) { await page.evaluate(() => { document.activeElement.blur(); efcPvHide(); }); await page.screenshot({ path: process.env.EFC_A8_SHOTS + '/a8-raid-inventory.png', timeout: 180000 }); }
+  // drag, quick slots and the searched body under reduced motion: the rebel previews hold still, so a slow software GPU in CI is not
+  // drawing an idle every frame while Playwright waits on pointer events (a dragTo timed out on 16 Dec, 8ce4705); the idle itself is
+  // checked above, with motion on
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const quick = page.locator('#efcInv [data-op-target="quick"][data-op-key="0"]');
   await page.locator('#efcOpRaidGrids [data-efc-id="med_kit"]').dragTo(quick);
   assert.match(await quick.textContent(), /Trauma kit/i);
