@@ -1,6 +1,7 @@
 /* LoYa militia cosmetics (P0-1): per-rebel bandana, shirt, trousers, hat and backpack as outfit layers on Claudov's own soldier (heavy build).
    Built like the Warden outfits (81-efc-warden-outfits.js) and plan C31 (docs/plans/2026-12-06-militia-looks.md): no plate carrier
    (parts.carrier false keeps the belt, thigh rig and knee pads), plain fabric instead of camo, low-poly with minimal texture.
+   - Each item may carry origin: one line of where it came from, shown on the operator screen's Edit rebel panel (YANTIS.md hook 8).
    - A look is { neck, bandana, shirt, pants, hat, backpack, face } (ids from EFC_LOYA_COSMETICS).
    - Each look is an outfit id 'loya~<b><s><p><h>[<n><f>[<k>]]', all registered in SKINS at load, so the engine's own paths
      (soldierLook, Settings.skin, skinMine, the viewmodel, net sk) wear it with no engine change.
@@ -11,17 +12,17 @@ const EFC_LOYA_COSMETICS = {
   slots: ['neck', 'bandana', 'shirt', 'pants', 'hat', 'backpack', 'face'],
   names: { neck: 'Neck and face', bandana: 'Head band', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
   neck: [
-    { id: 'scarf-olive', name: 'Olive shemagh scarf', shape: 'scarf', colour: '#5d6038' },
-    { id: 'scarf-charcoal', name: 'Charcoal knit scarf', shape: 'scarf', colour: '#2b2d2a' },
-    { id: 'scarf-red', name: 'Crimson resistance scarf', shape: 'scarf', colour: '#8e2a22' },
-    { id: 'scarf-sand', name: 'Sand desert shemagh', shape: 'scarf', colour: '#8c7e5e' },
-    { id: 'gaiter-olive', name: 'Olive neck gaiter', shape: 'gaiter', colour: '#484d34' },
-    { id: 'gaiter-black', name: 'Black neck gaiter', shape: 'gaiter', colour: '#222423' },
+    { id: 'scarf-olive', name: 'Olive shemagh scarf', origin: 'Bought at the Vrisi market, the week before the curfew.', shape: 'scarf', colour: '#5d6038' },
+    { id: 'scarf-charcoal', name: 'Charcoal knit scarf', origin: 'Knitted by somebody’s grandmother. Nobody asks whose.', shape: 'scarf', colour: '#2b2d2a' },
+    { id: 'scarf-red', name: 'Crimson resistance scarf', origin: 'Cut from a church banner in Myrtia.', shape: 'scarf', colour: '#8e2a22' },
+    { id: 'scarf-sand', name: 'Sand desert shemagh', origin: 'Wound against the dust on the road to the coast.', shape: 'scarf', colour: '#8c7e5e' },
+    { id: 'gaiter-olive', name: 'Olive neck gaiter', origin: 'Taken off a Warden at a checkpoint. He had no more use for it.', shape: 'gaiter', colour: '#484d34' },
+    { id: 'gaiter-black', name: 'Black neck gaiter', origin: 'Worn for night work.', shape: 'gaiter', colour: '#222423' },
     // face covers: lower-face bandana and neck gaiter in one colour, one slot (Vincent, 11 Dec)
-    { id: 'mask-charcoal', name: 'Charcoal face and neck cover', shape: 'gaiter', face: true, colour: '#3c3d38' },
-    { id: 'mask-olive', name: 'Olive face and neck cover', shape: 'gaiter', face: true, colour: '#4f5438' },
-    { id: 'mask-sand', name: 'Sand face and neck cover', shape: 'gaiter', face: true, colour: '#8a7c5e' },
-    { id: 'mask-black', name: 'Black face and neck cover', shape: 'gaiter', face: true, colour: '#232422' },
+    { id: 'mask-charcoal', name: 'Charcoal face and neck cover', origin: 'So the patrols cannot put a face to a name.', shape: 'gaiter', face: true, colour: '#3c3d38' },
+    { id: 'mask-olive', name: 'Olive face and neck cover', origin: 'Cut from an old army blanket.', shape: 'gaiter', face: true, colour: '#4f5438' },
+    { id: 'mask-sand', name: 'Sand face and neck cover', origin: 'From the same bolt of cloth as half the band’s.', shape: 'gaiter', face: true, colour: '#8a7c5e' },
+    { id: 'mask-black', name: 'Black face and neck cover', origin: 'For the nights the moon is out.', shape: 'gaiter', face: true, colour: '#232422' },
   ],
   face: [
     { id: 'tripo-remodel', name: 'Gemini 4 Neon: Tripo P2 Remodel (Approved)' },
@@ -30,30 +31,30 @@ const EFC_LOYA_COSMETICS = {
   ],
   bandana: [
     { id: 'none', name: 'No bandana' },
-    { id: 'wrap-green', name: 'Green wrap headband', shape: 'headband', colour: '#4e6338' },
-    { id: 'wrap-black', name: 'Black head wrap', shape: 'wrap', colour: '#1e1f1d' },
+    { id: 'wrap-green', name: 'Green wrap headband', origin: 'Dyed in the river behind the Lithia mill.', shape: 'headband', colour: '#4e6338' },
+    { id: 'wrap-black', name: 'Black head wrap', origin: 'A fisherman’s wrap, from the harbour.', shape: 'wrap', colour: '#1e1f1d' },
   ],
   shirt: [
-    { id: 'work-olive', name: 'Faded olive work shirt', colour: '#6d7150' },
-    { id: 'denim', name: 'Washed denim shirt', colour: '#5a6b82' },
-    { id: 'hunting-brown', name: 'Brown hunting jacket', colour: '#7a5a40' },
+    { id: 'work-olive', name: 'Faded olive work shirt', origin: 'Worn in the olive groves, before it was worn for this.', colour: '#6d7150' },
+    { id: 'denim', name: 'Washed denim shirt', origin: 'A dock worker’s shirt. The docks are theirs now.', colour: '#5a6b82' },
+    { id: 'hunting-brown', name: 'Brown hunting jacket', origin: 'A hunting jacket. They took the hunting rifles first.', colour: '#7a5a40' },
   ],
   pants: [
-    { id: 'jeans-black', name: 'Washed black jeans', colour: '#3d3f44' },
-    { id: 'khaki', name: 'Khaki work trousers', colour: '#8a7b5a' },
-    { id: 'surplus-green', name: 'Surplus green trousers', colour: '#4d5439' },
+    { id: 'jeans-black', name: 'Washed black jeans', origin: 'Washed so often the colour gave up.', colour: '#3d3f44' },
+    { id: 'khaki', name: 'Khaki work trousers', origin: 'Work trousers from the Lithia mill.', colour: '#8a7b5a' },
+    { id: 'surplus-green', name: 'Surplus green trousers', origin: 'Old army surplus. Older than the occupation.', colour: '#4d5439' },
   ],
   hat: [
     { id: 'none', name: 'Bare head' },
-    { id: 'beanie', name: 'Knit beanie', shape: 'beanie', colour: '#4b5560' },
-    { id: 'boonie', name: 'Boonie hat', shape: 'boonie', flat: true, colour: '#6a6648' },
+    { id: 'beanie', name: 'Knit beanie', origin: 'For the cold hours on watch.', shape: 'beanie', colour: '#4b5560' },
+    { id: 'boonie', name: 'Boonie hat', origin: 'Shade for the hill paths.', shape: 'boonie', flat: true, colour: '#6a6648' },
   ],
   backpack: [
-    { id: 'rucksack-tan', name: 'Large tan rucksack', shape: 'rucksack', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
+    { id: 'rucksack-tan', name: 'Large tan rucksack', origin: 'It carried bread to the hills. Now it carries rounds.', shape: 'rucksack', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
       rig: '#8a7b5b', rigDark: '#5e533f' },
-    { id: 'rucksack-olive', name: 'Large olive rucksack', shape: 'rucksack', body: '#5e6443', trim: '#3b3f2d', flap: '#4d5238', strap: '#52583c',
+    { id: 'rucksack-olive', name: 'Large olive rucksack', origin: 'A shepherd’s pack, patched twice.', shape: 'rucksack', body: '#5e6443', trim: '#3b3f2d', flap: '#4d5238', strap: '#52583c',
       rig: '#585d3f', rigDark: '#3b3f2b' },
-    { id: 'rucksack-charcoal', name: 'Large dark rucksack', shape: 'rucksack', body: '#45473f', trim: '#282926', flap: '#373933', strap: '#3b3d37',
+    { id: 'rucksack-charcoal', name: 'Large dark rucksack', origin: 'Taken off one of their supply trucks.', shape: 'rucksack', body: '#45473f', trim: '#282926', flap: '#373933', strap: '#3b3d37',
       rig: '#34362f', rigDark: '#23241f' },
   ],
   defaults: {
