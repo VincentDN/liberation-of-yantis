@@ -130,7 +130,7 @@ function efcLoyaOpStep(slot, dir) {
   S.look[slot] = list[(i + dir + list.length) % list.length].id;
   S.look = efcLoyaLookSave(S.rebel.id, S.look);
   efcLoyaOpWear(); efcLoyaOpRender();
-  if (typeof sfxUi === 'function') sfxUi('move');
+  efcLoyaOpSnd('tick');
 }
 function efcLoyaOpReady() {
   const S = EFC_LOYA_OP, payload = { op: S.op, rebel: S.rebel, look: S.look, skin: S.skin };
@@ -156,11 +156,31 @@ function efcLoyaOpKey(e) {
   const S = EFC_LOYA_OP, b = document.activeElement;
   const row = b && b.closest && b.closest('#efcLoKit .efc-row');
   if (row && !S.op.free && b.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
-    e.preventDefault(); e.stopPropagation(); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
+    e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('open'); efcCall('hideout:filter', row.dataset.loSlot || null); uiGo('hideout'); return;
   }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); e.stopPropagation(); efcLoyaOpStep(b.dataset.slot, e.key === 'ArrowLeft' ? -1 : 1);
-  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+}
+
+/* S28: the stash's UI sounds on this screen: the soft hover on lines, steps and loadout rows (and keyboard focus moves), the menus' click on press,
+   the confirm on Ready up, back on the way out. Arrow steps in Edit rebel tick (efcLoyaOpStep). */
+const EFC_LOYA_OP_HOVER = '.efc-lo-btn, .efc-lo-step, #efcLoKit .efc-row';
+function efcLoyaOpSnd(kind) { if (typeof sfxUi === 'function') sfxUi(kind); }
+function efcLoyaOpSounds(sec) {
+  sec.addEventListener('pointerover', (e) => {
+    const el = e.target.closest?.(EFC_LOYA_OP_HOVER);
+    if (el && !el.disabled && !el.contains(e.relatedTarget) && !(el.matches('.efc-row') && EFC_LOYA_OP.op?.free)) efcLoyaOpSnd('hover');
+  });
+  sec.addEventListener('focusin', (e) => { if (document.body.classList.contains('kbnav') && e.target.closest?.(EFC_LOYA_OP_HOVER)) efcLoyaOpSnd('hover'); });
+  sec.addEventListener('click', (e) => {
+    const row = e.target.closest?.('#efcLoKit .efc-row');
+    if (row) { if (!EFC_LOYA_OP.op?.free) efcLoyaOpSnd('open'); return; }
+    const b = e.target.closest?.('button'); if (!b || b.disabled) return;
+    const act = b.dataset.lo;
+    if (act === 'ready') efcLoyaOpSnd('confirm');
+    else if (act === 'island' || act === 'done') efcLoyaOpSnd('back');
+  }, true); // any other button: the menus' own click (UI_CLICK in 09q); sfxUi keeps the strongest sound of one tick
 }
 
 /* ---------- Screen ---------- */
@@ -187,6 +207,7 @@ function efcLoyaOpMount() {
   });
   sec.querySelector('.efc-lo-model').addEventListener('wheel', (e) => { e.preventDefault(); efcLoyaOpZoom(clamp(e.deltaY / 400, -0.35, 0.35)); }, { passive: false });
   sec.addEventListener('click', efcLoyaOpClick);
+  efcLoyaOpSounds(sec);
   sec.addEventListener('keydown', efcLoyaOpKey, true);
 }
 efcOn('ui:init', efcLoyaOpMount);
