@@ -1,5 +1,5 @@
 // Shooting range, leaving in place (owner, 7 Dec 2026: quitting the range reloaded the tab): the menu entry opens the range, leaving the
-// match goes back to the main menu with no page reload, everything the range added comes down (guns, prompt, hint, debug panel, map entry,
+// match goes back to the main menu with no page reload, everything the range added comes down (guns, prompt, debug panel, map entry,
 // #range route, radio static), the debug panel's tuning is taken off the live values, the range radio's song goes back to the menu radio at
 // the same point (no restart), and the range opens again in the same tab. Audio is muted (--mute-audio).
 // Run after python3 build.py: node tools/dev/efc/test-range-leave.mjs
@@ -19,7 +19,7 @@ const open = async () => {
 try {
   await page.evaluate(() => { window.efcNoReloadMark = 1; });
   await open();
-  const inRange = await page.evaluate(() => ({ hash: location.hash, maps: MAPS.some((m) => m.id === 'range'), hud: document.querySelectorAll('.efc-range-h').length }));
+  const inRange = await page.evaluate(() => ({ hash: location.hash, maps: MAPS.some((m) => m.id === 'range'), hud: document.querySelectorAll('.efc-range-p').length }));
   assert.deepEqual(inRange, { hash: '#range', maps: true, hud: 1 });
   ok('the menu entry opens the range in place');
 
@@ -42,7 +42,7 @@ try {
     const a = MUS.el && MUS.el.els[MUS.el.cur];
     return {
       mark: window.efcNoReloadMark, state: MATCH.state, screen: UI.screen, active: EFC_RANGE.active, hash: location.hash,
-      guns: EFC_RANGE.guns.length, group: !!EFC_RANGE.group, prompt: document.querySelectorAll('.efc-range-p,.efc-range-h').length,
+      guns: EFC_RANGE.guns.length, group: !!EFC_RANGE.group, prompt: document.querySelectorAll('.efc-range-p').length,
       panel: !!EFC_RDBG.panel || !!document.getElementById('efcRdbg'), maps: MAPS.some((m) => m.id === 'range'),
       gain: EFC_VM_SWAY.look.gain, radioPaused: !EFCR.el || EFCR.el.paused, out: EFCR.nodes ? EFCR.nodes.out.gain.value : 0,
       before, menuSong: MUS.el ? { url: MUS.url, t: a ? a.currentTime : -1, menuTrack: efcMenuTrack() } : null, takeBack: EFC_BRADIO.takeBack,
@@ -63,7 +63,7 @@ try {
 
   // and it opens again in the same tab
   await open();
-  const again = await page.evaluate(() => ({ mark: window.efcNoReloadMark, hud: document.querySelectorAll('.efc-range-h').length, guns: EFC_RANGE.guns.length, maps: MAPS.filter((m) => m.id === 'range').length, map: MAPL.id }));
+  const again = await page.evaluate(() => ({ mark: window.efcNoReloadMark, hud: document.querySelectorAll('.efc-range-p').length, guns: EFC_RANGE.guns.length, maps: MAPS.filter((m) => m.id === 'range').length, map: MAPL.id }));
   assert.equal(again.mark, 1); assert.equal(again.hud, 1); assert.ok(again.guns > 10); assert.equal(again.maps, 1); assert.equal(again.map, 'range');
   ok(`the range opens again in the same tab (${again.guns} items on the tables)`);
   await page.evaluate(async () => { toMenu('main'); await new Promise((r) => setTimeout(r, 300)); });

@@ -10,7 +10,7 @@ const w = +(process.argv[3] || 1600), h = +(process.argv[4] || 900);
 const { browser, page, errors } = await openGame({ hash: '#range', noMap: true, w, h, settings: { map: 'claudov', mode: 'raid', quality: 'high' } });
 try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
-  await page.evaluate(() => { window.requestAnimationFrame = () => 0; for (let k = 0; k < 60; k++) matchTick(1 / 30, false); document.querySelector('.efc-range-h').style.display = 'none'; });
+  await page.evaluate(() => { window.requestAnimationFrame = () => 0; for (let k = 0; k < 60; k++) matchTick(1 / 30, false); });
   const views = [
     ['approach', { pos: [-0.6, 0, 12.6], at: [-3.8, 1.9, 16.0] }],
     ['at-the-rail', { pos: [-2.45, 0, 16.0], at: [-3.8, 2.05, 16.2] }],
