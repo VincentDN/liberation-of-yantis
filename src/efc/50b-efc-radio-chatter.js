@@ -19,7 +19,7 @@ const EFC_RADIO_CHATTER = {
 };
 const EFC_RADIO_EXCHANGES = {
   s1a: [['actual', 'Radio check. Respond.'], ['actual', 'Send two to their post. Probably a dead battery.'], ['unit', 'Copy, moving.']],
-  s1b: [['actual', 'They missed their check-in.'], ['unit', 'Want us to look?'], ['actual', 'Go. Report back.']],
+  s1b: [['actual', 'They missed their check-in.'], ['unit', 'Want us to look?'], ['actual', 'Go. Report back. Then process the baker. Quietly.']],
   s1c: [['actual', 'Anyone have eyes on them? Take a walk over there.'], ['unit', 'On it.']],
   s1d: [['unit', 'Actual, a post has gone quiet.'], ['actual', 'Check it. Don’t make a fuss.'], ['unit', 'Understood.']],
   s2a: [['actual', 'That’s two posts not answering. All posts, check in now.'], ['unit', 'Post one, good. Post two, good.'], ['actual', 'Fireteam to that post. Weapons ready.']],
@@ -29,13 +29,13 @@ const EFC_RADIO_EXCHANGES = {
   s3a: [['unit', 'Actual, another post is gone, I say again, gone!'], ['actual', 'Rebels spotted near [area]. Shield team, move up.'], ['shield', 'Shields moving to [area].']],
   s3b: [['spotter', 'Movement near [area]! I think, I’m not sure.'], ['actual', 'Not sure is enough. Shields up.'], ['unit', 'Should we pull back?'], ['actual', 'Hold your post!']],
   s3c: [['actual', 'That’s three squads. Three! Nobody walks alone. Shields lead.'], ['shield', 'Copy, shields up.']],
-  s3d: [['unit', 'They’re picking us off one post at a time.'], ['actual', 'Then we stop giving them posts. Shield team to [area], now.']],
+  s3d: [['unit', 'It’s not a squad. It’s the island.'], ['actual', 'Then we stop giving them posts. Shield team to [area], now.']],
   s4a: [['unit', 'They’re down, they’re all down!'], ['actual', 'Clear the net! Special forces are deployed. Hold until they arrive.']],
   s4b: [['actual', 'Command, this is Actual. We need special forces, now.'], ['unit', 'Actual? Actual, say again!']],
-  s4c: [['unit', 'I hear something!'], ['actual', 'All units, fall back to the nearest post. Special forces inbound.']],
+  s4c: [['unit', 'I hear something! They know this island better than we do.'], ['actual', 'All units, fall back to the nearest post. Special forces inbound.']],
   s4d: [['spotter', 'Rebels at [area]! They’re right on top of us!'], ['actual', 'Shields to [area], special forces two minutes out!'], ['unit', 'We don’t have two minutes!']],
-  hold_a: [['actual', 'All posts, status.'], ['unit', 'Quiet here.'], ['actual', 'Quiet is what worries me.']],
-  hold_b: [['unit', 'Still nothing from their area.'], ['actual', 'Keep watching. They’re still out there.']],
+  hold_a: [['actual', 'All posts, status.'], ['unit', 'Quiet here. Myrtia is cleared for relocation. Trucks at nineteen hundred.'], ['actual', 'Quiet is what worries me.']],
+  hold_b: [['unit', 'Command says the population is calm.'], ['actual', 'Command has not been out here. Keep watching.']],
 };
 const EFC_RADIO_STAGES = { 1: ['s1a', 's1b', 's1c', 's1d'], 2: ['s2a', 's2b', 's2c', 's2d'], 3: ['s3a', 's3b', 's3c', 's3d'], 4: ['s4a', 's4b', 's4c', 's4d'], hold: ['hold_a', 'hold_b'] };
 /* Named places per map, for [area]: [name, x, z] */

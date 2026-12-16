@@ -39,13 +39,22 @@ js=re.sub(r"^export ","",open("api/_lib/filtre.js",encoding="utf-8").read(),flag
 def data_uri(path):
     return "data:image/"+("png" if path.endswith(".png") else "webp")+";base64,"+base64.b64encode(open(path,"rb").read()).decode("ascii")
 raid_models_name = None # Partisan rifle and part geometry (moves to the Partisan layer, docs/plans/2026-12-05-partisan-split.md)
+raid_geo_name = None # its meshes (5 MB): fetched once the player leaves the main menu (src/efc/00b-efc-lazy.js), not before the menu
 if os.path.exists("assets/raid-models/partisan.json"):
-    raid_models = open("assets/raid-models/partisan.json", encoding="utf-8").read().strip()
-    raid_parts = open("assets/raid-models/partisan-parts.json", encoding="utf-8").read().strip()
-    raid_models_name = "tex/partisan." + hashlib.sha1((raid_models + raid_parts).encode()).hexdigest()[:8] + ".js"
+    raid_models = json.loads(open("assets/raid-models/partisan.json", encoding="utf-8").read())
+    raid_parts = json.loads(open("assets/raid-models/partisan-parts.json", encoding="utf-8").read())
+    # page script: names, mounts, compatibility, weights (what the stats, the stash and the loot tables read); each model's meshes is an
+    # empty list the geometry script fills in place (copies such as the LoYa AKMS and the RPK-C share the same list); parts lose their vertices
+    geo = {"models": {k: m.pop("meshes") for k, m in raid_models.items()}, "parts": {}}
+    for m in raid_models.values(): m["meshes"] = []
+    for k, part in raid_parts.items(): geo["parts"][k] = {"positions": part.pop("positions"), "indices": part.pop("indices")}
+    meta = "const EFC_PARTISAN_MODELS = " + json.dumps(raid_models, separators=(",", ":")) + ";\nconst EFC_PARTISAN_PARTS = " + json.dumps(raid_parts, separators=(",", ":")) + ";\n"
+    body = "efcPartisanGeo(" + json.dumps(geo, separators=(",", ":")) + ");\n"
+    raid_models_name = "tex/partisan." + hashlib.sha1(meta.encode()).hexdigest()[:8] + ".js"
+    raid_geo_name = "tex/partisan-geo." + hashlib.sha1(body.encode()).hexdigest()[:8] + ".js"
     os.makedirs("dist/tex", exist_ok=True)
-    with open("dist/" + raid_models_name, "w", encoding="utf-8") as output:
-        output.write("const EFC_PARTISAN_MODELS = " + raid_models + ";\nconst EFC_PARTISAN_PARTS = " + raid_parts + ";\n")
+    with open("dist/" + raid_models_name, "w", encoding="utf-8") as output: output.write(meta)
+    with open("dist/" + raid_geo_name, "w", encoding="utf-8") as output: output.write(body)
     tags += '<script src="' + raid_models_name + '"></script>\n'
 # Account avatars (src/09j-compte.js, 09p-avatar.js; accounts are out of the solo demo): page-relative, so the build has no root-absolute URL
 # (the page sits at the site root wherever accounts exist, so api/avatar is the same address there; under /beta/ or /unstable/ nothing serves it either way)
@@ -124,7 +133,7 @@ if "</script" in three.lower(): raise SystemExit("assets/vendor/three-r147.js co
 socle_js("three",three)
 print("socle :",", ".join(f"{n} ({os.path.getsize('dist/'+n)//1024} Ko)" for n in socle.values()))
 for f in glob.glob("dist/tex/*.js"):
-    if "tex/"+os.path.basename(f) not in list(packs.values())+list(socle.values())+[raid_models_name]: os.remove(f) # versions précédentes
+    if "tex/"+os.path.basename(f) not in list(packs.values())+list(socle.values())+[raid_models_name,raid_geo_name]: os.remove(f) # versions précédentes
 print("textures photo :",len(packs),"fichiers dans dist/tex,",sum(os.path.getsize("dist/"+n) for n in packs.values())//1024,"Ko")
 # Sons enregistrés (assets/sfx/<paquet>/*.mp3 et meta.json, produits par tools/build_sfx.py) : comme les textures, un petit script
 # par paquet à côté de la page, dist/sfx/<paquet>.<condensat>.js, qui appelle sfxPack(clé, données) (voir src/05a-sfx.js) ; le jeu
@@ -302,7 +311,8 @@ for d in ("fppack","guns","scenery","characters"):
         if not os.path.exists("dist/"+name): open("dist/"+name,"wb").write(data)
     for f in glob.glob("dist/"+d+"/*.glb"):
         if d+"/"+os.path.basename(f) not in fppack.values(): os.remove(f)
-html=html.replace('<meta name="efc-music"','<meta name="efc-fppack" content="'+_html.escape(json.dumps(fppack),quote=True)+'">\n<meta name="efc-music"',1)
+lazy={"partisan":raid_geo_name} if raid_geo_name else {}
+html=html.replace('<meta name="efc-music"','<meta name="efc-lazy" content="'+_html.escape(json.dumps(lazy),quote=True)+'">\n<meta name="efc-fppack" content="'+_html.escape(json.dumps(fppack),quote=True)+'">\n<meta name="efc-music"',1)
 print("test-gun files:",len(fppack),sum(os.path.getsize("dist/"+n) for n in fppack.values())//1024,"KB")
 build_id=hashlib.sha1(html.encode("utf-8")).hexdigest()[:12]
 html=html.replace("__BUILD_ID__",build_id)

@@ -1,22 +1,24 @@
 /* Escape From Claudov loot tables: 'loot:roll'(table, rng, opts) -> Item[] for containers and Warden bodies. rng() returns 0..1
    (default Math.random); the host passes a seeded one (efcRng) so a raid's loot can be replayed. Rolled by the host only. */
 
-/* Entry: [weight, item id, min count, max count] (counts matter for stackables only) */
+/* Entry: [weight, item id, min count, max count] (counts matter for stackables only). A weapon id ('w_sks') is rolled with part of its
+   ammunition, like 'W:' entries. S24a (Vincent): the SKS, a cheap rifle, turns up often in crates and weapon cases. It keeps noLoot
+   (20-efc-items), so it only comes from these explicit entries, never from the 'W:ar' picks or a Warden's rolled gun. */
 const EFC_LOOT = {
   crate: { rolls: [2, 4], e: [
     [14, 'ammo_rifle', 15, 45], [12, 'ammo_smg', 20, 60], [6, 'ammo_shotgun', 6, 16], [5, 'ammo_sniper', 4, 10], [10, 'ammo_pistol', 12, 36],
     [10, 'loot_wrench'], [9, 'loot_bearing'], [7, 'loot_coil'], [6, 'loot_gauge'], [5, 'loot_valves'], [2, 'loot_sextant'], [1, 'loot_chrono'],
-    [9, 'P:common'], [4, 'pack_s'], [2, 'pack_m'], [0.6, 'pack_l'], [3, 'armor_t1'], [1.2, 'armor_t2'], [0.3, 'armor_t3'] ] },
+    [9, 'P:common'], [7, 'w_sks'], [4, 'pack_s'], [2, 'pack_m'], [0.6, 'pack_l'], [3, 'armor_t1'], [1.2, 'armor_t2'], [0.3, 'armor_t3'] ] },
   locker: { rolls: [1, 3], e: [
     [12, 'loot_tobacco', 1, 3], [10, 'med_bandage', 1, 2], [3, 'med_kit'], [8, 'ammo_pistol', 10, 30], [5, 'ammo_smg', 15, 40],
     [7, 'loot_ledger'], [5, 'loot_board'], [4, 'loot_stamp'], [3, 'loot_keys'], [1.2, 'loot_chrono'], [0.6, 'loot_dispatch'],
-    [3, 'armor_t1'], [1, 'armor_t2'], [0.25, 'armor_t3'], [3, 'pack_s'], [1, 'pack_m'] ] },
+    [3, 'armor_t1'], [1, 'armor_t2'], [0.25, 'armor_t3'], [3, 'pack_s'], [1, 'pack_m'], [2, 'w_sks'] ] },
   bag: { rolls: [1, 2], e: [
     [14, 'med_bandage', 1, 3], [6, 'med_kit'], [10, 'loot_tobacco', 1, 4], [10, 'ammo_pistol', 10, 30], [6, 'ammo_rifle', 10, 30],
     [5, 'loot_valves'], [4, 'loot_ledger'], [2, 'loot_keys'], [0.5, 'loot_dispatch'] ] },
   medical: { rolls: [1, 3], e: [[20, 'med_bandage', 1, 4], [8, 'med_kit'], [2, 'loot_gauge']] },
   weapons: { rolls: [1, 3], e: [
-    [14, 'P:all'], [8, 'W:smg'], [7, 'W:ar'], [4, 'W:shotgun'], [2, 'W:sniper'], [8, 'W:pistol'],
+    [14, 'P:all'], [18, 'w_sks'], [8, 'W:smg'], [7, 'W:ar'], [4, 'W:shotgun'], [2, 'W:sniper'], [8, 'W:pistol'],
     [10, 'ammo_rifle', 20, 60], [10, 'ammo_smg', 30, 90], [5, 'ammo_shotgun', 8, 24], [4, 'ammo_sniper', 5, 15], [8, 'ammo_pistol', 15, 45],
     [3, 'armor_t1'], [1.5, 'armor_t2'], [0.4, 'armor_t3'] ] },
 };
@@ -50,6 +52,7 @@ function efcLootPart(rng, common, weapon) {
 }
 function efcLootEntry(rng, e) {
   if (e[1].startsWith('P:')) return efcLootPart(rng, e[1] === 'P:common');
+  if (e[1].startsWith('w_')) return efcLootWeapon(rng, e[1], 0.2, 1);
   if (e[1].startsWith('W:')) { const ids = efcWeaponIds([e[1].slice(2)]); return ids.length ? efcLootWeapon(rng, efcPickWeapon(rng, ids), 0.2, 1) : null; }
   const lo = e[2] || 1, hi = e[3] || lo;
   return efcItemNorm({ id: e[1], n: lo + Math.floor(efcRand(rng) * (hi - lo + 1)) });
