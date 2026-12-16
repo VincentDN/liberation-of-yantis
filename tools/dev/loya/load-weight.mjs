@@ -1,4 +1,5 @@
-// What a player downloads: bytes fetched to reach the main menu, then to start a raid (map, sounds), against the size of dist/.
+// What a player downloads: bytes fetched to reach the main menu, then on leaving it (guns, heads, rifle meshes: src/efc/00b-efc-lazy.js),
+// then to start a raid (map, sounds), against the size of dist/.
 // Serves dist/ over http (same origin rules as Pages), boots headless, sums response bodies. Usage: node tools/dev/loya/load-weight.mjs [map=simoun]
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -27,12 +28,15 @@ const tally = (page) => page.on('response', async (r) => {
   let n = +(r.headers()['content-length'] || 0); if (!n) { try { n = (await r.body()).length; } catch { n = 0; } }
   seen.set(u.pathname, { n, phase });
 });
-const { browser, page, errors } = await openGame({ settings: { map, mode: 'raid' }, noMap: true, w: 960, h: 540, keepCsp: true }).catch(async (e) => { server.close(); throw e; });
+const { browser, page, errors } = await openGame({ settings: { map, mode: 'raid' }, noMap: true, w: 960, h: 540, keepCsp: true, init: 'window.EFC_LAZY_TEST = true;' }).catch(async (e) => { server.close(); throw e; });
 tally(page); // late listener: re-read what was fetched for the menu from the performance timeline
 const early = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => [new URL(e.name).pathname, e.encodedBodySize || e.decodedBodySize || 0])
   .concat([[location.pathname, performance.getEntriesByType('navigation')[0].decodedBodySize || 0]]));
 for (const [p, n] of early) if (!seen.has(p)) seen.set(p, { n, phase: 'menu' });
 await page.waitForTimeout(4000); // anything the menu fetches once idle
+phase = 'lazy';
+const lazyMs = await page.evaluate(async () => { await efcLazyStart('load-weight'); return EFC_LAZY.ms; });
+await page.waitForTimeout(500);
 phase = 'raid';
 await page.evaluate((m) => mapEnsure(m), map);
 await startSolo(page); await simRun(page, 5); await page.waitForTimeout(4000);
@@ -41,8 +45,8 @@ await browser.close(); server.close();
 let total = 0; const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f), s = statSync(p); if (s.isDirectory()) walk(p); else total += s.size; } };
 walk(root);
 const mb = (n) => (n / 1e6).toFixed(1) + ' MB', sum = (ph) => [...seen.values()].filter((v) => v.phase === ph).reduce((s, v) => s + v.n, 0);
-for (const ph of ['menu', 'raid']) {
-  console.log(`${ph === 'menu' ? 'to the main menu' : `then a ${map} raid`}: ${mb(sum(ph))}`);
+for (const ph of ['menu', 'lazy', 'raid']) {
+  console.log(`${ph === 'menu' ? 'to the main menu' : ph === 'lazy' ? `leaving the menu (guns, heads, rifle meshes; ${lazyMs} ms here)` : `then a ${map} raid`}: ${mb(sum(ph))}`);
   for (const [p, v] of [...seen].filter(([, v]) => v.phase === ph).sort((a, b) => b[1].n - a[1].n).slice(0, 12)) console.log(`  ${mb(v.n).padStart(8)}  ${p}`);
 }
 console.log(`dist/ on disk: ${mb(total)}`);

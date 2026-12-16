@@ -58,11 +58,26 @@ function efcLoyaOpActsHtml() {
       + `<button type="button" class="efc-lo-step" data-lo="next" data-slot="${s}" aria-label="Next ${C.names[s].toLowerCase()}">&rsaquo;</button></div>`;
   }).join('') + btn('done', 'Done');
 }
+/* Hook 8 (docs/loya/YANTIS.md): one line of where the piece last stepped, hovered or focused came from (EFC_LOYA_COSMETICS item origin) */
+function efcLoyaOpOriginText(slot) {
+  const S = EFC_LOYA_OP, C = EFC_LOYA_COSMETICS, slots = slot ? [slot] : C.slots;
+  for (const s of slots) { const e = C[s] && C[s][efcLoyaIndex(s, S.look[s])]; if (e && e.origin) return e.origin; }
+  return '';
+}
+/* The line sits under the rebel in the middle column (no extra height in the slot list); empty outside Edit rebel */
+function efcLoyaOpOrigin(slot) {
+  const S = EFC_LOYA_OP, col = document.querySelector('#scr-loyaop .efc-lo-model'); if (!col) return;
+  let el = $('efcLoOrigin');
+  if (!el) { el = document.createElement('p'); el.id = 'efcLoOrigin'; el.className = 'efc-lo-origin'; el.setAttribute('aria-live', 'polite'); col.append(el); }
+  if (slot) S.originSlot = slot;
+  el.textContent = S.mode === 'rebel' ? efcLoyaOpOriginText(S.originSlot) : '';
+}
 function efcLoyaOpRender() {
   const root = $('scr-loyaop'); if (!root) return;
   const focus = document.activeElement && root.contains(document.activeElement) ? [document.activeElement.dataset.lo, document.activeElement.dataset.slot] : null;
   $('efcLoCard').innerHTML = efcLoyaOpCardHtml();
   $('efcLoActs').innerHTML = efcLoyaOpActsHtml();
+  efcLoyaOpOrigin();
   $('efcLoKit').innerHTML = efcThumbInvHtml(efcLoyaOpInv());
   $('scr-loyaop').querySelector('.efc-lo-right h3').textContent = EFC_LOYA_OP.op.free ? 'Free loadout' : 'Loadout';
   const rows = $('efcLoKit').querySelectorAll(':scope > .efc-row');
@@ -128,7 +143,7 @@ function efcLoyaOpZoom(by) { const S = EFC_LOYA_OP; S.zoomT = clamp(S.zoomT + by
 function efcLoyaOpStep(slot, dir) {
   const S = EFC_LOYA_OP, list = EFC_LOYA_COSMETICS[slot], i = efcLoyaIndex(slot, S.look[slot]);
   S.look[slot] = list[(i + dir + list.length) % list.length].id;
-  S.look = efcLoyaLookSave(S.rebel.id, S.look);
+  S.look = efcLoyaLookSave(S.rebel.id, S.look); S.originSlot = slot;
   efcLoyaOpWear(); efcLoyaOpRender();
   efcLoyaOpSnd('tick');
 }
@@ -173,6 +188,8 @@ function efcLoyaOpSounds(sec) {
     if (el && !el.disabled && !el.contains(e.relatedTarget) && !(el.matches('.efc-row') && EFC_LOYA_OP.op?.free)) efcLoyaOpSnd('hover');
   });
   sec.addEventListener('focusin', (e) => { if (document.body.classList.contains('kbnav') && e.target.closest?.(EFC_LOYA_OP_HOVER)) efcLoyaOpSnd('hover'); });
+  const origin = (e) => { const row = e.target.closest?.('.efc-lo-row'); if (row && EFC_LOYA_OP.mode === 'rebel') efcLoyaOpOrigin(row.querySelector('[data-slot]')?.dataset.slot); };
+  sec.addEventListener('pointerover', origin); sec.addEventListener('focusin', origin);
   sec.addEventListener('click', (e) => {
     const row = e.target.closest?.('#efcLoKit .efc-row');
     if (row) { if (!EFC_LOYA_OP.op?.free) efcLoyaOpSnd('open'); return; }

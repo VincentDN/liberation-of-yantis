@@ -6,7 +6,7 @@
 const EFC_MUSIC = {
   beds: ['bed-drone', 'bed-machines', 'bed-wastelands'],
   stings: { start: 'sting-extract-start', out: 'sting-extracted', dead: 'sting-killed', late: 'sting-late-extract' },
-  deathAnthem: 'radio-yantis-a', anthemGain: 0.65, anthemIn: 3, anthemOut: 1.2, // Yantis anthem take A faded in on death, out on leave
+  deathAnthem: 'radio-lailo-a', anthemGain: 0.65, anthemIn: 3, anthemOut: 1.2, // the lament Lai-lo Yantis faded in on death, out on leave (YANTIS.md X5; the anthem is for liberation)
   firstAt: [20, 45], // game seconds after insertion before the first bed
   play: [150, 300], // seconds a bed plays before fading out
   gap: [90, 240], // seconds of plain ambience between two beds
@@ -234,7 +234,7 @@ function efcHarbourOne(C, p, gain) {
   efcMusicLog('harbour', 'chain');
 }
 
-/* ---------- Death anthem: Yantis anthem (take A) faded in under death/summary, faded out on leave ---------- */
+/* ---------- Death anthem: the lament Lai-lo Yantis (EFC_MUSIC.deathAnthem) faded in under death/summary, faded out on leave ---------- */
 function efcMusicAnthemStart() {
   if (EFCM.anthem) return;
   const id = EFC_MUSIC.deathAnthem, lvl = efcMusicLevel();
