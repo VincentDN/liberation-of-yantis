@@ -11,8 +11,8 @@
    - the world darkens (TLOU II style): a screen-space veil drawn in the 3D pass, under
    - every hostile within EFC_LISTEN.range m, highlighted as a pale silhouette through walls, fading out towards the edge of that range
      (a second skinned mesh on the soldier's own skeleton, 06g-body.js makeSoldier, drawn without depth test after the veil),
-   - Yantian text decodes into English: the radio intercept (50-efc-ui-radio.js) and the bark captions (50-efc-ui-barks.js) both show in
-     the Yantis script until then (efcYantisMake / efcYantisAdvance below, the same left-to-right decode as the bodycam OSD).
+   - Imperial text decodes into English: the radio intercept (50-efc-ui-radio.js) and the bark captions (50-efc-ui-barks.js) both show in
+     the Imperial script until then (efcImperialMake / efcImperialAdvance below, the same left-to-right decode as the bodycam OSD).
    The player has a hand on the radio (Vincent, 11 Dec): in first person the rifle drops and cants, and the left hand leaves the handguard
    for a chest-strap radio at the bottom left of the view (a 'raidCheck' viewmodel action of kind 'listen' on the C1 hand solver,
    10-efc-weapon-check.js timelines, its clock held while 1 is held; efcListenPose). Aiming is blocked while listening, and aiming or
@@ -34,33 +34,33 @@ const EFC_LISTEN = {
   on: false, block: false, ghosts: new Map(), el: null, gainSet: 1, log: null,
 };
 
-/* ---------- Yantis text (shared by the radio and the bark captions) ---------- */
-function efcYantisLetter(ch) { return /\p{L}/u.test(ch); }
-function efcYantisCalm() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
-/* Fills node with text, one span per character, letters in the Yantis script */
-function efcYantisMake(node, text) {
+/* ---------- Imperial text (shared by the radio and the bark captions; LoYa S57: the occupiers speak Imperial) ---------- */
+function efcImperialLetter(ch) { return /\p{L}/u.test(ch); }
+function efcImperialCalm() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+/* Fills node with text, one span per character, letters in the Imperial script */
+function efcImperialMake(node, text) {
   text = String(text || ''); node.textContent = '';
   const spans = [...text].map((ch) => {
     const s = document.createElement('span'); s.textContent = ch;
-    if (efcYantisLetter(ch)) s.className = 'efc-y';
+    if (efcImperialLetter(ch)) s.className = 'efc-imp';
     node.appendChild(s); return s;
   });
   return { text: [...text], spans, prog: 0, step: -1, done: false };
 }
-/* Moves the decode front by dt over secs for a whole line: letters behind it are English, at it they flicker, ahead they stay Yantis.
+/* Moves the decode front by dt over secs for a whole line: letters behind it are English, at it they flicker, ahead they stay Imperial.
    Returns true once, when the line is fully decoded. */
-function efcYantisAdvance(o, dt, secs) {
+function efcImperialAdvance(o, dt, secs) {
   if (!o || o.done) return false;
-  if (dt > 0) o.prog = efcYantisCalm() ? 1 : Math.min(1, o.prog + dt / secs);
+  if (dt > 0) o.prog = efcImperialCalm() ? 1 : Math.min(1, o.prog + dt / secs);
   const step = Math.floor(o.prog * 40);
   if (step === o.step) return false;
   o.step = step;
   const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', n = o.spans.length;
   o.spans.forEach((s, i) => {
-    const ch = o.text[i]; if (!efcYantisLetter(ch)) return;
+    const ch = o.text[i]; if (!efcImperialLetter(ch)) return;
     const start = (i / n) * 0.7;
     if (o.prog >= start + 0.3) { if (s.className) { s.className = ''; s.textContent = ch; } }
-    else if (o.prog >= start && o.prog > 0) { s.className = Math.random() < 0.6 ? 'efc-y' : 'efc-g'; s.textContent = L[(Math.random() * 26) | 0]; }
+    else if (o.prog >= start && o.prog > 0) { s.className = Math.random() < 0.6 ? 'efc-imp' : 'efc-g'; s.textContent = L[(Math.random() * 26) | 0]; }
   });
   if (o.prog >= 1) { o.done = true; return true; }
   return false;
@@ -89,7 +89,8 @@ function efcListenInit() {
   if (EFC_LISTEN.el || typeof document === 'undefined' || !$('hud')) return;
   const st = document.createElement('style');
   st.textContent = `
-    .efc-y { font-family: "EFC Yantis", "EFC OSD", ui-monospace, monospace; }
+    @font-face { font-family: "EFC Imperial"; src: url("assets/fonts/efc-osd/EFC-Imperial.woff2") format("woff2"); font-display: block; }
+    .efc-imp { font-family: "EFC Imperial", "EFC OSD", ui-monospace, monospace; }
     .efc-g { opacity: .7; }
     #efcListen { position: absolute; inset: 0; pointer-events: none; }`; /* state marker; the darkening is the 3D veil (efcListenVeil) */
   document.head.append(st);
@@ -235,7 +236,7 @@ function efcListenPoseDrop() { if (efcListenPoseData()) efcWeaponCheckResetPose(
 /* ---------- Dolly zoom ---------- */
 function efcListenDollyStep(on, dt) {
   const D = EFC_LISTEN.dolly;
-  if (efcYantisCalm()) { D.k = 0; return; }
+  if (efcImperialCalm()) { D.k = 0; return; }
   D.k = clamp(D.k + (on ? dt / D.in : -dt / D.out), 0, 1);
 }
 /* Eased pull, 0 to 1 */
@@ -259,7 +260,7 @@ function efcListenSet(on, dt = 0) {
   if (on && (L.breathT -= dt) <= 0) { efcListenBreath(L.breathIn); L.breathT = L.breathIn ? 1.5 : 1.9; L.breathIn = !L.breathIn; }
   if (on && (L.heartT -= dt) <= 0) { if (!(PL.ent && PL.ent.health < 40)) sfxHeart(); L.heartT = L.heart; } // below 40 the engine beats already
   efcListenDollyStep(on, dt);
-  L.veilK = efcYantisCalm() ? (on ? 1 : 0) : clamp(L.veilK + (on ? dt / 0.25 : -dt / 0.35), 0, 1);
+  L.veilK = efcImperialCalm() ? (on ? 1 : 0) : clamp(L.veilK + (on ? dt / 0.25 : -dt / 0.35), 0, 1);
   efcListenVeil(L.veilK);
   if (L.el) L.el.classList.toggle('on', on);
   if (on) PL.adsWant = false; // a hand on the radio

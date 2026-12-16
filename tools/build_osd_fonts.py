@@ -4,6 +4,8 @@
 EFC OSD     5x7 camera on-screen-display type: Latin capitals, small letters with descenders, digits, French accents, punctuation.
 EFC Yantis  the invented Yantis script (5x9, from the round-2 GUI proposal), between Cyrillic, Korean and Georgian, mapped onto a-z/A-Z so a Latin word set in this
             font reads as the same word in Yantis (a simple substitution). Digits and punctuation are shared with EFC OSD.
+EFC Imperial the occupiers' script (LoYa S57): hard, angular runes on the same 5x9 grid and the same a-z/A-Z mapping. Enemy radio
+            and bark captions use it; Yantis stays for the rebels, songs and signs.
 
 Each lit cell becomes one square, so the browser draws crisp blocks at any size. Run `python3 tools/build_osd_fonts.py`
 (needs fontTools and brotli); it writes assets/fonts/efc-osd/*.woff2. The output is committed, so the game build does not need it."""
@@ -213,6 +215,41 @@ for k in list(YANTIS): YANTIS[k.lower()] = YANTIS[k]
 for k, v in OSD.items():
     if not k.isalpha(): YANTIS.setdefault(k, v)
 
+# The Imperial script (LoYa S57, Vincent 13 Dec 2026: the occupiers speak Imperial, not Yantesian), mapped onto a-z/A-Z like
+# Yantis. Imperial is the Empire's clipped language (docs/barks.md C36), so its letters are, angular, runic: straight stems, sharp diagonals and wedges, no loops or closed boxes; tall stems rise above the line.
+IMPERIAL_ROWS = [
+    ['..#..', '..#..', '.#.#.', '#...#', '..#..', '..#..', '..#..', '.....', '.....'],  # A
+    ['#....', '#....', '##...', '#.#..', '#..#.', '#.#..', '##...', '#....', '.....'],  # B
+    ['....#', '...#.', '..#..', '.#...', '#####', '.....', '.....', '.....', '.....'],  # C
+    ['.....', '.....', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#....', '#....'],  # D
+    ['.....', '.....', '#####', '.#...', '..#..', '.#...', '#####', '.....', '.....'],  # E
+    ['..#..', '..#..', '#####', '..#..', '.#.#.', '#...#', '.....', '.....', '.....'],  # F
+    ['.....', '.....', '#...#', '#..#.', '#.#..', '##...', '#....', '#....', '#....'],  # G
+    ['#...#', '#...#', '#..#.', '#.#..', '##...', '#....', '#....', '.....', '.....'],  # H
+    ['..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.', '.....', '.....'],  # I
+    ['.....', '.....', '#####', '...#.', '..#..', '.#...', '#....', '#....', '##...'],  # J
+    ['.....', '.....', '..#..', '.###.', '#.#.#', '..#..', '..#..', '..#..', '.....'],  # K
+    ['#....', '##...', '#.#..', '#..#.', '#...#', '.....', '.....', '.....', '.....'],  # L
+    ['.....', '.....', '#...#', '#...#', '.#.#.', '.#.#.', '..#..', '.....', '.....'],  # M
+    ['.....', '.....', '..#..', '.#.#.', '#...#', '.#.#.', '..#..', '.....', '.....'],  # N
+    ['....#', '....#', '...##', '..#.#', '.#..#', '#...#', '....#', '.....', '.....'],  # O
+    ['.....', '.....', '#####', '#....', '#....', '#....', '#....', '#....', '#....'],  # P
+    ['..#..', '..#..', '#.#.#', '.###.', '..#..', '..#..', '..#..', '.....', '.....'],  # Q
+    ['.....', '.....', '#...#', '.#..#', '..#.#', '...##', '....#', '.....', '.....'],  # R
+    ['.....', '.....', '#....', '.#...', '..#..', '.#...', '#....', '.#...', '..#..'],  # S
+    ['..#..', '..#..', '..#..', '#.#.#', '.#.#.', '..#..', '..#..', '.....', '.....'],  # T
+    ['.....', '.....', '#...#', '#...#', '#...#', '.#.#.', '..#..', '.....', '.....'],  # U
+    ['.....', '.....', '#.#.#', '#.#.#', '.#.#.', '.#.#.', '.....', '.....', '.....'],  # V
+    ['#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..', '..#..', '.....', '.....'],  # W
+    ['.....', '.....', '..#..', '#.#.#', '.###.', '#.#.#', '..#..', '.....', '.....'],  # X
+    ['..#..', '..#..', '..#..', '.#.#.', '#...#', '.....', '#####', '.....', '.....'],  # Y
+    ['.....', '.....', '#.#.#', '#.#.#', '#.#.#', '#####', '..#..', '..#..', '.....'],  # Z
+]
+IMPERIAL = {chr(65 + i): rows for i, rows in enumerate(IMPERIAL_ROWS)}
+for k in list(IMPERIAL): IMPERIAL[k.lower()] = IMPERIAL[k]
+for k, v in OSD.items():
+    if not k.isalpha(): IMPERIAL.setdefault(k, v)
+
 
 def glyph(rows, raise_px=0):
     pen = TTGlyphPen(None)
@@ -248,8 +285,9 @@ def build(family, table, fname, raised=()):
 
 
 if __name__ == '__main__':
-    for t in (OSD, YANTIS):
+    for t in (OSD, YANTIS, IMPERIAL):
         bad = [k for k, v in t.items() if len(v) not in (7, 8, 9) or any(len(r) != COLS for r in v)]
         assert not bad, f'malformed glyphs: {bad}'
     build('EFC OSD', OSD, 'EFC-OSD.woff2')
     build('EFC Yantis', YANTIS, 'EFC-Yantis.woff2', raised={k for k in YANTIS if k.isalpha()})
+    build('EFC Imperial', IMPERIAL, 'EFC-Imperial.woff2', raised={k for k in IMPERIAL if k.isalpha()})
