@@ -117,7 +117,8 @@ function smH(x, z) {
     const k = smoothstep(76, 140, r) * lerp(1, 2.4, smoothstep(140, 420, r)), ridge = 1 - Math.abs(smSym(x, z, 60, 3));
     h += k * (ridge * ridge * 8 + (smSym(x + 900, z, 170, 3) + 1) * 3.5);
   }
-  return h;
+  // à l'ouest, hors du cercle : la plage et la mer (LoYa F6, src/efc/82d-efc-simoun-coast.js)
+  return typeof efcSmCoast === 'function' ? efcSmCoast(x, z, h) : h;
 }
 
 /* ---------- L'oasis ---------- */
@@ -299,8 +300,8 @@ function smDress(R) {
     M.place(PF.cyGrass(R.range(0.5, 1.0)), x, smY(x, z) - 0.03, z, R() * TAU, { cls: 2, nocol: true });
   }
   for (const [x, z, h] of [[-20, 22, 4.4], [24, 21, 4.0], [-46, 50, 4.8], [55, 14, 3.8], [-61, 11, 4.2]]) for (const sz of [1, -1]) M.place(PF.smAcacia(h, Math.round(x + z) + (sz > 0 ? 0 : 9)), x, smY(x, sz * z, 0.3), sz * z, R() * TAU);
-  // au loin, entre deux dunes : une autre oasis
-  for (let i = 0; i < 26; i++) { const x = -250 + R.range(-30, 30), z = 205 + R.range(-18, 18); M.place(PF.smPalmFar(R.range(5, 12.5), 1 + (i % 12)), x, smH(x, z) - 0.3, z, R() * TAU, { nocol: true }); }
+  // au loin, entre deux dunes : une autre oasis (à l'est : l'ouest est la mer, LoYa F6)
+  for (let i = 0; i < 26; i++) { const x = 250 + R.range(-30, 30), z = 205 + R.range(-18, 18); M.place(PF.smPalmFar(R.range(5, 12.5), 1 + (i % 12)), x, smH(x, z) - 0.3, z, R() * TAU, { nocol: true }); }
   // plaques de végétation sèche (hasard à part : le reste ne bouge pas) : herbes et buissons gris de romarin en touffes serrées, dans les creux
   // et au pied des rochers, hors des plates-formes, de l'eau et de la sebkha ; bas (moins de 0,9 m) et sans collision : le plan ne change pas
   const RV = rngOf(5160), off = (x, z) => smPondQ(x, z) < 1.2 || hyp((x - SM_PAN[0]) / SM_PAN[1], z / SM_PAN[2]) < 1.05 || SM_PADS.some((p) => hyp((x - p[0]) / (p[2] + 1.5), (Math.abs(z) - p[1]) / (p[3] + 1.5)) < 1);
@@ -334,9 +335,10 @@ function simounLevel() {
   { const v = smSandVeils(rngOf(5199), SMP.veilTex); if (v) SMP.life.push(v); } // voiles de sable sur les crêtes
   // le sable en dernier : le maillage lit la grille, aplanie sous les objets posés (reliefFlat)
   // teinte du sable par sommet : crêtes pâlies par le soleil, creux plus rouges, grandes plaques plus ou moins dorées
-  reliefMesh(SM_R + 12, 760, { tint: [1, 0.97, 0.94], tintAt: (x, z, h) => {
+  reliefMesh(SM_R + 12, 760, { ring: 40, tint: [1, 0.97, 0.94], tintAt: (x, z, h) => {
     const n = smNz(x, z, 22, 3), k = 0.9 + n * 0.2, up = smoothstep(2.6, 8, h) * 0.08, low = smoothstep(2.0, 0.8, h);
-    return [sl(clamp(k + up, 0, 1.2)), sl(clamp((k + up) * (1 - low * 0.06) * (0.98 + n * 0.04), 0, 1.2)), sl(clamp((k + up) * (1 - low * 0.12) * (0.95 + n * 0.08), 0, 1.2))];
+    const c = [sl(clamp(k + up, 0, 1.2)), sl(clamp((k + up) * (1 - low * 0.06) * (0.98 + n * 0.04), 0, 1.2)), sl(clamp((k + up) * (1 - low * 0.12) * (0.95 + n * 0.08), 0, 1.2))];
+    return typeof efcSmTint === 'function' ? efcSmTint(x, z, h, c) : c; // LoYa F6 : sable méditerranéen, collines de maquis (src/efc/82d-efc-simoun-coast.js)
   } });
 }
 

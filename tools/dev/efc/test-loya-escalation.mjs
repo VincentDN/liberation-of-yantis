@@ -13,7 +13,11 @@ try {
   await simRun(page, 0.5);
   const r = await page.evaluate(() => {
     const me = PL.ent, radio = [], step = (s) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; matchTick(1 / 30, false); } };
-    efcOn('radio:intercept', (d) => radio.push(d.text));
+    const lineInks = [], ends = [], end0 = window.fpvEnd;
+    window.fpvEnd = (d, boom, ...a) => { if (d.efcEsc && !d.dead) ends.push({ boom, t: +d.t.toFixed(1), dist: +d.pos.distanceTo(me.pos).toFixed(1) }); return end0(d, boom, ...a); };
+    efcOn('radio:intercept', (d) => { radio.push(d.text); const l = EFC_RADIO_UI.lines[EFC_RADIO_UI.lines.length - 1]; if (l && d.efcEsc) lineInks.push([l.el.className, getComputedStyle(l.el).color]); });
+    const ann = [], huds = [], ann0 = window.sfxAnnounce, hud0 = window.hudMsg; // spies: the engine's arena announcer and HUD banner
+    window.sfxAnnounce = (l, ...a) => { ann.push(l); return ann0(l, ...a); }; window.hudMsg = (m, ...a) => { huds.push(String(m)); return hud0(m, ...a); };
     EFC_DEV.aggro = true; EFC_ESC.log = [];
     Settings.efcAiPreset = '1'; efcAiPresetPick(); // Casual
     const D = efcEscD(), pool0 = efcEscPool().length;
@@ -38,7 +42,10 @@ try {
     const elite = EFC_ESC.log.filter((l) => l.k === 'say').map((l) => l.kind);
     for (let i = 0; i < 30 * (D.lead + 8); i++) { me.health = 1e6; w.lastSeenT = MATCH.time; matchTick(1 / 30, false); }
     const arrivals = EFC_ESC.log.filter((l) => l.k === 'arrive');
-    const out = { pool0, D, t1, arrive, reinfN: reinf.length, minDist, mortar, shells, elite, arrivals, drone: EFC_ESC.log.filter((l) => l.k === 'drone'), level: efcCall('esc:level') };
+    const out = { pool0, D, t1, arrive, reinfN: reinf.length, minDist, mortar, shells, elite, arrivals, drone: EFC_ESC.log.filter((l) => l.k === 'drone'), level: efcCall('esc:level'), ann, huds, drones: DRONES.length,
+      wanted: $('efcRadio') && $('efcRadio').dataset.efcWanted, tickInk: $('efcRadio') && getComputedStyle($('efcRadio').querySelector('.efcr-run')).color,
+      lineInks, ends,
+      inMap: EFC_ESC.log.filter((l) => l.k === 'drone').every((l) => l.from[0] > MAP.x0 && l.from[0] < MAP.x1 && l.from[2] > MAP.z0 && l.from[2] < MAP.z1) };
     // squad size by preset
     out.sizes = [0, 3].map((i) => { Settings.efcAiPreset = String(i); efcAiPresetPick(); return efcEscD().squad; });
     Settings.efcAiPreset = '1'; efcAiPresetPick();
@@ -56,7 +63,13 @@ try {
   assert.equal(r.shells, r.D.rounds + 1, 'ranging round plus barrage');
   assert.ok(r.elite.includes('elite'), 'tier 3 announces elites ' + JSON.stringify(r.elite));
   assert.ok(r.arrivals.some((a) => a.elite), 'an elite squad arrives ' + JSON.stringify(r.arrivals));
-  assert.ok(r.drone.length >= 1, 'tier 4 launches a drone');
+  assert.equal(r.drone.length, r.D.drones, 'tier 4 launches the drones of the preset ' + JSON.stringify(r.drone));
+  assert.ok(r.ends.length && r.ends.every((e) => e.boom && e.dist < 8), 'the drones fly in from the edge and reach the player ' + JSON.stringify(r.ends));
+  assert.ok(r.inMap, 'drones start inside the map bounds (outside, the engine blows them up)');
+  assert.equal(r.wanted, '4', 'the radio scroller carries the wanted level');
+  assert.equal(r.tickInk, 'rgb(255, 59, 107)', 'tier 4 ticker colour');
+  assert.ok(r.lineInks.some(([c, ink]) => /efc-esc-t1/.test(c) && ink === 'rgb(242, 208, 75)') && r.lineInks.some(([c, ink]) => /efc-esc-t4/.test(c) && ink === 'rgb(255, 59, 107)'), 'escalation lines keep their tier colour ' + JSON.stringify(r.lineInks));
+  assert.ok(!r.ann.some((l) => /fpv/.test(l)) && !r.huds.some((m) => /drone/i.test(m)), 'no English arena announcer or HUD banner for the drone ' + JSON.stringify([r.ann, r.huds]));
   assert.ok(r.sizes[0] < r.sizes[1], 'Easy sends smaller squads than Skynet');
   assert.deepEqual(errors, []);
   console.log('test-loya-escalation ok');
