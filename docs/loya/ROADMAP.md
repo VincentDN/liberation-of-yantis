@@ -79,17 +79,17 @@ already solved. So:
 
 | # | Item | How, on the Claudov base | Lane |
 | --- | --- | --- | --- |
-| P0-1 | **Militia cosmetics MVP**: 3 bandanas, 3 shirts, 3 pants, 2 hats, per rebel, set in the loadout | On Claudov's soldier body (the one the raid uses), as outfit layers like `81-efc-warden-outfits.js`; plan C31 in `docs/plans/`. Shown on the operator screen and in first person (sleeves). | operator |
-| P0-2 | **AK-47 is the only workbench gun** | Made from Claudov's **AK-74M Zenitco** model (D_U, CC BY), stripped to a classic AK-47, in the low-poly minimal-texture style (F4); on Claudov's workbench and stash mods (`50-efc-ui-workbench.js`, `22-efc-stash-mods.js`) with v1's 7 slots / 26 parts. The v1 AKMN GLB is dropped unless it matches F4. Every other gun is fixed. | workbench |
-| P0-3 | **Simple bunker range, not the cave** | Claudov's range with every gun and every AK part on tables, in the older bunker room instead of the BD-23 cave (`66-efc-range-cave.js`). | workbench |
-| P0-4 | **CoD-style operator screen before each mission, one cool idle pose, subtle shifting** | Sheepdog 6 Dec reference: rebel waist-up centre, left operation / Ready up / Edit loadout / Edit rebel, right backpack and loadout. On the game page before insertion. | operator |
+| P0-1 | **Done 8 Dec** (d32e5d6; seven slots since the 11 Dec look pass). **Militia cosmetics MVP**: 3 bandanas, 3 shirts, 3 pants, 2 hats, per rebel, set in the loadout | On Claudov's soldier body (the one the raid uses), as outfit layers like `81-efc-warden-outfits.js`; plan C31 in `docs/plans/`. Shown on the operator screen and in first person (sleeves). | operator |
+| P0-2 | **Done 8 Dec** (06e794b). **AK-47 is the only workbench gun** | Made from Claudov's **AK-74M Zenitco** model (D_U, CC BY), stripped to a classic AK-47, in the low-poly minimal-texture style (F4); on Claudov's workbench and stash mods (`50-efc-ui-workbench.js`, `22-efc-stash-mods.js`) with v1's 7 slots / 26 parts. The v1 AKMN GLB is dropped unless it matches F4. Every other gun is fixed. | workbench |
+| P0-3 | **Done 8 Dec** (06e794b; the range became the Tutorial & Firing Range arena, F22, 11 Dec). **Simple bunker range, not the cave** | Claudov's range with every gun and every AK part on tables, in the older bunker room instead of the BD-23 cave (`66-efc-range-cave.js`). | workbench |
+| P0-4 | **Done 8 Dec** (d32e5d6; B1, B2, S28, F20 polish 16 Dec). **CoD-style operator screen before each mission, one cool idle pose, subtle shifting** | Sheepdog 6 Dec reference: rebel waist-up centre, left operation / Ready up / Edit loadout / Edit rebel, right backpack and loadout. On the game page before insertion. | operator |
 
 ## Owner fixes (collected; Vincent adds more as he plays)
 
 | # | Date | Fix | Status |
 | --- | --- | --- | --- |
 | F1 | 8 Dec | Main-menu hover orb: a **flat green dot** in the intro flag green, no gradient, no glow | Done by core (`shell.html`, `#1a6b5e`, both menu lists) |
-| F2 | 8 Dec | Slow-mo moves from Caps Lock to **T** and becomes a ranked perk: rank 1 = 0.8x for 2 s, cooldown 35 s; rank 2 0.65x 3 s / 28 s; rank 3 0.5x 4 s / 22 s; costs more than the other perks | raid lane |
+| F2 | 8 Dec | Slow-mo moves from Caps Lock to **T** and becomes a ranked perk: rank 1 = 0.8x for 2 s, cooldown 35 s; rank 2 0.65x 3 s / 28 s; rank 3 0.5x 4 s / 22 s; costs more than the other perks | raid lane (**done**, `78-efc-slowmo.js`; every rebel starts at rank 1) |
 | F3 | 8 Dec | Occupiers keep Claudov's red accents | Kept by construction (Warden outfits untouched) |
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
 | F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
