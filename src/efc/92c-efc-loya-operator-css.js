@@ -29,6 +29,9 @@
 .efc-lo-row .efc-lo-val { padding-left: 18px; padding-right: 8px; }
 .efc-lo-row .efc-lo-val::after { left: 2px; }
 .efc-lo-row .efc-lo-val b { font-size: clamp(14px, 1.8vh, 18px); letter-spacing: .04em; }
+.efc-lo-origin { position: absolute; left: 0; right: 0; bottom: clamp(8px, 3vh, 40px); margin: 0 auto; max-width: 34em; z-index: 1; pointer-events: none; text-align: center;
+  font: 400 clamp(14px, 1.8vh, 19px)/1.35 var(--display); color: rgba(242,238,227,.78); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.8); }
+.efc-lo-origin:empty { display: none; }
 .efc-lo-step { border: 0; background: none; color: rgba(242,238,227,.5); font: 600 clamp(20px, 2.6vh, 28px)/1 var(--display); cursor: pointer; padding: 4px; }
 .efc-lo-step:hover, .efc-lo-step:focus-visible { color: var(--paper); outline: none; }
 .efc-lo-model { position: relative; min-width: 0; }

@@ -19,7 +19,7 @@ const MAPS = [
     desc: _t('Un village écrasé de soleil où il ne se passe jamais rien. Sauf aujourd\u0027hui.') },
   { id: 'givre', dep: true, name: 'Val-Blanc', tag: _t('Gare de montagne enneigée'), ok: true,
     desc: _t('Une gare de montagne sous la neige. Le prochain train a du retard depuis 1987.') },
-  { id: 'embruns', dep: true, name: 'Kervénec', tag: _t('Port de pêche et criée'), ok: true,
+  { id: 'embruns', name: 'Kervénec', tag: _t('Port de pêche et criée'), ok: true,
     desc: _t('Un port breton au soleil couchant. Il fait beau, ce qui inquiète tout le monde.') },
   { id: 'floreal', dep: true, name: 'Hortus', tag: _t('Jardin botanique et grande serre'), ok: true,
     desc: _t('Un jardin botanique en pleine floraison. Prière de ne pas marcher sur les pelouses, même mort.') },

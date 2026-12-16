@@ -53,7 +53,7 @@ function efcC21Start() {
   if (typeof initAudio !== 'function') return;
   initAudio(); if (typeof sfxGate === 'function' && AU.ctx) sfxGate(true);
   if (typeof sfxBootGame === 'function') sfxBootGame(); // the weapon pack: real gunshots and the engine reverbs for the scenes
-  for (const k of EFC_C21_PACKS) if (SFX_PACKS[k]) sfxLoad(k).then(() => { efcC21Status(); efcC21Render(); });
+  for (const k of EFC_C21_PACKS) if (SFX_PACKS[k]) sfxLoad(k).then(() => (typeof sfxWakeAll === 'function' ? sfxWakeAll(k) : null)).then(() => { efcC21Status(); efcC21Render(); }); // every take, to audition each
   efcC21Status();
 }
 function efcC21Play(bank, i) {

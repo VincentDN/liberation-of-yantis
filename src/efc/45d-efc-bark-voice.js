@@ -45,8 +45,8 @@ efcOn('bark', (bark) => {
   const takes = SFX.bank.get(P.bank), e = takes[efcBarkVoiceTake(bark, takes.length)];
   const v = sfxPlay(P.bank, auOut(pos, 0.1, 0.95, 1.05, 6, P.warn ? AU.hud : AU.bus), AU.ctx.currentTime + Math.min(pos.distanceTo(camera.position) / 343, 0.15), { e });
   if (!v) return;
-  row.played = true; row.take = takes.indexOf(e);
-  EFC_BARKV.busy.set(String(bark.id), now + e.d);
+  row.played = true; row.take = takes.indexOf(v.e); // v.e: another ready take when this one was not decoded yet (05a-sfx.js, sfxWake)
+  EFC_BARKV.busy.set(String(bark.id), now + v.e.d);
 });
 efcOn('raid:begin', () => {
   EFC_BARKV.busy.clear();

@@ -73,12 +73,16 @@ run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
+run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
+run node tools/dev/efc/test-loya-molotov.mjs
+run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs
+run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
 run node tools/dev/efc/test-glbguns.mjs

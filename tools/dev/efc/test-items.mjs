@@ -249,18 +249,22 @@ function makeCtx(store) {
   const { ctx } = makeCtx(), C = ctx.call;
   const tables = ['crate', 'locker', 'bag', 'weapons', 'medical', 'warden', 'warden_elite'];
   let allValid = true, armourT3 = 0, n = 0;
-  const counts = {};
+  const counts = {}, sksBy = {}, gunsBy = {};
   for (const t of tables) for (let s = 1; s <= 300; s++) {
     const items = C('loot:roll', t, ctx.rngOf(s));
     for (const it of items) {
       const d = C('item:def', it.id); n++;
       if (!d || !(it.n >= 1) || it.n > (d.stack || 1) || (d.kind === 'weapon' && !(it.mag >= 1 && it.res >= 0))) { allValid = false; console.error('bad', t, it); }
       counts[it.id] = (counts[it.id] || 0) + 1; if (it.id === 'armor_t3') armourT3++;
+      if (it.id === 'w_sks') sksBy[t] = (sksBy[t] || 0) + 1;
+      if (d && d.kind === 'weapon') gunsBy[t] = (gunsBy[t] || 0) + 1;
     }
     if (t.startsWith('warden')) ok(items.some((i) => i.id.startsWith('w_')), t + ' carries a weapon');
   }
   ok(allValid && n > 1000, 'loot rolls give valid items (' + n + ')');
-  ok(!counts.w_sks, 'the SKS is in no loot table and on no Warden');
+  // S24a (Vincent, 16 Dec): the SKS is a cheap rifle found often in crates and weapon cases, never rolled on a Warden
+  ok(sksBy.crate >= 30 && sksBy.weapons >= 60 && !sksBy.warden && !sksBy.warden_elite && !sksBy.bag && !sksBy.medical, 'the SKS turns up often in crates and weapon cases, never on a rolled Warden ' + JSON.stringify(sksBy));
+  ok(sksBy.weapons > (gunsBy.weapons - sksBy.weapons) / 4, 'the SKS is the most common single gun in weapon cases ' + JSON.stringify({ sks: sksBy.weapons, guns: gunsBy.weapons }));
   ok(C('item:def', 'w_sks') && C('item:def', 'w_sks').noLoot && C('item:def', 'w_sks').value <= 1000, 'w_sks: low value, noLoot');
   ok(JSON.stringify(C('loot:roll', 'crate', ctx.rngOf(42))) === JSON.stringify(C('loot:roll', 'crate', ctx.rngOf(42))), 'deterministic for a seeded rng');
   ok(JSON.stringify(C('loot:roll', 'warden_elite', ctx.rngOf(7))) === JSON.stringify(C('loot:roll', 'warden_elite', ctx.rngOf(7))), 'warden deterministic');

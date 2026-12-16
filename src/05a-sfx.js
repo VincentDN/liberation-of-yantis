@@ -9,6 +9,8 @@
    d'une carte (amb_<carte>) se charge au lancement de la carte et se libère avec elle (05c-ambiance.js).
    Mémoire : sur téléphone (COARSE), les sons se décodent à 32 kHz (24 kHz les ambiances et les voix), les réponses
    impulsionnelles à la fréquence du contexte (la convolution l'exige), et une banque garde au plus deux variantes.
+   LoYa S50 : au chargement d'un paquet, seule la première prise de chaque banque est décodée (les paquets sfxEager en entier) ; les
+   autres restent en MP3 et se décodent à leur premier tirage (sfxWake), une prise déjà prête jouant à leur place cette fois-là.
    Tant qu'un son n'est pas décodé (ou si son paquet manque), la synthèse de 05-audio.js le remplace.
    Variantes : « id-1 », « id-2 »... forment la banque « id », dont on tire une prise sans répéter la précédente.
    ========================================================================== */
@@ -75,21 +77,46 @@ function sfxLoad(key) {
     const d = await sfxFetch(key);
     if (!d || !d.s || !AU.ctx) { st.s = 'failed'; return false; }
     const ids = new Set(); SFX.of.set(key, ids);
+    const eager = sfxEager(key);
     for (const id of Object.keys(d.s)) {
       if (SFX.state.get(key) !== st || !AU.ctx) return false; // paquet libéré pendant le décodage
       const takeSuffix = key === 'weapon_foley' ? /_0([1-4])$/ : /-(\d+)$/;
       if (COARSE && +((id.match(takeSuffix) || [])[1] || 0) > 2) continue; // téléphone : deux variantes par banque
-      const v = d.s[id], b = await sfxDecode(sfxDecodeCtx(key, id), v[2]);
-      if (!b || SFX.state.get(key) !== st) continue;
-      const g = id.replace(takeSuffix, '');
-      let a = SFX.bank.get(g); if (!a) SFX.bank.set(g, a = []);
-      a.push({ b, o: sfxLead(b, v[0], v[1], d.rate), d: v[0] / 48000, pk: v[1] / 48000 }); ids.add(g);
+      const v = d.s[id], g = id.replace(takeSuffix, ''), e = { b: null, o: 0, d: v[0] / 48000, pk: v[1] / 48000, z: v[2], n: v[0], r: d.rate, k: key, id, p: null };
+      let a = SFX.bank.get(g);
+      // LoYa S50 : seule la première prise de chaque banque est décodée ici (elle peut jouer dès que le paquet est prêt) ; les autres
+      // gardent leur MP3 et se décodent à leur premier tirage (sfxWake), une autre prise déjà décodée jouant à leur place cette fois-là
+      if (eager || /^(ir|g)_/.test(id) || !(a && a.some((x) => x.b))) { // g_ : coups de feu, dont les prises alternent dès le deuxième tir
+        const b = await sfxDecode(sfxDecodeCtx(key, id), v[2]);
+        if (!b || SFX.state.get(key) !== st) continue;
+        e.b = b; e.o = sfxLead(b, v[0], v[1], d.rate); e.z = null;
+      }
+      if (!a) SFX.bank.set(g, a = []);
+      a.push(e); ids.add(g);
     }
     st.s = 'ready'; gpuLog('sfx ' + key + ': ' + ids.size + ' sons');
     return true;
   })();
   return st.p;
 }
+/* Paquets décodés en entier au chargement : l'interface (petite, ui_click joue sa première prise), les ambiances (boucles choisies prise par
+   prise), les musiques de fin, les réponses impulsionnelles */
+function sfxEager(key) { return key === 'ui' || key === 'fin' || key === 'realism_space' || /^amb_/.test(key); }
+/* Décode plus tard une prise gardée en MP3 (une à la fois, hors de l'image en cours) ; promesse vraie une fois décodée */
+function sfxWake(e) {
+  if (!e || e.b) return Promise.resolve(!!e);
+  if (e.p) return e.p;
+  e.p = SFX.wq = (SFX.wq || Promise.resolve()).then(() => new Promise((r) => setTimeout(r, 0))).then(async () => {
+    if (e.b || !e.z || !AU.ctx) return !!e.b;
+    const b = await sfxDecode(sfxDecodeCtx(e.k, e.id), e.z);
+    if (!b) { e.p = null; return false; }
+    e.b = b; e.o = sfxLead(b, e.n, e.pk * 48000, e.r); e.z = null;
+    return true;
+  });
+  return e.p;
+}
+/* Toutes les prises d'un paquet décodées (écoute des prises, 46-efc-c21-audition.js) */
+function sfxWakeAll(key) { const ids = SFX.of.get(key) || []; return Promise.all([...ids].flatMap((g) => (SFX.bank.get(g) || []).map(sfxWake))); }
 function sfxReady(key) { const st = SFX.state.get(key); return !!st && st.s === 'ready'; }
 /* Libère un paquet (ambiance d'une carte quittée) */
 function sfxUnload(key) {
@@ -123,13 +150,24 @@ function sfxPick(id) {
   if (a.length === 1) return a[0];
   let i = Math.floor(Math.random() * a.length);
   if (i === SFX.last.get(id)) i = (i + 1) % a.length;
+  if (!a[i].b) { sfxWake(a[i]); const j = sfxDecodedIdx(a, SFX.last.get(id)); if (j < 0) return null; i = j; } // pas encore décodée : une autre, cette fois
   SFX.last.set(id, i); return a[i];
+}
+/* Indice d'une prise décodée de la banque a, autre que avoid si possible (au hasard) ; -1 s'il n'y en a aucune */
+function sfxDecodedIdx(a, avoid) {
+  let n = 0, k = -1;
+  for (let i = 0; i < a.length; i++) if (a[i].b && i !== avoid && Math.random() * ++n < 1) k = i;
+  return k >= 0 ? k : avoid !== undefined && a[avoid] && a[avoid].b ? avoid : -1;
 }
 /* Joue une prise de la banque id vers dest à l'instant t ; renvoie { s, g, e } (source, gain, prise) ou null si la banque n'est pas prête.
    o : rate (vitesse de lecture), gain, off (secondes sautées au début), loop (boucle à l'échantillon près), dur (arrêt au bout de dur s), e (prise imposée) */
 function sfxPlay(id, dest, t, o) {
   o = o || {};
-  const e = o.e || sfxPick(id); if (!e || !AU.ctx) return null;
+  let e = o.e || sfxPick(id); if (!e || !AU.ctx) return null;
+  if (!e.b) { // prise imposée (voix, radio) pas encore décodée : elle le sera pour la prochaine fois, une autre de la banque joue maintenant
+    sfxWake(e); const a = SFX.bank.get(id), j = a ? sfxDecodedIdx(a, SFX.last.get(id)) : -1;
+    if (j < 0) return null; e = a[j];
+  }
   const ctx = AU.ctx, s = ctx.createBufferSource(), g = ctx.createGain();
   s.buffer = e.b; if (o.rate) s.playbackRate.value = o.rate;
   g.gain.value = o.gain === undefined ? 1 : o.gain;

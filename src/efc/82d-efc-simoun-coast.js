@@ -122,6 +122,37 @@ function efcSmDress() {
     for (let k = 0, n = 2 + Math.floor(R() * 4); k < n; k++) { const b = R() * TAU, d = R() * 3, x = cx + Math.cos(b) * d, z = cz + Math.sin(b) * d; if (efcSmInland(x, z, 10)) bush(x, z, R.range(1.0, 1.7), R); }
   }
 }
+/* Stone pine (Pinus pinea) for the oasis palms: a tall trunk, bare to two thirds, a slight lean, and a flat umbrella crown of card foliage
+   (Meltem's atlas, cyfol, like the olives). The trunk keeps a palm's cover: collision boxes up its lower half, thickness from the palm's
+   g (the same for both trees of a mirrored pair). */
+PF.efcStonePine = (h = 9, g = 1, seed = 1) => prefab(`efcStonePine${h}_${g}_${seed}`, (M) => {
+  const R = rngOf(seed * 29 + 7), a = R() * TAU, lean = R.range(0.2, 0.7), lx = Math.cos(a) * lean, lz = Math.sin(a) * lean, top = h * 0.78, path = [];
+  for (let k = 0; k <= 8; k++) { const t = k / 8; path.push([lx * t * t + Math.sin(t * 5 + seed) * 0.06, t * top, lz * t * t + Math.cos(t * 4 + seed) * 0.06]); }
+  M.color([0.46, 0.36, 0.3]).local(1); M.aoFn = (x, y) => lerp(0.7, 1, smoothstep(0, 1.5, y));
+  M.sweep('wood', circleShape(1, 7), path, { scale: (t) => lerp(0.24, 0.12, t) * g, uAround: 0.6 });
+  // three or four boughs fan out under the crown
+  const n = 3 + (seed % 2), tips = [];
+  for (let i = 0; i < n; i++) {
+    const b = (i / n) * TAU + R() * 0.7, reach = h * R.range(0.2, 0.28), P2 = [];
+    for (let k = 0; k <= 4; k++) { const t = k / 4; P2.push([lx + Math.cos(b) * reach * t, top - h * 0.1 + t * h * 0.2, lz + Math.sin(b) * reach * t]); }
+    M.sweep('wood', circleShape(1, 6), P2, { scale: (t) => lerp(0.11, 0.05, t) * g, uAround: 0.6 });
+    tips.push(P2[4]);
+  }
+  M.aoFn = null; M.swFn = swCrown(lx, lz, top - 0.5, h + 0.6, h * 0.5, 0.6);
+  const greens = [[0.8, 0.92, 0.7], [0.74, 0.88, 0.66], [0.86, 0.96, 0.74]], r = h * 0.4;
+  for (const t of tips) cyCanopy(M, t[0], t[1] + 0.15, t[2], r * 0.55, h * 0.07, r * 0.55, 20, 1.3, CYF.cypress, R, greens, { tilt: 0.25 });
+  cyCanopy(M, lx, top + h * 0.1, lz, r, h * 0.08, r, Math.round(h * 6), 1.4, CYF.cypress, R, greens, { tilt: 0.2 });
+  for (let k = 0; k < 4; k++) { const y0 = k * top / 4, y1 = (k + 1) * top / 4 * 0.98, t = (k + 0.5) / 8, cx = lx * t * t, cz = lz * t * t, w = 0.22 * g; if (y0 < h * 0.5) M.col(cx - w, cx + w, y0, y1, cz - w, cz + w, 'wood'); }
+  M.occ(lx - r, lx + r, top - 0.3, h + 0.5, lz - r, lz + r, 0.45);
+});
+/* Palm swap while Simoun builds (Vincent 16 Dec, coast follow-up): the oasis palms become stone pines, the young ones (under 6 m) olives.
+   Same spot, same random draws (smPalmV still runs), so nothing else on the map moves; the far palms east of the axis become low-poly pines */
+function efcSmPalm(h, seed, o) {
+  const g = (o && o.v && o.v.g) || 1;
+  if (h < 6) return PF.cyOlive(Math.round(h * 0.9 * 5) / 5, (seed % 6) + 1);
+  return PF.efcStonePine(Math.round(h * 10) / 10, Math.round(g * 20) / 20, (seed % 4) + 1);
+}
+const efcSmPalmFar = (h, seed) => PF.efcMedTree(h < 7 ? 'olive' : 'pine', h < 7 ? 4.2 : Math.round(h * 0.9), seed % 4 + 1);
 /* Low-poly trees for the hills past the ring (the card-foliage olives thin out to bare sticks at that range): a faceted trunk and
    faceted crowns in plain vertex colour, material efcLeaf. kind: 'olive' (two or three grey-green lumps), 'pine' (stone pine: tall bare
    trunk, flat umbrella crown), 'cypress' (dark spindle) */
@@ -158,7 +189,8 @@ function efcSmTint(x, z, h, c) {
   const C = EFC_SM_COAST; if (!C) return c;
   const r = hyp(x, z), d = x - efcSmShoreX(z), n = smNz(x + 300, z, 9, 3);
   const hill = smoothstep(90, 170, r) * smoothstep(14, 40, d) * 0.35; // the far hills lose the dune red: dry earth and grass
-  const pale = [c[0] * (0.93 - hill * 0.3), c[1] * (1.0 - hill * 0.08), c[2] * (1.2 + hill * 0.1)]; // coastal sand: less red than the erg
+  // coastal sand: paler and cooler than the erg's orange (Vincent 16 Dec: "paler, more Mediterranean"), a pale cream in the ring and on the beach
+  const pale = [c[0] * (0.9 - hill * 0.26), c[1] * (1.2 - hill * 0.2), c[2] * (1.75 - hill * 0.45)];
   const scrub = smoothstep(82, 115, r) * smoothstep(14, 40, d) * smoothstep(0.4, 0.6, n + smoothstep(95, 260, r) * 0.4);
   const g = [0.13, 0.36, 0.24]; // times the orange sand texture (the red channel has to drop hard): maquis grey-green
   return [lerp(pale[0], g[0], scrub), lerp(pale[1], g[1], scrub), lerp(pale[2], g[2], scrub)];
@@ -189,10 +221,27 @@ function efcSmHouse(x, z, ry, R, chapel) {
 if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.simoun) {
   const D = MAP_DEFS.simoun, build = D.build, after = D.after, ready = D.ready, mats = D.materials;
   D.materials = (M) => { mats(M); M('efcLeaf', { color: [1, 1, 1], rough: 0.92, env: 0.12, macro: 0.05 }); }; // plain, matte: the colour is in the vertices
-  D.build = function () { build.call(this); efcSmSea(); efcSmDress(); };
+  D.build = function () {
+    const palm = PF.palm, far = PF.smPalmFar;
+    PF.palm = efcSmPalm; PF.smPalmFar = efcSmPalmFar;
+    try { build.call(this); } finally { PF.palm = palm; PF.smPalmFar = far; }
+    efcSmSea(); efcSmDress();
+  };
   D.after = function () {
     if (after) after.call(this);
     waterBuild({ deep: [0.0, 0.035, 0.12], shallow: [0.0, 0.12, 0.17], scatter: [0.01, 0.08, 0.13], foam: [0.86, 0.86, 0.82], refl: 1.0, floor: [0.4, 9, 40], abs: [0.45, 0.12, 0.04], sand: [0.62, 0.55, 0.42], caus: 1, foamK: 0.6 });
   };
+  /* The sea heard (map ambience hook, 05c-ambiance.js): pack amb_simoun = Simoun's amb_sable (desert wind bed, gusts, doves, cloth) plus
+     Meltem's surf, gulls and cicadas (same CC0 takes, copied: two ambience packs would share bank ids such as a_bed). Surf loops sit on the
+     waterline every 40 m; past the ring's west edge (x -80) the surf is 15 m off and clear, from the oasis a far wash. Gulls wheel over the
+     sea, cicadas sing in the olive groves inland. */
+  D.sound = Object.assign({}, D.sound, {
+    pack: 'amb_simoun',
+    loops: () => [-100, -60, -20, 20, 60, 100].map((z) => ({ id: 'a_waves', p: [efcSmShoreX(z) - 1.5, EFC_SM_COAST.y - 0.3, z], gain: 0.5, ref: 7, roll: 1.1, max: 140 }))
+      .concat([[150, 120], [150, -120], [-20, 160], [-20, -160]].map(([x, z]) => ({ id: 'a_cicadas', p: [x, 4, z], gain: 0.22, ref: 10, roll: 1.2, max: 150 }))),
+    spots: D.sound.spots.concat([
+      { id: 'a_gull', every: [9, 22], gain: 0.35, at: () => new V3(rand(-150, -100), rand(10, 24), clamp(camera.position.z + rand(-30, 30), -120, 120)), ref: 10 },
+    ]),
+  });
   D.ready = function () { if (ready) ready.call(this); waterReady({ from: [EFC_SM_COAST.x - 8, EFC_SM_COAST.y + 2.5, 0] }); };
 }

@@ -22,6 +22,7 @@ const bootAudio = () => (async () => {
     if (keys.every((k) => SFX.state.get(k) && SFX.state.get(k).s !== 'loading')) break;
     await new Promise((r) => setTimeout(r, 100));
   }
+  if (typeof sfxWakeAll === 'function') await Promise.all(keys.map(sfxWakeAll)); // S50: every take decoded, for the level checks below
   return Object.fromEntries(keys.map((k) => [k, SFX.state.get(k) ? SFX.state.get(k).s : 'none']));
 })();
 
