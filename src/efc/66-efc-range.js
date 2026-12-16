@@ -370,14 +370,13 @@ function efcRangeNoRaidBanner() {
   el.textContent = ''; el.className = 'msg'; HUD.msgT = 0;
 }
 
-/* ---------- HUD: the take prompt under the crosshair and a hint in the corner ---------- */
+/* ---------- HUD: the take prompt under the crosshair ---------- */
 function efcRangeHud() {
   const css = EFC_RANGE.css = document.createElement('style');
   css.textContent = '.efc-range-p{position:fixed;left:50%;top:calc(50% + 44px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:6px 12px;'
     + 'background:rgba(10,12,12,.62);color:#e8ebe6;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;z-index:40;pointer-events:none}'
     + '.efc-range-p.show{display:flex}.efc-range-p b{display:inline-grid;place-items:center;min-width:22px;height:22px;border:1px solid #e8ebe6;border-radius:3px;font-size:13px}'
-    + '.efc-range-p span{opacity:.7}.efc-range-h{position:fixed;left:14px;top:12px;color:rgba(232,235,230,.85);font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;'
-    + 'text-transform:uppercase;z-index:40;pointer-events:none;text-shadow:0 1px 2px #000}'
+    + '.efc-range-p span{opacity:.7}'
     // going down in the arena (66-efc-range-rooms.js): a dim veil and two grey capital lines, Claudov menu look, no box edges
     + '.efc-arena-down{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;'
     + 'background:rgba(3,4,4,.72);opacity:0;transition:opacity .35s ease;pointer-events:none}.efc-arena-down.on{opacity:1}'
@@ -390,8 +389,7 @@ function efcRangeHud() {
     + '@media (prefers-reduced-motion: reduce){.efc-arena-down{transition:none}}';
   document.head.append(css);
   EFC_RANGE.prompt = Object.assign(document.createElement('div'), { className: 'efc-range-p', role: 'status' });
-  EFC_RANGE.hint = Object.assign(document.createElement('div'), { className: 'efc-range-h', textContent: 'Tutorial & Firing Range · look at a weapon and press F to take it · arena behind you · F12 animation debug · Esc to leave' });
-  document.body.append(EFC_RANGE.prompt, EFC_RANGE.hint);
+  document.body.append(EFC_RANGE.prompt); // no help line in the corner (Vincent, 16 Dec: removed)
 }
 
 /* ---------- The route ---------- */
