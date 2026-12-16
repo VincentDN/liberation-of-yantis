@@ -205,7 +205,7 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S40 | **Done 16 Dec on unstable** (23fba25). **Spot, then aggro:** AI notice you first and fire only after a delay; the gap is telegraphed by a radio line ("Echo, I think I see movement, investigating", "Actual, tango spotted, checking", "Wait, what's that") and maybe a "!" above the head. Read the delay from `efcAiDiff(b)` so the presets and sliders (A3/A4) scale it; radio lines go through the S20 radio (Yantis until decoded on hold 1) | raid | M |
-| S41 | **Encounter tuning environment:** a place to tune encounter difficulty by hand, common knobs first (enemy spot distance, spotting speed, reaction). Start from the A4 sliders and the range arena (F22) rather than a new tool | raid + workbench | M |
+| S41 | **Done 16 Dec on unstable** (b2868b4, `66-efc-range-tune.js`; Vincent chose range-only: a board by the west arena door, Copy to my Settings writes a custom AI row). **Encounter tuning environment:** a place to tune encounter difficulty by hand, common knobs first (enemy spot distance, spotting speed, reaction). Start from the A4 sliders and the range arena (F22) rather than a new tool | raid + workbench | M |
 | S42 | **Done 11 Dec** (`45a-efc-loya-headshot.js`; `test-loya-headshot.mjs`). **Headshots kill instantly, any weapon**: a player headshot kills any OPFOR soldier at once (elite and Shield Wardens included; switch: `EFC.cfg.headshotKill`). AI headshots on the player keep the x1.5 head multiplier (`06i-armes.js`), as Vincent asked. A headshot kill plays a CoD-style crunch on top of the kill confirm: the ElevenLabs Sound Effects v3 takes (flow T1eSKGNMnplc8CVSsP1U, import with `tools/sfx/loya_headshot.py`, keys `loya_hs`) once they are in the pack; until then our C21 bone snap (`c21_c3`) **12 Dec (Vincent): the crunch alone is the kill sound for every kill, body or head (no confirm, tick or bone snap) until better sounds ship; hit ticks unchanged.** | raid | S |
 | S44 | **Done 11 Dec on beta** (1b27713, `56c-efc-loya-gore.js`). **Blood:** enemies emit a fairly big puff of blood when they go down | raid | S |
 | S45 | **Done 16 Dec on unstable** (858420e). **Bug:** a soldier who kills you from prone slides prone toward you for the execution (he should stand or crawl properly) | raid | S |
@@ -213,6 +213,19 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S47 | **Done 16 Dec on unstable** (6b3e967). **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
 | S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
 | S49 | **Done 16 Dec on unstable** (17c4fa2). **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
+
+## Sheepdog 14-16 Dec cards and Vincent's 16 Dec notes (ingested 16 Dec 12:2x UTC)
+
+Cards posted after 13 Dec 21:21 up to 16 Dec 11:45 UTC. **No new LoYa card in Sheepdog:** "uncapped raven" (bodycam look)
+is already V4 and the 14 Dec research; "KCC goes AI", "The Slow Bend", "Neuralfox" (channel), "dancing on the cyberpunk" and
+"Learning more about agents" are other projects; the household notes are private. The rows below come from Vincent's message
+in the project on 16 Dec 12:17 UTC (screenshot: downed in the arena, executioner behind a ramp-side wall).
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S58 | **Firing range bandages (Vincent, 16 Dec; logged, not started):** in the Tutorial & Firing Range the player spawns with 2 bandages; pressing the range reset button also heals the player to full and refills the bandages to 2 (`66-efc-range-*.js`, F22) | workbench (range) | S |
+| S59 | **Bug: executioner stuck on a ramp (Vincent, 16 Dec; logged, not started):** if the executioner gets stuck on a ramp while walking to a downed player, the execution never comes and the player waits out the downed timer. Needs a stuck check (no progress for a few seconds) that falls back to the S51 far finisher or a nav repath (`45c-efc-execution.js`) | raid | S |
+| S60 | **Execution white screen line (Vincent, 16 Dec; logged, not started):** the S55 white screen reads "OPFOR Got you. better luck next time, rebel" (today "OPFOR got you... better luck next time, human"; `EFC_EXH.msg` and the innerHTML in `45e-efc-exec-horror.js`) | raid | XS |
 
 ## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; logged, not started)
 
