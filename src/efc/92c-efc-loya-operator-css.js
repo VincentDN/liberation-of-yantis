@@ -44,6 +44,8 @@
 .efc-lo-right .efc-it.efc-thr.noslot { grid-template-columns: 64px minmax(0, 1fr) 2.4em 3.8em 4.2em; }
 .efc-lo-right .efc-it.efc-thr.noslot .efc-th.gun { width: 64px; height: 24px; }
 @media (max-width: 1440px) { .efc-lo-right .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } .efc-lo-right .efc-th.slot { width: 120px; height: 46px; } }
+/* resolution sweep (16 Dec): the loadout list's rows are fixed-pixel Claudov rows, tiny at 1440 high: scale the whole column there */
+@media (min-height: 1200px) and (min-width: 1800px) { .efc-lo-right { zoom: 1.3; } .efc-lo-right .efc-list { max-height: calc(72vh / 1.3); } }
 @media (prefers-reduced-motion: reduce) { .efc-lo-btn b, .efc-lo-btn::after { transition: none; } }`;
   document.head.appendChild(st);
 })();

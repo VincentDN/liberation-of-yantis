@@ -54,6 +54,18 @@ function efcLoyaInvMount() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.efc-lo-ctx')) efcLoyaCtxClose(); }, true);
 }
 efcOn('ui:init', efcLoyaInvMount);
+/* Vincent 16 Dec: on the Quick raid screen, clicking the weapon or any slot or item of the Free loadout panel opens your loadout (the
+   Hideout: stash and loadout); Back returns to the raid screen */
+efcOn('ui:init', () => {
+  const stage = $('efcRaidStage'); if (!stage) return;
+  stage.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.efc-stage .efc-it');
+    if (!b || !stage.contains(b)) return;
+    e.stopPropagation();
+    if (typeof sfxUi === 'function') sfxUi('click');
+    uiGo('hideout');
+  });
+});
 efcOn('ui:screen', () => efcLoyaCtxClose());
 
 /* ---------- Right-click menu ---------- */
@@ -104,6 +116,8 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
   if (typeof document === 'undefined' || document.getElementById('efcLoyaInvCss')) return;
   const st = document.createElement('style'); st.id = 'efcLoyaInvCss';
   st.textContent = `
+#efcRaidStage .efc-stage .efc-it { cursor: pointer; }
+#efcRaidStage .efc-stage .efc-it:hover { background: rgba(246,196,69,.12); }
 .efc-lo-invacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .efc-lo-invacts .efc-act { min-height: 30px; }
 /* S3 quick buttons: the tooltip in the main-menu look (dark panel, hairline border, grey condensed text, no coloured edge), under the button */
@@ -137,6 +151,22 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
 .efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 40%); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
 .efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > .efc-th.slot { grid-column: 2; grid-row: 1 / span 2; }
-.efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > b { grid-column: 1; grid-row: 2; align-self: end; }`;
+.efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > b { grid-column: 1; grid-row: 2; align-self: end; }
+/* Resolution sweep (16 Dec): in the Hideout the right column fills the card's height and the backpack grid takes what is left under the
+   equipment, sized to fit whole (was a fixed 48vh box that cut the grid at 1024x640 and 1280x720); text grows on tall screens */
+#scr-hideout .efc-op-layout > .efc-col { display: flex; flex-direction: column; }
+#scr-hideout #efcOpHideoutGrids { flex: 1 1 0; max-height: none; min-height: 0; display: flex; flex-direction: column; }
+#scr-hideout #efcOpHideoutGrids > .efc-op-section:last-child { flex: 1 1 0; min-height: 90px; container-type: size; }
+#scr-hideout #efcOpHideoutGrids > .efc-op-section:last-child > .efc-op-grid {
+  width: max(min(100%, calc((100cqh - 2.6em) * var(--cols) / var(--rows))), min(100%, calc(var(--cols) * 26px))); }
+#scr-hideout .efc-op-item > span:last-child { font-size: clamp(10px, 1vh, 14px); }
+#scr-hideout .efc-op-slot { font-size: clamp(11px, 1.05vh, 15px); }
+@media (max-height: 760px) { #scr-hideout .efc-lo-invacts { gap: 6px; margin-bottom: 6px; } #scr-hideout .efc-lo-invacts .efc-act { min-height: 26px; padding: 0 7px; font-size: 12px; letter-spacing: .05em; }
+  #scr-hideout .sfoot { padding-top: 12px; } #scr-hideout .deploy { font-size: 24px; padding: 8px 28px 6px; }
+  #scr-hideout #efcOpHideoutGrids > .efc-op-section:last-child > .efc-op-grid {
+    width: max(min(100%, calc((100cqh - 2.6em) * var(--cols) / var(--rows))), min(100%, calc(var(--cols) * 21px))); }
+  #scr-hideout .lbl { margin-bottom: 6px; }
+  #scr-hideout .efc-op-slots > .efc-op-slot:is([data-op-key="pack"], [data-op-key="primary"], [data-op-key="sidearm"]) { grid-row: span 4; } }
+@media (min-height: 1200px) { #scr-hideout { --fs-xs: 17px; --fs-s: 19px; } #scr-hideout .efc-lo-invacts .efc-act { min-height: 38px; padding: 0 14px; } }`;
   document.head.appendChild(st);
 })();

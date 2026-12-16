@@ -159,32 +159,34 @@ function efcRadioPlan(d) {
 function efcRadioSound(d) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise || !AU.hud) return 0;
   const plan = efcRadioPlan(d), ctx = AU.ctx, t = ctx.currentTime + 0.05, out = ctx.createGain(), rough = (plan.stage || 1) - 1; // 0..3
-  out.gain.value = (plan.far ? EFC_RADIO_GAIN.far : EFC_RADIO_GAIN.fallback) * (1 + 0.1 * rough); out.connect(AU.hud);
+  out.gain.value = (plan.far ? EFC_RADIO_GAIN.far : EFC_RADIO_GAIN.fallback) * (1 + 0.1 * rough);
   const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), drive = ctx.createWaveShaper();
   hp.type = 'highpass'; hp.frequency.value = plan.far ? 300 : 500; lp.type = 'lowpass'; lp.frequency.value = plan.far ? 3200 : 2400;
   const curve = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; curve[i] = Math.tanh((plan.far ? 1 + 0.55 * rough : 2.6) * x); } drive.curve = curve;
   hp.connect(lp); lp.connect(drive); drive.connect(out);
-  EFC_RADIO_UI.out = { node: out, base: out.gain.value };
-  if (!efcRadioBeep(out, t, 'in', 0)) efcRadioSquelch(out, t, 0.35);
+  // layered with any other call on the net (50c-efc-loya-radio-mix.js): one in front, the rest low-passed and quieter behind it
+  const call = efcRadioMixAdd(out, plan.stage); call.base = out.gain.value; efcRadioMixLayer(true);
+  if (!efcRadioMixBeep(call, t, 'in', 0)) efcRadioSquelch(call.beep, t, 0.35);
   let at = t + 0.22, end = at + 1.2;
   const voice = typeof Settings === 'undefined' || Settings.efcBarkVoice !== false;
   if (d.exchange) d.exchange.at = [];
   for (const [bank, n, pause, line] of voice ? plan.steps : []) {
-    const e = efcRadioTake(bank, n), keyed = line > 0 && efcRadioBeep(out, at, 'in', n) ? 0.2 : 0; // each speaker keys up...
+    const e = efcRadioTake(bank, n), keyed = line > 0 && efcRadioMixBeep(call, at, 'in', n) ? 0.2 : 0; // each speaker keys up...
     const v = sfxPlay(bank, hp, at + keyed, { e, gain: plan.far ? 1 : 1.1 });
     if (!v) continue;
     if (d.exchange && line !== undefined) d.exchange.at[line] = at + keyed - t; // when each line starts, for its caption
     at += keyed + e.d;
-    const off = efcRadioBeep(out, at - 0.06, 'out', n + (line | 0)); // ...and lets go
+    const off = efcRadioMixBeep(call, at - 0.06, 'out', n + (line | 0)); // ...and lets go
     at += (off ? off * 0.6 : 0) + pause; end = at;
-    if (!plan.far) efcRadioSquelch(out, at - 0.3, 0.25);
+    if (!plan.far) efcRadioSquelch(call.beep, at - 0.3, 0.25);
   }
   // static under the whole call, softer when the takes carry their own
   const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(), bedGain = EFC_RADIO_GAIN.staticBed * (plan.far ? 0.6 : 1) * (1 + 0.45 * rough);
   s.buffer = AU.noise; s.loop = true; sf.type = 'bandpass'; sf.frequency.value = 1500; sf.Q.value = 0.8;
   sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(bedGain, t + 0.1); sg.gain.setValueAtTime(bedGain, end); sg.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
   s.connect(sf); sf.connect(sg); sg.connect(out); s.start(t); s.stop(end + 0.3);
-  if (!plan.steps.length || !voice) efcRadioSquelch(out, end, 0.3);
+  if (!plan.steps.length || !voice) efcRadioSquelch(call.beep, end, 0.3);
+  call.end = end + 0.4;
   return end - t + 0.4;
 }
 

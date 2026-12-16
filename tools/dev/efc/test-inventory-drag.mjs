@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
 
-const { browser, page, errors } = await openGame({ settings: { map: 'claudov', mode: 'raid', minutes: 60 }, w: 1366, h: 900 });
+const { browser, page, errors } = await openGame({ settings: { map: 'claudov', mode: 'raid', minutes: 60 }, w: 1366, h: 900, reducedMotion: 'reduce' }); // (reduced motion: the F20 rebel previews in the inventory hold still instead of redrawing every frame; the run took 40+ min in CI)
 page.setDefaultTimeout(90000); // CI renders slowly; Playwright waits for elements to be stable before scrolling them in
 // full health, and the player pinned next to the crate (the loot panel closes beyond reach, and a raid can push the player)
 const KEEP = 'PL.ent.health = 100; if (window.efcTestPin) PL.ent.pos.copy(window.efcTestPin);';
@@ -66,6 +66,7 @@ const entries = (area) => page.evaluate((area) => efcCall('grid:loadout', EFC.in
 
 try {
   await startSolo(page);
+  await page.evaluate(() => { GPUX.halt = true; }); // no 3D frames behind the panels: simRun drives the raid (the run took 40+ min in CI)
   await simRun(page, 2, KEEP);
   // the nearest crate with a grid, a rifle and a red dot in the bag, an empty pack
   const crate = await page.evaluate(() => {

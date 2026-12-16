@@ -100,7 +100,7 @@ try {
   // owner, 6 Dec 2026: the view turned to him, the build-up, the shot, the line, the summary held for it (45e-efc-exec-horror.js)
   assert.deepEqual(exec.exh.log, ['start', 'final', 'shot'], 'horror sequence ' + JSON.stringify(exec.exh));
   assert.ok(exec.exh.aimErr !== null && exec.exh.aimErr < 0.2, 'the view faces the executioner ' + exec.exh.aimErr);
-  assert.equal(exec.exh.msg, 'OPFOR got you... better luck next time, human');
+  assert.equal(exec.exh.msg, 'OPFOR got you. Better luck next time, rebel');
   assert.ok(exec.exh.hold > 5.5, 'the raid summary waits for the moment ' + exec.exh.hold);
   const kinds = exec.log.map((r) => r.k);
   assert.equal(exec.alive, false, 'the shot kills ' + JSON.stringify(exec.log));

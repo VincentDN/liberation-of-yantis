@@ -144,6 +144,8 @@ ok([sIdle, sAlert, sCombat].every((s) => s.foot < s.v * 0.3), '(5) feet do not s
 // (6) idle to combat on sight: the raise, no shot during it, then it fires
 const r0 = await page.evaluate(() => {
   EFC.cfg.wardenPace = true;
+  EFC.cfg.spotOn = false; // LoYa S40's spot hold comes before the raise (test-loya-spot.mjs); here the raise itself is measured
+  PL.ent.lastShotT = MATCH.time; // and the quiet phase is over (a shot ends it), so the sighting is the engine's
   const eye = new V3(), at = new V3();
   for (const w of idleW()) {
     if (w === W || w === TW || w.efcShwMade || w.efcMarksman) continue; // the Shield Warden and the Marksman run their own AI
