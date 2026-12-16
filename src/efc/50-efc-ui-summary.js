@@ -1,5 +1,6 @@
 /* Escape From Claudov UI: the raid summary, shown on event raid:over(Summary). Result, raid time, kills, extract, the items brought out
-   with their value. "Hideout" and "Raid again" call raid:leave, then open the right screen (the lobby after an online raid). */
+   with their value. "Hideout" and "Raid again" call raid:leave, then open the right screen (the lobby after an online raid); a service
+   'sum:leave'(to) that returns true holds the way out (it calls efcSumLeave again once done). */
 const EFC_SUM = { s: null, online: false, map: null };
 const EFC_SUM_TITLE = { extracted: 'Extracted', dead: 'Killed in action', mia: 'Missing in action' };
 
@@ -29,6 +30,7 @@ function efcSumHide() { $('efcSum').classList.add('hidden'); EFC_SUM.s = null; }
 /* to: 'hideout' or 'again' */
 function efcSumLeave(to) {
   if (!EFC_SUM.s) return;
+  if (efcHas('sum:leave') && efcCall('sum:leave', to)) return; // a screen between the summary and the menus (LoYa level-up, 91b) holds the way out
   const online = EFC_SUM.online, map = EFC_SUM.map;
   efcSumHide();
   efcCall('raid:leave');

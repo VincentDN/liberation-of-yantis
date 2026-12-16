@@ -176,7 +176,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | --- | --- | --- | --- |
 | S28 | Operator screen buttons get UI sounds, like the stash buttons | operator | S |
 | S29 | Faces: the improved Tripo heads with slightly smaller eyes (less cartoony); determined or neutral expressions only, no sad faces. The low-poly look in Vincent's 9 Dec reference is approved. Hero-pose reference (10 Dec) for the operator screen | operator | M |
-| S30 | Extract result: stats screen (enemies killed, loot value), then a dramatic level-up screen with filling bars and rising whoosh sounds | campaign (XP) + core (screen) | M |
+| S30 | **Done on unstable 16 Dec (`91b-efc-loya-levelup.js`, test `test-loya-levelup.mjs`).** Summary of a LoYa raid adds enemies killed, headshots, accuracy, XP earned (no eyebrow line); leaving it opens the level-up screen: XP rows (kills, extracted, loot) fill one by one, then the level bar fills from the XP before the raid (Riposte end-of-match XP badge and bar, ported), badge pops per level, synthesized rising whooshes; Escape or click skips, reduced motion jumps to the end. The island still books the XP from `loya-result`. Original card: Extract result: stats screen (enemies killed, loot value), then a dramatic level-up screen with filling bars and rising whoosh sounds | campaign (XP) + core (screen) | M |
 
 ### Hideout, tutorial and the developer NPC
 
