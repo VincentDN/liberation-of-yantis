@@ -153,15 +153,19 @@ const ran = await simRun(page, 3, 'PL.ent.health = 100;');
 ok(ran >= 2.9, 'logic runs in raid mode');
 
 // The raid panel arranges the actual host grid and keeps the original take list available.
-await page.evaluate(() => {
+const openDiag = await page.evaluate(() => {
   efcSumHide(); // The lifecycle fixture above emitted raid:over without leaving the match.
+  if (typeof EFC_ESC !== 'undefined') EFC_ESC.off = true; // no reinforcements or drones while the panel is driven by keys
   EFC_DEV.aggro = true;
   GPUX.halt = true; // This panel fixture needs DOM input and host state, not a live render loop.
   const p = PL.ent.pos;
   const id = efcCall('world:spawn', 'crate', p, [{ id: 'loot_wrench', n: 1 }, { id: 'ammo_rifle', n: 30 }], 'Test crate');
   EFC_UIR.on = true;
   efcUirOpen('loot', id);
+  const c = EFC_W.map.get(id) || null;
+  return { id, alive: PL.ent.alive, state: MATCH.state, panel: EFC_UIR.panel, kind: c?.kind, grid: !!c?.grid, toggleHidden: $('efcLootArrangeToggle').hidden };
 });
+ok(!openDiag.toggleHidden, 'the loot panel offers Arrange contents ' + JSON.stringify(openDiag)); // CI timed out here once (16 Dec run 6), passes locally
 await page.locator('#efcLootArrangeToggle').focus();
 await page.keyboard.press('Enter');
 const cell = (i) => page.locator(`#efcLootGrid [data-cell="${i}"]`);
