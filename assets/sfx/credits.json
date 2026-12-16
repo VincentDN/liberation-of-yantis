@@ -20498,6 +20498,118 @@
    "source": "fs-soundbitersfx-732209",
    "fichier": "732209__soundbitersfx__walkie-talkie-beep.wav",
    "detail": "walkie-talkie beep, trimmed and levelled"
+  },
+  {
+   "id": "a_bed",
+   "pack": "amb_simoun",
+   "source": "amb-blume-herbe",
+   "fichier": "stendhal/weather/wind.flac",
+   "detail": "vent 8-38 s (passe-haut 45 Hz, aigus +2,5 dB) ; ville 0-30 s (passe-bas 450 Hz, -17 dB) ; image élargie (côté x1,6) ; boucle à fondu de 3 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_bed",
+   "pack": "amb_simoun",
+   "source": "amb-janbezouska",
+   "fichier": "hillbomb/amb_city_night.mp3",
+   "detail": "vent 8-38 s (passe-haut 45 Hz, aigus +2,5 dB) ; ville 0-30 s (passe-bas 450 Hz, -17 dB) ; image élargie (côté x1,6) ; boucle à fondu de 3 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gust-1",
+   "pack": "amb_simoun",
+   "source": "amb-blume-anatolie",
+   "fichier": "hillbomb/amb_wind_high.mp3",
+   "detail": "6,2-10,2 s, passe-haut 110 Hz, montée 0,9 s, descente 1,4 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gust-2",
+   "pack": "amb_simoun",
+   "source": "amb-blume-anatolie",
+   "fichier": "hillbomb/amb_wind_high.mp3",
+   "detail": "14,2-18,2 s, passe-haut 110 Hz, montée 0,9 s, descente 1,4 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_dove-1",
+   "pack": "amb_simoun",
+   "source": "amb-nathankwright",
+   "fichier": "tidewater/bird_dove.ogg",
+   "detail": "3,22-6,37 s, passe-haut 160 Hz ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_dove-2",
+   "pack": "amb_simoun",
+   "source": "amb-nathankwright",
+   "fichier": "tidewater/bird_dove.ogg",
+   "detail": "9,78-12,93 s, passe-haut 160 Hz ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_cloth-1",
+   "pack": "amb_simoun",
+   "source": "amb-blume-drapeau",
+   "fichier": "deltaplan/sail_luff_loop.ogg",
+   "detail": "6,4-10 s, passe-haut 90 Hz, montée 0,35 s, descente 0,9 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_cloth-2",
+   "pack": "amb_simoun",
+   "source": "amb-blume-drapeau",
+   "fichier": "deltaplan/sail_luff_loop.ogg",
+   "detail": "13,4-17,4 s, passe-haut 90 Hz, montée 0,35 s, descente 0,9 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_fountain",
+   "pack": "amb_simoun",
+   "source": "amb-bsb",
+   "fichier": "quiet-page/river.ogg",
+   "detail": "ruisseau s3137 31-36,5 s + ruisseau de montagne 61-66,5 s (-5 dB), passe-haut 150 Hz, compression douce, gouttes les plus vives limitées (9 dB), boucle à fondu de 1,5 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_fountain",
+   "pack": "amb_simoun",
+   "source": "amb-gluckose",
+   "fichier": "blanket/stream.ogg",
+   "detail": "ruisseau s3137 31-36,5 s + ruisseau de montagne 61-66,5 s (-5 dB), passe-haut 150 Hz, compression douce, gouttes les plus vives limitées (9 dB), boucle à fondu de 1,5 s ; copie de amb_sable (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_waves",
+   "pack": "amb_simoun",
+   "source": "fs-457956",
+   "fichier": "freesound/457956.mp3",
+   "detail": "26-40 s, passe-haut 80 Hz, boucle à fondu de 2 s ; copie de amb_meltem (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_cicadas",
+   "pack": "amb_simoun",
+   "source": "fs-690510",
+   "fichier": "freesound/690510.mp3",
+   "detail": "70-82 s, passe-haut 1,8 kHz, boucle à fondu de 2 s ; copie de amb_meltem (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gull-1",
+   "pack": "amb_simoun",
+   "source": "fs-462462",
+   "fichier": "freesound/462462.mp3",
+   "detail": "27,8-30,4 s, passe-haut 400 Hz, petite réverbération de plein air ; copie de amb_meltem (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gull-2",
+   "pack": "amb_simoun",
+   "source": "fs-462462",
+   "fichier": "freesound/462462.mp3",
+   "detail": "40,85-43,45 s, passe-haut 400 Hz, petite réverbération de plein air ; copie de amb_meltem (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gull-3",
+   "pack": "amb_simoun",
+   "source": "fs-462462",
+   "fichier": "freesound/462462.mp3",
+   "detail": "45,5-48,1 s, passe-haut 400 Hz, petite réverbération de plein air ; copie de amb_meltem (Simoun côtier, LoYa F6)"
+  },
+  {
+   "id": "a_gull-4",
+   "pack": "amb_simoun",
+   "source": "fs-462462",
+   "fichier": "freesound/462462.mp3",
+   "detail": "51,55-54,15 s, passe-haut 400 Hz, petite réverbération de plein air ; copie de amb_meltem (Simoun côtier, LoYa F6)"
   }
  ]
 }

@@ -11,7 +11,7 @@
 > his weapons to grow your Resistance. Level up your rebels and take back your land. Free YANTIS!
 
 > 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
-> [YANTIS.md](YANTIS.md) (proposal, waits for Vincent's yes).
+> [YANTIS.md](YANTIS.md) (**approved by Vincent 16 Dec**; Yantov is the capital).
 
 ## P1 — Rebel leg stance (Vincent, 16 Dec: "promote the leg fix, make it P1")
 
@@ -171,7 +171,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S24 | Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (source and licence to confirm with Vincent, NOTICE line needed) | workbench + raid (`24` loot tables) | L |
+| S24 | Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (**16 Dec: source confirmed.** Free Sketchfab download, "low-poly Mosin Nagant 1891/30" by D_U (same author as the AK-74M Zenitco), **CC BY 4.0** (attribution required, commercial use allowed; Vincent remembered CC0, the GLB's own metadata and the Sketchfab page both say CC BY 4.0), 7,985 faces, https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37. NOTICE line needed when it ships) | workbench + raid (`24` loot tables) | L |
 | S25 | AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
 | S26 | Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
 | S27 | **Later (bottom of the list):** barrel types Heavy (heavier rifle rounds, lower RPM), Short (between SMG and assault rifle: high rate of fire, less damage) and Long, each swapping furniture and barrel and changing stats; a separate Paint setting for furniture: Wood, Bakelite (dark red), Feldgrau, Black, Grey | workbench | L |
@@ -280,6 +280,8 @@ has none, in the low-poly, minimal-texture style. Each map needs LoYa raid setup
 line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district names; no French or real place names remain.
 **No Riposte round-start sound** (removed in R1) and no Riposte branding come back with them.
 
+**Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other maps' districts are still his to pick after the pilot.
+
 **Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
 and its districts on the island campaign map.
@@ -306,6 +308,7 @@ emblems, the sound redesign, the Partisan pivot notes.
 | # | Item | Lane |
 | --- | --- | --- |
 | S57 | **Done 16 Dec on unstable** (a7fb002). **Occupiers speak Imperial, not Yantesian** (Vincent, 13 Dec: "Occupiers should speak Imperial", low priority). **Text half done on unstable (16 Dec): radio and bark captions are called Imperial and drawn in the new EFC Imperial glyphs (angular runes, `tools/build_osd_fonts.py`, `EFC-Imperial.woff2`; helpers `efcImperialMake`/`efcImperialAdvance`); the Yantis script stays for the player HUD, range walls and rebels. Still open: re-record the S52 lines and older Warden barks in Imperial (needs ElevenLabs credits and the PC).** Today the enemy radio and bark captions are called "Yantian" and drawn in the Yantis script, and the S52 chatter was recorded in the older bark language (`VOrek`, `SHAvor`). Rename it Imperial in code, comments and player text (`50-efc-ui-radio.js`, `50-efc-ui-barks.js`, `78b-efc-loya-listen.js`, `50b-efc-radio-chatter.js`); give Imperial its own hard, angular glyphs (the Yantis script stays for rebels, songs and signs); re-record the S52 lines and the older Warden barks in Imperial (rules in `docs/barks.md` C36; `docs/audio/c52/plan.json` prompts). Background: `docs/loya/YANTIS.md` X1 | raid + core | M |
+| S57b | **Imperial re-recordings (low priority, Vincent 16 Dec):** re-record the S52 chatter lines and the old Warden barks in Imperial (ElevenLabs on the PC). Deprecated to low priority; captions already read as Imperial | raid (audio) |
 
 ## Parked — Licensed AAA-realism sound libraries (Vincent, 15 Dec; research done, nothing bought)
 

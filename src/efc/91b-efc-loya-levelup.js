@@ -153,3 +153,14 @@ efcOn('ui:init', () => {
   $('efcLvl').addEventListener('pointerdown', (e) => { if (e.target !== go && efcLvlBusy()) efcLvlSkip(); });
 });
 efcProvide('loya:levelup', () => ({ open: EFC_LVL.open, plan: EFC_LVL.plan, busy: efcLvlBusy() }));
+
+/* Ultrawide and 1440p (wave 4, 16 Dec): the summary and level-up boxes are fixed-pixel Claudov boxes, small at 1440 high. Scale both boxes
+   with the screen height (1080 = 1, 1440 = 4/3, 2160 = 2), as 92c does for the operator list; vh inside a zoomed box counts zoomed, so the
+   loot list's 34vh cap is divided back. Shell CSS (core) stays untouched. */
+(function efcLvlScaleCss() {
+  if (typeof document === 'undefined' || document.getElementById('efcLvlScaleCss')) return;
+  const st = document.createElement('style'); st.id = 'efcLvlScaleCss';
+  const z = (k) => `.efc-sum .efc-box, .efc-lvl .efc-box { zoom: ${k}; } .efc-sum .efc-list { max-height: calc(34vh / ${k}); }`;
+  st.textContent = `@media (min-height: 1200px) and (min-width: 1800px) { ${z(1.333)} }\n@media (min-height: 2000px) and (min-width: 3000px) { ${z(2)} }`;
+  document.head.appendChild(st);
+})();

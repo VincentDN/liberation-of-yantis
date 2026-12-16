@@ -26,7 +26,7 @@ import common  # noqa: E402
 
 FAMILLES = ['armes', 'maniement', 'impacts', 'series', 'ambiances', 'interface', 'mecha', 'partisan']
 OUT = ROOT / 'assets' / 'sfx'
-COMMITTED_PACKS = {'weapon_foley', 'workbench_foley', 'inventory_foley', 'platform_fire', 'realism_fire', 'realism_body', 'realism_space', 'barks', 'barks_shield', 'pain'}
+COMMITTED_PACKS = {'amb_simoun', 'weapon_foley', 'workbench_foley', 'inventory_foley', 'platform_fire', 'realism_fire', 'realism_body', 'realism_space', 'barks', 'barks_shield', 'pain'}  # amb_simoun : copies d'amb_sable et d'amb_meltem (LoYa F6, Simoun côtier)
 EXTERNAL_PACKS = {'handling'} | COMMITTED_PACKS
 
 # Encodage par paquet : (fréquence du MP3, qualité VBR de LAME : 0 meilleure, 9 plus légère). Les masters restent à 48 kHz ;
