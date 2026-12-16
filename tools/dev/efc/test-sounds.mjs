@@ -262,7 +262,9 @@ const bootAudio = () => (async () => {
   ok(binding('m82', 'reload').includes('wf_sniper_charge'), 'semiautomatic sniper uses charging bank');
   ok(binding('m1014', 'shellEnd').includes('wf_shotgun_charge') && binding('rem870', 'shellEnd').includes('wf_shotgun_pump'), 'semiautomatic tube shotgun and pump use separate banks');
 
-  const magazine = await page.evaluate(() => {
+  const magazine = await page.evaluate(async () => {
+    // cue times are AudioContext seconds: hold the clock still so a slow machine's audio thread does not stretch the 50 ms gap
+    await AU.ctx.suspend();
     const playReload = (wk) => {
       const def = WEAPONS[wk], table = RELOAD[def.rig || def.fam].norm;
       vmEquip(def); VM.action = null; EFC_SND.log = [];
@@ -290,6 +292,7 @@ const bootAudio = () => (async () => {
       bankSizes[id] = { takes: entries?.length, varies: sfxPick(id) !== sfxPick(id) };
     }
     EFC_SND.log = null;
+    await AU.ctx.resume();
     return { incomplete, clips, bankSizes };
   });
   const ids = (fam) => ['magout', 'magin', 'slap'].map((cue) => 'wf_' + fam + '_' + cue);

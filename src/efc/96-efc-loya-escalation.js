@@ -167,10 +167,16 @@ function efcEscDroneCall() {
    from the sighting along a random bearing, or at the map bound (3 m inside it: the engine blows up a drone that leaves the map) when
    that comes first; escDroneUp m above the ground */
 function efcEscDroneFrom(aim) {
-  const a = Math.random() * TAU, dx = Math.sin(a), dz = Math.cos(a), m = 3;
-  let t = EFC.cfg.escDroneFrom;
-  if (dx) t = Math.min(t, ((dx > 0 ? MAP.x1 - m : MAP.x0 + m) - aim.x) / dx);
-  if (dz) t = Math.min(t, ((dz > 0 ? MAP.z1 - m : MAP.z0 + m) - aim.z) / dz);
+  // a sighting near the map edge leaves little room on some bearings (a drone launched 10 m out dives into the cover over the player
+  // at once): try a few bearings and keep the one with the most room
+  const m = 3; let dx = 0, dz = 1, t = -1;
+  for (let i = 0; i < 8 && t < EFC.cfg.escDroneFrom; i++) {
+    const a = Math.random() * TAU, sx = Math.sin(a), sz = Math.cos(a);
+    let u = EFC.cfg.escDroneFrom;
+    if (sx) u = Math.min(u, ((sx > 0 ? MAP.x1 - m : MAP.x0 + m) - aim.x) / sx);
+    if (sz) u = Math.min(u, ((sz > 0 ? MAP.z1 - m : MAP.z0 + m) - aim.z) / sz);
+    if (u > t) { t = u; dx = sx; dz = sz; }
+  }
   t = Math.max(t, 0);
   const x = aim.x + dx * t, z = aim.z + dz * t;
   return new V3(x, groundHeight(x, z, 200) + EFC.cfg.escDroneUp, z);

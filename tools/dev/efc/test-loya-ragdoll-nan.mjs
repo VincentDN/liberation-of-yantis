@@ -36,7 +36,8 @@ try {
   });
   assert.deepEqual(r.early, ['ok', 'ok', 'ok'], JSON.stringify(r));
   assert.deepEqual(r.late, ['ok', 'ok', 'ok'], JSON.stringify(r));
-  assert.equal(r.pools, 9, `three pools per body, got ${r.pools}`);
+  // three pools per body; one may be skipped when a body slides off a step or ledge mid-settle (56c: no pool in the air)
+  assert.ok(r.pools >= 7 && r.pools <= 9, `three pools per body (one may miss off a ledge), got ${r.pools}`);
   assert.ok(r.ms < 2000 && r.h, JSON.stringify(r));
   assert.deepEqual(errors.filter((e) => !/favicon|AudioContext/.test(e)), []);
   console.log('test-loya-ragdoll-nan: ok', JSON.stringify(r));

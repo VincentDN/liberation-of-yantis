@@ -14,7 +14,7 @@ try {
   const r = await page.evaluate(() => {
     const me = PL.ent, radio = [], step = (s) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; matchTick(1 / 30, false); } };
     const lineInks = [], ends = [], end0 = window.fpvEnd;
-    window.fpvEnd = (d, boom, ...a) => { if (d.efcEsc && !d.dead) ends.push({ boom, t: +d.t.toFixed(1), dist: +d.pos.distanceTo(me.pos).toFixed(1) }); return end0(d, boom, ...a); };
+    window.fpvEnd = (d, boom, ...a) => { if (d.efcEsc && !d.dead) ends.push({ boom, t: +d.t.toFixed(1), dist: +d.pos.distanceTo(me.pos).toFixed(1), tgt: d.tgt === me }); return end0(d, boom, ...a); };
     efcOn('radio:intercept', (d) => { radio.push(d.text); const l = EFC_RADIO_UI.lines[EFC_RADIO_UI.lines.length - 1]; if (l && d.efcEsc) lineInks.push([l.el.className, getComputedStyle(l.el).color]); });
     const ann = [], huds = [], ann0 = window.sfxAnnounce, hud0 = window.hudMsg; // spies: the engine's arena announcer and HUD banner
     window.sfxAnnounce = (l, ...a) => { ann.push(l); return ann0(l, ...a); }; window.hudMsg = (m, ...a) => { huds.push(String(m)); return hud0(m, ...a); };

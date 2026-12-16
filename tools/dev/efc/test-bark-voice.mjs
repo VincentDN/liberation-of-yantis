@@ -19,7 +19,7 @@ function fixture() {
     efcOn: (k, f) => hooks.set(k, [...(hooks.get(k) || []), f]), efcEmit: () => {}, efcProvide: () => {}, efcFilter: (name, v) => v, // (45d asks 'bark:audible' since the range rooms)
     sfxHas: (b) => ctx.SFX.bank.has(b), sfxLoad: () => {},
     auOut: (pos, a, b, c, d, bus) => ({ pos, bus }),
-    sfxPlay: (bank, dest, t, o) => { played.push({ bank, bus: dest.bus, t, e: o.e }); return {}; },
+    sfxPlay: (bank, dest, t, o) => { played.push({ bank, bus: dest.bus, t, e: o.e }); return { e: o.e }; }, // like 05a: the voice carries the take that played
   };
   for (const g of 'wsx') for (const k of ['spot', 'reload', 'frag', 'execute_final']) ctx.SFX.bank.set(`bark_${g}_${k}`, takes);
   runInNewContext(src('45b-efc-barks.js') + src('45d-efc-bark-voice.js') + '\nthis.EFC_BARKV = EFC_BARKV;', ctx);
