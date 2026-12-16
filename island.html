@@ -10,6 +10,25 @@ html { background: #070806; }
 @font-face { font-family: 'Barlow Condensed'; src: url('assets/fonts/barlow-condensed/BarlowCondensed-Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
 </style>
 <link rel="stylesheet" href="island/map/map.css"><link rel="stylesheet" href="island/map/campaign-ui.css"><link rel="stylesheet" href="island/map/campaign-opening.css"><link rel="stylesheet" href="island/map/village-dialogue.css"><link rel="stylesheet" href="island/map/campaign-paper.css"><link rel="stylesheet" href="island/shared/loader.css"><link rel="stylesheet" href="island/shared/inventory/grid-ui.css"><link rel="stylesheet" href="island/loya/theme.css">
+<!-- LoYa wave 4 (16 Dec): the campaign HUD is fixed-pixel and small at 1440 high (2560 and 3440 wide). Scale the panels, never the map canvas,
+     with the screen height (1080 = 1, 1440 = 4/3, 2160 = 2); vh/dvh inside a zoomed box count zoomed, so height caps are divided back.
+     The inventory overlay is left alone (its drag ghost follows raw pointer coordinates). -->
+<style>
+@media (min-height: 1200px) and (min-width: 1800px) {
+  .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
+  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 1.333; }
+  .campaign-active .campaign-reports { max-height: calc(100dvh / 1.333 - 180px); }
+  .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 1.333 - 76px); }
+  .campaign-active .campaign-help > div { max-height: calc(65vh / 1.333); }
+}
+@media (min-height: 2000px) and (min-width: 3000px) {
+  .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
+  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 2; }
+  .campaign-active .campaign-reports { max-height: calc(100dvh / 2 - 180px); }
+  .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 2 - 76px); }
+  .campaign-active .campaign-help > div { max-height: calc(65vh / 2); }
+}
+</style>
 <script type="importmap">{"imports":{"three":"./island/vendor/three.module.min.js","three/addons/":"./island/vendor/addons/","pp/":"./island/"}}</script><script type="module" src="island/shared/loading-screen.js"></script><script type="module" src="island/loya/music-carry.js"></script></head>
 <body class="map-theme">
 <main>
