@@ -54,6 +54,18 @@ function efcLoyaInvMount() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.efc-lo-ctx')) efcLoyaCtxClose(); }, true);
 }
 efcOn('ui:init', efcLoyaInvMount);
+/* Vincent 16 Dec: on the Quick raid screen, clicking the weapon or any slot or item of the Free loadout panel opens your loadout (the
+   Hideout: stash and loadout); Back returns to the raid screen */
+efcOn('ui:init', () => {
+  const stage = $('efcRaidStage'); if (!stage) return;
+  stage.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.efc-stage .efc-it');
+    if (!b || !stage.contains(b)) return;
+    e.stopPropagation();
+    if (typeof sfxUi === 'function') sfxUi('click');
+    uiGo('hideout');
+  });
+});
 efcOn('ui:screen', () => efcLoyaCtxClose());
 
 /* ---------- Right-click menu ---------- */
@@ -104,6 +116,8 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
   if (typeof document === 'undefined' || document.getElementById('efcLoyaInvCss')) return;
   const st = document.createElement('style'); st.id = 'efcLoyaInvCss';
   st.textContent = `
+#efcRaidStage .efc-stage .efc-it { cursor: pointer; }
+#efcRaidStage .efc-stage .efc-it:hover { background: rgba(246,196,69,.12); }
 .efc-lo-invacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .efc-lo-invacts .efc-act { min-height: 30px; }
 /* S3 quick buttons: the tooltip in the main-menu look (dark panel, hairline border, grey condensed text, no coloured edge), under the button */
