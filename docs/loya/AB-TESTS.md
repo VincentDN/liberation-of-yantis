@@ -105,7 +105,7 @@ The contestant's own screenshots and claims are not evidence; the referee regene
 4. **Same visuals on both:** the task's screenshot set at the same seed, size and settings. For viewmodel tasks:
    `tools/dev/efc/weapon-check-sheet.mjs` for every gun (not only the one in the task), hip, ADS, reload and inspect.
    Images go to project files under `liberation-of-yantis/ab-tests/<task>/A|B/`.
-5. **Scoring:** Vincent plays A and B in the review build (2.5). Mechanical rows (checks, files touched, regressions) by the referee; visual and feel rows by Vincent, looking at
+5. **Scoring:** Vincent plays A and B in the review build (2.5). Mechanical rows (checks, files touched, regressions) by the referee; taste rows by Vincent and the second reviewer (2.6); visual and feel rows by Vincent, looking at
    A and B side by side without the mapping. Cost and time are filled in last, after unsealing.
 6. **Unseal, pick, merge.** Vincent opens the mapping and picks the winner (or neither). Core merges the winner's `ab/` branch into
    `beta` with `--no-ff` and the usual checks. The loser stays on its `ab/` branch for reference; nothing from it is cherry-picked
@@ -159,6 +159,23 @@ Vincent judges both results in the game itself, flipping between them in the fir
 - **Test:** `EFC_AB=1 python3 build.py`, then `node tools/dev/loya/test-ab-review.mjs` (both builds reach the range, a flip
   carries the gun and the position; `AB_SHOTS=<dir>` writes screenshots).
 - The patches are code only; commit messages, branch names and trailers never reach the review pages.
+
+### 2.6 Who judges: limits on the Claude referee (Vincent, 17 Dec)
+
+The referee is a Claude model judging a Claude-vs-Gemini round. AI judges are known to rate work that reads like their own
+higher, and the referee also wrote the post-mortem and the prompt. So its verdict never decides a round on its own:
+
+1. **Claude referee: mechanical rows only.** Gate checks, build and tests, files touched, regressions found by scripts or
+   screenshots. Every claim comes with the command that reproduces it. It gives no score on taste rows (1, 2, 6, 7) unless
+   asked, and then only as a third opinion.
+2. **Vincent decides.** He plays A and B blind in the review build (2.5) and his verdict beats every model's.
+3. **A second, non-Anthropic reviewer** (Gemini, an OpenAI model, or another) gets the same anonymised diffs, commit
+   messages and scorecard, with the brief in `docs/loya/ab/REVIEWER-BRIEF.md`, and scores rows 1 to 8. Where it and the
+   referee disagree by 2 points or more on a row, the row goes to Vincent with both reasons and the evidence.
+4. **Self-preference check.** When a contestant model also reviews (for example Gemini scoring a round it played), record
+   whether it preferred the side that turns out to be itself after unsealing, and the same for Claude. A judge that keeps
+   preferring its own side gets its taste rows discounted in later rounds.
+5. All verdicts (referee, second reviewer, Vincent) go into the scorecard before unsealing, and none is changed after it.
 
 ## 3. Ready-to-paste prompt
 
@@ -232,6 +249,14 @@ Copy to `docs/loya/ab/<task>.md` for each round (the referee fills it; the A/B m
 | checks.yml dispatch | | |
 | Files touched (count, list) | | |
 | Visual set in project files | | |
+
+## Second reviewer (non-Anthropic, 2.6): model <name>
+
+| Row | A | B | Reason |
+| --- | --- | --- | --- |
+| 1-8 | | | |
+
+Self-preference after unsealing: Claude referee preferred <own/other/none>; second reviewer preferred <own/other/none>.
 
 ## Scores (0-4 × weight)
 
