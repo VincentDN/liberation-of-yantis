@@ -13,6 +13,18 @@
 > 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
 > [YANTIS.md](YANTIS.md) (**approved by Vincent 16 Dec**; Yantov is the capital).
 
+## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; plan only, not started)
+
+Yantis is released as "a Vincent De Nil game", open source, no alias; Kaiser Cat is not linked or mentioned anywhere in the game, its
+repo or its pages. Ahead of everything else, including the 17 Dec card waves. **Vincent, 17 Dec 09:14 UTC: plan and roadmap only,
+do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME.md](RELEASE-OWN-NAME.md).
+
+| # | Item | Lane |
+| --- | --- | --- |
+| N1 | **Credits and branding:** new top line (proposal "A game by Vincent De Nil. Built with Claude Code.", **exact wording waits for Vincent**), every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `unstable`, then `beta` after Vincent looks, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
+| N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
+| N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
+
 ## P1 — Rebel leg stance (Vincent, 16 Dec: "promote the leg fix, make it P1")
 
 | # | Item | Lane |
