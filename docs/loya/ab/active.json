@@ -1,0 +1,6 @@
+{"task": "v1v2", "title": "Viewmodel fixes V1 + V2", "gun": "ak74m", "lookFor": [
+ "AK guns (AK-74M, AKMS, AK-15K, RPK): idle and shooting keep the new 10 Dec angle",
+ "AK guns: reload (R), hold R mag check and inspect no longer fill the screen",
+ "Every other gun (M4, MP5, SKS, L96, shotguns, pistols): looks as before 10 Dec, no odd tilt, normal size",
+ "Left hand and arm on each gun: no clipping or stretched elbow",
+ "Aim down sights on a few guns: sights still line up"]}

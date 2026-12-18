@@ -1,0 +1,172 @@
+diff --git a/src/06-weapons.js b/src/06-weapons.js
+index 32cb59c..8b6320f 100644
+--- a/src/06-weapons.js
++++ b/src/06-weapons.js
+@@ -263,7 +263,8 @@ const WORLD_GUN_KEYS = ['light', 'dark', 'wood', 'woodR', 'woodB', 'taupe', 'gra
+ /* Champ de la vue de l'arme, de la hanche (base) à la visée (44°). Une optique qui grossit (ACOG : info.vmFov) resserre la vue de l'arme
+    jusqu'à ce que son oculaire remplisse l'écran ; le grossissement suit alors la tangente du demi-champ, régulier pendant la mise en joue */
+ function vmFovAt(base, ads) {
+-  const f = VM.cur && VM.cur.vmFov;
++  const m = VM.cur, f = m && m.vmFov;
++  if (m && typeof efcVmFovHip === 'function') base = efcVmFovHip(m, base);
+   if (!f) return lerp(base, 44, ads);
+   return Math.atan(lerp(Math.tan(base * Math.PI / 360), Math.tan(f * Math.PI / 360), ads)) * 360 / Math.PI;
+ }
+@@ -272,7 +273,7 @@ const VM = {
+   arms: null, flash: null, shells: [], shellIdx: 0,
+   ads: 0, sprint: 0, bobT: 0, bobAmt: 0, swayX: 0, swayY: 0, swayTX: 0, swayTY: 0,
+   rec: { z: 0, vz: 0, rx: 0, vrx: 0, ry: 0, vry: 0, rz: 0, vrz: 0, y: 0, vy: 0 },
+-  fovHip: 52, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
++  fovHip: 58, lastGo: [0, 0, 0, 0, 0, 0], popO: [0, 0, 0, 0, 0, 0], popV: [0, 0, 0, 0, 0, 0], gV: [0, 0, 0, 0, 0, 0], camK: [0, 0, 0, 0], chocO: [0, 0, 0, 0, 0, 0], chocV: [0, 0, 0, 0, 0, 0], lastAct: '', actK: 1, actFade: false, sprV: 0, sprK: 0, tilt: 0, push: 0, wall: 0, trig: 0, trigT: 0, land: 0, vland: 0, lower: 0, lowerTarget: 0, lowV: 0, lowerUp: true, lowArr: true, lhOk: false, sling: 0, action: null, actionT: 0, actionDur: 1, actionData: null,
+   flashT: 0, flashT0: 0.05, flashM: null, crouch: 0, knifeRig: null, nadeRig: null, sunVis: 1, breath: 0, jump: 0, bobO: new THREE.Vector3(), bobR: new THREE.Vector3(),
+ };
+ /* Position de l'arme à la hanche, par modèle : décalage x, y, z puis tangage, lacet (le canon converge vers le centre de
+@@ -280,8 +281,8 @@ const VM = {
+    Retour du propriétaire, « l'arme est un poil haute sur l'écran » : toutes descendues de 1,2 cm (1 cm au pistolet). Les fusils de
+    précision, plus longs, sont tenus 2 cm plus près : la main d'appui, loin sur l'avant, gardait le bras presque tendu. */
+ const VM_HIP = {
+-  rifle: [0.1125, -0.108, -0.228, 0.017, 0.004, 0.173], smg: [0.115, -0.118, -0.235, 0.02, 0.03, 0.12], sniper: [0.125, -0.132, -0.22, 0.015, 0.04, 0.08],
+-  shotgun: [0.115, -0.124, -0.23, 0.02, 0.04, 0.10], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
++  rifle: [0.13, -0.15, -0.28, 0.07, 0.12, -0.04], smg: [0.13, -0.14, -0.28, 0.06, 0.12, -0.04], sniper: [0.14, -0.16, -0.26, 0.015, 0.08, -0.02],
++  shotgun: [0.13, -0.144, -0.27, 0.02, 0.09, -0.03], pistol: [0.1, -0.088, -0.38, 0.03, 0.06, -0.02],
+ };
+ /* Position (plus loin et plus haut) que reprend l'arme pendant un rechargement ou une inspection : les chorégraphies de
+    06d-reload.js sont réglées pour elle, et l'arme rapprochée de la hanche emplirait l'écran en basculant. Elle revient à la
+@@ -474,11 +475,13 @@ function updateViewmodel(dt, S) {
+     fOut = 1 - smoothstep(VM.actionDur - w, VM.actionDur, VM.actionT);
+     if (VM.action === 'inspect') fOut = Math.min(fOut, VM.actK);
+   }
+-  const h0 = VM_HIP[m.kind] || VM_HIP.rifle, h1 = VM_HIP_ACT[m.kind] || h0, fk = smoothstep(0, 1, VM.farK) * fOut, hip = _hipK;
++  const hBase = VM_HIP[m.kind] || VM_HIP.rifle, efcOv = typeof efcVmPoseStep === 'function' ? efcVmPoseStep(m, hBase, dt) : null;
++  const h0 = efcOv ? efcOv.hip : hBase, h1 = VM_HIP_ACT[m.kind] || h0, fk = smoothstep(0, 1, VM.farK) * fOut, hip = _hipK;
+   for (let i = 0; i < 6; i++) hip[i] = lerp(h0[i], h1[i], fk);
+-  const px = lerp(hip[0] + (m.efcHip?.x || 0), -(m.sightX || 0), a);
+-  const py = lerp(hip[1] + (m.efcHip?.y || 0), -m.sightY, a);
+-  const pz = lerp(hip[2] + (m.efcHip?.z || 0), -m.adsZ, a);
++  const ho = efcOv ? efcOv.off : m.efcHip;
++  const px = lerp(hip[0] + (ho?.x || 0), -(m.sightX || 0), a);
++  const py = lerp(hip[1] + (ho?.y || 0), -m.sightY, a);
++  const pz = lerp(hip[2] + (ho?.z || 0), -m.adsZ, a);
+   // balancement en « sourire » : l'arme glisse d'un côté à l'autre et descend au milieu, sans rebond
+   // brusque aux extrémités (cos 2θ au lieu de |sin θ|)
+   const bx = Math.cos(VM.bobT), by = (Math.cos(2 * VM.bobT) - 1) * 0.5;
+diff --git a/src/06c-models.js b/src/06c-models.js
+index 1041b2d..d9142ef 100644
+--- a/src/06c-models.js
++++ b/src/06c-models.js
+@@ -557,11 +557,11 @@ function lHandFrame(m, G = m.gripL, tag = '', soft = PG.soft) {
+    la main ; au pistolet il est plus bas, ce qui fait sortir les avant-bras du bas de l'écran comme dans CoD4. */
+ const VM_BODY = {
+   // armes longues
+-  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.36, -0.32, 0.02),
+-  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.60, -0.58, 0.04),
++  R: new V3(0.2, -0.14, 0.3), L: new V3(-0.3, -0.14, -0.02),
++  poleR: new V3(0.14, -0.12, -0.27), poleL: new V3(-0.04, -0.3, -0.14),
+   poleRs: new V3(0.1, -0.4, 0), poleLs: new V3(-0.1, -0.4, 0), // sprint : coudes vers le bas, sous l'épaule
+-  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.30, -0.29, 0.04),
+-  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(-0.38, -0.60, 0.05),
++  RA: new V3(0.2, -0.14, 0.3), LA: new V3(-0.3, -0.14, -0.02),
++  poleRA: new V3(0.06, -0.12, -0.3), poleLA: new V3(0.0, -0.3, -0.12),
+   // pistolet : épaules basses et en retrait, si bien que les avant-bras sortent du bas de l'écran au lieu de le traverser
+   // à l'horizontale ; en visée, les coudes s'écartent (position isocèle, bras presque tendus) au lieu de tomber : l'avant-bras
+   // prolonge alors la poignée et le poignet reste presque droit (déviation ramenée de 29° à 14°)
+@@ -586,6 +586,7 @@ function placeHands(m, gR, gL) {
+   const ka = smoothstep(0, 1, VM.ads), sp = VM.sprK; // (pose de sprint effective : effacée pendant un rechargement, updateViewmodel)
+   _sR.lerpVectors(pistol ? VM_BODY.Rp : VM_BODY.R, pistol ? VM_BODY.RAp : VM_BODY.RA, ka); _sL.lerpVectors(pistol ? VM_BODY.Lp : VM_BODY.L, pistol ? VM_BODY.LAp : VM_BODY.LA, ka);
+   _pR.lerpVectors(pistol ? VM_BODY.poleRp : VM_BODY.poleR, pistol ? VM_BODY.poleRAp : VM_BODY.poleRA, ka); _pL.lerpVectors(pistol ? VM_BODY.poleLp : VM_BODY.poleL, pistol ? VM_BODY.poleLAp : VM_BODY.poleLA, ka);
++  if (!pistol && typeof efcVmBodyApply === 'function') efcVmBodyApply(m, ka, _sL, _pL);
+   // sprint : l'arme baissée met la main gauche dans l'axe épaule-pôle, où le repère du coude devient instable (il bascule
+   // d'une image à l'autre et le coude jaillit dans l'écran) ; le pôle passe donc sous l'épaule, vers l'extérieur
+   if (sp > 0) { _pR.lerp(VM_BODY.poleRs, sp); _pL.lerp(VM_BODY.poleLs, sp); }
+diff --git a/src/efc/18-efc-partisan-rifles.js b/src/efc/18-efc-partisan-rifles.js
+index dcd2f9e..c417234 100644
+--- a/src/efc/18-efc-partisan-rifles.js
++++ b/src/efc/18-efc-partisan-rifles.js
+@@ -163,7 +163,9 @@ function efcPartisanBuild(model, context, template = 'stg44') {
+   info.muzzle.position.set(0, tip[1], tip[2]);
+   info.eject.position.set(max[0], sight[1] * 0.75, sight[2] + 0.05);
+   info.butt = [0, sight[1] * 0.66, max[2]];
+-  efcPartisanViewGrip(info, template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template); // LoYa: ak47 is the AKMS, the engine AK lives on as ak47engine (18g)
++  const refTemplate = template === 'ak47' && GUN_MODELS.ak47engine ? 'ak47engine' : template; // LoYa: ak47 is the AKMS, the engine AK lives on as ak47engine (18g)
++  efcPartisanViewGrip(info, refTemplate);
++  if (template === 'ak47') efcVmPoseAttach(info, refTemplate);
+   efcPartisanIrons(context, model, muzzle, max, meshes);
+   if (fix.grip) info.gripDef = { // hand shapes, so the fingers close on the pistol grip and around the handguard
+     R: [{ c: T(fix.grip.R.c), h: fix.grip.R.h, r: fix.grip.R.r, rx: fix.grip.R.rx }],
+@@ -182,6 +184,76 @@ function efcPartisanViewGrip(info, template) {
+   info.efcHip = new V3().subVectors(referenceGrip, info.gripR).applyQuaternion(hipRotation);
+ }
+ 
++/* Per-template AK viewmodel override (V1/V2): keeps the 10 Dec AK hip pose, 52 deg hip FOV and left-arm IK targets on
++   ak47-template guns only (AKMS, AK-74M, AK-15K, RPK, RPK Custom), while smoothly blending back to the pre-change baseline
++   (VM_HIP, VM.fovHip, VM_BODY, efcHip) during mag check, reload and inspect so those actions do not block the screen. */
++const EFC_AK_VM = {
++  hip: [0.1125, -0.108, -0.228, 0.017, 0.004, 0.173],
++  fovHip: 52,
++  body: {
++    L: new V3(-0.36, -0.32, 0.02), poleL: new V3(-0.60, -0.58, 0.04),
++    LA: new V3(-0.30, -0.29, 0.04), poleLA: new V3(-0.38, -0.60, 0.05),
++  },
++  rateIn: 10, rateOut: 10,
++};
++const EFC_AK_VM_STATE = {
++  m: null, raw: 0, blend: 0, wasWant: false,
++  hip: [0, 0, 0, 0, 0, 0], off: new V3(), tmp: new V3(), out: null,
++};
++EFC_AK_VM_STATE.out = { hip: EFC_AK_VM_STATE.hip, off: EFC_AK_VM_STATE.off };
++
++function efcVmPoseAttach(info, refTemplate) {
++  const refGrip = gripsFor(refTemplate).R;
++  const h = EFC_AK_VM.hip;
++  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(h[3], h[4], h[5]));
++  info.efcVm = {
++    hip: h, fovHip: EFC_AK_VM.fovHip, body: EFC_AK_VM.body,
++    hipOff: new V3().subVectors(refGrip, info.gripR).applyQuaternion(q),
++  };
++}
++function efcVmActBack() {
++  const act = VM.action;
++  if (act === 'reload' || act === 'inspect') return true;
++  if (act === 'raidCheck') {
++    const D = VM.actionData;
++    return !!(D && (D.magazine || D.kind === 'mag' || D.kind === 'magHeld'));
++  }
++  return false;
++}
++function efcVmPoseStep(m, hBase, dt) {
++  const S = EFC_AK_VM_STATE;
++  if (m !== S.m) { S.m = m; S.raw = 0; S.blend = 0; S.wasWant = false; }
++  const ov = m && m.efcVm;
++  if (!ov) return null;
++  const want = efcVmActBack();
++  if (!want && S.wasWant) S.raw = S.blend;
++  S.wasWant = want;
++  S.raw = damp(S.raw, want ? 1 : 0, want ? EFC_AK_VM.rateIn : EFC_AK_VM.rateOut, dt);
++  let fOut = 1;
++  if (want && Number.isFinite(VM.actionDur)) {
++    const w = Math.min(VM_FAR_OUT, VM.actionDur);
++    if (w > 0) fOut = 1 - smoothstep(VM.actionDur - w, VM.actionDur, VM.actionT);
++    if (VM.action === 'inspect') fOut = Math.min(fOut, VM.actK);
++  }
++  const k = S.blend = smoothstep(0, 1, S.raw) * fOut;
++  for (let i = 0; i < 6; i++) S.hip[i] = lerp(ov.hip[i], hBase[i], k);
++  if (m.efcHip && ov.hipOff) S.off.lerpVectors(ov.hipOff, m.efcHip, k);
++  else S.off.set(0, 0, 0);
++  return S.out;
++}
++function efcVmFovHip(m, base) {
++  const ov = m && m.efcVm;
++  return ov ? lerp(ov.fovHip, base, EFC_AK_VM_STATE.blend) : base;
++}
++function efcVmBodyApply(m, ka, sL, pL) {
++  const B = m && m.efcVm && m.efcVm.body;
++  if (!B) return;
++  const w = 1 - EFC_AK_VM_STATE.blend;
++  if (w <= 0) return;
++  sL.lerp(EFC_AK_VM_STATE.tmp.lerpVectors(B.L, B.LA, ka), w);
++  pL.lerp(EFC_AK_VM_STATE.tmp.lerpVectors(B.poleL, B.poleLA, ka), w);
++}
++
+ /* Sights (BUG-1205-4, owner 5 Dec 2026): a rifle whose model carries a working optic of its own (SPEAR) aims through it and gets no
+    extra irons. Otherwise irons sit low on the receiver, just above the optic rail height, instead of above the model's
+    tallest point (a top magazine, a carry handle or a stock drew rings floating on tall posts). */
