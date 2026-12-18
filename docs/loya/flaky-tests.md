@@ -1,3 +1,54 @@
+# 2026-12-18 - LoYa test-loya-* 3x flaky report (N-D2)
+
+Report-only run against `origin/unstable` (`0274bc8`, build `4c3e9bd9c0cf`) served over local HTTP (`http://127.0.0.1:8231/index.html`) in headless Chromium with `--mute-audio`, 1 test at a time, 5-minute hang timeout per run. Stopped at the 1-hour N-D2 time box after completing 9 tests 3 times each plus 1 run of a 10th test. No fixes applied; no tests or `src/` files changed.
+
+- **Summary (completed 3x)**: 8 passing (`3 / 3`), 0 flaky, 1 always failing (`0 / 3`: `test-loya-ak.mjs:50`), 1 incomplete at time box (`test-loya-gunship.mjs` `1 / 1` run), 20 not run within the 1-hour box.
+
+| Test | Passes (out of 3) | Classification | First error line & assertion line |
+| --- | --- | --- | --- |
+| `tools/dev/efc/test-loya-ak.mjs` | **0 / 3** | always failing | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` (`tools/dev/efc/test-loya-ak.mjs:50`) |
+| `tools/dev/efc/test-loya-body-loot.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-convoy.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-difficulty.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-escalation.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-exec-far.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-gore.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-gunship-range.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-gunship.mjs` | **1 / 1** | incomplete (time box) | Run 1 PASS (272.6s); runs 2-3 deferred at 1-hour time box |
+| `tools/dev/efc/test-loya-headshot.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-inventory.mjs` | **3 / 3** | passing | - |
+| `tools/dev/efc/test-loya-levelup.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-listen.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-loading.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-missions.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-molotov.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-operator.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-prone.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-quick.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-radio-chatter.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-radio-mix.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-ragdoll-nan.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-raid.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-recovery.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-s50-stutter.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-slowmo.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-spot.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-takedown.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-warden-dodge.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+| `tools/dev/efc/test-loya-warden-prone.mjs` | **0 / 0** | not run (time box) | Not run before 1-hour time box |
+
+### Failure detail (`0 / 3`)
+
+- `tools/dev/efc/test-loya-ak.mjs` (`128.2s`, `129.0s`, `124.5s`): fails deterministically on all 3 runs at `tools/dev/efc/test-loya-ak.mjs:50`:
+  ```text
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    actual:   [ false, true, 'playing', [ 'red', 'ak_drum', 'ak_pt1' ], 75, true ]
+    expected: [ false, false, 'playing', [ 'red', 'ak_drum', 'ak_pt1' ], 75, true ]
+  ```
+  (`efcUiOverlayOpen()` returned `true` instead of `false` after clicking `.efc-bench-save`.)
+
+---
+
 # Flaky test triage (N8)
 
 Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, served locally over HTTP with `--mute-audio` in headless Chromium). Each test was run 3 times sequentially. No fixes are applied in this PR.
