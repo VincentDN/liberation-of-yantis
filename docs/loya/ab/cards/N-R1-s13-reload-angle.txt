@@ -1,0 +1,32 @@
+Card N-R1: s13-reload-angle
+
+You are working on Liberation of Yantis (LoYa), repo VincentDN/liberation-of-yantis. This is a small, closed card for a
+model on probation: do exactly what it says, nothing more. Your work is reviewed line by line before it goes anywhere.
+
+Base: origin/unstable (fetch and use its tip). Your branch: neon/r1-s13-reload-angle.
+  git fetch origin unstable && git checkout -b neon/r1-s13-reload-angle origin/unstable
+Push ONLY to neon/r1-s13-reload-angle. Never push to unstable, beta or main. Never merge anything into those branches.
+
+Read first: AGENTS.md (hard rules), docs/loya/LANES.md, and the files named below. Do not read or touch anything else.
+If something this card asks for already exists (a test, a script, a doc), stop and report that instead of writing a second one.
+
+LOCKED until Vincent has picked and merged the V1 + V2 winner into unstable. Check that first: if the V1/V2 fix is not on
+origin/unstable, stop and report.
+Task: roadmap S13, report only: "does reloading change the gun angle?". In the firing range, for every gun, measure the
+viewmodel holder rotation (VM.holder) at hip idle, during reload at 25/50/75 %, and back at hip after the reload. Write
+docs/loya/qa/s13-reload-angle.md: a table per gun with the angles in degrees, and a short verdict: which guns end the reload at
+a different angle than they started (more than 0.5 degrees), and by how much. No fix, no change to game code or tests.
+
+Rules:
+1. Files you may change: docs/loya/qa/s13-reload-angle.md (new report). Nothing else, not even a one-line fix you notice elsewhere; put that in your report.
+2. Game code under src/ is read-only for this card. If you think game code is wrong, say so with the file and line.
+3. Never skip, loosen or delete an assertion to make a test pass. Never add retries or long sleeps to cover a race.
+4. Tests run headless and muted through tools/dev/efc/harness.mjs (openGame, startSolo, simRun). Copy the style of the
+   existing tests named below: a comment header saying what is checked, assert/strict, "no page errors" at the end.
+5. Before every commit run: python3 build.py, python3 tools/dev/check_decl.py, node tools/dev/efc/smoke.mjs, and the probe you write, kept out of the commit (scratch only).
+   Put the real output in the commit body. Never claim a check you did not run.
+6. Commit style: docs(LOYA-workbench): <subject>. The body lists every file you changed and what you verified.
+7. Time box: one hour. If not done, push what you have and say what is left.
+
+Report to Vincent when done: at most five plain sentences. What you did, whether it passes, what is left, and anything he
+must decide. No commands, logs, paths lists or test output in the report: those belong in the commit body.

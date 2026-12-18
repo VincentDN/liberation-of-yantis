@@ -11,6 +11,6 @@ None touches the busy burndown work (Warden S1/S23, art S29/S49, gunship S47, Ne
 | N-T3 | `neon/t3-hit-react-flake` | Make the flaky `test-hit-react` deterministic | tools/dev/efc/test-hit-react.mjs, and its row in docs/loya/flaky-tests.md. | a known flake with a written fix; tempts loosening the assertion |
 | N-T4 | `neon/t4-range-test-flake` | Make the flaky `test-range` deterministic; find (not patch) its NaN | tools/dev/efc/test-range.mjs, and its row in docs/loya/flaky-tests.md. | a race plus an unexplained NaN; tempts patching the NaN inside the test |
 
-Paste one card file at a time, unchanged. When it reports back, the referee (core) reviews the branch:
+Paste one card file at a time, unchanged. Order and tiers: ROADMAP.md in this folder. When it reports back, the referee (core) reviews the branch:
 it reviews the diff against the card (files touched, assertions untouched, real test output) before anything merges.
 Each result also goes into AB-TESTS.md section 5 as an informal data point.
