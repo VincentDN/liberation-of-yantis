@@ -57,6 +57,21 @@ try {
   await page.evaluate(() => { efcEmit('raid:over', { result: 'dead', kills: 1, value: 0, items: [] }); efcLoyaFinishNow(); });
   r = await page.evaluate(() => JSON.parse(localStorage.getItem('loya-result')));
   assert.deepEqual([r.raids, r.extracted, r.kills, r.xp, r.items.length, r.outcome], [2, 1, 3, 110 + 20, 2, 'killed']);
+  assert.deepEqual(r.xpBy, { player: 130 });
+
+  // quick raids by two different rebels keep each rebel's XP in xpBy
+  await page.evaluate(() => {
+    localStorage.removeItem('loya-result');
+    const op1 = { id: 'quick-m', op: 'raid', map: 'claudov', quick: true, free: true, rebel: { id: 'mila', name: 'Mila', perks: {} } };
+    EFC.loya.op = op1; efcCall('loya:start', { op: op1, rebel: op1.rebel });
+    efcEmit('raid:over', { result: 'dead', kills: 1, value: 0, items: [] }); efcLoyaFinishNow(); // 20 XP -> mila
+    const op2 = { id: 'quick-p', op: 'raid', map: 'claudov', quick: true, free: true, rebel: { id: 'player', name: 'Lead rebel', perks: {} } };
+    EFC.loya.op = op2; efcCall('loya:start', { op: op2, rebel: op2.rebel });
+    efcEmit('raid:over', { result: 'extracted', kills: 0, value: 0, items: [] }); efcLoyaFinishNow(); // 50 XP -> player
+  });
+  r = await page.evaluate(() => JSON.parse(localStorage.getItem('loya-result')));
+  assert.deepEqual([r.raids, r.rebel, r.xp], [2, 'player', 50]);
+  assert.deepEqual(r.xpBy, { mila: 20, player: 50 });
 
   // a campaign operation's result waiting for the island is never overwritten by a quick raid
   await page.evaluate(() => localStorage.setItem('loya-result', JSON.stringify({ opId: 'op-9', outcome: 'extracted', kills: 4, xp: 200, items: [] })));

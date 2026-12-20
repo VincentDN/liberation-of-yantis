@@ -113,28 +113,41 @@ const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastr
  * and perk points), and a journal entry with what was brought home. No deployment is touched and no settlement changes hands: a
  * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items). */
 export function takeQuick(c, r) {
-  const f = r.rebel && c.band.fighters[r.rebel],
-    xp = Math.max(0, r.xp | 0),
-    before = f ? levelOf(f) : 0;
-  if (f && xp) f.career = (f.career || 0) + xp;
-  const raids = Math.max(1, r.raids | 0),
-    items = Array.isArray(r.items) ? r.items.length : 0;
-  logEvent(c, {
-    kind: 'quick-raid',
-    raids,
-    extracted: Math.max(0, r.extracted | 0),
-    kills: r.kills | 0,
-    items,
-    value: Math.max(0, Math.round(r.carriedValue || 0)),
-    map: MAP_NAMES[r.map] || null,
-    rebel: f ? r.rebel : null,
-    rebelName: f ? NAMES[r.rebel] || r.rebel : null,
-    xp: f ? xp : 0,
+  const earners = [];
+  if (r.xpBy && typeof r.xpBy === 'object' && Object.keys(r.xpBy).length) {
+    for (const [id, raw] of Object.entries(r.xpBy)) {
+      const f = c.band.fighters[id],
+        xp = Math.max(0, Math.round(Number(raw) || 0));
+      if (f && xp > 0) earners.push({id, f, xp});
+    }
+  }
+  if (!earners.length && r.rebel && c.band.fighters[r.rebel]) {
+    earners.push({id: r.rebel, f: c.band.fighters[r.rebel], xp: Math.max(0, r.xp | 0)});
+  }
+  const earned = earners.map(({id, f, xp}) => {
+    const before = levelOf(f);
+    if (xp) f.career = (f.career || 0) + xp;
+    return {id, name: NAMES[id] || id, xp, career: f.career || 0, before, after: levelOf(f), points: perkPoints(f)};
   });
+  const raids = Math.max(1, r.raids | 0),
+    items = Array.isArray(r.items) ? r.items.length : 0,
+    totalXp = earned.reduce((s, e) => s + e.xp, 0),
+    entry = {
+      kind: 'quick-raid',
+      raids,
+      extracted: Math.max(0, r.extracted | 0),
+      kills: r.kills | 0,
+      items,
+      value: Math.max(0, Math.round(r.carriedValue || 0)),
+      map: MAP_NAMES[r.map] || null,
+      rebel: earned.length ? earned[0].id : null,
+      rebelName: earned.length > 1 ? earned.map(e => e.name).join(' and ') : earned.length ? earned[0].name : null,
+      xp: totalXp,
+    };
+  if (earned.length > 1) entry.xpBy = Object.fromEntries(earned.map(e => [e.id, e.xp]));
+  logEvent(c, entry);
   const quick = {raids, items, value: Math.max(0, Math.round(r.carriedValue || 0))};
-  report = f
-    ? {id: r.rebel, name: NAMES[r.rebel] || r.rebel, xp, career: f.career || 0, before, after: levelOf(f), points: perkPoints(f), quick}
-    : {quick};
+  report = earned.length > 1 ? {...earned[0], quick, earned} : earned.length ? {...earned[0], quick} : {quick};
   return r;
 }
 
@@ -167,6 +180,12 @@ export function takeReport() {
   report = null;
   return r;
 }
+function reportOne(e) {
+  const up = e.after > e.before,
+    next = e.after < MAX_LEVEL ? ` ${LEVEL_XP[e.after + 1] - e.career} XP to level ${e.after + 1}.` : '';
+  const pts = e.points > 0 ? ` ${e.points} perk point${e.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
+  return `${e.name} earned ${e.xp} XP${up ? ` and reached level ${e.after}!` : ` (level ${e.after}).`}${pts}${next}`;
+}
 /** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
 export function reportLine(r) {
   if (!r) return '';
@@ -175,8 +194,6 @@ export function reportLine(r) {
     ? `${q.raids > 1 ? `${q.raids} quick raids` : 'Quick raid'}: ${q.items ? `${q.items} item${q.items === 1 ? '' : 's'} (value ${q.value.toLocaleString('en-US')}) went to the Resistance stash.` : 'nothing extracted.'}`
     : '';
   if (q && !r.name) return head;
-  const up = r.after > r.before,
-    next = r.after < MAX_LEVEL ? ` ${LEVEL_XP[r.after + 1] - r.career} XP to level ${r.after + 1}.` : '';
-  const pts = r.points > 0 ? ` ${r.points} perk point${r.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
-  return `${head ? head + ' ' : ''}${r.name} earned ${r.xp} XP${up ? ` and reached level ${r.after}!` : ` (level ${r.after}).`}${pts}${next}`;
+  if (Array.isArray(r.earned) && r.earned.length > 1) return `${head ? head + ' ' : ''}${r.earned.map(reportOne).join(' ')}`;
+  return `${head ? head + ' ' : ''}${reportOne(r)}`;
 }
