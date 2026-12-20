@@ -1,19 +1,25 @@
 // First-campaign island fly-in: readable story beats, paused simulation, skip/pause and reduced-motion presentation.
 import {trapTab, rememberFocus} from 'pp/shared/modal.js';
 export const OPENING_LINES = [
-  'YOU ARE THE RESISTANCE.',
-  'FIVE YEARS AGO, THE INVADERS TOOK YOUR LAND',
-  'YOU HAVE ONLY ONE OBJECTIVE',
-  'DRIVE OUT THE INVADER\nAND FREE YANTIS!',
+  'THIS IS YANTIS.',
+  'THIS IS YOUR HOME.',
+  'THEY HAVE TAKEN IT FROM YOU.',
+  'THEY HAVE TAKEN YOUR LAND.',
+  'DESTROY THE INVADER.',
+  'TAKE HIS WEAPONS.',
+  'FREE YANTIS!',
 ];
-export const OPENING_DURATION = 22;
+export const OPENING_DURATION = 26;
 export function openingBeat(seconds) {
   if (seconds < 1.4) return -1;
-  if (seconds < 5.8) return 0;
-  if (seconds < 10.8) return 1;
-  if (seconds < 14.5) return 2;
-  if (seconds < 16.5) return -1; // Hold the island alone before the final call.
-  return 3;
+  if (seconds < 4.4) return 0;
+  if (seconds < 7.4) return 1;
+  if (seconds < 10.6) return 2;
+  if (seconds < 13.8) return 3;
+  if (seconds < 16.8) return 4;
+  if (seconds < 19.8) return 5;
+  if (seconds < 21.4) return -1; // Hold the island alone before the final call.
+  return 6;
 }
 export function mountOpening({campaign, cam, party, save, reduceMotion, onFinish}) {
   if (!campaign || campaign.world.openingSeen !== false) return null;
