@@ -94,7 +94,14 @@ function efcCvBlow() {
   B.blown = true; B.armed = false;
   const p = new V3(A.x, 0.9, A.z), now = MATCH.time;
   A.intact.visible = false; A.wreck.visible = true;
-  explode(p, PL.ent, 'Charges', B.radius, B.dmg);
+  const prot = PL.ent.protT, force = PL.ent.lastForce;
+  PL.ent.protT = Math.max(prot || 0, 1);
+  try {
+    explode(p, PL.ent, 'Charges', B.radius, B.dmg);
+  } finally {
+    PL.ent.protT = prot;
+    PL.ent.lastForce = force;
+  }
   explosionFx(new V3(A.x + 0.6, 1.8, A.z), 2.4);
   B.cookAt = now + B.cook;
   for (const o of entities) {
