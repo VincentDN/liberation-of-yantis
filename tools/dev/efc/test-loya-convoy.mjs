@@ -61,6 +61,64 @@ const m = await page.evaluate(async (op) => {
 console.log('move', JSON.stringify(m));
 if (!m.before.armed || m.before.blown || !m.before.intact) fails.push('second raid did not re-arm the charges with the APC whole: ' + JSON.stringify(m.before));
 if (!m.after.blown) fails.push('leaving the hut did not set the charges off');
+
+// third raid: player right inside blast radius (5 m from lead APC) stays unhurt, nearby Warden dies and counts as player's kill
+const b = await page.evaluate(async (op) => {
+  efcRaidExtract(efcCall('map:data').extracts[0]);
+  for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
+  efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
+  LOCK.fallback = true; startMatch({});
+  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
+  const [ax, az] = EFC_CV.lead;
+  const px = ax + 5, pz = az;
+  PL.ent.pos.set(px, gy0(px, pz), pz); PL.ent.health = 100; PL.ent.protT = 0;
+  FinalShader.uniforms.uDamage.value = 0;
+  const w = entities.find((e) => e.alive && !e.isPlayer && !e.isRemote && e.squad === 'w' && !e.efcOff);
+  if (w) {
+    const wx = ax - 4, wz = az + 4;
+    w.pos.set(wx, gy0(wx, wz), wz); w.health = 100;
+    const arm = EFC_CV_BLOW.armed; EFC_CV_BLOW.armed = false;
+    matchTick(1 / 30, false); // sync w.model.J (entChest/entHead read skeleton joints for bots)
+    w.pos.set(wx, gy0(wx, wz), wz); w.health = 100;
+    PL.ent.pos.set(px, gy0(px, pz), pz); PL.ent.health = 100; PL.ent.protT = 0;
+    FinalShader.uniforms.uDamage.value = 0;
+    EFC_CV_BLOW.armed = arm;
+  }
+  const hp0 = PL.ent.health, kills0 = PL.ent.kills, dmg0 = FinalShader.uniforms.uDamage.value;
+  const clearW = w ? (lineClear(new V3(ax, 1.25, az), entChest(w, new V3())) || lineClear(new V3(ax, 1.25, az), entHead(w, new V3()))) : false;
+  efcCvBlow();
+  return {
+    dist: +Math.hypot(PL.ent.pos.x - ax, PL.ent.pos.z - az).toFixed(1),
+    alive: PL.ent.alive, hp0, hp1: PL.ent.health, protAfter: PL.ent.protT,
+    dmg0, dmg1: FinalShader.uniforms.uDamage.value,
+    hasWarden: !!w, clearW, wardenAlive: w ? w.alive : null,
+    kills0, kills1: PL.ent.kills,
+  };
+}, op);
+console.log('blast', JSON.stringify(b));
+if (!b.alive || b.hp1 !== b.hp0) fails.push('player hurt by charges near APC: ' + JSON.stringify(b));
+if (b.protAfter !== 0) fails.push('protT not restored after charges: ' + b.protAfter);
+if (b.dmg1 !== b.dmg0) fails.push('damage flash triggered by charges near APC: ' + b.dmg1);
+if (!b.hasWarden || b.wardenAlive !== false || !(b.kills1 > b.kills0)) fails.push('Warden killed by charges not credited to player: ' + JSON.stringify(b));
+
+// fourth raid: player standing at the Culvert extract (inside 42 m radius) is safe when charges blow
+const c = await page.evaluate(async (op) => {
+  efcRaidExtract(efcCall('map:data').extracts[0]);
+  for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
+  efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
+  LOCK.fallback = true; startMatch({});
+  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
+  const cul = efcCall('map:data').extracts.find((e) => e.id === 'x1');
+  const [ax, az] = EFC_CV.lead;
+  PL.ent.pos.set(cul.x, gy0(cul.x, cul.z), cul.z); PL.ent.health = 100; PL.ent.protT = 0;
+  FinalShader.uniforms.uDamage.value = 0;
+  const hp0 = PL.ent.health, dmg0 = FinalShader.uniforms.uDamage.value;
+  efcCvBlow();
+  return { culDist: +Math.hypot(cul.x - ax, cul.z - az).toFixed(1), radius: EFC_CV_BLOW.radius, alive: PL.ent.alive, hp0, hp1: PL.ent.health, dmg0, dmg1: FinalShader.uniforms.uDamage.value };
+}, op);
+console.log('culvert', JSON.stringify(c));
+if (!c.alive || c.hp1 !== c.hp0 || c.dmg1 !== c.dmg0) fails.push('player hurt by charges at Culvert extract: ' + JSON.stringify(c));
+
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
