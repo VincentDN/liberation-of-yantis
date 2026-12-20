@@ -21,7 +21,7 @@ try {
     const dialog = page.locator('.efc-bench');
     assert.deepEqual(await dialog.boundingBox(), { x: 0, y: 0, ...viewport });
     const stage = await dialog.locator('.efc-bench-stage').boundingBox();
-    assert.deepEqual(await dialog.locator('.efc-bench-stage :is(iframe, img)').boundingBox(), stage, 'Workbench preview fills its stage');
+    assert.deepEqual(await dialog.locator('.efc-bench-stage :is(iframe, img, canvas)').boundingBox(), stage, 'Workbench preview fills its stage');
     const save = await dialog.locator('.efc-bench-save').boundingBox();
     assert.ok(save.y + save.height <= viewport.height, 'Save is visible when space is tight');
     await dialog.locator(width > 960 ? '.efc-bench-close' : '.efc-bench-save').click();

@@ -1,5 +1,5 @@
 /* Hideout workbench. The iframe renders a draft; the game alone settles the stash transaction. */
-const EFC_BENCH = { dialog: null, session: null };
+const EFC_BENCH = { dialog: null, session: null, live: false };
 function efcBenchOption(value, label) {
   const opt = document.createElement('option');
   opt.value = value;
@@ -25,7 +25,8 @@ function efcBenchPreview() {
   const frame = dialog.querySelector('iframe');
   if (frame && location.protocol !== 'file:') {
     frame.contentWindow?.postMessage({ type: 'efc:bench-preview', parts, finish: session.finish }, location.origin);
-  } else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || def.id === 'ak47')) {
+  } else if (def && EFC_BENCH.live) efcCall('bench3d:show', def.key); // the 3D bench (50b-efc-loya-bench3d.js)
+  else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || def.id === 'ak47')) {
     const image = dialog.querySelector('.efc-bench-stage img');
     const url = efcCall('thumb:weaponVariant', session.item.id, def.key);
     if (image && url) image.src = url;
@@ -67,6 +68,14 @@ function efcBenchOptions() {
     slots.append(row);
   }
 }
+/* A part clicked on the 3D bench: its slot's row takes the focus, briefly marked */
+function efcBenchPick(slot) {
+  const select = EFC_BENCH.dialog?.querySelector('[data-part-slot="' + slot + '"]');
+  if (!select) return;
+  select.focus();
+  const row = select.closest('label');
+  row.classList.remove('efc-bench-picked'); void row.offsetWidth; row.classList.add('efc-bench-picked');
+}
 function efcBenchDialog() {
   if (EFC_BENCH.dialog) return EFC_BENCH.dialog;
   const dialog = document.createElement('dialog');
@@ -85,7 +94,14 @@ function efcBenchDialog() {
 .efc-bench header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .efc-bench h2 { margin:0;font-family:var(--display);font-size:clamp(24px,2.3vw,44px);font-weight:600; }
 .efc-bench-content { display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,28vw,480px);gap:clamp(10px,1.2vw,24px);min-height:0; }
-.efc-bench-stage { position:relative;min-width:0;min-height:0;background:#171915; }
+.efc-bench-stage { position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 45% 40%,#262c34 0%,#0d1014 62%,#06080b 100%); }
+.efc-bench-stage:focus-visible { outline:2px solid var(--acc);outline-offset:-2px; }
+.efc-bench-stage .efc-b3-canvas { position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab; }
+.efc-b3-cap { position:absolute;left:clamp(10px,1.2vw,22px);bottom:clamp(8px,1vw,18px);margin:0;pointer-events:none;
+  font-family:var(--display);font-size:clamp(14px,1.1vw,22px);letter-spacing:.08em;text-transform:uppercase;color:rgba(237,240,245,.72); }
+.efc-bench label.efc-bench-picked { animation:efcBenchPicked 1.1s ease-out; }
+@keyframes efcBenchPicked { from { background:rgba(255,255,255,.10); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .efc-bench label.efc-bench-picked { animation:none;background:rgba(255,255,255,.06); } }
 .efc-bench-stage :is(iframe,img) { position:absolute;inset:0;display:block;width:100%;height:100%;border:0; }
 .efc-bench-stage img { object-fit:contain; }
 .efc-bench-controls { display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:0; }
@@ -117,6 +133,8 @@ function efcBenchDialog() {
     const range = EFC_BENCH.session?.range;
     EFC_BENCH.session = null;
     if (range) efcBenchRangeClosed();
+    if (EFC_BENCH.live) efcCall('bench3d:stop');
+    EFC_BENCH.live = false;
     dialog.querySelector('.efc-bench-stage').replaceChildren();
   });
   window.addEventListener('message', event => {
@@ -151,6 +169,7 @@ function efcBenchShow(dialog, item) {
   finish.replaceChildren(...Object.entries(efcCall('weaponmods:finishOptions')).map(([id, label]) => efcBenchOption(id, label)));
   finish.value = session.finish;
   const stage = dialog.querySelector('.efc-bench-stage');
+  EFC_BENCH.live = false;
   const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || def.weapon.wkey === 'ak47' || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
   if (location.protocol !== 'file:' && !useRaidPreview) {
     const frame = document.createElement('iframe');
@@ -158,7 +177,8 @@ function efcBenchShow(dialog, item) {
     frame.addEventListener('load', efcBenchPreview);
     frame.src = EFC_EXT.benchPreview + '?model=' + def.weapon.wkey;
     stage.replaceChildren(frame);
-  } else stage.innerHTML = efcThumbImg(item.id, def.kind, 'big');
+  } else if (efcCall('bench3d:mount', stage, { slots: () => (efcCall('weaponmods:slots', session.item) || []).map(r => r.slot), pick: efcBenchPick })) EFC_BENCH.live = true;
+  else stage.innerHTML = efcThumbImg(item.id, def.kind, 'big');
   efcBenchOptions();
   efcBenchPreview();
   dialog.showModal();
