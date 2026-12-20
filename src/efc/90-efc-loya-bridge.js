@@ -63,15 +63,28 @@ function efcLoyaToIsland(hash) {
    one result (raids, kills, xp, value, items); a campaign operation's result still waiting there is never overwritten. */
 function efcLoyaQuickResult(op, result) {
   const r = Object.assign({ outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
+  const thisXp = Math.max(0, Math.round(r.xp || 0));
   const q = { opId: (op && op.id) || r.opId || 'quick-' + Date.now().toString(36), quick: true, raids: 1, extracted: r.outcome === 'extracted' ? 1 : 0,
     map: (op && op.map) || null, rebel: (op && op.rebel && op.rebel.id) || null, outcome: r.outcome, kills: r.kills | 0,
-    xp: Math.max(0, Math.round(r.xp || 0)), carriedValue: Math.max(0, Math.round(r.carriedValue || 0)), items: Array.isArray(r.items) ? r.items.slice() : [] };
+    xp: thisXp, xpBy: {}, carriedValue: Math.max(0, Math.round(r.carriedValue || 0)), items: Array.isArray(r.items) ? r.items.slice() : [] };
+  if (q.rebel && thisXp > 0) q.xpBy[q.rebel] = thisXp;
   const prev = efcLoyaRead(EFC_LOYA_KEYS.result);
   if (prev && !prev.quick) return q; // a campaign operation's result is waiting for the island: leave it alone
   if (prev && prev.quick) {
-    q.raids += prev.raids | 0; q.extracted += prev.extracted | 0; q.kills += prev.kills | 0; q.xp += prev.xp | 0;
+    q.raids += prev.raids | 0; q.extracted += prev.extracted | 0; q.kills += prev.kills | 0;
     q.carriedValue += prev.carriedValue | 0; q.items = (Array.isArray(prev.items) ? prev.items : []).concat(q.items).slice(-200);
-    if (prev.rebel && q.rebel && prev.rebel !== q.rebel) q.xp = Math.max(0, Math.round(r.xp || 0)); // a different rebel: only this raid's XP is theirs
+    const merged = {};
+    if (prev.xpBy && typeof prev.xpBy === 'object') {
+      for (const [id, v] of Object.entries(prev.xpBy)) {
+        const n = Math.max(0, Math.round(Number(v) || 0));
+        if (id && n > 0) merged[id] = n;
+      }
+    } else if (prev.rebel && (prev.xp | 0) > 0) {
+      merged[prev.rebel] = prev.xp | 0;
+    }
+    if (q.rebel && thisXp > 0) merged[q.rebel] = (merged[q.rebel] || 0) + thisXp;
+    q.xpBy = merged;
+    q.xp = q.rebel ? (merged[q.rebel] || 0) : (prev.xp | 0) + thisXp;
   }
   efcLoyaWrite(EFC_LOYA_KEYS.result, q);
   return q;

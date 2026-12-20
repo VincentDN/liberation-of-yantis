@@ -27,6 +27,29 @@ try {
   assert.equal(after.deployment, before.deployment ?? null, 'no deployment touched');
   const toast = await pg.locator('body').innerText();
   assert.match(toast, /2 quick raids: 2 items \(value 4,000\) went to the Resistance stash\. Mila earned 130 XP/);
+
+  // two rebels in one accumulated quick result (xpBy): each rebel receives their own XP and both are named
+  const mid = after;
+  const Q2 = {opId: 'quick-two', quick: true, raids: 2, extracted: 1, map: 'simoun', rebel: 'player', outcome: 'extracted', kills: 2, xp: 50, xpBy: {mila: 30, player: 50}, carriedValue: 1200, items: ['loot_wrench']};
+  await pg.close();
+  const pg2 = await b.newPage({viewport: {width: 1280, height: 720}}); pg2.on('pageerror', e => errs.push(e.message));
+  await pg2.addInitScript(([c, q]) => {
+    localStorage.setItem('loya-campaign-v1', JSON.stringify(c));
+    localStorage.setItem('loya-result', JSON.stringify(q));
+  }, [mid, Q2]);
+  await pg2.goto(`${U}/island.html`, {timeout: 90000});
+  await pg2.waitForFunction(() => localStorage.getItem('loya-result') === null && document.body.innerText.includes('earned'), null, {timeout: 60000});
+  const after2 = await pg2.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1')));
+  assert.equal(await pg2.evaluate(() => localStorage.getItem('loya-result')), null, 'the two-rebel quick result is taken');
+  assert.equal((after2.band.fighters.mila.career || 0) - (mid.band.fighters.mila.career || 0), 30, 'Mila earns her 30 XP');
+  assert.equal((after2.band.fighters.player.career || 0) - (mid.band.fighters.player.career || 0), 50, 'Lead rebel earns their 50 XP');
+  const e2 = after2.log.filter(x => x.kind === 'quick-raid').at(-1);
+  assert.ok(e2 && e2.xp === 80 && /Mila/.test(e2.rebelName) && /Lead rebel/.test(e2.rebelName), 'journal entry names both rebels: ' + JSON.stringify(e2));
+  assert.deepEqual(e2.xpBy, {mila: 30, player: 50});
+  const toast2 = await pg2.locator('body').innerText();
+  assert.match(toast2, /Mila earned 30 XP/);
+  assert.match(toast2, /Lead rebel earned 50 XP/);
+  await pg2.close();
   assert.deepEqual(errs, []);
   console.log('island quick raid: ok');
 } finally { await b.close(); srv.close(); }
