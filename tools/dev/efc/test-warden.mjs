@@ -51,16 +51,24 @@ await page.evaluate(() => {
 const a = await page.evaluate(() => {
   MATCH.timeLeft = 1e5; T.inv = true;
   const W = EFC.wd, bots = entities.filter((e) => !e.isPlayer && !e.off); // (bots beyond the raid's Warden number are out of play)
-  return { mode: MATCH.mode, n: W.n, off: entities.filter((e) => !e.isPlayer && e.off && !e.alive).length, posts: W.posts.map((p) => ({ x: Math.round(p.x), z: Math.round(p.z), r: p.r, n: p.n, m: p.members.length, elite: p.elite })),
-    bots: bots.map((b) => { const p = W.posts[b.efcPost]; return { name: b.name, squad: b.squad, alive: b.alive, post: b.efcPost, d: p ? +hyp(b.pos.x - p.x, b.pos.z - p.z).toFixed(1) : null, r: p ? p.r : null, elite: b.efcElite }; }) };
+  return { mode: MATCH.mode, n: W.n, off: entities.filter((e) => !e.isPlayer && e.off && !e.alive).length,
+    mkCfg: { roofH: EFC.cfg.mkRoofH, weapon: EFC.cfg.mkWeapon },
+    posts: W.posts.map((p) => ({ x: Math.round(p.x), z: Math.round(p.z), r: p.r, n: p.n, m: p.members.length, elite: p.elite })),
+    bots: bots.map((b) => {
+      const p = W.posts[b.efcPost];
+      const perch = b.efcMk && b.efcMk.perch ? { d: +hyp(b.pos.x - b.efcMk.perch.x, b.pos.z - b.efcMk.perch.z).toFixed(2), roofH: +(b.efcMk.perch.y - gy0(b.efcMk.perch.x, b.efcMk.perch.z)).toFixed(2) } : null;
+      return { name: b.name, squad: b.squad, alive: b.alive, post: b.efcPost, d: p ? +hyp(b.pos.x - p.x, b.pos.z - p.z).toFixed(1) : null, r: p ? p.r : null, elite: b.efcElite, marksman: !!b.efcMarksman, weapon: b.weapon ? b.weapon.key : null, perch };
+    }) };
 });
 console.log('posts', JSON.stringify(a.posts));
 ok(a.mode === 'raid', '(a) match runs in raid mode', a.mode);
 ok(a.posts.length > 1, '(a) guard posts from map:data', a.posts.length);
 ok(a.bots.length === a.n && a.n === 7 && a.bots.every((b) => b.squad === 'w' && /^((Shield )?Warden|Marksman) /.test(b.name)), '(a) the raid fields the map\'s Warden number (Simoun: 7), each a Warden (squad w, Warden, Shield Warden or Marksman name); the other bots are out of play', a.bots.map((b) => b.name));
 ok(a.bots.every((b) => b.alive), '(a) every Warden is alive');
-// the Marksman (82-efc-marksman.js) holds a perch, not a guard post (efcPost -1)
-ok(a.bots.every((b) => (b.post < 0 && /^Marksman /.test(b.name)) || (b.d !== null && b.d <= b.r + 3)), '(a) every posted Warden within its post radius + 3 m', a.bots.map((b) => b.d));
+// the Marksman (82-efc-marksman.js) holds a perch, not a guard post (efcPost -1); any guard-post Warden must have a valid post
+ok(a.bots.every((b) => (b.marksman && b.post < 0 && /^Marksman /.test(b.name)) || (!b.marksman && b.post >= 0 && b.d !== null && b.d <= b.r + 3)), '(a) every posted Warden within its post radius + 3 m', a.bots.map((b) => b.d));
+const mks = a.bots.filter((b) => b.marksman);
+ok(mks.length === 1 && mks[0].post === -1 && mks[0].weapon === a.mkCfg.weapon && mks[0].perch && mks[0].perch.roofH >= a.mkCfg.roofH - 0.1 && mks[0].perch.d <= 2, '(a) Marksman holds an elevated rooftop perch with his bolt rifle (no guard post)', mks);
 ok(a.posts.every((p) => p.m >= 1) && a.bots.some((b) => b.elite) === a.posts.some((p) => p.elite), '(a) every post manned, elite flag follows the post');
 // (b) player parked far away, invulnerable, 60 s
 const park = await page.evaluate(() => {
@@ -77,16 +85,21 @@ const park = await page.evaluate(() => {
   return { x: Math.round(PARK[0]), z: Math.round(PARK[2]), d: Math.round(bd) };
 });
 console.log('park', JSON.stringify(park));
-await page.evaluate(() => { T.near = []; T.n = 0; T.pat = 0; });
-const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (entities.some((e) => e.efcPatrol)) T.pat = 1; if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive && e.efcPost >= 0); T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); }`);
+await page.evaluate(() => { T.near = []; T.n = 0; T.pat = 0; T.mkMaxD = 0; T.mkMinH = Infinity; T.unposted = 0; });
+const ranB = await simRun(page, 60, `PL.ent.pos.set(...PARK); PL.ent.vel.set(0, 0, 0); if (entities.some((e) => e.efcPatrol)) T.pat = 1; if (++T.n % 30 === 0) { const ws = entities.filter((e) => e.squad === 'w' && e.alive && !e.efcMarksman && e.efcPost >= 0); T.unposted += entities.filter((e) => e.squad === 'w' && e.alive && !e.efcMarksman && e.efcPost < 0).length; T.near.push(ws.filter((e) => { const p = EFC.wd.posts[e.efcPost]; return hyp(e.pos.x - p.x, e.pos.z - p.z) < 25; }).length / Math.max(1, ws.length)); const mk = entities.find((e) => e.squad === 'w' && e.alive && e.efcMarksman && e.efcMk && e.efcMk.perch); if (mk) { T.mkMaxD = Math.max(T.mkMaxD, hyp(mk.pos.x - mk.efcMk.perch.x, mk.pos.z - mk.efcMk.perch.z)); T.mkMinH = Math.min(T.mkMinH, mk.pos.y - gy0(mk.pos.x, mk.pos.z)); } }`);
 const b = await page.evaluate(() => {
-  const ws = entities.filter((e) => e.squad === 'w' && e.efcPost >= 0);
+  const ws = entities.filter((e) => e.squad === 'w' && !e.efcMarksman && e.efcPost >= 0);
+  const m = entities.find((e) => e.squad === 'w' && e.efcMarksman);
   return { ff: T.ff, wk: T.kills.filter((k) => k.vs === 'w' && k.as === 'w' && !k.self).length, deaths: T.kills.length, legs: EFC.wd.legs, pat: T.pat, avg: T.near.reduce((s, x) => s + x, 0) / T.near.length, min: Math.min(...T.near),
     end: ws.filter((e) => e.alive && hyp(e.pos.x - EFC.wd.posts[e.efcPost].x, e.pos.z - EFC.wd.posts[e.efcPost].z) < 25).length / ws.filter((e) => e.alive).length,
-    seeing: ws.filter((e) => e.visible && e.target === PL.ent).length, info: efcCall('warden:info') };
+    seeing: ws.filter((e) => e.visible && e.target === PL.ent).length, info: efcCall('warden:info'),
+    unposted: T.unposted,
+    mk: m ? { alive: m.alive, state: m.efcMk && m.efcMk.state, target: !!(m.efcMk && m.efcMk.target), maxD: +T.mkMaxD.toFixed(2), minH: Number.isFinite(T.mkMinH) ? +T.mkMinH.toFixed(2) : null } : null };
 });
 ok(ranB >= 59.9, '(b) 60 game seconds ran', ranB);
 ok(b.wk === 0 && b.ff === 0, '(b) no Warden hurt or killed another', { ff: b.ff, kills: b.wk, deaths: b.deaths });
+ok(b.unposted === 0, '(b) no non-Marksman Warden lacks a guard post', b.unposted);
+ok(b.mk && b.mk.alive && b.mk.maxD <= 2 && b.mk.minH !== null && b.mk.minH >= a.mkCfg.roofH - 0.1 && !b.mk.target, '(b) Marksman stays on his rooftop perch and does not target the parked player', b.mk);
 ok(b.avg >= 0.8 && b.end >= 0.8, '(b) at least 80 % of Wardens within 25 m of their post (mean of 1 s samples, and at the end)', { mean: +b.avg.toFixed(2), min: +b.min.toFixed(2), end: +b.end.toFixed(2) });
 // a patrol leaves 8 to 30 s in and a leg between posts 40+ m apart can take most of the minute: one that set out counts (CI 16 Dec run 7)
 ok(b.legs >= 1 || b.pat, '(b) a patrol sets out (legs done, or one under way)', { legs: b.legs, out: b.pat });
