@@ -22,7 +22,9 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
   https://vincentdn.github.io/liberation-of-yantis/beta/ by itself within minutes (`pages-beta.yml` runs `pages.yml` on main).
   Do not push to `main`, commit there, or dispatch Pages to "force" a beta deploy. Only the core thread moves `main`, with
   `git push origin beta:main` after the checks pass, when Vincent says to promote.
-- **Burndown threads push to `unstable` (Vincent 16 Dec).** Burndown work branches from `origin/unstable` and lands there
+- **Until further notice, every thread merges back to `beta` (Vincent 20 Dec):** branch from `origin/beta` and push to `beta`,
+  not `unstable`. The `unstable` rule below is paused; Vincent says when it applies again.
+- **(Paused 20 Dec) Burndown threads push to `unstable` (Vincent 16 Dec).** Burndown work branches from `origin/unstable` and lands there
   (`git fetch origin unstable && git merge --no-edit FETCH_HEAD`, rebuild and smoke, push; merge, never force-push). A push to
   `unstable` redeploys https://vincentdn.github.io/liberation-of-yantis/unstable/ by itself. Burndown threads do not push to `beta`;
   Vincent tries `unstable` and says when it is promoted into `beta`. Same origin as /beta/ and the root, so saves are shared.
