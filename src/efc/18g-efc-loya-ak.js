@@ -12,7 +12,7 @@ const EFC_LOYA_AK = {
      under the gas tube, fingers under it. Gun metres; the wood spans x -0.0275..0.0187, y 0.0216..0.1005 (bore 0.0558), z -0.172..-0.005 */
   wood: { lFrame: 'Lcc', hand: [-0.008, 0.044, -0.11], L: { c: [-0.0044, 0.047, -0.095], h: [0.0215, 0.024, 0.06], r: 0.012 } },
   fit: { 'handguard-wood': [0, 0, 0.008], 'grip-wood': [0, 0, 0.025], 'stock-wood': [0, 0, -0.017], 'foregrip-stop': [0, 0.001, 0.155] }, // gun metres, per node
-  state: '', parts: null, F: null, model: null,
+  state: '', parts: null, world: false, F: null, model: null,
 };
 /* The workbench parts: [key, slot, name, file node, stat factors, weight kg, value, stash size, extra]. Optics, the suppressor, the vertical
    and angled grips, bipod, laser, light and the 45-round magazine are Claudov's own parts (19-efc-weaponmods.js), kept as they are. */
@@ -63,6 +63,28 @@ function efcLoyaAkAdd(parent, name, offset) {
     parent.add(m);
   }
 }
+/* World model (soldiers, pickups, range rack, thumbnails): the engine's worldGunGeometry sorts meshes into flat colour families by
+   material identity, and any other warm colour falls in 'light' (olive drab), so the AK's wood, bakelite and magazine read green
+   (Vincent 20 Dec). While an AK world model builds, those warm materials take the engine's red wood (GM.woodR -> WORLD_GUN_MATS.woodR);
+   the viewmodel keeps the file's colours. */
+function efcLoyaAkWorldWood(info) {
+  const engine = new Set(Object.values(GM));
+  info.group.traverse((o) => {
+    const m = o.isMesh && o.material, c = m && m.color;
+    if (c && !engine.has(m) && !m.transparent && !m.isMeshBasicMaterial && !m.userData.camo && c.r - c.b > 0.025) o.material = GM.woodR;
+  });
+  return info;
+}
+const efcLoyaAkWorldGeoBase = worldGunGeometry, efcLoyaAkGunModelBase = buildGunModel;
+worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
+  if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'ak47') return efcLoyaAkWorldGeoBase(key);
+  EFC_LOYA_AK.world = true;
+  try { return efcLoyaAkWorldGeoBase(key); } finally { EFC_LOYA_AK.world = false; }
+};
+buildGunModel = function (key) { // eslint-disable-line no-func-assign
+  const info = efcLoyaAkGunModelBase(key);
+  return EFC_LOYA_AK.world ? efcLoyaAkWorldWood(info) : info;
+};
 /* Which Zenitco pieces this build keeps (EFC_PARTISAN_SIGHTS.akms.drop is set per build; the rest is the Zenitco's own fix) */
 const EFC_LOYA_AK_ZEN = { ak_railhg: 'handguard', ak_rk1: 'foregrip', ak_rk3: 'grip', ak_pt1: 'stock', ak_dtk1: 'muzzle' };
 EFC_PARTISAN_SIGHTS.akms = Object.assign({}, EFC_PARTISAN_SIGHTS['ak-74m zenitco']);
