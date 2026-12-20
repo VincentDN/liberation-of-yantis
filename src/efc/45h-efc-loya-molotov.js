@@ -9,7 +9,9 @@ const EFC_MOLOTOV = {
   r: 2.6, life: 9, grow: 0.6, // pool radius (m), burn time (s), time to spread to full size (s)
   dps: 22, tick: 0.25, // damage per second in the flames, applied every tick s (90 % of a full health bar in about 4 s)
   high: 1.6, // flames reach a soldier whose feet are within this height above the pool (and 0.6 m below it)
-  fires: [], // { p: ground centre, t: age, owner, life: thrower's spawnAt, dmgT, fxT, lightT }
+  fires: [], // { p: ground centre, t: age, owner, life: thrower's spawnAt, dmgT, fxT, lightT, crkT, snd }
+  ragSnd: null,
+  sndStats: { started: 0, stopped: 0, whoosh: 0 },
 };
 const EFC_MOLOTOV_FREE_KIT = 1; // Molotovs in the free loadout (Vincent, S24: one Molotov replaces the two grenades)
 
@@ -44,12 +46,48 @@ function efcMolotovBottle(g, s = 1) {
   add(cyl, M.glass, 0.09, 0.012, 0.045, 0.012); // neck
   add(cyl, M.rag, 0.12, 0.014, 0.03, 0.014); // rag wrapped round the mouth
   const tail = add(cyl, M.rag, 0.135, 0.006, 0.04, 0.012); tail.position.x = 0.01 * s; tail.rotation.z = -0.7; // loose end
+  const rf = efcMolotovRagFlame(s);
+  if (rf) { g.add(rf); g.userData.ragFlame = rf; }
   return g;
+}
+/* Shared flame geometry and additive materials (reused by rag flame, ground fire, and warmup cone to avoid shader compiles) */
+const EFC_MOLOTOV_FLAME = { geo: null, outer: null, inner: null, n: 26, warm: null };
+function efcMolotovFlameMats() {
+  const F = EFC_MOLOTOV_FLAME;
+  if (!F.geo && typeof THREE !== 'undefined') {
+    F.geo = new THREE.ConeGeometry(1, 1, 5, 1, true); F.geo.translate(0, 0.5, 0);
+    const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: true });
+    F.outer = mat(0xff5a12, 0.75); F.inner = mat(0xffc040, 0.8);
+  }
+  return F;
+}
+function efcMolotovRagFlame(s = 1) {
+  const F = efcMolotovFlameMats(); if (!F.geo) return null;
+  const g = new THREE.Group(); g.name = 'molotov rag flame';
+  g.position.set(0.018 * s, 0.148 * s, 0);
+  const ph = Math.random() * TAU;
+  for (const [mat, sx, sy] of [[F.outer, 0.018, 0.068], [F.inner, 0.01, 0.042]]) {
+    const m = new THREE.Mesh(F.geo, mat); m.frustumCulled = false; m.renderOrder = 4;
+    m.scale.set(sx * s, sy * s, sx * s);
+    m.userData = { sx: sx * s, sy: sy * s, ph };
+    g.add(m);
+  }
+  g.userData.s = s; g.userData.ph = ph;
+  return g;
+}
+function efcMolotovRagFlameStep(rf, t) {
+  if (!rf || !rf.visible) return;
+  for (let i = 0; i < rf.children.length; i++) {
+    const m = rf.children[i], u = m.userData, fl = 0.8 + 0.25 * Math.sin(t * 14 + u.ph + i) + 0.12 * Math.sin(t * 27 + u.ph * 1.9);
+    m.scale.set(u.sx * (0.9 + 0.15 * fl), Math.max(0.005, u.sy * fl), u.sx * (0.9 + 0.15 * fl));
+    m.rotation.set(0.14 * Math.sin(t * 11 + u.ph), t * 2.1 + u.ph, 0.16 * Math.cos(t * 9.5 + u.ph));
+  }
 }
 const efcMolotovModelBase = buildGrenadeModel;
 buildGrenadeModel = function (M, type = 'frag') { // eslint-disable-line no-func-assign
   if (type !== 'molotov') return efcMolotovModelBase(M, type);
   const g = efcMolotovBottle(new THREE.Group());
+  if (g.userData.ragFlame) g.userData.ragFlame.visible = false; // lit on pull (efcMolotovTick)
   g.userData.spoon = new THREE.Object3D(); g.userData.spoon.visible = false; g.userData.ring = new THREE.Object3D(); g.add(g.userData.ring); // (no spoon, no ring)
   return g;
 };
@@ -83,10 +121,12 @@ function efcMolotovBurst(p, owner, life) {
   if (typeof sfxPropBreak === 'function') sfxPropBreak(p, 'glass');
   if (ws !== null && p.y < ws + 0.3) { if (typeof waterBlastFx === 'function') waterBlastFx(p, 0.3); return null; }
   const g = groundHeight(p.x, p.z, p.y + 0.3), c = new V3(p.x, Math.min(p.y, Math.max(g, p.y - 4)), p.z);
-  const f = { p: c, t: 0, owner: owner || null, life, dmgT: 0, fxT: 0, lightT: 0 };
+  const f = { p: c, t: 0, owner: owner || null, life, dmgT: 0, fxT: 0, lightT: 0, crkT: 0.15, snd: null };
   EFC_MOLOTOV.fires.push(f);
   if (typeof scene !== 'undefined' && scene) f.g = efcMolotovFlames(f);
   if (typeof sfxSmokePop === 'function') sfxSmokePop(c);
+  efcMolotovWhoosh(c);
+  f.snd = efcMolotovLoopStart(c, false);
   if (typeof FX !== 'undefined' && FX) {
     for (let i = 0; i < 26; i++) { const a = rand(0, TAU), s = rand(1, 4.5); FX.add.spawn(c.x, c.y + 0.3, c.z, Math.cos(a) * s, rand(1, 3.5), Math.sin(a) * s, rand(0.3, 0.6), rand(0.5, 0.9), rand(1.4, 2.2), 1.7, rand(0.55, 0.85), 0.15, 0.55, 0, -1.5, 2.4, rand(-2, 2)); }
     for (let i = 0; i < 10; i++) FX.add.spawn(c.x, c.y + 0.2, c.z, rand(-5, 5), rand(2, 7), rand(-5, 5), rand(0.5, 1.1), 0.05, 0.015, 4, 1.6, 0.4, 1, 0.3, 14, 0.4); // glass and burning droplets
@@ -97,16 +137,75 @@ function efcMolotovBurst(p, owner, life) {
   efcEmit('molotov:burst', c.clone(), owner);
   return f;
 }
+/* Positional synthesized fire sounds (uses AU.noise, auOut, nz: zero downloads) */
+function efcMolotovWhoosh(pos) {
+  EFC_MOLOTOV.sndStats.whoosh++;
+  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise) return;
+  const o = auOut(pos, 0.35, 0.9, 1.0, 5), t = AU.ctx.currentTime + 0.005;
+  nz(o, t, 0.55, 'lowpass', 900, 180, 1.1, 0.75, 0.03);
+  nz(o, t, 0.42, 'bandpass', 1800, 520, 1.5, 0.42, 0.02);
+}
+function efcMolotovLoopStart(pos, rag) {
+  if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise) return null;
+  const ctx = AU.ctx, t = ctx.currentTime;
+  const src = ctx.createBufferSource(); src.buffer = AU.noise; src.loop = true;
+  const out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(rag ? 0.12 : 0.42, t + (rag ? 0.08 : 0.18));
+  const dest = auOut(rag ? null : pos, rag ? 0 : 0.25, 1, 1.15, 4.5);
+  const nodes = [src, out, dest];
+  if (rag) {
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 2.6;
+    src.connect(bp); bp.connect(out); nodes.push(bp);
+  } else {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 360; lp.Q.value = 0.9;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 2.4;
+    const gHi = ctx.createGain(); gHi.gain.value = 0.35;
+    src.connect(lp); lp.connect(out);
+    src.connect(bp); bp.connect(gHi); gHi.connect(out);
+    nodes.push(lp, bp, gHi);
+  }
+  out.connect(dest);
+  src.start(t, Math.random() * 1.5);
+  EFC_MOLOTOV.sndStats.started++;
+  return { src, out, nodes, stopped: false };
+}
+function efcMolotovLoopStop(snd) {
+  if (!snd || snd.stopped) return;
+  snd.stopped = true;
+  EFC_MOLOTOV.sndStats.stopped++;
+  try {
+    const ctx = AU.ctx, t = ctx.currentTime;
+    snd.out.gain.cancelScheduledValues(t);
+    snd.out.gain.setValueAtTime(Math.max(0.0001, snd.out.gain.value || 0.0001), t);
+    snd.out.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    snd.src.stop(t + 0.14);
+  } catch (e) { /* already stopped */ }
+  setTimeout(() => { for (const n of snd.nodes) { try { n.disconnect(); } catch (e) { /* ignore */ } } }, 220);
+}
+function efcMolotovRagSound(on) {
+  if (on) {
+    if (!EFC_MOLOTOV.ragSnd || EFC_MOLOTOV.ragSnd.stopped) EFC_MOLOTOV.ragSnd = efcMolotovLoopStart(null, true);
+  } else if (EFC_MOLOTOV.ragSnd) {
+    efcMolotovLoopStop(EFC_MOLOTOV.ragSnd); EFC_MOLOTOV.ragSnd = null;
+  }
+}
+function efcMolotovStopLoops() {
+  efcMolotovRagSound(false);
+  for (const f of EFC_MOLOTOV.fires) if (f.snd) { efcMolotovLoopStop(f.snd); f.snd = null; }
+}
+/* Pre-warm shared flame materials inside the scene at raid start so the first throw compiles zero new WebGL programs */
+function efcMolotovWarm() {
+  const F = efcMolotovFlameMats();
+  if (!F.geo || typeof scene === 'undefined' || !scene) return;
+  if (F.warm && F.warm.parent === scene) return;
+  const g = new THREE.Group(); g.name = 'molotov flame warm'; g.position.set(0, -100, 0); g.scale.setScalar(0.001);
+  for (const mat of [F.outer, F.inner]) { const m = new THREE.Mesh(F.geo, mat); m.frustumCulled = false; g.add(m); }
+  F.warm = g; scene.add(g);
+}
 /* Low-poly flames (the art style: flat colours, few faces): a ring of orange cones with yellow cores over the pool, each flickering on its
    own phase; one shared geometry and two shared additive materials */
-const EFC_MOLOTOV_FLAME = { geo: null, outer: null, inner: null, n: 26 };
 function efcMolotovFlames(f) {
-  const F = EFC_MOLOTOV_FLAME;
-  if (!F.geo) {
-    F.geo = new THREE.ConeGeometry(1, 1, 5, 1, true); F.geo.translate(0, 0.5, 0);
-    const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: true });
-    F.outer = mat(0xff5a12, 0.75); F.inner = mat(0xffc040, 0.8);
-  }
+  const F = efcMolotovFlameMats();
   const g = new THREE.Group(); g.position.copy(f.p); g.name = 'molotov fire';
   for (let i = 0; i < F.n; i++) {
     const a = (i / F.n) * TAU * 2.4 + rand(-0.3, 0.3), r = Math.sqrt((i + 0.5) / F.n) * 0.88; // a spiral fills the disc
@@ -142,11 +241,31 @@ const _efcMolDir = new V3(0, 1, 0);
 /* Every logic step (spliced after updateSmokes in the game loop): flames, smoke and flicker, and the burn damage */
 function efcMolotovTick(dt) {
   const K = EFC_MOLOTOV, live = typeof MATCH !== 'undefined' && (MATCH.state === 'playing' || MATCH.state === 'paused');
+  const nowT = typeof MATCH !== 'undefined' ? MATCH.time : 0;
+  // lit rag on held bottle (visible from pull until thrown/dead) and quiet crackle loop
+  const heldOn = !!(live && MATCH.state === 'playing' && typeof PL !== 'undefined' && PL.ent && PL.ent.alive && PL.nadeType === 'molotov' && PL.nadeState && !PL.nadeThrown);
+  const heldModel = typeof NADE_RIG !== 'undefined' && NADE_RIG.models && NADE_RIG.models.molotov;
+  if (heldModel && heldModel.userData.ragFlame) {
+    heldModel.userData.ragFlame.visible = heldOn;
+    if (heldOn) efcMolotovRagFlameStep(heldModel.userData.ragFlame, nowT);
+  }
+  efcMolotovRagSound(heldOn && (PL.nadeState === 'pull' || PL.nadeState === 'cook'));
+  // lit rag on flying bottles
+  if (typeof NADES !== 'undefined') {
+    for (const n of NADES) if (n && n.type === 'molotov' && n.mesh && n.mesh.userData.ragFlame) {
+      n.mesh.userData.ragFlame.visible = true;
+      efcMolotovRagFlameStep(n.mesh.userData.ragFlame, nowT);
+    }
+  }
   for (let i = K.fires.length - 1; i >= 0; i--) {
     const f = K.fires[i]; f.t += dt;
-    if (f.t > K.life || !live) { efcMolotovFlamesDrop(f); K.fires.splice(i, 1); continue; }
+    if (f.t > K.life || !live) { if (f.snd) { efcMolotovLoopStop(f.snd); f.snd = null; } efcMolotovFlamesDrop(f); K.fires.splice(i, 1); continue; }
     const R = efcMolotovR(f);
     efcMolotovFlamesStep(f, R);
+    if ((f.crkT -= dt) <= 0 && typeof AU !== 'undefined' && AU.ready && AU.ctx && AU.noise) {
+      f.crkT = rand(0.14, 0.34);
+      nz(auOut(f.p, 0.15, 0.25, 1.3, 3.5), AU.ctx.currentTime + 0.005, rand(0.03, 0.07), 'bandpass', rand(1600, 3400), rand(900, 2200), 3.0, rand(0.12, 0.28), 0.002);
+    }
     // flames: additive glow tongues over the pool, a thin black smoke above
     if ((f.fxT -= dt) <= 0 && typeof FX !== 'undefined' && FX) {
       f.fxT = 0.04;
@@ -174,9 +293,17 @@ function efcMolotovTick(dt) {
 }
 const efcMolotovSmokesBase = updateSmokes;
 updateSmokes = function (dt) { efcMolotovSmokesBase(dt); efcMolotovTick(dt); }; // eslint-disable-line no-func-assign
-function efcMolotovClear() { for (const f of EFC_MOLOTOV.fires) efcMolotovFlamesDrop(f); EFC_MOLOTOV.fires.length = 0; }
-efcOn('raid:begin', efcMolotovClear);
+function efcMolotovClear() {
+  efcMolotovStopLoops();
+  for (const f of EFC_MOLOTOV.fires) efcMolotovFlamesDrop(f);
+  EFC_MOLOTOV.fires.length = 0;
+  const hm = typeof NADE_RIG !== 'undefined' && NADE_RIG.models && NADE_RIG.models.molotov;
+  if (hm && hm.userData.ragFlame) hm.userData.ragFlame.visible = false;
+}
+efcOn('raid:begin', () => { efcMolotovClear(); efcMolotovWarm(); });
 efcOn('raid:over', efcMolotovClear);
+efcOn('match:left', efcMolotovClear);
+efcOn('died', (v) => { if (typeof PL !== 'undefined' && v === PL.ent) efcMolotovStopLoops(); });
 
 /* ---------- the free loadout carries one Molotov ---------- */
 /* True when the raid kit is the free loadout (its weapon items are marked free: 22-efc-stash efcFreeKit) */
@@ -190,6 +317,11 @@ giveLoadout = function () { // eslint-disable-line no-func-assign
   if (efcRaidMode() && efcMolotovFreeKit()) { PL.nadeType = 'molotov'; PL.nades = EFC_MOLOTOV_FREE_KIT; }
 };
 efcProvide('molotov:fires', () => EFC_MOLOTOV.fires.map((f) => ({ x: f.p.x, y: f.p.y, z: f.p.z, t: f.t, r: efcMolotovR(f) })));
+efcProvide('molotov:audio', () => ({
+  fireLoops: EFC_MOLOTOV.fires.filter((f) => f.snd && !f.snd.stopped).length,
+  ragLoop: !!(EFC_MOLOTOV.ragSnd && !EFC_MOLOTOV.ragSnd.stopped),
+  ...EFC_MOLOTOV.sndStats,
+}));
 
 // HUD: a bottle-shaped pip, and no empty pip for the class's second grenade
 (function efcMolotovCss() {
