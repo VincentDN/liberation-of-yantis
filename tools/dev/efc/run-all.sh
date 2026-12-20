@@ -28,6 +28,7 @@ if [ -z "${EFC_TEST_URL:-}" ]; then
 fi
 run python3 tools/dev/check_decl.py
 run python3 tools/dev/check_i18n.py
+run node tools/dev/loya/check-dist.mjs dist
 run node tools/dev/efc/smoke.mjs
 run env MODE=raid MAP=claudov node tools/dev/efc/smoke.mjs
 run node tools/dev/efc/test-items.mjs
