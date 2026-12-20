@@ -94,7 +94,7 @@ function efcBenchDialog() {
 .efc-bench header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .efc-bench h2 { margin:0;font-family:var(--display);font-size:clamp(24px,2.3vw,44px);font-weight:600; }
 .efc-bench-content { display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,28vw,480px);gap:clamp(10px,1.2vw,24px);min-height:0; }
-.efc-bench-stage { position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 45% 40%,#262c34 0%,#0d1014 62%,#06080b 100%); }
+.efc-bench-stage { position:relative;min-width:0;min-height:0;background:linear-gradient(#1d232b 0%,#0c0f13 40%,#06080b 54%,#06080b 100%); }
 .efc-bench-stage:focus-visible { outline:2px solid var(--acc);outline-offset:-2px; }
 .efc-bench-stage .efc-b3-canvas { position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab; }
 .efc-b3-cap { position:absolute;left:clamp(10px,1.2vw,22px);bottom:clamp(8px,1vw,18px);margin:0;pointer-events:none;
