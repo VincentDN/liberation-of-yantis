@@ -3,7 +3,7 @@
    with Claudov's own rules on op.map ('claudov', 'sable' = Khamsin, 'simoun') with op.seed fixing the insert plan; each operation type
    picks the hidden insert nearest its target guard post and names the target on the HUD. When the raid summary is left (any button,
    Escape), EFC.loya.finish({ opId, outcome, kills, xp, carriedValue, items }) writes 'loya-result' and goes back to the island. */
-const EFC_LOYA_RAID = { op: null, rebel: null, result: null, finished: false, test: false };
+const EFC_LOYA_RAID = { op: null, rebel: null, result: null, finished: false, test: false, kit: null };
 
 /* Operation types per map ('column': an ambush on a truck column, 'outpost': the attack on Fort Orion at the map's elite post; island lane 8 Dec): the target guard post (index into the map's guards) and the brief shown at insertion. Maps without
    hand-made raid data (Khamsin) derive their posts (efcMapFallback, post 0 is the elite one). Unknown types: a seeded insert. */
@@ -59,7 +59,7 @@ function efcLoyaBrief(op) {
 function efcLoyaStart(payload) {
   const L = EFC_LOYA_RAID, op = (payload && payload.op) || EFC.loya.op;
   if (!op) { efcUiRaidLaunch(); return false; }
-  L.op = op; L.rebel = (payload && payload.rebel) || op.rebel || null; L.result = null; L.finished = false;
+  L.op = op; L.rebel = (payload && payload.rebel) || op.rebel || null; L.result = null; L.finished = false; L.kit = null;
   const map = efcLoyaRaidMap(op);
   EFC.cfg.insertSeed = (Number(op.seed) >>> 0) || 1;
   efcEmit('loya:raidStart', { op, map, rebel: L.rebel });
@@ -74,23 +74,42 @@ efcProvide('raid:insertPick', (inserts, data) => {
   if (!L.op || L.result || MATCH.online) return null;
   return efcLoyaInsertFor(efcLoyaRaidMap(L.op), L.op.op, data);
 });
+/* Snapshot non-free item counts in the raid kit at insertion so extract counts only newly picked-up loot */
+function efcLoyaKitSnap(inv) {
+  const counts = Object.create(null);
+  for (const it of (inv && efcCall('inv:all', inv)) || []) {
+    if (it && it.id && !it.free) counts[it.id] = (counts[it.id] || 0) + (it.n > 0 ? it.n : 1);
+  }
+  return counts;
+}
 efcOn('raid:begin', () => {
   const L = EFC_LOYA_RAID;
-  if (!L.op || L.result) return;
+  if (!L.op || L.result) { L.kit = null; return; }
+  L.kit = efcLoyaKitSnap(EFC.inv);
   const who = L.rebel && L.rebel.name ? L.rebel.name + ': ' : '';
   if (typeof hudMsg === 'function') hudMsg(who + efcLoyaBrief(L.op), 'ally', 5);
 });
 
 /* ---------- Result ---------- */
 function efcLoyaResultOf(S) {
+  const L = EFC_LOYA_RAID;
   const outcome = EFC_LOYA_RESULT[S && S.result] || 'killed', kills = (S && S.kills) | 0;
-  // the free kit (a Quick raid's SKS and rounds, free: true) is not banked in the stash (raid:commit), so it is neither loot nor value here
-  const kept = ((outcome === 'extracted' && S.items) || []).filter((it) => it && it.id && !it.free);
-  const free = ((S && S.items) || []).some((it) => it && it.free);
-  const value = Math.max(0, Math.round(free && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
+  // leave out the free kit (a Quick raid's SKS and rounds, free: true, never banked) and the raid kit the player went in with
+  const left = L.kit ? Object.assign(Object.create(null), L.kit) : null;
+  const kept = [];
+  let dropped = false;
+  for (const it of (outcome === 'extracted' && S && S.items) || []) {
+    if (!it || !it.id) continue;
+    if (it.free) { dropped = true; continue; }
+    const n = it.n > 0 ? it.n : 1;
+    const take = left && left[it.id] > 0 ? Math.min(left[it.id], n) : 0;
+    if (take) { left[it.id] -= take; dropped = true; }
+    if (n > take) kept.push(take ? { ...it, n: n - take } : it);
+  }
+  const value = Math.max(0, Math.round(dropped && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
   const X = EFC_LOYA_XP, items = kept.map((it) => it.id); // one id per stack (ammo counts stay in the stash)
   const xp = kills * X.kill + (outcome === 'extracted' ? X.extracted + Math.min(X.valueCap, Math.round(value * X.perValue)) : 0);
-  return { opId: EFC_LOYA_RAID.op ? EFC_LOYA_RAID.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items };
+  return { opId: L.op ? L.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items };
 }
 efcOn('raid:over', (S) => {
   const L = EFC_LOYA_RAID;
@@ -124,7 +143,7 @@ function efcLoyaFinishNow() {
   if (!L.result || L.finished) return;
   L.finished = true;
   const r = L.result;
-  L.op = null; L.result = null;
+  L.op = null; L.result = null; L.kit = null;
   delete EFC.cfg.insertSeed;
   EFC.loya.finish(r);
 }
