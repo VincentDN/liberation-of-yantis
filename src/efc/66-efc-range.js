@@ -171,7 +171,7 @@ MAP_DEFS.range = {
   bounds: { x0: -16, x1: 16, z0: -31, z1: 48 },
   textures: ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pavers', 'asphalt', 'wood', 'concrete', 'rock', 'boards', 'slate', 'crate', 'canvas', 'rust', 'rollshutter', 'steel', 'paintwood', 'timber', 'cardboard'],
   surfaces: PORT_SURFACES,
-  kit: () => portKit(),
+  kit: () => (typeof efcRangePortKit === 'function' ? efcRangePortKit() : portKit()),
   // the floor: painted steel's texture, almost no grime, glossy (rough 0.32) so the sun and the walls reflect in it
   materials: (M) => { makePortMaterials(M); M('efcEpoxy', { tex: 'hull', metal: 0.05, rough: 0.32, env: 1.1, macro: 0, grime: 0, dust: 0, streak: 0 }); },
   ambience(on) { efcHideoutSet(on); }, // the Partisan hideout bed, no harbour water (66-efc-range-hideout.js)
