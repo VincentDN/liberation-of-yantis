@@ -67,6 +67,8 @@ What remains under its own terms:
      https://github.com/google/fonts/tree/6ebe737e44fd64ee736bbc6feed6136a6dbfd222/ofl/barlowcondensed.
      The upstream TrueType files were compressed to WOFF2 with their full character coverage.
 
+The 3D workbench stage (`src/efc/50b-efc-loya-bench3d.js`) ports Partisan Project's gunsmith bench code (stage lighting, showroom floor, turn and foley handling from `workbench/stg44/`), Vincent De Nil's own project, used here with his permission.
+
 The raid StG 44 model is a reduced derivative of the Partisan Project Neuro-Bash showcase asset, cleared by Vincent De Nil for this repository. See `showcase/asset-credits.json` and `docs/weapon-port.md`.
 
 **Q2 raid rifle geometry** (`assets/raid-models/partisan.json`): from Partisan Project. Geometry is baked, reoriented and quantized for Claudov. Third-party assets retain their original terms. Source files and recorded credits are listed below.
