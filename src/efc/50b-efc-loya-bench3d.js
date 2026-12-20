@@ -6,7 +6,7 @@
    part shows as it will in the raid. Clicking a part on the gun opens its slot in the panel (3D modding). Studio reflections come from a
    procedural softbox room (three r147 here has no RGBE loader for Partisan's studio.hdr). Its own WebGL canvas, drawn only while open. */
 const EFC_B3 = { r: null, scene: null, cam: null, pivot: null, gun: null, info: null, key: '', raf: 0, el: null, cap: null,
-  rot: { yaw: -0.42, pitch: 0.14, vy: 0, vp: 0 }, dist: 2.1, drag: null, turned: 0, onPick: null, reduce: false };
+  smoke: null, rot: { yaw: -0.42, pitch: 0.14, vy: 0, vp: 0 }, dist: 2.1, drag: null, turned: 0, onPick: null, reduce: false };
 const EFC_B3_SLOT_NAMES = { optic: 'Optic', rail: 'Rail', muzzle: 'Muzzle', handguard: 'Handguard', under: 'Underbarrel', side: 'Laser / light',
   grip: 'Pistol grip', stock: 'Stock', mag: 'Magazine', barrel: 'Barrel' };
 
@@ -28,6 +28,33 @@ function efcB3Environment(r) { // a dim room with two softboxes and a warm strip
   pm.dispose(); box.dispose();
   return tex;
 }
+/* Low smoke on the bench floor (Vincent 20 Dec: hide the hard floor / horizon line, animated roiling subtle smoke): a band round the floor's far edge and a ring
+   over the floor, both slow animated value noise, soft at the top and bottom; additive-free, so it greys the dark rather than glows */
+const EFC_B3_SMOKE_VS = 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
+const EFC_B3_SMOKE_FS = `uniform float uT; uniform float uA; uniform vec3 uC; uniform float uBand; varying vec2 vUv; varying vec3 vW;
+float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 5; k++) { s += a * n(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+void main(){
+  vec3 p = vW * vec3(1.6, 2.4, 1.6);
+  vec3 q = vec3(fbm(p + vec3(uT * 0.05, uT * 0.02, 0.0)), fbm(p + vec3(5.2, uT * 0.03, 1.3)), 0.0);
+  float d = fbm(p + 2.2 * q + vec3(-uT * 0.04, uT * 0.025, uT * 0.03));
+  float shape = uBand > 0.5 ? 1.0 - smoothstep(0.12, 0.9, vUv.y)
+                            : smoothstep(0.38, 0.62, length(vUv - 0.5) * 2.0) * (1.0 - smoothstep(0.85, 1.0, length(vUv - 0.5) * 2.0));
+  float a = smoothstep(0.26, 0.78, d) * shape * uA;
+  gl_FragColor = vec4(uC * (0.75 + 0.5 * d), a);
+}`;
+function efcB3Smoke(scene) {
+  const mat = (band, a) => new THREE.ShaderMaterial({ vertexShader: EFC_B3_SMOKE_VS, fragmentShader: EFC_B3_SMOKE_FS, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, uniforms: { uT: { value: 0 }, uA: { value: a }, uC: { value: new THREE.Color(0x4a5462) }, uBand: { value: band } } });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 1.3, 64, 1, true), mat(1, 1)); band.position.y = -0.34 + 0.45;
+  const layer = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), mat(0, 0.6)); layer.rotation.x = -Math.PI / 2; layer.position.y = -0.31;
+  band.renderOrder = layer.renderOrder = 2;
+  scene.add(band, layer);
+  return [band.material, layer.material];
+}
 function efcB3Init() {
   if (EFC_B3.r) return EFC_B3;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -36,7 +63,8 @@ function efcB3Init() {
   r.physicallyCorrectLights = true; // Partisan's light values are physical (three r169)
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.domElement.className = 'efc-b3-canvas';
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x06080b, 2.2, 5.5);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x06080b, 1.9, 3.9); // Partisan: 2.2 to 5.5; closer, so the floor is black where it meets the backdrop
+  // the backdrop is the stage's CSS gradient behind this transparent canvas (50-efc-ui-workbench.js): dusk blue above, the fog's black at the floor line
   scene.environment = efcB3Environment(r);
   // the engine's patched shader chunks have no spot light shadows: the spot lights the pool, a directional from the same place casts
   const key = new THREE.SpotLight(0xffe2bd, 30, 6, 0.5, 0.6, 1.4); key.position.set(-0.7, 1.5, 1.5);
@@ -44,10 +72,24 @@ function efcB3Init() {
   shade.castShadow = true; shade.shadow.mapSize.set(2048, 2048); shade.shadow.bias = -0.0003; shade.shadow.radius = 4;
   Object.assign(shade.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: 0.2, far: 5 });
   const rim = new THREE.DirectionalLight(0x7fb4ff, 2.6); rim.position.set(1.2, 0.9, -1.6);
+  // rim lights from behind the gun (Vincent 20 Dec: the gun should pop): a bright cool edge along its top and back, a fainter one left
+  const rimTop = new THREE.DirectionalLight(0xe4eeff, 8); rimTop.position.set(0.3, 1.6, -2.2);
+  const rimLeft = new THREE.DirectionalLight(0xbcd4ff, 4); rimLeft.position.set(-1.8, 0.6, -1.4);
   const kick = new THREE.DirectionalLight(0xff9a5c, 0.7); kick.position.set(-1.5, -0.2, -0.6);
-  scene.add(key, key.target, shade, shade.target, rim, kick, new THREE.HemisphereLight(0x8fa6c4, 0x0a0806, 0.35));
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ map: efcB3Floor(), roughness: 0.92, metalness: 0 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.34; floor.receiveShadow = true; scene.add(floor);
+  scene.add(key, key.target, shade, shade.target, rim, rimTop, rimLeft, kick, new THREE.HemisphereLight(0x8fa6c4, 0x0a0806, 0.35));
+  // the floor takes the key's pool only (rim lights from behind would flood it): the pool is lit by a spot-shaped glow in its own shader
+  // colour, and the gun's shadow falls on a shadow-only layer just above it
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshBasicMaterial({ map: efcB3Floor(), color: new THREE.Color(2.1, 2.15, 2.25) }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.34; scene.add(floor);
+  const pc = document.createElement('canvas'); pc.width = pc.height = 256; // the key's warm pool of light round the gun
+  const px = pc.getContext('2d'), pg = px.createRadialGradient(128, 128, 0, 128, 128, 128);
+  pg.addColorStop(0, 'rgba(255,226,189,0.8)'); pg.addColorStop(0.45, 'rgba(255,214,170,0.3)'); pg.addColorStop(1, 'rgba(255,214,170,0)');
+  px.fillStyle = pg; px.fillRect(0, 0, 256, 256);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(pc), { encoding: THREE.sRGBEncoding }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(-0.1, -0.3395, 0.25); scene.add(pool);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.ShadowMaterial({ opacity: 0.55 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.339; shadow.receiveShadow = true; scene.add(shadow);
+  EFC_B3.smoke = efcB3Smoke(scene);
   const pivot = new THREE.Group(); scene.add(pivot);
   Object.assign(EFC_B3, { r, scene, cam: new THREE.PerspectiveCamera(30, 1, 0.05, 20), pivot });
   efcB3Input(r.domElement);
@@ -132,6 +174,7 @@ function efcB3Frame(now) {
   const idle = S.reduce ? 0 : Math.sin(now / 1900) * 0.012;
   S.pivot.rotation.set(S.rot.pitch + idle, S.rot.yaw + idle * 0.6, 0);
   S.pivot.position.y = S.reduce ? 0 : Math.sin(now / 2300) * 0.004;
+  if (S.smoke) for (const m of S.smoke) m.uniforms.uT.value = S.reduce ? 0 : now / 1000;
   S.cam.position.set(0, 0.2, S.dist); S.cam.lookAt(0, 0, 0);
   S.r.render(S.scene, S.cam);
 }
