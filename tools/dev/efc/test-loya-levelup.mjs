@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
 
-const CAMPAIGN = { version: 1, id: 'c1', band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90 } } } };
+const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w: 1280, h: 720, noMap: true,
   init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result');` });
@@ -16,13 +16,15 @@ try {
   // a campaign operation, extracted with 3 kills and 4000 of loot: 60 + 50 + 20 = 130 XP, 90 -> 220 = level 1 -> 2
   await page.evaluate(() => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; EFC_LVL.force = true;
-    const op = { id: 'op-lvl', op: 'depot', map: 'claudov', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {} } };
+    const op = { id: 'op-lvl', op: 'depot', map: 'claudov', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {}, home: 'Vrisi', days: 271 } };
     EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
     PL.shots = 20; PL.hits = 9; PL.hsKills = 2;
     efcEmit('raid:over', { result: 'extracted', kills: 3, time: 600, extract: 'North gate', value: 4000, items: [{ id: 'pack_s' }] });
   });
   const stats = await page.locator('#efcSumStats').textContent();
   for (const s of ['Enemies killed3', 'Headshots2', 'Accuracy45 %', 'XP earned+130']) assert.ok(stats.includes(s), 'summary stat ' + s + ' in ' + stats);
+  // hook 3: who went, from the operation's home and days
+  assert.equal(await page.locator('#efcSumWho').textContent(), 'Mila, of Vrisi. Three seasons with the band.');
   if (shot) await page.screenshot({ path: path.join(shot, 'summary.png') });
 
   await page.click('#efcSumAgain');
@@ -52,6 +54,7 @@ try {
     EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
     efcEmit('raid:over', { result: 'dead', kills: 1, time: 100, value: 0, items: [] });
   });
+  assert.equal(await page.locator('#efcSumWho').textContent(), 'Mila, of Vrisi. Nine days with the band.', 'a Quick raid reads the save');
   await page.keyboard.press('Escape');
   const q = await page.evaluate(() => efcCall('loya:levelup'));
   assert.equal(q.open, true); assert.equal(q.plan.before, 130); assert.equal(q.plan.gain, 20);
@@ -69,6 +72,7 @@ try {
     EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
     efcEmit('raid:over', { result: 'extracted', kills: 0, time: 100, value: 0, items: [] });
   });
+  assert.equal(await page.locator('#efcSumWho').isHidden(), true, 'nobody from the campaign: no line');
   await page.click('#efcSumHide');
   assert.equal(await page.evaluate(() => efcCall('loya:levelup').open), false);
   assert.equal(await page.locator('#efcSum').isHidden(), true);

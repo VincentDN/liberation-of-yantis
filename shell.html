@@ -11,6 +11,9 @@
 <meta name="cod-build" content="__BUILD_ID__">
 <meta name="menu-music" content="__MENU_MUSIC__">
 <title>Liberation of Yantis | Insurgency Warfare Simulator</title>
+<!-- Public slice mode (src/efc/90d-efc-loya-slice.js): its title lives here and nowhere else (a placeholder until Vincent confirms it).
+     On with ?slice=1, or for a whole build with build.py's slice flag, which sets data-on. data-campaign-tips: the loyaTips it leaves out -->
+<meta name="efc-slice" content="Escape From Yantov" data-on="" data-campaign-tips="6,10,11">
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
      Référencement (README « Référencement ») : le nom du jeu en tête du titre, la fiche structurée plus bas, robots.txt et sitemap.xml faits par build.py -->
 <meta name="application-name" content="Liberation of Yantis">
@@ -2873,6 +2876,9 @@ html { color-scheme: dark; }
     <div class="btns load-fail hidden" id="loadFail"><button type="button" class="btn primary" id="loadSafe">Réessayer en mode économique</button><button type="button" class="btn" id="loadRep">Rapport graphique</button></div>
   </div>
 </div>
+<script>(function(){try{var s=document.querySelector('meta[name="efc-slice"]');if(s.dataset.on!=="1"&&!/[?&]slice=1(&|$)/.test(location.search))return;
+document.documentElement.classList.add("efc-slice");document.title=s.content;document.querySelector("#loading .ld-title").textContent=s.content;
+var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").map(Number);t.textContent=JSON.stringify(JSON.parse(t.textContent).filter(function(x,i){return c.indexOf(i)<0}))}catch(e){}})();</script>
 <script>(function(){try{var a=JSON.parse(document.getElementById("loyaTips").textContent);document.getElementById("loadTip").textContent=a[Math.floor(Math.random()*a.length)]||""}catch(e){}})();</script>
 
 <div id="ui" class="hidden" data-screen="main">
@@ -3103,9 +3109,12 @@ html { color-scheme: dark; }
           <li data-src="yantis-arms">Yantis Resistance seahorse arms, on the site icon and the menu flag. Original art for Escape From Claudov.</li>
         </ul></div>
       <div class="card"><p class="lbl">Music</p>
-        <p>All music is CC0 (public domain) from OpenGameArt. With thanks to its authors:</p>
+        <p>All music is CC0 (public domain) from OpenGameArt, ccMixter and Freesound, or our own. With thanks to its authors:</p>
         <ul class="efc-cr">
           <li>Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0).</li>
+          <li>Yantis songs: Yantis Must Be Free, Lai-lo Yantis and Groma Yantis. Our own lyrics, made with ElevenLabs Music.</li>
+          <li>Radio guitars: Wasteland Caravan, Desert Settlement and Lone Scavenger by vitalezzz, 3 Acoustic Guitars and Prelude For Classical Guitar by Aussens@iter (ccmixter.org), Down the river by Komiku.</li>
+          <li>Radio folk: Serbian accordion Improvisation and Folk ballad guitar improv. by EKVelika, Sad Mandolin by cottager (freesound.org).</li>
           <li>Raid music: Dark Ambient Drone, Machines and Wastelands by Tsorthan Grove.</li>
           <li>Stings: Dark Stinger 1 by Kresiek The Furry, String and piano horror stings by congusbongus, Light Through a Pale Window by Tsorthan Grove.</li>
           <li>Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds).</li>

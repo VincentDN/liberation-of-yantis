@@ -29,10 +29,45 @@ function efcMusicUrl(id) { return efcMusicUrls()[id] || ''; }
 function efcMusicLevel() { return typeof Settings === 'undefined' ? 0 : clamp(Settings.music, 0, 1); }
 function efcMusicLog(what, id, extra) { EFCM.calls.push(Object.assign({ what, id, t: Math.round(EFCM.t * 10) / 10 }, extra || {})); if (EFCM.calls.length > 200) EFCM.calls.shift(); }
 
+/* ---------- The radios' songs (S48, Vincent 11 Dec 2026: "about forty percent of them have lyrics", the rest quiet guitar or gentle Balkan folk) ----------
+   Shared by the menu's bench radio (56) and the range radio (66-efc-range-radio.js). The pattern gives 2 sung songs in every 5 and never
+   two sung in a row; the sung ones change song each time, the instrumentals run through all of them before one comes back. */
+const EFC_SONGS = {
+  sung: [['radio-yantis-a', 'radio-yantis-b', 'radio-yantis-c'], ['radio-lailo-a', 'radio-lailo-b'], ['radio-groma']], // takes of the anthem, the lament, the war song
+  plain: ['folk-caravan', 'folk-settlement', 'folk-scavenger', 'folk-three-guitars', 'folk-prelude', 'folk-river', // guitar
+    'folk-accordion', 'folk-ballad', 'folk-mandolin'], // Balkan folk
+  pattern: [0, 0, 1, 0, 1], // 1: sung
+};
+const EFCSG = { at: -1, bag: [], song: -1 };
+function efcSongIsSung(id) { return EFC_SONGS.sung.some((takes) => takes.includes(id)); }
+/* The song after `prev` ('' for none); '' when no song file is there */
+function efcSongNext(prev) {
+  const any = (a) => a[Math.floor(Math.random() * a.length)];
+  const S = EFC_SONGS, sung = S.sung.map((takes) => takes.filter((id) => efcMusicUrl(id))), plain = S.plain.filter((id) => efcMusicUrl(id));
+  const now = sung.findIndex((takes) => takes.includes(prev)); if (now >= 0) EFCSG.song = now;
+  if (EFCSG.at < 0) EFCSG.at = !prev || now >= 0 ? 0 : 1; // the first one follows on from the song the player came in on
+  let voice = S.pattern[EFCSG.at] === 1; EFCSG.at = (EFCSG.at + 1) % S.pattern.length;
+  if (voice && now >= 0) voice = false; // a sung song came in from outside the pattern (the visit's song)
+  const songs = sung.map((takes, i) => i).filter((i) => sung[i].length);
+  if (songs.length && (voice || !plain.length)) {
+    const other = songs.filter((i) => i !== EFCSG.song);
+    EFCSG.song = any(other.length ? other : songs);
+    const fresh = sung[EFCSG.song].filter((id) => id !== prev);
+    return any(fresh.length ? fresh : sung[EFCSG.song]);
+  }
+  if (!plain.length) return '';
+  EFCSG.bag = EFCSG.bag.filter((id) => plain.includes(id));
+  if (!EFCSG.bag.length) EFCSG.bag = plain.slice();
+  const pool = EFCSG.bag.filter((id) => id !== prev), id = any(pool.length ? pool : EFCSG.bag);
+  EFCSG.bag = EFCSG.bag.filter((x) => x !== id);
+  return id;
+}
+
 /* ---------- Streamed seamless loop ----------
    Two <audio> elements of the same file; shortly before the end of one, the other starts at 0 and they crossfade over EFC_MUSIC.xf s,
    so the loop point never has the gap an <audio loop> leaves (that gap clicks). dest: a Web Audio node to route through (the levels are
-   then on L.g), or null to set element volumes directly (menus, before the audio graph exists). L.vol is the level, set by the owner. */
+   then on L.g), or null to set element volumes directly (menus, before the audio graph exists). L.vol is the level, set by the owner.
+   L.once: play to the end instead of looping, then L.done is set (the menu radio moves on to its next song). */
 function efcLoopNew(url, dest) {
   const L = { url, els: [], cur: 0, vol: 0, playing: false, dead: !url, pending: false, blocked: false, g: null, xfT: -1 };
   if (L.dead) return L;
@@ -64,7 +99,8 @@ function efcLoopStop(L) { if (!L) return; efcLoopPause(L); if (L.g) setTimeout((
 function efcLoopTick(L) {
   if (!L || L.dead || !L.playing) return;
   const A = L.els[L.cur], B = L.els[1 - L.cur], d = A.duration, xf = EFC_MUSIC.xf;
-  if (L.xfT < 0 && d > xf * 4 && A.currentTime > d - xf) {
+  if (L.once && L.xfT < 0) { if (A.ended) L.done = true; }
+  else if (L.xfT < 0 && d > xf * 4 && A.currentTime > d - xf) {
     L.xfT = 0; try { B.currentTime = 0; } catch (e) { /* not ready */ }
     const p = B.play(); if (p && p.catch) p.catch(() => { /* retried at the next loop */ });
   }

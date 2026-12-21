@@ -32,7 +32,7 @@ import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
 import {createCamp, NAMES} from 'pp/convoy/camp.js';
-import {SETTLEMENTS, byId} from './island.js';
+import {SETTLEMENTS, byId, syncNames} from './island.js';
 import {groundAt} from 'pp/shared/campaign/nav.js';
 import {createKitScreen} from './kit-screen.js';
 import {rememberFocus, trapTab} from 'pp/shared/modal.js';
@@ -69,7 +69,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const campaign = travel.campaign;
   if (!campaign) return null;
   const save = () => travel.save();
-  const names = Object.fromEntries(SETTLEMENTS.map(s => [s.id, s.name]));
+  // LoYa: a held place goes by the occupier's name (YANTIS.md hook 5); `names` is refreshed with the map (refreshWorld)
+  const placeNames = () => (syncNames(s => ownerOf(campaign, s)), Object.fromEntries(SETTLEMENTS.map(s => [s.id, s.name])));
+  const names = placeNames();
 
   // ---------- what happened while we were away ----------
   const wasAt = {...campaign.world.party};
@@ -77,7 +79,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
   const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
-  celebrate(campaign, freedBefore, names); // LoYa (S7): a liberated settlement gets the victory song and banner
+  celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
     Object.assign(travel.party, {x: campaign.world.party.x, z: campaign.world.party.z, route: null});
@@ -92,7 +94,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   if (raidLine || lines.length) toast([raidLine, ...lines].filter(Boolean).join(' '), raidLine ? 10000 : 7000);
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
+    Object.assign(names, placeNames());
     for (const l of townLabels) {
+      l.el.querySelector('.tname').textContent = l.s.name;
       const owner = ownerOf(campaign, l.s);
       l.el.classList.remove('invader', 'neutral', 'resistance');
       l.el.classList.add(owner);
@@ -416,7 +420,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         ? el(
             'p',
             {class: 'note'},
-            'Foothold secured. Your band has broken the local supply route and liberated Fort Orion. Continue the campaign with your survivors and equipment.',
+            'Foothold secured. Your band has broken the local supply route and liberated Ghoravi. Continue the campaign with your survivors and equipment.',
           )
         : null,
       el(
@@ -599,11 +603,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     blocked: () => !!open || !bandPanel.hidden || kitScreen.isOpen,
   });
 
-  const journal = mountJournal(campaign, {
-    ...names,
-    ...NAMES,
-    ...Object.fromEntries(Object.entries(SOURCES).map(([id, s]) => [id, s.name])),
-  });
+  // LoYa: written into `names` itself, so the log follows a place's name as it changes hands
+  const journal = mountJournal(campaign, Object.assign(names, NAMES, Object.fromEntries(Object.entries(SOURCES).map(([id, s]) => [id, s.name]))));
 
   const shell = mountCampaignShell({toggleBand, setSpeed, getSpeed});
 

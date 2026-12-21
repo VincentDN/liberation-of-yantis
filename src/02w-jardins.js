@@ -8,6 +8,7 @@
    ========================================================================== */
 /* Toit à quatre pans (pavillons) : égout rectangulaire à y, faîte à y + h, débord ov */
 function hipRoof(x0, x1, z0, z1, y, h, o = {}) {
+  const yv = efcYvCentreRoof(); if (yv) o = Object.assign({}, o, { mat: yv.mat, tint: yv.tint }); // efc/84g : tuiles à Yantov
   const M = DECOR, ov = o.ov !== undefined ? o.ov : 0.5, a0 = x0 - ov, a1 = x1 + ov, b0 = z0 - ov, b1 = z1 + ov, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, yt = y + h, mat = o.mat || 'slate';
   M.save().color(o.tint || [0.42, 0.46, 0.52]).world(1); M.cls = 0;
   const sx = h / ((a1 - a0) / 2 + 0.001), sz = h / ((b1 - b0) / 2 + 0.001);
@@ -70,7 +71,7 @@ function florealJapon() {
   box('ashlar', -22.5, -21.55, -0.3, ye, bz - BW - 0.2, bz + BW + 0.2, { tint: [0.74, 0.72, 0.66], bevel: 0.03 });
   for (let i = 0; i < 8; i++) { const t0 = i / 8, t1 = (i + 1) / 8; RAMPS.push({ x0: lerp(bx0, bx1, t0), x1: lerp(bx0, bx1, t1), z0: bz - BW, z1: bz + BW, axis: 'x', h0: yb(t0), h1: yb(t1) }); }
   for (let i = 0; i < 16; i++) { const t0 = i / 16, t1 = (i + 1) / 16; DECOR.col(lerp(bx0, bx1, t0), lerp(bx0, bx1, t1), Math.min(yb(t0), yb(t1)) - 0.18, Math.max(yb(t0), yb(t1)), bz - BW, bz + BW, 'wood', true); }
-  M.save().color([0.78, 0.14, 0.1]).local(1); M.cls = 0;
+  M.save().color(efcYvCentreBridge([0.78, 0.14, 0.1])).local(1); M.cls = 0;
   for (let i = 0; i < 14; i++) { const t0 = i / 14, t1 = (i + 1) / 14, xa = lerp(bx0, bx1, t0), xb = lerp(bx0, bx1, t1), ya = yb(t0), yy = yb(t1); M.quad('paintwood', [xa, ya, bz - BW], [xb, yy, bz - BW], [xb, yy, bz + BW], [xa, ya, bz + BW], [0, 1, 0]); M.quad('paintwood', [xa, ya - 0.18, bz - BW], [xa, ya, bz - BW], [xb, yy, bz - BW], [xb, yy - 0.18, bz - BW], [0, 0, -1]); M.quad('paintwood', [xa, ya - 0.18, bz + BW], [xb, yy - 0.18, bz + BW], [xb, yy, bz + BW], [xa, ya, bz + BW], [0, 0, 1]); }
   for (const sd of [-1, 1]) {
     const top = [], mid = []; for (let i = 0; i <= 8; i++) { const t = i / 8, x = lerp(bx0, bx1, t); top.push([x, yb(t) + 0.95, bz + sd * (BW - 0.02)]); mid.push([x, yb(t) + 0.45, bz + sd * (BW - 0.02)]); }

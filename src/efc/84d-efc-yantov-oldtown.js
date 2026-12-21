@@ -173,5 +173,5 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.meltem && EFC_YV_OLDTOWN.on) {
   // offered again (retired with the other Riposte maps in 02-map.js)
   let m = MAPS.find((q) => q.id === 'meltem');
   if (!m) { const i = MAPS_DEPRECATED.findIndex((q) => q.id === 'meltem'); if (i >= 0) { m = MAPS_DEPRECATED.splice(i, 1)[0]; MAPS.push(m); } }
-  if (m) Object.assign(m, { dep: false, name: T.name, tag: T.tag, desc: T.desc });
+  if (m) Object.assign(m, { dep: false, yantov: true, name: T.name, tag: T.tag, desc: T.desc });
 }

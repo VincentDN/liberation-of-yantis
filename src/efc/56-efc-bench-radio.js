@@ -131,10 +131,13 @@ function efcBradioTune() {
 
 /* ---------- Which song (owner, 7 Dec 2026) ----------
    A new player's first visit always plays the Yantis anthem take A, from Press any key through the menu into the range. On each later
-   visit the radio plays the next of the other approved songs in turn (anthem B and C, the lament's two takes, then A again). The pick
+   visit the radio starts on the next song of EFC_BRADIO_CYCLE. When a song has played to its end the radio tunes in to another one
+   (S48, efcBradioNext) instead of looping it. The pick
    holds for the whole tab session (a page reload keeps the same song; coming back from the range carries its song, efcBradioTakeBack). Only while the Options radio
    track is left on its default (the anthem A): a track the player chose there is kept. */
-const EFC_BRADIO_CYCLE = ['radio-yantis-b', 'radio-yantis-c', 'radio-lailo-a', 'radio-lailo-b', 'radio-yantis-a'];
+const EFC_BRADIO_CYCLE = ['folk-caravan', 'folk-ballad', 'radio-lailo-a', 'folk-three-guitars', 'radio-yantis-b', // 2 sung in 5, like EFC_SONGS.pattern
+  'folk-settlement', 'folk-accordion', 'radio-groma', 'folk-prelude', 'radio-lailo-b',
+  'folk-scavenger', 'folk-mandolin', 'radio-yantis-c', 'folk-river', 'radio-yantis-a'];
 let efcBradioVisit = '';
 function efcBradioVisitTrack() {
   if (efcBradioVisit) return efcBradioVisit;
@@ -150,6 +153,14 @@ function efcBradioVisitTrack() {
   } catch (e) { id = 'radio-yantis-a'; } // storage unavailable: always the anthem A
   if (!efcMusicUrl(id)) id = 'radio-yantis-a';
   return (efcBradioVisit = id);
+}
+
+/* The song is over: the next one becomes the tab's song and is tuned in (only on the default radio track; a chosen track loops) */
+function efcBradioNext() {
+  const id = efcSongNext(efcMenuTrack()); if (!id) return;
+  efcBradioVisit = id;
+  try { sessionStorage.setItem('efcRadioSong', id); } catch (e) { /* storage unavailable */ }
+  efcMenuTrackChange();
 }
 
 /* ---------- Where the radio is (owner, 6 Dec: the song keeps playing between levels, with a radio effect and location shifting) ----------
@@ -222,6 +233,7 @@ function efcBradioTakeBack(id, at) {
   if (!MUS.el && MUS.url) MUS.el = efcLoopNew(MUS.url, null);
   const L = MUS.el; if (!L || L.dead) return false;
   efcLoopPause(L); L.cur = 0;
+  L.done = false;
   const a = L.els[0], seek = () => { try { a.currentTime = at; } catch (e) { /* not seekable: from the top */ } };
   if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once: true });
   EFC_BRADIO.takeBack = true; EFC_BRADIO.handover = 'done';
@@ -231,6 +243,11 @@ function efcBradioTakeBack(id, at) {
 /* ---------- Driving it from the game loop ---------- */
 function efcBradioTick(dt) {
   efcBradioTrack();
+  const M = typeof MUS !== 'undefined' ? MUS.el : null;
+  if (M) {
+    M.once = Settings.menuTrack === 'radio-yantis-a';
+    if (M.once && M.done && MATCH.state === 'menu' && EFC_BRADIO.handover !== 'wait') efcBradioNext();
+  }
   if (typeof AU === 'undefined' || !AU.ctx || AU.ctx.state !== 'running') return;
   if (!EFC_BRADIO.g) EFC_BRADIO.g = efcBradioBuild(AU.ctx);
   const G = EFC_BRADIO.g, L = typeof MUS !== 'undefined' ? MUS.el : null;

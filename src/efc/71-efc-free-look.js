@@ -5,7 +5,7 @@
    bodycam compass and motion blur follow the head. Ported from C9-8 on the paused omnimovement branch without its prone and
    dive parts. */
 const EFC_FREE_LOOK = { active: false, yaw: 0, pitch: 0, appliedYaw: 0, appliedPitch: 0, appliedRoll: 0, yawLimit: 110 * Math.PI / 180, pitchLimit: 65 * Math.PI / 180 };
-const efcFreeLookRelative = new THREE.Quaternion(), efcWeaponViewEuler = new THREE.Euler();
+const efcFreeLookRelative = new THREE.Quaternion(), efcWeaponViewEuler = new THREE.Euler(), _efcFlQ = new THREE.Quaternion();
 
 function efcFreeLookKey(event, down) {
   if (event.code !== 'AltLeft' && event.code !== 'AltRight') return false;
@@ -44,13 +44,17 @@ function efcFreeLookTick(yaw, pitch) {
 
 /* After the engine set the camera: turn the head, and keep the weapon camera on the gun's heading */
 function efcFreeLookCamera() {
-  const look = EFC_FREE_LOOK;
-  if (!look.yaw && !look.pitch) return;
+  const look = EFC_FREE_LOOK, B = EFC_BODYCAM.out; // B: the chest camera's own motion (62b-efc-loya-bodycam.js)
+  if (!look.yaw && !look.pitch && !B.yaw && !B.pitch && !B.roll) return;
   efcWeaponViewEuler.copy(camera.rotation);
   efcFreeLookRelative.setFromEuler(efcWeaponViewEuler).invert();
-  camera.rotation.x += look.appliedPitch = look.pitch;
-  camera.rotation.y += look.appliedYaw = look.yaw;
-  efcFreeLookRelative.multiply(camera.quaternion);
+  camera.rotation.x += look.appliedPitch = look.pitch + B.pitch;
+  camera.rotation.y += look.appliedYaw = look.yaw + B.yaw;
+  camera.rotation.z += look.appliedRoll = B.roll;
+  // the weapon camera has a narrower view: the small chest motion is scaled so the sights stay on the same point of the world
+  const r = Math.tan(vmCamera.fov * Math.PI / 360) / Math.tan(camera.fov * Math.PI / 360);
+  efcWeaponViewEuler.x += look.pitch + B.pitch * r; efcWeaponViewEuler.y += look.yaw + B.yaw * r; efcWeaponViewEuler.z += B.roll;
+  efcFreeLookRelative.multiply(_efcFlQ.setFromEuler(efcWeaponViewEuler));
   vmCamera.quaternion.multiply(efcFreeLookRelative);
 }
 
