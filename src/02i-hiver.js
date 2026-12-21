@@ -589,7 +589,7 @@ function alpineRoof(x0, x1, z0, z1, y, o = {}) {
     M.restore();
   }
   M.occ(L0, L1, -drop, rise * 0.6, -hs, hs, 1);
-  M.col(0, len, 0, rise * 0.5, -span / 2 + 0.3, span / 2 - 0.3, 'concrete');
+  efcRoofCol(M, len, span, rise, tR); // gradins qui suivent les pans (src/efc/84-efc-yantov.js)
   M.restore();
   return { rise, span, len, alongX };
 }

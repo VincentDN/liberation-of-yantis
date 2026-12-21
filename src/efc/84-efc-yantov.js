@@ -144,6 +144,13 @@ function efcYvSkyline(o = {}) {
   }
   WORLD.force = null;
 }
+/* Collision of a gable roof, in the roof's own frame (ridge along x, eaves at z = -span / 2 and span / 2, y = 0 at the eaves): steps that
+   follow both slopes to about 0.2 m. The single box at half height it replaces (slateRoof 02l, alpineRoof 02i) left the Marksman floating
+   over the eaves or buried to the chest near the ridge. */
+function efcRoofCol(M, len, span, rise, lift = 0) {
+  const n = Math.max(1, Math.ceil(rise / 0.42)), dh = rise / n;
+  for (let k = 0; k < n; k++) { const hz = (span / 2) * (1 - k / n) - (k ? 0 : 0.3); M.col(0, len, 0, (k + 0.5) * dh + lift, -hz, hz, 'concrete'); }
+}
 /* Glyph font of the Yantis script (signs, posters, graffiti are written in it): loaded early so the first map that draws it has it */
 if (typeof document !== 'undefined' && document.fonts && typeof FontFace !== 'undefined') {
   try { const f = new FontFace('EFC Yantis', 'url("assets/fonts/efc-osd/EFC-Yantis.woff2")'); document.fonts.add(f); f.load().catch(() => null); } catch (e) { /* no font loading (tests without a page) */ }
