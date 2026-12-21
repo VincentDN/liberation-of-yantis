@@ -14,14 +14,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
 - `loya-op` (island writes, game consumes and deletes):
-<<<<<<< HEAD
-  `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 0-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha". Extracting holds the place; dying or running out of time gives it back to the occupier.
-=======
-  `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
->>>>>>> origin/beta
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
