@@ -222,16 +222,17 @@ function efcStripperStep(m, T) {
 }
 VM_FAR_ACTIONS.add('clip'); if (typeof EFC_RELOAD_ACTIONS !== 'undefined') EFC_RELOAD_ACTIONS.add('clip');
 /* The short rack that ends a tube reload (0.3 s of game time): only the handle's own seconds */
-function efcRlTubeRack(T, t0, from) {
+function efcRlTubeRack(T, t0, from, P = EFC_RL_RIGHT_POSE) {
   T.rh = [[0, 0, 0, 0, 6, 0, 6, 0], [t0 + 0.12, 0.01, 0.006, 0, 7, 1, 3, 0], [t0 + 0.16, 0, 0, 0, 7, 1, 1, 0], [t0 + 0.27, 0, 0, 0, 7, 1, 1, 0], [t0 + 0.31, 0.014, 0.006, 0.04, 7, 1, 3, 0], [t0 + 0.46, 0, 0, 0, 6, 0, 6, 0], [T.dur, 0, 0, 0, 6, 0, 6, 0]];
   T.charge = [[0, from], [t0 + 0.16, from], [t0 + 0.26, 1], [t0 + 0.27, 1], [t0 + 0.31, 0], [T.dur, 0]];
-  T.gun.push(efcRlGun(t0 + 0.12, EFC_RL_RIGHT_POSE), efcRlGun(t0 + 0.28, EFC_RL_RIGHT_POSE, [0, 0, 0.015, 0.03, 0, 0.03]), [t0 + 0.48, 0.004, -0.006, 0, -0.03, 0, 0.03]);
+  T.gun.push(efcRlGun(t0 + 0.12, P), efcRlGun(t0 + 0.28, P, [0, 0, 0.015, 0.03, 0, 0.03]), [t0 + 0.48, 0.004, -0.006, 0, -0.03, 0, 0.03]);
   T.ev.push([t0 + 0.17, 'boltsnd'], [t0 + 0.3, 'catch']);
 }
 /* A self-loading shotgun has no pump to work: its bolt handle is pulled */
 function efcRlAutoShotgunEnd() {
   const S = RELOAD.shotgun.shellEnd, T = { efc: true, dur: 0.62, ev: [], gun: [S.gun[0].slice()], lh: [S.lh[0].slice(), [0.12, 0, 0, 0.01, 3, 0.1, 3, 0], [0.2, 0, 0, 0, 3, 0, 0, 0], [0.62, 0, 0, 0, 3, 0, 0, 0]] };
-  efcRlTubeRack(T, 0.04, 0); T.gun.push([0.62, 0, 0, 0, 0, 0, 0]);
+  // on its way from the loading pose to rest, not over to the other side and back: it is all done in 0.3 s
+  efcRlTubeRack(T, 0.04, 0, S.gun[0].slice(1).map((v) => v * 0.6)); T.gun.push([0.62, 0, 0, 0, 0, 0, 0]);
   return efcRlSorted(T);
 }
 
