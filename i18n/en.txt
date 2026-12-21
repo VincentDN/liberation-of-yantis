@@ -875,7 +875,7 @@ Quai ⇒ Platform
 Voies ⇒ Tracks
 Gare ⇒ Station
 Halle ⇒ Freight hall
-Hôtel du Col ⇒ Hôtel du Col
+Hôtel du Col ⇒ Station hotel
 Cour de la gare ⇒ Station yard
 Boulangerie ⇒ Bakery
 Grand-Rue ⇒ High Street
@@ -894,7 +894,7 @@ Criée ⇒ Fish market
 Esplanade ⇒ Esplanade
 Mareyage ⇒ Fish packing
 Fabrique de glace ⇒ Ice factory
-Café de la Marine ⇒ Café de la Marine
+Café de la Marine ⇒ Harbour café
 Calvaire ⇒ Calvary
 Venelle ⇒ Lane
 Ruelles ⇒ Alleys
@@ -1352,10 +1352,10 @@ Deux éliminations à moins de 4 secondes d'écart ⇒ Two kills less than 4 sec
 Éliminations au fusil d'assaut ⇒ Assault rifle kills
 Éliminations au pistolet ⇒ Pistol kills
 Points capturés en Domination ⇒ Points captured in Domination
-Parties terminées sur une carte française ⇒ Matches finished on a French map
-Val-Blanc, Kervénec ou French Dream ⇒ Val-Blanc, Kervénec or French Dream
-Victoires sur une carte française ⇒ Wins on a French map
-Éliminations sur une carte française ⇒ Kills on a French map
+Parties terminées sur une carte française ⇒ Matches finished on a Yantov map
+Val-Blanc, Kervénec ou French Dream ⇒ Yantov Central Station, Yantov Harbour or Yantov Suburbs
+Victoires sur une carte française ⇒ Wins on a Yantov map
+Éliminations sur une carte française ⇒ Kills on a Yantov map
 Défi accompli ⇒ Challenge complete
 Tenue débloquée : {0} ⇒ Outfit unlocked: {0}
 À porter depuis l'écran Tenues ⇒ Wear it from the Outfits screen
@@ -1684,7 +1684,7 @@ Sente ⇒ Footpath
 Piscine ⇒ Pool
 Jardins ⇒ Gardens
 Raquette ⇒ Turning Circle
-Rue des Mésanges ⇒ =
+Rue des Mésanges ⇒ Hill street
 Pavillons ⇒ Houses
 Seul, entre amis ou en ligne ⇒ Solo, with friends or online
 Vous êtes maintenant amis. ⇒ You are now friends.
