@@ -138,8 +138,9 @@ function efcGoreTuneRows() {
   return [['head', 'Blood tuning (developer)'], ...EFC_GORE_TUNE.map(([k, label]) => ['range', k, label, 0, 3, 0.05, pct, null, 'dev']),
     ['button', 'Reset blood tuning', () => { for (const [k] of EFC_GORE_TUNE) Settings[k] = 1; saveSettings(); syncOptions(); }, null, null, 'dev']];
 }
-/* The rows go right after "Heavy blood" (09e-menus.js, Raid realism) */
+/* The rows close the group of "Heavy blood" (09e-menus.js, Raid realism): with developer mode off none of them shows, so neither does
+   their heading, and the player's own rows stay under "Raid realism" */
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) {
   const i = rows ? rows.findIndex((r) => r[1] === 'efcGore') : -1;
-  if (i >= 0) { rows.splice(i + 1, 0, ...efcGoreTuneRows()); break; }
+  if (i >= 0) { const n = rows.findIndex((r, k) => k > i && r[0] === 'head'); rows.splice(n < 0 ? rows.length : n, 0, ...efcGoreTuneRows()); break; }
 }
