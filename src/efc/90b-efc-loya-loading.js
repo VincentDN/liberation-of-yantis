@@ -44,6 +44,14 @@ function efcLoyaFontsReady(ms = 600) {
   return Promise.race([Promise.all(want.map((f) => document.fonts.load(f).catch(() => null))), new Promise((r) => setTimeout(r, ms))]);
 }
 
+/* Reduced motion: the loading bars step to their value instead of sliding (shell.html's .bar) */
+(function efcLoyaLoadingCss() {
+  if (typeof document === 'undefined') return;
+  const st = document.createElement('style');
+  st.textContent = '@media (prefers-reduced-motion: reduce) { #loading .bar i, #matchload .bar i { transition: none; } }';
+  document.head.appendChild(st);
+})();
+
 /* The start screen (#loading): shell.html's inline script picked its tip at first paint; this only fills it if that did not run */
 (function efcLoyaBootTip() {
   const el = typeof document !== 'undefined' && document.getElementById('loadTip');

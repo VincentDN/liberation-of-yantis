@@ -11,6 +11,13 @@ function efcLoyaClHtml() {
   return days.map((d) => `<section class="efc-cl-day"><h3>${esc(efcLoyaClDate(d.date))}</h3><ul>${d.items.map((it) =>
     `<li><span class="efc-cl-k">${esc(it.kind)} · ${esc(it.area)}</span><div><p class="efc-cl-t">${esc(it.title)}</p>${it.detail ? `<p class="efc-cl-d">${esc(it.detail)}</p>` : ''}</div></li>`).join('')}</ul></section>`).join('');
 }
+/* The keys stay in the window: the scroll keys move the list from wherever the focus is, instead of the menu lines behind it */
+function efcLoyaClKey(e) {
+  e.stopPropagation();
+  const body = e.currentTarget.querySelector('.efc-cl-body'), page = body.clientHeight * 0.9;
+  const by = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page, Home: -body.scrollHeight, End: body.scrollHeight }[e.key];
+  if (by) { e.preventDefault(); body.scrollTop += by; }
+}
 function efcLoyaChangelogOpen() {
   let dlg = document.getElementById('efcLoyaCl');
   if (!dlg) {
@@ -19,6 +26,7 @@ function efcLoyaChangelogOpen() {
     document.body.appendChild(dlg);
     dlg.querySelector('.efc-cl-x').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', efcLoyaClKey);
   }
   const build = document.getElementById('efcBuild');
   dlg.querySelector('h2').textContent = 'Changelog' + (build && build.textContent ? ' · ' + build.textContent.trim().toLowerCase().replace(/^build\s*/, 'build ') : '');
