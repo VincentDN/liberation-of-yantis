@@ -69,7 +69,7 @@ then G16 and G17 last. Cards with no "after" can run side by side; they only sha
 
 - **Running in other threads:** AK grip, wood and the 3D workbench (Claude); first-action stutter, S50 part 3 (Gemini).
 - **Own-name release** (N1-N3) and the Credits screen (17 Dec card 3B).
-- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, Mosin S24, AK S25-S27); Yantov
+- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, AK S25-S27); Yantov
   districts after the harbour; slice mode and the district picker; new names and lines (YANTIS hooks 3, 5, 7, 9, 11); Claudov's
   French port signs; S19 pain sounds; S48/S7 music; S57b Imperial re-recordings; F7 invisible wall; Khamsin as an outskirt;
   presentation cards S32-S37 (no code until he asks).
