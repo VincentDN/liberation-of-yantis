@@ -76,22 +76,27 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
       p.last = {x: h.x, z: h.z};
     }
   }
-  /** Everything a world step reports. */
+  /** Everything a world step reports. LoYa: the counterattack lines come back as one text (the last word on each place), so a
+   * rest that let a column through can say it with its own line instead of over it. */
   function news(step) {
     convoyNews(step);
     huntNews(step);
+    const said = new Map();
     for (const e of step.territory || []) {
       const name = trueName(e.target); // LoYa: the band's own name for it, also as it falls
-      toast(
+      said.set(
+        e.target,
         e.kind === 'out'
           ? `An occupation column is marching to retake ${name}. Intercept it or defend the settlement.`
           : e.kind === 'siege'
             ? `${name} is under siege. Without the band, it will fall in six hours.`
             : `${name} has fallen to the occupier.`,
-        6500,
       );
     }
+    const text = [...said.values()].join(' ');
+    if (text) toast(text, 6500);
     if (step.territory?.length) save();
+    return text;
   }
   return {world, stepHunters, news};
 }

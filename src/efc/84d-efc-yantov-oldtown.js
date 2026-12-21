@@ -46,15 +46,16 @@ const EFC_YV_OLDTOWN = {
   roofPitch: 0.42, eave: 0.3,
   stone: [0.98, 0.97, 0.96], // pale limestone on the kit's stone photo
   stoneShare: 0.22, // share of the houses with limestone fronts
-  // light: early afternoon over the bay, the harbour's warm haze a little thinner (the citadel stands 205 m away)
-  atmo: { sunColor: 0xffe2b8, sunI: 2.7, vmSun: 0xffe2b8, fog: [0.85, 0.79, 0.67], fogD: 0.0036, fogH: [14, 0], fogSun: 1.6,
+  // light: the city's one morning sun, over the citadel to the east (same bearing as at the harbour, higher: the lanes are narrow), the
+  // harbour's warm haze a little thinner (the citadel stands 135 m away)
+  atmo: { sun: [0.7, 0.63, -0.263], sunColor: 0xffdcae, sunI: 2.9, vmSun: 0xffdcae, fog: [0.85, 0.79, 0.67], fogD: 0.0036, fogH: [14, 0], fogSun: 1.6,
     hemi: [0xb8cce4, 0xb8a484, 0.6], vmHemi: [0xc4d0e4, 0xa8967a], envGround: 0xb4a284, bounce: [1.08, 0.98, 0.84], dust: [0.78, 0.72, 0.62],
     grade: { lo: [0.95, 0.99, 1.05], hi: [1.09, 1.02, 0.89], exp: 0.88, sat: 1.03 }, rays: [1.15, 0.98, 0.74] },
 };
 /* ---------- Hooks called by the engine's village (02yc, 02yf) ---------- */
 function efcYvOldTownOn() { return EFC_YV_OLDTOWN.on && MAPL.id === 'meltem'; }
 /* Terracotta hip roof of a house (cyRoof asks for the roofs nobody walks on): a limestone cornice and tiles, overhanging only on the
-   sides that look over a street or a lower roof; a chimney now and then. Drawn only: the house's own box stays the collision. */
+   sides that look over a street or a lower roof; a chimney now and then. */
 function efcYvOldTownRoof(h, top, o) {
   if (!efcYvOldTownOn()) return false;
   const M = DECOR, Y = EFC_YANTOV, T = EFC_YV_OLDTOWN, R = rngOf(Math.round(h.x0 * 97 + h.z0 * 29) + 8407), y = h.h, e = (s) => ((top[s] || []).length ? T.eave : 0);
@@ -71,6 +72,10 @@ function efcYvOldTownRoof(h, top, o) {
     M.tri3('rooftiles', D, C, a1, [0, ny, ns]); M.tri3('rooftiles', B, A, a0, [0, ny, -ns]);
   }
   M.restore();
+  for (let k = 0, n = Math.max(1, Math.ceil(rise / 0.42)); k < n; k++) { // solid steps under the tiles: the Marksman stands on the roof, not in it
+    const q = (k / n) * r, top = yt + ((k + 0.5) / n) * rise;
+    M.col(Math.max(h.x0, x0 + q), Math.min(h.x1, x1 - q), y - 0.1, top, Math.max(h.z0, z0 + q), Math.min(h.z1, z1 - q), 'concrete');
+  }
   if (R() < 0.45 && w > 3 && d > 3) {
     const cx = lerp(a0[0], a1[0], R.range(0.2, 0.8)), cz = lerp(a0[2], a1[2], R.range(0.2, 0.8));
     M.save().color(T.white).world(1); M.boxB('plaster', cx - 0.3, cx + 0.3, y, yt + rise + 0.7, cz - 0.25, cz + 0.25, { skip: 'y' });
@@ -164,6 +169,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.meltem && EFC_YV_OLDTOWN.on) {
   };
   D.textures = [...new Set([...D.textures, 'rooftiles', 'concrete'])]; // the roofs and the skyline
   D.atmo = Object.assign({}, D.atmo, T.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.82, 0.7], glow: [1.15, 0.98, 0.72] }) });
+  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
   // sound: same pack (sea bed that fades with the distance from the quay, gulls, cicadas, wind); no goats, no mills, and the bell is the church's
   D.sound = Object.assign({}, sound0, { spots: sound0.spots.filter((q) => q.id !== 'a_goats').map((q) => (q.id === 'a_bell' ? { ...q, at: () => new V3(-3.5, 6, 0) } : q)) });
   D.landmarks = [[2.2, 8.6, 0, 'church dome'], [MEL.millX, 20, 54, 'south bell tower'], [MEL.millX, 20, -54, 'north watchtower'],

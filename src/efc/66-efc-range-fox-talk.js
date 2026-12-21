@@ -44,6 +44,8 @@ function efcFoxTalkCss() {
 .efc-fox-btn:hover b,.efc-fox-btn:focus-visible b,.efc-fox-btn:focus b{color:var(--paper,#f2eee3)}
 .efc-fox-btn:hover::after,.efc-fox-btn:focus-visible::after,.efc-fox-btn:focus::after{opacity:1;transform:none}
 .efc-fox-btn,.efc-fox-btn:hover,.efc-fox-btn:focus,.efc-fox-btn:active{outline:none;border:0;background:none;box-shadow:none}
+@media (min-height:1200px) and (min-width:1800px){.efc-fox{zoom:1.333}}
+@media (min-height:2000px) and (min-width:3000px){.efc-fox{zoom:2}}
 @media (prefers-reduced-motion: reduce){.efc-fox-btn b,.efc-fox-btn::after{transition:none}}`;
   document.head.append(st);
 }
@@ -94,12 +96,13 @@ function efcFoxTalkClose(silent) {
   for (const k in KEYS) KEYS[k] = false;
   if (!silent && MATCH.state === 'playing' && PL.ent.alive) requestLock();
 }
-/* Keys stay in the dialogue while it is open: 1-5 pick, arrows move, Enter picks, Escape (or F again) ends the talk */
+/* Keys stay in the dialogue while it is open: 1-5 pick, arrows and Tab move, Enter picks, Escape (or F again) ends the talk */
 function efcFoxTalkKey(e) {
   const T = EFC_FOX_TALK; if (!T.open) return;
   const down = e.type === 'keydown', c = e.code;
-  e.stopImmediatePropagation(); if (c !== 'Tab') e.preventDefault();
+  e.stopImmediatePropagation(); e.preventDefault();
   for (const k in KEYS) KEYS[k] = false;
+  if (c === 'Tab') { efcLoyaTabWrap(T.el, e); return; }
   if (!down || e.repeat) return;
   const btns = [...T.el.querySelectorAll('.efc-fox-btn')], at = btns.indexOf(document.activeElement);
   const n = /^(Digit|Numpad)([1-9])$/.exec(c);

@@ -4,9 +4,10 @@
 // boats. Everything repeated is instanced; the small animations run in update(dt, t, camera).
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {districtAt} from 'pp/loya/districts.js';
 import {SETTLEMENTS, ROADS, FACTIONS, PARTY_SPOTS, byId, sample, fbm, noise, SNOWLINE, roadLine} from './island.js';
 
-const tint = (geo, hex) => {
+export const tint = (geo, hex) => {
   const c = new T.Color(hex),
     n = geo.attributes.position.count,
     a = new Float32Array(n * 3);
@@ -14,8 +15,8 @@ const tint = (geo, hex) => {
   geo.setAttribute('color', new T.BufferAttribute(a, 3));
   return geo;
 };
-const merge = list => mergeGeometries(list.map(g => (g.index ? g.toNonIndexed() : g)));
-const flat = new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 0.9});
+export const merge = list => mergeGeometries(list.map(g => (g.index ? g.toNonIndexed() : g)));
+export const flat = new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: 0.9});
 // seeded random for placement
 let seed = 12345;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -84,6 +85,7 @@ function plantTrees(field, roads) {
     const inst = new T.InstancedMesh(TREES[kind], flat, list.length);
     list.forEach(([x, y, z, sc, rot], i) => {
       m.compose(new T.Vector3(x, y - 0.15, z), q.setFromAxisAngle(up, rot), new T.Vector3(sc, sc * (0.85 + rnd() * 0.3), sc));
+      if (districtAt({x, z}, 13)) m.makeScale(0, 0, 0); // LoYa (S56): clear of Yantov's districts; the other trees stay where they were
       inst.setMatrixAt(i, m);
       inst.setColorAt(i, c.setHSL(0, 0, 0.8 + rnd() * 0.35));
     });
@@ -174,14 +176,16 @@ function buildSettlements(field) {
           r = 6 + Math.sqrt(rnd()) * (R - 6);
         const x = s.x + Math.cos(a) * r,
           z = s.z + Math.sin(a) * r;
-        put(
+        const free = !districtAt({x, z}, 9); // LoYa (S56): room for the landmarks of Yantov's districts
+        const home = [
           rnd() < 0.3 ? 'flatroof' : 'house',
           x,
           z,
           Math.round(a / (Math.PI / 2)) * (Math.PI / 2) + (rnd() - 0.5) * 0.3,
           0.8 + rnd() * 0.5,
-        );
-        if (rnd() < 0.15) chimneys.push(new T.Vector3(x, sample(field, x, z) + 2.4, z));
+        ];
+        if (free) put(...home);
+        if (rnd() < 0.15 && free) chimneys.push(new T.Vector3(x, sample(field, x, z) + 2.4, z));
       }
       if (s.kind === 'town') {
         // the wall: segments round the town, a tower every eighth of the way

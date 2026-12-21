@@ -7,6 +7,11 @@ const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 let fallbackNav;
 export const COUNTER_DELAY = 24;
 
+/** LoYa: the settlement a counterattack's id ('retake-myrtia') is about, or null. */
+export const counterTarget = id => (/^retake-/.test(id || '') && byId(id.slice(7)) ? id.slice(7) : null);
+/** LoYa: how a defence ended, in the band's own words (the map's report and the field log). */
+export const defenceLine = (id, won) => (won ? `${trueName(id)} held. The occupier's column is broken.` : `${trueName(id)} has fallen to the occupier.`);
+
 export function counterSource(c, id) {
   const a = Object.values(c.world.counterattacks || {}).find(a => a.id === id && ['marching', 'besieging'].includes(a.state));
   if (!a || !byId(a.target)) return null;
