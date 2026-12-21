@@ -14,7 +14,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
 - `loya-op` (island writes, game consumes and deletes):
-  `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 0-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -48,6 +48,9 @@ One switch, `EFC_SLICE` (`src/efc/90-efc-loya-bridge.js`): null in the normal ga
 `src/efc/90d-efc-loya-slice.js`. No Campaign entry, no island page, `loya-op` and `loya-result` neither read nor written.
 
 - Maps: Simoun and every raidable `MAPS` entry with `yantov: true` or a name starting with "Yantov". A new district needs nothing else.
-- `loya-slice-v1` stands in for `loya-campaign-v1`, in the same shape with one rebel: `{ version: 1, band: { fighters: { rebel: { career,
-  perks, wounded } } } }`. A raid's XP is added to `career` when its summary is left. The stash (`efc_stash_v1`) and Settings are shared
-  with the normal game when both run on the same address.
+- Storage: every key has `slice:` in front (`EFC_SLICE_STORE`, `src/00-efc-slice-store.js`, put there by `build.py`; `''` in the normal
+  game), so the stash, settings and looks are the slice's own. The first visit copies the normal game's settings, when there are any.
+- `loya-slice-v1` stands in for `loya-campaign-v1`, in the same shape with one rebel: `{ version: 2, band: { fighters: { rebel: { career,
+  perks, wounded } } } }`. A raid's XP is added to `career` when its summary is left.
+- Perks: bought on the operator screen with the island's own rules (`island/loya/perks.js`, which `build.py` also puts in the game page as
+  `EFC_PERKS`). Slow-mo's free first rank counts in both pages, so its first purchase gives rank 2.
