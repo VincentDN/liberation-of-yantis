@@ -110,7 +110,7 @@ function efcUiKitHtml(st) {
     const kit = efcCall('raid:freeKit');
     const why = st && st.loadout && !st.freeKit ? '<p class="hint efc-auto">Your loadout holds no weapon, so you go in with the free loadout.</p>' : '';
     return why + (kit ? `<div class="efc-list">${efcThumbInvHtml(kit)}</div><div class="efc-tot">${efcUiTotHtml(kit)}</div>` : '')
-      + '<p class="hint">The SKS and its 30 rounds are free: nothing to lose, and they are never banked. ' + (EFC_SLICE ? EFC_SLICE_TEXT.kit : 'Everything you extract goes to your campaign faction stash and counts towards your campaign progress.') + ' Your own loadout stays in the stash.</p>';
+      + '<p class="hint">The Mosin-Nagant and its 30 rounds are free: nothing to lose, and they are never banked. ' + (EFC_SLICE ? EFC_SLICE_TEXT.kit : 'Everything you extract goes to your campaign faction stash and counts towards your campaign progress.') + ' Your own loadout stays in the stash.</p>';
   }
   return `<div class="efc-list">${efcThumbInvHtml(st.loadout)}</div><div class="efc-tot">${efcUiTotHtml(st.loadout)}</div>`
     + '<p class="hint">Everything you take in is at risk. Reach an extraction point to keep what you carry.</p>';

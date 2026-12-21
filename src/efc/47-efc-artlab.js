@@ -1,6 +1,6 @@
 /* DEPRECATED 5 Dec 2026 (owner: "firing range supersedes it"): no menu entry any more; the shooting range (#range, 66-efc-range*.js) is
    the test level. The route still opens by typing #artlab, for its lens dials, until it is removed.
-   L0 art style lab: the #artlab route. Loads Claudov empty (no Wardens, no Scavengers, no lobby, no raid clock) with the free SKS in first
+   L0 art style lab: the #artlab route. Loads Claudov empty (no Wardens, no Scavengers, no lobby, no raid clock) with the free Mosin in first
    person, adds the lab pass (47-efc-artlab-fx.js) after the engine's finalPass, and shows the dial panel (F2). Settings live in
    localStorage and travel as JSON (Copy / Paste settings). Without the #artlab hash this file only registers a listener that does nothing. */
 const EFC_ART = {
@@ -219,7 +219,7 @@ function efcArtLeave() {
 }
 
 /* Raid start inside the lab: every bot leaves play (after the Warden and Scavenger packages placed theirs) and the raid uses the free
-   kit (the SKS), so the player's stored loadout is never put at risk. The stored free-kit choice is put back once the kit is handed out. */
+   kit (the Mosin), so the player's stored loadout is never put at risk. The stored free-kit choice is put back once the kit is handed out. */
 efcOn('raid:placed', () => {
   if (!EFC_ART.active) return;
   for (const e of entities) {

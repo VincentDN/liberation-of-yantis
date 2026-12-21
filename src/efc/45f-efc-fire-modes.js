@@ -27,7 +27,7 @@ const EFC_FIRE_MODES = {
   pp19: ['auto', 'semi'], // PP-19-01 Vityaz: AK-pattern lever (safe, auto, semi); only present when its sealed file is opened
   ppsh41: ['auto', 'semi'], // selector in front of the trigger
   // precision rifles
-  l96: ['bolt'], svd: ['semi'], m82: ['semi'],
+  l96: ['bolt'], mosin: ['bolt'], svd: ['semi'], m82: ['semi'],
   // shotguns
   m1014: ['semi'], rem870: ['pump'], spas12: ['pump'], aa12: ['auto'], // the AA-12 fires full auto only
   // pistols

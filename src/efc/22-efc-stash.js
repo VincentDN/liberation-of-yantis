@@ -1,11 +1,11 @@
 /* Escape From Claudov stash: the player's persistent items and loadout in localStorage ('efc_stash_v1', shape { v: 2, items, loadout,
    freeKit, grids }), the starter kit, and the raid hand-over: 'raid:kit' takes the loadout out (it is at risk) or hands out the free kit (P6:
-   the SKS and 30 rounds, every item free: true, the loadout left in the stash), 'raid:commit' banks what was extracted.
+   the Mosin-Nagant and 30 rounds, every item free: true, the loadout left in the stash), 'raid:commit' banks what was extracted.
    Corrupt or missing storage never throws: it falls back to the starter stash. Services: stash:get, stash:toLoadout, stash:toStash,
    stash:save, stash:reset, stash:setFreeKit, raid:freeKit, raid:kit, raid:commit. */
 
 const EFC_STASH_KEY = 'efc_stash_v1';
-const EFC_FREE_WEAPON = 'w_sks', EFC_FREE_ROUNDS = 30; // the free loadout (P6): an SKS with a full magazine and 30 rounds in reserve
+const EFC_FREE_WEAPON = 'w_mosin', EFC_FREE_ROUNDS = 30; // the free loadout (P6, S24): a Mosin-Nagant, five rounds loaded and 30 in reserve
 let efcStashCur = null, efcStashFreeRaid = false; // efcStashFreeRaid: the raid under way was started with the free kit
 
 function efcStashStarter() {
@@ -71,7 +71,7 @@ function efcStashGet() {
 }
 /* Remembers the Raid screen's choice: true for the free loadout, false for the player's own */
 function efcStashSetFreeKit(on) { efcStash().freeKit = on === true; efcStashSave(); return true; }
-/* The free kit (a fresh Inventory): the SKS, magazine full, 30 rounds in its reserve, nothing else; every item free: true */
+/* The free kit (a fresh Inventory): the Mosin-Nagant, magazine full, 30 rounds in its reserve, nothing else; every item free: true */
 function efcFreeKit() {
   const kit = efcInvNew(), w = efcItemNorm({ id: EFC_FREE_WEAPON, n: 1 });
   if (w) { w.res = EFC_FREE_ROUNDS; w.free = true; kit.slots.primary = w; }

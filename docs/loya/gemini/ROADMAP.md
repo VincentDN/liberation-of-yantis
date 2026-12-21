@@ -33,7 +33,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G12 | [Island map at 2560/3440](cards/12-island-map-ultrawide.md) | campaign | layout | S | G03, G04 | **done** aecec46 |
 | G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | **done** 21 Dec by a Claude thread, with that night's new screens; repeat it with `loya-screens-sheet.mjs` |
 | G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | **done** a597f0e |
-| G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **taken by Claude** (21 Dec, night) |
+| G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **done** (Claude, 21 Dec): [report](../qa/2026-12-21-soft-targets.md) |
 | G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open |
 | G17 | [Roadmap, status and changelog catch-up](cards/17-docs-sweep.md) | core | docs | S | everything | **taken by Claude** (21 Dec, night) |
 
@@ -69,7 +69,7 @@ then G16 and G17 last. Cards with no "after" can run side by side; they only sha
 
 - **Running in other threads:** AK grip, wood and the 3D workbench (Claude); first-action stutter, S50 part 3 (Gemini).
 - **Own-name release** (N1-N3) and the Credits screen (17 Dec card 3B).
-- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, Mosin S24, AK S25-S27); Yantov
+- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, AK S25-S27); Yantov
   districts after the harbour; slice mode and the district picker; new names and lines (YANTIS hooks 3, 5, 7, 9, 11); Claudov's
   French port signs; S19 pain sounds; S48/S7 music; S57b Imperial re-recordings; F7 invisible wall; Khamsin as an outskirt;
   presentation cards S32-S37 (no code until he asks).
