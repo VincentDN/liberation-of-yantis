@@ -20,7 +20,7 @@ import {
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
 import {villageServices} from './village-services.js';
-import {counterSource, provisions} from 'pp/shared/campaign/territory.js';
+import {counterSource, counterTarget, provisions} from 'pp/shared/campaign/territory.js';
 import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
@@ -79,6 +79,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const freedBefore = freedSet(campaign); // LoYa (S7)
   // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
   const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
+  // and the place itself after a defence: lost, it is the occupier's again, and its own panel must not open at once either
+  for (const id of [...justFought]) if (counterTarget(id)) justFought.add(counterTarget(id));
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
   celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
@@ -157,7 +159,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${missionName(e.level)} · ${src.strength} enemy · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : missionName(e.level)} · ${src.strength} enemy · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
@@ -487,9 +489,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
               try {
                 campaign.world.party = {x: travel.party.x, z: travel.party.z};
                 // the world runs on meanwhile (WP-W5): hunters close in, convoys come and go
+                let told = ''; // LoYa: what the occupier did meanwhile
                 rest(campaign, SETTLEMENTS, hours, h => {
                   const r = world.skip(h);
-                  news(r);
+                  told = news(r);
                   refreshWorld();
                   stepHunters(0);
                   return r.healed;
@@ -497,7 +500,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                 save();
                 renderBand();
                 renderCard();
-                toast(`Rested ${hours} hours.`);
+                toast([`Rested ${hours} hours.`, told].filter(Boolean).join(' '), told ? 7000 : undefined);
               } catch (err) {
                 toast(err.message);
               }
