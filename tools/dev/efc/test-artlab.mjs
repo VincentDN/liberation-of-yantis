@@ -34,9 +34,9 @@ try {
     };
   });
   assert.deepEqual({ ...boot, left: boot.left > 20 * 60 * 10 }, {
-    map: 'claudov', state: 'playing', online: false, hostiles: 0, left: true, weapon: 'w_sks', vm: true, freeKitStored: false, last: true,
+    map: 'claudov', state: 'playing', online: false, hostiles: 0, left: true, weapon: 'w_mosin', vm: true, freeKitStored: false, last: true,
   });
-  ok('#artlab boots Claudov in a live raid with no Wardens or Scavengers, no lobby, a day on the clock, the free SKS, stash choice restored');
+  ok('#artlab boots Claudov in a live raid with no Wardens or Scavengers, no lobby, a day on the clock, the free Mosin, stash choice restored');
 
   const targetCheck = await page.evaluate(() => {
     const captured = [], renderWorld = worldPass.render;

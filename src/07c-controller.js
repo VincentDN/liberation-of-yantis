@@ -66,7 +66,7 @@ function ctlMove(ent, dt) {
   else if (I.crouch && !sprint) ent.crouch = true;
   else if (ent.crouch && ceilingAbove(ent.pos.x, ent.pos.z, ent.pos.y + 1.0, 0.3) > ent.pos.y + 1.8) ent.crouch = false;
   ent.crouchAmt = damp(ent.crouchAmt, ent.crouch ? 1 : 0, 10, dt);
-  ent.adsActive = I.ads && !sprint && !A.reload && !ent.busy && !A.knife && A.switching <= 0 && (A.boltT <= 0.2 || !!d.bolt || !!d.pump);
+  ent.adsActive = I.ads && !sprint && !A.reload && !ent.busy && !A.knife && A.switching <= 0 && (A.boltT <= 0.2 || (!!d.bolt && !d.boltLower) || !!d.pump);
   A.adsW = damp(A.adsW, ent.adsActive ? 1 : 0, (1 / Math.max(0.05, d.adsTime)) * 2.2, dt);
   let spd = MOVE_SPEED * (A.knife ? KNIFE_MOVE : d.move);
   if (sprint) spd *= SPRINT_MUL; else if (A.adsW > 0.5) spd *= d.scope ? 0.4 : 0.58;
@@ -200,9 +200,11 @@ function ctlWeapon(ent, dt, now) {
   if (A.reload) {
     const R = A.reload; R.t += dt;
     if (R.tube) {
-      if (R.phase === 'start' && R.t >= 0.32) { R.phase = 'shell'; R.t = 0; ctlAction(ent, 'shell', d.shellTime); }
-      else if (R.phase === 'shell' && R.t >= d.shellTime) {
-        w.mag++; w.reserve--; R.t = 0;
+      // def.clip : arme vide et réserve suffisante, une lame-chargeur entière d'un coup (Mosin, 18i-efc-loya-mosin.js)
+      const lame = d.clip && w.mag === 0 && w.reserve >= d.clip ? d.clip : 0, dur = lame ? d.clipTime : d.shellTime;
+      if (R.phase === 'start' && R.t >= 0.32) { R.phase = 'shell'; R.t = 0; ctlAction(ent, lame ? 'clip' : 'shell', dur); }
+      else if (R.phase === 'shell' && R.t >= dur) {
+        const n = lame || 1; w.mag += n; w.reserve -= n; R.t = 0;
         if (w.mag >= d.mag || w.reserve <= 0 || R.stop) { R.phase = 'end'; ctlAction(ent, 'shellEnd', 0.3, { empty: R.empty });  }
         else ctlAction(ent, 'shell', d.shellTime);
       } else if (R.phase === 'end' && R.t >= 0.3) A.reload = null;

@@ -167,12 +167,13 @@ function efcYvSkyline(o = {}) {
   put(P.citadel[0], P.citadel[1], () => efcYvCitadel(M), -0.2);
   [[0, 0, 9, 104, 18], [22, -14, 11, 82, 0], [-18, 16, 8, 66, 0], [14, 26, 12, 58, 0], [-26, -12, 10, 50, 0], [34, 12, 8, 44, 0], [-8, -30, 9, 72, 0]]
     .forEach(([dx, dz, w, h, mast], i) => put(P.towers[0] + dx, P.towers[1] + dz, () => efcYvTower(M, R, w, w * (0.8 + (i % 3) * 0.15), h, mast), 0.1 * i));
-  // the city: a grid of plots, the old town near the harbour and the cathedral, concrete blocks further out; a stretch of the bay's arms
+  // the city: a grid of plots, the old town near the harbour and the cathedral, concrete blocks further out (never
+  // round the citadel: its hill stays open and only low houses stand below it, so it shows over the roofs); a stretch of the bay's arms
   for (let x = 36; x < 336; x += 13) for (let z = -330; z < 330; z += 12) {
     const jx = x + R.range(-3, 3), jz = z + R.range(-3, 3), arm = Math.abs(jz) > 245, rr = R();
-    if (near(jx, jz, P.cathedral, 30) || near(jx, jz, P.belltower, 9) || near(jx, jz, P.citadel, 40) || near(jx, jz, P.towers, 52)) continue;
+    if (near(jx, jz, P.cathedral, 30) || near(jx, jz, P.belltower, 9) || near(jx, jz, P.citadel, 62) || near(jx, jz, P.towers, 52)) continue;
     if (arm && (rr < 0.55 || jx > 230)) continue;
-    const outer = jx > 215 || Math.hypot(jx - P.towers[0], jz - P.towers[1]) < 110, rot = R() < 0.5 ? 0 : Math.PI / 2;
+    const outer = !near(jx, jz, P.citadel, 130) && (jx > 215 || Math.hypot(jx - P.towers[0], jz - P.towers[1]) < 110), rot = R() < 0.5 ? 0 : Math.PI / 2;
     if (outer && R() < 0.55) { const w = R.range(24, 40), d = R.range(10, 13), h = 3 * (5 + Math.floor(R() * 5)); put(jx, jz, () => efcYvBlock(M, R, w, d, h), rot); }
     else { const w = R.range(7, 12), d = R.range(7, 10), h = R.pick([6, 6.5, 9, 9.5, 12]); put(jx, jz, () => efcYvHouse(M, R, w, d, h), rot); }
   }
