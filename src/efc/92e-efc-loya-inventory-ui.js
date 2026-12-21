@@ -167,6 +167,23 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
     width: max(min(100%, calc((100cqh - 2.6em) * var(--cols) / var(--rows))), min(100%, calc(var(--cols) * 21px))); }
   #scr-hideout .lbl { margin-bottom: 6px; }
   #scr-hideout .efc-op-slots > .efc-op-slot:is([data-op-key="pack"], [data-op-key="primary"], [data-op-key="sidearm"]) { grid-row: span 4; } }
-@media (min-height: 1200px) { #scr-hideout { --fs-xs: 17px; --fs-s: 19px; } #scr-hideout .efc-lo-invacts .efc-act { min-height: 38px; padding: 0 14px; } }`;
+@media (min-height: 1200px) { #scr-hideout { --fs-xs: 17px; --fs-s: 19px; } #scr-hideout .efc-lo-invacts .efc-act { min-height: 38px; padding: 0 14px; } }
+/* G11: raid inventory (#efcInv, #efcLoot) scaled at 2560x1440 and 3440x1440 using real CSS dimensions (no zoom/transform so
+   55-efc-operator.js pointer drag coordinates and body-appended .efc-op-ghost match getBoundingClientRect() without drift) */
+@media (min-height: 1200px) and (min-width: 1800px) {
+  :is(#efcInv, #efcLoot) { --fs-xs: 17px; --fs-s: 19px; --fs-m: 22px; --fs-l: 25px; }
+  :is(#efcInv, #efcLoot) :is(.efc-bh, .efc-op-layout, .efc-op-bottom) { max-width: 2300px; width: 100%; margin-inline: auto; }
+  :is(#efcInv, #efcLoot) .efc-bh h2 { font-size: 44px; }
+  :is(#efcInv, #efcLoot) .efc-op-item, :is(#efcInv, #efcLoot) .efc-op-slot, .efc-op-ghost { font-size: 15px; padding: 5px; }
+  :is(#efcInv, #efcLoot) .efc-op-item > span:last-child, .efc-op-ghost > span:last-child { font-size: 13px; padding: 2px 5px; }
+  :is(#efcInv, #efcLoot) .efc-op-slots { grid-auto-rows: clamp(24px, 2.5vh, 38px); gap: 6px; }
+  :is(#efcInv, #efcLoot) .efc-op-grids { max-height: 62vh; }
+  #efcLoot #efcOpLootGrid .efc-op-grid { max-width: 520px; }
+  :is(#efcInv, #efcLoot) .efc-op-quick button { font-size: 14px; padding: 7px 8px; }
+  :is(#efcInv, #efcLoot) .efc-op-ground { font-size: 16px; padding: 14px; }
+  :is(#efcInv, #efcLoot) .efc-op-attachments .efc-op-slot { min-height: 38px; }
+  :is(#efcInv, #efcLoot) .efc-op-bottom { padding: 12px 16px; gap: 16px; }
+  :is(#efcInv, #efcLoot) .btns .btn { font-size: 18px; padding: 10px 20px; }
+}`;
   document.head.appendChild(st);
 })();
