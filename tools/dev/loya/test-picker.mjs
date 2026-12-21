@@ -52,7 +52,8 @@ async function check(mode) {
   assert.match(await page.locator('#efcRaidPrev').textContent(), /Simoun/);
   await open();
   assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'simoun', 'focus on the chosen map');
-  // by keyboard
+  // by keyboard (the mouse out of the way: a card that appears under it takes the focus)
+  await page.mouse.move(5, 5);
   await page.locator('.efc-picker .mapcard[data-key="embruns"]').focus();
   await page.keyboard.press('ArrowRight');
   const next = await page.evaluate(() => document.activeElement.dataset.key);
