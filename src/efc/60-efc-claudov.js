@@ -131,15 +131,23 @@ const CLV_RAID = {
   ],
 };
 
+/* The rail kit's wagons (02j-rail.js) wear three of the snow maps' materials (makeWinterMaterials, 02i-hiver.js), which no other map makes:
+   without them finalizeWorld drops the flatcar's logs and every wagon's markings */
+function clvRailMaterials(M) {
+  M('bark', { tex: 'barkw', macro: 0.2, grime: 0.6 });
+  M('logend', { tex: 'logend', macro: 0.15 });
+  M('decals2', { tex: 'decals2', rough: 0.8, env: 0.3, macro: 0.15, scale: 1, noNormal: true, polyOff: -4 });
+  Object.assign(MAT.decals2, { transparent: true, depthWrite: false, side: THREE.FrontSide }); MAT.decals2.defines.WM_CUT = ''; MAT.decals2.userData.noShadow = true;
+}
 MAP_DEFS.claudov = {
   type: 'open', // long quay and rail lanes, close quarters in the yard and the buildings
   bounds: { x0: -80, x1: 80, z0: -80, z1: 80 },
   near: { x: 82, z: 82 }, // decor chunks over the whole play area; beyond is the backdrop
   light: { d: 0.75 }, // baked light cells of 0.75 m (large map, as Simoun)
   textures: ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pavers', 'asphalt', 'wood', 'concrete', 'rock', 'boards', 'slate', 'crate', 'canvas', 'rust', 'rollshutter', 'steel', 'paintwood', 'timber'],
-  surfaces: PORT_SURFACES,
-  kit: () => portKit(),
-  materials: (M) => makePortMaterials(M),
+  surfaces: [...PORT_SURFACES, 'barkw', 'logend'], // the logs on the flatcar
+  kit: () => { efcYvPortKit(); TEX.decals2 = efcYvPaintWords(EFC_YV_STATION.words, 160, winterDecalAtlas); }, // the wagons' markings, in the station's words
+  materials: (M) => { makePortMaterials(M); clvRailMaterials(M); },
   sound: { pack: 'amb_embruns', bed: 0.4,
     water: (x, z) => Math.max(0, x - CLV.coast),
     loops: [[-65, -1, 60], [-65, -1, 20], [-65, -1, -45], [-55, -1.2, -25]].map((p) => ({ id: 'a_waves', p, gain: 0.4, ref: 5, roll: 1.3, max: 120 })),

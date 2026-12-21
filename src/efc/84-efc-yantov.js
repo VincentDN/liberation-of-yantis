@@ -37,9 +37,10 @@ function efcYvHipRoof(M, w, d, h, rise, mat = 'rooftiles') {
     M.tri3(mat, P(s * (W / 2 + o), h, -D / 2 - o), P(s * (W / 2 + o), h, D / 2 + o), P(s * a, h + rise, 0), swap ? [0, D / 2, s * rise] : [s * rise, D / 2, 0]);
   }
 }
-/* Dark window rows on the four faces of a w x d block from y0 to h: one strip per floor and bay (k: share of the bay that is window) */
+/* Dark window rows on the four faces of a w x d block from y0 to h: one strip per floor and bay (k: share of the bay that is window).
+   Detail class 1: flush with the wall, they have no shadow of their own and stay out of the shadow maps (they were most of a district) */
 function efcYvWindows(M, w, d, y0, h, floor, bay, k = 0.45, tint = [0.08, 0.08, 0.1]) {
-  M.save().color(tint).local(1);
+  M.save().color(tint).local(1); M.cls = Math.max(M.cls, 1);
   for (const [len, other, ax] of [[w, d, 'x'], [d, w, 'z']]) for (const sd of [-1, 1]) {
     const n = Math.max(1, Math.round(len / bay)), b = len / n, e = sd * (other / 2 + 0.02);
     for (let y = y0 + floor * 0.35; y + floor * 0.5 < h; y += floor) for (let i = 0; i < n; i++) {
@@ -104,6 +105,45 @@ function efcYvCitadel(M) {
   M.world(1); M.color(P.stone[0]); M.boxB('stone', -8, 8, -4, 24, -7, 7, { skip: 'y' });
   M.boxB('stone', -8.4, 8.4, 24, 25.2, -7.4, 7.4);
 }
+/* ---------- What the far scenery costs ----------
+   Every district draws the whole city around it, so its far pieces that cast no shadow (class 1: windows, hills) are trimmed once they
+   are built. Faces turned away from the play area are dropped: the test is exact against a box wider and taller than anywhere a camera
+   can be (EFC_YV_VIEW), so nothing that could be seen goes. A heavy material is then cut into sectors around the map, which the camera
+   leaves out when they are behind it (finalizeWorld, 02a-kit.js, keeps a mesh of its own for each of 4000 triangles or more and joins
+   the rest). Reads and rewrites only the WORLD buffers of the chunk named ck. */
+const EFC_YV_VIEW = { side: 75, y0: -5, y1: 62 }, EFC_YV_SECTORS = 6;
+let efcYvSkyMap = null; // the map whose skyline is in the WORLD buffers (finalizeWorld trims it)
+function efcYvTrimFar(ck = 'far') {
+  if (!MAPL.id || efcYvSkyMap !== MAPL.id) return;
+  efcYvSkyMap = null;
+  const b = MAP_DEFS[MAPL.id].bounds;
+  const S = EFC_YV_VIEW, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, hx = (b.x1 - b.x0) / 2 + S.side, hz = (b.z1 - b.z0) / 2 + S.side, cy = (S.y0 + S.y1) / 2, hy = (S.y1 - S.y0) / 2;
+  for (const [key, e] of [...WORLD.bufs]) {
+    if (e.ck !== ck || e.cls !== 1 || !e.g.ni || LIVING.has(e.mat)) continue;
+    const g = e.g, P = g.P, seen = [], sector = []; let kept = 0;
+    for (let i = 0; i < g.ni; i += 3) {
+      const a = g.I[i] * 3, q = g.I[i + 1] * 3, r = g.I[i + 2] * 3;
+      const ux = P[q] - P[a], uy = P[q + 1] - P[a + 1], uz = P[q + 2] - P[a + 2], vx = P[r] - P[a], vy = P[r + 1] - P[a + 1], vz = P[r + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      // the corner of the view box furthest along the normal is still behind the face: seen from nowhere
+      if ((cx - P[a]) * nx + (cy - P[a + 1]) * ny + (cz - P[a + 2]) * nz + hx * Math.abs(nx) + hy * Math.abs(ny) + hz * Math.abs(nz) <= 0) continue;
+      const ang = Math.atan2((P[a + 2] + P[r + 2]) / 2 - cz, (P[a] + P[r]) / 2 - cx) / TAU + 0.5;
+      seen.push(i); sector.push(Math.min(EFC_YV_SECTORS - 1, Math.floor(ang * EFC_YV_SECTORS))); kept++;
+    }
+    const split = kept >= 16000, parts = new Map(); // (under that, finalizeWorld makes one mesh of the material anyway)
+    for (let k = 0; k < kept; k++) {
+      const s = split ? sector[k] : 0; let o = parts.get(s); if (!o) parts.set(s, o = { g: new GeoBuf(1024, 2048), at: new Int32Array(g.nv).fill(-1) });
+      for (let j = 0; j < 3; j++) {
+        const v = g.I[seen[k] + j]; let n = o.at[v];
+        if (n < 0) o.at[v] = n = o.g.vert(P[v * 3], P[v * 3 + 1], P[v * 3 + 2], g.N[v * 3], g.N[v * 3 + 1], g.N[v * 3 + 2], g.U[v * 2], g.U[v * 2 + 1], g.C[v * 3], g.C[v * 3 + 1], g.C[v * 3 + 2], g.A[v]);
+        if (o.g.ni + 1 > o.g.ic) o.g.reserve(0, 3);
+        o.g.I[o.g.ni++] = n;
+      }
+    }
+    WORLD.bufs.delete(key);
+    for (const [s, o] of parts) WORLD.bufs.set(`${e.mat}|1|${ck}${split ? ':' + s : ''}`, { mat: e.mat, cls: 1, ck: ck + (split ? ':' + s : ''), g: o.g });
+  }
+}
 /* ---------- The skyline of one district ----------
    o.origin: the district map's origin in city coordinates; o.rot: angle from map axes to city axes; o.clear(x, z): true where the map
    itself (and its own scenery) stands, in map coordinates: nothing is built there. o.seed varies the houses between districts. */
@@ -112,7 +152,7 @@ function efcYvSkyline(o = {}) {
   const toMap = (x, z) => { const dx = x - ox, dz = z - oz; return [dx * c + dz * s, -dx * s + dz * c]; };
   const clear = o.clear || (() => false), yaw = -(o.rot || 0);
   const put = (x, z, fn, rot = 0) => { const [mx, mz] = toMap(x, z); if (clear(mx, mz)) return false; M.save().move(mx, efcYvGround(x, z), mz).rotY(yaw + rot); fn(); M.restore(); return true; };
-  WORLD.force = 'far';
+  WORLD.force = 'far'; efcYvSkyMap = MAPL.id;
   // land: the bay's arms, the east ridge, the two hills (the district's own ground plane covers the flat city)
   M.save().color(P.hill).local(1); M.cls = 1;
   const patch = (x0, x1, z0, z1, nu, nv) => M.surf('rock', nu, nv, (u, v) => { const x = lerp(x0, x1, u), z = lerp(z0, z1, v), [mx, mz] = toMap(x, z); return [mx, efcYvGround(x, z) - 0.6 * (1 - smoothstep(0, 0.04, Math.min(u, 1 - u, v, 1 - v))), mz]; }, { uL: (x1 - x0) / 3, vL: (z1 - z0) / 3, flipN: true }); // (u along x, v along z: flipped to face up)
@@ -143,6 +183,13 @@ function efcYvSkyline(o = {}) {
     const w = R.range(7, 11), d = R.range(6, 9); put(x, z, () => efcYvHouse(M, R, w, d, R.pick([6, 6.5, 9])), R() * 0.4);
   }
   WORLD.force = null;
+}
+/* Collision of a gable roof, in the roof's own frame (ridge along x, eaves at z = -span / 2 and span / 2, y = 0 at the eaves): steps that
+   follow both slopes to about 0.2 m. The single box at half height it replaces (slateRoof 02l, alpineRoof 02i) left the Marksman floating
+   over the eaves or buried to the chest near the ridge. */
+function efcRoofCol(M, len, span, rise, lift = 0) {
+  const n = Math.max(1, Math.ceil(rise / 0.42)), dh = rise / n;
+  for (let k = 0; k < n; k++) { const hz = (span / 2) * (1 - k / n) - (k ? 0 : 0.3); M.col(0, len, 0, (k + 0.5) * dh + lift, -hz, hz, 'concrete'); }
 }
 /* Glyph font of the Yantis script (signs, posters, graffiti are written in it): loaded early so the first map that draws it has it */
 if (typeof document !== 'undefined' && document.fonts && typeof FontFace !== 'undefined') {

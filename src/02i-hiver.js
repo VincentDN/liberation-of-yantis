@@ -589,7 +589,7 @@ function alpineRoof(x0, x1, z0, z1, y, o = {}) {
     M.restore();
   }
   M.occ(L0, L1, -drop, rise * 0.6, -hs, hs, 1);
-  M.col(0, len, 0, rise * 0.5, -span / 2 + 0.3, span / 2 - 0.3, 'concrete');
+  efcRoofCol(M, len, span, rise, tR); // gradins qui suivent les pans (src/efc/84-efc-yantov.js)
   M.restore();
   return { rise, span, len, alongX };
 }
@@ -698,13 +698,13 @@ function chalet(x0, x1, z0, z1, o = {}) {
 
 /* ---------- Roche, falaise, montagnes ---------- */
 /* Bloc de roche facetté (demi-axes rx, ry, rz) : sphère bosselée tranchée par des plans tirés au hasard ; posé sur y = 0 */
-PF.boulder = (seed = 1, rx = 3, ry = 2.5, rz = 2.5) => prefab(`boulder${seed}_${rx}_${ry}_${rz}`, (M) => {
+PF.boulder = (seed = 1, rx = 3, ry = 2.5, rz = 2.5, lod = 0) => prefab(`boulder${seed}_${rx}_${ry}_${rz}${lod ? '_lod' : ''}`, (M) => {
   const R = rngOf(seed * 113 + 9), P = [], ph = [R() * TAU, R() * TAU, R() * TAU];
   for (let i = 0; i < 9; i++) { const a = R() * TAU, b = Math.acos(R.range(-0.6, 1)); P.push([Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a), R.range(0.62, 0.9)]); }
   const k = R.range(0.88, 1.04);
   M.save().color([k, k * 0.99, k * 0.97]).world(1).move(0, ry * 0.7, 0);
   M.aoFn = (x, y) => lerp(0.6, 1, smoothstep(-ry * 0.5, ry * 0.4, y));
-  M.surf('rock', 16, 10, (u, v) => {
+  M.surf('rock', lod ? 10 : 16, lod ? 6 : 10, (u, v) => { // lod : vu de loin seulement
     const a = u * TAU, b = v * Math.PI, sb = Math.sin(b), dx = sb * Math.cos(a), dy = -Math.cos(b), dz = sb * Math.sin(a);
     let r = 1 + sb * (0.08 * Math.sin(3 * a + ph[0]) * Math.sin(2 * b + ph[1]) + 0.05 * Math.sin(5 * a + ph[2]));
     for (const p of P) { const d = dx * p[0] + dy * p[1] + dz * p[2]; if (d > 0.05) r = Math.min(r, p[3] / d); }

@@ -69,6 +69,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.embruns && EFC_YV_HARBOUR.on) {
   D.after = () => waterBuild(H.water); // the engine's harbour water, Aegean colours
   D.atmo = Object.assign({}, D.atmo, H.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
   D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // Meltem's clear sky, turned onto this map's sun
+  D.art = { cam: [-62, 12, 30], look: [40, 13, -14], fov: 52 }; // menu picture (tools/dev/illustrations.js): from the outer harbour, the quays under the city
   D.landmarks = [[-118, 17, -26, 'red harbour light'], [-118, 17, 26, 'green harbour light'], [Y.cathedral[0], 46, Y.cathedral[1], 'cathedral dome'], [Y.towers[0], 104, Y.towers[1], 'glass towers']];
   D.zones = D.zones.map(([n, ...r]) => [H.zones[n] || H.zones[Object.keys(H.zones).find((k) => _t(k) === n)] || n, ...r]);
   const m = (typeof MAPS !== 'undefined' && MAPS.find((q) => q.id === 'embruns')) || (typeof MAPS_DEPRECATED !== 'undefined' && MAPS_DEPRECATED.find((q) => q.id === 'embruns'));

@@ -6,7 +6,7 @@
    Signs are English words set in the Yantis script. window.EFC_HORTUS_CLASSIC = true keeps the old garden (and keeps it retired). */
 const EFC_YV_CENTRE = {
   on: !(typeof window !== 'undefined' && window.EFC_HORTUS_CLASSIC === true),
-  // descriptive labels only: the district's own name waits for Vincent
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Classical Centre', tag: 'Botanical garden', desc: 'The botanical garden below the cathedral of Yantov. Glasshouse, water garden, and the Occupier among the flower beds.',
   // where the garden stands in the city (84-efc-yantov.js coordinates): the cathedral close behind the north wall, the bell tower in the west row
   origin: [168, 97], rot: 0, seed: 7702,
@@ -20,7 +20,7 @@ const EFC_YV_CENTRE = {
   trees: { maple: { reg: 'oak', mat: 'leafB', tints: [[0.8, 0.88, 0.72], [0.88, 0.94, 0.78], [0.74, 0.84, 0.68]] },
     ginkgo: { reg: 'linden', mat: 'leafB', tints: [[0.84, 0.92, 0.74], [0.92, 0.96, 0.8]] } },
   // late morning, the harbour's sun side and haze, a little higher so the garden is not all in the shade of its trees
-  atmo: { sun: [0.72, 0.78, -0.27], sunColor: 0xffdcae, sunI: 3.2, vmSun: 0xffdcae, fog: [0.84, 0.78, 0.66], fogD: 0.0046, fogSun: 1.6,
+  atmo: { hdri: 'sky', sun: [0.72, 0.78, -0.27], sunColor: 0xffdcae, sunI: 3.2, vmSun: 0xffdcae, fog: [0.84, 0.78, 0.66], fogD: 0.0046, fogSun: 1.6,
     hemi: [0xccd6dc, 0x7e7a58, 0.95], vmHemi: [0xccd6dc, 0x7e7a58], envGround: 0x6e6c4e, bounce: [1.04, 1.0, 0.82], dust: [0.7, 0.66, 0.56],
     grade: { lo: [0.95, 0.99, 1.04], hi: [1.1, 1.03, 0.88], exp: 1.02, sat: 0.98 }, rays: [1.2, 1.0, 0.75] },
   signs: ['BOTANICAL\nGARDEN', 'ORANGERY', 'GLASSHOUSE', 'CITY LIBRARY', 'GARDENERS\nONLY', 'CITY OF\nYANTOV', 'KEEP OFF\nTHE LAWN', 'SEEDS\nAND BULBS'],

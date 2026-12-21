@@ -11,7 +11,7 @@
    window.EFC_GIVRE_ALPINE = true keeps the old snowy station (and leaves it hidden). */
 const EFC_YV_STATION = {
   on: !(typeof window !== 'undefined' && window.EFC_GIVRE_ALPINE === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Central Station', tag: 'Station district', desc: 'The rail yards of the capital. No train has left since the Occupier took the signal boxes.',
   city: { origin: [235, 20], rot: 0, seed: 7706 }, // where the map's origin stands in the city (84-efc-yantov.js)
   wallH: 7.5, // retaining wall west of the tracks, and the terrace behind it
@@ -29,8 +29,8 @@ const EFC_YV_STATION = {
     'Grange': 'Warehouse', 'Placette': 'Little square', 'Passage': 'Passage', 'Cour du poste': 'Guard post', 'Village': 'Back streets' },
   roof: { tint: [0.8, 0.46, 0.32], pitch: 0.42 },
   ground: { base: 'dirt', l1: 'cobble', l2: 'ashlar', l3: 'asphalt', pom: [0, 0.035, 0, 0], dirt: [0.72, 0.66, 0.56] }, // dusty earth, cobbled lanes and yards, limestone flags before the station, tarmac street
-  // light: a clear summer morning, the sun over the business district to the east (a little higher than at the harbour: the streets are narrow)
-  sun: [0.62, 0.5, -0.42],
+  // light: a clear summer morning, the sun over the business district to the east (the harbour's bearing, a little higher: the streets are narrow)
+  sun: [0.7, 0.5, -0.263],
   atmo: { sunColor: 0xffdcae, sunI: 3.0, vmSun: 0xffdcae, fogD: 0.0045, lit: false, lamps: 0.5, winLit: 0.08, snow: null, coat: null, snowfall: 0 },
 };
 /* ---------- Pieces that take the place of the winter ones ---------- */

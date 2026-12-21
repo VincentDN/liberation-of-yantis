@@ -20,7 +20,7 @@ import {
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
 import {villageServices} from './village-services.js';
-import {counterSource, provisions} from 'pp/shared/campaign/territory.js';
+import {counterSource, counterTarget, provisions} from 'pp/shared/campaign/territory.js';
 import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
@@ -28,6 +28,7 @@ import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
+import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
@@ -78,6 +79,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const freedBefore = freedSet(campaign); // LoYa (S7)
   // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
   const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
+  // and the place itself after a defence: lost, it is the occupier's again, and its own panel must not open at once either
+  for (const id of [...justFought]) if (counterTarget(id)) justFought.add(counterTarget(id));
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
   celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
@@ -156,7 +159,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${missionName(e.level)} · ${src.strength} enemy · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : missionName(e.level)} · ${src.strength} enemy · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
@@ -212,6 +215,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
             ),
           )
         : null,
+      districtChoice(c, e), // LoYa (S56): which district of the capital
       ...picker.nodes,
       auto.node,
       // attack, prepare an ambush, withdraw leaving a rearguard, leave (map/encounter-actions.js, WP-W8)
@@ -236,6 +240,32 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     if (panel.hidden) backFromEncounter = rememberFocus();
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
+  }
+  /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the one nearest the band is offered first. */
+  function districtChoice(c, e) {
+    if (c.id !== CITY || !e.variant.settlement) return null;
+    const s = e.variant.settlement,
+      text = el('small', {id: 'enc-district-text'});
+    const pick = id => {
+      s.district = id;
+      text.textContent = ` ${districtById(id).text}`;
+    };
+    pick((districtAt(travel.party, Infinity) || DISTRICTS[0]).id);
+    return el(
+      'div',
+      {class: 'enc-district'},
+      el(
+        'label',
+        {},
+        'District ',
+        el(
+          'select',
+          {id: 'enc-district', 'aria-describedby': 'enc-district-text', onchange: event => pick(event.target.value)},
+          DISTRICTS.map(d => el('option', {value: d.id, selected: d.id === s.district}, d.name)),
+        ),
+      ),
+      text,
+    );
   }
   /** Resolve on a copy: a failed storage write leaves the original encounter available for a safe retry. */
   function autoFight(e) {
@@ -459,9 +489,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
               try {
                 campaign.world.party = {x: travel.party.x, z: travel.party.z};
                 // the world runs on meanwhile (WP-W5): hunters close in, convoys come and go
+                let told = ''; // LoYa: what the occupier did meanwhile
                 rest(campaign, SETTLEMENTS, hours, h => {
                   const r = world.skip(h);
-                  news(r);
+                  told = news(r);
                   refreshWorld();
                   stepHunters(0);
                   return r.healed;
@@ -469,7 +500,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                 save();
                 renderBand();
                 renderCard();
-                toast(`Rested ${hours} hours.`);
+                toast([`Rested ${hours} hours.`, told].filter(Boolean).join(' '), told ? 7000 : undefined);
               } catch (err) {
                 toast(err.message);
               }

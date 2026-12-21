@@ -485,7 +485,7 @@ div.lb-foot { display: flex; justify-content: flex-end; }
 .mapcard .mapart.none { background: linear-gradient(135deg, #1b1d17, #10110d); }
 .mapcard::after { content: ""; display: block; padding-top: 31%; } /* bandeau compact (environ 3,2:1) : la hauteur vient de la largeur, toutes les cartes tiennent ensemble */
 .mapcard .mtx { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; }
-.mapcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,6,4,.94) 0%, rgba(5,6,4,.62) 30%, rgba(5,6,4,0) 62%); pointer-events: none; }
+.mapcard::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to top, rgba(5,6,4,.94) 0%, rgba(5,6,4,.62) 30%, rgba(5,6,4,0) 62%); pointer-events: none; }
 .mapcard .mt, .mapcard .mg { display: block; text-shadow: 0 1px 3px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mapcard .mt { padding: 0 12px; font-size: 21px; font-weight: 700; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; }
 .mapcard .mg { padding: 2px 12px 10px; font-size: 14px; line-height: 1.25; color: rgba(242,238,227,.8); }
@@ -2582,6 +2582,7 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-it.empty .nm { font-style: italic; }
 .efc-it:hover:not(.empty) { background: rgba(246,196,69,.12); }
 .efc-it:focus-visible, .efc-act:focus-visible, .efc-ov .btn:focus-visible { outline: 2px solid var(--paper); outline-offset: -2px; background: rgba(246,196,69,.16); }
+.efc-ov .btn.primary:focus-visible { background: var(--acc-hi); } /* its text is dark: on the tint above it could not be read */
 .efc-it.sel { border-color: var(--acc-line); background: var(--acc-soft); }
 .efc-act { flex: none; min-width: 64px; padding: 0 10px; font: inherit; font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track); text-transform: uppercase; color: var(--paper);
   background: rgba(242,238,227,.06); border: 1px solid var(--line); cursor: pointer; }
@@ -2596,6 +2597,12 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-cr li { margin: 0 0 6px; }
 .efc-stage { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); max-width: 620px; }
 .efc-stage .efc-it { cursor: default; }
+/* Quick raid at every window size (G13): the kit's list gives way so that its totals and note stay on screen, with smaller slots in a short
+   window; larger from 1440 high, as the summary and the operator screen (91b, 92c). The map cards have their own sizes (90e) */
+.lb-scene > .efc-stage { min-height: 0; }
+@media (max-height: 800px) { #scr-raid .efc-stage .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } #scr-raid .efc-stage .efc-th.slot { width: 120px; height: 46px; } }
+@media (min-height: 1200px) and (min-width: 1800px) { #scr-raid .lbx { grid-template-columns: 560px minmax(0, 1fr); } #scr-raid :is(.lb-left, .lb-base) { zoom: 1.333; } }
+@media (min-height: 2000px) and (min-width: 3000px) { #scr-raid .lbx { grid-template-columns: 840px minmax(0, 1fr); } #scr-raid :is(.lb-left, .lb-base) { zoom: 2; } }
 /* HUD: search prompt and heal progress */
 .efc-prompt { position: absolute; left: 50%; top: 60%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px 18px;
   background: rgba(8,9,7,.72); border: 1px solid var(--line-2); color: var(--paper); font-family: var(--hud); font-size: 22px; letter-spacing: .04em; white-space: nowrap; }
@@ -2830,6 +2837,21 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #lockPrompt b { font-family: var(--hud); font-weight: 700; font-size: clamp(44px, 6.4vw, 88px); line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--paper); text-shadow: 0 2px 18px rgba(0,0,0,.55); }
 #lockNote, .wn-box, .av-box, .gl-box, .gr-box, .nl-box, .po-box { border-top: 1px solid var(--line-2); }
 #death .box { border-top: 0; }
+/* The same rule for every other panel and row that still had a Riposte stripe, and the menu lists' gold fade: the chosen row is marked as in
+   the main menu, white text with the flat green dot (Vincent, 21 Dec: Quick raid; Settings rows too) */
+.lb-panel, .ac-warn, .cm-reply, .md-notes li { border-left: 1px solid var(--line-2); }
+.fr-inv, .ami-invite, .hotpop, #updBar, #tcHelp { border-top: 1px solid var(--line-2); }
+.score .row.a, .score .row.b, #hud .ks, .lrow.k-player.me, .rk-row.me, .kf.me, .boards tr.me td:first-child, .end-boards tr.me td:first-child, .boards caption, .eb-cap, #tacWarn, .ars-up { box-shadow: none; }
+.lrow:not(.primary), .lrow.danger { border-left-color: transparent; }
+.lrow:not(.primary, .k-player):is(:hover, :focus, :active), .lm-open .lrow.cur { background: none; border-left-color: transparent; }
+.padnav .lrow:not(.primary):focus, .kbnav .lrow:not(.primary):focus { box-shadow: none; }
+.lrow:not(.primary, .bare)::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #1a6b5e;
+  opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.lrow:not(.primary, .bare):is(:hover, :focus)::before, .lm-open .lrow.cur::before { opacity: 1; transform: none; }
+.orow.onav::before { top: 50%; bottom: auto; left: -11px; right: auto; width: 8px; height: 8px; margin-top: -4px; border: 0; border-radius: 50%; background: #1a6b5e;
+  opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.orow.onav:focus::before, .orow.onav:focus-within::before { background: #1a6b5e; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .lrow::before, .orow.onav::before { transition: none !important; } }
 /* LoYa loading screens (S16, Vincent 8-11 Dec): one look for the start screen, every map load and the island (island/loya/theme.css):
    no eyebrow line, a tall title in capitals (Barlow Condensed, the Last of Us Part II manner), the place's one line, a gameplay tip,
    then the step in progress and a thin bar. Bottom left over a dark field. */

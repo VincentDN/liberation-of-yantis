@@ -4,13 +4,15 @@
    tile copings, same boxes), the trees (stone pines, olives, cypresses, same trunks), the garden gnomes (clay jars), every painted text
    (English words in the Yantis script), the light (the harbour's low golden sun) and the backdrop: more villas and a few post-war blocks
    on the hill, then the shared skyline of 84-efc-yantov.js. window.EFC_SUBURBS_FRENCH = true keeps the old look.
-   Place in the city: on the ridge east of the glass towers. The district is a level terrace cut into that ridge (level: its height above
-   the harbour); the street runs west and drops off the terrace towards the towers, the old town and the sea. */
+   Place in the city: on the ridge east of the cathedral, so Hill street looks straight at its dome, with the citadel to the right and the
+   glass towers to the left. The district is a level terrace cut into that ridge (level: its height above the harbour); the street runs
+   west and drops off the terrace towards the cathedral and the sea. */
 const EFC_YV_SUBURBS = {
   on: !(typeof window !== 'undefined' && window.EFC_SUBURBS_FRENCH === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Suburbs', tag: 'Hillside suburbs', desc: 'Villas and walled gardens on the hill above Yantov. The families left in a hurry. The Occupier moved in.',
-  origin: [420, 160], rot: 0, seed: 7705, level: 24, flat: [56, 66], blend: 75, // terrace half-sizes and the length of its slopes (m)
+  origin: [420, -30], rot: 0, seed: 7705, level: 24, flat: [56, 66], blend: 75, // terrace half-sizes and the length of its slopes (m)
+  avenue: [-250, 22], // open strip from Hill street down to the cathedral: where it ends, half-width
   // painted words: the French on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
   words: {
     'À VENDRE': 'FOR SALE', 'LOT N° 12': 'PLOT 12', 'Terrain viabilisé, 452 m²': 'Ready to build', 'MAISON TÉMOIN': 'SHOW HOUSE', 'Visite libre': 'Open to visit',
@@ -74,7 +76,7 @@ function efcYvSuburbsBackdrop() {
   // the shared skyline, seen from the terrace: everything S.level lower, the ridge levelled under the district
   M.save().move(0, -S.level, 0);
   efcYvGround = land; // eslint-disable-line no-func-assign -- efcYvSkyline reads it for the land and the houses; put back below
-  try { efcYvSkyline({ origin: S.origin, rot: S.rot, seed: S.seed, clear: (x, z) => x > -92 && Math.abs(z) < 130 }); } finally { efcYvGround = base; } // eslint-disable-line no-func-assign
+  try { efcYvSkyline({ origin: S.origin, rot: S.rot, seed: S.seed, clear: (x, z) => (x > -92 && Math.abs(z) < 130) || (x > S.avenue[0] && Math.abs(z) < S.avenue[1]) }); } finally { efcYvGround = base; } // eslint-disable-line no-func-assign
   WORLD.force = 'far';
   // the valley floor under the city and the sea past the harbour (the harbour's own ground plane is not here)
   const flat = (x0, x1, z0, z1, y, c) => { M.color(c).local(1); M.quad('efcLeaf', [x0 - ox, y, z0 - oz], [x1 - ox, y, z0 - oz], [x1 - ox, y, z1 - oz], [x0 - ox, y, z1 - oz], [0, 1, 0]); };
@@ -118,8 +120,8 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
   D.textures = [...new Set([...D.textures, 'stone', 'rock'])];
   D.grass = Object.assign({}, D.grass, { colors: S.grass });
   D.far = 900;
-  D.art = { cam: [9.5, 4.4, 3.2], look: [-60, 7.5, -20], fov: 62 }; // menu picture (tools/dev/illustrations.js): down Hill street to the towers
-  D.atmo = Object.assign({}, D.atmo, EFC_YV_HARBOUR.atmo, { sun: S.sun, sunI: 1.9, fogD: 0.0028, fog: [0.74, 0.7, 0.62], volOpen: true, hdri: null, bloom: [0.2, 0.55, 1.1],
+  D.art = { cam: [9.5, 4.4, 3.2], look: [-60, 7.5, 6], fov: 62 }; // menu picture (tools/dev/illustrations.js): down Hill street to the towers
+  D.atmo = Object.assign({}, D.atmo, EFC_YV_HARBOUR.atmo, { sun: S.sun, sunI: 1.9, fogD: 0.0028, fog: [0.78, 0.71, 0.59], volOpen: true, hdri: null, bloom: [0.2, 0.55, 1.1],
     grade: Object.assign({}, EFC_YV_HARBOUR.atmo.grade, { exp: 0.92 }), // white caravans, cars and washing in full low sun: held back so they do not glow
     sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
   D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun

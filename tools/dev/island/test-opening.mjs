@@ -64,8 +64,9 @@ try {
   // Pause toggles aria-pressed, Skip closes and sets openingSeen
   await pg.click('.opening-pause', { timeout: 15000 });
   assert.equal(await pg.getAttribute('.opening-pause', 'aria-pressed'), 'true');
-  await pg.click('.opening-pause', { timeout: 15000 });
-  assert.equal(await pg.getAttribute('.opening-pause', 'aria-pressed'), 'false');
+  // Resume and pause again in one step: with reduced motion the text closes by itself after 12 s, which slow software rendering reaches
+  const toggled = await pg.evaluate(() => { const p = document.querySelector('.opening-pause'); return [0, 1].map(() => { p.click(); return p.getAttribute('aria-pressed'); }); });
+  assert.deepEqual(toggled, ['false', 'true']);
   await pg.click('.opening-skip', { timeout: 15000 });
   await pg.waitForFunction(() => !document.querySelector('.campaign-opening'), null, { timeout: 15000 });
   const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1') || 'null'));

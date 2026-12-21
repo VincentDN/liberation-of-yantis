@@ -160,3 +160,6 @@ attachment. No animation or arms from the files are used.
   `tools/dev/loya/build-partisan.py`. No third-party model or texture in it.
 - `assets/characters/loya-wardrobe.glb` (the militia's other hats, scarves, jackets, chest rigs and packs, 22 Dec 2026): made the same way from
   our own concept sheets, fitted to the body above by `tools/dev/loya/build-wardrobe.py`. No third-party model or texture in it.
+- `src/efc/76g-efc-loya-hands-data.js` (first-person hands, 21 Dec 2026): starts from the left hand of the WebXR Input Profiles
+  `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
+  work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
