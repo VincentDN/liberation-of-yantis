@@ -66,6 +66,7 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 | S61 | **Kill skull, second pass (Sheepdog, 17 Dec; done on beta 21 Dec, `75b-efc-loya-kill-skull.js`, test `test-loya-kill-skull.mjs`; the red kill X opens up around the skull).** Changes S18: the skull gets a slash animation, as if split in two; sits directly over the crosshair (today just above it); retro pixel style instead of the smooth shape; about 20 % smaller. Read as centred on the crosshair, so check that it stays readable with the red kill X (`75-efc-hitmarker.js`). Reduced motion: no slash, fade only. `75b-efc-loya-kill-skull.js`; Gemini's unmerged `neon/t1-kill-skull-test` tests the old look | raid | S |
 | S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; built on beta, waits for his look).** Sculpted low-poly glove, gauntlet and sleeve (`76g`, `76h`), one line per gun for how it is worked (`EFC_GUNWORK` in `76i`), reloads built from it with charging handles, bolts and the revolver's drum that really move (`76j`). Test `test-loya-hands.mjs`. Settles V1 and V2. The Ravenfield mods were a visual reference only | workbench + core | L |
 | S63 | **Militia redesign: island partisan (Vincent, 21 Dec; built on beta eedca31, waits for his review).** Option 4 of six (`93g-efc-loya-partisan.js`, `loya-partisan.glb`). Left after his review: the island map figure (`rebel-militia.glb`) still shows the old body | operator | L |
+| S64 | **Workbench camera and part sliders (Vincent, 21 Dec; done on beta, waits for his look).** Partisan's snap-to-part camera on the 3D bench (`50c-efc-loya-bench-cam.js`) and its -10 / +10 mm rail slider for the optic, underbarrel and side part (`18h-efc-loya-rails.js`; positions saved on the weapon as `mods.pos`, shown in hand and in the world). A new moddable gun joins with its own line in `EFC_RAILS`. Tests `test-loya-bench3d.mjs`, `test-loya-rails.mjs` | workbench | M |
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
 
@@ -107,8 +108,10 @@ line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district 
 **Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other districts' names: see the status above.
 
 **Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
-map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
-and its districts on the island campaign map.
+map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. 4) Yantov and its districts
+on the island campaign map: **built 22 Dec** (`island/loya/districts.js`). The six districts stand round the city, named when the camera
+is near. An operation on the capital picks its district (the nearest to the band is offered first) and is fought on that map; one won
+raid still frees Yantov, as before. Open for Vincent: should the city fall district by district?
 
 ## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; built 21 Dec, waits for his play test)
 

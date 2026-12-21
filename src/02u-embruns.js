@@ -589,7 +589,7 @@ function embrunsBackdrop() {
       for (let d = 0; d < L; d += R.range(2.2, 3.2)) for (const side of [-1, 1]) {
         const t = d / L, x = lerp(ax, bx, t), z = lerp(az, bz, t), nx = Math.cos(ang) * side, nz = -Math.sin(ang) * side, off = w / 2 + R.range(0.5, 2.8);
         const rx = Math.round(R.range(1.4, 2.4) * 4) / 4;
-        M.place(PF.boulder(1 + Math.floor(R() * 10), rx, Math.round(R.range(1.0, 1.8) * 4) / 4, Math.round(R.range(1.2, 2.2) * 4) / 4), x + nx * off, EM.wl - 0.9, z + nz * off, R() * TAU, { nocol: true });
+        M.place(PF.boulder(1 + Math.floor(R() * 10), rx, Math.round(R.range(1.0, 1.8) * 4) / 4, Math.round(R.range(1.2, 2.2) * 4) / 4, 1), x + nx * off, EM.wl - 0.9, z + nz * off, R() * TAU, { nocol: true, cls: 1 });
       }
       waterObstacle([[ax - 6, az], [ax + 6, az], [bx + 6, bz], [bx - 6, bz]], 3, [0.42, 0.42, 0.4], 1);
     }

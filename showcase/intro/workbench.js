@@ -111,17 +111,18 @@ const lcdTex=new T.CanvasTexture(lcd);lcdTex.colorSpace=T.SRGBColorSpace;lcdTex.
 const LCD_ON='#1f2a14',LCD_OFF='#9fb184';
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];// 4 x 4 ordered dither
 const glyph=document.createElement('canvas');glyph.width=LCD.w;glyph.height=LCD.h;
+const lcdCtx=lcd.getContext('2d',{willReadFrequently:true}),glyphCtx=glyph.getContext('2d',{willReadFrequently:true});// both read back for the dither: kept in memory, not on the GPU
 const LOG=['> partisan.sys v0.3','> altis-net .... ok','> radio 98.4 FM ok','> mount /demos','> 14 demos found','> squad: 3 alive','> convoy eta 04:12','> cache: 2 rifles','> mesh link ...ok','> awaiting input'];
 let lcdAt=-1;
 function drawLcd(time){
  if(time-lcdAt<1/12)return;lcdAt=time;
- const g=lcd.getContext('2d'),phase=Math.floor(time/9)%2;
+ const g=lcdCtx,phase=Math.floor(time/9)%2;
  g.fillStyle=LCD_OFF;g.fillRect(0,0,LCD.w,LCD.h);g.fillStyle=LCD_ON;
  for(let i=0;i<4;i++)g.fillRect(1+i*2,6-i*1.5,1,1+i*1.5);// signal bars
  for(let i=0;i<4;i++)g.fillRect(LCD.w-2-i*2,6-i*1.5,1,1+i*1.5);// battery
  if(phase===0){
   // a lambda in a light sweeping round it, shaded in grey then dithered to the LCD's two tones
-  const q=glyph.getContext('2d');q.clearRect(0,0,LCD.w,LCD.h);
+  const q=glyphCtx;q.clearRect(0,0,LCD.w,LCD.h);
   const lx=LCD.w/2+Math.cos(time*1.3)*30,ly=LCD.h/2+Math.sin(time*1.3)*16;
   const grad=q.createRadialGradient(lx,ly,2,lx,ly,46);grad.addColorStop(0,'#fff');grad.addColorStop(1,'#222');
   q.fillStyle=grad;q.font='bold 44px serif';q.textAlign='center';q.textBaseline='middle';

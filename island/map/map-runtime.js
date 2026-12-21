@@ -9,6 +9,8 @@ import {bakeHeights, sample, SETTLEMENTS, FACTIONS, provinceAt} from './island.j
 import {buildTerrain} from './terrain.js';
 import {buildWater} from './water.js';
 import {buildProps} from './props.js';
+import {buildDistricts, mountDistrictLabels} from 'pp/loya/district-props.js';
+import {districtAt} from 'pp/loya/districts.js';
 import {buildParties} from './parties.js';
 import {mountTravel} from './travel.js';
 import {campaignAmbience} from './campaign-ambience.js';
@@ -61,7 +63,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const terrain = buildTerrain(field, {anisotropy: renderer.capabilities.getMaxAnisotropy()});
   const water = buildWater(field, sunDir);
   const props = buildProps(field);
-  scene.add(terrain.mesh, water.mesh, props.group);
+  scene.add(terrain.mesh, water.mesh, props.group, buildDistricts(field));
 
   // town names on the map, Bannerlord-style banners
   const townLabels = SETTLEMENTS.map(s => {
@@ -72,6 +74,8 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     labels.append(el);
     return {s, el, p: new T.Vector3(s.x, sample(field, s.x, s.z) + (s.kind === 'town' ? 9 : 6), s.z)};
   });
+
+  const districtLabels = mountDistrictLabels(labels, field); // LoYa (S56): Yantov's districts, named once the camera is near the city
 
   // ---------- camera: Bannerlord's campaign camera (tilts toward the horizon as it comes down) ----------
   // it opens behind the player's party, looking east past it to the raiders on the ridge and Fort Orion beyond
@@ -191,6 +195,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     $('#prov-owner').textContent = f.name;
     $('#prov-rows').innerHTML = [
       ['Seat', `${s.name} (${s.kind})`],
+      ...(districtAt(hit.point, 14) ? [['District', districtAt(hit.point, 14).name]] : []), // LoYa (S56)
       ['Prosperity', s.prosperity],
       ['Garrison', travel?.campaign?.world.settlements[s.id]?.garrison ?? s.garrison],
       ['Militia', travel?.campaign?.world.settlements[s.id]?.militia ?? s.militia],
@@ -368,6 +373,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
         l.el.style.display = on ? '' : 'none';
         if (on) l.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
       }
+      districtLabels.place(camera, cam, w, h);
     }
     // the clock: a day passes every 40 s at normal speed
     day.hours += dt * 0.6;
