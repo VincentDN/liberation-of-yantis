@@ -48,7 +48,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G22 | [French text the player still sees](cards/22-french-text.md) | core | text via i18n | M | | **done** 7605113 (Claude) |
 | G23 | [Keyboard and visible focus](cards/23-keyboard-focus.md) | core | accessibility | M | G13 | **taken by Claude** (21 Dec, night) |
 | G24 | [Reduced motion on LoYa screens](cards/24-reduced-motion.md) | core | accessibility | S | G23 | **taken by Claude** (21 Dec, night) |
-| G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | **taken by Claude** (21 Dec, night) |
+| G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | **done** (Claude, 21 Dec) |
 | G26 | [Files in dist nothing loads](cards/26-unused-files-report.md) | core | report | S | G25 | **taken by Claude** (21 Dec, night) |
 | G27 | [Test: title menu rules](cards/27-test-title-rules.md) | core | tests | S | | **done** 8ada7c6 |
 | G28 | [Test: belief hooks on the game page](cards/28-test-belief-hooks.md) | core | tests | S | | **done** 1d36e84 |
