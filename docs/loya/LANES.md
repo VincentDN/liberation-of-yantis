@@ -21,7 +21,7 @@ Engine files (`src/*.js`, French) belong to core: a lane that needs an engine ho
 workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`; they affect every gun's viewmodel: WAI, Vincent 11 Dec.)
 
 **Shared, ask core before you edit** (two lanes both made commits): `50b-efc-radio-chatter.js`,
-`56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `test-loya-escalation.mjs` (raid, then core); `91b-efc-loya-levelup.js`,
+`56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `96b-efc-loya-night.js`, `test-loya-night.mjs`, `loya-night-shots.mjs`, `test-loya-escalation.mjs` (raid, then core); `91b-efc-loya-levelup.js`,
 `test-loya-levelup.mjs`, `test-loya-quick.mjs`, `tools/dev/island/test-quick.mjs` (core, then campaign); `66-efc-range-down.js`,
 `test-steady-aim.mjs` (workbench, then raid).
 

@@ -23,6 +23,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
+  `night` (the island's clock past half dark) loads the raid map moonlit (`src/efc/96b-efc-loya-night.js`); a Quick raid takes
+  `Settings.efcRaidNight`, the Day / Night row of the Quick raid screen. `efcCall('raid:night')` says whether the loaded map is at night.
 - `loya-result` (game writes, island consumes and deletes):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
