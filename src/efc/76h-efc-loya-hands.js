@@ -129,3 +129,7 @@ vmSetLook = function (skin, rel) {
   if (typeof efcLoyaIsMil === 'function' && efcLoyaIsMil(skin)) L.hand.color.set(0xffffff); else L.hand.color.copy(skinGear(skin).glove).multiplyScalar(H.tint);
   L.hand.color.multiply(L.arm.color);
 };
+
+/* The engine's wristwatch was fitted to its thin wrist and cuts through this sleeve: it is under the sleeve now, so not drawn */
+// eslint-disable-next-line no-global-assign
+placeWatch = function (w) { if (w && w.children.length) w.clear(); };
