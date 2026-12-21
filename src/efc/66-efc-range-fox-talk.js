@@ -44,6 +44,8 @@ function efcFoxTalkCss() {
 .efc-fox-btn:hover b,.efc-fox-btn:focus-visible b,.efc-fox-btn:focus b{color:var(--paper,#f2eee3)}
 .efc-fox-btn:hover::after,.efc-fox-btn:focus-visible::after,.efc-fox-btn:focus::after{opacity:1;transform:none}
 .efc-fox-btn,.efc-fox-btn:hover,.efc-fox-btn:focus,.efc-fox-btn:active{outline:none;border:0;background:none;box-shadow:none}
+@media (min-height:1200px) and (min-width:1800px){.efc-fox{zoom:1.333}}
+@media (min-height:2000px) and (min-width:3000px){.efc-fox{zoom:2}}
 @media (prefers-reduced-motion: reduce){.efc-fox-btn b,.efc-fox-btn::after{transition:none}}`;
   document.head.append(st);
 }
