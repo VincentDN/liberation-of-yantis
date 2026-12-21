@@ -69,10 +69,12 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
 
-**Status 21 Dec:** Yantov Harbour (Kervénec) is raidable on `beta` (91dd4f6) with the shared skyline and palette. In progress, one thread
-each: Old Town (Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus), Quarry Outskirts (Tephra),
-and the slice mode (`EFC_SLICE`). After those: the district picker (plan card 3D), the one-city check (3E), loading lines and wrecks
-(4A). The mapping and names are still placeholders. Simoun is done as a coast (F6); Khamsin stays an open question.
+**Status 21 Dec:** all six districts are raidable on `beta`, with the shared skyline and palette: Yantov Harbour (Kervénec), Old Town
+(Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus) and Quarry (Tephra). Each has its loading
+screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
+Suburbs, Yantov Central Station, Yantov Classical Centre. Still placeholders: Yantov Quarry (he has not seen it yet) and Yantov
+Harbour. Left: the district picker (plan card 3D), the one-city check (3E), the rest of 4A. Simoun is done as a coast (F6); Khamsin
+stays an open question.
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
 Yantis: a Mediterranean capital that mixes classical stone (colonnades, domes, arcades, terracotta roofs), post-war modern concrete
@@ -102,7 +104,7 @@ has none, in the low-poly, minimal-texture style. Each map needs LoYa raid setup
 line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district names; no French or real place names remain.
 **No Riposte round-start sound** (removed in R1) and no Riposte branding come back with them.
 
-**Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other maps' districts are still his to pick after the pilot.
+**Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other districts' names: see the status above.
 
 **Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
@@ -423,6 +425,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
+8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
+   structure, optimisation and bug fixing. Starts in its own thread once the cards above have landed.
 
 ## 4. Cut list
 
