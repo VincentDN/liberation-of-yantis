@@ -14,6 +14,7 @@ const VIEWS = {
     warehouse: [[24, 5.3, -43], [4, 1.5, -24], 72], // from the mezzanine
     housing: [[42, 1.7, 30], [62, 3, 45], 70],
     gate: [[60, 1.7, -60], [79, 1.5, -51], 70],
+    wagons: [[31, 4.4, -6], [36.5, 1.6, 9], 62], // the flatcar's logs and the boxcar behind it
     art: null,
   },
   simoun: { quay: [[0, 1.7, 72], [0, 1.5, 0], 70] },

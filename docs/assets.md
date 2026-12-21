@@ -180,7 +180,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `boulder` | seed = 1, rx = 3, ry = 2.5, rz = 2.5 | Bloc de roche facetté (demi-axes rx, ry, rz) : sphère bosselée tranchée par des plans tirés au hasard ; posé sur y = 0 | 02i-hiver, 02t-givre (givre), 02u-embruns (Kervénec) |
+| `boulder` | seed = 1, rx = 3, ry = 2.5, rz = 2.5, lod = 0 | Bloc de roche facetté (demi-axes rx, ry, rz) : sphère bosselée tranchée par des plans tirés au hasard ; posé sur y = 0 | 02i-hiver, 02t-givre (givre), 02u-embruns (Kervénec) |
 
 **Neige posée, lumières, bois**
 
