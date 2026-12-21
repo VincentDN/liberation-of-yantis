@@ -158,3 +158,5 @@ attachment. No animation or arms from the files are used.
 - `assets/characters/loya-partisan.glb` (the militia's body, head, hat and rucksack, 21 Dec 2026): generated for this project with Tripo through
   Magnific from our own concept image (option 4 of the militia redesign), then re-cut, coloured and skinned to the engine's skeleton by
   `tools/dev/loya/build-partisan.py`. No third-party model or texture in it.
+- `assets/characters/loya-wardrobe.glb` (the militia's other hats, scarves, jackets, chest rigs and packs, 22 Dec 2026): made the same way from
+  our own concept sheets, fitted to the body above by `tools/dev/loya/build-wardrobe.py`. No third-party model or texture in it.
