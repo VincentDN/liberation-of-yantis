@@ -36,7 +36,7 @@ try {
           const L = at(VM.arms.L), R = at(VM.arms.R);
           if (![L, R].every((v) => Number.isFinite(v.x + v.y + v.z))) o.nan = true;
           if (pl) { const j = Math.max(L.distanceTo(pl), R.distanceTo(pr)); if (j > o.jump) { o.jump = j; o.at = +(o.n / 60).toFixed(2); } }
-          pl = L; pr = R; o.spare ||= !!m.spare?.visible;
+          pl = L; pr = R; o.spare ||= !!m.spare?.visible || Object.values(m.efcStrip || {}).some((g) => g.visible);
           const c = m.efcCharge ? m.efcCharge.position.z : 0;
           if (H?.at && c > (H.run || 0) * 0.3 && VM.rlT?.charge) {
             const p = new V3(...H.at); p.z += c;

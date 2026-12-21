@@ -336,7 +336,7 @@ function vmChoreo(name, tFrac, D, def, m) {
   if (D.magazine && D.kind === 'mag') _rl.gun[1] += 0.105 * env(ts, 0.23, 0.66, 0.86, 1.35);
   VM.slideHold = !!(T.slideHoldUntil && ts < T.slideHoldUntil);
   // culasse : la poignée se lève et recule ; sa boule sert d'ancre à la main droite
-  if (T.bolt && m.bolt) { const b = keyN(T.bolt, ts); m.bolt.rotation.z = b[0]; m.bolt.position.z = 0.07 + b[1]; VM.boltRot = b[0]; VM.boltPull = b[1]; } else { VM.boltRot = 0; VM.boltPull = 0; }
+  if (T.bolt && m.bolt) { const b = keyN(T.bolt, ts); m.bolt.rotation.z = b[0]; m.bolt.position.z = vmBoltHome(m, _bk).z + b[1]; VM.boltRot = b[0]; VM.boltPull = b[1]; } else { VM.boltRot = 0; VM.boltPull = 0; }
   if (name === 'raidCheck') {
     const travel = env(ts, 0.43, 0.67, 0.91, 1.12);
     if (D.kind === 'sks' && m.efcCheckHandle) m.efcCheckHandle.position.z = 0.036 * travel;
@@ -390,16 +390,18 @@ function vmLeftHand(m, toGun) {
 }
 
 const _bk = new V3();
-/* boule de la poignée de culasse dans l'espace de l'arme, selon l'angle et le recul courants */
-function vmBoltKnob(out) {
-  const c = Math.cos(VM.boltRot || 0), s = Math.sin(VM.boltRot || 0), kx = 0.058, ky = -0.012;
-  return out.set(0.02 + kx * c - ky * s, 0.045 + kx * s + ky * c, 0.07 + (VM.boltPull || 0));
+/* culasse fermée dans l'espace de l'arme : info.boltHome, sinon celle du L96 */
+function vmBoltHome(m, out) { return m && m.boltHome ? out.copy(m.boltHome) : out.set(0.02, 0.045, 0.07); }
+/* boule de la poignée de culasse dans l'espace de l'arme, selon l'angle et le recul courants (info.boltKnob : boule par rapport à la culasse) */
+function vmBoltKnob(out, m) {
+  const c = Math.cos(VM.boltRot || 0), s = Math.sin(VM.boltRot || 0), k = m && m.boltKnob, kx = k ? k.x : 0.058, ky = k ? k.y : -0.012, kz = k ? k.z : 0;
+  vmBoltHome(m, out); return out.set(out.x + kx * c - ky * s, out.y + kx * s + ky * c, out.z + kz + (VM.boltPull || 0));
 }
 function vmRightHand(m) {
   const T = VM.rlT; if (!T || !T.rh) return null;
   const keys = T.rh, n = keys.length, ts = VM.rlS;
   while (_tmpR.length < n) _tmpR.push([0, 0, 0, 0, 0]);
-  _tmpR.length = n; vmBoltKnob(_bk);
+  _tmpR.length = n; vmBoltKnob(_bk, m);
   if (VM.action === 'raidCheck' && m.efcCheckHandle) _bk.set(0.038, 0.05, -0.06 + m.efcCheckHandle.position.z);
   for (let i = 0; i < n; i++) {
     const k = keys[i], row = _tmpR[i];

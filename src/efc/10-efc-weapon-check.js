@@ -57,7 +57,7 @@ function efcWeaponCheckKind(def) {
 function efcWeaponCheckResetPose() {
   VM.action = null;
   vmResetHandling(VM.cur);
-  if (VM.cur?.bolt) { VM.cur.bolt.position.set(0.02, 0.045, 0.07); VM.cur.bolt.rotation.set(0, 0, 0); }
+  if (VM.cur?.bolt) { vmBoltHome(VM.cur, VM.cur.bolt.position); VM.cur.bolt.rotation.set(0, 0, 0); }
   if (VM.cur?.pump) VM.cur.pump.position.z = 0;
 }
 function efcWeaponCheckCancel() {
