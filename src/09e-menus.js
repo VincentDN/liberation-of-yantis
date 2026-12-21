@@ -334,6 +334,8 @@ const OPT_TABS = [
     ['range', 'efcLensK', 'Bodycam lens strength', 0, 1, 0.05, (v) => Math.round(v * 100) + PCT, () => efcLensSync()],
     ['check', 'efcLensMask', 'Bodycam lens mask (round lens, black corners)', () => efcLensSync()],
     ['check', 'efcLensBlur', 'Bodycam motion blur when turning'],
+    ['check', 'efcBodycam', 'Bodycam feel in raids (chest camera, sharper and wider lens, louder near misses)', () => efcLensSync()],
+    ['range', 'efcBodycamK', 'Bodycam camera movement', 0, 1, 0.05, (v) => Math.round(v * 100) + PCT],
     ['head', _t('Affichage et dépannage')],
     ['check', 'perf', _t('Afficher les performances'), () => { $('perf').classList.toggle('hidden', !Settings.perf); if (!Settings.perf) pfrStop(); else if (!PFR.on && ['playing', 'paused', 'finish', 'killcam'].includes(MATCH.state)) pfrStart(); }],
     ['button', _t('Rapport de performances'), () => pfrShow()], // chaque image de la dernière partie jouée avec les performances affichées (09zo-perfs.js)

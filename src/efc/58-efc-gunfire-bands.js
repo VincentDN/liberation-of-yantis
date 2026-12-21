@@ -58,7 +58,7 @@ function efcGunCrack(S, pos, who) {
   const p = efcGunPass(pos, dir, l, EFC_GUNFIRE.speed[S.cls]);
   if (!p || p.r > EFC_GUNFIRE.crackR || p.s < 6) return;
   const at = new V3(pos.x + dir.x * p.s, pos.y + dir.y * p.s, pos.z + dir.z * p.s);
-  const gain = 0.9 * (1 - (p.r / EFC_GUNFIRE.crackR) * 0.75);
+  const gain = 0.9 * efcBodycamSnd('crack') * (1 - (p.r / EFC_GUNFIRE.crackR) * 0.75);
   const v = sfxAt('c21_a5', at, gain, { delay: p.t, prop: false, verb: 0.25, ref: 2 });
   if (v) sfxFadeOut(v, AU.ctx.currentTime + p.t + 0.45, 0.05); // the takes run 2 s for an asked 0.6 s: keep the snap only
   EFC_GUNFIRE.log.push({ r: +p.r.toFixed(1), crack: +p.t.toFixed(3), report: +efcGunDelay(pos.distanceTo(l)).toFixed(3) });

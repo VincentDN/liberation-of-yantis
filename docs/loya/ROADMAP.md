@@ -32,10 +32,10 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · V4 bodycam feel · YANTIS.md hooks 3, 5, 9 · S48 music · Gemini's test branches · tests green on `beta` |
+| **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · S48 music · Gemini's test branches · tests green on `beta` |
 | **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G22, G25, G34, G37 |
 | **Ready once something lands** | After S62: S13, V3, S24 Mosin, S25 khaki upgrade, S26 barrel slot · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S7 victory song · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S7 victory song · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
@@ -108,7 +108,7 @@ line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district 
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
 and its districts on the island campaign map.
 
-## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; in progress 21 Dec)
+## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; built 21 Dec, waits for his play test)
 
 Reference only: uncappedraven's Ravenfield videos (Steam Workshop collection 3245739806). None of that stack's models, animations
 or sounds may be used: Workshop mods carry no licence, and several are ripped from other games (EFT, COD, Squad sounds, "stolen"
@@ -117,7 +117,7 @@ system and no outside asset.
 
 | # | Item | Lane |
 | --- | --- | --- |
-| V4 | **Bodycam feel tuning pass**, after V1 to V3: chest-mounted camera offset and the camera lagging behind the gun (`76-efc-vm-sway.js`, `42-efc-lean.js`), camera shake that scales with recoil (`68-efc-recoil-v4r.js`), stronger fisheye, grain and sharpening (`62-efc-lens.js`), a short suppression blur. Sound side, same rule: tune our supersonic crack and flyby (`efcGunCrack`, `sfxWhiz` in `05-audio.js`) toward a louder crack and whiz; any new sound comes from our own pipeline (ElevenLabs SFX or a licensed pack logged in `assets/sfx/credits.json`). Values stay data, behind a Settings switch | core + raid |
+| V4 | **Built 21 Dec** (`62b-efc-loya-bodycam.js`, all values in `EFC_BODYCAM`; test `test-loya-bodycam.mjs`; Settings, Video, Bodycam). Camera motion goes through the free look seam, so shots and sights stay on the aim; gun sway and recoil springs untouched. **Bodycam feel tuning pass**, after V1 to V3: chest-mounted camera offset and the camera lagging behind the gun (`76-efc-vm-sway.js`, `42-efc-lean.js`), camera shake that scales with recoil (`68-efc-recoil-v4r.js`), stronger fisheye, grain and sharpening (`62-efc-lens.js`), a short suppression blur. Sound side, same rule: tune our supersonic crack and flyby (`efcGunCrack`, `sfxWhiz` in `05-audio.js`) toward a louder crack and whiz; any new sound comes from our own pipeline (ElevenLabs SFX or a licensed pack logged in `assets/sfx/credits.json`). Values stay data, behind a Settings switch | core + raid |
 
 ## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; open, after S62)
 
@@ -415,7 +415,7 @@ overrun. Range and workbench from the title and from the camp.
 
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 
-1. Work already running: hands and gun animations (S62), the Yantov districts and slice (S56), bodycam feel (V4), island belief hooks
+1. Work already running: hands and gun animations (S62), the Yantov districts and slice (S56), island belief hooks
    (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
 2. S50 part 3, first-action stutter.
 3. The open Gemini cards (`gemini/ROADMAP.md`).
