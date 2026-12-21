@@ -123,6 +123,7 @@ function efcLoyaRecoveryLabel() {
   const b = $('efcSumAgain'), on = efcHas('raid:recoverable') && efcCall('raid:recoverable');
   b.title = on ? EFC_RECOVERY_TIP : '';
   if (on) b.textContent = 'Recovery raid';
+  $('efcSumHide').classList.toggle('hidden', b.textContent === $('efcSumHide').textContent); // an island operation: both lead back to the island, one button is enough
 }
 function efcLoyaRecoveryClick(e) {
   if (e.target !== $('efcSumAgain') || !efcHas('raid:recoverable') || !efcCall('raid:recoverable')) return;
