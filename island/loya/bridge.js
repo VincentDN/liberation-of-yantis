@@ -6,6 +6,7 @@ import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {provinceAt} from 'pp/map/island.js';
 import {daysIn} from './people.js';
+import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -29,9 +30,13 @@ const OP_OF = {
 /** The op type: Partisan's level, except an attack on a base (Fort Orion) is an 'outpost' raid (the mission maps lane's outpost map). */
 const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?.kind === 'base' ? 'outpost' : OP_OF[d.level] || 'ambush');
 /** Which Claudov map hosts a fight, by the seat nearest to it: towns and the fort are Claudov's streets and yards, the
- * east (Fort Orion's side) is Khamsin ('sable'), the hill villages and the west are Simoun. */
+ * east (Fort Orion's side) is Khamsin ('sable'), the hill villages and the west are Simoun. In the capital it is the map of the
+ * district fought over (S56, districts.js); the country round it keeps Claudov. */
 const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'sable', vrisi: 'sable', myrtia: 'sable'};
-const mapAt = at => (at ? MAP_OF[provinceAt(at.x, at.z)?.id] || 'simoun' : 'claudov');
+const mapOf = d => {
+  const seat = d.at ? provinceAt(d.at.x, d.at.z)?.id : null;
+  return (seat === CITY && districtOf(d)?.map) || (d.at ? MAP_OF[seat] || 'simoun' : 'claudov');
+};
 
 const read = k => {
   try {
@@ -60,7 +65,7 @@ export function opFor(c) {
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     op: opOf(d),
     level: d.level,
-    map: mapAt(d.at),
+    map: mapOf(d),
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
@@ -106,7 +111,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass'};
+const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which
