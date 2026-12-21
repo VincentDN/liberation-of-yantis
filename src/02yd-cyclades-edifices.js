@@ -39,7 +39,8 @@ function cyChurch() {
   M.quad('chaux', [XN, 0, -Z], [XN, 0, Z], [XN, WH, Z], [XN, WH, -Z], [1, 0, 0]);          // mur de fond, derrière l'abside
   M.restore();
   cyVault(XP, XN - XP, WH, Z, VR, CY_WHITE);
-  DECOR.col(XP, XN, 0, WH + VR, -Z, Z, 'concrete');
+  DECOR.col(XP, XN, 0, WH, -Z, Z, 'concrete');
+  for (const [w, h] of [[1, 0.3], [0.93, 0.55], [0.78, 0.78], [0.5, 0.95]]) DECOR.col(XP, XN, WH, WH + VR * h, -Z * w, Z * w, 'concrete'); // la voûte, en gradins : ni pieds dans le vide ni balle arrêtée à côté
   // porche : vestibule fermé, portail cintré à double vantail, deux petites baies, plaque, marches
   cyDoorMark(X0, 0, -1, 0, 1.7, 'eglise');
   inFrame(facadeFrame('w', X0, XP, -Z, Z), (MM) => {
