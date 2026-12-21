@@ -15,6 +15,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
 - `loya-op` (island writes, game consumes and deletes):
   `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 0-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
+  summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
+  (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
 - `loya-result` (game writes, island consumes and deletes):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,

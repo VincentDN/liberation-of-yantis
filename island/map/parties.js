@@ -1,7 +1,7 @@
 // Overworld party tokens, vehicles and nameplates; character creation is supplied explicitly by the page entry.
 import * as T from 'three';
 import {vehicle3d} from './vehicles.js';
-import {FACTIONS, PARTY_SPOTS, SETTLEMENTS, sample} from './island.js';
+import {FACTIONS, PARTY_SPOTS, SETTLEMENTS, sample, trueName} from './island.js';
 import {SOURCES} from 'pp/shared/campaign/contacts.js';
 import {MANIFESTS, describeManifest} from 'pp/shared/campaign/cargo.js';
 import {CONVOY_ROADS, convoyRoad, freshMotion, driveConvoy, vehicleAt} from 'pp/shared/campaign/world.js';
@@ -72,7 +72,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
     },
     {
       id: 'korfos-checkpoint',
-      name: 'Checkpoint Korfos',
+      name: 'Checkpoint Khorava',
       count: 12,
       at: PARTY_SPOTS.korfos,
       facing: 2.2,
@@ -158,7 +158,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
       place(x, z) {
         f.root.position.set(x, ground(x, z), z);
       },
-      plate: nameplate(layer, {name: `${s.name} counterattack`, count: '', faction: 'invader'}),
+      plate: nameplate(layer, {name: `${trueName(s.id)} counterattack`, count: '', faction: 'invader'}),
     });
   }
 

@@ -25,7 +25,7 @@ export const SOURCES = {
   },
   'fuel-convoy': {name: 'Fuel convoy', kind: 'convoy', level: 'convoy', strength: 9, vehicles: ['matv', 'truck']},
   'orion-patrol': {name: 'Orion garrison patrol', kind: 'post', patrol: true, level: 'checkpoint', strength: 24},
-  'korfos-checkpoint': {name: 'Checkpoint Korfos', kind: 'post', level: 'checkpoint', strength: 12},
+  'korfos-checkpoint': {name: 'Checkpoint Khorava', kind: 'post', level: 'checkpoint', strength: 12},
   raiders: {name: 'Raiding party', kind: 'hunters', level: 'cave', strength: 31},
   // turned out by heat 50 (hunt.js, WP-W7)
   'orion-hunters': {name: 'Orion hunter column', kind: 'hunters', level: 'hilltop', strength: 26},

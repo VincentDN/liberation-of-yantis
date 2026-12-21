@@ -1,4 +1,5 @@
 // Campaign journal formatting and deterministic daily rumours; no positions or hidden enemy strengths are exposed.
+import {trueName} from 'pp/map/island.js';
 import {logEvent} from './state.js';
 export function rumour(c) {
   const {day, hour} = c.world.clock;
@@ -21,9 +22,9 @@ export function journalEntry(e, names = {}) {
     text = e.text;
     source = 'Rumour · unconfirmed';
   } else if (e.kind === 'counterattack-out') {
-    text = `An occupation column has orders to retake ${name(e.target)}. Its current position is unknown.`;
+    text = `An occupation column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
     source = 'Intercepted orders';
-  } else if (e.kind === 'retaken') text = `${name(e.target)} has fallen to the occupier.`;
+  } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the occupier.`;
   else if (e.kind === 'rest') text = `Rested ${e.hours} hours at ${name(e.settlement)}.`;
   else if (e.kind === 'quick-raid') {
     // LoYa: quick raids from the game's title menu (island/loya/bridge.js takeQuick)
