@@ -1,5 +1,5 @@
 // Range signs (card G06): the Tutorial & Firing Range uses English hideout/range labels in the Yantis script instead of Riposte's
-// French PORT_SIGNS / portDecalAtlas words, while Yantov Harbour (embruns) and Claudov keep building their own atlases unchanged.
+// French PORT_SIGNS / portDecalAtlas words, while Yantov Harbour (embruns) and Claudov keep building their own atlases (English harbour words since card G22).
 // Headless and muted: node tools/dev/efc/test-range-signs.mjs ; SHOT_DIR=dir writes two range wall screenshots.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,11 +44,12 @@ try {
   // 2. PORT_SIGNS restored intact after range kit()
   assert.match(check.restored, /CRIÉE/, 'PORT_SIGNS[0] was not restored after range kit(): ' + check.restored);
 
-  // 3. Yantov Harbour (embruns) and Claudov keep their own atlases unchanged
+  // 3. Yantov Harbour (embruns) and Claudov keep their own port atlases, in English
   const hTexts = check.harbourSeen.map((d) => d.text);
   assert.ok(hTexts.some((t) => t.includes('HARBOUR CAFE')) && hTexts.some((t) => t.includes('FISH')), 'embruns atlas changed: ' + JSON.stringify(hTexts.slice(0, 12)));
   const cTexts = check.claudovSeen.map((d) => d.text);
-  assert.ok(cTexts.some((t) => t.includes('CRIÉE')) && cTexts.some((t) => t.includes('CAPITAINERIE')), 'claudov atlas changed: ' + JSON.stringify(cTexts.slice(0, 12)));
+  assert.ok(cTexts.some((t) => t.includes('HARBOUR MASTER')) && cTexts.some((t) => t.includes('FISHMONGER')) && !cTexts.some((t) => t.includes('ARMOURY')), 'claudov atlas is not the port one: ' + JSON.stringify(cTexts.slice(0, 12)));
+  for (const t of cTexts) assert.doesNotMatch(t.replace('HARBOUR CAFE', ''), FRENCH, 'French word drawn in claudov kit(): ' + t);
 
   // 4. Optional range wall screenshots
   if (shotDir) {
