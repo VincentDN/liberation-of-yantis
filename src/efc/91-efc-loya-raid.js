@@ -51,6 +51,7 @@ function efcLoyaInsertFor(map, type, data) {
   return best;
 }
 function efcLoyaBrief(op) {
+  if (op && op.defend) return 'Defend ' + op.defend + ': hit the Occupier column before it takes the place'; // a counter-attack (island territory.js)
   const m = op && EFC_LOYA_OPS[efcLoyaRaidMap(op)], spec = m && m[op.op];
   return spec ? spec.brief : 'Get in, take what the Occupier holds, get out';
 }
