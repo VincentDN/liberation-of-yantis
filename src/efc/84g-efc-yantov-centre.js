@@ -219,5 +219,5 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.floreal && EFC_YV_CENTRE.on) {
   // back on the map list (02-map.js retired it), under its Yantov label
   const i = MAPS_DEPRECATED.findIndex((q) => q.id === 'floreal'), m = i >= 0 ? MAPS_DEPRECATED.splice(i, 1)[0] : MAPS.find((q) => q.id === 'floreal');
   if (i >= 0) MAPS.push(m);
-  Object.assign(m, { dep: false, name: H.name, tag: H.tag, desc: H.desc });
+  Object.assign(m, { dep: false, yantov: true, name: H.name, tag: H.tag, desc: H.desc });
 }
