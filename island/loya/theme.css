@@ -102,6 +102,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .command-controls > button::after, .campaign-active .speeds button::after { left: 50%; top: auto; bottom: 4px; margin: 0 0 0 -3px; width: 6px; height: 6px; }
 
 /* Reports, journal, band and encounter panels. */
+.campaign-active .enc-fighters li { border-left: 0; } /* never coloured stripes on container edges; a wounded fighter keeps its text colour */
 .campaign-active .field-reports h2 { background: none; padding: 0; font-size: 18px !important; margin-bottom: 10px; }
 .campaign-active .journal-latest, .journal-recent li { background: rgba(242, 238, 227, 0.05); border-bottom: 1px solid var(--line); }
 .campaign-active .band-panel > h2, .campaign-active .encounter > h2, .campaign-active .band-jumps, .campaign-active .panel-footer,
