@@ -17,6 +17,10 @@ const EFC_GUNSHIP_WRECKS = {
   claudov: null,
   sable: null,
   simoun: null,
+  // Yantov districts too tight for the search's margins: placed by eye; a flood fill from an insert showed no ground cut off (21 Dec)
+  meltem: { x: -20, z: 1, yaw: Math.PI }, // Old Town: the middle of the quay, before the pier
+  givre: { x: 5, z: -41, yaw: Math.PI / 4 }, // Central Station: the north yard
+  lotissement: { x: -9, z: 0, yaw: 1.5 * Math.PI }, // Suburbs: across the main street
 };
 
 /* ---------- Fly-over ---------- */

@@ -51,6 +51,9 @@ One switch, `EFC_SLICE` (`src/efc/90-efc-loya-bridge.js`): null in the normal ga
 `src/efc/90d-efc-loya-slice.js`. No Campaign entry, no island page, `loya-op` and `loya-result` neither read nor written.
 
 - Maps: Simoun and every raidable `MAPS` entry with `yantov: true` or a name starting with "Yantov". A new district needs nothing else.
-- `loya-slice-v1` stands in for `loya-campaign-v1`, in the same shape with one rebel: `{ version: 1, band: { fighters: { rebel: { career,
-  perks, wounded } } } }`. A raid's XP is added to `career` when its summary is left. The stash (`efc_stash_v1`) and Settings are shared
-  with the normal game when both run on the same address.
+- Storage: every key has `slice:` in front (`EFC_SLICE_STORE`, `src/00-efc-slice-store.js`, put there by `build.py`; `''` in the normal
+  game), so the stash, settings and looks are the slice's own. The first visit copies the normal game's settings, when there are any.
+- `loya-slice-v1` stands in for `loya-campaign-v1`, in the same shape with one rebel: `{ version: 2, band: { fighters: { rebel: { career,
+  perks, wounded } } } }`. A raid's XP is added to `career` when its summary is left.
+- Perks: bought on the operator screen with the island's own rules (`island/loya/perks.js`, which `build.py` also puts in the game page as
+  `EFC_PERKS`). Slow-mo's free first rank counts there, so its first purchase gives rank 2.
