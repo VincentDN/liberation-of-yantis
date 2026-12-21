@@ -101,6 +101,7 @@ run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/island/test-names.mjs dist
+run node tools/dev/island/test-perks.mjs
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs

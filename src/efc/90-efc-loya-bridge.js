@@ -33,8 +33,7 @@ function efcLoyaFighter(id, f) {
   if (!f || typeof f !== 'object') return null;
   let level = 1; const xp = Number(f.career) || 0;
   while (level < 10 && xp >= EFC_LOYA_LEVEL_XP[level + 1]) level++;
-  const perks = {}; for (const p of Array.isArray(f.perks) ? f.perks : []) perks[p] = (perks[p] || 0) + 1;
-  if (EFC_SLICE) perks.slowmo = efcSliceRank(f, 'slowmo'); // the free first rank counts (90d-efc-loya-slice.js)
+  const perks = EFC_PERKS.perkMap(f); // the island's own count (island/loya/perks.js, by build.py), free slow-mo rank included
   const name = id === 'player' ? 'Lead rebel' : String(id).charAt(0).toUpperCase() + String(id).slice(1);
   return { id, name, level, perks, cosmetics: f.cosmetics || {}, wounded: !!f.wounded };
 }
