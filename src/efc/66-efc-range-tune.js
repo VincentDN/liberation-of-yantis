@@ -99,6 +99,9 @@ function efcTuneCss() {
 .efc-tune-live{margin:0;padding:0;list-style:none;font:400 13px/1.5 var(--display,Inter,sans-serif);color:rgba(242,238,227,.8)}
 .efc-tune-live li{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 3.5em 3em;gap:8px}
 .efc-tune-live li.down{color:rgba(242,238,227,.35)}
+body:has(.efc-tune.on) #efcRdbgChip{visibility:hidden}
+@media (min-height:1200px) and (min-width:1800px){.efc-tune{zoom:1.333}}
+@media (min-height:2000px) and (min-width:3000px){.efc-tune{zoom:2}}
 @media (prefers-reduced-motion: reduce){.efc-tune-btn b,.efc-tune-btn::after{transition:none}}`;
   document.head.append(st);
 }
