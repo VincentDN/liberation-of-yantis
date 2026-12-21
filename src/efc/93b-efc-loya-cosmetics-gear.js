@@ -23,6 +23,7 @@ function efcLoyaHatPt(ph, f, grow, out) {
 }
 
 function efcLoyaMilModel(B, skin, hi) {
+  if (efcLoyaPartModel(B, skin, hi)) return; // the sculpted partisan (93g): rucksack, and head with hat and face cover
   const look = SKINS[skin].loya;
   const tripo = look.face && look.face.id !== 'parametric', face = look.bandana.shape === 'face' || (look.neck && look.neck.face);
   // face and neck cover on a Tripo head: one seamless wrap from the nose to the collar (93e); otherwise scarf or gaiter + bandana
@@ -34,7 +35,7 @@ function efcLoyaMilModel(B, skin, hi) {
   if (look.bandana.shape === 'wrap' && look.hat.shape !== 'beanie') efcLoyaHeadWrap(B, skin, hi);
   if (look.hat.shape === 'beanie') efcLoyaBeanie(B, skin, hi);
   if (look.hat.shape === 'boonie') efcLoyaBoonie(B, skin, hi);
-  efcLoyaRucksack(B, skin, hi);
+  if (!efcLoyaPartOn(skin)) efcLoyaRucksack(B, skin, hi);
 }
 
 /* Recognition band: round the fitted beanie cuff or boonie crown; none on a bare head or wrap */

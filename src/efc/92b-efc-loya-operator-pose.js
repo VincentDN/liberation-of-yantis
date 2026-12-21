@@ -122,7 +122,11 @@ function efcLoyaOpDrawWaist(ctx, dw, dh, skin, a, key, kit, t, zoom = 0, fit = d
   const [A, B] = EFC_LOYA_OP_CAM, z = clamp(zoom, 0, 1), height = lerp(A.height, B.height, z);
   const d = (height / 2) / Math.tan(THREE.MathUtils.degToRad(VW_FOV) / 2) * Math.max(1, 0.7 / fit);
   vwCamPlace(S.cam, a + Math.PI / 2, lerp(A.pitch, B.pitch, z), d, _efcLoyaCamAim.set(0, lerp(A.y, B.y, z), 0));
+  // the showcase target has a 16-bit depth buffer: a tight range around the soldier, or thin layers (hat band, face cover) flicker
+  const { near, far } = S.cam;
+  S.cam.near = Math.max(near, d - 1.6); S.cam.far = d + 2; S.cam.updateProjectionMatrix();
   try { vwDraw(ctx, dw, dh, dw, dh); } finally {
+    S.cam.near = near; S.cam.far = far; S.cam.updateProjectionMatrix();
     for (const l of opLights) S.scene.remove(l);
     for (const l of baseLights) l.visible = true;
     S.scene.remove(M.root); kit?.removeFromParent(); M.gun.visible = gunVisible; M.key = null; if (live) live.visible = true;

@@ -22,7 +22,7 @@ const EFC_LOYA_HEAD = {
 };
 
 function efcLoyaHeadFaceId(skin) {
-  if (!efcLoyaIsMil(skin)) return null;
+  if (!efcLoyaIsMil(skin) || efcLoyaPartHead(skin)) return null; // the partisan's sculpted head (93g) is in the body mesh
   const look = SKINS[skin] && SKINS[skin].loya;
   const fid = look && look.face ? look.face.id : 'tripo-remodel';
   return EFC_LOYA_HEAD_DEFS[fid] ? fid : null;

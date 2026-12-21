@@ -21,7 +21,7 @@ const EFC_LOYA_COSMETICS = {
     // face covers: lower-face bandana and neck gaiter in one colour, one slot (Vincent, 11 Dec)
     { id: 'mask-charcoal', name: 'Charcoal face and neck cover', origin: 'So the patrols cannot put a face to a name.', shape: 'gaiter', face: true, colour: '#3c3d38' },
     { id: 'mask-olive', name: 'Olive face and neck cover', origin: 'Cut from an old army blanket.', shape: 'gaiter', face: true, colour: '#4f5438' },
-    { id: 'mask-sand', name: 'Sand face and neck cover', origin: 'From the same bolt of cloth as half the band’s.', shape: 'gaiter', face: true, colour: '#8a7c5e' },
+    { id: 'mask-sand', name: 'Sand face and neck cover', origin: 'From the same bolt of cloth as half the band’s.', shape: 'gaiter', face: true, colour: '#7f6b4a' },
     { id: 'mask-black', name: 'Black face and neck cover', origin: 'For the nights the moon is out.', shape: 'gaiter', face: true, colour: '#232422' },
   ],
   face: [
@@ -35,8 +35,8 @@ const EFC_LOYA_COSMETICS = {
     { id: 'wrap-black', name: 'Black head wrap', origin: 'A fisherman’s wrap, from the harbour.', shape: 'wrap', colour: '#1e1f1d' },
   ],
   shirt: [
-    { id: 'work-olive', name: 'Faded olive work shirt', origin: 'Worn in the olive groves, before it was worn for this.', colour: '#6d7150' },
-    { id: 'denim', name: 'Washed denim shirt', origin: 'A dock worker’s shirt. The docks are theirs now.', colour: '#5a6b82' },
+    { id: 'work-olive', name: 'Faded olive work jacket', origin: 'Worn in the olive groves, before it was worn for this.', colour: '#6d6a48' },
+    { id: 'denim', name: 'Washed denim jacket', origin: 'A dock worker’s jacket. The docks are theirs now.', colour: '#5a6b82' },
     { id: 'hunting-brown', name: 'Brown hunting jacket', origin: 'A hunting jacket. They took the hunting rifles first.', colour: '#7a5a40' },
   ],
   pants: [
@@ -56,12 +56,14 @@ const EFC_LOYA_COSMETICS = {
       rig: '#585d3f', rigDark: '#3b3f2b' },
     { id: 'rucksack-charcoal', name: 'Large dark rucksack', origin: 'Taken off one of their supply trucks.', shape: 'rucksack', body: '#45473f', trim: '#282926', flap: '#373933', strap: '#3b3d37',
       rig: '#34362f', rigDark: '#23241f' },
+    { id: 'rucksack-brown', name: 'Large brown rucksack', origin: 'Canvas from the old ferry, sewn by the harbour women.', shape: 'rucksack', body: '#5f583f', trim: '#3a3126', flap: '#50482f', strap: '#5a4a35',
+      rig: '#54473a', rigDark: '#382f26' },
   ],
   defaults: {
     // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel.
     // r1 is also every campaign rebel's look until the player saves one (island ids such as 'player' or 'mila' have no entry here):
-    // boonie, sand face cover, olive shirt, dark rig and rucksack, Vincent's pick for the first-load look (11 Dec)
-    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'boonie', backpack: 'rucksack-charcoal' },
+    // the island partisan, option 4 of Vincent's militia redesign (21 Dec): boonie, ochre face cover, olive work jacket, brown rig and rucksack
+    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'boonie', backpack: 'rucksack-brown' },
     r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
     r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
     r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
