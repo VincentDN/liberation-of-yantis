@@ -3,8 +3,8 @@
    (assets/characters/loya-partisan.glb, baked by tools/dev/loya/build-partisan.py), merged into the soldier's own geometry like every
    built piece: same skeleton, poses, material, levels of detail and baked shade; no texture of its own. The rifle hands stay the engine's.
    Cosmetics tint it: shirt = field jacket, trousers, face cover, hat, and the backpack entry's colours for rucksack and rig.
-   The sculpted head wears the face cover and the boonie; any other hat or neck piece keeps the earlier Tripo head and its fitted
-   pieces (93b, 93c, 93e) on the new body. Until the file is loaded, or if it fails, the militia keeps its earlier body. */
+   This file's own head wears the face cover and the boonie; every other hat, neck piece, jacket, chest rig and pack comes from the
+   wardrobe (93h). The earlier Tripo head and its fitted pieces (93b, 93c, 93e) stay for the older faces. Until the file is loaded, or if it fails, the militia keeps its earlier body. */
 const EFC_LOYA_PART = { state: '', ready: false, g: {}, ranges: [], onReady: null };
 /* Region id (vertex colour alpha) -> cosmetic colour (skinGear key, null = its own colour) and gear tile (surface) */
 const EFC_LOYA_PART_REGIONS = [
@@ -12,21 +12,24 @@ const EFC_LOYA_PART_REGIONS = [
   [null, 'leat'], [null, 'metD'], [null, 'leat'], [null, 'paint'], [null, 'eye'], [null, 'paint'], [null, 'fab'], [null, 'tag'],
 ];
 const efcLoyaPartOn = (skin) => EFC_LOYA_PART.ready && efcLoyaIsMil(skin) && !!SKINS[skin].loya;
-/* The sculpted head: face cover and boonie, as designed */
-function efcLoyaPartHead(skin) {
+/* The head as designed, face cover and boonie in one piece */
+function efcLoyaPartClassic(skin) {
   const L = efcLoyaPartOn(skin) && SKINS[skin].loya;
   return !!(L && L.neck.face && L.hat.shape === 'boonie' && L.face.id !== 'parametric');
 }
+/* A sculpted head is worn: that one, or the wardrobe's bare head with its fitted hats and scarves (93h) */
+const efcLoyaPartHead = (skin) => efcLoyaPartClassic(skin) || efcLoyaWardHead(skin);
 
-/* Adds piece 'name' in the wanted level of detail to B, coloured for the outfit */
-function efcLoyaPartAdd(B, skin, hi, name) {
+/* Adds piece 'name' in the wanted level of detail to B, coloured for the outfit. o (wardrobe, 93h): hat = colour key worn by the hat
+   region, fit = 1.. for a rig drawn onto another jacket, dz = how much further back it sits */
+function efcLoyaPartAdd(B, skin, hi, name, o = {}) {
   const g = EFC_LOYA_PART.g[name + (hi ? '-hi' : '-lo')], G = skinGear(skin), A = g.attributes, v0 = B.count, n = A.position.count;
-  const P = A.position, N = A.normal, C = A.color, J = A.skinIndex, W = A.skinWeight, col = new THREE.Color();
+  const P = A.position, N = A.normal, C = A.color, J = A.skinIndex, W = A.skinWeight, col = new THREE.Color(), F = o.fit ? g.userData.fits[o.fit - 1] : null, dz = o.dz || 0;
   for (let i = 0; i < n; i++) {
     const [key, tile] = EFC_LOYA_PART_REGIONS[g.userData.region[i]], uv = GEAR_TILE[tile], k = i * 3;
     col.setRGB(C[k], C[k + 1], C[k + 2]);
-    if (key) col.multiply(G[key]);
-    B.p.push(P.getX(i), P.getY(i), P.getZ(i)); B.n.push(N[k], N[k + 1], N[k + 2]);
+    if (key) col.multiply(G[key === 'beanie' && o.hat ? o.hat : key]);
+    B.p.push(P.getX(i) + (F ? F[k] : 0), P.getY(i) + (F ? F[k + 1] : 0), P.getZ(i) + (F ? F[k + 2] : 0) + dz); B.n.push(N[k], N[k + 1], N[k + 2]);
     B.uv.push(uv[0], uv[1]); B.c.push(col.r, col.g, col.b);
     for (let q = 0; q < 4; q++) { B.si.push(J[i * 4 + q]); B.sw.push(W[i * 4 + q]); }
   }
@@ -60,10 +63,12 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   const T = new SkinBuilder(), at = {};
   efcLoyaPartBaseBase(T, skin, hi, (n) => { at[n] = T.idx.length; });
   efcLoyaPartAdd(B, skin, hi, 'legs'); mark('jambes', true);
-  efcLoyaPartAdd(B, skin, hi, 'body'); mark('torse');
+  if (!efcLoyaWardBody(B, skin, hi)) efcLoyaPartAdd(B, skin, hi, 'body');
+  mark('torse');
   const hand = new Set([SB.HAR, SB.HLS, SB.HLG]);
   efcLoyaPartCopy(B, T, at.torse, at['bras-mains'], (v) => T.sw[v * 4] === 1 && hand.has(T.si[v * 4])); mark('bras-mains');
-  if (efcLoyaPartHead(skin)) efcLoyaPartAdd(B, skin, hi, 'head');
+  if (efcLoyaPartClassic(skin)) efcLoyaPartAdd(B, skin, hi, 'head');
+  else if (efcLoyaWardHead(skin)) efcLoyaWardFace(B, skin, hi);
   else efcLoyaPartCopy(B, T, at['bras-mains'], T.idx.length, () => true);
 };
 const efcLoyaPartBootsBase = soldierBoots;
@@ -82,9 +87,9 @@ skinTags = function (B, skin, hi) {
 /* Hat and rucksack; called first by efcLoyaMilModel (93b). True: the head is complete, nothing else to fit on it */
 function efcLoyaPartModel(B, skin, hi) {
   if (!efcLoyaPartOn(skin)) return false;
-  efcLoyaPartAdd(B, skin, hi, 'pack');
+  efcLoyaWardPack(B, skin, hi);
   if (!efcLoyaPartHead(skin)) return false;
-  efcLoyaPartAdd(B, skin, hi, 'hat');
+  if (efcLoyaPartClassic(skin)) efcLoyaPartAdd(B, skin, hi, 'hat');
   return true;
 }
 /* Operator views: the armour item's prop would stick out of the sculpted chest rig; the plates sit under the jacket (as the item
@@ -132,7 +137,9 @@ function efcLoyaPartRead(geo) {
     for (let k = 0; k < 3; k++) { N[i * 3 + k] = num(Na, k, i) / l; const c = (num(Ca, k, i) / 255) ** 2; C[i * 3 + k] = tint ? c * 4 : c ** (EFC_LOYA_PART_REGIONS[r][1] === 'leat' || r === 7 || r >= 11 ? 1.7 : 1); } // (skinGear colours are darker than their hex: own colours follow)
     for (let k = 0; k < 4; k++) { J[i * 4 + k] = num(Ja, k, i); W[i * 4 + k] = num(Wa, k, i) / 255; }
   }
-  return { attributes: { position: A.position, normal: N, color: C, skinIndex: J, skinWeight: W }, index: geo.index, userData: { region } };
+  const fits = [];
+  for (let q = 1; A['_fit' + q]; q++) { const a = raw(A['_fit' + q]), F = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) F[i * 3 + k] = num(a, k, i) / 1e4; fits.push(F); }
+  return { attributes: { position: A.position, normal: N, color: C, skinIndex: J, skinWeight: W }, index: geo.index, userData: { region, fits } };
 }
 /* The file is in: every militia soldier and preview already built takes the new body */
 function efcLoyaPartReady() {

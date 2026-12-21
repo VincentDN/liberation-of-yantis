@@ -2,15 +2,16 @@
    Built like the Warden outfits (81-efc-warden-outfits.js) and plan C31 (docs/plans/2026-12-06-militia-looks.md): no plate carrier
    (parts.carrier false keeps the belt, thigh rig and knee pads), plain fabric instead of camo, low-poly with minimal texture.
    - Each item may carry origin: one line of where it came from, shown on the operator screen's Edit rebel panel (YANTIS.md hook 8).
-   - A look is { neck, bandana, shirt, pants, hat, backpack, face } (ids from EFC_LOYA_COSMETICS).
-   - Each look is an outfit id 'loya~<b><s><p><h>[<n><f>[<k>]]', all registered in SKINS at load, so the engine's own paths
-     (soldierLook, Settings.skin, skinMine, the viewmodel, net sk) wear it with no engine change.
+   - A look is { neck, bandana, shirt, pants, hat, rig, backpack, face } (ids from EFC_LOYA_COSMETICS).
+   - Each look is an outfit id 'loya~<b><s><p><h>[<n><f>[<k>[<r>]]]' (indices, so entries are only ever added at the end of a list), entered in
+     SKINS the first time it is used, so the engine's own paths (soldierLook, Settings.skin, skinMine, the viewmodel, net sk) wear it
+     with no engine change.
    - Every militia look shares one plain-fabric atlas ('loyamil'); the shirt and trouser colours are vertex colours on the fabric.
    - First-person sleeves take the shirt colour (vmSetLook wrapper).
    - Edits are saved to localStorage 'loya-rebel-look' as { rebelId: look } (docs/loya/BRIDGE.md). */
 const EFC_LOYA_COSMETICS = {
-  slots: ['neck', 'bandana', 'shirt', 'pants', 'hat', 'backpack', 'face'],
-  names: { neck: 'Neck and face', bandana: 'Head band', shirt: 'Shirt', pants: 'Trousers', hat: 'Hat', backpack: 'Backpack', face: 'Face' },
+  slots: ['neck', 'bandana', 'shirt', 'pants', 'hat', 'rig', 'backpack', 'face'],
+  names: { neck: 'Neck and face', bandana: 'Head band', shirt: 'Jacket', pants: 'Trousers', hat: 'Hat', rig: 'Chest rig', backpack: 'Backpack', face: 'Face' },
   neck: [
     { id: 'scarf-olive', name: 'Olive shemagh scarf', origin: 'Bought at the Vrisi market, the week before the curfew.', shape: 'scarf', colour: '#5d6038' },
     { id: 'scarf-charcoal', name: 'Charcoal knit scarf', origin: 'Knitted by somebody’s grandmother. Nobody asks whose.', shape: 'scarf', colour: '#2b2d2a' },
@@ -25,7 +26,7 @@ const EFC_LOYA_COSMETICS = {
     { id: 'mask-black', name: 'Black face and neck cover', origin: 'For the nights the moon is out.', shape: 'gaiter', face: true, colour: '#232422' },
   ],
   face: [
-    { id: 'tripo-remodel', name: 'Gemini 4 Neon: Tripo P2 Remodel (Approved)' },
+    { id: 'tripo-remodel', name: 'Island partisan' },
     { id: 'tripo-raw', name: 'Gemini 4 Neon: Tripo P2 Raw (5k)' },
     { id: 'parametric', name: 'Gemini 4 Neon: Parametric Model (Engine)' },
   ],
@@ -38,6 +39,13 @@ const EFC_LOYA_COSMETICS = {
     { id: 'work-olive', name: 'Faded olive work jacket', origin: 'Worn in the olive groves, before it was worn for this.', colour: '#6d6a48' },
     { id: 'denim', name: 'Washed denim jacket', origin: 'A dock worker’s jacket. The docks are theirs now.', colour: '#5a6b82' },
     { id: 'hunting-brown', name: 'Brown hunting jacket', origin: 'A hunting jacket. They took the hunting rifles first.', colour: '#7a5a40' },
+    // other cuts (93h): shape = the jacket worn, sleeve = the first-person arm where it is not the jacket's colour
+    { id: 'smock-navy', name: 'Navy hooded smock', origin: 'Off a fishing boat. It still smells of salt.', shape: 'smock', colour: '#46566a' },
+    { id: 'smock-sand', name: 'Sand hooded smock', origin: 'Cut from an old sail.', shape: 'smock', colour: '#8f7f5c' },
+    { id: 'waistcoat-brown', name: 'Brown waistcoat', origin: 'The good one, for weddings. Worn every day now.', shape: 'vest', colour: '#6b4d36', sleeve: '#bdb5a3' },
+    { id: 'waistcoat-olive', name: 'Olive waistcoat', origin: 'Sleeves up. There is work to do.', shape: 'vest', colour: '#62663f', sleeve: '#bdb5a3' },
+    { id: 'sheepskin-brown', name: 'Brown sheepskin coat', origin: 'A shepherd’s coat. The nights up there are long.', shape: 'coat', colour: '#75533a' },
+    { id: 'sheepskin-grey', name: 'Grey sheepskin coat', origin: 'Handed down twice, and still warm.', shape: 'coat', colour: '#5f6060' },
   ],
   pants: [
     { id: 'jeans-black', name: 'Washed black jeans', origin: 'Washed so often the colour gave up.', colour: '#3d3f44' },
@@ -49,6 +57,12 @@ const EFC_LOYA_COSMETICS = {
     { id: 'beanie', name: 'Knit beanie', origin: 'For the cold hours on watch.', shape: 'beanie', colour: '#4b5560' },
     { id: 'boonie', name: 'Boonie hat', origin: 'Shade for the hill paths.', shape: 'boonie', flat: true, colour: '#6a6648' },
   ],
+  // the backpack entry colours the rig (one kit)
+  rig: [
+    { id: 'rig-field', name: 'Field chest rig', origin: 'Sewn at a kitchen table.', shape: 'vest' },
+    { id: 'rig-bandoliers', name: 'Crossed bandoliers', origin: 'Found in an attic, wrapped in newspaper.', shape: 'bandolier' },
+    { id: 'rig-canvas', name: 'Canvas magazine rig', origin: 'Cut from a tent. It has not leaked yet.', shape: 'chest' },
+  ],
   backpack: [
     { id: 'rucksack-tan', name: 'Large tan rucksack', origin: 'It carried bread to the hills. Now it carries rounds.', shape: 'rucksack', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
       rig: '#8a7b5b', rigDark: '#5e533f' },
@@ -58,15 +72,25 @@ const EFC_LOYA_COSMETICS = {
       rig: '#34362f', rigDark: '#23241f' },
     { id: 'rucksack-brown', name: 'Large brown rucksack', origin: 'Canvas from the old ferry, sewn by the harbour women.', shape: 'rucksack', body: '#5f583f', trim: '#3a3126', flap: '#50482f', strap: '#5a4a35',
       rig: '#54473a', rigDark: '#382f26' },
+    { id: 'frame-crate', name: 'Carrying frame with crate', origin: 'It used to carry olives to the press.', shape: 'crate', body: '#6a6247', trim: '#3a3126', flap: '#50482f', strap: '#5a4a35',
+      rig: '#5a4c39', rigDark: '#382f26' },
+    { id: 'daypack-olive', name: 'Olive day pack', origin: 'A school bag, once.', shape: 'day', body: '#5e6443', trim: '#3b3f2d', flap: '#4d5238', strap: '#52583c',
+      rig: '#585d3f', rigDark: '#3b3f2b' },
+    { id: 'daypack-charcoal', name: 'Dark day pack', origin: 'Light enough to run with.', shape: 'day', body: '#45473f', trim: '#282926', flap: '#373933', strap: '#3b3d37',
+      rig: '#34362f', rigDark: '#23241f' },
+    { id: 'duffel-tan', name: 'Tan duffel with rope', origin: 'The rope is for the cliffs.', shape: 'duffel', body: '#8c7d5f', trim: '#544937', flap: '#75684f', strap: '#7e7158',
+      rig: '#8a7b5b', rigDark: '#5e533f' },
+    { id: 'duffel-brown', name: 'Brown duffel with rope', origin: 'Everything left of a house fits in it.', shape: 'duffel', body: '#5f583f', trim: '#3a3126', flap: '#50482f', strap: '#5a4a35',
+      rig: '#54473a', rigDark: '#382f26' },
   ],
   defaults: {
     // default: lower face and neck covered in one colour (Vincent, 11 Dec); hats, kit colour (rucksack and rig) differ per rebel.
     // r1 is also every campaign rebel's look until the player saves one (island ids such as 'player' or 'mila' have no entry here):
     // the island partisan, option 4 of Vincent's militia redesign (21 Dec): boonie, ochre face cover, olive work jacket, brown rig and rucksack
-    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'boonie', backpack: 'rucksack-brown' },
-    r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-olive' },
-    r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', backpack: 'rucksack-tan' },
-    r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-tan' },
+    r1: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'wrap-green', shirt: 'work-olive', pants: 'jeans-black', hat: 'boonie', rig: 'rig-field', backpack: 'rucksack-brown' },
+    r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', rig: 'rig-field', backpack: 'rucksack-olive' },
+    r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', rig: 'rig-field', backpack: 'rucksack-tan' },
+    r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', rig: 'rig-field', backpack: 'rucksack-tan' },
   },
 };
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
@@ -103,8 +127,8 @@ function efcLoyaLookSave(rebelId, look) {
 /* ---------- Outfit ids ---------- */
 const efcLoyaIsMil = (s) => typeof s === 'string' && s.startsWith('loya~');
 function efcLoyaSkinId(look) {
-  const n = efcLoyaIndex('neck', look.neck), f = efcLoyaIndex('face', look.face), k = efcLoyaIndex('backpack', look.backpack);
-  const tail = k ? `${n}${f}${k}` : (n || f) ? `${n}${f}` : '';
+  const n = efcLoyaIndex('neck', look.neck), f = efcLoyaIndex('face', look.face), k = efcLoyaIndex('backpack', look.backpack), r = efcLoyaIndex('rig', look.rig);
+  const tail = r ? `${n}${f}${k}${r}` : k ? `${n}${f}${k}` : (n || f) ? `${n}${f}` : '';
   const id = 'loya~' + ['bandana', 'shirt', 'pants', 'hat'].map((s) => efcLoyaIndex(s, look[s])).join('') + tail;
   efcLoyaRegister(id);
   return id;
@@ -117,16 +141,16 @@ const EFC_LOYA_GEAR = {
   knee: '#4a4436', knit: '#3a3a31', lens: '#141719', patch: '#3a3428', symc: '#d2cdb4', helm: '#575c3d',
 };
 function efcLoyaRegister(id) {
-  if (SKINS[id] || !/^loya~\d{4}(\d{2,3})?$/.test(id)) return !!SKINS[id];
+  if (SKINS[id] || !/^loya~\d{4}(\d{2,4})?$/.test(id)) return !!SKINS[id];
   const [b, s, p, h] = id.slice(5, 9).split('').map(Number);
-  const n = id.length > 9 ? Number(id[9]) : 0, f = id.length > 10 ? Number(id[10]) : 0, k = id.length > 11 ? Number(id[11]) : 0, C = EFC_LOYA_COSMETICS;
-  const look = { neck: C.neck[n], face: C.face[f], bandana: C.bandana[b], shirt: C.shirt[s], pants: C.pants[p], hat: C.hat[h], backpack: C.backpack[k] };
+  const n = id.length > 9 ? Number(id[9]) : 0, f = id.length > 10 ? Number(id[10]) : 0, k = id.length > 11 ? Number(id[11]) : 0, r = id.length > 12 ? Number(id[12]) : 0, C = EFC_LOYA_COSMETICS;
+  const look = { neck: C.neck[n], face: C.face[f], bandana: C.bandana[b], shirt: C.shirt[s], pants: C.pants[p], hat: C.hat[h], rig: C.rig[r], backpack: C.backpack[k] };
   if (Object.values(look).some((e) => !e)) return false;
   SKINS[id] = {
     name: 'Rebel', role: 'Yantis militia', seed: 1412, sym: 'L', loya: look,
     camo: EFC_LOYA_FABRIC,
     gear: Object.assign({}, EFC_LOYA_GEAR, {
-      shirt: look.shirt.colour, pants: look.pants.colour, neck: look.neck.colour,
+      shirt: look.shirt.colour, sleeve: look.shirt.sleeve || look.shirt.colour, pants: look.pants.colour, neck: look.neck.colour,
       mask: (look.neck.face ? look.neck.colour : look.bandana.colour) || '#000000', band: look.bandana.colour || '#000000', beanie: look.hat.colour || '#000000',
       packBody: look.backpack.body || '#000000', packTrim: look.backpack.trim || '#000000',
       packFlap: look.backpack.flap || '#000000', packStrap: look.backpack.strap || '#000000',
@@ -139,13 +163,15 @@ function efcLoyaRegister(id) {
 }
 SKINS.loyamil = { name: 'Rebel', role: 'Yantis militia', seed: 1412, sym: 'L', camo: EFC_LOYA_FABRIC, gear: EFC_LOYA_GEAR, parts: {}, tone: [[1, 1, 1], [0.47, 0.47, 0.47]], efcBot: true };
 
-/* Every look is registered up front (small data entries; geometry and materials are built only when a look is worn), so a saved
-   Settings.skin or a net sk passes skinId (hasKey) from the first frame. Nothing lists SKINS by key, so they stay out of the Outfits menu. */
-for (let b = 0; b < EFC_LOYA_COSMETICS.bandana.length; b++) for (let s = 0; s < EFC_LOYA_COSMETICS.shirt.length; s++)
-  for (let p = 0; p < EFC_LOYA_COSMETICS.pants.length; p++) for (let h = 0; h < EFC_LOYA_COSMETICS.hat.length; h++)
-    for (let n = 0; n < EFC_LOYA_COSMETICS.neck.length; n++) for (let f = 0; f < EFC_LOYA_COSMETICS.face.length; f++)
-      for (let k = 0; k < EFC_LOYA_COSMETICS.backpack.length; k++)
-        efcLoyaRegister(`loya~${b}${s}${p}${h}${k ? `${n}${f}${k}` : (n || f) ? `${n}${f}` : ''}`);
+/* A look is entered the first time it is worn (there are far too many to list up front). A saved Settings.skin and a net sk reach the
+   engine as bare ids, so they are entered just before it looks them up. Nothing lists SKINS by key: they stay out of the Outfits menu. */
+const efcLoyaSkinMineBase = skinMine;
+// eslint-disable-next-line no-global-assign
+skinMine = function () { if (efcLoyaIsMil(Settings.skin)) efcLoyaRegister(Settings.skin); return efcLoyaSkinMineBase(); };
+const efcLoyaNetSkinBase = netSkin;
+// eslint-disable-next-line no-global-assign
+netSkin = function (P) { if (efcLoyaIsMil(P.sk)) efcLoyaRegister(P.sk); return efcLoyaNetSkinBase(P); };
+efcLoyaRegister(String(Settings.skin));
 
 /* One fabric atlas for every militia look (the colours are on the vertices) */
 const efcLoyaGearTexturesBase = gearTextures;
@@ -183,11 +209,11 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   }
 };
 
-/* First-person sleeves: the arm takes the shirt colour on top of the tone */
+/* First-person sleeves: the arm takes the jacket's (or rolled shirt's) sleeve colour on top of the tone */
 const efcLoyaVmSetLookBase = vmSetLook;
 // eslint-disable-next-line no-global-assign
 vmSetLook = function (skin, rel) {
   const before = VM_LOOK.key;
   efcLoyaVmSetLookBase(skin, rel);
-  if (VM_LOOK.key !== before && efcLoyaIsMil(skin) && VM_LOOK.arm) VM_LOOK.arm.color.multiply(skinGear(skin).shirt);
+  if (VM_LOOK.key !== before && efcLoyaIsMil(skin) && VM_LOOK.arm) VM_LOOK.arm.color.multiply(skinGear(skin).sleeve);
 };
