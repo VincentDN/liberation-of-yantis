@@ -12,7 +12,7 @@ const EFC_SIGHT_READ = {
   m4: { rear: [0, 103.6, 58.6], post: [0, 103.6, -385.5], eye: 190 },
   ak47: { rear: [-4.4, 114.4, 18.1], post: [-4.4, 114.4, -374], eye: 191 },
   ak74m: { rear: [-4.4, 114.4, 18.1], post: [-4.4, 114.4, -374], eye: 191 },
-  rpk: { rear: [-9.8, 149, 61.4], post: [-9.8, 149, -505.5], eye: 192 },
+  rpk: { rear: [0, 149, 61.4], post: [0, 149, -505.5], eye: 192 },
   ak15k: { rear: [-9.1, 133.2, 139.6], post: [-9.1, 133.2, -293.2], eye: 195 },
   g3: { rear: [1, 105.2, 189], post: [1, 106.4, -362.4], eye: 190 },
   m16: { rear: [0, 120.5, 184.5], post: [0, 113.6, -321.4], eye: 190 },
@@ -42,7 +42,7 @@ for (const k in EFC_SIGHT_READ) EFC_SIGHT_CAL[k] = efcSightSolve(EFC_SIGHT_READ[
 function efcSightCalOf(key) {
   if (EFC_SIGHT_CAL[key]) return EFC_SIGHT_CAL[key];
   const s = gunSpec(key), c = s.key !== s.model && !s.A.optic ? EFC_SIGHT_CAL[s.model] : undefined;
-  const shift = c && s.model === 'ak47' ? efcLoyaAkBarrelShift(s.A) : 0; // the AK's front sight goes with its barrel (18ga)
+  const shift = c && s.model === 'ak47' ? efcLoyaAkBarrelShift(s.A) : c ? efcGunsPostShift(s) : 0; // the front sight goes with the barrel (18ga, 18i)
   return shift ? { ...c, post: [c.post[0], c.post[1], c.post[2] + shift] } : c;
 }
 const _efcScA = new THREE.Vector3(), _efcScB = new THREE.Vector3();

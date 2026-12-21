@@ -251,3 +251,5 @@ buildGunModel = function (key) { // eslint-disable-line no-func-assign
   });
   return info;
 };
+/* How far a gun's front post stands back with its short barrel (metres; the sight table's line, 18f) */
+function efcGunsPostShift(s) { return { rpk_short: EFC_RPK.short[2], sks_short: 0.115 }[s.A.handguard] || 0; }

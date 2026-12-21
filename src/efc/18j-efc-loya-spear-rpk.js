@@ -88,6 +88,7 @@ function efcGunsCentred(model, c, X, template) {
   info.eject.position.x -= X;
   if (!c.A.optic) info.sightX -= X;
   if (info.efcIron && info.efcIron.center != null) info.efcIron.center -= X;
+  if (info.efcReticle) info.efcReticle = [info.efcReticle[0] - X, ...info.efcReticle.slice(1)];
   if (info.gripDef) for (const s of [...info.gripDef.R, ...info.gripDef.L]) s.c = [s.c[0] - X, s.c[1], s.c[2]];
   info.mount.side.x -= X;
   info.efcPartisanMount = Object.fromEntries(Object.entries(model.mount).map(([k, p]) => [k, p && [p[0] - X, p[1], p[2]]]));
@@ -115,7 +116,7 @@ const EFC_SPEAR = {
   barrel: { spear_short: [-0.25, -0.05, 0.055], spear_long: [-0.335, -0.283, -0.1] }, // stretch: z0, z1, d
   cutBrake: -0.41, // mesh 10 holds both the brake (behind this z) and the suppressor's collar (ahead of it)
 };
-EFC_PARTISAN_SIGHTS['loya spear'] = {};
+EFC_PARTISAN_SIGHTS['loya spear'] = { window: EFC_PARTISAN_SIGHTS['sig spear'].window };
 function efcSpearModel(barrel, grip) { // grip: the factory one is replaced, so its base plate, drawn in a receiver mesh, goes too
   const B = EFC_SPEAR.barrel[barrel];
   return efcGunsVariant(EFC_PARTISAN_MODELS.spear, 'spear ' + (B ? barrel : '') + (grip ? ' grip' : ''), 'LoYa Spear', (p) => {

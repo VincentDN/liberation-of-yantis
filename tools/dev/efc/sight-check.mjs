@@ -69,7 +69,7 @@ try {
       },
     };
   });
-  const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
+  const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'sks~sks_short', 'rpk~rpk_short', 'rpk~rpk_rail', 'm4~m4_quad', 'spear~red', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
   const ids = (want === 'all' ? all : want.split(',')).map((id, n) => ({ id, n })).filter((o) => o.n % sn === si);
   if (tiles) fs.mkdirSync(tiles, { recursive: true });
   for (const { id, n } of ids) {
