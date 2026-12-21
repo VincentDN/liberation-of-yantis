@@ -32,6 +32,9 @@ const FDP = {
   crepiS: [[1.0, 0.9, 0.84], [1.0, 0.93, 0.88], [0.97, 0.88, 0.82], [1.0, 0.92, 0.88]],
   pvc: [0.95, 0.95, 0.93], volet: [[0.93, 0.93, 0.91], [0.84, 0.84, 0.82], [0.62, 0.6, 0.56]],
   slate: [0.56, 0.58, 0.64], tiles: [0.95, 0.82, 0.76], socle: [0.56, 0.56, 0.55],
+  // habillage remplaçable (84e-efc-yantov-suburbs.js) : couverture de chaque moitié, pente et faîtage (null : selon la couverture), clôture
+  // des jardins (null : haies), plan du sol (largeur, profondeur, teinte)
+  roofs: ['slate', 'rooftiles'], pitch: null, ridge: [0.86, 0.52, 0.4], fence: null, ground: [660, 660, [0.52, 0.52, 0.52]],
   // voitures : gris clair, anthracite, gris, rouge, bleu, blanc cassé ; puis orange (le petit SUV), champagne, noir, titane, blanc, bleu nuit
   cars: [[0.78, 0.78, 0.76], [0.2, 0.22, 0.25], [0.62, 0.62, 0.6], [0.55, 0.12, 0.1], [0.24, 0.32, 0.46], [0.86, 0.86, 0.84], [0.86, 0.42, 0.12], [0.72, 0.64, 0.52], [0.11, 0.11, 0.12], [0.46, 0.48, 0.5], [0.93, 0.93, 0.91], [0.18, 0.28, 0.48]],
 };
@@ -151,7 +154,7 @@ function fdRoof(x0, x1, z0, z1, y, o = {}) {
     M.cls = 0;
   }
   // faîtage : tuiles faîtières demi-rondes ou lignolet d'ardoise
-  M.color(slate ? tint.map((c) => c * 0.82) : [0.86, 0.52, 0.4]).local(1);
+  M.color(slate ? tint.map((c) => c * 0.82) : FDP.ridge).local(1);
   M.save().move(xa, rise - 0.02, 0).rotZ(-Math.PI / 2); M.cyl(mat, slate ? 0.07 : 0.13, xb - xa, 8, { a0: Math.PI / 2, a1: Math.PI * 1.5 }); M.restore();
   // pignons enduits et rives de PVC le long des rampants (le pignon monte jusque sous les pans)
   for (const [k, xx, dir] of [[0, 0, -1], [1, len, 1]]) {
@@ -244,7 +247,7 @@ function fdHouse(x0, x1, z0, z1, h, front, o = {}) {
       if (f === front || f === back) drainPipe(M, f === front ? 0.2 : len - 0.2, h - 0.1);
     });
   }
-  fdRoof(x0, x1, z0, z1, h, { mat: o.roof, gable: tint, pitch: o.roof === 'slate' ? 0.72 : 0.6, chimney: o.chimney !== undefined ? o.chimney : x0 + (x1 - x0) * 0.25, velux: [[front === 'n' ? 1 : -1, x0 + (x1 - x0) * 0.3], [front === 'n' ? 1 : -1, x0 + (x1 - x0) * 0.72]] });
+  fdRoof(x0, x1, z0, z1, h, { mat: o.roof, gable: tint, pitch: FDP.pitch || (o.roof === 'slate' ? 0.72 : 0.6), chimney: o.chimney !== undefined ? o.chimney : x0 + (x1 - x0) * 0.25, velux: [[front === 'n' ? 1 : -1, x0 + (x1 - x0) * 0.3], [front === 'n' ? 1 : -1, x0 + (x1 - x0) * 0.72]] });
   // garage accolé : porte sectionnelle côté rue, toit plus bas qui finit contre le pignon de la maison
   const g = o.garage;
   if (g) {
