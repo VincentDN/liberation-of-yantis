@@ -2598,12 +2598,11 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-stage { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); max-width: 620px; }
 .efc-stage .efc-it { cursor: default; }
 /* Quick raid at every window size (G13): the kit's list gives way so that its totals and note stay on screen, with smaller slots in a short
-   window; two maps a row at 1024 wide; the whole screen larger from 1440 high, as the summary and the operator screen (91b, 92c) */
+   window; larger from 1440 high, as the summary and the operator screen (91b, 92c). The map cards have their own sizes (90e) */
 .lb-scene > .efc-stage { min-height: 0; }
 @media (max-height: 800px) { #scr-raid .efc-stage .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } #scr-raid .efc-stage .efc-th.slot { width: 120px; height: 46px; } }
-@media (max-width: 1100px) { #scr-raid .lp-body.maps { grid-template-columns: repeat(2, minmax(0, 1fr)); } #scr-raid .mapcard .mt { font-size: 17px; } }
-@media (min-height: 1200px) and (min-width: 1800px) { #scr-raid .lbx { zoom: 1.333; } #scr-raid .lp-body.maps { grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); } }
-@media (min-height: 2000px) and (min-width: 3000px) { #scr-raid .lbx { zoom: 2; } }
+@media (min-height: 1200px) and (min-width: 1800px) { #scr-raid .lbx { grid-template-columns: 560px minmax(0, 1fr); } #scr-raid :is(.lb-left, .lb-base) { zoom: 1.333; } }
+@media (min-height: 2000px) and (min-width: 3000px) { #scr-raid .lbx { grid-template-columns: 840px minmax(0, 1fr); } #scr-raid :is(.lb-left, .lb-base) { zoom: 2; } }
 /* HUD: search prompt and heal progress */
 .efc-prompt { position: absolute; left: 50%; top: 60%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px 18px;
   background: rgba(8,9,7,.72); border: 1px solid var(--line-2); color: var(--paper); font-family: var(--hud); font-size: 22px; letter-spacing: .04em; white-space: nowrap; }
