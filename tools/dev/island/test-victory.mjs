@@ -1,4 +1,4 @@
-// LoYa S7 check, headless and muted: a won capture of Agia Marina is put in the save, the island reopens and must show the liberation banner.
+// LoYa S7 check, headless and muted: a won capture of Marezha (id agia-marina) is put in the save, the island reopens and must show the liberation banner.
 // Usage: python3 build.py; node tools/dev/island/test-victory.mjs dist
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -16,5 +16,7 @@ await p2.addInitScript(raw => { if (sessionStorage.getItem('done')) return; sess
   localStorage.setItem('loya-campaign-v1', JSON.stringify(c)); }, snap);
 const pgx = p2; p2.on('pageerror', e => errs.push(e.message)); await p2.goto(`${U}/island.html`); await p2.waitForTimeout(6000); await p2.screenshot({path: '/tmp/vic.png'});
 console.log(await p2.evaluate(() => { const c = JSON.parse(localStorage.getItem('loya-campaign-v1')); return JSON.stringify([c.world.seen, c.log.slice(-2), c.world.settlements['agia-marina']]); }));
-console.log(await p2.locator('.loya-victory').innerText().catch(() => 'no banner'), errs);
+const banner = await p2.locator('.loya-victory').innerText().catch(() => 'no banner');
+console.log(banner, errs);
+if (!/Post Sirius is Marezha again\./i.test(banner) || errs.length) process.exitCode = 1;
 await b.close(); srv.close();

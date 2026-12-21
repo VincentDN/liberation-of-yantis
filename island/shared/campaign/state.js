@@ -5,6 +5,7 @@
 // IndexedDB and transactions (WP-S29) can replace it later without touching the rules. docs/campaign-roadmap.md §8.
 import {starterKit} from './starter-kit.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
+import {rememberPeople} from 'pp/loya/people.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
@@ -55,6 +56,10 @@ function cleanFighters(o, fallback) {
           ...(Number.isFinite(f.career) && f.career > 0 ? {career: Math.floor(f.career)} : {}),
           ...(Array.isArray(f.perks) ? {perks: f.perks.filter(p => typeof p === 'string')} : {}),
           ...(isObj(f.cosmetics) ? {cosmetics: {...f.cosmetics}} : {}),
+          // LoYa: where they come from and since when (island/loya/people.js)
+          ...(typeof f.name === 'string' && f.name ? {name: f.name} : {}),
+          ...(typeof f.home === 'string' ? {home: f.home} : {}),
+          ...(Number.isFinite(f.joined) ? {joined: Math.floor(f.joined)} : {}),
         };
   return Object.keys(out).length ? out : fallback;
 }
@@ -75,7 +80,7 @@ const isGrid = a => isObj(a) && Array.isArray(a.grids) && a.grids.every(g => isO
  */
 export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
   const squad = newSquad();
-  return {
+  return rememberPeople({
     version: VERSION,
     id,
     seed,
@@ -113,7 +118,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
     ledger: [], // what came into the stash, from where and when (shared/campaign/cargo.js, WP-W14)
     log: [],
     migratedFrom: [],
-  };
+  });
 }
 
 function addCounts(into, from) {
@@ -220,7 +225,7 @@ export function normalize(raw) {
     c.world.seen = Math.min(wasIndex, c.log.length);
   }
   if (Array.isArray(o.migratedFrom)) c.migratedFrom = o.migratedFrom.filter(s => typeof s === 'string');
-  return c;
+  return rememberPeople(c);
 }
 
 /**
@@ -261,7 +266,7 @@ export function migrate({squad = null, band = null} = {}, opts = {}) {
     }
   }
   c.migratedFrom = from;
-  return c;
+  return rememberPeople(c);
 }
 
 /**

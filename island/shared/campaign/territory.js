@@ -1,5 +1,5 @@
 // Captured territory supplies recovery and recruits; the occupier sends a saved, interceptable column to retake it.
-import {SETTLEMENTS, byId} from 'pp/map/island.js';
+import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {buildNav, findPath, advance} from './nav.js';
 import {logEvent} from './state.js';
 const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
@@ -10,7 +10,7 @@ export const COUNTER_DELAY = 24;
 export function counterSource(c, id) {
   const a = Object.values(c.world.counterattacks || {}).find(a => a.id === id && ['marching', 'besieging'].includes(a.state));
   if (!a || !byId(a.target)) return null;
-  return {name: `${byId(a.target).name} counterattack`, kind: 'counterattack', level: 'hilltop', strength: a.strength, target: a.target};
+  return {name: `${trueName(a.target)} counterattack`, kind: 'counterattack', level: 'hilltop', strength: a.strength, target: a.target};
 }
 
 /** Weekly food and volunteers belong to the settlement, not to repeated visits or captures. */

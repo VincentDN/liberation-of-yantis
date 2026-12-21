@@ -22,7 +22,7 @@ export function villageDialogue({el, campaign, settlement, save, refresh}) {
   function attempt(topic) {
     try {
       const r = villageTransaction(campaign, save, next => persuasion(next, settlement, topic));
-      output.textContent = `D20: ${r.die} + ${r.modifier} liberated-village trust = ${r.die + r.modifier}; target ${r.target}. ${r.success ? 'Success.' : 'Unsuccessful.'} ${r.success ? (topic === 'barter' ? 'Barter costs are reduced by another 10 percentage points this week. Return to supplies to exchange items.' : `${r.fighter} joined, healthy and unequipped. One village meal spent.`) : 'No items or meals spent; ordinary village services remain available.'} This decision is saved for this week.`;
+      output.textContent = `D20: ${r.die} + ${r.modifier} liberated-village trust = ${r.die + r.modifier}; target ${r.target}. ${r.success ? 'Success.' : 'Unsuccessful.'} ${r.success ? (topic === 'barter' ? 'Barter costs are reduced by another 10 percentage points this week. Return to supplies to exchange items.' : `${r.fighter}, of ${settlement.name}, joined, healthy and unequipped. One village meal spent.`) : 'No items or meals spent; ordinary village services remain available.'} This decision is saved for this week.`;
     } catch (err) {
       output.textContent = err.message;
     }

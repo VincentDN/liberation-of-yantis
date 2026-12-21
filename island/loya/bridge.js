@@ -5,6 +5,7 @@
 import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {provinceAt} from 'pp/map/island.js';
+import {daysIn} from './people.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -64,7 +65,7 @@ export function opFor(c) {
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
     squad: d.fighters.length,
-    rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null},
+    rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
   };
 }
 
@@ -74,7 +75,7 @@ export function openLoadout(c, id) {
   const f = c.band.fighters[id];
   if (!f) return false;
   const looks = read(LOOK_KEY) || {};
-  const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null};
+  const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
   if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
   location.href = 'index.html#loya-op';
   return true;
