@@ -42,7 +42,7 @@ const EFC_ITEM_LIST = [
 ];
 
 /* Weapons of the free loadout only (P6): their own weight and low value, never in a loot table nor on a Warden (noLoot) */
-const EFC_FREE_ONLY = { sks: { w: 3.9, value: 600 } };
+const EFC_FREE_ONLY = { mosin: { w: 4.0, value: 500 }, sks: { w: 3.9, value: 600 } };
 
 const EFC_SHORT_CATS = new Set(['pistol', 'smg', 'shotgun']);
 /* Display names of the weapon slots (keys kept for saved stashes) */

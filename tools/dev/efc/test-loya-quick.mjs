@@ -35,10 +35,10 @@ try {
   const op = await page.evaluate(() => EFC.loya.op);
   assert.equal(op.quick, true); assert.equal(op.free, true);
   assert.deepEqual([op.rebel.id, op.rebel.name, op.rebel.level, op.rebel.perks.steady], ['player', 'Lead rebel', 2, 1]);
-  assert.match(await page.locator('#efcLoCard').textContent(), /Lead rebel, level 2.*Free: SKS and 30 rounds/);
+  assert.match(await page.locator('#efcLoCard').textContent(), /Lead rebel, level 2.*Free: Mosin-Nagant and 30 rounds/);
   assert.deepEqual(await page.locator('#efcLoActs .efc-lo-btn b').allTextContents(), ['Ready up', 'Edit rebel', 'Back']);
   assert.equal(await page.locator('#scr-loyaop .efc-lo-right h3').textContent(), 'Free loadout');
-  assert.match(await page.locator('#efcLoKit').textContent(), /SKS/);
+  assert.match(await page.locator('#efcLoKit').textContent(), /Mosin-Nagant/);
 
   // Ready up (no real launch): this raid takes the free kit; once over, the stored choice is back and the quick result is written
   await page.evaluate(() => { EFC_LOYA_RAID.test = true; });
