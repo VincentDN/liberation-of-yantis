@@ -246,3 +246,26 @@ performance report shown after the raid.
 
 Test: `tools/dev/efc/test-loya-action-stutter.mjs` (in run-all): predicted loot is the raid's loot, every gun of the raid is built before
 deploy, first shot, reload and five pickups add no program and stay under 60 ms, the first loot panel under 150 ms.
+
+## Barks per voice (G35, 21 Dec)
+
+The card was written when the enemy voices were thought to decode a whole bank at once (235 MB). Part 2 had already cut that to one take
+per bank. Waking every take of a voice as soon as its speaker spawns would have gone back up: 58 MB for the Wardens, 68 for the
+Scavengers, 70 for the specials. So the voices are woken in two steps instead:
+- The packs load with no enemy line decoded. When a speaker of a voice is in the raid, or is first heard, one take per kind of that voice
+  is decoded in the background (6 to 8 MB per voice), as a stand-in. Voices nobody has in this raid stay asleep.
+- A line whose own take is not decoded yet decodes it first, outside the frame, and starts when it is ready. So every line, the first one
+  included, is the real take. After 400 ms a ready take plays instead. Radio lines are unchanged.
+
+Decoded sound, Simoun, Low, game time stepped, same script before and after:
+
+| | Menu | After 60 s | After 5 min |
+|---|---|---|---|
+| Before | 1 MB | 206 MB (enemy lines 21.3) | 209 MB (21.7) |
+| After | 1 MB | 199 MB (14.5) | 202 MB (14.9) |
+
+That raid had Wardens and specials, no Scavengers: the gain is the Scavengers' 6.8 MB. Six lines were spoken: four had to decode first
+and waited 21 ms (median), 26 ms at most, with 2.5 ms at most on the main thread. The rest of the total (160 MB) is other packs.
+
+Changed: `45d-efc-bark-voice.js`, and three lines in `src/05a-sfx.js` (the `bark_` takes are left out of the decode at pack load).
+Test: `test-bark-voice.mjs`, four more cases.
