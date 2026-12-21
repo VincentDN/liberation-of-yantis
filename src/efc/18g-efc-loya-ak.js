@@ -299,7 +299,6 @@ WEAPONS.ak47.slots = ['optic', 'rail', 'muzzle', 'handguard', 'under', 'side', '
 if (WEAPONS.ak74m && !WEAPONS.ak74m.slots.includes('rail')) WEAPONS.ak74m.slots.push('rail');
 WEAPONS.ak47.noAtt = ['comp', 'brake', 'fmag', 'hstock', 'long', 'short', 'hp'];
 ATT_MAX.primary = Math.max(ATT_MAX.primary, WEAPONS.ak47.slots.length); // one part per slot on the AK; no other primary is moddable
-delete EFC_SIGHT_CAL.ak47; // measured on the engine AK (18e); this AK sets its own line from the file's sights (sight-calibrate.mjs cannot read its low-poly notch)
 EFC_LOYA_AK.model = Object.assign({}, EFC_PARTISAN_MODELS.ak74m, { name: 'AKMS' }); // its own sight fix entry, akms
 defineGun('ak47engine', 'rifle', GUN_MODELS.ak47.build); // the engine AK, kept as the hold template (not a weapon)
 delete WEAPON_ID_BY_NAME[WEAPONS.ak47.name];
