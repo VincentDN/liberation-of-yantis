@@ -1,4 +1,4 @@
-// P6 SKS test: models build (first and third person), makeArms accepts it, and in a stepped raid on Claudov with the free kit it
+// P6 SKS test: models build (first and third person), makeArms accepts it, and in a stepped raid on Claudov with it
 // fires, aims and reloads round by round; time to kill at 25 m against a still target is the longest of all rifles (engine numbers
 // and a stepped measurement). Writes two pictures: the SKS in first person and its side view (thumbnail service when present).
 // node tools/dev/efc/test-sks.mjs        (SHOTS=dir for the pictures, default /tmp; NOSHOTS=1 skips them)
@@ -23,7 +23,7 @@ try {
       postTop: post ? post.max.y : null, sightY: fp.sightY, postX: post ? (post.max.x + post.min.x) / 2 : null, arms: A.slots[0].def.id + ' ' + A.slots[0].mag + '/' + A.slots[0].reserve,
       inBots: BOT_WEAPONS.includes('sks'), item: efcCall('item:def', 'w_sks') };
   });
-  check('28 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb; the Shield Warden revolver not counted) and 12 Partisan', r.n === 28 && r.partisan === 12, { n: r.n, partisan: r.partisan });
+  check('29 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb, mosin; the Shield Warden revolver not counted) and 12 Partisan', r.n === 29 && r.partisan === 12, { n: r.n, partisan: r.partisan });
   check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, no attachments, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 0 && r.d.sound === 'ak', r.d);
   check('damage a little under the AK', r.ak > 0 && r.ak <= 8, r.ak);
   check('first-person model builds', r.fpMesh > 30 && r.fam === 'rifle' && r.tubeFed && r.grips, { mesh: r.fpMesh, fam: r.fam });
@@ -35,12 +35,13 @@ try {
   r = await ev(() => { const k = typeof gunKey === 'function' ? gunKey('sks', [], null) : 'sks'; let ok = true; try { gunSpec(k); buildWorldGun(k); } catch (e) { ok = String(e); } return { k, ok }; });
   check('remote copy: world gun from the published key', r.ok === true, r);
 
-  // ---------- 2. a raid on Claudov with the free kit ----------
+  // ---------- 2. a raid on Claudov, the SKS put in the player's hands ----------
   // the player takes no damage in this test (filter registered in the test page only)
   await ev(() => { efcCall('stash:setFreeKit', true); efcOn('damage', (dmg, v) => (v && v.isPlayer ? 0 : dmg)); });
   await startSolo(page);
-  r = await ev(() => ({ map: MAPL.id, state: efcCall('raid:state').state, w: curW().def.id, mag: curW().mag, res: curW().reserve, slots: PL.ent.arms.slots.length, inv: efcCall('inv:all', EFC.inv).map((i) => i.id + (i.free ? '*' : '')) }));
-  check('raid on Claudov starts with the free kit: SKS 10 + 30 and nothing else', r.map === 'claudov' && r.state === 'live' && r.w === 'sks' && r.mag === 10 && r.res === 30 && r.slots === 1 && r.inv.join() === 'w_sks*', r);
+  await ev(() => { PL.ent.arms = makeArms(['sks']); vmEquip(curW().def); const w = curW(); w.mag = 10; w.reserve = 30; });
+  r = await ev(() => ({ map: MAPL.id, state: efcCall('raid:state').state, w: curW().def.id, mag: curW().mag, res: curW().reserve, slots: PL.ent.arms.slots.length }));
+  check('live raid on Claudov with the SKS, 10 + 30', r.map === 'claudov' && r.state === 'live' && r.w === 'sks' && r.mag === 10 && r.res === 30 && r.slots === 1, r);
   const HOLD = 'PL.ent.health = 100; for (const e of entities) if (!e.isPlayer) { e.input && (e.input.fire = false); }';
   // aim: time for adsW to pass 0.95
   r = await ev(() => { PL.adsWant = true; let t = 0; while (PL.ent.arms.adsW < 0.95 && t < 3) { matchTick(1 / 30, false); PL.ent.health = 100; t += 1 / 30; } const s = { t, adsW: PL.ent.arms.adsW, ads: PL.ent.adsActive, slowest: Object.values(WEAPONS).every((d) => d.cat !== 'ar' || d.adsTime <= WEAPONS.sks.adsTime) }; PL.adsWant = false; return s; });
@@ -144,8 +145,8 @@ try {
     const m = meas[k] || {};
     console.log(k.padEnd(8) + String(ttk[k].dmg).padEnd(8) + String(ttk[k].shots).padEnd(7) + String(ttk[k].engine).padEnd(16) + (m.ttk === null || m.ttk === undefined ? 'no kill' : m.ttk + ' (' + m.hits + ' hits / ' + m.shots + ' shots)'));
   }
-  const others = Object.keys(ttk).filter((k) => k !== 'sks');
-  check('engine TTK at 25 m: the SKS is the longest of all rifles', others.every((k) => ttk[k].engine < ttk.sks.engine), ttk.sks);
+  const others = Object.keys(ttk).filter((k) => k !== 'sks' && k !== 'mosin');
+  check('engine TTK at 25 m: the SKS is the longest of all rifles but the bolt-action Mosin', others.every((k) => ttk[k].engine < ttk.sks.engine), ttk.sks);
   check('engine TTK: still usable (under 1.5 s, 4 shots or fewer)', ttk.sks.engine < 1.5 && ttk.sks.shots <= 4, ttk.sks);
   if (meas.err) check('stepped TTK: clear 25 m line found on Claudov', false, meas);
   else {

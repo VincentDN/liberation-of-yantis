@@ -17,7 +17,7 @@ function makeCtx(store) {
     console, JSON, Math, Object, Array, Number, Set, Map,
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) },
     WEAPONS: { m4: W('ar', 30, 150, 'M4A1'), mp5: W('smg', 30, 180, 'MP5'), l96: W('sniper', 5, 25, 'L96A1'), m1014: W('shotgun', 8, 32, 'M1014'),
-      m9: W('pistol', 15, 60, 'M9'), ak47: W('ar', 30, 120, 'AK-47'), usp: W('pistol', 12, 60, 'USP .45'), sks: W('ar', 10, 30, 'SKS'), aa12: Object.assign(W('shotgun', 8, 48, 'AA-12'), { fam: 'rifle' }) },
+      m9: W('pistol', 15, 60, 'M9'), ak47: W('ar', 30, 120, 'AK-47'), usp: W('pistol', 12, 60, 'USP .45'), sks: W('ar', 10, 30, 'SKS'), mosin: W('sniper', 5, 30, 'Mosin-Nagant'), aa12: Object.assign(W('shotgun', 8, 48, 'AA-12'), { fam: 'rifle' }) },
     MATCH: { mode: 'raid', state: 'playing', online: false },
     PL: { ent: { health: 100, alive: true } },
     msgs: [], puts: [],
@@ -177,17 +177,17 @@ function makeCtx(store) {
   C('raid:commit', 'dead', kit2);
   ok(C('stash:get').items.length === n2 && !C('stash:get').items.some((i) => i.id === 'w_ak47'), 'dead: kit lost');
   // free kit (P6), forced: stash and loadout hold no weapon
-  const isFreeKit = (k, C2) => k.slots.primary && k.slots.primary.id === 'w_sks' && k.slots.primary.free === true && k.slots.primary.mag === 10
+  const isFreeKit = (k, C2) => k.slots.primary && k.slots.primary.id === 'w_mosin' && k.slots.primary.free === true && k.slots.primary.mag === 5
     && k.slots.primary.res === 30 && !k.slots.sidearm && !k.slots.armor && !k.slots.pack && k.bag.length === 0 && C2('inv:all', k).every((i) => i.free === true);
   const empty = new Map([['efc_stash_v1', JSON.stringify({ v: 1, items: [{ id: 'loot_wrench', n: 1 }], loadout: { slots: {}, bag: [] } })]]);
   const B = makeCtx(empty).ctx;
   ok(B.call('stash:get').fallback === true && B.call('stash:get').freeNext === true, 'fallback flagged when no weapon is owned, free kit next');
   const fk = B.call('raid:kit');
-  ok(isFreeKit(fk, B.call) && B.call('inv:weapons', fk).length === 1, 'auto-switch: an unarmed player gets the free kit (SKS, 10 + 30 rounds, all free)');
+  ok(isFreeKit(fk, B.call) && B.call('inv:weapons', fk).length === 1, 'auto-switch: an unarmed player gets the free kit (Mosin-Nagant, 5 + 30 rounds, all free)');
   B.call('inv:add', fk, { id: 'loot_dispatch', n: 1 }); B.call('inv:add', fk, { id: 'w_mp5', n: 1 });
   B.call('raid:commit', 'extracted', fk);
   const Bs = B.call('stash:get');
-  ok(!Bs.items.some((i) => i.free || i.id === 'w_sks'), 'free kit never banked');
+  ok(!Bs.items.some((i) => i.free || i.id === 'w_mosin'), 'free kit never banked');
   ok(Bs.items.some((i) => i.id === 'loot_dispatch') && Bs.items.some((i) => i.id === 'w_mp5' && !i.free), 'loot of a free raid banked');
   // free kit by choice: the stored loadout stays untouched, extracted or dead
   {
@@ -202,7 +202,7 @@ function makeCtx(store) {
     ok(JSON.stringify(Cf('stash:get').loadout) === lo0 && Cf('stash:get').items.length === n0, 'dead with the free kit: loadout and stash untouched');
     const k2 = Cf('raid:kit'); Cf('inv:add', k2, { id: 'loot_chrono', n: 1 }); Cf('raid:commit', 'extracted', k2);
     const s2 = Cf('stash:get');
-    ok(JSON.stringify(s2.loadout) === lo0 && s2.items.some((i) => i.id === 'loot_chrono') && !s2.items.some((i) => i.id === 'w_sks'), 'extracted with the free kit: loot kept, SKS not banked, loadout untouched');
+    ok(JSON.stringify(s2.loadout) === lo0 && s2.items.some((i) => i.id === 'loot_chrono') && !s2.items.some((i) => i.id === 'w_mosin'), 'extracted with the free kit: loot kept, rifle not banked, loadout untouched');
     const k3 = Cf('raid:kit', { free: false });
     ok(k3.slots.primary && k3.slots.primary.id === 'w_ak47' && !k3.slots.primary.free && Cf('inv:all', Cf('stash:get').loadout).length === 0, 'option free: false overrides the flag: own loadout taken out');
     Cf('raid:commit', 'dead', k3);

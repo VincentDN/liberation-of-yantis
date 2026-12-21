@@ -7,7 +7,7 @@ const EFC_PV_DESC = { weapon: 'Can be equipped in its matching weapon slot.', am
   pack: 'Increases carrying capacity.', attachment: 'Fits a compatible weapon mounting point.', med: 'Can be used to recover health.', loot: 'Extract it to add it to your stash.' };
 /* Real-world calibre of each engine weapon (the game itself only knows five ammunition families) */
 const EFC_PV_CAL = {
-  stg44: '7.92×33 mm Kurz', m4: '5.56×45 mm', famas: '5.56×45 mm', ak47: '7.62×39 mm', sks: '7.62×39 mm', scarh: '7.62×51 mm', l96: '7.62×51 mm', svd: '7.62×54 mmR', m82: '.50 BMG',
+  stg44: '7.92×33 mm Kurz', m4: '5.56×45 mm', famas: '5.56×45 mm', ak47: '7.62×39 mm', sks: '7.62×39 mm', mosin: '7.62×54 mmR', scarh: '7.62×51 mm', l96: '7.62×51 mm', svd: '7.62×54 mmR', m82: '.50 BMG',
   mp5: '9×19 mm', m9: '9×19 mm', glock18: '9×19 mm', mp7: '4.6×30 mm', ump45: '.45 ACP', vector: '.45 ACP', usp: '.45 ACP', deagle: '.50 AE',
   m1014: '12 gauge', rem870: '12 gauge', spas12: '12 gauge', aa12: '12 gauge',
 };

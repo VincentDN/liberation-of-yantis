@@ -177,7 +177,7 @@ try {
           me.pitch = PL.pitch;
           PL.noFireT = 0;
           PL.adsWant = true;
-          // Let ADS settle for 12 ticks, then pulse trigger for semi-auto free SKS.
+          // Let ADS settle for 12 ticks, then pulse trigger for the free bolt-action Mosin.
           const fireWindow = tick >= 12 && (tick % 8 === 0 || tick % 8 === 1);
           PL.held = fireWindow;
           PL.queued = tick >= 12 && tick % 8 === 0;
