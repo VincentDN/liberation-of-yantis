@@ -6,7 +6,7 @@
 const EFC_MOSIN = {
   file: 'mosin', rot: 90, s: 0.0998, role: 'black',
   // points in the pre frame (metres, barrel to -z), see EFC_GLBGUNS; the sight line runs over the rear leaf's shoulders to the post tip
-  A: { gripR: [0, -0.02, 0.335], gripL: [0, 0.022, 0.02], mag: [0, 0.07, 0.13], tip: [0, 0.0512, -0.6187], eject: [0.016, 0.06, 0.14], butt: [0, -0.045, 0.6177],
+  A: { gripR: [0, -0.02, 0.335], gripL: [0, 0.022, -0.05], mag: [0, 0.07, 0.13], tip: [0, 0.0512, -0.6187], eject: [0.016, 0.06, 0.14], butt: [0, -0.045, 0.6177],
     axis: [0, 0.0512, 0.18], knob: [0.0535, 0.0512, 0.18] },
   sight: { rear: [0.0104, 0.0769], front: [-0.59, 0.0729] },
   eye: 0.3, // eye behind the rear leaf (m)
