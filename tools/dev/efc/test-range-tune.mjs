@@ -32,6 +32,7 @@ try {
     key('Escape'); out.closed = !EFC_TUNE.open && MATCH.state === 'playing';
     efcRoomsReset(); for (let k = 0; k < 10; k++) matchTick(1 / 30, false);
     const aw = () => Math.max(...EFC_ROOMS.wardens.filter((b) => b.alive).map((b) => (b.aw && b.aw.get(PL.ent)) || 0));
+    efcGraceCheck(PL.ent); PL.ent.efcGrace.on = false; // the insertion grace may still run on a fast page load, and hides him at any distance
     const run = () => { for (let k = 0; k < 90; k++) { PL.ent.pos.set(0, 0, -6.5); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100; matchTick(1 / 30, false); } return +aw().toFixed(2); };
     out.awNear = run();
     EFC_TUNE.spotM = 100; out.awOff = run();
