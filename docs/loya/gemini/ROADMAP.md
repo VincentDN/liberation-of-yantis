@@ -58,7 +58,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G32 | [Test: Quick raid on every map](cards/32-test-quick-maps.md) | raid | tests | M | | **done** 8e0407a |
 | G33 | [Test: old saves still load](cards/33-test-old-saves.md) | core | tests | M | | **done** 4e7609b |
 | G34 | [LANES.md owners for new files](cards/34-lanes-catchup.md) | core | docs | S | | **taken by Claude** (21 Dec, night) |
-| G35 | [Bark sounds decoded per voice](cards/35-barks-per-voice.md) | core | perf | M | stutter job merged | **taken by Claude** (21 Dec, night) |
+| G35 | [Bark sounds decoded per voice](cards/35-barks-per-voice.md) | core | perf | M | stutter job merged | **done** (21 Dec) |
 | G36 | [Settings screen at every size](cards/36-settings-sweep.md) | core | layout | S | | **done** 6f995b4 |
 | G37 | [Controls page from the binds](cards/37-controls-doc.md) | core | docs + tool | S | | **taken by Claude** (21 Dec, night) |
 

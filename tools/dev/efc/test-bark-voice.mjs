@@ -81,3 +81,54 @@ test('raid start clears who is talking', () => {
   for (const f of hooks.get('raid:begin')) f();
   bark(at(1, 'reload', 10, 'w', 0.2)); assert.equal(played.length, 2);
 });
+
+/* G35: the packs load with every enemy take still an MP3 (z); sfxWake decodes one (b) a little later, like 05a-sfx.js */
+function sleeping() {
+  const f = fixture(), { ctx } = f, woken = [], loaded = new Set();
+  ctx.setTimeout = setTimeout; ctx.clearTimeout = clearTimeout; ctx.performance = performance;
+  ctx.SFX_PACKS = { barks: 'x', barks_shield: 'x' };
+  for (const g of 'wsxh') for (const k of g === 'h' ? ['shield_up'] : ['spot', 'reload', 'frag', 'execute_final'])
+    ctx.SFX.bank.set(`bark_${g}_${k}`, [1, 2, 3, 4].map((n) => ({ d: 1 + n / 10, z: 'mp3', b: null, id: `bark_${g}_${k}-${n}` })));
+  ctx.sfxReady = (k) => loaded.has(k);
+  ctx.sfxLoad = (k) => { loaded.add(k); return Promise.resolve(true); };
+  ctx.slow = 5;
+  ctx.sfxWake = (e) => e.p || (e.p = new Promise((r) => { woken.push(e.id); setTimeout(() => { e.b = {}; e.z = null; r(true); }, ctx.slow); }));
+  ctx.sfxPlay = (bank, dest, t, o) => { const e = o.e.b ? o.e : ctx.SFX.bank.get(bank).find((x) => x.b); if (!e) return null; f.played.push({ bank, e, want: o.e }); return { e }; };
+  return { ...f, woken, begin: async () => { for (const h of f.hooks.get('raid:begin')) h(); await pause(1); } };
+}
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const groups = (woken) => [...new Set(woken.map((id) => id[5]))].sort().join('');
+
+test('a voice is decoded only once one of its speakers is in the raid, or is heard', async () => {
+  const { ctx, woken, bark, begin } = sleeping();
+  ctx.entities.push({ id: 'me', isPlayer: true, squad: 's' }, { id: 1, squad: 'w' });
+  assert.equal(woken.length, 0, 'nothing before the raid');
+  await begin();
+  assert.equal(groups(woken), 'w', 'only the Wardens are here');
+  assert.equal(woken.length, 4, 'one take per kind');
+  bark(at(9, 'spot', 10, 's')); assert.equal(groups(woken), 'sw', 'a Scavenger is heard for the first time');
+  const n = woken.length; await begin(); assert.equal(woken.length, n, 'each voice is woken once');
+});
+
+test('the Shield Warden wakes his own cues and the specials voice, elites the specials voice', async () => {
+  const a = sleeping(); a.ctx.entities.push({ id: 1, squad: 'w', efcBarkVoice: 'h' }); await a.begin(); assert.equal(groups(a.woken), 'hx');
+  const b = sleeping(); b.ctx.entities.push({ id: 1, squad: 'w', efcElite: true }); await b.begin(); assert.equal(groups(b.woken), 'x');
+});
+
+test('the first line of a new voice plays its own take, decoded before the line starts and not in that frame', async () => {
+  const { ctx, played, bark, begin } = sleeping(); await begin();
+  const b = at(5, 'spot', 10, 's', 3.21), own = ctx.SFX.bank.get('bark_s_spot')[ctx.efcBarkVoiceTake(b, 4)];
+  bark(b); assert.equal(played.length, 0, 'not in the frame of the bark');
+  bark(at(5, 'reload', 10, 's', 3.22)); // he is already talking
+  await pause(60);
+  assert.equal(played.length, 1, 'one line'); assert.equal(played[0].e, own, 'the real take, not a stand-in');
+});
+
+test('a decode that takes too long gives way to a ready take, once', async () => {
+  const { ctx, played, bark, begin } = sleeping(); ctx.entities.push({ id: 1, squad: 'w' }); await begin(); await pause(30);
+  ctx.slow = 120; ctx.EFC_BARKV.wait = 20;
+  let t = 0; while (ctx.efcBarkVoiceTake(at(1, 'spot', 10, 'w', t), 4) === 0) t += 0.1; // a take other than the one already awake
+  bark(at(1, 'spot', 10, 'w', t)); await pause(60);
+  assert.equal(played.length, 1); assert.equal(played[0].e.id, 'bark_w_spot-1');
+  await pause(120); assert.equal(played.length, 1, 'the late decode does not play it again');
+});
