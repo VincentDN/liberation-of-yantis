@@ -11,7 +11,7 @@ try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing'
     && EFC_LOYA_AK.state && EFC_LOYA_AK.state !== 'loading', null, { timeout: 400000, polling: 500 });
   const gun = await page.evaluate(() => {
-    const count = (key) => { const ids = []; buildGunModel(key).group.traverse((o) => { if (o.isMesh) ids.push(o.geometry.uuid); }); return ids.sort().join(); };
+    const count = (key) => { const ids = []; buildGunModel(key).group.traverse((o) => { if (o.isMesh) ids.push(o.geometry.uuid + o.material.uuid); }); return ids.sort().join(); };
     const factory = count('ak47'), rows = {};
     for (const key of efcCall('weaponmods:parts').map((d) => d.part.key)) {
       const def = weaponDef('ak47', [key]);
@@ -29,13 +29,31 @@ try {
   assert.equal(gun.loot, Object.keys(gun.rows).length);
   ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once, no other gun moddable`);
 
+  // S26 and S25: handguard and barrel are one "Barrel" slot; the short and long ones move sight and muzzle, not the hands; khaki paints the wood
+  const barrel = await page.evaluate(() => {
+    const at = (...att) => { const I = buildGunModel(weaponDef('ak47', att).key); return { I, tip: I.muzzle.position.z, mount: I.mount.muzzle.z, hand: I.gripL.toArray().map((v) => +v.toFixed(3)).join(), sight: I.sightY }; };
+    const std = at(), rail = at('ak_railhg'), short = at('ak_carbine'), long = at('ak_long'), d = (a, b) => [a.tip - b.tip, a.mount - b.mount].map((v) => +v.toFixed(3));
+    const brake = [at('ak_railhg', 'ak_dtk1'), at('ak_carbine', 'ak_dtk1')];
+    const tint = (I) => { let khaki = 0, warm = 0; I.group.traverse((o) => { if (!o.isMesh) return; if (o.material.userData.khaki) khaki++; else if (o.material.color.r - o.material.color.b > 0.05 && o.material.color.r > 2 * o.material.color.g) warm++; }); return [khaki, warm]; };
+    // a build saved before the merge: ids only, in the old catalogue order
+    const old = efcItemNorm({ id: 'w_ak47', n: 1, mag: 30, res: 0, mods: { parts: ['part_ak_dtk1', 'part_ak_rk1', 'part_ak_railhg', 'part_ak_rk3', 'part_ak_pt1'], finish: 'stock' } });
+    const row = efcCall('weaponmods:slots', old).find((r) => r.slot === 'handguard');
+    return { rail: d(rail, std), short: d(short, rail), long: d(long, std), brake: d(brake[1], brake[0]), hands: [short.hand === rail.hand, long.hand === std.hand],
+      sights: [rail, short, long].every((b) => Math.abs(b.sight - std.sight) < 1e-6), wood: tint(std.I), khaki: tint(at('ak_khaki').I),
+      khakiWorld: Object.entries(worldGunGeometry(weaponDef('ak47', ['ak_khaki']).key).hi).filter(([k, g]) => g && ['light', 'woodR'].includes(k)).map(([k]) => k),
+      old: [old.mods.parts.length, row.label, row.item.id], one: weaponDef('ak47', ['ak_long', 'ak_railhg']).att.length };
+  });
+  assert.deepEqual(barrel, { rail: [0, 0], short: [0.05, 0.05], long: [-0.1, -0.1], brake: [0.05, 0.05], hands: [true, true], sights: true, wood: [0, 4], khaki: [3, 1], // the one warm mesh left is the copper of the top round
+    khakiWorld: ['light'], old: [5, 'Barrel', 'part_ak_railhg'], one: 1 });
+  ok('one Barrel slot: short is 5 cm shorter, long 10 cm longer, hands and sight line stay; khaki paints all the wood; a build saved before keeps its five parts');
+
   const bench = await page.evaluate(() => {
     for (let k = 0; k < 30; k++) matchTick(1 / 30, false);
     const it = EFC_RANGE.guns.find((g) => g.kind === 'bench'), b = new THREE.Box3().setFromObject(it.gun, true);
     return { found: !!it, gunOnTop: b.min.y > EFC_RBENCH.top - 0.01 && b.min.y < EFC_RBENCH.top + 0.05, open: efcRangeTakeItem(it),
       dialog: EFC_BENCH.dialog.open, overlay: efcUiOverlayOpen(), held: curW().def.id, slots: EFC_BENCH.dialog.querySelectorAll('[data-part-slot]').length };
   });
-  assert.deepEqual(bench, { found: true, gunOnTop: true, open: true, dialog: true, overlay: true, held: 'ak47', slots: 9 });
+  assert.deepEqual(bench, { found: true, gunOnTop: true, open: true, dialog: true, overlay: true, held: 'ak47', slots: 10 });
   const dlg = page.locator('.efc-bench');
   await dlg.locator('[data-part-slot=optic]').selectOption('part_red');
   await dlg.locator('[data-part-slot=mag]').selectOption('part_ak_drum');
@@ -50,7 +68,7 @@ try {
     return [EFC_BENCH.dialog.open, efcUiOverlayOpen(), MATCH.state, curW().def.att.slice(), curW().mag, onBench];
   });
   assert.deepEqual(saved, [false, false, 'playing', ['red', 'ak_drum', 'ak_pt1'], 75, true]);
-  ok('range workbench: F opens the workbench screen for the AK in hand, all nine slots, the saved build is in hand and on the bench');
+  ok('range workbench: F opens the workbench screen for the AK in hand, all ten slots, the saved build is in hand and on the bench');
   const slow = await page.evaluate(() => {
     const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
     for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
