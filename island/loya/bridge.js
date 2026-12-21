@@ -4,7 +4,8 @@
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
 import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
-import {provinceAt} from 'pp/map/island.js';
+import {provinceAt, trueName} from 'pp/map/island.js';
+import {counterTarget} from 'pp/shared/campaign/territory.js';
 import {daysIn} from './people.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
@@ -58,8 +59,10 @@ export function opFor(c) {
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
+    place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
     op: opOf(d),
     level: d.level,
+    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : null, // the place an occupier column is marching on
     map: mapAt(d.at),
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,

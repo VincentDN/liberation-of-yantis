@@ -41,16 +41,16 @@ const EFC_YQ = {
   textures: ['pathgravel', 'dirt', 'strata', 'pavers', 'plaster', 'rooftiles', 'stone', 'concrete', 'steel', 'wood', 'timber'],
   // the two halves still tell apart: faded terracotta in the south, faded green in the north
   accent: [[0.82, 0.54, 0.4], [0.5, 0.62, 0.54]],
-  // light: a summer morning, the sun over the city's eastern ridge and full on the quarry face, a thin haze towards the city
+  // light: the city's one morning sun (the harbour's bearing) full on the west and south faces, the same warm haze, thin, towards the city
   atmo: {
-    sun: [0.7, 0.52, 0.35], sunColor: 0xffe6bf, sunI: 2.6, vmSun: 0xffe6bf,
-    fog: [0.74, 0.78, 0.82], fogD: 0.0016, fogH: [60, 0], fogSun: 1.0,
+    sun: [0.7, 0.5, -0.263], sunColor: 0xffdcae, sunI: 2.6, vmSun: 0xffdcae,
+    fog: [0.82, 0.77, 0.68], fogD: 0.0016, fogH: [60, 0], fogSun: 1.0,
     hemi: [0xb6cdec, 0xb8a686, 0.62], vmHemi: [0xbfd2ec, 0xa8987c],
     envGround: 0xb8aa8c, hdri: 'sky', bounce: [1.08, 0.99, 0.84], dust: [0.86, 0.8, 0.68], motes: [1.2, 1.08, 0.86],
     grade: { lo: [0.95, 0.99, 1.05], hi: [1.08, 1.02, 0.91], exp: 0.94 }, rays: [1.1, 0.95, 0.72], winLit: 0.1, lamps: 0.6,
     impact: [0.78, 0.72, 0.6], wind: [400, 0.07], bloom: [0.25, 0.5, 1.4], aoFloor: 0.38, raysThr: 2.0, raysCap: 6, satExp: 0.9, volOpen: true,
   },
-  sky: { zen: [0.05, 0.18, 0.5], mid: [0.26, 0.46, 0.76], hor: [0.8, 0.84, 0.86], gnd: [0.55, 0.52, 0.44], glow: [1.1, 0.95, 0.7], halo: [1.1, 0.98, 0.78], disk: [28, 23, 15],
+  sky: { zen: [0.05, 0.18, 0.5], mid: [0.26, 0.46, 0.76], hor: [0.85, 0.81, 0.72], gnd: [0.55, 0.52, 0.44], glow: [1.1, 0.95, 0.7], halo: [1.1, 0.98, 0.78], disk: [28, 23, 15],
     cloudLo: [0.86, 0.86, 0.88], cloudHi: [1.5, 1.44, 1.3], cloud: [0.4, 0.78, 0.75] },
 };
 /* Is the loaded map the quarry (02yh-tephra.js asks this at each of its hooks) */
@@ -255,7 +255,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.tephra && EFC_YQ.on) {
   };
   D.after = null; D.update = null; // no ash, steam, lightning or eruption
   D.atmo = Object.assign({}, ATMO_DEFAULT, Q.atmo, { sky: Object.assign({}, ATMO_DEFAULT.sky, Q.sky) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.2184, gain: 1.6 }; // Meltem's clear sky, turned onto this map's sun
+  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
   D.far = Q.far;
   // hill air: wind, doves and cicadas (Simoun's pack), no sea
   D.sound = { pack: 'amb_simoun', bed: 0.35,

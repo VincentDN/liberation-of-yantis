@@ -77,6 +77,7 @@ run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
+run node tools/dev/efc/test-yantov-city.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
@@ -93,6 +94,7 @@ run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs
 run node tools/dev/efc/test-loya-s50-stutter.mjs
+run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
@@ -102,6 +104,7 @@ run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/island/test-names.mjs dist
+run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs

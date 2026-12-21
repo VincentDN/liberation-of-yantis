@@ -34,7 +34,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | --- | --- |
 | **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
 | **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
-| **Ready once something lands** | After S62: S13, V3, S24 Mosin, S25 khaki upgrade, S26 barrel slot · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
+| **Ready once something lands** | After S62: S13, V3, S24 Mosin · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
 | **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
@@ -234,8 +234,8 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S24 | **Molotov and common SKS done 16 Dec on beta** (f79d336; lit rag and fire sounds e04180d, 20 Dec). **Open: the Mosin-Nagant,** after S62. Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (**16 Dec: source confirmed.** Free Sketchfab download, "low-poly Mosin Nagant 1891/30" by D_U (same author as the AK-74M Zenitco), **CC BY 4.0** (attribution required, commercial use allowed; Vincent remembered CC0, the GLB's own metadata and the Sketchfab page both say CC BY 4.0), 7,985 faces, https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37. NOTICE line needed when it ships) | workbench + raid (`24` loot tables) | L |
-| S25 | **Wood everywhere done 20 Dec on beta** (bde052c). **Open: khaki green as a cheap upgrade.** AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
-| S26 | **Open.** Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
+| S25 | **Wood everywhere done 20 Dec on beta** (bde052c). **Khaki green done 21 Dec on beta** (`ak_khaki`, value 250, its own Furniture slot, paints whatever wood is left on the gun). AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
+| S26 | **Done 21 Dec on beta** (`18ga-efc-loya-ak-barrel.js`). Options: factory (wood), Railed barrel (the old railed handguard, same part id, so saved builds keep it), Short railed barrel (5 cm shorter), Long barrel (wood, 10 cm longer); short and long use the engine's own barrel stats. Fuller barrel types stay in S27. Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
 | S27 | **Later (bottom of the list):** barrel types Heavy (heavier rifle rounds, lower RPM), Short (between SMG and assault rifle: high rate of fire, less damage) and Long, each swapping furniture and barrel and changing stats; a separate Paint setting for furniture: Wood, Bakelite (dark red), Feldgrau, Black, Grey | workbench | L |
 
 ### Screens, characters and art
@@ -422,7 +422,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
    (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
 2. S50 part 3, first-action stutter.
 3. The open Gemini cards (`gemini/ROADMAP.md`).
-4. After S62: S13, V3, S24 Mosin, S25 khaki part, S26 barrel slot.
+4. After S62: S13, V3, S24 Mosin.
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
@@ -433,7 +433,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 
 Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
 modding beyond the AK-47; Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
-Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island, (3) perks beyond
+Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island: **done 22 Dec on beta**, Partisan's system (`island/shared/campaign/territory.js`), one column 24 h after each liberation; the wait is `COUNTER_DELAY`, (3) perks beyond
 slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
 
 ## 5. Risks
