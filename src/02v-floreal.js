@@ -126,7 +126,7 @@ function florealBase(s) {
   }
   box('tiles', X0 + t, X1 - t, 0, 0.02, za + t, zb - t, { collide: false, ao: false, tint: [0.9, 0.88, 0.84] });
   box('plaster', X0 - 0.3, X1 + 0.3, H - 0.1, H + 0.3, Z(44.4) - s * 0.3, Z(44.4) + s * 0.1, { tint: [0.9, 0.87, 0.78], collide: false });
-  slateRoof(X0 - 0.4, X1 + 0.4, za - 0.3, zb + 0.1, H, { alongX: true, pitch: 0.62, tint: [0.46, 0.5, 0.56], gable: tint, gableMat: 'plaster', chimneys: 2, dormers: [[-s, 5]], R });
+  slateRoof(X0 - 0.4, X1 + 0.4, za - 0.3, zb + 0.1, H, { alongX: true, pitch: 0.62, tint: [0.46, 0.5, 0.56], gable: tint, gableMat: 'plaster', chimneys: 2, dormers: [[-s, 5]], R, ...efcYvCentreRoof() }); // (efc/84g : tuiles à Yantov)
   // plafond de plâtre sous la charpente (sans lui, on voit le dessous du toit et le ciel depuis la salle)
   box('plaster', X0 + t, X1 - t, H - 0.25, H, Z(44.4) + s * t, Z(50) - s * t, { tint: [1, 0.97, 0.9], ao: false, uv: 3, collide: false });
   // marquise de verre au-dessus de la porte du milieu

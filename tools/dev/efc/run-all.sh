@@ -75,6 +75,7 @@ run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
+run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-spawns.mjs
