@@ -536,7 +536,7 @@ function updateViewmodel(dt, S) {
   // animations d'action
   let gripL = m.gripL.clone(), gripR = m.gripR.clone();
   m.mag.position.copy(m.magHome); m.mag.rotation.set(0, 0, 0); if (!m.tubeFed) m.mag.visible = true;
-  if (m.bolt) { m.bolt.position.set(0.02, 0.045, 0.07); m.bolt.rotation.set(0, 0, 0); }
+  if (m.bolt) { vmBoltHome(m, m.bolt.position); m.bolt.rotation.set(0, 0, 0); }
   if (m.pump) m.pump.position.z = 0;
   if (m.efcCheckHandle) m.efcCheckHandle.position.z = 0;
   VM.rlT = null; VM.rlD = null; VM.slideHold = false;
