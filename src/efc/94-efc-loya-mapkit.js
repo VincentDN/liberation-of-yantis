@@ -211,7 +211,7 @@ function efcLmDef(o) {
     light: { d: 0.75 },
     textures: EFC_LM_TEXTURES,
     surfaces: PORT_SURFACES,
-    kit: () => portKit(),
+    kit: () => efcYvPortKit(),
     materials: (M) => makePortMaterials(M),
     sound: EFC_LM_SOUND,
     landmarks: [],

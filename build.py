@@ -62,6 +62,12 @@ if os.path.exists("assets/raid-models/partisan.json"):
 # Account avatars (src/09j-compte.js, 09p-avatar.js; accounts are out of the solo demo): page-relative, so the build has no root-absolute URL
 # (the page sits at the site root wherever accounts exist, so api/avatar is the same address there; under /beta/ or /unstable/ nothing serves it either way)
 js = re.sub(r"""(["'`])/api/avatar\?""", r"\1api/avatar?", js)
+# Perk rules (names, costs, ranks, levels, points): the island's own module serves the game page too, for the public slice, as filtre.js above
+_perks=open("island/loya/perks.js",encoding="utf-8").read()
+_perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
+js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
+# The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
+js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
     # GitHub Pages project sites on the same account share an origin and browser storage.
@@ -168,14 +174,22 @@ for f in sorted(glob.glob("assets/maps/*.webp")):
     name="maps/"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".webp"
     art[key]=name
     if not os.path.exists("dist/"+name): open("dist/"+name,"wb").write(data)
+# Small stills of the Quick raid picker (assets/loya/maps, tools/dev/loya/map-stills.mjs), only those made from the current menu picture
+stills={}; made=json.load(open("assets/loya/maps/stills.json",encoding="utf-8")) if os.path.exists("assets/loya/maps/stills.json") else {}
+for key in art:
+    f="assets/loya/maps/"+key+".webp"
+    if not os.path.exists(f): continue
+    if made.get(key)!=art[key].split(".")[1]: print("picker still out of date, run tools/dev/loya/map-stills.mjs :",key); continue
+    data=open(f,"rb").read(); stills[key]="maps/still-"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".webp"
+    if not os.path.exists("dist/"+stills[key]): open("dist/"+stills[key],"wb").write(data)
 for f in glob.glob("dist/maps/*.webp"):
-    if "maps/"+os.path.basename(f) not in art.values(): os.remove(f)
+    if "maps/"+os.path.basename(f) not in [*art.values(),*stills.values()]: os.remove(f)
 print("illustrations des cartes :",", ".join(f"{k} ({os.path.getsize('dist/'+v)//1024} Ko)" for k,v in art.items()) or "aucune")
 # Dictionnaire anglais (i18n/en.txt, voir src/00-i18n.js) : clé française, traduction
 en_dict,en_errs=i18n.load_en()
 if en_errs: raise SystemExit("i18n/en.txt :\n  "+"\n  ".join(en_errs))
 print("dictionnaire anglais :",len(en_dict),"entrées")
-for mark,val in (("/*__I18N_EN__*/ {}",json.dumps(en_dict,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")),("/*__TEX_PACKS__*/ {}",json.dumps(packs)),("/*__SFX_PACKS__*/ {}",json.dumps(sfx)),("/*__MAP_ART__*/ {}",json.dumps(art))):
+for mark,val in (("/*__I18N_EN__*/ {}",json.dumps(en_dict,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")),("/*__TEX_PACKS__*/ {}",json.dumps(packs)),("/*__SFX_PACKS__*/ {}",json.dumps(sfx)),("/*__MAP_ART__*/ {}",json.dumps(art)),("/*__LOYA_STILLS__*/ {}",json.dumps(stills))):
     if js.count(mark)!=1: raise SystemExit("marqueur introuvable ou en double dans src/ : "+mark)
     js=js.replace(mark,val)
 # Syntaxe du script assemblé (node --check) : une erreur de syntaxe passait sans bruit, et la page restait blanche au chargement (les outils
