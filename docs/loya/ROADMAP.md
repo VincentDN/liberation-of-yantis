@@ -425,6 +425,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
+8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
+   structure, optimisation and bug fixing. Starts in its own thread once the cards above have landed.
 
 ## 4. Cut list
 
