@@ -103,10 +103,12 @@ try {
   assert.equal(/fork of riposte/i.test(mainText), false, 'title screen does not say "fork of Riposte"');
   await page.click('#efcCreditsBtn');
   await page.waitForFunction(() => UI.screen === 'credits', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__visText('#scr-credits').length > 0, null, { timeout: 30000, polling: 100 }); // the screen fades in
   const creditsText = await page.evaluate(() => window.__visText('#scr-credits').join(' | '));
   assert.match(creditsText, /fork of riposte/i, 'Credits carries "fork of Riposte"');
   await page.click('#scr-credits .back');
   await page.waitForFunction(() => UI.screen === 'main', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__visText('#scr-main').length > 0, null, { timeout: 30000, polling: 100 }); // faded in, or the text checks see nothing
 
   // (d) Build number bottom-link style (no box) and one tap opens changelog.
   const buildInfo = await page.evaluate(() => {
@@ -160,6 +162,7 @@ try {
   // (b) Solo only in every Settings tab.
   await page.click('#efcMmSettings');
   await page.waitForFunction(() => UI.screen === 'options', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__visText('#scr-options').length > 0, null, { timeout: 30000, polling: 100 }); // faded in, or the text checks see nothing
   const tabCount = await page.locator('#optMenu .tabs button').count();
   assert.ok(tabCount >= 1, 'Settings tabs exist');
   const optBad = [];
@@ -174,6 +177,7 @@ try {
   assert.deepEqual(optBad, [], `Settings forbidden entries: ${JSON.stringify(optBad)}`);
   await page.click('#scr-options .back');
   await page.waitForFunction(() => UI.screen === 'main', null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__visText('#scr-main').length > 0, null, { timeout: 30000, polling: 100 }); // faded in, or the text checks see nothing
 
   // (a) Fresh profile disables Riposte countdown and never plays st_start / countdown ticks / beeps.
   const cdDefault = await page.evaluate(() => {
