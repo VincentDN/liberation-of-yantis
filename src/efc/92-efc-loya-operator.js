@@ -1,7 +1,7 @@
 /* LoYa operator screen (P0-4): before each LoYa raid the rebel stands waist-up in the centre in one idle pose (92b-efc-loya-operator-pose.js),
    in their militia look (93-efc-loya-cosmetics.js). Left: the operation card and the actions (Ready up, Edit loadout, Edit rebel, Back
    to the island). Right: the loadout slots and the backpack, from Claudov's stash (stash:get, efcThumbInvHtml); clicking one opens the
-   hideout (Edit loadout). Edit rebel swaps the actions for the four cosmetic slots; each change is worn at once and saved to
+   hideout (Edit loadout). Edit rebel swaps the actions for the cosmetic slots; each change is worn at once and saved to
    loya-rebel-look. Claudov's main-menu look: grey capital lines, white with the green dot on hover or focus, no eyebrow text, no
    coloured edge stripes. Opens on the bridge's loya:op event (90-efc-loya-bridge.js, core); Ready up calls the loya:start service
    (raid lane) and emits loya:ready, or falls back to Claudov's raid launch. */
