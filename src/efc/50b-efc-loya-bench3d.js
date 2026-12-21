@@ -3,12 +3,12 @@
    its warm key spot / cold rim / orange kick lighting with soft shadows on a dusty floor pool, ACES tone mapping, the hand-turned rifle
    with inertia and a slow idle drift, drag / arrow keys to turn, wheel / + - to zoom, and Partisan's handling foley while it turns
    (workbench:turn-foley, 45-efc-sounds.js). The gun on the bench is the game's own model for the draft build (buildGunModel), so every
-   part shows as it will in the raid. Clicking a part on the gun opens its slot in the panel (3D modding). Studio reflections come from a
+   part shows as it will in the raid. The camera (snap to a part, turning, zoom, sliding parts by hand) is 50c-efc-loya-bench-cam.js. Studio reflections come from a
    procedural softbox room (three r147 here has no RGBE loader for Partisan's studio.hdr). Its own WebGL canvas, drawn only while open. */
 const EFC_B3 = { r: null, scene: null, cam: null, pivot: null, gun: null, info: null, key: '', raf: 0, el: null, cap: null,
-  smoke: null, rot: { yaw: -0.42, pitch: 0.14, vy: 0, vp: 0 }, dist: 2.1, drag: null, turned: 0, onPick: null, reduce: false };
-const EFC_B3_SLOT_NAMES = { optic: 'Optic', rail: 'Rail', muzzle: 'Muzzle', handguard: 'Handguard', under: 'Underbarrel', side: 'Laser / light',
-  grip: 'Pistol grip', stock: 'Stock', mag: 'Magazine', barrel: 'Barrel' };
+  smoke: null, rot: { yaw: -0.42, pitch: 0.14, vy: 0, vp: 0 }, dist: 2.1, drag: null, turned: 0, onPick: null, reduce: false,
+  look: new THREE.Vector3(), centre: new THREE.Vector3(), slot: null, move: null, slides: [], last: 0 }; // look, centre: gun frame
+const EFC_B3_CANT = 0.15; // the gun's roll towards the viewer
 
 function efcB3Floor() { // Partisan floor.js: a pool of light fading to black, with grit
   const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -92,106 +92,63 @@ function efcB3Init() {
   EFC_B3.smoke = efcB3Smoke(scene);
   const pivot = new THREE.Group(); scene.add(pivot);
   Object.assign(EFC_B3, { r, scene, cam: new THREE.PerspectiveCamera(30, 1, 0.05, 20), pivot });
-  efcB3Input(r.domElement);
+  efcB3Input(r.domElement); // 50c
   return EFC_B3;
 }
-/* The gun for a weapon key, centred on the pivot, a little canted like Partisan's bench rifle; the old one is let go */
-function efcB3Show(key) {
+/* The gun for a weapon key, a little canted like Partisan's bench rifle, seen from its right side; the old one is let go. The part in
+   `slot` glides in, or along its rail when only its place changed (Partisan viewer.js applySlot). The gun hangs from the middle of the
+   first build shown, so a longer muzzle does not push the rest of it aside. */
+function efcB3Show(key, slot) {
   const S = efcB3Init();
   if (!key || key === S.key) return;
   let info;
   try { info = buildGunModel(key); } catch (e) { console.warn('[efc] workbench stage: ' + (e && e.message)); return; }
+  const before = S.info, first = !S.gun;
   if (S.gun) S.pivot.remove(S.gun);
-  const g = info.group; g.rotation.set(0, Math.PI / 2, 0); // muzzle to the right of the screen
+  const g = info.group;
+  const box = new THREE.Box3().setFromObject(g), centre = box.getCenter(new THREE.Vector3()); // still in its own frame
+  if (first) S.centre.copy(centre);
+  g.rotation.set(0, -Math.PI / 2, 0); // muzzle to the right of the screen
+  g.position.copy(S.centre).applyQuaternion(g.quaternion).negate();
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  const holder = new THREE.Group(); holder.add(g); holder.rotation.x = 0.15;
-  g.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3());
-  g.position.sub(c);
+  const holder = new THREE.Group(); holder.add(g); holder.rotation.x = EFC_B3_CANT;
   S.pivot.add(holder); S.gun = holder; S.info = info; S.key = key;
-  const len = box.getSize(new THREE.Vector3()).length();
-  S.dist = Math.min(3.4, Math.max(0.9, len * 1.45));
-  if (S.el) efcEmit('workbench:turn-foley', 'handle', 0.45);
-}
-/* Which slot a point on the gun is (gun frame): the nearest of the model's mount points, part anchors otherwise */
-function efcB3SlotAt(p, slots) {
-  const I = EFC_B3.info, m = I.mount || {}, at = {};
-  if (m.optic) at.optic = [0, m.optic.y, m.optic.z]; if (m.optic) at.rail = [0, m.optic.y - 0.01, m.optic.z + 0.06];
-  if (m.muzzle) at.muzzle = [0, m.muzzle.y, m.muzzle.z]; if (m.under) at.under = [0, m.under.y - 0.03, m.under.z];
-  if (m.side) at.side = [m.side.x, m.side.y, m.side.z]; at.handguard = [0, I.gripL.y, I.gripL.z]; at.grip = [0, I.gripR.y, I.gripR.z];
-  at.mag = [0, I.magHome.y - 0.06, I.magHome.z]; if (I.butt) at.stock = [0, I.butt[1], I.butt[2] - 0.08];
-  let best = null, bd = 0.09 * 0.09;
-  for (const s of slots) { const a = at[s]; if (!a) continue; const d = p.distanceToSquared(new THREE.Vector3(...a)); if (d < bd) { bd = d; best = s; } }
-  return best;
-}
-const _efcB3Ray = new THREE.Raycaster(), _efcB3Ndc = new THREE.Vector2();
-function efcB3Hit(e) {
-  const S = EFC_B3, b = S.r.domElement.getBoundingClientRect();
-  if (!S.gun || !S.onPick) return null;
-  _efcB3Ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
-  _efcB3Ray.setFromCamera(_efcB3Ndc, S.cam);
-  const hit = _efcB3Ray.intersectObject(S.gun, true)[0]; if (!hit) return null;
-  return efcB3SlotAt(S.info.group.worldToLocal(hit.point.clone()), S.onPick.slots());
-}
-function efcB3Input(el) { // Partisan bench.js: drag to turn with inertia, a turn sound every half radian, a tap on release
-  el.addEventListener('pointerdown', (e) => {
-    const S = EFC_B3; el.setPointerCapture(e.pointerId);
-    S.drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, slot: efcB3Hit(e) };
-    efcEmit('workbench:turn-foley', 'handle', S.drag.slot ? 0.4 : 0.6);
-  });
-  el.addEventListener('pointermove', (e) => {
-    const S = EFC_B3, d = S.drag;
-    if (!d) { const s = efcB3Hit(e); el.style.cursor = s ? 'pointer' : 'grab'; if (S.cap) S.cap.textContent = s ? EFC_B3_SLOT_NAMES[s] || s : ''; return; }
-    const dx = (e.clientX - d.x) * 0.006, dy = (e.clientY - d.y) * 0.004; d.x = e.clientX; d.y = e.clientY;
-    S.rot.yaw += dx; S.rot.pitch = clamp(S.rot.pitch + dy, -0.9, 1.3); S.rot.vy = dx; S.rot.vp = dy;
-    S.turned += Math.abs(dx) + Math.abs(dy);
-    if (S.turned > 0.55) { S.turned = 0; efcEmit('workbench:turn-foley', 'handle', 0.35 + Math.min(0.5, Math.abs(dx) * 6)); }
-  });
-  const up = (e) => {
-    const S = EFC_B3, d = S.drag; S.drag = null; if (!d) return;
-    const still = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 5;
-    if (still && d.slot && S.onPick) { S.rot.vy = S.rot.vp = 0; S.onPick.pick(d.slot); }
-    else if (Math.abs(S.rot.vy) + Math.abs(S.rot.vp) < 0.004) efcEmit('workbench:turn-foley', 'hit', 0.5);
-  };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  el.addEventListener('wheel', (e) => { e.preventDefault(); EFC_B3.dist = clamp(EFC_B3.dist * (e.deltaY > 0 ? 1.08 : 0.92), 0.8, 3.4); }, { passive: false });
-}
-function efcB3Key(e) { // on the stage element: arrows turn, + and - zoom
-  const S = EFC_B3, k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
-  if (k) { S.rot.yaw += k[0]; S.rot.pitch = clamp(S.rot.pitch + k[1], -0.9, 1.3); efcEmit('workbench:turn-foley', 'handle', 0.3); }
-  else if (e.key === '+' || e.key === '=') S.dist = Math.max(0.8, S.dist * 0.92);
-  else if (e.key === '-') S.dist = Math.min(3.4, S.dist * 1.08);
-  else return;
-  e.preventDefault();
+  S.hero = { look: centre, dist: clamp(box.getSize(new THREE.Vector3()).length() * 1.45, 0.9, 3.4) };
+  S.slides = [];
+  if (first) efcB3Hero(true);
+  else efcB3Glide(before, slot);
 }
 function efcB3Frame(now) {
   const S = EFC_B3; if (!S.el) return;
   S.raf = requestAnimationFrame(efcB3Frame);
+  const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000)); S.last = now;
   const w = S.el.clientWidth, h = S.el.clientHeight; if (!w || !h) return;
   const sz = S.r.getSize(new THREE.Vector2());
   if (sz.x !== w || sz.y !== h) { S.r.setSize(w, h, false); S.cam.aspect = w / h; S.cam.fov = w < h ? 46 : 30; S.cam.updateProjectionMatrix(); }
-  if (!S.drag && !S.reduce) { S.rot.yaw += S.rot.vy; S.rot.pitch = clamp(S.rot.pitch + S.rot.vp, -0.9, 1.3); S.rot.vy *= 0.92; S.rot.vp *= 0.92; }
-  const idle = S.reduce ? 0 : Math.sin(now / 1900) * 0.012;
-  S.pivot.rotation.set(S.rot.pitch + idle, S.rot.yaw + idle * 0.6, 0);
+  const idle = S.reduce ? 0 : Math.sin(now / 1900) * 0.012 * Math.min(1, S.dist / 1.4); // calmer close up
+  efcB3CamStep(dt, idle); // 50c
   S.pivot.position.y = S.reduce ? 0 : Math.sin(now / 2300) * 0.004;
   if (S.smoke) for (const m of S.smoke) m.uniforms.uT.value = S.reduce ? 0 : now / 1000;
-  S.cam.position.set(0, 0.2, S.dist); S.cam.lookAt(0, 0, 0);
+  efcB3CamPlace();
   S.r.render(S.scene, S.cam);
 }
-/* Puts the stage in el (the dialog's .efc-bench-stage) and starts drawing. onPick: { slots() -> slot ids of this weapon, pick(slot) } */
+/* Puts the stage in el (the dialog's .efc-bench-stage) and starts drawing. onPick: { slots() -> slot ids of this weapon, label(slot), pick(slot),
+   travel(slot) -> [back, forward] mm or null, pos(slot) -> mm, slide(slot, mm) } */
 function efcB3Mount(el, onPick) {
   const S = efcB3Init();
-  S.el = el; S.onPick = onPick || null; S.key = ''; S.rot.vy = S.rot.vp = 0;
+  S.el = el; S.onPick = onPick || null; S.key = ''; S.rot.vy = S.rot.vp = 0; S.last = performance.now();
   S.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   S.cap = document.createElement('p'); S.cap.className = 'efc-b3-cap'; S.cap.setAttribute('aria-hidden', 'true');
-  el.tabIndex = 0; el.setAttribute('aria-label', 'Weapon on the bench. Drag or use the arrow keys to turn it, scroll or use plus and minus to zoom, click a part to pick its slot.');
+  S.whole = document.createElement('button'); S.whole.type = 'button'; S.whole.className = 'btn efc-b3-whole'; S.whole.textContent = 'Whole gun'; S.whole.hidden = true;
+  S.whole.addEventListener('click', () => { efcB3Hero(); S.el?.focus(); });
+  el.tabIndex = 0; el.setAttribute('aria-label', 'Weapon on the bench. Click a part to look at it and pick its slot, drag or use the arrow keys to turn the gun, scroll or use plus and minus to zoom, Home for the whole gun.');
   el.onkeydown = efcB3Key;
-  el.replaceChildren(S.r.domElement, S.cap);
+  el.replaceChildren(S.r.domElement, S.cap, S.whole);
   cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(efcB3Frame);
   return true;
 }
 function efcB3Stop() {
-  const S = EFC_B3; cancelAnimationFrame(S.raf); S.el = null; S.onPick = null; S.drag = null;
+  const S = EFC_B3; cancelAnimationFrame(S.raf); S.el = null; S.onPick = null; S.drag = null; S.move = null; S.slot = null; S.slides = [];
   if (S.gun) { S.pivot.remove(S.gun); S.gun = null; S.info = null; S.key = ''; }
 }
 efcProvide('bench3d:mount', efcB3Mount);
