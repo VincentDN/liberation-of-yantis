@@ -229,7 +229,7 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S45 | **Done 16 Dec on unstable** (858420e). **Bug:** a soldier who kills you from prone slides prone toward you for the execution (he should stand or crawl properly) | raid | S |
 | S46 | **Done 16 Dec on unstable** (c9451a6). **Bug:** the dunes on Simoun around the sniper position are easy to clip through | raid (map) | S |
 | S47 | **Done 16 Dec on unstable** (6b3e967). **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
-| S48 | **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
+| S48 | **Done 21 Dec** (`46-efc-music.js` EFC_SONGS, `56`, `66-efc-range-radio.js`; `test-loya-music-mix.mjs`). Menu and range radios share one list, 2 sung songs in 5: the anthem, Lai-lo and Groma Yantis against 6 guitar pieces and 3 Balkan folk pieces, all CC0; the menu radio now moves on when a song ends instead of looping it. **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
 | S49 | **Done 16 Dec on unstable** (17c4fa2). **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
 
 ## Sheepdog 14-16 Dec cards and Vincent's 16 Dec notes (ingested 16 Dec 12:2x UTC)
@@ -308,7 +308,7 @@ and its districts on the island campaign map.
 | S4 | Deploy and loading: remove the Riposte "Match begins in" countdown (**done**, `89-efc-loya-focus.js`; LoYa ops also skip the deploy screen), clicking a loadout slot opens the stash, minimal loading screens (now S16), the anthem on death | core | S-M |
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
-| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | banner done; song waits for Vincent to drop the 6 Dec Groma Yantis takes |
+| S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | done: banner, and Khrapa Yantis take B (his pick, 8 Dec) in `island/loya/victory.js` |
 | S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen); OpenGame support line removed 16 Dec |
 | S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); OpenGame line removed 16 Dec |
 
