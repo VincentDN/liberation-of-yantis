@@ -10,12 +10,12 @@ export const MILITIA = [
     [0, 'He refused to sell olives to the occupier, so they shot him and burned our farm. I fled and joined the Resistance that night.'],
   ],
   [
-    [0, 'Do you still hear from your sister in Kastro?'],
+    [0, 'Do you still hear from your sister in Yantov?'],
     [1, 'A letter, once. Folded inside a loaf of bread. She says the bakers are with us.'],
     [0, 'Then I will never complain about bread again.'],
   ],
   [
-    [0, 'My grandmother says the Venetians built that tower. Then the Turks took it. Then the Germans.'],
+    [0, 'My grandmother says that tower has had four armies in it.'],
     [1, 'And now them.'],
     [0, 'She says towers outlast everyone who sits in them.'],
   ],
@@ -25,18 +25,18 @@ export const MILITIA = [
     [0, 'She will have you. She cannot stand the smell of fish either.'],
   ],
   [
-    [0, 'Was it you who left the radio on the Athens station all night?'],
-    [1, 'The football was on. Panathinaikos won.'],
+    [0, 'Was it you who left the radio on all night?'],
+    [1, 'The football was on. Lithia won.'],
     [0, 'They could have triangulated us for a football match.'],
     [1, 'Worth it.'],
   ],
   [
-    [0, 'Before all this I taught mathematics at the school in Pelekas.'],
+    [0, 'Before all this I taught mathematics at the school in Velekha.'],
     [1, 'Then tell me: how many of them, how many of us?'],
     [0, 'Never do the sums out loud. It is bad for morale.'],
   ],
   [
-    [0, 'They put up posters in Myrtia. Ten thousand drachmas for the names of Resistance fighters.'],
+    [0, 'They put up posters in Myrtia. Ten thousand for the names of Resistance fighters.'],
     [1, 'Only ten thousand? I am insulted.'],
     [0, 'That was for all of us together.'],
   ],
@@ -61,7 +61,7 @@ export const MILITIA = [
     [0, 'Nobody. That is why he wins so often.'],
   ],
   [
-    [0, 'They took the church bells from Agia Marina. Melted them for shell casings.'],
+    [0, 'They took the church bells from Marezha. Melted them for shell casings.'],
     [1, 'So now the casings ring when they fall.'],
     [0, 'Then let them ring for every one of them we stop.'],
   ],
@@ -119,7 +119,7 @@ export const SOLDIERS = [
   ],
   [
     [0, 'Sergeant says the rebels are just a few farmers with hunting rifles.'],
-    [1, 'Then who shot up the fuel convoy at Korfos?'],
+    [1, 'Then who shot up the fuel convoy at Khorava?'],
     [0, 'Very angry farmers.'],
   ],
   [
@@ -192,7 +192,7 @@ export const SOLDIERS = [
 /** Combat barks, by what just happened. The player character stays silent; the rest of the squad and the army talk. */
 export const BARKS = {
   militia: {
-    kill: ['Got him!', 'One down!', 'He is down!', 'That is one for Agia Marina!', 'Stay down!', 'Next!'],
+    kill: ['Got him!', 'One down!', 'He is down!', 'That is one for Marezha!', 'Stay down!', 'Next!'],
     hurt: ["I'm hit!", 'Agh, my arm!', 'Just a scratch, keep firing!', 'They winged me!', 'I am bleeding, but I am here!'],
     reload: ['Changing mags!', 'Reloading, cover me!', 'Magazine!', 'Loading!'],
     low: ['Last magazine!', 'I am nearly dry!', 'Running low on rounds!', 'Need ammunition!'],
