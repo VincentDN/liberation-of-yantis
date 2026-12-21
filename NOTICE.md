@@ -147,3 +147,6 @@ attachment. No animation or arms from the files are used.
 - `assets/characters/loya-partisan.glb` (the militia's body, head, hat and rucksack, 21 Dec 2026): generated for this project with Tripo through
   Magnific from our own concept image (option 4 of the militia redesign), then re-cut, coloured and skinned to the engine's skeleton by
   `tools/dev/loya/build-partisan.py`. No third-party model or texture in it.
+- `src/efc/76g-efc-loya-hands-data.js` (first-person hands, 21 Dec 2026): starts from the left hand of the WebXR Input Profiles
+  `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
+  work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
