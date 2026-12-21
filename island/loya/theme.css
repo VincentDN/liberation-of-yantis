@@ -204,6 +204,13 @@ html { color-scheme: dark; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-button { display: none; }
 
+/* S56: Yantov's districts, named under the towns' banners when the camera is near the capital; the choice on the encounter panel. */
+.plate-district { position: absolute; left: 0; top: 0; padding: 3px 7px; white-space: nowrap; background: rgba(8, 10, 9, 0.62); color: rgba(242, 238, 227, 0.86);
+  font: 600 12px/1.1 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; will-change: transform; }
+.campaign-active .enc-fighters li, .campaign-active .enc-fighters li.hurt { border-left: 0; } /* never coloured stripes on edges */
+.campaign-active .enc-district { margin: 6px 0; }
+.campaign-active .enc-district select { font: inherit; min-height: 28px; }
+
 /* G12: scale HUD, panels, top bar, timebar and map nameplates at 2560x1440 and 3440x1440 (same breakpoint as game page; no CSS zoom so 3D projected labels stay aligned; map-runtime.js keeps its intentional 1.2 Mpx canvas pixel budget) */
 @media (min-height: 1200px) and (min-width: 1800px) {
   .loya-bar { height: 44px; padding: 0 24px; gap: 28px; font-size: 16px; }
@@ -235,6 +242,7 @@ html { color-scheme: dark; }
   .campaign-active .enc-ambush, .campaign-active .stash-list, .campaign-active .band-panel .path button { font-size: 15px; }
   .plate-party, .plate-town { font-size: 15px; padding: 3px 9px 3px 4px; gap: 7px; }
   .plate-town.town .tname { font-size: 18px; }
+  .plate-district { font-size: 15px; padding: 4px 9px; }
   .shield { width: 22px; height: 26px; font-size: 13px; }
   .pcargo { font-size: 13px; }
 }
