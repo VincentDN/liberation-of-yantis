@@ -199,3 +199,38 @@ html { color-scheme: dark; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(242,238,227,.38); }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-button { display: none; }
+
+/* G12: scale HUD, panels, top bar, timebar and map nameplates at 2560x1440 and 3440x1440 (same breakpoint as game page; no CSS zoom so 3D projected labels stay aligned; map-runtime.js keeps its intentional 1.2 Mpx canvas pixel budget) */
+@media (min-height: 1200px) and (min-width: 1800px) {
+  .loya-bar { height: 44px; padding: 0 24px; gap: 28px; font-size: 16px; }
+  .campaign-active { --sidebar: 360px; }
+  .campaign-active .command-panel { top: 44px; padding: 20px 24px; font-size: 16px; }
+  .campaign-active .command-panel .party-card { padding: 12px 0; }
+  .campaign-active .command-panel .campaign-route { padding: 10px 0; }
+  .command-panel header h2 { font-size: 44px !important; }
+  .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font-size: 28px !important; }
+  .campaign-active .command-nav button { font-size: 21px !important; padding: 10px 14px 10px 30px; min-height: 44px; }
+  .campaign-active button, .campaign-active a.band-screen, .campaign-active a.gun-open { font-size: 18px; min-height: 48px; }
+  .campaign-route strong { font-size: 17px; }
+  .campaign-active .campaign-route p, .campaign-active .note, .campaign-active .objective-next { font-size: 16px; }
+  .campaign-active .command-panel .campaign-help > div { font-size: 15px; }
+  .loya-loadout { font-size: 16px; }
+  .campaign-active .campaign-reports { top: 64px; right: 24px; width: 400px; max-height: calc(100dvh - 200px); gap: 18px; font-size: 16px; }
+  .campaign-active .field-reports h2 { font-size: 23px !important; }
+  .campaign-active .journal-latest, .journal-recent, #campaign-journal ol { font-size: 15px; }
+  .campaign-active .timebar { bottom: 24px; width: 700px; padding: 10px 16px; gap: 8px 20px; }
+  .campaign-active .command-controls > button, .campaign-active .speeds button { min-height: 62px; min-width: 58px; font-size: 17px; }
+  .campaign-active #campaign-play { width: 106px; height: 106px; margin: -26px 8px -6px; }
+  #campaign-play span:last-child { font-size: 14px; }
+  .campaign-active .timebar .date, .campaign-active .clock-state { font-size: 15px; }
+  .campaign-active .band-panel { width: min(1240px, calc(100vw - 48px)); font-size: 17px; padding: 26px; }
+  .campaign-active .encounter { width: min(760px, calc(100vw - 48px)); font-size: 17px; padding: 26px; }
+  .campaign-active .band-panel > h2, .campaign-active .encounter > h2 { font-size: 28px !important; }
+  .campaign-active .band-panel h3, .campaign-active .encounter h3 { font-size: 20px !important; }
+  .campaign-active .fighter-readiness, .campaign-active .enc-cargo, .campaign-active .enc-count, .campaign-active .enc-sides,
+  .campaign-active .enc-ambush, .campaign-active .stash-list, .campaign-active .band-panel .path button { font-size: 15px; }
+  .plate-party, .plate-town { font-size: 15px; padding: 3px 9px 3px 4px; gap: 7px; }
+  .plate-town.town .tname { font-size: 18px; }
+  .shield { width: 22px; height: 26px; font-size: 13px; }
+  .pcargo { font-size: 13px; }
+}
