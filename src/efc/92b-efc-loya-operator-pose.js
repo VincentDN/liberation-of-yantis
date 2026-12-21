@@ -8,8 +8,9 @@ const EFC_LOYA_IDLE = {
   // F20, P1 leg fix (Vincent 10 and 16 Dec): right leg forward with its knee and boot facing forward-right, left leg set slightly back
   // and turned slightly out, in line with the rifle and body. hips: degrees the hips turn about the pelvis (positive brings the right
   // hip forward); toes: boot turns in degrees, left then right (positive = towards the rebel's left); feet: where the boots stand,
-  // [x, z] metres in the soldier frame (-z is forward), left then right. The knees are solved again over the boots.
-  stance: { hips: 8, toes: [14, -24], feet: [[-0.15, 0.065], [0.15, -0.07]] },
+  // [x, z] metres in the soldier frame (-z is forward), left then right; rise: metres the body stands taller than the engine's combat
+  // crouch, so the knees are nearly straight and do not bow out (Vincent 21 Dec). The knees are solved again over the boots.
+  stance: { hips: 8, toes: [4, -10], feet: [[-0.135, 0.055], [0.135, -0.065]], rise: 0.025 },
   layers: [
     { what: 'breathing', joints: ['chest', 'head', 'shoulders'], move: [0, 0.006, 0], cycles: 3 },
     { what: 'breathing', joints: ['chest', 'head'], move: [0, 0, 0.003], cycles: 3, phase: 0.1 },
@@ -70,7 +71,7 @@ function efcLoyaIdlePose(M, key, t) {
     if (L.head) for (let k = 0; k < 3; k++) head[k] += L.head[k] * s;
     if (L.gun) for (let k = 0; k < 3; k++) gun[k] += L.gun[k] * s;
   }
-  for (let i = 0; i < 15; i++) M.J[i].add(T.off[i]);
+  for (let i = 0; i < 15; i++) { if (i !== J_FTL && i !== J_FTR) T.off[i].y += D.stance.rise || 0; M.J[i].add(T.off[i]); }
   efcLoyaStance(M, base);
   M.headQ = base.headQ.clone().multiply(T.q.setFromEuler(T.e.set(R(head[0]), R(head[1]), R(head[2]))));
   // the rifle rides with the chest, with a slight settle in the hands
