@@ -141,7 +141,7 @@ function efcLvlRender(xp, poured) {
   $('efcLvlNext').textContent = a.need ? `${a.into} / ${a.need} XP to level ${a.level + 1}` : 'Top level';
   if (a.level > V.shown) { // a level crossed: the badge pops
     V.shown = a.level;
-    $('efcLvlUp').textContent = `Level ${a.level}`;
+    $('efcLvlUp').textContent = `Level ${a.level}` + (EFC_SLICE ? ', a perk point to spend' : '');
     const b = $('efcLvl').querySelector('.ex-badge');
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     efcLvlSnd('up');

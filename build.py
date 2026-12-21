@@ -62,6 +62,12 @@ if os.path.exists("assets/raid-models/partisan.json"):
 # Account avatars (src/09j-compte.js, 09p-avatar.js; accounts are out of the solo demo): page-relative, so the build has no root-absolute URL
 # (the page sits at the site root wherever accounts exist, so api/avatar is the same address there; under /beta/ or /unstable/ nothing serves it either way)
 js = re.sub(r"""(["'`])/api/avatar\?""", r"\1api/avatar?", js)
+# Perk rules (names, costs, ranks, levels, points): the island's own module serves the game page too, for the public slice, as filtre.js above
+_perks=open("island/loya/perks.js",encoding="utf-8").read()
+_perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
+js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
+# The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
+js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
     # GitHub Pages project sites on the same account share an origin and browser storage.
