@@ -151,6 +151,7 @@ already solved. So:
 | --- | --- | --- | --- |
 | P0-1 | **Done 8 Dec** (d32e5d6; seven slots since the 11 Dec look pass). **Militia cosmetics MVP**: 3 bandanas, 3 shirts, 3 pants, 2 hats, per rebel, set in the loadout | On Claudov's soldier body (the one the raid uses), as outfit layers like `81-efc-warden-outfits.js`; plan C31 in `docs/plans/`. Shown on the operator screen and in first person (sleeves). | operator |
 | P0-2 | **Done 8 Dec** (06e794b). **AK-47 is the only workbench gun** | Made from Claudov's **AK-74M Zenitco** model (D_U, CC BY), stripped to a classic AK-47, in the low-poly minimal-texture style (F4); on Claudov's workbench and stash mods (`50-efc-ui-workbench.js`, `22-efc-stash-mods.js`) with v1's 7 slots / 26 parts. The v1 AKMN GLB is dropped unless it matches F4. Every other gun is fixed. | workbench |
+| P0-2b | **Done 21 Dec on beta** (`18i-efc-loya-guns.js`, `18j-efc-loya-spear-rpk.js`; test `test-loya-guns.mjs`). **The M4A1, SIG Spear, SKS and RPK are fully moddable too (Vincent, 21 Dec)** | Same depth, slots and saved shape as the AK: optic, muzzle, barrel, underbarrel, side rail, grip, stock, magazine, and furniture on the wooden two (the AK's khaki set). 20 to 30 parts per gun with the -10/+10 rail sliders and the snap camera, on both workbenches, in raids, in loot and in saves. A free kit gun (the starting rifle) stays plain. The SKS's 30-round magazine is detachable and reloads in one go; the Spear's suppressor, which floated ahead of the muzzle, is now a part. Pictures of every part: `tools/dev/efc/gun-parts-sheet.mjs` | workbench |
 | P0-3 | **Done 8 Dec** (06e794b; the range became the Tutorial & Firing Range arena, F22, 11 Dec). **Simple bunker range, not the cave** | Claudov's range with every gun and every AK part on tables, in the older bunker room instead of the BD-23 cave (`66-efc-range-cave.js`). | workbench |
 | P0-4 | **Done 8 Dec** (d32e5d6; B1, B2, S28, F20 polish 16 Dec). **CoD-style operator screen before each mission, one cool idle pose, subtle shifting** | Sheepdog 6 Dec reference: rebel waist-up centre, left operation / Ready up / Edit loadout / Edit rebel, right backpack and loadout. On the game page before insertion. | operator |
 
@@ -434,7 +435,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 ## 4. Cut list
 
 Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
-modding beyond the AK-47; Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
+modding beyond the AK-47, M4A1, SIG Spear, SKS and RPK (P0-2b); Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
 Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island: **done 22 Dec on beta**, Partisan's system (`island/shared/campaign/territory.js`), one column 24 h after each liberation; the wait is `COUNTER_DELAY`, (3) perks beyond
 slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
 

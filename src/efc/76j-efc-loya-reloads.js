@@ -294,7 +294,7 @@ vmChoreo = function (name, tFrac, D, def, m) {
   }
   VM.rlT = T; // the hands read it later this frame
   const ts = VM.rlS, H = EFC_GUNWORK[m.model], run = H?.run || 0, c = T.charge ? keyM(T.charge, ts)[0] * run : 0;
-  if (T.charge) { if (m.efcCharge) m.efcCharge.position.z = c; if (H.fam === 'clip' && m.efcCheckHandle) m.efcCheckHandle.position.z = c; }
+  if (T.charge) { if (m.efcCharge) m.efcCharge.position.z = c; if (m.efcCheckHandle) m.efcCheckHandle.position.z = c; }
   if (T.drum && m.efcDrum) { const u = keyM(T.drum, ts)[0]; m.efcDrum.position.set(-0.03 * u, -0.004 * u, 0); }
   if (H?.at) for (const [r, x, y, z] of T.hook) { r[1] = x + H.at[0]; r[2] = y + H.at[1]; r[3] = z + H.at[2] + c; }
   return go;

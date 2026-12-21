@@ -52,10 +52,10 @@ defineGun('m4', 'rifle', (c) => {
   // du boîtier, b vers l'arrière) : devant presque droit sous l'index et le majeur, ergot entre le majeur et l'annulaire (aux deux tiers), bas évasé
   // et talon qui recule, dos bombé qui rejoint le boîtier ; plaquettes quadrillées en léger relief sur les flancs
   const ga = 0.33, GA = (d, b, r) => { const q = [0.0506 + Math.sin(ga) * d + Math.cos(ga) * b, -0.0107 - Math.cos(ga) * d + Math.sin(ga) * b]; if (r !== undefined) q.push(r); return q; };
-  prof(g, M.poly, [GA(-0.006, -0.019, 0.002), GA(0.004, -0.0215, 0.006), GA(0.03, -0.0222, 0.012), GA(0.049, -0.0236, 0.006), GA(0.057, -0.0285, 0.004), GA(0.064, -0.0262, 0.004),
+  if (!c.A.grip) prof(g, M.poly, [GA(-0.006, -0.019, 0.002), GA(0.004, -0.0215, 0.006), GA(0.03, -0.0222, 0.012), GA(0.049, -0.0236, 0.006), GA(0.057, -0.0285, 0.004), GA(0.064, -0.0262, 0.004),
     GA(0.072, -0.0215, 0.008), GA(0.09, -0.0212, 0.01), GA(0.1, -0.0232, 0.004), GA(0.106, -0.022, 0.004), GA(0.108, 0.0, 0.006), GA(0.105, 0.0262, 0.004), GA(0.096, 0.0262, 0.006),
     GA(0.07, 0.0226, 0.012), GA(0.035, 0.0222, 0.012), GA(0.012, 0.023, 0.008), GA(0.001, 0.027, 0.004), GA(-0.006, 0.03, 0.002)], 0.031, 0, 0.0045, 0.003);
-  for (const sx of sx2) {
+  if (!c.A.grip) for (const sx of sx2) { // LoYa: a workbench grip (src/efc/18i-efc-loya-guns.js) replaces the factory one
     const pl = prof(g, M.grip, [GA(0.012, -0.0168, 0.004), GA(0.036, -0.0182, 0.006), GA(0.058, -0.0172, 0.006), GA(0.094, -0.0168, 0.004), GA(0.097, 0.0, 0.004), GA(0.093, 0.0185, 0.004),
       GA(0.012, 0.018, 0.004), GA(0.008, 0.0, 0.004)], 0.0012, sx * 0.0152, 0.0004, 0.004);
     pl.geometry = pl.geometry.clone(); const uv = pl.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.5, uv.getY(i) * 2.5); // quadrillage fin
@@ -63,10 +63,12 @@ defineGun('m4', 'rifle', (c) => {
   // ----- avant : bague et chapeau des garde-mains, garde-mains ronds à nervures, canon, guidon triangulaire, cache-flamme -----
   cz(g, M.dark, 0, by, (Pz(326) + Pz(349)) / 2, 0.0234, Pz(349) - Pz(326));
   cz(g, M.dark, 0, by, Pz(330), 0.0262, 0.004);
-  cz(g, M.poly, 0, by, (Pz(149) + Pz(324)) / 2, rH, Pz(324) - Pz(149), new THREE.CylinderGeometry(1, 1, 1, 18));
-  for (const z of [Pz(152), Pz(321)]) cz(g, M.poly, 0, by, z, rH + 0.0012, 0.006); // rebords des deux bouts
-  for (let k = 0; k < 8; k++) { const a = (k + 0.5) * TAU / 8; bx(g, M.poly, Math.sin(a) * rH, by + Math.cos(a) * rH, (Pz(158) + Pz(316)) / 2, 0.0035, 0.0035, Pz(316) - Pz(158), 0, 0, -a); }
-  for (let k = 0; k < 9; k++) cz(g, K, 0, by, Pz(168 + k * 19), rH + 0.0003, 0.0028, G_CYL_O); // rainures entre les nervures
+  if (!c.ownHandguard) { // LoYa: a workbench handguard replaces the ribbed one
+    cz(g, M.poly, 0, by, (Pz(149) + Pz(324)) / 2, rH, Pz(324) - Pz(149), new THREE.CylinderGeometry(1, 1, 1, 18));
+    for (const z of [Pz(152), Pz(321)]) cz(g, M.poly, 0, by, z, rH + 0.0012, 0.006); // rebords des deux bouts
+    for (let k = 0; k < 8; k++) { const a = (k + 0.5) * TAU / 8; bx(g, M.poly, Math.sin(a) * rH, by + Math.cos(a) * rH, (Pz(158) + Pz(316)) / 2, 0.0035, 0.0035, Pz(316) - Pz(158), 0, 0, -a); }
+    for (let k = 0; k < 9; k++) cz(g, K, 0, by, Pz(168 + k * 19), rH + 0.0003, 0.0028, G_CYL_O); // rainures entre les nervures
+  }
   cz(g, M.dark, 0, by, (Pz(138) + Pz(148)) / 2, 0.0216, Pz(148) - Pz(138));
   const bv = bl < 0 ? bl * 0.45 : bl, tip = Pz(16) - bv;
   cz(g, M.metal, 0, by, (tip + Pz(352)) / 2, 0.0075, Pz(352) - tip);
@@ -90,7 +92,8 @@ defineGun('m4', 'rifle', (c) => {
   // ----- tube de crosse, bague, crosse télescopique (variantes : sans crosse, embout ; renforcée, joue) -----
   cz(g, M.dark, 0, by, Qz(573), 0.0172, Qz(578) - Qz(568));
   let butt;
-  if (c.stock === 'none') {
+  if (c.ownStock) butt = 0.27; // LoYa: a workbench stock on the bare receiver end
+  else if (c.stock === 'none') {
     cz(g, M.metal, 0, by, (Qz(578) + 0.235) / 2, 0.0149, 0.235 - Qz(578));
     rb(g, K, 0, by, 0.24, 0.034, 0.034, 0.012, 0.008);
     butt = 0.246;

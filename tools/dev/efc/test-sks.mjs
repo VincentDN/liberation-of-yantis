@@ -24,7 +24,7 @@ try {
       inBots: BOT_WEAPONS.includes('sks'), item: efcCall('item:def', 'w_sks') };
   });
   check('29 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb, mosin; the Shield Warden revolver not counted) and 12 Partisan', r.n === 29 && r.partisan === 12, { n: r.n, partisan: r.partisan });
-  check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, no attachments, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 0 && r.d.sound === 'ak', r.d);
+  check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, workbench slots, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 9 && r.d.sound === 'ak', r.d);
   check('damage a little under the AK', r.ak > 0 && r.ak <= 8, r.ak);
   check('first-person model builds', r.fpMesh > 30 && r.fam === 'rifle' && r.tubeFed && r.grips, { mesh: r.fpMesh, fam: r.fam });
   check('world model builds', r.wMesh >= 3, r.wMesh);

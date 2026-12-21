@@ -2,7 +2,7 @@
    to enter workbench and mod from there"). The main menu's bench (showcase/intro/workbench.js: wood top on four legs, pegboard, the
    old radio, work lamp, Yantis flag draped over the front edge, screwdriver, file, rag, ammo tin, power strip) stands against the
    spawn-end wall between the two room doors, with an AK-47 on it. Looking at the bench and pressing F opens the workbench screen
-   (50-efc-ui-workbench.js) for the AK in hand, every AK part to hand. */
+   (50-efc-ui-workbench.js) for the moddable gun in hand (else an AK), every part that fits it to hand. */
 const EFC_RBENCH = { x: 0, wall: -3, top: 0.86, tx: [-0.95, 0.95], tz: [0.24, 1.04], back: 1.09 }; // the menu scene's numbers (its +z is the wall)
 
 /* menu scene coordinates (x, z; +z towards the wall) to the range: turned half round, the back wall on the range's spawn-end wall */
@@ -79,7 +79,7 @@ function efcRBenchProp() {
   hold.updateMatrixWorld(true);
   return { obj: hold, meshes: meshes.filter((m) => m.material.emissive && m.material.emissive.getHex() === 0) }; // lit parts keep their glow
 }
-/* the AK-47 on the bench, lying on its side as on the menu bench, muzzle to the left as seen from the range */
+/* the gun on the bench (an AK-47 until another is worked on), lying on its side as on the menu bench, muzzle to the left as seen from the range */
 function efcRBenchGun(key) {
   const G = buildWorldGun(key || 'ak47'), g = G.group;
   setGunLod(g, true);
@@ -95,7 +95,7 @@ function efcRBenchGun(key) {
 /* the bench in the range's things to look at, called from efcRangeGunsBuild */
 function efcRBenchBuild(grp) {
   try {
-    const prop = efcRBenchProp(), B = EFC_RBENCH, gun = efcRBenchGun(EFC.inv?.slots.primary?.id === 'w_ak47' ? efcModDef(EFC.inv.slots.primary)?.key : 'ak47');
+    const prop = efcRBenchProp(), B = EFC_RBENCH, gun = efcRBenchGun(efcBenchRangeGun(EFC.inv?.slots.primary) ? efcModDef(EFC.inv.slots.primary)?.key : 'ak47');
     prop.obj.add(gun); gun.traverse((m) => { if (m.isMesh) prop.meshes.push(m); });
     const [xa, za] = efcRBenchAt(B.tx[0], B.tz[0]), [xb, zb] = efcRBenchAt(B.tx[1], B.tz[1]);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xb - xa), 0.5, Math.abs(zb - za) + 0.1), new THREE.MeshBasicMaterial());
@@ -105,7 +105,7 @@ function efcRBenchBuild(grp) {
     grp.add(prop.obj); hit.userData.gun = it; EFC_RANGE.guns.push(it); EFC_RBENCH.item = it;
   } catch (e) { console.error('[efc] range: no workbench', e); }
 }
-/* after a save at the bench, the AK on it shows the new build */
+/* after a save at the bench, the gun on it shows the new build */
 function efcRBenchShow(key) {
   const it = EFC_RBENCH.item; if (!it || !it.obj.parent) return;
   it.obj.remove(it.gun);

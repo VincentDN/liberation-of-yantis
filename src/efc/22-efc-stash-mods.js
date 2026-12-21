@@ -54,7 +54,8 @@ efcProvide('weaponmods:stashDrag', (source, slot, cell, preview = false) => {
   return preview || efcStashPublish(draft);
 });
 
-/* LoYa (P0-2): the AK-47 is the only moddable gun. Every other gun stays as it comes, and only AK parts drop as loot. */
-EFC_A9_WEAPONS.splice(0, EFC_A9_WEAPONS.length, 'ak47');
-EFC_MOD_WEAPONS.splice(0, EFC_MOD_WEAPONS.length, 'ak47');
-efcProvide('weaponmods:parts', () => Object.values(EFC_MOD_PARTS).filter(d => d.part.weapons.includes('ak47') && attFits(WEAPONS.ak47, d.part.key)));
+/* LoYa (P0-2, then Vincent 21 Dec 2026): the AKMS, M4A1, SIG Spear, SKS and RPK are moddable (EFC_LOYA_MOD_GUNS, 18i). Every other gun stays
+   as it comes, and only parts that fit one of these five drop as loot. */
+EFC_A9_WEAPONS.splice(0, EFC_A9_WEAPONS.length, ...EFC_LOYA_MOD_GUNS);
+EFC_MOD_WEAPONS.splice(0, EFC_MOD_WEAPONS.length, ...EFC_LOYA_MOD_GUNS);
+efcProvide('weaponmods:parts', () => Object.values(EFC_MOD_PARTS).filter(d => EFC_LOYA_MOD_GUNS.some(k => d.part.weapons.includes(k) && attFits(WEAPONS[k], d.part.key))));

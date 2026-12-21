@@ -83,7 +83,7 @@ function efcB3Focus(slot) {
   const S = EFC_B3, V = EFC_B3_VIEWS[slot]; if (!S.info) return false;
   if (!V) { if (S.slot) efcB3Hero(); return true; }
   const { at, size } = efcB3Aim(slot); if (!at) return false;
-  const [x, y, z] = V.direction;
+  const [x, y] = V.direction, z = V.direction[2] * (slot === 'side' && (S.info.mount.side || {}).x < 0 ? -1 : 1); // the AK's side rail is on the right flank, the other guns' on the left
   const again = S.slot === slot;
   S.slot = slot; if (S.whole) S.whole.hidden = false;
   efcB3MoveTo({ look: at, yaw: -Math.atan2(x, z), pitch: Math.atan2(y, Math.hypot(x, z)) - Math.atan(EFC_B3_LIFT) - EFC_B3_CANT,
