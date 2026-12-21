@@ -196,7 +196,7 @@ function tpSignAtlas() {
   // 0 : nom de la station et son logo (un cône qui fume)
   g.fillStyle = '#1f2a33'; g.fillRect(0, 0, 512, 256);
   g.fillStyle = '#e8622a'; g.beginPath(); g.moveTo(34, 196); g.lineTo(92, 92); g.lineTo(110, 92); g.lineTo(168, 196); g.closePath(); g.fill();
-  g.strokeStyle = '#d9dde0'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(101, 82); g.bezierCurveTo(95, 60, 124, 50, 118, 26); g.stroke();
+  g.strokeStyle = '#d9dde0'; g.lineWidth = 8; g.lineCap = 'round'; if (!(typeof efcYqOn === 'function' && efcYqOn())) { g.beginPath(); g.moveTo(101, 82); g.bezierCurveTo(95, 60, 124, 50, 118, 26); g.stroke(); } // no smoke over Yantov's quarry (84h)
   g.fillStyle = '#f2f2ee'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `bold ${fit('TEPHRA', 88, 300)}px ${sans}`; g.fillText('TEPHRA', 188, 100);
   g.fillStyle = '#c9ced2'; g.font = `${fit('VOLCANO OBSERVATORY', 28, 300, '')}px ${sans}`; g.fillText('ELDFJALLASTÖÐ', 192, 162); g.fillText('VOLCANO OBSERVATORY', 192, 198);
   grime(0, 0);
