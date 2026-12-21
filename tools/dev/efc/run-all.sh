@@ -90,6 +90,7 @@ run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-hands.mjs
 run node tools/dev/efc/test-loya-bench3d.mjs
+run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs

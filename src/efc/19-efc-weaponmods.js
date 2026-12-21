@@ -51,7 +51,8 @@ function efcModNorm(item, raw) {
   const ids = Array.isArray(raw.parts) ? raw.parts.slice(0, base.slots.length) : [];
   const parts = attNormalize(base, ids.filter(id => efcModFit(item, id)).map(id => EFC_MOD_PARTS[id].part.key)).map(key => 'part_' + key);
   const finish = typeof raw.finish === 'string' && Object.hasOwn(EFC_MOD_FINISHES, raw.finish) ? raw.finish : 'stock';
-  return parts.length || finish !== 'stock' ? { parts, finish } : null;
+  const pos = efcRailNorm(base.id, parts.map(id => EFC_MOD_PARTS[id].part.key), raw.pos); // where parts sit on their rails (18h)
+  return parts.length || finish !== 'stock' ? { parts, finish, ...(pos && { pos }) } : null;
 }
 function efcModSlots(item) {
   const base = efcModBase(item);
@@ -69,11 +70,12 @@ function efcModDef(item) {
   const base = efcModBase(item);
   if (!base) return null;
   const mods = efcModNorm(item, item.mods);
-  return mods ? weaponDef(base.id, mods.parts.map(id => EFC_MOD_PARTS[id].part.key), mods.finish === 'stock' ? null : mods.finish) : base;
+  return mods ? efcRailDef(weaponDef(base.id, mods.parts.map(id => EFC_MOD_PARTS[id].part.key), mods.finish === 'stock' ? null : mods.finish), mods.pos) : base;
 }
-function efcModApply(item, parts, finish) {
+/* pos: rail positions; left out, the weapon keeps the ones it has */
+function efcModApply(item, parts, finish, pos = item.mods?.pos) {
   if (!Array.isArray(parts) || !Object.hasOwn(EFC_MOD_FINISHES, finish)) return null;
-  const mods = efcModNorm(item, { parts, finish });
+  const mods = efcModNorm(item, { parts, finish, pos });
   if ((mods?.parts.length || 0) !== parts.length) return null;
   const changed = { ...item };
   if (mods) changed.mods = mods;
