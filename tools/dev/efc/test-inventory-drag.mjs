@@ -184,6 +184,48 @@ try {
   assert.equal(await inWorld(oldPrimary), oldInWorld + 1, 'the old rifle is on the ground');
   ok('crate rifle onto the occupied primary slot: swapped, old one on the ground');
 
+  // 10. G11: at 3440x1440 the overlay scales up, dragging a rifle from the crate into an exact pack cell lands there, and R rotates cleanly
+  await page.setViewportSize({ width: 3440, height: 1440 });
+  await page.waitForTimeout(300);
+  await page.evaluate((cid) => {
+    // clear the pack bag so there is guaranteed room for both an upright and rotated rifle placement
+    EFC.inv.bag = [];
+    const c = (efcCall('world:list') || []).find((x) => x.id === cid);
+    c.items = [];
+    if (c.grid) c.grid.entries = [];
+    efcCall('world:put', cid, efcItemNorm({ id: 'w_ak47', n: 1 }));
+    efcEmit('inv:changed');
+  }, crate.id);
+  await simRun(page, 0.5, KEEP);
+  const scaled = await page.evaluate(() => {
+    const label = document.querySelector('#efcLoot .efc-op-item > span:last-child');
+    const lg = document.querySelector('#efcOpLootGrid .efc-op-grid');
+    return {
+      fontSize: label ? parseFloat(getComputedStyle(label).fontSize) : 0,
+      lootGridW: lg ? lg.getBoundingClientRect().width : 0,
+    };
+  });
+  assert.ok(scaled.fontSize >= 12, '3440x1440 item label font scaled >= 12px ' + JSON.stringify(scaled));
+  assert.ok(scaled.lootGridW > 360, '3440x1440 loot grid scaled > 360px ' + JSON.stringify(scaled));
+  const uCell = await freeCell({ area: 'pack' }, 'w_ak47');
+  assert.ok(uCell, 'pack has room for w_ak47 at 3440x1440');
+  await drag(item('#efcOpLootGrid', 'w_ak47'), () => cellPoint(grid('pack'), ...uCell));
+  assert.ok((await entries('pack')).some((e) => e.id === 'w_ak47' && e.x === uCell[0] && e.y === uCell[1] && !e.rotated),
+    '3440x1440 crate rifle placed in pack at exact cell ' + JSON.stringify({ uCell, entries: await entries('pack') }));
+  const uFit = await page.evaluate(() => {
+    const g = efcCall('grid:loadout', EFC.inv).pack, [w, h] = efcCall('grid:size', { id: 'w_ak47', n: 1 });
+    return { x: g.cols - h, y: 0, w, h };
+  });
+  await drag(item('#efcLoot .efc-op-grid[data-op-area="pack"]', 'w_ak47').first(),
+    () => cellPoint(grid('pack'), uFit.x, uFit.y), async () => {
+      assert.equal(await grid('pack').getAttribute('data-op-drop'), 'invalid', '3440x1440 rifle unrotated at edge is red');
+      await page.keyboard.press('KeyR');
+      assert.equal(await grid('pack').getAttribute('data-op-drop'), 'valid', '3440x1440 R rotates rifle to valid');
+    });
+  assert.ok((await entries('pack')).some((e) => e.id === 'w_ak47' && e.x === uFit.x && e.y === uFit.y && e.rotated),
+    '3440x1440 rotated rifle placed at exact edge cell ' + JSON.stringify({ uFit, entries: await entries('pack') }));
+  ok('3440x1440 scaled overlay: crate rifle to exact cell and R rotation');
+
   assert.deepEqual(errors, []);
   console.log(`inventory drag ok (${passed.length} checks)`);
 } finally { await browser.close(); }
