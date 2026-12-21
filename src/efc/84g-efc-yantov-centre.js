@@ -6,7 +6,7 @@
    Signs are English words set in the Yantis script. window.EFC_HORTUS_CLASSIC = true keeps the old garden (and keeps it retired). */
 const EFC_YV_CENTRE = {
   on: !(typeof window !== 'undefined' && window.EFC_HORTUS_CLASSIC === true),
-  // descriptive labels only: the district's own name waits for Vincent
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Classical Centre', tag: 'Botanical garden', desc: 'The botanical garden below the cathedral of Yantov. Glasshouse, water garden, and the Occupier among the flower beds.',
   // where the garden stands in the city (84-efc-yantov.js coordinates): the cathedral close behind the north wall, the bell tower in the west row
   origin: [168, 97], rot: 0, seed: 7702,

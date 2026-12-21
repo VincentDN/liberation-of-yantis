@@ -48,7 +48,6 @@ const EFC_MENU_TRACKS = {
   'menu-theme': { title: 'Tension', author: 'Tsorthan Grove', licence: 'CC0' },
   // S48: the songs of the radios' list (EFC_SONGS, 46-efc-music.js); a track chosen here loops, the default moves from song to song
   'radio-lailo-a': { title: 'Lai-lo Yantis', author: 'Escape From Claudov' },
-  'radio-groma': { title: 'Groma Yantis', author: 'Escape From Claudov' },
   'folk-caravan': { title: 'Wasteland Caravan', author: 'vitalezzz', licence: 'CC0' },
   'folk-settlement': { title: 'Desert Settlement', author: 'vitalezzz', licence: 'CC0' },
   'folk-scavenger': { title: 'Lone Scavenger', author: 'vitalezzz', licence: 'CC0' },

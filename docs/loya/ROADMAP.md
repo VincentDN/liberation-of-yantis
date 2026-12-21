@@ -33,7 +33,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
-| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G22, G25, G34, G37 |
+| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
 | **Ready once something lands** | After S62: S13, V3, S24 Mosin, S25 khaki upgrade, S26 barrel slot · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
 | **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
@@ -69,10 +69,12 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
 
-**Status 21 Dec:** Yantov Harbour (Kervénec) is raidable on `beta` (91dd4f6) with the shared skyline and palette. In progress, one thread
-each: Old Town (Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus), Quarry Outskirts (Tephra),
-and the slice mode (`EFC_SLICE`). After those: the district picker (plan card 3D), the one-city check (3E), loading lines and wrecks
-(4A). The mapping and names are still placeholders. Simoun is done as a coast (F6); Khamsin stays an open question.
+**Status 21 Dec:** all six districts are raidable on `beta`, with the shared skyline and palette: Yantov Harbour (Kervénec), Old Town
+(Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus) and Quarry (Tephra). Each has its loading
+screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
+Suburbs, Yantov Central Station, Yantov Classical Centre. Still placeholders: Yantov Quarry (he has not seen it yet) and Yantov
+Harbour. Left: the district picker (plan card 3D), the one-city check (3E), the rest of 4A. Simoun is done as a coast (F6); Khamsin
+stays an open question.
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
 Yantis: a Mediterranean capital that mixes classical stone (colonnades, domes, arcades, terracotta roofs), post-war modern concrete
@@ -102,7 +104,7 @@ has none, in the low-poly, minimal-texture style. Each map needs LoYa raid setup
 line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district names; no French or real place names remain.
 **No Riposte round-start sound** (removed in R1) and no Riposte branding come back with them.
 
-**Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other maps' districts are still his to pick after the pilot.
+**Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other districts' names: see the status above.
 
 **Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
@@ -276,7 +278,7 @@ Neuralfox new design = S31, music variety = next to S7 (S48). **Not LoYa:** "The
 | S45 | **Done 16 Dec on beta** (858420e). **Bug:** a soldier who kills you from prone slides prone toward you for the execution (he should stand or crawl properly) | raid | S |
 | S46 | **Done 16 Dec on beta** (c9451a6). **Bug:** the dunes on Simoun around the sniper position are easy to clip through | raid (map) | S |
 | S47 | **Done 16 Dec on beta** (6b3e967). **Claude gunship prop:** a low-poly attack helicopter, prop only for now: flies over the map now and then during raids (low chance) and appears as a wreck or set dressing. No combat. Vincent's 11 Dec reference shot is in Sheepdog | raid + art | M |
-| S48 | **Done 21 Dec** (`46-efc-music.js` EFC_SONGS, `56`, `66-efc-range-radio.js`; `test-loya-music-mix.mjs`). Menu and range radios share one list, 2 sung songs in 5: the anthem, Lai-lo and Groma Yantis against 6 guitar pieces and 3 Balkan folk pieces, all CC0; the menu radio now moves on when a song ends instead of looping it. **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
+| S48 | **Done 21 Dec** (`46-efc-music.js` EFC_SONGS, `56`, `66-efc-range-radio.js`; `test-loya-music-mix.mjs`). Menu and range radios share one list, 2 sung songs in 5: the anthem and Lai-lo Yantis against 6 guitar pieces and 3 Balkan folk pieces, all CC0 (approved by Vincent 21 Dec; Groma Yantis taken out, too aggressive); the menu radio now moves on when a song ends instead of looping it. **Music variety:** more Yantis folk songs; about 40 % with lyrics, 60 % instrumental (quiet Last of Us style guitar beds or gentle Balkan folk). Sits with S7; licence line in `NOTICE.md` for every track | core (audio) | M |
 | S49 | **Done 16 Dec on beta** (17c4fa2). **Empire OPFOR cosmetics:** reference still (WW1-style helmet, iron face mask, ammo belts) for an OPFOR cosmetic set. Mood only: the image looks taken from a film or game, so design our own | operator + art | M |
 
 ## Sheepdog 14-16 Dec cards and Vincent's 16 Dec notes (ingested 16 Dec 12:2x UTC)
@@ -423,6 +425,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
+8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
+   structure, optimisation and bug fixing. Starts in its own thread once the cards above have landed.
 
 ## 4. Cut list
 

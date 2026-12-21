@@ -33,7 +33,7 @@ function efcMusicLog(what, id, extra) { EFCM.calls.push(Object.assign({ what, id
    Shared by the menu's bench radio (56) and the range radio (66-efc-range-radio.js). The pattern gives 2 sung songs in every 5 and never
    two sung in a row; the sung ones change song each time, the instrumentals run through all of them before one comes back. */
 const EFC_SONGS = {
-  sung: [['radio-yantis-a', 'radio-yantis-b', 'radio-yantis-c'], ['radio-lailo-a', 'radio-lailo-b'], ['radio-groma']], // takes of the anthem, the lament, the war song
+  sung: [['radio-yantis-a', 'radio-yantis-b', 'radio-yantis-c'], ['radio-lailo-a', 'radio-lailo-b']], // takes of the anthem, the lament (the war song Groma Yantis is out: too aggressive, Vincent 21 Dec)
   plain: ['folk-caravan', 'folk-settlement', 'folk-scavenger', 'folk-three-guitars', 'folk-prelude', 'folk-river', // guitar
     'folk-accordion', 'folk-ballad', 'folk-mandolin'], // Balkan folk
   pattern: [0, 0, 1, 0, 1], // 1: sung

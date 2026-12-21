@@ -22,11 +22,12 @@ const TPH = {
 
 /* ---------- Plan ---------- */
 function tephraLevel() {
+  TPH.quarry = typeof efcYqOn === 'function' && efcYqOn(); // Yantov's quarry (efc/84h-efc-yantov-quarry.js) instead of the volcano
   TPR.rng = rngOf(7117); SR.rng = rngOf(7118); TPH.vents = []; TPH.noise = makeNoise(7121); // (SR : tirage des caisses et des voitures de Khamsin, reprises ici)
   tephraPerimeter();
   for (const s of [1, -1]) { tephraBase(s); tephraWest(s); tephraLab(s); tephraDepot(s); tephraParking(s); tephraControl(s); tephraYard(s); tephraBridge(s); }
   tephraPumpHouse(); tephraEsplanade(); tephraObservatory(); tephraGallery(); tephraHall();
-  tephraBackdrop(); tephraVolcano(); tephraLavaRocks(); tephraLavaFlows();
+  if (TPH.quarry) { efcYqPlant(); tpMast(10, -72); efcYqLand(); } else { tephraBackdrop(); tephraVolcano(); tephraLavaRocks(); tephraLavaFlows(); }
   tephraGround();
 }
 const TPR = { rng: null };
@@ -133,7 +134,7 @@ function tephraBase(s) {
   tpTank(-17, Z(48.5), 0.9, 3.4); container(16.5, 0, Z(48.6), 'x', ac);
   DECOR.place(PF.generator(), -6.5, 0, Z(57.5), 0);
   // hélicoptère de la station sur son aire, au fond de la cour
-  tpHeli(0.5, Z(53.0), s > 0 ? Math.PI / 2 : -Math.PI / 2, ac); tpGroundDecal(TPD.heli, 0.5, Z(53.0), 7.5, 7.5);
+  tpHeli(0.5, Z(53.0), s > 0 ? Math.PI / 2 : -Math.PI / 2, ac); if (!TPH.quarry) tpGroundDecal(TPD.heli, 0.5, Z(53.0), 7.5, 7.5);
   // enseigne de la station sur l'atelier, face au parking ; panneau H2S sur le magasin
   { const [a, b] = zr(37, 44); tpFace(s > 0 ? 'n' : 's', -20, -8, a, b, (M, at) => tpSignBoard(M, at(-14), 2.3, 3.2, 1.6, TPS.station));
     tpFace(s > 0 ? 'n' : 's', 8, 20, a, b, (M, at) => tpWallDecal(M, TPD.h2s, at(17.2), 1.4, 1.1, 1.1)); }
@@ -185,7 +186,7 @@ function tpRoofCap(x0, x1, z0, z1, y, tint) {
 }
 /* Hélicoptère de la station (posé, sans rotor qui tourne) : collisions du fuselage et de la poutre de queue */
 function tpHeli(x, z, ry, ac) {
-  DECOR.place(PF.tpHeli(), x, 0, z, ry, { tint: { paint: ac } });
+  DECOR.place(TPH.quarry ? PF.efcYqDrill() : PF.tpHeli(), x, 0, z, ry, { tint: { paint: ac } });
   colShape(x, 0, z, ry, [[-1.05, 1.05, 0.35, 2.6, -2.4, 2.2], [-0.35, 0.35, 0.9, 1.7, 2.2, 6.6]]);
 }
 
@@ -423,7 +424,7 @@ function tephraEsplanade() {
     }
   }
   // fumerolles au bord de l'esplanade (hors du disque du point B) : croûte de soufre, petit cône de cendre jaunie, vapeur (tephraSteam)
-  for (const [x, z, r] of [[-18.2, 4.9, 1.0], [-11.0, -5.0, 0.8], [-24.6, -5.6, 1.1], [-8.8, 6.2, 0.7]]) {
+  if (!TPH.quarry) for (const [x, z, r] of [[-18.2, 4.9, 1.0], [-11.0, -5.0, 0.8], [-24.6, -5.6, 1.1], [-8.8, 6.2, 0.7]]) {
     tpGroundDecal(TPD.sulfur, x, z, r * 3.2, r * 3.2, x * 1.7);
     M.save().move(x, 0, z).color([0.95, 0.92, 0.8]).local(1); M.lathe('sulfur', [[0.85 * r, -0.02], [0.7 * r, 0.03], [0.35 * r, 0.1 * r], [0.15 * r, 0.14 * r], [0.07 * r, 0.09 * r], [0, 0.07 * r]], 10); M.restore();
     TPH.vents.push({ x, y: 0.14 * r, z, r: 0.18 * r, k: r * 0.7, low: true });
@@ -431,7 +432,7 @@ function tephraEsplanade() {
   DECOR.place(PF.tpGas(), -21.6, 0, -4.4, 0.6); DECOR.col(-21.66, -21.54, 0, 2.2, -4.46, -4.34, 'metal');
   // bombe volcanique sur son socle, à l'entrée de l'esplanade
   box('concrete', -21.2, -19.8, 0, 0.6, -0.7, 0.7, { tint: TP.concrete });
-  M.save().move(-20.5, 0.6, 0).color([0.95, 0.9, 0.86]).local(1); M.lathe('basalt', [[0, 0], [0.5, 0.05], [0.62, 0.35], [0.5, 0.75], [0.22, 0.95], [0, 1.0]], 12, { sharp: 1.0 }); M.restore();
+  if (TPH.quarry) efcYqBlock(); else { M.save().move(-20.5, 0.6, 0).color([0.95, 0.9, 0.86]).local(1); M.lathe('basalt', [[0, 0], [0.5, 0.05], [0.62, 0.35], [0.5, 0.75], [0.22, 0.95], [0, 1.0]], 12, { sharp: 1.0 }); M.restore(); }
   DECOR.col(-21.2, -19.8, 0.6, 1.6, -0.6, 0.6, 'concrete');
 }
 
@@ -454,7 +455,7 @@ function tephraObservatory() {
   // enregistreurs à tambour sous les baies de l'ouest et de l'est (couverts bas)
   for (const sx of [-1, 1]) for (const z of [-4, 4]) { DECOR.col(sx * 6.15 - (sx > 0 ? 0.7 : 0), sx * 6.15 + (sx > 0 ? 0 : 0.7), 0, 0.8, z - 0.9, z + 0.9, 'wood'); DECOR.place(PF.tpDrums(), sx * 5.8, 0, z, (-sx * Math.PI) / 2); }
   DECOR.place(PF.tpWeather(), 4.6, H + 0.06, 5.0, 0.4); DECOR.place(PF.tpGps(), -4.8, H + 0.06, -5.2, 2.0);
-  const M = DECOR;
+  const M = DECOR; if (TPH.quarry) { efcYqTank(); return; }
   M.save().move(0, 11.0, 0).color([0.95, 0.95, 0.93]).local(1); M.lathe('panel', [[0, -0.2], [2.4, -0.2], [3.1, 0.6], [3.3, 1.8], [3.1, 3.0], [2.4, 4.1], [1.3, 4.8], [0, 5.0]], 24); M.restore();
 }
 
@@ -561,6 +562,7 @@ function tpVolcH(r) {
    clôtures, les plates-formes du derrick et du mât ; ailleurs, le flanc du volcan et ses grandes ondulations, le champ de lave bosselé
    (tumulus, crêtes de coulées) ; smooth : sans les bosses. Sous les coulées, un chenal lissé où la lave se pose (tephraLavaFlows) */
 function tpGroundH(x, z, smooth = false) {
+  if (TPH.quarry) return efcYqGroundH(x, z);
   const dx = Math.max(-36 - x, x - 34, 0), dz = Math.max(Math.abs(z) - 66, 0), d = hyp(dx, dz);
   if (d <= 0) return 0;
   let flat = smoothstep(1.5, 26, d);
@@ -574,9 +576,10 @@ function tpGroundH(x, z, smooth = false) {
   return base + bumps * (1 - ch) - 0.3 * ch;
 }
 /* Hauteur des anneaux de terrain : sous le cône (maillage fin), enfoncée de 4 m pour ne pas le percer */
-function tpRingH(x, z) { return tpGroundH(x, z) - 4 * (1 - smoothstep(186, 196, hyp(x - TP_V.x, z - TP_V.z))); }
+function tpRingH(x, z) { return TPH.quarry ? efcYqGroundH(x, z) : tpGroundH(x, z) - 4 * (1 - smoothstep(186, 196, hyp(x - TP_V.x, z - TP_V.z))); }
 /* Part de mousse (champ de lave : sur les bosses, dans les creux abrités ailleurs) ; la cendre en recouvre une bonne part */
 function tpMoss(x, z, y) {
+  if (TPH.quarry) return 0;
   const r = hyp(x, z) + 1, west = smoothstep(0.15, 0.65, -x / r), n = tpN(x, z, 4, 3, 0.53), m = tpN(x, z, 26, 2, 0.19);
   return clamp(west * smoothstep(0.5, 0.7, n + y * 0.02 + (m - 0.5) * 0.5) + (1 - west) * smoothstep(0.66, 0.84, n + (m - 0.5) * 0.6), 0, 1) * 0.7;
 }
@@ -600,20 +603,21 @@ function tephraGround() {
       // mousse en bordure des conduites et entre les têtes de puits
       if (!road && !plaza && x < -20) b = smoothstep(0.5, 0.72, tpN(x, z, 3, 3, 0.53) + (n1 - 0.5) * 0.3 + (x < -27.5 ? 0.2 : 0));
     } else {
-      const y = tpGroundH(x, z, true), edge = Math.min(i, j, W - 1 - i, H - 1 - j);
+      const y = TPH.quarry ? 0 : tpGroundH(x, z, true), edge = Math.min(i, j, W - 1 - i, H - 1 - j);
       b = edge < 3 ? 0 : tpMoss(x, z, y) * (0.75 + n1 * 0.4) * smoothstep(3, 75, edge) * (1 - smoothstep(4, 22, y)); // fondue vers le bord de la carte et sur les pentes hautes
       a = edge < 3 ? 0.25 : 0.2 + n2 * 0.4;
     }
     out[o] = Math.round(clamp(r, 0, 1) * 255); out[o + 1] = Math.round(clamp(g, 0, 1) * 255); out[o + 2] = Math.round(clamp(b, 0, 1) * 255); out[o + 3] = Math.round(clamp(a, 0, 1) * 255);
   }
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-  MAT.ground = groundMat(t, [S.x0, S.z0, S.w, S.d], GROUND_TEPHRA); tpHeightFog(MAT.ground);
+  MAT.ground = groundMat(t, [S.x0, S.z0, S.w, S.d], GROUND_TEPHRA); if (!TPH.quarry) tpHeightFog(MAT.ground);
   const M = DECOR; WORLD.force = 'g';
   // sol plat de la station (de x -36 à 34, z de -66 à 66), puis deux anneaux de relief : le proche jusqu'au bord de la carte de répartition,
   // le lointain jusqu'à 520 m ; le premier rang de l'anneau proche passe sous le sol plat (pas de fente entre les deux)
   M.save().move(-1, 0, 0).color([0.8, 0.8, 0.78]).local(1); M.aoFn = null; M.plane('ground', 70, 132, 1, 1); M.restore();
   const rect = (x0, x1, zh) => (a) => { const c = Math.cos(a), sn = Math.abs(Math.sin(a)); return Math.min(c < 0 ? -x0 / -c : x1 / Math.max(c, 1e-6), zh / Math.max(sn, 1e-6)); };
   const near = rect(-35.5, 33.5, 65.5), mid = rect(S.x0 + 1, S.x0 + S.w - 1, S.d / 2 - 1), ash = [sl(0.8), sl(0.8), sl(0.78)];
+  if (TPH.quarry) { tpTerrainRing(near, mid, 240, 30, efcYqTint, -0.01); tpTerrainRing(mid, () => EFC_YQ.reach, 240, 48, efcYqTint); M.aoFn = null; WORLD.force = null; return; }
   tpTerrainRing(near, mid, 240, 18, (x, z) => tpLavaGlow(ash, x, z), -0.01);
   // au-delà de la carte de répartition : cendre nue, la même teinte que l'anneau proche (pas de raccord visible), scories rousses en altitude
   tpTerrainRing(mid, () => 520, 240, 22, (x, z, y) => { const k = smoothstep(30, 90, y); return tpLavaGlow([sl(lerp(0.8, 0.9, k)), sl(lerp(0.8, 0.78, k)), sl(lerp(0.78, 0.72, k))], x, z); });

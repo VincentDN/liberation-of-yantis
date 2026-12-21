@@ -9,7 +9,7 @@
    its two lights across the water to the south-west. window.EFC_MELTEM_CLASSIC = true keeps the old island (and leaves it hidden). */
 const EFC_YV_OLDTOWN = {
   on: !(typeof window !== 'undefined' && window.EFC_MELTEM_CLASSIC === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Old Town', tag: 'Old town below the citadel', desc: 'The old town of Yantov, below the citadel. Whitewashed lanes, a church square, and the Occupier on the corners.',
   origin: [70, -150], // in city coordinates (84-efc-yantov.js)
   // painted words: Greek on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
