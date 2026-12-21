@@ -33,7 +33,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G12 | [Island map at 2560/3440](cards/12-island-map-ultrawide.md) | campaign | layout | S | G03, G04 | **done** aecec46 |
 | G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | **done** 21 Dec by a Claude thread, with that night's new screens; repeat it with `loya-screens-sheet.mjs` |
 | G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | **done** a597f0e |
-| G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **taken by Claude** (21 Dec, night) |
+| G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **done** (Claude, 21 Dec): [report](../qa/2026-12-21-soft-targets.md) |
 | G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open |
 | G17 | [Roadmap, status and changelog catch-up](cards/17-docs-sweep.md) | core | docs | S | everything | **taken by Claude** (21 Dec, night) |
 
