@@ -210,6 +210,7 @@ function embrunsCriee() {
   M.restore();
   // collisions de la toiture (tirs vers le haut), occlusion du ciel sauf au lanterneau
   for (const [xa, xb] of [[X0, lan[0]], [lan[1], X1]]) for (let k = 0; k < 4; k++) { const a = lerp(xa, xb, k / 4), b = lerp(xa, xb, (k + 1) / 4), y = Math.min(yAt(a), yAt(b)); WORLD.col({ x0: Math.min(a, b), x1: Math.max(a, b), y0: y - 0.1, y1: y + 0.2, z0: Z0, z1: Z1 }, 'metal'); }
+  for (const [xa, xb] of [[lan[0] - 0.3, xr], [xr, lan[1] + 0.3]]) WORLD.col({ x0: xa, x1: xb, y0: ylt + 0.05, y1: ylt + 0.3, z0: Z0, z1: Z1 }, 'metal'); // le toit du lanterneau
   M.occ(X0, lan[0], H, yl, Z0, Z1, 1); M.occ(lan[1], X1, H, yl, Z0, Z1, 1); M.occ(lan[0], lan[1], ylt, ylt + 0.4, Z0, Z1, 0.6);
   // sol de résine mouillée, rigoles, taches
   box('resin', X0 + t, X1 - t, 0, 0.02, Z0 + t, Z1 - t, { collide: false, ao: false, tint: [0.6, 0.64, 0.63] });
