@@ -118,6 +118,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
   D.textures = [...new Set([...D.textures, 'stone', 'rock'])];
   D.grass = Object.assign({}, D.grass, { colors: S.grass });
   D.far = 900;
+  D.art = { cam: [9.5, 4.4, 3.2], look: [-60, 7.5, -20], fov: 62 }; // menu picture (tools/dev/illustrations.js): down Hill street to the towers
   D.atmo = Object.assign({}, D.atmo, EFC_YV_HARBOUR.atmo, { sun: S.sun, sunI: 1.9, fogD: 0.0028, fog: [0.74, 0.7, 0.62], volOpen: true, hdri: null, bloom: [0.2, 0.55, 1.1],
     grade: Object.assign({}, EFC_YV_HARBOUR.atmo.grade, { exp: 0.92 }), // white caravans, cars and washing in full low sun: held back so they do not glow
     sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
@@ -127,5 +128,5 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
   D.zones = D.zones.map(([n, ...r]) => [S.zones[n] || S.zones[Object.keys(S.zones).find((k) => _t(k) === n)] || n, ...r]);
   // back on offer: 02-map.js took the retired maps out of MAPS
   const i = MAPS_DEPRECATED.findIndex((q) => q.id === 'lotissement'); if (i >= 0) MAPS.push(...MAPS_DEPRECATED.splice(i, 1));
-  Object.assign(MAPS.find((q) => q.id === 'lotissement'), { name: S.name, tag: S.tag, desc: S.desc, dep: false });
+  Object.assign(MAPS.find((q) => q.id === 'lotissement'), { name: S.name, tag: S.tag, desc: S.desc, dep: false, yantov: true }); // yantov: on the slice's map list whatever the name (90d)
 }
