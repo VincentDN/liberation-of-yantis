@@ -57,7 +57,7 @@ if (r.state !== 'live' || !r.alive || !r.sumHidden) fails.push('recovery did not
 if (r.resultAfter) fails.push('result kept after recovery');
 if (r.left < 599 || !r.elapsedKept) fails.push('timer floor wrong: ' + r.left);
 if (r.dist < 100) fails.push('respawned too close to the body: ' + r.dist.toFixed(0));
-if (!r.kit.includes('w_sks')) fails.push('no free kit: ' + r.kit);
+if (!r.kit.includes('w_mosin')) fails.push('no free kit: ' + r.kit);
 if (r.squads.length !== 2 || r.squads.some((n) => n !== 3)) fails.push('recovery squads: ' + JSON.stringify(r.squads));
 if (!r.bodyItems || !r.bodyItems.includes('w_ak47')) fails.push('body missing or empty: ' + JSON.stringify(r.bodyItems));
 if (!r.took || !(r.gained > 0)) fails.push('could not loot the body: ' + JSON.stringify([r.took, r.gained]));

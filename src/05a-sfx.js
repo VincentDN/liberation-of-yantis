@@ -86,7 +86,9 @@ function sfxLoad(key) {
       let a = SFX.bank.get(g);
       // LoYa S50 : seule la première prise de chaque banque est décodée ici (elle peut jouer dès que le paquet est prêt) ; les autres
       // gardent leur MP3 et se décodent à leur premier tirage (sfxWake), une autre prise déjà décodée jouant à leur place cette fois-là
-      if (eager || /^(ir|g)_/.test(id) || !(a && a.some((x) => x.b))) { // g_ : coups de feu, dont les prises alternent dès le deuxième tir
+      // LoYa G35 : les voix des ennemis (bark_) attendent qu'un ennemi de cette voix soit là (45d-efc-bark-voice.js)
+      const later = /^barks/.test(key) && /^bark_/.test(id);
+      if (!later && (eager || /^(ir|g)_/.test(id) || !(a && a.some((x) => x.b)))) { // g_ : coups de feu, dont les prises alternent dès le deuxième tir
         const b = await sfxDecode(sfxDecodeCtx(key, id), v[2]);
         if (!b || SFX.state.get(key) !== st) continue;
         e.b = b; e.o = sfxLead(b, v[0], v[1], d.rate); e.z = null;

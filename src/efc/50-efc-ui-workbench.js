@@ -6,10 +6,11 @@ function efcBenchOption(value, label) {
   opt.textContent = label;
   return opt;
 }
-function efcBenchPreview() {
+/* slot: the one that just changed, so its part glides into place on the 3D bench */
+function efcBenchPreview(slot) {
   const { dialog, session } = EFC_BENCH;
   if (!session) return;
-  const def = efcCall('weaponmods:definition', { ...session.item, mods: { parts: session.parts, finish: session.finish } });
+  const def = efcCall('weaponmods:definition', { ...session.item, mods: efcBenchMods(session) });
   dialog.querySelector('.efc-bench-stats').textContent = def ? [
     def.mag + ' rounds', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
     'Spread ' + Math.round(def.spread[1] * 10000) / 10,
@@ -25,55 +26,121 @@ function efcBenchPreview() {
   const frame = dialog.querySelector('iframe');
   if (frame && location.protocol !== 'file:') {
     frame.contentWindow?.postMessage({ type: 'efc:bench-preview', parts, finish: session.finish }, location.origin);
-  } else if (def && EFC_BENCH.live) efcCall('bench3d:show', def.key); // the 3D bench (50b-efc-loya-bench3d.js)
+  } else if (def && EFC_BENCH.live) efcCall('bench3d:show', def.key, slot); // the 3D bench (50b-efc-loya-bench3d.js)
   else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || def.id === 'ak47')) {
     const image = dialog.querySelector('.efc-bench-stage img');
     const url = efcCall('thumb:weaponVariant', session.item.id, def.key);
     if (image && url) image.src = url;
   }
 }
+function efcBenchMods(session) { return { parts: session.parts, finish: session.finish, pos: session.pos }; }
+function efcBenchPart(slot) {
+  const { session } = EFC_BENCH;
+  return session.parts.find(id => efcCall('weaponmods:fit', session.item, id) === slot);
+}
+/* One row per slot: its parts, and for a part on a rail the -10 / +10 slider (Partisan's stepper; positions: 18h-efc-loya-rails.js) */
 function efcBenchOptions() {
   const { dialog, session } = EFC_BENCH;
-  const slots = dialog.querySelector('.efc-bench-slots');
-  slots.replaceChildren();
-  for (const { slot, label } of efcCall('weaponmods:slots', session.item) || []) {
-    const row = document.createElement('label');
-    row.textContent = label;
-    const old = session.parts.find(id => efcCall('weaponmods:fit', session.item, id) === slot);
+  dialog.querySelector('.efc-bench-slots').replaceChildren(...(efcCall('weaponmods:slots', session.item) || []).map(({ slot, label }) => {
+    const row = document.createElement('div');
+    row.className = 'efc-bench-slot';
+    row.dataset.benchSlot = slot;
+    const name = document.createElement('label');
+    name.textContent = label;
+    name.htmlFor = 'efcBenchSlot-' + slot;
     const select = document.createElement('select');
+    select.id = name.htmlFor;
     select.dataset.partSlot = slot;
     select.append(efcBenchOption('', 'Factory configuration'));
     for (const id of session.available) {
-      if (efcCall('weaponmods:fit', session.item, id) !== slot) continue;
-      select.append(efcBenchOption(id, efcUiDef(id).name));
+      if (efcCall('weaponmods:fit', session.item, id) === slot) select.append(efcBenchOption(id, efcUiDef(id).name));
     }
+    select.value = efcBenchPart(slot) || '';
+    select.addEventListener('focus', () => efcBenchLook(slot));
+    select.addEventListener('change', () => efcBenchFit(slot, select));
+    row.append(name, select);
+    const rail = efcBenchRail(slot, label);
+    if (rail) row.append(rail);
+    return row;
+  }));
+}
+/* The camera goes to a slot once, not again on every focus of the same row */
+function efcBenchLook(slot) {
+  if (EFC_BENCH.live && EFC_B3.slot !== slot) efcCall('bench3d:focus', slot);
+}
+function efcBenchSay(text) { EFC_BENCH.dialog.querySelector('[role=status]').textContent = text; }
+function efcBenchFit(slot, select) {
+  const { dialog, session } = EFC_BENCH, old = efcBenchPart(slot);
+  const draft = session.parts.filter(id => id !== old);
+  if (select.value) draft.push(select.value);
+  const normalized = efcCall('weaponmods:normalize', session.item, { parts: draft, finish: session.finish, pos: session.pos });
+  if ((normalized?.parts.length || 0) !== draft.length) {
     select.value = old || '';
-    select.addEventListener('change', () => {
-      const draft = session.parts.filter(id => id !== old);
-      if (select.value) draft.push(select.value);
-      const normalized = efcCall('weaponmods:normalize', session.item, { parts: draft, finish: session.finish });
-      if ((normalized?.parts.length || 0) !== draft.length) {
-        select.value = old || '';
-        dialog.querySelector('[role=status]').textContent = 'This build has reached its attachment limit.';
-        return;
-      }
-      session.parts = draft;
-      if (select.value !== (old || '')) efcEmit('ui:inventory-gesture', select.value ? 'mount' : 'unmount', session.item);
-      dialog.querySelector('[role=status]').textContent = '';
-      efcBenchOptions();
-      slots.querySelector('[data-part-slot="' + slot + '"]').focus();
-      efcBenchPreview();
-    });
-    row.append(select);
-    slots.append(row);
+    efcBenchSay('This build has reached its attachment limit.');
+    return;
   }
+  session.parts = draft;
+  session.pos = { ...normalized?.pos }; // a shorter rail or a bigger magazine may bring a part back in
+  if (select.value !== (old || '')) efcEmit('ui:inventory-gesture', select.value ? 'mount' : 'unmount', session.item);
+  efcBenchSay('');
+  efcBenchLook(slot);
+  efcBenchPreview(slot);
+  efcBenchOptions();
+  dialog.querySelector('[data-part-slot="' + slot + '"]').focus();
+}
+function efcBenchTravel(slot) {
+  const { session } = EFC_BENCH;
+  return session ? efcCall('weaponmods:travel', session.item, slot, session.parts) : null;
+}
+function efcBenchRail(slot, label) {
+  const travel = efcBenchTravel(slot);
+  if (!travel) return null;
+  const [min, max] = travel, box = document.createElement('div');
+  box.className = 'efc-bench-rail';
+  const button = (text, way, delta) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'efc-bench-step'; b.textContent = text; b.dataset.railStep = delta;
+    b.setAttribute('aria-label', 'Move ' + label.toLowerCase() + ' 10 mm ' + way);
+    b.addEventListener('click', () => efcBenchSlide(slot, (EFC_BENCH.session.pos[slot] || 0) + delta));
+    return b;
+  };
+  const range = document.createElement('input');
+  Object.assign(range, { type: 'range', min, max, step: EFC_RAIL_STEP });
+  range.dataset.railSlot = slot;
+  range.setAttribute('aria-label', label + ' position on the rail, millimetres towards the muzzle');
+  range.addEventListener('input', () => efcBenchSlide(slot, +range.value));
+  const out = document.createElement('output');
+  box.append(button('\u221210', 'back', -EFC_RAIL_STEP), range, button('+10', 'forward', EFC_RAIL_STEP), out);
+  efcBenchRailShow(box, EFC_BENCH.session.pos[slot] || 0);
+  return box;
+}
+function efcBenchRailShow(box, mm) {
+  const range = box.querySelector('input'), [back, forward] = box.querySelectorAll('button');
+  range.value = mm;
+  const text = (mm > 0 ? '+' : mm < 0 ? '\u2212' : '') + Math.abs(mm) + ' mm';
+  range.setAttribute('aria-valuetext', text);
+  box.querySelector('output').textContent = text;
+  back.setAttribute('aria-disabled', mm <= +range.min); forward.setAttribute('aria-disabled', mm >= +range.max); // not disabled: the focus stays
+}
+/* A part along its rail, from the slider, its buttons or a drag on the gun */
+function efcBenchSlide(slot, mm) {
+  const { dialog, session } = EFC_BENCH, travel = efcBenchTravel(slot);
+  if (!travel) return;
+  mm = clamp(mm, travel[0], travel[1]);
+  if (mm === (session.pos[slot] || 0)) return;
+  session.pos = { ...session.pos, [slot]: mm };
+  if (!mm) delete session.pos[slot];
+  efcBenchLook(slot);
+  efcEmit('workbench:turn-foley', 'click', 0.8);
+  efcBenchRailShow(dialog.querySelector('[data-bench-slot="' + slot + '"] .efc-bench-rail'), mm);
+  efcBenchPreview(slot);
 }
 /* A part clicked on the 3D bench: its slot's row takes the focus, briefly marked */
 function efcBenchPick(slot) {
   const select = EFC_BENCH.dialog?.querySelector('[data-part-slot="' + slot + '"]');
   if (!select) return;
   select.focus();
-  const row = select.closest('label');
+  const row = select.closest('.efc-bench-slot');
   row.classList.remove('efc-bench-picked'); void row.offsetWidth; row.classList.add('efc-bench-picked');
 }
 function efcBenchDialog() {
@@ -99,9 +166,19 @@ function efcBenchDialog() {
 .efc-bench-stage .efc-b3-canvas { position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab; }
 .efc-b3-cap { position:absolute;left:clamp(10px,1.2vw,22px);bottom:clamp(8px,1vw,18px);margin:0;pointer-events:none;
   font-family:var(--display);font-size:clamp(14px,1.1vw,22px);letter-spacing:.08em;text-transform:uppercase;color:rgba(237,240,245,.72); }
-.efc-bench label.efc-bench-picked { animation:efcBenchPicked 1.1s ease-out; }
+.efc-b3-whole { position:absolute;right:clamp(10px,1.2vw,22px);bottom:clamp(8px,1vw,18px); }
+.efc-b3-whole[hidden] { display:none; }
+.efc-bench-slot { display:grid;gap:4px;margin:0 0 10px; }
+.efc-bench-slot label { margin:0; }
+.efc-bench-rail { display:grid;grid-template-columns:auto minmax(0,1fr) auto 4.4em;align-items:center;gap:8px; }
+.efc-bench-step { min-width:3em;padding:5px 8px;color:var(--paper);background:var(--panel);border:1px solid var(--line-2);font:inherit;cursor:pointer; }
+.efc-bench-step:hover,.efc-bench-step:focus-visible { border-color:var(--paper); }
+.efc-bench-step[aria-disabled=true] { opacity:.4;cursor:default;border-color:var(--line-2); }
+.efc-bench-rail input { width:100%;min-width:0;margin:0;accent-color:var(--paper); }
+.efc-bench-rail output { text-align:right;font-variant-numeric:tabular-nums; }
+.efc-bench .efc-bench-picked { animation:efcBenchPicked 1.1s ease-out; }
 @keyframes efcBenchPicked { from { background:rgba(255,255,255,.10); } to { background:transparent; } }
-@media (prefers-reduced-motion: reduce) { .efc-bench label.efc-bench-picked { animation:none;background:rgba(255,255,255,.06); } }
+@media (prefers-reduced-motion: reduce) { .efc-bench .efc-bench-picked { animation:none;background:rgba(255,255,255,.06); } }
 .efc-bench-stage :is(iframe,img) { position:absolute;inset:0;display:block;width:100%;height:100%;border:0; }
 .efc-bench-stage img { object-fit:contain; }
 .efc-bench-controls { display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:0; }
@@ -121,7 +198,7 @@ function efcBenchDialog() {
   for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, (e) => { if (EFC_BENCH.session?.range) e.stopPropagation(); }); // not to the game
   dialog.querySelector('.efc-bench-save').addEventListener('click', () => {
     const session = EFC_BENCH.session;
-    if (session.save(session.parts, session.finish)) dialog.close();
+    if (session.save(session.parts, session.finish, session.pos)) dialog.close();
     else dialog.querySelector('[role=status]').textContent = 'The build could not be saved. Close and reopen the workbench to refresh your stash.';
   });
   dialog.querySelector('.efc-bench-finish').addEventListener('change', event => {
@@ -155,8 +232,8 @@ function efcBenchOpen(where) {
   if (dialog.open) return false;
   const mods = item.mods || { parts: [], finish: 'stock' }, expected = JSON.stringify(item);
   const available = new Set([...mods.parts, ...stash.items.filter(it => !it.free && efcCall('weaponmods:fit', item, it.id)).map(it => it.id)]);
-  EFC_BENCH.session = { where, expected, item, parts: mods.parts.slice(), finish: mods.finish, available,
-    save: (parts, finish) => efcCall('weaponmods:save', where, expected, parts, finish) };
+  EFC_BENCH.session = { where, expected, item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, available,
+    save: (parts, finish, pos) => efcCall('weaponmods:save', where, expected, parts, finish, pos) };
   efcBenchShow(dialog, item);
   return true;
 }
@@ -174,10 +251,12 @@ function efcBenchShow(dialog, item) {
   if (location.protocol !== 'file:' && !useRaidPreview) {
     const frame = document.createElement('iframe');
     frame.title = def.name + ' workbench preview';
-    frame.addEventListener('load', efcBenchPreview);
+    frame.addEventListener('load', () => efcBenchPreview());
     frame.src = EFC_EXT.benchPreview + '?model=' + def.weapon.wkey;
     stage.replaceChildren(frame);
-  } else if (efcCall('bench3d:mount', stage, { slots: () => (efcCall('weaponmods:slots', session.item) || []).map(r => r.slot), pick: efcBenchPick })) EFC_BENCH.live = true;
+  } else if (efcCall('bench3d:mount', stage, { slots: () => (efcCall('weaponmods:slots', session.item) || []).map(r => r.slot), pick: efcBenchPick,
+    label: slot => (efcCall('weaponmods:slots', session.item) || []).find(r => r.slot === slot)?.label || '',
+    travel: efcBenchTravel, pos: slot => session.pos[slot] || 0, slide: efcBenchSlide })) EFC_BENCH.live = true;
   else stage.innerHTML = efcThumbImg(item.id, def.kind, 'big');
   efcBenchOptions();
   efcBenchPreview();
@@ -195,7 +274,7 @@ function efcBenchOpenRange() {
   const dialog = efcBenchDialog();
   if (dialog.open) return false;
   const item = EFC.inv.slots.primary, mods = item.mods || { parts: [], finish: 'stock' };
-  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, range: true,
+  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, range: true,
     available: new Set((efcCall('weaponmods:parts') || []).map(d => d.id)), save: efcBenchRangeSave };
   for (const k in KEYS) KEYS[k] = false;
   PL.held = false; PL.queued = false; PL.adsWant = false;
@@ -206,10 +285,10 @@ function efcBenchOpenRange() {
   efcBenchShow(dialog, item);
   return true;
 }
-function efcBenchRangeSave(parts, finish) {
+function efcBenchRangeSave(parts, finish, pos) {
   const inv = EFC.inv, weapon = inv?.slots.primary;
   if (!weapon || weapon.id !== 'w_ak47') return false;
-  const changed = efcModApply(weapon, parts, finish);
+  const changed = efcModApply(weapon, parts, finish, pos);
   if (!changed) return false;
   changed.mag = efcModDef(changed).mag;
   inv.slots.primary = changed;

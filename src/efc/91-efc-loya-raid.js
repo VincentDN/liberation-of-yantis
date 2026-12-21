@@ -95,7 +95,7 @@ efcOn('raid:begin', () => {
 function efcLoyaResultOf(S) {
   const L = EFC_LOYA_RAID;
   const outcome = EFC_LOYA_RESULT[S && S.result] || 'killed', kills = (S && S.kills) | 0;
-  // leave out the free kit (a Quick raid's SKS and rounds, free: true, never banked) and the raid kit the player went in with
+  // leave out the free kit (a Quick raid's Mosin and rounds, free: true, never banked) and the raid kit the player went in with
   const left = L.kit ? Object.assign(Object.create(null), L.kit) : null;
   const kept = [];
   let dropped = false;

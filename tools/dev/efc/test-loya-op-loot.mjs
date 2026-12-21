@@ -68,7 +68,7 @@ try {
   assert.equal(r3.result.carriedValue, 750);
   assert.equal(r3.result.xp, 54);
 
-  // 4. Quick raid (free kit) keeps excluding free SKS and counts picked-up loot
+  // 4. Quick raid (free kit) keeps excluding the free rifle and counts picked-up loot
   const r4 = await runRaid({
     quick: true,
     resetStash: true,

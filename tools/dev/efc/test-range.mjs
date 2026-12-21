@@ -39,7 +39,7 @@ try {
   assert.equal(boot.guns, boot.weapons); assert.ok(boot.guns >= 10);
   assert.deepEqual(boot.off, [], 'every weapon rests on the cabinet top');
   assert.equal(boot.savedMap, 'claudov', 'the saved map is the player\'s own');
-  assert.equal(boot.weapon, 'w_sks', 'the free kit');
+  assert.equal(boot.weapon, 'w_mosin', 'the free kit');
   assert.ok(!/Raid, \d+ minutes/.test(boot.banner) && !/show/.test(boot.banner), 'no raid clock banner: ' + boot.banner);
   ok(`#range boots the range: ${boot.guns} weapons on the table, ${boot.room} Wardens in the arena and no other hostiles, free kit, saved settings untouched`);
 

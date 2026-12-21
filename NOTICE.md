@@ -146,6 +146,9 @@ attachment. No animation or arms from the files are used.
 - `assets/guns/akm.glb`: AKMN and AKMN Zenitco by suspensy (Sketchfab), CC BY 4.0, reduced to low-poly flat colours; DTK-1 and RK-1
   from the AK-74M Zenitco by D_U (CC BY 4.0); port brake and flash hider from notcplkerry's muzzle pack, hex suppressor and hand stop /
   vertical grip sets (CC BY 4.0, as credited in the v1 archive's CREDITS.md workbench section); the 75-round drum is our own Blender model.
+- `assets/guns/mosin.glb`: "low-poly Mosin Nagant 1891/30" by D_U (Sketchfab), CC BY 4.0,
+  https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37. File shrunk (gltf-transform prune,
+  weld, quantize), recoloured in our palette, bolt and stripper clip split off as moving parts, loose rounds left out.
 - `island/` code: the owner's own Partisan Project (main b6d9324) ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
   rules and `band/troops.js`, plus `convoy/data/inventory-items.json`. No Partisan sprites, music or foley ship. three.js r169 (MIT)
   vendored, `island/vendor/LICENSE`.
