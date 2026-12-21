@@ -165,7 +165,7 @@ const FLOWS = {
     });
     await P.at('summary and level-up', async () => {
       await page.waitForFunction(() => !$('efcSum').hidden && !$('efcSum').classList.contains('hidden') && $('efcSum').getClientRects().length > 0); await page.waitForTimeout(1500);
-      await page.click('#efcSumHide'); await page.waitForTimeout(4000);
+      await page.locator('#efcSumHide:visible, #efcSumAgain:visible').first().click(); await page.waitForTimeout(4000);
       if (await page.evaluate(() => efcCall('loya:levelup')?.open)) { await page.click('#efcLvlGo').catch(() => {}); await page.waitForTimeout(1500); }
       P.after = await page.evaluate(() => ({ state: MATCH.state, screen: UI.screen }));
     });

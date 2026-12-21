@@ -161,7 +161,7 @@ try {
   });
   ok('op 2: killed, summary offers the way back', died.over && died.res && died.res.outcome === 'killed' && /island/i.test(died.hide), `${died.state}; "${died.again}" / "${died.hide}"; ${JSON.stringify(died.res)}`);
   await shot('op2-summary');
-  await pg.click('#efcSumHide');
+  await pg.locator('#efcSumHide:visible, #efcSumAgain:visible').first().click(); // one button when both would lead to the island
   await pg.waitForTimeout(1000);
   const onGame = () => pg.evaluate(() => typeof efcCall === 'function').catch(() => false);
   const lv2 = (await onGame()) ? await pg.evaluate(() => efcCall('loya:levelup')) : { open: false };
