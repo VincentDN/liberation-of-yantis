@@ -9,6 +9,7 @@ function efcLateWarmTargets() {
   const roots = [];
   // the raid's shot sparks and smoke (67-efc-shot-fx.js) are built on first use: the first kill or blast; build them now
   if (typeof efcShotFxOn === 'function' && efcShotFxOn()) { roots.push(efcStreakMesh()); roots.push(efcSmokePool().points); }
+  if (typeof efcTracerMesh === 'function' && efcTracersOn()) roots.push(efcTracerMesh()); // the first tracer round (S50 part 3)
   if (typeof EFC_WM !== 'undefined' && EFC_WM.meshes) for (const m of EFC_WM.meshes.values()) roots.push(m);
   if (typeof EFC_GUNSHIP !== 'undefined' && EFC_GUNSHIP.wreckObj && EFC_GUNSHIP.wreckObj.group) roots.push(EFC_GUNSHIP.wreckObj.group);
   return roots;
