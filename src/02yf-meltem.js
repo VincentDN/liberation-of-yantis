@@ -88,7 +88,7 @@ function meltemLevel() {
   meltemWater();
   meltemPier();
   meltemTown(P);
-  cyChurch();
+  if (typeof efcYvOldTownChurch === 'function') efcYvOldTownChurch(cyChurch); else cyChurch(); // Yantov : église de calcaire
   cyKafeneio(-16, -12, -4, 4);
   for (const s of [1, -1]) { meltemTaverna(s); meltemMarine(s); meltemPlace(s); meltemChora(s); meltemBase(s); }
   // coin entre le grand toit des Terrasses et la maison du nord-ouest : les deux boîtes laissaient 5 cm de jour en diagonale, que les balles
@@ -162,6 +162,7 @@ function meltemTown(P) {
   cyBuildTown(P, {
     R,
     tint: (h, Rh) => (Math.abs(h.z0) < 15 && h.x0 > -14 && h.x1 < 10 ? Rh.pick(CYP.wash.slice(0, 6)) : Rh.pick(CYP.wash)),
+    matOf: typeof efcYvOldTownWall === 'function' ? efcYvOldTownWall : null, // Yantov : quelques façades de pierre
     paintOf: (h, Rh) => Rh.pick(MEL.paint[h.z0 + h.z1 > 0 ? 0 : 1]),
     gaps: (h) => stairs.filter((S) => S.gap && cyGapHits(h, S.gap)).map((S) => S.gap),
     special: (h, f, F) => {
@@ -170,10 +171,10 @@ function meltemTown(P) {
       if (F.len < 3.4 || f.ya > 0.05 || h.walk) return null;
       const ax = Math.abs(f.fixed), mx = F.ox + F.len / 2 * Math.cos(F.rot), key = Math.abs(Math.round(h.x0 * 3 + Math.abs(h.z0 + h.z1) * 5));
       // sur la place (les façades de l'îlot qui regardent le Kafeneio) : boulangerie et épicerie
-      if ((Math.abs(f.fixed) === 12) && h.x0 >= -12 && h.x1 <= -4) return { sign: { x: F.len / 2, y: 3.0, w: Math.min(F.len - 0.6, 3.2), h: 0.7, i: key % 2 ? CYS.artopoieio : CYS.bakaliko, frame: [0.1, 0.28, 0.55] }, door: Math.floor(Math.max(1, Math.round(F.len / 2.9)) / 2) };
+      if ((Math.abs(f.fixed) === 12) && h.x0 >= -12 && h.x1 <= -4) return { sign: { x: F.len / 2, y: 3.0, w: Math.min(F.len - 0.6, 3.2), h: 0.7, i: key % 2 ? CYS.artopoieio : CYS.bakaliko, frame: CY_FRAME }, door: Math.floor(Math.max(1, Math.round(F.len / 2.9)) / 2) };
       // sur la Marine : la ψαροταβέρνα et les chambres à louer
-      if (f.face === 'w' && f.fixed === -20) return { sign: { x: F.len / 2, y: 2.75, w: Math.min(F.len - 0.6, 3.0), h: 0.7, i: key % 2 ? CYS.taverne : CYS.domatia, frame: [0.1, 0.28, 0.55] } };
-      if (key % 5 === 0 && ax > 12 && F.len >= 4) return { sign: { x: F.len / 2 + 0.3, y: 2.9, w: 1.6, h: 0.45, i: CYS.domatia, frame: [0.1, 0.28, 0.55] } };
+      if (f.face === 'w' && f.fixed === -20) return { sign: { x: F.len / 2, y: 2.75, w: Math.min(F.len - 0.6, 3.0), h: 0.7, i: key % 2 ? CYS.taverne : CYS.domatia, frame: CY_FRAME } };
+      if (key % 5 === 0 && ax > 12 && F.len >= 4) return { sign: { x: F.len / 2 + 0.3, y: 2.9, w: 1.6, h: 0.45, i: CYS.domatia, frame: CY_FRAME } };
       void mx;
       return null;
     },
@@ -238,7 +239,7 @@ function meltemTaverna(s) {
   M.boxB('wood', X0 + t + 0.3, X0 + t + 0.9, 0, 1.06, ca, cb); M.color([0.7, 0.72, 0.74]); M.boxB('steel', X0 + t + 0.25, X0 + t + 0.95, 1.06, 1.12, ca - 0.05, cb + 0.05, { bevel: 0.01 });
   M.restore();
   WORLD.col({ x0: X0 + t + 0.3, x1: X0 + t + 0.9, y0: 0, y1: 1.12, z0: ca, z1: cb }, 'wood');
-  for (const [x, z] of [[-19.6, 15.4], [-19.6, 17.3]]) cafeSet(M, x, Z(z), [Math.PI * 0.5, -Math.PI * 0.5], [0.1, 0.3, 0.6]);
+  for (const [x, z] of [[-19.6, 15.4], [-19.6, 17.3]]) cafeSet(M, x, Z(z), [Math.PI * 0.5, -Math.PI * 0.5], CY_CHAIR);
   for (const [x, z] of [[-19.6, 19.6], [-19.6, 16.4]]) pendantLamp(x, 2.5, Z(z), H - 0.3);
   // enseigne, store et tables à l'ombre d'une tonnelle de roseaux, côté mer
   // (ardoise du menu sur le trumeau entre la porte et la fenêtre, z = ±20,75 : à cheval sur la fenêtre, elle flottait à moitié dans le vide)
@@ -246,7 +247,7 @@ function meltemTaverna(s) {
   // tonnelle accrochée à la façade : ses poteaux est contre le mur (x -22,1) ; à x -22,6, ils laissaient avec lui un jour de 52 cm où l'on
   // restait coincé (accroches.js)
   cyPergola(-27.0, -22.1, ...zr(15.2, 23.0), 2.7, s > 0 ? 601 : 602, { vine: true });
-  for (const z of [16.4, 22.2]) for (const [x, ang] of [[-25.2, 0], [-23.8, Math.PI]]) cafeSet(M, x, Z(z), [Math.PI * 0.5 + ang, -Math.PI * 0.5 + ang, ang], [0.1, 0.3, 0.6]);
+  for (const z of [16.4, 22.2]) for (const [x, ang] of [[-25.2, 0], [-23.8, Math.PI]]) cafeSet(M, x, Z(z), [Math.PI * 0.5 + ang, -Math.PI * 0.5 + ang, ang], CY_CHAIR);
   // toit-terrasse praticable : parapet, tables, bacs fleuris, vue sur la mer
   const house = { x0: X0, x1: X1, z0: zA, z1: zB, h: H, tint: CY_WHITE };
   cyRoof(house, { n: [[X0, X1]], s: [[X0, X1]], e: [[zA, zB]], w: [[zA, zB]] }, { R, walk: true, hole: [hx0, X1 - t, hz[0], hz[1]] });
@@ -315,7 +316,7 @@ function meltemMarine(s) {
 function meltemPlace(s) {
   const Z = (z) => z * s, M = DECOR, R = rngOf(s > 0 ? 811 : 812);
   // au Kafeneio : tables et parasols sur la place, devant la porte est (au nord et au sud de l'axe)
-  cafeSet(M, -10.8, Z(4.6), [Math.PI, 0, -Math.PI / 2], [0.1, 0.3, 0.6]);
+  cafeSet(M, -10.8, Z(4.6), [Math.PI, 0, -Math.PI / 2], CY_CHAIR);
   M.place(PF.cyUmbrella(), -10.8, 0, Z(4.6), 0, { nocol: true });
   // jardinières basses de pierre chaulée aux quatre coins de la place : couverts et fleurs
   for (const [x, z, w, d, k] of [[-13.3, 6.2, 1.8, 0.8, 1], [-13.3, 10.2, 1.8, 0.8, 2], [-6.0, 8.8, 2.4, 0.8, 3]]) meltemPlanter(x, Z(z), w, d, k + (s > 0 ? 0 : 4));
@@ -395,6 +396,7 @@ function meltemBase(s) {
 /* La maison du moulin, derrière la base et hors de la zone de jeu : un cube chaulé un peu plus haut que le pourtour, le moulin sur son toit,
    ailes tournées vers le village. Il remplace le moulin posé au sol dans le coin de la cour, que l'on ne voyait que de cette cour. */
 function meltemMillHouse(s) {
+  if (typeof efcYvOldTownTower === 'function' && efcYvOldTownTower(s)) return; // Yantov : une tour au lieu du moulin
   const Z = (z) => z * s, zr = (a, b) => [Z(a), Z(b)].sort((p, q) => p - q), H = 10.8, x0 = MEL.millX - 5, x1 = MEL.millX + 5, [z0, z1] = zr(50, 58);
   box('chaux', x0, x1, 0, H, z0, z1, { tint: CY_WHITE, m: 'concrete' });
   // parapet bas et sa couvertine, comme les toits du bourg
@@ -414,6 +416,8 @@ function meltemHillY(x, z) {
 /* ---------- Arrière-plan : collines et village lointain, moulins sur la crête, îles, môle et phare ---------- */
 function meltemBackdrop() {
   const M = DECOR, R = rngOf(6262);
+  // Yantov (src/efc/84d-efc-yantov-oldtown.js) : la ville, sa citadelle et l'entrée du port remplacent la colline, les moulins et les îles
+  if (typeof efcYvOldTownBackdrop === 'function' && efcYvOldTownBackdrop()) { meltemMoorings(R); return; }
   WORLD.force = 'far';
   // la colline de l'est : pentes sèches, maisons blanches qui montent, moulins, chapelle sur le sommet ; au nord et au sud, la mer jusqu'à l'horizon (des promontoires vus par la tranche ne donnaient que des éclats sombres)
   M.save().color([0.7, 0.67, 0.56]).local(1); M.cls = 1;
@@ -434,7 +438,10 @@ function meltemBackdrop() {
   M.restore();
   for (const [x, z, r, h] of [[-330, -90, 70, 22], [-420, 120, 90, 30], [-260, 210, 50, 14]]) { M.save().move(x, 0, z).color([0.62, 0.58, 0.46]).local(1); M.lathe('rock', [[r, MEL.wl - 2], [r * 0.9, h * 0.2], [r * 0.6, h * 0.55], [r * 0.25, h * 0.9], [0, h]], 14, { sharp: 1.2 }); M.restore(); }
   WORLD.force = null;
-  // voiliers et caïques au mouillage
+  meltemMoorings(R);
+}
+/* Voiliers et caïques au mouillage */
+function meltemMoorings(R) {
   for (const [x, z, k] of [[-62, -44, 1], [-78, 18, 2], [-66, 62, 3], [-92, -8, 4], [-84, 92, 5]]) floatAdd(PF.sailboat(k), x, z, R() * TAU, { L: 9, B: 3, draft: 0.05, roll: 0.05 });
   for (const [x, z, k] of [[-50, 26, 1], [-60, -70, 2], [-46, -30, 3]]) floatAdd(PF.cyKaiki({ hull: R.pick([[0.94, 0.94, 0.9], [0.15, 0.4, 0.62], [0.9, 0.9, 0.84]]), accent: R.pick([[0.1, 0.3, 0.62], [0.62, 0.16, 0.12], [0.16, 0.42, 0.34]]), name: k % 4, seed: 20 + k }), x, z, R() * TAU, { L: 7.6, B: 2.7, draft: 0, roll: 0.05 });
 }

@@ -6,6 +6,8 @@
    ========================================================================== */
 const CYC = { P: null, mill: null, doors: null, noDoor: null, noWin: null, paintAt: null, holes: null }; // plan courant, moulins dont les ailes tournent, portes du village (cyDoorMark), palette des menuiseries selon z, trous du sol (cyWell)
 const CY_WHITE = [0.97, 0.96, 0.93], CY_BLUE = [0.08, 0.3, 0.64], CY_DOME = [0.1, 0.34, 0.7];
+// cadres d'enseignes, chaises de café, pans de parasol : bleus des îles (Yantov les remplace le temps de sa construction)
+const CY_FRAME = [0.1, 0.28, 0.55], CY_CHAIR = [0.1, 0.3, 0.6], CY_PARASOL = [0.1, 0.32, 0.62];
 
 /* Contour d'une ouverture cintrée (rectangle surmonté d'un demi-cercle), pour des recoins sombres ou des vantaux : [x, y] de bas en haut */
 function cyArchShape(w, h, n = 10) {
@@ -168,7 +170,7 @@ function cyKafeneio(x0, x1, z0, z1) {
   M.restore();
   WORLD.col({ x0: cx - 0.3, x1: cx + 0.3, y0: 0, y1: 1.12, z0: zc - 3.0, z1: zc - 1.4 }, 'wood');
   for (const y of [1.49, 1.99, 2.49]) for (let z = zc - 2.8; z < zc - 0.4; z += 0.16 + R() * 0.1) { const tint = R.pick([[0.12, 0.3, 0.12], [0.4, 0.2, 0.1], [0.8, 0.75, 0.6], [0.1, 0.12, 0.2], [0.7, 0.6, 0.2]]); if (z < zc - 1.6) M.dyn('bottle', sx(z), y, sz + 0.15, 0, { a: [Math.round((0.22 + R() * 0.08) * 50) / 50], tint }); else R(); } // la rangée s'arrête à 1,2 m du coin (même nombre de tirages)
-  for (const z of [zc - 2.2, zc + 2.7]) cafeSet(M, xc + 0.6, z, [Math.PI * 0.5, -Math.PI * 0.5, Math.PI], [0.1, 0.3, 0.6]);
+  for (const z of [zc - 2.2, zc + 2.7]) cafeSet(M, xc + 0.6, z, [Math.PI * 0.5, -Math.PI * 0.5, Math.PI], CY_CHAIR);
   for (const z of [zc - 1.8, zc + 1.6]) pendantLamp(xc, 2.55, z, H - 0.22);
   // toit plat à parapet
   const top = { n: [[x0, x1]], s: [[x0, x1]], e: [[z0, z1]], w: [[z0, z1]] };
