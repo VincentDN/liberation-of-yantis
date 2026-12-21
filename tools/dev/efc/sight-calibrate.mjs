@@ -132,6 +132,7 @@ try {
       const def = curW().def, key = def.key;
       if (VM.models[key]) { VM.holder.remove(VM.models[key].group); delete VM.models[key]; } VM.cur = null; vmEquip(def); EFC_SIGHTCAL.off = false;
       const m = VM.cur, optic = !!def.scope || (def.att || []).some((a) => ATT[a]?.slot === 'optic') || !!m.vmFov;
+      if (EFC_SIGHT_READ[key]) return { id, key, skip: 'read off the mesh, EFC_SIGHT_READ in 18f; checked by sight-check.mjs' };
       if (optic || ['rpkc', 'spear', 'spearretro'].includes(id)) return { id, key, skip: 'optic' }; // built-in red dot or holo sight
       const C = window.__cal; m.efcCal0 = { x: m.sightX || 0, y: m.sightY, z: m.adsZ }; C.settle();
       const before = C.measure();

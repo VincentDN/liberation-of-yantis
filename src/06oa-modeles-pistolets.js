@@ -37,10 +37,11 @@ defineGun('usp', 'pistol', (c) => {
   for (let k = 0; k < 8; k++) { const q = P(1290 + k * 40, 272); for (const sx of sx2) bx(sl, K, sx * (w / 2 + 0.0002), q[1], q[0], 0.0012, 0.0158, 0.0018, -0.38); }
   // hausse à cran (deux points blancs) et guidon (point blanc), rien si une optique les remplace
   if (!c.optic) {
-    prof(sl, B, [P(1424, 149), P(1434, 120, 0.0008), P(1478, 120, 0.0008), P(1500, 149)], 0.02, 0, 0.0006, 0.001);
-    bx(sl, K, 0, Py(127), Pz(1456), 0.0032, 0.0034, 0.0062); // cran
+    // V3 : un vrai cran ouvert entre deux oreilles (l'ancien, un bloc noir posé dessus, cachait le guidon)
+    prof(sl, B, [P(1424, 149), P(1427, 141, 0.0006), P(1492, 141, 0.0006), P(1500, 149)], 0.02, 0, 0.0006, 0.001);
+    for (const sx of sx2) prof(sl, B, [P(1427, 143), P(1434, 120, 0.0008), P(1478, 120, 0.0005), P(1478, 143)], 0.0078, sx * 0.0061, 0.0005, 0.0006);
     for (const sx of sx2) part(sl, dotG, M.dotW, sx * 0.0058, Py(130), Pz(1478) + 0.0001, 0.0011, 0.0011, 0.0004);
-    prof(sl, B, [P(262, 149), P(266, 118, 0.0008), P(299, 118, 0.0008), P(320, 149)], 0.0036, 0, 0.0005, 0.001);
+    prof(sl, B, [P(262, 149), P(266, 118, 0.0008), P(299, 118, 0.0005), P(300, 149)], 0.0036, 0, 0.0005, 0.001);
     part(sl, dotG, M.dotW, 0, Py(126), Pz(299) + 0.0001, 0.0011, 0.0011, 0.0004);
   }
 
@@ -159,11 +160,12 @@ defineGun('glock18', 'pistol', (c) => {
   { const a = P(856, 222), b = P(894, 280); rb(sl, B, -(w / 2 + 0.0016), (a[1] + b[1]) / 2, (a[0] + b[0]) / 2, 0.0014, hyp(a[0] - b[0], a[1] - b[1]) + 0.004, 0.0034, 0.0012, -Math.atan2(b[0] - a[0], a[1] - b[1])); }
   // hausse (deux points blancs) et guidon (point blanc) ; rien si une optique les remplace
   if (!c.optic) {
-    prof(sl, B, [P(889, 205), P(893, 185, 0.0008), P(921, 185, 0.0008), P(925, 205)], 0.0185, 0, 0.0006, 0.001);
-    bx(sl, K, 0, Py(190), Pz(907), 0.0032, 0.0022, 0.0072);
+    // V3 : un vrai cran ouvert entre deux oreilles, et un guidon à leur hauteur
+    prof(sl, B, [P(889, 205), P(890, 201, 0.0005), P(924, 201, 0.0005), P(925, 205)], 0.0185, 0, 0.0006, 0.001);
+    for (const sx of sx2) prof(sl, B, [P(890, 203), P(893, 185, 0.0008), P(921, 185, 0.0008), P(925, 203)], 0.0072, sx * 0.0057, 0.0005, 0.0006);
     for (const sx of sx2) part(sl, dotG, M.dotW, sx * 0.0058, Py(191), Pz(925) + 0.0001, 0.0011, 0.0011, 0.0004);
-    prof(sl, B, [P(74, 205), P(80, 195, 0.0006), P(95, 195, 0.0006), P(99, 205)], 0.0032, 0, 0.0005, 0.0008);
-    part(sl, dotG, M.dotW, 0, Py(198), Pz(97) + 0.0001, 0.001, 0.001, 0.0004);
+    prof(sl, B, [P(74, 205), P(80, 185, 0.0006), P(95, 185, 0.0006), P(99, 205)], 0.0032, 0, 0.0005, 0.0008);
+    part(sl, dotG, M.dotW, 0, Py(191), Pz(97) + 0.0001, 0.001, 0.001, 0.0004);
   }
 
   // ----- canon fixe : il dépasse du nez -----
@@ -210,7 +212,7 @@ defineGun('glock18', 'pistol', (c) => {
   info.gripR.set(0, -0.05, 0.015); info.gripL.set(-0.02, -0.06, 0.005);
 
   // ----- visée, montages, bouche, éjection -----
-  info.sightY = Py(195); info.adsZ = 0.41 + Pz(925); // ligne de mire au sommet du guidon et au fond du cran, l'œil à 41 cm de la hausse
+  info.sightY = Py(185); info.adsZ = 0.41 + Pz(925); // ligne de mire au sommet du guidon et des oreilles de la hausse, l'œil à 41 cm de la hausse
   info.mount.optic = { y: yT, z: Pz(760), len: 0.07, D: 0.4, slide: sl }; // sur le dessus, derrière la fenêtre d'éjection
   info.mount.muzzle = { x: 0, y: by, z: Pz(34), r: 0.0072 };
   info.mount.side = { x: 0, y: Py(404) + 0.0018, z: Pz(175), under: true }; // pointeur laser sous le rail (son dessus 2 mm sous y)

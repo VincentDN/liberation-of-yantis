@@ -33,9 +33,9 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress** | S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
-| **Ready, nothing needed from Vincent** | S62 is on `beta`, so S13 and V3 can run · S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
+| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
 | **Ready once something lands** | After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
@@ -124,11 +124,11 @@ system and no outside asset.
 | --- | --- | --- |
 | V4 | **Built 21 Dec** (`62b-efc-loya-bodycam.js`, all values in `EFC_BODYCAM`; test `test-loya-bodycam.mjs`; Settings, Video, Bodycam). Camera motion goes through the free look seam, so shots and sights stay on the aim; gun sway and recoil springs untouched. **Bodycam feel tuning pass**, after V1 to V3: chest-mounted camera offset and the camera lagging behind the gun (`76-efc-vm-sway.js`, `42-efc-lean.js`), camera shake that scales with recoil (`68-efc-recoil-v4r.js`), stronger fisheye, grain and sharpening (`62-efc-lens.js`), a short suppression blur. Sound side, same rule: tune our supersonic crack and flyby (`efcGunCrack`, `sfxWhiz` in `05-audio.js`) toward a louder crack and whiz; any new sound comes from our own pipeline (ElevenLabs SFX or a licensed pack logged in `assets/sfx/credits.json`). Values stay data, behind a Settings switch | core + raid |
 
-## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; open, after S62)
+## Mid priority — Iron-sight check on every gun (Vincent, 14 Dec; built 21 Dec)
 
 | # | Item | Lane |
 | --- | --- | --- |
-| V3 | **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
+| V3 | **Built 21 Dec, waits for Vincent's look.** 16 guns corrected (exact sight points in `EFC_SIGHT_READ`, `18f`; real notches on the USP and Glock; own irons on the G3 and Chauchat; revolver sights; Spear reticle), and in aim every gun with irons shoots at its drawn front post. Check: `node tools/dev/efc/sight-check.mjs` (all guns, about a minute). Not checked: the PP-19-01, whose sealed file the cloud cannot open. **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
 
 ## 0. What changed (8 Dec, 20:33)
 
@@ -204,7 +204,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S10 | **Done 16 Dec on beta** (fb3eda7). Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
 | S11 | **Done 16 Dec on beta** (a298e94). Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
-| S13 | **Open; wait for S62** (the hands rework redoes the reload poses). Check: does reloading change the gun angle (after the 10 Dec FPS pose change)? | workbench | S |
+| S13 | **Done 21 Dec: no.** On all 41 guns, tactical and empty reload, the gun is back within 0.02 degrees and 0.2 mm a second after the reload, at the hip and in aim (`test-loya-reload-angle.mjs`). Check: does reloading change the gun angle (after the 10 Dec FPS pose change)? | workbench | S |
 | S39 | **Done 11 Dec** (`48-efc-bench-route.js`; `test-bench-route.mjs`). `#bench` performance bench (Sheepdog 8 Dec: "closes on a tab reload, I don't see the test info logged anywhere", missed in that day's import). The reload between quality passes hit the engine's "Leave site?" guard mid-match, which stalled or seemed to kill the run. Now: bench reloads pass the guard, each pass logs `[bench]` lines in the console, a finished run is kept in localStorage (`loya-bench-history`, last 10) and shown again as "Last run" on the next `#bench` visit, a typed `#bench` URL starts it. Same fix on Claudov beta. **Pass 2 (11 Dec evening,** Vincent: "plays in full, then boots back to the start of the bench with no results screen"): every quality replays the same flight after a reload with no sign of which pass it was, so a five-quality run (about 9 min) looked like a restart. Now the quality and pass ("High quality, pass 2 of 5") show beside the progress bar and on the loading panel with the results so far, the start panel offers a 90 s current-quality run, and each pass records worst frame, hitches over 50 / 100 ms, freezes of 250 ms or more (time and place, also `[bench] freeze` console warnings) and the 20 slowest frames by engine stage, for S50 | core | S |
 
 ### Raid HUD and feel
@@ -424,7 +424,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
    (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
 2. S50 part 3, first-action stutter.
 3. The open Gemini cards (`gemini/ROADMAP.md`).
-4. S62 is done, so: S13, V3.
+4. Vincent's look at the hands (S62) and the sights (V3).
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
