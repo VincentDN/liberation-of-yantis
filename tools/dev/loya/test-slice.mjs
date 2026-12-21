@@ -119,8 +119,8 @@ try {
   assert.equal(await page.evaluate(() => { EFC_LOYA_RAID.test = true; $('efcLoActs').querySelector('[data-lo="done"]').click(); $('efcLoActs').querySelector('[data-lo="ready"]').click(); efcLoyaPerksApply();
     const r = efcCall('loya:perks').steady; EFC_LOYA_RAID.test = false; EFC_LOYA_RAID.op = null; EFC.loya.op = null; return r; }), 1);
   // slow-mo's first purchase gives rank 2, the second rank 3, and there is no third
-  assert.deepEqual(await page.evaluate(() => { const f = { career: 2700, perks: [] }, out = [efcSliceRank(f, 'slowmo')];
-    while (efcSliceCanTake(f, 'slowmo')) { EFC_PERKS.choosePerk(f, 'slowmo'); out.push(efcSliceRank(f, 'slowmo')); } return out; }), [1, 2, 3]);
+  assert.deepEqual(await page.evaluate(() => { const f = { career: 2700, perks: [] }, out = [EFC_PERKS.perkRank(f, 'slowmo')];
+    while (EFC_PERKS.canTakePerk(f, 'slowmo')) { EFC_PERKS.choosePerk(f, 'slowmo'); out.push(EFC_PERKS.perkRank(f, 'slowmo')); } return out; }), [1, 2, 3]);
 
   // a damaged save starts over instead of breaking the menu
   await page.evaluate(() => { localStorage.setItem('slice:loya-slice-v1', '{"band":7}'); PAGE_LEAVE.ok = true; });
