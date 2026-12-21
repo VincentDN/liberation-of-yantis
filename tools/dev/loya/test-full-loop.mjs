@@ -30,7 +30,11 @@ const stashIds = () => pg.evaluate(() => { const st = efcCall('stash:get'); retu
 async function islandReady() {
   await pg.waitForFunction(() => window.PARP_MAP && window.PARP_MAP.travel, null, { timeout: 120000 });
   await pg.waitForTimeout(1500);
-  await pg.click('.opening-skip', { timeout: 2000 }).catch(() => {});
+  // the opening pauses the campaign: skip it when it is there, and make sure it has gone
+  if (await pg.locator('.campaign-opening').count()) {
+    await pg.click('.opening-skip', { timeout: 15000 });
+    await pg.waitForFunction(() => !document.querySelector('.campaign-opening'), null, { timeout: 15000 });
+  }
   await pg.waitForTimeout(1000);
 }
 async function gameMenu() {
@@ -66,8 +70,9 @@ async function meetAndAttack(tag) {
     const M = window.PARP_MAP, ps = M.parties.parties.filter((p) => p.id && p.root.visible);
     for (const p of ps) {
       Object.assign(M.travel.party, { x: p.root.position.x + 2, z: p.root.position.z, route: null }); M.travel.place && M.travel.place();
-      await new Promise((r) => setTimeout(r, 1500));
-      const panel = document.querySelector('.encounter');
+      // the panel opens on a later frame, and headless frames can take seconds: wait for it, up to 8 s per party
+      let panel = null;
+      for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 200)); panel = document.querySelector('.encounter'); if (panel && !panel.hidden) break; }
       if (panel && !panel.hidden) return { id: p.id, title: panel.querySelector('h2')?.textContent, buttons: [...panel.querySelectorAll('button')].map((x) => x.textContent.trim()) };
     }
     return { tried: ps.map((p) => p.id) };
@@ -180,7 +185,15 @@ try {
 
   // ---------- 7. Quick raid from the title menu, twice, then the island ----------
   await pg.goto(`${U}/index.html`); await gameMenu();
-  const fit = await pg.evaluate(() => efcLoyaRoster().find((x) => x && !x.wounded));
+  // a lost operation wounds everyone who went; when that was the whole band, heal one so the XP path below has a fit rebel
+  const fit = await pg.evaluate(() => {
+    const first = () => efcLoyaRoster().find((x) => x && !x.wounded);
+    if (first()) return first();
+    const K = 'loya-campaign-v1', c = JSON.parse(localStorage.getItem(K)), id = Object.keys(c.band.fighters).find((i) => i !== 'player');
+    c.band.fighters[id].wounded = false; c.band.fighters[id].healIn = 0;
+    localStorage.setItem(K, JSON.stringify(c));
+    return first();
+  });
   const career1 = ((await save()).band.fighters[fit.id] || {}).career || 0;
   const quick = [];
   for (let i = 0; i < 2; i++) {
