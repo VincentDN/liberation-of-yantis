@@ -168,14 +168,22 @@ for f in sorted(glob.glob("assets/maps/*.webp")):
     name="maps/"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".webp"
     art[key]=name
     if not os.path.exists("dist/"+name): open("dist/"+name,"wb").write(data)
+# Small stills of the Quick raid picker (assets/loya/maps, tools/dev/loya/map-stills.mjs), only those made from the current menu picture
+stills={}; made=json.load(open("assets/loya/maps/stills.json",encoding="utf-8")) if os.path.exists("assets/loya/maps/stills.json") else {}
+for key in art:
+    f="assets/loya/maps/"+key+".webp"
+    if not os.path.exists(f): continue
+    if made.get(key)!=art[key].split(".")[1]: print("picker still out of date, run tools/dev/loya/map-stills.mjs :",key); continue
+    data=open(f,"rb").read(); stills[key]="maps/still-"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".webp"
+    if not os.path.exists("dist/"+stills[key]): open("dist/"+stills[key],"wb").write(data)
 for f in glob.glob("dist/maps/*.webp"):
-    if "maps/"+os.path.basename(f) not in art.values(): os.remove(f)
+    if "maps/"+os.path.basename(f) not in [*art.values(),*stills.values()]: os.remove(f)
 print("illustrations des cartes :",", ".join(f"{k} ({os.path.getsize('dist/'+v)//1024} Ko)" for k,v in art.items()) or "aucune")
 # Dictionnaire anglais (i18n/en.txt, voir src/00-i18n.js) : clé française, traduction
 en_dict,en_errs=i18n.load_en()
 if en_errs: raise SystemExit("i18n/en.txt :\n  "+"\n  ".join(en_errs))
 print("dictionnaire anglais :",len(en_dict),"entrées")
-for mark,val in (("/*__I18N_EN__*/ {}",json.dumps(en_dict,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")),("/*__TEX_PACKS__*/ {}",json.dumps(packs)),("/*__SFX_PACKS__*/ {}",json.dumps(sfx)),("/*__MAP_ART__*/ {}",json.dumps(art))):
+for mark,val in (("/*__I18N_EN__*/ {}",json.dumps(en_dict,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")),("/*__TEX_PACKS__*/ {}",json.dumps(packs)),("/*__SFX_PACKS__*/ {}",json.dumps(sfx)),("/*__MAP_ART__*/ {}",json.dumps(art)),("/*__LOYA_STILLS__*/ {}",json.dumps(stills))):
     if js.count(mark)!=1: raise SystemExit("marqueur introuvable ou en double dans src/ : "+mark)
     js=js.replace(mark,val)
 # Syntaxe du script assemblé (node --check) : une erreur de syntaxe passait sans bruit, et la page restait blanche au chargement (les outils
