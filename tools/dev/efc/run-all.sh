@@ -37,6 +37,7 @@ run node tools/dev/efc/test-raid.mjs
 run node tools/dev/efc/test-warden.mjs
 run node tools/dev/efc/test-ui.mjs
 run node tools/dev/efc/test-fonts.mjs
+run node tools/dev/efc/test-loya-english.mjs
 run node tools/dev/efc/test-inventory-layout.mjs
 run node tools/dev/efc/test-grid-placement.mjs
 run node tools/dev/efc/test-inventory-keys.mjs
@@ -110,6 +111,7 @@ run node tools/dev/efc/test-loya-lockprompt.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-slice.mjs
+run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
 run node tools/dev/efc/test-glbguns.mjs
