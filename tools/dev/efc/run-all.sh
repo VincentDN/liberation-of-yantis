@@ -112,6 +112,7 @@ run node tools/dev/efc/test-loya-check-osd.mjs
 run node tools/dev/efc/test-loya-lockprompt.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
+run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
