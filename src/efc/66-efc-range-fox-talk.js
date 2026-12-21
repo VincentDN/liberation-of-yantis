@@ -96,12 +96,13 @@ function efcFoxTalkClose(silent) {
   for (const k in KEYS) KEYS[k] = false;
   if (!silent && MATCH.state === 'playing' && PL.ent.alive) requestLock();
 }
-/* Keys stay in the dialogue while it is open: 1-5 pick, arrows move, Enter picks, Escape (or F again) ends the talk */
+/* Keys stay in the dialogue while it is open: 1-5 pick, arrows and Tab move, Enter picks, Escape (or F again) ends the talk */
 function efcFoxTalkKey(e) {
   const T = EFC_FOX_TALK; if (!T.open) return;
   const down = e.type === 'keydown', c = e.code;
-  e.stopImmediatePropagation(); if (c !== 'Tab') e.preventDefault();
+  e.stopImmediatePropagation(); e.preventDefault();
   for (const k in KEYS) KEYS[k] = false;
+  if (c === 'Tab') { efcLoyaTabWrap(T.el, e); return; }
   if (!down || e.repeat) return;
   const btns = [...T.el.querySelectorAll('.efc-fox-btn')], at = btns.indexOf(document.activeElement);
   const n = /^(Digit|Numpad)([1-9])$/.exec(c);

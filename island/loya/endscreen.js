@@ -6,6 +6,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {rememberFocus} from 'pp/shared/modal.js';
 
 const url = f => new URL(import.meta.resolve(`pp/assets/models/${f}`)).href;
 const APC_FILE = 'vehicles/occupier-apc.glb', // the missions lane's APC (tools/dev/island/bake-apc.mjs)
@@ -31,6 +32,7 @@ let open = null;
 export async function showEnd({onBack = () => {}} = {}) {
   if (open) return open;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restore = rememberFocus(() => document.querySelector('#stage'));
   const root = document.createElement('section');
   root.className = 'loya-end';
   root.setAttribute('role', 'dialog');
@@ -194,6 +196,7 @@ export async function showEnd({onBack = () => {}} = {}) {
     renderer.dispose();
     root.remove();
     open = null;
+    restore();
     onBack();
   };
   root.querySelector('.loya-end-map').onclick = close;

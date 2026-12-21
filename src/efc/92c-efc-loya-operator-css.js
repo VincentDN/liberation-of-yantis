@@ -32,15 +32,19 @@
 .efc-lo-origin { position: absolute; left: 0; right: 0; bottom: clamp(8px, 3vh, 40px); margin: 0 auto; max-width: 34em; z-index: 1; pointer-events: none; text-align: center;
   font: 400 clamp(14px, 1.8vh, 19px)/1.35 var(--display); color: rgba(242,238,227,.78); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.8); }
 .efc-lo-origin:empty { display: none; }
-.efc-lo-step { border: 0; background: none; color: rgba(242,238,227,.5); font: 600 clamp(20px, 2.6vh, 28px)/1 var(--display); cursor: pointer; padding: 4px; }
-.efc-lo-step:hover, .efc-lo-step:focus-visible { color: var(--paper); outline: none; }
+.efc-lo-step { position: relative; border: 0; background: none; color: rgba(242,238,227,.5); font: 600 clamp(20px, 2.6vh, 28px)/1 var(--display); cursor: pointer; padding: 4px; }
+.efc-lo-step:hover, .efc-lo-step:focus-visible, .kbnav .efc-lo-step:focus, .padnav .efc-lo-step:focus { color: var(--paper); outline: none; box-shadow: none; }
+.efc-lo-step:focus-visible::after, .kbnav .efc-lo-step:focus::after, .padnav .efc-lo-step:focus::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #1a6b5e; }
 .efc-lo-model { position: relative; min-width: 0; }
 .efc-lo-model canvas { position: absolute; top: 0; height: 100%; left: calc(-1 * var(--lo-ext)); width: calc(100% + 2 * var(--lo-ext)); cursor: grab;
   -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, #000 90%, transparent), linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
   mask-composite: intersect; }
-.efc-lo-model canvas:focus-visible { outline: none; }
-.efc-lo-model:has(canvas:focus-visible)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: rgba(242,238,227,.35); pointer-events: none; }
+/* the engine's arrow-key and gamepad ring (shell.html, .kbnav and .padnav :focus) is not drawn here: the line and the dot below say it */
+.efc-lo-model canvas:focus-visible, .kbnav .efc-lo-model canvas:focus, .padnav .efc-lo-model canvas:focus { outline: none; box-shadow: none; }
+.kbnav #efcLoKit .efc-it:focus, .padnav #efcLoKit .efc-it:focus { box-shadow: none; }
+:is(.efc-lo-model:has(canvas:focus-visible), .kbnav .efc-lo-model:has(canvas:focus), .padnav .efc-lo-model:has(canvas:focus))::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: rgba(242,238,227,.35); pointer-events: none; }
+:is(.efc-lo-model:has(canvas:focus-visible), .kbnav .efc-lo-model:has(canvas:focus), .padnav .efc-lo-model:has(canvas:focus))::before { content: ""; position: absolute; z-index: 1; left: 50%; bottom: 2px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #1a6b5e; pointer-events: none; }
 .efc-lo-right { display: flex; flex-direction: column; justify-content: center; min-width: 0; z-index: 1; }
 .efc-lo-right h3 { margin: 0 0 10px; font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.86); }
 .efc-lo-right .efc-list { overflow: auto; max-height: 72vh; }
