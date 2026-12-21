@@ -94,6 +94,7 @@ run node tools/dev/efc/test-loya-look-decode.mjs
 run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-imperial.mjs
+run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
 run node tools/dev/efc/test-glbguns.mjs
