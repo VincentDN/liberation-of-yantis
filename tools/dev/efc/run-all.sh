@@ -75,7 +75,11 @@ run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
+run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
+run node tools/dev/efc/test-yantov-oldtown.mjs
+run node tools/dev/efc/test-yantov-suburbs.mjs
+run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
@@ -93,10 +97,18 @@ run node tools/dev/efc/test-loya-exec-stuck.mjs
 run node tools/dev/efc/test-loya-look-decode.mjs
 run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
+run node tools/dev/efc/test-loya-music-mix.mjs
+run node tools/dev/island/test-names.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
+run node tools/dev/efc/test-loya-kill-skull.mjs
+run node tools/dev/efc/test-loya-check-osd.mjs
+run node tools/dev/efc/test-loya-lockprompt.mjs
+run node tools/dev/efc/test-loya-focus.mjs
+run node tools/dev/efc/test-loya-changelog.mjs
+run node tools/dev/loya/test-slice.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
 run node tools/dev/efc/test-glbguns.mjs

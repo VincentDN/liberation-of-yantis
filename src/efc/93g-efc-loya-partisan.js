@@ -108,7 +108,7 @@ efcBulkInflate = function (geo, bulk) {
 };
 
 /* Cloth stretched by a pose (armpit, crotch) can turn its smoothed normal away from the camera while the facet still faces it, and
-   grazing light then paints the facet white: such a facet takes its own flat normal (every soldier shares this shader) */
+   grazing light then paints the facet white: a facet whose smoothed normal faces away, or is far off its own, takes its flat normal (every soldier shares this shader) */
 const efcLoyaPartSheenBase = gearSheenPatch;
 // eslint-disable-next-line no-global-assign
 gearSheenPatch = function (s) {
@@ -116,7 +116,7 @@ gearSheenPatch = function (s) {
   s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec3 lyF = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-  normal = normalize(mix(lyF, normal, smoothstep(-0.05, 0.03, dot(normal, normalize(vViewPosition)))));
+  normal = normalize(mix(lyF, normal, smoothstep(-0.05, 0.03, dot(normal, normalize(vViewPosition))) * smoothstep(0.35, 0.65, dot(normal, lyF))));
 }`);
 };
 

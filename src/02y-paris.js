@@ -115,6 +115,7 @@ function parisTower(x, z, H = 110, B = 24) {
 }
 
 function florealParis() {
+  if (efcYvCentreOutside()) return; // Yantov's Classical Centre (efc/84g)
   const R = rngOf(8383), M = DECOR, { rx, rz } = PARIS;
   WORLD.force = 'far'; // tout le dehors dans un seul tronçon : hors de la zone de jeu, il n'y a rien à écarter, et chaque tronçon coûterait un appel de rendu par matière
   // arbres de la ceinture de pelouse (grands, allégés) et platanes des deux trottoirs ; hauts troncs : on voit la pelouse dessous

@@ -42,6 +42,8 @@ try {
   await dlg.locator('[data-part-slot=stock]').selectOption('part_ak_pt1');
   assert.match(await dlg.locator('.efc-bench-stats').textContent(), /75 rounds/);
   await dlg.locator('.efc-bench-save').click();
+  // a dialog's close event comes a task after dialog.close(), and it is what hides the overlay: wait for it
+  await page.waitForFunction(() => !efcUiOverlayOpen(), null, { timeout: 30000, polling: 100 });
   const saved = await page.evaluate(() => {
     for (let k = 0; k < 10; k++) matchTick(1 / 30, false);
     const onBench = EFC_RBENCH.item.gun.userData.key === curW().def.key && EFC_RBENCH.item.gun.parent === EFC_RBENCH.item.obj;

@@ -38,9 +38,9 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
   }
   function transact(action, message) {
     try {
-      villageTransaction(c, save, action);
+      const done = villageTransaction(c, save, action);
       refresh();
-      toast(message);
+      toast(typeof message === 'function' ? message(done) : message);
     } catch (err) {
       toast(err.message);
     }
@@ -96,7 +96,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
           {
             id: 'village-recruit',
             disabled: supplies.recruits < 1 || supplies.food < 1 || Object.keys(c.band.fighters).length >= ROSTER_LIMIT,
-            onclick: () => transact(next => recruit(next, s), 'A healthy village volunteer joined the band.'),
+            onclick: () => transact(next => recruit(next, s), id => `${id}, of ${s.name}, joined the band.`),
           },
           'Recruit volunteer · 1 meal',
         )

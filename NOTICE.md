@@ -33,8 +33,8 @@ What remains under its own terms:
    and `tools/dev/anim/cuire.mjs`. They are not under the MIT License: Mixamo's terms allow using them in a game, not redistributing
    them on their own, so this repository holds them only encrypted; the Pages deploy opens them with the `EFC_ANIM_KEY` secret and
    embeds them in the built game (`tools/dev/anim/sealed-clips.sh`). Without the key the game runs on the engine's procedural poses.
-5. **Music and harbour layer** (`assets/music/`, P5): every file is CC0 1.0 from OpenGameArt, each page fetched and its licence read
-   on 15 November 2026; title, author, source page and processing per file in `assets/music/credits.json`. CC0 needs no attribution,
+5. **Music and harbour layer** (`assets/music/`, P5): apart from our own songs (below) every file is CC0 1.0, each page fetched and its
+   licence read on 15 November 2026 (radio songs of S48: 21 December 2026); title, author, source page and processing per file in `assets/music/credits.json`. CC0 needs no attribution,
    the authors are credited anyway:
    - Menu theme: *Tension* by Tsorthan Grove, https://opengameart.org/content/tension-0
    - Raid beds: *Dark Ambient Drone*, *Machines* and *Wastelands* by Tsorthan Grove, https://opengameart.org/content/dark-ambient-drone,
@@ -45,6 +45,17 @@ What remains under its own terms:
    - Claudov harbour chains: *Chain winch sounds* by bart (https://opengameart.org/content/chain-winch-sounds)
    - Shooting-range hideout bed (`range-hideout-*.ogg`): 15 CC0 Freesound recordings (room tone, walla, lamp hum, radio calls and
      squelches) from the Partisan Project warehouse set; title, author and Freesound page per file in `assets/music/credits.json`.
+
+   - Radio songs (S48, `folk-*.ogg`), all CC0 1.0: *Wasteland Caravan* (https://opengameart.org/content/wasteland-caravan), *Desert
+     Settlement* (https://opengameart.org/content/desert-settlement) and *Lone Scavenger*
+     (https://opengameart.org/content/lone-scavenger) by vitalezzz; *Down the river* by Komiku / Loyalty Freak Music
+     (https://opengameart.org/content/down-the-river); *3 Acoustic Guitars* (https://ccmixter.org/files/tobias_weber/56668) and
+     *Prelude For Classical Guitar* (https://ccmixter.org/files/tobias_weber/57952) by Aussens@iter; *Serbian accordion Improvisation*
+     (https://freesound.org/people/EKVelika/sounds/426938/) and *Folk ballad guitar improv.*
+     (https://freesound.org/people/EKVelika/sounds/668509/) by EKVelika; *Sad Mandolin* by cottager
+     (https://freesound.org/people/cottager/sounds/90058/)
+   - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`, `radio-groma`): our own lyrics, music generated with ElevenLabs Music v2.5
+     on the owner's account, under ElevenLabs' generated-output terms; no reference audio
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The
    drawing used here is *Kotwica jako symbol Polski Walczącej* by Paweł Kruczyński, from Wikimedia Commons

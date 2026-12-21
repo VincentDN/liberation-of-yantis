@@ -161,11 +161,11 @@ function cyPergola(x0, x1, z0, z1, h, seed, o = {}) {
 }
 /* Parasol de taverne : mât, toile blanche et bleue ; sans collision (la toile est au-dessus des têtes). Chaque pan est une toile simulée
    (Maker.toile) tendue entre deux baleines : il se creuse un peu entre elles, son bord bat au vent et se soulève sous un souffle */
-PF.cyUmbrella = (c = [0.95, 0.95, 0.92]) => prefab('cyUmbrella' + c.join(','), (M) => {
+PF.cyUmbrella = (c = [0.95, 0.95, 0.92]) => prefab('cyUmbrella' + c.concat(CY_PARASOL).join(','), (M) => {
   M.color([0.3, 0.27, 0.24]).local(1); M.cyl('wood', 0.025, 2.3, 6);
   for (let i = 0; i < 8; i++) {
     const a0 = (i / 8) * TAU, a1 = ((i + 1) / 8) * TAU;
-    M.color(i % 2 ? [0.1, 0.32, 0.62] : c);
+    M.color(i % 2 ? CY_PARASOL : c);
     M.toile(3, 4, (u, v) => { const a = lerp(a0, a1, u), r = v * 1.35; return [Math.cos(a) * r, 2.62 - v * 0.42 - 0.04 * Math.sin(u * Math.PI) * v, Math.sin(a) * r]; }, { uL: 1.05, vL: 1.4, side: [0, 1, 0], play: 0.1, glow: 0.35, pin: (u, v) => u <= 0 || u >= 1 || v <= 0 });
   }
 });
