@@ -94,6 +94,7 @@ run node tools/dev/efc/test-loya-exec-stuck.mjs
 run node tools/dev/efc/test-loya-look-decode.mjs
 run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
+run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/island/test-names.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
