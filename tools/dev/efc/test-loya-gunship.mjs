@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun, launchEfcBrowser } from './harness.mjs';
 
-const maps = process.argv.slice(2).length ? process.argv.slice(2) : ['claudov', 'sable', 'simoun'];
+const maps = process.argv.slice(2).length ? process.argv.slice(2) : ['claudov', 'sable', 'simoun', 'meltem', 'givre', 'lotissement', 'floreal'];
 const browser = await launchEfcBrowser(['--mute-audio']);
 try {
   for (const map of maps) {

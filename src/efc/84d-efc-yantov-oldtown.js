@@ -9,7 +9,7 @@
    its two lights across the water to the south-west. window.EFC_MELTEM_CLASSIC = true keeps the old island (and leaves it hidden). */
 const EFC_YV_OLDTOWN = {
   on: !(typeof window !== 'undefined' && window.EFC_MELTEM_CLASSIC === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Old Town', tag: 'Old town below the citadel', desc: 'The old town of Yantov, below the citadel. Whitewashed lanes, a church square, and the Occupier on the corners.',
   origin: [70, -150], // in city coordinates (84-efc-yantov.js)
   // painted words: Greek on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
@@ -54,7 +54,7 @@ const EFC_YV_OLDTOWN = {
 /* ---------- Hooks called by the engine's village (02yc, 02yf) ---------- */
 function efcYvOldTownOn() { return EFC_YV_OLDTOWN.on && MAPL.id === 'meltem'; }
 /* Terracotta hip roof of a house (cyRoof asks for the roofs nobody walks on): a limestone cornice and tiles, overhanging only on the
-   sides that look over a street or a lower roof; a chimney now and then. Drawn only: the house's own box stays the collision. */
+   sides that look over a street or a lower roof; a chimney now and then. */
 function efcYvOldTownRoof(h, top, o) {
   if (!efcYvOldTownOn()) return false;
   const M = DECOR, Y = EFC_YANTOV, T = EFC_YV_OLDTOWN, R = rngOf(Math.round(h.x0 * 97 + h.z0 * 29) + 8407), y = h.h, e = (s) => ((top[s] || []).length ? T.eave : 0);
@@ -71,6 +71,10 @@ function efcYvOldTownRoof(h, top, o) {
     M.tri3('rooftiles', D, C, a1, [0, ny, ns]); M.tri3('rooftiles', B, A, a0, [0, ny, -ns]);
   }
   M.restore();
+  for (let k = 0, n = Math.max(1, Math.ceil(rise / 0.42)); k < n; k++) { // solid steps under the tiles: the Marksman stands on the roof, not in it
+    const q = (k / n) * r, top = yt + ((k + 0.5) / n) * rise;
+    M.col(Math.max(h.x0, x0 + q), Math.min(h.x1, x1 - q), y - 0.1, top, Math.max(h.z0, z0 + q), Math.min(h.z1, z1 - q), 'concrete');
+  }
   if (R() < 0.45 && w > 3 && d > 3) {
     const cx = lerp(a0[0], a1[0], R.range(0.2, 0.8)), cz = lerp(a0[2], a1[2], R.range(0.2, 0.8));
     M.save().color(T.white).world(1); M.boxB('plaster', cx - 0.3, cx + 0.3, y, yt + rise + 0.7, cz - 0.25, cz + 0.25, { skip: 'y' });

@@ -1,6 +1,6 @@
 /* Tutorial & Firing Range signs (card G06): swaps Riposte's French port signs (PORT_SIGNS, src/02l-port.js) and portDecalAtlas()
    words to plain English militia-hideout and range labels drawn in the Yantis script ("EFC Yantis"), ported from 84b-efc-yantov-harbour.js.
-   PORT_SIGNS and CanvasRenderingContext2D are restored in finally so Claudov and Yantov Harbour build their own atlases unchanged. */
+   PORT_SIGNS and CanvasRenderingContext2D are restored in finally so the maps build their own atlases unchanged. */
 const EFC_RANGE_SIGNS = [
   ['#f2efe6', '#1d3a63', 'FIRING\nRANGE', 'Arial, sans-serif', 78, '#1d3a63'],
   ['#1d3a63', '#f3e9d2', 'ARMOURY', 'Georgia, serif', 62, '#e9c46a'],

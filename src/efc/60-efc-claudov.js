@@ -138,7 +138,7 @@ MAP_DEFS.claudov = {
   light: { d: 0.75 }, // baked light cells of 0.75 m (large map, as Simoun)
   textures: ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pavers', 'asphalt', 'wood', 'concrete', 'rock', 'boards', 'slate', 'crate', 'canvas', 'rust', 'rollshutter', 'steel', 'paintwood', 'timber'],
   surfaces: PORT_SURFACES,
-  kit: () => portKit(),
+  kit: () => efcYvPortKit(),
   materials: (M) => makePortMaterials(M),
   sound: { pack: 'amb_embruns', bed: 0.4,
     water: (x, z) => Math.max(0, x - CLV.coast),

@@ -31,6 +31,7 @@ function efcMkRoofs() {
   for (let i = 0; i < N; i++) {
     const x = NAV.nx[i], y = NAV.ny[i], z = NAV.nz[i];
     if (y - gy0(x, z) < C.mkRoofH || x < MAP.x0 + 2.5 || x > MAP.x1 - 2.5 || z < MAP.z0 + 2.5 || z > MAP.z1 - 2.5) continue;
+    if (!rayWorld(x, y + 0.4, z, 0, -1, 0, 0.9, 2)) continue; // the top of an invisible wall (noRay: it only keeps players off a roof) is no place to stand
     if (lineClear(up.set(x, y + 1.9, z), top.set(x, y + 40, z))) hi[i] = 1;
   }
   // ground samples the perches should overlook (fixed seed: same perches on every machine and run)

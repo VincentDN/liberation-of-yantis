@@ -11,7 +11,7 @@
    window.EFC_GIVRE_ALPINE = true keeps the old snowy station (and leaves it hidden). */
 const EFC_YV_STATION = {
   on: !(typeof window !== 'undefined' && window.EFC_GIVRE_ALPINE === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Central Station', tag: 'Station district', desc: 'The rail yards of the capital. No train has left since the Occupier took the signal boxes.',
   city: { origin: [235, 20], rot: 0, seed: 7706 }, // where the map's origin stands in the city (84-efc-yantov.js)
   wallH: 7.5, // retaining wall west of the tracks, and the terrace behind it
