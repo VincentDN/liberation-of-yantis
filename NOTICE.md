@@ -54,7 +54,7 @@ What remains under its own terms:
      (https://freesound.org/people/EKVelika/sounds/426938/) and *Folk ballad guitar improv.*
      (https://freesound.org/people/EKVelika/sounds/668509/) by EKVelika; *Sad Mandolin* by cottager
      (https://freesound.org/people/cottager/sounds/90058/)
-   - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`, `radio-groma`): our own lyrics, music generated with ElevenLabs Music v2.5
+   - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`): our own lyrics, music generated with ElevenLabs Music v2.5
      on the owner's account, under ElevenLabs' generated-output terms; no reference audio
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The

@@ -269,7 +269,7 @@ try {
   });
   console.log(JSON.stringify(radio));
   assert.ok(radio.ready, 'no dialog or ui:busy state open before radio pick');
-  assert.ok(radio.urls.length === 15 && radio.urls.every(Boolean), 'all 15 radio songs are in the music table');
+  assert.ok(radio.urls.length === 14 && radio.urls.every(Boolean), 'all 14 radio songs are in the music table');
   assert.ok(radio.alternates, 'the radio changes song, never two sung songs in a row');
   assert.ok(radio.known, 'a song is on the radio: ' + radio.st0.track);
   assert.ok(radio.onTop, 'the radio sits on its crate');
