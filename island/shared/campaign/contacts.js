@@ -8,7 +8,7 @@ import {LEVELS} from 'pp/convoy/levels/index.js';
 import {enemyCount} from 'pp/convoy/levels/variants.js';
 import {manifestFor} from './cargo.js';
 import {isOverrun, overrun} from './defence.js';
-import {counterSource, COUNTER_DELAY} from './territory.js';
+import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
 
 /** The enemies on the map: id -> what they are, and the mission meeting them starts. */
@@ -213,6 +213,10 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     }
     const hurt = e.wounded?.length ? `, ${e.wounded.length} wounded` : '';
     const loot = e.loot ? `, ${e.loot} item${e.loot === 1 ? '' : 's'} taken` : '';
+    if (src?.kind === 'counterattack') {
+      lines.push(defenceLine(src.target, e.outcome === 'won') + (e.wounded?.length ? ` ${e.wounded.length} wounded.` : '')); // LoYa
+      continue;
+    }
     lines.push(
       e.outcome === 'won'
         ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : 'taken for the Resistance'}${loot}${hurt}.`

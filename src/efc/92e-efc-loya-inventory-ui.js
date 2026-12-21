@@ -97,14 +97,16 @@ function efcLoyaCtxOpen(e) {
   m.addEventListener('click', (ev) => {
     const k = ev.target.closest('[data-ctx]')?.dataset.ctx; if (!k) return;
     efcLoyaCtxClose();
+    const back = () => { if (!ev.detail) (el.isConnected ? el : document.querySelector(`#scr-hideout [data-op-key="${slot}"]`))?.focus({ preventScroll: true }); };
+    back(); // picked with the keyboard: the focus returns to the item (and again after the redraw)
     if (typeof sfxUi === 'function') sfxUi('click');
-    if (k === 'ammo') { const n = efcCall('loya:equipAmmo', slot); EFC_HO.note = n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or bag, or already full.'; efcHoRender(); }
+    if (k === 'ammo') { const n = efcCall('loya:equipAmmo', slot); EFC_HO.note = n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or bag, or already full.'; efcHoRender(); back(); }
     else if (k === 'bench') efcCall('weaponmods:open', slot);
     else if (k === 'inspect') el.focus({ preventScroll: true });
   });
   m.addEventListener('keydown', (ev) => {
     const items = [...m.querySelectorAll('button')], i = items.indexOf(document.activeElement);
-    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); efcLoyaCtxClose(); el.focus({ preventScroll: true }); }
+    if (ev.key === 'Escape' || ev.key === 'Tab') { ev.preventDefault(); ev.stopPropagation(); efcLoyaCtxClose(); el.focus({ preventScroll: true }); }
     else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); items[(i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
   });
   efcLoyaCtxOpen.from = el;
