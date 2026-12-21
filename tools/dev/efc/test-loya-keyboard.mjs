@@ -141,8 +141,9 @@ async function menu() {
     efcEmit('raid:over', { result: 'extracted', kills: 3, time: 600, extract: 'North gate', value: 4000, items: [{ id: 'pack_s' }] });
   });
   await page.waitForSelector('#efcSumAgain:focus');
-  for (const id of ['#efcSumHide', '#efcSumAgain', '#efcSumHide']) { await walk(page, '#efcSum', 1); assert.ok(await active(page, id), 'Tab goes round the two buttons: ' + id); }
-  await focus(page, '#efcSumHide'); await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#efcSumHide').isHidden(), true, 'one button leads back to the island, not two with the same label');
+  await walk(page, '#efcSum', 1); assert.ok(await active(page, '#efcSumAgain'), 'Tab stays on the summary button');
+  await page.keyboard.press('Enter');
   await page.waitForSelector('#efcLvlGo:focus');
   assert.deepEqual(new Set([...await walk(page, '#efcLvl', 2), ...await walk(page, '#efcLvl', 2, { key: 'Shift+Tab' })]), new Set(['Continue']));
   await page.keyboard.press('Enter');
