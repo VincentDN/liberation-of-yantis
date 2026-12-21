@@ -17,19 +17,19 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | # | Card | Lane | Kind | Size | After | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | G01 | [Op counts your own kit as loot](cards/01-op-loot-own-kit.md) | raid | bug fix | S | | **done** 48eb72f |
-| G02 | [Lykos pass charges hurt your rebel](cards/02-lykos-charges.md) | raid | bug fix | S | | open |
-| G03 | [Quick XP from two rebels](cards/03-quick-xp-two-rebels.md) | campaign | bug fix | S | G01 | open |
-| G04 | [Campaign opens with Vincent's words](cards/04-campaign-opening.md) | campaign | text (hook 6, approved) | XS | | open |
-| G05 | [Molotov lit rag and fire sounds](cards/05-molotov-fire.md) | raid | polish | M | | open |
-| G06 | [Range signs in English, Yantis script](cards/06-range-signs.md) | workbench (range) | polish | S | | open |
-| G07 | [Test: execution white screen](cards/07-test-exec-horror.md) | raid | tests | S | | open |
-| G08 | [Test: stuck executioner](cards/08-test-exec-stuck.md) | raid | tests | S | | open |
-| G09 | [Test: look to decode](cards/09-test-look-decode.md) | raid | tests | S | | open |
-| G10 | [test-warden fails on the Marksman](cards/10-test-warden-marksman.md) | core | test fix | S | | open |
-| G11 | [Raid inventory at ultrawide](cards/11-inventory-ultrawide.md) | stash | layout | S | | open |
-| G12 | [Island map at 2560/3440](cards/12-island-map-ultrawide.md) | campaign | layout | S | G03, G04 | open |
+| G02 | [Lykos pass charges hurt your rebel](cards/02-lykos-charges.md) | raid | bug fix | S | | **done** 8bcecb5 |
+| G03 | [Quick XP from two rebels](cards/03-quick-xp-two-rebels.md) | campaign | bug fix | S | G01 | **done** 72009e0 |
+| G04 | [Campaign opens with Vincent's words](cards/04-campaign-opening.md) | campaign | text (hook 6, approved) | XS | | **done** 0225199 |
+| G05 | [Molotov lit rag and fire sounds](cards/05-molotov-fire.md) | raid | polish | M | | **done** bfd1250 |
+| G06 | [Range signs in English, Yantis script](cards/06-range-signs.md) | workbench (range) | polish | S | | **done** 57a0ac0 |
+| G07 | [Test: execution white screen](cards/07-test-exec-horror.md) | raid | tests | S | | **done** faa14be |
+| G08 | [Test: stuck executioner](cards/08-test-exec-stuck.md) | raid | tests | S | | **done** da50e01 |
+| G09 | [Test: look to decode](cards/09-test-look-decode.md) | raid | tests | S | | **done** 28ec255 |
+| G10 | [test-warden fails on the Marksman](cards/10-test-warden-marksman.md) | core | test fix | S | | **done** 6a57880 |
+| G11 | [Raid inventory at ultrawide](cards/11-inventory-ultrawide.md) | stash | layout | S | | **done** 17c0489 |
+| G12 | [Island map at 2560/3440](cards/12-island-map-ultrawide.md) | campaign | layout | S | G03, G04 | **done** aecec46 |
 | G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | open |
-| G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | open |
+| G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | **done** a597f0e |
 | G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | open |
 | G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open |
 | G17 | [Roadmap, status and changelog catch-up](cards/17-docs-sweep.md) | core | docs | S | everything | open |
@@ -47,16 +47,16 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G24 | [Reduced motion on LoYa screens](cards/24-reduced-motion.md) | core | accessibility | S | G23 | open |
 | G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | open |
 | G26 | [Files in dist nothing loads](cards/26-unused-files-report.md) | core | report | S | G25 | open |
-| G27 | [Test: title menu rules](cards/27-test-title-rules.md) | core | tests | S | | open |
-| G28 | [Test: belief hooks on the game page](cards/28-test-belief-hooks.md) | core | tests | S | | open |
-| G29 | [Test: Imperial vs Yantis script](cards/29-test-imperial-script.md) | raid | tests | S | | open |
-| G30 | [Test: dark scrollbars](cards/30-test-scrollbars.md) | core | tests | S | | open |
-| G31 | [Test: operator canvas and sounds](cards/31-test-operator-screen.md) | operator | tests | S | | open |
-| G32 | [Test: Quick raid on every map](cards/32-test-quick-maps.md) | raid | tests | M | | open |
-| G33 | [Test: old saves still load](cards/33-test-old-saves.md) | core | tests | M | | open |
+| G27 | [Test: title menu rules](cards/27-test-title-rules.md) | core | tests | S | | **done** 8ada7c6 |
+| G28 | [Test: belief hooks on the game page](cards/28-test-belief-hooks.md) | core | tests | S | | **done** 1d36e84 |
+| G29 | [Test: Imperial vs Yantis script](cards/29-test-imperial-script.md) | raid | tests | S | | **done** e16116b |
+| G30 | [Test: dark scrollbars](cards/30-test-scrollbars.md) | core | tests | S | | **done** 0dcd838 |
+| G31 | [Test: operator canvas and sounds](cards/31-test-operator-screen.md) | operator | tests | S | | **done** 15dcd61 |
+| G32 | [Test: Quick raid on every map](cards/32-test-quick-maps.md) | raid | tests | M | | **done** 8e0407a |
+| G33 | [Test: old saves still load](cards/33-test-old-saves.md) | core | tests | M | | **done** 4e7609b |
 | G34 | [LANES.md owners for new files](cards/34-lanes-catchup.md) | core | docs | S | | open |
 | G35 | [Bark sounds decoded per voice](cards/35-barks-per-voice.md) | core | perf | M | stutter job merged | open |
-| G36 | [Settings screen at every size](cards/36-settings-sweep.md) | core | layout | S | | open |
+| G36 | [Settings screen at every size](cards/36-settings-sweep.md) | core | layout | S | | **done** 6f995b4 |
 | G37 | [Controls page from the binds](cards/37-controls-doc.md) | core | docs + tool | S | | open |
 
 Suggested order: G02-G10 (small fixes and tests), G18-G20 (the suite), G27-G33 (tests), G22, G25-G26, G11-G15, G23-G24, G34-G37,
@@ -70,4 +70,5 @@ then G16 and G17 last. Cards with no "after" can run side by side; they only sha
   districts after the harbour; slice mode and the district picker; new names and lines (YANTIS hooks 3, 5, 7, 9, 11); Claudov's
   French port signs; S19 pain sounds; S48/S7 music; S57b Imperial re-recordings; F7 invisible wall; Khamsin as an outskirt;
   presentation cards S32-S37 (no code until he asks).
-- **Done on `beta`, roadmap row stale:** S58 (85bc0d6), S59 and S60 (58bf26e). G17 fixes the rows.
+- **Done on `beta`:** S58 (85bc0d6), S59 and S60 (58bf26e); the ROADMAP rows were corrected 21 Dec, so G17 keeps only STATUS, the
+  changelog and rows that land after that.
