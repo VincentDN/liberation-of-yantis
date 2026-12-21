@@ -87,6 +87,7 @@ function efcLoyaOpRender() {
     const empty = row.querySelector('.efc-it.empty');
     if (empty && !EFC_LOYA_OP.op.free) { empty.tabIndex = 0; empty.setAttribute('role', 'button'); empty.style.cursor = 'pointer'; }
   });
+  if (EFC_LOYA_OP.op.free) for (const b of $('efcLoKit').querySelectorAll('button')) b.tabIndex = -1; // to read only: nothing to press
   if (focus) (root.querySelector(`#efcLoActs [data-lo="${focus[0]}"]${focus[1] ? `[data-slot="${focus[1]}"]` : ''}`) || root.querySelector('.efc-lo-btn'))?.focus({ preventScroll: true });
   efcLoyaOpDraw();
 }
@@ -153,6 +154,8 @@ function efcLoyaOpReady() {
   if (efcHas('loya:start')) efcCall('loya:start', payload);
   else efcUiRaidLaunch(); // until the raid lane's loya:start lands: Claudov's own launch
 }
+/* Into Edit rebel: the first slot. Back out: the Edit rebel line it was opened from (not Ready up, one Enter away from the raid) */
+function efcLoyaOpModeFocus() { $('efcLoActs').querySelector(EFC_LOYA_OP.mode === 'menu' ? '[data-lo="rebel"]' : '.efc-lo-btn')?.focus(); }
 function efcLoyaOpClick(e) {
   const S = EFC_LOYA_OP;
   const row = e.target.closest && e.target.closest('#efcLoKit .efc-row');
@@ -162,7 +165,7 @@ function efcLoyaOpClick(e) {
   const act = b.dataset.lo;
   if (act === 'ready' && !S.op.loadout) efcLoyaOpReady();
   else if (act === 'loadout') { efcCall('hideout:filter', null); uiGo('hideout'); }
-  else if (act === 'rebel' || act === 'done') { S.mode = act === 'rebel' ? 'rebel' : 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  else if (act === 'rebel' || act === 'done') { S.mode = act === 'rebel' ? 'rebel' : 'menu'; efcLoyaOpRender(); efcLoyaOpModeFocus(); }
   else if (act === 'prev' || act === 'next') efcLoyaOpStep(b.dataset.slot, act === 'prev' ? -1 : 1);
   else if (act === 'island' && S.op.quick) uiGo('main');
   else if (act === 'island') { if (EFC.loya?.toIsland) EFC.loya.toIsland('#map'); else location.href = 'island.html'; }
@@ -175,7 +178,7 @@ function efcLoyaOpKey(e) {
   }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); e.stopPropagation(); efcLoyaOpStep(b.dataset.slot, e.key === 'ArrowLeft' ? -1 : 1);
-  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); S.mode = 'menu'; efcLoyaOpRender(); efcLoyaOpModeFocus(); }
 }
 
 /* S28: the stash's UI sounds on this screen: the soft hover on lines, steps and loadout rows (and keyboard focus moves), the menus' click on press,

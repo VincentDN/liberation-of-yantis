@@ -179,6 +179,11 @@ efcOn('ui:init', () => {
   go.addEventListener('click', () => { if (efcLvlBusy()) efcLvlSkip(); else efcLvlDone(); });
   $('efcLvl').addEventListener('pointerdown', (e) => { if (e.target !== go && efcLvlBusy()) efcLvlSkip(); });
 });
+/* Tab stays in the window on top, the summary or the level-up screen */
+for (const type of ['keydown', 'keyup']) addEventListener(type, (e) => {
+  if (e.code !== 'Tab' || !EFC_SUM.s) return;
+  e.stopImmediatePropagation(); efcLoyaTabWrap($(EFC_LVL.open ? 'efcLvl' : 'efcSum'), e);
+}, true);
 efcProvide('loya:levelup', () => ({ open: EFC_LVL.open, plan: EFC_LVL.plan, busy: efcLvlBusy() }));
 
 /* Ultrawide and 1440p (wave 4, 16 Dec): the summary and level-up boxes are fixed-pixel Claudov boxes, small at 1440 high. Scale both boxes
@@ -188,6 +193,7 @@ efcProvide('loya:levelup', () => ({ open: EFC_LVL.open, plan: EFC_LVL.plan, busy
   if (typeof document === 'undefined' || document.getElementById('efcLvlScaleCss')) return;
   const st = document.createElement('style'); st.id = 'efcLvlScaleCss';
   const z = (k) => `.efc-sum .efc-box, .efc-lvl .efc-box { zoom: ${k}; } .efc-sum .efc-list { max-height: calc(34vh / ${k}); }`;
-  st.textContent = `@media (min-height: 1200px) and (min-width: 1800px) { ${z(1.333)} }\n@media (min-height: 2000px) and (min-width: 3000px) { ${z(2)} }`;
+  st.textContent = `@media (min-height: 1200px) and (min-width: 1800px) { ${z(1.333)} }\n@media (min-height: 2000px) and (min-width: 3000px) { ${z(2)} }
+@media (prefers-reduced-motion: reduce) { .efc-lvl .ex-badge.pop { animation: none; } .efc-lvl-row { transition: none; } }`;
   document.head.appendChild(st);
 })();
