@@ -781,8 +781,8 @@ function sfxHurt(dmg = 30) {
 function sfxRicId() { return sfxHas('pt_ric') && Math.random() < 0.5 && !(typeof EFC_SND !== 'undefined' && !EFC_SND.on) ? 'pt_ric' : 'i_ric'; }
 function sfxWhizId() { return sfxHas('pt_flyby') && Math.random() < 0.34 && !(typeof EFC_SND !== 'undefined' && !EFC_SND.on) ? 'pt_flyby' : 'i_whiz'; }
 function sfxWhiz(pos) {
-  if (!AU.ready) return; const t = AU.ctx.currentTime, o = auOut(pos, 0.05, 1.8);
-  if (sfxPlay(sfxWhizId(), o, t, { gain: 0.6, rate: rand(0.92, 1.08) }) || sfxPlay('i_whiz', o, t, { gain: 0.6, rate: rand(0.92, 1.08) })) return;
+  if (!AU.ready) return; const t = AU.ctx.currentTime, o = auOut(pos, 0.05, 1.8), wk = efcBodycamSnd('whiz'); // V4 : sifflement plus fort en raid
+  if (sfxPlay(sfxWhizId(), o, t, { gain: 0.6 * wk, rate: rand(0.92, 1.08) }) || sfxPlay('i_whiz', o, t, { gain: 0.6 * wk, rate: rand(0.92, 1.08) })) return;
   nz(o, t, 0.012, 'bandpass', 1800, 1200, 1, 0.5);
   nz(o, t, 0.16, 'bandpass', 2800, 700, 2, 0.6, 0.012); tn(o, t, 0.13, 900, 300, 'sine', 0.2, 0.01);
 }
