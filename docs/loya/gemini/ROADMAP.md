@@ -48,8 +48,8 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G22 | [French text the player still sees](cards/22-french-text.md) | core | text via i18n | M | | **done** 7605113 (Claude) |
 | G23 | [Keyboard and visible focus](cards/23-keyboard-focus.md) | core | accessibility | M | G13 | **done** 8044d8a |
 | G24 | [Reduced motion on LoYa screens](cards/24-reduced-motion.md) | core | accessibility | S | G23 | **done** 907e8a7 |
-| G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | **taken by Claude** (21 Dec, night) |
-| G26 | [Files in dist nothing loads](cards/26-unused-files-report.md) | core | report | S | G25 | **taken by Claude** (21 Dec, night) |
+| G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | **done** (Claude, 21 Dec) |
+| G26 | [Files in dist nothing loads](cards/26-unused-files-report.md) | core | report | S | G25 | **done** [report](../qa/2026-12-21-unused-files.md) (Claude, 21 Dec) |
 | G27 | [Test: title menu rules](cards/27-test-title-rules.md) | core | tests | S | | **done** 8ada7c6 |
 | G28 | [Test: belief hooks on the game page](cards/28-test-belief-hooks.md) | core | tests | S | | **done** 1d36e84 |
 | G29 | [Test: Imperial vs Yantis script](cards/29-test-imperial-script.md) | raid | tests | S | | **done** e16116b |
@@ -69,7 +69,7 @@ then G16 and G17 last. Cards with no "after" can run side by side; they only sha
 
 - **Running in other threads:** AK grip, wood and the 3D workbench (Claude); first-action stutter, S50 part 3 (Gemini).
 - **Own-name release** (N1-N3) and the Credits screen (17 Dec card 3B).
-- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, Mosin S24, AK S25-S27); Yantov
+- **Waiting on Vincent:** AK arms after the A/B round (V1/V2) and what follows (S13, V3, V4, AK S25-S27); Yantov
   districts after the harbour; slice mode and the district picker; new names and lines (YANTIS hooks 3, 5, 7, 9, 11); Claudov's
   French port signs; S19 pain sounds; S48/S7 music; S57b Imperial re-recordings; F7 invisible wall; Khamsin as an outskirt;
   presentation cards S32-S37 (no code until he asks).

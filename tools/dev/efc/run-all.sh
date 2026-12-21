@@ -70,6 +70,7 @@ run node tools/dev/efc/test-slowmo-net.mjs
 run node tools/dev/efc/test-bench.mjs
 run node tools/dev/efc/test-artlab.mjs
 run node tools/dev/efc/test-sks.mjs
+run node tools/dev/efc/test-mosin.mjs
 run node tools/dev/efc/test-warden-pace.mjs
 run node tools/dev/efc/test-warden-outfits.mjs
 run node tools/dev/efc/test-lean.mjs
@@ -90,6 +91,7 @@ run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-hands.mjs
 run node tools/dev/efc/test-loya-bench3d.mjs
+run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
@@ -113,6 +115,7 @@ run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
+run node tools/dev/efc/test-console-clean.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
 run node tools/dev/efc/test-loya-kill-skull.mjs
