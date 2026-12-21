@@ -26,7 +26,7 @@ Settings.efcLensBlur ??= true;
 
 const EFC_LENS_FRAG = `
   uniform sampler2D tDiffuse; uniform vec4 uRS; uniform vec2 uRes;
-  uniform float uK, uVigR, uVigS, uVigA, uFringe, uGrain, uGrainPx, uGrainFps, uTime, uMask, uMaskR, uMaskS, uRimA; uniform vec3 uRim; uniform vec2 uBlur;
+  uniform float uK, uVigR, uVigS, uVigA, uFringe, uGrain, uGrainPx, uGrainFps, uTime, uMask, uMaskR, uMaskS, uRimA, uSharp, uSup; uniform vec3 uRim; uniform vec2 uBlur;
   varying vec2 vUv;
   ${RS_GLSL}
   vec3 src(vec2 u){ return texture2D(tDiffuse, rsUv(u, uRS)).rgb; }
@@ -43,8 +43,13 @@ const EFC_LENS_FRAG = `
     vec2 uv = 0.5 + d * (1.0 + uK * r2) / (1.0 + uK); // barrel: corners stay put, the centre is magnified by (1 + k)
     vec2 ca = (uv - 0.5) * r2 * uFringe / (0.5 * uRes);
     vec3 col = vec3(src(uv - ca).r, src(uv).g, src(uv + ca).b);
-    if (dot(uBlur, uBlur) > 1e-8) { // camera-turn blur: four more taps along the turn, centre weighted
-      col = col * 0.36 + (src(uv + uBlur * 0.5) + src(uv - uBlur * 0.5)) * 0.2 + (src(uv + uBlur) + src(uv - uBlur)) * 0.12;
+    vec2 bl = uBlur + (uv - 0.5) * r2 * uSup; // V4: a near miss smears the edges outwards, the centre stays clear
+    if (dot(bl, bl) > 2.5e-7) { // camera-turn blur: four more taps along the turn, centre weighted
+      col = col * 0.36 + (src(uv + bl * 0.5) + src(uv - bl * 0.5)) * 0.2 + (src(uv + bl) + src(uv - bl)) * 0.12;
+    } else if (uSharp > 0.0) { // V4: the hard sharpening of a small camera, on brightness only, capped so edges never glow
+      vec2 px = max(uRes.y / 1080.0, 1.0) / uRes; const vec3 L = vec3(0.299, 0.587, 0.114);
+      float n = dot(src(uv + vec2(px.x, 0.0)) + src(uv - vec2(px.x, 0.0)) + src(uv + vec2(0.0, px.y)) + src(uv - vec2(0.0, px.y)), L) * 0.25;
+      col = max(col + clamp((dot(col, L) - n) * uSharp, -0.09, 0.09), 0.0);
     }
     float r = sqrt(r2);
     col *= 1.0 - uVigA * smoothstep(uVigR - uVigS, uVigR + uVigS * 0.5, r);
@@ -64,7 +69,7 @@ class EFCLensPass extends THREE.Pass {
     this.needsSwap = false; // draws to the screen or the next target itself, like the art lab pass
     const f = (x) => ({ value: x });
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: f(null), uRS: RS.u, uRes: f(new THREE.Vector2(1, 1)), uK: f(0), uVigR: f(0.75), uVigS: f(0.45), uVigA: f(0), uFringe: f(0), uGrain: f(0), uGrainPx: f(EFC_LENS.grainPx), uGrainFps: f(EFC_LENS.grainFps), uTime: f(0), uMask: f(0), uMaskR: f(0.94), uMaskS: f(0.025), uRimA: f(0.5), uRim: f(new THREE.Vector3(0.25, 0.5, 1)), uBlur: f(new THREE.Vector2(0, 0)) },
+      uniforms: { tDiffuse: f(null), uRS: RS.u, uRes: f(new THREE.Vector2(1, 1)), uK: f(0), uVigR: f(0.75), uVigS: f(0.45), uVigA: f(0), uFringe: f(0), uGrain: f(0), uSharp: f(0), uSup: f(0), uGrainPx: f(EFC_LENS.grainPx), uGrainFps: f(EFC_LENS.grainFps), uTime: f(0), uMask: f(0), uMaskR: f(0.94), uMaskS: f(0.025), uRimA: f(0.5), uRim: f(new THREE.Vector3(0.25, 0.5, 1)), uBlur: f(new THREE.Vector2(0, 0)) },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: EFC_LENS_FRAG, depthTest: false, depthWrite: false,
     });
@@ -94,7 +99,7 @@ function efcLensWanted() {
 /* Lens values for a strength setting (0..1) and an aim amount (0..1); pure */
 function efcLensValues(strength, ads) {
   const s = clamp(strength, 0, 1), a = clamp(ads, 0, 1);
-  return { k: EFC_LENS.k * s * lerp(1, EFC_LENS.adsKeep, a), vig: EFC_LENS.vigStrength * s, vigR: EFC_LENS.vigRadius - EFC_LENS.vigAds * a };
+  return { k: efcBodycamLens('k', EFC_LENS.k) * s * lerp(1, EFC_LENS.adsKeep, a), vig: EFC_LENS.vigStrength * s, vigR: EFC_LENS.vigRadius - EFC_LENS.vigAds * a };
 }
 
 function efcLensZoom(k) {
@@ -114,7 +119,8 @@ function efcLensSync() {
   if (!on) { if (EFC_LENS.zoomed) efcLensZoom(0); return; }
   const v = efcLensValues(Settings.efcLensK, typeof VM !== 'undefined' ? VM.ads : 0), u = P.mat.uniforms;
   u.uK.value = v.k; u.uVigA.value = v.vig; u.uVigR.value = v.vigR; u.uVigS.value = EFC_LENS.vigSoft;
-  u.uFringe.value = EFC_LENS.fringePx * clamp(Settings.efcLensK, 0, 1); u.uGrain.value = EFC_LENS.grain * clamp(Settings.efcLensK, 0, 1);
+  u.uFringe.value = EFC_LENS.fringePx * clamp(Settings.efcLensK, 0, 1); u.uGrain.value = efcBodycamLens('grain', EFC_LENS.grain) * clamp(Settings.efcLensK, 0, 1);
+  u.uSharp.value = (RQ.tier === 'low' || RQ.tier === 'ultra' ? 0 : efcBodycamLens('sharp', 0)) * clamp(Settings.efcLensK, 0, 1); u.uSup.value = efcBodycamSup(PL.suppress, typeof VM !== 'undefined' ? VM.ads : 0);
   u.uMask.value = Settings.efcLensMask ? 1 : 0; u.uMaskR.value = EFC_LENS.maskR; u.uMaskS.value = EFC_LENS.maskSoft; u.uRimA.value = EFC_LENS.rimA;
   u.uRim.value.set(...EFC_LENS.rim);
   const b = efcLensBlurStep(); u.uBlur.value.set(b[0], b[1]);

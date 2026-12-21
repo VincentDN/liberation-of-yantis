@@ -113,11 +113,14 @@ export const FACTIONS = {
 };
 
 // Settlements: towns (walled), villages, an army base, a rebel camp. Each is the seat of a province.
+// LoYa (docs/loya/YANTIS.md hooks 5 and 9): `name` is the true name, `held` what the occupier calls it. While the occupier holds
+// a place the map shows `held`; freed, it has its own name back (syncNames below). Ids are in every save: never rename them.
 export const SETTLEMENTS = [
-  {id: 'kastro', name: 'Kastro', kind: 'town', faction: 'invader', x: 220, z: 160, prosperity: 'Thriving', garrison: 220, militia: 40},
+  {id: 'kastro', name: 'Yantov', held: 'Kastro', kind: 'town', faction: 'invader', x: 220, z: 160, prosperity: 'Thriving', garrison: 220, militia: 40},
   {
     id: 'agia-marina',
-    name: 'Agia Marina',
+    name: 'Marezha',
+    held: 'Post Sirius',
     kind: 'town',
     faction: 'invader',
     x: -290,
@@ -128,7 +131,8 @@ export const SETTLEMENTS = [
   },
   {
     id: 'fort-orion',
-    name: 'Fort Orion',
+    name: 'Ghoravi',
+    held: 'Fort Orion',
     kind: 'base',
     faction: 'invader',
     x: 120,
@@ -137,9 +141,9 @@ export const SETTLEMENTS = [
     garrison: 340,
     militia: 0,
   },
-  {id: 'myrtia', name: 'Myrtia', kind: 'village', faction: 'invader', x: 320, z: -30, prosperity: 'Poor', garrison: 25, militia: 18},
-  {id: 'pelekas', name: 'Pelekas', kind: 'village', faction: 'neutral', x: -150, z: 200, prosperity: 'Average', garrison: 0, militia: 35},
-  {id: 'korfos', name: 'Korfos', kind: 'village', faction: 'neutral', x: -60, z: 110, prosperity: 'Thriving', garrison: 0, militia: 42},
+  {id: 'myrtia', name: 'Myrtia', held: 'Station Myrtia', kind: 'village', faction: 'invader', x: 320, z: -30, prosperity: 'Poor', garrison: 25, militia: 18},
+  {id: 'pelekas', name: 'Velekha', kind: 'village', faction: 'neutral', x: -150, z: 200, prosperity: 'Average', garrison: 0, militia: 35},
+  {id: 'korfos', name: 'Khorava', kind: 'village', faction: 'neutral', x: -60, z: 110, prosperity: 'Thriving', garrison: 0, militia: 42},
   {id: 'lithia', name: 'Lithia', kind: 'village', faction: 'resistance', x: -240, z: -190, prosperity: 'Poor', garrison: 0, militia: 26},
   {
     id: 'oros-camp',
@@ -154,6 +158,14 @@ export const SETTLEMENTS = [
   },
   {id: 'vrisi', name: 'Vrisi', kind: 'village', faction: 'resistance', x: 160, z: -200, prosperity: 'Average', garrison: 0, militia: 22},
 ];
+const TRUE_NAMES = new Map(SETTLEMENTS.map(s => [s.id, s.name]));
+/** The name a place's own people use, whoever holds it. */
+export const trueName = id => TRUE_NAMES.get(id) || id;
+/** Every settlement's shown `name` follows who holds it now. `ownerOf(s)`: 'invader', 'neutral' or 'resistance'. */
+export function syncNames(ownerOf = s => s.faction) {
+  for (const s of SETTLEMENTS) s.name = ownerOf(s) === 'invader' && s.held ? s.held : trueName(s.id);
+}
+syncNames();
 export const ROADS = [
   ['agia-marina', 'pelekas'],
   ['pelekas', 'korfos'],

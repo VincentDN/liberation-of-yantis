@@ -1,8 +1,9 @@
 // LoYa (card S7): when a raid liberates a settlement, the island greets it with an epic victory song and a banner over the map.
-// Freeing the capital (Kastro) opens the end screen (island/loya/endscreen.js); island.html#end opens it directly.
+// Freeing the capital (Yantov, the occupier's Kastro) opens the end screen (island/loya/endscreen.js); island.html#end opens it directly.
 // Called by map/campaign-ui.js around Partisan's readResults: the settlements whose owner turned 'resistance' are the freed ones.
 // The song is an original Yantesian war-folk take (island/assets/audio/victory/); if the file is missing the banner shows alone.
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
+import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {showEnd} from './endscreen.js';
 
 const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the end screen (S9) follows the banner
@@ -26,15 +27,21 @@ function play() {
   audio.addEventListener('error', () => {}); // no take shipped: the banner alone
 }
 
+/** What the banner says of a freed place: "Kastro is Yantov again." where the occupier had renamed it (YANTIS.md hook 5). */
+export function freedLine(id) {
+  const held = SETTLEMENTS.find(s => s.id === id)?.held;
+  return held ? `${held} is ${trueName(id)} again.` : `${trueName(id)} is free.`;
+}
 /** Banner + song for the settlements freed since `before` (a freedSet taken before readResults). */
-export function celebrate(c, before, names) {
+export function celebrate(c, before) {
   const freed = [...freedSet(c)].filter(id => !before.has(id));
   if (!freed.length) return [];
   const banner = document.createElement('div');
   banner.className = 'loya-victory';
   banner.setAttribute('role', 'status');
   const h = document.createElement('h2');
-  h.textContent = `${freed.map(id => names[id] || id).join(' and ')} ${freed.length > 1 ? 'are' : 'is'} free`;
+  h.textContent = freed.map(freedLine).join('\n');
+  h.style.whiteSpace = 'pre-line'; // one place a line
   const p = document.createElement('p');
   p.textContent = 'The Resistance flag flies again. Yantis remembers.';
   banner.append(h, p);
