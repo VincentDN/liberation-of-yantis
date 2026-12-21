@@ -8,7 +8,7 @@
    the harbour); the street runs west and drops off the terrace towards the towers, the old town and the sea. */
 const EFC_YV_SUBURBS = {
   on: !(typeof window !== 'undefined' && window.EFC_SUBURBS_FRENCH === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md)
+  // name approved by Vincent, 21 Dec
   name: 'Yantov Suburbs', tag: 'Hillside suburbs', desc: 'Villas and walled gardens on the hill above Yantov. The families left in a hurry. The Occupier moved in.',
   origin: [420, 160], rot: 0, seed: 7705, level: 24, flat: [56, 66], blend: 75, // terrace half-sizes and the length of its slopes (m)
   // painted words: the French on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
