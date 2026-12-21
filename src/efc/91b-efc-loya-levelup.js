@@ -45,8 +45,35 @@ function efcLvlStats(S) {
   box.insertAdjacentHTML('beforeend', st('Headshots', hs) + st('Accuracy', shots ? Math.round((hits / shots) * 100) + ' %' : '-') + st('XP earned', '+' + r.xp));
 }
 
+/* Who went (docs/loya/YANTIS.md hook 3): "Ana, of Vrisi. Two seasons with the band." The operation carries home and days (docs/loya/BRIDGE.md);
+   a Quick raid never saw the island, so its rebel is looked up in the campaign save. No campaign rebel: no line. */
+const EFC_LVL_SEASON = 90; // days (SEASON, island/loya/people.js)
+const EFC_LVL_NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+function efcLvlSince(days) {
+  if (!Number.isFinite(days) || days < 0) return '';
+  if (days < 1) return 'First day with the band.';
+  const seasons = Math.floor(days / EFC_LVL_SEASON), n = seasons || Math.floor(days);
+  return `${EFC_LVL_NUM[n] || n} ${seasons ? 'season' : 'day'}${n === 1 ? '' : 's'} with the band.`;
+}
+function efcLvlWho() {
+  const r = EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.rebel, c = r && efcLoyaRead(EFC_LOYA_KEYS.campaign), f = c && c.band && c.band.fighters && c.band.fighters[r.id];
+  if (!r || (!f && r.days == null)) return '';
+  const home = r.home || (f && f.homeName) || '', name = (f && f.name) || r.name || 'Rebel';
+  const days = r.days != null ? r.days : f && Number.isFinite(f.joined) && c.world && c.world.clock ? c.world.clock.day - f.joined : NaN;
+  const since = efcLvlSince(days);
+  return home || since ? `${name}${home ? `, of ${home}` : ''}.${since ? ' ' + since : ''}` : '';
+}
+function efcLvlWhoLine() {
+  const box = $('efcSumStats'); if (!box) return;
+  const text = EFC_LOYA_RAID.result ? efcLvlWho() : '';
+  let p = $('efcSumWho');
+  if (!p) { p = document.createElement('p'); p.id = 'efcSumWho'; p.style.cssText = 'margin: 0; font-size: 18px; line-height: 1.4;'; box.before(p); }
+  p.textContent = text; p.hidden = !text;
+}
+
 efcOn('raid:over', (S) => {
   EFC_LVL.plan = null; EFC_LVL.pass = false;
+  efcLvlWhoLine();
   if (!EFC_LOYA_RAID.result) return;
   efcLvlStats(S);
   if (!EFC_LOYA_RAID.test || EFC_LVL.force) EFC_LVL.plan = efcLvlPlan(); // the lane tests leave the summary straight away

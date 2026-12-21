@@ -1,7 +1,12 @@
 /* Liberation of Yantis bridge (docs/loya/BRIDGE.md): the island page and this game page share only localStorage and links.
    EFC.loya.op is the operation the island launched (from 'loya-op', read once at load), EFC.loya.finish writes 'loya-result' and
    goes back to the island. Lanes listen to 'loya:op' (emitted after the menus are built) instead of reading the keys themselves. */
-const EFC_LOYA_KEYS = { campaign: 'loya-campaign-v1', op: 'loya-op', result: 'loya-result', look: 'loya-rebel-look' };
+/* Public slice mode, the one switch: null in the normal game, else the slice's title and save key (90d-efc-loya-slice.js). shell.html turns it
+   on before the first paint (?slice=1, or a build made with build.py --slice) as the class efc-slice on the page. */
+const EFC_SLICE = typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('efc-slice')
+  ? { title: document.querySelector('meta[name="efc-slice"]').content, save: 'loya-slice-v1' } : null;
+/* The slice's own save has the campaign's shape with one rebel in it, so every reader of the band (levels, perks, carry squares) works on it */
+const EFC_LOYA_KEYS = { campaign: EFC_SLICE ? EFC_SLICE.save : 'loya-campaign-v1', op: 'loya-op', result: 'loya-result', look: 'loya-rebel-look' };
 
 function efcLoyaRead(key) {
   try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
@@ -12,7 +17,7 @@ function efcLoyaWrite(key, value) {
 
 /* The launched operation, only when the page was opened with #loya-op; the key is consumed so a reload does not relaunch it. */
 function efcLoyaTakeOp() {
-  if (typeof location === 'undefined' || location.hash !== '#loya-op') return null;
+  if (EFC_SLICE || typeof location === 'undefined' || location.hash !== '#loya-op') return null;
   const op = efcLoyaRead(EFC_LOYA_KEYS.op);
   try { localStorage.removeItem(EFC_LOYA_KEYS.op); } catch (e) { /* storage blocked: the op still runs once */ }
   if (op && typeof op === 'object' && op.op === 'loadout') { // the island's Loadout entry: the operator screen for that rebel, no raid
@@ -52,7 +57,7 @@ function efcLoyaCarryMusic() {
   } catch (e) { /* no music or no storage: the island starts quiet */ }
 }
 function efcLoyaToIsland(hash) {
-  if (typeof location === 'undefined' || EFC.loya.test) return;
+  if (EFC_SLICE || typeof location === 'undefined' || EFC.loya.test) return; // the slice has no island
   efcLoyaCarryMusic();
   location.href = 'island.html' + (hash ? '#' + hash : '');
 }
@@ -68,6 +73,7 @@ function efcLoyaQuickResult(op, result) {
     map: (op && op.map) || null, rebel: (op && op.rebel && op.rebel.id) || null, outcome: r.outcome, kills: r.kills | 0,
     xp: thisXp, xpBy: {}, carriedValue: Math.max(0, Math.round(r.carriedValue || 0)), items: Array.isArray(r.items) ? r.items.slice() : [] };
   if (q.rebel && thisXp > 0) q.xpBy[q.rebel] = thisXp;
+  if (EFC_SLICE) { efcSliceBook(q.rebel, thisXp); return q; } // no island to book it: straight into the slice's save
   const prev = efcLoyaRead(EFC_LOYA_KEYS.result);
   if (prev && !prev.quick) return q; // a campaign operation's result is waiting for the island: leave it alone
   if (prev && prev.quick) {
@@ -139,7 +145,7 @@ efcOn('ui:screen', (name) => {
    loadout (op.free); the rebel is the campaign's first fit fighter, who earns the raid's XP on the island. */
 function efcLoyaQuickOp(mapId, opt) {
   const list = efcLoyaRoster(), r = list.find((x) => x && !x.wounded) || null;
-  const map = mapId || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
+  const map = mapId || (EFC_SLICE ? efcUiRaidMap().id : '') || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
   return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, free: !!(opt && opt.free), night: false, seed: (Math.random() * 1e9) >>> 0,
     rebel: r ? { id: r.id, name: r.name, level: r.level || 1, perks: r.perks || {}, cosmetics: r.cosmetics || {} } : { id: 'quick', name: 'Rebel', level: 1, perks: {}, cosmetics: {} } };
 }

@@ -15,6 +15,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
 - `loya-op` (island writes, game consumes and deletes):
   `{ id, region, op, map: 'claudov'|'sable'|'simoun', night: bool, seed, rebel: { id, name, level, perks: { slowmo: 0-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
+  summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
+  (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
 - `loya-result` (game writes, island consumes and deletes):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
@@ -37,3 +40,14 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`
 and emits `loya:op` on the core event bus; lanes listen there instead of reading the keys themselves.
+
+## Public slice mode (placeholder title, one place: `efc-slice` meta in `shell.html`)
+
+`index.html?slice=1`, or a whole build with `python3 build.py --slice` (which also leaves `island.html` and `island/` out of `dist/`).
+One switch, `EFC_SLICE` (`src/efc/90-efc-loya-bridge.js`): null in the normal game, else `{ title, save }`; the differences are in
+`src/efc/90d-efc-loya-slice.js`. No Campaign entry, no island page, `loya-op` and `loya-result` neither read nor written.
+
+- Maps: Simoun and every raidable `MAPS` entry with `yantov: true` or a name starting with "Yantov". A new district needs nothing else.
+- `loya-slice-v1` stands in for `loya-campaign-v1`, in the same shape with one rebel: `{ version: 1, band: { fighters: { rebel: { career,
+  perks, wounded } } } }`. A raid's XP is added to `career` when its summary is left. The stash (`efc_stash_v1`) and Settings are shared
+  with the normal game when both run on the same address.

@@ -213,6 +213,7 @@ function cyRun(F, ya, yb, H, o) {
    top : { n, s, e, w } segments [a0, a1] (monde) où le bord domine la rue ou un toit plus bas ; o.walk : praticable ; o.gaps : ouvertures du parapet ;
    o.hole : trémie [x0, x1, z0, z1] sans dalle */
 function cyRoof(h, top, o) {
+  if (!o.walk && typeof efcYvOldTownRoof === 'function' && efcYvOldTownRoof(h, top, o)) return; // Yantov (src/efc/84d-efc-yantov-oldtown.js) : tuiles de terre cuite
   const { x0, x1, z0, z1, h: y } = h, M = DECOR, R = o.R, walk = !!o.walk, ph = walk ? 1.05 : R.range(0.35, 0.6), t = walk ? 0.3 : 0.22, tint = h.tint;
   M.save().color(walk ? [0.93, 0.92, 0.89] : [0.96, 0.95, 0.92]).world(1); M.cls = 0;
   const slab = (a0, a1, b0, b1) => { if (a1 - a0 > 0.01 && b1 - b0 > 0.01) M.quad(walk ? 'slab' : 'chaux', [a0, y, b0], [a1, y, b0], [a1, y, b1], [a0, y, b1], [0, 1, 0]); };
@@ -296,7 +297,7 @@ function cyBuildTown(P, o) {
     // façades
     const best = faces.filter((f) => f.ya < 0.05).sort((a, b) => (b.a1 - b.a0) - (a.a1 - a.a0))[0];
     for (const f of faces) {
-      const F = cyRunFrame(f.face, f.fixed, f.a0, f.a1), opt = { R: Rh, tint: h.tint, paint: h.paint, frame: h.frame, climber: Rh() < 0.35, door: -1 };
+      const F = cyRunFrame(f.face, f.fixed, f.a0, f.a1), opt = { R: Rh, tint: h.tint, paint: h.paint, frame: h.frame, climber: Rh() < 0.35, door: -1, mat: o.matOf ? o.matOf(h) : undefined };
       if (f === best && f.ya < 0.05 && !arch && F.len >= 2.4) opt.door = Math.floor(Rh() * Math.max(1, Math.round(F.len / 2.9)));
       // mur d'une arche : l'ouverture du passage aux deux bouts du passage, un mur ordinaire sur les côtés
       if (arch && (h.x1 - h.x0 > h.z1 - h.z0 ? f.face === 'w' || f.face === 'e' : f.face === 'n' || f.face === 's')) { cyArchFace(F, f, h, P, Rh); continue; }

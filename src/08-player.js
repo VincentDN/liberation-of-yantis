@@ -543,6 +543,7 @@ function applyCamera(dt, now, scoped) {
   camera.rotation.set(PL.pitch + PL.punchP + sy + (Math.random() - 0.5) * sh + Math.sin(PL.bobT * 2) * 0.004 * sw * bob, PL.yaw + PL.punchY + sx + (Math.random() - 0.5) * sh, Math.cos(PL.bobT) * (0.003 + 0.005 * sw) * bob + VM.swayX * -0.02 + PL.rollP + (e.slideAmt || 0) * 0.045);
   vmCamera.rotation.x = vmCamera.rotation.y = 0; // la tête tournée (Alt) l'écarte, voir efcFreeLookCamera
   efcLeanCam(); // se pencher : l'œil se décale et la vue roule (src/efc/42-efc-lean.js)
+  efcBodycamCam(dt); // caméra portée sur la poitrine : retard, hauteur, pas, secousse du recul (src/efc/62b-efc-loya-bodycam.js)
   efcFreeLookCamera();
   efcDownedCam(dt); // raid: downed, the view low to the ground (src/efc/23a-efc-downed.js)
   efcProneCam(dt); // raid: prone, the view near the ground (src/efc/10-efc-raid-prone.js)

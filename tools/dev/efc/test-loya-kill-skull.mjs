@@ -1,9 +1,10 @@
-// LoYa S18 kill skull (75b-efc-loya-kill-skull.js): a player kill through applyDamage shows #efcSkull with .on and its SVG,
+// LoYa S61 kill skull (75b-efc-loya-kill-skull.js): centred on the crosshair, 20 % smaller than S18, split in two by a slash (none with
+// reduced motion); a player kill through applyDamage shows #efcSkull with .on and its SVG,
 // Settings.efcHitMarker = false suppresses the skull, consecutive kills reuse one #efcSkull and restart its animation, no page errors.
 import assert from 'node:assert/strict';
 import { openGame, startSolo } from './harness.mjs';
 
-const { browser, page, errors } = await openGame();
+const { browser, page, errors } = await openGame({ w: 1920, h: 1080 });
 try {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await startSolo(page);
@@ -101,6 +102,16 @@ try {
   assert.equal(r.secondKill.on, true, '#efcSkull stays .on after second kill');
   assert.deepEqual(r.secondKill.seq, ['remove:on', 'add:on'], 'animation restarted by removing then re-adding .on');
   assert.deepEqual(r.settingOffAfter, { alive: false, on: false, n: 4 }, 'hit-marker off suppresses .on when #efcSkull already exists');
+  // S61: size and place at 1080p (S18 was 22 px wide), then which parts move
+  const look = () => page.evaluate(() => {
+    const el = efcSkullEl(); el.classList.remove('on'); const b = el.getBoundingClientRect();
+    efcSkullShow();
+    const names = document.getAnimations().map((a) => a.animationName).filter((n) => /^efcSkull/.test(n)).sort();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height, names };
+  });
+  assert.deepEqual(await look(), { x: 960, y: 540, w: 18, h: 20, names: ['efcSkull', 'efcSkullA', 'efcSkullB', 'efcSkullCut', 'efcSkullWhole'] });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.deepEqual((await look()).names, ['efcSkullFade'], 'reduced motion: fade only');
   assert.deepEqual(errors, []);
   console.log('test-loya-kill-skull ok');
 } finally {
