@@ -2837,6 +2837,21 @@ body:has(.efc-op-ghost) .efc-prev { visibility: hidden; }
 #lockPrompt b { font-family: var(--hud); font-weight: 700; font-size: clamp(44px, 6.4vw, 88px); line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--paper); text-shadow: 0 2px 18px rgba(0,0,0,.55); }
 #lockNote, .wn-box, .av-box, .gl-box, .gr-box, .nl-box, .po-box { border-top: 1px solid var(--line-2); }
 #death .box { border-top: 0; }
+/* The same rule for every other panel and row that still had a Riposte stripe, and the menu lists' gold fade: the chosen row is marked as in
+   the main menu, white text with the flat green dot (Vincent, 21 Dec: Quick raid; Settings rows too) */
+.lb-panel, .ac-warn, .cm-reply, .md-notes li { border-left: 1px solid var(--line-2); }
+.fr-inv, .ami-invite, .hotpop, #updBar, #tcHelp { border-top: 1px solid var(--line-2); }
+.score .row.a, .score .row.b, #hud .ks, .lrow.k-player.me, .rk-row.me, .kf.me, .boards tr.me td:first-child, .end-boards tr.me td:first-child, .boards caption, .eb-cap, #tacWarn, .ars-up { box-shadow: none; }
+.lrow:not(.primary), .lrow.danger { border-left-color: transparent; }
+.lrow:not(.primary, .k-player):is(:hover, :focus, :active), .lm-open .lrow.cur { background: none; border-left-color: transparent; }
+.padnav .lrow:not(.primary):focus, .kbnav .lrow:not(.primary):focus { box-shadow: none; }
+.lrow:not(.primary, .bare)::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #1a6b5e;
+  opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.lrow:not(.primary, .bare):is(:hover, :focus)::before, .lm-open .lrow.cur::before { opacity: 1; transform: none; }
+.orow.onav::before { top: 50%; bottom: auto; left: -11px; right: auto; width: 8px; height: 8px; margin-top: -4px; border: 0; border-radius: 50%; background: #1a6b5e;
+  opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.orow.onav:focus::before, .orow.onav:focus-within::before { background: #1a6b5e; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .lrow::before, .orow.onav::before { transition: none !important; } }
 /* LoYa loading screens (S16, Vincent 8-11 Dec): one look for the start screen, every map load and the island (island/loya/theme.css):
    no eyebrow line, a tall title in capitals (Barlow Condensed, the Last of Us Part II manner), the place's one line, a gameplay tip,
    then the step in progress and a thin bar. Bottom left over a dark field. */
