@@ -46,8 +46,8 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G20 | [Suite: range, island and tool tests](cards/20-runall-range-island.md) | core | tests | M | | **taken by Claude** (21 Dec, night) |
 | G21 | [Probation branches ready for review](cards/21-probation-refresh.md) | core | tests (no merge) | S | | **closed** 21 Dec: N-T1 to N-T7 and N-D1 reviewed and merged into `beta`; N-D2 left out (out of date, G18-G20 replace it) |
 | G22 | [French text the player still sees](cards/22-french-text.md) | core | text via i18n | M | | **done** 7605113 (Claude) |
-| G23 | [Keyboard and visible focus](cards/23-keyboard-focus.md) | core | accessibility | M | G13 | **taken by Claude** (21 Dec, night) |
-| G24 | [Reduced motion on LoYa screens](cards/24-reduced-motion.md) | core | accessibility | S | G23 | **taken by Claude** (21 Dec, night) |
+| G23 | [Keyboard and visible focus](cards/23-keyboard-focus.md) | core | accessibility | M | G13 | **done** 8044d8a |
+| G24 | [Reduced motion on LoYa screens](cards/24-reduced-motion.md) | core | accessibility | S | G23 | **done** 907e8a7 |
 | G25 | [Console errors and missing files](cards/25-console-clean.md) | core | cleanup | M | | **taken by Claude** (21 Dec, night) |
 | G26 | [Files in dist nothing loads](cards/26-unused-files-report.md) | core | report | S | G25 | **taken by Claude** (21 Dec, night) |
 | G27 | [Test: title menu rules](cards/27-test-title-rules.md) | core | tests | S | | **done** 8ada7c6 |

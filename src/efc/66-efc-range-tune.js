@@ -82,7 +82,7 @@ function efcTuneCss() {
 .efc-tune-row label{font:500 12px/1.2 var(--display,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.5)}
 .efc-tune-row output{grid-row:span 2;text-align:right;font:600 14px/1 var(--display,Inter,sans-serif);color:rgba(242,238,227,.86)}
 .efc-tune-row input{width:100%;height:16px;margin:0;accent-color:#1a6b5e}
-.efc-tune-row input:focus-visible{outline:1px solid rgba(242,238,227,.5);outline-offset:2px}
+.efc-tune-row input:focus-visible{outline:1px solid rgba(242,238,227,.5);outline-offset:2px;box-shadow:none}
 .efc-tune-acts{display:flex;flex-direction:column;margin:10px -24px 12px -26px}
 .efc-tune-btn{position:relative;display:block;width:100%;padding:6px 24px 6px 26px;border:0;background:none;box-shadow:none;text-align:left;cursor:pointer}
 .efc-tune-btn b{font:600 14px/1.25 var(--display,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.5);transition:color .2s ease}
@@ -92,8 +92,9 @@ function efcTuneCss() {
 .efc-tune-btn:hover::after,.efc-tune-btn:focus::after{opacity:1;transform:none}
 .efc-tune-btn,.efc-tune-btn:hover,.efc-tune-btn:focus,.efc-tune-btn:active{outline:none;border:0;background:none;box-shadow:none}
 .efc-tune-pre{display:flex;flex-wrap:wrap;gap:0 14px;margin:0 0 12px}
-.efc-tune-pre button{border:0;background:none;padding:4px 0;cursor:pointer;font:600 13px/1.2 var(--display,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.45)}
-.efc-tune-pre button:hover,.efc-tune-pre button:focus-visible{color:var(--paper,#f2eee3);outline:none}
+.efc-tune-pre button{position:relative;border:0;background:none;padding:4px 0;cursor:pointer;font:600 13px/1.2 var(--display,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:rgba(242,238,227,.45)}
+.efc-tune-pre button:hover,.efc-tune-pre button:focus-visible{color:var(--paper,#f2eee3);outline:none;box-shadow:none}
+.efc-tune-pre button:focus-visible::after{content:"";position:absolute;left:-10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#1a6b5e}
 .efc-tune h3{margin:12px 0 6px;font:600 13px/1 var(--display,Inter,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:rgba(242,238,227,.5)}
 .efc-tune-live{margin:0;padding:0;list-style:none;font:400 13px/1.5 var(--display,Inter,sans-serif);color:rgba(242,238,227,.8)}
 .efc-tune-live li{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 3.5em 3em;gap:8px}
@@ -182,11 +183,12 @@ function efcTuneClose(silent) {
   for (const k in KEYS) KEYS[k] = false;
   if (!silent && MATCH.state === 'playing' && PL.ent.alive) requestLock();
 }
-/* Keys stay in the panel (the sliders and buttons still get them); Escape closes it */
+/* Keys stay in the panel (the sliders and buttons still get them); Tab goes round inside it, Escape closes it */
 function efcTuneKey(e) {
   if (!EFC_TUNE.open) return;
   e.stopImmediatePropagation();
   for (const k in KEYS) KEYS[k] = false;
+  if (e.code === 'Tab') { efcLoyaTabWrap(EFC_TUNE.el, e); return; }
   if (e.type === 'keydown' && e.code === 'Escape' && !e.repeat) { e.preventDefault(); efcTuneClose(); }
 }
 addEventListener('keydown', efcTuneKey, true);
