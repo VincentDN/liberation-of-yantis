@@ -126,7 +126,7 @@ function fdChantier(s) {
 }
 
 /* ---------- Les pavillons fermés : n° 10 (x -19 à -7,3) et n° 6 (x 10,5 à 22,2) ---------- */
-function fdHalfLook(s, k) { return { roof: s > 0 ? 'slate' : 'rooftiles', tint: (s > 0 ? FDP.crepi : FDP.crepiS)[k] }; }
+function fdHalfLook(s, k) { return { roof: FDP.roofs[s > 0 ? 0 : 1], tint: (s > 0 ? FDP.crepi : FDP.crepiS)[k] }; }
 function fdNo10(s) {
   const Z = fdZ(s), zr = fdZr(s), M = DECOR;
   fdHouse(-19, -10.5, ...zr(10, 18), FD_H, fdFront(s), { ...fdHalfLook(s, 0), R: rngOf(s > 0 ? 101 : 102), doorX: -12.4, garage: { x0: -10.5, x1: -7.3, z0: zr(10, 16)[0], z1: zr(10, 16)[1], flat: true } });
@@ -146,7 +146,7 @@ function fdNo10(s) {
     for (const z of [10.3, 11.9]) box('concrete', -5.45, -5.25, 0, 2.7, ...zr(z - 0.1, z + 0.1), { tint: [0.8, 0.79, 0.76] });
   }
   car(-8.9, Z(6.2), s > 0 ? Math.PI : 0, FDP.cars[s > 0 ? 10 : 8], false, s > 0 ? 'suv' : 'cross'); // les voitures de famille des pavillons
-  hedge(-19, -13.4, ...zr(4.6, 5.2), 0.9, { tint: [0.7, 0.88, 0.62] }); // s'arrête au chemin de la porte : on entre sans l'enjamber
+  fdFence(-19, -13.4, ...zr(4.6, 5.2), 0.9, { tint: [0.7, 0.88, 0.62] }); // s'arrête au chemin de la porte : on entre sans l'enjamber
   M.place(PF.fdMailbox(), -10.5, 0, Z(4.9), s > 0 ? Math.PI : 0);
   M.dyn('fdBin', -7.3, 0, Z(5.0), s > 0 ? Math.PI : 0, { a: [0.98, 0.78, 0.12] }); M.dyn('fdBin', -6.6, 0, Z(5.0), s > 0 ? Math.PI : 0, { a: [0.25, 0.27, 0.28] }); // poubelles (props physiques)
   M.dyn('fdNain', -17.6, 0, Z(7.4), s > 0 ? Math.PI + 0.3 : -0.3); M.dyn('fdNain', -16.9, 0, Z(8.1), s > 0 ? Math.PI - 0.4 : 0.4); // nains de jardin de la pelouse de devant
@@ -274,11 +274,11 @@ function fdTemoin(s) {
   M.save().move(7.6, 2.9, Z(6.0)).color([0.85, 0.12, 0.1]).local(1); clothPiece(M, [0.05, 0.1, 0], [0.55, 0.0, 0], [0.55, 1.0, 0], [0.05, 1.05, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'fdflag' + s }); M.restore();
   M.save().move(8.3, 2.9, Z(6.0)).color([0.95, 0.95, 0.95]).local(1); clothPiece(M, [0.05, 0.1, 0], [0.55, 0.0, 0], [0.55, 1.0, 0], [0.05, 1.05, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'fdflag2' + s }); M.restore();
   car(-1.9, Z(6.2), s > 0 ? Math.PI : 0, FDP.cars[s > 0 ? 10 : 2], false, s > 0 ? 'cross' : 'mpv'); // (1,6 m devant le garage, le point B dégagé)
-  hedge(5.0, 8.2, ...zr(4.6, 5.2), 0.9, { tint: [0.7, 0.88, 0.62] });
+  fdFence(5.0, 8.2, ...zr(4.6, 5.2), 0.9, { tint: [0.7, 0.88, 0.62] });
   M.place(PF.fdMailbox(), 2.4, 0, Z(4.9), s > 0 ? Math.PI : 0);
   M.dyn('fdBin', 1.5, 0, Z(5.0), s > 0 ? Math.PI : 0, { a: [0.98, 0.78, 0.12] });
   // toit de la maison témoin
-  fdRoof(X0, X1, ...zr(10, 18), H, { mat: look.roof, gable: tint, pitch: look.roof === 'slate' ? 0.72 : 0.6, chimney: 1.6, velux: [[s, 2.0], [s, 6.0]], wallMat: 'peinture' });
+  fdRoof(X0, X1, ...zr(10, 18), H, { mat: look.roof, gable: tint, pitch: FDP.pitch || (look.roof === 'slate' ? 0.72 : 0.6), chimney: 1.6, velux: [[s, 2.0], [s, 6.0]], wallMat: 'peinture' });
 }
 /* Mobilier de la maison témoin (moitié s) */
 function fdFurniture(s) {
@@ -316,7 +316,7 @@ function fdFurniture(s) {
 
 /* ---------- Jardins : thuyas, portillons, piscine, trampoline, balançoire, abris ---------- */
 function fdGardens(s) {
-  const Z = fdZ(s), zr = fdZr(s), M = DECOR, T = [0.5, 0.66, 0.46], thuya = (x0, x1, z0, z1) => { hedge(x0, x1, ...zr(z0, z1), 2.0, { tint: T, bevel: 0.2, uv: 0.7 }); fdCap(x0, x1, ...zr(z0, z1), 2.0); };
+  const Z = fdZ(s), zr = fdZr(s), M = DECOR, T = [0.5, 0.66, 0.46], thuya = (x0, x1, z0, z1) => { fdFence(x0, x1, ...zr(z0, z1), 2.0, { tint: T, bevel: 0.2, uv: 0.7 }); fdCap(x0, x1, ...zr(z0, z1), 2.0); };
   // thuyas entre les lots et au fond des jardins (portillons de 1,4 m), trou des gamins entre le n° 10 et la maison témoin ; le jardin du
   // n° 6 s'ouvre sur l'allée qui le sépare de la maison témoin (la haie ne commence qu'à 1,5 m derrière la maison)
   thuya(-21.4, -20.6, 20, 26.9); thuya(-5.8, -5.0, 19.0, 21.8); thuya(-5.8, -5.0, 23.2, 26.9); thuya(8.95, 9.75, 20.5, 26.9); thuya(22.2, 23.0, 17.6, 26.9);
@@ -426,17 +426,20 @@ function fdCorde(xa, za, xb, zb, seed) {
   M.restore();
 }
 
+/* Clôture d'un jardin : une haie, ou ce que l'habillage de la carte pose à sa place (même boîte, même collision) */
+function fdFence(...a) { return (FDP.fence || hedge)(...a); }
 /* Paroi invisible au-dessus d'une haie (ni tirs ni vue arrêtés) : on n'en fait pas un chemin de crête en sautant */
 function fdCap(x0, x1, z0, z1, y) { glassWall(x0, x1, y, 10, z0, z1); } // (jusqu'à 10 m : le haut d'une paroi ne sert pas de palier à son tour)
 
 /* ---------- Pourtour : haie de l'est, haies de la coulée verte à l'ouest ---------- */
 function fdPerimeter() {
-  hedge(35.4, 36.2, -41.3, 41.3, 2.2, { tint: [0.5, 0.66, 0.46], bevel: 0.2 }); fdCap(35.4, 36.2, -41.3, 41.3, 2.2);
-  for (const s of [1, -1]) { const [a, b] = fdZr(s)(27.7, 41.3); hedge(-36.2, -35.4, a, b, 2.2, { tint: [0.5, 0.66, 0.46], bevel: 0.2 }); fdCap(-36.2, -35.4, a, b, 2.2); }
+  fdFence(35.4, 36.2, -41.3, 41.3, 2.2, { tint: [0.5, 0.66, 0.46], bevel: 0.2 }); fdCap(35.4, 36.2, -41.3, 41.3, 2.2);
+  for (const s of [1, -1]) { const [a, b] = fdZr(s)(27.7, 41.3); fdFence(-36.2, -35.4, a, b, 2.2, { tint: [0.5, 0.66, 0.46], bevel: 0.2 }); fdCap(-36.2, -35.4, a, b, 2.2); }
 }
 
 /* ---------- Arrière-plan : la rue qui continue, d'autres lotissements derrière les champs, la ligne à haute tension, le château d'eau ---------- */
 function fdBackdrop() {
+  if (typeof efcYvSuburbsBackdrop === 'function' && efcYvSuburbsBackdrop()) return; // Yantov : 84e-efc-yantov-suburbs.js
   const M = DECOR, R = rngOf(5151);
   WORLD.force = 'far';
   // la rue des Mésanges continue à l'ouest, bordée des mêmes pavillons
@@ -502,7 +505,7 @@ function fdGround() {
   FDL.splat = sp;
   MAT.ground = groundMat(sp.finish(0.12), [SPLAT.x0, SPLAT.z0, SPLAT.w, SPLAT.d], GROUND_FD);
   const M = DECOR; WORLD.force = 'g';
-  M.save().color([0.52, 0.52, 0.52]).local(1); M.aoFn = null; M.plane('ground', 660, 660, 1, 1); M.restore();
+  M.save().color(FDP.ground[2]).local(1); M.aoFn = null; M.plane('ground', FDP.ground[0], FDP.ground[1], 1, 1); M.restore();
   WORLD.force = null;
 }
 const GROUND_FD = { base: 'lawn', l1: 'asphalt', l2: 'pavers', l3: 'pathgravel', pom: [0, 0.02, 0.02, 0], dirt: [0.48, 0.4, 0.31], mul: 0, env: 0.4 };
