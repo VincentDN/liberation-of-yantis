@@ -51,6 +51,7 @@ try {
   ok('arrow keys turn the gun');
 
   await dlg.locator('.efc-bench-close').click();
+  await page.waitForFunction(() => !EFC_BENCH.live, null, { timeout: 30000, polling: 100 }); // the close event comes a task after dialog.close()
   const after = await page.evaluate(() => ({ el: EFC_B3.el, gun: EFC_B3.gun, live: EFC_BENCH.live }));
   assert.deepEqual(after, { el: null, gun: null, live: false });
   ok('closing stops the bench');
