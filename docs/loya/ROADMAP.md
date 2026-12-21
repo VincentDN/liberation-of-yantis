@@ -108,8 +108,10 @@ line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district 
 **Decided 16 Dec (Vincent):** Kervénec becomes the **Yantov harbour pilot**; Yantov is the capital of Yantis (YANTIS.md approved). The other districts' names: see the status above.
 
 **Order:** 1) Vincent picks which maps return and the district for each. 2) A shared Yantov skyline and palette, then one pilot
-map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. Later: show Yantov
-and its districts on the island campaign map.
+map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. 4) Yantov and its districts
+on the island campaign map: **built 22 Dec** (`island/loya/districts.js`). The six districts stand round the city, named when the camera
+is near. An operation on the capital picks its district (the nearest to the band is offered first) and is fought on that map; one won
+raid still frees Yantov, as before. Open for Vincent: should the city fall district by district?
 
 ## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; built 21 Dec, waits for his play test)
 
