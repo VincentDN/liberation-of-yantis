@@ -31,7 +31,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G10 | [test-warden fails on the Marksman](cards/10-test-warden-marksman.md) | core | test fix | S | | **done** 6a57880 |
 | G11 | [Raid inventory at ultrawide](cards/11-inventory-ultrawide.md) | stash | layout | S | | **done** 17c0489 |
 | G12 | [Island map at 2560/3440](cards/12-island-map-ultrawide.md) | campaign | layout | S | G03, G04 | **done** aecec46 |
-| G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | **taken by Claude** (21 Dec, night) |
+| G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | **done** 21 Dec by a Claude thread, with that night's new screens; repeat it with `loya-screens-sheet.mjs` |
 | G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | **done** a597f0e |
 | G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **taken by Claude** (21 Dec, night) |
 | G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open |
