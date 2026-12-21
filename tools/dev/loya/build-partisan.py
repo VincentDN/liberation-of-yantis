@@ -222,6 +222,12 @@ def simplify(P, F, col, reg, w, keep):
 def build_body():
     P, W, lab, col, mid = load('body')
     keep = ~np.isin(lab, [19, 13, 20, 22, 23, 27, 24, 0, 43]); W, lab, col, mid = W[keep], lab[keep], col[keep], mid[keep]
+    # the sculpted boots toe out; the engine's rest boots point straight ahead and every pose adds its own turn: straighten them
+    for l in (34, 3):
+        v = np.unique(W[lab == l]); s = np.sign(P[v, 0].mean()); o = np.array(Q['an']) * [s, 1, 1]; q = P[v] - o
+        sole = q[q[:, 1] < -.03][:, [0, 2]]; d = np.linalg.svd(sole - sole.mean(0), full_matrices=False)[2][0]; d = d * -np.sign(d[1])
+        a = np.arctan2(d[0], -d[1]); print('  boot toe-out removed', np.degrees(a).round(1)); C, S = np.cos(a), np.sin(a)
+        P[v] = np.c_[C * q[:, 0] + S * q[:, 2], q[:, 1], -S * q[:, 0] + C * q[:, 2]] + o
     c, reg = P[W].mean(1), np.full(len(W), REG['rig'])
     br, gr = mid[:, 2] / np.maximum(mid[:, 0], .02), mid[:, 1] / np.maximum(mid[:, 0], .02)
     j = lab == 1
