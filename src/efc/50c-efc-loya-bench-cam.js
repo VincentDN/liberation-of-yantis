@@ -107,7 +107,10 @@ function efcB3Glide(before, slot) {
     if (off.lengthSq()) S.slides = efcRailParts(I, slot).map((o) => ({ o, home: o.position.clone(), off, t: 0 }));
   }
   if (V && S.slot === slot) efcB3Focus(slot);
-  else if (!S.slot) efcB3MoveTo({ look: S.hero.look.clone(), yaw: S.rot.yaw, pitch: S.rot.pitch, dist: S.dist });
+  else if (!S.slot) { // a snap that is still under way keeps its goal
+    const { yaw, pitch, dist } = S.move ? S.move.to : { ...S.rot, dist: S.dist };
+    efcB3MoveTo({ look: S.hero.look.clone(), yaw, pitch, dist });
+  }
   for (const s of S.slides) s.o.position.copy(s.home).add(s.off);
 }
 /* One step of the camera: the snap, or the turn's inertia; and the gliding part */
