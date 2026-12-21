@@ -606,6 +606,7 @@ const DECOR = new Maker(WORLD);
    sinon chaque tronçon assez lourd garde son maillage (écarté hors champ par la caméra et les ombres) et les petits
    tronçons sont réunis. Objectif : peu d'appels de rendu sans renoncer au culling. */
 function finalizeWorld() {
+  if (typeof efcYvTrimFar === 'function') efcYvTrimFar(); // ville de Yantov au loin (src/efc/84-efc-yantov.js)
   const groups = new Map();
   for (const b of WORLD.bufs.values()) {
     if (!b.g.ni) continue;
