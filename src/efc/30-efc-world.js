@@ -95,12 +95,10 @@ function efcWorldSpawn(kind, pos, items, name) {
   return id;
 }
 function efcWorldSnapshot() { return { list: Array.from(EFC_W.map.values()), seed: EFC_W.seed }; }
-/* Host: roll the raid's containers from the map data and send the full snapshot to everybody. */
-function efcWorldHostBegin() {
-  const md = efcCall('map:data');
-  EFC_W.next = 1;
-  EFC_W.seed = typeof EFC.cfg.lootSeed === 'number' ? EFC.cfg.lootSeed >>> 0 : (Math.random() * 4294967296) >>> 0;
-  const rng = efcRng(EFC_W.seed), list = [];
+/* The raid's containers rolled from the map data with one seed (same seed and map, same loot; changes nothing by itself) */
+function efcWorldRollList(seed) {
+  const md = efcCall('map:data'), rng = efcRng(seed), list = [];
+  let next = 1;
   for (const m of (md && md.containers) || []) {
     if (!m || !EFC_W.kinds.includes(m.kind) || typeof m.x !== 'number' || typeof m.z !== 'number') continue;
     const y = typeof m.y === 'number' && isFinite(m.y) ? groundHeight(m.x, m.z, m.y + 0.3) : groundHeight(m.x, m.z, gy0(m.x, m.z) + 0.3); // m.y: raised spots (mezzanine, upper floor)
@@ -108,9 +106,18 @@ function efcWorldHostBegin() {
     const items = efcWorldItems(efcCall('loot:roll', m.table || m.kind, rng) || []) || [];
     let grid = efcCall('grid:container', m.kind);
     for (const item of items) grid = efcCall('grid:import', grid, [item]) || grid;
-    list.push({ id: (EFC_W.next++).toString(36), kind: m.kind, x: p.x, y: p.y, z: p.z, yaw: +m.yaw || 0, name: '', grid, rev: 0 });
+    list.push({ id: (next++).toString(36), kind: m.kind, x: p.x, y: p.y, z: p.z, yaw: +m.yaw || 0, name: '', grid, rev: 0 });
   }
-  efcNetToAll('w:all', { list, seed: EFC_W.seed });
+  return { list, next };
+}
+/* Host: roll the raid's containers from the map data and send the full snapshot to everybody. 'loot:seed' (89d-efc-loya-gunwarm.js): the
+   seed the loading screen already used to build this raid's loot guns; without it the seed is random. */
+function efcWorldHostBegin() {
+  const ahead = efcCall('loot:seed');
+  EFC_W.seed = (typeof EFC.cfg.lootSeed === 'number' ? EFC.cfg.lootSeed : typeof ahead === 'number' ? ahead : Math.random() * 4294967296) >>> 0;
+  const R = efcWorldRollList(EFC_W.seed);
+  EFC_W.next = R.next;
+  efcNetToAll('w:all', { list: R.list, seed: EFC_W.seed });
 }
 function efcWorldPlacementReply(from, request, ok) {
   if (Number.isSafeInteger(request)) efcNetTo(from, 'w:placementResult', { request, ok });

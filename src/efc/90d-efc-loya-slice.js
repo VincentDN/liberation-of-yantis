@@ -35,9 +35,6 @@ function efcSliceBook(id, xp) {
 }
 
 /* ---------- Perks: the island's rules (island/loya/perks.js, EFC_PERKS by build.py), spent on the operator screen ---------- */
-/* Rank a perk has in the raid. Slow-mo starts at rank 1 for free (EFC_SLOWMO_BASE, 78-efc-slowmo.js), so its first purchase gives rank 2. */
-function efcSliceRank(f, p) { return Math.min(EFC_PERKS.PERKS[p].ranks, EFC_PERKS.perkRank(f, p) + (p === 'slowmo' ? EFC_SLOWMO_BASE : 0)); }
-function efcSliceCanTake(f, p) { return EFC_PERKS.canTakePerk(f, p) && efcSliceRank(f, p) < EFC_PERKS.PERKS[p].ranks; }
 /* What one rank does in the raid, from the raid's own numbers (91-efc-loya-raid.js) */
 const EFC_SLICE_PERK_TEXT = {
   steady: () => `${Math.round(EFC_LOYA_PERKS.steady * 100)}% less recoil and sway.`,
@@ -53,7 +50,7 @@ function efcSliceCardRows() {
 function efcSlicePerksHtml() {
   const f = efcSliceFighter();
   return Object.entries(EFC_PERKS.PERKS).map(([p, d]) => {
-    const rank = efcSliceRank(f, p), full = rank >= d.ranks, can = efcSliceCanTake(f, p);
+    const rank = EFC_PERKS.perkRank(f, p), full = rank >= d.ranks, can = EFC_PERKS.canTakePerk(f, p);
     const have = d.ranks > 1 ? `Rank ${rank} of ${d.ranks}` : full ? 'Taken' : '', cost = full ? '' : `${d.cost} point${d.cost > 1 ? 's' : ''}`;
     return `<button type="button" class="efc-lo-btn efc-lo-perk" data-lo="perk" data-perk="${p}" aria-disabled="${!can}"><b>${esc(d.name)}</b>`
       + `<span>${esc([have, cost].filter(Boolean).join(', '))}</span><small>${esc(EFC_SLICE_PERK_TEXT[p] ? EFC_SLICE_PERK_TEXT[p]() : d.text)}</small></button>`;
@@ -62,7 +59,7 @@ function efcSlicePerksHtml() {
 /* Buys a rank and hands the new ranks to the rebel on the operator screen, so the next raid has them. False when it cannot be bought. */
 function efcSlicePerkTake(rebel, p) {
   const s = efcSliceSave(), f = s.band.fighters[EFC_SLICE_REBEL];
-  if (!EFC_PERKS.PERKS[p] || !efcSliceCanTake(f, p) || !EFC_PERKS.choosePerk(f, p)) return false;
+  if (!EFC_PERKS.choosePerk(f, p)) return false;
   efcLoyaWrite(EFC_SLICE.save, s);
   if (rebel) rebel.perks = efcLoyaFighter(EFC_SLICE_REBEL, f).perks;
   return true;
