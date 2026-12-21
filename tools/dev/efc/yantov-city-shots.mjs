@@ -34,7 +34,7 @@ for (const map of maps) {
       for (const m of list) m.updateMatrixWorld();
       for (let n = 0; n < NAV.count && spots.length < 90; n += 1) { const x = NAV.nx[n], z = NAV.nz[n], y = NAV.ny[n]; if (NAV.comp[n] !== NAV.comp[navNode(PL.ent.pos.x, PL.ent.pos.y, PL.ent.pos.z)]) continue; if (spots.every((s) => Math.hypot(s[0] - x, s[2] - z) > 7)) spots.push([x, y + 1.65, z]); }
       out.spots = spots.length; out.meshes = list.length;
-      const seen = (s, t) => { const o = new V3(...s), d = new V3(...t).sub(o), L = d.length(); ray.set(o, d.normalize()); ray.near = 0.05; ray.far = L - 16; const h = ray.intersectObjects(list, false); return !h.length; };
+      const seen = (s, t) => { const o = new V3(...s), d = new V3(...t).sub(o), L = d.length(); ray.set(o, d.normalize()); ray.near = 0.05; ray.far = L - 9; const h = ray.intersectObjects(list, false)[0]; return !h || (h.distance > L - 36 && /:stone:/.test(h.object.name)); }; // (the landmark's own walls count as seen)
       for (const k of ['cathedral', 'belltower', 'citadel', 'towers']) {
         const b = window.__marks[k], plan = [Y[k][0] - ox, Y[k][1] - oz]; if (!b) { out.marks[k] = 'not built'; continue; }
         const [x, y, z] = b[0]; let best = null, n = 0;
