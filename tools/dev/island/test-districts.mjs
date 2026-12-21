@@ -30,7 +30,7 @@ const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('loya-camp
 const MAPS = {harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra'};
 try {
   const p = await open();
-  await look(p, 222, 145, 145);
+  await look(p, 222, 156, 180, 0);
   assert.deepEqual((await named(p)).sort(), ['Central Station', 'Classical Centre', 'Harbour', 'Old Town', 'Quarry', 'Suburbs']);
   if (shots) {
     await p.evaluate(() => { document.querySelector('#toast').hidden = true; for (const e of document.querySelectorAll('.hud, .loya-bar')) e.style.visibility = 'hidden'; });
