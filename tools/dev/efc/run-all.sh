@@ -104,6 +104,11 @@ run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
+run node tools/dev/efc/test-loya-kill-skull.mjs
+run node tools/dev/efc/test-loya-check-osd.mjs
+run node tools/dev/efc/test-loya-lockprompt.mjs
+run node tools/dev/efc/test-loya-focus.mjs
+run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs

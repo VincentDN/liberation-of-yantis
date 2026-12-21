@@ -136,7 +136,7 @@ function efcBradioTune() {
    holds for the whole tab session (a page reload keeps the same song; coming back from the range carries its song, efcBradioTakeBack). Only while the Options radio
    track is left on its default (the anthem A): a track the player chose there is kept. */
 const EFC_BRADIO_CYCLE = ['folk-caravan', 'folk-ballad', 'radio-lailo-a', 'folk-three-guitars', 'radio-yantis-b', // 2 sung in 5, like EFC_SONGS.pattern
-  'folk-settlement', 'folk-accordion', 'radio-groma', 'folk-prelude', 'radio-lailo-b',
+  'folk-settlement', 'folk-accordion', 'radio-yantis-a', 'folk-prelude', 'radio-lailo-b',
   'folk-scavenger', 'folk-mandolin', 'radio-yantis-c', 'folk-river', 'radio-yantis-a'];
 let efcBradioVisit = '';
 function efcBradioVisitTrack() {

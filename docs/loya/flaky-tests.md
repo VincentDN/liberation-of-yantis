@@ -7,9 +7,9 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 | Test | Runs (pass/total) | Classification | Old or new? | One-line suggested fix |
 |---|---:|---|---|---|
 | `tools/dev/efc/test-spawns.mjs` | **3 / 3** | Passing on `beta` | Old (fixed in `f65e258`) | Already fixed on `beta`; if ever run with equipped armour, raise raw test damage above `150` so `dmg * aiDmg * (1 - cut) >= 100`. |
-| `tools/dev/efc/test-hit-react.mjs` | **3 / 3** (flaked on 4th extended run) | Flaky | Old test + LoYa `2da4614` / Marksman | Seed `Math.random` (`efcRng`) + `insertSeed` before `startSolo`, pick a non-Marksman `e4` with clear `efcStgWall` fall direction, and wait `tipFall + tipLie + tipUp + 3 s`. |
+| `tools/dev/efc/test-hit-react.mjs` | **5 / 5** on `unstable` | Fixed (N20 / `2b48327`) | Old test + LoYa `2da4614` / Marksman | Already landed in `2b48327` (`efcRng` + `insertSeed`, `!e.efcMarksman`, clear `efcProne`/`efcPlate`, `efcStgWall` fall dir, wider wait); `5 / 5` on `origin/unstable` (pre-N20 revert `2b48327^` also passed `5 / 5`). |
 | `tools/dev/efc/test-warden.mjs` | **3 / 3** (was 0 / 3 in N8) | Passing on `beta` | Old (fixed in `baba759`/`98792cb`/`8469a5e` + G10) | Fixed on `beta`; G10 added explicit Marksman rooftop perch and non-Marksman guard-post checks (20 Dec 2026). |
-| `tools/dev/efc/test-range.mjs` | **1 / 3** | Flaky | Old / LoYa `#range` race | Pause `requestAnimationFrame` during scripted `efcRangePick()` checks, zero `PL.ent.vel` at line 73, and guard against `ui:busy`/dialog state before picking. |
+| `tools/dev/efc/test-range.mjs` | **5 / 5** HTTP (post-fix) | Fixed (N-T4, pick race) | Old / LoYa `#range` race | Pauses `requestAnimationFrame` after `#range` boot (restored for `shot`), zeroes `PL.ent.vel` in `extra`, and guards `ui:busy`/dialogs before scripted picks; baseline (`4458b01b`) also passed `5 / 5` (`485078e` fixed the body-fall NaN). |
 
 ---
 
@@ -24,15 +24,24 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 ## 2. `tools/dev/efc/test-hit-react.mjs`
 
 - **Command**: `node tools/dev/efc/test-hit-react.mjs`
-- **Results**: Run 1 PASS, Run 2 PASS, Run 3 PASS on `origin/beta` (during extended verification on the same baseline, run 4 failed on `(2d)` tip-over).
-- **What fails**: Section `(2d)` C27-4 tip-over / get-up check (`tools/dev/efc/test-hit-react.mjs:59-73, 112-114`). Unseeded `startSolo` spawns `e4` at a random spot; when `e4` stands next to a wall/prop (or is the roof Marksman), pushing along fixed `+x` catches the ragdoll above `0.8 m` (`headMin`), and the fixed `150`-tick (`5.0 s`) loop leaves no margin beyond `EFC_STG.tipMax` while also allowing post-get-up bot crouching to drop `headEnd` below `1.2 m`.
-- **Error**:
+- **Historical N8 Results**: Run 1 PASS, Run 2 PASS, Run 3 PASS on `origin/beta` (during extended verification on the same baseline, run 4 failed on `(2d)` tip-over).
+- **What failed (N8)**: Section `(2d)` C27-4 tip-over / get-up check (`tools/dev/efc/test-hit-react.mjs:59-73, 112-114`). Unseeded `startSolo` spawns `e4` at a random spot; when `e4` stands next to a wall/prop (or is the roof Marksman), pushing along fixed `+x` caught the ragdoll above `0.8 m` (`headMin`), and the fixed `150`-tick (`5.0 s`) loop left no margin beyond `EFC_STG.tipMax` while also allowing post-get-up bot crouching to drop `headEnd` below `1.2 m`.
+- **Error (N8)**:
   ```text
   AssertionError [ERR_ASSERTION]: he goes down: head 0.86
       at file:///.../tools/dev/efc/test-hit-react.mjs:112:10
   ```
 - **Old or new**: Old unseeded test, made more sensitive by LoYa's 8 Dec knock-down/plate tuning (`2da4614`) and Simoun's roof Marksman.
-- **Suggested fix**: Seed `Math.random` with `efcRng` and fix `EFC.cfg.insertSeed` before `startSolo`, exclude `efcMarksman`, clear `e4.efcPlate`/`e4.efcProne`, push along the clearest `efcStgWall` cardinal direction, and wait `tipFall + tipLie + tipUp + 3 s` stopping once `e4` finishes standing up.
+- **Suggested fix (N8)**: Seed `Math.random` with `efcRng` and fix `EFC.cfg.insertSeed` before `startSolo`, exclude `efcMarksman`, clear `e4.efcPlate`/`e4.efcProne`, push along the clearest `efcStgWall` cardinal direction, and wait `tipFall + tipLie + tipUp + 3 s` stopping once `e4` finishes standing up.
+- **Status (N-T3, verified against `origin/unstable` `4458b01b`, build `4c3e9bd9c0cf`)**: Commit `2b48327` (`test(LOYA-raid): make test-hit-react get-up check deterministic (N20)`, merged via `4b7ae98`) already landed this exact fix in `tools/dev/efc/test-hit-react.mjs` (`window.requestAnimationFrame = () => 0; EFC.cfg.insertSeed = 1; Math.random = efcRng(20261209);` at line 9, `!e.efcMarksman` at line 59, clearing `e4.efcProne`/`e4.efcPlate` at lines 60–61, clearest `efcStgWall` cardinal `tipDir` at line 62, `tipRnd` re-seeding at line 64, and `tipTicks = Math.ceil((tipFall + tipLie + tipUp + 3.0) * 30)` with `++stood >= 15` at lines 71–75). `tools/dev/efc/test-hit-react.mjs` was left unchanged on `neon/t3-hit-react-flake`.
+  - **5 / 5 PASS on `origin/unstable` (`4458b01b`)**:
+    - Run 1 PASS: `armOut: 0.54`, `tip: { alive: true, headMin: 0.38, phases: "fall,lie,up", fired: 0, done: true, headEnd: 1.5 }`
+    - Run 2 PASS: `armOut: 0.54`, `tip: { alive: true, headMin: 0.39, phases: "fall,lie,up", fired: 0, done: true, headEnd: 1.54 }`
+    - Run 3 PASS: `armOut: 0.53`, `tip: { alive: true, headMin: 0.13, phases: "fall,lie,up", fired: 0, done: true, headEnd: 1.59 }`
+    - Run 4 PASS: `armOut: 0.54`, `tip: { alive: true, headMin: 0.38, phases: "fall,lie,up", fired: 0, done: true, headEnd: 1.49 }`
+    - Run 5 PASS: `armOut: 0.55`, `tip: { alive: true, headMin: -0.09, phases: "fall,lie,up", fired: 0, done: true, headEnd: 1.54 }`
+  - **Observation (untouched)**: Minor run-to-run variance remains in `armOut` (`0.53`–`0.55`), `headMin` (`-0.09`–`0.39`), and `headEnd` (`1.49`–`1.59`) because `openGame()` runs live `requestAnimationFrame` frames during menu/map load before line 9 disables `requestAnimationFrame` and seeds `Math.random`, though all assertions pass with wide margin (`headMin <= 0.39 < 0.8`, `headEnd >= 1.49 > 1.2`).
+  - **Pre-N20 revert check (`2b48327^`, `tools/dev/efc/test-hit-react.mjs` restored cleanly afterwards)**: Reverting `2b48327` also passed `5 / 5` (`armOut`: `0.47`–`0.54`, `headMin`: `0.13`, `headEnd`: `1.5`–`1.51`); the ~1-in-4 pre-N20 flake did not reproduce in 5 runs.
 
 ## 3. `tools/dev/efc/test-warden.mjs`
 
@@ -47,14 +56,34 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 
 ## 4. `tools/dev/efc/test-range.mjs`
 
-- **Command**: `node tools/dev/efc/test-range.mjs`
-- **Results**: Run 1 FAIL (exit 1), Run 2 PASS (exit 0), Run 3 FAIL (exit 1).
-- **What fails**: Section `extra` (`tools/dev/efc/test-range.mjs:69-98`) — after `#range` boot, all 34 weapons, and infinite ammo pass, `efcRangePick()` returns `null` for all 5 grenades and knives (`nade:frag`, `nade:flash`, `nade:smoke`, `nade:knife`, `blade:combat`), while all 18 wall texts immediately after still decode normally.
-- **Error**:
+- **Command**: `EFC_TEST_URL=http://localhost:8000/dist/index.html node tools/dev/efc/test-range.mjs`
+- **Historical N8 Results**: Run 1 FAIL (exit 1), Run 2 PASS (exit 0), Run 3 FAIL (exit 1) on `origin/beta`.
+- **What fails (N8)**: Section `extra` (`tools/dev/efc/test-range.mjs:69-98` on base) — after `#range` boot, all 34 weapons, and infinite ammo pass, `efcRangePick()` returned `null` for all 5 grenades and knives (`nade:frag`, `nade:flash`, `nade:smoke`, `nade:knife`, `blade:combat`), while all wall texts immediately after still decoded normally.
+- **Error (N8)**:
   ```text
   {"take":{"nade:frag":"picked null","nade:flash":"picked null","nade:smoke":"picked null","nade:knife":"picked null","blade:combat":"picked null"}, ...}
   AssertionError [ERR_ASSERTION]: every grenade and knife can be taken
       at file:///.../tools/dev/efc/test-range.mjs:98:10
   ```
-- **Old or new**: Race condition in `test-range.mjs` (live `requestAnimationFrame` is not paused during scripted camera/player placement, `PL.ent.vel` is not zeroed at line 73 unlike line 43, and `KeyF` dispatch across all 34 weapons in `takes` can interact with live frames / range bench state).
-- **Suggested fix**: Pause `requestAnimationFrame` during scripted `efcRangePick()` loops in `test-range.mjs`, zero `PL.ent.vel` at line 73, and assert `!efcCall('ui:busy') && !EFC_BENCH.dialog?.open` before the grenade/knife loop.
+- **Old or new**: Race condition in `test-range.mjs` (live `requestAnimationFrame` was not paused during scripted camera/player placement, `PL.ent.vel` was not zeroed before aiming in `extra`, and `KeyF` dispatch across all 34 weapons in `takes` could interact with live frames / range dialog state).
+- **Status (N-T4, `origin/unstable` `4458b01b`, build `4c3e9bd9c0cf`)**:
+  - **Baseline 5 HTTP runs on `4458b01b` (`5 / 5` PASS)**:
+    - Run 1 PASS (`1m53.930s`, `first.tries: 1`)
+    - Run 2 PASS (`1m44.011s`, `first.tries: 2` — `baba759` combat retry caught a stray standing headshot)
+    - Run 3 PASS (`1m42.858s`, `first.tries: 1`)
+    - Run 4 PASS (`2m01.841s`, `first.tries: 1`)
+    - Run 5 PASS (`2m05.839s`, `first.tries: 1`)
+    - Neither the `extra` pick flake nor the ragdoll body-fall NaN error reproduced in 5 baseline HTTP runs on `4458b01b`.
+  - **Test-only pick-race fix applied (`tools/dev/efc/test-range.mjs`)**:
+    - Drained and paused `window.requestAnimationFrame` right after `#range` boot (`waitForFunction`), queueing paused callbacks in `_efcPausedRaf` and restoring `_efcRealRaf` at the top of `if (shot)` so screenshot mode still renders.
+    - Guarded `takes`, `extra`, and `radio` against `!efcCall('ui:busy') && !EFC_BENCH.dialog?.open && !EFC_FOX_TALK.open && !EFC_TUNE.open` before calling `efcRangePick()`.
+    - Zeroed `PL.ent.vel.set(0, 0, 0)` before aiming at each grenade and knife in `extra`.
+  - **Post-fix 5 HTTP runs (`5 / 5` PASS, `ok   no page errors`)**:
+    - Run 1 PASS (`1m50.405s`, `ready: true`, `first.tries: 1`)
+    - Run 2 PASS (`1m51.740s`, `ready: true`, `first.tries: 1`)
+    - Run 3 PASS (`1m46.953s`, `ready: true`, `first.tries: 1`)
+    - Run 4 PASS (`1m50.803s`, `ready: true`, `first.tries: 1`)
+    - Run 5 PASS (`1m50.142s`, `ready: true`, `first.tries: 1`)
+  - **Ragdoll body-fall NaN root cause (read-only finding; `src/` untouched)**:
+    - Primary root cause already fixed on `origin/unstable` by commit `485078e` (`fix(LOYA-core): S50 post-kill freeze, first-explosion shader stall, bark memory, bench Minimum label`): previously `killEnt` (`src/09-game.js:94`) created a fallback `v.lastForce` without `lift` (hit on scripted kills such as `test-range.mjs` arena cleanup `killEnt(e, ...)`), so `ragKnock` (`src/06h-ragdoll.js:86,89`) computed `undefined * 0.1 * hi = NaN`, poisoning ragdoll joint positions (`R.p`) which then reached `ragThud` (`src/06h-ragdoll.js:240`) -> `sfxBodyFall(p, k)` (`src/05-audio.js:762-764`) -> `auOut(pos, ...)` (`src/05-audio.js:110-113`). Commit `485078e` added `lift: 0.5` at `src/09-game.js:94` and `Number.isFinite` defaults for `mag`/`lift` at `src/06h-ragdoll.js:79`.
+    - Residual defensive gap left untouched in `src/`: `sfxBodyFall` (`src/05-audio.js:763`) uses `const d = pos.distanceTo(camera.position); if (d > 40) return;` — if `pos` ever contains `NaN`, `d` is `NaN` and `NaN > 40` evaluates to `false`, letting `NaN` pass into `Math.min(d / 343, 0.12)` (`src/05-audio.js:764`) and `auOut` (`src/05-audio.js:110-113`), which assigns non-finite `NaN` values to `lp.frequency.value`, `p.positionX/Y/Z.value`, and `s.gain.value` (`AudioParam` non-finite `TypeError`). Guarding `if (!(d <= 40)) return;` (plus finite checks on `pos`/`k`) in `sfxBodyFall` and `auOut` would close that residual path.
