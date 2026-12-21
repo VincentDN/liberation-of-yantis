@@ -6,7 +6,7 @@ import {createWorld} from 'pp/shared/campaign/world.js';
 import {CONVOYS} from 'pp/shared/campaign/convoys.js';
 import {isOut} from 'pp/shared/campaign/hunt.js';
 import {SOURCES, sourceFor, isGone} from 'pp/shared/campaign/contacts.js';
-import {byId} from './island.js';
+import {byId, trueName} from './island.js';
 
 /** opts: {campaign, travel, parties, toast, save, rings}. Returns {world, stepHunters(dt), news(stepResult)}. */
 export function mountWorld({campaign, travel, parties, toast, save, rings = null}) {
@@ -81,7 +81,7 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
     convoyNews(step);
     huntNews(step);
     for (const e of step.territory || []) {
-      const name = byId(e.target)?.name || e.target;
+      const name = trueName(e.target); // LoYa: the band's own name for it, also as it falls
       toast(
         e.kind === 'out'
           ? `An occupation column is marching to retake ${name}. Intercept it or defend the settlement.`
