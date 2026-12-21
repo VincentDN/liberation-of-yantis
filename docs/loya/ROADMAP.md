@@ -32,17 +32,17 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
-| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
-| **Ready once something lands** | After S62: S13, V3, S24 Mosin, S25 khaki upgrade, S26 barrel slot · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **In progress** | S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
+| **Ready, nothing needed from Vincent** | S62 is on `beta`, so S13, V3, S24 Mosin, S25 khaki upgrade and S26 barrel slot can run · S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
+| **Ready once something lands** | After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
 
-**Status 21 Dec:** both A/B branches do the same thing and neither is on `beta`. Vincent's blind verdict (18 Dec): "A cocked it, the
-arms haven't changed at all" ([ab/v1v2.md](ab/v1v2.md)). The hands rework (S62, in progress) works on the same poses, so V1 and V2 are
-settled there and not as a separate card. **Open question for Vincent:** what the AK arms should do at the hip and during reload.
+**Status 21 Dec:** V1 and V2 are built with S62 (`EFC_HOLD` in `76i-efc-loya-handling.js`) and wait for Vincent's look. Neither A/B
+branch was merged ([ab/v1v2.md](ab/v1v2.md)). Every gun but the AKs rests as before 10 Dec; the AKs (AK-47, AKMS, AK-74M, AK-15K, RPK)
+keep the 10 Dec angles at rest and while shooting, and blend to the older, lower pose for reload, inspection and magazine check.
 
 The 10 Dec FPS pose change made for the AK (Gemini: 30e048a, 912342e, 8723588) patched every gun, not only the AK, and broke the
 viewmodel on the others. It changed the engine-wide tables: the hip pose per class `VM_HIP` (rifle, smg, sniper, shotgun; pistol
@@ -64,7 +64,7 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S61 | **Kill skull, second pass (Sheepdog, 17 Dec; done on beta 21 Dec, `75b-efc-loya-kill-skull.js`, test `test-loya-kill-skull.mjs`; the red kill X opens up around the skull).** Changes S18: the skull gets a slash animation, as if split in two; sits directly over the crosshair (today just above it); retro pixel style instead of the smooth shape; about 20 % smaller. Read as centred on the crosshair, so check that it stays readable with the red kill X (`75-efc-hitmarker.js`). Reduced motion: no slash, fade only. `75b-efc-loya-kill-skull.js`; Gemini's unmerged `neon/t1-kill-skull-test` tests the old look | raid | S |
-| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; in progress).** Proper hands instead of a cube with cylinder fingers, and proper animations on every gun. The Ravenfield mods (V4) are a visual reference only, no assets from them. Settles V1 and V2 | workbench + core | L |
+| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; built on beta, waits for his look).** Sculpted low-poly glove, gauntlet and sleeve (`76g`, `76h`), one line per gun for how it is worked (`EFC_GUNWORK` in `76i`), reloads built from it with charging handles, bolts and the revolver's drum that really move (`76j`). Test `test-loya-hands.mjs`. Settles V1 and V2. The Ravenfield mods were a visual reference only | workbench + core | L |
 | S63 | **Militia redesign: island partisan (Vincent, 21 Dec; built on beta eedca31, waits for his review).** Option 4 of six (`93g-efc-loya-partisan.js`, `loya-partisan.glb`). Left after his review: the island map figure (`rebel-militia.glb`) still shows the old body | operator | L |
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
@@ -417,11 +417,11 @@ overrun. Range and workbench from the title and from the camp.
 
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 
-1. Work already running: hands and gun animations (S62), the Yantov districts and slice (S56), island belief hooks
+1. Work already running: the Yantov districts and slice (S56), island belief hooks
    (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
 2. S50 part 3, first-action stutter.
 3. The open Gemini cards (`gemini/ROADMAP.md`).
-4. After S62: S13, V3, S24 Mosin, S25 khaki part, S26 barrel slot.
+4. S62 is done, so: S13, V3, S24 Mosin, S25 khaki part, S26 barrel slot.
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
