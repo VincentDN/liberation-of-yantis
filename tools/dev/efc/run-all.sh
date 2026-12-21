@@ -77,6 +77,7 @@ run node tools/dev/efc/test-map.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
+run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
