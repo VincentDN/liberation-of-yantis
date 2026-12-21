@@ -9,6 +9,7 @@ const W = 640, H = 360;
 const { browser, page, errors } = await openGame({ w: W, h: H, settings: { quality: 'medium' } });
 try {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await page.evaluate(() => { Settings.efcBodycam = false; }); // the lens before V4; the bodycam feel's values are in test-loya-bodycam.mjs
   const pure = await page.evaluate(() => ({ full: efcLensValues(1, 0), ads: efcLensValues(1, 1), off: efcLensValues(0, 0) }));
   assert.ok(Math.abs(pure.full.k - 0.16) < 1e-9 && Math.abs(pure.ads.k - 0.048) < 1e-9 && pure.off.k === 0, JSON.stringify(pure));
   assert.ok(pure.ads.vigR < pure.full.vigR, 'the vignette tightens at full aim');

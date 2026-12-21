@@ -9,6 +9,9 @@ et leurs illustrations (dist/maps/).
 import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,sys,tempfile
 sys.path.insert(0,"tools")
 import i18n,minif
+# Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
+# Without it the same build still opens the slice with ?slice=1
+slice_build = "--slice" in sys.argv[1:]
 beta_pages = os.environ.get("EFC_BETA_PAGES") == "1"
 # Pre-release channel on Pages: "beta" (default) or "unstable" (burndown work); own storage prefix and lobby namespace each
 pages_channel = (os.environ.get("EFC_PAGES_CHANNEL") or "beta").strip() if beta_pages else ""
@@ -207,6 +210,16 @@ if not os.environ.get("RIPOSTE_LISIBLE"):
 else: print("réduction : aucune (RIPOSTE_LISIBLE)")
 if shell.count("<!--SOCLE_UI-->")!=1: raise SystemExit("marqueur <!--SOCLE_UI--> introuvable ou en double dans shell.html")
 if re.search(r"</script",js,re.I): raise SystemExit("le code du jeu contient </script : il fermerait la balise qui le porte")
+m_slice=re.search(r'<meta name="efc-slice" content="([^"]+)" data-on=""',shell)
+if not m_slice: raise SystemExit("shell.html: the efc-slice meta is missing")
+if slice_build:
+    slice_title=m_slice.group(1)
+    shell=shell.replace(m_slice.group(0),m_slice.group(0).replace('data-on=""','data-on="1"'))
+    shell=re.sub(r"<title>.*?</title>",lambda m:"<title>"+slice_title+"</title>",shell,count=1)
+    for k in ('name="apple-mobile-web-app-title"','name="application-name"','property="og:title"','property="og:site_name"','property="og:image:alt"'):
+        shell,n=re.subn(r'(<meta '+re.escape(k)+r' content=")[^"]*"',lambda m:m.group(1)+slice_title+'"',shell)
+        if n!=1: raise SystemExit("shell.html: "+k+" expected once")
+    print("public slice build:",_html.unescape(slice_title))
 html=shell.replace("<!--SOCLE_UI-->",'<script src="'+socle["socle-ui"]+'"></script>').replace("<!--SCRIPTS-->", '<script src="'+socle["socle"]+'"></script>\n<script src="'+socle["three"]+'"></script>'+tags+"\n<script>\n"+js+"\n</script>")
 # Icône du jeu (assets/icon/) : le favicon est intégré à la page (il marche aussi hors ligne), les autres tailles sont des fichiers à côté
 # du HTML, dist/icons/<nom>.<condensat>.png, en cache indéfiniment (icône d'écran d'accueil, onglets épinglés, manifeste).
@@ -232,7 +245,7 @@ html=html.replace("__SITE__",SITE).replace("__APERCU__",apercu)
 # Manifeste de l'application installable (Android : « Ajouter à l'écran d'accueil » ouvre le jeu en plein écran, en paysage, sans barre d'adresse)
 for k in ("maskable-192","maskable-512"):
     if k not in icons: raise SystemExit("icône manquante : assets/icon/"+k+".png")
-json.dump({"id":"/","name":"Escape From Claudov","short_name":"Claudov","description":"Free, open-source PvE extraction shooter template that runs in your browser. Loot, survive, extract.",
+json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Escape From Claudov","short_name":_html.unescape(slice_title) if slice_build else "Claudov","description":"Free, open-source PvE extraction shooter template that runs in your browser. Loot, survive, extract.",
     "start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","categories":["games"],
     "background_color":"#0E110D","theme_color":"#0E110D","prefer_related_applications":False,
     "icons":[{"src":icons["icon-192"],"sizes":"192x192","type":"image/png","purpose":"any"},{"src":icons["icon-512"],"sizes":"512x512","type":"image/png","purpose":"any"},
@@ -420,7 +433,10 @@ print("liste des assets :",_res)
 for _k,_v in _dbl.items(): print(f"ATTENTION : prefab défini deux fois, PF.{_k} ({', '.join(_v)}) : la dernière définition remplace l'autre")
 # Liberation of Yantis: the island (campaign overworld) is its own page beside the game, docs/loya/BRIDGE.md.
 # island.html and the island/ folder are copied as they are into dist/ (plain ES modules, relative paths, no ../).
-if os.path.exists("island.html"):
+if slice_build: # the slice never opens the campaign, so its page does not ship with it
+    if os.path.exists("dist/island.html"): os.remove("dist/island.html")
+    shutil.rmtree("dist/island", ignore_errors=True)
+elif os.path.exists("island.html"):
     shutil.copy("island.html", "dist/island.html")
     shutil.rmtree("dist/island", ignore_errors=True)
     if os.path.isdir("island"): shutil.copytree("island", "dist/island")

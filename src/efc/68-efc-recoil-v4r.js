@@ -33,6 +33,7 @@ function efcVmSprings(R, dt) {
 /* Called at the end of vmKick with the location state from before the kick */
 function efcVmKick(def, ads, before) {
   if (typeof efcFlashKick === 'function') efcFlashKick(def); // C25-4 (70-efc-flash.js)
+  if (typeof efcBodycamKick === 'function') efcBodycamKick(def); // V4 (62b-efc-loya-bodycam.js)
   if (!efcRecoilOn()) return;
   const C = EFC_RECOIL_V4R, R = VM.rec, s = C.locScale;
   R.vz = before.vz + (R.vz - before.vz) * s; R.vy = before.vy + (R.vy - before.vy) * s; R.z = before.z + (R.z - before.z) * s;
