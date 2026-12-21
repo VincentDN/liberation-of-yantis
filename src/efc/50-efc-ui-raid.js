@@ -198,6 +198,7 @@ function efcUirKey(e) {
     e.stopImmediatePropagation(); return;
   }
   if (MATCH.state !== 'playing' || !PL.ent.alive) return;
+  if (c === 'Tab' && efcUiOverlayOpen()) return; // a dialog over the game (range talk, tuning board, summary) keeps Tab for itself
   if (c === 'Tab') { stop(); if (down && !e.repeat) efcUirOpen('inv'); return; }
   if (c === 'KeyF' && (EFC_UIR.near || EFC_UIR.hold)) { stop(); if (down && !e.repeat) efcUirHoldStart(); else if (!down) EFC_UIR.hold = null; }
 }

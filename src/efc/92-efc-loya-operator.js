@@ -43,12 +43,13 @@ function efcLoyaActiveSkin() {
 function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;
   const rows = [['Region', efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || (typeof MAPS !== 'undefined' && (MAPS.find((m) => m.id === op.map) || {}).name) || efcLoyaWords(op.map)], ['Time', op.map ? (op.night ? 'Night' : 'Day') : ''],
-    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['Loadout', op.free ? 'Free: SKS and 30 rounds' : '']].filter(([, v]) => v);
+    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['Loadout', op.free ? 'Free: SKS and 30 rounds' : ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
   return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {
   const S = EFC_LOYA_OP, btn = (act, label, extra = '') => `<button type="button" class="efc-lo-btn" data-lo="${act}"${extra}><b>${label}</b></button>`;
-  if (S.mode === 'menu') return (S.op.loadout ? '' : btn('ready', 'Ready up')) + (S.op.free ? '' : btn('loadout', 'Edit loadout')) + btn('rebel', 'Edit rebel') + (S.op.quick ? btn('island', 'Back') : btn('island', 'Back to the island'));
+  if (S.mode === 'menu') return (S.op.loadout ? '' : btn('ready', 'Ready up')) + (S.op.free ? '' : btn('loadout', 'Edit loadout')) + btn('rebel', 'Edit rebel') + (EFC_SLICE ? btn('perks', 'Perks') : '') + (S.op.quick ? btn('island', 'Back') : btn('island', 'Back to the island'));
+  if (S.mode === 'perks') return efcSlicePerksHtml(S.rebel) + btn('done', 'Done'); // public slice only (90d-efc-loya-slice.js)
   const C = EFC_LOYA_COSMETICS;
   return C.slots.map((s) => {
     const e = C[s][efcLoyaIndex(s, S.look[s])];
@@ -74,7 +75,7 @@ function efcLoyaOpOrigin(slot) {
 }
 function efcLoyaOpRender() {
   const root = $('scr-loyaop'); if (!root) return;
-  const focus = document.activeElement && root.contains(document.activeElement) ? [document.activeElement.dataset.lo, document.activeElement.dataset.slot] : null;
+  const focus = document.activeElement && root.contains(document.activeElement) ? [document.activeElement.dataset.lo, document.activeElement.dataset.slot, document.activeElement.dataset.perk] : null;
   $('efcLoCard').innerHTML = efcLoyaOpCardHtml();
   $('efcLoActs').innerHTML = efcLoyaOpActsHtml();
   efcLoyaOpOrigin();
@@ -87,7 +88,8 @@ function efcLoyaOpRender() {
     const empty = row.querySelector('.efc-it.empty');
     if (empty && !EFC_LOYA_OP.op.free) { empty.tabIndex = 0; empty.setAttribute('role', 'button'); empty.style.cursor = 'pointer'; }
   });
-  if (focus) (root.querySelector(`#efcLoActs [data-lo="${focus[0]}"]${focus[1] ? `[data-slot="${focus[1]}"]` : ''}`) || root.querySelector('.efc-lo-btn'))?.focus({ preventScroll: true });
+  if (EFC_LOYA_OP.op.free) for (const b of $('efcLoKit').querySelectorAll('button')) b.tabIndex = -1; // to read only: nothing to press
+  if (focus) (root.querySelector(`#efcLoActs [data-lo="${focus[0]}"]${focus[1] ? `[data-slot="${focus[1]}"]` : ''}${focus[2] ? `[data-perk="${focus[2]}"]` : ''}`) || root.querySelector('.efc-lo-btn'))?.focus({ preventScroll: true });
   efcLoyaOpDraw();
 }
 
@@ -153,6 +155,8 @@ function efcLoyaOpReady() {
   if (efcHas('loya:start')) efcCall('loya:start', payload);
   else efcUiRaidLaunch(); // until the raid lane's loya:start lands: Claudov's own launch
 }
+/* Into Edit rebel: the first slot. Back out: the Edit rebel line it was opened from (not Ready up, one Enter away from the raid) */
+function efcLoyaOpModeFocus(was) { $('efcLoActs').querySelector(EFC_LOYA_OP.mode === 'menu' ? `[data-lo="${was}"]` : '.efc-lo-btn')?.focus(); }
 function efcLoyaOpClick(e) {
   const S = EFC_LOYA_OP;
   const row = e.target.closest && e.target.closest('#efcLoKit .efc-row');
@@ -162,7 +166,8 @@ function efcLoyaOpClick(e) {
   const act = b.dataset.lo;
   if (act === 'ready' && !S.op.loadout) efcLoyaOpReady();
   else if (act === 'loadout') { efcCall('hideout:filter', null); uiGo('hideout'); }
-  else if (act === 'rebel' || act === 'done') { S.mode = act === 'rebel' ? 'rebel' : 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  else if (act === 'perk') { if (efcSlicePerkTake(S.rebel, b.dataset.perk)) { efcLoyaOpRender(); efcLoyaOpSnd('unlock'); } }
+  else if (act === 'rebel' || act === 'perks' || act === 'done') { const was = S.mode; S.mode = act === 'done' ? 'menu' : act; efcLoyaOpRender(); efcLoyaOpModeFocus(was); }
   else if (act === 'prev' || act === 'next') efcLoyaOpStep(b.dataset.slot, act === 'prev' ? -1 : 1);
   else if (act === 'island' && S.op.quick) uiGo('main');
   else if (act === 'island') { if (EFC.loya?.toIsland) EFC.loya.toIsland('#map'); else location.href = 'island.html'; }
@@ -175,7 +180,7 @@ function efcLoyaOpKey(e) {
   }
   if (S.mode === 'rebel' && b?.dataset.slot && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     e.preventDefault(); e.stopPropagation(); efcLoyaOpStep(b.dataset.slot, e.key === 'ArrowLeft' ? -1 : 1);
-  } else if (S.mode === 'rebel' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); S.mode = 'menu'; efcLoyaOpRender(); $('efcLoActs').querySelector('.efc-lo-btn')?.focus(); }
+  } else if (S.mode !== 'menu' && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); efcLoyaOpSnd('back'); const was = S.mode; S.mode = 'menu'; efcLoyaOpRender(); efcLoyaOpModeFocus(was); }
 }
 
 /* S28: the stash's UI sounds on this screen: the soft hover on lines, steps and loadout rows (and keyboard focus moves), the menus' click on press,

@@ -166,7 +166,7 @@ function efcExhFlash() {
   const f = EFC_EXH.flash, rm = !!(EFC_EXH_RM && EFC_EXH_RM.matches);
   f.getAnimations().forEach((a) => a.cancel());
   // S55 (Vincent 12 Dec): the flash no longer fades back to the world; it settles on a fully white screen until the summary
-  f.animate([{ opacity: 1 }, { opacity: 0.82, offset: 0.12 }, { opacity: 1 }], { duration: rm ? 300 : 1400, easing: 'ease-in-out', fill: 'forwards' });
+  f.animate([{ opacity: 1 }, { opacity: 0.82, offset: 0.12 }, { opacity: 1 }], { duration: rm ? 0 : 1400, easing: 'ease-in-out', fill: 'forwards' });
   EFC_EXH.el.classList.add('white');
 }
 function efcExhMessage() {

@@ -37,6 +37,7 @@ run node tools/dev/efc/test-raid.mjs
 run node tools/dev/efc/test-warden.mjs
 run node tools/dev/efc/test-ui.mjs
 run node tools/dev/efc/test-fonts.mjs
+run node tools/dev/efc/test-loya-english.mjs
 run node tools/dev/efc/test-inventory-layout.mjs
 run node tools/dev/efc/test-grid-placement.mjs
 run node tools/dev/efc/test-inventory-keys.mjs
@@ -103,6 +104,8 @@ run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
+run node tools/dev/efc/test-loya-keyboard.mjs
+run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
@@ -111,7 +114,9 @@ run node tools/dev/efc/test-loya-check-osd.mjs
 run node tools/dev/efc/test-loya-lockprompt.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
+run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
+run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
 run node tools/dev/efc/test-glbguns.mjs
