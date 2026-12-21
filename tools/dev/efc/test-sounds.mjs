@@ -221,6 +221,7 @@ const bootAudio = () => (async () => {
     const run = (wk, name, empty, table) => {
       const def = WEAPONS[wk]; vmEquip(def); VM.action = null;
       rec.length = 0; EFC_SND.log.length = 0;
+      table = efcReloadTable(name, { empty }, VM.curDef, VM.cur) || table; // the gun's own handling (76j), else the engine's
       const D = { empty }, dt = 1 / 240, n = Math.ceil(table.dur / dt);
       for (let i = 0; i <= n; i++) { rec.at = i * dt; vmChoreo(name, Math.min(1, (i * dt) / table.dur), D, VM.curDef, VM.cur); }
       const exp = [];

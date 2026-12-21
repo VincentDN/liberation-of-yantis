@@ -206,3 +206,43 @@ Test: `tools/dev/efc/test-loya-s50-stutter.mjs` (in run-all): path answers ident
 pairs, a goal boxed in by four runtime walls fails without a full search, first takes ready and the rest decoded on use, deploy
 warm-up builds the gun the raid hands over. `test-sounds.mjs` decodes every take before its level checks (111 passed);
 `test-bark-voice.mjs` fails the same 4 subtests as on base unstable; radio chatter and radio mix tests pass.
+
+## Part 3: the first shot, pickup, reload and loot panel (21 Dec)
+
+Vincent: "Stuttering is very noticeable when first shooting, picking up a weapon, reloading." Measured by stepping frames one by one
+in a Simoun raid on High with draw calls stubbed after loading, so the software GPU does not hide our own cost. JavaScript time and
+the count of compiled shader programs carry over to a real PC (faster there); GPU upload and compile time does not.
+
+| First time, slowest frame, our code | Before | After |
+|---|---|---|
+| Pick up a gun not held before | 12 to 110 ms (scarh 104, ak15k 109, qhb 110), up to 5 programs | 5 to 15 ms, 0 programs |
+| First shot | 50 ms, 1 program; first tracer 2 more | 12 to 19 ms, 0 programs |
+| First loot panel | 310 ms, 4 programs | 53 to 83 ms, 1 program |
+| Reload | 17 ms, second one 16 ms, 0 programs | 8 ms, 0 programs |
+
+**Causes.** A gun's first-person model (5 to 20 ms) and the search for where the support hand sits (`lHandFrame`, 10 to 80 ms) were
+done in the frame the gun reached the hand, with its materials. The tracer mesh was drawn, so compiled, at the first shot. The loot
+panel built, painted and compiled the operator shown beside it.
+
+**Reload: no hitch found in our code**, on the first or later reloads. What Vincent feels there is probably the gun's own first-time
+cost when the reload follows a pickup, or something only a real GPU or driver shows. To confirm on his PC (see below).
+
+**Fixes.**
+- `src/efc/89d-efc-loya-gunwarm.js` (new): on the loading screen, once the map is ready, every gun this raid can hand over is built,
+  its hand measured and its materials compiled: the Wardens' guns, the containers' and the special Wardens' sidearms. The operator of the
+  loot panel is drawn once off screen with the guns lying in the containers.
+- `30-efc-world.js`: the loot roll is split out (`efcWorldRollList`), same rules and same odds. The seed is drawn at loading instead of
+  at deploy (service `loot:seed`), so only the guns really on the map are built. A second raid on the same map draws a new seed, and
+  its new guns are built inside `startMatch`, while the picture still stands.
+- `89b` late warm-up: the tracer mesh joins its list.
+
+**Cost:** the loading screen is 1.3 to 1.4 s longer here (12 to 15 guns: 0.3 s, the operator: about 1 s on the software GPU).
+
+**Left:** item pictures of the loot panel and the bag, drawn one per frame at 25 to 70 ms each the first time (`efcThumbRender`, half of it
+`toDataURL`), and 1 program with them. In the loading plan.
+
+**To confirm on a PC:** Settings, Video, "Show performance", then a Quick raid: shoot, take a gun from a crate, reload. Send the
+performance report shown after the raid.
+
+Test: `tools/dev/efc/test-loya-action-stutter.mjs` (in run-all): predicted loot is the raid's loot, every gun of the raid is built before
+deploy, first shot, reload and five pickups add no program and stay under 60 ms, the first loot panel under 150 ms.

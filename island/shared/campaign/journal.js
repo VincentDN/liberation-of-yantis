@@ -1,6 +1,7 @@
 // Campaign journal formatting and deterministic daily rumours; no positions or hidden enemy strengths are exposed.
 import {trueName} from 'pp/map/island.js';
 import {logEvent} from './state.js';
+import {counterTarget, defenceLine} from './territory.js';
 export function rumour(c) {
   const {day, hour} = c.world.clock;
   if (hour < 8 || c.world.rumourDay >= day) return false;
@@ -33,7 +34,8 @@ export function journalEntry(e, names = {}) {
     const by = e.rebel ? ` ${e.rebelName || name(e.rebel)} earned ${e.xp || 0} XP.` : '';
     text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} occupier${e.kills === 1 ? '' : 's'} down.${by}`;
     source = 'Quick raid';
-  } else if (e.kind === 'result')
+  } else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
+  else if (e.kind === 'result')
     text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : 'Withdrawal'} at ${name(e.source)}.`;
   else return null;
   return {

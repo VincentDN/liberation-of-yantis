@@ -32,17 +32,17 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress** | S62 hands and gun animations (takes in V1, V2) · S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
-| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
-| **Ready once something lands** | After S62: S13, V3, S25 khaki upgrade, S26 barrel slot · After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · V1/V2 what the AK arms should do · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **In progress** | S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
+| **Ready, nothing needed from Vincent** | S62 is on `beta`, so S13 and V3 can run · S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
+| **Ready once something lands** | After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
 
-**Status 21 Dec:** both A/B branches do the same thing and neither is on `beta`. Vincent's blind verdict (18 Dec): "A cocked it, the
-arms haven't changed at all" ([ab/v1v2.md](ab/v1v2.md)). The hands rework (S62, in progress) works on the same poses, so V1 and V2 are
-settled there and not as a separate card. **Open question for Vincent:** what the AK arms should do at the hip and during reload.
+**Status 21 Dec:** V1 and V2 are built with S62 (`EFC_HOLD` in `76i-efc-loya-handling.js`) and wait for Vincent's look. Neither A/B
+branch was merged ([ab/v1v2.md](ab/v1v2.md)). Every gun but the AKs rests as before 10 Dec; the AKs (AK-47, AKMS, AK-74M, AK-15K, RPK)
+keep the 10 Dec angles at rest and while shooting, and blend to the older, lower pose for reload, inspection and magazine check.
 
 The 10 Dec FPS pose change made for the AK (Gemini: 30e048a, 912342e, 8723588) patched every gun, not only the AK, and broke the
 viewmodel on the others. It changed the engine-wide tables: the hip pose per class `VM_HIP` (rifle, smg, sniper, shotgun; pistol
@@ -64,7 +64,7 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S61 | **Kill skull, second pass (Sheepdog, 17 Dec; done on beta 21 Dec, `75b-efc-loya-kill-skull.js`, test `test-loya-kill-skull.mjs`; the red kill X opens up around the skull).** Changes S18: the skull gets a slash animation, as if split in two; sits directly over the crosshair (today just above it); retro pixel style instead of the smooth shape; about 20 % smaller. Read as centred on the crosshair, so check that it stays readable with the red kill X (`75-efc-hitmarker.js`). Reduced motion: no slash, fade only. `75b-efc-loya-kill-skull.js`; Gemini's unmerged `neon/t1-kill-skull-test` tests the old look | raid | S |
-| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; in progress).** Proper hands instead of a cube with cylinder fingers, and proper animations on every gun. The Ravenfield mods (V4) are a visual reference only, no assets from them. Settles V1 and V2 | workbench + core | L |
+| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; built on beta, waits for his look).** Sculpted low-poly glove, gauntlet and sleeve (`76g`, `76h`), one line per gun for how it is worked (`EFC_GUNWORK` in `76i`), reloads built from it with charging handles, bolts and the revolver's drum that really move (`76j`). Test `test-loya-hands.mjs`. Settles V1 and V2. The Ravenfield mods were a visual reference only | workbench + core | L |
 | S63 | **Militia redesign: island partisan (Vincent, 21 Dec; built on beta eedca31, waits for his review).** Option 4 of six (`93g-efc-loya-partisan.js`, `loya-partisan.glb`). Left after his review: the island map figure (`rebel-militia.glb`) still shows the old body | operator | L |
 
 ## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
@@ -156,7 +156,7 @@ already solved. So:
 | # | Date | Fix | Status |
 | --- | --- | --- | --- |
 | F1 | 8 Dec | Main-menu hover orb: a **flat green dot** in the intro flag green, no gradient, no glow | Done by core (`shell.html`, `#1a6b5e`, both menu lists) |
-| F2 | 8 Dec | Slow-mo moves from Caps Lock to **T** and becomes a ranked perk: rank 1 = 0.8x for 2 s, cooldown 35 s; rank 2 0.65x 3 s / 28 s; rank 3 0.5x 4 s / 22 s; costs more than the other perks | raid lane (**done**, `78-efc-slowmo.js`; every rebel starts at rank 1) |
+| F2 | 8 Dec | Slow-mo moves from Caps Lock to **T** and becomes a ranked perk: rank 1 = 0.8x for 2 s, cooldown 35 s; rank 2 0.65x 3 s / 28 s; rank 3 0.5x 4 s / 22 s; costs more than the other perks | raid lane (**done**, `78-efc-slowmo.js`; every rebel starts at rank 1; 21 Dec: the free rank counts on the island too, so the first purchase gives rank 2) |
 | F3 | 8 Dec | Occupiers keep Claudov's red accents | Kept by construction (Warden outfits untouched) |
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
 | F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
@@ -233,8 +233,8 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S24 | **Molotov and common SKS done 16 Dec on beta** (f79d336; lit rag and fire sounds e04180d, 20 Dec). **Mosin-Nagant done 22 Dec** (`18i-efc-loya-mosin.js`, test `test-mosin.mjs`): five rounds, bolt between shots, full clip only when empty, never found in loot. Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (**16 Dec: source confirmed.** Free Sketchfab download, "low-poly Mosin Nagant 1891/30" by D_U (same author as the AK-74M Zenitco), **CC BY 4.0** (attribution required, commercial use allowed; Vincent remembered CC0, the GLB's own metadata and the Sketchfab page both say CC BY 4.0), 7,985 faces, https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37. NOTICE line needed when it ships) | workbench + raid (`24` loot tables) | L |
-| S25 | **Wood everywhere done 20 Dec on beta** (bde052c). **Open: khaki green as a cheap upgrade.** AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
-| S26 | **Open.** Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
+| S25 | **Wood everywhere done 20 Dec on beta** (bde052c). **Khaki green done 21 Dec on beta** (`ak_khaki`, value 250, its own Furniture slot, paints whatever wood is left on the gun). AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
+| S26 | **Done 21 Dec on beta** (`18ga-efc-loya-ak-barrel.js`). Options: factory (wood), Railed barrel (the old railed handguard, same part id, so saved builds keep it), Short railed barrel (5 cm shorter), Long barrel (wood, 10 cm longer); short and long use the engine's own barrel stats. Fuller barrel types stay in S27. Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
 | S27 | **Later (bottom of the list):** barrel types Heavy (heavier rifle rounds, lower RPM), Short (between SMG and assault rifle: high rate of fire, less damage) and Long, each swapping furniture and barrel and changing stats; a separate Paint setting for furniture: Wood, Bakelite (dark red), Feldgrau, Black, Grey | workbench | L |
 
 ### Screens, characters and art
@@ -417,11 +417,11 @@ overrun. Range and workbench from the title and from the camp.
 
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 
-1. Work already running: hands and gun animations (S62), the Yantov districts and slice (S56), island belief hooks
+1. Work already running: the Yantov districts and slice (S56), island belief hooks
    (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
 2. S50 part 3, first-action stutter.
 3. The open Gemini cards (`gemini/ROADMAP.md`).
-4. After S62: S13, V3, S25 khaki part, S26 barrel slot.
+4. S62 is done, so: S13, V3.
 5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
@@ -432,7 +432,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 
 Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
 modding beyond the AK-47; Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
-Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island, (3) perks beyond
+Deferred (no date pressure, Vincent decides when): (1) night variant, (2) Occupier counter-attacks on the island: **done 22 Dec on beta**, Partisan's system (`island/shared/campaign/territory.js`), one column 24 h after each liberation; the wait is `COUNTER_DELAY`, (3) perks beyond
 slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
 
 ## 5. Risks
