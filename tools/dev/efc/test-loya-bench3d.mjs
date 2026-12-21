@@ -86,6 +86,7 @@ try {
   const held = await page.evaluate(() => [EFC.inv.slots.primary.mods.pos, curW().def.key, curW().def.pos]);
   assert.deepEqual(held, [{ under: -30 }, 'ak47~vgrip.ak_drum.at_ub3', { under: -30 }]);
   ok('the saved place is on the gun in hand');
+  await page.waitForFunction(() => !EFC_BENCH.live, null, { timeout: 30000, polling: 100 }); // the close event comes a task after dialog.close()
   const after = await page.evaluate(() => ({ el: EFC_B3.el, gun: EFC_B3.gun, live: EFC_BENCH.live }));
   assert.deepEqual(after, { el: null, gun: null, live: false });
   ok('saving closes and stops the bench');

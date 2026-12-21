@@ -411,7 +411,7 @@ function waterReady(o = {}) {
    (balancement propre, rad) */
 function floatAdd(pf, x, z, ry, o = {}) {
   const g = new THREE.Group(); g.matrixAutoUpdate = false; g.name = 'flotteur:' + pf.name;
-  const far = Math.abs(x) > CHUNK_NEAR.x || Math.abs(z) > CHUNK_NEAR.z, byMat = new Map();
+  const far = Math.abs(x) > CHUNK_NEAR.x || Math.abs(z) > CHUNK_NEAR.z, byMat = new Map(), solid = [];
   for (const part of pf.parts.values()) {
     if (!part.g.nv || !MAT[part.mat]) continue;
     let e = byMat.get(part.mat); if (!e) byMat.set(part.mat, e = { parts: [], cls: 9 });
@@ -425,6 +425,13 @@ function floatAdd(pf, x, z, ry, o = {}) {
     if (far || e.cls > 0 || NEAR_SHADOW.has(name)) { mesh.userData.noPrepass = true; if (mesh.castShadow) mesh.layers.set(LAYER_NEAR); }
     if (mat.userData.noAO) mesh.userData.noAO = true;
     g.add(mesh);
+    if (mesh.castShadow && !mat.alphaTest && !mat.transparent && mat.side === THREE.FrontSide && !LIVING.has(name)) solid.push([mesh, gb]);
+  }
+  // ombre du bateau en un seul maillage, vu des seules cartes d'ombre (LAYER_SHADOW) : un dessin par cascade au lieu d'un par matière
+  if (solid.length > 1) {
+    const all = new GeoBuf(256, 512); for (const [m, gb] of solid) { all.append(gb); m.castShadow = false; }
+    const sh = new THREE.Mesh(all.geometry(), solid[0][0].material); sh.name = 'ombre'; sh.matrixAutoUpdate = false; sh.castShadow = true; sh.userData.noPrepass = true; sh.layers.set(LAYER_SHADOW);
+    g.add(sh);
   }
   mapAdd(g);
   const R = rngOf(Math.round(x * 31 + z * 17) + 77);
