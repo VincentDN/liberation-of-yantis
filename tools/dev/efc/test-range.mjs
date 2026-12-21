@@ -11,6 +11,14 @@ const { browser, page, errors } = await openGame({ hash: '#range', noMap: true, 
 const ok = (name) => console.log('ok   ' + name);
 try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
+  // Pause the live render/hover loop during scripted picks and simulation ticks (resumed below if shot is requested).
+  await page.evaluate(() => new Promise((resolve) => {
+    const realRaf = window.requestAnimationFrame;
+    window._efcRealRaf = realRaf;
+    window._efcPausedRaf = [];
+    window.requestAnimationFrame = (cb) => { window._efcPausedRaf.push(cb); return 0; };
+    realRaf.call(window, () => resolve());
+  }));
   const boot = await page.evaluate(() => {
     for (let k = 0; k < 60; k++) matchTick(1 / 30, false);
     const keys = efcRangeWeaponKeys(), top = EFC_RANGE.cab.h, C = EFC_RANGE.cab;
@@ -38,6 +46,10 @@ try {
   // look at each weapon in turn from in front of the table, press F, it is in hand
   const takes = await page.evaluate(async () => {
     const out = [];
+    if (efcCall('ui:busy') || EFC_BENCH.dialog?.open || EFC_FOX_TALK.open || EFC_TUNE.open) {
+      out.push(['_pre', 'dialog or ui:busy open']);
+      return out;
+    }
     for (const gun of EFC_RANGE.guns.filter((g) => g.kind === 'weapon' && !g.test)) {
       const c = new THREE.Box3().setFromObject(gun.hit, true).getCenter(new THREE.Vector3());
       PL.ent.pos.set(EFC_RANGE.cab.x0 - 0.9, 0, c.z); PL.ent.vel.set(0, 0, 0);
@@ -67,10 +79,10 @@ try {
 
   // grenades and knives on the table, the Yantis wall texts
   const extra = await page.evaluate(() => {
-    const out = { take: {} };
+    const out = { ready: !efcCall('ui:busy') && !EFC_BENCH.dialog?.open && !EFC_FOX_TALK.open && !EFC_TUNE.open, take: {} };
     for (const it of EFC_RANGE.guns.filter((g) => g.kind === 'nade' || g.kind === 'blade')) {
       const c = new THREE.Box3().setFromObject(it.hit, true).getCenter(new THREE.Vector3());
-      PL.ent.pos.set(EFC_RANGE.cab.x0 - 0.8, 0, c.z);
+      PL.ent.pos.set(EFC_RANGE.cab.x0 - 0.8, 0, c.z); PL.ent.vel.set(0, 0, 0);
       camera.position.set(EFC_RANGE.cab.x0 - 0.8, 1.62, c.z); camera.lookAt(c); camera.updateMatrixWorld();
       const p = efcRangePick();
       if (!p || p.kind !== it.kind || p.wkey !== it.wkey) { out.take[it.kind + ':' + it.wkey] = 'picked ' + (p && p.kind + ':' + p.wkey); continue; }
@@ -95,6 +107,7 @@ try {
     return out;
   });
   console.log(JSON.stringify(extra));
+  assert.ok(extra.ready, 'no dialog or ui:busy state open before grenade/knife picks');
   assert.ok(Object.keys(extra.take).length >= 5 && Object.values(extra.take).every((v) => v === true), 'every grenade and knife can be taken');
   assert.ok(extra.walls.length >= 10, 'wall texts: ' + extra.walls.length);
   for (const w of extra.walls) assert.ok(w.p0 === 0 && w.decoded && w.scramble && w.back, 'wall text decodes and re-encodes: ' + JSON.stringify(w));
@@ -241,6 +254,7 @@ try {
     for (let k = 0; k < 10; k++) matchTick(1 / 30, false);
     camera.updateMatrixWorld(); PL.pitch = Math.atan2(c.y - camera.position.y, Math.hypot(c.x - camera.position.x, c.z - camera.position.z));
     for (let k = 0; k < 4; k++) matchTick(1 / 30, false);
+    const ready = !efcCall('ui:busy') && !EFC_BENCH.dialog?.open && !EFC_FOX_TALK.open && !EFC_TUNE.open;
     const hov = efcRangePick(), prompt = EFC_RANGE.prompt.textContent;
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true }));
     const off = efcCall('range:radio').on;
@@ -251,9 +265,10 @@ try {
     const song = (id) => EFC_RADIO.songs.findIndex((t) => t.includes(id)), saved = EFCR.track, turns = [];
     for (let k = 0; k < 6; k++) { const prev = EFCR.track; EFCR.track = efcRadioPick(); turns.push(song(EFCR.track) !== song(prev)); }
     EFCR.track = saved;
-    return { st0, urls, alternates: turns.every(Boolean), onTop: p.min.y >= EFC_RADIO.crate.h - 0.01 && p.min.y < EFC_RADIO.crate.h + 0.05, hov: hov === it, prompt, off, on: efcCall('range:radio').on, beds: EFCM.live };
+    return { ready, st0, urls, alternates: turns.every(Boolean), onTop: p.min.y >= EFC_RADIO.crate.h - 0.01 && p.min.y < EFC_RADIO.crate.h + 0.05, hov: hov === it, prompt, off, on: efcCall('range:radio').on, beds: EFCM.live };
   });
   console.log(JSON.stringify(radio));
+  assert.ok(radio.ready, 'no dialog or ui:busy state open before radio pick');
   assert.deepEqual(radio.urls, [true, true, true, true, true], 'the three anthem and two lament takes are in the music table');
   assert.ok(radio.alternates, 'the radio shifts between the anthem and the lament');
   assert.ok(EFC_RADIO_IDS.includes(radio.st0.track), 'a take is on the radio: ' + radio.st0.track);
@@ -281,6 +296,12 @@ try {
   ok(`hideout bed: ${hide.beds} beds, ${hide.calls} radio call(s), no harbour water${hide.ctx ? '' : ' (no audio context in this browser)'}`);
 
   if (shot) {
+    await page.evaluate(() => {
+      if (window._efcRealRaf) {
+        window.requestAnimationFrame = window._efcRealRaf;
+        for (const cb of (window._efcPausedRaf || []).splice(0)) window.requestAnimationFrame(cb);
+      }
+    });
     // three views: the spawn heading (the table), along the table towards the firing line, and downrange from the line
     const views = [[2.2, 4.2, null, -0.3], [3.2, 0.5, Math.PI - 0.32, -0.12], [1.2, 18.8, Math.PI, -0.04], [-1.5, 7.5, -Math.PI / 2, 0.22], [2, 30, -Math.PI / 2 - 0.5, 0.12], [-1.2, 3.5, 0.3, 0.16], [-1.5, -8, 1.2, 0.02], [3.6, -4.6, 0.75, -0.05], [6, -4.5, -0.3, 0.02]]; // spawn, table end, line, projected rules, right wall, combat door, combat room, movement room x2
     for (const [i, [x, z, yaw, pitch]] of views.entries()) {
