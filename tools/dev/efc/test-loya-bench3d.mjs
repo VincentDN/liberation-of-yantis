@@ -12,6 +12,7 @@ try {
   await page.evaluate(() => { window.__foley = []; efcOn('workbench:turn-foley', (cue) => window.__foley.push(cue)); });
   const open = await page.evaluate(() => efcRangeTakeItem(EFC_RANGE.guns.find((g) => g.kind === 'bench')));
   assert.ok(open, 'the range bench opens');
+  await page.evaluate(() => { GPUX.halt = true; }); // the range behind the dialog need not draw: software rendering is slow
   const dlg = page.locator('.efc-bench');
   await page.waitForFunction(() => EFC_B3.key === 'ak47' && EFC_B3.gun, null, { timeout: 30000 });
   const stage = await page.evaluate(() => ({ live: EFC_BENCH.live, canvas: !!document.querySelector('.efc-bench-stage canvas.efc-b3-canvas'), img: !!document.querySelector('.efc-bench-stage img') }));
