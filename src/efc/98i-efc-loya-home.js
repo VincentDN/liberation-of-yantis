@@ -19,7 +19,7 @@ function efcHomeAtmo(A) {
     sun: [-0.8, 0.26, -0.42], sunColor: 0xff9a54, sunI: 1.5, vmSun: 0xff9a54, fog: [0.36, 0.33, 0.42], fogD: 0.0062, fogSun: 0.7,
     hemi: [0x7888b8, 0x4a3c34, 0.62], vmHemi: [0x7888b8, 0x4a3c34], sky: D.sky, lit: true, lamps: 1.2, winLit: 0.7, bounce: [0.4, 0.28, 0.2],
     motes: null, grade: { lo: [0.94, 0.97, 1.1], hi: [1.1, 0.99, 0.88], exp: 1.2, sat: 0.95, con: 1.04 }, rays: D.rays, bloom: D.bloom, wind: [340, 0.045],
-  });
+  }, EFC_HOME_SITES[EFC_HOME.site].air); // a site on paler ground takes less light (98m2)
 }
 const EFC_HOME_SKY = { key: 'qwantani_dusk_2', rot: 0.72, gain: 1.2 }; // as Claudov's Sable had it, turned from its sun to this one
 function efcHomeSky(at) { const S = EFC_HOME_SKY, a = (s) => Math.atan2(s[2], s[0]) / TAU; return { key: S.key, gain: S.gain, rot: S.rot - a(at.sun) + a(ATMO_SABLE.sun) }; }
@@ -38,7 +38,7 @@ mapBuild = function (id) {
   const H = EFC_HOME, D = MAP_DEFS[H.map];
   H.built = efcHomeFor(id);
   if (H.built) {
-    H.worn = { atmo: D.atmo, skyPhoto: D.skyPhoto, efc: D.efc };
+    H.worn = { atmo: D.atmo, skyPhoto: D.skyPhoto, efc: D.efc, ring: D.ring }; D.ring = EFC_HOME_SITES[H.site].ring || D.ring;
     D.atmo = efcHomeAtmo(D.atmo); D.skyPhoto = efcHomeSky(D.atmo); D.efc = { inserts: [{ ...H.start, line: [-Math.sin(H.start.yaw), -Math.cos(H.start.yaw)] }], extracts: [], containers: [], guards: [] };
   }
   return efcHomeBuild0(id);

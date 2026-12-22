@@ -1,11 +1,12 @@
 // How often the stand-in player (play-bot.js) wins a convoy ambush with one ally: the light column of the supply convoy (W39) or the full one.
 // It stands in the open and never takes cover, so read the difference between two builds, not the number. Headless, muted, about half a minute a raid.
-// Usage: node tools/dev/loya/convoy-odds.mjs [raids=8] ; FULL=1 the whole column, TOUGH=share of damage taken (0.35), AI=0..3 (1), TIER=response (0), PREP=1 dug in first, MAP=forest the forest road, DAZE=s the turrets are silent after the charges
+// Usage: node tools/dev/loya/convoy-odds.mjs [raids=8] ; FULL=1 the whole column, TOUGH=share of damage taken (0.35), AI=0..3 (1), TIER=response (0), PREP=1 dug in first, MAP=forest the forest road, DAZE=s the turrets are silent after the charges, FROM=n first raid number (to run shards side by side)
 import fs from 'node:fs';
 import { openGame } from '../efc/harness.mjs';
 const N = +(process.argv[2] || 8), env = process.env, full = !!env.FULL;
 let won = 0; const hits = [], errs = [];
-for (let i = 0; i < N; i++) { // a fresh game each time: a lost raid takes the guns it was played with
+const from = +(env.FROM || 0);
+for (let i = from; i < from + N; i++) { // a fresh game each time: a lost raid takes the guns it was played with
   const { browser, page, errors } = await openGame({ settings: { map: env.MAP || 'convoy', mode: 'raid', difficulty: +(env.AI || 1) } });
   await page.evaluate(fs.readFileSync(new URL('./play-bot.js', import.meta.url), 'utf8'));
   await page.evaluate((t) => { EFC.loya.test = true; EFC_LOYA_RAID.test = true; BOT.hook(); BOT.tough = t; efcOn('damage', (d, v, a, w) => { if (v === PL.ent && window.HURT) HURT[w] = Math.round((HURT[w] || 0) + d); }); }, +(env.TOUGH || 0.35));

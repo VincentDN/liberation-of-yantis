@@ -134,6 +134,7 @@ run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-convoy-road.mjs
 run node tools/dev/island/test-counter-pace.mjs
+run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
@@ -143,6 +144,7 @@ run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
+run node tools/dev/island/test-map-soldiers.mjs
 run node tools/dev/island/test-old-saves.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist

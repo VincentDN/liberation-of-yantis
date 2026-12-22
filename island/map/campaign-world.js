@@ -7,6 +7,7 @@ import {CONVOYS} from 'pp/shared/campaign/convoys.js';
 import {isOut, sentTo} from 'pp/shared/campaign/hunt.js';
 import {SOURCES, sourceFor, isGone} from 'pp/shared/campaign/contacts.js';
 import {campHuntNews} from 'pp/loya/camp-hunt.js';
+import {relief, reliefText} from 'pp/loya/relief.js';
 import {byId, trueName} from './island.js';
 
 /** opts: {campaign, travel, parties, toast, save, rings}. Returns {world, stepHunters(dt), news(stepResult)}. */
@@ -87,15 +88,16 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
   function news(step) {
     convoyNews(step);
     huntNews(step);
-    const said = new Map();
+    const said = new Map(),
+      due = step.territory?.some(e => e.kind === 'out' || e.kind === 'siege') ? relief(campaign, travel.nav, travel.party) : null; // LoYa (W55): with the hours, and whether the band can be there
     for (const e of step.territory || []) {
       const name = trueName(e.target); // LoYa: the band's own name for it, also as it falls
       said.set(
         e.target,
         e.text || (e.kind === 'out'
-          ? `An Occupier column is marching to retake ${name}. Stop it on the way or defend the place.`
+          ? due?.target === e.target ? reliefText(due) : `An Occupier column is marching to retake ${name}.`
           : e.kind === 'siege'
-            ? `${name} is under siege. Without the band, it will fall in six hours.`
+            ? due?.target === e.target ? reliefText(due) : `${name} is under siege.`
             : `${name} has fallen to the Occupier.`),
       );
     }

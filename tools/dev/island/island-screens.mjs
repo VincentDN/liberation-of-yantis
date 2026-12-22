@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, yantov, yantovHeld, caught, report, walked, free, armed} from './island-saves.mjs';
+import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
@@ -50,6 +50,8 @@ const SCREENS = {
     'late-war': [late, null, FIGHTERS],
     'after-intro': [() => { const c = first(); c.world.openingSeen = false; return c; }, async p => { await p.click('.opening-skip'); await p.waitForTimeout(4000); await p.waitForFunction(() => { const q = [...document.querySelectorAll('.plate-party')].find(e => /roadblock/.test(e.textContent)).getBoundingClientRect(), r = document.querySelector('.campaign-reports').getBoundingClientRect(); return q.right < r.left; }, null, {timeout: 20000}); }],
     'camp-hunted': [hunted, null, FIGHTERS],
+    'column-late': [besieged, p => p.waitForSelector('.objective-relief:not([hidden])'), FIGHTERS],
+    'column-and-camp': [() => besieged(true), p => p.waitForSelector('.objective-relief:not([hidden])'), FIGHTERS],
     'journal-open': [late, p => p.evaluate(() => { document.querySelector('#command-journal').click(); for (const d of document.querySelectorAll('.campaign-help, .legend')) d.open = true; }), FIGHTERS],
     'yantov-districts': [yantov, async p => { await meet(p); await p.keyboard.press('Escape'); await at(212, 158, 95)(p); await p.waitForTimeout(3000); }, FIGHTERS],
   },

@@ -56,6 +56,15 @@ export function hunted(at = 'lithia') {
   if (c.world.campHunt.state !== 'marching') throw new Error('nobody marched on the camp');
   return c;
 }
+/** A column on its way to Korfos with the band at the other end of the island: it cannot be there in time. `camp`: and the camp is hunted too. */
+export function besieged(camp = false) {
+  const c = camp ? hunted() : late();
+  c.world.settlements.korfos.counterAt = 1;
+  c.world.nextCounterAt = 1;
+  createWorld(c, {hunters: HOMES}).skip(1);
+  if (c.world.counterattacks.korfos?.state !== 'marching') throw new Error('no column marched on Korfos');
+  return c;
+}
 /** The band stands before Yantov, two districts free, every other place too: the choice of a district and the volunteers from every free place. */
 export function yantov() {
   const c = late('kastro', 8);

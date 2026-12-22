@@ -8,7 +8,8 @@ import { createRequire } from 'node:module'; const { chromium } = createRequire(
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 globalThis.location ??= {hash: ''};
 const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
-const {peopleOf, yantisIsFree, lookBase} = await import('pp/loya/ending.js');
+const {peopleOf, yantisIsFree} = await import('pp/loya/ending.js');
+const {lookBase} = await import('pp/loya/rebel-looks.js');
 const {SHOT_PLACES} = await import('pp/loya/endscreen.js');
 
 const dead = (c, id, more = {}) => {

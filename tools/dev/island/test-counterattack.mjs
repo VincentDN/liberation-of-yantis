@@ -42,6 +42,12 @@ try {
   await p1.keyboard.press('p');
   await p1.getByRole('button', {name: 'Rest 12 h'}).click();
   await heard(p1, /^Rested 12 hours\. An Occupier column is marching to retake Marezha/);
+  // the hours stay in view with whether the band can be there (W55), and the place is a click away
+  assert.match(await p1.locator('.objective-relief').innerText(), /^An Occupier column is marching to retake Marezha and gets there in about \d+ hours\. The band is there to meet it\.$/);
+  await p1.keyboard.press('Escape');
+  await p1.evaluate(() => PARP_MAP.travel.look(200, 150));
+  await p1.getByRole('button', {name: 'Show Marezha'}).click();
+  await p1.waitForFunction(() => { const r = [...document.querySelectorAll('.tname')].find(e => e.textContent === 'Marezha').getBoundingClientRect(); return r.width && r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight; }, null, {timeout: 60000});
   const mid = await saved(p1);
   assert.equal(mid.world.counterattacks['agia-marina'].state, 'marching');
   await p1.close();

@@ -28,7 +28,7 @@ export function journalEntry(e, names = {}) {
     source = 'Heard on their radio';
   } else if (e.kind === 'standard') text = e.text; // LoYa (W13): loya/standard.js
   else if (e.kind === 'counterattack-out') {
-    text = `An Occupier column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
+    text = `An Occupier column has orders to retake ${trueName(e.target)}.`;
     source = 'Intercepted orders';
   } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the Occupier.`;
   else if (e.kind === 'recruit') text = `${name(e.fighter)}, of ${trueName(e.settlement)}, joined the band.`; // LoYa (W17)
