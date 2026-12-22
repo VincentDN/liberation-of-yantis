@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, yantov, caught, report, walked, free, armed} from './island-saves.mjs';
+import {KEY, first, late, hunted, yantov, yantovHeld, caught, report, walked, free, armed} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
@@ -72,6 +72,7 @@ const SCREENS = {
     'enc-town': [() => late('agia-marina', 3), meet, '.encounter'],
     'enc-scout': [() => late('agia-marina', 3), async p => { await meet(p); await p.evaluate(() => (window.__each = () => document.querySelector('.enc-scout').scrollIntoView({block: 'center'}))); }],
     'enc-yantov': [yantov, meet, '.encounter'],
+    'enc-yantov-held': [yantovHeld, meet, '.encounter'],
     'enc-convoy': [late, meetAt('supply-convoy'), '.encounter'],
     'enc-camp': [caught, meetAt('raiders'), '.encounter'],
     'enc-scatter': [() => caught(true), meetAt('raiders'), '.encounter'],
@@ -168,5 +169,6 @@ fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(found, null, 1));
 if (SHOTS) for (const [g, rows] of Object.entries(shots)) contactSheet(rows, path.join(OUT, `sheet${LABEL ? '-' + LABEL : ''}-${g}.png`), `The island, ${g} ${LABEL}`.trim());
 if (errors.length) console.log('page errors:\n' + errors.join('\n'));
 const n = Object.keys(found).length;
+for (const [k, v] of Object.entries(found)) console.log(`LOOK ${k} ${JSON.stringify(v)}`); // again at the end: run-all.sh shows only the last lines
 console.log(n || errors.length ? `island screens: ${n} to look at` : 'island screens: ok');
 process.exitCode = n || errors.length ? 1 : 0;

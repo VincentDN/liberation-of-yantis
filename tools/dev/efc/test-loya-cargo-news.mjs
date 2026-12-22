@@ -1,18 +1,19 @@
 // LoYa W11 and W12 in the raid: the weapons truck carries the operation's manifest, crates opened by the player are brought by the band
 // when the convoy is beaten, a burnt truck loses half of what is closed; the island's messages go out on the enemy net, and one decoded
 // and brought out is in the result. The island side: tools/dev/island/test-homecoming.mjs. Headless, muted.
-// node tools/dev/efc/test-loya-cargo-news.mjs
+// node tools/dev/efc/test-loya-cargo-news.mjs [convoy|forest]
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
 const SUPPLY = { ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2 }, ARMOUR = { pkm: 2, rpk: 2, rpg: 2, rockets: 4, plates: 2, nvg: 1 }, FUEL = { explosives: 2, tools: 2, smoke: 2, radio: 1 };
-const { browser, page, errors } = await openGame({ settings: { map: 'convoy', mode: 'raid', difficulty: 2 } });
+const MAP = process.argv[2] || 'convoy';
+const { browser, page, errors } = await openGame({ settings: { map: MAP, mode: 'raid', difficulty: 2 } });
 const news = [{ id: 'raiders', text: 'Actual: raiding party is searching near Vrisi.' }, { id: 'fuel-convoy', text: 'Actual: fuel convoy is on the road to Station Myrtia.' }];
 await page.evaluate((news) => {
   EFC.loya.test = true; EFC_LOYA_RAID.test = true; EFC_ESC.off = true; let n = 0;
   window.T = {
     step(k, f) { for (let i = 0; i < k && MATCH.state === 'playing'; i++) { if (f) f(); PL.ent.health = 100; matchTick(1 / 30, false); } },
     begin(cargo, extra) {
-      const op = { id: 'op-' + ++n, op: 'column', map: 'convoy', seed: 7, cargo, news, rebel: { id: 'r1', name: 'Mira', perks: {} }, ...extra };
+      const op = { id: 'op-' + ++n, op: 'column', level: Settings.map === 'forest' ? 'forest-road' : 'convoy', map: Settings.map, seed: 7, cargo, news, rebel: { id: 'r1', name: 'Mira', perks: {} }, ...extra };
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({}); T.step(5); T.box = PL.ent.pos.clone();
       for (const e of entities) if (!e.isPlayer && !e.efcHeld) { e.off = true; e.alive = false; }
       return op;

@@ -5,7 +5,7 @@ import { openGame } from './harness.mjs';
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov' } });
 try {
   const r = await page.evaluate(() => {
-    LOCK.fallback = true; startMatch({}); Math.random = efcRng(7);
+    LOCK.fallback = true; Math.random = efcRng(7); startMatch({});
     const out = {}, me = PL.ent, posts = () => efcCall('warden:posts');
     const step = (n, each) => { for (let i = 0; i < n; i++) { me.health = 1e6; me.efcDowned = null; EFC_RAID.hold = 0; if (each && each(i) === false) return i; matchTick(1 / 30, false); } return n; };
     step(40);

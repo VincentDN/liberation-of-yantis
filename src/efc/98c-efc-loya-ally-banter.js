@@ -25,7 +25,7 @@ function efcBanterSay(e, text, key, every, dur = 2.6) {
   return true;
 }
 function efcBanterBark(e, kind, every, name) {
-  const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => MAPL.id === 'convoy' || !/truck/.test(t)); // (the trucks are the convoy's)
+  const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => efcConvoyMap() || !/truck/.test(t)); // (the trucks are the convoy's)
   return !!e && efcBanterSay(e, pick(L).replace('{name}', name || ''), 'bark-' + kind, every);
 }
 function efcBanterCard() {

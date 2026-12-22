@@ -63,6 +63,12 @@ export function yantov() {
   c.world.settlements.kastro = {districts: ['harbour', 'station'], garrison: 20};
   return c;
 }
+/** The same, an hour after the second district: it must be held before the next (CITY_RULE.hours). */
+export function yantovHeld() {
+  const c = yantov();
+  c.world.settlements.kastro.holdUntil = c.world.clock.day * 24 + c.world.clock.hour + 23;
+  return c;
+}
 /** Hunters have caught the band at its camp. `hurt`: nobody is fit to fight. */
 export function caught(hurt = false) {
   const c = late('oros-camp', 3);

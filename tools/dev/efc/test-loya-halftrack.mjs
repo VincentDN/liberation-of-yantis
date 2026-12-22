@@ -4,7 +4,8 @@
 import { openGame, startSolo } from './harness.mjs';
 
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
-const { browser, page, errors } = await openGame({ settings: { map: 'convoy', mode: 'raid', difficulty: 2, minutes: 60 } });
+const MAP = process.argv[2] || 'convoy';
+const { browser, page, errors } = await openGame({ settings: { map: MAP, mode: 'raid', difficulty: 2, minutes: 60 } });
 try {
   await page.waitForFunction(() => EFC_HT.state === 'ready' || EFC_HT.state === 'failed', null, { timeout: 30000 });
   const load = await page.evaluate(() => {

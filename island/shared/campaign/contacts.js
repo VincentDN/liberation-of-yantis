@@ -55,6 +55,13 @@ export const ACTIONS = {
 /** The mission's own name, for the encounter panel. */
 export const missionName = level => LEVELS[level]?.title || level;
 
+/** LoYa: no two convoys in a row are ambushed on the same road: after the valley the forest, after the forest the valley. The first goes by its
+ * ground, and one settled without playing it does not count. */
+function convoyRoad(c, level) {
+  const last = c.log.findLast(e => e.kind === 'result' && e.resolution !== 'auto' && (e.level === 'convoy' || e.level === 'forest-road'));
+  return !last ? level : last.level === 'convoy' ? 'forest-road' : 'convoy';
+}
+
 /**
  * Which map a meeting is fought on: a convoy in forest or mountains on the forest road, otherwise in the valley; a
  * post at its checkpoint; a village raided street by street, a town or the base by its walled compound; hunters at
@@ -121,7 +128,8 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
   const id = `${sourceId}-${n}-d${c.world.clock.day}`;
   let seed = c.seed * 7919 + n * 104729;
   for (const ch of sourceId) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
-  const level = levelFor(source, {ground: ground || 'plain', nearCamp});
+  let level = levelFor(source, {ground: ground || 'plain', nearCamp});
+  if (source.kind === 'convoy') level = convoyRoad(c, level);
   const h = c.world.clock.hour;
   const time = h < 5 || h >= 21 ? 'night' : h < 7 || h >= 18 ? 'dusk' : 'day';
   const w = ((seed >>> 3) % 100) / 100; // the weather of the day, from the meeting's seed

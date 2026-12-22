@@ -67,7 +67,7 @@ async function fight(note, before) {
   await pg.evaluate(() => { BOT.step(3); }); await shot(`${note}-start`);
   if (before) await pg.evaluate(before);
   await pg.evaluate(() => BOT.objective()); await shot(`${note}-objective`);
-  await pg.evaluate(() => { if (BOT.live() && !EFC_DEF.on && MAPL.id !== 'convoy') BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
+  await pg.evaluate(() => { if (BOT.live() && !EFC_DEF.on && !efcConvoyMap()) BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
   await pg.evaluate(() => { for (let i = 0; i < 400 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false); });
   const rep = await pg.evaluate(() => ({ ...BOT.report(), result: efcCall('loya:raidState').result, sum: $('efcSumStats')?.innerText.replace(/\s+/g, ' '), title: $('efcSumTitle')?.textContent, log: BOT.log }));
   fs.writeFileSync(path.join(out, `raid-${raids.length + 1}-${note}.json`), JSON.stringify(rep, null, 1)); const { log: L, ...short } = rep; log('raid', short); raids.push({ note, ...short }); await shot(`${note}-summary`);
@@ -102,6 +102,11 @@ try {
     s = await heal(await see());
     const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < (i === 'kastro' ? 16 : 4)); // (Yantov falls district by district, W22)
     if (!next) { log('nothing left on the plan'); break; }
+    // a freed district of Yantov is held for a while before the next (CITY_RULE.hours): the world runs on until then, or until he strikes
+    if (next === 'kastro' && !siege) {
+      const waited = await pg.evaluate(async () => { const { cityState } = await import(new URL('island/loya/yantov.js', location.href).href), M = PARP_MAP, c = M.travel.campaign; let h = 0; while (cityState(c).hold > 0 && h < 48 && !Object.values(c.world.counterattacks).some((a) => ['marching', 'besieging'].includes(a.state))) { M.campaign.world.skip(1); h++; } return h; });
+      if (waited) { log('held the district', { hours: waited }); s = await see(); if (s.counter.some((a) => ['marching', 'besieging'].includes(a[1]))) continue; }
+    }
     let p = await march(next); if (siege) for (let i = 0; i < 40 && !p; i++) { await pg.evaluate(() => PARP_MAP.campaign.world.skip(1)); await pg.waitForTimeout(250); p = await panel(); }
     if (!p) { tries[next] = (tries[next] || 0) + 1; s = await see(); log('no panel', { next, said: s.said }); continue; }
     const r = await meet(p, next); if (!r.rep || r.rep.result.opId.includes(next)) tries[next] = (tries[next] || 0) + 1; s = r.s; // (a party met on the way is no try at the place)

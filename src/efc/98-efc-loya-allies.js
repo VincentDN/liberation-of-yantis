@@ -288,7 +288,7 @@ function efcAllyAttackTick(b, now) {
 
 /* ---------- Every logic step ---------- */
 function efcAllyHeatTick(now) {
-  const S = EFC_ALLY, me = PL.ent, convoy = MAPL.id === 'convoy' && !S.sprung;
+  const S = EFC_ALLY, me = PL.ent, convoy = efcConvoyMap() && !S.sprung;
   if (me.lastShotT > S.shotT) { S.shotT = me.lastShotT; if (now - me.lastShotT < 1 && !(me.arms && armsW(me).def.silent)) { S.sprung = true; efcAllyHeat('shot'); } }
   const hurt = Math.max(PL.lastDmgT, ...S.on.map((b) => b.lastHitT));
   if (hurt > S.hurtT) { S.hurtT = hurt; S.sprung = true; efcAllyHeat('hurt'); }
