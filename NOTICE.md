@@ -68,7 +68,9 @@ What remains under its own terms:
 6a. **Yantis resistance seahorse coat of arms** (`assets/brand/yantis-resistance-seahorse-coa.svg`): supplied by the owner for the
    game's own setting. The intro flag texture (`showcase/intro/yantis-resistance-flag.png`) is drawn from it by
    `tools/dev/efc/brand-yantis-flag.mjs`, and the site icons (`assets/icon/`, `showcase/assets/img/favicon.svg`) by
-   `tools/dev/efc/brand-yantis-icon.mjs`.
+   `tools/dev/efc/brand-yantis-icon.mjs`. The island map's flag and plate emblem (`island/assets/textures/yantis-flag.png`,
+   `yantis-seahorse.png`) are drawn from it by `tools/dev/island/bake-flag.mjs`. The island's `island/assets/audio/church-bell.mp3` is a
+   copy of `assets/sfx/amb_meltem/a_bell.mp3` (freesound 153580 by Thejack288, CC0 1.0, see `assets/sfx/credits.json`).
 
 
 7. **UI fonts** (`assets/fonts/`), both under the **SIL Open Font License 1.1**. Each family includes its upstream `OFL.txt`.

@@ -112,6 +112,7 @@ run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/island/test-names.mjs dist
+run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-perks.mjs

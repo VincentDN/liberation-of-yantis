@@ -44,7 +44,10 @@ export function celebrate(c, before) {
   h.style.whiteSpace = 'pre-line'; // one place a line
   const p = document.createElement('p');
   p.textContent = 'The Resistance flag flies again. Yantis remembers.';
-  banner.append(h, p);
+  const flag = new Image(); // the seahorse flag (YANTIS.md hook 15)
+  flag.src = new URL(import.meta.resolve('pp/assets/textures/yantis-flag.png')).href;
+  flag.alt = '';
+  banner.append(flag, h, p);
   document.body.append(banner);
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
