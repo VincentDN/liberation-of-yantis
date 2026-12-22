@@ -169,7 +169,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       nearCamp: camp.id === FIRST_CAMP && Math.hypot(travel.party.x - camp.x, travel.party.z - camp.z) < CAMP_RANGE,
     });
     const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
-    const men = atCamp ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
+    const men = src.kind === 'hunters' && !e.variant.prepared ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
     const v = e.variant,
       cond = [v.time === 'day' ? 'by day' : v.time, v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
         .filter(Boolean)

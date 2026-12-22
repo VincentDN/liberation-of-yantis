@@ -21,10 +21,14 @@ const CAMP_MEN_MOST = 24; // the raid's own limit (efcDefMen, src/efc/98d-efc-lo
 /** How many come at the player: all of the hunters when five defend the camp (the lead and four allies), a share of them for fewer. */
 export const campMen = (strength, inRaid) => Math.min(CAMP_MEN_MOST, Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(1 + ALLIES_MAX, inRaid)) / (1 + ALLIES_MAX))));
 
-/** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. */
+/** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. Hunters who catch the band anywhere
+ * else come at it on a hilltop (W59, src/efc/98q-efc-loya-hilltop.js): {hill, defend, strength}. A band that has dug in first is not caught:
+ * it ambushes them (W10, src/efc/99-efc-loya-prepared.js). */
 export function campOp(c, d, allies) {
   const camp = campFight(c, d.source, d.at);
-  return camp ? {camp: camp.id, defend: campName(camp), strength: campMen(d.enemy?.strength || SQUAD_MAX, 1 + allies)} : null;
+  if (!camp && (SOURCES[d.source]?.kind !== 'hunters' || d.variant?.prepared)) return null;
+  const strength = campMen(d.enemy?.strength || SQUAD_MAX, 1 + allies);
+  return camp ? {camp: camp.id, defend: campName(camp), strength} : {hill: true, defend: 'the hilltop', strength};
 }
 
 /** What is at stake, for the encounter panel: what overrun() takes, and where the band would go (the same choice as overrun). */
