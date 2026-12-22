@@ -136,8 +136,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
-- `loya-women` (W80): `'on'` when the four women of the band wear a woman's head and build (developer switch on the game page, `93n`; the island
-  reads it in `island/loya/rebel-looks.js`). Not set: off.
+- `loya-women` (W80): `'off'` when the four women of the band do not wear a woman's head and build (developer switch on the game page, `93n`; the island
+  reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
 ## Pre-release builds (/beta/, /unstable/)
