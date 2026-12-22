@@ -363,7 +363,7 @@ function efcAllyTick(dt) {
     if (A.slot) taken.push(A.slot);
     efcAllyCatchUp(b, step);
     if (b.tactic !== 'roam' || !A.slot) { A.stuck = 0; continue; }
-    const near = S.rescuer === b ? 0.9 : EFC_ALLY.near;
+    const near = S.rescuer === b ? 0.9 : A.near || EFC_ALLY.near; // (A.near: he has work to do right there, 98o)
     if (efcAllyGap(b) <= near) { A.stuck = 0; b.holdT = 0.6; b.goal = null; b.path = null; b.holdLookP = efcAllyLook(b, b.pos); continue; } // in place: the engine's own hold, renewed
     if (now - A.failT < 1) { A.stuck += step; continue; }
     if (b.goal && b.path && b.goal.distanceTo(A.slot) < Math.max(1, efcAllyGap(b) * 0.2)) continue; // far off, the road is the same

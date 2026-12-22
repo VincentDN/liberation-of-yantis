@@ -17,6 +17,7 @@ import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {scoutFields, scoutHome} from './scout.js';
+import {warOf} from './war-talk.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -71,7 +72,8 @@ export function opFor(c) {
     f = c.band.fighters[lead];
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
-    camp = campOp(c, d, allies.length); // the hunters have found the camp, or the band on the march: they come at you
+    camp = campOp(c, d, allies.length), // the hunters have found the camp, or the band on the march: they come at you
+    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : []; // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
@@ -98,7 +100,8 @@ export function opFor(c) {
     column: d.cargo ? {vehicles: d.variant?.convoy?.vehicles?.length || 3, armour: d.variant?.convoy?.vehicles?.includes('humvee') ?? true} : null,
     squad: d.fighters.length,
     allies,
-    volunteers: d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : [], // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
+    volunteers,
+    war: warOf(c, [...allies, ...volunteers], {region: d.at ? provinceAt(d.at.x, d.at.z)?.id : null, target: counterTarget(d.source) || d.source}), // W64: what the allies talk about (war-talk.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
     ...scoutFields(c, d), // W21: a walk through the town unarmed, or what an earlier one is worth to this raid (scout.js)

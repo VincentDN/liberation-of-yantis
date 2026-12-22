@@ -1,4 +1,4 @@
-// Warden outfits test: the new outfits build (Sentry, Harbour Guard, S49 Imperial Trooper, and the eleven sculpted ones of 93i), and a raid's normal Wardens wear the
+// Warden outfits test: the new outfits build (Sentry, Harbour Guard, S49 Imperial Trooper, and the twelve sculpted ones of 93i), and a raid's normal Wardens wear the
 // outfit rotation (81-efc-warden-outfits.js, 81d-efc-imperial-outfit.js).
 // NODE_PATH=/opt/node22/lib/node_modules node tools/dev/efc/test-warden-outfits.mjs
 import { openGame, startSolo, simRun } from './harness.mjs';
@@ -16,9 +16,9 @@ const occ = await page.evaluate(() => {
   Object.assign(SOLDIER_GEOS, keep); EFC_LOYA_OCC.ready = true;
   return out;
 });
-ok(occ.state === 'ready' && occ.bare, 'the eleven sculpted occupiers are loaded, and build without their file too', occ);
+ok(occ.state === 'ready' && occ.bare, 'the twelve sculpted occupiers are loaded, and build without their file too', occ);
 // (the older, built Sentry had 24,846 triangles near and 7,402 far away)
-ok(Object.keys(occ.tris).length === 11 && Object.values(occ.tris).every(([hi, lo]) => hi <= 24846 && lo <= 7402), 'all eleven are no heavier than the older Sentry, near and far');
+ok(Object.keys(occ.tris).length === 12 && Object.values(occ.tris).every(([hi, lo]) => hi <= 24846 && lo <= 7402), 'all twelve are no heavier than the older Sentry, near and far');
 ok(occ.plain, 'none of them wears the older helmets, vests or gear on top (the Shield Warden: no older helmet)');
 await startSolo(page);
 await simRun(page, 3);
@@ -30,8 +30,8 @@ const normal = r.filter((x) => !x[2] && x[1] !== 'sniper'), seen = new Set(norma
 // still take consecutive outfits; the Marksman is picked after the outfits are dealt and so can swallow one of them)
 const four = await page.evaluate(() => EFC_WARDEN_OUTFITS.slice());
 ok(four.join() === 'assault,sentry,smg,harbour,imperial,grenadier,jumper', 'the rotation has seven outfits', four);
-ok(normal.length >= 1 && normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'riot')) && (normal.length < 3 || seen.size >= 2), 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
-ok(normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'riot')), 'normal Wardens only wear rotation outfits');
+ok(normal.length >= 1 && normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'operator' || x[1] === 'riot')) && (normal.length < 3 || seen.size >= 2), 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
+ok(normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'operator' || x[1] === 'riot')), 'normal Wardens only wear rotation outfits');
 ok(r.every((x) => x[1] === x[3]), 'models show the outfit they were given');
 const run = await page.evaluate(() => entities.filter((e) => e.efcRunner).map((e) => e.skin));
 ok(run.length === 1 && run[0] === 'runner' && !r.some((x) => x[1] === 'shotgun'), 'one Runner in his own outfit, and nobody wears the scavengers\' poncho', run);

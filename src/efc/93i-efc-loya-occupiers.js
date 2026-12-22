@@ -4,6 +4,7 @@
    - jumper (Night Jumper): charcoal helmet with rails, headset and a four-lens night goggle, plate carrier, a folded drone on the back;
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
+   - operator (W61, 96e): the sentry's body, and on his manpack radio a whip antenna a metre taller than he is, with a orange tag;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
    - runner (S88, 43): a pale helmet with a white band and despatch rider goggles pushed up, a hooded pale smock without any vest, gaiters,
      an olive messenger bag with a white stripe: the lightest and palest of them all, to be picked out from afar;
@@ -20,8 +21,8 @@
 const EFC_LOYA_RUNNER = 'own'; // 'commando': the Runner's first look (S88), the Commando's body and helmet in field brown
 const EFC_LOYA_OCC = {
   state: '', ready: false, parts: ['legs', 'body', 'head'], bare: { carrier: false, glasses: false, patch: false },
-  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner'], same: EFC_LOYA_RUNNER === 'own' ? {} : { runner: 'smg' }, // (same: wears another one's pieces)
-  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: EFC_LOYA_RUNNER === 'own' ? 1 : 2.2 },
+  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner', 'operator'], same: EFC_LOYA_RUNNER === 'own' ? { operator: 'sentry' } : { runner: 'smg', operator: 'sentry' }, // (same: wears another one's pieces)
+  light: { assault: 2.8, sentry: 2.8, operator: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: EFC_LOYA_RUNNER === 'own' ? 1 : 2.2 },
   tint: EFC_LOYA_RUNNER === 'own' ? {} : { runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
   neon: { assault: 0.5, harbour: 0.6 },
 };
@@ -34,6 +35,7 @@ function efcLoyaOccAdd(B, skin, hi, part) {
   efcLoyaPartAdd(B, skin, hi, skin + '-' + part);
   if (skin === 'runner' && part === 'body') efcRunBag(B, skin, hi);
   if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k * T[q];
+  if (skin === 'operator' && part === 'body') efcRtoAntenna(B, skin, hi);
 }
 /* Draws with 'draw' and leaves out all that hangs on the head bone; the sections stay in their order */
 function efcLoyaOccHeadless(B, draw, mark) {
@@ -94,6 +96,10 @@ Object.assign(SKINS, {
       ...(EFC_LOYA_RUNNER === 'own' ? { glove: '#35373a', belt: '#666b48', bag: '#6d7250', flap: '#5b6042', badge: '#ddd9cc' } : {}) },
     parts: { carrier: false, glasses: false, patch: false, pouches: 'smg' },
     tone: [[1.5, 1.45, 1.35], [1.1, 1.06, 0.98]], bulk: EFC_BULK_HEAVY, plates: 2,
+  },
+  operator: {
+    ...SKINS.sentry, name: 'Radio operator', role: 'Calls headquarters for more men', seed: 1657,
+    gear: { ...SKINS.sentry.gear, badge: '#ffd21f' },
   },
   jumper: {
     name: 'Night Jumper', role: 'Night raider, four-lens goggles and a folded drone', seed: 1567, sym: 'X', efcBot: true,

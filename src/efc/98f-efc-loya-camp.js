@@ -29,7 +29,7 @@ efcCutHere = function () { return !efcDefWant() && efcCampCut0(); };
 /* The lodge's banners: green cloth with the seahorse (98n), his diamond gone (built with the map, as the flags of 98d) */
 const efcCampBanner0 = efcElBanner;
 efcElBanner = function (x, y, z, rot, w = 0.8, h = 1.7) {
-  if (EFC_DEF.built === 'bare') return; // nobody's (98o)
+  if (EFC_DEF.built === 'bare') return; // nobody's (98q)
   if (!EFC_DEF.built) { efcCampBanner0(x, y, z, rot, w, h); return; }
   EFC_CAMP.flags++;
   efcElAt(x, y, z, rot, (M) => { M.cls = 1; M.color(EFC_CAMP.banner); M.boxB('canvas', -w / 2, w / 2, -h, 0, 0, 0.012); efcShfBanner(M, w, h, 0.016); M.color([0.3, 0.25, 0.2]); M.boxB('wood', -w / 2 - 0.06, w / 2 + 0.06, 0, 0.035, -0.01, 0.03); });

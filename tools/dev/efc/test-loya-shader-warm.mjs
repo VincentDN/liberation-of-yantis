@@ -1,7 +1,7 @@
 // LoYa loading plan step 4: shader programs compile in the background on the loading screen, never while something is drawn.
 // Headless Chromium has no KHR_parallel_shader_compile: the extension is faked here (a program counts as ready 300 ms after its link), so the
 // real desktop path runs, and any read that would make a PC wait for an unfinished program is caught. Counted, with who asked (call stack):
-// programs linked by the satellite picture, water probes, warm-up picture, shadow warm-up, startMatch and the first 10 s of the raid: none.
+// programs linked by the satellite picture, water probes, warm-up picture, shadow warm-up, startMatch, the first 10 s of the raid and a picture with everything in it: none.
 // Not covered, still compiled on the spot: the generated textures (mapBuild) and the loot panel's operator (efcGunWarmOperator, 89d).
 // MAP and QUALITY choose another map or preset.
 import assert from 'node:assert/strict';
@@ -32,13 +32,19 @@ try {
     LOCK.fallback = true; startMatch({}); raid = true;
     const f0 = renderer.info.render.frame;
     await new Promise((ok) => setTimeout(ok, 10000));
+    // everything the raid put in the scene, in sight or not, lit by the flash lights and unlit: a thing first seen after a minute must be ready too
+    const b = entities.find((e) => !e.isPlayer && e.model); efcWardenSpotMark(b, 1); efcMkGlintSprite(b).visible = true;
+    const culled = []; scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+    for (const lit of [true, false]) { setFlashLightsVisible(lit); renderer.shadowMap.needsUpdate = true; renderFrame(0); }
+    for (const o of culled) o.frustumCulled = true;
+    const radio = !!EFC_CUT.set;
     // the queue is not only empty: materials got their real uniform lists back
     let blank = 0; scene.traverse((o) => { for (const m of [].concat(o.material || [])) { const q = renderer.properties.get(m); if (q.currentProgram && !m.isShaderMaterial && !(q.uniformsList && q.uniformsList.length)) blank++; } });
-    return { state: MATCH.state, loaded, links, waits, bad, late, kit, blank, frames: renderer.info.render.frame - f0, warm: EFC_SHADERWARM.last, containers: EFC_WM.meshes.size, wreck: !!EFC_GUNSHIP.wreckObj, lens: !!(EFC_LENS.pass && EFC_LENS.pass.enabled), tracers: !!EFC_TRACER.mesh };
+    return { state: MATCH.state, loaded, links, waits, bad, late, kit, blank, frames: renderer.info.render.frame - f0, warm: EFC_SHADERWARM.last, containers: EFC_WM.meshes.size, wreck: !!EFC_GUNSHIP.wreckObj, lens: !!(EFC_LENS.pass && EFC_LENS.pass.enabled), tracers: !!EFC_TRACER.mesh, radio };
   });
   console.log(JSON.stringify(r));
   assert.equal(r.state, 'playing'); assert.ok(r.frames > 30, 'the raid was drawn');
-  assert.ok(r.warm && r.kit > 0 && r.containers > 0 && r.lens && r.tracers, 'the raid has the things warmed at loading');
+  assert.ok(r.warm && r.kit > 0 && r.containers > 0 && r.lens && r.tracers && r.radio, 'the raid has the things warmed at loading');
   assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm > 10, 'the background compiles did the work');
   for (const n of ['buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
   for (const n of ['gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);

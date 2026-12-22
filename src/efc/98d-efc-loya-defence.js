@@ -39,7 +39,7 @@ const EFC_DEF_MAPS = {
 const EFC_DEF_WORDS = {
   town: { spot: 'square', load: 'They want it back. Hold the square until they give up.', held: 'Take what they left, then go home from the square.', home: 'Go home from the square' },
 };
-const EFC_DEF_PACE = { prep: EFC_DEF.prep, at: EFC_DEF.at, hold: EFC_DEF.hold, parts: EFC_DEF.parts }; // a layout's own: `pace` (98o)
+const EFC_DEF_PACE = { prep: EFC_DEF.prep, at: EFC_DEF.at, hold: EFC_DEF.hold, parts: EFC_DEF.parts }; // a layout's own: `pace` (98q)
 function efcDefWords(op = EFC_LOYA_RAID.op) { return EFC_DEF_WORDS.town; }
 function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
 /* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */

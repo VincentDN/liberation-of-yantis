@@ -36,7 +36,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
-  hilltop defence on Elatos ridge (`src/efc/98o-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
+  hilltop defence on Elatos ridge (`src/efc/98q-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
   a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys and hunters): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
@@ -78,6 +78,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
+  `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
+  (`src/efc/98p-efc-loya-war-talk.js`, lines in `98o`): the dead and the places freed or lost of the last week, a place that held in the last
+  four days, and per ally id whether their home is free. Only facts of the save; a Quick raid has none.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.

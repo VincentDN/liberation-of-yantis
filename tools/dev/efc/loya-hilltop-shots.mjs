@@ -1,4 +1,4 @@
-// Pictures of the hilltop defence (98o): the start below it, the view from the top, the last wave; at night too.
+// Pictures of the hilltop defence (98q): the start below it, the view from the top, the last wave; at night too.
 // Usage: python3 build.py; node tools/dev/efc/loya-hilltop-shots.mjs <out prefix> [day|night] [w] [h]
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';

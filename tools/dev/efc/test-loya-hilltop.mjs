@@ -1,4 +1,4 @@
-// LoYa: hunters who catch the band in the open (98o over 98d, GREATEST.md W59): the fight is a hilltop on Elatos ridge with nobody else about,
+// LoYa: hunters who catch the band in the open (98q over 98d, GREATEST.md W59): the fight is a hilltop on Elatos ridge with nobody else about,
 // you start below it, can be up there well inside the 30 seconds and take it; three waves on foot from every side, each way in joined to the
 // top; held, you leave from the top; left alone they take it. Dug in first it is still the prepared ambush. Headless, muted.
 // node tools/dev/efc/test-loya-hilltop.mjs [held|fallen|after]   one part only, so the three can run side by side

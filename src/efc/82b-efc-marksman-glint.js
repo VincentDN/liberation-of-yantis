@@ -21,11 +21,15 @@ function efcMkGlintTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return (EFC_MKG.tex = t);
 }
+function efcMkGlintMat() {
+  return new THREE.SpriteMaterial({ map: efcMkGlintTexture(), color: new THREE.Color(5, 5.6, 7), blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: true, transparent: true, toneMapped: false, fog: false });
+}
+efcOn('raid:warm', (W) => W.object(new THREE.Sprite(EFC_MKG.warm ??= efcMkGlintMat()))); // its shader is built on the loading screen (89f)
 function efcMkGlintSprite(e) {
   let s = EFC_MKG.sprites.get(e);
   if (s) return s;
-  s = new THREE.Sprite(new THREE.SpriteMaterial({ map: efcMkGlintTexture(), color: new THREE.Color(5, 5.6, 7), blending: THREE.AdditiveBlending,
-    depthWrite: false, depthTest: true, transparent: true, toneMapped: false, fog: false }));
+  s = new THREE.Sprite(efcMkGlintMat());
   s.renderOrder = 20; s.frustumCulled = false; s.visible = false;
   scene.add(s); EFC_MKG.sprites.set(e, s);
   return s;

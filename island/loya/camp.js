@@ -22,7 +22,7 @@ const CAMP_MEN_MOST = 24; // the raid's own limit (efcDefMen, src/efc/98d-efc-lo
 export const campMen = (strength, inRaid) => Math.min(CAMP_MEN_MOST, Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(1 + ALLIES_MAX, inRaid)) / (1 + ALLIES_MAX))));
 
 /** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. Hunters who catch the band anywhere
- * else come at it on a hilltop (W59, src/efc/98o-efc-loya-hilltop.js): {hill, defend, strength}. A band that has dug in first is not caught:
+ * else come at it on a hilltop (W59, src/efc/98q-efc-loya-hilltop.js): {hill, defend, strength}. A band that has dug in first is not caught:
  * it ambushes them (W10, src/efc/99-efc-loya-prepared.js). */
 export function campOp(c, d, allies) {
   const camp = campFight(c, d.source, d.at);
