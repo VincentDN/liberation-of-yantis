@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W105 to W108, W110, W111 and W113 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W107, W108 and W110 to W113 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -282,8 +282,8 @@ thread keeps that and ports only what is missing.
 | W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
 | W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 | W104 | **Done, beta 6b5c0d0 (22 Dec), not yet played by a person.** The 12 women among the volunteers have a woman's head and build in raids, at the camp, in plain clothes and on the operator screen. On the island map and in the last group shot they borrow the nearest founder's body. Vincent has not seen who has which hair | Wiring | 93n, island/loya/people.js |
-| W105 | The player hears about tonight's systems at the right moment: loading tips for the radio operator, the cache, extras, thunder, trees, dawn and dusk, and the patrol; and the first time you meet one, a short line that says the Handbook has it. Never twice, never during a fight. The 25 tips are read again against the game as it is now | Text | shell.html, island/shared/loading-screen.js, 88d |
-| W106 | The loading screen shows the hour and the weather you are going into. Today a night raid in the rain loads behind a sunny picture of the place. The same pictures, graded for dawn, dusk, night, fog and rain, so nothing extra to download | Wiring | 90b |
+| W105 | **Done, beta 08ac1f6 (22 Dec), not yet played by a person.** The first time you meet one of nine systems (radio operator, Runner, supply cache, extras, thunder, leaves, dawn and dusk, the Orion patrol, minefields) the game names it and says which Handbook entry has the rest. Nine loading tips added, six corrected. A new system joins with a row in `EFC_MET_ROWS` and `efcMet(id)` | Text | 99i-met, shell.html, loading-screen.js |
+| W106 | **Done, beta f0e2698 (22 Dec), live, not yet played by a person.** The loading screen's picture is graded for dawn, dusk, night, fog and rain, and a line says it. Six maps have no picture yet (W116) | Wiring | 90b |
 | W107 | What you do in a raid is felt on the island, beyond who won. Today every raid adds the same heat, however it went. A place whose radio you silenced cannot call for men or send a column for a day; armour you burnt is missing from the next fight there; a raid that never raised the alarm draws less heat. The raid report says each. Numbers in one place, for Vincent to confirm | Wiring | island/loya/bridge.js, contacts.js, territory.js, convoys.js (reads `extras`, W86) |
 | W108 | **Done, on beta (22 Dec).** "Check the beta site" no longer goes red because a new deploy landed while it played: such a try does not count and is played again once the site serves one build everywhere. A real fault still goes red after two tries | Test and fix | tools/dev/loya/check-live.mjs, live-tries.mjs |
 | W109 | After W107: the campaign simulator learns supply raids and quiet raids, so W60 and W107 are measured as well | Report | tools/dev/island/campaign-sim.mjs |
@@ -292,6 +292,8 @@ thread keeps that and ports only what is missing.
 | W112 | The camp opens quickly. It is a full raid map behind a button you press for a minute of peace, and it has never been timed. Measure from the button to the first step, for all its sites, then leave out what a camp does not need (enemies, their guns, raid sounds) | Performance | 98i, loading (W111) |
 | W113 | Hunters who catch you in the open are met on the ground where they catch you. Today it is always the hilltop on Elatos ridge, on the beach and before Yantov too. Two more places on maps we have, one by the coast and one in the open country, with W59's rules | Port | 98q, 94c, island/loya/camp.js |
 | W114 | After W102: how loud tonight's sounds are next to each other and next to what was there (the radio operator, the cache, engineers, minefields, thunder, the occupier's music), measured as for S83, and levelled. A step or a voice you need to hear is never covered. One listening page for Vincent, because nobody has heard any of it | Test and fix | 97m, 97n, 96c, the file of W102 |
+| W115 | A Quick raid has enough enemies. Counted 22 Dec with one player and no allies: Sable, Givre, Embruns, Floreal, Meltem, Tephra and Lotissement start with three men on four posts, so one post is empty and neither the grenadier nor the machine gunner (W93) can come; Claudov, Simoun and Elatos have seven. In Quick raids only, no post is empty and small maps field five or six. The campaign's garrisons stay as they are. Numbers for Vincent to confirm | Tuning | 40-efc-wardens.js, 91e |
+| W116 | A loading picture for the six maps that have none: Lykos pass, the forest road, the river bridge, the Oros crossroads, Kastri and the village. Taken in the game, the same way and size as the others, so W106's grading works on them | Assets | 90b, the loading pictures |
 
 ### Waits for Vincent's yes
 
@@ -327,5 +329,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W114 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W116 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
