@@ -269,3 +269,39 @@ and waited 21 ms (median), 26 ms at most, with 2.5 ms at most on the main thread
 
 Changed: `45d-efc-bark-voice.js`, and three lines in `src/05a-sfx.js` (the `bark_` takes are left out of the decode at pack load).
 Test: `test-bark-voice.mjs`, four more cases.
+
+## Loading plan, steps 1 to 4 (S77, 22 Dec)
+
+[The plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). What a raid needs is prepared while the loading screen is up:
+1. Sounds (`89e-efc-loya-soundwarm.js`): the raid's packs load with the map; a raid with vehicles adds theirs. The loading screen waits at
+   most 6 s for late ones.
+2. Looks and guns (`89d`): every soldier and Warden outfit is painted and sent to the graphics card; every gun of the raid is built, also
+   for a town defence's later waves; the Marksman's perches are worked out.
+3. Item pictures (`89d`, `52-efc-thumbs.js`): kit, containers and Wardens' guns. The browser encodes them off the main thread, so a
+   finished picture has a `blob:` address. The menu's own gun pictures wait until the raid is prepared (`09o-vitrine.js`).
+4. Shaders (`01a-gpu.js`, `89f-efc-loya-shaderwarm.js`): `gpuDefer` keeps three.js from waiting for each program right after it is asked for,
+   which had cancelled the background compile; `gpuDryWarm(f)` runs a warm-up picture once without drawing, to ask for its programs.
+
+**New things in a raid: use `efcRaidWarm(fn)`** (89f). `fn(W)` gets `W.map`, `W.vehicles`, `W.mesh(geometry, material)`, `W.object(object)` and
+`W.gun(key)`; pass the same geometry and material the raid uses. Users: vehicles, RPG, intro helicopter, half-track, mines.
+
+Headless, Simoun, High, software graphics, two runs per build. "Before" is beta bf2f176 (22 Dec morning).
+
+| | Before | After |
+|---|---|---|
+| Deploy (`startMatch`) | 2009 / 2137 ms | 76 / 67 ms |
+| Map ready | 21.5 / 20.8 s | 21.4 / 20.2 s |
+| Sound packs ready | 0.7 s after deploy | before the map is ready |
+| Shaders compiled between deploy and 10 s in | 12 or more | 0 |
+| Opening the first loot panel | 124 ms plus its pictures | 28 to 51 ms, pictures ready |
+
+Sounds alone, five runs: frames over 40 ms in the first 5 s went from 18 (1187 ms) to 5 (285 ms).
+Town defence (roadblock, High), after only: no shader at any wave or when the vehicle blows up, worst frame 50 ms when a wave arrives.
+
+Limits: software graphics exaggerate drawing and compiling, so these are not Vincent's numbers; his performance report decides. The first
+raid frame still takes about 180 to 400 ms here (first bot plans, hands, texture uploads). About 115 programs per map load, the generated
+textures, still compile one by one: that lengthens loading, not the raid. A second raid on the same map can still draw a new gun.
+
+`efcGripField` (`76k`, first-person hands) was written flat: same 12 fields to the bit, 2430 to 1098 ms.
+
+Tests: `test-loya-sound-ready`, `test-loya-shader-warm`, `test-loya-action-stutter` (extended). Run the last one alone: it has time budgets.

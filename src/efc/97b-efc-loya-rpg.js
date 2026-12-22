@@ -239,6 +239,6 @@ addEventListener('keydown', efcRpgKey, true);
 efcOn('tick', (dt) => { if (EFC_RPG.rockets.length) efcRpgRocketsTick(dt); if (EFC_RPG.crates.length) efcRpgCratesTick(dt); });
 /* On the loading screen (89f): the launcher in the hands, the crate, the rocket in flight */
 if (typeof efcRaidWarm === 'function') efcRaidWarm((W) => {
-  if (W.map !== 'convoy') return;
+  if (!W.vehicles) return;
   W.gun('rpg'); for (const g of Object.values(efcRpgCrateGeos())) W.mesh(g, efcLmMaterial()); const m = efcRpgRocketMesh(); W.mesh(m.geometry, m.material);
 });
