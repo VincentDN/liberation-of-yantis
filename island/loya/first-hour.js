@@ -14,8 +14,8 @@ export const FIRST_RAID = 'oros-roadblock',
   FIRST_POST = 'korfos-checkpoint', // beating it frees the village beside it (FREED_BY, shared/campaign/contacts.js)
   FIRST_VILLAGE = FREED_BY[FIRST_POST];
 
-/** Off until the loot of an operation reaches the campaign's stash (GREATEST.md W2): without it nobody could finish these two steps. */
-export const LESSON = {LOOT_COMES_HOME: false};
+/** Off, the gun and promotion steps are left out: nobody could finish them without the loot of operations (loya/spoils.js, W2). */
+export const LESSON = {LOOT_COMES_HOME: true};
 const LOOT_STEPS = ['gun', 'promotion'];
 
 const spot = id => {

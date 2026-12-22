@@ -92,7 +92,8 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
-| W19 | He finds the camp, and you defend it in person or lose it and move (Partisan's camp defence) | Port | town defence |
+| W19 | **Done, beta 9ddc329 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
+| W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
@@ -108,7 +109,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W25 | **Partly on beta 5314a82 (22 Dec).** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. On: the first raid and freeing Khorava. Built but switched off until W2 is on beta: the stolen gun and the first promotion | Port (Operation Foothold) | gate 1 |
+| W25 | **Done, beta e43f98d (22 Dec), not yet played by a person.** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. Open: a vest drops only about 12 % of the time, so the promotion can fall outside the first hour | Port (Operation Foothold) | gate 1 |
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
@@ -134,5 +135,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W30 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W31 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
