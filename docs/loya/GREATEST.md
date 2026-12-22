@@ -71,6 +71,8 @@ needs Vincent's yes before anyone starts.
 | W37 | Honest numbers: what the island says about a garrison matches what you meet, and the panel says how many go in with you. Today a fort of "436" falls after 14 dead, and garrisons grow all campaign | Wiring |
 | W38 | The first raid stays small. At Oros the enemy reached its third level 10 to 13 seconds after the first silent post, because a post is one or two men. W18 now lets one post pass; check that it is enough | Tuning |
 | W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
+| W40 | Keys and handbook: no two actions fight over one key, and the help, controls list and loading tips explain every system added on 22 Dec | Check and text |
+| W41 | Saves from before 22 Dec open with every new system, then a full automatic campaign runs again | Test and fix, once the systems have landed |
 | W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
 ### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
@@ -186,7 +188,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied | Vincent's choice | W1 |
+| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied. **Being built on the coordinator's pick, not confirmed by Vincent:** Yantov opens only after the other towns, then falls district by district. His card is still open | Vincent's choice | W1 |
 | W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
@@ -220,5 +222,5 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W39 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W41 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
