@@ -163,7 +163,7 @@ efcProvide('stash:reset', () => {
 });
 efcProvide('stash:setFreeKit', efcStashSetFreeKit);
 efcProvide('raid:freeKit', efcFreeKit);
-efcProvide('raid:kit', efcRaidKit);
+efcProvide('raid:kit', (opt) => efcRaidKit(opt)); // by name: 99c adds to it
 efcProvide('raid:commit', efcRaidCommit);
 /* Hideout: equip a bag item of the stored loadout into its slot, and save */
 function efcStashEquip(bagIdx, slot) {

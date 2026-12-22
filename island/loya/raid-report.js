@@ -171,8 +171,9 @@ export function reportNodes(el, r, id = null) {
   ];
 }
 
-/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. Returns {close}. */
-export function showReport(el, r) {
+/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. `extra`: another way on
+ * from here (the camp, walk-camp.js). Returns {close}. */
+export function showReport(el, r, extra = null) {
   const close = () => {
     removeEventListener('keydown', key);
     card.remove();
@@ -184,6 +185,7 @@ export function showReport(el, r) {
     'section',
     {id: 'raid-report', class: 'hud', 'aria-labelledby': 'raid-report-title'},
     reportNodes(el, r, 'raid-report-title'),
+    extra,
     el('button', {id: 'raid-report-close', onclick: close}, 'Close'),
   );
   document.querySelector('main').append(card);
