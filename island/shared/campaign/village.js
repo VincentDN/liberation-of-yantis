@@ -3,7 +3,7 @@ import {GEAR} from 'pp/band/troops.js';
 import {priceOf, scripFor} from 'pp/convoy/loot.js';
 import {lcg} from 'pp/convoy/levels/util.js';
 import {ownerOf} from './contacts.js';
-import {provisions} from './territory.js';
+import {provisions, sendsVolunteers} from './territory.js';
 import {rebuildingFor} from './defence.js';
 import {logEvent} from './state.js';
 import {recordIn} from './cargo.js';
@@ -11,17 +11,15 @@ import {newcomerName, rememberPeople} from 'pp/loya/people.js';
 export const ROSTER_LIMIT = 18;
 export const barterValue = id => (id === 'food' ? 6 : GEAR[id] ? priceOf(id) : 0);
 
-export function villageAvailable(c, s) {
-  return (
-    !!s &&
-    s.kind === 'village' &&
-    ownerOf(c, s) !== 'invader' &&
-    !c.deployment &&
-    !rebuildingFor(c) &&
-    !!c.world.party &&
-    Math.hypot(c.world.party.x - s.x, c.world.party.z - s.z) < 32
-  );
-}
+const bandAt = (c, s) =>
+  !!s &&
+  !c.deployment &&
+  !rebuildingFor(c) &&
+  !!c.world.party &&
+  Math.hypot(c.world.party.x - s.x, c.world.party.z - s.z) < 32;
+export const villageAvailable = (c, s) => bandAt(c, s) && s.kind === 'village' && ownerOf(c, s) !== 'invader';
+/** LoYa (W17): volunteers join at any free place, the towns and the fort too; barter stays with the villages. */
+export const volunteersAvailable = (c, s) => bandAt(c, s) && sendsVolunteers(c, s);
 function requireVillage(c, s) {
   if (!villageAvailable(c, s)) throw new Error('Reach a neutral or liberated village to use its services.');
 }
@@ -93,8 +91,7 @@ export function barter(c, s, selection) {
   return q;
 }
 export function recruit(c, s) {
-  requireVillage(c, s);
-  if (ownerOf(c, s) !== 'resistance') throw new Error('Liberate the village before recruiting.');
+  if (!volunteersAvailable(c, s)) throw new Error('Reach a liberated place to welcome its volunteers.');
   if (Object.keys(c.band.fighters).length >= ROSTER_LIMIT) throw new Error(`The band can support ${ROSTER_LIMIT} fighters.`);
   const stock = provisions(c, s);
   if (stock.recruits < 1) throw new Error('No volunteers remain this week.');

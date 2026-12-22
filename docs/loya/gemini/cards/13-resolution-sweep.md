@@ -50,7 +50,7 @@ Lane: core. Size: M. Layout fixes only.
 
 Many screens landed on 16 Dec and were never checked at every size AGENTS.md lists (1024x640, 1280x720, 1920x1080, 2560x1440,
 3440x1440): the raid summary and level-up screen (`91b-efc-loya-levelup.js`), the execution white screen (`45e-efc-exec-horror.js`),
-Neuralfox's talk panel and the range tuning board (`66-efc-range-fox-talk.js`, `66-efc-range-tune.js`), the mag-check radar and
+Kaiser Cat's talk panel and the range tuning board (`66-efc-range-fox-talk.js`, `66-efc-range-tune.js`), the mag-check radar and
 slow-mo ring (`64b-efc-loya-check-osd.js`), the kill skull (`75b-efc-loya-kill-skull.js`), the loading screens
 (`90b-efc-loya-loading.js`), the click-to-play prompt (`90c`), the operator screen (`92`, `92c`).
 

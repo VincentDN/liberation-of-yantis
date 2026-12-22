@@ -35,12 +35,10 @@ and steps the game logic. `test-e2e.mjs` plays a whole solo raid; `test-e2e-net.
 
 ## What is open source and what is not
 
-- **Code: MIT.** The game code in `src/`, `tools/`, `build.py` and the HTML pages is under the MIT License (`LICENSE`): Vincent De
-  Nil's own code and the Riposte: Frontline 5.6.0 engine by BenDBSS, which its author published under MIT. This is a separate game
-  and is not the official Riposte: Frontline.
-- **Partisan Project code: not yet.** `island/` (the island campaign) and `showcase/` come from Vincent De Nil's Partisan Project,
-  whose own licence is "all rights reserved" (`showcase/LICENSE.Partisan`). Until that is changed, those two folders are not under
-  the MIT License.
+- **Code: MIT.** All the code is under the MIT License (`LICENSE`): the game code in `src/`, `tools/`, `build.py` and the HTML
+  pages, the island campaign in `island/` and the workbench in `showcase/` (both from Vincent De Nil's Partisan Project, released
+  here under MIT on 22 December 2026, `showcase/LICENSE.Partisan`), and the Riposte: Frontline 5.6.0 engine by BenDBSS, which its
+  author published under MIT. This is a separate game and is not the official Riposte: Frontline.
 - **Third-party assets: their own terms.** Gun and gun-part models (CC BY 4.0, each credited with its author and source page),
   sounds (mostly CC0, some CC BY), textures and skies (CC0), fonts (SIL OFL 1.1) and libraries (three.js and PeerJS, MIT). The full
   list is [NOTICE.md](NOTICE.md); the gun models come from one ledger, `assets/models-credits.json`, which also feeds the in-game

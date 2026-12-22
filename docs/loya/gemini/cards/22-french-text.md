@@ -54,7 +54,7 @@ Some French still reaches the screen (Riposte menus, tooltips, HUD lines, toasts
 result screens, the island page).
 
 **Do:** 1) Find it: walk the screens headless (title menu, every Settings tab, stash, operator, raid HUD, pause menu, mag check,
-downed and death screens, extract result and level-up, range, Neuralfox talk, tuning board, island page) and collect visible text
+downed and death screens, extract result and level-up, range, Kaiser Cat talk, tuning board, island page) and collect visible text
 (`document.body.innerText` per screen, plus canvas text you can find in code); flag French words. Also grep the LoYa and engine
 sources for French strings that reach `textContent`/`innerHTML` without going through i18n. 2) Fix each through the i18n layer
 (an English entry in `i18n/en.txt`), the way existing strings are translated. Never rename French identifiers in engine code.

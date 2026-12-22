@@ -13,7 +13,7 @@ const EFC_FIRE_MODES = {
   famas: ['semi', 'burst', 'auto'], // FAMAS F1: semi or auto on the trigger guard, plus the 3-round burst selector behind the magazine
   stg44: ['semi', 'auto'], // push-through selector, E (semi) and D (auto)
   sks: ['semi'],
-  ak74m: ['auto', 'semi'], ak15k: ['auto', 'semi'], rpk: ['auto', 'semi'], rpkc: ['auto', 'semi'],
+  ak74m: ['auto', 'semi'], ak15k: ['auto', 'semi'], draco: ['auto', 'semi'], rpk: ['auto', 'semi'], rpkc: ['auto', 'semi'],
   // low-poly test rifles (18d-efc-glbguns.js)
   vz58a: ['semi', 'auto'], vz58b: ['semi', 'auto'], ia2: ['semi', 'auto'], m4a1lp: ['semi', 'auto'], g3m: ['semi', 'auto'], bren805: ['semi', 'auto'], qhb: ['semi', 'auto'],
   g3: ['semi', 'auto'], // G3A3: S, E, F

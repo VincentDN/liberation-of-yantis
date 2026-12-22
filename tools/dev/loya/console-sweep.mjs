@@ -122,7 +122,7 @@ const FLOWS = {
     });
     await P.at('range shoot and reload', () => play(page, o.secs ? Math.min(60, o.secs) : 60, SHOOT));
     await P.at('range arena', async () => { await page.evaluate(() => { const A = EFC_ROOMS.arena; PL.ent.pos.set(0, 0, A.z1 - 4); }); await play(page, 20, SHOOT); });
-    await P.at('Neuralfox', async () => {
+    await P.at('Kaiser Cat', async () => {
       await page.evaluate(() => { PL.held = PL.queued = PL.adsWant = false; PL.ent.pos.set(-2.5, 0, 16.2); PL.ent.vel.set(0, 0, 0); efcFoxTalk(); });
       for (const k of ['Digit1', 'Digit2', 'Digit3', 'Digit4']) { await page.evaluate((c) => { efcFoxTalkPick(+c.slice(-1) - 1); matchTick(1 / 30, false); }, k); await page.waitForTimeout(300); }
       await page.evaluate(() => efcFoxTalkClose());

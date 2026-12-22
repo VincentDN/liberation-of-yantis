@@ -2,7 +2,7 @@
 
 Written 16 Dec 2026 from origin/unstable 5b1e69d. All four are test-only: no game code changes, so a mistake cannot
 reach players. Each has its own neon/ branch, never unstable, beta or main. Core reviews and merges into unstable.
-None touches the busy burndown work (Warden S1/S23, art S29/S49, gunship S47, Neuralfox S31/S41) or the gun files.
+None touches the busy burndown work (Warden S1/S23, art S29/S49, gunship S47, Kaiser Cat S31/S41) or the gun files.
 
 | Card | Branch | What | Files | Why it is a fair test |
 | --- | --- | --- | --- | --- |
