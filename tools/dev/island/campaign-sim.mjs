@@ -1,0 +1,254 @@
+// Whole campaigns from the first morning to the liberation of Yantov, headless (card W8). Ported from Partisan's campaign bench
+// (partisan-project/tools/campaign: simulate, policy, report): the real rules run (world, contacts, encounter, territory, defence) and a
+// simple player gives the orders. New here: raids are played, not auto-resolved. A raid is a dice roll with the player's chance to come
+// home, and its result goes through LoYa's own bridge (toPartisan). The meeting rules are those of map/campaign-ui.js.
+// It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
+// LOYA_WHATIF (pp.mjs) tries other numbers
+import './pp.mjs';
+import {writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {availableParallelism} from 'node:os';
+import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
+const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
+const {createWorld, HOURS_PER_SECOND} = await import('pp/shared/campaign/world.js');
+const {buildNav, findPath, groundAt} = await import('pp/shared/campaign/nav.js');
+const {SOURCES, sourceFor, encounterFor, readResults, settlementSource, ownerOf, isGone} = await import('pp/shared/campaign/contacts.js');
+const {deploy, enter, writeResult, settle} = await import('pp/shared/campaign/encounter.js');
+const {counterSource, counterTarget, provisions} = await import('pp/shared/campaign/territory.js');
+const {campOf, CAMP_RANGE, FIRST_CAMP} = await import('pp/shared/campaign/defence.js');
+const {withdrawWithRearguard, caughtBy} = await import('pp/shared/campaign/stances.js');
+const {rest, safeHaven} = await import('pp/shared/campaign/operations.js');
+const {response} = await import('pp/shared/campaign/response.js');
+const {recruit, villageAvailable, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
+const {promote} = await import('pp/convoy/progression.js');
+const {SQUAD_MIN, SQUAD_MAX} = await import('pp/convoy/roster.js');
+const {TROOPS} = await import('pp/band/troops.js');
+const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
+const {toPartisan} = await import('pp/loya/bridge.js');
+const {alliesOf} = await import('pp/loya/allies.js');
+
+export const CAPITAL = 'kastro';
+const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
+export const RAID_MINUTES = 20; // assumed: a raid with its loading and summary, for the hours of play
+const ALLY_DOWN = 0.3; // assumed: chance that one ally beside you goes down in a raid you come home from
+const HOMES = {raiders: PARTY_SPOTS.raiders, 'orion-hunters': PARTY_SPOTS.column};
+const POSTS = {'oros-roadblock': SOURCES['oros-roadblock'].at, 'orion-patrol': PARTY_SPOTS.orion, 'korfos-checkpoint': PARTY_SPOTS.korfos};
+const VEHICLES = Object.fromEntries(Object.entries(SOURCES).filter(([, s]) => s.vehicles).map(([id, s]) => [id, s.vehicles.length]));
+const SEATS = SETTLEMENTS.filter(s => s.faction === 'invader');
+export const elapsed = c => (c.world.clock.day - 1) * 24 + c.world.clock.hour - 8; // hours since the first morning (08:00)
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const fitOf = c => Object.keys(c.band.fighters).filter(id => !c.band.fighters[id].wounded);
+let nav;
+
+/** Players. order: what they go after ('yantov' straight away; 'seats' nearest occupied place first, Yantov last; 'all' convoys and posts
+ * as well). squad: how many they send. healTo: they rest until this many are fit. defend: they answer counter-attacks. */
+export const PLAYERS = {
+  rush: {label: 'Straight for Yantov', order: 'yantov', squad: SQUAD_MAX, healTo: SQUAD_MIN, defend: false},
+  steady: {label: 'Town by town', order: 'seats', squad: SQUAD_MAX, healTo: 8, defend: true},
+  careful: {label: 'Town by town, sends six', order: 'seats', squad: SQUAD_MIN, healTo: 8, defend: true},
+  thorough: {label: 'Convoys and posts first', order: 'all', squad: SQUAD_MAX, healTo: 8, defend: true},
+};
+
+/** One campaign. skill: the chance to come home from a raid. Ends when Yantov is free (`island`: all four
+ * occupied places were free at that moment), when the band has no legal move left, or after `days`. */
+export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
+  const P = PLAYERS[player];
+  nav ||= buildNav();
+  let r = (seed * 2654435761) >>> 0;
+  const rand = () => (r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let c = newCampaign({id: `soak-${seed}`, seed});
+  c.world.party = {x: PARTY_SPOTS.player[0], z: PARTY_SPOTS.player[1], route: null};
+  let world, ignored = null, nextPlan = 0;
+  let lastLoss = null;
+  const beaten = new Set();
+  const m = {seed, player, skill, raids: 0, lost: 0, lostTo: {}, rearguards: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
+    counters: 0, held: 0, fallen: 0, promotions: 0, firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
+  const load = () => {
+    c = normalize(JSON.parse(JSON.stringify(c)));
+    world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
+  };
+  load();
+  const news = s => {
+    for (const e of s.territory) {
+      if (e.kind === 'out') m.counters++;
+      if (e.kind === 'retaken') m.fallen++;
+    }
+    return s;
+  };
+  /** Where every enemy stands, in the order the map looks for contacts. */
+  function contacts() {
+    const out = [];
+    for (const id of Object.keys(SOURCES)) {
+      if (isGone(c, id)) continue;
+      const h = c.world.hunters[id];
+      const at = POSTS[id] ? {x: POSTS[id][0], z: POSTS[id][1]} : HOMES[id] ? (Number.isFinite(h?.x) ? h : {x: HOMES[id][0], z: HOMES[id][1]}) : world.convoy(id)?.[0];
+      if (at) out.push({id, source: sourceFor(c, id), at: {x: at.x, z: at.z}, r: CONTACT});
+    }
+    for (const a of Object.values(c.world.counterattacks)) {
+      const source = counterSource(c, a.id);
+      if (source) out.push({id: a.id, source, at: {x: a.x, z: a.z}, r: CONTACT});
+    }
+    for (const s of SETTLEMENTS) if (ownerOf(c, s) === 'invader') out.push({id: s.id, source: settlementSource(s, c), at: {x: s.x, z: s.z}, r: RAID});
+    return out;
+  }
+  const contactAt = () => contacts().find(p => dist(c.world.party, p.at) < p.r);
+  const need = src => (src.kind === 'roadblock' ? 2 : SQUAD_MIN);
+
+  function raid(k) {
+    const at = c.world.party, camp = campOf(c, SETTLEMENTS), fit = fitOf(c);
+    const e = encounterFor(c, k.id, k.source, {ground: groundAt(nav, at.x, at.z), nearCamp: camp.id === FIRST_CAMP && dist(at, camp) < CAMP_RANGE});
+    e.fighters = fit.slice(0, k.source.kind === 'roadblock' ? 3 : P.squad);
+    deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
+    enter(c, e.id);
+    const won = rand() < skill, kills = won ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < ALLY_DOWN, kills: 1}]));
+    writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: won ? 'extracted' : 'killed', kills, xp: kills * 20 + (won ? 75 : 0), allies}));
+    settle(c, e.id);
+    m.raids++;
+    if (!won) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
+    if (!won) m.lost++, (m.lostTo[k.source.kind] = (m.lostTo[k.source.kind] || 0) + 1);
+    if (won) beaten.add(k.id);
+    if (won && k.source.kind === 'counterattack') m.held++;
+    if (!won && k.source.kind === 'counterattack') m.fallen++;
+    // back on the map: a fresh page
+    const overruns = c.log.filter(x => x.kind === 'overrun').length;
+    readResults(c, {}, {settlements: SETTLEMENTS});
+    m.overruns += c.log.filter(x => x.kind === 'overrun').length - overruns;
+    load();
+    c.world.party.route = null;
+    const now = contactAt(); // the fight just ended does not open again at once
+    ignored = now && (now.id === k.id || now.id === counterTarget(k.id)) ? now : null;
+  }
+  /** Does this player want the fight they have walked into? */
+  const wants = k => k.source.kind === 'settlement' ? P.order !== 'yantov' || k.id === CAPITAL : k.source.kind === 'counterattack' ? P.defend : P.order === 'all' && k.source.kind !== 'hunters';
+
+  function meet(k) {
+    const fit = fitOf(c);
+    if (k.source.kind === 'hunters' && caughtBy(c, k.id)) {
+      m.caught++;
+      if (fit.length >= SQUAD_MIN) return raid(k);
+      m.caughtShort++;
+      if (!fit.length) {
+        // no attack (six needed), no rearguard (nobody fit), no leaving: the panel has no button left that works
+        m.deadEnd = {hours: elapsed(c), by: k.id, heat: c.world.heat, haven: !!safeHaven(c, SETTLEMENTS), lastLoss};
+        return;
+      }
+      withdrawWithRearguard(c, k.id, fit.at(-1), HOMES[k.id]);
+      m.rearguards++;
+      ignored = k;
+      return;
+    }
+    if (wants(k) && fit.length >= need(k.source)) return raid(k);
+    ignored = k;
+  }
+  function spend() {
+    for (const [id, f] of Object.entries(c.band.fighters))
+      for (const to of TROOPS[f.class].to) {
+        const n = promote({classes: {[id]: f.class}, xp: {[id]: f.xp}, stash: c.stash}, id, to);
+        if (!n) continue;
+        Object.assign(f, {class: n.classes[id], xp: n.xp[id]});
+        c.stash = n.stash;
+        m.promotions++;
+        m.firstPromotion ??= elapsed(c);
+        break;
+      }
+    const s = safeHaven(c, SETTLEMENTS);
+    if (s && villageAvailable(c, s) && ownerOf(c, s) === 'resistance')
+      while (provisions(c, s).recruits > 0 && provisions(c, s).food > 0 && Object.keys(c.band.fighters).length < ROSTER_LIMIT) recruit(c, s), m.recruits++;
+  }
+  let healing = false;
+  function orders() {
+    const at = c.world.party, fit = fitOf(c).length, all = Object.keys(c.band.fighters).length;
+    if (fit < SQUAD_MIN) healing = true;
+    if (fit >= Math.min(P.healTo, all)) healing = false;
+    const threat = P.defend && Object.values(c.world.counterattacks).find(a => counterSource(c, a.id));
+    if (healing && !(threat && fit >= SQUAD_MIN)) {
+      if (safeHaven(c, SETTLEMENTS)) {
+        at.route = null;
+        m.restHours += 12;
+        rest(c, SETTLEMENTS, 12, h => news(world.skip(h)).healed);
+        return;
+      }
+      if (at.route && elapsed(c) < nextPlan) return;
+      return march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader'));
+    }
+    if (at.route && elapsed(c) < nextPlan) return;
+    // a target just lost or left opens its panel again only once the band has moved off: step away first
+    const again = id => id === ignored?.id && dist(at, ignored.at) < CLEAR;
+    const away = () => march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader' && dist(s, ignored.at) >= CLEAR));
+    // the map shows one contact at a time: one that was left hides a siege standing on the same spot, so walk off and come back
+    if (threat) return again(threat.id) || (ignored && dist(at, threat) < CONTACT) ? away() : march([threat]);
+    const seats = SEATS.filter(s => ownerOf(c, s) === 'invader'), others = seats.filter(s => s.id !== CAPITAL);
+    if (P.order === 'all') {
+      const extra = contacts().filter(k => !beaten.has(k.id) && !again(k.id) && ['convoy', 'post', 'roadblock'].includes(k.source.kind)); // each once: convoys come back
+      if (extra.length) return march(extra.map(k => k.at));
+    }
+    const goals = P.order === 'yantov' || !others.length ? [byId(CAPITAL)] : others, open = goals.filter(s => !again(s.id));
+    if (open.length) march(open);
+    else away();
+  }
+  function march(goals) {
+    const at = c.world.party;
+    nextPlan = elapsed(c) + 1;
+    const goal = goals.sort((a, b) => dist(at, a) - dist(at, b))[0];
+    if (!goal || dist(at, goal) < 3) return void (at.route = null);
+    if (at.route && at.route.to?.x === goal.x && at.route.to?.z === goal.z) return; // already on its way there
+    const p = findPath(nav, at, goal);
+    at.route = p ? {points: p.points, leg: 1, to: {x: goal.x, z: goal.z}} : null;
+  }
+  const horizon = days * 24;
+  let still = 0, last = -1, nextSpend = 0;
+  while (elapsed(c) < horizon) {
+    if (elapsed(c) !== last) (last = elapsed(c)), (still = 0);
+    else if (++still > 50) throw new Error(`seed ${seed} ${player} ${skill}: the clock stands still: ${JSON.stringify({party: c.world.party, fit: fitOf(c).length, healing, ignored: ignored?.id, sea: groundAt(nav, c.world.party.x, c.world.party.z)})}`);
+    if (elapsed(c) >= nextSpend) spend(), (nextSpend = elapsed(c) + 1);
+    if (ignored && dist(c.world.party, ignored.at) >= CLEAR) ignored = null;
+    const k = contactAt();
+    if (k && k.id !== ignored?.id) {
+      meet(k);
+      if (m.deadEnd) break;
+    } else orders();
+    const free = SEATS.filter(s => ownerOf(c, s) === 'resistance');
+    if (free.length) m.firstFreed ??= elapsed(c);
+    if (free.some(s => s.id === CAPITAL) && m.yantov === null) {
+      m.yantov = elapsed(c);
+      m.atYantov = {raids: m.raids, seats: free.length, tier: response(c).tier, fighters: Object.keys(c.band.fighters).length};
+      if (free.length === SEATS.length) m.island = m.yantov;
+      break;
+    }
+    news(world.step(0.1));
+  }
+  m.hours = elapsed(c);
+  m.playMinutes = Math.round(m.raids * RAID_MINUTES + m.hours / HOURS_PER_SECOND / 60);
+  return {...m, state: c};
+}
+
+const sorted = a => a.filter(n => n !== null && n !== undefined).sort((x, y) => x - y);
+const q = (a, p) => { const s = sorted(a); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
+const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+export function summary(rows) {
+  const goal = 'yantov';
+  const won = rows.filter(x => x[goal] !== null), dead = rows.filter(x => x.deadEnd);
+  const f = n => (n === null ? null : Math.round(n * 10) / 10);
+  return {
+    won: f((100 * won.length) / rows.length), deadEnd: f((100 * dead.length) / rows.length), unfinished: f((100 * (rows.length - won.length - dead.length)) / rows.length),
+    dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
+    raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
+    restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))),
+    counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
+    recruits: f(mean(rows.map(x => x.recruits))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
+  };
+}
+const runs = () => Object.keys(PLAYERS).flatMap(player => [0.5, 0.7, 0.9].map(skill => ({player, skill})));
+const batch = (run, N, days) => Array.from({length: N}, (_, i) => { const {state, ...row} = simulate({...run, seed: i + 1, days}); return row; });
+if (!isMainThread && workerData?.campaigns) {
+  for (const {i, ...run} of workerData.mine) parentPort.postMessage({i, rows: batch(run, workerData.campaigns, workerData.days)});
+} else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [N = 200, DAYS = 120] = process.argv.slice(2, 4).map(Number), only = process.argv[5], all = runs().filter(r => !only || `${r.player} ${r.skill}`.match(only)), W = Math.max(1, Math.min(availableParallelism(), all.length));
+  await Promise.all(Array.from({length: W}, (_, w) => new Promise((ok, bad) => {
+    const t = new Worker(new URL(import.meta.url), {workerData: {mine: all.map((r, i) => ({i, player: r.player, skill: r.skill})).filter(r => r.i % W === w), campaigns: N, days: DAYS}});
+    t.on('message', ({i, rows}) => Object.assign(all[i], {summary: summary(rows), rows})).on('error', bad).on('exit', ok);
+  })));
+  for (const r of all) console.log(r.player, r.skill, JSON.stringify(r.summary));
+  if (process.argv[4]) writeFileSync(process.argv[4], JSON.stringify({campaigns: N, days: DAYS, runs: all}));
+}
