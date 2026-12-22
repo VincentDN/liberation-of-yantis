@@ -201,6 +201,7 @@ function efcGunshipWreckClear() {
   const G = EFC_GUNSHIP, w = G.wreckObj; G.wreckObj = null;
   if (!w) return;
   scene.remove(w.group);
+  w.group.traverse((o) => { if (o.name === 'joined shadow') o.geometry.dispose(); }); // its one-piece shadow is this wreck's own (89g); the hull's shapes are shared
   w.boxes.forEach((_, i) => efcRuntimeBoxRemove('gunship-wreck:' + i));
 }
 function efcGunshipPlace() {
