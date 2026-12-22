@@ -169,7 +169,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.meltem && EFC_YV_OLDTOWN.on) {
   };
   D.textures = [...new Set([...D.textures, 'rooftiles', 'concrete'])]; // the roofs and the skyline
   D.atmo = Object.assign({}, D.atmo, T.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.82, 0.7], glow: [1.15, 0.98, 0.72] }) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun
   // sound: same pack (sea bed that fades with the distance from the quay, gulls, cicadas, wind); no goats, no mills, and the bell is the church's
   D.sound = Object.assign({}, sound0, { spots: sound0.spots.filter((q) => q.id !== 'a_goats').map((q) => (q.id === 'a_bell' ? { ...q, at: () => new V3(-3.5, 6, 0) } : q)) });
   D.landmarks = [[2.2, 8.6, 0, 'church dome'], [MEL.millX, 20, 54, 'south bell tower'], [MEL.millX, 20, -54, 'north watchtower'],

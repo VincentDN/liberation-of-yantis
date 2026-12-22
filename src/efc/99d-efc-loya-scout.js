@@ -7,10 +7,10 @@
      calls halt, he knows you. A question mark over his head fills from white to red. Stop doing it and he loses interest.
    - Townspeople near you help, unless the town has shut its doors to you (99e); how the town feels about you (op.cover) and how well your face is known (op.known) speed it up or down.
    - Recognised, or a shot, a stab, a dead Warden: cover is gone and it is an ordinary raid. Run for an exit or fight with what you have.
-   The result gains scout: { seen: [post], radio, ways: [extract id], burnt, pistol }. Nothing is searched and nothing is taken.
+   The result gains scout: { seen: [post], radio, ways: [extract id], mines: [field], burnt, pistol }. Nothing is searched and nothing is taken.
    All numbers are here and not confirmed by Vincent. */
 const EFC_SCT = {
-  on: false, count: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
+  on: false, count: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), mines: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
   walk: 0.5,       // share of the engine's pace: an ordinary walk; Shift runs
   sight: { far: 32, near: 6, full: 0.6, none: 1.35 }, // m and radians: how a Warden sees somebody in the street
   rate: { run: 0.4, creep: 0.3, stare: 0.38, place: 0.42, armed: 2.6, close: 0.05 }, // suspicion a second, at arm's length
@@ -19,7 +19,7 @@ const EFC_SCT = {
   steps: { turn: 0.25, ask: 0.5, halt: 0.8 },
   bulge: 1.2,      // a hidden pistol under the coat, within 6 m
   hard: [0.7, 0.85, 1, 1.25], // Easy, Casual, Gamer Dad, Skynet
-  spyD: 60, spyAng: 0.2, spyFor: 1.2, radioD: 22, wayD: 9, // seeing a post, the radio set, a way out
+  spyD: 60, spyAng: 0.2, spyFor: 1.2, radioD: 22, mineD: 35, wayD: 9, // seeing a post, the radio set, a way out
   start: 2,        // s: how long they hold their fire once they know you (Gamer Dad); your first shot ends it
   hear: 45,        // m: who joins in when you are recognised
 };
@@ -221,6 +221,7 @@ function efcSctSpy(dt) {
   }
   const R = EFC_CUT.set; if (R && !S.radio && efcSctSpyAt('radio', _sctB.set(R.x + Math.sin(R.yaw) * 0.4, R.y + 1.1, R.z + Math.cos(R.yaw) * 0.4), S.radioD, dt)) { S.radio = true; efcSctFound('Their radio set'); }
   for (const x of efcSctWays()) if (!S.ways.has(x.id) && hyp(x.x - PL.ent.pos.x, x.z - PL.ent.pos.z) < S.wayD) { S.ways.add(x.id); efcSctFound(`${x.name}: it can be opened`); }
+  for (const F of EFC_MF.fields) if (!S.mines.has(F.i) && efcSctSpyAt('mines' + F.i, _sctB.set(F.x, F.y + 1, F.z), S.mineD, dt)) { S.mines.add(F.i); efcSctFound('A minefield. It will be marked on your next raid'); } // (97n, W110)
 }
 /* The ways out that are shut when a raid begins */
 function efcSctWays() { const md = efcCall('map:data'); return ((md && md.extracts) || []).filter((x) => x.openAt > 0); }
@@ -228,7 +229,7 @@ function efcSctCount() { const S = EFC_SCT, P = efcCall('warden:posts') || []; r
 
 /* ---------- The raid ---------- */
 efcOn('raid:begin', () => {
-  const S = EFC_SCT; Object.assign(S, { on: !!efcSctOp(), burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, top: 0, topB: null, next: 0, t0: MATCH.time, line: '' });
+  const S = EFC_SCT; Object.assign(S, { on: !!efcSctOp(), burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), mines: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, top: 0, topB: null, next: 0, t0: MATCH.time, line: '' });
   for (const b of entities) { b.efcSus = 0; b.efcSctFollow = false; }
   $('hud').classList.toggle('efc-scout', S.on); if (!S.on) return;
   PL.nades = 0; VM.lower = 1; VM.lowerTarget = 1; efcObjDraw();
@@ -314,13 +315,13 @@ efcLoyaOpGun = function () { return efcSctScreen() ? 'm9' : efcSctGunKey0(); };
 const efcSctResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcSctResult0(S), C = EFC_SCT, op = EFC_LOYA_RAID.op; if (!op || !op.scout) return r;
-  r.scout = { seen: [...C.seen].sort((a, b) => a - b), radio: C.radio, ways: [...C.ways], burnt: C.burnt, pistol: !!op.pistol };
+  r.scout = { seen: [...C.seen].sort((a, b) => a - b), radio: C.radio, ways: [...C.ways], mines: [...C.mines].sort((a, b) => a - b), burnt: C.burnt, pistol: !!op.pistol };
   if (r.outcome === 'extracted' && !C.seen.size && !C.radio && !C.ways.size) r.xp = Math.max(0, r.xp - EFC_LOYA_XP.extracted); // walked in and out and saw nothing: nothing learned
   return r;
 };
 efcOn('raid:over', () => {
   const r = EFC_LOYA_RAID.result, box = typeof $ === 'function' && $('efcSumStats'); if (!r || !r.scout || !box) return;
   const C = efcSctCount(), row = (a, b) => `<div class="st"><span>${a}</span><b>${b}</b></div>`;
-  box.insertAdjacentHTML('beforeend', row('Guard posts seen', `${C.posts} of ${C.of}`) + (C.hasRadio ? row('Radio set', C.radio ? 'Found' : 'Not found') : '') + row('Recognised', r.scout.burnt ? 'Yes' : 'No'));
+  box.insertAdjacentHTML('beforeend', row('Guard posts seen', `${C.posts} of ${C.of}`) + (C.hasRadio ? row('Radio set', C.radio ? 'Found' : 'Not found') : '') + (r.scout.mines.length ? row('Minefields seen', r.scout.mines.length) : '') + row('Recognised', r.scout.burnt ? 'Yes' : 'No'));
 });
 efcProvide('scout:state', () => { const S = EFC_SCT; return S.on ? Object.assign(efcSctCount(), { burnt: S.burnt, drawn: S.drawn, top: S.top, why: efcSctWhy() }) : null; });

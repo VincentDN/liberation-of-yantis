@@ -122,9 +122,11 @@ run env MAP=roadblock node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-live-tries.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
+run node tools/dev/efc/test-loya-lowcost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-extras.mjs
+run node tools/dev/efc/test-loya-felt.mjs
 run node tools/dev/efc/test-loya-met.mjs
 run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
@@ -147,6 +149,7 @@ run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-convoy-road.mjs
 run node tools/dev/island/test-map-rest.mjs
 run node tools/dev/island/test-counter-pace.mjs
+run node tools/dev/island/test-felt.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
@@ -253,6 +256,9 @@ run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
 run node tools/dev/efc/test-loya-minefields.mjs roadblock claudov elatos
+run node tools/dev/efc/test-loya-mines-ahead.mjs 1
+run node tools/dev/efc/test-loya-mines-ahead.mjs 2
+run node tools/dev/efc/test-loya-mines-ahead.mjs 3
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs

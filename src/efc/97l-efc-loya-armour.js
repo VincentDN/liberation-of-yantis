@@ -37,7 +37,7 @@ for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // at 
 }
 /* What an operation brings by the island's response: 'stand', 'drive' or null. Drawn from its seed, so the card and the raid agree */
 function efcArmFor(op, id = op && op.map) {
-  if (!op || !EFC_ARM_MAPS[id] || op.quick || op.loadout || op.defend || op.prepared || !Number.isInteger(op.response)) return null;
+  if (!op || !EFC_ARM_MAPS[id] || op.quick || op.loadout || op.defend || op.prepared || op.armourBurnt || !Number.isInteger(op.response)) return null;
   return op.response >= 3 ? (EFC_ARM_MAPS[id].stops ? 'drive' : 'stand') : op.response === 2 && ((op.seed >>> 0) % 2 === 0) ? 'stand' : null;
 }
 /* 'stand', 'drive' or null for the raid that is starting or running on this map */

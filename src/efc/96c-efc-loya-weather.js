@@ -23,16 +23,16 @@ const EFC_WX = {
   says: { fog: 'Nobody sees far', rain: 'Hides your steps, and thunder covers a shot' }, // to the player, where the weather is shown
   blind: 0.04, // share of a soldier's colour left by the haze under which nobody sees them (fog: about 63 m)
   day: {
-    fog: { fog: [0.56, 0.58, 0.59], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 0.95, zen: 1.12, exp: 0.95, sat: 0.72, wind: 0.6 },
-    rain: { fog: [0.4, 0.43, 0.46], fogD: 0.0095, fogH: [70, 0], sunI: 0.3, hemi: 1.0, zen: 0.8, exp: 1.02, sat: 0.78, wind: 1.3 },
+    fog: { fog: [0.56, 0.58, 0.59], fogD: 0.022, fogH: [400, 0], sunI: 0.35, hemi: 0.95, zen: 1.12, exp: 0.95, sat: 0.72, wind: 0.6 },
+    rain: { fog: [0.4, 0.43, 0.46], fogD: 0.0095, fogH: [400, 0], sunI: 0.3, hemi: 1.0, zen: 0.8, exp: 1.02, sat: 0.78, wind: 1.3 },
   },
   night: {
-    fog: { fog: [0.085, 0.1, 0.14], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 1.1, zen: 0.6, wind: 0.6 },
-    rain: { fog: [0.06, 0.075, 0.11], fogD: 0.011, fogH: [70, 0], sunI: 0.4, hemi: 1.05, zen: 0.5, wind: 1.3 },
+    fog: { fog: [0.085, 0.1, 0.14], fogD: 0.022, fogH: [400, 0], sunI: 0.35, hemi: 1.1, zen: 0.6, wind: 0.6 },
+    rain: { fog: [0.06, 0.075, 0.11], fogD: 0.011, fogH: [400, 0], sunI: 0.4, hemi: 1.05, zen: 0.5, wind: 1.3 },
   },
   low: { // dusk and dawn: what is left of the light is grey
-    fog: { fog: [0.3, 0.32, 0.37], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 0.68, zen: 0.95, exp: 1.12, sat: 0.72, wind: 0.6 },
-    rain: { fog: [0.2, 0.225, 0.28], fogD: 0.01, fogH: [70, 0], sunI: 0.3, hemi: 0.72, zen: 0.7, exp: 1.15, sat: 0.76, wind: 1.3 },
+    fog: { fog: [0.3, 0.32, 0.37], fogD: 0.022, fogH: [400, 0], sunI: 0.35, hemi: 0.68, zen: 0.95, exp: 1.12, sat: 0.72, wind: 0.6 },
+    rain: { fog: [0.2, 0.225, 0.28], fogD: 0.01, fogH: [400, 0], sunI: 0.3, hemi: 0.72, zen: 0.7, exp: 1.15, sat: 0.76, wind: 1.3 },
   },
   rain: { n: 5200, lean: 2400, box: [26, 14, 26], low: 5, len: 0.42, wide: 0.003, vel: [1.6, -9.5, 0.9], a: 0.26, splash: 72, life: 0.22, reach: 11 },
   wet: { dark: 0.7, rough: 0.3, pool: 0.05, shine: 1.8 },
@@ -40,6 +40,7 @@ const EFC_WX = {
   thunder: { first: [12, 40], every: [40, 100], gain: [0.45, 0.9], // s to the first and between two; gain within the rain's own
     cover: 3.5, drown: 0.5 }, // s a clap covers, and how far a shot or a step still carries then: a rifle's 60 m become 30
   glass: { wet: 25, dry: 35 }, // s for the beads on the lens to gather, and to dry
+  unlit: { dawn: 0.6, day: 1, dusk: 0.5, night: 0.16, fog: 0.8, rain: 0.65 }, // light left on what the map's light does not reach: falling water, fish, blown sand (W77)
   map: null, kind: 'clear', // the raid asked for
   worn: null, // { D, kind, atmo, skyPhoto, sound, clearD }: what the loaded map wore before, put back on unload
   mesh: null, spl: null, voice: null, boom: 0, boomT: -99, beads: 0, beadT: 0, jobKind: 'clear',
@@ -55,7 +56,8 @@ function efcWxAtmo(A, kind, time) {
   const o = Object.assign({}, A, {
     fog: f, fogD: W.fogD, fogH: W.fogH, fogSun: 0.05, sunI: night ? A.sunI * W.sunI : W.sunI,
     hemi: [A.hemi[0], A.hemi[1], (night ? A.hemi[2] : 1) * W.hemi], hdri: null, // the map's light comes from this grey sky, not from a sunny photo
-    bounce: A.bounce.map((v) => v * 0.25), motes: null, raysThr: 1e3, raysCap: 0, wind: [A.wind[0], A.wind[1] * W.wind],
+    bounce: A.bounce.map((v) => v * 0.25), motes: null, raysThr: 1e3, raysCap: 0, volOpen: true, // (land past the baked light is open: else the haze over far hills takes the shade of the map's edge, W77)
+    wind: [A.wind[0], A.wind[1] * W.wind],
     sky: Object.assign({}, ATMO_DEFAULT.sky, A.sky, { zen: k(W.zen), mid: k((1 + W.zen) / 2), hor: f, gnd: k(0.6), glow: [0, 0, 0], halo: [0, 0, 0], disk: [0, 0, 0],
       cloudLo: k(0.86), cloudHi: k(1.1), cloud: kind === 'rain' ? [0.35, 0.8, 0.8] : [0.52, 0.86, 0], ridge: [0, 0, 0] }),
   });
@@ -69,7 +71,8 @@ function efcWxAtmo(A, kind, time) {
 }
 function efcWxDress(D, kind) {
   EFC_WX.worn = { D, kind, atmo: D.atmo, skyPhoto: D.skyPhoto, sound: D.sound, clearD: D.atmo.fogD * (D.atmo.fogH && D.atmo.fogH[0] > 0 ? 1.3 : 1) };
-  D.atmo = efcWxAtmo(D.atmo, kind, efcNightNow()); D.skyPhoto = null;
+  D.atmo = efcWxAtmo(D.atmo, kind, efcNightNow()); if (efcNightNow() !== 'day' && !efcNightOn()) D.atmo = efcNightShade(D, D.atmo); // (the night keeps its own)
+  D.skyPhoto = null; // clouds hide it
   if (kind === 'rain' && D.sound && D.sound.spots) D.sound = Object.assign({}, D.sound, { spots: D.sound.spots.filter((q) => !EFC_NIGHT.dayLife.test(q.id)) });
 }
 function efcWxUndress() {
@@ -95,7 +98,17 @@ mapSetup = function (id) {
   if (kind === 'rain' && AU.ctx) sfxLoad('amb_rain'); // with the map's own ambience, not after deploy
 };
 mapUnload = function () { efcWxUndress(); efcWxUnload0(); };
-mapDressing = function () { efcWxDressing0(); if (efcWxNow() === 'rain') efcWxRain(); };
+mapDressing = function () { efcWxDressing0(); efcWxUnlit(); if (efcWxNow() === 'rain') efcWxRain(); };
+/* What is drawn at its own colours takes the time of day and the weather: water falling in the glasshouse, its fish, sand in the wind (none when
+   wet), and the shafts of sun through a roof (none without a sun). By day in clear weather nothing changes. */
+function efcWxUnlit() {
+  const time = efcNightNow(), kind = efcWxNow(), k = EFC_WX.unlit[time] * (EFC_WX.unlit[kind] ?? 1);
+  efcFallLit = k; if (k === 1) return;
+  for (const w of WFALLS) w.m.uniforms.uTint.value.multiplyScalar(k);
+  if (KOI.mat) KOI.mat.color.setScalar(k);
+  for (const m of BEAMS) m.uniforms.uI.value *= kind !== 'clear' ? 0 : time === 'night' ? 0.2 : 0.8;
+  if (CURMAP.id === 'simoun') MAPL.root.traverse((o) => { const m = o.material; if (m && m.isMeshBasicMaterial && m.map && m.transparent && m.fog && m.opacity < 0.45) { m.color.multiplyScalar(k); if (kind === 'rain') m.visible = false; } });
+}
 /* Simoun's sandstorm code writes that map's sunny day into the light on its first frame; a raid has no storm (73), so it stays out of the
    way of a map that wears another light, night included */
 const efcWxStorm0 = smStorm;

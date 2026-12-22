@@ -273,10 +273,13 @@ function efcAbJam(b) {
   if (AU.ready) { const o = uiOut(0.35), t = AU.ctx.currentTime; nz(o, t, 0.7, 'bandpass', 2200, 1400, 3, 0.4, 0.05); tn(o, t, 0.6, 900, 1500, 'sawtooth', 0.05); }
   efcAllyLog('jam', { who: b.name });
 }
+/* HQ is about to hear of post: is the air dead, or does somebody jam it now? The radio operator (96e) asks when his call ends */
+function efcAbJamFor(post) { if (efcAbJammed()) return true; const b = efcAbJammer(post && post.x !== undefined ? post : null); if (b) efcAbJam(b); return !!b; }
+efcProvide('radio:jam', efcAbJamFor); efcProvide('radio:jammed', efcAbJammed);
 const efcAbHeat0 = efcEscHeat, efcAbMortar0 = efcEscMortarCall, efcAbDrone0 = efcEscDroneCall, efcAbLost0 = efcLostCall;
 efcEscHeat = function (n, why, post) {
   const A = EFC_AB; if (EFC_CUT.down || !EFC_ALLY.on.length) { efcAbHeat0(n, why, post); return; }
-  if (!efcAbJammed() && n > 0) { const b = efcAbJammer(post && post.x !== undefined ? post : null); if (b) efcAbJam(b); }
+  if (n > 0) efcAbJamFor(post);
   if (efcAbJammed()) A.held.push([n, why, post]); else efcAbHeat0(n, why, post);
 };
 efcEscMortarCall = function () { return efcAbJammed() ? false : efcAbMortar0(); };

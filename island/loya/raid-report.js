@@ -7,7 +7,7 @@ import {SOURCES, FREED_BY, isGone, ownerOf, sourceInText} from 'pp/shared/campai
 import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
 import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
 import {response} from 'pp/shared/campaign/response.js';
-import {counterTarget, counterDue, defenceLine} from 'pp/shared/campaign/territory.js';
+import {canSend, counterTarget, counterDue, defenceLine} from 'pp/shared/campaign/territory.js';
 import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
@@ -15,6 +15,7 @@ import {campHuntNext} from './camp-hunt.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
 import {moodNews} from './moods.js';
+import {feltLines, isSilent} from './felt.js';
 import {cityState, leftLine} from './yantov.js';
 import {districtById, districtIs} from './districts.js';
 import {standardNews} from './standard.js';
@@ -116,7 +117,7 @@ const wounded = (c, e) =>
 export function nextMoves(c, was, e) {
   const out = [],
     freed = SETTLEMENTS.filter(s => was.owner[s.id] !== 'resistance' && ownerOf(c, s) === 'resistance');
-  const canMarch = SETTLEMENTS.some(s => ownerOf(c, s) === 'invader' && (c.world.settlements[s.id]?.garrison ?? s.garrison) >= 12);
+  const canMarch = SETTLEMENTS.some(s => canSend(c, s));
   for (const s of freed) {
     const at = counterDue(c, s.id);
     if (canMarch && at !== null) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
@@ -131,7 +132,7 @@ export function nextMoves(c, was, e) {
   const camp = campHuntNext(c); // LoYa (W31)
   if (camp) out.unshift(camp);
   const place = byId(e.source);
-  if (place && ownerOf(c, place) === 'invader' && men(c, place) < was.men[place.id]) {
+  if (place && ownerOf(c, place) === 'invader' && men(c, place) < was.men[place.id] && !isSilent(c, place.id)) {
     const garrison = c.world.settlements[place.id]?.garrison ?? place.garrison,
       convoy = Object.keys(CONVOYS).find(id => [CONVOYS[id].to, CONVOYS[id].from].includes(place.id) && !isGone(c, id) && garrison < Math.round(place.garrison * GARRISON_CAP));
     if (convoy) out.push(`${upper(the(convoy))} will bring ${place.name} new men.`);
@@ -173,6 +174,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
       ['Their losses', losses],
       ['Taken', lead ? got : null],
       ['Extras', extrasLine(lead?.extras)], // W86
+      ['On the island', feltLines(c, e).join(' ')], // W107
       ['Standard issue', standardNews(c, e.seq)], // W13
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
       ['The people', people],

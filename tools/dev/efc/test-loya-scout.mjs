@@ -84,7 +84,7 @@ try {
   });
   console.log(JSON.stringify(s));
   assert.ok(s.views.every((v) => v === true), 'every post can be seen from outside it ' + s.views); assert.ok(s.radio && !s.prompt, 'the set is found, not cut');
-  assert.equal(s.state, 'out'); assert.equal(s.result.outcome, 'extracted'); assert.deepEqual(s.result.scout, { seen: [0, 1, 2, 3, 4], radio: true, ways: ['x2'], burnt: false, pistol: false }); assert.ok(!s.result.objective && !s.result.items.length);
+  assert.equal(s.state, 'out'); assert.equal(s.result.outcome, 'extracted'); assert.deepEqual(s.result.scout, { seen: [0, 1, 2, 3, 4], radio: true, ways: ['x2'], mines: [], burnt: false, pistol: false }); assert.ok(!s.result.objective && !s.result.items.length);
   assert.match(s.sum, /5 of 5/); assert.ok(s.stash && !s.recover);
   const n = await page.evaluate(() => {
     efcSumHide(); efcCall('raid:leave'); if (MATCH.state !== 'menu') endToMenu?.(); go({ id: 'nx', scouted: { seen: [0, 1, 4], radio: true, ways: ['x2'] } }); efcCall('loya:start', { op: EFC.loya.op, rebel: EFC.loya.op.rebel }); LOCK.fallback = true; startMatch({}); step(1);
