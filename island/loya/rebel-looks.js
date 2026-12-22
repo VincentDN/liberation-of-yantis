@@ -3,13 +3,13 @@
 import {DEFAULT_SQUAD} from 'pp/convoy/roster.js';
 
 export const FOUNDERS = Object.keys(DEFAULT_SQUAD); // the Lead rebel first
-/** The band's women (W80), who have bodies of their own ("mila-w") when the game page's switch is on (src/efc/93n-efc-loya-band-women.js). */
+/** The band's women (W80), who have bodies of their own ("mila-w") unless the game page's switch is off (src/efc/93n-efc-loya-band-women.js). */
 export const WOMEN = ['mila', 'ivana', 'lena', 'sara'];
 export const womenOn = () => {
   try {
-    return localStorage.getItem('loya-women') === 'on';
+    return localStorage.getItem('loya-women') !== 'off';
   } catch {
-    return false; // no storage: as the game page then
+    return true; // no storage: as the game page then
   }
 };
 /** The bodies anybody may be given. */
