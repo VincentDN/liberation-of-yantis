@@ -33,6 +33,7 @@ import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
+import {asScout, scoutNodes, scoutReport} from 'pp/loya/scout.js'; // LoYa (W21)
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
@@ -83,14 +84,14 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const wasAt = {...campaign.world.party};
   const freedBefore = freedSet(campaign); // LoYa (S7)
   // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
-  const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
+  const justFought = new Set(campaign.log.filter(e => ['result', 'scout'].includes(e.kind) && e.seq > campaign.world.seen).map(e => e.source));
   // and the place itself after a defence: lost, it is the occupier's again, and its own panel must not open at once either
   for (const id of [...justFought]) if (counterTarget(id)) justFought.add(counterTarget(id));
   const was = lookBefore(campaign); // LoYa (W33)
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
   // LoYa (W33): what the raid changed, on a card that stays (loya/raid-report.js); before the save, the field log keeps it too
   const said = takeReport(),
-    report = raidReport(campaign, was, {lead: said?.quick ? null : said, line: lines.at(-1)});
+    report = scoutReport(campaign, was, said) || raidReport(campaign, was, {lead: said?.quick ? null : said, line: lines.at(-1)});
   celebrate(campaign, freedBefore, save), endingAsked(campaign); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
@@ -237,6 +238,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       districtChoice(c, e), // LoYa (S56): which district of the capital
       ...picker.nodes,
       auto.node,
+      ...scoutNodes(el, campaign, {id: c.id, fit, onScout: () => attack(asScout(campaign, e))}), // LoYa (W21)
       // attack, prepare an ambush, withdraw leaving a rearguard, leave (map/encounter-actions.js, WP-W8)
       actionRow({
         el,
