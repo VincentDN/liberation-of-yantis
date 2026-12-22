@@ -140,6 +140,7 @@ run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
+run node tools/dev/island/test-camp-hunt.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs

@@ -8,6 +8,7 @@ import {SETTLEMENTS} from 'pp/map/island.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
 import {cleanFallen} from 'pp/loya/fallen.js';
+import {cleanCampHunt} from 'pp/loya/camp-hunt.js';
 import {cleanArms, newArms} from 'pp/loya/standard.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 
@@ -205,6 +206,8 @@ export function normalize(raw) {
       out.hunting = !!out.hunting;
       c.world.hunters[id] = out;
     }
+  const hunt = cleanCampHunt(w.campHunt); // LoYa (W31)
+  if (hunt) c.world.campHunt = hunt;
   if (Array.isArray(w.burnt)) c.world.burnt = w.burnt.filter(s => typeof s === 'string');
   if (Array.isArray(w.aftermath))
     c.world.aftermath = w.aftermath.filter(

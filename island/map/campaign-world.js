@@ -4,8 +4,9 @@
 // sight rings (map/sight-rings.js): the band's, and each hunter column's that is out.
 import {createWorld} from 'pp/shared/campaign/world.js';
 import {CONVOYS} from 'pp/shared/campaign/convoys.js';
-import {isOut} from 'pp/shared/campaign/hunt.js';
+import {isOut, sentTo} from 'pp/shared/campaign/hunt.js';
 import {SOURCES, sourceFor, isGone} from 'pp/shared/campaign/contacts.js';
+import {campHuntNews} from 'pp/loya/camp-hunt.js';
 import {byId, trueName} from './island.js';
 
 /** opts: {campaign, travel, parties, toast, save, rings}. Returns {world, stepHunters(dt), news(stepResult)}. */
@@ -32,10 +33,14 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
       toast(event === 'spotted' ? `${SOURCES[id].name} has spotted the band!` : `${SOURCES[id].name} lost your trail.`, 4500);
     if (hunts.length) save();
     if (!rings) return;
+    // LoYa (W31): the camp they know of, ringed until it is over
+    const camp = campaign.world.campHunt;
+    if (camp?.target) rings.show('camp-hunt', camp.x, camp.z, 14, '#ff7a5c');
+    else rings.hide('camp-hunt');
     rings.show('band', travel.party.x, travel.party.z, world.sight());
     for (const p of hunters) {
       const h = campaign.world.hunters?.[p.id];
-      if (h && isOut(campaign, p.id) && !isGone(campaign, p.id) && Number.isFinite(h.x))
+      if (h && (isOut(campaign, p.id) || sentTo(campaign, p.id)) && !isGone(campaign, p.id) && Number.isFinite(h.x))
         rings.show(p.id, h.x, h.z, world.spotted(), h.hunting ? '#ff7a5c' : '#c99a8c');
       else rings.hide(p.id);
     }
@@ -65,6 +70,7 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
       }
     }
     for (const p of hunters) {
+      if (p.root.visible === isGone(campaign, p.id)) (isGone(campaign, p.id) ? p.hide : p.show)(); // LoYa (W31): a column raised again
       const count = p.plate.querySelector('.pcount'),
         strength = String(sourceFor(campaign, p.id).strength);
       if (count.textContent !== strength) count.textContent = strength;
@@ -93,9 +99,11 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
             : `${name} has fallen to the occupier.`,
       );
     }
-    const text = [...said.values()].join(' ');
+    // LoYa (W31): the hunt for the camp, the last word of it first
+    const camp = (step.camp || []).map(campHuntNews).at(-1);
+    const text = [camp, ...said.values()].filter(Boolean).join(' ');
     if (text) toast(text, 6500);
-    if (step.territory?.length) save();
+    if (step.territory?.length || step.camp?.length) save();
     return text;
   }
   return {world, stepHunters, news};

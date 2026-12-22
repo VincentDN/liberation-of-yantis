@@ -155,6 +155,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Prepared ambushes.** Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.
 - **Holding a town.** He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.
 - **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.
+- **He looks for your camp.** Heat and fights near the camp put the Occupier on its track. You hear of it long before he knows. Once he does, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.
 
 ## Unused in LoYa, left out of Settings
 

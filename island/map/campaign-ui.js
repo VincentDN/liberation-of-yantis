@@ -19,6 +19,7 @@ import {
   ACTIONS,
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
+import {sentTo} from 'pp/shared/campaign/hunt.js';
 import {villageServices} from './village-services.js';
 import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {beamSection, squadMin} from 'pp/loya/fallen.js';
@@ -33,12 +34,13 @@ import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
+import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
 import {createCamp, NAMES} from 'pp/convoy/camp.js';
-import {SETTLEMENTS, byId, syncNames} from './island.js';
+import {trueName, SETTLEMENTS, byId, syncNames} from './island.js';
 import {groundAt} from 'pp/shared/campaign/nav.js';
 import {createKitScreen} from './kit-screen.js';
 import {rememberFocus, trapTab} from 'pp/shared/modal.js';
@@ -510,6 +512,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good
       ...endingSection(el, campaign), // LoYa (W24)
+      ...campSection(),
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
@@ -544,6 +547,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                   told = news(r);
                   refreshWorld();
                   stepHunters(0);
+                  if (ignored && sentTo(campaign, ignored.id)) ignored = null; // LoYa (W31): they came for the camp: resting beside them does not make them go
                   return r.healed;
                 });
                 save();
@@ -611,6 +615,38 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('div', {class: 'enc-actions'}, el('button', {onclick: () => toggleBand(false)}, 'Close')),
     );
     organiseBand(bandPanel, campaign);
+  }
+  /** LoYa (W31): where the camp is, how close the occupier is to it, and moving it to the place the band is at (loya/camp-hunt.js). */
+  function campSection() {
+    const at = campOf(campaign, SETTLEMENTS),
+      hunt = campHuntStatus(campaign),
+      site = campSite(campaign);
+    const move = () => {
+      const before = structuredClone(campaign.world);
+      try {
+        moveCamp(campaign);
+        if (!save()) throw new Error('Campaign storage is unavailable. The camp stays where it is.');
+      } catch (err) {
+        campaign.world.camp = before.camp;
+        campaign.world.campHunt = before.campHunt;
+        toast(err.message);
+        return;
+      }
+      refreshWorld();
+      renderBand();
+      toast(`The camp is at ${trueName(site.id)} now. It is ready in ${HUNT.moveHours} hours.`);
+      bandPanel.querySelector('#camp-title')?.focus({preventScroll: true});
+    };
+    return [
+      el('h3', {id: 'camp-title', tabindex: '-1'}, `The camp · ${trueName(at.id)}`),
+      el('p', {id: 'camp-hunt', class: hunt.level > 2 ? 'hurt' : ''}, `${hunt.text} ${hunt.advice}`.trim()),
+      site
+        ? el('p', {class: 'note'}, `Nothing is lost by moving. The new camp needs ${HUNT.moveHours} hours: no trade, volunteers or kit changes until then.${site.faction === 'resistance' ? '' : ` If the occupier takes ${trueName(site.id)}, the camp falls with it.`}`)
+        : rebuildingFor(campaign)
+          ? null
+          : el('p', {class: 'note'}, 'To move the camp, take the band to another free or independent place.'),
+      site ? el('button', {id: 'camp-move', onclick: move}, `Move the camp to ${trueName(site.id)}`) : null,
+    ];
   }
   function toggleBand(on = bandPanel.hidden) {
     if (on && bandPanel.hidden) backFromBand = rememberFocus(() => partyButton);
@@ -711,7 +747,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       healed = step.healed;
     stepHunters(0);
     news(step);
-    if (step.territory.length) refreshWorld();
+    if (step.territory.length || step.camp.length) refreshWorld();
     if (healed.length) {
       toast(`${healed.map(id => NAMES[id] || id).join(' and ')} ${healed.length > 1 ? 'are' : 'is'} fit again.`);
       save();

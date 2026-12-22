@@ -37,6 +37,7 @@ const EFC_HANDBOOK = [
   { group: 'On the island', title: 'Prepared ambushes', campaign: true, text: 'Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.' },
   { group: 'On the island', title: 'Holding a town', campaign: true, text: 'He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.' },
   { group: 'On the island', title: 'Your camp', campaign: true, text: 'Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.' },
+  { group: 'On the island', title: 'He looks for your camp', campaign: true, text: 'Heat and fights near the camp put the Occupier on its track. You hear of it long before he knows. Once he does, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.' },
 ];
 
 /* {bind id} or {=fixed key} -> key(label); everything else as it is */
