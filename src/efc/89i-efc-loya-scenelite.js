@@ -3,7 +3,7 @@
    - Shadows: the map's pieces that span the whole map, all the loot containers, and a far man's gun with its magazine, are each one object in
      the shadow maps. The shadow passes get a flat list of what casts (made once a picture) instead of walking the whole scene up to three times.
    - A soldier is 31 empty points and a body: while the picture is drawn the empty points are left out of the scene (900 of 1,400 objects), and
-     their matrices are only computed again when they have moved, once a picture instead of once per pass.
+     their matrices are only computed again when they have moved.
    - Small men and the light guns skip the depth pre-pass: it saves shading behind large surfaces only.
    Uses the shadow passes of 89g. EFC_SCENE.off = true puts the old way back (for comparing). */
 const EFC_SCENE = {
@@ -22,7 +22,7 @@ function efcSceneCasters(o, out) {
 /* The stand-in scene of one shadow pass. put(mesh, geometry) lends a mesh another geometry until the pass is over (89g) */
 function efcSceneShadow(far, put) {
   const S = EFC_SCENE, bag = S.bag, list = bag.children; list.length = 0;
-  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneMapCheck(); efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
+  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
   const whole = new Set();
   for (const e of entities) { const M = e.model; if (M && M.gun && M.root.visible && (far || (M.lod && M.lod.far))) whole.add(M.gun); }
   for (const m of S.casters) {
@@ -107,11 +107,11 @@ function efcSceneCratesJoin() {
     const of = l.filter((m) => m.material === mat), g = efcSceneMerge(of.map((m) => m.geometry), of.map((m) => m.matrixWorld), true); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.layers.mask = of[0].layers.mask; m.name = 'containers'; scene.add(m); S.crates.screen.push(m);
   }
-  for (const m of l) { m.userData.efcJoined = true; m.userData.layers = m.layers.mask; m.layers.mask = 0; }
+  for (const m of l) { m.userData.efcJoined = true; m.userData.layers = m.layers.mask; m.layers.mask = 0; m.userData.noPrepass = true; } // (markPrepass would put them back on its layer)
 }
 function efcSceneCratesApart() {
   const S = EFC_SCENE, C = S.crates; if (!C) return;
-  for (const m of C.of) { m.userData.efcJoined = false; m.layers.mask = m.userData.layers; }
+  for (const m of C.of) { m.userData.efcJoined = false; m.layers.mask = m.userData.layers; m.userData.noPrepass = false; }
   for (const m of C.screen) { scene.remove(m); m.geometry.dispose(); }
   C.geometry.dispose(); S.crates = null;
 }
@@ -119,7 +119,8 @@ function efcSceneCratesApart() {
 /* ---------- Soldiers: bones ---------- */
 /* The bones hang straight from a root that never moves, so a bone's matrix is its own place and turn: computed only when one of them changed */
 function efcSceneBones(M) {
-  const root = M.root, B = M.bones; if (!B || root.parent !== scene || root.position.x || root.position.y || root.position.z || root.quaternion.w !== 1 || root.scale.x !== 1) return false;
+  const root = M.root, B = M.bones, skin = M.lod && M.lod.lo && M.lod.lo.skeleton;
+  if (!B || !skin || root.parent !== scene || root.position.x || root.position.y || root.position.z || root.quaternion.w !== 1 || root.scale.x !== 1) return false;
   const c = M.efcBoneAt || (M.efcBoneAt = new Float64Array(B.length * 10)); let moved = false;
   for (let i = 0, k = 0; i < B.length; i++, k += 10) {
     const b = B[i], p = b.position, q = b.quaternion, s = b.scale;
@@ -130,7 +131,7 @@ function efcSceneBones(M) {
     for (let j = 0; j < b.children.length; j++) b.children[j].updateMatrixWorld(true); // the body, the head
   }
   for (const o of root.children) if (o.children.length && !B.includes(o)) o.updateMatrixWorld();
-  if (moved) for (const m of [M.lod && M.lod.hi, M.lod && M.lod.lo]) if (m) m.skeleton.efcStale = true;
+  skin.efcSeen = EFC_SCENE.frame; if (moved) skin.efcDone = false; // (his body, light body and head share one skeleton)
   return true;
 }
 /* three.js keeps a turn twice, as a quaternion and as angles, and works out the angles at every write: nobody reads a bone's angles */
@@ -138,21 +139,20 @@ const efcSceneSoldier = makeSoldier;
 makeSoldier = function (skin, rel, weaponKey, opts = {}) { // eslint-disable-line no-func-assign
   const M = efcSceneSoldier(skin, rel, weaponKey, opts); for (const b of M.bones) b.quaternion._onChange(() => {}); return M;
 };
-/* The skin's matrices: once a picture, and only for a man who moved. Outside renderFrame, or for any other skeleton, as three.js does it */
+/* The skin's matrices: only for a man who moved since they were made. Outside renderFrame, or for any other skeleton, as three.js does it */
 {
   const P = THREE.Skeleton.prototype, base = P.update;
   P.update = function () {
     const at = EFC_SCENE.frame;
-    if (at && this.efcAt === at) return;
-    if (at && this.efcStale === false) return;
-    base.call(this); this.efcAt = at; if (this.efcStale) this.efcStale = false;
+    if (at && this.efcSeen === at && this.efcDone) return;
+    base.call(this); this.efcDone = !!at && this.efcSeen === at;
   };
 }
 const efcSceneRenderFrame = renderFrame;
 renderFrame = function (dt) { // eslint-disable-line no-func-assign
-  const S = EFC_SCENE, R = S.roots; 
+  const S = EFC_SCENE, R = S.roots;
   if (S.off) { if (S.crates) { efcSceneCratesApart(); S.cratesOld = true; } return efcSceneRenderFrame(dt); }
-  efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
+  efcSceneMapCheck(); efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
   const one = (M) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
   for (const e of entities) one(e.model);
   one(KC.body);
