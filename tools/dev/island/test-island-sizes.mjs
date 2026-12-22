@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
 const U = `http://127.0.0.1:${srv.address().port}`;
-const CAMPAIGN = { version: 1, id: 'c1', band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90 } } } };
+const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10, hour: 10, speed: 0 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90 } } } };
 const SIZES = [[1024, 640], [1280, 720], [1920, 1080], [2560, 1440], [3440, 1440]];
 
 const browser = await chromium.launch({

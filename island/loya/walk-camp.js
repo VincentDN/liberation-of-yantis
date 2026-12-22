@@ -4,6 +4,7 @@ import {SETTLEMENTS} from 'pp/map/island.js';
 import {campOf} from 'pp/shared/campaign/defence.js';
 import {provisions} from 'pp/shared/campaign/territory.js';
 import {campName} from './camp.js';
+import {dayWeather} from './day.js';
 import {leaveFor} from './leave.js';
 
 /** The address of the camp, with its name for the loading screen, or null while the band has none. */
@@ -11,7 +12,8 @@ export function campHref(c) {
   const camp = campOf(c, SETTLEMENTS);
   if (!camp) return null;
   const name = campName(camp);
-  return `index.html#camp=${encodeURIComponent(name[0].toUpperCase() + name.slice(1))}&at=${camp.id}`;
+  const w = dayWeather(c);
+  return `index.html#camp=${encodeURIComponent(name[0].toUpperCase() + name.slice(1))}&at=${camp.id}${w === 'clear' ? '' : `&wx=${w}`}`;
 }
 
 /** "Walk the camp" in the menu's plain style (theme.css .loya-loadout), or null while the band has none. `save`: the durable save, first. */

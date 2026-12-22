@@ -122,6 +122,12 @@ function forceOf(source, base) {
   return Math.min(1.6, Math.max(0.6, source.strength / (source.kind === 'settlement' || source.kind === 'hunters' ? 10 : base)));
 }
 
+/** The weather of the day, from a meeting's seed (LoYa W73: from the day's own, for the camp: loya/day.js). */
+export const weatherOf = seed => {
+  const w = ((seed >>> 3) % 100) / 100;
+  return w < 0.14 ? 'fog' : w < 0.28 ? 'rain' : 'clear';
+};
+
 export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {ground = null, nearCamp = false} = {}) {
   if (source.kind === 'hunters' && SOURCES[sourceId]) source = sourceFor(c, sourceId);
   const occupation = response(c);
@@ -133,8 +139,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
   if (source.kind === 'convoy') level = convoyRoad(c, level);
   const h = c.world.clock.hour;
   const time = h < 5 || h >= 21 ? 'night' : h < 7 || h >= 18 ? 'dusk' : 'day';
-  const w = ((seed >>> 3) % 100) / 100; // the weather of the day, from the meeting's seed
-  const weather = w < 0.14 ? 'fog' : w < 0.28 ? 'rain' : 'clear';
+  const weather = weatherOf(seed);
   // the enemy the level fields, scaled to the party actually met
   const base = enemyCount(LEVELS[level]) || source.strength;
   // a convoy fields its own column and escort (convoy/levels/columns.js): no scaling on top of that
