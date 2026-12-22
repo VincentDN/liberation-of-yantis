@@ -66,7 +66,7 @@ needs Vincent's yes before anyone starts.
 | W8 | **Measured twice, 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** On the new rules none of 2,400 simulated campaigns locked up. Town by town, at 70 % raid survival, a win takes 16 raids and 11 days, with the first promotion on day 3. Straight to Yantov still wins on day 2 (see W22 and W30) | Port, report only |
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
-| W30 | A garrison of 260 fights harder than one of 43. Today size stops counting above about 25 men, so Yantov and Myrtia field the same number of enemies | Tuning, within the bots a map can hold |
+| W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
 
 ### Phase 2: fight like an insurgent
 
@@ -92,7 +92,8 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
-| W19 | He finds the camp, and you defend it in person or lose it and move (Partisan's camp defence) | Port | town defence |
+| W19 | **Done, beta 9ddc329 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
+| W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
@@ -134,5 +135,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W30 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W31 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

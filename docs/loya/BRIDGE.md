@@ -26,7 +26,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
-  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; `men` is a settlement's garrison and militia, after
+  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
+  `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).

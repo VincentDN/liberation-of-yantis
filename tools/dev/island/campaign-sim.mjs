@@ -3,7 +3,7 @@
 // simple player gives the orders. New here: raids are played, not auto-resolved. A raid is a dice roll with the player's chance to come
 // home and to have cleared the target by then, and its result (target, losses, loot, defence held or fallen) goes through LoYa's own
 // bridge (toPartisan). The meeting rules are those of map/campaign-ui.js.
-// It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
+// Bigger garrisons make coming home less likely (W30). It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
 // CLEAR=0.6 (chance that the target is cleared before going home, 0.8 without it) and LOOT=0 (nothing carried out) try other players;
 // LOYA_WHATIF (pp.mjs) tries other numbers
 import './pp.mjs';
@@ -34,6 +34,12 @@ const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
 export const RAID_MINUTES = 20; // assumed: a raid with its loading and summary, for the hours of play
 const ALLY_DOWN = 0.3; // assumed: chance that one ally beside you goes down in a raid you come home from
 export const CLEARS = Number(process.env.CLEAR ?? 0.8); // assumed: chance that the target is cleared in a raid you come home from
+/** Wardens on the map, as src/efc/91e-efc-loya-objective.js counts them, by allies and the island's force. Assumed: every man more than a small
+ * place fields is as dangerous as the others, so twice the men is surviving the same raid twice over. */
+function wardens(allies, force) {
+  const n = Math.min(4, Math.max(0, allies)), bots = 11 + [0, 2, 5, 7, 10][n], kept = 2 + [0, 0, 1, 1, 2][n], most = bots - kept;
+  return most + Math.round(Math.min(1, Math.max(0, (force - 1.6) / 0.8)) * Math.min(most / 2, Math.max(0, 24 - kept - most)));
+}
 const LOOT = process.env.LOOT !== '0';
 /** Assumed: what a player carries out: one gun in each of the two weapon slots, off Warden bodies, and sometimes armour, a trauma kit or a
  * part, at about the odds of src/efc/24-efc-loot-tables.js for some ten bodies. */
@@ -113,9 +119,8 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     e.fighters = fit.slice(0, k.source.kind === 'roadblock' ? 3 : P.squad);
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
-    const home = rand() < skill, defence = k.source.kind === 'counterattack', won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack', won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < ALLY_DOWN, kills: 1}]));
-    const force = c.deployment.variant.strength;
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies,
       losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand) : [], ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));

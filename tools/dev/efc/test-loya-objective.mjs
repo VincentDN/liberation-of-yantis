@@ -83,8 +83,13 @@ for (const [give, won] of [[[], false], [['loot_ledger'], true]]) {
 
 // the garrison: scaled by the enemy met, never past the bots there are, and a settlement runs dry
 const n = {};
-for (const [k, o] of Object.entries({ weak: { force: 0.6 }, usual: { force: 1 }, strong: { force: 1.6 }, last: { force: 1.6, men: 4 } })) n[k] = (await start({ id: 'op-6' + k, ...o })).wardens, k !== 'last' && (await page.evaluate(() => T.out()));
+for (const [k, o] of Object.entries({ weak: { force: 0.6 }, usual: { force: 1 }, strong: { force: 1.6 }, city: { force: 2.2, men: 260 }, fort: { force: 2.4, men: 340 }, again: { force: 1.6 }, last: { force: 1.6, men: 4 } })) n[k] = (await start({ id: 'op-6' + k, ...o })).wardens, k !== 'last' && (await page.evaluate(() => T.out()));
 ok('garrison scales', n.weak < n.usual && n.usual < n.strong && n.last <= 4, n);
+ok('a big garrison fields more, and the next small place as few as before', n.strong < n.city && n.city < n.fort && n.again === n.strong, n);
+const allies = ['mila', 'dragan', 'ivana', 'petar'].map((id) => ({ id, name: id, class: 'insurgent', level: 1 })), m = {};
+for (const force of [1.6, 2.4]) { m[force] = (await start({ id: 'op-6a' + force, force, allies })).wardens; m.bots = await page.evaluate(() => efcWardenBots().length); await page.evaluate(() => T.out()); }
+ok('with four allies too, within the bots a raid may have', m[2.4] > m[1.6] && m.bots <= 24, m);
+await start({ id: 'op-6z', force: 1.6, men: 4 });
 b = await page.evaluate(() => {
   for (const w of efcWardenBots()) if (w.alive && w.squad === 'w') { T.kill(w); w.respawnT = 0; w.efcWaitAt = 0; }
   while (EFC_OBJ.losses < 4) EFC_OBJ.losses++;
