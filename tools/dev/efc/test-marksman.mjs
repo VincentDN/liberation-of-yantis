@@ -13,8 +13,8 @@ try {
   const setup = await page.evaluate(() => {
     GPUX.halt = true;
     const mk = entities.filter((e) => e.efcMarksman), m = mk[0], p = PL.ent;
-    const wardens = entities.filter((e) => e.squad === 'w' && !e.efcOff && !e.off), scavs = entities.filter((e) => e.squad === 's' && !e.off);
-    const out = { count: mk.length, budget: wardens.length + scavs.length, expected: efcWardenNumber(1), skin: m && m.skin, weapon: m && m.weapon.id,
+    const wardens = entities.filter((e) => e.squad === 'w' && !e.efcOff && !e.off);
+    const out = { count: mk.length, budget: wardens.length, expected: efcWardenNumber(1), skin: m && m.skin, weapon: m && m.weapon.id,
       roofH: m ? m.pos.y - gy0(m.pos.x, m.pos.z) : 0, inPost: EFC.wd.posts.some((q) => q.members.includes(m)) };
     // a clear ground spot in his field of view, 35 to 55 m out (inside his quiet range: the player has not fired)
     const eye = entEye(m, new V3()), yaw0 = m.efcMk.yaw0;

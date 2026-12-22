@@ -1,23 +1,21 @@
 /* Escape From Claudov C36 (burndown BD-25): soldier pain voices, plates for hostiles and squad reactions (owner, 7 Dec 2026).
-   Plates: Wardens in a vest or chest rig (SKINS[id].plates, 81-efc-warden-outfits.js) and some Scavengers wear plates. A body hit
+   Plates: Wardens in a vest or chest rig (SKINS[id].plates, 81-efc-warden-outfits.js) wear plates. A body hit
    (not head, arms or legs) on a plate is cut to EFC_PAIN.cut, rings the steel plate (spark and plate sound on every machine, net
    message 'c36p') and emits 'bot:plateHit'. After the plate's hits run out it breaks and hits are flesh again. The host decides.
    Pain vocals: the C21 wound reaction (56-efc-wounds.js, filter 'wound:vocal') plays our pain banks pain_<g>_<kind>_v<n> instead of
-   the generic C21 cries, so every soldier keeps one voice (g: w Wardens, s Scavengers, x specials; n 0..3 from his name). Kinds: hit,
+   the generic C21 cries, so every soldier keeps one voice (g: w Wardens, x specials; n 0..3 from his name). Kinds: hit,
    plate (winded), down (falling cry), death (cut short); headshots stay silent. Positional, not radio-processed (pack pain).
    Lines (barks, so captions, cooldowns and replication follow 45b): plate_ok from the plated soldier, wounded once a life below half
    health, buddy_down from the nearest squadmate naming the fallen soldier's callsign (each soldier gets one, EFC_CALLSIGNS), which
-   then looks toward the body. Wardens get it through their post (40-efc-wardens.js 'died', service 'pain:downCall'); Scavengers here.
-   Wardens and specials speak Imperial, Scavengers the bark language (docs/barks.md). */
+   then looks toward the body. Wardens get it through their post (40-efc-wardens.js 'died', service 'pain:downCall').
+   They all speak Imperial (docs/barks.md). */
 for (const [k, v] of Object.entries({ platesOn: true })) if (EFC.cfg[k] === undefined) EFC.cfg[k] = v;
 const EFC_PAIN = {
   cut: 0.45, // share of a body hit that passes a plate (0.22 until 7 Dec 2026: Wardens took twice the AK hits; owner found raids too hard)
   maxHits: 2, // plate hits per life at most, before the elite bonus (outfits list 3 or 4)
-  scavPlate: 0.35, // chance that a Scavenger wears one plate
-  scavHits: 2, eliteBonus: 1,
+  eliteBonus: 1,
   okChance: 0.55, okDelay: 0.9, // plate_ok after a plate hit the soldier survives
   woundChance: 0.6, woundDelay: 0.8, // wounded once a life, when a flesh hit leaves less than half health
-  buddyRange: 30, // m: a Scavenger within this range of a fallen Scavenger reacts
   lookFor: 1.6, // s the reacting squadmate looks at the body
   pending: [], // host: delayed lines { b, kind, at, life }
   next: 0, // host: next callsign index this raid
@@ -25,14 +23,13 @@ const EFC_PAIN = {
 };
 
 /* ---------- Who wears what ---------- */
-function efcPainGroup(b) { return b.squad === 's' ? 's' : b.efcElite || b.efcShield || b.efcBarkVoice === 'h' || b.efcBarkVoice === 'x' ? 'x' : 'w'; }
+function efcPainGroup(b) { return b.efcElite || b.efcShield || b.efcBarkVoice === 'h' || b.efcBarkVoice === 'x' ? 'x' : 'w'; }
 function efcPainHash(s) { let h = 23; s = String(s || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
 function efcPainVoice(b) { return efcPainHash(b.name || b.id) % 4; }
-/* Plate hits for a fresh life: by outfit for Wardens, by chance for Scavengers; none for the Shield Warden (his shield is his armour)
+/* Plate hits for a fresh life: by outfit; none for the Shield Warden (his shield is his armour)
    and the Marksman (cloak, no rig) */
 function efcPlateCount(b) {
   if (!EFC.cfg.platesOn || b.efcShield || b.efcShwMade || b.efcMarksman) return 0;
-  if (b.squad === 's') return Math.random() < EFC_PAIN.scavPlate ? EFC_PAIN.scavHits : 0;
   if (b.squad !== 'w') return 0;
   const n = (typeof SKINS !== 'undefined' && SKINS[b.skin] && SKINS[b.skin].plates) || 0;
   return n > 0 ? Math.min(n, EFC_PAIN.maxHits) + (b.efcElite ? EFC_PAIN.eliteBonus : 0) : 0;
@@ -49,7 +46,7 @@ function efcSoldierCall(b) {
 efcOn('scav:assign', () => {
   if (!efcRaidMode() || !efcIsHost()) return;
   EFC_PAIN.next = 0;
-  for (const b of entities) if (!b.isPlayer && !b.isRemote && (b.squad === 'w' || b.squad === 's')) { b.efcCallsign = null; efcSoldierCall(b); }
+  for (const b of entities) if (!b.isPlayer && !b.isRemote && b.squad === 'w') { b.efcCallsign = null; efcSoldierCall(b); }
 });
 
 /* ---------- Plates (host: the 'damage' filter runs on the machine that simulates the victim) ---------- */
@@ -80,7 +77,7 @@ efcNetOnClient('c36p', (m) => {
 /* ---------- Pain vocals: the C21 wound reaction picks our banks ---------- */
 function efcPainBank(b, kind) { return `pain_${efcPainGroup(b)}_${kind}_v${efcPainVoice(b)}`; }
 efcOn('wound:vocal', (vocal, v, R, head) => {
-  if (head || v.isPlayer || (v.squad !== 'w' && v.squad !== 's')) return undefined;
+  if (head || v.isPlayer || v.squad !== 'w') return undefined;
   let kind = null;
   if (v.efcPlateAt === MATCH.time && !R.fall) kind = 'plate';
   else if (R.fall) kind = Math.random() < 0.5 ? 'down' : 'death';
@@ -95,7 +92,7 @@ efcOn('wound:vocal', (vocal, v, R, head) => {
 /* Wounded: once a life, after a flesh hit that leaves less than half health */
 efcOn('damage', (dmg, v, a, weapon, head) => {
   if (!efcRaidMode() || !v || v.isPlayer || v.isRemote || !(dmg > 0) || v.efcPlateAt === MATCH.time) return undefined;
-  if (v.squad !== 'w' && v.squad !== 's') return undefined;
+  if (v.squad !== 'w') return undefined;
   const left = v.health - dmg;
   if (left <= 0 || left >= 50 || v.efcWoundSaid === v.spawnAt) return undefined;
   v.efcWoundSaid = v.spawnAt;
@@ -131,18 +128,6 @@ function efcPainDownCall(v, mate) {
   return { kind: 'buddy_down', data: { call: efcSoldierCall(v) } };
 }
 efcProvide('pain:downCall', efcPainDownCall);
-/* Scavengers have no posts: the nearest living Scavenger within range reacts */
-efcOn('died', (v, a) => {
-  if (!efcRaidMode() || !efcIsHost() || !v || v.isPlayer || v.isRemote || v.squad !== 's' || !a || a === v || efcCall('takedown:silent', v)) return; // silent takedown: no one saw it
-  let mate = null, best = EFC_PAIN.buddyRange ** 2;
-  for (const o of entities) {
-    if (o === v || !o.alive || o.off || o.isPlayer || o.isRemote || o.squad !== 's') continue;
-    const d = o.pos.distanceToSquared(v.pos); if (d < best) { best = d; mate = o; }
-  }
-  const C = mate && efcPainDownCall(v, mate);
-  if (C) efcCall('bark:before', mate, C.kind, () => {}, () => true, C.kind, C.data);
-});
-
 efcOn('raid:begin', () => {
   EFC_PAIN.pending.length = 0;
   if (typeof AU !== 'undefined' && AU.ctx && typeof SFX_PACKS !== 'undefined' && SFX_PACKS.pain) sfxLoad('pain');

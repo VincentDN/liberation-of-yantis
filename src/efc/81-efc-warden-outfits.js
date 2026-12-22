@@ -5,7 +5,7 @@
      with a tall whip antenna and a handset clipped to the left shoulder strap.
    - Harbour Guard: port patrol in cold urban greys, black plate carrier, knit watch cap with a turned cuff (the band goes round the
      cuff), khaki face scarf and dark glasses, respirator canister on the left hip.
-   Rotation: in a raid, every normal Warden (not a scavenger, not the Marksman or Shield Warden, not one in Ghillie) gets an outfit from
+   Rotation: in a raid, every normal Warden (not the Marksman or Shield Warden, not one in Ghillie) gets an outfit from
    EFC_WARDEN_OUTFITS by its place in the roster, so a raid shows all four looks evenly. The host decides; the outfit id travels in
    the usual state packet (sk, 09c-net.js), so guests see the same. Bots only: they are not in the player's Outfits screen. */
 EFC.cfg.wardenOutfits = true; // false: Wardens keep the engine's outfit-by-weapon rule
@@ -84,11 +84,11 @@ for (const [id, n] of Object.entries({ assault: 4, smg: 3, sentry: 3, harbour: 4
 
 /* Normal Warden outfits, in roster order */
 const EFC_WARDEN_OUTFITS = ['assault', 'sentry', 'smg', 'harbour'];
-/* Outfits a Warden keeps: the Ghillie (Marksman) and the scavengers' Breach poncho */
+/* Outfits a Warden keeps: the Ghillie (Marksman) */
 const EFC_WARDEN_KEEP = ['sniper']; // (the Marksman, tempest, sets efcMarksman in its own later scav:assign listener, 82-efc-marksman.js)
 function efcWardenOutfitFor(b, k) {
   if (!EFC.cfg.wardenOutfits || !b || b.isPlayer || b.isRemote || b.efcOff || b.squad !== 'w') return null;
-  if (b.efcScav || b.efcMarksman || b.efcShield || EFC_WARDEN_KEEP.includes(b.skin)) return null;
+  if (b.efcMarksman || b.efcShield || EFC_WARDEN_KEEP.includes(b.skin)) return null;
   return EFC_WARDEN_OUTFITS[k % EFC_WARDEN_OUTFITS.length];
 }
 /* After the Warden roster is dealt (end of efcWardenAssign, host and solo): hand out the outfits. A random start each raid, so the same

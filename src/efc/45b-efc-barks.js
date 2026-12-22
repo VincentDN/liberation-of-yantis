@@ -57,7 +57,7 @@ function efcBark(bot, kind, data = {}) {
   const rng = data.rng ?? Math.random;
   const call = typeof data.call === 'string' ? data.call : null;
   const line = rule.captions[Math.floor(rng() * rule.captions.length)].replace('{c}', call || 'he');
-  const voice = bot.efcBarkVoice ?? (bot.squad === 's' ? 's' : bot.efcElite ? 'x' : 'w'); // elite Warden posts speak as specials (C16-7)
+  const voice = bot.efcBarkVoice ?? (bot.efcElite ? 'x' : 'w'); // elite Warden posts speak as specials (C16-7)
   const bark = { id: bot.id, kind, line, voice, pos: bot.pos.toArray(), at: now };
   if (call) bark.call = call;
   efcBarkSpeakers.set(bot, { at: now, priority: rule.priority });

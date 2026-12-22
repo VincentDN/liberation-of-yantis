@@ -237,7 +237,7 @@ function updateBot(b, dt, now) {
   if (!b.alive) {
     releaseCover(b);
     animSoldier(b, dt);
-    if (b.squad === 's' || b.efcMarksman) return; // les récupérateurs ne réapparaissent pas (ni le tireur des toits, src/efc/82-efc-marksman.js)
+    if (b.efcMarksman) return; // le tireur des toits ne réapparaît pas (src/efc/82-efc-marksman.js)
     // raid: a Warden waits EFC.cfg.wardenRespawn, then comes back only where no human is near or watching (efcWardenCanRespawn retries every 5 s)
     if (efcRaidMode() && b.efcDeaths !== b.deaths && isFinite(b.respawnT)) { b.efcDeaths = b.deaths; b.respawnT = EFC.cfg.wardenRespawn; }
     if (MATCH.state === 'playing') { b.respawnT -= dt; if (b.respawnT <= 0) { if (efcRaidMode() && !efcWardenCanRespawn(b, MATCH.time)) b.respawnT = 5; else { spawnEntity(b); initTactics(b); } } }
@@ -250,7 +250,7 @@ function updateBot(b, dt, now) {
   }
   if (efcCall('exec:update', b, dt, now)) return; // raid: walking up to execute a downed player (src/efc/45c-efc-execution.js)
   if (efcCall('break:update', b, dt, now)) return; // raid: a Warden falling back with a broken squad; also counts who is pinned (src/efc/40h-efc-warden-break.js)
-  if (efcCall('scav:update', b, dt, now)) return;
+  if (efcCall('runner:update', b, dt, now)) return; // raid: a Runner on his way to fetch another post (src/efc/43-efc-loya-runner.js)
   if (efcCall('mk:update', b, dt, now)) return; // raid: the rooftop Marksman Warden (src/efc/82-efc-marksman.js)
   const D = botDiff(b), def = b.weapon;
   b.senseT -= dt; if (b.senseT <= 0) { b.senseT = rand(0.12, 0.22); botSense(b, now); }

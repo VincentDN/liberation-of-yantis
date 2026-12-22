@@ -31,6 +31,7 @@ const EFC_HANDBOOK = [
 
   { group: 'The Occupier', title: 'Headquarters answers', text: 'Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.' },
   { group: 'The Occupier', title: 'Squads that break', text: 'Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.' },
+  { group: 'The Occupier', title: 'The runner', text: 'One man in the garrison carries a brown despatch bag on a strap. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.' },
   { group: 'The Occupier', title: 'He grows with you', campaign: true, text: 'The more you free, the better the soldiers he sends. Late in the war, armour stands in some streets.' },
 
   { group: 'On the island', title: 'How the towns feel', campaign: true, text: 'Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town he holds that is ready to rise, two of its people fight beside you.' },

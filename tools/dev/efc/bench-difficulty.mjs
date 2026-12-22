@@ -44,9 +44,9 @@ await page.evaluate((LOUD) => {
     if (me.efcDowned || !me.alive) { me.efcDowned = null; me.alive = true; me.health = 100; TR.hp = 100; HOLD = PARK; }
   };
   window.TR = null;
-  const ad0 = applyDamage; // who hits the player: the tested Warden, another Warden, the Marksman, a Shield Warden, a Scavenger
+  const ad0 = applyDamage; // who hits the player: the tested Warden, another Warden, the Marksman, a Shield Warden, a Runner
   applyDamage = function (v, dmg, a, ...r) {
-    if (v === me && TR && a && dmg > 0) { const k = a === TR.W ? 'tested' : a.efcMarksman ? 'marksman' : a.efcShwMade ? 'shield' : a.squad === 's' ? 'scav' : 'other'; TR.by[k] = (TR.by[k] || 0) + 1; }
+    if (v === me && TR && a && dmg > 0) { const k = a === TR.W ? 'tested' : a.efcMarksman ? 'marksman' : a.efcShwMade ? 'shield' : a.efcRunner ? 'runner' : 'other'; TR.by[k] = (TR.by[k] || 0) + 1; }
     return ad0(v, dmg, a, ...r);
   };
   window.pickSpot = (D) => {

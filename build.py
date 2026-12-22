@@ -12,7 +12,7 @@ import i18n,minif
 # Files nothing loads any more (S79; report docs/loya/qa/2026-12-21-unused-files.md): kept in assets/, left out of dist/. The maps that used them
 # are re-dressed as Yantov districts. A map that needs one again (or a district switched back to its old look) takes its key off this list;
 # tools/dev/efc/test-loya-packs.mjs fails when a playable map names a pack that is not in the build.
-UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_tephra"}}
+UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_tephra"},"take":("bark_s_","pain_s_")} # take: the scavengers' voices (no scavengers since S87)
 # Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
 # Without it the same build still opens the slice with ?slice=1
 slice_build = "--slice" in sys.argv[1:]
@@ -171,6 +171,7 @@ for d in sorted(glob.glob("assets/sfx/*/")):
     for f in sorted(glob.glob(os.path.join(d,"*.mp3"))):
         sid=os.path.splitext(os.path.basename(f))[0]
         if sid not in meta["s"]: raise SystemExit(f"assets/sfx/{key}/{sid}.mp3 absent de meta.json")
+        if sid.startswith(UNUSED["take"]): continue
         s[sid]=meta["s"][sid]+[base64.b64encode(open(f,"rb").read()).decode("ascii")]
     if not s: continue
     body="sfxPack("+json.dumps(key)+","+json.dumps({"rate":meta["rate"],"s":s},separators=(",",":"))+");\n"
