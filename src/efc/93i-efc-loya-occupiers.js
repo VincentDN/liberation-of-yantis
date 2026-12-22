@@ -1,16 +1,34 @@
-/* The occupiers after Vincent's own concept art (22 Dec 2026: "I want the Occupiers to look like this. Start with a pilot for two
-   distinct characters"). Two sculpted Warden outfits that join the normal rotation (81-efc-warden-outfits.js):
-   - grenadier: olive field uniform, wide helmet, big round goggles over a charcoal scarf, tall collar, shoulder plates, binoculars and
-     slanted tan pouches;
-   - jumper: charcoal grey, high-cut helmet with a four-lens night goggle, plate carrier, a folded drone on the back, pale knee pads.
+/* The occupiers after Vincent's own concept art (22 Dec 2026: "I want the Occupiers to look like this", then "make sure they all have
+   distinct Stahlmhelm variations and helmet attachments"). Every occupier outfit has a sculpted body and its own Stahlmhelm:
+   - grenadier (Line Grenadier): cloth-covered olive helmet, round goggles, Kevlar cowl, full plate armour, tan pouches;
+   - jumper (Night Jumper): charcoal helmet with rails, headset and a four-lens night goggle, plate carrier, a folded drone on the back;
+   - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
+   - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
+   - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
+   - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
+   - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
+   - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak stays);
+   - riot (Shield Warden): gunmetal helmet with neck plates and a face shield, bomb suit;
+   - sniper (Ghillie): burlap and leaves over the helmet, a camera, a short burlap cape.
    Same method as the militia's body (93g, whose reader and adder it uses): vertex-coloured pieces already in the soldier's rest pose
    with the engine's bone weights (assets/characters/loya-occupiers.glb, baked by tools/dev/loya/build-occupiers.py). The rifle hands
-   stay the engine's. The red bands are the recognition bands. No real flag, badge or unit mark. The other outfits are unchanged.
-   They enter the rotation once the file is loaded; if it fails nobody wears them. */
-const EFC_LOYA_OCC = { state: '', ready: false, ids: ['grenadier', 'jumper'], parts: ['legs', 'body', 'head'] };
-EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // night goggle lenses: lit a little (SKINS neon)
+   stay the engine's. The red bands are the recognition bands. No real flag, badge or unit mark. Ids, armour, size and behaviour are
+   the outfits' own (81, 81d, 82c, 83c). Until the file is loaded, or if it fails, the older outfits are worn as before.
+   bare: the older pieces an outfit loses; light: how much brighter its painted colours are shown than its older tone; neon: lamps. */
+const EFC_LOYA_OCC = {
+  state: '', ready: false, parts: ['legs', 'body', 'head'], bare: { carrier: false, glasses: false, patch: false },
+  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper'],
+  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6 },
+  neon: { assault: 0.5, harbour: 0.6 },
+};
+EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // lamps and night goggle lenses: lit a little (SKINS neon)
 const efcLoyaOccOn = (skin) => EFC_LOYA_OCC.ready && EFC_LOYA_OCC.ids.includes(skin);
 
+function efcLoyaOccAdd(B, skin, hi, part) {
+  const v0 = B.count, R = EFC_LOYA_PART.g[`${skin}-${part}${hi ? '-hi' : '-lo'}`].userData.region, k = EFC_LOYA_OCC.light[skin] || 1;
+  efcLoyaPartAdd(B, skin, hi, skin + '-' + part);
+  if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k;
+}
 const efcLoyaOccBase = soldierBase;
 // eslint-disable-next-line no-global-assign
 soldierBase = function (B, skin, hi, mark = () => {}) {
@@ -18,10 +36,10 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   const T = new SkinBuilder(), at = {}, hand = new Set([SB.HAR, SB.HLS, SB.HLG]);
   efcLoyaOccBase(T, skin, hi, (n) => { at[n] = T.idx.length; });
   EFC_LOYA_PART.ranges = [];
-  efcLoyaPartAdd(B, skin, hi, skin + '-legs'); mark('jambes', true);
-  efcLoyaPartAdd(B, skin, hi, skin + '-body'); mark('torse');
+  efcLoyaOccAdd(B, skin, hi, 'legs'); mark('jambes', true);
+  efcLoyaOccAdd(B, skin, hi, 'body'); mark('torse');
   efcLoyaPartCopy(B, T, at.torse, at['bras-mains'], (v) => T.sw[v * 4] === 1 && hand.has(T.si[v * 4])); mark('bras-mains');
-  efcLoyaPartAdd(B, skin, hi, skin + '-head');
+  efcLoyaOccAdd(B, skin, hi, 'head');
 };
 const efcLoyaOccBoots = soldierBoots;
 // eslint-disable-next-line no-global-assign
@@ -36,7 +54,7 @@ skinTags = function (B, skin, hi) { if (!efcLoyaOccOn(skin)) efcLoyaOccTags(B, s
 /* camo and gear only colour the engine's hands (glove) and a guest's stand-in body while the file is missing */
 Object.assign(SKINS, {
   grenadier: {
-    name: 'Line Grenadier', role: 'Line infantry, goggles and shoulder plates', seed: 1511, sym: 'L', efcBot: true,
+    name: 'Line Grenadier', role: 'Line infantry, plate armour and Kevlar cowl', seed: 1511, sym: 'L', efcBot: true,
     camo: { style: 'poly', base: '#4b4d38', soft: ['#4f513b', '#474935', '#4d4f3a'], mid: ['#40422f', '#545640', '#3b3d2c'], n: [30, 24, 14], branch: ['#3a3c2b'], hi: '#6b6d52' },
     gear: { vest: '#4a4436', pouch: '#7a6c52', helm: '#4c5140', glove: '#2a2a27', boot: '#322d27', sole: '#1a1816', belt: '#3f3a2e', poly: '#1e1f1c', cup: '#2a2a27', knee: '#4a4c39',
       knit: '#2b2c2e', lens: '#141719', patch: '#40422f', symc: '#8c8a74' },
@@ -53,28 +71,20 @@ Object.assign(SKINS, {
   },
 });
 
-/* While they are pilots, every raid with three or more normal Wardens has one of each to look at: after the outfits are dealt (81) and
-   the Marksman is picked (82), a pilot nobody drew goes to a Warden in another outfit. False: the plain rotation. */
-EFC.cfg.occPilots = true;
-function efcLoyaOccDeal() {
-  if (!EFC.cfg.occPilots || !EFC_LOYA_OCC.ready || !efcRaidMode() || !efcIsHost()) return;
-  const W = entities.filter((b) => efcWardenOutfitFor(b, 0)), pilots = EFC_LOYA_OCC.ids;
-  if (W.length < 3) return;
-  for (const id of pilots) {
-    if (W.some((b) => b.skin === id)) continue;
-    const b = W.find((x) => !pilots.includes(x.skin)) || W.find((x) => W.some((y) => y !== x && y.skin === x.skin));
-    if (!b) continue;
-    b.skin = id; if (b.model) soldierLook(b.model, id, skinRel(b));
-  }
-}
-efcOn('scav:assign', efcLoyaOccDeal);
-
+/* The two that are new join the normal Warden rotation; the others already have their place and role */
 function efcLoyaOccReady() {
   for (const id of EFC_LOYA_OCC.ids) {
+    const K = SKINS[id];
     for (const k of ['hi', 'lo']) { delete SOLDIER_GEOS[id + k]; delete SOLDIER_GEOS['stats' + id + k]; }
-    if (!EFC_WARDEN_OUTFITS.includes(id)) EFC_WARDEN_OUTFITS.push(id);
+    K.parts = { ...EFC_LOYA_OCC.bare, pouches: K.parts.pouches }; delete K.model; delete K.tagHead;
+    if (id === 'riot') K.bulk = { ...EFC_BULK_HEAVY, upperArm: 1.12, foreArm: 1.12 }; // (his bomb suit is modelled at nearly its full width)
+    if (EFC_LOYA_OCC.neon[id]) {
+      K.neon = EFC_LOYA_OCC.neon[id];
+      for (const r of [0, 1]) { const m = SOLDIER_MATS[id + r]; if (m) m.userData.skU.neon.value = K.neon; }
+    }
+    if ((id === 'grenadier' || id === 'jumper') && !EFC_WARDEN_OUTFITS.includes(id)) EFC_WARDEN_OUTFITS.push(id);
   }
-  for (const e of entities) { // (a guest that already shows one)
+  for (const e of entities) { // (soldiers already on the field)
     const L = e.model && e.model.lod;
     if (L && efcLoyaOccOn(L.skin)) for (const k of ['hi', 'lo']) if (L[k]) L[k].geometry = soldierGeometry(L.skin, k);
   }
