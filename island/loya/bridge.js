@@ -17,6 +17,7 @@ import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {scoutFields, scoutHome} from './scout.js';
+import {warOf} from './war-talk.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -40,9 +41,9 @@ const OP_OF = {
 /** The op type: Partisan's level, except an attack on a base (Fort Orion) is an 'outpost' raid (the mission maps lane's outpost map). */
 const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?.kind === 'base' ? 'outpost' : OP_OF[d.level] || 'ambush');
 /** Which Claudov map hosts a fight, by the seat nearest to it: towns and Fort Orion's side are Claudov's streets and
- * yards, the hill villages and the west are Simoun (Khamsin, 'sable', hosted the east until it became Yantov's Outskirts). In the capital it is the map of the
+ * yards, Myrtia and Vrisi the village map (94h), the west is Simoun (Khamsin, 'sable', hosted the east until it became Yantov's Outskirts). In the capital it is the map of the
  * district fought over (S56, districts.js); the country round it keeps Claudov. */
-export const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
+export const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'village', myrtia: 'village'};
 const mapOf = d => {
   const seat = d.at ? provinceAt(d.at.x, d.at.z)?.id : null;
   return (seat === CITY && districtOf(d)?.map) || (d.at ? MAP_OF[seat] || 'simoun' : 'claudov');
@@ -71,15 +72,17 @@ export function opFor(c) {
     f = c.band.fighters[lead];
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
-    camp = campOp(c, d, allies.length); // the hunters have found the camp: it is defended in person
+    camp = campOp(c, d, allies.length), // the hunters have found the camp, or the band on the march: they come at you
+    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : []; // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
     op: opOf(d),
     level: d.level,
-    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, or the camp
+    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, the camp, or the hilltop
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
+    hill: !!camp?.hill, // hunters have caught the band in the open: it holds a hilltop (W59, defend set too)
     prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
     response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
     map: mapOf(d),
@@ -98,7 +101,8 @@ export function opFor(c) {
     column: d.cargo ? {vehicles: d.variant?.convoy?.vehicles?.length || 3, armour: d.variant?.convoy?.vehicles?.includes('humvee') ?? true} : null,
     squad: d.fighters.length,
     allies,
-    volunteers: d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : [], // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
+    volunteers,
+    war: warOf(c, [...allies, ...volunteers], {region: d.at ? provinceAt(d.at.x, d.at.z)?.id : null, target: counterTarget(d.source) || d.source}), // W64: what the allies talk about (war-talk.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
     ...scoutFields(c, d), // W21: a walk through the town unarmed, or what an earlier one is worth to this raid (scout.js)
@@ -182,7 +186,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which

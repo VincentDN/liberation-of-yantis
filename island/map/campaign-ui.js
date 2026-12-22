@@ -170,7 +170,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       nearCamp: camp.id === FIRST_CAMP && Math.hypot(travel.party.x - camp.x, travel.party.z - camp.z) < CAMP_RANGE,
     });
     const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
-    const men = atCamp ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
+    const men = src.kind === 'hunters' && !e.variant.prepared ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
     const v = e.variant,
       cond = [{dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night'}[timeOf(campaign.world.clock.hour)], v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
         .filter(Boolean)
@@ -252,7 +252,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
               },
               // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
               e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Free the place') : null,
-              el('option', {value: 'raid'}, 'Raid supplies and leave'),
+              el('option', {value: 'raid'}, 'Take their supply cache and leave'),
             ),
           )
         : null,
@@ -542,7 +542,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         'p',
         {class: 'note'},
         safeHaven(campaign, SETTLEMENTS, travel.party)
-          ? 'Safe haven: rest here. Independent and free villages trade; every free place has volunteers.'
+          ? 'Safe haven: rest here. Every free or independent place trades, and the free ones have volunteers.'
           : 'Reach a free or independent place to rest and trade.',
       ),
       // LoYa (W17): which free places have people waiting to join

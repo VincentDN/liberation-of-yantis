@@ -99,6 +99,7 @@ function efcHtMake(V) {
   for (const [part, n] of Object.entries(EFC_HT_ROLLING)) {
     const m = new THREE.InstancedMesh(G.live[part], mat, n);
     m.castShadow = true; m.receiveShadow = true; m.userData.htPart = part; V.root.add(m); M[part] = m;
+    m.userData.noPrepass = true; // the only repeated pieces in the depth pre-pass: it would need a shader of its own, built in mid-raid
   }
   V.ht = { M, ramp: 0, hatch: 0, steer: 0, rolled: 0, scan: 0 };
   EFC_HT.all.add(V);

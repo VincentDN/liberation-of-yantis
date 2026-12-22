@@ -9,7 +9,8 @@ globalThis.location ??= {hash: ''};
 const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
 const {deploy, writeResult, settle} = await import('pp/shared/campaign/encounter.js');
 const {encounterFor, settlementSource, readResults, sourceFor, ownerOf} = await import('pp/shared/campaign/contacts.js');
-const {barter, volunteersAvailable, villageAvailable, barterQuote} = await import('pp/shared/campaign/village.js');
+const {barter, volunteersAvailable, villageAvailable, villageStock, barterQuote} = await import('pp/shared/campaign/village.js');
+const {persuasion} = await import('pp/shared/campaign/dialogue.js');
 const {provisions, sendsVolunteers, stepTerritory, mealBonus} = await import('pp/shared/campaign/territory.js');
 const {safeHaven, rest} = await import('pp/shared/campaign/operations.js');
 const {createWorld} = await import('pp/shared/campaign/world.js');
@@ -84,6 +85,16 @@ c = newCampaign({id: 'w15', seed: 5}); at(c, 'vrisi'); c.stash = {ak74: 9};
 const quote = v => (set(c, 'vrisi', v), barterQuote(c, S('vrisi'), {offer: {ak74: 9}, take: {medkit: 2}}).cost);
 assert.ok(quote(70) < quote(50), 'a better price'); barter(c, S('vrisi'), {offer: {ak74: 1}, take: {medkit: 1}});
 const once = moodValue(c, S('vrisi')); assert.equal(once, 50 + MOOD.trade); barter(c, S('vrisi'), {offer: {ak74: 1}, take: {smoke: 1}}); assert.equal(moodValue(c, S('vrisi')), once, 'once a week');
+
+// a freed town and the fort trade as a free village does (W66); held, shut or the camp: no trade
+for (const id of ['agia-marina', 'fort-orion', 'kastro', 'myrtia']) {
+  const k = newCampaign({id: 'm', seed: 2}); k.stash = {ak74: 9}; at(k, id); assert.equal(villageAvailable(k, S(id)), false, `${id}, held`);
+  k.world.settlements[id] = {owner: 'resistance'}; set(k, id, 50); assert.equal(villageAvailable(k, S(id)), true, id);
+  const n = villageStock(k, S(id)).medkit; assert.equal(n, 2, 'the stock of a free place'); barter(k, S(id), {offer: {ak74: 1}, take: {medkit: 1}});
+  assert.equal(k.stash.medkit, 1); assert.equal(villageStock(reload(k), S(id)).medkit, n - 1); assert.equal(moodValue(k, S(id)), 50 + MOOD.trade); assert.ok(persuasion(k, S(id), 'recruit').die > 0);
+  set(k, id, 5); assert.equal(villageAvailable(k, S(id)), false, `${id}, shut`);
+}
+at(c, 'oros-camp'); assert.equal(villageAvailable(c, S('oros-camp')), false); at(c, 'vrisi');
 
 // among people who are with it the band is hard to find, and they say who passes
 const w = createWorld(c), seen = w.spotted(); set(c, 'vrisi', 65); assert.equal(w.spotted(), seen * MOOD.hides);

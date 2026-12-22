@@ -74,12 +74,29 @@ await start({ id: 'op-4' });
 e = await page.evaluate(async () => { for (const f of EFC_OBJ.foes.slice()) T.kill(f); PL.ent.health = 0; efcEmit('died', PL.ent, null); T.ticks(4); const s = $('efcSumStats').textContent; efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50)); return { s, r: JSON.parse(localStorage.getItem('loya-result')) }; });
 ok('cleared but killed', e.r.outcome === 'killed' && !e.r.spoils.length && /Target cleared/.test(e.s), e);
 
-// a supply raid is won with something in the bag
-for (const [give, won] of [[[], false], [['loot_ledger'], true]]) {
-  a = await start({ id: 'op-5' + won, op: 'depot', intent: 'raid', men: 40 });
-  e = await page.evaluate((g) => T.out(g), give);
-  ok(`supply raid, ${give.length} taken`, a.rule === 'supplies' && a.post === null && e.r.objective.done === won, e.r.objective);
-}
+// a supply raid is won by carrying out the cache (91f), nothing else
+const raid = (id, o = {}) => start({ id, op: 'depot', intent: 'raid', target: 'Marezha', men: 40, ...o });
+a = await raid('op-5a');
+let c = await page.evaluate(() => ({ ...efcCall('cache:state'), P: (({ x, z, members }) => ({ x, z, men: members.length }))(EFC_OBJ.post), here: efcCall('world:list').find((w) => w.name === 'Supply cache').items.map((i) => i.id) }));
+ok('supply raid: the cache lies at the guarded post', a.rule === 'supplies' && !a.done && a.post === 0 && c.on && c.at.kind === 'crate' && c.here[0] === 'cache_supplies' && Math.hypot(c.at.x - c.P.x, c.at.z - c.P.z) <= 40 && c.P.men >= 2 && /^Take their supply cache$/.test(a.hud), { a, c });
+e = await page.evaluate(() => T.out(['loot_ledger']));
+ok('out with other loot only: a raid', e.r.objective.done === false && e.r.spoils.length === 1 && /Left behind/.test(e.stats) && /Raid only/.test(e.stats), e);
+
+await raid('op-5b');
+const take = () => page.evaluate(() => { const at = efcCall('cache:state').at; PL.ent.pos.set(at.x, at.y, at.z); const w = efcCall('world:list').find((q) => q.id === at.id); efcCall('world:take', at.id, w.items.findIndex((i) => i.id === 'cache_supplies')); T.ticks(0.1); return { ...T.see(), had: efcCall('cache:state').had }; });
+b = await take();
+ok('taken from its crate: carry it out', b.had && b.done && /Carry it out alive/.test(b.hud), b);
+b = await page.evaluate(() => { const bag = () => EFC.inv.bag.filter((i) => i.id === 'cache_supplies').length; efcDownedStart(PL.ent, null); T.ticks(0.1); const o = { ...T.see(), bag: bag(), at: efcCall('cache:state').at, p: PL.ent.pos }; PL.ent.efcDowned = null; efcCall('inv:changed'); return { ...o, d: Math.hypot(o.at.x - o.p.x, o.at.z - o.p.z) }; });
+ok('he goes down: it falls beside him, and the raid is open again', b.bag === 0 && !b.done && b.at.kind === 'drop' && b.d < 1.5 && /^Take their supply cache$/.test(b.hud), b);
+b = await take();
+const before = await page.evaluate(() => JSON.stringify(efcCall('stash:get').items).split('cache_supplies').length);
+e = await page.evaluate(() => T.out());
+const after = await page.evaluate(() => JSON.stringify(efcCall('stash:get').items).split('cache_supplies').length);
+ok('picked up again and out: won, its contents for the band, not in the stash', b.had && e.r.objective.done && e.r.spoils.length === 4 && e.r.spoils.some((s) => s.id === 'cargo_helmet') && !e.r.spoils.some((s) => s.id === 'cache_supplies') && before === 1 && after === 1 && /OperationWon/.test(e.stats), e);
+
+await raid('op-5c'); await take();
+e = await page.evaluate(async () => { PL.ent.health = 0; efcEmit('died', PL.ent, null); T.ticks(4); efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50)); return JSON.parse(localStorage.getItem('loya-result')); });
+ok('killed with it: not won, nothing home', e.outcome === 'killed' && !e.objective.done && !e.spoils.length, e);
 
 // the garrison: scaled by the enemy met, never past the bots there are, and a settlement runs dry
 const n = {};

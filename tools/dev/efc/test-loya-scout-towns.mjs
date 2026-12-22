@@ -5,10 +5,10 @@
 // Usage: python3 build.py; node tools/dev/efc/test-loya-scout-towns.mjs [town ...]     (SHOTS=<prefix> for a picture of each)
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
-const MAP = { 'agia-marina': 'claudov', 'fort-orion': 'outpost', myrtia: 'simoun', harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra', outskirts: 'sable' };
+const MAP = { 'agia-marina': 'claudov', 'fort-orion': 'outpost', myrtia: 'village', harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra', outskirts: 'sable' };
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MAP), shots = process.env.SHOTS, browser = await launchEfcBrowser(['--mute-audio']); let bad = 0;
 const { page, errors } = await openGame({ browser, ...(shots ? { w: 1280, h: 720 } : {}), settings: { map: MAP[names[0]], quality: shots ? 'medium' : 'low', mode: 'raid' } });
-await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready, null, { timeout: 60000 });
+await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready && EFC_TWOMEN.ready, null, { timeout: 60000 });
 async function town(name) {
   const t0 = Date.now(); errors.length = 0;
   try {

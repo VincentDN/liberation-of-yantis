@@ -16,6 +16,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 export const SCOUT_WAYS = {
   claudov: {x2: 'the rail tunnel'},
   outpost: {x2: 'the south road'},
+  village: {x2: 'the east road'},
   simoun: {x2: 'the salt flat'},
   embruns: {x2: 'the landing quay'},
   meltem: {x2: 'the pier'},
