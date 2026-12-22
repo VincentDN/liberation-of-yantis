@@ -3,17 +3,29 @@
 // campaign operation, and fails on any console error, page error, missing file, or a flow that stops.
 // Usage: node tools/dev/loya/check-live.mjs [url] [--commit=sha] [--out=folder for screenshots] [--flows=menu,raid:claudov]
 // --commit first waits (up to 25 minutes) until the site serves that commit or a later one, as a newer push replaces a waiting deploy.
-// A flow that fails is played once more, so a hiccup of the network or of a slow runner is not reported; both tries are printed.
+// A flow that fails is played once more, so a hiccup of the network or of a slow runner is not reported; every try is printed. A try during which
+// a new deploy landed does not count (live-tries.mjs): the site is given time to serve one build everywhere, then the flow is played again.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openSweep, runFlow } from './console-sweep.mjs';
+import { openSweep, runFlow, pageBuild } from './console-sweep.mjs';
+import { playFlow } from './live-tries.mjs';
 
 const args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
 const url = (args.find((a) => !a.startsWith('--')) || 'https://vincentdn.github.io/liberation-of-yantis/beta/').replace(/\/?$/, '/');
 const flows = (opt.flows || 'menu,raid:claudov,island,op').split(',');
 const say = (t) => { console.log(t); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, t + '\n\n'); };
 const version = async () => { try { const r = await fetch(`${url}version.json?t=${Date.now()}`, { cache: 'no-store' }); return r.ok ? await r.json() : {}; } catch { return {}; } };
+/* What the site serves right now, as a page gets it: version.json, the page itself (GitHub can go on serving the old one for up to 11 minutes after
+   version.json has changed; the page then reloads itself) and whether the page's own game script is there */
+async function served() {
+  const v = await version(), s = { build: v.build || null, page: null, script: false };
+  try {
+    const r = await fetch(url + 'index.html'), html = r.ok ? await r.text() : '', js = /game\/game\.[0-9a-f]+\.js/.exec(html);
+    s.page = pageBuild(html); if (js) s.script = (await fetch(url + js[0], { method: 'HEAD' })).ok;
+  } catch { /* not reachable: not settled */ }
+  return s;
+}
 /* Is the wanted commit in the live one? Needs the repository's history (fetch-depth: 0 in the workflow) */
 function has(live, want) {
   if (live === want) return true;
@@ -23,7 +35,7 @@ function has(live, want) {
   return false;
 }
 
-let V = await version();
+const T0 = Date.now(); let V = await version();
 if (opt.commit) {
   const end = Date.now() + 25 * 60000;
   while (!(V.commit && has(V.commit, opt.commit))) {
@@ -51,22 +63,17 @@ async function attempt(name) {
     let n = 0; if (opt.out) for (const P of S.pages) await P.page.screenshot({ path: join(opt.out, `${name.replace(/\W/g, '-')}-${++n}.png`), timeout: 30000 }).catch(() => {});
   }
   for (const x of S.found) if (x.kind !== 'warning') out.push(`${x.kind} [${x.step}] ${x.text}`);
-  await S.close();
-  return [...new Set(out)];
+  const builds = [...S.builds]; await S.close();
+  return { bad: [...new Set(out)], builds };
 }
-let bad = 0; const queue = [...flows];
+let bad = 0, open = 0; const queue = [...flows], until = Math.min(Date.now() + 25 * 60000, T0 + 42 * 60000); // the job stops at 60 minutes: about 6 to set up, and room for a last try
 await Promise.all([0, 1].map(async () => { // two flows at a time
   for (let f; (f = queue.shift());) {
-    const t = Date.now(); let r = [], updated = false;
-    // once more after a failure; up to twice more still when an update landed during the try (the page reloads itself, or its script is gone)
-    for (let n = 0; n < 2 || (n < 4 && updated && Date.now() - t < 20 * 60000); n++) {
-      const b0 = (await version()).build; r = await attempt(f); if (!r.length) break;
-      updated = (await version()).build !== b0 || r.some((x) => /404 game\/game\./.test(x));
-      console.log(`${f} failed${updated ? ' while an update landed' : ''} (try ${n + 1}):\n  ${r.join('\n  ')}`);
-    }
-    if (r.length) bad++;
-    say(`${r.length ? 'FAILED' : 'ok'}: ${f} (${Math.round((Date.now() - t) / 1000)} s)${r.map((x) => '\n  - ' + x.slice(0, 400)).join('')}`);
+    const t = Date.now(), r = await playFlow(f, { attempt, served, until, log: (x) => console.log(x) });
+    if (r.verdict === 'failed') bad++; if (r.verdict === 'open') open++;
+    say(`${{ ok: 'ok', failed: 'FAILED', open: 'NOT CHECKED, new deploys kept landing' }[r.verdict]}: ${f} (${Math.round((Date.now() - t) / 1000)} s)${r.bad.map((x) => '\n  - ' + x.slice(0, 400)).join('')}`);
   }
 }));
-say(bad ? `The beta site has a problem: ${bad} of ${flows.length} checks failed.` : 'The beta site is fine.');
+if (open) console.log(`::warning::${open} of ${flows.length} checks could not be finished because new deploys kept landing; the check of the newest build plays them`);
+say(bad ? `The beta site has a problem: ${bad} of ${flows.length} checks failed.` : open ? `No problem found, but ${open} of ${flows.length} checks were not finished: new deploys kept landing.` : 'The beta site is fine.');
 process.exit(bad ? 1 : 0);

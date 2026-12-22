@@ -1558,7 +1558,8 @@ function setEnvMap(t) {
   envMap = t; scene.environment = t; vmScene.environment = t;
   buildEnvCubes(t);
 }
-function buildEnvironment() {
+/* Le ciel procédural filtré : { rt, free() } ; free libère les matières de la passe, donc ses programmes, pas la cible */
+function envSkyRender(dry) {
   const A = CURMAP.def ? CURMAP.def.atmo : ATMO_DEFAULT;
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
@@ -1568,10 +1569,19 @@ function buildEnvironment() {
   envScene.add(s2);
   const g = new THREE.Mesh(new THREE.CircleGeometry(49, 24), new THREE.MeshBasicMaterial({ color: A.envGround }));
   g.rotation.x = -Math.PI / 2; g.position.y = -2; envScene.add(g);
+  const L = [s2, g];
+  // three.js libère aussitôt la matière du fond qu'il dessine derrière la scène : à blanc, une boîte pareille garde son programme jusqu'à la vraie passe
+  if (dry) { const o = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false })); L.push(o); envScene.add(o); }
   const rt = pm.fromScene(envScene, 0.03); rt.texture.envRT = rt;
-  setEnvMap(rt.texture);
-  pm.dispose();
-  for (const m of [s2, g]) { m.geometry.dispose(); m.material.dispose(); }
+  return { rt, free() { pm.dispose(); for (const m of L) { m.geometry.dispose(); m.material.dispose(); } } };
+}
+function buildEnvironment() { const e = envSkyRender(); setEnvMap(e.rt.texture); e.free(); }
+/* Les quatre programmes de cette passe, d'abord lancés en arrière-plan (ordinateur) : compilés sur place, ils figeaient la page de chargement de chaque
+   carte sans HDRI. Rend de quoi libérer la passe à blanc, une fois la vraie faite */
+async function envSkyWarm() {
+  if (COARSE || GFX_SAFE || !renderer.extensions.has('KHR_parallel_shader_compile')) return () => { /* rien à libérer */ };
+  let e = null; await gpuDryWarm(() => { e = envSkyRender(true); });
+  return () => { e.rt.dispose(); e.free(); };
 }
 
 /* ---------- Éclairage d'ambiance en cube maps ----------

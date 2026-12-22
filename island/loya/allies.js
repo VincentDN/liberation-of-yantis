@@ -7,20 +7,22 @@ import {NAMES} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
 import {NEWCOMERS, freeName} from './people.js';
 import {CITY} from './districts.js';
-import {MOOD} from './moods.js';
+import {MOOD, defendersOf, moodLine} from './moods.js';
+import {held, raidGear} from './gear.js';
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {sendsVolunteers} from 'pp/shared/campaign/territory.js';
 
 export const ALLIES_MAX = 4;
 export const allyCount = c => Math.min(ALLIES_MAX, 1 + response(c).tier);
 
-/** The deployed fighters who fight beside the lead: [{id, name, level, class, cosmetics}]. */
+/** The deployed fighters who fight beside the lead: [{id, name, level, class, cosmetics, and what they were given (gear.js raidGear)}]. */
 export function alliesOf(c, ids, looks = {}) {
+  const all = held(c);
   return ids
     .slice(1, 1 + allyCount(c))
     .map(id => ({id, f: c.band.fighters[id]}))
     .filter(({f}) => f)
-    .map(({id, f}) => ({id, name: NAMES[id] || id, level: levelOf(f), class: f.class, cosmetics: looks[id] || f.cosmetics || null}));
+    .map(({id, f}) => ({id, name: NAMES[id] || id, level: levelOf(f), class: f.class, cosmetics: looks[id] || f.cosmetics || null, ...raidGear(c, id, all)}));
 }
 
 /**
@@ -42,21 +44,31 @@ export function cityVolunteers(c) {
       return {id: `from-${s.id}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
     });
 }
-/** W15: the people of an occupied place who fight beside the band when it is ready to rise (moods.js), as cityVolunteers gives them. */
-export function risers(c, id) {
-  const s = SETTLEMENTS.find(p => p.id === id),
+/** `n` people of one place who fight beside the band there, as cityVolunteers gives them; the same ones each time. */
+function peopleOf(c, id, n) {
+  const from = trueName(id),
     taken = new Set();
   let i = c.seed >>> 0;
   for (const ch of `${id}!`) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
-  return Array.from({length: MOOD.risers}, (_, k) => {
-    const name = freeName(c, (i + k * 7) % NEWCOMERS.length, taken) || trueName(id);
+  return Array.from({length: n}, (_, k) => {
+    const name = freeName(c, (i + k * 7) % NEWCOMERS.length, taken) || from;
     taken.add(name);
-    return {id: `from-${id}${k ? `-${k + 1}` : ''}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
+    return {id: `from-${id}${k ? `-${k + 1}` : ''}`, name, from, class: 'volunteer', level: 1};
   });
+}
+/** W15: the people of an occupied place who fight beside the band when it is ready to rise (moods.js). */
+export const risers = (c, id) => peopleOf(c, id, MOOD.risers);
+/** W79: the people of a free place who help defend it when a column marches on it, more of them the better its mood (moods.js). */
+export const defenders = (c, id) => peopleOf(c, id, defendersOf(c, SETTLEMENTS.find(s => s.id === id)));
+const listed = L => (L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0]);
+/** The encounter panel's line before a defence. */
+export function defendersLine(c, id) {
+  const L = defenders(c, id).map(v => v.name);
+  return `${moodLine(c, SETTLEMENTS.find(s => s.id === id))} ${L.length ? `${listed(L)} will fight beside you.` : 'Nobody there will fight beside you.'}`;
 }
 /** The encounter panel's line about them, before an attack on the capital. */
 export function volunteersLine(c) {
   const L = cityVolunteers(c).map(v => `${v.name} from ${v.from}`);
   if (!L.length) return 'Every place you free sends a fighter to this battle. None is free yet.';
-  return `${L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0]} will fight beside you.`;
+  return `${listed(L)} will fight beside you.`;
 }

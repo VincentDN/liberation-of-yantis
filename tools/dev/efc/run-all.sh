@@ -118,11 +118,14 @@ run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
 run env MINES=1 node tools/dev/efc/test-loya-shader-warm.mjs
+run env MAP=roadblock node tools/dev/efc/test-loya-shader-warm.mjs
+run node tools/dev/efc/test-live-tries.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-extras.mjs
+run node tools/dev/efc/test-loya-met.mjs
 run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
@@ -313,6 +316,7 @@ run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-loya-ally-guns.mjs
+run node tools/dev/efc/test-loya-ally-gear.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-post-music.mjs
@@ -333,6 +337,7 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-allies.mjs
+run node tools/dev/island/test-gear.mjs
 run node tools/dev/island/test-prepared.mjs dist
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
