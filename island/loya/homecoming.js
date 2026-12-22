@@ -4,7 +4,7 @@
 //  News: true things the Occupiers would say on their net. One the player decodes and brings out (src/efc/97k-efc-loya-news.js) goes into
 //   the field log, and what it is about keeps its nameplate on the map for KNOWN_HOURS, however far away or dark. Pure, no DOM.
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
-import {SOURCES, isGone} from 'pp/shared/campaign/contacts.js';
+import {isGone, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {CONVOYS} from 'pp/shared/campaign/convoys.js';
 import {MANIFESTS, describeManifest} from 'pp/shared/campaign/cargo.js';
 import {COLUMNS, isOut, sentTo} from 'pp/shared/campaign/hunt.js';
@@ -14,7 +14,6 @@ import {toldOf} from './moods.js';
 
 export const KNOWN_HOURS = 24;
 const NEWS_MAX = 2; // calls about the island in one raid
-const lower = s => s[0].toLowerCase() + s.slice(1);
 /** What the Occupier calls a place, whoever holds it now. */
 const theirName = id => byId(id)?.held || trueName(id);
 
@@ -35,12 +34,12 @@ export function newsFor(c) {
     d = c.deployment;
   for (const id of Object.keys(COLUMNS)) {
     const h = id !== d.source && hunterOut(c, id);
-    if (h) out.push({id, text: `Actual: ${lower(SOURCES[id].name)} is searching near ${theirName(h.near)}. Report any rebels.`});
+    if (h) out.push({id, text: `Actual: ${sourceInText(id)} is searching near ${theirName(h.near)}. Report any rebels.`});
   }
   const convoys = Object.keys(CONVOYS).filter(id => id !== d.source && convoyOn(c, id)),
     first = convoys.length ? (d.seed >>> 0) % convoys.length : 0;
   for (const id of [...convoys.slice(first), ...convoys.slice(0, first)])
-    out.push({id, text: `Actual: ${lower(SOURCES[id].name)} is on the road to ${theirName(convoyOn(c, id).to)}. Keep it open.`});
+    out.push({id, text: `Actual: ${sourceInText(id)} is on the road to ${theirName(convoyOn(c, id).to)}. Keep it open.`});
   return out.slice(0, NEWS_MAX);
 }
 
@@ -66,7 +65,7 @@ export function newsHome(c, r) {
     const v = CONVOYS[id] && convoyOn(c, id),
       h = COLUMNS[id] && hunterOut(c, id);
     if (!v && !h) continue;
-    const name = lower(SOURCES[id].name),
+    const name = sourceInText(id),
       text = v
         ? `The ${name} is on the road to ${trueName(v.to)} with ${describeManifest(MANIFESTS[id])}.`
         : `The ${name} is searching near ${trueName(h.near)}.`;

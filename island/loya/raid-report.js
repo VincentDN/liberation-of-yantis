@@ -3,7 +3,7 @@
 // readResults left it (shared/campaign/contacts.js), against a look at it just before; nothing here changes the war. The field log keeps
 // a short version on the result's own entry (`changed`, shared/campaign/journal.js). Used by map/campaign-ui.js.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
-import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js';
+import {SOURCES, FREED_BY, isGone, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
 import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
 import {response} from 'pp/shared/campaign/response.js';
@@ -16,13 +16,13 @@ import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
 import {moodNews} from './moods.js';
 import {cityState, leftLine} from './yantov.js';
-import {districtById} from './districts.js';
+import {districtById, districtIs} from './districts.js';
 import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
 const upper = s => s[0].toUpperCase() + s.slice(1);
-const the = id => `the ${SOURCES[id].name[0].toLowerCase()}${SOURCES[id].name.slice(1)}`;
+const the = id => `the ${sourceInText(id)}`;
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 /** Campaign hours as people say them: "a day", "two days", "5 hours". */
 export function span(h) {
@@ -48,7 +48,7 @@ function title(c, was, e, fell) {
   if (fell) return `${upper(campName(byId(fell.from)))} has fallen.`;
   if (place) {
     if (ownerOf(c, place) === 'resistance' && was.owner[id] !== 'resistance') return freedLine(id);
-    if (e.district) return `The ${districtById(e.district.id).name} of Yantov is free.`; // LoYa (W22)
+    if (e.district) return `The ${districtById(e.district.id).name} of Yantov ${districtIs(districtById(e.district.id))} free.`; // LoYa (W22)
     return won ? `${place.name} is raided. It is still theirs.` : `${place.name} still stands.`;
   }
   const src = SOURCES[id];

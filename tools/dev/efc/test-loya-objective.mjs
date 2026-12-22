@@ -37,7 +37,7 @@ ok('left early: not done, loot kept', e.r.outcome === 'extracted' && e.r.objecti
 a = await start({ id: 'op-2', intent: 'capture', target: 'Marezha', men: 60, force: 1 });
 if (process.env.SHOT) { await page.waitForTimeout(4000); await page.screenshot({ path: path.join(process.env.SHOT, 'objective.png') }); }
 let b = await page.evaluate(() => { for (const f of EFC_OBJ.foes.slice()) T.kill(f); T.ticks(1); return T.see(); });
-ok('every man of the post down: cleared', b.done && b.losses === b.of && /Marezha is free/.test(b.hud), b);
+ok('every man of the post down: cleared', b.done && b.losses === b.of && /to free Marezha/.test(b.hud), b);
 e = await page.evaluate(() => T.out());
 ok('cleared and out: won, losses sent', e.r.objective.done && e.r.losses >= b.losses && /Won/.test(e.stats), e);
 
