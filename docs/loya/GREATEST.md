@@ -226,20 +226,20 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72, W73, W75, W76 and W80 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W63, W68, W72, W73, W75, W76, W80, W85 and W87 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
-| W59 | Hunters who catch you on open ground come at you. You have 30 seconds to take the hilltop, then three waves come up the slopes (Partisan's hilltop defence). Today that fight is an ordinary raid: you are sent to attack their men at the sawmill | Port | New file, 94c; uses the waves of 98d and 98f |
-| W60 | A supply raid has a real target: a marked cache to take, carry and bring out, dropped where its carrier falls (Partisan's steal, carry and extract). Today coming out with anything at all wins it | Port | 91e, 91 |
+| W59 | **Done, beta d36926e (22 Dec), not yet played by a person.** Hunters who catch the band away from its camp come at you on the hilltop of Elatos ridge: 30 seconds to climb it, then three waves on foot, the last from every side. A prepared ambush stays an ambush. Not confirmed by Vincent: the same hilltop everywhere, 8 to 24 men | Port | 98q, 98d, island/loya/camp.js |
+| W60 | **On beta ebb9e7a (22 Dec), not yet played by a person.** A supply raid has a marked cache to take, carry and bring out | Port | 91f, 91e, 91 |
 | W61 | **Done, beta 99ca017 (22 Dec), not yet played by a person.** One man of the garrison, two from ten men, is the radio operator, with a tall antenna and an orange tag. When his post is attacked he needs four seconds on the handset to call a squad; kill him first and nobody comes. With no operator left, headquarters sends only mortars and drones. Not in the first campaign raid, defences, prepared ambushes or convoys. Numbers not confirmed by Vincent | Port | 96, 96d |
 | W62 | **Done, beta 7bd95be (22 Dec), waits for Vincent's look.** The people on the island map wear the militia and Occupier bodies of the raids. Each fighter gets the body nearest to how you dressed them | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
 | W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
 | W64 | **Done, beta 37fadf1 (22 Dec), not yet played by a person.** Your allies talk about this war in captions: the fallen, places freed, lost or held, their own homes, the gun you carry, rain, fog and night. 36 conversations, no voices | Text | 98o-war-lines, 98p, island/loya/war-talk.js |
-| W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |
+| W65 | **Done, beta 80f073d (22 Dec), not yet played by a person.** 27 of Partisan's class passives work on the allies in a raid, not on the rebel you play. Partisan's sight bonuses make an ally spot enemies faster. Looting and repair are left out: allies do neither | Port | 98p-ally-passives |
 | W66 | **Done, beta a492bef (22 Dec), not yet played by a person.** Every place that is not occupied trades, except the camp and a place with its doors shut. A player who trades wherever they can wins about a day sooner in simulation (13.6 to 12.5 days). Not confirmed by Vincent: the same stock everywhere | Wiring | village.js, village-services.js, moods.js |
-| W67 | Raids at dusk and dawn, between day and night, from the island's clock (Partisan has a dusk; the camp's evening light exists) | Port | 96b, island/loya/bridge.js |
+| W67 | **Done, beta 0950899 (22 Dec), not yet played by a person.** Raids start at dawn (5:00 to 7:00), by day, at dusk (18:00 to 21:00) or by night, from the island's clock, and a Quick raid has the same four choices. Enemies see 0.8 as far at dawn and dusk. Numbers not confirmed by Vincent | Port | 96b, island/loya/bridge.js |
 | W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
 | W69 | **Done, beta e3ff15e (22 Dec), not yet played by a person.** The Orion patrol is ambushed on the forest road, without a convoy. Six men, up to ten when you bring allies, walk the road in file and turn back at its end. They fight where you spring it, and walk on if they lose you. Numbers not confirmed by Vincent | Wiring | 94c, 91 |
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
@@ -254,7 +254,7 @@ thread keeps that and ports only what is missing.
 | W74 | **Done, beta b57755c (22 Dec), not yet played by a person.** Eight people speak for their own place, one each: teacher, net mender, grandmother, baker, shepherd, carter, dyer and bell ringer. Each has a portrait of their own and six lines, chosen by what happened there. Roles, faces and lines not confirmed by Vincent | Text | island/loya/voices.js |
 | W75 | The island map stays smooth late in the war. Only raids have been measured so far; measure first | Performance | island/map/map.js, render-budget.js |
 | W76 | Allies carry the gun of their class. Today a marksman has an SKS, a gunner an RPK and everybody else an AK | Wiring | 98 `efcAllyGun`, 99c-standard |
-| W77 | After W67: every raid map looked at by night, dusk, fog and rain, and what cannot be seen or read is fixed | Test and fix | The maps' light data |
+| W77 | Every raid map looked at by night, dawn, dusk, fog and rain, and what cannot be seen or read is fixed. Also check the day skies: the sun in the photo seems about 25 degrees away from the light | Test and fix | The maps' light data |
 | W78 | After W59, W60, W66 and W72: the length and difficulty of a campaign measured again | Report | None |
 | W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
 | W80 | Mila, Ivana, Lena and Sara look like women, in raids, at the camp and on the island map. Today all four have the militia man's body and face. It starts from the townswomen's heads, and needs hands that can hold a rifle | Wiring | 93, 93g, 93m, bake-soldiers.mjs |
@@ -265,6 +265,10 @@ thread keeps that and ports only what is missing.
 | W85 | Trees hide you on every map, and hide them from you. Today only on Elatos ridge and the forest road: elsewhere the enemy sees you through a tree crown that you cannot see through. One list per map of the crowns, the same rule, and the raid stays as fast | Wiring | `efcElCrownBlocks` in 94e3, one line per map with trees |
 | W86 | After W60: a raid names the extra things worth doing, and the raid report says which you did: silence the radio, knock out the armour, bring everyone home. Partisan lists these beside the main goal; here the systems exist and nothing asks for them. Only experience as a reward | Port | 91e (W60), island/loya/raid-report.js |
 | W87 | "Prepare an ambush" also works against the Orion patrol, with your people in position, sandbags and mines (W10). Today it is offered only against convoys and hunters | Wiring | island/shared/campaign/stances.js, 99 |
+| W88 | The new systems can be heard: the radio operator on his handset, taking and dropping the cache, sandbags and mines going down, the medic at work, a rocket being readied, the patrol walking. Those files play no sound of their own today. Only sounds we already have, no new credits | Wiring | 97-sounds, one call each in 96e, 91f, 98e, 98g, 98o, 99g |
+| W89 | The evening's new screens, panels and prompts at every window size, by keyboard and with reduced motion: damaged save, villagers, dawn and dusk on the Quick raid screen, cache, hilltop, patrol panel | Test and fix | Styles only |
+| W90 | A save that opens but holds broken values no longer breaks the map (what W83 leaves open): each part is checked on loading, and only the broken part starts again | Wiring | island/shared/campaign/state.js |
+| W91 | After W46, W63 and W72: the evening's systems played together, island to raid and back, on saves of the early, middle and late war, and what breaks is fixed | Test and fix | Whatever breaks |
 
 ### Waits for Vincent's yes
 
@@ -300,5 +304,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W87 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W91 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
