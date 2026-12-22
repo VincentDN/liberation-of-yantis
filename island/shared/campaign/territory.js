@@ -18,6 +18,15 @@ export function counterSource(c, id) {
   return {name: `${trueName(a.target)} counterattack`, kind: 'counterattack', level: 'hilltop', strength: a.strength, target: a.target};
 }
 
+export const WEEKLY_VOLUNTEERS = 2;
+/** LoYa (W17): every free place where people live sends volunteers: the villages, and the towns and the fort you free. Not the camp. */
+export const sendsVolunteers = (c, s) => owner(c, s) === 'resistance' && s.kind !== 'camp';
+/** LoYa (W17): who waits where this week: [{id, name, recruits, food}], the places with nobody left are out. */
+export const waitingVolunteers = c =>
+  SETTLEMENTS.filter(s => sendsVolunteers(c, s))
+    .map(s => ({id: s.id, name: trueName(s.id), recruits: provisions(c, s).recruits, food: provisions(c, s).food}))
+    .filter(p => p.recruits > 0);
+
 /** Weekly food and volunteers belong to the settlement, not to repeated visits or captures. */
 export function provisions(c, s) {
   const state = (c.world.settlements[s.id] ||= {});
@@ -26,8 +35,10 @@ export function provisions(c, s) {
     state.provisions = {
       week,
       food: owner(c, s) === 'resistance' ? 4 : 0,
-      recruits: owner(c, s) === 'resistance' && s.kind === 'village' ? 2 : 0,
+      recruits: sendsVolunteers(c, s) ? WEEKLY_VOLUNTEERS : 0,
     };
+  // LoYa (W17): nobody left although nobody ever joined from here: this week was counted before the place sent volunteers (an older save)
+  else if (!state.provisions.recruits && !state.recruited && sendsVolunteers(c, s)) state.provisions.recruits = WEEKLY_VOLUNTEERS;
   return state.provisions;
 }
 export function mealBonus(c, s, hoursRested) {

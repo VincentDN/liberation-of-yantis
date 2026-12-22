@@ -1,5 +1,6 @@
-/* Neuralfox's look on the Tutorial & Firing Range (ROADMAP S31; Vincent's 11 Dec design: green kitsune fox mask, knitted neck wrap,
-   militia fatigues), and the small props of the two range characters: the fox mask (low-poly, flat-shaded vertex colours, no texture),
+/* Kaiser Cat's look on the Tutorial & Firing Range (ROADMAP S31; Vincent's 11 Dec design was a green kitsune fox mask, knitted neck
+   wrap and militia fatigues; on 22 Dec Neuralfox became Kaiser Cat, so the mask is now a cat's: short muzzle, wide low ears, whiskers,
+   tabby stripes on the brow), and the small props of the two range characters: the mask (low-poly, flat-shaded vertex colours, no texture),
    the speech bubble with its "!" over his head, Grey's cigarette with its ember, and the smoke. Everything is built in code; the
    bodies are militia looks of the operator lane (93-efc-loya-cosmetics.js), worn as they are. */
 const EFC_FOX_LOOK = {
@@ -9,25 +10,26 @@ const EFC_FOX_LOOK = {
   mask: { green: '#64924a', greenDark: '#4d7539', gold: '#e6b94a', eye: '#121410', nose: '#181814', mouth: '#5e1c16' },
 };
 
-/* ---------- The fox mask, in the head bone's frame (x right, y up, the face towards -z; the head's front is at z -0.09) ---------- */
+/* ---------- The cat mask, in the head bone's frame (x right, y up, the face towards -z; the head's front is at z -0.09) ---------- */
 function efcFoxMaskGeo() {
   const C = EFC_FOX_LOOK.mask, col = (h) => new THREE.Color(h).convertSRGBToLinear(), N = 32, P = [], K = [];
-  const snout = (u, v) => Math.max(0, 1 - (u / 0.4) ** 2 - ((v + 0.32) / 0.5) ** 2);
+  const snout = (u, v) => Math.max(0, 1 - (u / 0.3) ** 2 - ((v + 0.36) / 0.34) ** 2); // a cat's short muzzle (the fox's was 0.4 x 0.5)
   const pt = (u, v) => {
-    const b = snout(u, v), w = 1 - 0.32 * Math.max(0, -v) ** 1.6;
-    const z = -0.112 + 0.072 * u * u + 0.022 * v * v - 0.078 * b ** 0.85 - 0.012 * Math.exp(-(((v - 0.26) / 0.12) ** 2)) * (1 - u * u);
-    return [0.09 * u * w, 0.004 + 0.118 * v - 0.03 * b * Math.max(0, -v - 0.2), z];
+    const b = snout(u, v), w = 1 - 0.16 * Math.max(0, -v) ** 1.6; // a rounder chin than the fox's (0.32)
+    const z = -0.112 + 0.072 * u * u + 0.022 * v * v - 0.02 * b ** 0.85 - 0.012 * Math.exp(-(((v - 0.26) / 0.12) ** 2)) * (1 - u * u);
+    return [0.09 * u * w, 0.004 + 0.118 * v - 0.004 * b * Math.max(0, -v - 0.2), z];
   };
   // colour of a facet by where it sits on the mask (u, v at its centre)
   const paint = (u, v) => {
     const a = Math.abs(u), slant = v - 0.12 - 0.28 * (a - 0.42);
     if (((a - 0.4) / 0.22) ** 2 + (slant / 0.085) ** 2 < 1) return C.eye;
     if (((a - 0.4) / 0.28) ** 2 + ((slant - 0.02) / 0.13) ** 2 < 1) return C.gold; // gold rims round the eyes
-    if (snout(u, v) > 0.8 && v < -0.36) return C.nose;
-    if (a < 0.22 && v < -0.6 && v > -0.78) return C.mouth;
-    if (v > 0.36 && a < 0.13 * (1 - (v - 0.36) / 0.7)) return C.gold; // the flame on the brow
+    if (v < -0.2 && v > -0.34 && a < 0.12 * (v + 0.34) / 0.14) return C.nose; // small nose, point down
+    if (a < 0.03 && v <= -0.34 && v > -0.46) return C.nose; // the line down to the mouth
+    if (v < -0.46 && v > -0.54 && a < 0.2 && Math.abs(v + 0.5 - 0.12 * a) < 0.03) return C.mouth;
+    if (v > 0.4 && v < 0.7 - 0.6 * a && (a < 0.035 || Math.abs(a - 0.16) < 0.035)) return C.gold; // tabby stripes on the brow
     if (v > 0.22 && v < 0.32 && a > 0.22 && a < 0.72) return C.gold; // brows sweeping up to the ears
-    if (v > -0.3 && v < 0 && a > 0.5 && a < 0.78 && Math.abs(v + 0.15 - 0.5 * (a - 0.5)) < 0.05) return C.gold; // cheek whiskers
+    if (a > 0.26 && a < 0.97) for (const k of [-0.24, -0.34, -0.44]) if (Math.abs(v - k - 0.3 * (k + 0.34) * (a - 0.26) / 0.6) < 0.026) return C.gold; // three whiskers a side
     return a > 0.8 || v < -0.85 ? C.greenDark : C.green;
   };
   const tri = (a, b, c, h) => { P.push(...a, ...b, ...c); const k = col(h); for (let i = 0; i < 3; i++) K.push(k.r, k.g, k.b); };
@@ -35,9 +37,9 @@ function efcFoxMaskGeo() {
     const u0 = -1 + (2 * i) / N, u1 = u0 + 2 / N, v0 = -1 + (2 * j) / N, v1 = v0 + 2 / N, h = paint((u0 + u1) / 2, (v0 + v1) / 2);
     tri(pt(u0, v0), pt(u1, v1), pt(u1, v0), h); tri(pt(u0, v0), pt(u0, v1), pt(u1, v1), h);
   }
-  // the ears: a green pyramid each, a gold inner face towards the front
+  // the ears: a green pyramid each, a gold inner face towards the front; a cat's are wider and lower than the fox's were
   for (const s of [-1, 1]) {
-    const f = (x, y, z) => [s * x, y, z], A = f(0.025, 0.105, -0.085), B = f(0.088, 0.085, -0.06), Cb = f(0.06, 0.11, -0.02), T = f(0.09, 0.215, -0.07);
+    const f = (x, y, z) => [s * x, y, z], A = f(0.022, 0.105, -0.085), B = f(0.094, 0.07, -0.06), Cb = f(0.062, 0.108, -0.02), T = f(0.088, 0.172, -0.068);
     const o = s < 0 ? (a, b, c, h) => tri(a, c, b, h) : tri; // keep the facets facing out on both sides
     o(A, T, B, C.green); o(B, T, Cb, C.greenDark); o(Cb, T, A, C.greenDark); o(A, B, Cb, C.greenDark);
     const m = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k), F = (p) => [p[0], p[1], p[2] - 0.004];
@@ -57,7 +59,7 @@ function efcFoxMaskGeo() {
 }
 function efcFoxMask() {
   const m = new THREE.Mesh(efcFoxMaskGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide }));
-  m.castShadow = true; m.name = 'Neuralfox mask';
+  m.castShadow = true; m.name = 'Kaiser Cat mask';
   return m;
 }
 
@@ -76,7 +78,7 @@ function efcFoxBubbleTex(text) {
 }
 function efcFoxBubble() {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: efcFoxBubbleTex('!'), transparent: true, depthWrite: false, toneMapped: false }));
-  s.scale.set(0.3, 0.3, 1); s.name = 'Neuralfox bubble'; s.userData.text = '!';
+  s.scale.set(0.3, 0.3, 1); s.name = 'Kaiser Cat bubble'; s.userData.text = '!';
   return s;
 }
 function efcFoxBubbleText(s, text) {

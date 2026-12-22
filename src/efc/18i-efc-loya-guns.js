@@ -215,7 +215,7 @@ const efcGunsSksBase = GUN_MODELS.sks.build;
 defineGun('sks', 'rifle', (c) => {
   const { g, M, info, A } = c;
   efcGunsSksBase(c);
-  if (A.furniture && !c.spec.camo) efcGunsKhaki(g);
+  efcPaintMeshes(g, efcPaintOf(A), (o) => o.material === M.wood);
   if (A.handguard === 'sks_rail') { info.mount.under = { y: -0.0095, z: -0.35, len: 0.13 }; info.mount.side = { x: -0.027, y: 0.031, z: -0.36 }; return; }
   info.mount.under = { y: -0.0125, z: -0.335, len: 0.1 };
   if (A.under) rail(g, M, 0, -0.008, efcGunsRailZ(c, 'under', -0.335), 0.11);
@@ -223,13 +223,11 @@ defineGun('sks', 'rifle', (c) => {
 });
 WEAPONS.sks.slots = WEAPONS.m4.slots.slice();
 
-/* ---------- Khaki furniture and the world model ---------- */
-/* The AK's khaki set (18g, 18ga) also paints the SKS's and the RPK's wood */
-for (const gun of ['sks', 'rpk']) if (!ATT.ak_khaki.models.includes(gun)) ATT.ak_khaki.models.push(gun); // the stash item shares this list
+/* ---------- Paint and the world model ---------- */
+/* The furniture paints (18gb) also cover the SKS's and the RPK's wood */
 for (const gun of ['sks', 'rpk']) WEAPONS[gun].slots.push('furniture');
 const efcGunsWood = (m) => m === GM.wood || m === GM.woodR || (m.color && !m.userData.camo && m.color.r - m.color.b > 0.05 && m.color.r > 2 * m.color.g);
-function efcGunsKhaki(root) { root.traverse((o) => { if (o.isMesh && efcGunsWood(o.material)) o.material = efcLoyaAkKhaki(o.material); }); }
-/* World models of the Partisan pair and of a khaki SKS (see efcLoyaAkWorldWood, 18g): wood as red wood, tan as tan instead of olive, a
+/* World models of the Partisan pair and of a painted SKS (see efcLoyaAkWorldWood, 18g): wood as red wood, tan as tan instead of olive, a
    translucent magazine solid, as the engine leaves see-through meshes out of a world gun */
 let efcGunsWorld = false;
 const efcGunsWorldGeoBase = worldGunGeometry, efcGunsGunModelBase = buildGunModel;
@@ -246,8 +244,8 @@ buildGunModel = function (key) { // eslint-disable-line no-func-assign
   info.group.traverse((o) => {
     const m = o.isMesh && o.material;
     if (!m || !m.color || m.transparent || m.isMeshBasicMaterial || m.userData.camo) return;
-    if (m.userData.khaki) o.material = GM.drab;
-    else if (!engine.has(m) && m.color.r - m.color.b > 0.025) o.material = efcGunsWood(m) ? GM.woodR : GM.fde;
+    if (efcPaintWorld(o)) return;
+    if (!engine.has(m) && m.color.r - m.color.b > 0.025) o.material = efcGunsWood(m) ? GM.woodR : GM.fde;
   });
   return info;
 };

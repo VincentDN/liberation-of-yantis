@@ -1,4 +1,4 @@
-// Neuralfox and Grey on the range platform (ROADMAP S31): player views of the two, a three-quarter view and the talk dialogue.
+// Kaiser Cat and Grey on the range platform (ROADMAP S31): player views of the two, a three-quarter view and the talk dialogue.
 // node tools/dev/efc/range-fox-shots.mjs outdir [w h]   Renders real frames: slow with software GL.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';

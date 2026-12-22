@@ -28,6 +28,8 @@ What remains under its own terms:
    - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
      generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.
+   - The friend's whispers in the opening (`assets/sfx/loya_intro/`, 22 December 2026): ElevenLabs speech (library voice "Panagiotis") made on the
+     owner's account, under ElevenLabs' generated-output terms; built by `tools/sfx/loya_intro.py`
    - Field sounds (`assets/sfx/loya_field/`, S83, 22 December 2026): ElevenLabs Sound Effects v3 generations made on the owner's account for
      Liberation of Yantis, under ElevenLabs' generated-output terms (source `elevenlabs-loya-field`, every generation ID in the ledger); and our
      own suppressed AK, middle-distance blast and distant gunfire, built by `tools/sfx/loya_field.py` from recordings already credited in
@@ -64,8 +66,6 @@ What remains under its own terms:
    - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`): our own lyrics, music generated with ElevenLabs Music v2.5
      on the owner's account, under ElevenLabs' generated-output terms; no reference audio. The `radio-*-missing` takes are the same
      recordings with the singer removed (track separation on the owner's Magnific account)
-   - *Abdulena* (`yantis-abdulena.ogg`, the opening "This is Yantis"): supplied by the project owner, from
-     `showcase/assets/audio/abdulena.mp3`; the owner re-confirms the recording rights before any public release
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The
    drawing used here is *Kotwica jako symbol Polski Walczącej* by Paweł Kruczyński, from Wikimedia Commons
@@ -151,7 +151,7 @@ Every outside gun model is listed here with its author, licence and source page 
 - `assets/guns/akm.glb`: see the gun model list above (AKMN and AKMN ZENITCO by suspensy, AK-74M Zenitco by D_U, the AK parts by
   notcplkerry and D_U, all CC BY 4.0); the 75-round drum is our own Blender model.
 - `assets/guns/mosin.glb`: see the gun model list above (D_U, CC BY 4.0); bolt and stripper clip split off as moving parts.
-- `island/` code: the owner's own Partisan Project (main b6d9324) ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
+- `island/` code: the owner's own Partisan Project (main b6d9324), released here under the MIT License with the rest of the code (22 Dec 2026), ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
   rules and `band/troops.js`, plus `convoy/data/inventory-items.json`. No Partisan sprites, music or foley ship. three.js r169 (MIT)
   vendored, `island/vendor/LICENSE`.
 - `island/assets/terrain/*.jpg`: Poly Haven aerial textures, CC0.
@@ -176,6 +176,9 @@ Every outside gun model is listed here with its author, licence and source page 
 
 **Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
 in it.
+
+**Draco** (`src/efc/18l-efc-loya-draco.js`, 22 Dec 2026): its own pieces are built in code for this game; receiver and AK-15K parts are the Partisan AK-15K model
+already listed here. No new outside asset.
 
 **Workbench parts of the M4A1, SIG Spear, SKS and RPK** (`src/efc/18i-efc-loya-guns.js`, `18j-efc-loya-spear-rpk.js`, 21 Dec 2026): built in code for this
 game, or taken from meshes already listed here (the Partisan attachment geometry and the RPK Custom's own furniture). No new outside asset.

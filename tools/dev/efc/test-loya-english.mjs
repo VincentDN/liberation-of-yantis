@@ -1,5 +1,5 @@
 // English only (card G22): walks the menus, every Settings tab, Hideout and Operator, a raid (inventory, mag check, pause, downed, death, summary,
-// level-up), the range (Neuralfox, tuning board) and the island page, and paints every map's signs. All text put in the page and the final
+// level-up), the range (Kaiser Cat, tuning board) and the island page, and paints every map's signs. All text put in the page and the final
 // words drawn on canvases are checked: no French key of i18n/en.txt left as it is, no common French word, no French accent. The credits
 // screen is left out (names of authors and recordings). Needs a build. Headless and muted: node tools/dev/efc/test-loya-english.mjs
 import assert from 'node:assert/strict';
@@ -112,7 +112,7 @@ async function range() {
     efcTuneOpen(); __walk();
     return [talk, EFC_TUNE.open];
   });
-  assert.deepEqual(open, [true, true], 'Neuralfox and the tuning board open');
+  assert.deepEqual(open, [true, true], 'Kaiser Cat and the tuning board open');
   judge('range page', await page.evaluate(() => Object.keys(__seen)));
   errors.push(...g.errors); await page.close();
 }

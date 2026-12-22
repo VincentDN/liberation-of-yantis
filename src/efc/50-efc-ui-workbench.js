@@ -12,7 +12,7 @@ function efcBenchPreview(slot) {
   if (!session) return;
   const def = efcCall('weaponmods:definition', { ...session.item, mods: efcBenchMods(session) });
   dialog.querySelector('.efc-bench-stats').textContent = def ? [
-    def.mag + ' rounds', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
+    def.mag + ' rounds', 'Damage ' + Math.round(def.dmg[0]), Math.round(def.rpm / 10) * 10 + ' rpm', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
     'Spread ' + Math.round(def.spread[1] * 10000) / 10,
     'Recoil ' + Math.round(def.recoil.v * 10000) / 10,
     def.silent ? 'Suppressed sound' : 'Standard sound',
@@ -33,7 +33,7 @@ function efcBenchPreview(slot) {
     if (image && url) image.src = url;
   }
 }
-function efcBenchMods(session) { return { parts: session.parts, finish: session.finish, pos: session.pos }; }
+function efcBenchMods(session) { return { parts: session.parts, finish: session.finish, pos: session.pos, paint: session.paint }; }
 function efcBenchPart(slot) {
   const { session } = EFC_BENCH;
   return session.parts.find(id => efcCall('weaponmods:fit', session.item, id) === slot);
@@ -150,7 +150,7 @@ function efcBenchDialog() {
   dialog.setAttribute('aria-labelledby', 'efcBenchTitle');
   dialog.innerHTML = '<header><h2 id="efcBenchTitle">Workbench</h2><button type="button" class="btn efc-bench-close">Close</button></header>' +
     '<div class="efc-bench-content"><div class="efc-bench-stage"></div><section class="efc-bench-controls"><div class="efc-bench-options"><div class="efc-bench-slots"></div>' +
-    '<label>Finish<select class="efc-bench-finish"></select></label><p class="efc-bench-stats" aria-live="polite"></p></div>' +
+    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label><p class="efc-bench-stats" aria-live="polite"></p></div>' +
     '<p role="status"></p><button type="button" class="btn primary efc-bench-save">Save build</button></section></div>';
   const style = document.createElement('style');
   style.textContent = `
@@ -184,6 +184,7 @@ function efcBenchDialog() {
 .efc-bench-controls { display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:0; }
 .efc-bench-options { width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain; }
 .efc-bench label { display:grid;gap:4px;margin:0 0 10px; }
+.efc-bench label[hidden] { display:none; }
 .efc-bench select { min-width:0;padding:8px;color:var(--paper);background:var(--panel);border:1px solid var(--line-2);font:inherit; }
 .efc-bench [role=status] { color:var(--acc);margin:0; }
 .efc-bench [role=status]:empty { display:none; }
@@ -198,11 +199,15 @@ function efcBenchDialog() {
   for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, (e) => { if (EFC_BENCH.session?.range) e.stopPropagation(); }); // not to the game
   dialog.querySelector('.efc-bench-save').addEventListener('click', () => {
     const session = EFC_BENCH.session;
-    if (session.save(session.parts, session.finish, session.pos)) dialog.close();
+    if (session.save(session.parts, session.finish, session.pos, session.paint)) dialog.close();
     else dialog.querySelector('[role=status]').textContent = 'The build could not be saved. Close and reopen the workbench to refresh your stash.';
   });
   dialog.querySelector('.efc-bench-finish').addEventListener('change', event => {
     EFC_BENCH.session.finish = event.target.value;
+    efcBenchPreview();
+  });
+  dialog.querySelector('.efc-bench-paint').addEventListener('change', event => {
+    EFC_BENCH.session.paint = event.target.value;
     efcBenchPreview();
   });
   dialog.addEventListener('close', () => {
@@ -232,8 +237,8 @@ function efcBenchOpen(where) {
   if (dialog.open) return false;
   const mods = item.mods || { parts: [], finish: 'stock' }, expected = JSON.stringify(item);
   const available = new Set([...mods.parts, ...stash.items.filter(it => !it.free && efcCall('weaponmods:fit', item, it.id)).map(it => it.id)]);
-  EFC_BENCH.session = { where, expected, item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, available,
-    save: (parts, finish, pos) => efcCall('weaponmods:save', where, expected, parts, finish, pos) };
+  EFC_BENCH.session = { where, expected, item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, paint: mods.paint || '', available,
+    save: (parts, finish, pos, paint) => efcCall('weaponmods:save', where, expected, parts, finish, pos, paint) };
   efcBenchShow(dialog, item);
   return true;
 }
@@ -245,6 +250,10 @@ function efcBenchShow(dialog, item) {
   const finish = dialog.querySelector('.efc-bench-finish');
   finish.replaceChildren(...Object.entries(efcCall('weaponmods:finishOptions')).map(([id, label]) => efcBenchOption(id, label)));
   finish.value = session.finish;
+  const paint = dialog.querySelector('.efc-bench-paint'), paints = efcCall('weaponmods:paintOptions', item); // guns with furniture to paint (18gb)
+  dialog.querySelector('.efc-bench-paint-row').hidden = !paints;
+  paint.replaceChildren(...Object.entries(paints || {}).map(([id, label]) => efcBenchOption(id, label)));
+  paint.value = session.paint;
   const stage = dialog.querySelector('.efc-bench-stage');
   EFC_BENCH.live = false;
   const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || EFC_LOYA_MOD_GUNS.includes(def.weapon.wkey) || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
@@ -278,7 +287,7 @@ function efcBenchOpenRange() {
   const dialog = efcBenchDialog();
   if (dialog.open) return false;
   const item = EFC.inv.slots.primary, mods = item.mods || { parts: [], finish: 'stock' };
-  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, range: true,
+  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, paint: mods.paint || '', range: true,
     available: new Set((efcCall('weaponmods:parts') || []).map(d => d.id)), save: efcBenchRangeSave };
   for (const k in KEYS) KEYS[k] = false;
   PL.held = false; PL.queued = false; PL.adsWant = false;
@@ -289,11 +298,11 @@ function efcBenchOpenRange() {
   efcBenchShow(dialog, item);
   return true;
 }
-function efcBenchRangeSave(parts, finish, pos) {
+function efcBenchRangeSave(parts, finish, pos, paint) {
   const inv = EFC.inv, weapon = inv?.slots.primary;
   const wkey = efcBenchRangeGun(weapon);
   if (!wkey) return false;
-  const changed = efcModApply(weapon, parts, finish, pos);
+  const changed = efcModApply(weapon, parts, finish, pos, paint);
   if (!changed) return false;
   changed.mag = efcModDef(changed).mag;
   inv.slots.primary = changed;

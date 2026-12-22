@@ -52,7 +52,7 @@ When the system asks for reduced motion (`prefers-reduced-motion: reduce`), menu
 screen already jumps to the end (`91b`), and the island opening has a reduced-motion presentation. Check the rest and make them
 consistent: loading screens (`90b`), click-to-play (`90c`), kill skull (`75b`), mag-check radar and slow-mo ring (`64b`), execution
 white screen fades (`45e`; the hold and text stay, the fades become instant), changelog, operator screen idle sway (`92`, the
-camera idle; the rebel's idle animation may stay), Neuralfox talk panel, island map panels and camera moves.
+camera idle; the rebel's idle animation may stay), Kaiser Cat talk panel, island map panels and camera moves.
 
 **Rule:** UI transitions and decorative motion become instant; gameplay is not changed (camera recoil, sway, slow-mo and the
 listening dolly zoom are gameplay: list them for Vincent instead of changing them). Use the way the code base already reads the

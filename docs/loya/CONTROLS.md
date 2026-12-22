@@ -43,7 +43,7 @@ These are fixed. Searching and picking up stay on F even if the knife is moved t
 | Action | Key | Tap or hold | Where |
 | --- | --- | --- | --- |
 | Search a body or crate | F | Hold | Raid, range |
-| Take what you look at, talk to Neuralfox, use a board | F | Tap | Range |
+| Take what you look at, talk to Kaiser Cat, use a board | F | Tap | Range |
 | Slow-mo on or off; it drains a bar that refills by itself | T | Tap | Raid, range |
 | Look around without turning | Alt | Hold | Raid, range |
 | Fire | Left mouse | Tap or hold | Raid, range |
@@ -73,10 +73,10 @@ Lean and aim can be switched from hold to toggle in Settings.
 | Action | Key | Tap or hold | Where |
 | --- | --- | --- | --- |
 | Leave the title screen | Any key | Tap | Title |
-| Move between entries | Arrow keys or Tab | Tap | Menus, dialogue with Neuralfox |
-| Choose | Enter | Tap | Menus, dialogue with Neuralfox |
-| Back | Esc | Tap | Menus, dialogue with Neuralfox |
-| Pick an answer | 1 to 5 | Tap | Dialogue with Neuralfox |
+| Move between entries | Arrow keys or Tab | Tap | Menus, dialogue with Kaiser Cat |
+| Choose | Enter | Tap | Menus, dialogue with Kaiser Cat |
+| Back | Esc | Tap | Menus, dialogue with Kaiser Cat |
+| Pick an answer | 1 to 5 | Tap | Dialogue with Kaiser Cat |
 | Turn the rebel | Drag, or Left and Right arrows | Hold | Operator screen |
 | Turn the gun | Drag, or arrow keys | Hold | Workbench |
 | Zoom on the gun | Mouse wheel, or + and - | Scroll or tap | Workbench |
@@ -119,7 +119,7 @@ V, 4, 5, 6: picking up a dropped gun and the three kill streaks, from the origin
 | Q and E lean | `src/efc/42-efc-lean.js` |
 | Alt free look | `src/efc/71-efc-free-look.js` |
 | Inventory keys | `src/efc/55-efc-operator.js` |
-| Dialogue with Neuralfox | `src/efc/66-efc-range-fox-talk.js` |
+| Dialogue with Kaiser Cat | `src/efc/66-efc-range-fox-talk.js` |
 | F12 developer panel | `src/efc/66-efc-range-debug.js` |
 | Operator screen | `src/efc/92-efc-loya-operator.js` |
 | Workbench | `src/efc/50c-efc-loya-bench-cam.js` |

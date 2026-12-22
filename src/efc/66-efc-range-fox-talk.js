@@ -1,10 +1,10 @@
-/* Talking to Neuralfox on the Tutorial & Firing Range (ROADMAP S31): F while looking at him opens a dialogue at the bottom of the screen
+/* Talking to Kaiser Cat on the Tutorial & Firing Range (ROADMAP S31): F while looking at him opens a dialogue at the bottom of the screen
    in Claudov's main-menu look (Inter capitals, grey lines that turn white with the flat green dot on hover or focus; no eyebrow text, no
    coloured edge stripes). His answers are Vincent's own words from the 9 Dec Sheepdog card, lightly tidied. The match keeps running:
    the cursor is freed without a pause (a hidden .efc-ov marker, as the range workbench does), keys stay in the dialogue, and 1 to 5,
    the arrows, Enter and Escape work it from the keyboard. */
 const EFC_FOX_TALK = {
-  hello: 'Welcome to the range. I\'m Neuralfox, I make this game. Ask me anything.',
+  hello: 'Welcome to the range. I\'m Kaiser Cat, I make this game. Ask me anything.',
   topics: [
     { q: 'Why did you make this game?', a: [
       'Man, I love Mount & Blade: Warband and Tarkov. And it kept me awake at night: in Tarkov the PvE shooting is so fun, modding guns is so fun, right? But it means nothing. You\'re some random scav doing it only for money.',
@@ -65,15 +65,15 @@ function efcFoxTalkPick(i) {
   t.seen = true; efcFoxTalkShow(t.a);
   if (typeof sfxUi === 'function') sfxUi('click');
 }
-/* F on Neuralfox (efcRangeTakeItem) */
+/* F on Kaiser Cat (efcRangeTakeItem) */
 function efcFoxTalk() {
   const T = EFC_FOX_TALK;
   if (T.open || MATCH.state !== 'playing' || !PL.ent.alive) return false;
   efcFoxTalkCss();
   if (!T.el) {
     T.el = Object.assign(document.createElement('div'), { className: 'efc-fox', role: 'dialog' });
-    T.el.setAttribute('aria-label', 'Neuralfox');
-    T.el.innerHTML = '<h2>Neuralfox</h2><div class="efc-fox-role">Game developer</div><div class="efc-fox-say" aria-live="polite"></div><div class="efc-fox-opts"></div>';
+    T.el.setAttribute('aria-label', 'Kaiser Cat');
+    T.el.innerHTML = '<h2>Kaiser Cat</h2><div class="efc-fox-role">Game developer</div><div class="efc-fox-say" aria-live="polite"></div><div class="efc-fox-opts"></div>';
     T.el.addEventListener('click', (e) => { const b = e.target.closest('.efc-fox-btn'); if (b) efcFoxTalkPick(b.dataset.i === 'bye' ? 'bye' : +b.dataset.i); });
   }
   if (!T.mark) { T.mark = document.createElement('div'); T.mark.className = 'efc-ov efc-fox-mark'; T.mark.style.display = 'none'; }
@@ -115,7 +115,7 @@ addEventListener('keydown', efcFoxTalkKey, true);
 addEventListener('keyup', efcFoxTalkKey, true);
 efcOn('ui:panel', (open) => { if (open) efcFoxTalkClose(true); }); // the inventory (Tab) takes over
 efcOn('match:left', () => efcFoxTalkClose(true));
-/* The line under the crosshair for the range's people (efcRangeHoverSet): name and role; F talks to Neuralfox */
+/* The line under the crosshair for the range's people (efcRangeHoverSet): name and role; F talks to Kaiser Cat */
 function efcFoxPrompt(it) {
   return (it.kind === 'npc' ? '<b>F</b><span>Talk to</span> ' : '') + `${esc(it.name)} <span>· ${esc(it.role)}</span>`;
 }

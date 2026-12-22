@@ -13,7 +13,7 @@ const EFC_LOYA_TIPS = (() => {
    what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and the Outskirts' (Khamsin's) lines are from there). A map not
    listed keeps its own name and description, so a new map works before it has a line. */
 const EFC_LOYA_PLACES = {
-  range: { title: 'Tutorial & Firing Range', line: 'Learn LoYa’s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!' },
+  range: { title: 'Tutorial & Firing Range', line: 'Learn LoYa’s mechanics, try out all guns in the firing range, and talk to the developer, Kaiser Cat!' },
   claudov: { title: 'Claudov', line: 'The harbour where our fathers mended nets. They put a fence around it.' },
   sable: { line: 'The dry country. Our grandparents walked it to the sea every spring.' },
   simoun: { line: 'We learned to swim here. Now their camps sit on our wells.' },
