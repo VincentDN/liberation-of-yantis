@@ -92,6 +92,16 @@ export const fitFighters = c =>
  * The deployment for meeting `sourceId` (an id of SOURCES, or a settlement id with its source given): pass it to
  * encounter.deploy(). The id is unique per meeting, the seed varies with it, and the enemy and ground travel along.
  */
+/** LoYa (W30): how hard a place fights, from the men it has: Partisan's scale (0.6 to 1.6 of the level's usual force) up to a village of
+ * 45, then slowly on to 2.4 at Fort Orion's 340, so that the city and the fort are more than a village and wearing them down shows. */
+export const BIG_GARRISON = {from: 45, to: 340, most: 2.4};
+function forceOf(source, base) {
+  const usual = Math.min(1.6, Math.max(0.6, source.strength / base)),
+    G = BIG_GARRISON;
+  if (source.kind !== 'settlement' || usual < 1.6 || source.strength <= G.from) return usual;
+  return Math.min(G.most, 1.6 + ((G.most - 1.6) * Math.log(source.strength / G.from)) / Math.log(G.to / G.from));
+}
+
 export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {ground = null, nearCamp = false} = {}) {
   if (source.kind === 'hunters' && SOURCES[sourceId]) source = sourceFor(c, sourceId);
   const occupation = response(c);
@@ -109,7 +119,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
   // a convoy fields its own column and escort (convoy/levels/columns.js): no scaling on top of that
   const column = source.vehicles ? {vehicles: [...source.vehicles], escort: source.strength} : null;
   const convoyVariant = column ? {convoy: column, ambush: 'roadblock', name: source.name} : {};
-  const strength = column ? 1 : Math.round(Math.min(1.6, Math.max(0.6, source.strength / base)) * 100) / 100;
+  const strength = column ? 1 : Math.round(forceOf(source, base) * 100) / 100;
   return {
     id,
     level,
