@@ -25,7 +25,7 @@ const EFC_DEF = {
   log: null, built: false, jobFor: false, prev: null,
 };
 /* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, the ways in, the roads vehicles use (dir as in 97: they stop at x `stop`)
-   and the rocket crate. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
+   and the rocket crate; `flag` darkens the point's flag where the map's light washes it out. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
 const EFC_DEF_MAPS = {
   roadblock: {
     square: { x: -4, z: 7.6, r: 8.5, yaw: -Math.PI / 2 },
@@ -272,7 +272,7 @@ function efcDefDraw(dt) {
   const S = EFC_DEF, p = S.sq, me = PL.ent, now = MATCH.time, c = p.owner === 1 ? DOM_COL.enemy : p.contest || (p.n[1] && !p.n[0]) ? DOM_COL.hot : DOM_COL.ally;
   const here = hyp(me.pos.x - p.x, me.pos.z - p.z) <= DOM.rad;
   p.ringMat.color.setRGB(c[0] * 0.8, c[1] * 0.8, c[2] * 0.8); p.veilMat.color.copy(p.ringMat.color); p.veilMat.opacity = damp(p.veilMat.opacity, here ? 0.1 : 0.4, 4, dt);
-  const m = p.v > 0 ? EFC_LC_FLAG.ours : EFC_LC_FLAG.theirs; p.flagMat.color.setRGB(m[0], m[1], m[2]); // the map's own flag colours: the point's are for a HUD, and come out white in the sun
+  const m = p.v > 0 ? EFC_LC_FLAG.ours : EFC_LC_FLAG.theirs, k = S.layout.flag || 1; p.flagMat.color.setRGB(m[0] * k, m[1] * k, m[2] * k); // the map's own flag colours: the point's are for a HUD, and come out white in the sun
   p.flag.position.y = 0.4 + 2.0 * Math.abs(p.v); p.flag.rotation.y = Math.sin(now * 2.2) * 0.25;
   const line = efcDefList().map((l) => l.join('|')).join('\n'); if (line !== S.line) { S.line = line; efcAmbObjectives(); }
   if (!EFC_AMB.mark || !me.alive) { if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; return; }

@@ -11,6 +11,7 @@ import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {alliesOf} from './allies.js';
+import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
@@ -64,18 +65,21 @@ export function opFor(c) {
   const d = c.deployment,
     lead = d.fighters[0],
     f = c.band.fighters[lead];
-  const looks = read(LOOK_KEY) || {};
+  const looks = read(LOOK_KEY) || {},
+    allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
+    camp = campOp(c, d, allies.length); // the hunters have found the camp: it is defended in person
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
     op: opOf(d),
     level: d.level,
-    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : null, // the place an occupier column is marching on
+    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, or the camp
+    camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
     map: mapOf(d),
     // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 1.6, contacts.js). `men`: a
     // settlement's own garrison and militia, which the raid cannot outnumber and whose losses come back (enemyLosses)
-    strength: counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
+    strength: camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
     force: d.variant?.strength ?? 1,
     men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
@@ -85,7 +89,7 @@ export function opFor(c) {
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
     squad: d.fighters.length,
-    allies: alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
+    allies,
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
   };
 }

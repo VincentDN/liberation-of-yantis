@@ -20,8 +20,8 @@ try {
     window.SNAP = (f) => { for (let i = 0; i < 6; i++) { f && f(); matchTick(1 / 30, true); } f && f(); for (let i = 0; i < 2; i++) { updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderer.info.reset(); renderFrame(1 / 30); } };
     step(2);
   }, night);
-  await shot('ready', () => { put(-2, 14); step(3); SNAP(() => look(11, 5.4, 24)); return efcAmbList(); });
+  await shot('ready', () => { put(-3.5, 19.5); step(3); SNAP(() => look(10, 5.6, 22.5)); return efcAmbList(); });
   await shot('attack', () => { const S = EFC_DEF; S.t0 = MATCH.time - S.waves[0].at + 0.5; S.endAt = S.t0 + S.hold; step(17); put(4, 18.5); const b = S.waves[0].men.filter((q) => q.alive).sort((p, q) => p.pos.distanceTo(S.at0) - q.pos.distanceTo(S.at0)); SNAP(() => { const t = b[0].pos; look(t.x, t.y + 1, t.z); }); return b.map((q) => q.pos.toArray().map(Math.round)); });
-  if (!night) await shot('losing', () => { const S = EFC_DEF; put(0, 13); for (const a of EFC_ALLY.on) { a.off = true; a.alive = false; a.model.root.visible = false; } S.waves[0].men.filter((q) => q.alive).slice(0, 3).forEach((q, i) => q.pos.copy(efcDefFloor(S.at0.x + i * 1.8 - 2, S.at0.z - i))); S.sq.v = 0.45; SNAP(() => look(8, 4.6, 21)); return efcAmbList(); });
+  if (!night) await shot('losing', () => { const S = EFC_DEF; put(-1, 20); for (const a of EFC_ALLY.on) { a.off = true; a.alive = false; a.model.root.visible = false; } S.waves[0].men.filter((q) => q.alive).slice(0, 3).forEach((q, i) => q.pos.copy(efcDefFloor(S.at0.x + i * 1.8 - 2, S.at0.z - i))); S.sq.v = 0.45; SNAP(() => look(8, 4.6, 21)); return efcAmbList(); });
   if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exitCode = 1; }
 } finally { await browser.close(); }

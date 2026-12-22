@@ -30,6 +30,6 @@ export function campOp(c, d, allies) {
 export function campStakes(c, camp) {
   const near = o => SETTLEMENTS.filter(s => s.id !== camp.id && ownerOf(c, s) === o).sort((a, b) => Math.hypot(a.x - camp.x, a.z - camp.z) - Math.hypot(b.x - camp.x, b.z - camp.z))[0];
   const to = near('resistance') || near('neutral'),
-    name = campName(camp);
-  return `They have found ${name}. If it falls, half of the stash is lost and ${to ? `the band moves to ${trueName(to.id)}` : 'there is nowhere left to go'}.`;
+    troops = Object.values(c.band.troops || {}).some(t => t.count > 1);
+  return `They have found ${campName(camp)}. If it falls, half of the stash${troops ? ' and of the troops' : ''} is lost and ${to ? `the band moves to ${trueName(to.id)}` : 'there is nowhere left to go'}.`;
 }

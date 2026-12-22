@@ -9,6 +9,7 @@
 const EFC_CAMP = { first: 'oros-camp', map: 'elatos', banner: [0.16, 0.42, 0.2], flags: 0 }; // flags: green banners hung on the map that is loaded
 EFC_DEF_MAPS.elatos = {
   square: { x: 8.6, z: 20.6, r: 8.5, yaw: -Math.PI / 2 }, // the yard by the fire, looking at the gate
+  flag: 0.3,
   ways: [{ x: -44, z: 9, say: 'up the track, west' }, { x: 3, z: -33, say: 'up from the sawmill, south' }, { x: 60, z: 14, say: 'through the trees, east' }, { x: 21, z: 66, say: 'over the ridge, north' }],
 };
 EFC_DEF_WORDS.camp = { spot: 'camp', load: 'They have found us. Hold the fire until they give up.', held: 'Take what they left, then come back to the fire.', home: 'Come back to the fire' };
