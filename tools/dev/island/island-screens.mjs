@@ -2,17 +2,17 @@
 // AGENTS.md lists, with the layout audit of the game's own sweep (tools/dev/efc/loya-screens-sheet.mjs), then once round with Tab.
 //   python3 build.py; node tools/dev/island/island-screens.mjs out-dir [label]
 //   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json; exit code 1 when something is wrong
-// PART=map,cards,band,fight,end (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
+// PART=map,cards,band,fight,end,save,people (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
 // checks without pictures (what CI runs). Headless, muted. The saves come from island-saves.mjs. A new panel gets one line in SCREENS.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed} from './island-saves.mjs';
+import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed, damaged, voice} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
 const OUT = path.resolve(process.argv[2] || 'island-shots'), LABEL = process.argv[3] || '', SHOTS = process.env.SHOTS !== '0';
-const GROUPS = (process.env.PART || 'map,cards,band,fight,end').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'map,cards,band,fight,end,save,people').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, {recursive: true});
 
 /* ---------- The screens: [save, set-up in the page, root for the keyboard check (null: no keys)] ---------- */
@@ -76,6 +76,9 @@ const SCREENS = {
     'enc-yantov': [yantov, meet, '.encounter'],
     'enc-yantov-held': [yantovHeld, meet, '.encounter'],
     'enc-convoy': [late, meetAt('supply-convoy'), '.encounter'],
+    'enc-patrol': [late, meetAt('orion-patrol'), '.encounter'],
+    'enc-open': [() => late('lithia', 60), meetAt('raiders'), '.encounter'],
+    'enc-dusk': [() => { const c = late('agia-marina', 3); c.world.clock.hour = 19.5; return c; }, meet],
     'enc-camp': [caught, meetAt('raiders'), '.encounter'],
     'enc-scatter': [() => caught(true), meetAt('raiders'), '.encounter'],
     'enc-resolved': [armed, async p => { await meetAt('orion-patrol')(p); await p.evaluate(() => document.querySelector('#enc-auto').click()); await p.waitForSelector('#enc-report-close'); }, '.encounter'],
@@ -85,6 +88,19 @@ const SCREENS = {
     'names-28': [() => ({...free(28), ending: {day: 40, hour: 9, seen: false}}), ending('names'), '.loya-end'],
     'last-shot': [() => free(6), ending('shot'), '.loya-end'],
   },
+  // before the map is there (loya/save-rescue.js)
+  save: {
+    'save-copy': [() => damaged(true), null, '.save-rescue'],
+    'save-none': [() => damaged(false), null, '.save-rescue'],
+  },
+  // the person who speaks for a place, with the longest things they say
+  people: Object.fromEntries(
+    [['myrtia', 'died'], ['fort-orion', 'freed'], ['korfos', 'with'], ['pelekas', 'afraid'], ['agia-marina', 'died']].map(([id, what]) => [`talk-${id}`, [() => voice(id, what), async p => {
+      await band('#village-services')(p);
+      await p.evaluate(() => { window.__each = null; document.querySelector('#village-talk').click(); });
+      await p.waitForFunction(() => document.querySelector('.village-portrait img').naturalWidth);
+    }, '.village-dialogue']]),
+  ),
 };
 
 /* ---------- Once round with Tab ---------- */
@@ -125,21 +141,22 @@ try {
   for (const g of GROUPS)
     for (const [name, [make, setUp, root]] of Object.entries(SCREENS[g])) {
       if (ONLY && !ONLY.includes(name)) continue;
-      const made = make(), {save, result} = made.save ? made : {save: made};
+      const made = make(), {save, result, raw} = made.save || made.raw ? made : {save: made};
       const page = await browser.newPage({viewport: {width: 1280, height: 720}, reducedMotion: 'reduce'});
       page.setDefaultTimeout(60000);
       page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
-      await page.addInitScript(([k, c, r]) => {
+      await page.addInitScript(([k, c, r, raw]) => {
         if (sessionStorage.getItem('in')) return;
         sessionStorage.setItem('in', 1);
-        localStorage.setItem(k, JSON.stringify(c));
+        for (const [q, v] of Object.entries(raw || {[k]: JSON.stringify(c)})) localStorage.setItem(q, v);
         if (r) localStorage.setItem('loya-result', JSON.stringify(r));
-      }, [KEY, save, result || null]);
+      }, [KEY, save || null, result || null, raw || null]);
       await page.goto(`${srv.url}/island.html${name === 'last-shot' ? '#end' : ''}`, {timeout: 90000});
-      await page.waitForFunction(() => window.PARP_MAP?.campaign && document.querySelector('#loading').hidden, null, {timeout: 90000});
+      if (g === 'save') await page.waitForSelector('.save-rescue');
+      else await page.waitForFunction(() => window.PARP_MAP?.campaign && document.querySelector('#loading').hidden, null, {timeout: 90000});
       if (name === 'last-shot') { await page.waitForSelector('.loya-end[data-at="names"]'); await page.keyboard.press('Escape'); }
       if (setUp) await setUp(page);
-      if (g !== 'map') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
+      if (g !== 'map' && g !== 'save') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
       for (const [w, h] of SIZES) {
         await page.setViewportSize({width: w, height: h});
         await page.waitForTimeout(g === 'map' ? 700 : 250);
