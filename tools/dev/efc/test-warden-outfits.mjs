@@ -35,6 +35,29 @@ ok(normal.every((x) => four.includes(x[1])), 'normal Wardens only wear rotation 
 ok(r.every((x) => x[1] === x[3]), 'models show the outfit they were given');
 const sc = await page.evaluate(() => entities.filter((e) => e.squad === 's').map((e) => e.skin));
 ok(sc.every((s) => s === 'shotgun'), 'scavengers keep their poncho', sc);
+// the Marksman's cloak (82c) stays behind his back when he turns round, however fast: share of its back that ends up inside him
+const cloak = await page.evaluate(() => {
+  const e = entities.find((q) => !q.isPlayer && q.squad === 'w' && q.alive), S = e.model, v = new V3(); e.skin = 'marksman'; soldierLook(S, 'marksman', skinRel(e));
+  const inside = () => {
+    const C = S.cloth, T = C.sim.T, m = C.mats[SB.PEL].clone().invert(), c = C.mats[SB.CHE].clone().invert(); let n = 0, k = 0;
+    for (let i = 0; i < T.n; i++) {
+      const y = T.rest[i * 3 + 1]; if (T.rest[i * 3 + 2] < 0.12 || Math.abs(T.rest[i * 3]) > 0.16 || y < 0.95 || y > 1.35) continue;
+      n++; v.fromArray(C.sim.p, i * 3).applyMatrix4(y > 1.15 ? c : m); if (v.z < 0.1 && Math.abs(v.x) < 0.2) k++;
+    }
+    return n ? k / n : 1;
+  };
+  const out = {};
+  for (const rate of [180, 360, 720]) {
+    let yaw = 0, w = 0;
+    for (let f = 0; f < 110; f++) {
+      if (f > 20) yaw = Math.min(Math.PI, yaw + rate * Math.PI / 180 / 60);
+      e.yaw = yaw; e.vel.set(0, 0, 0); e.target = null; animSoldier(e, 1 / 60); setSoldierLod(S, true); S.root.visible = true; camera.position.copy(e.pos).add(new V3(2, 1, 2)); clothUpdate(1 / 60); w = Math.max(w, inside());
+    }
+    out[rate] = +w.toFixed(2);
+  }
+  return out;
+});
+ok(Object.values(cloak).every((w) => w <= 0.15), "the Marksman's cloak does not swing through his back on a turn", cloak);
 ok(!errors.length, 'no page errors', errors.slice(0, 3));
 await browser.close();
 process.exit(fails.length ? 1 : 0);
