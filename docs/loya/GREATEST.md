@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W77, W99, W103, W109, W112, W117, W118 and W120 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W77, W99, W103, W109, W112, W117 and W118 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -297,7 +297,7 @@ thread keeps that and ports only what is missing.
 | W117 | **Done 22 Dec.** The public slice checked again with the evening's systems: all eight maps play to extraction, and nothing of the campaign shows in the menus, tips, Handbook, first-time lines or changelog. Fixed: the perks screen read "undefined kg" and "NaN%" for Pack mule and Tough, and the captions setting named townspeople. `build.py --slice` went from 113.4 to 112.6 MB | Test and fix | 90d, 09e |
 | W118 | You hear a Warden walking 8 m away in the wind. Measured in W114: Claudov's older wind recording covers his step during gusts, and rain adds to it. Lower the gusts, not the steps, until the step can be heard at 8 m in dry wind; rain may still cover more. Checked with `sound-levels.mjs` on every map, and added to the listening page | Fix | The wind's gain, 96c |
 | W119 | **Done, beta 71c014a (22 Dec), headless tests only.** A mine does not say where you are. The men it hurts and their mates search round the mine, within about 10 m for some 12 seconds, and a vehicle that survives one no longer aims at its owner. Whoever saw you in the last five seconds keeps what he knows. Grenades and bullets tell as before, and so does a mine that stops the convoy (the ambush's own rule, 97c) | Fix | 97i, test-loya-mine-silent.mjs |
-| W120 | Place names agree with the compass. On the HUD north is -z, and the Yantov districts follow it, but Claudov, Simoun and the country maps have it turned round: the exit called North lane in the village lies to the south, and so do North convoy at Simoun and North woods on the forest road. Swap North and South in exit and area names, briefings and callouts on those maps, together with the test that reads them. East and west are right | Fix | 60, 82-simoun-raid, 94a to 94h, whatever quotes the names |
+| W120 | **Done, beta f7dca87 (22 Dec), not yet looked at by a person.** Place names agree with the compass, where north is -z. North and south were turned round on Claudov, Simoun, Kastri, Lykos pass, the forest road, Oros crossroads and the village, in areas, exits and briefings. The Yantov districts were already right. Saves are untouched. A test checks every such name on every map, so a new map must follow it | Fix | The map files, test-loya-compass |
 
 ### Waits for Vincent's yes
 
