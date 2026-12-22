@@ -86,10 +86,23 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home | New | W2, yes |
-| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors | New | W3, yes |
+| W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. **Vincent said yes on 22 Dec, and wants this one first** | New | W2 |
+| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. **Vincent said yes on 22 Dec, after W14** | New | W14 |
 | W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
+
+**Rules proposed for W14** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
+
+1. An ally who goes down can still be saved: reach them and hold to pick them up, or a surgeon does it. Saved means home wounded.
+   Left behind means dead.
+2. When you go down for good and an ally still stands, they carry you home wounded, as now. If nobody stands, the fighter you played dies.
+3. No deaths in auto-resolve, Quick raids, "Scatter into the hills" or older results. The player must have seen why.
+4. Bring their gun out and it is kept. Otherwise it is lost.
+5. The raid report and the field log say who died, where and how. The hideout's beam carries the name, home and day (YANTIS.md hook 13),
+   and the song loses their voice (hook 14, built). The tone is quiet, with no score.
+6. The campaign can never get stuck: with too few fighters left, freed places still send volunteers.
+7. Volunteers who fall at Yantov (W23) get their name on the beam too.
+8. Measured with campaign-sim.mjs: a careful player loses a few fighters in a campaign, not a dozen.
 
 ### Phase 4: the occupier answers
 
@@ -99,7 +112,7 @@ needs Vincent's yes before anyone starts.
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
 | W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
-| W36 | Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20 | Wiring | W20 |
+| W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
 ### Phase 5: the battle for Yantov

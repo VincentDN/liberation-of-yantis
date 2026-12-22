@@ -1,7 +1,7 @@
 // LoYa mission maps: a 'column' operation is fought on the convoy map and an 'outpost' one on the outpost map ('loya:op' points op.map
 // at them, 94c); the column operation inserts at the hut nearest the lead group. The ambush (97, 97b, 97c): the column drives in, the
 // charges take the lead truck, crews and loot appear where it stops; the crate gives the RPG; rockets kill by side, rifles do nothing;
-// objectives and XP; the 30 mm warns, then hits. Headless, muted.
+// objectives and XP; the 30 mm warns, then hits; smoke and Molotovs (W36). Headless, muted.
 // node tools/dev/efc/test-loya-convoy.mjs
 import { openGame } from './harness.mjs';
 
@@ -102,6 +102,31 @@ const c = await page.evaluate(async (op) => {
 }, op);
 console.log('30 mm', JSON.stringify(c));
 if (!c.hits || !(c.first > 1.2 && c.first < 8)) fails.push('the 30 mm gives no warning, or never hits a player in the open: ' + JSON.stringify(c));
+
+// W36: smoke between them hides you from both turrets, a Molotov blinds the one it burns on, the two you can carry destroy neither, a third
+// does; and it stays an ambush: with both on the MRAP, somebody standing in the open is still shot dead many times over
+const w = await page.evaluate(async (op) => {
+  if (MATCH.state === 'playing') efcRaidExtract(efcCall('map:data').extracts[0]);
+  for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
+  efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
+  let hurt = 0; efcOn('damage', (d, v) => { if (v !== PL.ent) return undefined; hurt += d; return 0; });
+  LOCK.fallback = true; startMatch({}); const out = {}, A = EFC_AMB, me = PL.ent, x = 14, z = -28, burn = (V) => efcMolotovBurst(new V3(V.x, V.y + V.K.h, V.z), me, me.spawnAt);
+  const step = (s, f) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { me.pos.set(x, groundHeight(x, z, gy0(x, z) + 0.5), z); me.vel.set(0, 0, 0); if (f) f(); matchTick(1 / 30, false); } };
+  step(0.2); me.protT = 0; for (const e of entities) if (!e.isPlayer) { e.off = true; e.alive = false; e.respawnT = Infinity; }
+  // on the drive in: it gives you away, and the flames ride along
+  A.goAt = MATCH.time; for (let i = 0; i < 300 && !(A.veh.apc.v > 5); i++) step(1 / 30); const T = A.veh.apc, x0 = T.x; burn(T); const f = EFC_MOLOTOV.fires.at(-1); step(0.7); out.ride = [+(T.x - x0).toFixed(1), +(f.p.x - x0).toFixed(1)]; out.sprung = A.sprung;
+  efcMolotovClear(); A.on = false; const M = A.veh.mrap;
+  for (const V of Object.values(A.veh)) { V.root.visible = true; V.x = A.slots[V.role]; V.v = V.want = 0; V.stopAt = null; V.hold = false; V.hp = V.K.hp; V.fires = []; efcVehPlace(V, true); }
+  const p = me.pos; step(0.1); out.clear = [M, T].map((V) => efcVehLook(V, me)); nadeBurst('smoke', new V3(x, p.y + 0.1, z + 4), me, me.spawnAt); step(3); out.smoke = [M, T].map((V) => efcVehLook(V, me)); SMOKES.length = 0;
+  step(6); hurt = 0; const s0 = M.shots, t0 = T.shots; burn(M); step(9); out.blind = [M.shots - s0, T.shots - t0]; step(1); burn(M); step(9.5); out.two = [M.alive, Math.round(M.hp)]; out.hurt = Math.round(hurt);
+  step(6); out.back = M.shots > s0; burn(M); step(9.5); out.three = M.alive; out.apc = T.hp; return out;
+}, op);
+console.log('smoke, fire', JSON.stringify(w));
+if (!w.sprung || w.ride[0] < 2 || Math.abs(w.ride[0] - w.ride[1]) > 0.5) fails.push('a Molotov on the moving column: ' + JSON.stringify([w.sprung, w.ride]));
+if (w.clear.join() !== 'true,true' || w.smoke.join() !== 'false,false') fails.push('smoke does not hide you from the column: ' + JSON.stringify([w.clear, w.smoke]));
+if (w.blind[0] || !w.blind[1] || !w.back) fails.push('fire must blind the MRAP only, and only while it burns: ' + JSON.stringify([w.blind, w.back]));
+if (!w.two[0] || w.two[1] > 100 || w.three || w.apc !== 300) fails.push('three Molotovs, not two, burn out the MRAP: ' + JSON.stringify(w));
+if (w.hurt < 500) fails.push('two Molotovs make the ambush too easy: ' + w.hurt);
 
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));

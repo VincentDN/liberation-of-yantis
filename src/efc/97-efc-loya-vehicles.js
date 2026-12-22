@@ -8,6 +8,8 @@
    - Rifles do nothing to it. A rocket (97b) does EFC_VEH_ROCKET, more from the side and most from behind; other blasts a little.
    - The gunner needs time to see somebody, his turret turns at a limited speed, and he holds his fire for a moment once he is on target:
      that is the player's warning. The 30 mm fires bursts of explosive shells; walls and rocks stop them.
+   - Smoke (Partisan's rule, convoy/sim.js, and the engine's for its own machines) and thick fog hide you from every one of them. A Molotov
+     on the hull blinds the gunner while it burns and takes EFC_VEH_FIRE.share of the vehicle's health, so three burn it out (W20, W36).
    Figures: metres, seconds, radians. One entry per kind; level: per AI preset (efcAiBase: Easy, Casual, Gamer Dad, Skynet).
    Another file may add a kind (EFC_VEH_KINDS.x = {...}) with its own model and movement:
      geo()            its merged geometries, nose along +z, wheels on y 0: { hull, wreck, base, gun, axle, axleW } (base and gun only with
@@ -28,6 +30,7 @@ const EFC_VEH_KINDS = {
 };
 const EFC_VEH_LEVEL = { see: [1.7, 1.3, 1, 0.7], spread: [1.6, 1.25, 1, 0.75], dmg: [0.7, 0.85, 1, 1.15] };
 const EFC_VEH_ROCKET = { front: 200, side: 330, rear: 420 };
+const EFC_VEH_FIRE = { share: 0.4, at: 0.4, tick: 0.5 }; // of a whole vehicle's health per Molotov, m from the hull a pool still counts, s between two losses
 const EFC_VEH = { list: [], shells: [], geo: {}, next: 1, log: null };
 const EFC_VEH_COL = { glass: 0x1a2328, canvas: 0x4c4a38, canvasDark: 0x3a3829, steel: 0x33352f };
 
@@ -129,7 +132,7 @@ function efcVehMake(o) {
   root.name = 'vehicle:' + o.kind; root.add(body);
   const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, axis: o.axis || 'x', dir: o.dir || 1, ux: 0, uz: 0, gear: 1, v: 0, want: 0, stopAt: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
     intact: mk(G.hull, body), wreck: mk(G.wreck, body), axles: (K.wheels || []).map((z) => { const a = mk(G.axle, root); a.position.set(0, K.wheelR, z); return a; }),
-    turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0 };
+    turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0, fires: [] };
   V[V.axis === 'z' ? 'uz' : 'ux'] = V.dir; V.wreck.visible = false;
   if (K.gun) {
     V.turret = new THREE.Group(); V.turret.position.set(...K.turretAt); body.add(V.turret); mk(G.base, V.turret);
@@ -199,7 +202,7 @@ function efcVehThrough(V, test) { const b = V && V.box, top = b && b.y1; if (b) 
 /* Sight from the turret (the roof without one), past its own hull */
 function efcVehSees(V, p) {
   const t = V.K.turretAt; if (t) _vehA.set(V.x + V.ux * t[2], V.y + t[1] + V.K.gunY + 0.35, V.z + V.uz * t[2]); else _vehA.set(V.x, V.y + V.K.h, V.z);
-  return !(V.smoke && smokeBlocks(_vehA, p)) && efcVehThrough(V, () => lineClear(_vehA, p)); // V.smoke: smoke and thick fog stop its sight (97l)
+  return !smokeBlocks(_vehA, p) && efcVehThrough(V, () => lineClear(_vehA, p));
 }
 function efcVehLook(V, e) {
   if (hyp(e.pos.x - V.x, e.pos.z - V.z) > (V.range || V.K.gun.range)) return false;
@@ -347,6 +350,25 @@ explode = function (p, owner, weaponName, radius, maxDmg, life, roofK) {
     const d = efcVehGap(V, p); if (d < radius) efcVehHit(V, maxDmg * EFC_VEH_BLAST.k * (1 - d / radius), owner, 'blast');
   }
 };
+/* A Molotov that breaks on a hull, or right beside it: the flames ride along, and its gunner sees nothing until they are out */
+efcOn('molotov:burst', (p, who) => {
+  if (who && who.squad === 'w') return;
+  for (const V of EFC_VEH.list) {
+    if (!V.alive || !V.root.visible || efcVehGap(V, p) > EFC_VEH_FIRE.at || p.y > V.y + V.K.h + 1) continue;
+    V.fires.push({ f: EFC_MOLOTOV.fires.at(-1), who, x: V.x, z: V.z, t: 0 });
+    if (who === PL.ent && V.K.gun) hudMsg('Its gunner is blind while it burns', 'ally', 2.5);
+  }
+});
+function efcVehFireTick(V, dt) {
+  if (!V.fires.length) return;
+  V.fires = V.fires.filter((q) => EFC_MOLOTOV.fires.includes(q.f));
+  for (const q of V.fires) {
+    if (V.x !== q.x || V.z !== q.z) { q.f.p.x += V.x - q.x; q.f.p.z += V.z - q.z; if (q.f.g) q.f.g.position.copy(q.f.p); q.x = V.x; q.z = V.z; }
+    if ((q.t += dt) < EFC_VEH_FIRE.tick) continue;
+    efcVehHit(V, V.K.hp * EFC_VEH_FIRE.share * q.t / EFC_MOLOTOV.life, q.who, 'fire'); q.t = 0; if (!V.alive) return;
+  }
+  if (V.fires.length) { V.tgt = null; V.seen = 0; V.lost = 99; V.burst = 0; V.lookT = 0; }
+}
 /* Level distance from a point to its hull */
 function efcVehGap(V, p) { const b = V.box; return Math.hypot(Math.max(0, b.x0 - p.x, p.x - b.x1), Math.max(0, b.z0 - p.z, p.z - b.z1)); }
 /* The vehicle whose box a point touches (a rocket's end) */
@@ -386,7 +408,7 @@ function efcVehSound(V, on) {
 /* ---------- Every logic step ---------- */
 function efcVehTick(dt) {
   if (!EFC_VEH.list.length) return;
-  for (const V of EFC_VEH.list) { efcVehDrive(V, dt); if (V.alive) { if (V.root.visible) efcVehSound(V, true); efcVehFight(V, dt); } else efcVehBurn(V, dt); if (V.K.onTick) V.K.onTick(V, dt); }
+  for (const V of EFC_VEH.list) { efcVehDrive(V, dt); if (V.alive) { if (V.root.visible) efcVehSound(V, true); efcVehFireTick(V, dt); } if (V.alive) efcVehFight(V, dt); else efcVehBurn(V, dt); if (V.K.onTick) V.K.onTick(V, dt); }
   efcVehShellsTick(dt);
 }
 efcOn('tick', efcVehTick);
