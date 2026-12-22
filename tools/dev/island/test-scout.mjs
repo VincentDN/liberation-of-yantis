@@ -61,7 +61,8 @@ try {
   const p2 = await (await b.newContext()).newPage(); await p2.setViewportSize({width: 1280, height: 720}); p2.on('pageerror', e => errs.push(e.message));
   await p2.addInitScript(([k, c]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(c)); }, [KEY, save]);
   await p2.goto(`${U}/island.html`, {timeout: 90000}); await ready(p2);
-  await p2.waitForSelector('#enc-scout', {timeout: 60000}); const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
+  await p2.waitForSelector('#enc-scout', {timeout: 60000}).catch(async e => { console.error('no scout button:', await p2.evaluate(k => JSON.stringify({clock: JSON.parse(localStorage.getItem(k)).world.clock, page: document.body.innerText.slice(0, 1500)}), KEY)); throw e; });
+  const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
   await p2.$eval('#enc-scout', e => e.scrollIntoView({block: 'center'})); if (pic) await p2.screenshot({path: pic, timeout: 120000});
   await p2.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: '<p>game'})); await p2.click('#enc-scout'); await p2.waitForURL(/index\.html#loya-op/, {timeout: 30000});
   const real = await p2.evaluate(() => JSON.parse(localStorage.getItem('loya-op'))); assert.ok(real.scout && real.free && real.region === 'agia-marina' && real.squad === 1 && !real.allies.length);
