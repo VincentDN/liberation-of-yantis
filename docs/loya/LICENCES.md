@@ -42,7 +42,7 @@ the licence is linked and changes are indicated. The notice, the Credits screen 
 | What | Source | Terms the source states | Open source? |
 | --- | --- | --- | --- |
 | 50 soldier clips (`assets/anim-sealed.enc`) | Mixamo (Adobe), the owner's account | Adobe's Mixamo FAQ (https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html): royalty free "for personal, commercial, and non-profit projects", including video games. It says nothing about the raw files; Adobe's community FAQ reads redistribution of raw character and animation files as not allowed. | **No.** Kept sealed in the repo, opened only by the deploy with a private key. A fork runs on procedural poses. The built game still carries the clips inside its script, as any game using them does. |
-| PP-19-01 pose (`assets/fppack-sealed.enc`) | "Animated PP-19-01" by JUST, Sketchfab | CC BY 4.0 (page read 22 Dec 2026) | Licence allows it; it is sealed only by the owner's choice (7 Dec), and is not in LoYa's deploy (S75). |
+| PP-19-01 pose (`assets/fppack-sealed.enc`) | "Animated PP-19-01" by JUST, Sketchfab | CC BY 4.0 (page read 22 Dec 2026) | Licence allows it; it is sealed only by the owner's choice (7 Dec), and ships in LoYa once the deploy has its key (S75, Vincent 22 Dec). |
 
 ## 4. Open questions for Vincent
 

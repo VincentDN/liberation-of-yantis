@@ -75,6 +75,10 @@ function efcPp19Ready() {
   for (const cache of [VM.models, typeof WORLD_GUN_GEO !== 'undefined' ? WORLD_GUN_GEO : {}, typeof GRIP_SHAPES !== 'undefined' ? GRIP_SHAPES : {}, typeof PALM_GRIDS !== 'undefined' ? PALM_GRIDS : {}])
     for (const k of Object.keys(cache)) if (ours(k)) delete cache[k];
   if (VM.curDef && EFC_PP19.keys.includes(VM.curDef.id) && typeof vmEquip === 'function') vmEquip(VM.curDef);
+  if (typeof VTHUMB !== 'undefined') { // its stash and shop picture, if drawn from the stand-in
+    for (const k of Object.keys(VTHUMB.img)) if (ours(k)) delete VTHUMB.img[k];
+    if (VTHUMB.ready && typeof thumbsStart === 'function') thumbsStart();
+  }
   if (typeof efcEmit === 'function') efcEmit('pp19:ready');
 }
 function efcPp19Load() {

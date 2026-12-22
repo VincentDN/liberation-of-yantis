@@ -24,7 +24,7 @@ try {
       mainKeys: efcRangeWeaponKeys(), testKeys: efcTestGunKeys(), weapons: Object.keys(WEAPONS),
       main: main && { rows: main.rows.map((x) => x.wkey), missing: main.rows.filter((x) => x.missing).map((x) => x.wkey), code: main.code },
       test: test && { rows: test.rows.map((x) => x.wkey), missing: test.rows.filter((x) => x.missing).map((x) => x.wkey), code: test.code },
-      items, code,
+      items, code, pack: !!efcPp19Url(),
       mainPos: EFC_RCRED.mainSign.position.toArray(), line: EFC_RANGE_LINE, spawn: EFC_RANGE_SPAWN,
     };
   });
@@ -33,7 +33,7 @@ try {
     assert.deepEqual(s.missing, [], name + ': every gun has a credit (add it to assets/models-credits.json)');
     assert.deepEqual([...s.rows, ...s.code].sort(), [...keys].sort(), name + ': the sign covers exactly the guns on the table');
   }
-  for (const m of ledger.models) for (const w of m.weapons || []) assert.ok(r.weapons.includes(w), `${m.id}: weapon ${w} exists`);
+  for (const m of ledger.models) for (const w of m.weapons || []) if (w !== 'pp19' || r.pack) assert.ok(r.weapons.includes(w), `${m.id}: weapon ${w} exists`); // the PP-19-01's file is sealed: a build without the key has no such gun
   assert.deepEqual(r.items, ledger.models.map((m) => m.id), 'Credits screen lists every ledger row');
   assert.equal(r.code, ledger.in_code.line);
   // out of the line of fire: behind the firing line and over the table, above head height, within reading distance of the spawn
