@@ -15,7 +15,7 @@ EFC_DEF_MAPS.elatos = {
 EFC_DEF_WORDS.camp = { spot: 'camp', load: 'They have found us. Hold the fire until they give up.', held: 'Take what they left, then come back to the fire.', home: 'Come back to the fire' };
 function efcCampOp() { const op = EFC_LOYA_RAID.op; return efcDefWant() && op.camp ? op : null; }
 const efcCampWords0 = efcDefWords;
-efcDefWords = function () { const op = EFC_LOYA_RAID.op; return op && op.defend && op.camp === EFC_CAMP.first ? EFC_DEF_WORDS.camp : efcCampWords0(); };
+efcDefWords = function (op = EFC_LOYA_RAID.op) { return op && op.defend && op.camp === EFC_CAMP.first ? EFC_DEF_WORDS.camp : efcCampWords0(op); };
 const efcCampMap0 = efcDefMap;
 efcDefMap = function (op) { return op.camp === EFC_CAMP.first ? EFC_CAMP.map : efcCampMap0(op); };
 

@@ -38,7 +38,7 @@ const EFC_DEF_MAPS = {
 const EFC_DEF_WORDS = {
   town: { spot: 'square', load: 'They want it back. Hold the square until they give up.', held: 'Take what they left, then go home from the square.', home: 'Go home from the square' },
 };
-function efcDefWords() { return EFC_DEF_WORDS.town; }
+function efcDefWords(op = EFC_LOYA_RAID.op) { return EFC_DEF_WORDS.town; }
 function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
 /* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */
 function efcDefMap(op) {
@@ -50,7 +50,7 @@ efcLoyaMissionMap = function (op) { return op && op.defend ? efcDefMap(op) : efc
 
 function efcDefLog(k, o) { if (EFC_DEF.log) EFC_DEF.log.push(Object.assign({ k, t: +(MATCH.time - EFC_DEF.t0).toFixed(1) }, o)); }
 const efcDefBrief0 = efcLoyaBrief;
-efcLoyaBrief = function (op) { return op && op.defend ? `Defend ${op.defend}: hold the ${efcDefWords().spot} with your allies until their attack breaks` : efcDefBrief0(op); };
+efcLoyaBrief = function (op) { return op && op.defend ? `Defend ${op.defend}: hold the ${efcDefWords(op).spot} with your allies until their attack breaks` : efcDefBrief0(op); };
 /* Is the raid that is starting or running a defence? */
 function efcDefWant() { const L = EFC_LOYA_RAID; return !!(L.op && L.op.defend && !L.result && !MATCH.online); }
 function efcDefMen() { const n = EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.strength; return clamp(Math.round(n > 0 ? n : EFC_DEF.strength), 3, 24); }
