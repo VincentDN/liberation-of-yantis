@@ -31,7 +31,7 @@ function efcLoyaTakeOp() {
 const EFC_LOYA_LEVEL_XP = [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
 function efcLoyaFighter(id, f) {
   if (!f || typeof f !== 'object') return null;
-  let level = 1; const xp = Number(f.career) || 0;
+  let level = 1; const xp = (Number(f.career) || 0) + efcLoyaWaitingXp(id); // raids the island has not booked yet count at once
   while (level < 10 && xp >= EFC_LOYA_LEVEL_XP[level + 1]) level++;
   const perks = EFC_PERKS.perkMap(f); // the island's own count (island/loya/perks.js, by build.py), free slow-mo rank included
   const name = id === 'player' ? 'Lead rebel' : String(id).charAt(0).toUpperCase() + String(id).slice(1);
@@ -164,9 +164,15 @@ efcOn('ui:screen', (name) => {
 /* Vincent 8 Dec: the operator screen (92) is reachable outside the campaign too. Quick raid's Go (map picker) and the title menu's
    Operator entry open it with a quick operation: no island trip, the summary returns to the menu as Claudov's does, and the result
    goes to the island as a quick result (efcLoyaQuickResult). Vincent 11 Dec: Quick raid is a 20-minute solo raid with the free
-   loadout (op.free); the rebel is the campaign's first fit fighter, who earns the raid's XP on the island. */
+   loadout (op.free). Vincent 22 Dec: it always counts for your campaign character, so the rebel is the Lead rebel, wounded or not (a quick
+   raid is off the map and changes no wound). Before any campaign it is the Lead rebel of the one to come: the XP waits for it. */
+function efcLoyaQuickRebel() {
+  const list = efcLoyaRoster().filter(Boolean);
+  if (!list.length && !EFC_SLICE && !efcLoyaRead(EFC_LOYA_KEYS.campaign)) return efcLoyaFighter('player', {});
+  return list.find((x) => x.id === 'player') || list.find((x) => !x.wounded) || list[0] || null;
+}
 function efcLoyaQuickOp(mapId, opt) {
-  const list = efcLoyaRoster(), r = list.find((x) => x && !x.wounded) || null;
+  const r = efcLoyaQuickRebel();
   const map = mapId || (EFC_SLICE ? efcUiRaidMap().id : '') || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
   return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, free: !!(opt && opt.free), night: false, seed: (Math.random() * 1e9) >>> 0,
     rebel: r ? { id: r.id, name: r.name, level: r.level || 1, perks: r.perks || {}, cosmetics: r.cosmetics || {} } : { id: 'quick', name: 'Rebel', level: 1, perks: {}, cosmetics: {} } };
@@ -182,6 +188,18 @@ efcOn('ui:init', () => {
   if (go) go.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); efcLoyaOpenQuick(null, { free: true }); }, true);
   const op = document.getElementById('efcMmOperator');
   if (op) op.addEventListener('click', () => efcLoyaOpenQuick());
+});
+
+/* "Raid again" after a Quick raid is another Quick raid: same map and kit, a new operation, so it earns XP like the first (22 Dec; it used to
+   start a bare Claudov raid that counted for nothing). Asked by the summary (efcSumLeave, 50-efc-ui-summary.js); false: not a Quick raid. */
+let efcLoyaLastQuick = null;
+efcOn('loya:raidStart', (e) => { efcLoyaLastQuick = e && e.op && e.op.quick ? { map: e.map, free: !!e.op.free } : null; });
+efcProvide('sum:again', () => {
+  const q = efcLoyaLastQuick;
+  if (!q || !efcHas('loya:start')) return false;
+  const op = EFC.loya.op = efcLoyaQuickOp(q.map, { free: q.free });
+  efcCall('loya:start', { op, rebel: op.rebel });
+  return true;
 });
 
 /* The raid kit follows the operation: the free loadout for a Quick raid (op.free), the player's own loadout otherwise (what the operator

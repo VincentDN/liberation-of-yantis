@@ -106,7 +106,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   result; a waiting operation result is never replaced: the quick raids travel inside it as `quickRaids` (a quick result, same shape), and
   an operation that ends while quick raids wait carries them the same way.
   `allies: { [id]: { down, kills } }` (22 Dec): on a won operation an ally who went down comes home wounded, and their kills count. The island (`island/loya/bridge.js` takeQuick) gives the XP to `rebel` (the
-  band's first fit fighter, chosen by the game page from `c.band.fighters`), writes a `quick-raid` journal entry (its `raid` is the result's `opId`, so
+  Lead rebel, wounded or not, `efcLoyaQuickRebel`; before any campaign the XP waits for the new campaign's; a finished Quick raid pays at least 10), writes a `quick-raid` journal entry (its `raid` is the result's `opId`, so
   the same result is never counted twice) and says it on the
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;

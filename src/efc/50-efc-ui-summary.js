@@ -36,7 +36,7 @@ function efcSumLeave(to) {
   efcCall('raid:leave');
   const lobby = online || netInLobby(), screen = to === 'hideout' ? 'hideout' : lobby ? 'multi' : 'raid';
   if (MATCH.state !== 'menu') toMenu(screen); else uiOpen(screen, ['main']);
-  if (to === 'again' && !lobby) efcUiRaidLaunch(map);
+  if (to === 'again' && !lobby && !(efcHas('sum:again') && efcCall('sum:again'))) efcUiRaidLaunch(map); // 'sum:again': a Quick raid starts itself (90)
 }
 function efcSumKey(e) {
   if (!EFC_SUM.s) return;
@@ -48,6 +48,8 @@ function efcSumKey(e) {
 }
 addEventListener('keydown', efcSumKey, true);
 addEventListener('keyup', efcSumKey, true);
+// the raid's own mouse lock can be granted late, after a very short raid is over: the summary needs the mouse, so it is let go again
+document.addEventListener('pointerlockchange', () => { if (EFC_SUM.s && document.pointerLockElement) document.exitPointerLock(); });
 
 efcOn('raid:over', (S) => efcSumShow(S));
 efcOn('ui:init', () => {
