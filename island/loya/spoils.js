@@ -49,6 +49,15 @@ const THINGS = {
   cargo_charge: 'explosives',
   cargo_helmet: 'helmet',
   cargo_nvg: 'nvg',
+  // W72: also found in raids (src/efc/24-efc-loot-tables.js); a land mine nobody laid is the band's
+  cargo_surgical: 'surgical',
+  cargo_gp25: 'gp25',
+  cargo_quad: 'quad',
+  cargo_fpv: 'fpv',
+  cargo_jammer: 'jammer',
+  cargo_finder: 'designator',
+  cargo_atgm: 'atgm',
+  mine_at: 'mines',
 };
 /** Weapon parts, by name; first match wins, a part that matches none is worth nothing to the band. */
 const PARTS = [
