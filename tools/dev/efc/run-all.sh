@@ -150,6 +150,7 @@ run node tools/dev/island/test-counter-pace.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
+run node tools/dev/island/test-ahead.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-scout.mjs dist
 run node tools/dev/island/test-standard.mjs dist
