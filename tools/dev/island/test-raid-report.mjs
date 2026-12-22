@@ -24,11 +24,11 @@ try {
       if (result) { localStorage.setItem('loya-result', JSON.stringify({opId: c.deployment.id, kills: 0, xp: 10, items: [], ...result})); B.takeResult(c); localStorage.removeItem('loya-result'); }
       E.settleAbandoned(c);
       const was = W.lookBefore(c), lines = C.readResults(c, {}, {settlements: I.SETTLEMENTS}), r = W.raidReport(c, was, {lead: B.takeReport(), line: lines.at(-1)}), row = l => r.rows.find(([a]) => a === l)?.[1] ?? null;
-      return {title: r.title, note: r.note, their: row('Their losses'), taken: row('Taken'), wounded: row('Wounded'), xp: row('Experience'), next: row('What they do next'), log: J.journalEntry(c.log.filter(x => x.kind === 'result').at(-1)).text, again: W.raidReport(c, W.lookBefore(c))};
+      return {title: r.title, note: r.note, their: row('Their losses'), taken: row('Taken'), wounded: row('Wounded'), xp: row('Experience'), extras: row('Extras'), next: row('What they do next'), log: J.journalEntry(c.log.filter(x => x.kind === 'result').at(-1)).text, again: W.raidReport(c, W.lookBefore(c))};
     }
     const left = {outcome: 'extracted', objective: {done: false}}, done = {outcome: 'extracted', objective: {done: true}}, gun = (id, cat) => ({id, name: id, kind: 'weapon', cat, value: 4900}), heat = n => c => { c.world.heat = n; };
     R.raid = fight('myrtia', {...left, losses: 10, kills: 4, xp: 160, spoils: [{id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, gun('w_ak47', 'ar'), {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}], allies: {mila: {down: true, kills: 1}}});
-    R.free = fight('myrtia', {...done, losses: 9});
+    R.free = fight('myrtia', {...done, losses: 9, extras: [{id: 'radio', done: true, xp: 40}, {id: 'armour', kind: 'apc', done: false, xp: 0}, {id: 'home', done: true, xp: 40}, {id: 'nonsense', done: true}]});
     R.supply = fight('myrtia', {...done, losses: 4}, {intent: 'raid'});
     R.hot = fight('myrtia', {...left, losses: 1}, {edit: heat(60)});
     R.dead = fight('myrtia', {outcome: 'killed', objective: {done: false}, losses: 6, allies: {mila: {down: true, kills: 0}}});
@@ -53,6 +53,7 @@ try {
   assert.match(out.raid.next, /The fuel convoy will bring Station Myrtia new men\./); assert.doesNotMatch(out.raid.next, /raiding party/, 'heat 10: no hunters');
   assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74/); assert.equal(out.raid.again, null, 'said once');
   assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '9 of 16 dead, the rest pulled out of Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');
+  assert.equal(out.free.extras, 'Their radio silenced, everyone brought home (80 XP). Not done: knock out the APC.'); assert.equal(out.raid.extras, null, 'an older result has none');
   assert.match(out.free.next, /^They will march to take Myrtia back in about a day\./); assert.match(out.free.next, /They step up to active search\./);
   assert.equal(out.supply.title, 'Station Myrtia is raided. It is still theirs.'); assert.equal(out.supply.their, '4 dead, 12 left.');
   assert.match(out.hot.next, /^The raiding party and the Orion hunter column know where you fought and are coming\./);

@@ -2650,6 +2650,8 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-sum .efc-stats .st { justify-content: space-between; }
 .efc-sum .efc-stats .st span, .efc-sum .efc-stats .st b { overflow-wrap: anywhere; line-height: 1.15; } /* long names wrap, nothing is cut */
 .efc-sum .efc-stats .st b { font-size: 22px; }
+.efc-sum .efc-stats .st.wide { grid-column: span 4; } /* a list of things, not a number */
+.efc-sum .efc-list { min-height: 72px; }
 /* LoYa level-up (91b-efc-loya-levelup.js): the Riposte end-of-match XP badge and bar, driven frame by frame */
 .efc-lvl .efc-box { width: min(640px, calc(100vw - 32px)); gap: 18px; }
 .efc-lvl-head { display: flex; align-items: center; gap: 18px; }
