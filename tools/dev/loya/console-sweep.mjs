@@ -184,7 +184,7 @@ const FLOWS = {
       const n = await page.locator('button:visible').count();
       for (let i = 0; i < Math.min(n, 24); i++) {
         const b = page.locator('button:visible').nth(i), text = await b.innerText({ timeout: 2000 }).catch(() => '');
-        if (/new campaign|reset|delete|main menu|title|quit|leave|attack|start|loadout and looks/i.test(text)) continue;
+        if (/new campaign|reset|delete|main menu|title|quit|leave|attack|start|loadout and looks|walk the camp/i.test(text)) continue;
         await b.click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500); await page.keyboard.press('Escape');
         if (!/island\.html/.test(page.url())) throw new Error('left the island by ' + text);
       }
