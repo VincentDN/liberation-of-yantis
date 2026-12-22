@@ -60,6 +60,8 @@ function efcNightLowAtmo(A, time) {
    that it stands over the map's light, by day too: a map names its photo and no turn. The shader reads the photo at azimuth + 0.5 + rot. */
 const EFC_SKY_SUN = { kloofendal_48d: 0.5998, kloofendal_misty_morning: 0.5978, kloppenheim_02: 0.5996, quarry_01: 0.6017, qwantani_dawn: 0.6014, qwantani_dusk_2: 0.602, sunflowers: 0.6009, wasteland_feu: 0.6036 };
 function efcSkyRot(key, sun) { return EFC_SKY_SUN[key] - 0.5 - Math.atan2(sun[2], sun[0]) / (Math.PI * 2); }
+function efcSkyTurn(D) { const P = D && D.skyPhoto; if (P && P.key in EFC_SKY_SUN) P.rot = efcSkyRot(P.key, D.atmo.sun); }
+for (const id in MAP_DEFS) efcSkyTurn(MAP_DEFS[id]); // (and again when a map is built: a file after this one may change its sun)
 function efcNightSky(A, time) { const S = EFC_NIGHT.sky[time]; return { key: S.key, rot: efcSkyRot(S.key, A.sun), gain: S.gain }; }
 /* The time of day of an operation, and the one this map is wanted at: only the raid's own map, and only solo (a lobby has no such choice) */
 function efcNightTime(t) { return EFC_NIGHT.times.some((q) => q[0] === t) ? t : 'day'; }
@@ -91,7 +93,7 @@ mapEnsure = function (id) {
 };
 mapBuild = function (id) {
   const time = efcNightWant(id), D = MAP_DEFS[id];
-  if (D && D.skyPhoto && D.skyPhoto.key in EFC_SKY_SUN) D.skyPhoto.rot = efcSkyRot(D.skyPhoto.key, D.atmo.sun);
+  efcSkyTurn(D);
   if (time !== 'day' && D) efcNightDress(D, time);
   return efcNightBuild0(id);
 };
