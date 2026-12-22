@@ -24,12 +24,12 @@ function efcLvlPlan() {
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), f = c && c.band && c.band.fighters && c.band.fighters[id];
   if (!f) return null; // a Quick raid without a campaign: the XP goes nowhere
   let before = Math.max(0, Number(f.career) || 0);
-  if (op.quick) { const p = efcLoyaRead(EFC_LOYA_KEYS.result); if (p && p.quick && p.rebel === id) before += Math.max(0, p.xp | 0); } // earlier quick raids the island has not booked yet
+  before += efcLoyaWaitingXp(id); // earlier raids the island has not booked yet
   const X = EFC_LOYA_XP, out = r.outcome === 'extracted', kx = r.kills * X.kill, ox = out ? X.extracted : 0;
   const rows = [
     { label: 'Enemies killed', n: String(r.kills), xp: kx },
     { label: 'Extracted', n: '', xp: ox },
-    { label: 'Loot brought out', n: efcUiVal(r.carriedValue), xp: Math.max(0, r.xp - kx - ox) },
+    { label: 'Taken back', n: efcUiVal(r.carriedValue), xp: Math.max(0, r.xp - kx - ox) },
   ].filter((w) => w.xp > 0);
   return { name: op.rebel.name || 'Rebel', before, gain: r.xp, after: before + r.xp, rows };
 }
@@ -71,9 +71,36 @@ function efcLvlWhoLine() {
   p.textContent = text; p.hidden = !text;
 }
 
+/* Taken back, not looted (docs/loya/YANTIS.md hook 11): "3 rifles and 2 packs taken back for the band." Counts the raid's result, so the
+   kit the rebel went in with is left out. The slice has no band: there it is taken back for Yantis. */
+function efcLvlTakenLine(S) {
+  const r = EFC_LOYA_RAID.result, had = !!(S && S.items && S.items.length);
+  if (!r || r.outcome !== 'extracted' || !had) return ''; // came out with nothing: the summary's own line says it
+  const n = { gun: 0, long: 0, armor: 0, pack: 0, ammo: 0, med: 0, other: 0 };
+  for (const id of r.items) {
+    const d = efcUiDef(id);
+    if (d.weapon) { n.gun++; if (d.weapon.slot === 'primary') n.long++; }
+    else n[d.kind in n ? d.kind : 'other']++;
+  }
+  const count = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : '');
+  const parts = [n.long === n.gun ? count(n.gun, 'rifle', 'rifles') : count(n.gun, 'gun', 'guns'), count(n.armor, 'armour vest', 'armour vests'), count(n.pack, 'pack', 'packs'),
+    n.ammo ? 'ammunition' : '', n.med ? 'medicine' : ''].filter(Boolean);
+  if (n.other) parts.push(parts.length ? count(n.other, 'other thing', 'other things') : count(n.other, 'thing', 'things'));
+  if (!parts.length) return 'Nothing taken back this time.';
+  const last = parts.pop(), text = (parts.length ? parts.join(', ') + ' and ' : '') + last;
+  return `${text[0].toUpperCase()}${text.slice(1)} taken back for ${EFC_SLICE ? 'Yantis' : 'the band'}.`;
+}
+function efcLvlTaken(S) {
+  const box = $('efcSumItems'); if (!box) return;
+  const text = efcLvlTakenLine(S);
+  let p = $('efcSumTaken');
+  if (!p) { p = document.createElement('p'); p.id = 'efcSumTaken'; p.style.cssText = 'margin: 14px 0 0; font-size: 18px; line-height: 1.4;'; box.before(p); }
+  p.textContent = text; p.hidden = !text;
+}
+
 efcOn('raid:over', (S) => {
   EFC_LVL.plan = null; EFC_LVL.pass = false;
-  efcLvlWhoLine();
+  efcLvlWhoLine(); efcLvlTaken(S);
   if (!EFC_LOYA_RAID.result) return;
   efcLvlStats(S);
   if (!EFC_LOYA_RAID.test || EFC_LVL.force) EFC_LVL.plan = efcLvlPlan(); // the lane tests leave the summary straight away

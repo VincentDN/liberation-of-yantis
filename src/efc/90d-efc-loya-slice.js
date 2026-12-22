@@ -7,7 +7,6 @@ const EFC_SLICE_REBEL = 'rebel'; // shown as "Rebel" (efcLoyaFighter), level 1 a
 const EFC_SLICE_TEXT = {
   raid: 'Play a quick solo raid with a free loadout. Any items you extract go to your stash, and every raid earns your rebel experience',
   kit: 'Everything you extract goes to your stash, and every raid earns your rebel experience.',
-  simoun: { tag: 'Pine coast', desc: 'A hot coast of pines, olives and pale sand. The Occupier holds the wells and the camps.' },
   range: 'Learn the ropes, try out all guns in the firing range, and talk to the developer, Neuralfox!',
 };
 
@@ -69,7 +68,6 @@ if (EFC_SLICE) {
   efcSliceSave();
   EFC.cfg.raidMap = (MAPS.find((m) => m.ok && efcSliceMap(m)) || { id: 'simoun' }).id; // the first one offered
   EFC_LOYA_PLACES.range.line = EFC_SLICE_TEXT.range;
-  Object.assign(MAPS.find((m) => m.id === 'simoun'), EFC_SLICE_TEXT.simoun); // its coast (82d-efc-simoun-coast.js), no longer a sea of dunes
   for (const t of EFC_FOX_TALK.topics) t.a = t.a.map((l) => l.replace(/\bLoYa\b/g, EFC_SLICE.title)); // Neuralfox names the game the player sees
   // the changelog's campaign entries would give the campaign away
   for (const d of EFC_LOYA_CHANGELOG) d.items = d.items.filter((it) => it.area !== 'Campaign' && !/campaign|island/i.test(it.title + ' ' + (it.detail || '')));
