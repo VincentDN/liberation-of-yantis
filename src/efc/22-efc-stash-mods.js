@@ -2,11 +2,11 @@
 function efcStashModWeapon(st, where) {
   return Number.isInteger(where) ? st.items[where] : st.loadout.slots[where];
 }
-function efcStashModSave(where, expected, parts, finish, pos) {
+function efcStashModSave(where, expected, parts, finish, pos, paint) {
   if (typeof MATCH === 'undefined' || MATCH.state !== 'menu' || UI.screen !== 'hideout') return false;
   const current = efcStash(), weapon = efcStashModWeapon(current, where);
   if (!efcCall('weaponmods:slots', weapon)?.length || JSON.stringify(weapon) !== expected) return false;
-  const draft = efcClone(current), changed = efcModApply(weapon, parts, finish, pos);
+  const draft = efcClone(current), changed = efcModApply(weapon, parts, finish, pos, paint);
   if (!changed) return false;
   const previous = weapon.mods?.parts || [], next = changed.mods?.parts || [];
   for (const id of next) {
