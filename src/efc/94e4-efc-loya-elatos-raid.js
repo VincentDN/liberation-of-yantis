@@ -2,7 +2,8 @@
 {
   const h = (x, z) => efcElH(x, z), F = EFC_EL_F, F2 = EFC_EL_F + 3;
   MAP_DEFS.elatos.efc = {
-    inserts: [[-64, -66, 0.4, 1], [12, -71, 0, 1], [71, -20, -1, 0.3], [-64, 62, 1, -0.5]].map(([x, z, dx, dz]) => { const l = hyp(dx, dz); return { x, z, yaw: Math.atan2(dx, dz), line: [-dx / l, -dz / l] }; }),
+    // each start faces an open flank of its boulder screen (efcElRockwork), not the rock
+    inserts: [[-64, -66, 0.8, -0.5], [12, -71, 1, -0.1], [71, -20, 0, -1], [-64, 62, 0.7, 0.7]].map(([x, z, dx, dz]) => { const l = hyp(dx, dz); return { x, z, yaw: Math.atan2(dx, dz), line: [-dx / l, -dz / l] }; }),
     extracts: [
       { id: 'x0', name: 'Valley track', x: 74, z: -56.4, r: 4, openAt: 0 },
       { id: 'x1', name: 'Stream path', x: -74, z: 6, r: 4, openAt: 0 },
