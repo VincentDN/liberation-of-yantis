@@ -11,6 +11,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 ## Keys (JSON in localStorage)
 
+- `loya-campaign-v1-good` (island page only): the last good copy of the save below, written with every save; `loya-campaign-v1-corrupt`: a damaged
+  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`).
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
