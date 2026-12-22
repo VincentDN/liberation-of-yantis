@@ -103,7 +103,7 @@ function efcAcPinTick(now) {
 const efcAcRay0 = suppressAlongRay;
 suppressAlongRay = function (shooter, origin, dir, endT, hitEnt) {
   const K = shooter && shooter.efcAlly && shooter.efcAlly.id ? efcAcOf(shooter) : null;
-  const m = K ? K.supp * (shooter.efcAlly.gun === 'rpk' ? EFC_AC.gunSupp : 1) * (K.bipod ? EFC_AC.bipodSupp : 1) : 1;
+  const m = K ? K.supp * (efcAllyMg(shooter) ? EFC_AC.gunSupp : 1) * (K.bipod ? EFC_AC.bipodSupp : 1) : 1;
   if (m <= 1) return efcAcRay0(shooter, origin, dir, endT, hitEnt);
   const was = entities.map((e) => e.suppr || 0);
   efcAcRay0(shooter, origin, dir, endT, hitEnt);
@@ -177,7 +177,7 @@ function efcAcSuppressTick(b, K, now) {
     const p = efcAcMark(b, now, EFC_AC.act[name].range); if (!p || !efcAcLine(b, p)) continue;
     efcAcUse(b, name); efcAcBurst(b, name, p);
     if (name === 'Fire mission') for (const o of EFC_ALLY.on) // every machine gun within 30 m on the same point
-      if (o !== b && o.alive && o.efcAlly.gun === 'rpk' && o.pos.distanceTo(b.pos) < 30 && efcAcCanBurst(o) && efcAcLine(o, p)) efcAcBurst(o, name, p);
+      if (o !== b && o.alive && efcAllyMg(o) && o.pos.distanceTo(b.pos) < 30 && efcAcCanBurst(o) && efcAcLine(o, p)) efcAcBurst(o, name, p);
     return;
   }
 }
