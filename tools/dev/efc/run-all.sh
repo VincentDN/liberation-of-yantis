@@ -242,6 +242,9 @@ run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
+run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
+run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
@@ -257,6 +260,7 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-allies.mjs
+run node tools/dev/island/test-prepared.mjs dist
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
 run node tools/dev/loya/test-pages-handoff.mjs
