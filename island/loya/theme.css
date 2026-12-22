@@ -148,7 +148,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 }
 
 /* Hook 15: the seahorse on the plates of free places and of the Resistance's own bands. */
-.plate-town.resistance .shield, .plate-party.resistance .shield { color: transparent; background: var(--c) url('../assets/textures/yantis-seahorse.png') 50% 32% / auto 74% no-repeat; }
+.plate-town.resistance .shield, .plate-party.resistance .shield { color: transparent; text-shadow: none; background: var(--c) url('../assets/textures/yantis-seahorse.png') 50% 32% / auto 74% no-repeat; }
 
 /* S9: the end screen over the map, the copy on the left over a dark side shade, menu lines below it. */
 .loya-end { position: fixed; inset: 0; z-index: 40; background: #0b0d0c; }
