@@ -7,6 +7,7 @@
    - a convoy (97c) comes as it always does; the mines lie along the far verge, where its crews get out;
    - a hunting party comes to you, as in Partisan's cave and hilltop levels: its men start together at the operation's post and, after
      EFC_PREP.wait s, walk down the way that crosses the mines. Once they know of you they fight as any Wardens do.
+   - the Orion patrol (99g) walks its beat as always, and the mines lie across its road (EFC_PAT.dug).
    The line and the place are found on the map itself (efcPrepFind), so every map can host one; a map with no such place starts as usual.
    A defence (op.defend) has its own opening, a recovery raid starts far from the line, and Quick raids have none of this.
    Services: 'works:sandbag'({ x, z, yaw, len? }) puts a solid wall down, facing yaw (efcPrepWallGrow builds one up row by row, 98o); 'prepared:state' for tests and other files. */
@@ -118,14 +119,15 @@ function efcPrepSpots(K, see, n, taken, posts, away, few = n, D = EFC_PREP) {
 }
 /* { K, dir, spots: [you, ally...], mines, end, post } or null */
 function efcPrepFind() {
-  const md = efcCall('map:data'), G = (md && md.guards) || [], n = 1 + efcAllyPlan().length, R = efcConvoyMap() && EFC_PREP_ROAD; if (!md || !G.length) return null;
+  const md = efcCall('map:data'), G = (md && md.guards) || [], n = 1 + efcAllyPlan().length, R = efcConvoyMap() ? EFC_PREP_ROAD : efcPatHere() ? EFC_PAT.dug : null; // (the Orion patrol walks its road, 99g)
+  if (!md || !G.length) return null;
   const V = (x, z) => new V3(x, gy0(x, z), z), post = (g) => ({ x: g.x, z: g.z, y: g.y === undefined ? gy0(g.x, g.z) : g.y, r: g.r || 10 });
   const taken = (md.extracts || []).map((x) => ({ x: x.x, z: x.z, r: x.r + 5 })).concat((md.containers || []).map((c) => ({ x: c.x, z: c.z, r: 1.6 })));
   if (R) {
     for (const g of G.slice(3)) taken.push({ x: g.x, z: g.z, r: (g.r || 10) + 9 }); // not beside the lookout's men
-    const K = V(...R.at), F = efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post), null, n, R) || efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post)); if (!F) return null; // (posts 0 to 2 ride in the column)
-    const side = F.spots[0].z > K.z ? -1 : 1, mines = [];
-    for (const x of R.rows) for (let i = 0; i < EFC_PREP.mines; i++) mines.push(V(x + (i - 1) * EFC_PREP.gap, side * R.verge));
+    const away = R.past === undefined ? null : (x) => x < R.past, K = V(...R.at), F = efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post), away, n, R) || efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post), away); if (!F) return null; // (posts 0 to 2 ride in the column)
+    const side = F.spots[0].z > K.z ? -1 : 1, mines = (R.mines || []).map((q) => V(...q));
+    for (const x of R.rows || []) for (let i = 0; i < EFC_PREP.mines; i++) mines.push(V(x + (i - 1) * EFC_PREP.gap, side * R.verge));
     return { K, dir: R.dir, spots: F.spots, mines, end: null, post: null };
   }
   const ti = efcObjPost(), T = ti === null ? null : post(G[ti]); if (!T) return null;
@@ -231,7 +233,7 @@ decideTactic = function (b, now) {
 /* An ally still behind his bags takes less, as in the town defence (98d); one who has left them does not */
 efcOn('damage', (dmg, v, a) => {
   const S = EFC_PREP; if (!S.on || !v || !v.efcAlly || !a || a === v || !a.pos || hyp(a.pos.x - v.pos.x, a.pos.z - v.pos.z) < 5) return undefined;
-  return S.plan.spots.some((q) => hyp(q.x - v.pos.x, q.z - v.pos.z) < 1.6) ? dmg * (S.plan.end ? S.tough : S.toughRoad) : undefined;
+  return S.plan.spots.some((q) => hyp(q.x - v.pos.x, q.z - v.pos.z) < 1.6) ? dmg * (S.plan.end || EFC_PAT.on ? S.tough : S.toughRoad) : undefined;
 });
 const _prepV = new V3();
 function efcPrepCalm(b, now) { return now >= (b.warnT || 0) && now - (b.lastSeenT ?? -99) > 20 && now - (b.lastHitT ?? -99) > 20 && !b.visible; }
