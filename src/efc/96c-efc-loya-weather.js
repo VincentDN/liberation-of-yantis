@@ -5,6 +5,11 @@
      Night vision does not see through fog: the Marksman gets no exception here;
    - rain hides steps (W34): footsteps carry EFC_WX.hear of the usual way, on top of the quiet phase's EFC.cfg.aiQuietHear (40-efc-wardens.js).
      Not between two people under a roof. Shots carry as far as ever, and so do steps in fog;
+   - thunder covers a shot or a run (W68): for EFC_WX.thunder.cover seconds from a clap, shots and steps carry EFC_WX.thunder.drown of their
+     way, on top of the rain. Not a gun fired in the same building, and a muzzle flash is seen as well as ever. The clap is the only signal
+     (no lightning: the screen never flashes), so it is captioned too;
+   - rain leaves beads on the bodycam's glass (W68), drawn by the lens pass (62-efc-lens.js): they gather in the open and dry under a roof,
+     never in the middle of the picture; still with reduced motion;
    - the look: an overcast sky in the engine's own procedural sky, thicker haze, little sun; rain is one mesh moved by the graphics card,
      wet ground and roofs are a few lines in the map materials, compiled on the loading screen. Clear raids run none of it;
    - the sound: one loop and thunder far off now and then, muffled under a roof (pack amb_rain, tools/sfx/amb_rain.py), loaded with a rainy
@@ -15,7 +20,7 @@ Settings.efcRaidWeather ??= 'clear';
 const EFC_WX = {
   sight: { clear: 1, fog: 0.6, rain: 0.8 }, // Partisan's WEATHER_SIGHT
   hear: { clear: 1, fog: 1, rain: 0.6 }, // how far steps carry: a runner's 11 m become 6.6, or 3.3 before the player's first shot
-  says: { fog: 'Nobody sees far', rain: 'Hides your steps' }, // to the player, where the weather is shown
+  says: { fog: 'Nobody sees far', rain: 'Hides your steps, and thunder covers a shot' }, // to the player, where the weather is shown
   blind: 0.04, // share of a soldier's colour left by the haze under which nobody sees them (fog: about 63 m)
   day: {
     fog: { fog: [0.56, 0.58, 0.59], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 0.95, zen: 1.12, exp: 0.95, sat: 0.72, wind: 0.6 },
@@ -32,10 +37,12 @@ const EFC_WX = {
   rain: { n: 5200, lean: 2400, box: [26, 14, 26], low: 5, len: 0.42, wide: 0.003, vel: [1.6, -9.5, 0.9], a: 0.26, splash: 72, life: 0.22, reach: 11 },
   wet: { dark: 0.7, rough: 0.3, pool: 0.05, shine: 1.8 },
   snd: { out: 0.6, roof: 0.3 },
-  thunder: { first: [12, 40], every: [40, 100], gain: [0.45, 0.9] }, // s to the first and between two; gain within the rain's own
+  thunder: { first: [12, 40], every: [40, 100], gain: [0.45, 0.9], // s to the first and between two; gain within the rain's own
+    cover: 3.5, drown: 0.5 }, // s a clap covers, and how far a shot or a step still carries then: a rifle's 60 m become 30
+  glass: { wet: 25, dry: 35 }, // s for the beads on the lens to gather, and to dry
   map: null, kind: 'clear', // the raid asked for
   worn: null, // { D, kind, atmo, skyPhoto, sound, clearD }: what the loaded map wore before, put back on unload
-  mesh: null, spl: null, voice: null, boom: 0, jobKind: 'clear',
+  mesh: null, spl: null, voice: null, boom: 0, boomT: -99, beads: 0, beadT: 0, jobKind: 'clear',
 };
 function efcWxKind(w) { return w === 'fog' || w === 'rain' ? w : 'clear'; }
 /* The weather this map is wanted in: only the raid's own map, and only solo */
@@ -204,7 +211,10 @@ function efcWxRainUpdate(t, dt) {
   const o = EFC_WX.mesh, s = EFC_WX.spl; if (!o || !s) return;
   const R = EFC_WX.rain, U = o.material.uniforms, sc = pointScale(), c = camera.position;
   // under a roof the baked sky is too coarse for a small room: no drop within 3 m of the eyes
-  U.uNear.value += ((ceilingAbove(c.x, c.z, c.y, 0.1) < c.y + 12 ? 3 : 0.6) - U.uNear.value) * Math.min(1, dt * 5);
+  const roof = ceilingAbove(c.x, c.z, c.y, 0.1) < c.y + 12, G = EFC_WX.glass;
+  EFC_WX.beads = clamp(EFC_WX.beads + (roof || efcWxUnderGlass(c.x, c.y, c.z) ? -dt / G.dry : dt / G.wet), 0, 1);
+  if (!efcLensMotionReduced()) EFC_WX.beadT = (EFC_WX.beadT + dt) % 600;
+  U.uNear.value += ((roof ? 3 : 0.6) - U.uNear.value) * Math.min(1, dt * 5);
   U.uScale.value = s.material.uniforms.uScale.value = sc;
   U.uOff.value.set(...R.vel.map((v, i) => (v * t) % R.box[i])); // wrapped here: a long raid keeps its precision
   const T = s.geometry.attributes.aT.array, P = s.geometry.attributes.position.array;
@@ -221,6 +231,9 @@ function efcWxRainUpdate(t, dt) {
 const efcWxUpdate0 = mapUpdate;
 mapUpdate = function (t, dt) { efcWxUpdate0(t, dt); efcWxRainUpdate(t, dt); };
 
+const efcWxDrops0 = efcLensDrops;
+efcLensDrops = function () { return EFC_WX.mesh ? [EFC_WX.beads, EFC_WX.beadT] : efcWxDrops0(); };
+
 /* ---------- its sound ---------- */
 function efcWxSoundStart() {
   if (EFC_WX.voice || efcWxNow() !== 'rain' || !AU.ready || !AU.ambience || !sfxReady('amb_rain')) return;
@@ -230,11 +243,12 @@ function efcWxSoundStart() {
   if (!v) { out.disconnect(); return; }
   EFC_WX.voice = { v, lp, out }; EFC_WX.boom = rand(...EFC_WX.thunder.first);
 }
-/* Thunder somewhere over the island: through the rain's own filter, so a roof muffles it too. Only heard: it alerts nobody and lights nothing */
+/* Thunder somewhere over the island: through the rain's own filter, so a roof muffles it too. It alerts nobody and lights nothing; it covers other sounds (efcWxDrown) */
 function efcWxThunder() {
   const V = EFC_WX.voice, T = EFC_WX.thunder, p = AU.ctx.createStereoPanner(); p.pan.value = rand(-0.7, 0.7); p.connect(V.lp);
   const v = sfxPlay('lx_thunder', p, AU.ctx.currentTime, { rate: rand(0.8, 1.02), gain: rand(...T.gain) });
   if (v) v.s.onended = () => p.disconnect(); else p.disconnect();
+  if (v) { EFC_WX.boomT = MATCH.time; efcEmit('raid:thunder', { secs: T.cover }); }
   return !!v;
 }
 function efcWxSoundStop() {
@@ -262,9 +276,17 @@ ambTick = function (dt) {
 /* How much of a figure d metres away the engine lets a soldier make out in haze of that density (botSense) */
 function efcWxHaze(rho, d) { return clamp(0.2 + Math.exp(-Math.pow(rho * d, 2)), 0.2, 1); }
 const efcWxRoofed = (e) => ceilingAbove(e.pos.x, e.pos.z, e.pos.y + 1.5, 0.1) < e.pos.y + 12;
+/* What a clap of thunder leaves of a sound made at time t */
+function efcWxDrown(t) { const d = t - EFC_WX.boomT; return efcWxNow() === 'rain' && d >= 0 && d < EFC_WX.thunder.cover ? EFC_WX.thunder.drown : 1; }
+const efcWxFoe0 = soundFoe;
+soundFoe = function (s, b) { // a shot reaches as far as botSense lets it, times this
+  if (!efcWxFoe0(s, b)) return false;
+  const k = efcWxDrown(s.t); if (k === 1) return true;
+  return s.pos.distanceTo(b.pos) < (s.quiet ? 9 : s.loud ? 60 : 34) * k || (s.pos.distanceTo(b.pos) < 25 && efcWxRoofed(s) && efcWxRoofed(b));
+};
 const efcWxHear0 = efcAiHear;
 efcAiHear = function (b, e) {
-  const k = efcWxHear0(b, e), w = EFC_WX.worn ? EFC_WX.hear[EFC_WX.worn.kind] : 1;
+  const k = efcWxHear0(b, e), w = EFC_WX.worn ? EFC_WX.hear[EFC_WX.worn.kind] * efcWxDrown(MATCH.time) : 1;
   if (w === 1 || hyp(e.pos.x - b.pos.x, e.pos.z - b.pos.z) > 12) return k * w; // (past the longest range of a step: no roof to look up)
   return efcWxRoofed(b) && efcWxRoofed(e) ? k : k * w;
 };
@@ -280,6 +302,7 @@ smokeBlocks = function (a, b) {
 };
 
 /* ---------- when ---------- */
+efcOn('raid:begin', () => { EFC_WX.boomT = -99; EFC_WX.beads = EFC_WX.beadT = 0; });
 efcOn('loya:raidStart', (e) => { EFC_WX.kind = efcWxKind(e && e.op && e.op.weather); EFC_WX.map = e && e.map ? mapById(e.map).id : null; });
 const efcWxQuick0 = efcLoyaQuickOp;
 efcLoyaQuickOp = function (mapId, opt) { return Object.assign(efcWxQuick0(mapId, opt), { weather: opt && opt.free ? efcWxKind(Settings.efcRaidWeather) : 'clear' }); };

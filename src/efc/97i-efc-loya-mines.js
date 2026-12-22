@@ -4,7 +4,7 @@
    The mine is an item (mine_at, 20-efc-items.js): found in crates, carried in the bag, brought home. Hold X (Settings, Controls) to lay
    one an arm's length ahead; letting go, walking off or shooting stops it and the mine stays in the bag. It arms after EFC_MINE.arm s.
    Like a grenade's, its blast hurts whoever laid it and spares their allies (explode, 07-bots.js).
-   Other files: 'mines:lay'({ x, z, y?, yaw?, owner? }) puts an armed one down (null where there is no room), 'mines:list', 'mines:state'
+   Other files: 'mines:lay'({ x, z, y?, yaw?, owner?, road? }) puts an armed one down (null where there is no room), 'mines:list', 'mines:state'
    (the hold), event 'mine:blown'(mine, victim or vehicle). LoYa is solo: nothing is sent over the network. */
 const EFC_MINE = {
   item: 'mine_at', key: 'KeyX', trip: 1.3, pad: 0.4, r: 3.5, dmg: 140, vehicle: 320, under: 45,
@@ -57,7 +57,7 @@ const _mineA = new V3(), _mineB = new V3();
 /* What sets it off now: a hostile soldier within reach and not behind a wall, or a vehicle rolling over it */
 function efcMineOn(m) {
   const K = EFC_MINE;
-  for (const e of entities) {
+  if (!m.road) for (const e of entities) { // (road: a charge that waits for a vehicle, 98o)
     if (!e.alive || e.off || e.out || efcDowned(e) || Math.abs(e.pos.y - m.p.y) > 0.9 || hyp(e.pos.x - m.p.x, e.pos.z - m.p.z) >= K.trip || allied(e, m.owner)) continue;
     if (lineClear(_mineA.set(m.p.x, m.p.y + 0.25, m.p.z), _mineB.set(e.pos.x, e.pos.y + 0.5, e.pos.z))) return { e };
   }
@@ -189,7 +189,7 @@ efcOn('died', (v) => { if (v === PL.ent) efcMineStop(); });
 efcOn('tick', efcMineTick);
 efcProvide('mines:lay', (o) => {
   const owner = o.owner || PL.ent, p = efcMineSpot(o.x, o.z, o.y === undefined ? gy0(o.x, o.z) : o.y); if (!p) return null;
-  return efcMineAdd(p, o.yaw || 0, owner, 0).id;
+  const m = efcMineAdd(p, o.yaw || 0, owner, 0); m.road = !!o.road; return m.id;
 });
 efcProvide('mines:list', () => EFC_MINE.list.map((m) => ({ id: m.id, x: m.p.x, y: m.p.y, z: m.p.z, armed: m.armed, owner: m.owner })));
 efcProvide('mines:state', () => (EFC_MINE.cur ? { t: EFC_MINE.cur.t, time: EFC_MINE.time } : null));

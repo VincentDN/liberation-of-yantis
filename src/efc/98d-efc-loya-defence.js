@@ -24,15 +24,68 @@ const EFC_DEF = {
   home: 15, // s after the fight before the square is a way out
   log: null, built: false, jobFor: false, prev: null,
 };
-/* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, the ways in, the roads vehicles use (dir as in 97: they stop at x `stop`)
-   and the rocket crate; `flag` darkens the point's flag where the map's light washes it out. `start` { x, z, yaw } when you begin outside the square, `free` when nobody
-   holds it yet, `all` when the last wave comes from every side. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
+/* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, what it is called there (`spot`, else "square"), the ways in and how a call
+   names them (compass words as the compass of the HUD shows them: +z is north), the roads vehicles use ({ way, axis 'x' or 'z', line: where the
+   road lies on the other one, from, dir as in 97, stop }) and the rocket crate; `flag` darkens the point's flag where the map's light washes it
+   out. `start` { x, z, yaw } when you begin outside the square, `free` when nobody holds it yet, `all` when the last wave comes from every
+   side, `pace` for times of its own (98q). No roads, no vehicle: the last wave is on foot. A map not listed gets its hardest guard post as the square and its ways out as the ways in. */
 const EFC_DEF_MAPS = {
   roadblock: {
     square: { x: -4, z: 7.6, r: 8.5, yaw: -Math.PI / 2 },
     ways: [{ x: -63, z: 3, say: 'on the west road' }, { x: 64, z: 2, say: 'on the east road' }, { x: 13, z: 62, say: 'down the goat track, north' }, { x: -10, z: -60, say: 'over the south fields' }],
-    roads: [{ way: 0, from: -120, dir: 1, stop: -23 }, { way: 1, from: 120, dir: -1, stop: 33 }],
+    roads: [{ way: 0, axis: 'x', line: 0, from: -120, dir: 1, stop: -23 }, { way: 1, axis: 'x', line: 0, from: 120, dir: -1, stop: 33 }],
     crate: { x: -12.5, z: 5.2 },
+  },
+  // Marezha
+  claudov: {
+    square: { x: -4, z: 9, r: 8.5, yaw: -Math.PI / 2 },
+    ways: [{ x: -57, z: 50, say: 'from the pilot boat, north-west' }, { x: 71, z: -52, say: 'from the checkpoint gate, south-east' }, { x: 37, z: 68, say: 'out of the rail tunnel, north-east' }, { x: -50, z: -67, say: 'along the quay, south-west' }],
+  },
+  // Myrtia and Vrisi (94h): beside the well; the Occupier's concrete blocks are off the street
+  village: {
+    square: { x: 6, z: 6.5, r: 8.5, yaw: -Math.PI / 2 },
+    ways: [{ x: -63, z: 2, say: 'up the street, west' }, { x: 64, z: 2, say: 'up the street, east' }, { x: 8, z: 62, say: 'down the lane, north' }, { x: -62, z: -36, say: 'through the vineyards, south-west' }],
+    roads: [{ way: 0, axis: 'x', line: 2, from: -118, dir: 1, stop: -19 }, { way: 1, axis: 'x', line: 2, from: 118, dir: -1, stop: 28 }],
+    crate: { x: -7.4, z: 4.2 },
+  },
+  // the salt works on the coast, for a place in no seat of its own
+  simoun: {
+    square: { x: 0.5, z: 30.5, r: 8, yaw: Math.PI },
+    ways: [{ x: 2, z: -55, say: 'across the valley, south' }, { x: -61, z: 10, say: 'from the salt flat, west' }, { x: 53, z: 32, say: 'from the east' }, { x: -36, z: 45, say: 'from the north-west' }],
+  },
+  // Fort Orion
+  outpost: {
+    square: { x: -1, z: 0.5, r: 8.5, yaw: Math.PI }, spot: 'yard',
+    ways: [{ x: -14, z: -63, say: 'up the south road' }, { x: 64, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 63, say: 'down the goat track, north' }],
+  },
+  // Yantov
+  embruns: {
+    square: { x: -8, z: 4, r: 8, yaw: -Math.PI / 2 }, spot: 'fish market',
+    ways: [{ x: -36, z: 43, say: 'along the quay, north' }, { x: -36, z: -43, say: 'along the quay, south' }, { x: 23, z: 39, say: 'down the back streets, north-east' }, { x: 23, z: -41, say: 'down the back streets, south-east' }],
+  },
+  meltem: {
+    square: { x: -9, z: 6, r: 8, yaw: -Math.PI / 2 },
+    ways: [{ x: -26, z: 38, say: 'from the boatyard, north' }, { x: -26, z: -38, say: 'from the boatyard, south' }, { x: 27, z: 33, say: 'through the lanes, north-east' }, { x: 27, z: -33, say: 'through the lanes, south-east' }],
+  },
+  floreal: {
+    square: { x: 1, z: 1, r: 7, yaw: -Math.PI / 2 }, spot: 'glasshouse',
+    ways: [{ x: -34, z: 21, say: 'by the west gate, north side' }, { x: -34, z: -21, say: 'by the west gate, south side' }, { x: 12, z: 43, say: 'through the north gardens' }, { x: 12, z: -43, say: 'through the south gardens' }],
+  },
+  givre: {
+    square: { x: -6, z: 0, r: 8, yaw: Math.PI / 2 }, spot: 'station hall',
+    ways: [{ x: -21, z: 45, say: 'along the tracks, north' }, { x: -22, z: -41, say: 'along the tracks, south' }, { x: 14, z: 37, say: 'through the yards, north-east' }, { x: 17, z: -43, say: 'through the yards, south-east' }],
+  },
+  lotissement: {
+    square: { x: -12, z: 0, r: 8.5, yaw: -Math.PI / 2 }, spot: 'street',
+    ways: [{ x: -34, z: 32, say: 'round the villas, north-west' }, { x: 34, z: 38, say: 'round the villas, north-east' }, { x: 33, z: -38, say: 'over the common, south-east' }, { x: -33, z: -38, say: 'over the common, south-west' }],
+  },
+  tephra: {
+    square: { x: -14, z: 1, r: 8.5, yaw: 0 }, spot: 'works yard',
+    ways: [{ x: 0, z: 50, say: 'down the works road, north' }, { x: 0, z: -50, say: 'up the works road, south' }, { x: 26, z: 27, say: 'from the mill yard, north-east' }, { x: 26, z: -27, say: 'from the mill yard, south-east' }],
+  },
+  sable: {
+    square: { x: 13, z: 3, r: 8, yaw: -Math.PI / 2 }, spot: 'covered market',
+    ways: [{ x: 0, z: 42, say: 'down Main street, north' }, { x: 0, z: -42, say: 'up Main street, south' }, { x: -33, z: -20, say: 'from the olive terraces, west' }, { x: 31, z: 38, say: 'from the greenhouses, north-east' }],
   },
 };
 /* What the place held is called, in the lines the player reads: a town's square; 98f has the camp's own */
@@ -40,13 +93,15 @@ const EFC_DEF_WORDS = {
   town: { spot: 'square', load: 'They want it back. Hold the square until they give up.', held: 'Take what they left, then go home from the square.', home: 'Go home from the square' },
 };
 const EFC_DEF_PACE = { prep: EFC_DEF.prep, at: EFC_DEF.at, hold: EFC_DEF.hold, parts: EFC_DEF.parts }; // a layout's own: `pace` (98q)
-function efcDefWords(op = EFC_LOYA_RAID.op) { return EFC_DEF_WORDS.town; }
-function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
-/* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */
-function efcDefMap(op) {
-  if (typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map]) return null;
-  return op.region === 'fort-orion' ? 'outpost' : 'roadblock';
+function efcDefWords(op = EFC_LOYA_RAID.op) {
+  const T = op && EFC_DEF_MAPS[efcDefMap(op) || op.map], s = T && T.spot, W = EFC_DEF_WORDS;
+  return !s ? W.town : (W[s] ??= { spot: s, load: `They want it back. Hold the ${s} until they give up.`, held: `Take what they left, then go home from the ${s}.`, home: `Go home from the ${s}` });
 }
+function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
+/* Which map a defence is fought on (GREATEST.md W46): the ground where the place was freed. That is the operation's own map, the one the island
+   gives every raid on the place (MAP_OF in island/loya/bridge.js; in Yantov the district), and Kastri for Fort Orion. A camp the band fell back
+   to (98f) is fought where that camp is walked through (98m): the farm at the crossroads, or the fort. null: the operation keeps its map */
+function efcDefMap(op) { return op.region === 'fort-orion' ? 'outpost' : op.camp || !EFC_DEF_MAPS[op.map] && !(typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map]) ? 'roadblock' : null; }
 const efcDefMissionMap0 = efcLoyaMissionMap;
 efcLoyaMissionMap = function (op) { return op && op.defend ? efcDefMap(op) : efcDefMissionMap0(op); };
 
@@ -120,6 +175,11 @@ function efcDefLayout() {
   return { square: { x: g.x, z: g.z, r: 8, yaw: 0 }, ways: ways.length ? ways : [{ x: g.x, z: g.z - 60, say: 'from outside' }] };
 }
 function efcDefFloor(x, z) { const id = navNode(x, gy0(x, z), z); return id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, gy0(x, z), z); }
+
+/* The gunship wreck lies in the Suburbs' street: out of the way while you hold it, where 97l lays it for its own vehicle */
+const efcDefWreck0 = efcGunshipFindSpot;
+// eslint-disable-next-line no-func-assign
+efcGunshipFindSpot = function () { const R = efcDefWant() && EFC_ARM_MAPS[MAPL.id]; return (R && R.wreck) || efcDefWreck0(); };
 
 /* You start in the square; the allies find their places round you (98) */
 const efcDefInsert0 = efcRaidInsert;
@@ -221,7 +281,7 @@ efcOn('raid:begin', () => {
   const road = S.waves[2].road;
   if (road) {
     const kind = S.men >= S.mrapFrom ? 'mrap' : EFC_VEH_APCS[(op.seed >>> 0) % EFC_VEH_APCS.length];
-    S.car = efcVehMake({ kind, x: road.from, z: 0, dir: road.dir, hold: true }); S.car.root.visible = false;
+    S.car = efcVehMake({ kind, axis: road.axis, [road.axis]: road.from, [road.axis === 'x' ? 'z' : 'x']: road.line, dir: road.dir, hold: true }); S.car.root.visible = false;
     const c = efcDefFloor(S.layout.crate.x, S.layout.crate.z); S.crate = efcRpgCrate({ x: c.x, z: c.z, yaw: 0.35, onTake: efcAmbObjectives });
     for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p); // as the ambush does
   }
@@ -244,7 +304,7 @@ function efcDefTick(dt) {
   if (S.car && S.car.alive && MATCH.time - S.t0 < S.at[2] + S.gunWait) { S.car.lookT = 0; S.car.seen = 0; } // its gun is silent until it has pulled up: time to get behind something, or to use the rocket
   for (const w of S.waves) for (const b of w.men) if (b.alive && b.efcRout && (hyp(b.pos.x - S.sides[b.efcDefWay].x, b.pos.z - S.sides[b.efcDefWay].z) < 6 || (MATCH.time - S.overAt > 12 && !lineClear(entEye(PL.ent, new V3()), entChest(b, new V3()))))) efcDefGone(b);
   // what is left of the attack leaves by the road it came on, backwards
-  if (S.phase === 'held' && S.car && S.car.alive) { const V = S.car; V.hold = true; V.tgt = null; V.stopAt = V.x; V.x -= V.dir * 5 * dt; efcVehPlace(V, false); if (Math.abs(V.x) > 118) { efcVehRemove(V); S.car = null; } }
+  if (S.phase === 'held' && S.car && S.car.alive) { const V = S.car; V.hold = true; V.tgt = null; V.stopAt = V[V.axis]; V[V.axis] -= V.dir * 5 * dt; efcVehPlace(V, false); if (Math.abs(V[V.axis]) > 118) { efcVehRemove(V); S.car = null; } }
   efcDefDraw(dt);
 }
 efcOn('tick', efcDefTick);

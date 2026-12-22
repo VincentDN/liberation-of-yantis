@@ -15,10 +15,11 @@ export const SCATTER_LOSS = 1 / 3,
 
 /**
  * Which choices a contact offers. Hunters on the hunt have caught the band: no leaving, a rearguard instead (hunters
- * waiting at their post can be walked away from); with nobody `fit` to hold the rear, the band scatters. Ambushes can be prepared against convoys and hunters.
+ * waiting at their post can be walked away from); with nobody `fit` to hold the rear, the band scatters. Ambushes can be prepared against convoys and hunters,
+ * and (LoYa, W87) against a `patrol`: everyone who walks a road.
  */
-export const stancesFor = (kind, {caught = kind === 'hunters', fit = 1} = {}) => ({
-  prepare: kind === 'convoy' || kind === 'hunters',
+export const stancesFor = (kind, {caught = kind === 'hunters', fit = 1, patrol = false} = {}) => ({
+  prepare: kind === 'convoy' || kind === 'hunters' || patrol,
   rearguard: kind === 'hunters' && caught && fit > 0,
   scatter: kind === 'hunters' && caught && !fit, // LoYa: with nobody fit there was no choice left at all, and the campaign ended there
   leave: !(kind === 'hunters' && caught),

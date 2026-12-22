@@ -1,14 +1,14 @@
 // Pictures of the camp you walk through (98i, 98j, 98k): a made-up campaign, then what the player sees.
-// Usage: python3 build.py; node tools/dev/efc/loya-home-shots.mjs <out prefix> [w] [h] [quality] [views, comma separated]   SCALE=2 for twice the pixels, AT=<settlement> for a camp that has moved, WOMEN=1: the band's women (93n), FIT=1: nobody wounded
+// Usage: python3 build.py; node tools/dev/efc/loya-home-shots.mjs <out prefix> [w] [h] [quality] [views, comma separated]   SCALE=2 for twice the pixels, AT=<settlement> for a camp that has moved, WX=rain|fog, DAY=1 for people just hurt and just joined, WOMEN=1: the band's women (93n), FIT=1: nobody wounded
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
-import { homeSave } from './loya-home-save.mjs';
+import { homeSave, homeDaySave } from './loya-home-save.mjs';
 const prefix = process.argv[2] || '/tmp/home', w = +(process.argv[3] || 1280), h = +(process.argv[4] || 720), quality = process.argv[5] || 'medium', only = (process.argv[6] || '').split(',').filter(Boolean);
-const save = homeSave(); if (process.env.FIT) for (const f of Object.values(save.band.fighters)) f.wounded = false;
+const save = process.env.DAY ? homeDaySave() : homeSave(); if (process.env.FIT) for (const f of Object.values(save.band.fighters)) f.wounded = false;
 mkdirSync(path.dirname(prefix), { recursive: true });
 const browser = await launchEfcBrowser(['--mute-audio', ...(process.env.SCALE ? [`--force-device-scale-factor=${process.env.SCALE}`] : [])]);
-const { page, errors } = await openGame({ browser, w, h, hash: `#camp=The%20camp${process.env.AT ? '&at=' + process.env.AT : ''}`, noMap: true, settings: { map: 'simoun', quality, mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(save))});${process.env.WOMEN ? "localStorage.setItem('loya-women', 'on');" : ''}` });
+const { page, errors } = await openGame({ browser, w, h, hash: `#camp=The%20camp${process.env.AT ? '&at=' + process.env.AT : ''}${process.env.WX ? '&wx=' + process.env.WX : ''}`, noMap: true, settings: { map: 'simoun', quality, mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(save))});${process.env.WOMEN ? "localStorage.setItem('loya-women', 'on');" : ''}` });
 // name: [from x, z, look x, y, z, y above the floor (when not on the ground)]
 const FARM = {
   arrive: [39, 6.2, 41, 1.9, 17], fire: [40.4, 11.4, 41, 1.5, 19], beam: [48.6, 15.4, 50, 3.0, 20.6], wounded: [51.2, 14.6, 55, 0.5, 15.2], rack: [40.6, 18.0, 42, 0.8, 21], back: [44.6, 19.4, 37, 1.6, 10], top: [38.6, 9.8, 47, 1, 18],
@@ -36,6 +36,10 @@ try {
     if (only.length && !only.includes(name)) continue;
     const i = await page.evaluate((v) => { put(v[0], v[1]); return SNAP(() => { put(v[0], v[1]); look(v[2], v[3], v[4]); }); }, v);
     await page.screenshot({ path: `${prefix}_${name}.png`, timeout: 300000 }); console.log(name, JSON.stringify(i));
+  }
+  if (process.env.DAY && (!only.length || only.includes('bedside'))) { // whoever was just hurt, and the friend by the bed
+    const v = await page.evaluate(() => { const e = EFC_FOLK.list.find((q) => q.p === (EFC_DAY.now.patient || EFC_DAY.now.hurt[0])), h = Math.sign(Math.sin(e.yaw)); return [e.pos.x - h * 0.5, e.pos.z + (e.pos.z > 17 && e.up > 0.5 ? -1.1 : 1.05), e.pos.x + h * 0.6, e.pos.y + e.up + 0.2, e.pos.z]; });
+    console.log('bedside', JSON.stringify(await page.evaluate((v) => SNAP(() => { put(v[0], v[1]); look(v[2], v[3], v[4]); }), v))); await page.screenshot({ path: `${prefix}_bedside.png`, timeout: 300000 });
   }
   if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exitCode = 1; }
 } finally { await browser.close(); }

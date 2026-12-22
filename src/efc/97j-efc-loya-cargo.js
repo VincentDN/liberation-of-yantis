@@ -12,12 +12,17 @@
 const EFC_CARGO_ITEMS = {
   ak74: 'w_ak47', ak74m: 'w_ak74m', rpk: 'w_rpk', medkit: 'med_kit', rig: 'pack_s', plates: 'armor_t2', tools: 'loot_wrench', radio: 'loot_valves',
   pkm: 'cargo_pkm', rpg: 'cargo_rpg', rockets: 'cargo_rockets', grenades: 'cargo_grenades', smoke: 'cargo_smoke', explosives: 'cargo_charge', helmet: 'cargo_helmet', nvg: 'cargo_nvg',
+  // W72: what the higher classes ask for and nothing in the game gave
+  surgical: 'cargo_surgical', gp25: 'cargo_gp25', quad: 'cargo_quad', fpv: 'cargo_fpv', jammer: 'cargo_jammer', designator: 'cargo_finder', atgm: 'cargo_atgm', mines: 'mine_at', scope: 'part_acog', suppressor: 'part_sil',
 };
 /* Equipment the band uses and no raid item stood for: carried home, not used in the raid */
 for (const [id, name, w, value, size] of [
   ['cargo_pkm', 'PKM machine gun', 7.5, 7000, [5, 2]], ['cargo_rpg', 'RPG-7 launcher', 6.3, 8000, [5, 2]], ['cargo_rockets', 'PG-7 rockets', 6.6, 3000, [3, 2]],
   ['cargo_grenades', 'Box of grenades', 2.4, 1800, [2, 1]], ['cargo_smoke', 'Box of smoke grenades', 2, 1200, [2, 1]], ['cargo_charge', 'Demolition charge', 3, 4000, [2, 2]],
   ['cargo_helmet', 'Steel helmet', 1.5, 2200, [2, 2]], ['cargo_nvg', 'Night vision goggles', 0.6, 9000, [2, 1]],
+  // these also turn up in the ordinary loot (24-efc-loot-tables.js), all but the missile launcher
+  ['cargo_surgical', 'Surgical kit', 1.2, 5200, [2, 2]], ['cargo_gp25', 'GP-25 grenade launcher', 1.5, 4600, [2, 1]], ['cargo_quad', 'Recon quadcopter', 1.1, 7800, [2, 2]], ['cargo_fpv', 'FPV strike drone', 1.6, 5600, [2, 2]],
+  ['cargo_jammer', 'Radio jammer', 3.2, 8800, [2, 2]], ['cargo_finder', 'Laser rangefinder', 0.7, 8200, [2, 1]], ['cargo_atgm', 'Guided missile launcher', 12, 18000, [5, 2]],
 ]) EFC_ITEMS[id] = { id, name, kind: 'loot', w, value, size };
 
 const EFC_CARGO = {
@@ -149,6 +154,31 @@ efcTpLoot = function (g, id) {
     efcTpBox(g, 0.24, 0.09, 0.2, olive, 0, 0.3, 0); efcTpCyl(g, 0.012, 0.012, 0.4, 5, efcTpMat(0xa83426, 0.6), 0.2, 0.32, 0.1, 0, 0.5, Z);
   } else if (id === 'cargo_helmet') {
     efcTpAdd(g, new THREE.SphereGeometry(0.5, 12, 6, 0, TAU, 0, Z), olive, 0, 0.12, 0); efcTpCyl(g, 0.51, 0.56, 0.09, 12, olive, 0, 0.1, 0); efcTpTorus(g, 0.34, 0.02, 4, 10, dark, 0, 0.1, 0.12, 0.5, 0, Math.PI, Math.PI);
+  } else if (id === 'cargo_surgical') {
+    const cloth = efcTpMat(0x5a6350, 0.85), red = efcTpMat(0xa83426, 0.7), blade = efcTpMat(0xb9bfc0, 0.3, 0.7);
+    efcTpBox(g, 1.1, 0.08, 0.8, cloth, 0, 0.04, 0); efcTpBox(g, 1.1, 0.6, 0.06, cloth, 0, 0.32, -0.42, -0.3); efcTpBox(g, 0.3, 0.09, 0.03, red, 0, 0.36, -0.39, -0.3); efcTpBox(g, 0.09, 0.3, 0.03, red, 0, 0.36, -0.385, -0.3);
+    for (const x of [-0.38, -0.22, -0.06]) { efcTpBox(g, 0.05, 0.03, 0.34, blade, x, 0.1, 0.12); efcTpBox(g, 0.03, 0.02, 0.2, blade, x, 0.1, -0.14); }
+    efcTpCyl(g, 0.07, 0.07, 0.22, 8, pale, 0.2, 0.15, 0.02, Z, 0, 0); efcTpCyl(g, 0.07, 0.07, 0.22, 8, pale, 0.4, 0.15, 0.02, Z, 0, 0); efcTpBox(g, 0.4, 0.03, 0.05, dark, 0, 0.1, 0.33);
+  } else if (id === 'cargo_gp25') {
+    efcTpCyl(g, 0.11, 0.11, 0.62, 12, dark, 0.25, 0.5, 0, 0, 0, Z); efcTpCyl(g, 0.13, 0.13, 0.1, 12, steel, 0.52, 0.5, 0, 0, 0, Z); efcTpCyl(g, 0.085, 0.085, 0.02, 10, steel, 0.575, 0.5, 0, 0, 0, Z);
+    efcTpBox(g, 0.42, 0.2, 0.18, steel, -0.24, 0.5, 0); efcTpBox(g, 0.56, 0.06, 0.1, dark, 0, 0.64, 0); efcTpBox(g, 0.13, 0.32, 0.12, dark, -0.34, 0.27, 0, 0, 0, -0.3); efcTpTorus(g, 0.09, 0.015, 4, 8, steel, -0.14, 0.36, 0); efcTpBox(g, 0.05, 0.2, 0.03, steel, -0.1, 0.74, 0.1);
+  } else if (id === 'cargo_quad' || id === 'cargo_fpv') {
+    const fpv = id === 'cargo_fpv', skin = fpv ? dark : pale;
+    efcTpBox(g, fpv ? 0.5 : 0.56, fpv ? 0.1 : 0.17, 0.24, skin, 0, 0.32, 0);
+    for (const s of [-1, 1]) efcTpBox(g, 1.15, 0.045, 0.07, fpv ? steel : skin, 0, 0.32, 0, 0, s * 0.72, 0);
+    for (const x of [-0.43, 0.43]) for (const z of [-0.38, 0.38]) { efcTpCyl(g, 0.05, 0.05, 0.12, 6, dark, x, 0.37, z); efcTpBox(g, 0.44, 0.012, 0.045, dark, x, 0.44, z, 0, x * z > 0 ? 0.5 : -0.5, 0); if (!fpv) efcTpBox(g, 0.03, 0.26, 0.03, skin, x, 0.18, z); }
+    if (fpv) { efcTpCyl(g, 0.09, 0.09, 0.44, 8, olive, 0.08, 0.2, 0, 0, 0, Z); efcTpCyl(g, 0.02, 0.09, 0.2, 8, olive, 0.4, 0.2, 0, 0, 0, -Z); efcTpBox(g, 0.3, 0.1, 0.16, olive, -0.05, 0.42, 0); }
+    else { efcTpBox(g, 0.13, 0.13, 0.13, dark, 0.32, 0.24, 0); efcTpCyl(g, 0.04, 0.04, 0.03, 8, steel, 0.4, 0.24, 0, 0, 0, Z); }
+  } else if (id === 'cargo_jammer') {
+    efcTpBox(g, 0.8, 0.52, 0.34, olive, 0, 0.27, 0); efcTpBox(g, 0.7, 0.24, 0.02, dark, 0, 0.34, 0.18); for (const x of [-0.24, -0.08, 0.08]) efcTpCyl(g, 0.045, 0.045, 0.05, 8, steel, x, 0.34, 0.2, Z, 0, 0); efcTpBox(g, 0.14, 0.09, 0.02, efcTpMat(0x7fae5a, 0.4), 0.25, 0.36, 0.195);
+    for (const [x, h] of [[-0.3, 0.5], [-0.1, 0.62], [0.1, 0.62], [0.3, 0.5]]) efcTpCyl(g, 0.028, 0.034, h, 6, dark, x, 0.53 + h / 2, -0.06); efcTpBox(g, 0.4, 0.04, 0.05, dark, 0, 0.12, 0.19);
+  } else if (id === 'cargo_finder') {
+    efcTpBox(g, 0.62, 0.3, 0.44, olive, 0, 0.32, 0); efcTpBox(g, 0.5, 0.06, 0.36, dark, 0, 0.5, 0); for (const x of [-0.16, 0.16]) { efcTpCyl(g, 0.11, 0.11, 0.12, 12, dark, x, 0.33, 0.27, Z, 0, 0); efcTpCyl(g, 0.085, 0.085, 0.02, 10, efcTpMat(x < 0 ? 0x7a2c26 : 0x31507a, 0.15, 0.5), x, 0.33, 0.34, Z, 0, 0); }
+    efcTpCyl(g, 0.07, 0.08, 0.14, 8, dark, 0.12, 0.33, -0.28, Z, 0, 0); efcTpBox(g, 0.08, 0.04, 0.08, efcTpMat(0xa83426, 0.6), 0.16, 0.55, 0.04); efcTpBox(g, 0.66, 0.06, 0.06, dark, 0, 0.14, 0);
+  } else if (id === 'cargo_atgm') {
+    efcTpCyl(g, 0.12, 0.12, 1.5, 10, olive, 0.05, 0.66, 0, 0, 0, Z); for (const x of [-0.7, 0.8]) efcTpCyl(g, 0.145, 0.145, 0.08, 10, dark, x, 0.66, 0, 0, 0, Z);
+    efcTpBox(g, 0.3, 0.26, 0.2, steel, -0.12, 0.43, 0.08); efcTpCyl(g, 0.05, 0.05, 0.03, 8, efcTpMat(0x31507a, 0.15, 0.5), 0.05, 0.46, 0.08, 0, 0, Z); efcTpCyl(g, 0.05, 0.06, 0.14, 8, dark, -0.12, 0.28, 0);
+    for (const [x, z, rx, rz] of [[0.18, 0, 0, 0.75], [-0.32, 0.2, -0.7, -0.45], [-0.32, -0.2, 0.7, -0.45]]) efcTpCyl(g, 0.02, 0.02, 0.5, 5, dark, x - 0.05, 0.14, z, rx, 0, rz);
   } else {
     efcTpBox(g, 0.62, 0.3, 0.26, dark, 0, 0.4, 0); for (const x of [-0.18, 0.18]) { efcTpCyl(g, 0.11, 0.12, 0.34, 12, dark, x, 0.4, 0.26, Z, 0, 0); efcTpCyl(g, 0.09, 0.09, 0.02, 12, efcTpMat(0x2e6a4a, 0.15, 0.5), x, 0.4, 0.44, Z, 0, 0); }
     efcTpTorus(g, 0.36, 0.03, 4, 12, olive, 0, 0.42, -0.1, Z, 0, 0);

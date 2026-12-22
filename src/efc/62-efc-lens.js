@@ -26,7 +26,7 @@ Settings.efcLensBlur ??= true;
 
 const EFC_LENS_FRAG = `
   uniform sampler2D tDiffuse; uniform vec4 uRS; uniform vec2 uRes;
-  uniform float uK, uVigR, uVigS, uVigA, uFringe, uGrain, uGrainPx, uGrainFps, uTime, uMask, uMaskR, uMaskS, uRimA, uSharp, uSup; uniform vec3 uRim; uniform vec2 uBlur;
+  uniform float uK, uVigR, uVigS, uVigA, uFringe, uGrain, uGrainPx, uGrainFps, uTime, uMask, uMaskR, uMaskS, uRimA, uSharp, uSup; uniform vec2 uDrops; uniform vec3 uRim; uniform vec2 uBlur;
   varying vec2 vUv;
   ${RS_GLSL}
   vec3 src(vec2 u){ return texture2D(tDiffuse, rsUv(u, uRS)).rgb; }
@@ -36,11 +36,30 @@ const EFC_LENS_FRAG = `
   // BUG-1205-2 film grain: soft clumps a little over a pixel wide, two sizes, a fresh pattern per film frame (not per display frame)
   float grain(vec2 px){ float fr = floor(uTime * uGrainFps); vec2 o = vec2(hash(vec2(fr, 1.7)), hash(vec2(fr, 9.1))) * 400.0;
     vec2 p = (px + o) / (uGrainPx * max(uRes.y / 1080.0, 0.5)); return (vnoise(p) * 0.62 + vnoise(p * 2.07 + 31.0) * 0.38 - 0.5) * 2.6; }
+  // LoYa W68 rain on the glass: beads in two grids of cells, each bead soft (far too close to be in focus) and showing the scene upside down.
+  // uDrops: how many (0 to 1) and their clock. None in the middle, where the sights are. Returns the shift in xy, the shade in z, how much bead in w.
+  vec4 beads(vec2 q, vec2 asp){
+    vec4 o = vec4(0.0);
+    for (int i = 0; i < 2; i++) {
+      float s = i == 0 ? 6.0 : 13.0; vec2 g = q * s + float(i) * 0.5, id = floor(g);
+      float h = hash(id + float(i) * 17.0), ph = uDrops.y / (7.0 + 9.0 * h) + h * 7.0, a = fract(ph); vec2 k = id + floor(ph) * 3.7;
+      vec2 c = vec2(0.34 + 0.32 * hash(k + 2.3), 0.36 + 0.3 * hash(k + 5.1) - 0.1 * a * a);
+      float rim = length((id + c - float(i) * 0.5) / s) / length(0.5 * asp), n = hash(k + 8.9) / (i == 0 ? 0.55 : 0.3);
+      float rad = (0.1 + 0.2 * hash(k + 3.3)) * smoothstep(0.0, 0.015, a) * (1.0 - smoothstep(0.8, 1.0, a)) * smoothstep(n, n + 0.15, uDrops.x) * smoothstep(0.3, 0.62, rim);
+      if (rad < 0.01) continue;
+      vec2 d = (g - id - c) / rad; d.y *= 0.84; float an = atan(d.y, d.x), l = dot(d, d) * (1.0 + 0.16 * sin(an * 2.0 + h * 40.0) + 0.1 * sin(an * 3.0 + h * 90.0)); if (l >= 1.0) continue;
+      float m = smoothstep(1.0, 0.25, l);
+      o += vec4(-d * 0.1 * m, m * (0.05 - 0.22 * d.y - 0.12 * l), m);
+    }
+    return o;
+  }
   void main(){
     vec2 asp = vec2(uRes.x / uRes.y, 1.0), d = vUv - 0.5;
     float r2 = dot(d * asp, d * asp) / dot(0.5 * asp, 0.5 * asp); // 0 at the centre, 1 in the corners
     if (uMask > 0.5 && r2 >= (uMaskR + uMaskS * 0.6) * (uMaskR + uMaskS * 0.6)) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; } // C7: black past the mask, no taps
     vec2 uv = 0.5 + d * (1.0 + uK * r2) / (1.0 + uK); // barrel: corners stay put, the centre is magnified by (1 + k)
+    vec4 wet = vec4(0.0);
+    if (uDrops.x > 0.0) { wet = beads(d * asp, asp); uv = clamp(uv + wet.xy / asp, 0.002, 0.998); }
     vec2 ca = (uv - 0.5) * r2 * uFringe / (0.5 * uRes);
     vec3 col = vec3(src(uv - ca).r, src(uv).g, src(uv + ca).b);
     vec2 bl = uBlur + (uv - 0.5) * r2 * uSup; // V4: a near miss smears the edges outwards, the centre stays clear
@@ -50,6 +69,11 @@ const EFC_LENS_FRAG = `
       vec2 px = max(uRes.y / 1080.0, 1.0) / uRes; const vec3 L = vec3(0.299, 0.587, 0.114);
       float n = dot(src(uv + vec2(px.x, 0.0)) + src(uv - vec2(px.x, 0.0)) + src(uv + vec2(0.0, px.y)) + src(uv - vec2(0.0, px.y)), L) * 0.25;
       col = max(col + clamp((dot(col, L) - n) * uSharp, -0.09, 0.09), 0.0);
+    }
+    if (wet.w > 0.0) {
+      vec2 b = vec2(0.011, 0.011) / asp; // out of focus
+      vec3 s = src(uv + b) + src(uv - b) + src(uv + vec2(b.x, -b.y)) + src(uv + vec2(-b.x, b.y)) + src(uv + vec2(b.x * 0.6, 0.0)) + src(uv - vec2(b.x * 0.6, 0.0)) + src(uv + vec2(0.0, b.y * 0.6)) + src(uv - vec2(0.0, b.y * 0.6));
+      col = mix(col, s * 0.125, smoothstep(0.0, 0.35, wet.w)) * (1.0 + wet.z);
     }
     float r = sqrt(r2);
     col *= 1.0 - uVigA * smoothstep(uVigR - uVigS, uVigR + uVigS * 0.5, r);
@@ -69,7 +93,7 @@ class EFCLensPass extends THREE.Pass {
     this.needsSwap = false; // draws to the screen or the next target itself, like the art lab pass
     const f = (x) => ({ value: x });
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: f(null), uRS: RS.u, uRes: f(new THREE.Vector2(1, 1)), uK: f(0), uVigR: f(0.75), uVigS: f(0.45), uVigA: f(0), uFringe: f(0), uGrain: f(0), uSharp: f(0), uSup: f(0), uGrainPx: f(EFC_LENS.grainPx), uGrainFps: f(EFC_LENS.grainFps), uTime: f(0), uMask: f(0), uMaskR: f(0.94), uMaskS: f(0.025), uRimA: f(0.5), uRim: f(new THREE.Vector3(0.25, 0.5, 1)), uBlur: f(new THREE.Vector2(0, 0)) },
+      uniforms: { tDiffuse: f(null), uRS: RS.u, uRes: f(new THREE.Vector2(1, 1)), uK: f(0), uVigR: f(0.75), uVigS: f(0.45), uVigA: f(0), uFringe: f(0), uGrain: f(0), uSharp: f(0), uSup: f(0), uDrops: f(new THREE.Vector2(0, 0)), uGrainPx: f(EFC_LENS.grainPx), uGrainFps: f(EFC_LENS.grainFps), uTime: f(0), uMask: f(0), uMaskR: f(0.94), uMaskS: f(0.025), uRimA: f(0.5), uRim: f(new THREE.Vector3(0.25, 0.5, 1)), uBlur: f(new THREE.Vector2(0, 0)) },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: EFC_LENS_FRAG, depthTest: false, depthWrite: false,
     });
@@ -123,10 +147,14 @@ function efcLensSync() {
   u.uSharp.value = (RQ.tier === 'low' || RQ.tier === 'ultra' ? 0 : efcBodycamLens('sharp', 0)) * clamp(Settings.efcLensK, 0, 1); u.uSup.value = efcBodycamSup(PL.suppress, typeof VM !== 'undefined' ? VM.ads : 0);
   u.uMask.value = Settings.efcLensMask ? 1 : 0; u.uMaskR.value = EFC_LENS.maskR; u.uMaskS.value = EFC_LENS.maskSoft; u.uRimA.value = EFC_LENS.rimA;
   u.uRim.value.set(...EFC_LENS.rim);
+  const w = efcLensDrops(); u.uDrops.value.set(w[0] * clamp(Settings.efcLensK, 0, 1), w[1]);
   const b = efcLensBlurStep(); u.uBlur.value.set(b[0], b[1]);
   EFC_LENS.last = v;
   efcLensZoom(v.k);
 }
+
+/* Rain on the glass: [how many beads, 0 to 1, their clock in s]. None here; 96c-efc-loya-weather.js answers in a rainy raid */
+function efcLensDrops() { return [0, 0]; }
 
 /* Blur vector (screen units) from the camera's turn rate since the last sync; zero with reduced motion or the setting off */
 function efcLensBlurStep() {

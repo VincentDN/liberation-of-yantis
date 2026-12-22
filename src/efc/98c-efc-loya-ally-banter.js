@@ -24,6 +24,13 @@ function efcBanterSay(e, text, key, every, dur = 2.6) {
   }
   return true;
 }
+/* A sound the player should not miss, as a caption beside what people say: nobody's name, no voice */
+function efcBanterSound(text, dur) {
+  const B = EFC_BANTER; if (!B.root || !Settings.efcBarkCaptions) return;
+  const el = document.createElement('div'); el.className = 'efc-talk'; el.innerHTML = `<span>[${esc(text)}]</span>`;
+  B.feed.append(el); B.rows.push({ e: null, el, text, until: MATCH.time + dur });
+}
+efcOn('raid:thunder', (d) => efcBanterSound('Thunder', d.secs)); // stays as long as the clap covers a shot (96c)
 function efcBanterBark(e, kind, every, name) {
   const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => efcConvoyMap() || !/truck/.test(t)); // (the trucks are the convoy's)
   return !!e && efcBanterSay(e, pick(L).replace('{name}', name || ''), 'bark-' + kind, every);
@@ -81,9 +88,9 @@ function efcBanterDraw(now) {
   camera.updateMatrixWorld();
   for (let i = B.rows.length - 1; i >= 0; i--) {
     const r = B.rows[i];
-    if (now >= r.until || !r.e.alive || !PL.ent.alive || !Settings.efcBarkCaptions) { r.el.remove(); B.rows.splice(i, 1); continue; }
+    if (now >= r.until || (r.e && !r.e.alive) || !PL.ent.alive || !Settings.efcBarkCaptions) { r.el.remove(); B.rows.splice(i, 1); continue; }
     let on = false;
-    if (r.e !== PL.ent) {
+    if (r.e && r.e !== PL.ent) {
       entHead(r.e, p); p.y += 0.95; const far = p.distanceTo(camera.position);
       p.project(camera); on = p.z < 1 && Math.abs(p.x) < 0.8 && p.y < 0.85 && p.y > -0.7 && far > 1.6;
     }

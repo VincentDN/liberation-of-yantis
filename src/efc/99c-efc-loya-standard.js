@@ -55,11 +55,12 @@ efcStartWarmArms = function () {
 };
 
 /* ---------- Allies ---------- */
-/* Their own gun's kind (98), and the kinds that may stand in for it: the first that is standard */
-const EFC_ISSUE_KINDS = { rifle: ['ak15k', 'ak74m', 'ak74'], rpk: ['rpk'], sks: ['svd', 'mk14'] };
+/* The kind of gun their class carries (98), and the kinds that may stand in for it: the first that is standard. Older rifles give way to newer
+   ones; a machine gun, a submachine gun or a shotgun only to its own kind; nothing stands in for a PKM, which is never standard */
+const EFC_ISSUE_KINDS = { ak74: ['ak15k', 'ak74m', 'ak74'], ak74m: ['ak15k', 'ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], smg: ['smg'], shotgun: ['shotgun'], hunting: ['svd', 'mk14', 'hunting'], svd: ['svd', 'mk14'], mk14: ['mk14'] };
 const efcIssueAlly0 = efcAllyGun;
 efcAllyGun = function (a, k) {
   const own = efcIssueAlly0(a, k), I = efcIssue(); if (!I || !I.guns) return own;
-  const kind = (EFC_ISSUE_KINDS[own] || EFC_ISSUE_KINDS.rifle).find((g) => I.guns[g]), d = kind && efcItemDef(I.guns[kind]);
+  const kind = (EFC_ISSUE_KINDS[efcAllyKind(a.class)] || []).find((g) => I.guns[g]), d = kind && efcItemDef(I.guns[kind]);
   return d && d.weapon && WEAPONS[d.weapon.wkey] ? d.weapon.wkey : own;
 };
