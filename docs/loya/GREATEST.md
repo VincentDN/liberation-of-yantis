@@ -69,7 +69,8 @@ needs Vincent's yes before anyone starts.
 | W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
 | W32 | **Done 22 Dec.** An automatic player won a whole campaign from a new save: day 15, about 25 raids, no page errors, the first stolen-gun promotions on day 2. It took almost no damage, so the flow is proven and the difficulty is not. Tools: tools/dev/loya/play-campaign.mjs, play-worst.mjs | Test and fix |
 | W37 | Honest numbers: what the island says about a garrison matches what you meet, and the panel says how many go in with you. Today a fort of "436" falls after 14 dead, and garrisons grow all campaign | Wiring |
-| W38 | The first raid stays small. At Oros the enemy reached its third level 10 to 13 seconds after the first silent post, because a post is one or two men. W18 now lets one post pass; check that it is enough | Tuning |
+| W38 | **Done, beta 853c979 (22 Dec), not yet played by a person.** The first raid stays small: until the campaign has won one, headquarters sends a single squad. At the lowest response level it sends two at most, and mortars wait at least a minute. Numbers not confirmed by Vincent | Tuning |
+| W42 | A post counts as silent once. Today it counts again each time the squad sent to answer dies, so at response 1 mortars still come 9 seconds after the first call | Fix |
 | W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
 | W40 | Keys and handbook: no two actions fight over one key, and the help, controls list and loading tips explain every system added on 22 Dec | Check and text |
 | W41 | Saves from before 22 Dec open with every new system, then a full automatic campaign runs again | Test and fix, once the systems have landed |
@@ -222,5 +223,5 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W41 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W42 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
