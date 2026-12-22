@@ -2,6 +2,7 @@
    ('med:use', 'med:state'). Inventory use spends the item up front. Hold-to-heal spends it on completion. */
 
 const EFC_HEALTH_MAX = 100;
+function efcHealthMax(e = PL.ent) { return (e && e.maxHealth) || EFC_HEALTH_MAX; } // LoYa's Tough perk raises the player's (91-efc-loya-raid.js)
 let efcMedCur = null;
 
 function efcIsLocal(e) { return typeof PL !== 'undefined' && !!PL && !!e && e === PL.ent; }
@@ -29,7 +30,7 @@ function efcMedUse(bagIdx, hold = false) {
   if (efcMedCur || !EFC.inv || !Array.isArray(EFC.inv.bag)) return false;
   const it = EFC.inv.bag[bagIdx], d = it && efcItemDef(it.id);
   if (!d || d.kind !== 'med' || typeof PL === 'undefined' || !PL.ent || !PL.ent.alive) return false;
-  if (PL.ent.health >= EFC_HEALTH_MAX) return false;
+  if (PL.ent.health >= efcHealthMax()) return false;
   if (!hold && !efcInvRemove(EFC.inv, bagIdx, 1)) return false;
   efcMedCur = { id: d.id, heal: d.med.heal, time: d.med.time, t: 0, stack: hold ? it : null };
   if (!hold) efcEmit('inv:changed');
@@ -71,7 +72,7 @@ function efcMedTick(dt) {
   efcMedCur.t += dt > 0 ? dt : 0;
   if (efcMedCur.t < efcMedCur.time) return;
   if (stack && !efcInvRemove(EFC.inv, bagIdx, 1)) { efcMedCancel(); return; }
-  PL.ent.health = Math.min(EFC_HEALTH_MAX, PL.ent.health + efcMedCur.heal);
+  PL.ent.health = Math.min(efcHealthMax(), PL.ent.health + efcMedCur.heal);
   efcMedCancel();
   if (stack) efcEmit('inv:changed');
 }

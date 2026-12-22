@@ -17,14 +17,14 @@ try {
   check(S.tris > 1500 && S.tris < 4000 && S.uv && S.skin && S.lo, 'sculpted hand in use', '');
   check(S.hip === '0.13,-0.15,-0.28,0.07,0.12,-0.04' && S.ak !== S.hip, 'resting pose: shared one as before 10 Dec, AKs keep theirs');
   check(!S.table.length, 'every line of EFC_GUNWORK names a gun', S.table.join());
-  const builds = ['sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip']; // workbench guns (18i, 18j) are held and loaded like the plain ones
+  const builds = ['sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip', 'stg44~red.stg_short.vgrip.stg_poly.stg_groove']; // workbench guns (18i, 18j, 18k) are held and loaded like the plain ones
   for (const id of all.concat(builds).filter((id, i) => only ? only.includes(id) : i % parts === part - 1)) {
     const r = await page.evaluate((id) => {
       for (const e of entities) if (!e.isPlayer) e.off = true;
       Settings.efcBodycam = false;
       const tick = (n = 1) => { for (let i = 0; i < n; i++) { PL.ent.health = 100; matchTick(1 / 60, false); } };
       PL.reload = null; PL.ent.arms = makeArms([weaponDefByKey(id)]); VM.action = null; vmEquip(curW().def); tick(20);
-      const m = VM.cur, H = EFC_GUNWORK[m.model], d = curW().def, out = { box: !!H?.box, cut: !!m.efcCharge, runs: [] };
+      const m = VM.cur, H = EFC_GUNWORK[m.model], d = curW().def, out = { box: !!H?.box || !!m.efcStg, cut: !!m.efcCharge, runs: [] };
       const at = (arm) => arm.hand.position.clone().applyMatrix4(VM.holder.matrix);
       const run = (kind) => {
         const o = { kind, jump: 0, nan: false, pull: 0, reach: 9, n: 0, spare: false };

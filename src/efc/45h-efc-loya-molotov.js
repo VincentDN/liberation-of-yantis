@@ -124,7 +124,7 @@ function efcMolotovBurst(p, owner, life) {
   const f = { p: c, t: 0, owner: owner || null, life, dmgT: 0, fxT: 0, lightT: 0, crkT: 0.15, snd: null };
   EFC_MOLOTOV.fires.push(f);
   if (typeof scene !== 'undefined' && scene) f.g = efcMolotovFlames(f);
-  if (typeof sfxSmokePop === 'function') sfxSmokePop(c);
+  if (typeof sfxSmokePop === 'function' && !sfxHas('lx_fire_burst')) sfxSmokePop(c);
   efcMolotovWhoosh(c);
   f.snd = efcMolotovLoopStart(c, false);
   if (typeof FX !== 'undefined' && FX) {
@@ -137,26 +137,30 @@ function efcMolotovBurst(p, owner, life) {
   efcEmit('molotov:burst', c.clone(), owner);
   return f;
 }
-/* Positional synthesized fire sounds (uses AU.noise, auOut, nz: zero downloads) */
+/* Positional fire sounds: the recorded-style takes of the loya_field pack (S83), or synthesized (AU.noise, auOut, nz) until it is decoded */
 function efcMolotovWhoosh(pos) {
   EFC_MOLOTOV.sndStats.whoosh++;
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise) return;
   const o = auOut(pos, 0.35, 0.9, 1.0, 5), t = AU.ctx.currentTime + 0.005;
+  if (sfxPlay('lx_fire_burst', o, t, { gain: 0.6, rate: rand(0.95, 1.05) })) return;
   nz(o, t, 0.55, 'lowpass', 900, 180, 1.1, 0.75, 0.03);
   nz(o, t, 0.42, 'bandpass', 1800, 520, 1.5, 0.42, 0.02);
 }
 function efcMolotovLoopStart(pos, rag) {
   if (typeof AU === 'undefined' || !AU.ready || !AU.ctx || !AU.noise) return null;
   const ctx = AU.ctx, t = ctx.currentTime;
-  const src = ctx.createBufferSource(); src.buffer = AU.noise; src.loop = true;
+  const take = rag ? null : sfxPick('lx_fire_loop');
+  const src = ctx.createBufferSource(); src.buffer = take ? take.b : AU.noise; src.loop = true;
+  if (take) { src.loopStart = take.o; src.loopEnd = take.o + take.d; }
   const out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t);
-  out.gain.exponentialRampToValueAtTime(rag ? 0.12 : 0.42, t + (rag ? 0.08 : 0.18));
+  out.gain.exponentialRampToValueAtTime(rag ? 0.12 : take ? 0.75 : 0.42, t + (rag ? 0.08 : 0.18));
   const dest = auOut(rag ? null : pos, rag ? 0 : 0.25, 1, 1.15, 4.5);
   const nodes = [src, out, dest];
   if (rag) {
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 2.6;
     src.connect(bp); bp.connect(out); nodes.push(bp);
-  } else {
+  } else if (take) src.connect(out);
+  else {
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 360; lp.Q.value = 0.9;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 2.4;
     const gHi = ctx.createGain(); gHi.gain.value = 0.35;
@@ -165,7 +169,7 @@ function efcMolotovLoopStart(pos, rag) {
     nodes.push(lp, bp, gHi);
   }
   out.connect(dest);
-  src.start(t, Math.random() * 1.5);
+  src.start(t, take ? take.o + Math.random() * take.d : Math.random() * 1.5);
   EFC_MOLOTOV.sndStats.started++;
   return { src, out, nodes, stopped: false };
 }

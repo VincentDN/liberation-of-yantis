@@ -117,14 +117,16 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', roadblock: 'Oros crossroads', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which
  * the island's Loadout opens. What the campaign takes from it here: the raid's experience for the rebel who played (career, so levels
  * and perk points), and a journal entry with what was brought home. No deployment is touched and no settlement changes hands: a
- * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items). */
+ * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items).
+ * The journal entry keeps the result's id (`raid`), so a result found again after it was saved is not counted twice. */
 export function takeQuick(c, r) {
+  if (r.opId && c.log.some(e => e.kind === 'quick-raid' && e.raid === r.opId)) return null;
   const earners = [];
   if (r.xpBy && typeof r.xpBy === 'object' && Object.keys(r.xpBy).length) {
     for (const [id, raw] of Object.entries(r.xpBy)) {
@@ -146,6 +148,7 @@ export function takeQuick(c, r) {
     totalXp = earned.reduce((s, e) => s + e.xp, 0),
     entry = {
       kind: 'quick-raid',
+      raid: r.opId || null,
       raids,
       extracted: Math.max(0, r.extracted | 0),
       kills: r.kills | 0,
@@ -163,19 +166,37 @@ export function takeQuick(c, r) {
   return r;
 }
 
+/** The stored text of the result taken into the campaign in memory, until a save of that campaign has succeeded (resultSaved). */
+let taken = null;
+/** After every successful campaign save (map/travel.js): the result is in the save now, so it can go. If the save never succeeds
+ * (storage full, another tab saved first), the result stays and the next opening of the map takes it again from the older save. */
+export function resultSaved() {
+  if (taken === null) return;
+  try {
+    if (localStorage.getItem(RESULT_KEY) === taken) localStorage.removeItem(RESULT_KEY); // a raid finished since then stays
+  } catch {}
+  taken = null;
+}
+
 /** On opening the map: a waiting loya-result for this deployment is written into it (the map then settles it as usual); a quick
- * raid's result goes to takeQuick. Folds loya-rebel-look into the fighters. Returns the raw result or null. */
+ * raid's result, alone or carried by an operation's (`quickRaids`), goes to takeQuick. The stored result is only removed by
+ * resultSaved. Folds loya-rebel-look into the fighters. Returns the raw result or null. */
 export function takeResult(c) {
   const looks = read(LOOK_KEY);
   if (looks) for (const [id, look] of Object.entries(looks)) if (c.band.fighters[id]) c.band.fighters[id].cosmetics = look;
   const r = read(RESULT_KEY);
   if (!r) return null;
-  try {
-    localStorage.removeItem(RESULT_KEY);
-  } catch {}
+  taken = localStorage.getItem(RESULT_KEY);
   if (r.quick || /^quick-/.test(String(r.opId || ''))) return takeQuick(c, r);
+  const op = takeOperation(c, r),
+    opReport = report,
+    quick = r.quickRaids && typeof r.quickRaids === 'object' ? takeQuick(c, r.quickRaids) : null;
+  if (op && quick && opReport) report = {...opReport, then: report}; // both are said, the operation first
+  return op || quick;
+}
+function takeOperation(c, r) {
   const d = c.deployment;
-  if (!d || r.opId !== d.id) return null;
+  if (!d || r.opId !== d.id || d.result) return null; // another operation's, or already written into this one
   const lead = d.fighters[0],
     f = c.band.fighters[lead],
     before = levelOf(f);
@@ -201,6 +222,7 @@ function reportOne(e) {
 /** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
 export function reportLine(r) {
   if (!r) return '';
+  if (r.then) return [reportLine({...r, then: null}), reportLine(r.then)].filter(Boolean).join(' ');
   const q = r.quick;
   const head = q
     ? `${q.raids > 1 ? `${q.raids} quick raids` : 'Quick raid'}: ${q.items ? `${q.items} item${q.items === 1 ? '' : 's'} (value ${q.value.toLocaleString('en-US')}) went to the Resistance stash.` : 'nothing extracted.'}`

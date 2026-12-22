@@ -20,7 +20,7 @@ function laneFor(file) {
   if (/^94[a-z0-9]*-efc-loya-.*\.js$/.test(file)) return 'missions';
   if (STASH_FILES.has(file)) return 'stash';
   if (/^(?:92[a-z0-9]*-efc-loya-operator.*|93[a-z0-9]*-efc-loya-.*|81d-efc-imperial-outfit)\.js$/.test(file)) return 'operator';
-  if (/^(?:50-efc-ui-workbench\.js|50b-efc-loya-bench3d\.js|59b-efc-gun-volume\.js|22-efc-stash-mods\.js|18[a-z0-9]*-efc-.*\.js|76d-efc-steady-aim\.js|76e-efc-steady-sound\.js|76[g-j]-efc-loya-.*\.js|50c-efc-loya-bench-cam\.js|66-efc-range.*\.js)$/.test(file)) return 'workbench';
+  if (/^(?:50-efc-ui-workbench\.js|50b-efc-loya-bench3d\.js|59b-efc-gun-volume\.js|22-efc-stash-mods\.js|18[a-z0-9]*-efc-.*\.js|76d-efc-steady-aim\.js|76e-efc-steady-sound\.js|76[g-k]-efc-loya-.*\.js|50c-efc-loya-bench-cam\.js|66-efc-range.*\.js)$/.test(file)) return 'workbench';
   if (/^(?:10-efc-raid.*\.js|40[a-z0-9]*-efc-warden.*\.js|40b-.*\.js|40c-.*\.js|41-.*\.js|43-.*\.js|45.*\.js|60-efc-claudov.*\.js|82-.*\.js|83-.*\.js|78-efc-slowmo\.js|24-efc-loot-tables\.js|84(?!a-)[a-z0-9]*-efc-yantov.*\.js|91-efc-loya-raid\.js|91c-efc-loya-gunship\.js|50b-efc-radio-chatter\.js|50c-efc-loya-radio-mix\.js|56c-efc-loya-gore\.js|62b-efc-loya-bodycam\.js|64b-efc-loya-check-osd\.js|75b-efc-loya-kill-skull\.js|78b-efc-loya-listen\.js|96-efc-loya-escalation\.js|96b-efc-loya-night\.js)$/.test(file)) return 'raid';
   if (file === '91d-efc-loya-districts.js') return 'campaign';
   return 'core';

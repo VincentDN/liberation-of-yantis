@@ -24,6 +24,7 @@ const EFC_SIGHT_READ = {
   g3m: { rear: [0, 106, 53.5], post: [0, 98.1, -463.2], eye: 240 },
   bren805: { rear: [0.35, 117.4, 113.3], post: [0, 118.4, -269.2], eye: 234 },
   qhb: { rear: [0, 105.7, 53.9], post: [0, 105.7, -351.3], eye: 248 },
+  pp19: { rear: [-0.35, 100.5, -57.7], post: [-0.35, 98.1, -274.2], eye: 307 }, // its file is sealed: check with it in assets/fppack/
   usp: { rear: [0, 48.8, 21], post: [0, 48.9, -129.5], eye: 410 },
   glock18: { rear: [0, 47.9, 23], post: [0, 47.9, -139], eye: 410 },
   revolver: { rear: [0, 57.5, 13], post: [0, 57.5, -212], eye: 410 },
