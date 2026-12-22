@@ -56,6 +56,7 @@ export function createCamp({get, set}) {
       'small',
       {class: 'needs'},
       items.map(([g, n], i) => {
+        if (squad.standard?.includes(g)) return [i ? ' · ' : '', el('span', {class: 'ok'}, `✓ ${GEAR[g].label} (standard issue)`)]; // LoYa (W13)
         const have = squad.stash[g] || 0;
         return [
           i ? ' · ' : '',
