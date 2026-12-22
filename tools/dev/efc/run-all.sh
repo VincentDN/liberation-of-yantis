@@ -261,6 +261,7 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
