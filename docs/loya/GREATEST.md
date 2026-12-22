@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W59 to W61, W63 to W65, W67 to W69 and W72 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59 to W61, W63, W65, W67 to W69, W72 to W74, W76 and W80 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -236,7 +236,7 @@ thread keeps that and ports only what is missing.
 | W61 | Squads have a radio operator. He needs four seconds to call the reaction force; kill him first and nobody comes (Partisan's rto). W7 covers only the fixed set | Port | 96, 96d |
 | W62 | **Done, beta 7bd95be (22 Dec), waits for Vincent's look.** The people on the island map wear the militia and Occupier bodies of the raids. Each fighter gets the body nearest to how you dressed them | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
 | W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
-| W64 | Your allies talk about this war: the friend who fell, the town you freed, the gun you carry, the rain. Captions only | Text | 98c, new lines file |
+| W64 | **Done, beta 37fadf1 (22 Dec), not yet played by a person.** Your allies talk about this war in captions: the fallen, places freed, lost or held, their own homes, the gun you carry, rain, fog and night. 36 conversations, no voices | Text | 98o-war-lines, 98p, island/loya/war-talk.js |
 | W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |
 | W66 | **Done, beta a492bef (22 Dec), not yet played by a person.** Every place that is not occupied trades, except the camp and a place with its doors shut. A player who trades wherever they can wins about a day sooner in simulation (13.6 to 12.5 days). Not confirmed by Vincent: the same stock everywhere | Wiring | village.js, village-services.js, moods.js |
 | W67 | Raids at dusk and dawn, between day and night, from the island's clock (Partisan has a dusk; the camp's evening light exists) | Port | 96b, island/loya/bridge.js |
@@ -258,6 +258,10 @@ thread keeps that and ports only what is missing.
 | W78 | After W59, W60, W66 and W72: the length and difficulty of a campaign measured again | Report | None |
 | W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
 | W80 | Mila, Ivana, Lena and Sara look like women, in raids, at the camp and on the island map. Today all four have the militia man's body and face. It starts from the townswomen's heads, and needs hands that can hold a rifle | Wiring | 93, 93g, 93m, bake-soldiers.mjs |
+| W81 | Rumours in the field log can be true. Today they are three fixed lines in turn, whatever happens on the island. They come from what is really going on (a convoy setting out, a column forming, a search near the camp, a town's mood), stay vague and unconfirmed, and never give a position | Text | island/shared/campaign/journal.js |
+| W82 | Captions you can follow: soldiers, allies, townspeople and the radio each have a place of their own on screen, and only the soldiers' can be switched off. Check a loud raid at every size, stop what overlaps, and put one text size and one switch for all of them in Settings | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c, 99e |
+| W83 | A campaign is not lost to a damaged save. Today an unreadable save is put aside and a new campaign starts. The last good save is kept and offered back, and the player is told what happened | Wiring | island/shared/campaign/store.js, island/map/travel.js |
+| W84 | Settling a small fight from the map, measured against playing it: what it wins and costs, now that fighters can die and guns come home. Today it always pays AK-74s and nobody dies in it. A report with proposed numbers, nothing changed | Report | None: reads auto-resolve.js and the simulator of W8 |
 
 ### Waits for Vincent's yes
 
@@ -293,5 +297,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W80 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W84 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
