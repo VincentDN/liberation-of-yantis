@@ -46,7 +46,7 @@ try {
   await p1.keyboard.press('p'); await p1.waitForSelector('#village-recruit');
   assert.equal(await text(p1, '#volunteers-waiting'), 'Volunteers waiting this week: Marezha 3 · Lithia 2 · Vrisi 2. Go there to welcome them.');
   assert.match(await text(p1, '#village-services'), /Marezha: the town.*3 volunteers from Marezha and 5 meals remain/);
-  assert.equal(await text(p1, '#village-talk'), 'Talk to the town representative'); assert.equal(await p1.locator('#village-barter').count(), 1, 'a freed town trades (W66)');
+  assert.equal(await text(p1, '#village-talk'), 'Talk to the net mender'); assert.equal(await p1.locator('#village-barter').count(), 1, 'a freed town trades (W66)');
 
   if (shots) { await p1.locator('#village-recruit').scrollIntoViewIfNeeded(); await p1.evaluate(() => document.querySelector('.loya-victory').remove()); await p1.waitForTimeout(1000); await p1.screenshot({path: path.join(shots, 'volunteers-panel.png')}); }
 
