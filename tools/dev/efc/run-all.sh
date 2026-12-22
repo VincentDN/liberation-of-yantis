@@ -102,6 +102,7 @@ run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-night.mjs
+run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs

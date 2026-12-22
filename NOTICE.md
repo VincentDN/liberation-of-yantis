@@ -30,6 +30,8 @@ What remains under its own terms:
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.
    - The friend's whispers in the opening (`assets/sfx/loya_intro/`, 22 December 2026): ElevenLabs speech (library voice "Panagiotis") made on the
      owner's account, under ElevenLabs' generated-output terms; built by `tools/sfx/loya_intro.py`
+   - Rain (`assets/sfx/amb_rain/`, W5, 22 December 2026): one ElevenLabs Sound Effects v3 generation made on the owner's account, under
+     ElevenLabs' generated-output terms; built by `tools/sfx/amb_rain.py`. Source `elevenlabs-loya-rain` in the ledger.
    - Field sounds (`assets/sfx/loya_field/`, S83, 22 December 2026): ElevenLabs Sound Effects v3 generations made on the owner's account for
      Liberation of Yantis, under ElevenLabs' generated-output terms (source `elevenlabs-loya-field`, every generation ID in the ledger); and our
      own suppressed AK, middle-distance blast and distant gunfire, built by `tools/sfx/loya_field.py` from recordings already credited in

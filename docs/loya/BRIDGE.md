@@ -27,6 +27,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
   `night` (the island's clock past half dark) loads the raid map moonlit (`src/efc/96b-efc-loya-night.js`); a Quick raid takes
   `Settings.efcRaidNight`, the Day / Night row of the Quick raid screen. `efcCall('raid:night')` says whether the loaded map is at night.
+  `weather: 'clear'|'fog'|'rain'` (the encounter's own `variant.weather`, `island/shared/campaign/contacts.js`; missing or unknown = clear)
+  loads the raid map in that weather, by day or night (`src/efc/96c-efc-loya-weather.js`); a Quick raid takes `Settings.efcRaidWeather`, the
+  Weather row under Time. `efcCall('raid:weather')` says what the loaded map has.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,

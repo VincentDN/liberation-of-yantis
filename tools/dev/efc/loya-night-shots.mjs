@@ -1,14 +1,14 @@
 // Night raids (96b-efc-loya-night.js): the same street views of a map at night (or by day), no HUD, no viewmodel. Muted.
-// node tools/dev/efc/loya-night-shots.mjs <out-prefix> <map> [night|day] ; W=1600 H=900 QUALITY=high VIEWS=0,1 (default all)  -> <out-prefix>_<map>_<night|day>_<i>.png
+// node tools/dev/efc/loya-night-shots.mjs <out-prefix> <map> [night|day] [clear|fog|rain] ; W=1600 H=900 QUALITY=high VIEWS=0,1 (default all)  -> <out-prefix>_<map>_<night|day>_<i>.png
 // Views: the map's art camera, then eye height at three hidden inserts looking at the nearest guard post.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, startSolo, launchEfcBrowser } from './harness.mjs';
-const prefix = path.resolve(process.argv[2]), map = process.argv[3], when = process.argv[4] || 'night';
+const prefix = path.resolve(process.argv[2]), map = process.argv[3], when = process.argv[4] || 'night', sky = process.argv[5] || 'clear';
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, noMap: true, w: +(process.env.W || 1600), h: +(process.env.H || 900), settings: { map, minutes: 60, quality: process.env.QUALITY || 'high' } });
 try {
-  await page.evaluate(([map, night]) => { window.requestAnimationFrame = () => 0; EFC_NIGHT.on = night; EFC_NIGHT.map = map; return mapEnsure(map); }, [map, when === 'night']);
+  await page.evaluate(([map, night, sky]) => { window.requestAnimationFrame = () => 0; EFC_NIGHT.on = night; EFC_NIGHT.map = map; EFC_WX.kind = sky; EFC_WX.map = map; return mapEnsure(map); }, [map, when === 'night', sky]);
   await startSolo(page);
   const views = await page.evaluate(() => {
     for (let i = 0; i < 15; i++) matchTick(1 / 30, false);
@@ -28,9 +28,9 @@ try {
     await page.evaluate(([cam, look, fov]) => {
       PL.ent.health = 100; matchTick(1 / 30, false); if (PL.ent.model) PL.ent.model.root.visible = false;
       vmScene.visible = false; camera.position.set(...cam); camera.lookAt(new V3(...look)); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-      for (let i = 0; i < 2; i++) { waterUpdate(1); updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderFrame(0); }
+      for (let i = 0; i < 2; i++) { waterUpdate(1); efcWxRainUpdate(1 + i, 0.05); updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderFrame(0); }
     }, views[i]);
-    const out = `${prefix}_${map}_${when}_${i}.png`;
+    const out = `${prefix}_${map}_${when}${sky === 'clear' ? '' : '-' + sky}_${i}.png`;
     await page.screenshot({ path: out, timeout: 300000 });
     console.log('shot', out);
   }
