@@ -16,7 +16,7 @@ try {
   const r = await page.evaluate(async (mines) => {
     Error.stackTraceLimit = 60;
     const gl = renderer.getContext(), DONE = 0x91B1, born = new Map(), links = {}, waits = {};
-    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
+    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'buildEnvironment', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
     let raid = false;
     Error.stackTraceLimit = 30; const who = () => { const s = new Error().stack; return NAMES.find((n) => new RegExp('\\b' + n + '\\b').test(s)) || (raid ? 'raid' : 'other'); };
     for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};
@@ -54,7 +54,7 @@ try {
   assert.ok(r.loaded.texLabWarm > 40 && r.loaded.texLabWarm < 90, 'the textures\' programs are made once each, ahead');
   for (const n of ['buildTextures', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
   assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 2, 'no more programs than the known four are made on the spot');
-  for (const n of ['texLabWarm', 'buildTextures', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
+  for (const n of ['texLabWarm', 'buildTextures', 'buildEnvironment', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
   assert.deepEqual(r.bad, []); assert.equal(r.late, 0); assert.equal(r.blank, 0);
   assert.deepEqual(errors, []);
   console.log('shader warm-up: OK');

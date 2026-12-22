@@ -1,11 +1,11 @@
 // LoYa: shader programs built after the loading screen while a whole raid is played (each is a freeze of 0.1 to 0.2 s on a PC): for what object, and what
-// differs from the nearest ready one. Headless, muted. node late-shaders.mjs <repo> <map> [night|day] [rain|fog|clear], env SECS. Nothing listed = good
+// differs from the nearest ready one. Headless, muted. node late-shaders.mjs <repo> <map> [night|day] [rain|fog|clear], env SECS, QUALITY=low (high). Nothing listed = good
 // OP='{"op":"column","prepared":true}' (JSON) changes the operation: another kind of raid. After the fight the rare things are made to happen (every
 // throwable, a mine, a charge, a rocket shell, a burning vehicle, the marks over heads, the radio operator's call), and two pictures are drawn with everything in the
 // scene, in sight or not, lit and unlit ("all"), then with what is hidden shown too ("hidden": may list things no raid ever shows)
 import fs from 'node:fs'; const ROOT = process.argv[2], map = process.argv[3], night = process.argv[4] !== 'day', weather = process.argv[5] || 'rain'; const { openGame, launchEfcBrowser } = await import(ROOT + '/tools/dev/efc/harness.mjs');
 const ally = (id, c) => ({ id, name: id, class: c, level: 5 }), op = { id: 'op-worst', region: 'kastro', seed: 11, night, weather, allies: [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('ivana', 'medic'), ally('petar', 'grenadier')], rebel: { id: 'player', name: 'Lead', level: 5, perks: { slowmo: 1 } }, news: [], response: 3, op: 'depot', level: 'compound', map, volunteers: ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from, from, class: 'volunteer', level: 1 })), strength: 260, men: 260, force: 2.29, ...JSON.parse(process.env.OP || '{}') };
-const { browser, page, errors } = await openGame({ browser: await launchEfcBrowser(['--mute-audio']), noMap: true, w: 320, h: 180, settings: { quality: 'high', difficulty: 1, dynres: false, fpsMax: '0' } });
+const { browser, page, errors } = await openGame({ browser: await launchEfcBrowser(['--mute-audio']), noMap: true, w: 320, h: 180, settings: { quality: process.env.QUALITY || 'high', difficulty: 1, dynres: false, fpsMax: '0' } });
 await page.evaluate(fs.readFileSync(ROOT + '/tools/dev/loya/play-bot.js', 'utf8'));
 const r = await page.evaluate(async ([op, secs]) => {
   EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0;

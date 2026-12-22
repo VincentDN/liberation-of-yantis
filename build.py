@@ -9,10 +9,23 @@ et leurs illustrations (dist/maps/).
 import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,sys,tempfile
 sys.path.insert(0,"tools")
 import i18n,minif
+from glb_light import lighten
+from glb_pack import pack
 # Files nothing loads any more (S79; report docs/loya/qa/2026-12-21-unused-files.md): kept in assets/, left out of dist/. The maps that used them
 # are re-dressed as Yantov districts. A map that needs one again (or a district switched back to its old look) takes its key off this list;
 # tools/dev/efc/test-loya-packs.mjs fails when a playable map names a pack that is not in the build.
 UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_tephra"},"take":("bark_s_","pain_s_")} # take: the scavengers' voices (no scavengers since S88)
+# LoYa W96: takes a first raid can do without. They go in packs of their own, <pack>_more1, 2..., about SFX_PART bytes of MP3 each, lowest take
+# numbers first, which src/efc/89e-efc-loya-soundwarm.js fetches while the raid is being played: the same sounds, only not waited for.
+# True = this take is needed from the start.
+SFX_FIRST={"barks":lambda bank,take: take<=(1 if "buddy_down" in bank or bank.startswith("radio_") else 3),"pain":lambda bank,take: take<=2}
+SFX_PART=1_200_000
+# LoYa W96: what the island page fetches while the map is on screen (island/loya/ahead.js): the files of the first campaign raid (the Oros
+# roadblock), in the order they matter. tools/dev/loya/load-weight.mjs says what a raid still has to fetch after it.
+AHEAD_SFX="armes foley barks barks_shield realism_body realism_fire pain inventory_foley realism_space amb_sable".split()
+AHEAD_TEX="""pavers asphalt pathgravel cobble dirt stone drystone plaster rock wood rooftiles brick lawn ashlar shutter burlap slate mecha fx_usure steel
+concrete canvas boards plaster2 timber linge crate laine rust sky_kloofendal_48d_lo rollshutter mechadark paintwood cardboard""".split()
+AHEAD_CHARACTERS="loya-occupiers loya-rebel-head-raw loya-rebel-head loya-wardrobe loya-partisan loya-townswomen".split()
 # Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
 # Without it the same build still opens the slice with ?slice=1
 slice_build = "--slice" in sys.argv[1:]
@@ -53,6 +66,10 @@ if os.path.exists("assets/raid-models/partisan.json"):
     # page script: names, mounts, compatibility, weights (what the stats, the stash and the loot tables read); each model's meshes is an
     # empty list the geometry script fills in place (copies such as the LoYa AKMS and the RPK-C share the same list); parts lose their vertices
     geo = {"models": {k: m.pop("meshes") for k, m in raid_models.items()}, "parts": {}}
+    first = {} # two names for one gun (the two Spears) carry the same meshes: the second is only a pointer to the first (W96, efcPartisanGeo)
+    for k, meshes in geo["models"].items():
+        same = first.setdefault(json.dumps(meshes), k)
+        if same != k: geo["models"][k] = same
     for m in raid_models.values(): m["meshes"] = []
     for k, part in raid_parts.items(): geo["parts"][k] = {"positions": part.pop("positions"), "indices": part.pop("indices")}
     meta = "const EFC_PARTISAN_MODELS = " + json.dumps(raid_models, separators=(",", ":")) + ";\nconst EFC_PARTISAN_PARTS = " + json.dumps(raid_parts, separators=(",", ":")) + ";\n"
@@ -178,10 +195,18 @@ for d in sorted(glob.glob("assets/sfx/*/")):
         if sid.startswith(UNUSED["take"]): continue
         s[sid]=meta["s"][sid]+[base64.b64encode(open(f,"rb").read()).decode("ascii")]
     if not s: continue
-    body="sfxPack("+json.dumps(key)+","+json.dumps({"rate":meta["rate"],"s":s},separators=(",",":"))+");\n"
-    name="sfx/"+key+"."+hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]+".js"
-    sfx[key]=name
-    if not os.path.exists("dist/"+name): open("dist/"+name,"w",encoding="utf-8").write(body)
+    parts={key:s}
+    if key in SFX_FIRST:
+        take=lambda sid: (sid.rsplit("-",1)[0],int(sid.rsplit("-",1)[1])) if re.search(r"-\d+$",sid) else (sid,1)
+        parts[key]={i:v for i,v in s.items() if SFX_FIRST[key](*take(i))}; size=SFX_PART; n=0
+        for i in sorted((i for i in s if i not in parts[key]),key=lambda i: (take(i)[1],i)):
+            if size>=SFX_PART: n+=1; size=0; parts[f"{key}_more{n}"]={}
+            parts[f"{key}_more{n}"][i]=s[i]; size+=len(s[i][-1])*3//4
+    for k,takes in parts.items():
+        body="sfxPack("+json.dumps(k)+","+json.dumps({"rate":meta["rate"],"s":takes},separators=(",",":"))+");\n"
+        name="sfx/"+k+"."+hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]+".js"
+        sfx[k]=name
+        if not os.path.exists("dist/"+name): open("dist/"+name,"w",encoding="utf-8").write(body)
 for f in glob.glob("dist/sfx/*.js"):
     if "sfx/"+os.path.basename(f) not in sfx.values(): os.remove(f)
 print("sons :",len(sfx),"paquets dans dist/sfx,",sum(os.path.getsize("dist/"+n) for n in sfx.values())//1024,"Ko")
@@ -365,11 +390,12 @@ print("musique :",music or "aucune pour les menus,",len(tracks),"pistes dans dis
 # Third-party test-gun files (src/efc/18c-efc-pp19.js): assets/fppack/<name>.glb, opened from the sealed copy by the Pages workflow
 # (tools/dev/anim/sealed-fppack.sh), go beside the page as dist/fppack/<name>.<hash>.glb, listed in an efc-fppack meta. None: no test guns.
 # Plain CC BY low-poly guns (src/efc/18d-efc-glbguns.js): assets/guns/<name>.glb, published the same way as dist/guns/<name>.<hash>.glb.
+PACKED=("loya-occupiers","loya-wardrobe","loya-partisan","loya-townswomen") # the heavy ones, read by efcGlbUnpack (00b-efc-lazy.js)
 fppack={}
 for d in ("fppack","guns","scenery","characters"):
     os.makedirs("dist/"+d,exist_ok=True)
     for f in sorted(glob.glob("assets/"+d+"/*.glb")):
-        data=open(f,"rb").read(); key=os.path.basename(f)[:-4]
+        key=os.path.basename(f)[:-4]; data=(pack if key in PACKED else lighten)(open(f,"rb").read())
         name=d+"/"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".glb"; fppack[key]=name
         if not os.path.exists("dist/"+name): open("dist/"+name,"wb").write(data)
     for f in glob.glob("dist/"+d+"/*.glb"):
@@ -488,9 +514,13 @@ if slice_build: # the slice never opens the campaign, so its page does not ship 
 elif os.path.exists("island.html"):
     # the island's songs come from the game's own dist/music/ (island/loya/music.js, ending.js), so the page needs their addresses
     _isl=open("island.html",encoding="utf-8").read(); _songs={k:v for k,v in tracks.items() if k.startswith(("radio-","folk-","intro-anthem-swell"))}
-    with open("dist/island.html","w",encoding="utf-8") as f: f.write(_isl.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="efc-music" content="'+_html.escape(json.dumps(_songs),quote=True)+'">',1))
+    _ahead=[game_name,raid_geo_name,*(fppack[k] for k in AHEAD_CHARACTERS if k in fppack),*(n for n in fppack.values() if n.startswith("guns/")),*(sfx[k] for k in AHEAD_SFX if k in sfx),*(packs[k] for k in AHEAD_TEX if k in packs)]
+    with open("dist/island.html","w",encoding="utf-8") as f: f.write(_isl.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="efc-ahead" content="'+_html.escape(json.dumps([n for n in _ahead if n]),quote=True)+'"><meta name="efc-music" content="'+_html.escape(json.dumps(_songs),quote=True)+'">',1))
     shutil.rmtree("dist/island", ignore_errors=True)
     if os.path.isdir("island"): shutil.copytree("island", "dist/island", ignore=shutil.ignore_patterns("PORT.md", "VENDORED.txt", "panel-ui.css", "tokens.css"))
+    for f in glob.glob("dist/island/**/*.glb", recursive=True):
+        light=lighten(open(f,"rb").read())
+        with open(f,"wb") as g: g.write(light)
     print("île : island.html copiée dans dist/")
 # LoYa blind A/B review pages (docs/loya/AB-TESTS.md 2.5): only on the Pages beta build or with EFC_AB=1, and only while
 # docs/loya/ab/active.json names a round; never fails this build

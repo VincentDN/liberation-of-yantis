@@ -62,3 +62,25 @@ Generated on `origin/beta` (`9c32e88`). Total `dist/`: **451 files**, **126.9 MB
 5. **Trim unused `island/convoy/**` JS imports on `island.html`** — `island.html` statically imports Partisan tactical convoy simulation modules (`sim*.js`, `ai*.js`, `levels/*.js`) at startup even though LoYa launches raids on `index.html`.
 6. **Defer `assets/vendor/peerjs-1.5.5.min.js` (87 KiB)** — Solo jam demo hides multiplayer; no need to fetch PeerJS on first frame.
 7. **Audio packs (`sfx/barks.*.js` 25.1 MB, `pain` 3.8 MB, `realism_body` 3.2 MB)** — Already lazy-loaded (not fetched at first frame), but represent the largest share of the 126.9 MB upload bundle if total archive size ever needs shrinking.
+
+## What a new player downloads (W96, 22 Dec 2026)
+
+Measured with `node tools/dev/loya/load-weight.mjs` (serves gzip as GitHub Pages does; `ALL=1` lists every file). MB sent, first campaign
+raid at the Oros roadblock, empty browser cache.
+
+| Stage | Before | After |
+|---|---|---|
+| Menu | 2.73 | 2.86 (beta grew meanwhile) |
+| Leaving the menu (guns, bodies, faces) | 12.12 | 9.58 |
+| Loading the raid and its first seconds | 26.09 | 18.37 |
+| Island page (one song of several is picked: up to 1 MB more or less) | 6.52 | 4.26 to 5.25 |
+| Fetched quietly while the island map is on screen | 0 | 30.02 |
+| Left for a first raid started from the island | everything above | 1.37 |
+
+- `barks` and `pain` are split by `build.py` (`SFX_FIRST`): the first takes with the raid, the rest as `<pack>_more1..n` from 10 s into it
+  (`89e-efc-loya-soundwarm.js`). No take is dropped (`test-loya-sound-ready.mjs` counts them against the sources).
+- `tools/glb_light.py` rounds model numbers at build time so gzip packs them better; sources stay as they are. `tools/glb_webp.py` (by
+  hand) turned the two rebel head textures from PNG to WebP. Four island ground pictures were saved again at quality 92.
+- `island/loya/ahead.js` fetches the files `build.py` lists in `<meta name="efc-ahead">`, one at a time, not on a data-saving connection.
+- `tools/glb_pack.py` packs the four body files (occupiers, wardrobe, militia, townswomen) in `dist/`: 6.4 to 5.2 MB sent, the occupiers 3.94 to
+  3.14. `efcGlbUnpack` (`00b-efc-lazy.js`) puts the triangle lists back. `test-glb-pack.mjs` checks every triangle against the sources.

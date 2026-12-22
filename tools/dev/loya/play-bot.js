@@ -22,7 +22,7 @@ window.BOT = {
     if (!b) return;
     const o = entEye(me, new V3()), dir = entChest(b, new V3()).sub(o).normalize(); me.yaw = PL.yaw = Math.atan2(-dir.x, -dir.z);
     this.fireAt = MATCH.time + 0.28; this.shots++; me.lastShotT = MATCH.time;
-    if (Math.random() < 0.62 - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m, Math.random() < 0.12, dir);
+    if (Math.random() < 0.62 - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m.name, Math.random() < 0.12, dir);
   },
   /* one step of the way to p: false when there is no path */
   walk(p, dt, v = 4.6) {

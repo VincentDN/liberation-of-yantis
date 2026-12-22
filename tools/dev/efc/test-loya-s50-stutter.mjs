@@ -43,6 +43,7 @@ try {
 
   const snd = await page.evaluate(async () => {
     const ok = await sfxLoad('pain'); if (!ok) return { skipped: true };
+    for (const k of Object.keys(SFX_PACKS)) if (/^pain_more/.test(k)) await sfxLoad(k); // W96: the takes kept for later
     const banks = [...SFX.of.get('pain')].map((g) => SFX.bank.get(g));
     const ready = banks.every((a) => a.some((e) => e.b)), lazy = banks.flat().filter((e) => !e.b).length;
     const multi = banks.find((a) => a.length > 2 && a.filter((e) => e.b).length === 1), id = [...SFX.of.get('pain')].find((g) => SFX.bank.get(g) === multi);
@@ -50,7 +51,7 @@ try {
     const stood = !!(v && v.e.b && v.e !== cold);
     await sfxWake(cold);
     const v2 = sfxPlay(id, AU.ctx.destination, AU.ctx.currentTime, { e: cold, gain: 0 });
-    await sfxWakeAll('pain');
+    await sfxWakeAll('pain'); for (const k of Object.keys(SFX_PACKS)) if (/^pain_more/.test(k)) await sfxWakeAll(k);
     return { ready, lazy, stood, woke: !!cold.b && v2 && v2.e === cold, all: banks.flat().every((e) => e.b) };
   });
   if (!snd.skipped) assert.deepEqual(snd, { ready: true, lazy: snd.lazy, stood: true, woke: true, all: true });
