@@ -135,7 +135,7 @@ const c0 = await page.evaluate(() => {
 });
 ok(!!c0, '(c) found a spot 15 m from a post in view, with posts more than 45 m away', c0);
 if (c0) {
-  await page.evaluate(() => { T.tFirst = -1; T.farT = 0; T.n = 0; });
+  await page.evaluate(() => { T.tFirst = -1; T.farT = 0; T.n = 0; for (const e of entities) e.efcRunner = null; }); // (a Runner would fetch the far posts: 43)
   const look = `PL.ent.pos.set(...SPOT); PL.ent.vel.set(0, 0, 0); T.n++;
     if (T.tFirst < 0 && entities.some((e) => e.alive && e.efcPost === CP && e.visible && e.target === PL.ent)) T.tFirst = T.n / 30;
     T.farT += FARW.filter((e) => { const q = EFC.wd.posts[e.efcPost]; return e.alive && e.visible && e.target === PL.ent && hyp(e.pos.x - q.x, e.pos.z - q.z) < q.r + 5; }).length;`; // one whose patrol brings him over may see the player;
