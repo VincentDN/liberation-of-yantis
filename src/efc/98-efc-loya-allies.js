@@ -4,7 +4,7 @@
    - An ally is a bot (makeBot) with e.efcAlly set, squad 0 (the player's: allied() in 09i-modes.js), team 0. They are extra bots: never
      Wardens, never spares, never back once down. The ones not in this raid stay efcOff.
    - How many and who: op.allies, from the island (island/loya/allies.js) or for a Quick raid from the campaign save.
-   - Volunteers (W23): in a raid on Yantov every place you freed sends one more (op.volunteers, cityVolunteers in island/loya/allies.js), after
+   - Volunteers (W23): in a raid on Yantov every place you freed sends one more (op.volunteers, island/loya/allies.js; also the people of a town that rises, W15, or that you defend, W79), after
      the band's own in EFC_ALLY.on. They bring no extra enemies, and their names say where they are from.
    - They hold their fire until the fight starts (a loud shot of yours, a hit, a hostile who has seen one of you) and go quiet again after
      EFC_ALLY.hotFor seconds without any; on the convoy map until 'convoy:sprung', your loud shot or a hit. Hostiles see them no sooner
@@ -348,6 +348,8 @@ function efcAllyRescueTick(dt) {
   hudMsg(`Revived by ${efcAllyFull(r)}`, 'ally', 2);
   efcAllyLog('revived', { who: r.name });
 }
+/** The people of a town you defend (W79), as the raid announces them. */
+const efcAllyTown = (from, n) => (n > 1 ? `${['Two', 'Three', 'Four', 'Five'][n - 2] || n} of ${from}'s people stand with you.` : `One of ${from}'s people stands with you.`);
 function efcAllyTick(dt) {
   const S = EFC_ALLY, now = MATCH.time; if (!S.on.length || !efcRaidLive()) return;
   if (PL.ent.alive) efcAllyTrailTick();
@@ -362,7 +364,7 @@ function efcAllyTick(dt) {
   if (now < S.next) return;
   const step = 0.25; S.next = now + step;
   efcAllyHeatTick(now); efcAllyNameTick();
-  if (!S.said && now > 12) { S.said = true; const L = [...new Set(S.on.map((b) => b.efcAlly.from).filter(Boolean))]; if (L.length && !efcAllyHot()) hudMsg(`With you: fighters from ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`, 'ally', 5); } // after the brief and the orders hint
+  if (!S.said && now > 12) { S.said = true; const L = [...new Set(S.on.map((b) => b.efcAlly.from).filter(Boolean))]; if (L.length && !efcAllyHot()) hudMsg(EFC_DEF.on && L.length === 1 ? efcAllyTown(L[0], S.on.filter((b) => b.efcAlly.from).length) : `With you: fighters from ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`, 'ally', 5); } // after the brief and the orders hint
   const taken = [];
   for (const b of S.on) {
     if (!b.alive) continue;

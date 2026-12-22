@@ -58,6 +58,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
+  W79: for a counter-attack (`defend` on a town, not the camp or a hilltop) they are 0 to 4 people of that town, by its mood (`MOOD.defenders`).
   `mood` (W15, `island/loya/moods.js`): how the people of the place fought over feel, `'shut' | 'afraid' | 'watching' | 'with' | 'ready'`, or null
   on the road or at the camp. The raid shows it in small things on the walls (`src/efc/99c-efc-loya-moods.js`). Kept in the save as
   `world.settlements[id].mood` (`{ v, at, why, day, owed, ... }`): read it only through `moodOf` / `isWarm` / `isShut`, change it with `warm`.
