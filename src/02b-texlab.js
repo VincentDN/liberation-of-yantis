@@ -300,7 +300,11 @@ const TEXLAB = {
 };
 
 /* ---------- Exécution sur GPU ---------- */
-const TLAB = { quad: null, tmp: null };
+/* hold : pendant la construction des textures d'une carte, les matières des passes déjà faites. Jetées aussitôt, elles emportaient leur programme, et la
+   surface photo suivante recompilait le même (une trentaine de fois par carte). off : pas de préparation en arrière-plan (texLabWarm), pour comparer */
+const TLAB = { quad: null, tmp: null, hold: null, off: false, last: null };
+function _tlFree(quads) { for (const q of quads) if (TLAB.hold) TLAB.hold.push(q.material); else q.material.dispose(); } // pas q.dispose() : la géométrie du quad est partagée par tous
+function texLabRelease() { const l = TLAB.hold; TLAB.hold = null; if (l) for (const m of l) m.dispose(); }
 function _tlQuad(frag, uniforms) {
   const m = new THREE.ShaderMaterial({
     uniforms: Object.assign({ uSeed: { value: 0 }, uRes: { value: new THREE.Vector2() } }, uniforms || {}),
@@ -341,7 +345,7 @@ function texLabSurface(key, def, sizeScale = 1) {
   _tlRender(qH, tmp, seed); _tlRender(qA, map, seed);
   qN.material.uniforms.tH.value = tmp.texture; qN.material.uniforms.uBump.value = bump * size / 32;
   _tlRender(qN, nor, seed);
-  for (const q of [qH, qA, qN]) q.material.dispose(); // pas q.dispose() : la géométrie du quad est partagée par tous
+  _tlFree([qH, qA, qN]);
   tmp.dispose();
   map.texture.name = key + '.map'; nor.texture.name = key + '.normal';
   return { map: map.texture, normal: nor.texture, rt: [map, nor], size };
@@ -357,7 +361,7 @@ function texLabMacro(scan) {
     float d = gfbm(vec2(uv.x, uv.y), vec2(64.0, 2.0), 4, 4.0);
     if (uScan > 0.5) { ivec2 p = ivec2(gl_FragCoord.xy); b = texelFetch(tScan, p, 0).r; c = texelFetch(tScan, p + ivec2(512, 0), 0).r; d = texelFetch(tScan, p + ivec2(1024, 0), 0).r; }
     gl_FragColor = vec4(a, b, c, d); }`, { tScan: { value: scan || null }, uScan: { value: scan ? 1 : 0 } });
-  const rt = _tlTarget(512, false); _tlRender(q, rt, 41); q.material.dispose();
+  const rt = _tlTarget(512, false); _tlRender(q, rt, 41); _tlFree([q]);
   return rt.texture;
 }
 /* Scans de la couche d'usure (paquet fx_usure) : null s'ils manquent */
@@ -407,7 +411,7 @@ function texLabHeight(nor, size) {
   const qV = _tlQuad(`uniform sampler2D tH; uniform float uLod; varying vec2 vUv; void main(){
     float h = texture2D(tH, vUv).r - textureLod(tH, vUv, uLod).r; gl_FragColor = vec4(h, h * h, 0.0, 1.0); }`, { tH: { value: HM.texture }, uLod: { value: top - 2 } });
   _tlRender(qV, V, 0);
-  for (const q of [qG, qJ, qC, qV]) q.material.dispose();
+  _tlFree([qG, qJ, qC, qV]);
   for (const t of [G, src, HM]) t.dispose();
   return { rt: V, top };
 }
@@ -433,8 +437,30 @@ function texLabPack(T, maxSize = 1024) {
     gl_FragColor = vec4(texture2D(tN, vUv).rgb, texture2D(tR, vUv).g); }`, { tN: { value: T.normal }, tR: { value: T.rough } });
   const map = _tlTarget(size, true), nor = _tlTarget(size, false);
   _tlRender(qA, map, 0); _tlRender(qN, nor, 0);
-  for (const q of [qA, qN]) q.material.dispose();
+  _tlFree([qA, qN]);
   if (H) H.rt.dispose();
   T.map.dispose(); T.normal.dispose(); T.rough.dispose();
   return { map: map.texture, normal: nor.texture, asset: true };
+}
+/* Surfaces procédurales qu'une carte génère : pas celles qu'elle a déjà (has : photos chargées, grain des armes). Surfaces d'hiver (02i-hiver.js) :
+   seulement pour une carte enneigée ; surfaces facultatives (kit portuaire, eau) : seulement pour une carte qui les demande (surfaces de sa définition) */
+function texLabWanted(has) {
+  const winter = !!(CURMAP.def && CURMAP.def.winter), want = new Set((CURMAP.def && CURMAP.def.surfaces) || []);
+  return Object.keys(TEXLAB).filter((k) => !has(k) && ((winter && !OPT_TEX.has(k)) || want.has(k) || (!WINTER_TEX.has(k) && !OPT_TEX.has(k))));
+}
+/* Programmes des textures de la carte, lancés tous ensemble en arrière-plan pendant que ses photos se chargent (ordinateur, compilation en parallèle).
+   Sans cela, buildTextures les compilait un par un sans rendre la main : la page de chargement se figeait. Les mêmes passes sont faites à blanc
+   (gpuDryWarm, 01a-gpu.js) sur de toutes petites cibles, par petits paquets ; leurs matières sont gardées (TLAB.hold) jusqu'à la fin de buildTextures,
+   qui trouve donc les programmes prêts. photos : clés des photos de la carte ; une photo qui manque au bout du compte est compilée sur place, comme avant */
+async function texLabWarm(photos) {
+  if (TLAB.off || COARSE || GFX_SAFE || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  const t0 = performance.now(), n0 = new Set(renderer.info.programs), set = new Set(photos), jobs = [], dot = () => { const t = new THREE.DataTexture(new Uint8Array(256), 8, 8); t.needsUpdate = true; return t; };
+  const free = (s) => { freeTexture(s.map); freeTexture(s.normal); };
+  for (const k of texLabWanted((x) => set.has(x) || !!GUNTEX.surf[x])) jobs.push(() => free(texLabSurface(k, [64, ...TEXLAB[k].slice(1)], 1)));
+  if (set.size) for (const o of [{}, { relief: !RQ.q.lean }, { metal: true }]) jobs.push(() => free(texLabPack({ map: dot(), normal: dot(), rough: dot(), ...o }, 8)));
+  jobs.push(() => freeTexture(texLabMacro(null)));
+  texLabRelease(); const hold = TLAB.hold = [];
+  while (jobs.length && TLAB.hold === hold) { const l = jobs.splice(0, 4); gpuDryRun(() => { for (const f of l) f(); }); await new Promise((r) => setTimeout(r, 0)); }
+  await gpuProgramsReady(); gpuDryCheck(n0);
+  TLAB.last = { map: CURMAP.id, programs: renderer.info.programs.length - n0.size, ms: Math.round(performance.now() - t0) };
 }
