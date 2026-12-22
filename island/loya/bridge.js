@@ -16,6 +16,7 @@ import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
+import {scoutFields, scoutHome} from './scout.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -98,6 +99,7 @@ export function opFor(c) {
     volunteers: d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : [], // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
+    ...scoutFields(c, d), // W21: a walk through the town unarmed, or what an earlier one is worth to this raid (scout.js)
   };
 }
 
@@ -137,6 +139,7 @@ function lossesOf(d, n) {
  * withdrawn, and getting out wins only with the objective done; without it the band has been on a raid ('raid': loot and experience are
  * kept, the place still stands). A result with no `objective` (a raid finished before 22 Dec 2026) counts as won, as it did then. */
 function placeOutcome(r) {
+  if (r.scout && r.outcome === 'extracted') return 'raid'; // W21: nothing was fought for
   if (r.defence === 'held') return 'won';
   if (r.defence === 'fallen') return 'lost';
   if (r.outcome !== 'extracted') return r.outcome === 'killed' ? 'lost' : 'withdrawn';
@@ -263,6 +266,7 @@ function takeOperation(c, r) {
   if (f) f.career = (f.career || 0) + Math.max(0, r.xp | 0);
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
+  scoutHome(c, d, r); // W21
   if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo)};
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};

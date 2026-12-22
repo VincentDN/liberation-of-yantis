@@ -8,6 +8,7 @@ import {GEAR} from 'pp/band/troops.js';
 import {logEvent} from './state.js';
 import {cargoTaken, recordIn} from './cargo.js';
 import {bury, cleanFallenOf, squadMin} from 'pp/loya/fallen.js';
+import {walkLeft} from 'pp/loya/scout.js';
 import {countGuns} from 'pp/loya/standard.js';
 
 // LoYa: 'raid': the band came home, with what it carried, without doing what it went for (loya/bridge.js)
@@ -226,12 +227,17 @@ export function settle(c, encounterId = c.deployment?.id) {
   }
   const fallen = bury(c, d, r.fallen); // LoYa (W14): the dead leave the band (loya/fallen.js)
   c.goods.push(...r.goods);
-  if (c.record[d.level] && r.outcome !== 'withdrawn') {
+  const walk = !!d.variant?.scout; // LoYa (W21): a town scouted unarmed is no fight; loya/scout.js logs it
+  if (!walk && c.record[d.level] && r.outcome !== 'withdrawn') {
     c.record[d.level].played++;
     if (r.outcome === 'won') c.record[d.level].won++;
   }
   c.settled.push(d.id);
   c.deployment = null;
+  if (walk) {
+    walkLeft(c, d); // a page closed on the way
+    return r;
+  }
   logEvent(c, {
     kind: 'result',
     encounter: d.id,
