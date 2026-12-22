@@ -10,6 +10,7 @@ import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,s
 sys.path.insert(0,"tools")
 import i18n,minif
 from glb_light import lighten
+from glb_pack import pack
 # Files nothing loads any more (S79; report docs/loya/qa/2026-12-21-unused-files.md): kept in assets/, left out of dist/. The maps that used them
 # are re-dressed as Yantov districts. A map that needs one again (or a district switched back to its old look) takes its key off this list;
 # tools/dev/efc/test-loya-packs.mjs fails when a playable map names a pack that is not in the build.
@@ -389,11 +390,12 @@ print("musique :",music or "aucune pour les menus,",len(tracks),"pistes dans dis
 # Third-party test-gun files (src/efc/18c-efc-pp19.js): assets/fppack/<name>.glb, opened from the sealed copy by the Pages workflow
 # (tools/dev/anim/sealed-fppack.sh), go beside the page as dist/fppack/<name>.<hash>.glb, listed in an efc-fppack meta. None: no test guns.
 # Plain CC BY low-poly guns (src/efc/18d-efc-glbguns.js): assets/guns/<name>.glb, published the same way as dist/guns/<name>.<hash>.glb.
+PACKED=("loya-occupiers","loya-wardrobe","loya-partisan","loya-townswomen") # the heavy ones, read by efcGlbUnpack (00b-efc-lazy.js)
 fppack={}
 for d in ("fppack","guns","scenery","characters"):
     os.makedirs("dist/"+d,exist_ok=True)
     for f in sorted(glob.glob("assets/"+d+"/*.glb")):
-        data=lighten(open(f,"rb").read()); key=os.path.basename(f)[:-4]
+        key=os.path.basename(f)[:-4]; data=(pack if key in PACKED else lighten)(open(f,"rb").read())
         name=d+"/"+key+"."+hashlib.sha1(data).hexdigest()[:8]+".glb"; fppack[key]=name
         if not os.path.exists("dist/"+name): open("dist/"+name,"wb").write(data)
     for f in glob.glob("dist/"+d+"/*.glb"):

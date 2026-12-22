@@ -6,7 +6,7 @@ import { openGame, startSolo, simRun } from './harness.mjs';
 
 const { browser, page, errors } = await openGame({ w: 480, h: 270, init: 'window.EFC_SIMOUN_DERIVED = true;' }); // the engine's Simoun layout, spawn by the convoy's cover (82-efc-simoun-raid.js)
 try {
-  await page.evaluate(() => { window.requestAnimationFrame = () => 0; Settings.mode = 'raid'; });
+  await page.evaluate((seed) => { window.requestAnimationFrame = () => 0; Settings.mode = 'raid'; Math.random = efcRng(seed); }, +(process.env.SEED || 7));
   await startSolo(page);
   await simRun(page, 0.5);
   const r = await page.evaluate(() => {
@@ -47,13 +47,24 @@ try {
   // 2. behind a full wall: a half step out and a lean, then a new angle after a hit while leaning out. Without the elite Wardens' dash out
   // of the line of fire (S23, a53883c: 40g-efc-warden-dodge.js, checked by test-loya-warden-dodge.mjs), which that hit sets off by chance
   const w = await page.evaluate(() => {
-    EFC_WC.log.length = 0; EFC.cfg.wDodge = false; for (const e of entities) e.efcDodge = null;
-    const me = PL.ent, b = entities.find((e) => e.squad === 'w' && e.alive && !e.off), dx = me.pos.x - b.pos.x, dz = me.pos.z - b.pos.z, d = Math.hypot(dx, dz);
+    EFC.cfg.wDodge = false; for (const e of entities) e.efcDodge = null;
+    const me = PL.ent, b = entities.find((e) => e.squad === 'w' && e.alive && !e.off);
+    for (const e of entities) if (e !== me && e !== b) e.off = true; // he is alone: no squad to move with
+    for (let i = 0; i < 5 * 30; i++) { me.health = 100; me.efcDowned = null; me.alive = true; b.health = 100; matchTick(1 / 30, false); } // the first part's grenades and called moves play out
+    EFC_WC.log = []; EFC_BRK.off = true; b.efcFall = null; b.efcSupp = 0; b.suppr = 0; // a man left alone runs (40h, checked by test-loya-warden-break.mjs)
+    // back in view of the player and standing still: after the first part he may be running, or out of sight and off to hunt
+    for (let k = 0; k < 400; k++) {
+      const a = k * 2.4, q = 14 + (k % 9), x = me.pos.x - Math.sin(a) * q, z = me.pos.z - Math.cos(a) * q, y = groundHeight(x, z, me.pos.y + 2);
+      if (Math.abs(y - me.pos.y) < 0.6 && lineClear(new V3(x, y + 1.2, z), new V3(me.pos.x, me.pos.y + 1.6, me.pos.z))) { b.pos.set(x, y, z); break; }
+    }
+    const dx = me.pos.x - b.pos.x, dz = me.pos.z - b.pos.z, d = Math.hypot(dx, dz);
+    b.vel.set(0, 0, 0); b.path = null; b.goal = null; b.peeking = false; b.aw.set(me, 1); botLookAt(b, me.pos, MATCH.time, 1);
     const C = { x: b.pos.x, y: b.pos.y, z: b.pos.z, nx: dx / d, nz: dz / d, low: false, badT: -99 };
     let maxLean = 0, maxOff = 0, peeks = 0, was = false;
     for (let i = 0; i < 12 * 30; i++) {
       me.health = 100; me.efcDowned = null; me.alive = true;
-      b.tactic = 'cover'; b.cover = C; C.owner = b; b.decideT = 99; b.health = 100;
+      b.tactic = 'cover'; b.cover = C; C.owner = b; b.decideT = 99; b.health = 100; b.lastKnown.copy(me.pos); b.lastSeenT = MATCH.time;
+      b.inCoverT = 0; b.forceDecide = false; // after 12 s in cover, the first part's included, the engine has him choose again
       matchTick(1 / 30, false);
       if (b.peeking && !was) { peeks++; if (peeks === 1) b.lastHitT = MATCH.time; } // hit during the first peek
       was = b.peeking;

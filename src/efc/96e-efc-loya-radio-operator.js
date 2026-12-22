@@ -7,16 +7,18 @@
    - anything else that would bring a squad (another post silent, a higher tier): he makes that call first, wherever he is;
    - no operator left alive: no more squads. Mortars and drones still come, until the radio set is destroyed (96d), which ends his calls too.
    The Runner (43) is the other half: he leaves his post on foot and fetches men who are already here, whatever happens to the radio.
+   - an ally jams the air (98p): a call that ends in it waits until the air is clear, and is lost if he is dead by then; no new call meanwhile.
    No operator, and HQ as before, in: the first raid of a campaign, a town or camp defence, a prepared ambush, the convoy, the intro, a
    garrison under EFC_RTO.min men. An operator who comes back (respawn) is an ordinary rifleman. Solo host only, like 96.
    Service 'radio:operator': { alive, calling, x, y, z } or null. Events: 'operator:call' b, own; 'operator:sent' b; 'operator:dead' b, { calling, left }. */
 const EFC_RTO = {
   min: 5, two: 10, call: 4, close: 7, hear: 60, find: 80, mate: 25, // men; s (Partisan's callTime); m: too near to call, the player is told, listening finds him, a comrade speaks up
-  off: false, had: false, job: null, want: null, pass: false, called: new Set(), hinted: false, next: 0, sayAt: 0, hum: 0, mark: null, set: null, log: null,
+  off: false, had: false, job: null, want: null, wait: null, pass: false, called: new Set(), hinted: false, next: 0, sayAt: 0, hum: 0, mark: null, set: null, log: null,
   say: {
     own: ['[post]: contact at our position, send the reaction force!', '[post]: we are under attack. Send a squad!'],
     other: ['[post] does not answer. Send somebody.', 'No word from [post]. We need a squad there.'],
     none: ['Actual: say again? You are breaking up.', 'Actual: nobody to spare. Hold your post.'],
+    one: ["They got our radio operator!"], // (another is left: he still calls)
     dead: ["Radio's down! Radio's down!", 'The radio is gone! We are on our own!'],
   },
 };
@@ -48,11 +50,11 @@ function efcRtoPick() {
 function efcRtoDress(b, skin) { b.skin = skin; if (b.model) soldierLook(b.model, skin, skinRel(b)); }
 function efcRtoClear() {
   if (typeof entities !== 'undefined') for (const b of entities) { b.efcRto = null; b.efcRtoWas = null; }
-  Object.assign(EFC_RTO, { had: false, job: null, want: null, pass: false, hinted: false, next: 0, sayAt: 0 }); EFC_RTO.called.clear(); efcRtoShow();
+  Object.assign(EFC_RTO, { had: false, job: null, want: null, wait: null, pass: false, hinted: false, next: 0, sayAt: 0 }); EFC_RTO.called.clear(); efcRtoShow();
 }
 efcOn('raid:placed', efcRtoClear);
 efcOn('match:left', efcRtoClear);
-efcOn('raid:over', () => { EFC_RTO.job = EFC_RTO.want = null; EFC_RTO.sayAt = 0; efcRtoShow(); });
+efcOn('raid:over', () => { EFC_RTO.job = EFC_RTO.want = EFC_RTO.wait = null; EFC_RTO.sayAt = 0; efcRtoShow(); });
 efcOn('raid:begin', () => { efcRtoClear(); efcRtoPick(); });
 efcOn('scav:spawned', (b) => { const W = b.efcRtoWas; if (!W) return; b.efcRtoWas = null; b.name = W.name; efcRtoDress(b, W.skin); }); // (every bot's spawn emits it)
 
@@ -66,7 +68,9 @@ function efcRtoStart(b, post, kind, own) {
   efcEmit('operator:call', b, own);
 }
 function efcRtoDone() {
-  const O = EFC_RTO, J = O.job, E = EFC_ESC, had = E.squads; O.job = null; O.pass = true;
+  const O = EFC_RTO, J = O.job, E = EFC_ESC, had = E.squads; O.job = null;
+  if (efcCall('radio:jam', J.post || J.b.pos)) { O.wait = J; efcRtoLog('jammed', { n: J.b.name }); return; }
+  O.pass = true;
   if (J.own) { efcEscHeat(1, 'wipe', J.post); if (J.post) O.called.add(J.post.i); } else efcEscSquadCall(J.post, J.kind); // (his report counts as the post's loss)
   O.pass = false;
   if (E.squads === had) efcRtoSay('none', null); // routine patrols: HQ takes the first word for a bad line (99b)
@@ -84,46 +88,47 @@ efcEscSquadCall = function (post, kind) {
   if (!O.had || O.off || O.pass || efcRtoDeaf() || !efcRtoRoom()) { efcRtoSquad0(post, kind); return; }
   const at = post || PL.ent.pos, b = efcRtoMen().sort((p, q) => hyp(p.pos.x - at.x, p.pos.z - at.z) - hyp(q.pos.x - at.x, q.pos.z - at.z))[0];
   if (!b) { efcRtoLog('nobody', { post: post ? post.i : -1 }); return; }
-  if (O.job) O.want = { post, kind }; else efcRtoStart(b, post, kind, false);
+  if (O.job || O.wait) O.want = { post, kind }; else efcRtoStart(b, post, kind, false);
 };
 /* eslint-enable no-global-assign */
 efcOn('died', (v) => {
   const O = EFC_RTO, was = v && v.efcRto; if (!was) return;
-  const calling = !!O.job && O.job.b === v, silent = !!efcCall('takedown:silent', v), left = efcRtoMen().filter((b) => b !== v).length;
-  v.efcRto = null; v.efcRtoWas = was; if (calling) O.job = null;
+  const calling = [O.job, O.wait].some((J) => J && J.b === v), silent = !!efcCall('takedown:silent', v), left = efcRtoMen().filter((b) => b !== v).length;
+  v.efcRto = null; v.efcRtoWas = was; if (O.job && O.job.b === v) O.job = null; if (O.wait && O.wait.b === v) O.wait = null;
   if (!efcEscOn()) return;
   const W = O.want; if (calling || !left) O.want = null; if (calling && W && left) efcEscSquadCall(W.post, W.kind);
-  if (!silent && entities.some((b) => b !== v && b.alive && !b.off && efcBrkMan(b) && b.pos.distanceTo(v.pos) < O.mate)) O.sayAt = MATCH.time + 1.2;
+  if (!silent && entities.some((b) => b !== v && b.alive && !b.off && efcBrkMan(b) && b.pos.distanceTo(v.pos) < O.mate)) { O.sayAt = MATCH.time + 1.2; O.sayK = left ? 'one' : 'dead'; }
   efcRtoLog('dead', { calling, left }); efcRtoShow();
-  if (!efcRtoDeaf()) hudMsg(calling ? 'You cut the call off. Nobody is coming' : left ? 'That was a radio operator. One is left' : 'That was their radio operator. HQ sends no more squads', 'none', 4);
+  if (!efcRtoDeaf()) hudMsg(calling ? (left ? 'You cut the call off. One more radio operator is left' : 'You cut the call off. HQ sends no more squads') : left ? 'That was a radio operator. One is left' : 'That was their radio operator. HQ sends no more squads', 'none', 4);
   efcEmit('operator:dead', v, { calling, left });
 });
-efcOn('radio:cut', () => { if (EFC_RTO.job) efcRtoLog('cut', {}); EFC_RTO.job = EFC_RTO.want = null; efcRtoShow(); });
+efcOn('radio:cut', () => { if (EFC_RTO.job) efcRtoLog('cut', {}); EFC_RTO.job = EFC_RTO.want = EFC_RTO.wait = null; efcRtoShow(); });
 
 efcOn('tick', (dt) => {
   const O = EFC_RTO, now = MATCH.time, J = O.job; if (!O.had || O.off) return;
   efcRtoMark();
-  if (O.sayAt && now >= O.sayAt) { O.sayAt = 0; if (efcEscOn()) efcRtoSay('dead', null); }
+  if (O.sayAt && now >= O.sayAt) { O.sayAt = 0; if (efcEscOn()) efcRtoSay(O.sayK, null); }
   if (J) {
     if (!efcEscOn() || !J.b.alive || J.b.spawnAt !== J.life) { O.job = null; efcRtoShow(); return; }
     if ((O.hum -= dt || 0) <= 0) { O.hum = rand(0.7, 1.1); efcRtoNoise(J.b); }
     if (now >= J.at) { efcRtoDone(); efcRtoShow(); }
     return;
   }
+  if (O.wait) { if (!efcCall('radio:jammed')) { O.job = O.wait; O.wait = null; efcRtoDone(); } return; }
   if (now < O.next && O.next - now < 1) return;
-  O.next = now + 0.25; if (!efcEscOn() || efcRtoDeaf() || !efcRtoRoom()) return;
+  O.next = now + 0.25; if (!efcEscOn() || efcRtoDeaf() || !efcRtoRoom() || efcCall('radio:jammed')) return;
   for (const b of efcRtoMen()) {
     if (b.efcRto.called || b.efcExec || b.efcTip) continue;
     const foe = efcRunFoe(b, now); if (!foe || (b.visible && b.pos.distanceTo(foe.pos) < O.close)) continue; // face to face he fights
     const R = b.efcRto, life = b.spawnAt; R.called = true;
-    efcBarkAction(b, 'help', () => { if (b.efcRto !== R) return; if (O.job || efcRtoDeaf() || !efcRtoRoom()) { R.called = false; return; } efcRtoStart(b, efcWardenPost(b) || null, null, true); }, () => b.efcRto === R && b.spawnAt === life, 'operator', { actionWarning: true });
+    efcBarkAction(b, 'help', () => { if (b.efcRto !== R) return; if (O.job || O.wait || efcRtoDeaf() || !efcRtoRoom()) { R.called = false; return; } efcRtoStart(b, efcWardenPost(b) || null, null, true); }, () => b.efcRto === R && b.spawnAt === life, 'operator', { actionWarning: true });
     return;
   }
 });
 function efcRtoNoise(b) {
   if (!AU.ready || b.pos.distanceTo(PL.ent.pos) > EFC_RTO.hear) return;
-  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, 1, 1.2, 4), t = AU.ctx.currentTime;
-  efcRadioSquelch(o, t, 0.4); nz(o, t + 0.1, rand(0.3, 0.55), 'bandpass', 1900, 1400, 1.4, 0.16, 0.04);
+  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, EFC_HEAR.radio, 1.2, 4), t = AU.ctx.currentTime;
+  efcRadioSquelch(o, t, 0.4); nz(o, t + 0.1, rand(0.3, 0.55), 'bandpass', 1900, 1400, 1.4, 0.55, 0.04);
 }
 
 /* ---------- On one knee, the handset at his ear ---------- */

@@ -2,6 +2,7 @@
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {buildNav, findPath, advance} from './nav.js';
 import {logEvent} from './state.js';
+import {isSilent, silentUntil} from 'pp/loya/felt.js';
 import {abandoned, isShut, mealsOf, stepMoods, volunteersOf} from 'pp/loya/moods.js';
 const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
 const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
@@ -29,9 +30,12 @@ function nextCounter(c, now) {
   const s = counterQueue(c)[0];
   return s && dueAt(c, s) <= now ? s : null;
 }
+/** LoYa (W107): a place of theirs with men enough to send a column; one whose radio is silenced sends it once that is over (loya/felt.js). */
+export const canSend = (c, s) => owner(c, s) === 'invader' && (c.world.settlements[s.id]?.garrison ?? s.garrison) >= 12;
 /** The campaign hour a column sets out for freed place `id` as things stand (the raid report says it), or null when none will. */
 export function counterDue(c, id) {
-  let at = c.world.nextCounterAt ?? 0,
+  const senders = SETTLEMENTS.filter(s => canSend(c, s)).map(s => silentUntil(c, s.id));
+  let at = Math.max(c.world.nextCounterAt ?? 0, senders.length ? Math.min(...senders) : 0),
     n = 0;
   for (const s of counterQueue(c)) {
     at = Math.max(at, dueAt(c, s), hours(c));
@@ -94,7 +98,7 @@ export function stepTerritory(c, {dt, nav = null, party = c.world.party} = {}) {
     if (!state || owner(c, s) !== 'resistance' || !Number.isFinite(state.counterAt)) continue;
     let a = c.world.counterattacks[s.id];
     if (s === next) {
-      const from = SETTLEMENTS.filter(p => owner(c, p) === 'invader' && (c.world.settlements[p.id]?.garrison ?? p.garrison) >= 12).sort(
+      const from = SETTLEMENTS.filter(p => canSend(c, p) && !isSilent(c, p.id)).sort(
         (a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z),
       )[0];
       if (!from) continue;

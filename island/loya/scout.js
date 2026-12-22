@@ -47,11 +47,11 @@ export function scoutBar(c, id) {
   return daylight(h) < 0.5 || daylight((h + SCOUT_HOURS) % 24) < 0.5 ? 'By day only: a stranger in the street after dark is stopped at once' : null;
 }
 export const onGuard = (c, id) => state(c, id).guardUntil > now(c);
-/** What is known of a place from the last walk through it, while it still holds: {seen, radio, ways, left (hours)} or null. */
+/** What is known of a place from the last walk through it, while it still holds: {seen, radio, ways, mines, left (hours)} or null. */
 export function scoutedAt(c, id, district) {
   const s = id === CITY ? state(c, id).scoutedIn?.[district] : state(c, id).scouted, // (Yantov: each district is a map of its own)
     left = s ? s.at + SCOUT_LASTS - now(c) : 0;
-  return left > 0 ? {seen: s.seen, radio: s.radio, ways: s.ways, left} : null;
+  return left > 0 ? {seen: s.seen, radio: s.radio, ways: s.ways, mines: s.mines || [], left} : null;
 }
 
 /** How well the garrison knows this fighter's face, 0 to 1: raids there, and being recognised there before. */
@@ -70,7 +70,7 @@ export function scoutFields(c, d) {
   if (d.variant?.scout) return {scout: true, free: true, allies: [], volunteers: [], intent: null, time: 'day', night: false, cover: coverIn(c, id), known: knownIn(c, id, d.fighters[0])};
   const s = canScout(id) && scoutedAt(c, id, districtIn(d));
   return {
-    ...(s ? {scouted: {seen: s.seen, radio: s.radio, ways: s.ways}} : {}),
+    ...(s ? {scouted: {seen: s.seen, radio: s.radio, ways: s.ways, ...(s.mines.length ? {mines: s.mines} : {})}} : {}),
     ...(onGuard(c, id) ? {response: Math.min(3, (d.variant?.response?.tier ?? 0) + 1)} : {}), // they expect you
   };
 }
@@ -94,9 +94,10 @@ export function scoutHome(c, d, r) {
   const list = (a, ok) => [...new Set((Array.isArray(a) ? a : []).filter(ok))],
     seen = home ? list(s.seen, n => Number.isInteger(n) && n >= 0 && n < 12) : [],
     ways = home ? list(s.ways, w => Object.hasOwn(W, w)) : [],
+    mines = home ? list(s.mines, n => Number.isInteger(n) && n >= 0 && n < 3) : [], // (W110, src/efc/97n-efc-loya-minefields.js)
     radio = home && !!s.radio;
-  if (seen.length || ways.length || radio) {
-    const known = {at: now(c), seen: list([...(old?.seen || []), ...seen], () => true).sort((a, b) => a - b), radio: radio || !!old?.radio, ways: list([...(old?.ways || []), ...ways], () => true)};
+  if (seen.length || ways.length || radio || mines.length) {
+    const known = {at: now(c), seen: list([...(old?.seen || []), ...seen], () => true).sort((a, b) => a - b), radio: radio || !!old?.radio, ways: list([...(old?.ways || []), ...ways], () => true), mines: list([...(old?.mines || []), ...mines], () => true).sort()};
     if (id === CITY) (st.scoutedIn ||= {})[district] = known;
     else st.scouted = known;
   }
@@ -107,7 +108,7 @@ export function scoutHome(c, d, r) {
     c.world.heat = Math.min(100, c.world.heat + BURNT_HEAT);
     alert(c, d.at);
   }
-  const entry = {kind: 'scout', encounter: d.id, source: id, ...(district ? {district} : {}), fighter: d.fighters[0], home, burnt, seen: seen.length, radio, ways, kills: r.kills | 0};
+  const entry = {kind: 'scout', encounter: d.id, source: id, ...(district ? {district} : {}), fighter: d.fighters[0], home, burnt, seen: seen.length, radio, ways, mines: mines.length, kills: r.kills | 0};
   entry.text = scoutText(entry);
   logEvent(c, entry);
 }
@@ -120,8 +121,8 @@ export function walkLeft(c, d) {
 }
 
 const count = n => `${n} guard post${n === 1 ? '' : 's'}`;
-const things = (id, {seen, radio, ways}, district) => {
-  const L = [seen && count(seen), radio && 'their radio set', ...(ways || []).map(w => waysAt(id, district)[w])].filter(Boolean);
+const things = (id, {seen, radio, ways, mines}, district) => {
+  const L = [seen && count(seen), radio && 'their radio set', ...(ways || []).map(w => waysAt(id, district)[w]), mines && (mines === 1 ? 'a minefield' : `${mines} minefields`)].filter(Boolean);
   return L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0] || '';
 };
 function scoutText(e) {
@@ -161,7 +162,7 @@ export function scoutNodes(el, c, {id, fit, onScout}) {
   const known = (id === CITY ? Object.keys(state(c, id).scoutedIn || {}) : [undefined]).map(q => [q, scoutedAt(c, id, q)]).filter(([, s]) => s),
     bar = scoutBar(c, id) || (fit.length ? null : 'Nobody is fit to go');
   return [
-    ...known.map(([q, s]) => el('p', {class: 'enc-scouted'}, `${q ? `${districtById(q).name}: you` : 'You'} have seen ${things(id, {...s, seen: s.seen.length}, q)}. It holds for ${days(s.left)}.`)),
+    ...known.map(([q, s]) => el('p', {class: 'enc-scouted'}, `${q ? `${districtById(q).name}: you` : 'You'} have seen ${things(id, {...s, seen: s.seen.length, mines: s.mines.length}, q)}. It holds for ${days(s.left)}.`)),
     el(
       'p',
       {class: 'enc-scout'},

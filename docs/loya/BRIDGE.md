@@ -81,9 +81,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Every
   occupied place offers it, Yantov one district at a time (W44): its map, or its own id where two places share one, needs a line in `EFC_SCT_TOWNS` (99d: start, shut
   buildings), `EFC_TOWN.places` (99e: the townspeople) and `SCOUT_WAYS` (island). The recognition numbers are in `EFC_SCT` alone, the same for all.
-  Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
-  `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
-  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
+  Its result carries `scout: { seen: [post], radio, ways: [extract id], mines: [field], burnt, pistol }`. It never settles as a won or lost operation.
+  `scouted: { seen, radio, ways, mines? } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
+  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`). `mines` (W110) are indices into the map's minefields, marked too.
+  Whether a raid has minefields at all is one rule in two places: `minesAhead` (`island/loya/minefields.js`) and `efcMfFor` (97n); `test-loya-mines-ahead.mjs` compares them.
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back; W72: a new piece of kit also
   needs a word in `island/loya/sources.js`, and `test-loya-class-reach.mjs` fails when a class asks for something found nowhere).
@@ -116,6 +117,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
   - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
     optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
+  - `alarm: true|false` (W107, `src/efc/99i-efc-loya-felt.js`): whether headquarters heard of the raid. Left out for a defence, a walk unarmed, a convoy and
+    a Quick raid. With the radio and the armour in `extras` it decides what the island notices (`island/loya/felt.js`, every number in `FELT`; saved as
+    `world.felt`). The next operation at that place carries `radioSilent: true` (within a day: the radio set is dead from the start) and
+    `armourBurnt: 'APC'|'half-track'|null` (none on the street in the next fight there).
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.

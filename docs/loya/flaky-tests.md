@@ -99,6 +99,8 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 - **Likely cause (not proven)**: positions are drawn at random and the host stands 40 m away in the open, so the placed Warden may pick the host
   as its target instead of the downed guest.
 - **Suggested fix**: seed `Math.random` on both pages, put the host out of the Warden's sight, and print the Warden's target when it fails.
+- **Fixed on 22 Dec 2026 (W54)**, 9 of 9 runs. Two causes, both in the test: a wall put the host 14.6 m from the guest and nobody is executed with
+  a friend within `EFC.cfg.execGuard` (15 m); and the Warden, who had not seen the guest, strolled off before the host heard the guest was down.
 
 ## 6. `tools/dev/efc/test-warden-cover.mjs`
 
@@ -109,6 +111,8 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   just entered the `fight` tactic may keep the engine's starting move `strafe` for one step before `efcWcFightMove` picks another.
 - **Suggested fix**: stop the Warden (`vel`, `path`, `goal`) before the second part, and look at where `b.move` is first set in
   `src/07b-tactics.js`. The strafe check should stay as strict as it is.
+- **Fixed on 22 Dec 2026 (W54)**, seeded (`SEED=n`). The second part inherited the first: time in cover (after 12 s the engine has him choose
+  again), called moves, grenades, no sight of the player, a squad that breaks. It now lets those play out and starts with him alone and in view.
 
 ## 7. `tools/dev/efc/test-loya-ally-classes.mjs`, the `steady` part
 
@@ -116,3 +120,9 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   the same with and without W65; once in a full run on the default seed.
 - **Likely cause (not proven)**: the spot picked for him depends on the seed, and from some he has no clear line once he moves.
 - **Re-run alone**: `node tools/dev/efc/test-loya-ally-classes.mjs steady`.
+
+## 8. `tools/dev/efc/test-loya-action-stutter.mjs`
+
+- **Fixed on 22 Dec 2026 (W54)**, 7 of 7 runs, 6 of them three at a time. On a busy machine the bandage had no picture yet: pictures are drawn in the
+  order of the loadout, ammunition before the bandage, and the test read the order after the ammunition had gone into the guns. The time budgets
+  now grow with the slowest idle frame, and the middle first use is held to 60 ms, with 150 ms as the limit for any single one.

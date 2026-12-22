@@ -76,11 +76,12 @@ function efcAbLobPick(b, now) {
   }
   return best;
 }
+function efcAbThump(p) { if (!AU.ready) return; const o = auOut(p, 0.3, 1), t = AU.ctx.currentTime; tn(o, t, 0.16, 190, 70, 'sine', 0.8); nz(o, t, 0.12, 'bandpass', 700, 300, 1, 0.7); } // a launcher's hollow thump
 /* The round leaves the tube along the arc a (efcAbArc); load: a row of EFC_AB.load. Also the occupier's grenadier (96f) */
 function efcAbFire(b, a, load) {
   const now = MATCH.time, mesh = efcAbShellMesh(), p = a.o.addScaledVector(a.v.clone().normalize(), 0.5); scene.add(mesh); mesh.position.copy(p);
   EFC_AB.shells.push({ who: b, load, p, v: a.v, t: 0, mesh }); b.lastShotT = now; soundEvents.push({ pos: p.clone(), team: b.team, squad: b.squad, who: b, t: now, loud: true });
-  if (AU.ready) { const o = auOut(p, 0.3, 1), t = AU.ctx.currentTime; tn(o, t, 0.16, 190, 70, 'sine', 0.8); nz(o, t, 0.12, 'bandpass', 700, 300, 1, 0.7); } // the hollow thump
+  efcAbThump(p);
   for (let i = 0; i < 4; i++) FX.smoke.spawn(p.x, p.y, p.z, a.v.x * 0.05 + rand(-0.3, 0.3), rand(0.1, 0.5), a.v.z * 0.05 + rand(-0.3, 0.3), rand(0.5, 1), 0.1, rand(0.4, 0.7), 0.75, 0.74, 0.7, 0.35, 0, -0.05, 1.2, rand(-1, 1));
 }
 function efcAbLobTick(b, K, now) {
@@ -268,15 +269,19 @@ fpvEnd = function (d, boom, send) {
 function efcAbJammed() { return MATCH.time < EFC_AB.jamUntil; }
 /* Somebody who can jam within reach of p, or null */
 function efcAbJammer(p) { return EFC_ALLY.on.find((b) => b.alive && !b.off && !PL.ent.efcDowned && efcAcReady(b, 'Jam') && (!p || hyp(b.pos.x - p.x, b.pos.z - p.z) < EFC_AB.jamR)) || null; }
+function efcAbWhine() { if (!AU.ready) return; const o = uiOut(0.5), t = AU.ctx.currentTime; nz(o, t, 0.7, 'bandpass', 2200, 1400, 3, 0.4, 0.05); tn(o, t, 0.6, 900, 1500, 'sawtooth', 0.05); } // the jammer comes on
 function efcAbJam(b) {
   const A = EFC_AB, now = MATCH.time; efcAcUse(b, 'Jam'); A.jamUntil = now + EFC_AC.act.Jam.jam; A.jamAt = b.pos.clone(); hudMsg('Their radio is jammed for 30 seconds', 'ally', 3);
-  if (AU.ready) { const o = uiOut(0.35), t = AU.ctx.currentTime; nz(o, t, 0.7, 'bandpass', 2200, 1400, 3, 0.4, 0.05); tn(o, t, 0.6, 900, 1500, 'sawtooth', 0.05); }
+  efcAbWhine();
   efcAllyLog('jam', { who: b.name });
 }
+/* HQ is about to hear of post: is the air dead, or does somebody jam it now? The radio operator (96e) asks when his call ends */
+function efcAbJamFor(post) { if (efcAbJammed()) return true; const b = efcAbJammer(post && post.x !== undefined ? post : null); if (b) efcAbJam(b); return !!b; }
+efcProvide('radio:jam', efcAbJamFor); efcProvide('radio:jammed', efcAbJammed);
 const efcAbHeat0 = efcEscHeat, efcAbMortar0 = efcEscMortarCall, efcAbDrone0 = efcEscDroneCall, efcAbLost0 = efcLostCall;
 efcEscHeat = function (n, why, post) {
   const A = EFC_AB; if (EFC_CUT.down || !EFC_ALLY.on.length) { efcAbHeat0(n, why, post); return; }
-  if (!efcAbJammed() && n > 0) { const b = efcAbJammer(post && post.x !== undefined ? post : null); if (b) efcAbJam(b); }
+  if (n > 0) efcAbJamFor(post);
   if (efcAbJammed()) A.held.push([n, why, post]); else efcAbHeat0(n, why, post);
 };
 efcEscMortarCall = function () { return efcAbJammed() ? false : efcAbMortar0(); };
