@@ -3,7 +3,8 @@
    holds) comes in as op.response:
    - Partisan's own measures: how fast they react and how wide they shoot (his figures, taken against tier 1, which is the game as tuned;
      the player's AI preset stays the base), and specialists among the riflemen (convoy/levels/response.js: of every eight men the first is
-     a grenadier, from tier 2 a machine gunner, the fifth a grenadier, from tier 3 a marksman);
+     a grenadier, from tier 2 a machine gunner, the fifth a grenadier, from tier 3 a marksman; what the first two do and
+     how you know them: 96f);
    - the raid's own heavies: no elite post, Shield Warden or rooftop Marksman on routine patrols; the operation's post is elite from
      containment on, and at suppression the post next to it too (while that leaves half the men regulars), with one more shield;
    - HQ (96): on routine patrols the first post that goes silent is put down to a bad radio; from containment on it already watches the
@@ -41,7 +42,7 @@ const efcRespArm0 = botArmForMap;
 botArmForMap = function () { // with the map's draw, so the loading screen builds the guns
   efcRespArm0(); const t = efcRespTier();
   efcWardenBots().forEach((b, i) => {
-    const role = t === null ? null : efcRespRole(i, t), def = role && role !== 'grenadier' ? WEAPONS[role] : null; b.efcGrenadier = role === 'grenadier';
+    const role = t === null ? null : efcRespRole(i, t), def = role && role !== 'grenadier' ? WEAPONS[role === 'rpk' && !EFC_HVY.off && efcRunRaid() ? EFC_HVY.gun : role] : null; b.efcGrenadier = role === 'grenadier';
     if (def && b.weapon !== def) { b.weapon = def; b.mag = def.mag; setSoldierGun(b.model, def.key); }
   });
 };

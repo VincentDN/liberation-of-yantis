@@ -18,9 +18,10 @@ function botSpotFree(x, z, y, crouch) {
 /* Longueur libre (m, au plus len) devant le bot dans la direction (dx, dz) unitaire : s'arrête au premier obstacle, à une marche trop haute et
    à un vide ou une chute de plus de 0,7 m (on ne chasse pas au bord d'un toit, d'une île ou d'un bassin) */
 function botRoom(b, dx, dz, len) {
-  let y = b.pos.y;
+  let y = b.pos.y; const mines = EFC_NAV_ZONES.length && !efcNavZoneAt(b.pos.x, y, b.pos.z); // LoYa W95: no side step into a minefield
   for (let s = 0.4; s <= len + 0.01; s += 0.4) {
     const x = b.pos.x + dx * s, z = b.pos.z + dz * s;
+    if (mines && efcNavZoneAt(x, y, z)) return s - 0.4;
     if (!botSpotFree(x, z, y, b.crouch)) return s - 0.4;
     const g = groundHeight(x, z, y + 0.05, 0.3);
     if (g < y - 0.7 || (VOID.on && g <= VOID.floor + 1)) return s - 0.4;

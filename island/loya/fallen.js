@@ -7,6 +7,7 @@ import {NAMES, SQUAD_MIN} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
 import {CITY} from './districts.js';
 import {counterTarget} from 'pp/shared/campaign/territory.js';
+import {loseGear} from './gear.js';
 
 /** Never lost: the Lead rebel is the player's own (EFC_LOSS.never on the game page). */
 export const NEVER = ['player'];
@@ -64,7 +65,9 @@ export function bury(c, d, list) {
       gun: x.gun && !!f?.kit?.primary,
     };
     entry.homeName = entry.home && byId(entry.home) ? trueName(entry.home) : null;
-    if (entry.gun) c.armoury.inbox.push(f.kit.primary);
+    const given = f && loseGear(c, x.id, {gunHome: !!x.gun, played: x.how === 'lead'}); // W100: a gun they were given is the stash's
+    if (given) entry.gun = !!x.gun;
+    else if (entry.gun) c.armoury.inbox.push(f.kit.primary);
     if (f) delete c.band.fighters[x.id];
     (c.band.fallen ||= []).push(entry);
     out.push(entry);

@@ -154,7 +154,10 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
 - **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
+- **The machine gunner.** He wears a dark brown greatcoat with two brass ammunition belts and a large box on his back. When he loses sight of you, he keeps firing at your cover while the others come. Leave by the other side, or shoot when he reloads.
+- **The grenadier.** He has a row of big red-tipped grenades across his chest. He has a launcher under his rifle and fires over your cover at the place he last saw you. When you hear the shout or the dull thump, move.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
+- **Minefields.** Once they are looking for you, they mine the ways to their posts. Red and white tape and red signs stand round every field, each mine has a blinking light, and it ticks when you are close. Go round, or crouch, move slowly, face a mine and hold X to lift it. It is yours then. Order a sapper into the field and they lift them all. A grenade clears them too, but everyone hears it.
 
 ### On the island
 

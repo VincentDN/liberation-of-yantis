@@ -8,19 +8,21 @@ import {levelOf} from './perks.js';
 import {NEWCOMERS, freeName} from './people.js';
 import {CITY} from './districts.js';
 import {MOOD, defendersOf, moodLine} from './moods.js';
+import {held, raidGear} from './gear.js';
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {sendsVolunteers} from 'pp/shared/campaign/territory.js';
 
 export const ALLIES_MAX = 4;
 export const allyCount = c => Math.min(ALLIES_MAX, 1 + response(c).tier);
 
-/** The deployed fighters who fight beside the lead: [{id, name, level, class, cosmetics}]. */
+/** The deployed fighters who fight beside the lead: [{id, name, level, class, cosmetics, and what they were given (gear.js raidGear)}]. */
 export function alliesOf(c, ids, looks = {}) {
+  const all = held(c);
   return ids
     .slice(1, 1 + allyCount(c))
     .map(id => ({id, f: c.band.fighters[id]}))
     .filter(({f}) => f)
-    .map(({id, f}) => ({id, name: NAMES[id] || id, level: levelOf(f), class: f.class, cosmetics: looks[id] || f.cosmetics || null}));
+    .map(({id, f}) => ({id, name: NAMES[id] || id, level: levelOf(f), class: f.class, cosmetics: looks[id] || f.cosmetics || null, ...raidGear(c, id, all)}));
 }
 
 /**
