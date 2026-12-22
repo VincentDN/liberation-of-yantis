@@ -23,7 +23,9 @@ export async function openGame(o = {}) {
   const settings = Object.assign({ quality: 'low', sv: 7, dynres: false, eco: false, map: 'simoun', mode: 'raid', difficulty: 1 }, o.settings || {});
   const browser = o.browser || await launchEfcBrowser();
   const page = await browser.newPage({ bypassCSP: !o.keepCsp, viewport: { width: o.w || 480, height: o.h || 270 }, ...(o.reducedMotion ? { reducedMotion: o.reducedMotion } : {}) });
-  await page.addInitScript(`try{if(!localStorage.getItem('dc_settings'))localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(settings))})}catch(e){}; window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;`);
+  // against the deployed /beta/ or /unstable/ site (EFC_TEST_URL) the game reads its keys with the channel in front (docs/loya/BRIDGE.md)
+  const chan = (/\/(beta|unstable)\//.exec(process.env.EFC_TEST_URL || '') || [])[1], sk = (chan ? 'claudov-' + chan + ':' : '') + 'dc_settings';
+  await page.addInitScript(`try{if(!localStorage.getItem('${sk}'))localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(settings))})}catch(e){}; window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;`);
   if (o.init) await page.addInitScript(o.init);
   const errors = [];
   page.on('pageerror', (e) => errors.push('[pageerror] ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
