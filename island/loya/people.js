@@ -17,11 +17,16 @@ const FOUNDERS = {
   niko: {home: 'lithia', seasons: 3},
   sara: {home: 'korfos', seasons: 1},
 };
-/** Names for the volunteers who join. More of them than the band can hold (ROSTER_LIMIT, shared/campaign/village.js). */
+/** Names for the volunteers who join, women and men in turn. More of them than the band can hold (ROSTER_LIMIT, shared/campaign/village.js). */
 export const NEWCOMERS = [
   'Ana', 'Marko', 'Vesna', 'Luka', 'Zhana', 'Goran', 'Nadia', 'Yanko', 'Milena', 'Davit', 'Tamar', 'Stefan',
   'Elira', 'Zhivko', 'Irina', 'Toma', 'Lyuba', 'Vasil', 'Sofi', 'Ilya', 'Daria', 'Borko', 'Nino', 'Stanko',
 ];
+
+/** The women among them, who look it in raids and on the map (EFC_BAND_NEW in src/efc/93n-efc-loya-band-women.js has the same names). */
+export const NEWCOMER_WOMEN = NEWCOMERS.filter((_, i) => i % 2 === 0);
+/** Whether somebody of this name is one of them; "Ana 2" is. */
+export const isWoman = name => NEWCOMER_WOMEN.includes(String(name).replace(/ \d+$/, ''));
 
 /** Names in use: the band's, and those of the dead (their names stay theirs, island/loya/fallen.js). */
 const living = c => new Set(Object.entries(c.band.fighters).map(([id, f]) => f.name || NAMES[id] || id));

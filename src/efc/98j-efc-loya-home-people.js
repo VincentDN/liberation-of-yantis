@@ -58,7 +58,7 @@ function efcFolkSeats(fit, missed) {
 const efcFolkPack0 = efcLoyaWardPack;
 efcLoyaWardPack = function (B, skin, hi) { if (SKINS[skin].loya.backpack.shape !== 'none') efcFolkPack0(B, skin, hi); };
 function efcFolkSkin(p) {
-  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya; if (p.fresh || p.bandage) return efcDaySkin(id, p); // just arrived, or just hurt (98m3)
+  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, name: p.name, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya; if (p.fresh || p.bandage) return efcDaySkin(id, p); // just arrived, or just hurt (98m3)
   if (!SKINS[own]) SKINS[own] = Object.assign({}, SKINS[id], { loya: Object.assign({}, L, { backpack: Object.assign({}, L.backpack, { shape: 'none' }) }) });
   return own;
 }
