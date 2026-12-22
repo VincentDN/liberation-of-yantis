@@ -10,7 +10,7 @@ const EFC_LOYA_AK = {
   /* support hand on the wood handguard (Vincent 20 Dec: the Zenitco's C-clamp, tuned for its taller railed handguard, sat on top of the
      thin wood with the fingers over the gas tube): the same C-clamp, palm on the left flank of the lower handguard, thumb along its top
      under the gas tube, fingers under it. Gun metres; the wood spans x -0.0275..0.0187, y 0.0216..0.1005 (bore 0.0558), z -0.172..-0.005 */
-  wood: { lFrame: 'Lcc', hand: [-0.008, 0.044, -0.11], L: { c: [-0.0044, 0.047, -0.095], h: [0.0215, 0.024, 0.06], r: 0.012 } },
+  wood: { lFrame: 'Lcc', hand: [-0.008, 0.044, -0.11], L: { c: [-0.0044, 0.047, -0.095], h: [0.0215, 0.024, 0.06], r: 0.012 }, rear: -0.005, split: 0.0735 },
   fit: { 'handguard-wood': [0, 0, 0.008], 'grip-wood': [0, 0, 0.025], 'stock-wood': [0, 0, -0.017], 'foregrip-stop': [0, 0.001, 0.155] }, // gun metres, per node
   state: '', parts: null, world: false, F: null, model: null,
 };
@@ -25,9 +25,10 @@ const EFC_LOYA_AK_PARTS = [
   ['ak_hex', 'muzzle', 'Hex suppressor', 'muzzle-hex', { silent: true, flash: 0.1, vrec: 0.88, ads: 1.12, rng: 0.9 }, 0.6, 5200, [2, 1], { tip: 6.59 }],
   // the "Barrel" slot (18ga-efc-loya-ak-barrel.js): handguard and barrel in one part
   ['ak_railhg', 'handguard', 'Railed barrel', 'handguard-zenitco', { hip: 0.95 }, 0.3, 1600, [2, 1]],
-  ['ak_carbine', 'handguard', 'Short railed barrel', 'handguard-zenitco', Object.assign({}, ATT.short.mods, { hip: 0.86 }), 0.15, 1800, [2, 1]],
-  ['ak_long', 'handguard', 'Long barrel', 'handguard-wood', Object.assign({}, ATT.long.mods), 0.45, 1900, [2, 1]],
-  ['ak_khaki', 'furniture', 'Khaki green furniture', null, {}, 0.05, 250, [1, 1]],
+  // S27: Short sits between a submachine gun and a rifle (780 rounds a minute, lighter hits), Heavy hits hard and slowly (430 a minute)
+  ['ak_carbine', 'handguard', 'Short railed barrel', 'handguard-zenitco', Object.assign({}, ATT.short.mods, { hip: 0.86, rpm: 1.3, dmg: 0.8, vrec: 0.92 }), 0.15, 1800, [2, 1]],
+  ['ak_long', 'handguard', 'Long barrel', 'handguard-long', Object.assign({}, ATT.long.mods), 0.45, 1900, [2, 1]],
+  ['ak_heavy', 'handguard', 'Heavy barrel', 'handguard-heavy', { dmg: 1.3, rpm: 0.72, rng: 1.1, adsAcc: 0.9, vrec: 1.15, kick: 1.2, ads: 1.14, mob: 0.94 }, 1.1, 2400, [2, 1]],
   ['ak_rk1', 'under', 'RK-1 foregrip', 'foregrip-rk1', { vrec: 0.86, ads: 1.05 }, 0.12, 1200, [1, 1]],
   ['ak_handstop', 'under', 'Hand stop', 'foregrip-stop', { hip: 0.88, ads: 0.96 }, 0.05, 600, [1, 1]],
   ['ak_rk3', 'grip', 'RK-3 pistol grip', 'grip-rk3', { hip: 0.9, ads: 0.96 }, 0.1, 800, [1, 1]],
@@ -60,9 +61,9 @@ function efcLoyaAkBake(gltf) {
   });
   return out;
 }
-function efcLoyaAkAdd(parent, name, offset, khaki) {
+function efcLoyaAkAdd(parent, name, offset, paint) {
   for (const p of EFC_LOYA_AK.parts[name] || []) {
-    const m = new THREE.Mesh(p.geo, khaki ? efcLoyaAkKhaki(p.mat) : p.mat);
+    const m = new THREE.Mesh(p.geo, paint ? efcPaintMat(paint, p.mat) : p.mat);
     if (offset) m.position.copy(offset);
     parent.add(m);
   }
@@ -75,8 +76,8 @@ function efcLoyaAkWorldWood(info) {
   const engine = new Set(Object.values(GM));
   info.group.traverse((o) => {
     const m = o.isMesh && o.material, c = m && m.color;
-    if (m && m.userData.khaki) o.material = GM.drab;
-    else if (c && !engine.has(m) && !m.transparent && !m.isMeshBasicMaterial && !m.userData.camo && c.r - c.b > 0.025) o.material = GM.woodR;
+    if (m && efcPaintWorld(o)) return;
+    if (c && !engine.has(m) && !m.transparent && !m.isMeshBasicMaterial && !m.userData.camo && c.r - c.b > 0.025) o.material = GM.woodR;
   });
   return info;
 }
@@ -93,6 +94,7 @@ buildGunModel = function (key) { // eslint-disable-line no-func-assign
 /* Which Zenitco pieces this build keeps (EFC_PARTISAN_SIGHTS.akms.drop is set per build; the rest is the Zenitco's own fix) */
 const EFC_LOYA_AK_ZEN = { ak_railhg: 'handguard', ak_carbine: 'handguard', ak_rk1: 'foregrip', ak_rk3: 'grip', ak_pt1: 'stock', ak_dtk1: 'muzzle' };
 EFC_PARTISAN_SIGHTS.akms = Object.assign({}, EFC_PARTISAN_SIGHTS['ak-74m zenitco']);
+const EFC_LOYA_AK_PAINTED = ['handguard', 'grip', 'stock']; // what a paint (18gb-efc-loya-paint.js) covers
 /* The gun: the Zenitco through Claudov's Partisan build (hands, irons, mounts, magazine), then the wood and our parts */
 function efcLoyaAkBuild(c) {
   const { g, info, A } = c, ready = !!EFC_LOYA_AK.parts;
@@ -105,11 +107,17 @@ function efcLoyaAkBuild(c) {
   EFC_PARTISAN_SIGHTS.akms.drop = ['optic', 'rail', 'handguard', 'foregrip', 'grip', 'stock', 'muzzle'].filter(s => !keep.has(s));
   const shift = efcLoyaAkBarrelShift(A), own = EFC_PARTISAN_SIGHTS['ak-74m zenitco'].own;
   EFC_PARTISAN_SIGHTS.akms.own = Object.assign({}, own, { front: [own.front[0] + shift, own.front[1]] }); // the front sight goes with the barrel
-  efcPartisanBuild(efcLoyaAkBarrelModel(shift), c, 'ak47');
+  const model = efcLoyaAkBarrelModel(shift), paint = efcPaintOf(A);
+  efcPartisanBuild(model, c, 'ak47');
+  if (A.handguard === 'ak_heavy') efcLoyaAkHeavyBarrel(g, c.M.metal);
+  if (paint) { // the Zenitco's own black furniture; its bare metal (rails' screws, stock hinge) stays metal
+    const black = new Set(efcPartisanGeometry(model).meshes.filter(p => EFC_LOYA_AK_PAINTED.includes(p.slot) && p.material.color.r < 0.05).map(p => p.geometry));
+    efcPaintMeshes(g, paint, (o) => black.has(o.geometry));
+  }
   if (!ready) return;
   const fitted = (slot) => A[slot] && !EFC_LOYA_AK_ZEN[A[slot]] && EFC_LOYA_AK_PARTS.find(p => p[0] === A[slot]);
   const nodes = [];
-  if (!keep.has('handguard')) nodes.push('handguard-wood');
+  if (!keep.has('handguard')) nodes.push((fitted('handguard') || [])[3] || 'handguard-wood');
   if (!keep.has('grip')) nodes.push('grip-wood');
   if (!keep.has('stock') && A.stock !== 'nostock') nodes.push('stock-wood');
   for (const slot of ['under', 'muzzle']) { const p = fitted(slot); if (p) nodes.push(p[3]); }
@@ -122,11 +130,12 @@ function efcLoyaAkBuild(c) {
     info.muzzle.position.set(0, tip.y, tip.z + shift - 0.004);
     info.mount.muzzle = { x: EFC_LOYA_AK.zen.x, y: bare.y, z: bare.z, r: 0.0085 };
   }
-  for (const n of nodes) efcLoyaAkAdd(g, n, n.startsWith('muzzle-') ? ahead : null, A.furniture === 'ak_khaki' && EFC_LOYA_AK_KHAKI.nodes.includes(n));
+  for (const n of nodes) efcLoyaAkAdd(g, n, n.startsWith('muzzle-') ? ahead : null, EFC_LOYA_AK_PAINTED.includes(n.split('-')[0]) && paint);
   if (!keep.has('handguard')) { // the wood handguard: the C-clamp lower, on the wood (EFC_LOYA_AK.wood)
     const w = EFC_LOYA_AK.wood;
     info.gripL.set(...w.hand); info.lFrame = w.lFrame;
     if (info.gripDef) info.gripDef.L = [{ c: w.L.c.slice(), h: w.L.h.slice(), r: w.L.r }];
+    if (A.handguard === 'ak_heavy') { info.gripL.x -= 0.0045; info.gripL.y -= 0.003; if (info.gripDef) { info.gripDef.L[0].h[0] *= 1.2; info.gripDef.L[0].h[1] *= 1.12; } } // the wide handguard
   }
   if (A.under === 'ak_rk1') { // the support hand takes the RK-1 like Claudov's vertical grip (06p underGrip)
     const p = EFC_LOYA_AK.model.mount.foregrip;
@@ -144,7 +153,7 @@ function efcLoyaAkLoad() {
   EFC_LOYA_AK.state = 'loading';
   new THREE.GLTFLoader().load(url, (gltf) => {
     try {
-      EFC_LOYA_AK.parts = efcLoyaAkBake(gltf); EFC_LOYA_AK.state = 'ready';
+      EFC_LOYA_AK.parts = efcLoyaAkGuards(efcLoyaAkBake(gltf)); EFC_LOYA_AK.state = 'ready';
       efcGlbGunReady('ak47');
     } catch (e) { EFC_LOYA_AK.state = 'failed'; console.error('[efc] AK-47: could not bake the gun', e); }
   }, undefined, (e) => { EFC_LOYA_AK.state = 'failed'; console.warn('[efc] AK-47: ' + (e && e.message)); });
@@ -282,7 +291,7 @@ ATT_BUILD.ak_tube = (c) => {
   info.dot = dotMesh;
 };
 
-/* The furniture slot (khaki set), a slot of its own like Partisan's extra ones (18a-efc-partisan-parts.js) */
+/* The furniture slot (paint, 18gb-efc-loya-paint.js; the StG 44's olive set, 18k), a slot of its own like Partisan's extra ones (18a-efc-partisan-parts.js) */
 EFC_EXT_SLOT_LABELS.furniture = ATT_SLOT_NAMES.furniture = ATT_GROUP_NAMES.furniture = 'Furniture';
 ATT_SLOTS.push('furniture'); ATT_GROUPS.push('furniture');
 ATT_GROUP_SLOTS.furniture = ['furniture']; ATT_GROUP.furniture = 'furniture';

@@ -33,9 +33,9 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
-| **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint |
+| **Ready, nothing needed from Vincent** | None |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
-| **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
+| **Waits for his look** | S27 barrel types and paint · S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
 | **Landed 21-22 Dec** | S84 Khamsin as Yantov's Outskirts · S78 beta site check · S79 lighter build · S81 song with a voice missing · S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
 | **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
 
@@ -286,7 +286,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | S24 | **Molotov and common SKS done 16 Dec on beta** (f79d336; lit rag and fire sounds e04180d, 20 Dec). **Mosin-Nagant done 22 Dec** (`18i-efc-loya-mosin.js`, test `test-mosin.mjs`): five rounds, bolt between shots, full clip only when empty, never found in loot. Free loadout: one **Molotov** replaces the two grenades (damage over time, burning area); the free rifle becomes a bolt-action **Mosin-Nagant**; the SKS becomes a cheap rifle found often in containers. Mosin model: `inbound/low-poly_mosin_nagant_189130.glb` (**16 Dec: source confirmed.** Free Sketchfab download, "low-poly Mosin Nagant 1891/30" by D_U (same author as the AK-74M Zenitco), **CC BY 4.0** (attribution required, commercial use allowed; Vincent remembered CC0, the GLB's own metadata and the Sketchfab page both say CC BY 4.0), 7,985 faces, https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37. NOTICE line needed when it ships) | workbench + raid (`24` loot tables) | L |
 | S25 | **Wood everywhere done 20 Dec on beta** (bde052c). **Khaki green done 21 Dec on beta** (`ak_khaki`, value 250, its own Furniture slot, paints whatever wood is left on the gun). AK-47 furniture shows khaki green in world view but wood in first person: make it wood everywhere; khaki green can be a small cheap upgrade | workbench | S |
 | S26 | **Done 21 Dec on beta** (`18ga-efc-loya-ak-barrel.js`). Options: factory (wood), Railed barrel (the old railed handguard, same part id, so saved builds keep it), Short railed barrel (5 cm shorter), Long barrel (wood, 10 cm longer); short and long use the engine's own barrel stats. Fuller barrel types stay in S27. Front furniture and barrel become one attachment slot, named "Barrel": swapping it swaps the handguard and the barrel that sticks out of it | workbench | M |
-| S27 | **Later (bottom of the list):** barrel types Heavy (heavier rifle rounds, lower RPM), Short (between SMG and assault rifle: high rate of fire, less damage) and Long, each swapping furniture and barrel and changing stats; a separate Paint setting for furniture: Wood, Bakelite (dark red), Feldgrau, Black, Grey | workbench | L |
+| S27 | **Done 22 Dec on beta, waits for his look** (`18ga-efc-loya-ak-barrel.js`, `18gb-efc-loya-paint.js`). Barrel slot: Short railed (780 rpm, damage 30), Heavy (430 rpm, damage 49, thick ribbed barrel, wide wooden handguard) and Long (range and accuracy as before, longer wooden handguard); factory is 600 rpm, damage 38. Paint is a free setting next to Finish: Wood, Bakelite, Feldgrau, Khaki green, Black, Grey, on the AKMS, SKS and RPK. The khaki set is no longer a stash part (old builds keep the colour). The workbench line now shows damage and rate of fire. The numbers are our choice, not confirmed | workbench | L |
 
 ### Screens, characters and art
 
@@ -474,7 +474,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
 5. Also running since his answers on 22 Dec: S77 to S82, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
-7. Low: S57b, S27, F11.
+7. Low: S57b, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
    structure, optimisation and bug fixing. **Done 22 Dec:** two bugs fixed
    (4875cd2), override check added (2d59d17), report with five decisions for Vincent.
