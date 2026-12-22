@@ -25,7 +25,8 @@ const EFC_DEF = {
   log: null, built: false, jobFor: false, prev: null,
 };
 /* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, the ways in, the roads vehicles use (dir as in 97: they stop at x `stop`)
-   and the rocket crate; `flag` darkens the point's flag where the map's light washes it out. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
+   and the rocket crate; `flag` darkens the point's flag where the map's light washes it out. `start` { x, z, yaw } when you begin outside the square, `free` when nobody
+   holds it yet, `all` when the last wave comes from every side. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
 const EFC_DEF_MAPS = {
   roadblock: {
     square: { x: -4, z: 7.6, r: 8.5, yaw: -Math.PI / 2 },
@@ -38,6 +39,7 @@ const EFC_DEF_MAPS = {
 const EFC_DEF_WORDS = {
   town: { spot: 'square', load: 'They want it back. Hold the square until they give up.', held: 'Take what they left, then go home from the square.', home: 'Go home from the square' },
 };
+const EFC_DEF_PACE = { prep: EFC_DEF.prep, at: EFC_DEF.at, hold: EFC_DEF.hold, parts: EFC_DEF.parts }; // a layout's own: `pace` (98q)
 function efcDefWords(op = EFC_LOYA_RAID.op) { return EFC_DEF_WORDS.town; }
 function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
 /* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */
@@ -99,7 +101,7 @@ efcOn('raid:placed', () => {
   efcDefClear();
   if (!efcDefWant()) return;
   const S = EFC_DEF, L = efcDefLayout(), W = EFC.wd; S.on = true; S.phase = 'ready'; S.t0 = MATCH.time;
-  S.sides = L.ways; S.roads = L.roads || []; S.layout = L;
+  S.sides = L.ways; Object.assign(S, EFC_DEF_PACE, L.pace); S.taken = !L.free; S.roads = L.roads || []; S.layout = L;
   const y = efcDefFloor(L.square.x, L.square.z); S.at0 = new V3(y.x, y.y, y.z);
   // the square is their only post
   S.post = { i: 0, x: S.at0.x, z: S.at0.z, r: L.square.r, n: 0, elite: false, y: S.at0.y, nodes: null, members: [], patrolT: Infinity, alertT: -99 };
@@ -123,7 +125,7 @@ function efcDefFloor(x, z) { const id = navNode(x, gy0(x, z), z); return id >= 0
 const efcDefInsert0 = efcRaidInsert;
 efcRaidInsert = function (e) {
   if (!efcDefWant() || !e.isPlayer) return efcDefInsert0(e);
-  const q = efcDefLayout().square; e.efcYaw = q.yaw + Math.PI; e.efcYawDoor = false;
+  const L = efcDefLayout(), q = L.start || L.square; e.efcYaw = q.yaw + Math.PI; e.efcYawDoor = false;
   return efcDefFloor(q.x, q.z);
 };
 
@@ -135,7 +137,7 @@ function efcDefPlan(bots) {
   const all = S.parts.reduce((a, b) => a + b, 0), last = road ? road.way : (first + 1) % N, others = S.sides.map((_, i) => i).filter((i) => i !== first);
   const second = others.length > 1 ? [others[Math.floor(rng() * others.length)]] : others.slice();
   if (others.length > 1) second.push(others.filter((i) => i !== second[0])[0]);
-  const sides = [[first], second.length ? second : [first], [last]];
+  const sides = [[first], second.length ? second : [first], S.layout.all ? S.sides.map((_, i) => i) : [last]];
   let from = 0;
   S.waves = S.parts.map((p, i) => {
     const to = i === 2 ? bots.length : Math.min(bots.length, from + Math.max(1, Math.round((bots.length * p) / all))), men = bots.slice(from, to); from = to;
@@ -149,7 +151,8 @@ function efcDefWarn(w) {
   const S = EFC_DEF, say = w.sides.map((i) => S.sides[i].say), car = S.car;
   let t = EFC_DEF_SAY[w.i].replace('{0}', say[0]).replace('{1}', say[1]).replace('{v}', car ? efcDefA(car.K.name) : '');
   if (w.i === 1 && !say[1]) t = `More of them ${say[0]}.`;
-  if (w.i === 2 && !w.road) t = `The last of them are coming ${say[0]}.`;
+  if (w.i === 2 && S.layout.all) t = 'They are coming from everywhere!'; // Partisan's (hilltop.js)
+  else if (w.i === 2 && !w.road) t = `The last of them are coming ${say[0]}.`;
   hudMsg(t, 'enemy', 5); efcDefLog('warn', { i: w.i, t });
   if (w.road && car) { car.root.visible = true; car.want = EFC_AMB.speed; car.v = EFC_AMB.speed; car.stopAt = w.road.stop; car.hold = false; }
   efcEmit('defence:wave', w.i);
@@ -214,7 +217,7 @@ efcOn('raid:begin', () => {
   S.t0 = MATCH.time; S.endAt = S.t0 + S.hold;
   // the point is Alpha's (team 0, yours) from the start; its score never counts here
   S.prev = { rad: DOM.rad, rate: DOM.rate }; DOM.rad = S.post.r; DOM.rate = S.rate; DOM.acc[0] = DOM.acc[1] = -1e9; DOM.side = [0, 1];
-  S.sq = { i: 0, name: '', x: S.at0.x, z: S.at0.z, y: S.at0.y, owner: 0, v: 1, n: [0, 0], contest: false }; domBuild(S.sq); efcDefFlagMaps(S.sq);
+  S.sq = { i: 0, name: '', x: S.at0.x, z: S.at0.z, y: S.at0.y, owner: S.taken ? 0 : -1, v: S.taken ? 1 : 0, n: [0, 0], contest: false }; domBuild(S.sq); efcDefFlagMaps(S.sq);
   const road = S.waves[2].road;
   if (road) {
     const kind = S.men >= S.mrapFrom ? 'mrap' : EFC_VEH_APCS[(op.seed >>> 0) % EFC_VEH_APCS.length];
@@ -249,7 +252,7 @@ efcOn('tick', efcDefTick);
 const efcDefChanged0 = domChanged;
 domChanged = function (p, was) {
   if (p !== EFC_DEF.sq) { efcDefChanged0(p, was); return; }
-  if (p.owner === -1) hudMsg(`Their hands are on the ${efcDefWords().spot}. Get them out.`, 'enemy', 4); else if (p.owner === 0) hudMsg(`The ${efcDefWords().spot} is ours again`, 'ally', 3);
+  if (p.owner === -1) hudMsg(`Their hands are on the ${efcDefWords().spot}. Get them out.`, 'enemy', 4); else if (p.owner === 0) { hudMsg(`The ${efcDefWords().spot} is ours${EFC_DEF.taken ? ' again' : ''}`, 'ally', 3); EFC_DEF.taken = true; }
   efcDefLog('square', { owner: p.owner });
 };
 function efcDefEnd(how) {
@@ -293,8 +296,8 @@ function efcDefList() {
   if (S.phase === 'held') return [[`${efcDefPlace()} is held`, true], [efcDefWords().home, false]];
   if (S.phase === 'fallen') return [['Get out', false]];
   const t = MATCH.time - S.t0, car = S.car, next = S.waves.find((w) => !w.warned);
-  const state = p.owner === -1 || p.v < 0.98 ? (p.contest ? 'fighting for it' : p.n[1] ? 'they are taking it' : 'taking it back') : p.contest ? 'fighting for it' : '';
-  const L = [[S.phase === 'ready' && next && next.i === 0 ? `Get ready, they come in ${fmtTime(Math.ceil(S.at[0] - t))}` : `Hold the ${efcDefWords().spot} ${fmtTime(Math.max(0, Math.ceil(S.endAt - MATCH.time)))}`, false]];
+  const state = p.owner === -1 || p.v < 0.98 ? (p.contest ? 'fighting for it' : p.n[1] ? 'they are taking it' : S.taken ? 'taking it back' : p.n[0] ? 'taking it' : 'nobody holds it') : p.contest ? 'fighting for it' : '';
+  const L = [[S.phase === 'ready' && next && next.i === 0 ? `${S.taken ? 'Get ready' : `Take the ${efcDefWords().spot}`}, they come in ${fmtTime(Math.ceil(S.at[0] - t))}` : `Hold the ${efcDefWords().spot} ${fmtTime(Math.max(0, Math.ceil(S.endAt - MATCH.time)))}`, false]];
   if (state) L.push([`The ${efcDefWords().spot}: ${state}`, false]);
   if (S.phase === 'fight') L.push([`${efcDefLeft()} of ${S.men} men left`, false]);
   if (S.crate && !S.crate.used) L.push(['Take the RPG from the crate', false]);

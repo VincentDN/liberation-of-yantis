@@ -87,6 +87,7 @@ try {
     const armed = Object.values(c.band.fighters).map(f => f.kit).find(k => k?.primary?.mag?.rounds?.length); if (!armed) throw new Error('no fighter with a loaded gun');
     for (const f of Object.values(c.band.fighters)) { f.kit = structuredClone(armed); f.kit.primary.mag.rounds[0][1] = 60; } // enough rounds to be allowed to
     PARP_MAP.campaign.showEncounter({id: 'orion-patrol', source: C.sourceFor(c, 'orion-patrol'), at: {x: 60, z: 60}}); });
+  assert.match(await p.locator('.encounter .enc-mission').textContent(), /^Patrol ambush · 24 enemies/); assert.match(await p.locator('.encounter').textContent(), /Ambush the patrol/); // W69
   await p.locator('#enc-auto').evaluate(x => x.disabled ? Promise.reject(new Error('auto-resolve refused')) : x.click()); const panel = p.locator('.encounter:not([hidden])'); await panel.locator('.enc-changed').waitFor();
   assert.match(await panel.locator('#enc-title').textContent(), /^Orion garrison patrol (is gone|still stands)\.$/); assert.match(await panel.locator('.enc-changed').textContent(), /Wounded.+What they do next.+/); assert.match(await panel.textContent(), /Combat recovery report/);
   assert.equal(await panel.evaluate(x => x.scrollTop), 0, 'the panel opens on what it changed');

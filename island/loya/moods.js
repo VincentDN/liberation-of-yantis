@@ -118,6 +118,7 @@ export function moodAfter(c, e, {target = null, before = {}} = {}) {
     const again = c.world.settlements[s.id]?.mood?.freed;
     move(s, again ? MOOD.again : MOOD.freed, 'freed', again ? 'You came back and freed it again.' : 'You freed it.');
     c.world.settlements[s.id].mood.freed = true;
+    if (again) c.world.settlements[s.id].mood.again = true;
     if (!again) for (const o of people) if (o !== s) move(o, MOOD.news, 'news', '');
   }
   const held = people.find(s => s.id === target);

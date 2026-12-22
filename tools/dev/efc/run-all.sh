@@ -118,6 +118,7 @@ run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
+run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
 run node tools/dev/efc/test-loya-convoy-light.mjs
@@ -157,6 +158,7 @@ run node tools/dev/island/test-yantov.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/island/test-camp-hunt.mjs dist
+run node tools/dev/island/test-rumours.mjs
 run node tools/dev/island/test-walk-camp.mjs dist
 run node tools/dev/island/test-music.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
@@ -278,6 +280,7 @@ run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-hilltop.mjs
 run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
@@ -292,6 +295,7 @@ run node tools/dev/efc/test-loya-soldier-drop.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
+run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
