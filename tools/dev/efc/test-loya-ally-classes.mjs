@@ -2,7 +2,7 @@
 // medic heals you and keeps his post on an order, a surgeon brings a fallen ally back and gets you up, a guerrilla lays covering fire on a hostile
 // who ducked and pins him, never through a friend, a gunner's rounds suppress harder, an infiltrator screens you with smoke, a marksman holds
 // his breath, and nobody does any of it before the fight starts.
-// Headless and muted: node tools/dev/efc/test-loya-ally-classes.mjs [medic surgeon cover supp smoke steady: only these]
+// Headless and muted: node tools/dev/efc/test-loya-ally-classes.mjs [medic surgeon cover supp smoke steady: only these]; SEED=n for other dice
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
@@ -36,13 +36,13 @@ try {
   }
   console.log('rules ok');
 
-  await ev(() => {
-    EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TA = {}; EFC.cfg.wDodge = false;
+  await ev((seed) => {
+    EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TA = { seed }; EFC.cfg.wDodge = false;
     efcOn('damage', (d, v) => (TA.safe && (v === PL.ent || v.efcAlly || v === TA.foe) ? 0 : undefined));
     TA.run = (s, f) => { let i = 0; for (; i < s * 30 && MATCH.state === 'playing'; i++) { if (TA.empty) TA.clear(); if (f && f(i / 30)) break; matchTick(1 / 30, false); } return i / 30; };
     TA.foes = () => entities.filter((e) => !e.off && e.alive && !allied(e, PL.ent));
     TA.clear = () => { for (const e of TA.foes()) if (e !== TA.foe) { e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; } };
-    TA.start = (classes, seed = 7) => {
+    TA.start = (classes, seed = TA.seed) => {
       Math.random = efcRng(seed); TA.foe = null; TA.empty = false; TA.safe = false; efcSumHide(); EFC_LOYA_RAID.result = null; EFC_ALLY.log = []; EFC_BANTER.log = [];
       const op = { id: 'c' + seed, region: 'oros', op: 'checkpoint', map: 'claudov', night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} },
         allies: classes.map((c, i) => ({ id: 'a' + i, name: 'N' + i, class: c, level: 2 })) };
@@ -71,8 +71,8 @@ try {
       }
       return false;
     };
-    TA.hold = () => { const F = TA.foe; F.pos.copy(TA.at); F.vel.set(0, 0, 0); F.visible = false; F.target = null; F.aw.clear(); F.input.fire = false; F.health = 100; F.tactic = 'roam'; F.holdT = 1; };
-  });
+    TA.hold = () => { const F = TA.foe; F.pos.copy(TA.at); F.vel.set(0, 0, 0); F.visible = false; F.target = null; F.aw.clear(); F.input.fire = false; F.blindT = MATCH.time + 1; F.health = 100; F.tactic = 'roam'; F.holdT = 1; };
+  }, +(process.env.SEED || 7));
 
   // the medic: comes over, four seconds, 30 health, then the cooldown; on another order he stays at his post
   if (want('medic')) {
@@ -109,7 +109,7 @@ try {
   // covering fire: nothing while it is quiet; in the fight, at one who ducked: rounds go out, he and his neighbours are pinned; not through you
   if (want('cover')) {
   const cover = await ev(() => {
-    const [g] = TA.start(['guerrilla']), me = PL.ent, out = {}; TA.safe = true; out.sees = TA.put(g, 14, 30); TA.run(6, TA.hold); out.quiet = [TA.did('Covering fire').length, g.arms.shots];
+    const [g] = TA.start(['guerrilla']), me = PL.ent, out = {}; TA.safe = true; out.sees = TA.put(g, 14, 30); TA.run(6, TA.hold); out.quiet = [TA.did('Covering fire').length, g.arms.shots]; out.hot = EFC_ALLY.log.filter((l) => l.k === 'hot').map((l) => l.why + ' ' + l.t);
     const duck = () => { TA.hold(); g.visible = false; g.target = TA.foe; g.lastKnown.copy(TA.at); g.lastSeenT = MATCH.time - 1; g.senseT = 1; };
     efcAllyHeat('test'); const n = g.arms.shots; let top = 0, long = 0;
     TA.run(5, () => { duck(); top = Math.max(top, TA.foe.suppr); if (TA.foe.suppr > 0.75) long += 1 / 30; }); out.said = TA.did('Covering fire').length; out.shots = g.arms.shots - n; out.top = +top.toFixed(2); out.long = +long.toFixed(1);
@@ -121,7 +121,7 @@ try {
     suppressAlongRay = ray0; out.held = held; out.hp = me.health; return out;
   });
   console.log('cover', JSON.stringify(cover));
-  assert.ok(cover.sees); assert.deepEqual(cover.quiet, [0, 0]); assert.equal(cover.said, 1); assert.ok(cover.shots >= 8, 'real rounds'); assert.ok(cover.top >= 1.05 && cover.long > 2.5, 'pinned'); assert.ok(cover.held > 60 && cover.past > 0.7, 'not through you');
+  assert.ok(cover.sees); assert.deepEqual([cover.quiet, cover.hot], [[0, 0], []], 'quiet, also after a raid in which you were hit'); assert.equal(cover.said, 1); assert.ok(cover.shots >= 8, 'real rounds'); assert.ok(cover.top >= 1.05 && cover.long > 2.5, 'pinned'); assert.ok(cover.held > 60 && cover.past > 0.7, 'not through you');
   }
 
   // suppression a round: the gunner against the rifleman
