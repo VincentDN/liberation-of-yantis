@@ -17,12 +17,16 @@ try {
     vmEquip(curW().def);
     VM.action = null; PL.noFireT = 0; PL.ent.health = 100;
     efcEmit('raid:begin');
-    key(true, 'KeyW');
     let auto = false;
-    for (let i = 0; i < 480; i++) { step(1); auto ||= VM.action === 'raidCheck'; }
-    key(false, 'KeyW');
+    // forward and back by turns: Simoun's starts face the edge of the zone, 8 s straight ahead is out of it and dead
+    for (let leg = 0; leg < 8; leg++) {
+      const code = leg % 2 ? 'KeyS' : 'KeyW';
+      key(true, code);
+      for (let i = 0; i < 60; i++) { step(1); auto ||= VM.action === 'raidCheck'; }
+      key(false, code);
+    }
     step(30);
-    const out = { auto };
+    const out = { auto, alive: PL.ent.alive };
     const ways = {
       jump: [() => key(true, 'Space'), () => key(false, 'Space')],
       sprint: [() => { key(true, 'KeyW'); key(true, 'ShiftLeft'); }, () => { key(false, 'ShiftLeft'); key(false, 'KeyW'); }],
@@ -47,6 +51,7 @@ try {
     return out;
   });
   const msg = JSON.stringify(results);
+  assert.ok(results.alive, 'the player is still in the raid ' + msg);
   assert.equal(results.auto, false, 'no automatic check after 8 s of walking ' + msg);
   for (const name of ['jump', 'sprint', 'fire', 'aim']) {
     const r = results[name];
