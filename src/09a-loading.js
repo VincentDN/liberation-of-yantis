@@ -57,12 +57,13 @@ async function mapBuild(id) {
     sfxBootGame(); // sons de la partie (armes, pas, impacts, séries, voix) : au premier lancement, puis gardés (05a-sfx.js)
     await step(_t('Chargement des textures'), 0.02);
     const T = {}, keys = def.textures || []; let n = 0;
+    const lab = texLabWarm(keys).catch((e) => console.warn('texLabWarm', e)); // programmes des textures générées : en arrière-plan, pendant le téléchargement (02b-texlab.js)
     await loadAssetTextures(T, keys, () => { n++; mapProg(_t('Chargement des textures'), 0.02 + (0.16 * n) / keys.length); });
     T.usure = await usureLoad(); // couche d'usure scannée du décor (02b-texlab.js)
     await mechaTexLoad(); // surfaces photo du mecha, une fois pour toutes, avant la compilation des shaders (08f-mecha.js)
     await skyPhotoLoad(def.skyPhoto); // ciel photographié de la carte, s'il en a un (02z-load.js)
     await step(_t('Génération des matières'), 0.18);
-    buildTextures(T); makeMaterials();
+    await lab; buildTextures(T); makeMaterials();
     await gpuBarrier('textures'); // sur téléphone : le GPU finit les textures générées avant l'étape suivante (01a-gpu.js)
     await step(_t('Construction de {0}', info.name), 0.3);
     MAPL.root = new THREE.Group(); MAPL.root.name = 'carte ' + id; MAPL.root.matrixAutoUpdate = false; scene.add(MAPL.root);
