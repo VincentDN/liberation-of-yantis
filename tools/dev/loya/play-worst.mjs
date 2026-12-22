@@ -1,7 +1,7 @@
 // The heaviest raids the systems can add up to, beside the same map on a quiet day: game code per logic step, soldiers, draw calls,
 // triangles, shader programs made during the raid. A stand-in player (play-bot.js) fights them. Headless and muted, about two minutes each.
 // Usage: python3 build.py; node tools/dev/loya/play-worst.mjs <case> [out dir] ; cases: fort, fort-quiet, city, city-quiet, hold, hold-quiet, column,
-// column-quiet ; SHOT=1 pictures, SECS=n seconds of fight, TOUGH=share of the damage taken
+// column-quiet ; MAP=another district for city ; SHOT=1 pictures, SECS=n seconds of fight, TOUGH=share of the damage taken
 import fs from 'node:fs'; import path from 'node:path';
 import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
 const name = process.argv[2] || 'fort', out = process.argv[3] || '/tmp/loya-worst', quiet = /-quiet$/.test(name), kind = name.replace('-quiet', ''), SECS = +(process.env.SECS || 240);
@@ -11,7 +11,7 @@ const all = [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('iv
 const base = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead rebel', level: 5, perks: { slowmo: 1 } }, news: [{ id: 'fuel-convoy', text: 'Actual: fuel convoy is on the road to Station Myrtia. Keep it open.' }] };
 const op = { ...base, response: quiet ? 0 : 3, prepared: !quiet && kind === 'column', ...{
   fort: { region: 'fort-orion', op: 'outpost', level: 'compound', map: 'claudov', strength: quiet ? 12 : 340, men: quiet ? 12 : 340, force: quiet ? 1 : 2.4, intent: 'capture', target: 'Ghoravi' },
-  city: { op: 'depot', level: 'compound', map: 'claudov', strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29, intent: 'capture', target: 'Yantov' },
+  city: { op: 'depot', level: 'compound', map: process.env.MAP || 'claudov', volunteers: quiet ? [] : ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from + ' man', from, class: 'volunteer', level: 1 })), strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29, intent: 'capture', target: 'Yantov' },
   hold: { region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: quiet ? 8 : 24, force: 1 },
   column: { region: 'vrisi', op: 'column', level: 'convoy', map: 'simoun', strength: 18, force: 1, column: { vehicles: 4 }, cargo: { ak74m: 4, plates: 2, helmet: 2, pkm: 1, rockets: 2, medkit: 2 } },
 }[kind] };

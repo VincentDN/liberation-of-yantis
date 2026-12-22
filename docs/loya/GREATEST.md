@@ -112,7 +112,7 @@ needs Vincent's yes before anyone starts.
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
 | W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
-| W36 | Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20 | Wiring | W20 |
+| W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
 ### Phase 5: the battle for Yantov

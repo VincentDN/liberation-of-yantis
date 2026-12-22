@@ -1,7 +1,7 @@
 // LoYa W35: allies scout and fire rockets (98g-efc-loya-ally-rockets.js, on the tables of 98e). A rocket goes at a vehicle before soldiers, at
 // soldiers only when they stand together, never while it is quiet, never when you could be in the blast or in the way, never at a truck; a scout
 // reports only somebody new, the mark shows and the group knows where he is.
-// Headless and muted: node tools/dev/efc/test-loya-ally-rockets.mjs [rules rocket safe group scout: only these]; SEED=n for other dice
+// Headless and muted: node tools/dev/efc/test-loya-ally-rockets.mjs [rules rocket safe group scout street: only these]; SEED=n for other dice
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const { ORDNANCE, WEAPONS } = await import('pp/convoy/weapons.js');
 const munition = (id) => ORDNANCE[id] || WEAPONS[id]; // (the other way round, as weapons.js has it, 'atgm' is the plain RPG round it lends the class as a gun)
 
 const browser = await launchEfcBrowser(['--mute-audio']);
-const { page, errors } = await openGame({ browser, settings: { map: 'convoy' } });
+const { page, errors } = await openGame({ browser, w: 320, h: 180, settings: { map: process.argv[2] === 'street' ? 'sable' : 'convoy' } });
 const ev = (f, a) => page.evaluate(f, a), only = process.argv.slice(2), want = (n) => !only.length || only.includes(n);
 try {
   if (want('rules')) { // Partisan's circles, times and rounds, by running its own abilities
@@ -42,9 +42,9 @@ try {
       for (const [e, x, z] of TA.pin || []) { e.pos.set(x, gy0(x, z), z); e.vel.set(0, 0, 0); }
     };
     TA.foe = (x, z) => { const e = entities.filter((b) => b.squad === 'w' && !b.efcAlly && !TA.foes.some((f) => f.e === b))[0]; e.off = e.efcOff = false; spawnEntity(e); TA.foes.push({ e, x, z }); return e; };
-    TA.start = (classes) => {
+    TA.start = (classes, map = 'convoy') => {
       Math.random = efcRng(seed); TA.foes = []; TA.pin = null; efcSumHide(); EFC_LOYA_RAID.result = null; EFC_ALLY.log = []; EFC_RPG.log = []; EFC_BANTER.log = [];
-      const op = { id: 'r' + Math.random(), region: 'lykos', op: 'convoy', map: 'convoy', night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: classes.map((c, i) => ({ id: 'a' + i, name: 'N' + i, class: c, level: 2 })) };
+      const op = { id: 'r' + Math.random(), region: 'lykos', op: map === 'convoy' ? 'convoy' : 'checkpoint', map, night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: classes.map((c, i) => ({ id: 'a' + i, name: 'N' + i, class: c, level: 2 })) };
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({}); TA.run(0.5); efcAmbClear(); EFC_ALLY.sprung = true; // (without the convoy itself)
       return EFC_ALLY.on;
     };
@@ -114,6 +114,21 @@ try {
     console.log('scout', JSON.stringify(c));
     assert.equal(c.nobody, 0); assert.equal(c.used, 1); assert.ok(c.said && c.known); assert.equal(c.shown, 1); assert.deepEqual(c.over, [1, '0.9']); assert.equal(c.shots, 0, 'still quiet'); assert.ok(c.lasted >= 14 && c.lasted <= 15);
     for (const [n, [used, seen]] of Object.entries(c.kit)) assert.ok(used === 1 && seen === 2, n); assert.equal(c.unseen, true); assert.equal(c.laser, 1); assert.equal(c.gone, 0);
+  }
+  if (want('street')) { // a street that runs north to south: the Outskirts' Main street, 97l's beat. He hits it parked and on the move, forwards and backing up, from ahead and from behind
+    const z = await ev(async () => {
+      if (MATCH.state !== 'menu') toMenu(); Settings.map = 'sable'; await mapEnsure('sable'); const R = EFC_ARM_MAPS.sable, out = {};
+      TA.start(['antiarmour'], 'sable'); const [a] = EFC_ALLY.on, me = PL.ent; efcArmClear();
+      const x = R.line, at = 5, go = (name, dir, gear, v) => {
+        efcVehClear(); EFC_ALLY.log = []; EFC_RPG.log = []; efcAcOf(a).cd = {}; if (efcAcOf(a).tube) efcArStow(a);
+        const V = efcVehMake({ kind: 'apc', x: R.line, z: 24, axis: 'z', dir, hold: true }); V.hp = 9999; V.gear = gear; TA.pin = [[a, x, at], [me, x + 1, at - 3.5]];
+        TA.run(12, () => { efcAllyHeat('test'); V.v = V.want = efcAcOf(a).tube && Math.abs(V.z - 24) < 9 ? v : 0; return EFC_RPG.log.some((l) => l.k === 'hit'); });
+        out[name] = [TA.all().length, ...EFC_RPG.log.filter((l) => l.k === 'hit').map((l) => l.veh + ' ' + l.side), +Math.abs(V.z - 24).toFixed(1)];
+      };
+      go('ahead', -1, 1, 0); go('behind', 1, 1, 0); go('drives', 1, 1, 3.6); go('backs', -1, -1, 3.6); return out;
+    });
+    console.log('street', JSON.stringify(z));
+    assert.deepEqual(Object.values(z).map((v) => v.slice(0, 2)), [[1, 'apc front'], [1, 'apc rear'], [1, 'apc rear'], [1, 'apc front']]); assert.ok(z.drives[2] > 1 && z.backs[2] > 1);
   }
   assert.deepEqual(errors, []);
   console.log('test-loya-ally-rockets ok');
