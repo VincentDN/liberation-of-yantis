@@ -248,6 +248,7 @@ export function settle(c, encounterId = c.deployment?.id) {
     level: d.level,
     squad: d.fighters, // LoYa (W15): who went, for the people at home (loya/moods.js)
     at: d.at || null,
+    weather: d.variant?.weather || 'clear', // LoYa (W73): the camp has it that evening (loya/day.js)
     outcome: r.outcome,
     resolution: d.resolution || 'played',
     kills: r.kills,

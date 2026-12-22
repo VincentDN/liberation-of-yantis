@@ -11,3 +11,9 @@ export function homeSave(o = {}) {
   return { v: 1, seed: 7, band: { fighters, fallen, troops: {} }, world: { clock: { day: 12, hour: 20, speed: 0 }, campHunt: { state: 'looking', clues: 75, told: 2, read: 0, quiet: 0 }, settlements: { korfos: { owner: 'resistance', provisions: { week: 1, food: 1, recruits: 0 } }, myrtia: { owner: 'resistance' }, 'agia-marina': { owner: 'resistance' }, vrisi: { provisions: { week: 1, food: 2, recruits: 0 } } } },
     stash: { ak74: 6, ak74m: 3, smg: 2, svd: 1, hunting: 2, pkm: 1, medkit: 4 }, arms: { taken: { ak74: 7, smg: 2 }, models: { w_mp5: { kind: 'smg', name: 'MP5', n: 2 } }, carry: null, issue: null }, log: [{ seq: 1, kind: 'result', source: 'kastri', outcome: 'won', changed: 'Kastri is free. 14 dead.' }], ...o };
 }
+/** The same save on an evening with something to show (W73): two hurt this afternoon at Khorava, somebody who joined today and somebody who joined yesterday. */
+export function homeDaySave() {
+  const s = homeSave(); s.band.fighters.eleni.joined = 12; s.band.fighters.luka.joined = 11;
+  s.log = [{ seq: 1, day: 12, hour: 14, kind: 'result', source: 'korfos', outcome: 'won', weather: 'rain', squad: ['player', 'niko', 'sara', 'josip'], wounded: ['sara', 'josip'], changed: 'Khorava is free. 14 dead.' }];
+  return s;
+}
