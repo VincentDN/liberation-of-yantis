@@ -9,11 +9,28 @@ const EFC_LOYA_TIPS = (() => {
   try { const el = typeof document !== 'undefined' && document.getElementById('loyaTips'); const a = el && JSON.parse(el.textContent); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 })();
 
-/* One screen per place: its title and line. A map not listed keeps its own name and description (Kastri, Lykos pass). */
+/* One screen per place: its title and line. The line is something a person from Yantis would tell a friend: what the place was to us, then
+   what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and the Outskirts' (Khamsin's) lines are from there). A map not
+   listed keeps its own name and description, so a new map works before it has a line. */
 const EFC_LOYA_PLACES = {
   range: { title: 'Tutorial & Firing Range', line: 'Learn LoYa’s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!' },
-  claudov: { title: 'Claudov', line: 'The original map.' },
+  claudov: { title: 'Claudov', line: 'The harbour where our fathers mended nets. They put a fence around it.' },
+  sable: { line: 'The dry country. Our grandparents walked it to the sea every spring.' },
+  simoun: { line: 'We learned to swim here. Now their camps sit on our wells.' },
+  embruns: { line: 'The whole city bought its fish here at dawn. Now they decide which boats go out.' },
+  meltem: { line: 'We danced in the church square every summer. Now they stand on the corners.' },
+  lotissement: { line: 'Supper was still on the table when they came. Now they sleep in our beds.' },
+  givre: { line: 'We used to wave the night train off from here. No train has left since they came.' },
+  floreal: { line: 'Sundays were for the glasshouse and the flowers. They walk on the flower beds.' },
+  tephra: { line: 'Our grandfathers cut Yantov out of this hill, stone by stone. It is not theirs to dig.' },
+  outpost: { line: 'There was a hamlet here. They put a wall around it and sleep in the houses.' },
+  roadblock: { line: 'You could drive to the chapel once without showing papers.' },
+  elatos: { line: 'We cut wood here and swam in the mill pond. Now they count us from the ridge.' },
+  convoy: { line: 'We took this road to market. Now only their columns pass.' },
 };
+
+/* Simoun is a coast (82d-efc-simoun-coast.js), no longer the engine's sea of dunes: its entry on the map lists says so */
+Object.assign(MAPS.find((m) => m.id === 'simoun') || {}, { tag: 'Pine coast', desc: 'A hot coast of pines, olives and pale sand. The Occupier holds the wells and the camps.' });
 
 let efcLoyaTipLast = -1;
 /* A tip picked at random, never the same one twice in a row */
@@ -44,11 +61,12 @@ function efcLoyaFontsReady(ms = 600) {
   return Promise.race([Promise.all(want.map((f) => document.fonts.load(f).catch(() => null))), new Promise((r) => setTimeout(r, ms))]);
 }
 
-/* Reduced motion: the loading bars step to their value instead of sliding (shell.html's .bar) */
+/* The place's line breaks evenly, never one word alone on the second row. Reduced motion: the loading bars step to their value instead of
+   sliding (shell.html's .bar) */
 (function efcLoyaLoadingCss() {
   if (typeof document === 'undefined') return;
   const st = document.createElement('style');
-  st.textContent = '@media (prefers-reduced-motion: reduce) { #loading .bar i, #matchload .bar i { transition: none; } }';
+  st.textContent = '.ml-desc { text-wrap: balance; } @media (prefers-reduced-motion: reduce) { #loading .bar i, #matchload .bar i { transition: none; } }';
   document.head.appendChild(st);
 })();
 

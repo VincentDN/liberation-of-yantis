@@ -14,24 +14,29 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
 - `loya-op` (island writes, game consumes and deletes):
-  `{ id, region, op, map: 'claudov'|'sable'|'simoun'|a Yantov district's map, night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
   picked on the encounter panel, else the nearest to the fight. The save only gains `deployment.variant.settlement.district`.
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha". Extracting holds the place; dying or running out of time gives it back to the occupier.
+  `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
+  response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
   `night` (the island's clock past half dark) loads the raid map moonlit (`src/efc/96b-efc-loya-night.js`); a Quick raid takes
   `Settings.efcRaidNight`, the Day / Night row of the Quick raid screen. `efcCall('raid:night')` says whether the loaded map is at night.
-- `loya-result` (game writes, island consumes and deletes):
+- `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
   rebel, outcome, kills, xp, xpBy?: { [rebelId]: xp }, carriedValue, items }`. A Quick raid takes Claudov's free loadout (Mosin-Nagant, 30 rounds); its extracted items
   are banked in Claudov's stash (the Resistance stash) as any raid's are. Quick raids played before the island opens add up in one
-  result; a waiting operation result is never overwritten. The island (`island/loya/bridge.js` takeQuick) gives the XP to `rebel` (the
-  band's first fit fighter, chosen by the game page from `c.band.fighters`), writes a `quick-raid` journal entry and says it on the
+  result; a waiting operation result is never replaced: the quick raids travel inside it as `quickRaids` (a quick result, same shape), and
+  an operation that ends while quick raids wait carries them the same way.
+  `allies: { [id]: { down, kills } }` (22 Dec): on a won operation an ally who went down comes home wounded, and their kills count. The island (`island/loya/bridge.js` takeQuick) gives the XP to `rebel` (the
+  band's first fit fighter, chosen by the game page from `c.band.fighters`), writes a `quick-raid` journal entry (its `raid` is the result's `opId`, so
+  the same result is never counted twice) and says it on the
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
@@ -53,12 +58,13 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
+  The opening "This is Yantis" ends on `island.html#intro`: the island then skips its own opening lines, which say the same.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`
 and emits `loya:op` on the core event bus; lanes listen there instead of reading the keys themselves.
 
-## Public slice mode (placeholder title, one place: `efc-slice` meta in `shell.html`)
+## Public slice mode (title: `efc-slice` meta in `shell.html`)
 
 `index.html?slice=1`, or a whole build with `python3 build.py --slice` (which also leaves `island.html` and `island/` out of `dist/`).
 One switch, `EFC_SLICE` (`src/efc/90-efc-loya-bridge.js`): null in the normal game, else `{ title, save }`; the differences are in

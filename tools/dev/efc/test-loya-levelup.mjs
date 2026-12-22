@@ -25,13 +25,23 @@ try {
   for (const s of ['Enemies killed3', 'Headshots2', 'Accuracy45 %', 'XP earned+130']) assert.ok(stats.includes(s), 'summary stat ' + s + ' in ' + stats);
   // hook 3: who went, from the operation's home and days
   assert.equal(await page.locator('#efcSumWho').textContent(), 'Mila, of Vrisi. Three seasons with the band.');
+  // hook 11: what was taken back, without the kit he went in with
+  assert.equal(await page.locator('#efcSumTaken').textContent(), '1 pack taken back for the band.');
+  const taken = await page.evaluate(() => {
+    const keep = EFC_LOYA_RAID.result, S = { items: [{ id: 'x' }] };
+    const say = (items, outcome = 'extracted') => { EFC_LOYA_RAID.result = { ...keep, outcome, items }; return efcLvlTakenLine(S); };
+    const out = [say(['w_ak47', 'w_ak47', 'w_ak47']), say(['w_ak47', 'w_mp5', 'armor_t1', 'ammo_rifle', 'med_kit', 'loot_coil', 'loot_board']), say(['loot_coil']), say([]), say([], 'killed')];
+    EFC_LOYA_RAID.result = keep; return out;
+  });
+  assert.deepEqual(taken, ['3 rifles taken back for the band.', '2 guns, 1 armour vest, ammunition, medicine and 2 other things taken back for the band.',
+    '1 thing taken back for the band.', 'Nothing taken back this time.', '']);
   if (shot) await page.screenshot({ path: path.join(shot, 'summary.png') });
 
   await page.click('#efcSumAgain');
   assert.equal(await page.evaluate(() => efcCall('loya:levelup').open), true, 'level-up screen open');
   assert.equal(await page.locator('#efcSum').isHidden(), true);
   assert.equal(await page.locator('#efcLvlName').textContent(), 'Mila');
-  assert.deepEqual(await page.locator('.efc-lvl-row span').allTextContents(), ['Enemies killed', 'Extracted', 'Loot brought out']);
+  assert.deepEqual(await page.locator('.efc-lvl-row span').allTextContents(), ['Enemies killed', 'Extracted', 'Taken back']);
   assert.equal(await page.evaluate(() => localStorage.getItem('loya-result')), null, 'no result before Continue');
   await page.waitForTimeout(1400);
   if (shot) await page.screenshot({ path: path.join(shot, 'levelup-mid.png') });

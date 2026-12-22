@@ -5,8 +5,8 @@
 import { writeFileSync } from 'node:fs';
 import { openGame, startSolo, launchEfcBrowser } from '../efc/harness.mjs';
 
-const maps = (process.argv[2] || 'embruns,meltem,lotissement,givre,floreal,tephra').split(','), out = process.argv[3], res = {};
-const OLD = 'window.EFC_TEPHRA_VOLCANO = window.EFC_KERVENEC_BRETON = window.EFC_MELTEM_CLASSIC = window.EFC_SUBURBS_FRENCH = window.EFC_HORTUS_CLASSIC = window.EFC_GIVRE_ALPINE = window.EFC_DEPRECATED_MAPS = true;';
+const maps = (process.argv[2] || 'embruns,meltem,lotissement,givre,floreal,tephra,sable').split(','), out = process.argv[3], res = {};
+const OLD = 'window.EFC_KHAMSIN_DESERT = window.EFC_TEPHRA_VOLCANO = window.EFC_KERVENEC_BRETON = window.EFC_MELTEM_CLASSIC = window.EFC_SUBURBS_FRENCH = window.EFC_HORTUS_CLASSIC = window.EFC_GIVRE_ALPINE = window.EFC_DEPRECATED_MAPS = true;';
 for (const map of maps) {
   const browser = await launchEfcBrowser(['--mute-audio']);
   try {

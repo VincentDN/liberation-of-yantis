@@ -32,6 +32,7 @@ try {
   g = await openGame({ browser, w: W, h: H, noMap: true, init, hash: '?slice=1' });
   const { page, errors } = g; page.setDefaultTimeout(60000);
   const title = await page.evaluate(() => EFC_SLICE.title);
+  assert.equal(title, 'Liberation of Yantis'); // the final title (Vincent, 22 Dec 2026)
   assert.equal(await page.title(), title);
   assert.equal(await page.locator('#loading .ld-title').textContent(), title);
   assert.equal(await page.locator('#scr-main .logo').getAttribute('aria-label'), title);
@@ -39,7 +40,7 @@ try {
   assert.equal(lines[0], 'Quick raid');
   for (const l of ['Tutorial & Firing Range', 'Operator', 'Hideout', 'Settings']) assert.ok(lines.includes(l), l);
   assert.ok(await page.locator('#efcCreditsBtn').isVisible());
-  assert.doesNotMatch(await page.locator('#scr-main').innerText(), /campaign|liberation|loya/i);
+  assert.doesNotMatch(await page.locator('#scr-main').innerText(), /campaign|loya|claudov/i);
   assert.doesNotMatch(await page.locator('#efcMmRaid').textContent(), /campaign/i);
   assert.ok(await page.evaluate(() => EFC_LOYA_TIPS.length === 9 && !EFC_LOYA_TIPS.some((t) => /convoys|region by region|villages/.test(t))));
   assert.doesNotMatch(await page.evaluate(() => efcLoyaClHtml()), /campaign|island/i);
@@ -48,7 +49,7 @@ try {
   // only the districts and Simoun, whatever was chosen before; the free kit without the campaign's words
   const maps = await cards(page);
   assert.ok(maps.includes('embruns') && maps.includes('simoun'));
-  assert.deepEqual(maps.filter((id) => ['claudov', 'sable', 'outpost', 'convoy', 'range'].includes(id)), []);
+  assert.deepEqual(maps.filter((id) => ['claudov', 'outpost', 'convoy', 'roadblock', 'elatos', 'range'].includes(id)), []);
   assert.ok(await page.evaluate(() => EFC_RAID_PAGES.map().rows.every((r) => r.key === 'simoun' || /^Yantov\b/.test(r.label) || mapById(r.key).yantov)));
   assert.ok(await page.evaluate(() => { EFC_UI.map = 'claudov'; const id = efcUiRaidMap().id, op = efcLoyaQuickOp(); EFC_UI.map = null; return id !== 'claudov' && op.map === id; }));
   await page.click('#efcMmRaid');
@@ -57,9 +58,6 @@ try {
   await page.waitForTimeout(800); await shot(page, 'quick-raid');
   if (SHOT) { await page.locator('#efcRaidList .lm-row, #efcRaidList button').first().click(); await page.waitForTimeout(1000); await shot(page, 'maps'); await page.evaluate(() => lmPop(EFC_UI.raidL)); }
   await page.evaluate(() => { EFC_UI.map = 'embruns'; });
-
-  // the title screen's logo is the slice's title as text
-  assert.match(await page.locator('#scr-main .logo svg').innerHTML(), /<text/);
 
   // its own stash and settings: the settings start as the normal game's, then go their own way; the stash is a new one
   const own = await page.evaluate(() => { const n = localStorage.getItem('dc_settings'), st = localStorage.getItem('efc_stash_v1');

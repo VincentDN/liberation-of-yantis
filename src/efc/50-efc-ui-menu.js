@@ -5,7 +5,7 @@ const EFC_UI = { map: null, raidL: null, depTitle: '' };
 const EFC_UI_KINDS = [['weapon', 'Weapons'], ['ammo', 'Ammunition'], ['armor', 'Armour'], ['pack', 'Packs'], ['med', 'Medical'], ['attachment', 'Attachments'], ['loot', 'Valuables']];
 const EFC_UI_SLOTS = [['primary', 'Long rifle'], ['sidearm', 'Short rifle'], ['armor', 'Armour'], ['pack', 'Pack']];
 const EFC_UI_EQUIP = { weapon: 1, armor: 1, pack: 1 }; // kinds that go into a slot
-const EFC_UI_SRC = 'https://github.com/VincentDN/escape-from-claudov';
+const EFC_UI_SRC = 'https://github.com/VincentDN/liberation-of-yantis';
 
 /* ---------- Shared helpers ---------- */
 function efcUiDef(id) { return efcCall('item:def', id) || { id, name: String(id), kind: 'loot', w: 0, value: 0 }; }

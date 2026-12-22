@@ -77,11 +77,14 @@ run node tools/dev/efc/test-warden-outfits.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
+run node tools/dev/efc/test-insert-start.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-city.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
+run node tools/dev/efc/test-loya-elatos.mjs
+run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
@@ -111,7 +114,9 @@ run node tools/dev/efc/test-loya-look-decode.mjs
 run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-music-mix.mjs
+run node tools/dev/efc/test-loya-missing-voice.mjs
 run node tools/dev/island/test-names.mjs dist
+run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-perks.mjs
@@ -121,6 +126,8 @@ run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-console-clean.mjs
+run node tools/dev/efc/test-loya-packs.mjs
+run node tools/dev/loya/test-updates.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
 run node tools/dev/efc/test-loya-kill-skull.mjs
@@ -131,6 +138,7 @@ run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-no-alias.mjs
+run node tools/dev/loya/test-models-credits.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
@@ -181,6 +189,8 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-halftrack.mjs
+run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs
 run node tools/dev/efc/test-loya-gunship.mjs
@@ -189,7 +199,10 @@ run node tools/dev/efc/test-loya-levelup.mjs
 run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-missions.mjs convoy
+run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-operator.mjs
+run node tools/dev/efc/test-loya-field-sounds.mjs
 run node tools/dev/efc/test-loya-quick.mjs
 run node tools/dev/efc/test-loya-radio-chatter.mjs
 run node tools/dev/efc/test-loya-radio-mix.mjs
@@ -207,6 +220,7 @@ run env QUICK_MAPS=2/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
+run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
@@ -219,6 +233,7 @@ run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
+run node tools/dev/island/test-allies.mjs
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
 run node tools/dev/loya/test-pages-handoff.mjs

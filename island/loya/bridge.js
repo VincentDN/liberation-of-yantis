@@ -10,6 +10,7 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
+import {alliesOf} from './allies.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
@@ -30,10 +31,10 @@ const OP_OF = {
 };
 /** The op type: Partisan's level, except an attack on a base (Fort Orion) is an 'outpost' raid (the mission maps lane's outpost map). */
 const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?.kind === 'base' ? 'outpost' : OP_OF[d.level] || 'ambush');
-/** Which Claudov map hosts a fight, by the seat nearest to it: towns and the fort are Claudov's streets and yards, the
- * east (Fort Orion's side) is Khamsin ('sable'), the hill villages and the west are Simoun. In the capital it is the map of the
+/** Which Claudov map hosts a fight, by the seat nearest to it: towns and Fort Orion's side are Claudov's streets and
+ * yards, the hill villages and the west are Simoun (Khamsin, 'sable', hosted the east until it became Yantov's Outskirts). In the capital it is the map of the
  * district fought over (S56, districts.js); the country round it keeps Claudov. */
-const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'sable', vrisi: 'sable', myrtia: 'sable'};
+const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
 const mapOf = d => {
   const seat = d.at ? provinceAt(d.at.x, d.at.z)?.id : null;
   return (seat === CITY && districtOf(d)?.map) || (d.at ? MAP_OF[seat] || 'simoun' : 'claudov');
@@ -73,6 +74,7 @@ export function opFor(c) {
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
     squad: d.fighters.length,
+    allies: alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
   };
 }
@@ -106,22 +108,25 @@ export function toPartisan(d, r) {
   const fighters = {};
   for (const f of d.fighters)
     fighters[f] = {
-      state: outcome === 'won' ? 'fit' : outcome === 'lost' ? (f === lead ? 'down' : 'wounded') : 'wounded',
+      // an ally who went down in a raid you won comes home wounded, as in Partisan's own missions
+      state: outcome === 'won' ? (r.allies?.[f]?.down ? 'wounded' : 'fit') : outcome === 'lost' ? (f === lead ? 'down' : 'wounded') : 'wounded',
       xp: f === lead ? Math.max(0, Math.round(r.xp || 0)) : outcome === 'won' ? 40 : 0, // Partisan's XP_PAY.won for the others
-      kills: f === lead ? r.kills | 0 : 0,
+      kills: f === lead ? r.kills | 0 : r.allies?.[f]?.kills | 0,
     };
   return {outcome, fighters, kills: r.kills | 0, vehicles: d.cargo ? 3 : 0, destroyed: 0, captured: outcome === 'won' && d.level !== 'convoy'};
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which
  * the island's Loadout opens. What the campaign takes from it here: the raid's experience for the rebel who played (career, so levels
  * and perk points), and a journal entry with what was brought home. No deployment is touched and no settlement changes hands: a
- * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items). */
+ * quick raid is not an operation on the map. Several quick raids played before the map opens arrive added up (raids, kills, items).
+ * The journal entry keeps the result's id (`raid`), so a result found again after it was saved is not counted twice. */
 export function takeQuick(c, r) {
+  if (r.opId && c.log.some(e => e.kind === 'quick-raid' && e.raid === r.opId)) return null;
   const earners = [];
   if (r.xpBy && typeof r.xpBy === 'object' && Object.keys(r.xpBy).length) {
     for (const [id, raw] of Object.entries(r.xpBy)) {
@@ -143,6 +148,7 @@ export function takeQuick(c, r) {
     totalXp = earned.reduce((s, e) => s + e.xp, 0),
     entry = {
       kind: 'quick-raid',
+      raid: r.opId || null,
       raids,
       extracted: Math.max(0, r.extracted | 0),
       kills: r.kills | 0,
@@ -160,19 +166,37 @@ export function takeQuick(c, r) {
   return r;
 }
 
+/** The stored text of the result taken into the campaign in memory, until a save of that campaign has succeeded (resultSaved). */
+let taken = null;
+/** After every successful campaign save (map/travel.js): the result is in the save now, so it can go. If the save never succeeds
+ * (storage full, another tab saved first), the result stays and the next opening of the map takes it again from the older save. */
+export function resultSaved() {
+  if (taken === null) return;
+  try {
+    if (localStorage.getItem(RESULT_KEY) === taken) localStorage.removeItem(RESULT_KEY); // a raid finished since then stays
+  } catch {}
+  taken = null;
+}
+
 /** On opening the map: a waiting loya-result for this deployment is written into it (the map then settles it as usual); a quick
- * raid's result goes to takeQuick. Folds loya-rebel-look into the fighters. Returns the raw result or null. */
+ * raid's result, alone or carried by an operation's (`quickRaids`), goes to takeQuick. The stored result is only removed by
+ * resultSaved. Folds loya-rebel-look into the fighters. Returns the raw result or null. */
 export function takeResult(c) {
   const looks = read(LOOK_KEY);
   if (looks) for (const [id, look] of Object.entries(looks)) if (c.band.fighters[id]) c.band.fighters[id].cosmetics = look;
   const r = read(RESULT_KEY);
   if (!r) return null;
-  try {
-    localStorage.removeItem(RESULT_KEY);
-  } catch {}
+  taken = localStorage.getItem(RESULT_KEY);
   if (r.quick || /^quick-/.test(String(r.opId || ''))) return takeQuick(c, r);
+  const op = takeOperation(c, r),
+    opReport = report,
+    quick = r.quickRaids && typeof r.quickRaids === 'object' ? takeQuick(c, r.quickRaids) : null;
+  if (op && quick && opReport) report = {...opReport, then: report}; // both are said, the operation first
+  return op || quick;
+}
+function takeOperation(c, r) {
   const d = c.deployment;
-  if (!d || r.opId !== d.id) return null;
+  if (!d || r.opId !== d.id || d.result) return null; // another operation's, or already written into this one
   const lead = d.fighters[0],
     f = c.band.fighters[lead],
     before = levelOf(f);
@@ -198,6 +222,7 @@ function reportOne(e) {
 /** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
 export function reportLine(r) {
   if (!r) return '';
+  if (r.then) return [reportLine({...r, then: null}), reportLine(r.then)].filter(Boolean).join(' ');
   const q = r.quick;
   const head = q
     ? `${q.raids > 1 ? `${q.raids} quick raids` : 'Quick raid'}: ${q.items ? `${q.items} item${q.items === 1 ? '' : 's'} (value ${q.value.toLocaleString('en-US')}) went to the Resistance stash.` : 'nothing extracted.'}`

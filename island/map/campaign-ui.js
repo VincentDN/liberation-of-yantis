@@ -66,7 +66,7 @@ const el = (tag, attrs = {}, ...kids) => {
 /** Replace a panel's content; empty parts (a null for "nothing to show") are left out instead of printed. */
 const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter(k => k !== null && k !== undefined && k !== false && k !== ''));
 
-export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed = () => 1, toast, rings = null, dressBand = null}) {
+export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed = () => 1, toast, rings = null, dressBand = null, showOwners = null}) {
   const campaign = travel.campaign;
   if (!campaign) return null;
   const save = () => travel.save();
@@ -98,6 +98,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     Object.assign(names, placeNames());
+    showOwners?.(s => ownerOf(campaign, s)); // LoYa: flags, bells, cloth and the land's colour
     for (const l of townLabels) {
       l.el.querySelector('.tname').textContent = l.s.name;
       const owner = ownerOf(campaign, l.s);
@@ -106,7 +107,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       l.el.classList.toggle('burnt', !!campaign.world.burnt?.includes(l.s.id)); // an overrun camp (WP-W11)
       l.el
         .querySelector('.shield')
-        .style.setProperty('--c', owner === 'resistance' ? '#3f8a4a' : owner === 'invader' ? '#b0473c' : '#c9a24a');
+        .style.setProperty('--c', owner === 'resistance' ? '#0e6a5c' : owner === 'invader' ? '#b0473c' : '#c9a24a');
     }
   }
   refreshWorld();

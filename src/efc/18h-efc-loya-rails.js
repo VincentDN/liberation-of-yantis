@@ -69,6 +69,7 @@ weaponDefByKey = function (key) { return efcRailDef(efcRailDefByKeyBase(key), gu
 function efcRailParts(info, slot) {
   if (slot === 'mag') return [info.mag];
   const built = info.efcParts && info.efcParts[slot]; if (built && built.length) return built;
+  if (info.efcOwnParts && info.efcOwnParts[slot]) return info.efcOwnParts[slot]; // the StG 44's own pieces (18k)
   const ak = info.model === 'ak47', zen = { under: 'foregrip' }[slot] || slot, geos = new Set();
   if (ak && EFC_LOYA_AK.parts) {
     const id = info.spec.A[slot], ours = EFC_LOYA_AK_PARTS.find((p) => p[0] === id);

@@ -409,8 +409,8 @@ function updateHud(dt) {
   if (HUD.board && (HUD.boardT -= dt) <= 0) fillScoreboard(); // quatre fois par seconde, et le DOM seulement si le tableau a changé
   const hp = $('hp');
   const hpv = Math.max(0, Math.ceil(e.health)); // le chiffre affiché : la santé n'apparaît que sous 100
-  hudStyle(hp, 'opacity', e.alive && hpv < 100 ? '1' : '0');
-  hudStyle($('hpFill'), 'transform', `scaleX(${clamp(e.health / 100, 0, 1)})`);
+  hudStyle(hp, 'opacity', e.alive && hpv < efcHealthMax(e) ? '1' : '0');
+  hudStyle($('hpFill'), 'transform', `scaleX(${clamp(e.health / efcHealthMax(e), 0, 1)})`);
   hudText($('hpN'), hpv); hudCls(hp, 'crit', hpv <= 35);
 }
 function showScoreboard(on) { HUD.board = on && MATCH.state !== 'ended'; $('board').classList.toggle('show', !!HUD.board); if (on) fillScoreboard(); }
@@ -806,7 +806,7 @@ function frame(now) {
     const fin = MATCH.state === 'finish';
     dt = matchTick(dt, false); pfrLap(3);
     U.uDamage.value = Math.max(0, U.uDamage.value - dt * 0.9);
-    const hurt = PL.ent.alive ? clamp(1 - PL.ent.health / 100, 0, 1) : 0.85;
+    const hurt = PL.ent.alive ? clamp(1 - PL.ent.health / efcHealthMax(), 0, 1) : 0.85;
     U.uHurt.value = damp(U.uHurt.value, hurt, hurt > U.uHurt.value ? 14 : 2.2, dt);
     U.uDesat.value = damp(U.uDesat.value, fin ? (MATCH.fin.out.result === 'loss' ? 0.55 : MATCH.fin.out.result === 'win' ? 0.12 : 0.3) : PL.ent.alive ? 0 : 0.85, 3, dt);
     if (KC.active && KC.live) { updateKillcam(dt); U.uDesat.value = damp(U.uDesat.value, 0.35, 3, dt); U.uHurt.value = damp(U.uHurt.value, 0, 3, dt); U.uDamage.value = 0; } // killcam de mort en ligne : la partie continue derrière
@@ -902,16 +902,19 @@ function shadowWarm() {
   scene.traverse((o) => {
     if (!o.castShadow || !o.material || !o.isMesh || o.isSkinnedMesh || Array.isArray(o.material)) return;
     if (!o.customDepthMaterial) o.customDepthMaterial = depthOwn(o.material);
-    const m = o.material, k = m.uuid + (o.isInstancedMesh ? '|i' : '');
-    if (!seen.has(k)) seen.set(k, [m, o.isInstancedMesh, o.customDepthMaterial]);
+    const m = o.material, ic = !!(o.isInstancedMesh && o.instanceColor), k = m.uuid + (ic ? '|ic' : o.isInstancedMesh ? '|i' : '');
+    if (!seen.has(k)) seen.set(k, [m, o.isInstancedMesh, o.customDepthMaterial, ic]);
   });
   const geo = new THREE.BufferGeometry(), tmp = new THREE.Group();
   geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.001, 0, 0, 0, 0.001, 0], 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
-  for (const [m, inst, cd] of seen.values()) {
+  for (const [m, inst, cd, ic] of seen.values()) {
     const d = inst ? new THREE.InstancedMesh(geo, m, 1) : new THREE.Mesh(geo, m);
     if (inst) d.setMatrixAt(0, new THREE.Matrix4());
+    // same instance colour as the real object: three.js keeps the program of the last kind drawn, so a triangle without one turned every tinted
+    // physics prop (barrels, jerrycans, crates, chairs) white for the whole raid
+    if (ic) d.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3);
     d.castShadow = true; d.frustumCulled = false; if (cd) d.customDepthMaterial = cd;
     d.position.copy(camera.position); tmp.add(d);
   }
