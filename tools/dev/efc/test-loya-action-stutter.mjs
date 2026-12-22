@@ -31,7 +31,9 @@ try {
     const gl = renderer.getContext();
     for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'readPixels', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};
   });
+  await page.evaluate(() => { const paint = gearAlbedo; window.PAINTED = []; gearAlbedo = (...a) => { PAINTED.push(a[0]); return paint(...a); }; });
   await startSolo(page);
+  assert.deepEqual(await page.evaluate(() => PAINTED), [], 'no soldier outfit painted after deploy');
   await page.evaluate(() => { efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined)); window.botsTick = () => {}; });
   await page.evaluate(() => steps(90));
   await page.waitForTimeout(6000); // the late warm-up and the sound packs
@@ -46,6 +48,7 @@ try {
       const n = PL.shots; PL.held = true; PL.queued = true; PL.ent.arms.fireCd = 0;
       const t = setInterval(() => { if (PL.shots > n) { PL.held = false; PL.queued = false; clearInterval(t); } }, 0);
     };
+    out.kitPics = efcInvAll(EFC.inv).map((it) => EFC_TH.url[efcThumbKey(it.id, 'big')] || '').map((u) => u.slice(0, 5));
     const shots = PL.shots;
     out['first shot'] = await steps(20, shoot); out.fired = PL.shots > shots;
     out.reload = await steps(170, () => { curW().mag = 1; curW().reserve = 30; startReload(); }); out.loaded = curW().mag > 1;
@@ -66,6 +69,7 @@ try {
   assert.equal(got.warm.late, 0, 'no gun left to build at raid start');
   assert.deepEqual(got.loot, got.predicted, 'the raid has the loot predicted at loading');
   assert.deepEqual(got.cold, [], 'every gun of the raid is built');
+  assert.ok(got.warm.pics.drawn > 0 && got.kitPics.every(Boolean), 'the kit has its pictures: ' + JSON.stringify(got.kitPics));
   assert.ok(got.fired, 'the shot was fired');
   assert.ok(got.loaded, 'the reload finished');
   console.log('loot panel', JSON.stringify(got.panel));

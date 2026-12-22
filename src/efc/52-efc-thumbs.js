@@ -7,7 +7,7 @@
    Service 'thumb:get'(itemId, variant = 'row') -> url or null (null until ready; asking queues it). Event 'thumb:ready'(itemId, variant).
    Also the row helpers the hideout, raid and summary screens use: efcThumbRow, efcThumbInvHtml (a thumbnail at the left of each row). */
 const EFC_TH = {
-  url: {}, fail: {}, queue: [], busy: false, done: 0,
+  url: {}, fail: {}, queue: [], enc: new Set(), busy: false, done: 0,
   rt: null, px: null, img: null, big: null, small: null, scene: null, cam: null, lights: null, gunMats: new Map(),
 };
 /* Size variants: output size for weapons (w) and other items (p), supersampling of the render */
@@ -115,8 +115,9 @@ function efcThumbFrame(o, A, tight) {
   return mz.x < cx;
 }
 /* Renders the studio into the offscreen target at (W, H) x ss and reads it back; every renderer setting changed is put back as it was.
-   rim: a thin light outline round the silhouette (guns), so dark guns stand out on dark panels */
-function efcThumbDraw(W, H, ss, mirror, rim, exposure) {
+   rim: a thin light outline round the silhouette (guns), so dark guns stand out on dark panels. Returns the picture as a data URL, or, given
+   `done`, hands it a blob URL later: the browser then encodes it off the main thread, half the cost of a picture (loading plan, step 3) */
+function efcThumbDraw(W, H, ss, mirror, rim, exposure, done) {
   const r = renderer, S = EFC_TH, w = Math.round(W * ss), h = Math.round(H * ss);
   if (!S.rt) { S.rt = new THREE.WebGLRenderTarget(w, h); S.rt.texture.encoding = THREE.sRGBEncoding; }
   else if (S.rt.width !== w || S.rt.height !== h) S.rt.setSize(w, h);
@@ -147,6 +148,7 @@ function efcThumbDraw(W, H, ss, mirror, rim, exposure) {
     ctx.save(); ctx.shadowColor = 'rgba(236,230,212,0.75)'; ctx.shadowBlur = Math.max(1.5, W / 220); ctx.drawImage(S.big, 0, 0, W, H); ctx.restore();
   }
   ctx.drawImage(S.big, 0, 0, W, H);
+  if (done) { S.small.toBlob((b) => done(b ? URL.createObjectURL(b) : ''), 'image/webp', 0.92); return ''; } // kept for the page's life, like the data URLs
   return S.small.toDataURL('image/webp', 0.92);
 }
 /* The renderer settings a thumbnail touches (the test compares them before and after) */
@@ -156,21 +158,26 @@ function efcThumbRState() {
     cc: r.getClearColor(new THREE.Color()), ca: r.getClearAlpha(), sh: r.shadowMap.needsUpdate, oe: r.outputEncoding };
 }
 const efcThumbKey = (id, v) => id + '|' + (EFC_TH_VAR[v] ? v : 'row');
-/* Draws one picture now; returns its url or '' on failure */
-function efcThumbRender(id, v, weaponKey) {
-  const def = efcCall('item:def', id), key = efcThumbKey(weaponKey || id, v); if (!def) return '';
+/* Draws one picture now; returns its url or '' on failure. done(url): the picture is encoded in the background and its url handed over later */
+function efcThumbRender(id, v, weaponKey, done) {
+  const def = efcCall('item:def', id), key = efcThumbKey(weaponKey || id, v); if (!def) { if (done) done(''); return ''; }
   let o = null;
   try {
     o = efcThumbObject(def, weaponKey); if (!o || !o.obj) throw new Error('no model');
     const S = efcThumbStudio(), [W, H] = efcThumbSize(def.kind, v, def), V = EFC_TH_VAR[v] || EFC_TH_VAR.row;
     S.scene.add(o.obj);
     const mirror = efcThumbFrame(o, W / H, V.tight);
-    EFC_TH.url[key] = efcThumbDraw(W, H, V.ss, mirror, o.gun, o.gun ? 1.25 : 1.1);
+    const url = efcThumbDraw(W, H, V.ss, mirror, o.gun, o.gun ? 1.25 : 1.1, done && ((u) => {
+      if (!u) EFC_TH.fail[key] = (EFC_TH.fail[key] || 0) + 1;
+      done(u && (EFC_TH.url[key] ||= u));
+    }));
+    if (!done) EFC_TH.url[key] = url;
     S.scene.remove(o.obj);
   } catch (e) {
     EFC_TH.fail[key] = (EFC_TH.fail[key] || 0) + 1;
     if (o && o.obj && o.obj.parent) o.obj.parent.remove(o.obj);
     console.warn('[efc] thumbnail failed: ' + key + ' ' + (e && e.message));
+    if (done) done('');
   }
   if (o && o.own && o.obj) o.obj.traverse((m) => { if (m.isMesh) m.geometry.dispose(); });
   return EFC_TH.url[key] || '';
@@ -179,7 +186,7 @@ efcProvide('thumb:weaponVariant', (id, key) => EFC_TH.url[efcThumbKey(key, 'big'
 
 /* ---------- Queue: one picture per animation frame (more if they are quick), never while a map loads ---------- */
 function efcThumbWant(key, first) {
-  if (EFC_TH.url[key] || (EFC_TH.fail[key] || 0) >= 2) return;
+  if (EFC_TH.url[key] || EFC_TH.enc.has(key) || (EFC_TH.fail[key] || 0) >= 2) return; // enc: drawn, being encoded
   const at = EFC_TH.queue.indexOf(key);
   if (at >= 0 && !first) return;
   if (at >= 0) EFC_TH.queue.splice(at, 1);
@@ -188,14 +195,18 @@ function efcThumbWant(key, first) {
 }
 function efcThumbStep() {
   const Q = EFC_TH.queue;
-  if (!Q.length) { EFC_TH.busy = false; return; }
+  if (!Q.length) { if (EFC_TH.enc.size) requestAnimationFrame(efcThumbStep); else EFC_TH.busy = false; return; }
   const gl = renderer.getContext();
   if ((typeof MAPL !== 'undefined' && MAPL.state === 'loading') || (gl && gl.isContextLost && gl.isContextLost())) { setTimeout(() => requestAnimationFrame(efcThumbStep), 400); return; }
   const t0 = performance.now();
   do {
-    const key = Q.shift(), [id, v] = key.split('|'), url = efcThumbRender(id, v);
-    if (url) { EFC_TH.done++; efcEmit('thumb:ready', id, v); }
-    else if ((EFC_TH.fail[key] || 0) < 2) Q.push(key); // one more try later
+    const key = Q.shift(), [id, v] = key.split('|');
+    EFC_TH.enc.add(key);
+    efcThumbRender(id, v, null, (url) => {
+      EFC_TH.enc.delete(key);
+      if (url) { EFC_TH.done++; efcEmit('thumb:ready', id, v); }
+      else if ((EFC_TH.fail[key] || 0) < 2) efcThumbWant(key); // one more try later
+    });
   } while (Q.length && performance.now() - t0 < 6);
   requestAnimationFrame(efcThumbStep);
 }

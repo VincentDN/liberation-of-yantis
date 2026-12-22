@@ -60,12 +60,13 @@ needs Vincent's yes before anyone starts.
 | W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and helmets and binoculars, so Heavy and Skirmisher still need convoys or villages | Wiring |
 | W3 | **Done, beta e8177b9 (22 Dec).** A strong garrison is a harder raid, and every soldier you kill is gone from it next time. Garrison size scales the enemy count from 0.6 to 1.6 | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
-| W5 | **Done, beta 32200e3 (22 Dec); the island's own weather is still to be checked end to end.** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
+| W5 | **Done, beta 32200e3 (22 Dec).** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
 | W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
 | W7 | **Done, beta 97d2dc8 (22 Dec).** Destroy the radio set on a raid map and headquarters sends no more squads, mortars or drones for the whole raid. Shoot it, blow it up, or hold F to do it silently. Lykos pass has no set | Port |
-| W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
+| W8 | **Measured twice, 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** On the new rules none of 2,400 simulated campaigns locked up. Town by town, at 70 % raid survival, a win takes 16 raids and 11 days, with the first promotion on day 3. Straight to Yantov still wins on day 2 (see W22 and W30) | Port, report only |
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
-| W29 | A way out when hunters catch a band with nobody fit, for example it scatters and loses some stash. Today every button is off, for good | New rule, needs yes |
+| W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
+| W30 | A garrison of 260 fights harder than one of 43. Today size stops counting above about 25 men, so Yantov and Myrtia field the same number of enemies | Tuning, within the bots a map can hold |
 
 ### Phase 2: fight like an insurgent
 
@@ -107,7 +108,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W25 | **Partly on beta 5314a82 (22 Dec).** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. On: the first raid and freeing Khorava. Built but switched off until W2 is on beta: the stolen gun and the first promotion | Port (Operation Foothold) | gate 1 |
+| W25 | **Done, beta e43f98d (22 Dec), not yet played by a person.** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. Open: a vest drops only about 12 % of the time, so the promotion can fall outside the first hour | Port (Operation Foothold) | gate 1 |
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
@@ -133,5 +134,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W29 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W30 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

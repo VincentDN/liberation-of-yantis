@@ -60,21 +60,27 @@ try {
   if (shots) { await p2.waitForTimeout(6000); await p2.screenshot({path: path.join(shots, 'defend-card.png')}); }
   assert.doesNotMatch(await p2.locator('#scr-loyaop').textContent(), /Agia Marina/); // the region too goes by its true name
   const away = await saved(p2), d = away.deployment;
+  // the game got the column man for man, and fights it as the town defence (98d)
+  const got = await p2.evaluate(() => { const o = EFC.loya.op; return {defend: o.defend, strength: o.strength, map: o.map, brief: efcLoyaBrief(o)}; });
+  assert.deepEqual([got.defend, got.strength, got.map], ['Marezha', away.world.counterattacks['agia-marina'].strength, 'roadblock']);
+  assert.match(got.brief, /hold the square/);
   assert.equal(d.source, 'retake-agia-marina');
   await p2.close();
 
-  // back from the raid: held, or fallen
-  for (const [outcome, owner, state, line] of [['extracted', 'resistance', 'defeated', /Marezha held\. The occupier's column is broken\./], ['killed', 'invader', 'retaken', /Marezha has fallen to the occupier\./]]) {
-    const p = await open(away, {opId: d.id, outcome, kills: 6, xp: 120, carriedValue: 0, items: []});
+  // back from the raid: held, fallen with you, or fallen behind you (you got out with your loot: the place is theirs all the same)
+  const HELD = /Marezha held\. The occupier's column is broken\./, FELL = /Marezha has fallen to the occupier\./;
+  for (const [outcome, defence, owner, state, line] of [['extracted', 'held', 'resistance', 'defeated', HELD], ['killed', 'fallen', 'invader', 'retaken', FELL], ['extracted', 'fallen', 'invader', 'retaken', FELL]]) {
+    const p = await open(away, {opId: d.id, outcome, defence, kills: 6, xp: 120, carriedValue: 0, items: []});
     await heard(p, line);
     const after = await saved(p);
+    if (outcome === 'extracted') assert.equal(after.band.fighters[d.fighters[0]].wounded, false, 'the lead who got out is fit');
     assert.equal(after.world.settlements['agia-marina'].owner, owner);
     assert.equal(after.world.counterattacks['agia-marina'].state, state);
     assert.match(await log(p), line); assert.doesNotMatch(await log(p), /retake-/);
     await p.waitForTimeout(3000);
     assert.equal(await p.locator('#enc-title').isVisible(), false, `${outcome}: no panel opens at once`);
     assert.ok((await p.locator('.tname').allTextContents()).includes(owner === 'invader' ? 'Post Sirius' : 'Marezha'));
-    if (shots) await p.screenshot({path: path.join(shots, `${outcome}.png`)});
+    if (shots) await p.screenshot({path: path.join(shots, `${outcome}-${defence}.png`)});
     await p.close();
   }
   assert.deepEqual(errs, []);

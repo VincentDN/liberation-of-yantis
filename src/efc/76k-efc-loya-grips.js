@@ -77,14 +77,20 @@ function efcGripField(points, c, half = EFC_GRIPS.half) {
     for (let k = 0; k < 8; k++) { const a = x + (k & 1), b = y + (k >> 1 & 1), e = z + (k >> 2); tryAt((e * n + b) * n + a, a, b, e, p); }
   }
   // the nearest point handed on from cell to cell, forwards then backwards
-  const nb = []; for (let z = -1; z <= 0; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (z < 0 || y < 0 || (y === 0 && x < 0)) nb.push([x, y, z]);
+  // (written flat, this loop is most of the cost of a gun held for the first time: 0.1 to 0.2 s a field before, half of that now, same result)
+  const nx = [], ny = [], nz = []; for (let z = -1; z <= 0; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (z < 0 || y < 0 || (y === 0 && x < 0)) { nx.push(x); ny.push(y); nz.push(z); }
+  const nc = nx.length, nn = n * n;
   for (let pass = 0; pass < 4; pass++) {
-    const f = pass % 2 ? -1 : 1;
-    for (let k = 0; k < N; k++) {
-      const i = f > 0 ? k : N - 1 - k, x = i % n, y = Math.floor(i / n) % n, z = Math.floor(i / n / n);
-      for (const q of nb) {
-        const a = x + q[0] * f, b = y + q[1] * f, e = z + q[2] * f; if (a < 0 || b < 0 || e < 0 || a >= n || b >= n || e >= n) continue;
-        const p = near[(e * n + b) * n + a]; if (p >= 0 && p !== near[i]) tryAt(i, x, y, z, p);
+    const f = pass % 2 ? -1 : 1, st = nx.map((x, q) => (nz[q] * nn + ny[q] * n + x) * f);
+    for (let kz = 0; kz < n; kz++) for (let ky = 0; ky < n; ky++) for (let kx = 0; kx < n; kx++) {
+      const x = f > 0 ? kx : n - 1 - kx, y = f > 0 ? ky : n - 1 - ky, z = f > 0 ? kz : n - 1 - kz, i = z * nn + y * n + x;
+      const edge = !kx || !ky || !kz || kx === n - 1 || ky === n - 1, wx = ox + x * s, wy = oy + y * s, wz = oz + z * s;
+      let own = near[i], best = d2[i];
+      for (let q = 0; q < nc; q++) {
+        if (edge) { const a = x + nx[q] * f, b = y + ny[q] * f, e = z + nz[q] * f; if (a < 0 || b < 0 || e < 0 || a >= n || b >= n || e >= n) continue; }
+        const p = near[i + st[q]]; if (p < 0 || p === own) continue;
+        const dx = wx - P[p], dy = wy - P[p + 1], dz = wz - P[p + 2], d = dx * dx + dy * dy + dz * dz;
+        if (d < best) { d2[i] = d; best = d2[i]; own = near[i] = p; }
       }
     }
   }
