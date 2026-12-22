@@ -12,10 +12,11 @@ const path = require('path'), fs = require('fs');
 const DEV = __dirname, ROOT = path.join(DEV, '..', '..');
 const W = 2560, H = 1440, OW = 1920, OH = 1080;
 let chromium;
-try { ({ chromium } = require('playwright-core')); } catch (e) { console.error('playwright-core introuvable : cd tools/dev && npm install'); process.exit(1); }
+for (const m of ['playwright-core', 'playwright']) { try { ({ chromium } = require(m)); break; } catch (e) { /* le suivant */ } }
+if (!chromium) { console.error('playwright-core introuvable : cd tools/dev && npm install'); process.exit(1); }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     const pg = await b.newPage({ bypassCSP: true, viewport: { width: W, height: H } });
     await pg.addInitScript("try{localStorage.setItem('dc_settings', JSON.stringify({quality:'high', sv:2, dynres:false, ao:true}));localStorage.setItem('cod_seen_version','99')}catch(e){}");
