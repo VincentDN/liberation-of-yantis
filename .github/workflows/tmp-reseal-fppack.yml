@@ -1,0 +1,38 @@
+name: Seal the PP-19-01 with LoYa's key (temporary, S75)
+# Runs from this branch only and never reaches beta. The key goes to openssl and the check through the environment; nothing prints it.
+on:
+  push:
+    branches: [claude/project-thread-x246em]
+    paths: ['.github/workflows/tmp-reseal-fppack.yml']
+permissions:
+  contents: write
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq wamerican-large >/dev/null && ls /usr/share/dict
+      - name: Is the key there and hard to guess
+        env:
+          EFC_FPPACK_KEY: ${{ secrets.EFC_FPPACK_KEY }}
+        run: python3 -I tools/dev/anim/tmp-keycheck.py /usr/share/dict/american-english-large
+      - name: The gun's file, checked against the one we tested
+        run: |
+          mkdir -p assets/fppack
+          curl -fsS -o assets/fppack/pp19.glb https://vincentdn.github.io/escape-from-claudov/beta/fppack/pp19.173d5749.glb
+          echo "c125f148ba5eff9aae5109e27ef817bc7afa7059ceeb8340b517421d6586a86c  assets/fppack/pp19.glb" | sha256sum -c
+      - name: Seal, then open again and compare
+        env:
+          EFC_FPPACK_KEY: ${{ secrets.EFC_FPPACK_KEY }}
+        run: |
+          bash tools/dev/anim/sealed-fppack.sh seal
+          rm -r assets/fppack
+          bash tools/dev/anim/sealed-fppack.sh open
+          echo "c125f148ba5eff9aae5109e27ef817bc7afa7059ceeb8340b517421d6586a86c  assets/fppack/pp19.glb" | sha256sum -c
+          test "$(ls assets/fppack | wc -l)" = 1
+      - name: Commit the sealed file to this branch
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/fppack-sealed.enc; git status --short
+          git commit -m "chore(LOYA-workbench): the PP-19-01's file sealed with LoYa's own key (S75)"
+          git push origin HEAD:claude/project-thread-x246em
