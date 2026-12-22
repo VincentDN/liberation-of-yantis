@@ -105,7 +105,7 @@ efcOn('ui:init', () => {
   st.textContent = `
     #efcTalk { position: absolute; inset: 0; pointer-events: none; }
     #efcTalkFeed { position: absolute; left: clamp(18px, 3vw, 64px); bottom: 24%; display: grid; justify-items: start; gap: 6px; }
-    .efc-talk { max-width: clamp(220px, 27vw, 460px); padding: .35em .65em .42em; background: rgba(10,11,9,.66); color: #f1eee6; font: 500 clamp(14px, 1.75vh, 25px)/1.25 var(--hud); letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+    .efc-talk { max-width: min(calc(clamp(220px, 27vw, 460px) * var(--cap, 1)), 40vw); padding: .35em .65em .42em; background: rgba(10,11,9,.66); color: #f1eee6; font: 500 calc(clamp(14px, 1.75vh, 25px) * var(--cap, 1))/1.25 var(--hud); letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
     .efc-talk b { display: block; font-weight: 600; font-size: .8em; color: #a9a89f; }
     .efc-talk.over { position: absolute; transform: translate(-50%, -100%); width: max-content; }
     body #hud.efc-raid.efc-hud-bodycam > #efcTalk { visibility: visible; }`;

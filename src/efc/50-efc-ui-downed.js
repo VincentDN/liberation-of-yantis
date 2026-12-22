@@ -16,7 +16,7 @@ function efcDnUiInit() {
     #efcDownedTrack { height: 3px; margin-top: 6px; background: rgba(255,255,255,.18); }
     #efcDownedBar { height: 100%; background: #b3261e; transform-origin: left; }
     #efcDownedSay { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); max-width: 80vw; text-align: center; color: #fff;
-      font: 700 clamp(22px, 3vw, 44px)/1.2 var(--hud, monospace); text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; }
+      font: 700 calc(clamp(22px, 3vw, 44px) * var(--cap, 1))/1.2 var(--hud, monospace); text-shadow: 0 2px 6px #000, 0 0 2px #000; opacity: 0; }
     #efcDownedSay.show { opacity: 1; }
     #efcRevive { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); display: none; min-width: 220px; text-align: center; pointer-events: none;
       padding: 6px 12px; color: var(--paper, #e8e4da); background: rgba(10,11,9,.85); font: 600 clamp(13px, 1.2vw, 17px)/1.3 var(--hud, monospace); }
@@ -60,7 +60,7 @@ function efcDnUiUpdate() {
 
 /* The executioner's lines, large, while the local player is downed */
 efcOn('bark', (bark) => {
-  const D = EFC_DNUI; if (!D.say || !bark || !/^execute_/.test(bark.kind) || !PL.ent.efcDowned) return;
+  const D = EFC_DNUI; if (!D.say || !bark || !/^execute_/.test(bark.kind) || !PL.ent.efcDowned || !Settings.efcBarkCaptions) return;
   D.say.textContent = bark.line; D.say.classList.add('show'); D.sayT = MATCH.time + 3;
 });
 efcOn('downed', (e, on) => {

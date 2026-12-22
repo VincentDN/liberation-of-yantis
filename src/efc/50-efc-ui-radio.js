@@ -35,7 +35,7 @@ function efcRadioUiInit() {
       transform: rotateX(-5deg) rotateY(6deg); transform-origin: 0 100%; }
     #efcRadio.show, #efcRadio.idle { display: flex; }
     #hud:has(#efcOsdBL.show) > #efcRadio { bottom: calc(84 * var(--bp)); }
-    #efcRadio .efcr-full { display: none; flex-direction: column; gap: calc(2 * var(--bp)); }
+    #efcRadio .efcr-full { display: none; font-size: calc(10 * var(--bp) * var(--cap, 1)); line-height: calc(14 * var(--bp) * var(--cap, 1)); flex-direction: column; gap: calc(2 * var(--bp)); }
     #efcRadio.listen .efcr-full { display: flex; }
     #efcRadio .efcr-ln { animation: efc-radio-roll .25s steps(4, end); }
     #efcRadio .efcr-bar { display: flex; align-items: center; gap: calc(3 * var(--bp)); height: calc(14 * var(--bp)); }
