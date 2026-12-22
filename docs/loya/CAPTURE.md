@@ -1,0 +1,29 @@
+# Bodycam capture engine (first proof, 22 Dec 2026)
+
+`tools/dev/loya/capture-plates.mjs` plays a staged firefight in the real game on a clock it controls and writes the same moments as
+several matching videos, 1920x1080 and 1080x1920. Nothing ships in the game: the page side (`capture-page.js`) is injected by the tool.
+
+| Video | What it is | What it is for |
+| --- | --- | --- |
+| beauty | the game picture with bodycam lens and camera feel; no HUD, round mask or grain | the source clip for video models that edit footage |
+| clay | grey, untextured | motion reference (Seedance calls it clay-model or white-model control) |
+| guide | clay, soldiers and guns tinted in their clown colour | clay reference where the prompt names each figure by colour |
+| depth | near is white, `metres = 4 / v - 4`, sky black | depth control in open models (Wan VACE, LTX union control, Cosmos) |
+| clown | one flat colour per soldier, gun and set material; key in `legend.json` | mattes in the edit, segmentation control in Cosmos |
+
+How the passes match to the pixel: one extra exit in three.js's `alphatest_fragment` chunk lets every game material output id, metres
+and clay shade itself, so wind, skinning and cut-out leaves are the ones in the picture. One drawing feeds all passes, which are then
+bent by the same lens curve as the picture.
+
+```
+python3 build.py
+node tools/dev/loya/capture-plates.mjs /tmp/shot --stills 3      # look first
+node tools/dev/loya/capture-plates.mjs /tmp/shot --seconds 5
+```
+
+Known limits: headless software drawing takes about 24 s per moment for both formats. The same seed gives nearly the same take, not
+exactly the same, so all formats and passes of a take must come from one run. Sparks, smoke, blood and glass are in the picture only.
+The set is coloured per material, not per object (map meshes are merged). The cameraman is a script.
+
+Not built: playing the shot yourself and capturing it afterwards (S33), separate plates (environment without soldiers, effects alone),
+sound, a menu.
