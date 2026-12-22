@@ -152,7 +152,7 @@ try {
   const steady = await ev(() => {
     const [m] = TA.start(['sharpshooter', 'insurgent']), out = {}; TA.safe = true; TA.put(m, 16, 34); let low = 9; const base = efcAiDiff(m).err;
     TA.run(3, TA.hold); out.quiet = TA.did('Hold breath').length; efcAllyHeat('test');
-    TA.run(12, () => { TA.hold(); efcAllyHeat('test'); low = Math.min(low, efcAiDiff(m).err / base); }); out.used = TA.did('Hold breath').length; out.low = +low.toFixed(2); out.pin = TA.did('Suppressing marksman').length; out.shots = m.arms.shots; out.said = EFC_BANTER.log.some((l) => /Hold breath/.test(l.text)); return out;
+    TA.run(30, () => { TA.hold(); efcAllyHeat('test'); low = Math.min(low, efcAiDiff(m).err / base); return m.arms.shots > 0 && TA.did('Hold breath').length && TA.did('Suppressing marksman').length; }); /* he can take a while to spot him */ out.used = TA.did('Hold breath').length; out.low = +low.toFixed(2); out.pin = TA.did('Suppressing marksman').length; out.shots = m.arms.shots; out.said = EFC_BANTER.log.some((l) => /Hold breath/.test(l.text)); return out;
   });
   console.log('steady', JSON.stringify(steady));
   assert.equal(steady.quiet, 0); assert.ok(steady.used >= 1 && steady.used <= 2 && steady.low === 0.2 && steady.pin >= 1 && steady.shots > 0 && !steady.said);

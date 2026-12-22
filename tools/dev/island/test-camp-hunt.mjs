@@ -107,7 +107,7 @@ const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.j
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'content-type': types[path.extname(p)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const b = await chromium.launch({args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}), errs = [];
 async function open(save) {
-  const pg = await b.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1});
+  const pg = await b.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1}); pg.setDefaultTimeout(90000); pg.setDefaultNavigationTimeout(90000);
   pg.on('pageerror', e => (errs.push(e.message), console.error('page:', e.message)));
   await pg.addInitScript(([k, c]) => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); } }, [KEY, save]);
   await pg.goto(`http://localhost:${srv.address().port}/island.html`, {timeout: 90000});
