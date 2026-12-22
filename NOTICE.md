@@ -69,6 +69,7 @@ What remains under its own terms:
    - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`): our own lyrics, music generated with ElevenLabs Music v2.5
      on the owner's account, under ElevenLabs' generated-output terms; no reference audio. The `radio-*-missing` takes are the same
      recordings with the singer removed (track separation on the owner's Magnific account)
+   - *Khrapa Yantis* (`island/assets/audio/victory/khrapa-yantis.mp3`), the song of a freed town: made the same way as the Yantis songs above
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The
    drawing used here is *Kotwica jako symbol Polski Walczącej* by Paweł Kruczyński, from Wikimedia Commons
@@ -92,6 +93,7 @@ What remains under its own terms:
    - Barlow Condensed 1.408, weights 400, 500, 600 and 700, from
      https://github.com/google/fonts/tree/6ebe737e44fd64ee736bbc6feed6136a6dbfd222/ofl/barlowcondensed.
      The upstream TrueType files were compressed to WOFF2 with their full character coverage.
+   - EFC-OSD, EFC-Yantis and EFC-Imperial (`assets/fonts/efc-osd/`): our own alphabets, drawn by `tools/build_osd_fonts.py`.
 
 The 3D workbench stage (`src/efc/50b-efc-loya-bench3d.js`) ports Partisan Project's gunsmith bench code (stage lighting, showroom floor, turn and foley handling from `workbench/stg44/`), Vincent De Nil's own project, used here with his permission.
 

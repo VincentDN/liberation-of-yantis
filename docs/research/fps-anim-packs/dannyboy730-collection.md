@@ -10,8 +10,6 @@
 - **Same animator for custom work:** Fiverr gig (about $20 a simple clip, $40 an hour, FBX on UE5 Manny):
   https://fiverr.com/dannyboy730/rig-a-weapon-and-create-fps-animations-for-unreal-engine-5
 
-![Bundle listing](img/dannyboy730-collection.jpg)
-
 ## Packs in the bundle
 
 RPD (LMG), M87S (shotgun), AMR50 (sniper), M4/M16 Modular, MP5 (SD) Modular, AK-74 Modular, 1911 (pistol).

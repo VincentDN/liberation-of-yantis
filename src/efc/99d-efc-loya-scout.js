@@ -23,14 +23,21 @@ const EFC_SCT = {
   start: 2,        // s: how long they hold their fire once they know you (Gamer Dad); your first shot ends it
   hear: 45,        // m: who joins in when you are recognised
 };
-/* What nobody may walk into, and where you come into town. A town is played when it has a line here. */
+/* A town, by the map it is played on, or by its own id where two towns share a map: where you come in (towards: what you look at), the
+   buildings they took (shut: x0, x1, z0, z1), and how close to any other post is too close (m). How fast you are recognised is EFC_SCT, the same everywhere. */
 const EFC_SCT_TOWNS = {
-  claudov: {
-    start: { x: 69, z: 66, yaw: -Math.PI / 2 }, // the housing yard's north end
-    shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], // the two warehouses they took: x0, x1, z0, z1
-    post: 4.5, // m round the middle of any other post
-  },
+  claudov: { start: { x: 69, z: 66, towards: [50, 67] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Marezha: the housing yard's north end; the two warehouses
+  'fort-orion': { start: { x: 74, z: -30, towards: [40, -20] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Ghoravi: in with the people who work there, past the checkpoint
+  simoun: { start: { x: 0, z: 45.5, towards: [0, 20] }, shut: [[-11, -5, 32, 38], [5, 11, 32, 38], [-22, -15, 10, 17]], post: 4.5 }, // Myrtia: the north road; the camp's sheds, the ruined house
+  embruns: { start: { x: 10, z: 43, towards: [10, 20] }, shut: [[-12, 5, -14, 14], [16, 24, -8, 8]], post: 3.5 }, // Harbour: the south car park; the fish market, the ice works
+  meltem: { start: { x: 6, z: 42, towards: [-3, 30] }, shut: [[-21.5, -16.5, 14.5, 23.5], [-21.5, -16.5, -23.5, -14.5]], post: 4 }, // Old Town: the south yard; the two taverns
+  floreal: { start: { x: -20, z: 41, towards: [-20, 10] }, shut: [[9.5, 19.5, -13.5, 13.5]], post: 4 }, // Classical Centre: by the south orangery; the rock terrace
+  givre: { start: { x: 10, z: 38, towards: [4, 20] }, shut: [[-12, 4.5, -7, 7], [12.5, 20.5, -2, 12]], post: 3.5 }, // Central Station: the south yard; the station hall, the timber yard
+  lotissement: { start: { x: -14, z: 34, towards: [0, 28] }, shut: [[-3.5, 8.5, 10, 18.5], [-32, -23, 10, 18]], post: 4 }, // Suburbs: the south common; the show house, the building site
+  tephra: { start: { x: 6, z: 49, towards: [5.5, 20] }, shut: [[14.5, 32, -11.5, 11.5], [-20.5, -7.5, 12, 26]], post: 4 }, // Quarry: the south yard; the mill hall, the stone lab
+  sable: { start: { x: 0, z: 44, towards: [0, 20] }, shut: [[6.5, 19.5, -7, 10], [-25.5, -14.5, -29.5, -17]], post: 4 }, // Outskirts: the south road; the covered market, the balcony house
 };
+function efcSctTown() { const op = EFC_LOYA_RAID.op || {}; return EFC_SCT_TOWNS[op.region] || EFC_SCT_TOWNS[MAPL.id] || null; }
 Object.assign(EFC_BARKS, {
   scout_look: { lead: 0, cooldown: 9, priority: 1, range: 30, captions: ['Who is that?', 'Never seen that one.', 'What is that one looking at?'] },
   scout_ask: { lead: 0, cooldown: 6, priority: 3, range: 40, captions: ['You there. Where are you going?', 'Hey. Do I know you?', 'You. Slow down.', 'Papers. Now.'] },
@@ -50,8 +57,8 @@ efcEscOn = function () { return !efcSctUnder() && efcSctEsc0(); }; // HQ has not
 efcWorldRollList = function (seed) { return efcSctOp() ? { list: [], next: 1 } : efcSctRoll0(seed); };
 efcCutReach = function () { return !EFC_SCT.on && efcSctReach0(); };
 efcRaidInsert = function (e) {
-  const T = efcSctOp() && e.isPlayer && EFC_SCT_TOWNS[MAPL.id]; if (!T) return efcSctInsert0(e);
-  e.efcYaw = T.start.yaw + Math.PI; e.efcYawDoor = false;
+  const T = efcSctOp() && e.isPlayer && efcSctTown(); if (!T) return efcSctInsert0(e);
+  const [lx, lz] = T.start.towards; e.efcYaw = Math.atan2(-(lx - T.start.x), -(lz - T.start.z)); e.efcYawDoor = false;
   return efcDefFloor(T.start.x, T.start.z);
 };
 /* Any edge of town lets somebody in plain clothes out */
@@ -101,7 +108,7 @@ const efcSctGrace0 = efcWardenGrace;
 efcWardenGrace = function (e) { return (e === PL.ent && efcSctUnder()) || efcSctGrace0(e); };
 /* Where nobody may stand: a building they took, the middle of a post, beside their radio */
 function efcSctShut(p) {
-  const T = EFC_SCT_TOWNS[MAPL.id]; if (!T) return false;
+  const T = efcSctTown(); if (!T) return false;
   if (T.shut.some(([x0, x1, z0, z1]) => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1)) return true;
   return (efcCall('warden:posts') || []).some((q) => hyp(p.x - q.x, p.z - q.z) < T.post);
 }

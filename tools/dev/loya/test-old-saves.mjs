@@ -1,6 +1,7 @@
 // LoYa old-saves compatibility test (Card G33):
 // Loads real localStorage fixtures captured from earlier builds (tools/dev/loya/fixtures/saves-*.json:
-// 11 Dec 79f8be2, 16 Dec ab4cebe, and 21 Dec 8e0407a) before boot on today's build over HTTP.
+// 11 Dec 79f8be2, the live build until beta is promoted, on its first day, mid-campaign and with everything freed; 16 Dec ab4cebe; 21 Dec
+// 8e0407a) before boot on today's build over HTTP.
 // For each fixture:
 // (a) opens index.html -> title menu, Hideout/Stash, Operator screen, and Settings cleanly,
 // (b) closes index.html and opens island.html (no #new) in the same browser context, verifying the existing campaign opens,
@@ -177,7 +178,11 @@ try {
       assert.equal(aCamp.id, bCamp.id, `${file}: campaign id survived`);
       for (const fid of Object.keys(bCamp.band?.fighters || {})) {
         assert.ok(aCamp.band?.fighters?.[fid], `${file}: campaign fighter '${fid}' survived`);
+        assert.ok(aCamp.band.fighters[fid].xp >= bCamp.band.fighters[fid].xp, `${file}: ${fid} kept the experience`);
       }
+      const free = (c) => Object.keys(c.world?.settlements || {}).filter((id) => c.world.settlements[id].owner === 'resistance').sort();
+      assert.deepEqual(free(aCamp), free(bCamp), `${file}: the freed places are still free`);
+      assert.equal(!!aCamp.ending, /all-freed/.test(file), `${file}: a war won before there was an ending gets it, no other does`);
 
       // (e) Zero page errors.
       assert.deepEqual(errors, [], `${file}: page errors`);

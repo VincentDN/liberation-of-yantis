@@ -1127,6 +1127,27 @@
    "licence": "ElevenLabs generated-output terms",
    "url": "https://elevenlabs.io/app/flows/gOK8q3i7J5epTObc915E",
    "preuve": "Roadmap W5, 22 December 2026, under Vincent's choice of self-made synths and some ElevenLabs work (S83). Sound Effects v3, prompt: steady moderate rain falling on stone paving in an open street"
+  },
+  "fs-674742": {
+   "nom": "AK-47 Assault Rifle being unloaded and reloaded (freesound 674742)",
+   "auteur": "serøutōnin--deprivəd",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/s/674742/",
+   "preuve": "Freesound page read on 22 December 2026: Creative Commons 0; cut list in docs/handling-foley.md"
+  },
+  "fs-815879": {
+   "nom": "Assault Rifle Reload (freesound 815879)",
+   "auteur": "qubodup",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/s/815879/",
+   "preuve": "Freesound page read on 22 December 2026: Creative Commons 0; cut list in docs/handling-foley.md"
+  },
+  "fs-432141": {
+   "nom": "Rifle-or-shotgun-reload.wav (freesound 432141)",
+   "auteur": "MaximBomba",
+   "licence": "CC0 1.0",
+   "url": "https://freesound.org/s/432141/",
+   "preuve": "Freesound page read on 22 December 2026: Creative Commons 0; cut list in docs/handling-foley.md"
   }
  },
  "sons": [
@@ -6204,6 +6225,48 @@
    "source": "fs-371199",
    "fichier": "Partisan Project assets/audio/shooter/shells/shells-2.mp3",
    "detail": "start at the onset, at most 0.35 s, high-pass 60 Hz, level matched to the pack, limiter at -1 dBFS"
+  },
+  {
+   "id": "hf_clunk-7",
+   "pack": "handling",
+   "source": "fs-674742",
+   "fichier": "freesound/674742",
+   "detail": "from 1.113 s"
+  },
+  {
+   "id": "hf_long-7",
+   "pack": "handling",
+   "source": "fs-674742",
+   "fichier": "freesound/674742",
+   "detail": "from 0.221 s"
+  },
+  {
+   "id": "hf_clunk-8",
+   "pack": "handling",
+   "source": "fs-815879",
+   "fichier": "freesound/815879",
+   "detail": "from 1.711 s"
+  },
+  {
+   "id": "hf_long-8",
+   "pack": "handling",
+   "source": "fs-815879",
+   "fichier": "freesound/815879",
+   "detail": "from 0.053 s"
+  },
+  {
+   "id": "hf_clunk-9",
+   "pack": "handling",
+   "source": "fs-432141",
+   "fichier": "freesound/432141",
+   "detail": "from 0.668 s"
+  },
+  {
+   "id": "hf_long-9",
+   "pack": "handling",
+   "source": "fs-432141",
+   "fichier": "freesound/432141",
+   "detail": "from 0.001 s"
   },
   {
    "id": "wf_rifle_magin_03",

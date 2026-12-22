@@ -17,20 +17,19 @@
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
      Référencement (README « Référencement ») : le nom du jeu en tête du titre, la fiche structurée plus bas, robots.txt et sitemap.xml faits par build.py -->
 <meta name="application-name" content="Liberation of Yantis">
-<meta name="description" content="Free, open-source PvE extraction shooter template that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.">
-<meta name="keywords" content="extraction shooter, PvE, browser game, open source, MIT license, game template, moddable, three.js">
+<meta name="description" content="Free, open-source PvE extraction shooter that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.">
+<meta name="keywords" content="extraction shooter, PvE, browser game, open source, MIT license, moddable, three.js">
 <link rel="canonical" href="__SITE__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Liberation of Yantis">
 <meta property="og:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
 <meta property="og:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
-<meta property="og:url" content="__SITE__/">
-<meta property="og:image" content="__SITE__/__APERCU__">
+<meta property="og:url" content="__HERE__/">
+<meta property="og:image" content="__HERE__/__APERCU__">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Liberation of Yantis">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
 <meta name="twitter:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
@@ -38,17 +37,16 @@
      Bloc de données, jamais exécuté (hors CSP) ; build.py vérifie que le JSON est valide -->
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
-  {"@type": "WebSite", "@id": "__SITE__/#site", "url": "__SITE__/", "name": "Liberation of Yantis", "inLanguage": ["fr", "en"]},
+  {"@type": "WebSite", "@id": "__SITE__/#site", "url": "__SITE__/", "name": "Liberation of Yantis", "inLanguage": "en"},
   {"@type": "VideoGame", "@id": "__SITE__/#jeu", "name": "Liberation of Yantis", "url": "__SITE__/", "image": "__SITE__/__APERCU__",
-   "description": "Free, open-source PvE extraction shooter template that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.",
-   "genre": ["First-person shooter", "Extraction shooter"], "keywords": "extraction shooter, PvE, browser game, open source, game template, moddable", "gamePlatform": ["Desktop web browser"],
-   "applicationCategory": "Game", "operatingSystem": "Windows, macOS, Linux", "playMode": ["SinglePlayer", "MultiPlayer"],
-   "inLanguage": ["fr", "en"], "isAccessibleForFree": true, "isPartOf": {"@id": "__SITE__/#site"},
+   "description": "Free, open-source PvE extraction shooter that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.",
+   "genre": ["First-person shooter", "Extraction shooter"], "keywords": "extraction shooter, PvE, browser game, open source, moddable", "gamePlatform": ["Desktop web browser"],
+   "applicationCategory": "Game", "operatingSystem": "Windows, macOS, Linux", "playMode": "SinglePlayer",
+   "inLanguage": "en", "isAccessibleForFree": true, "isPartOf": {"@id": "__SITE__/#site"},
    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "__SITE__/"}}
 ]}
 </script>
 <meta name="theme-color" content="#0E110D">
-<meta name="google-site-verification" content="gIuJU_6bUl6fEssvTUEoHr2NDUONA5ir-w5quer8q3c">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="__ICON_FAVICON96__">
 <link rel="icon" type="image/png" sizes="64x64" href="__ICON_FAVICON__">
@@ -3113,11 +3111,12 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
       <div class="card"><p class="lbl">Engine</p>
         <p>Liberation of Yantis is a fork of Riposte: Frontline (<a href="https://github.com/BenDBSS/Riposte-Frontline-Source" target="_blank" rel="noopener">source on GitHub</a>), by way of Escape From Claudov.</p>
         <p>Built on the source code of Riposte: Frontline 5.6.0 by its author, BenDBSS, released under the MIT License. Escape From Claudov is a separate game with its own name and setting. It is not the official Riposte: Frontline and is not endorsed by its author.</p>
-        <p>three.js r147, MIT License. PeerJS for online lobbies, MIT License.</p></div>
+        <p>three.js, MIT License. PeerJS for online lobbies, MIT License.</p>
+        <p>Lettering: Inter (rsms.me/inter) and Barlow Condensed by The Barlow Project Authors, both under the SIL Open Font License 1.1. The bodycam and Yantis alphabets are our own.</p></div>
       <div class="card"><p class="lbl">Textures, skies and lighting</p>
         <p>Photo textures, skies and HDRI from Poly Haven and ambientCG, all CC0 (public domain).</p></div>
       <div class="card"><p class="lbl">Sounds and voices</p>
-        <p>Most sounds are CC0 recordings from freesound.org and other libraries. These ones ask to be credited:</p>
+        <p>The sounds are CC0 recordings from freesound.org and other libraries, our own, and voices and effects made with ElevenLabs. These ones ask to be credited:</p>
         <ul class="efc-cr" id="efcCrList">
           <li data-src="amb-benboncan">Woodpecker by Benboncan (freesound.org/s/66955), CC BY 3.0, cut and filtered.</li>
           <li data-src="amb-straget-cascade">Waterfall by Samuel Strågefors (straget, freesound.org/s/489073), CC BY, looped excerpt.</li>
@@ -3134,7 +3133,7 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
         <p>All music is CC0 (public domain) from OpenGameArt, ccMixter and Freesound, or our own. With thanks to its authors:</p>
         <ul class="efc-cr">
           <li>Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0).</li>
-          <li>Yantis songs: Yantis Must Be Free and Lai-lo Yantis. Our own lyrics, made with ElevenLabs Music.</li>
+          <li>Yantis songs: Yantis Must Be Free, Lai-lo Yantis and Khrapa Yantis. Our own lyrics, made with ElevenLabs Music.</li>
           <li>Radio guitars: Wasteland Caravan, Desert Settlement and Lone Scavenger by vitalezzz, 3 Acoustic Guitars and Prelude For Classical Guitar by Aussens@iter (ccmixter.org), Down the river by Komiku.</li>
           <li>Radio folk: Serbian accordion Improvisation and Folk ballad guitar improv. by EKVelika, Sad Mandolin by cottager (freesound.org).</li>
           <li>Raid music: Dark Ambient Drone, Machines and Wastelands by Tsorthan Grove.</li>

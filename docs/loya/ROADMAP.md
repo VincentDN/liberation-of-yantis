@@ -249,7 +249,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 **Cancelled by Vincent (11 Dec):** encumbrance warning (was S21), "MG44 hand plate" (was S38).
 
-**Not LoYa** (left out, belong to other projects): Neuralfox Discord bot for FMP tasks; fmp-devops customer-service skills cleanup.
+**Not LoYa** (left out, belong to other projects): two cards of other projects.
 
 ### Bugs
 
