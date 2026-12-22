@@ -46,6 +46,7 @@ kbd { font: inherit; color: #e6eecf; background: #ffffff12; padding: 1px 4px; bo
 .campaign-active .band-panel .squad-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .campaign-active .band-panel .squad-card { border: 1px solid #5c6950; border-radius: 8px; padding: 14px; min-width: 0; }
 .fighter-readiness { margin: 0 0 10px; font-size: 12px; color: #bdd79f; }
+.fighter-home { display: block; margin: -6px 0 10px; }
 .fighter-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid #5c695066; margin-top: 12px; padding-top: 12px; }
 .campaign-active .band-panel .path button { min-height: 36px; font-size: 12px; }
 .campaign-active .note { line-height: 1.6; font-style: normal; color: #c1cab6; }

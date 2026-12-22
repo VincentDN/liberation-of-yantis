@@ -28,7 +28,7 @@ try {
         cam.position.set(2 * s, 0.35, z); cam.lookAt(0, gun === 'rpk' ? 0.03 : 0, z); r.render(sc, cam);
         const X = (i % cols) * W, Y = Math.floor(i / cols) * H; x.drawImage(r.domElement, X, Y, W, H);
         x.fillStyle = '#111'; x.font = '18px sans-serif';
-        x.fillText((att.map((a) => EFC_MOD_PARTS['part_' + a]?.name || a).join(' + ') || WEAPONS[gun].name) + '  ' + def.mag + ' rds', X + 10, Y + 22);
+        x.fillText((att.map((a) => EFC_MOD_PARTS['part_' + a]?.name || ATT[a]?.name || a).join(' + ') || WEAPONS[gun].name) + '  ' + def.mag + ' rds', X + 10, Y + 22);
         sc.remove(info.group);
       });
       r.dispose();

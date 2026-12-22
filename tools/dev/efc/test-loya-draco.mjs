@@ -42,6 +42,16 @@ try {
   for (const x of [r.draco, r.all]) assert.ok(x.tris > 2000 && x.tris < 30000, 'triangles ' + x.tris);
   ok(`the full build shoots like the AK-15K; ${r.draco.tris} triangles plain, ${r.all.tris} built out`);
 
+  // the furniture paints (18gb) go on the wood and nothing else, first person and world
+  const paint = await page.evaluate(() => {
+    const mats = (key) => { const out = []; buildGunModel(key).group.traverse((o) => { if (o.isMesh) out.push(o.material); }); return out; };
+    const def = efcCall('weaponmods:definition', efcItemNorm({ id: 'w_draco', n: 1, mods: { parts: [], finish: 'stock', paint: 'khaki' } }));
+    const hit = (key) => mats(key).filter((m) => m.userData.paint === 'khaki').length, world = (key) => buildWorldGun(key).group.children.some((m) => m.material === efcPaintSet('khaki').world);
+    return [def.att.join(), hit(def.key), hit('draco'), world(def.key), world('draco'), mats(def.key).length === mats('draco').length];
+  });
+  assert.deepEqual(paint, ['paint_khaki', 1, 0, true, false, true]);
+  ok('furniture paint: the wood takes it, in hand and in the world');
+
   // the range workbench: Draco in, AK-15K out, saved and reloaded
   const open = await page.evaluate(() => { const took = efcRangeTake('draco'); for (let k = 0; k < 30; k++) matchTick(1 / 30, false); return [!!took, efcCall('weaponmods:openRange')]; });
   assert.deepEqual(open, [true, true]);

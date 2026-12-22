@@ -89,7 +89,7 @@ function efcStackMax(id) { const d = efcItemDef(id); return d && d.stack > 1 ? d
 
 /* Copy of a valid item with a clean count, and mag/res filled for weapons (full magazine, half the reserve). null when invalid. */
 /* Removed items in old saves and their replacements (owner, 5 Dec 2026: one StG 44 only) */
-const EFC_ITEM_ALIAS = { w_stg44classic: 'w_stg44', w_stg44astraa: 'w_stg44', w_stg44astrab: 'w_stg44' };
+const EFC_ITEM_ALIAS = { part_ak_khaki: 'loot_tobacco', /* S27: khaki is a workbench paint now, a loose set becomes something to sell */ w_stg44classic: 'w_stg44', w_stg44astraa: 'w_stg44', w_stg44astrab: 'w_stg44' };
 function efcItemNorm(item) {
   if (!item || typeof item !== 'object') return null;
   if (EFC_ITEM_ALIAS[item.id]) item = { ...item, id: EFC_ITEM_ALIAS[item.id] };

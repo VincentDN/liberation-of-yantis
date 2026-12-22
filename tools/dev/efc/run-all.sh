@@ -120,7 +120,10 @@ run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
+run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
+run node tools/dev/island/test-campaign-soak.mjs
+run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs
@@ -180,6 +183,7 @@ run node tools/dev/efc/test-loya-spot.mjs
 run node tools/dev/efc/test-loya-takedown.mjs
 run node tools/dev/efc/test-loya-warden-dodge.mjs
 run node tools/dev/efc/test-loya-warden-prone.mjs
+run node tools/dev/efc/test-loya-warden-break.mjs
 run node tools/dev/efc/test-self-legs.mjs
 run node tools/dev/efc/test-shield-exec.mjs
 run node tools/dev/efc/test-shield-fit.mjs
@@ -202,6 +206,7 @@ run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
+run node tools/dev/efc/test-loya-missions.mjs river
 run node tools/dev/efc/test-loya-operator.mjs
 run node tools/dev/efc/test-loya-field-sounds.mjs
 run node tools/dev/efc/test-loya-quick.mjs
@@ -222,6 +227,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
+run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
