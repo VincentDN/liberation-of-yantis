@@ -40,6 +40,27 @@ const places = await page.evaluate(() => ({ simoun: MAPS.find((m) => m.id === 's
   lines: Object.entries(EFC_LOYA_PLACES).map(([id, p]) => ({ id, line: p.line, known: MAPS.some((m) => m.id === id) })) }));
 for (const p of places.lines) ok(p.known && p.line && (p.id === 'range' || p.line.length <= 90), `${p.id}: "${p.line}"`);
 ok(places.simoun === 'Pine coast' && places.fallback === 'Its description', `Simoun's tag "${places.simoun}"; a map without a line shows its description`);
+// W106: the hour and the weather of the raid, from the operation itself; one graded picture for each, nothing fetched for it; another map is not touched
+const asked = []; page.on('request', (r) => { if (!/^data:|maps\/claudov\.\w+\.webp$/.test(r.url())) asked.push(r.url()); });
+const air = await page.evaluate(async () => {
+  EFC.loya.test = true; EFC_LOYA_RAID.test = true; const out = { looks: {}, ms: 0 };
+  const show = (id) => { const m = mapById(id), t = performance.now(); efcCall('load:screen', m, {}); out.ms = Math.max(out.ms, performance.now() - t); const b = $('matchload'), w = $('mlWhen'); return { time: b.dataset.time, weather: b.dataset.weather, says: w.hidden ? '' : w.textContent, look: getComputedStyle($('mlMap')).filter + getComputedStyle($('mlAir')).backgroundImage }; };
+  const go = (time, weather, more) => { const op = { id: 'air', region: 'oros', op: 'checkpoint', map: 'claudov', night: time === 'night', time, weather, seed: 1, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, ...more }; efcCall('loya:start', { op, rebel: op.rebel }); };
+  setMapArt($('mlMap'), mapById('claudov')); await $('mlMap').decode().catch(() => 0);
+  for (const t of ['dawn', 'day', 'dusk', 'night']) for (const w of ['clear', 'fog', 'rain']) { go(t, w); out.looks[t + ' ' + w] = show('claudov'); }
+  out.other = show('simoun'); out.range = show('range'); go('day', 'clear', { time: undefined, weather: undefined, night: true }); out.old = show('claudov');
+  const on = EFC_HOME.on, map = EFC_HOME.map; EFC_HOME.on = true; EFC_WX.map = mapById(map).id; EFC_WX.kind = 'rain'; out.camp = show(map); EFC_HOME.on = on; EFC_WX.kind = 'clear'; go('night', 'rain');
+  return out;
+});
+const L = Object.values(air.looks);
+ok(Object.entries(air.looks).every(([k, v]) => k === v.time + ' ' + v.weather), 'the screen has the hour and the weather of the operation');
+ok(air.looks['day clear'].says === '' && /^nonenone, /.test(air.looks['day clear'].look), `a clear day looks as before: ${air.looks['day clear'].look}`);
+ok(air.looks['night rain'].says === 'At night, in the rain.' && air.looks['day fog'].says === 'In the fog.' && air.looks['dusk clear'].says === 'At dusk.', 'and says it: ' + L.map((v) => v.says).join(' | '));
+ok(new Set(L.filter((v) => v.weather === 'clear' || v.time === 'day' || v.time === 'night').map((v) => v.look)).size === 8, 'each its own look (fog and rain share dawn and dusk)');
+ok(air.other.time === 'day' && air.other.weather === 'clear' && !air.other.says && air.range.time === 'day', 'another map is not touched');
+ok(air.old.time === 'night', 'an operation with only night: true is at night');
+ok(air.camp.time === 'dusk' && air.camp.weather === 'rain' && !air.camp.says, 'the camp by the fire is in the evening, in its own weather');
+ok(air.ms < 30 && !asked.length, `shown in ${air.ms.toFixed(1)} ms, nothing fetched but the usual picture ${asked}`);
 await browser.close();
 if (errors.length) { console.error(errors.slice(0, 10).join('\n')); failed++; }
 console.log(failed ? `${failed} failed` : 'loading screens ok');
