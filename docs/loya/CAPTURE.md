@@ -1,5 +1,7 @@
 # Bodycam capture engine (first proof, 22 Dec 2026)
 
+Parked 22 Dec 2026. To pick it up, start with the skill `.claude/skills/bodycam-capture/SKILL.md`. Model chosen by Vincent: Seedance 2.6.
+
 `tools/dev/loya/capture-plates.mjs` plays a staged firefight in the real game on a clock it controls and writes the same moments as
 several matching videos, 1920x1080 and 1080x1920. Nothing ships in the game: the page side (`capture-page.js`) is injected by the tool.
 
