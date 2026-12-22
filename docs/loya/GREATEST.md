@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W71, W77, W79, W91, W93, W95 to W98 and W100 to W106 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W71, W77, W79, W91, W93, W96 to W98 and W100 to W108 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -271,8 +271,8 @@ thread keeps that and ports only what is missing.
 | W91 | After W46, W63 and W72: the evening's systems played together, island to raid and back, on saves of the early, middle and late war, and what breaks is fixed | Test and fix | Whatever breaks |
 | W92 | **Done, beta 777df0b (22 Dec), not yet played by a person.** An ally carries the supply cache when told to move to it, or when you go down with it. The raid counts as won wherever he stands, as long as he is on his feet when you get out; if he falls, he drops it. Not confirmed by Vincent | Port | 98s-ally-cache |
 | W93 | Two more soldiers you learn to look for, as W61 did for the radio operator: a grenadier who drives you out of cover with a launcher, and a machine gunner who pins you down (Partisan's grenadier and mg). Check first what the Wardens' own guns and grenades already do. None in the first campaign raid | Port | New file, 96e as the example, 93i |
-| W94 | **Done, on beta (22 Dec).** Nothing new freezes a raid: every map and kind of raid played with the evening's systems; five things still built in mid-raid moved to the loading screen (list in PERF-S50.md) | Performance | 89f, 96e, 98d, 98o, 99c |
-| W95 | **The occupier lays mines.** Vincent, 22 Dec 21:14 UTC: "Occupier Lays mines, yes, but telegraph them well". You can always see one coming if you look, so a mine never kills without a warning you could have read. Built on the player's own mines (W9); a sapper in your band should be able to lift them (W48) | New, approved | 97i |
+| W94 | **Done, on beta (22 Dec).** Nothing new freezes a raid: every map and kind of raid played with the evening's systems; five things still built in mid-raid moved to the loading screen (list in PERF-S50.md). Left: Oros crossroads, where test-loya-shader-warm fails on four unfinished programs, with or without mines | Performance | 89f, 96e, 98d, 98o, 99c |
+| W95 | **Done, beta f109270 (22 Dec), not yet played by a person.** Vincent, 22 Dec 21:14 UTC: "Occupier Lays mines, yes, but telegraph them well". One minefield at active search, two at containment, three at suppression, on the ways to guarded posts and never closing one. Tape, red signs, blinking lights, a tick from 7 m and two lines on the screen warn you. Crouch and hold X for 3 seconds to lift a mine, which is then yours; a sapper lifts a whole field; grenades clear them. Not in Quick raids, on convoy roads, against the patrol, in defences or prepared ambushes. The Harbour, Old Town, Central Station, the Suburbs and the Outskirts have no ground big enough. Numbers not confirmed by Vincent | New, approved | 97i |
 | W96 | The game loads sooner. Measure what a new player downloads before the menu, the island and the first raid (18 and 6 MB on 9 Dec, before the sculpted soldiers), then make the big files smaller without a visible difference: the ten occupiers alone are 9 MB, the shouted lines 10 MB | Performance | docs/loya/qa/dist-size.md, tools that bake `assets/characters` (W93) |
 | W97 | The game on a weaker computer: what tonight's systems cost at Low and Medium, counted on every map (triangles, draw calls, memory), and the settings turn the new costs down too. Only High on a fast PC has been measured | Performance | QUALITY in 01-core, the new files (W51) |
 | W98 | The people at the camp talk about this war as the allies do in a raid: the convoy you took, the patrol, the hilltop you held, the town that shut its doors, rain on the tarpaulin. Today they know the wound, the dead, the last raid and home | Text | 98j, island/loya/war-talk.js |
@@ -287,6 +287,7 @@ thread keeps that and ports only what is missing.
 | W107 | What you do in a raid is felt on the island, beyond who won. Today every raid adds the same heat, however it went. A place whose radio you silenced cannot call for men or send a column for a day; armour you burnt is missing from the next fight there; a raid that never raised the alarm draws less heat. The raid report says each. Numbers in one place, for Vincent to confirm | Wiring | island/loya/bridge.js, contacts.js, territory.js, convoys.js (reads `extras`, W86) |
 | W108 | "Check the beta site" no longer goes red because a new deploy reloads its page halfway (seen on b3f3ffe, 22 Dec). With this many pushes a false red hides a real one | Test and fix | tools/dev/loya/check-live.mjs |
 | W109 | After W107: the campaign simulator learns supply raids and quiet raids, so W60 and W107 are measured as well | Report | tools/dev/island/campaign-sim.mjs |
+| W110 | The island tells you about minefields before you go: the operation panel says that mines are reported there, and a place you scouted unarmed (W21) has its fields marked in the next raid | Wiring | island/map/campaign-ui.js, 99f, 97i |
 
 ### Waits for Vincent's yes
 
@@ -322,5 +323,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W109 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W110 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
