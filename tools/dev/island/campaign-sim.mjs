@@ -36,10 +36,10 @@ const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
 export const RAID_MINUTES = 20; // assumed: a raid with its loading and summary, for the hours of play
 const ALLY_DOWN = Number(process.env.DOWN ?? 0.14); // chance that an ally beside you is down at the end of a raid you come home from: 5 of 35 in 18 raids of the campaign run of 22 Dec 2026 (a stand-in player who revives nobody)
 /** W14. ALLY_LOST: the same in a raid that kills you (12 of 12 in that run); assumed: SAVE: chance that one who is down is reached in time and does not go down again.
- * Then the game's own rules (98h-efc-loya-loss.js): killed with an ally on their feet, everybody is carried home; with nobody standing they all die.
+ * Then the game's own rules (98h-efc-loya-loss.js): killed with an ally on their feet, everybody is carried home; with nobody standing WIPE of them die (EFC_LOSS.wipe there; WIPE=99: all, the hard version).
  * RECOVER: chance that the recovery raid the game then offers once (40d) brings them home after all.
  * DEATHS=0: nobody dies, as before 22 Dec 2026. */
-const ALLY_LOST = Number(process.env.LOST ?? 1), SAVE = Number(process.env.SAVE ?? 0.7), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
+const ALLY_LOST = Number(process.env.LOST ?? 1), SAVE = Number(process.env.SAVE ?? 0.7), WIPE = Number(process.env.WIPE ?? 1), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
 export const CLEARS = Number(process.env.CLEAR ?? 0.8); // assumed: chance that the target is cleared in a raid you come home from
 /** Wardens on the map, as src/efc/91e-efc-loya-objective.js counts them, by allies and the island's force. Assumed: every man more than a small
  * place fields is as dangerous as the others, so twice the men is surviving the same raid twice over. */
@@ -148,7 +148,8 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
     const downs = DEATHS ? Object.keys(allies).filter(id => allies[id].down) : [], wiped = DEATHS && !home && Object.keys(allies).length === downs.length && die() >= RECOVER;
     const fallen = downs.filter(() => (wiped ? true : home && die() >= SAVE)).map(id => ({id, name: id, how: wiped ? 'all' : 'left', gun: false}));
-    if (wiped) fallen.unshift({id: e.fighters[0], name: e.fighters[0], how: 'lead', gun: false});
+    if (wiped) while (fallen.length > WIPE) fallen.splice(Math.floor(die() * fallen.length), 1);
+    if (wiped && fallen.length < WIPE) fallen.push({id: e.fighters[0], name: e.fighters[0], how: 'lead', gun: false});
     if (wiped) m.wipes++;
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
