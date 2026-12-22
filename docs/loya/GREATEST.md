@@ -219,7 +219,7 @@ new yes. Best first.
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
-| W53 | The Handbook catches up with the evening: the Runner's bag is no longer brown, there are two convoy roads, a freed district is held for a day | Text | 88d |
+| W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, the Runner's "they know the place he knew" | Tests | Tests only |
 | W55 | When a column marches on a town, the map says whether the band can be there in time. Two towns fell in W41 because the band was too far away. Check first what the map already says | Wiring | island/map/parties.js, campaign-world.js |
 | W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
