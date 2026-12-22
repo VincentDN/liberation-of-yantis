@@ -222,6 +222,12 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
     focus: () => {
       follow = true;
     },
+    /** LoYa: turn the camera to a place on the map; F or a march brings it back to the band. */
+    look: (x, z) => {
+      follow = false;
+      cam.tx = x;
+      cam.tz = z;
+    },
     stop: () => {
       party.route = null;
       drawRoute();

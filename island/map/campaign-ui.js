@@ -654,6 +654,14 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     travel,
     getSpeed,
     refresh: renderCard,
+    rings,
+    // LoYa (W25): the band panel at the promotion that can be paid now, if there is one
+    openPromotion: () => {
+      toggleBand(true);
+      const b = bandPanel.querySelector('.path.ready button');
+      b?.scrollIntoView({block: 'center'});
+      b?.focus({preventScroll: true});
+    },
     blocked: () => !!open || !bandPanel.hidden || kitScreen.isOpen,
   });
 
@@ -669,6 +677,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     shell.update();
     journal.update();
     if (open || !bandPanel.hidden || kitScreen.isOpen) return;
+    // LoYa (W25): sent back on purpose to the enemy it left or lost to, the band meets it again without walking away first
+    const goal = ignored && travel.party.route?.points?.at(-1);
+    if (goal && contactAt(goal)?.id === ignored.id) ignored = null;
     const step = world.step(dt), // time, the convoys, the band's march, the hunters (WP-W5, W6, W11)
       healed = step.healed;
     stepHunters(0);

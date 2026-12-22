@@ -89,6 +89,9 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .command-nav button { font: 600 17px/1.2 var(--font) !important; padding: 11px 12px 11px 26px; border-bottom: 0; }
 .campaign-active .command-nav button span:first-child { display: none; }
 .campaign-active .command-nav button[aria-current] { background: none !important; }
+/* The promotion that can be paid stands out from the ones that cannot (map.css wrote it dark, for a light button) */
+.campaign-active .band-panel .path.ready button { color: var(--paper) !important; }
+.campaign-active .band-panel .path.ready button::after { opacity: 1; transform: none; }
 
 /* The clock bar: the play button a ring, not a bronze coin. */
 .campaign-active .timebar { background: var(--shade); }
