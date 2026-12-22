@@ -9,7 +9,9 @@ const { page, errors } = await openGame({ browser, w: 480, h: 270, settings: { m
 try {
   // the takes are there and as long as the full ones (a song is handed over at the point it had reached)
   const len = await page.evaluate(async () => {
-    const secs = (id) => new Promise((ok, no) => { const a = new Audio(efcMusicUrl(id)); a.onloadedmetadata = () => ok(a.duration); a.onerror = () => no(new Error(id)); });
+    // decoded, not <audio>.duration: that is only a guess from the bit rate when the server has no range requests
+    const ctx = new OfflineAudioContext(1, 1, 8000);
+    const secs = async (id) => (await ctx.decodeAudioData(await (await fetch(efcMusicUrl(id))).arrayBuffer())).duration;
     const out = {};
     for (const id of EFC_SONGS.sung.flat().concat(Object.values(EFC_MISSING.takes))) out[id] = await secs(id);
     return out;
