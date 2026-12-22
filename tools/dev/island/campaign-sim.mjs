@@ -16,7 +16,7 @@ const {SOURCES, sourceFor, encounterFor, readResults, settlementSource, ownerOf,
 const {deploy, enter, writeResult, settle} = await import('pp/shared/campaign/encounter.js');
 const {counterSource, counterTarget, provisions} = await import('pp/shared/campaign/territory.js');
 const {campOf, CAMP_RANGE, FIRST_CAMP} = await import('pp/shared/campaign/defence.js');
-const {withdrawWithRearguard, caughtBy} = await import('pp/shared/campaign/stances.js');
+const {withdrawWithRearguard, scatter, stancesFor, caughtBy} = await import('pp/shared/campaign/stances.js');
 const {rest, safeHaven} = await import('pp/shared/campaign/operations.js');
 const {response} = await import('pp/shared/campaign/response.js');
 const {recruit, volunteersAvailable, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
@@ -61,7 +61,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
   let world, ignored = null, nextPlan = 0;
   let lastLoss = null;
   const beaten = new Set();
-  const m = {seed, player, skill, raids: 0, lost: 0, lostTo: {}, rearguards: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
+  const m = {seed, player, skill, raids: 0, lost: 0, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
     counters: 0, held: 0, fallen: 0, promotions: 0, firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
@@ -129,7 +129,13 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
       if (fit.length >= SQUAD_MIN) return raid(k);
       m.caughtShort++;
       if (!fit.length) {
-        // no attack (six needed), no rearguard (nobody fit), no leaving: the panel has no button left that works
+        if (stancesFor('hunters', {caught: true, fit: 0}).scatter) {
+          m.scatters++;
+          scatter(c, k.id, HOMES[k.id]);
+          ignored = k;
+          return;
+        }
+        // no attack (six needed), no rearguard (nobody fit), no leaving: the panel has no button left that works (as it was until 22 Dec)
         m.deadEnd = {hours: elapsed(c), by: k.id, heat: c.world.heat, haven: !!safeHaven(c, SETTLEMENTS), lastLoss};
         return;
       }
@@ -234,7 +240,7 @@ export function summary(rows) {
     won: f((100 * won.length) / rows.length), deadEnd: f((100 * dead.length) / rows.length), unfinished: f((100 * (rows.length - won.length - dead.length)) / rows.length),
     dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
-    restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))),
+    restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
     recruits: f(mean(rows.map(x => x.recruits))), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
