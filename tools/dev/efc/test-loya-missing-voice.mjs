@@ -22,7 +22,7 @@ try {
   const over = (result) => page.evaluate((r) => efcEmit('raid:over', { result: r, kills: 0, time: 0, extract: '', items: [], value: 0 }), result);
 
   // whole before anybody falls, on a guitar piece
-  await page.evaluate(() => { efcBradioVisit = 'folk-river'; efcMenuTrackChange(); });
+  await page.evaluate(() => efcBradioSetVisit('folk-river'));
   let s = await state();
   assert.equal(s.left, 0); assert.match(s.a, /radio-yantis-c\./); assert.match(s.l, /radio-lailo-b\./); assert.match(s.menu, /folk-river\./);
 
@@ -34,17 +34,18 @@ try {
   await simRun(page, 5, '');
   s = await state();
   assert.equal(s.left, 3, JSON.stringify(s));
-  assert.equal(s.track, 'radio-yantis-a'); assert.match(s.menu, /radio-yantis-missing\./);
   assert.match(s.a, /radio-yantis-missing\./); assert.match(s.l, /radio-lailo-missing\./); assert.match(s.folk, /folk-river\./);
   assert.equal(await page.evaluate(() => EFC_MUSIC.deathAnthem), 'radio-lailo-a', 'the death screen keeps its singer');
   console.log('ok a death takes the voice out of both songs');
 
-  // home to the island: it is handed the song, once per fall
+  // home to the island: it is handed the lament of the summary where it was, now without its singer
   const carry = await page.evaluate(() => {
     const get = () => { efcLoyaCarryMusic(); const v = JSON.parse(sessionStorage.getItem('loya-music')); sessionStorage.removeItem('loya-music'); return v; };
-    return [get(), get()];
+    efcEmit('match:left'); const menu = { track: efcMenuTrack(), url: MUS.url };
+    return [get(), get(), menu];
   });
-  assert.match(carry[0].url, /radio-yantis-missing\./); assert.equal(carry[0].at, 0); assert.equal(carry[1], null);
+  assert.equal(carry[0].id, 'radio-lailo-a'); assert.match(carry[0].url, /radio-lailo-missing\./); assert.equal(carry[0].mood, 'sad'); assert.equal(carry[1].id, undefined);
+  assert.equal(carry[2].track, 'radio-lailo-a'); assert.match(carry[2].url, /radio-lailo-missing\./, 'and so is the menu radio');
   console.log('ok the island is handed the song');
 
   // the range radio plays the same take
@@ -59,6 +60,8 @@ try {
   await page.evaluate(() => { EFCMV.recovering = false; EFC_RANGE.active = true; }); await over('dead'); await over('extracted');
   await page.evaluate(() => { EFC_RANGE.active = false; });
   assert.equal((await state()).left, 3, 'range');
+  await page.waitForTimeout(300); // the range leaves by itself 50 ms after a raid:over
+  await page.evaluate(() => efcBradioSetVisit('radio-yantis-a'));
   for (const [r, left] of [['extracted', 2], ['mia', 1]]) { await over(r); s = await state(); assert.equal(s.left, left); assert.match(s.menu, /radio-yantis-missing\./); }
   await over('extracted'); s = await state();
   assert.equal(s.left, 0); assert.match(s.menu, /radio-yantis-a\./); assert.match(s.l, /radio-lailo-b\./);

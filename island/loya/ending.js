@@ -62,6 +62,7 @@ function song(id) {
   const audio = new Audio((all && JSON.parse(all)[id]) || `assets/music/${id}.ogg`);
   audio.preload = 'auto';
   audio.volume = VOLUME;
+  dispatchEvent(new CustomEvent('loya-song', {detail: audio})); // the island's music (music.js) makes room for it
   let live = true;
   const again = () => live && audio.play().catch(() => {}); // a page nobody has touched yet may not play: it starts on the first click or key
   const off = () => ['pointerdown', 'keydown'].forEach(e => removeEventListener(e, again, true));

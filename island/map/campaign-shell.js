@@ -68,6 +68,7 @@ export function mountCampaignShell({toggleBand, setSpeed, getSpeed}) {
   utilities.className = 'command-utilities';
   utilities.append($('.campaign-help'));
   if ($('#campaign-sfx')) utilities.append($('#campaign-sfx'));
+  if ($('#campaign-music')) utilities.append($('#campaign-music')); // LoYa: loya/music.js
   side.append(utilities);
   const reports = document.createElement('aside');
   reports.className = 'campaign-reports';

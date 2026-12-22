@@ -642,6 +642,7 @@ async function menuWaitPlayers(F) {
 function menuLoadBack() {
   if (!UI.flow) return;
   UI.flow = null; UI.busy = false;
+  const to = efcCall('load:back'); if (to) { uiOpen(to[0], to[1]); return; } // LoYa: back to the operation, the Quick raid screen or the island (90e-efc-loya-return.js)
   uiOpen(netInLobby() ? 'multi' : 'solo', ['main']);
 }
 function menuCancelFlow() {

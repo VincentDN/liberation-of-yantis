@@ -308,3 +308,6 @@ html { color-scheme: dark; }
 .plate-town .tmood:empty { display: none; }
 #town-moods { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 #town-moods small { display: block; color: #a9ada6; }
+
+/* the ambience and music switches share one line at the foot of the command panel (loya/music.js) */
+.campaign-active .command-utilities > button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; letter-spacing: 0.02em; }

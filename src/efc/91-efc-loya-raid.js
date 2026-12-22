@@ -24,8 +24,9 @@ const EFC_LOYA_OPS = {
   },
 };
 const EFC_LOYA_RESULT = { extracted: 'extracted', out: 'extracted', dead: 'killed', mia: 'timeout' };
-/* XP for the rebel: kills, getting out, and what was carried out (the island turns it into levels and perks) */
-const EFC_LOYA_XP = { kill: 20, extracted: 50, perValue: 1 / 200, valueCap: 50 };
+/* XP for the rebel: kills, getting out, and what was carried out (the island turns it into levels and perks). quickMin: the least a finished
+   Quick raid pays, so one that ends badly still counts (Vincent, 22 Dec 2026) */
+const EFC_LOYA_XP = { quickMin: 10, kill: 20, extracted: 50, perValue: 1 / 200, valueCap: 50 };
 
 /* The operation's map when it can host a raid, else Claudov */
 function efcLoyaRaidMap(op) {
@@ -107,7 +108,8 @@ function efcLoyaResultOf(S) {
   }
   const value = Math.max(0, Math.round(dropped && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
   const X = EFC_LOYA_XP, items = kept.map((it) => it.id); // one id per stack (ammo counts stay in the stash)
-  const xp = kills * X.kill + (outcome === 'extracted' ? X.extracted + Math.min(X.valueCap, Math.round(value * X.perValue)) : 0);
+  const earned = kills * X.kill + (outcome === 'extracted' ? X.extracted + Math.min(X.valueCap, Math.round(value * X.perValue)) : 0);
+  const xp = L.op && L.op.quick ? Math.max(X.quickMin, earned) : earned;
   return { opId: L.op ? L.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items };
 }
 efcOn('raid:over', (S) => {

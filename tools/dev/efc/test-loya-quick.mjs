@@ -1,7 +1,7 @@
 // LoYa Quick raid (Vincent 11 Dec): the title line's tooltip, a free-loadout raid, and its result handed to the island as a quick result
 // (docs/loya/BRIDGE.md): the Raid screen shows the free kit with no loadout choice, the operator screen wears the free kit with no Edit
 // loadout, the raid takes the free kit and puts the stored choice back, and quick results add up in 'loya-result' without touching a
-// campaign operation's result. Headless and muted: node tools/dev/efc/test-loya-quick.mjs
+// campaign operation's result. Every Quick raid counts for the Lead rebel (22 Dec): wounded, dead without a kill, or "Raid again". Headless and muted: node tools/dev/efc/test-loya-quick.mjs
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
 
@@ -100,6 +100,39 @@ try {
   assert.equal(await page.evaluate(() => efcCall('stash:get').freeKit), false);
   await page.evaluate(() => efcEmit('raid:over', { result: 'dead', kills: 0, value: 0, items: [] }));
   assert.equal(await page.evaluate(() => efcCall('stash:get').freeKit), true);
+
+  // 22 Dec: it always counts. Lead rebel wounded, dead without a kill: 10 XP for him, the level-up screen shows, "Raid again" is a new Quick raid
+  const again = await page.evaluate(() => {
+    const K = 'loya-campaign-v1', c = JSON.parse(localStorage.getItem(K)); c.band.fighters.player.wounded = true; c.band.fighters.player.career = 95;
+    localStorage.setItem(K, JSON.stringify(c)); localStorage.removeItem('loya-result'); EFC.loya.op = null;
+    EFC_LVL.force = true; efcCall('stash:setFreeKit', false);
+    const op = efcLoyaOpenQuick('simoun', { free: true }), out = { rebel: op.rebel.id, level: op.rebel.level };
+    efcCall('loya:start', { op, rebel: op.rebel });
+    efcEmit('raid:over', { result: 'dead', kills: 0, value: 0, items: [] });
+    $('efcSumAgain').click();
+    out.open = efcCall('loya:levelup').open; out.rows = efcCall('loya:levelup').plan.rows.map((w) => [w.label, w.xp]);
+    efcLvlSkip(); $('efcLvlGo').click();
+    out.result = JSON.parse(localStorage.getItem('loya-result'));
+    const L = EFC_LOYA_RAID, o = L.op; out.next = o && { quick: o.quick, free: o.free, map: o.map, fresh: o.id !== op.id, rebel: o.rebel.id, level: o.rebel.level };
+    out.kit = efcCall('stash:get').freeKit;
+    efcEmit('raid:over', { result: 'mia', kills: 0, value: 0, items: [] }); $('efcSumHide').click(); efcLvlSkip(); $('efcLvlGo').click();
+    out.two = JSON.parse(localStorage.getItem('loya-result')); out.kitAfter = efcCall('stash:get').freeKit;
+    return out;
+  });
+  assert.deepEqual([again.rebel, again.level, again.open, again.rows], ['player', 1, true, [['Went in', 10]]]);
+  assert.deepEqual([again.result.xp, again.result.xpBy], [10, { player: 10 }]);
+  assert.deepEqual(again.next, { quick: true, free: true, map: 'simoun', fresh: true, rebel: 'player', level: 2 }, 'the XP the island has not booked yet counts in the level');
+  assert.equal(again.kit, true); assert.equal(again.kitAfter, false);
+  assert.deepEqual([again.two.raids, again.two.xpBy], [2, { player: 20 }]);
+  // before any campaign the XP waits for its Lead rebel
+  const first = await page.evaluate(() => {
+    localStorage.removeItem('loya-campaign-v1'); localStorage.removeItem('loya-result');
+    const op = efcLoyaOpenQuick('simoun', { free: true }); efcCall('loya:start', { op, rebel: op.rebel });
+    efcEmit('raid:over', { result: 'extracted', kills: 1, value: 0, items: [] });
+    const plan = efcLvlPlan(); efcLoyaFinishNow();
+    return { who: op.rebel, before: plan.before, gain: plan.gain, by: JSON.parse(localStorage.getItem('loya-result')).xpBy };
+  });
+  assert.deepEqual([first.who.id, first.who.name, first.who.level, first.before, first.gain, first.by], ['player', 'Lead rebel', 1, 0, 70, { player: 70 }]);
   assert.deepEqual(errors, []);
   console.log('loya quick raid: ok');
 } finally { await browser.close(); }
