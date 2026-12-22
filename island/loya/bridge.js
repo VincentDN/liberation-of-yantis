@@ -275,11 +275,17 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo)};
+  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;
 }
+
+/** The raid's optional objectives as the game sent them (W86, src/efc/99h-efc-loya-extras.js), checked: [{id, kind, done, xp}]. */
+const extrasIn = list =>
+  (Array.isArray(list) ? list : [])
+    .filter(x => ['radio', 'armour', 'home'].includes(x?.id))
+    .map(x => ({id: x.id, kind: x.kind === 'halftrack' ? 'half-track' : 'APC', done: x.done === true, xp: Math.max(0, x.xp | 0)}));
 
 /** What the last raid did for the lead rebel, said once on the map (map/campaign-ui.js): experience, a new level, perk points. */
 let report = null;
