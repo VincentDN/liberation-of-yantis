@@ -30,6 +30,7 @@ const EFC_FIRE_MODES = {
   l96: ['bolt'], mosin: ['bolt'], svd: ['semi'], m82: ['semi'],
   // shotguns
   m1014: ['semi'], rem870: ['pump'], spas12: ['pump'], aa12: ['auto'], // the AA-12 fires full auto only
+  rpg: ['semi'], // one rocket per pull (97b-efc-loya-rpg.js)
   // pistols
   m9: ['semi'], usp: ['semi'], deagle: ['semi'], glock18: ['semi', 'auto'],
 };

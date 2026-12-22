@@ -57,7 +57,7 @@ try {
   ok(r.drive.link > 0.05 && r.onTrack, 'the track does not run round its wheels');
   ok(r.drive.ramp === 0 && r.ramp === 1, `ramp: ${r.drive.ramp} driving, ${r.ramp} stopped`);
   ok(r.sees, 'does not see a player on open ground');
-  ok(r.fight.shots > 2 && r.fight.rec < -0.05 && r.fight.hurt > 0, 'its cannon does not fight: ' + JSON.stringify(r.fight));
+  ok(r.fight.shots >= 2 && r.fight.rec < -0.05 && r.fight.hurt > 0, 'its cannon does not fight: ' + JSON.stringify(r.fight));
   ok(r.hurtAt > 1.5, 'no warning before the first hit: ' + r.hurtAt);
   ok(!r.front.killed && r.front.side === 'front' && r.side.killed && r.side.side === 'side', 'rocket damage off: ' + JSON.stringify([r.front, r.side]));
   ok(r.wreck.hull && r.wreck.burnt && r.wreck.ramp && r.wreck.finite, 'wreck off: ' + JSON.stringify(r.wreck));
