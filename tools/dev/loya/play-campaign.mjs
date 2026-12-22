@@ -97,7 +97,7 @@ const PLAN = (process.env.PLAN || 'oros-roadblock,korfos-checkpoint,supply-convo
 try {
   stage = 'island'; await pg.goto(`${U}/island.html${from ? '' : '#new'}`); await islandReady(); let s = await see(); log('island', s); await shot('island-new');
   const tries = {};
-  while (raids.length < OPS && s.own.kastro !== 'resistance') {
+  while (raids.length < OPS && Object.values(s.own).includes('invader')) {
     const did = await promote(); if (did.length) { log('promoted', did); await shot('promoted'); } const got = await recruit(); if (got) log('recruited', got);
     s = await heal(await see());
     const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < (i === 'kastro' ? 16 : 4)); // (Yantov falls district by district, W22)
@@ -106,5 +106,5 @@ try {
     if (!p) { tries[next] = (tries[next] || 0) + 1; s = await see(); log('no panel', { next, said: s.said }); continue; }
     const r = await meet(p, next); if (!r.rep || r.rep.result.opId.includes(next)) tries[next] = (tries[next] || 0) + 1; s = r.s; // (a party met on the way is no try at the place)
   }
-  if (s.own.kastro === 'resistance') { await pg.waitForTimeout(9000); await shot('yantov-free'); log('YANTOV IS FREE', await pg.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 900))); await pg.waitForTimeout(6000); await shot('the-end'); }
+  if (!Object.values(s.own).includes('invader')) { await pg.waitForTimeout(9000); await shot('yantov-free'); log('YANTOV IS FREE', await pg.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 900))); await pg.waitForTimeout(6000); await shot('the-end'); }
 } catch (e) { log('CRASH', `${stage}: ${e.message.split('\n')[0]} at ${pg.url()}`); await shot('crash'); process.exitCode = 1; } finally { log('raids', raids.map((r) => [r.note, r.map, r.result?.outcome, r.result?.objective?.done ?? r.result?.defence, r.secs])); log('page errors', errs.length ? errs : 'none'); await b.close(); srv.close(); }

@@ -67,7 +67,7 @@ for (let n = 1; n <= CITY_RULE.raids; n++) {
     assert.ok(!isGone(c, 'kastro'));
     const g = c.world.settlements.kastro.garrison;
     assert.ok(g >= city.garrison * 0.45 && g <= city.garrison, `men left for the next district: ${g}`);
-    assert.match(r.report.title, /^The .+ of Yantov is free\.$/);
+    assert.match(r.report.title, /^The .+ of Yantov (is|are) free\.$/);
     assert.match(r.report.rows.find(([l]) => l === 'Their losses')[1], /districts?/);
     assert.match(battleLine(c), new RegExp(`${n} of 7 districts free`));
     assert.equal(c.world.counterattacks.myrtia.state, 'marching');

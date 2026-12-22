@@ -66,7 +66,7 @@ function efcObjDone() {
   O.done = true; efcObjDraw(); efcEmit('objective:done');
   if (O.rule === 'post') hudMsg('Target cleared. ' + efcObjOut(), 'ally', 5);
 }
-function efcObjOut() { const op = EFC_LOYA_RAID.op, t = op && op.intent === 'capture' && op.target; return t ? `Get out alive and ${t} is free` : 'Get out alive to win the fight'; }
+function efcObjOut() { const op = EFC_LOYA_RAID.op, t = op && op.intent === 'capture' && op.target; return t ? `Get out alive to free ${t}` : 'Get out alive to win the fight'; }
 /* The post's men who are out of the fight for it: fallen, or broken and run (40h-efc-warden-break.js moves them to another post) */
 function efcObjGone() { const O = EFC_OBJ; return O.foes.filter((b) => O.down.has(b) || efcCall('break:out', b) || (O.post && b.efcPost !== O.post.i)).length; }
 function efcObjIn(e, P) { return hyp(e.pos.x - P.x, e.pos.z - P.z) <= P.r && Math.abs(e.pos.y - P.y) < 8; }

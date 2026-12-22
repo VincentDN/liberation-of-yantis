@@ -97,9 +97,19 @@ waterBuild = function (o) {
   return efcWxWater0(Object.assign({}, o, { deep: dim(o.deep), shallow: dim(o.shallow), scatter: dim(o.scatter), sand: o.sand ? dim(o.sand) : undefined, caus: 0 }));
 };
 
+/* Glass roofs: light comes through them, so the baked sky takes them for open air, but no rain does. Per map id: [x0, x1, z0, z1, top] */
+const EFC_WX_GLASS = { floreal: () => [[...FL.serre, FL.apex]] };
+function efcWxGlass() { const f = CURMAP && EFC_WX_GLASS[CURMAP.id]; return f ? f() : []; }
+function efcWxUnderGlass(x, y, z) { return efcWxGlass().some((b) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && y < b[4]); }
+/* The same for a shader: 1 in the open, 0 under glass, at world point `p` */
+function efcWxOpenGlsl(p) {
+  const n = (v) => v.toFixed(2);
+  return efcWxGlass().map((b) => `(1.0 - step(${n(b[0])}, ${p}.x) * step(${p}.x, ${n(b[1])}) * step(${n(b[2])}, ${p}.z) * step(${p}.z, ${n(b[3])}) * step(${p}.y, ${n(b[4])}))`).join(' * ') || '1.0';
+}
+
 /* Wet surfaces: what sees the sky straight up (baked light, as the engine's snow reads it) turns darker and smoother, with pools on flat
    ground. Lawn, moss and leaf mould only darken: smooth, their crumpled relief throws the moonlight back white and reads as frost. Added to the map materials' own shader before the shadows are set on them; a clear raid's materials are untouched. */
-const EFC_WX_WET = `
+const efcWxWetGlsl = () => `
 float wmWet = 0.0, wmPool = 0.0, wmHard = 1.0;
 {
 #ifdef WM_SPLAT
@@ -108,7 +118,7 @@ float wmWet = 0.0, wmPool = 0.0, wmHard = 1.0;
   wmHard = 1.0 - EFC_WET.x;
 #endif
   float inW = step(0.0, min(wmVq.x, wmVq.z)) * step(max(wmVq.x, wmVq.z), 1.0) * step(wmVq.y, 1.0);
-  wmWet = mix(1.0, smoothstep(0.3, 0.55, wmVol.b), inW) * smoothstep(-0.2, 0.75, vWNor.y);
+  wmWet = mix(1.0, smoothstep(0.3, 0.55, wmVol.b), inW) * smoothstep(-0.2, 0.75, vWNor.y) * ${efcWxOpenGlsl('vWPos')};
   wmPool = wmWet * smoothstep(0.97, 0.995, vWNor.y) * smoothstep(0.55, 0.68, texture2D(tMacro, vWPos.xz * 0.045).r * 0.7 + texture2D(tMacro, vWPos.xz * 0.21).g * 0.3) * wmHard;
   diffuseColor.rgb *= mix(1.0, ${EFC_WX.wet.dark.toFixed(2)}, wmWet) * mix(1.0, 0.8, wmPool);
 }`;
@@ -118,15 +128,15 @@ function efcWxSoft(m) {
   return `vec4(${[m.map, ...['tL1', 'tL2', 'tL3'].map((k) => U[k] && U[k].value)].map((t) => ((t && soft.get(t)) || 0).toFixed(1)).join(', ')})`;
 }
 function efcWxWetPatch(m) {
-  const p0 = m.userData.patch, key = p0.toString();
+  const p0 = m.userData.patch, key = p0.toString(), wet = efcWxWetGlsl(), open = efcWxOpenGlsl('p');
   const p = function (s, r) {
     p0(s, r);
-    s.fragmentShader = s.fragmentShader.replace(WM_COLOR, () => WM_COLOR + EFC_WX_WET)
+    s.fragmentShader = s.fragmentShader.replace(WM_COLOR, () => WM_COLOR + wet)
       .replace('reflectedLight.indirectSpecular *= computeSpecularOcclusion( dNV, sky, material.roughness );', (q) => `${q}\n  reflectedLight.indirectSpecular *= 1.0 + ${EFC_WX.wet.shine.toFixed(1)} * wmWet * wmHard;`)
       .replace('roughnessFactor = mix(roughnessFactor, 0.7, wmSnow);', (q) => `${q}\nroughnessFactor = mix(roughnessFactor, min(roughnessFactor, ${EFC_WX.wet.rough.toFixed(2)}), wmWet * wmHard * 0.8); roughnessFactor = mix(roughnessFactor, ${EFC_WX.wet.pool.toFixed(2)}, wmPool);`)
       .replace('normal = normalize(mix(normal, geometryNormal, wmSnow * 0.85));', (q) => `${q}\nnormal = normalize(mix(normal, geometryNormal, wmPool * 0.9));`);
   };
-  p.toString = () => key + '|efcWet'; // the program cache tells materials apart by this text (csmSetup, 01-core.js)
+  p.toString = () => key + '|efcWet' + open; // the program cache tells materials apart by this text (csmSetup, 01-core.js)
   m.userData.patch = m.onBeforeCompile = p; m.defines.EFC_WET = efcWxSoft(m);
 }
 const efcWxShade0 = shadeMaterials;
@@ -152,7 +162,7 @@ function efcWxRain() {
   const head = `uniform highp sampler3D tVol; uniform vec3 uVolMin, uVolInv; uniform vec4 uVolL;
     ${VOL_Q}
     float skyAt(vec3 p) { vec3 q = (p - uVolMin) * uVolInv; float inV = step(0.0, min(q.x, q.z)) * step(max(q.x, q.z), 1.0) * step(q.y, 1.0);
-      return mix(1.0, smoothstep(0.55, 0.8, texture(tVol, VOL_Q(clamp(q, 0.0, 1.0))).b), inV); }`;
+      return mix(1.0, smoothstep(0.55, 0.8, texture(tVol, VOL_Q(clamp(q, 0.0, 1.0))).b), inV) * ${efcWxOpenGlsl('p')}; }`;
   const m = new THREE.ShaderMaterial({
     uniforms: Object.assign({ uOff: { value: new V3() }, uBox: { value: new V3(...R.box) }, uVel: { value: new V3(...R.vel) }, uScale: { value: 540 }, uNear: { value: 0.6 }, uCol: { value: col } }, vol),
     vertexShader: `uniform vec3 uOff, uBox, uVel; uniform float uScale, uNear; ${head}
@@ -199,7 +209,7 @@ function efcWxRainUpdate(t, dt) {
     if ((T[i] += dt / R.life) < 1) continue;
     T[i] = 1; if (room-- <= 0) continue;
     const a = rand(0, TAU), r = 1 + Math.sqrt(Math.random()) * (R.reach - 1), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, y = groundHeight(x, z, c.y + 0.4);
-    if (!(y > c.y - 8) || ceilingAbove(x, z, y + 0.2, 0.1) < y + 40) { P[i * 3 + 1] = -999; continue; }
+    if (!(y > c.y - 8) || ceilingAbove(x, z, y + 0.2, 0.1) < y + 40 || efcWxUnderGlass(x, y, z)) { P[i * 3 + 1] = -999; continue; }
     P[i * 3] = x; P[i * 3 + 1] = y + 0.03; P[i * 3 + 2] = z; T[i] = Math.random() * 0.2;
   }
   s.geometry.attributes.position.needsUpdate = s.geometry.attributes.aT.needsUpdate = true;

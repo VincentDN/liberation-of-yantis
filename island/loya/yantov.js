@@ -5,7 +5,7 @@
 // The save keeps `world.settlements.kastro.districts`, the ids freed so far, while the city is still held. An older save has none, and
 // a city freed under the older rule (one won raid) stays free. Pure: no DOM, no three.js.
 import {SETTLEMENTS} from 'pp/map/island.js';
-import {CITY, DISTRICTS, districtById} from './districts.js';
+import {CITY, DISTRICTS, districtById, districtIs} from './districts.js';
 
 /** after: 'towns' (every other place must be free first) or 'any' (whenever the player likes; then the best the occupier has stands in the
  * city for as long as another place is held). raids: districts to win before the city falls; 1 is the rule until 22 Dec 2026 (the handbook says the number too: src/efc/88d-efc-loya-handbook.js). men: the
@@ -70,7 +70,7 @@ export function takeDistrict(c, e) {
 
 /** "They still hold three districts." / "Win three more and the city is yours." */
 export function leftLine({left, held}) {
-  if (left === held.length) return left === 1 ? `Only the ${held[0].name} is still theirs.` : `They still hold ${NUMBERS[left]} districts.`;
+  if (left === held.length) return left === 1 ? `Only the ${held[0].name} ${districtIs(held[0])} still theirs.` : `They still hold ${NUMBERS[left]} districts.`;
   return `Win ${NUMBERS[left]} more ${left === 1 ? 'district' : 'districts'} and they give up the rest of the city.`;
 }
 /** The encounter panel's line on the battle for the city. */
@@ -78,6 +78,12 @@ export function cityLine(c) {
   const s = cityState(c);
   if (s.waitingFor.length) return `Yantov cannot be freed while they hold ${list(s.waitingFor.map(p => p.name))}. Until then you can raid it for supplies.`;
   return `${s.free.length ? `Free so far: ${list(s.free.map(d => d.name))}. ` : ''}${leftLine(s)}`;
+}
+/** What is left to do, for the goal panel once the foothold stands: the places still held by name, then the city's own line. */
+export function goalLine(c) {
+  const held = SETTLEMENTS.filter(s => s.id !== CITY && owner(c, s) === 'invader').map(s => s.name),
+    after = cityState(c).waitingFor.length ? ' Yantov can only be freed after that.' : ''; // (an older save may have freed the city first)
+  return battleLine(c) || (held.length ? `Next: free ${list(held)}.${after}` : null);
 }
 /** The band panel's line once the city is what is left, or partly free; else null. */
 export function battleLine(c) {

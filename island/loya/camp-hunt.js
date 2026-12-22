@@ -11,7 +11,7 @@
 //   band, being elsewhere, stays where it is.
 // The state is c.world.campHunt. Pure, no DOM. The world runs it (shared/campaign/world.js), hunt.js sentTo() tells the column where to go.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
-import {SOURCES, isGone, ownerOf} from 'pp/shared/campaign/contacts.js';
+import {isGone, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {COLUMNS} from 'pp/shared/campaign/hunt.js';
 import {campOf, overrun, rebuildingFor, CAMP_RANGE, FIRST_CAMP, HOME_SPEED} from 'pp/shared/campaign/defence.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
@@ -245,7 +245,7 @@ export function moveCamp(c) {
 
 // ---------- in words ----------
 const upper = s => s[0].toUpperCase() + s.slice(1);
-const the = id => `the ${SOURCES[id].name[0].toLowerCase()}${SOURCES[id].name.slice(1)}`;
+const the = id => `the ${sourceInText(id)}`;
 const span = h => (h < 1.5 ? 'an hour' : h < 36 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`);
 
 /** What the band hears, as one line: for the map, and for the field log. */
