@@ -255,6 +255,7 @@ run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
+run node tools/dev/efc/test-loya-mine-silent.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
 run node tools/dev/efc/test-loya-minefields.mjs roadblock claudov elatos
 run node tools/dev/efc/test-loya-mines-ahead.mjs 1
