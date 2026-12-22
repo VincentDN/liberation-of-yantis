@@ -13,6 +13,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
+import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
@@ -149,6 +150,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
       ['Fallen', dead],
       ['Their losses', losses],
       ['Taken', lead ? got : null],
+      ['Standard issue', standardNews(c, e.seq)], // W13
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
       ['Experience', xp],
       ['Heard on their radio', lead?.news?.join(' ')],
