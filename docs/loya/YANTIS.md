@@ -152,7 +152,8 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 
 - Claudov: *The harbour where our fathers mended nets. They put a fence around it.*
 - Khamsin: *The dry country. Our grandparents walked it to the sea every spring.*
-- Simoun: *Sand and wind, and one of their posts on every dune.*
+- Simoun, a coast since 16 Dec: *We learned to swim here. Now their camps sit on our wells.*
+- The Yantov districts, Kastri and Lykos pass: `EFC_LOYA_PLACES` in `90b-efc-loya-loading.js` (S73, 22 Dec, waiting for Vincent's look)
 - Tutorial & Firing Range: keep yours (it is the developer's own room).
 
 **Death screen (with hook 3 and 12)**

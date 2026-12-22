@@ -32,11 +32,11 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S73 Yantis loading lines · S74 no lost raid results · S77 stutter (priority) · S78 beta site check · S79 lighter build · S80 Steady hands · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S74 no lost raid results · S77 stutter (priority) · S78 beta site check · S79 lighter build · S80 Steady hands · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
 | **Ready, nothing needed from Vincent** | S83 self-made sounds. Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
-| **Landed 21-22 Dec** | S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
+| **Landed 21-22 Dec** | S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
 | **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
 
 ### Questions for Vincent (22 Dec)
@@ -52,6 +52,7 @@ Khamsin becomes an outskirt of Yantov (S84).
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
+| S75 | Should the PP-19-01 be in LoYa? He would add the `EFC_FPPACK_KEY` secret to this repository | Left out today |
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
 | Release | When does `beta` go to `main`? | On his word |
 
@@ -88,7 +89,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S70 | **Allied militia in raids (in progress).** 1 to 4 fighters go in with you, by campaign progress; they follow, fight and take orders from a radial menu on hold F; enemy groups grow to match; raids open with Partisan's banter. F already means hold to loot, takedown, revive and talk, so the menu must not get in their way | raid + campaign | L |
 | S71 | **Convoy ambush, full mission (in progress).** Vincent, 22 Dec: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you can take out with an RPG". The convoy drives in on the Lykos pass map; S66 owns the terrain, this card owns vehicles, RPG and script (`97-efc-loya-*.js`) | raid | L |
 | S72 | **"This is Yantis" intro mission (in progress, after S71),** built from the convoy ambush. Takes up the idea of S32 | raid + campaign | M |
-| S73 | **In progress. Loading lines and summary in a Yantis voice** (YANTIS.md hooks 7 and 11, approved 16 Dec). Claudov still loads with "The original map."; use the lines in YANTIS.md section 6 for Claudov and Khamsin. Simoun needs a new line and menu tag ("Dune sea"), since it is a coast now. The raid summary says what was taken back for the band | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
+| S73 | **Loading lines and summary in a Yantis voice (on beta 22 Dec).** Every place has its own line: Claudov and Khamsin use the approved ones from YANTIS.md section 6, the other nine are new and wait for Vincent's look. Simoun's tag is "Pine coast" everywhere. The summary says what was taken back for the band ("3 rifles and 1 pack taken back for the band."), without the kit the rebel went in with. A new map shows its description until it gets a line in `EFC_LOYA_PLACES` | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
 | S74 | **In progress. No lost raid results.** Two small holes from the code review: a Quick raid's XP is dropped when a campaign result still waits for the island (`90-efc-loya-bridge.js`), and the island removes a result before it has saved the campaign (`island/loya/bridge.js`). Old saves must still load | core + campaign | S |
 | S75 | **Sights corrected 22 Dec, waits for the gun itself.** The PP-19-01 aimed below its rear notch, front post hidden; fixed in `18f`, 0 px off. The gun is **not in LoYa's builds**: its file is sealed and this repository has no `EFC_FPPACK_KEY` secret (Claudov's has), so the deploy skips it. Vincent adds the secret if he wants the gun in | workbench | XS |
 | S76 | **Landed 22 Dec (dd74b1b). Harbour price slate, posters and tide table** fit their boards, checked by `test-yantov-harbour.mjs` | raid (maps) | XS |
@@ -471,8 +472,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. **Running 22 Dec:** S62 second pass, S65 to S72 (S69 has landed).
-5. Also running since his answers on 22 Dec: S73, S74, S77 to S82, S84, N2, N3, F7. Next: S83. Full suite and resolution sweep again once the new maps and allies have landed.
-6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
+5. Also running since his answers on 22 Dec: S74, S77 to S82, S84, N2, N3, F7. Next: S83. Full suite and resolution sweep again once the new maps and allies have landed.
+6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
    structure, optimisation and bug fixing. **Done 22 Dec:** two bugs fixed
