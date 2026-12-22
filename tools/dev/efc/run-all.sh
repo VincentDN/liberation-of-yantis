@@ -101,6 +101,8 @@ run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
+run node tools/dev/efc/test-loya-radio-cut.mjs
+for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
