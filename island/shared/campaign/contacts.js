@@ -191,6 +191,8 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
         c.world.parties = c.world.parties.filter(p => p.id !== src.target);
       }
     }
+    // LoYa: a raid that left the place standing still stirs the occupier up, as a supply raid does
+    if (e.outcome === 'raid' && (e.loot || e.kills)) c.world.heat = Math.min(100, c.world.heat + 10);
     alert(c, e.at); // every fight tells the hunter columns where the band was (hunt.js, WP-W7)
     if (e.outcome === 'won' && e.source) {
       c.world.heat = Math.min(100, c.world.heat + 10);
@@ -235,7 +237,9 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     lines.push(
       e.outcome === 'won'
         ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : 'taken for the Resistance'}${loot}${hurt}.`
-        : e.outcome === 'withdrawn'
+        : e.outcome === 'raid'
+          ? `${name}: raided, and it still stands${loot}${hurt}. ${src ? 'They have to be beaten to be rid of them' : 'Clear the target to free it'}.` // LoYa
+          : e.outcome === 'withdrawn'
           ? `${name}: the band fell back. The fighters are wounded.`
           : `${name}: the attack failed${hurt}.`,
     );
