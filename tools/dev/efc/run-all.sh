@@ -269,6 +269,7 @@ run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
 run node tools/dev/efc/test-range-tune.mjs
 run node tools/dev/efc/test-range.mjs
+run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-quick-operator.mjs

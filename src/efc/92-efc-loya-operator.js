@@ -15,6 +15,7 @@ function efcLoyaOpOpen(op) {
   S.look = efcLoyaLookFor(S.rebel); S.mode = 'menu'; S.t0 = performance.now();
   efcLoyaOpWear();
   if (UI.screen !== 'loyaop') uiGo('loyaop'); else efcLoyaOpRender();
+  if (UI.screen === 'loyaop' && !S.op.quick) UI.stack.length = 0; // a campaign operation has no main menu behind it: Escape stays here (90e)
 }
 /* The rebel's look is the player's outfit: body, first-person sleeves, raid model */
 function efcLoyaOpWear() {

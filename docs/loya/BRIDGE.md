@@ -16,7 +16,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
   (`island/loya/standard.js`, `NEED` of one kind = standard issue). The game reads only `arms.issue`, `{ gun: item id | null (Mosin), guns: { [gear]:
   item id } }` or null: the free loadout, an operation's empty rifle slot and the allies' guns (`src/efc/99c-efc-loya-standard.js`).
-- `loya-op` (island writes, game consumes and deletes):
+- `loya-op` (island writes, game consumes and deletes; the tab keeps its own copy, see Navigation):
   `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
   picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
@@ -131,6 +131,11 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
   The opening "This is Yantis" ends on `island.html#intro`: the island then skips its own opening lines, which say the same.
+- **An operation never ends up on the main menu** (22 Dec 2026, `src/efc/90e-efc-loya-return.js`, `tools/dev/loya/test-op-return.mjs`). The game page keeps
+  the operation it took in the tab's sessionStorage (`loya-op-live`, `{ op, began }`, the game's own key) until it is over: a reload before the raid
+  begins opens it again, one during the raid goes to the island (withdrawn). The loading screen stays until the operator screen can show; a
+  failed map load leads back to it; leaving the raid from the pause menu goes to `island.html#map`. `#loya-op` with no operation left opens the
+  island. A new screen between the island and the raid must keep to this.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`

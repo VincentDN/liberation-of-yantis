@@ -15,15 +15,32 @@ function efcLoyaWrite(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
 
-/* The launched operation, only when the page was opened with #loya-op; the key is consumed so a reload does not relaunch it. */
+/* The operation under way, kept for this tab until it is over (22 Dec 2026): 'loya-op' is consumed when the page opens, so a page that reloads
+   (F5, the graphics card dropping the page, "try again in economy mode") used to lose the operation and open the main menu.
+   { op, began }: began once the raid itself runs. Quick raids are kept too, for the engine's own restart (90e-efc-loya-return.js). */
+const EFC_LOYA_LIVE_KEY = 'loya-op-live';
+function efcLoyaLive() { try { return JSON.parse(sessionStorage.getItem(EFC_LOYA_LIVE_KEY) || 'null'); } catch (e) { return null; } }
+function efcLoyaKeepLive(op, began) {
+  try { if (op) sessionStorage.setItem(EFC_LOYA_LIVE_KEY, JSON.stringify({ op, began: !!began })); else sessionStorage.removeItem(EFC_LOYA_LIVE_KEY); } catch (e) { /* storage blocked: a reload loses the operation */ }
+}
+/* The kept operation, when it can still be opened: its raid had not begun, and the campaign still waits for its result */
+function efcLoyaLiveOp() {
+  const V = efcLoyaLive(), op = V && V.op; if (!op || op.quick || V.began) return null;
+  const c = op.loadout ? null : efcLoyaRead(EFC_LOYA_KEYS.campaign), d = c && c.deployment;
+  return !c || (d && d.id === op.id && !d.result) ? op : null;
+}
+
+/* The launched operation, only when the page was opened with #loya-op; the key is consumed, a reload finds the operation in the tab's own copy. */
 function efcLoyaTakeOp() {
   if (EFC_SLICE || typeof location === 'undefined' || location.hash !== '#loya-op') return null;
-  const op = efcLoyaRead(EFC_LOYA_KEYS.op);
+  let op = efcLoyaRead(EFC_LOYA_KEYS.op);
   try { localStorage.removeItem(EFC_LOYA_KEYS.op); } catch (e) { /* storage blocked: the op still runs once */ }
+  if (!op || typeof op !== 'object') op = efcLoyaLiveOp();
   if (op && typeof op === 'object' && op.op === 'loadout') { // the island's Loadout entry: the operator screen for that rebel, no raid
-    op.id = op.id || 'loadout-' + Date.now().toString(36); op.loadout = true; return op;
+    op.id = op.id || 'loadout-' + Date.now().toString(36); op.loadout = true;
   }
-  return op && typeof op === 'object' && op.id ? op : null;
+  const ok = op && typeof op === 'object' && op.id ? op : null;
+  efcLoyaKeepLive(ok); return ok;
 }
 
 /* The campaign save keeps its rebels as Partisan's band (c.band.fighters: { id: { career, perks, wounded, cosmetics } }); older notes
@@ -60,9 +77,10 @@ function efcLoyaCarryMusic() {
     sessionStorage.setItem('loya-music', JSON.stringify({ id, url: efcSongUrl(id), at: a.currentTime, t: Date.now(), vol: Settings.music }));
   } catch (e) { /* no music or no storage: the island starts quiet */ }
 }
+const EFC_LOYA_AWAY = { on: false }; // on the way to the island: no menu shows meanwhile (90e)
 function efcLoyaToIsland(hash) {
   if (EFC_SLICE || typeof location === 'undefined' || EFC.loya.test) return; // the slice has no island
-  efcLoyaCarryMusic();
+  efcLoyaCarryMusic(); efcLoyaKeepLive(null); EFC_LOYA_AWAY.on = true;
   location.href = 'island.html' + (hash ? '#' + hash : '');
 }
 
@@ -120,6 +138,7 @@ function efcLoyaQuickResult(op, result) {
 function efcLoyaFinish(result) {
   const op = EFC.loya.op;
   if ((op && op.quick) || (result && /^quick-/.test(String(result.opId || '')))) {
+    efcLoyaKeepLive(null);
     const q = efcLoyaQuickResult(op, result); EFC.loya.op = null; efcEmit('loya:result', q); return q;
   }
   const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
