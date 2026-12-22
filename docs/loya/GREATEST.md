@@ -58,7 +58,7 @@ needs Vincent's yes before anyone starts.
 | W1 | A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
 | W2 | Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once | Wiring |
 | W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
-| W4 | Your medic revives, your machine gunner pins them down, your marksman holds the long view | Port |
+| W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
 | W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
 | W6 | Enemy squads get pinned, fall back when they are losing, and break | Port |
 | W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
