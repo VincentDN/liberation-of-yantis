@@ -268,9 +268,9 @@ html { color-scheme: dark; }
 @media (min-height: 1200px) and (min-width: 1800px) {
   .loya-bar { height: 44px; padding: 0 24px; gap: 28px; font-size: 16px; }
   .campaign-active { --sidebar: 360px; }
-  .campaign-active .command-panel { top: 44px; padding: 20px 24px; font-size: 16px; }
+  .campaign-active .command-panel { top: 44px; padding: 12px 24px; font-size: 16px; }
   .campaign-active .command-panel .party-card { padding: 12px 0; }
-  .campaign-active .command-panel .campaign-route { padding: 10px 0; }
+  .campaign-active .command-panel .campaign-route { padding: 6px 0; }
   .command-panel header h2 { font-size: 44px !important; }
   .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font-size: 28px !important; }
   .campaign-active .command-nav button { font-size: 21px !important; padding: 10px 14px 10px 30px; min-height: 44px; }

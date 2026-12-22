@@ -74,6 +74,7 @@ const ran = await simRun(page, secs, 'PL.ent.health = 100;');
 ok(ran >= Math.min(secs, 5), 'the rainy raid did not run: ' + ran);
 
 const back = await page.evaluate(async () => {
+  EFC.loya.test = true; // leaving an operation opens the island: not here
   toMenu(); wxOp({}); const stale = mapReady('simoun'); await mapEnsure('simoun');
   const e = { pos: new V3(50, 0, 0) }, b = { squad: 'w', pos: new V3(0, 0, 0) };
   return { stale, same: wxSnap() === wxClear, now: efcCall('raid:weather'), see: efcAiSee(b, e) / efcNightSee0(b, e), s70: smokeBlocks(new V3(0, 90, 0), new V3(70, 90, 0)), wet: Object.values(MAT).some((m) => m.defines && 'EFC_WET' in m.defines), mesh: !!EFC_WX.mesh, voice: !!EFC_WX.voice, snd: sfxHas('lx_rain') };
