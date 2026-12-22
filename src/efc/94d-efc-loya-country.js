@@ -570,9 +570,10 @@ function efcLcPoles(pts) {
   });
 }
 /* Occupier flag on a pole: red cloth, black bar (Claudov's colours) */
+const EFC_LC_FLAG = { theirs: [0.66, 0.12, 0.1], ours: [0.16, 0.42, 0.2], color: [0.66, 0.12, 0.1] }; // ours: a freed place, set by the town defence (98d)
 function efcLcFlag(x, z, h = 8) {
   const M = DECOR, y = gy0(x, z); box('steel', x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, { tint: [0.6, 0.6, 0.58], m: 'metal' });
-  M.save().move(x, y + h - 1.6, z).color([0.66, 0.12, 0.1]).local(1); clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z) }); M.restore();
+  M.save().move(x, y + h - 1.6, z).color(EFC_LC_FLAG.color).local(1); clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z) }); M.restore();
   efcLcKeep(x, z, 0.4);
 }
 /* Low wooden fence with collision, along points */

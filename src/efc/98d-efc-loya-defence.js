@@ -1,0 +1,324 @@
+/* LoYa: the town defence (Vincent, 22 Dec 2026: "Counter-attacks become a hold-the-town fight with your allies, instead of a normal extraction
+   raid"). An operation with op.defend (an Occupier column marching on a freed place, island/shared/campaign/territory.js) starts you and
+   your allies in the place's square, with nobody else about; the column comes in waves and wants the square. Put together from what exists:
+   - the shape is Partisan's cave defence (island/convoy/levels/cave.js): time to get ready, three waves of 6, 7 and 4 parts, the second
+     from two sides, a vehicle with the third; hold until the time is up or the attack is broken. Partisan's column is spread over the
+     waves man for man (levels/response.js), so op.strength men come and no more;
+   - who holds the square is the engine's Domination point (domBuild, domUpdate: 09i-modes.js): attackers alone in it take it, faster with
+     more of them, one defender in it stops that, an empty square goes back to its owner. Its flag comes down as they take it;
+   - the attackers are Wardens of one guard post, the square (40-efc-wardens.js), so walking there, holding it and the radio are theirs;
+   - vehicles, the rocket crate and the objective lines are the convoy ambush's (97, 97b, 97c).
+   Held: the square itself is the way home, with what you picked up. Lost: the map's ways out open and you may still get away, but the place
+   is the Occupier's. The result says defence: 'held' | 'fallen' (docs/loya/BRIDGE.md). Solo only, as every LoYa raid. */
+const EFC_DEF = {
+  on: false, phase: 'off', // 'ready' (before the first wave), 'fight', 'held', 'fallen'
+  t0: 0, waves: [], post: null, sq: null, sides: [], car: null, men: 0, crate: null, endAt: 0, homeAt: 0, paid: 0, overAt: 0, line: '',
+  prep: 60, at: [60, 155, 260], hold: 380, // s: Partisan's 40, 40/105/175 and 240 at half as long again, a man on foot being slower to get about than a sprite
+  parts: [6, 7, 4], strength: 12, // men when the operation does not say
+  rate: 1 / 15, // the point's pace: one man alone needs 15 s to bring the flag down and 15 more to raise his own (Domination: 6 and 6)
+  mrapFrom: 12, // columns of this many men bring the MRAP, smaller ones an APC
+  push: [4, 9], pushFor: 7, // s an attacker shoots it out before he moves up, and moves before he may stop to shoot again
+  gunWait: 6, // s after the last wave before the vehicle's gun starts looking for somebody
+  allyTough: 0.7, // on top of EFC_ALLY.tough
+  warn: 9, // s from the warning to the wave
+  home: 15, // s after the fight before the square is a way out
+  log: null, built: false, jobFor: false, prev: null,
+};
+/* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, the ways in, the roads vehicles use (dir as in 97: they stop at x `stop`)
+   and the rocket crate. A map not listed gets its hardest guard post as the square and its ways out as the ways in, without vehicles. */
+const EFC_DEF_MAPS = {
+  roadblock: {
+    square: { x: -4, z: 7.6, r: 8.5, yaw: -Math.PI / 2 },
+    ways: [{ x: -63, z: 3, say: 'on the west road' }, { x: 64, z: 2, say: 'on the east road' }, { x: 13, z: 62, say: 'down the goat track, north' }, { x: -10, z: -60, say: 'over the south fields' }],
+    roads: [{ way: 0, from: -120, dir: 1, stop: -23 }, { way: 1, from: 120, dir: -1, stop: 33 }],
+    crate: { x: -12.5, z: 5.2 },
+  },
+};
+/* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */
+function efcDefMap(op) {
+  if (typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map]) return null;
+  return op.region === 'fort-orion' ? 'outpost' : 'roadblock';
+}
+const efcDefMissionMap0 = efcLoyaMissionMap;
+efcLoyaMissionMap = function (op) { return op && op.defend ? efcDefMap(op) : efcDefMissionMap0(op); };
+
+function efcDefLog(k, o) { if (EFC_DEF.log) EFC_DEF.log.push(Object.assign({ k, t: +(MATCH.time - EFC_DEF.t0).toFixed(1) }, o)); }
+const efcDefBrief0 = efcLoyaBrief;
+efcLoyaBrief = function (op) { return op && op.defend ? `Defend ${op.defend}: hold the square with your allies until their attack breaks` : efcDefBrief0(op); };
+/* Is the raid that is starting or running a defence? */
+function efcDefWant() { const L = EFC_LOYA_RAID; return !!(L.op && L.op.defend && !L.result && !MATCH.online); }
+function efcDefMen() { const n = EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.strength; return clamp(Math.round(n > 0 ? n : EFC_DEF.strength), 3, 24); }
+function efcDefPlace() { const op = EFC_LOYA_RAID.op; return (op && op.defend) || 'The town'; }
+
+/* ---------- The place is ours: green flags instead of the Occupier's red. The same map with the other flags is another map, as in 96b ---------- */
+function efcDefFor(id) { return efcDefWant() && EFC_DEF.map === mapById(id).id; }
+const efcDefReady0 = mapReady, efcDefEnsure0 = mapEnsure, efcDefBuild0 = mapBuild, efcDefUnload0 = mapUnload;
+mapReady = function (id) { return efcDefReady0(id) && EFC_DEF.built === efcDefFor(id); };
+mapEnsure = function (id) {
+  const m = mapById(id).id, want = efcDefFor(m);
+  if (MAPL.jobId === m && EFC_DEF.jobFor !== want) MAPL.jobId = null; // a new job, after the running one
+  EFC_DEF.jobFor = want;
+  return efcDefEnsure0(id);
+};
+mapBuild = function (id) { EFC_DEF.built = efcDefFor(id); EFC_LC_FLAG.color = EFC_DEF.built ? EFC_LC_FLAG.ours : EFC_LC_FLAG.theirs; return efcDefBuild0(id); };
+mapUnload = function () { efcDefUnload0(); EFC_DEF.built = false; EFC_LC_FLAG.color = EFC_LC_FLAG.theirs; };
+
+/* The loading screen names the place, not the map */
+const efcDefLoad0 = EFC.services['load:screen'];
+efcProvide('load:screen', (m) => {
+  const r = efcDefLoad0(m);
+  if (m && efcDefFor(m.id)) for (const [id, t] of [['mlName', efcDefPlace()], ['mlDesc', 'They want it back. Hold the square until they give up.']]) { const el = document.getElementById(id); if (el) el.textContent = t; }
+  return r;
+});
+
+/* ---------- Nobody on the map but the attackers ---------- */
+const efcDefNumber0 = efcWardenNumber;
+efcWardenNumber = function (squads, id) { return !id && efcDefWant() ? 0 : efcDefNumber0(squads, id); };
+const efcDefFoes0 = EFC.services['ally:foes'];
+efcProvide('ally:foes', () => (efcDefWant() ? 0 : efcDefFoes0()));
+const efcDefEsc0 = efcEscOn;
+efcEscOn = function () { return !EFC_DEF.on && efcDefEsc0(); }; // the column is all they send
+const efcDefRecover0 = efcRecoverable;
+efcRecoverable = function () { return !EFC_DEF.on && efcDefRecover0(); }; // the place fell with you: nothing to go back into
+const efcDefPool0 = efcEscPool;
+efcEscPool = function () { return EFC_DEF.on ? [] : efcDefPool0(); };
+
+/* The attackers are made when the raid is ordered, so the loading screen builds them with everybody else, and dressed when they are placed */
+function efcDefBots() { return efcWardenBots().filter((b) => !b.efcMarksman && !b.efcShield).slice(0, efcDefMen()); }
+efcOn('loya:raidStart', (e) => {
+  EFC_DEF.map = e && e.map ? mapById(e.map).id : null;
+  if (efcDefWant()) for (let k = efcWardenBots().length; k < efcDefMen(); k++) { const b = makeBot(1, k % 6); b.efcOff = true; }
+});
+efcOn('raid:placed', () => {
+  efcDefClear();
+  if (!efcDefWant()) return;
+  const S = EFC_DEF, L = efcDefLayout(), W = EFC.wd; S.on = true; S.phase = 'ready'; S.t0 = MATCH.time;
+  S.sides = L.ways; S.roads = L.roads || []; S.layout = L;
+  const y = efcDefFloor(L.square.x, L.square.z); S.at0 = new V3(y.x, y.y, y.z);
+  // the square is their only post
+  S.post = { i: 0, x: S.at0.x, z: S.at0.z, r: L.square.r, n: 0, elite: false, y: S.at0.y, nodes: null, members: [], patrolT: Infinity, alertT: -99 };
+  W.posts = [S.post]; W.used = [];
+  const bots = efcDefBots(); S.men = bots.length;
+  for (const b of bots) { b.efcOff = false; b.efcTeam0 = b.team; b.team = 1; } // in a raid only squads count, but the point goes by team: they are all the other side
+  efcWardenDress(); efcLoyaOccDeal();
+  for (const b of bots) { b.efcOff = true; b.off = true; b.alive = false; b.respawnT = Infinity; }
+  efcDefPlan(bots);
+});
+/* Out of this map's data, or its line in the table */
+function efcDefLayout() {
+  const T = EFC_DEF_MAPS[MAPL.id]; if (T) return T;
+  const md = efcCall('map:data') || {}, G = md.guards || [], g = G.find((q) => q.elite) || G[0] || { x: 0, z: 0 };
+  const far = (p) => hyp(p.x - g.x, p.z - g.z), ways = (md.extracts || []).slice().sort((a, b) => far(b) - far(a)).map((x) => ({ x: x.x, z: x.z, say: 'by the ' + x.name.toLowerCase() }));
+  return { square: { x: g.x, z: g.z, r: 8, yaw: 0 }, ways: ways.length ? ways : [{ x: g.x, z: g.z - 60, say: 'from outside' }] };
+}
+function efcDefFloor(x, z) { const id = navNode(x, gy0(x, z), z); return id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, gy0(x, z), z); }
+
+/* You start in the square; the allies find their places round you (98) */
+const efcDefInsert0 = efcRaidInsert;
+efcRaidInsert = function (e) {
+  if (!efcDefWant() || !e.isPlayer) return efcDefInsert0(e);
+  const q = efcDefLayout().square; e.efcYaw = q.yaw + Math.PI; e.efcYawDoor = false;
+  return efcDefFloor(q.x, q.z);
+};
+
+/* ---------- The waves ---------- */
+/* Every man of the column has a wave and a side: the first wave from one, the second from two others, the last from a road with the vehicle.
+   Which sides is drawn from the operation's seed */
+function efcDefPlan(bots) {
+  const S = EFC_DEF, rng = efcRng((EFC_LOYA_RAID.op.seed >>> 0) || 1), N = S.sides.length, first = Math.floor(rng() * N), road = S.roads.length ? S.roads[Math.floor(rng() * S.roads.length)] : null;
+  const all = S.parts.reduce((a, b) => a + b, 0), last = road ? road.way : (first + 1) % N, others = S.sides.map((_, i) => i).filter((i) => i !== first);
+  const second = others.length > 1 ? [others[Math.floor(rng() * others.length)]] : others.slice();
+  if (others.length > 1) second.push(others.filter((i) => i !== second[0])[0]);
+  const sides = [[first], second.length ? second : [first], [last]];
+  let from = 0;
+  S.waves = S.parts.map((p, i) => {
+    const to = i === 2 ? bots.length : Math.min(bots.length, from + Math.max(1, Math.round((bots.length * p) / all))), men = bots.slice(from, to); from = to;
+    return { i, at: S.at[i], sides: sides[i], men, road: i === 2 ? road : null, warned: false, out: false };
+  });
+}
+function efcDefA(n) { const caps = /^[A-Z]{2}/.test(n); return /^([AEIOU]|MRAP)/.test(n) ? 'An ' + (caps ? n : n.toLowerCase()) : 'A ' + (caps ? n : n.toLowerCase()); }
+const EFC_DEF_SAY = ['Contact! A squad {0}.', 'They are coming {0}. Others {1}.', 'Headlights {0}! {v}.']; // Partisan's calls (cave.js) with the side
+function efcDefWarn(w) {
+  w.warned = true;
+  const S = EFC_DEF, say = w.sides.map((i) => S.sides[i].say), car = S.car;
+  let t = EFC_DEF_SAY[w.i].replace('{0}', say[0]).replace('{1}', say[1]).replace('{v}', car ? efcDefA(car.K.name) : '');
+  if (w.i === 1 && !say[1]) t = `More of them ${say[0]}.`;
+  if (w.i === 2 && !w.road) t = `The last of them are coming ${say[0]}.`;
+  hudMsg(t, 'enemy', 5); efcDefLog('warn', { i: w.i, t });
+  if (w.road && car) { car.root.visible = true; car.want = EFC_AMB.speed; car.v = EFC_AMB.speed; car.stopAt = w.road.stop; car.hold = false; }
+  efcEmit('defence:wave', w.i);
+}
+/* Where they walk in: ground near the way in that nobody on your side sees, else the farthest of it */
+function efcDefEntry(way) {
+  const S = EFC_DEF, N = [], H = entities.filter((e) => e.alive && !e.off && e.squad !== 'w'), eye = new V3(), at = new V3();
+  for (let r = 0; r <= 10; r += 2) for (let k = 0; k < (r ? 10 : 1); k++) {
+    const a = (k / 10) * TAU, x = way.x + Math.sin(a) * r, z = way.z + Math.cos(a) * r, id = navNode(x, gy0(x, z), z);
+    if (id < 0 || NAV.comp[id] !== NAV.mainComp || hyp(NAV.nx[id] - x, NAV.nz[id] - z) > 2 || N.some((p) => hyp(p.x - NAV.nx[id], p.z - NAV.nz[id]) < 1.3)) continue;
+    const p = new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]); at.set(p.x, p.y + 1.4, p.z);
+    p.seen = H.some((h) => lineClear(entEye(h, eye), at)); p.far = hyp(p.x - S.at0.x, p.z - S.at0.z); N.push(p);
+  }
+  return N.sort((a, b) => a.seen - b.seen || b.far - a.far);
+}
+function efcDefSend(w) {
+  const S = EFC_DEF, now = MATCH.time, spots = w.sides.map((i) => efcDefEntry(S.sides[i])); w.out = true;
+  w.men.forEach((b, k) => {
+    const L = spots[k % spots.length], n = Math.floor(k / spots.length), s = L.length ? L[n % L.length].clone() : efcDefFloor(S.sides[w.sides[0]].x, S.sides[w.sides[0]].z);
+    s.yaw = Math.atan2(-(S.at0.x - s.x), -(S.at0.z - s.z));
+    b.efcOff = false; b.off = false; b.efcStayDead = true; b.efcStarted = true; b.efcPost = 0; b.efcSpot = s; S.post.members.push(b);
+    spawnEntity(b); initTactics(b); b.warnT = now + 900; b.efcDefWay = w.sides[k % w.sides.length]; // on alert: no casual walk
+  });
+  efcDefLog('send', { i: w.i, n: w.men.length, sides: w.sides });
+}
+function efcDefLeft() { return EFC_DEF.waves.reduce((n, w) => n + w.men.filter((b) => (w.out ? b.alive && !b.efcRout && !efcCall('break:out', b) : true)).length, 0); }
+
+/* A squad pinned in a long exchange of fire far from the square moves up, a few at a time; Partisan's attackers always have the square as
+   their goal (sim-units.js), the engine's would shoot it out from the first wall */
+const efcDefDecide0 = decideTactic;
+decideTactic = function (b, now) {
+  const S = EFC_DEF;
+  if (!S.on || b.squad !== 'w') { efcDefDecide0(b, now); return; }
+  if (b.efcRout) { if (b.tactic !== 'roam') { releaseCover(b); b.tactic = 'roam'; b.goal = null; b.path = null; b.atCover = false; b.holdT = 0; } return; }
+  efcDefDecide0(b, now);
+  if (b.tactic === 'roam' || hyp(b.pos.x - S.at0.x, b.pos.z - S.at0.z) < S.post.r * 0.8 || b.weapon.ai.sniper) { b.efcDefT = now; return; }
+  if (now - (b.efcDefT ?? now) < (b.efcDefWait ??= rand(S.push[0], S.push[1])) || b.health < 40 || b.arms.reload) { b.efcDefT ??= now; return; }
+  if (now - b.efcDefT > b.efcDefWait + S.pushFor) { b.efcDefT = now; b.efcDefWait = rand(S.push[0], S.push[1]); return; } // moved long enough: time to fight again
+  releaseCover(b); b.tactic = 'roam'; b.goal = null; b.path = null; b.atCover = false; b.holdT = 0;
+};
+/* The attack is over and some are left: they go back the way they came */
+const efcDefGoal0 = efcWardenGoal;
+efcWardenGoal = function (b, now) {
+  if (!EFC_DEF.on || !b.efcRout) return efcDefGoal0(b, now);
+  const w = EFC_DEF.sides[b.efcDefWay || 0]; return efcDefFloor(w.x, w.z);
+};
+/* A squad that breaks (40h) runs for its own way in, and whoever gets there is out of the fight */
+efcProvide('break:place', (b) => { const w = EFC_DEF.on && EFC_DEF.sides[b.efcDefWay]; if (!w) return undefined; const p = efcDefFloor(w.x, w.z); return { x: p.x, y: p.y, z: p.z }; });
+efcOn('warden:rallied', (b) => { if (EFC_DEF.on && b && b.efcDefWay !== undefined) { b.efcRout = true; b.goal = null; b.path = null; b.forceDecide = true; } });
+function efcDefRout() {
+  const S = EFC_DEF;
+  for (const w of S.waves) for (const b of w.men) if (b.alive) { b.efcRout = true; b.goal = null; b.path = null; b.forceDecide = true; }
+}
+function efcDefGone(b) { b.off = true; b.efcOff = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } }
+
+/* Nowhere to fall back to: your allies last longer here than on a raid */
+efcOn('damage', (dmg, v, a) => (EFC_DEF.on && v && v.efcAlly && a !== v ? dmg * EFC_DEF.allyTough : undefined));
+
+/* ---------- The raid ---------- */
+efcOn('raid:begin', () => {
+  const S = EFC_DEF, op = EFC_LOYA_RAID.op; if (!S.on) return;
+  S.t0 = MATCH.time; S.endAt = S.t0 + S.hold;
+  // the point is Alpha's (team 0, yours) from the start; its score never counts here
+  S.prev = { rad: DOM.rad, rate: DOM.rate }; DOM.rad = S.post.r; DOM.rate = S.rate; DOM.acc[0] = DOM.acc[1] = -1e9; DOM.side = [0, 1];
+  S.sq = { i: 0, name: '', x: S.at0.x, z: S.at0.z, y: S.at0.y, owner: 0, v: 1, n: [0, 0], contest: false }; domBuild(S.sq);
+  const road = S.waves[2].road;
+  if (road) {
+    const kind = S.men >= S.mrapFrom ? 'mrap' : EFC_VEH_APCS[(op.seed >>> 0) % EFC_VEH_APCS.length];
+    S.car = efcVehMake({ kind, x: road.from, z: 0, dir: road.dir, hold: true }); S.car.root.visible = false;
+    const c = efcDefFloor(S.layout.crate.x, S.layout.crate.z); S.crate = efcRpgCrate({ x: c.x, z: c.z, yaw: 0.35, onTake: efcAmbObjectives });
+    for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p); // as the ambush does
+  }
+  efcAmbObjectives(); if (EFC_AMB.el) EFC_AMB.el.setAttribute('aria-live', 'off'); // a countdown: a screen reader hears the calls (hudMsg) instead
+});
+function efcDefTick(dt) {
+  const S = EFC_DEF; if (!S.on || !efcRaidLive() || !S.sq) return;
+  const t = MATCH.time - S.t0;
+  if (S.phase === 'ready' || S.phase === 'fight') {
+    for (const w of S.waves) {
+      if (!w.warned && t >= w.at - S.warn) efcDefWarn(w);
+      if (!w.out && t >= w.at) { S.phase = 'fight'; efcDefSend(w); efcAllyHeat('defence'); }
+    }
+    const me = PL.ent, down = me.alive && me.efcDowned; if (down) me.alive = false; // on the ground you hold nothing
+    DOM.pts = [S.sq]; try { domUpdate(dt); } finally { DOM.pts = []; if (down) me.alive = true; } // only for this call: its HUD and spawns are Domination's
+    if (S.sq.owner === 1) efcDefEnd('fallen');
+    else if (S.waves.every((w) => w.out) && !efcDefLeft() && (!S.car || !S.car.alive)) efcDefEnd('held');
+    else if (MATCH.time >= S.endAt) { efcDefRout(); efcDefEnd('held'); }
+  }
+  if (S.car && S.car.alive && MATCH.time - S.t0 < S.at[2] + S.gunWait) { S.car.lookT = 0; S.car.seen = 0; } // its gun is silent until it has pulled up: time to get behind something, or to use the rocket
+  for (const w of S.waves) for (const b of w.men) if (b.alive && b.efcRout && (hyp(b.pos.x - S.sides[b.efcDefWay].x, b.pos.z - S.sides[b.efcDefWay].z) < 6 || (MATCH.time - S.overAt > 12 && !lineClear(entEye(PL.ent, new V3()), entChest(b, new V3()))))) efcDefGone(b);
+  // what is left of the attack leaves by the road it came on, backwards
+  if (S.phase === 'held' && S.car && S.car.alive) { const V = S.car; V.hold = true; V.tgt = null; V.stopAt = V.x; V.x -= V.dir * 5 * dt; efcVehPlace(V, false); if (Math.abs(V.x) > 118) { efcVehRemove(V); S.car = null; } }
+  efcDefDraw(dt);
+}
+efcOn('tick', efcDefTick);
+/* Domination's own news of a change of hands ("Point A lost", its announcer) is not for this fight */
+const efcDefChanged0 = domChanged;
+domChanged = function (p, was) {
+  if (p !== EFC_DEF.sq) { efcDefChanged0(p, was); return; }
+  if (p.owner === -1) hudMsg('Their hands are on the square. Get them out.', 'enemy', 4); else if (p.owner === 0) hudMsg('The square is ours again', 'ally', 3);
+  efcDefLog('square', { owner: p.owner });
+};
+function efcDefEnd(how) {
+  const S = EFC_DEF; S.phase = how; S.overAt = MATCH.time; S.homeAt = efcRaidTime() + S.home; efcDefLog(how, { left: efcDefLeft() });
+  hudMsg(how === 'held' ? `${efcDefPlace()} held. Take what they left, then go home from the square.` : `${efcDefPlace()} has fallen. Get out.`, how === 'held' ? 'ally' : 'enemy', 6);
+  efcEmit('defence:over', how); efcAmbObjectives();
+}
+/* Ways out: none while they fight for it, the square once it is held, the map's own when it is lost */
+const efcDefExtracts0 = efcRaidExtracts;
+efcRaidExtracts = function () {
+  const S = EFC_DEF; if (!S.on || !efcRaidMode()) return efcDefExtracts0();
+  if (S.phase === 'fallen') return efcDefExtracts0().map((x) => Object.assign(x, { open: true }));
+  if (S.phase !== 'held') return [];
+  const p = PL.ent.pos;
+  return [{ id: 'square', name: 'Square', x: S.at0.x, z: S.at0.z, r: 4, openAt: S.homeAt, open: efcRaidTime() >= S.homeAt, d: hyp(p.x - S.at0.x, p.z - S.at0.z) }];
+};
+
+/* ---------- What you see: the point's ring and flag, the objective lines, one mark ---------- */
+function efcDefDraw(dt) {
+  const S = EFC_DEF, p = S.sq, me = PL.ent, now = MATCH.time, c = p.owner === 1 ? DOM_COL.enemy : p.contest || (p.n[1] && !p.n[0]) ? DOM_COL.hot : DOM_COL.ally;
+  const here = hyp(me.pos.x - p.x, me.pos.z - p.z) <= DOM.rad;
+  p.ringMat.color.setRGB(c[0] * 0.8, c[1] * 0.8, c[2] * 0.8); p.veilMat.color.copy(p.ringMat.color); p.veilMat.opacity = damp(p.veilMat.opacity, here ? 0.1 : 0.4, 4, dt);
+  const m = p.v > 0 ? EFC_LC_FLAG.ours : EFC_LC_FLAG.theirs; p.flagMat.color.setRGB(m[0], m[1], m[2]); // the map's own flag colours: the point's are for a HUD, and come out white in the sun
+  p.flag.position.y = 0.4 + 2.0 * Math.abs(p.v); p.flag.rotation.y = Math.sin(now * 2.2) * 0.25;
+  const line = efcDefList().map((l) => l.join('|')).join('\n'); if (line !== S.line) { S.line = line; efcAmbObjectives(); }
+  if (!EFC_AMB.mark || !me.alive) { if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; return; }
+  const C = S.crate, wantRpg = C && !C.used && S.car && S.car.alive && S.car.root.visible && S.phase === 'fight', d = hyp(p.x - me.pos.x, p.z - me.pos.z);
+  if (wantRpg && !EFC_RPG.near) efcAmbMarkAt(new V3(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
+  else if (S.phase !== 'fallen' && !here) efcAmbMarkAt(new V3(p.x, p.y + 3.3, p.z), `Square ${Math.round(d)} m`);
+  else EFC_AMB.mark.style.display = 'none';
+}
+function efcDefList() {
+  const S = EFC_DEF, p = S.sq; if (!S.on || !p) return [];
+  if (S.phase === 'held') return [[`${efcDefPlace()} is held`, true], ['Go home from the square', false]];
+  if (S.phase === 'fallen') return [['Get out', false]];
+  const t = MATCH.time - S.t0, car = S.car, next = S.waves.find((w) => !w.warned);
+  const state = p.owner === -1 || p.v < 0.98 ? (p.contest ? 'fighting for it' : p.n[1] ? 'they are taking it' : 'taking it back') : p.contest ? 'fighting for it' : '';
+  const L = [[S.phase === 'ready' && next && next.i === 0 ? `Get ready, they come in ${fmtTime(Math.ceil(S.at[0] - t))}` : `Hold the square ${fmtTime(Math.max(0, Math.ceil(S.endAt - MATCH.time)))}`, false]];
+  if (state) L.push([`The square: ${state}`, false]);
+  if (S.phase === 'fight') L.push([`${efcDefLeft()} of ${S.men} men left`, false]);
+  if (S.crate && !S.crate.used) L.push(['Take the RPG from the crate', false]);
+  if (car && (car.root.visible || !car.alive)) L.push([`Destroy the ${car.K.name}`, !car.alive]);
+  return L;
+}
+const efcDefAmbList0 = efcAmbList;
+efcAmbList = function () { return EFC_DEF.on ? efcDefList() : efcDefAmbList0(); };
+efcOn('vehicle:dead', (V, who) => { if (EFC_DEF.on && V === EFC_DEF.car) { if (who === PL.ent) EFC_DEF.paid++; hudMsg(V.K.name + ' destroyed', 'ally', 3); } });
+
+/* ---------- The end ---------- */
+const efcDefResult0 = efcLoyaResultOf;
+efcLoyaResultOf = function (R) {
+  const r = efcDefResult0(R), S = EFC_DEF; if (!S.on || !efcDefHad()) return r;
+  r.defence = S.phase === 'held' ? 'held' : 'fallen'; r.xp += S.paid * EFC_AMB.xp;
+  return r;
+};
+function efcDefHad() { const op = EFC_LOYA_RAID.op; return !!(op && op.defend); }
+/* Time up (the raid's own clock) after the place was held: you are home, not missing */
+const efcDefTimeUp0 = efcRaidTimeUp;
+efcRaidTimeUp = function () {
+  if (EFC_DEF.on && EFC_DEF.phase === 'held' && EFC_RAID.state === 'live' && PL.ent.alive) { efcRaidExtract({ name: 'Square' }); return; }
+  efcDefTimeUp0();
+};
+/* The summary's title says how the place fared (the summary itself: 50-efc-ui-summary.js, earlier in the event) */
+efcOn('raid:over', () => {
+  const S = EFC_DEF; if (!S.on || !efcDefHad()) return;
+  const el = $('efcSumTitle'); if (el) el.textContent = `${efcDefPlace()} ${S.phase === 'held' ? 'held' : 'has fallen'}`;
+});
+function efcDefClear() {
+  const S = EFC_DEF;
+  if (S.sq && S.sq.obj) { const o = S.sq.obj; if (o.parent) o.parent.remove(o); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); }
+  if (S.prev) { DOM.rad = S.prev.rad; DOM.rate = S.prev.rate; DOM.acc[0] = DOM.acc[1] = 0; }
+  if (S.car && EFC_VEH.list.includes(S.car)) efcVehRemove(S.car);
+  for (const w of S.waves) for (const b of w.men) { b.team = b.efcTeam0 ?? b.team; b.efcRout = false; b.efcDefT = undefined; b.efcDefWait = undefined; b.efcDefWay = undefined; }
+  const was = S.on; Object.assign(S, { on: false, phase: 'off', waves: [], post: null, sq: null, car: null, crate: null, prev: null, paid: 0, line: '', men: 0 });
+  if (was) { efcAmbObjectives(); if (EFC_AMB.el) EFC_AMB.el.setAttribute('aria-live', 'polite'); }
+}
+efcOn('match:left', efcDefClear);
+efcProvide('defence:state', () => { const S = EFC_DEF; return S.on ? { phase: S.phase, t: MATCH.time - S.t0, left: efcDefLeft(), men: S.men, square: S.sq ? { v: S.sq.v, owner: S.sq.owner, n: S.sq.n } : null, car: S.car ? S.car.alive : null } : null; });

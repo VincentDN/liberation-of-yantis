@@ -4,13 +4,16 @@
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
 import {daylight} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
-import {provinceAt, trueName} from 'pp/map/island.js';
-import {counterTarget} from 'pp/shared/campaign/territory.js';
+import {byId, provinceAt, trueName} from 'pp/map/island.js';
+import {counterSource, counterTarget} from 'pp/shared/campaign/territory.js';
 import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {alliesOf} from './allies.js';
+import {spoilsOf} from './spoils.js';
+import {describeManifest} from 'pp/shared/campaign/cargo.js';
+import {XP_PAY} from 'pp/convoy/progression.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
@@ -70,6 +73,14 @@ export function opFor(c) {
     level: d.level,
     defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : null, // the place an occupier column is marching on
     map: mapOf(d),
+    // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 1.6, contacts.js). `men`: a
+    // settlement's own garrison and militia, which the raid cannot outnumber and whose losses come back (enemyLosses)
+    strength: counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
+    force: d.variant?.strength ?? 1,
+    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : null,
+    intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
+    target: byId(d.source) ? trueName(d.source) : null, // the settlement attacked, by its true name
+    weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
@@ -101,19 +112,54 @@ export function launch(c, save) {
   return true;
 }
 
-/** Claudov's result as Partisan's: extracted = won, killed = lost (the lead is carried off), timeout = withdrawn. */
+/** The dead of a settlement's raid, shared between its garrison and its militia by their numbers (encounter.js caps each). */
+function lossesOf(d, n) {
+  const s = d.variant?.settlement,
+    dead = Math.max(0, n | 0);
+  if (!s || !dead) return {};
+  const all = (s.garrison | 0) + (s.militia | 0),
+    garrison = Math.min(s.garrison | 0, Math.round((dead * (s.garrison | 0)) / Math.max(1, all)));
+  return {garrison, militia: Math.min(s.militia | 0, dead - garrison)};
+}
+
+/** How the fight for the place ended. A defence is decided by its own field, held or fallen. Otherwise: killed = lost, out of time =
+ * withdrawn, and getting out wins only with the objective done; without it the band has been on a raid ('raid': loot and experience are
+ * kept, the place still stands). A result with no `objective` (a raid finished before 22 Dec 2026) counts as won, as it did then. */
+function placeOutcome(r) {
+  if (r.defence === 'held') return 'won';
+  if (r.defence === 'fallen') return 'lost';
+  if (r.outcome !== 'extracted') return r.outcome === 'killed' ? 'lost' : 'withdrawn';
+  return r.objective && !r.objective.done ? 'raid' : 'won';
+}
+
+/** Claudov's result as Partisan's. The lead comes home as the raid left them (killed = carried off), whatever became of the place. */
 export function toPartisan(d, r) {
-  const outcome = r.outcome === 'extracted' ? 'won' : r.outcome === 'killed' ? 'lost' : 'withdrawn';
+  const outcome = placeOutcome(r),
+    out = r.outcome === 'extracted';
   const lead = d.fighters[0];
   const fighters = {};
+  // a raid that went wrong wounds the lead and the allies who went in (the result lists them); the others of the band never left the
+  // rendezvous. A result that lists none is from before the allies, or a raid alone: then everyone sent is wounded, as it was
+  const stayed = f => !!r.allies && Object.keys(r.allies).length > 0 && !r.allies[f];
   for (const f of d.fighters)
     fighters[f] = {
-      // an ally who went down in a raid you won comes home wounded, as in Partisan's own missions
-      state: outcome === 'won' ? (r.allies?.[f]?.down ? 'wounded' : 'fit') : outcome === 'lost' ? (f === lead ? 'down' : 'wounded') : 'wounded',
-      xp: f === lead ? Math.max(0, Math.round(r.xp || 0)) : outcome === 'won' ? 40 : 0, // Partisan's XP_PAY.won for the others
+      // an ally who went down in a raid you came back from comes home wounded, as in Partisan's own missions
+      state: f === lead ? (out ? 'fit' : r.outcome === 'killed' ? 'down' : 'wounded') : stayed(f) || ((out || outcome === 'won') && !r.allies?.[f]?.down) ? 'fit' : 'wounded',
+      xp: f === lead ? Math.max(0, Math.round(r.xp || 0)) : outcome === 'won' ? XP_PAY.won : outcome === 'raid' ? XP_PAY.survived : 0,
       kills: f === lead ? r.kills | 0 : r.allies?.[f]?.kills | 0,
     };
-  return {outcome, fighters, kills: r.kills | 0, vehicles: d.cargo ? 3 : 0, destroyed: 0, captured: outcome === 'won' && d.level !== 'convoy'};
+  const {loot, goods} = out ? spoilsOf(r.spoils) : {loot: {}, goods: []};
+  return {
+    outcome,
+    fighters,
+    kills: r.kills | 0,
+    vehicles: d.cargo ? 3 : 0,
+    destroyed: 0,
+    captured: outcome === 'won' && d.level !== 'convoy',
+    enemyLosses: lossesOf(d, r.losses),
+    loot, // what was carried out, as the band's equipment: it pays for promotions (spoils.js)
+    goods,
+  };
 }
 
 /** Claudov's raid maps by the names the player sees there. */
@@ -201,8 +247,9 @@ function takeOperation(c, r) {
     f = c.band.fighters[lead],
     before = levelOf(f);
   if (f) f.career = (f.career || 0) + Math.max(0, r.xp | 0);
-  writeResult(c, d.id, toPartisan(d, r));
-  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f)};
+  const result = toPartisan(d, r);
+  writeResult(c, d.id, result);
+  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length};
   return r;
 }
 
@@ -217,7 +264,9 @@ function reportOne(e) {
   const up = e.after > e.before,
     next = e.after < MAX_LEVEL ? ` ${LEVEL_XP[e.after + 1] - e.career} XP to level ${e.after + 1}.` : '';
   const pts = e.points > 0 ? ` ${e.points} perk point${e.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
-  return `${e.name} earned ${e.xp} XP${up ? ` and reached level ${e.after}!` : ` (level ${e.after}).`}${pts}${next}`;
+  const got = [e.loot, e.goods ? `${e.goods} thing${e.goods === 1 ? '' : 's'} to trade` : ''].filter(Boolean).join(', ');
+  const taken = got ? ` Taken for the band: ${got}.` : '';
+  return `${e.name} earned ${e.xp} XP${up ? ` and reached level ${e.after}!` : ` (level ${e.after}).`}${pts}${next}${taken}`;
 }
 /** The line the map shows: "Mila earned 160 XP and reached level 2. 1 perk point to spend in Rebel band (P)." */
 export function reportLine(r) {

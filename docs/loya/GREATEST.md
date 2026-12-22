@@ -20,9 +20,10 @@ Every card must serve one of these. If it serves none, it waits.
 4. **You win as an insurgent.** Outgunned and outnumbered, you win by ambush, darkness, weather, stolen guns and leaving in time.
 5. **The occupier answers.** He reinforces, hunts, counter-attacks and brings armour. When he is beaten he breaks and runs.
 
-## What is broken today
+## What was broken on the morning of 22 December
 
-Found by reading the code on `beta` bf2f176, not by playing. Until these are fixed the first two pillars are not true in the game.
+Found by reading the code on `beta` bf2f176, not by playing. W1 to W5 and W28 were built the same day to fix all of it (`beta` e8177b9).
+Their own tests pass; nobody has played it through yet.
 
 - **Leaving counts as winning.** Any extraction is reported as a won operation (`toPartisan` in `island/loya/bridge.js`). You can walk
   in, walk out and free a place, and that includes Yantov, which ends the campaign.
@@ -51,19 +52,19 @@ Smooth frames (S50, S77) run through all six phases.
 **Port** = Claudov or Partisan already has it. **Wiring** = both ends exist and are not connected. **New** = a new system, which
 needs Vincent's yes before anyone starts.
 
-### Phase 1: the raid decides the war (running since 22 Dec)
+### Phase 1: the raid decides the war (all built 22 Dec; gate not yet checked)
 
 | Card | What changes for the player | Kind |
 |---|---|---|
-| W1 | A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
-| W2 | Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once | Wiring |
-| W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
+| W1 | **Done, beta e8177b9 (22 Dec).** A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
+| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and helmets and binoculars, so Heavy and Skirmisher still need convoys or villages | Wiring |
+| W3 | **Done, beta e8177b9 (22 Dec).** A strong garrison is a harder raid, and every soldier you kill is gone from it next time. Garrison size scales the enemy count from 0.6 to 1.6 | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
-| W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
+| W5 | **Done, beta 32200e3 (22 Dec); the island's own weather is still to be checked end to end.** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
 | W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
-| W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
+| W7 | **Done, beta 97d2dc8 (22 Dec).** Destroy the radio set on a raid map and headquarters sends no more squads, mortars or drones for the whole raid. Shoot it, blow it up, or hold F to do it silently. Lykos pass has no set | Port |
 | W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
-| W28 | A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8, asked of the W1 to W3 thread) | Wiring |
+| W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | A way out when hunters catch a band with nobody fit, for example it scatters and loses some stash. Today every button is off, for good | New rule, needs yes |
 
 ### Phase 2: fight like an insurgent

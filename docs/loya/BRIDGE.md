@@ -19,16 +19,35 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   picked on the encounter panel, else the nearest to the fight. The save only gains `deployment.variant.settlement.district`.
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
-  brief say "Defend Marezha". Extracting holds the place; dying or running out of time gives it back to the occupier.
+  brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square
+  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
+  for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
+  you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
+  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; `men` is a settlement's garrison and militia, after
+  which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
   `night` (the island's clock past half dark) loads the raid map moonlit (`src/efc/96b-efc-loya-night.js`); a Quick raid takes
   `Settings.efcRaidNight`, the Day / Night row of the Quick raid screen. `efcCall('raid:night')` says whether the loaded map is at night.
+  `weather: 'clear'|'fog'|'rain'` (the encounter's own `variant.weather`, `island/shared/campaign/contacts.js`; missing or unknown = clear)
+  loads the raid map in that weather, by day or night (`src/efc/96c-efc-loya-weather.js`); a Quick raid takes `Settings.efcRaidWeather`, the
+  Weather row under Time. `efcCall('raid:weather')` says what the loaded map has.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
+  An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
+  - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
+    post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, something carried out. Out with `done: false` is a raid: loot and
+    XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
+  - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
+  - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
+    band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
+  - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
+  A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
+  In the raid `efcCall('loya:objective')` is `{ done, ... }`, or null when it has none.
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
   rebel, outcome, kills, xp, xpBy?: { [rebelId]: xp }, carriedValue, items }`. A Quick raid takes Claudov's free loadout (Mosin-Nagant, 30 rounds); its extracted items
   are banked in Claudov's stash (the Resistance stash) as any raid's are. Quick raids played before the island opens add up in one

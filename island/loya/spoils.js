@@ -1,0 +1,72 @@
+// LoYa: what a rebel carries out of a raid, as the band's own equipment (band/troops.js GEAR), so a stolen gun can promote a fighter:
+// Partisan's core promise. The rules follow Partisan's for its own catalogue (convoy/loot.js gearFor), restated for the items of the game
+// page (src/efc/20-efc-items.js, 19-efc-weaponmods.js), and anything else of value is trade goods for the village trader, as there.
+// Each thing brought out counts once: one gun, one weapon, whatever is mounted on it. Rounds, dressings and pistols are the rebel's own
+// supplies: they stay in the hideout's stash and count for nothing here. Pure, no DOM.
+import {GEAR} from 'pp/band/troops.js';
+
+/**
+ * Guns with a class of their own in the band; every other one goes by its kind. The occupier's modern service rifles count as the band's
+ * modern rifle (AK-74M): the Wardens rarely carry an AK-74M itself, and a fresh band's first promotion (Guerrilla) asks for one.
+ */
+const GUNS = {
+  w_ak74m: 'ak74m',
+  w_m4: 'ak74m',
+  w_scarh: 'ak74m',
+  w_famas: 'ak74m',
+  w_spear: 'ak74m',
+  w_spearretro: 'ak74m',
+  w_ak15k: 'ak15k',
+  w_rpk: 'rpk',
+  w_rpkc: 'rpk',
+  w_bren: 'rpk',
+  w_chauchat: 'rpk',
+  w_svd: 'svd',
+  w_mk14: 'mk14',
+};
+const BY_CAT = {ar: 'ak74', smg: 'smg', shotgun: 'shotgun', sniper: 'hunting'};
+const THINGS = {
+  armor_t1: 'vest',
+  armor_t2: 'plates',
+  armor_t3: 'plates',
+  pack_s: 'rig',
+  pack_m: 'rig',
+  pack_l: 'rig',
+  med_kit: 'medkit',
+  loot_wrench: 'tools',
+  loot_valves: 'radio',
+};
+/** Weapon parts, by name; first match wins, a part that matches none is worth nothing to the band. */
+const PARTS = [
+  [/GP-25/i, 'gp25'],
+  [/suppressor/i, 'suppressor'],
+  [/bipod/i, 'bipod'],
+  [/scope/i, 'scope'],
+  [/\bdot\b|holographic/i, 'reddot'],
+  [/light|laser/i, 'taclight'],
+  [/drum|extended magazine|(40|45|60|75|95)-(rnd|round)/i, 'extmag'],
+];
+
+/** The GEAR id of one item the game page describes ({id, name, kind, cat}), or null. */
+export function gearOf(e) {
+  if (!e || typeof e.id !== 'string') return null;
+  if (e.kind === 'weapon') return GUNS[e.id] || BY_CAT[e.cat] || null;
+  if (e.kind === 'attachment') return PARTS.find(([re]) => re.test(e.name || ''))?.[1] || null;
+  return THINGS[e.id] || null;
+}
+
+/** Partisan's trader pays one scrip per 10,000 of its own catalogue's prices; ours are about ten times smaller. */
+const PRICE = 10;
+const rarityOf = v => (v < 2000 ? 'common' : v < 5000 ? 'uncommon' : v < 10000 ? 'rare' : 'very rare');
+
+/** A raid's spoils: {loot: {gear id: n}, goods: [{id, name, rarity, price}]} for the campaign's stash and trade pile. */
+export function spoilsOf(list) {
+  const loot = {},
+    goods = [];
+  for (const e of Array.isArray(list) ? list : []) {
+    const gear = gearOf(e);
+    if (gear && GEAR[gear]) loot[gear] = (loot[gear] || 0) + 1;
+    else if (e?.kind === 'loot' && typeof e.name === 'string' && e.value > 0) goods.push({id: e.id, name: e.name, rarity: rarityOf(e.value), price: e.value * PRICE});
+  }
+  return {loot, goods};
+}

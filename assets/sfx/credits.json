@@ -1120,6 +1120,13 @@
    "licence": "ElevenLabs generated-output terms",
    "url": "https://elevenlabs.io/app/flows/KTj4r2LaamH2NpX88Bnx",
    "preuve": "Vincent asked for the whispers from ElevenLabs on 22 December 2026. Voice \"Panagiotis\" (library), eleven_v4, tags [whispers] [urgently]"
+  },
+  "elevenlabs-loya-rain": {
+   "nom": "Rain of rainy raids",
+   "auteur": "ElevenLabs for Liberation of Yantis",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/gOK8q3i7J5epTObc915E",
+   "preuve": "Roadmap W5, 22 December 2026, under Vincent's choice of self-made synths and some ElevenLabs work (S83). Sound Effects v3, prompt: steady moderate rain falling on stone paving in an open street"
   }
  },
  "sons": [
@@ -20897,6 +20904,13 @@
    "source": "elevenlabs-loya-intro",
    "fichier": "yalla.mp3",
    "detail": "\"Yalla, yalla.\", generation iKBs95f61SREtv2mmlyf; trimmed, levelled, faded"
+  },
+  {
+   "id": "lx_rain",
+   "pack": "amb_rain",
+   "source": "elevenlabs-loya-rain",
+   "fichier": "rain.mp3",
+   "detail": "generation qkFAeUW3FrvG7OQqz0Nq; lows cut, patter raised, looped, RMS -20 dBFS"
   }
  ]
 }

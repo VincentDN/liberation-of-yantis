@@ -38,7 +38,7 @@ export function journalEntry(e, names = {}) {
     source = 'Quick raid';
   } else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
   else if (e.kind === 'result')
-    text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : 'Withdrawal'} at ${name(e.source)}.`;
+    text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : e.outcome === 'raid' ? 'Raid' : 'Withdrawal'} at ${name(e.source)}.`;
   else return null;
   return {
     seq: e.seq,
