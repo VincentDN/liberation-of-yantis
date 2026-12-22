@@ -10,7 +10,7 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
-import {alliesOf} from './allies.js';
+import {alliesOf, cityVolunteers} from './allies.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
@@ -93,6 +93,7 @@ export function opFor(c) {
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
     squad: d.fighters.length,
     allies,
+    volunteers: d.source === CITY ? cityVolunteers(c) : [], // W23: one fighter from every place freed, for a raid on Yantov (allies.js)
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
   };
 }

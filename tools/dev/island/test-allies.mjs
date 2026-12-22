@@ -1,6 +1,6 @@
 // LoYa allies on the island (island/loya/allies.js, bridge.js): one at the start, one more with each Occupation response tier; an operation
 // names the deployed fighters after the lead; the save carries the count for Quick raids; an ally who went down in a won raid comes home
-// wounded. Headless and muted: python3 build.py; node tools/dev/island/test-allies.mjs [dist]
+// wounded. W23: an attack on Yantov brings one fighter from each place freed, and the encounter panel says who. SHOT=file.png. Headless and muted: python3 build.py; node tools/dev/island/test-allies.mjs [dist]
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -29,6 +29,38 @@ try {
   assert.deepEqual(r.shape, ['class', 'cosmetics', 'id', 'level', 'name']);
   assert.deepEqual([r.won.player.state, r.won.mila.state, r.won.dragan.state, r.won.mila.kills], ['fit', 'wounded', 'fit', 3]);
   assert.deepEqual([r.lost.player.state, r.lost.mila.state], ['down', 'wounded']);
+
+  // W23: who comes from the freed places, only for Yantov, and never somebody the band already has
+  const v = await pg.evaluate(async () => {
+    const {cityVolunteers, volunteersLine} = await import('pp/loya/allies.js'), {opFor} = await import('pp/loya/bridge.js'), {NEWCOMERS} = await import('pp/loya/people.js');
+    const c = JSON.parse(localStorage.getItem('loya-campaign-v1')), free = (id, day) => { c.world.settlements[id] = {...c.world.settlements[id], owner: 'resistance', taken: day}; }, brief = () => cityVolunteers(c).map(v => `${v.name}/${v.from}`);
+    const out = {none: brief(), noneLine: volunteersLine(c)};
+    free('agia-marina', 4); free('korfos', 2); out.two = cityVolunteers(c); out.again = brief(); out.twoLine = volunteersLine(c);
+    const op = source => { c.deployment = {id: 'x', fighters: ['player', 'mila'], level: 'compound', source, at: {x: 220, z: 160}, seed: 1, variant: null}; return opFor(c).volunteers.length; };
+    out.ops = [op('kastro'), op('myrtia'), op('retake-kastro')]; c.deployment = null;
+    c.band.fighters[out.two[0].name] = {class: 'volunteer', name: out.two[0].name}; out.joined = cityVolunteers(c).map(v => v.name); delete c.band.fighters[out.two[0].name];
+    for (const id of ['pelekas', 'myrtia', 'fort-orion', 'kastro']) free(id, 6); out.all = cityVolunteers(c);
+    for (const n of NEWCOMERS.slice(0, 10)) c.band.fighters[n] = {class: 'volunteer', name: n}; out.full = new Set([...cityVolunteers(c).map(v => v.name), ...NEWCOMERS.slice(0, 10)]).size; return out;
+  });
+  console.log(JSON.stringify(v));
+  assert.deepEqual(v.none, [], 'Lithia and Vrisi were never taken'); assert.match(v.noneLine, /^Every place you free sends a fighter/);
+  assert.deepEqual(v.two.map(x => [x.id, x.from, x.class, x.level]), [['from-korfos', 'Khorava', 'volunteer', 1], ['from-agia-marina', 'Marezha', 'volunteer', 1]], 'the first freed comes first');
+  assert.deepEqual(v.again, v.two.map(x => `${x.name}/${x.from}`)); assert.equal(v.twoLine, `${v.two[0].name} from Khorava and ${v.two[1].name} from Marezha will fight beside you.`);
+  assert.deepEqual(v.ops, [2, 0, 0], 'only a raid on Yantov'); assert.ok(!v.joined.includes(v.two[0].name) && v.joined.length === 2);
+  assert.deepEqual(v.all.map(x => x.from).sort(), ['Ghoravi', 'Khorava', 'Marezha', 'Myrtia', 'Velekha']); assert.equal(v.full, 15);
+
+  // the panel, and the operation it launches
+  await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('loya-campaign-v1')); c.world.openingSeen = true; for (const [id, day] of [['korfos', 1], ['agia-marina', 1], ['myrtia', 1]]) c.world.settlements[id] = {...c.world.settlements[id], owner: 'resistance', taken: day}; c.world.party = {x: 208, z: 178, route: null}; sessionStorage.setItem('v', JSON.stringify(c)); });
+  await pg.addInitScript(() => { const v = sessionStorage.getItem('v'); if (v) { localStorage.setItem('loya-campaign-v1', v); sessionStorage.removeItem('v'); } });
+  await pg.goto(`http://localhost:${srv.address().port}/island.html`, {timeout: 90000});
+  await pg.waitForFunction(() => window.PARP_MAP?.ready, null, {timeout: 90000});
+  await pg.evaluate(() => { PARP_MAP.setSpeed(0); PARP_MAP.campaign.showEncounter(PARP_MAP.campaign.contactAt({x: 208, z: 178})); });
+  assert.match(await pg.textContent('#enc-volunteers'), /^\w+ from \w+, \w+ from \w+ and \w+ from \w+ will fight beside you\.$/);
+  if (process.env.SHOT) await pg.screenshot({path: process.env.SHOT});
+  await pg.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: '<title>game</title>'}));
+  await pg.click('.enc-actions .primary'); await pg.waitForURL(/index\.html/);
+  const op = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-op')));
+  assert.deepEqual(op.volunteers.map(x => x.from).sort(), ['Khorava', 'Marezha', 'Myrtia']); assert.ok(op.allies.length >= 1);
   assert.deepEqual(errs, []);
   console.log('island allies: ok');
 } finally { await b.close(); srv.close(); }
