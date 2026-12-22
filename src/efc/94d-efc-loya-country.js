@@ -133,7 +133,7 @@ const efcLcDoor = (c, w = 1.5, o = {}) => ({ a0: c - w / 2, a1: c + w / 2, b0: 0
    o.flat: roof terrace reached by stairs outside the east wall. o.kit: 'home', 'billet' (the Occupier sleeps there), 'store' */
 function efcLcCottage(x, z, turn, o = {}) {
   const S = efcLcStyle(o), R = S.R, t = S.t, H = 2.9, X0 = -4.4, X1 = 4.4, Z0 = -3.4, Z1 = 3.4, px = -1.35, kit = o.kit || 'home', T = EFC_LC_TINT;
-  if (o.flat) [x, z] = efcLcSnap(x, z, turn, X1 + 0.65, Z0 + 0.8);
+  [x, z] = o.flat ? efcLcSnap(x, z, turn, X1 + 0.65, Z0 + 0.8) : efcLcSnap(x, z, turn, 0.4, 1.35); // stairs, or the front and inner doors, on the paths' cells
   return efcLcOn(x, z, turn, o.flat ? 6 : 5.4, 5, (M) => {
     efcLcWall(S, 'x', Z1 - t / 2, X0, X1, 1, 0, H, [efcLcWin(-2.9, 1.0, { sh: 'ajar' }), efcLcDoor(0.4), efcLcWin(2.7, 1.1)]);
     efcLcWall(S, 'x', Z0 + t / 2, X0, X1, -1, 0, H, [efcLcWin(-2.9, 0.9, { sh: R.pick(['closed', 'open']) }), efcLcDoor(1.0)]);
@@ -201,7 +201,7 @@ function efcLcFarmhouse(x, z, turn, o = {}) {
     const pl = { tint: [0.96, 0.94, 0.88], frameTint: T.timber, top: false, m: 'wood' };
     wallOpen('plaster', 'z', xs - 0.08, 0.16, za, zb, 0, F1 - 0.2, [], { ...pl, frames: false });
     wallOpen('plaster', 'z', xs - 0.08, 0.16, za, Z1 - t, F1, H - F1 - 0.15, [], { ...pl, frames: false });
-    wallOpen('plaster', 'x', -0.1, 0.16, X0 + t, xs - 0.16, F1, H - F1 - 0.15, [{ a0: 0.7, a1: 2.2, b0: 0, b1: 2.1 }], { ...pl, floorY: F1 });
+    wallOpen('plaster', 'x', -0.1, 0.16, X0 + t, xs - 0.16, F1, H - F1 - 0.15, [{ a0: 1.05, a1: 2.55, b0: 0, b1: 2.1 }], { ...pl, floorY: F1 }); // the door's middle on a path cell: enemies use it
     // floors: tiles below, boards above; the stair well stays open from the front wall to the landing at the back
     efcLcFloor('tiles', X0 + t, X1 - t, Z0 + t, Z1 - t, 0.012, [0.84, 0.74, 0.62]);
     efcLcFloor('concrete', -1.2, 0.4, Z1 - t, Z1, 0.014, T.sill); efcLcFloor('concrete', -0.05, 1.45, Z0, Z0 + t, 0.014, T.sill);
