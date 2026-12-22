@@ -1,6 +1,6 @@
 # Liberation of Yantis (LoYa): roadmap
 
-8 December 2026, evening, updated 22 Dec (Sheepdog up to 21 Dec 20:09 UTC ingested; done marks checked against `beta` ff6e22b) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
+8 December 2026, evening, updated 22 Dec (Sheepdog up to 21 Dec 20:09 UTC ingested; done marks checked against `beta` 5ae0994) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
 
 > 11 Dec: Vincent dropped the OpenGame Game Jam. The jam facts, day plan and date-driven cut list are gone; the old budgets stay
 > only as soft targets (section 1). Work goes by priority: P0s, owner fixes (F-rows), then section 4. Gemini agents also commit
@@ -25,17 +25,17 @@ do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME
 | N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
 | N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
 
-## Where the work stands (22 Dec, checked against `beta` ff6e22b)
+## Where the work stands (22 Dec, checked against `beta` 5ae0994)
 
 Everything that was marked "done on unstable" reached `beta` on 20 Dec (4e5dea4), so rows now say "on beta". Rows further down keep the
 full story of each card; this is the short view. Vincent, 21 Dec: burndown mode, `beta` is the working branch.
 
 | State | Cards |
 | --- | --- |
-| **In progress** | Full test suite green on `beta` (G16) · code base review by a Fable model |
+| **In progress** | Full test suite green on the latest `beta` (G16; green on 0cc2bcd, two test faults fixed since) |
 | **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 · night raids · counter-attacks · every Gemini card but G16. Commits: [STATUS.md](STATUS.md) |
 | **Ready once something lands** | After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 names for the Harbour and the Quarry, Khamsin, how Yantov falls (one won raid today, or district by district) · names in YANTIS.md hooks 3 and 5 · S64 his look at the workbench camera · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 names for the Harbour and the Quarry, Khamsin, the five decisions at the end of the code base review · how Yantov falls (one won raid today, or district by district) · names in YANTIS.md hooks 3 and 5 · S64 his look at the workbench camera · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
@@ -430,7 +430,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
-   structure, optimisation and bug fixing. **Running since 22 Dec** in its own thread; first fix 4875cd2.
+   structure, optimisation and bug fixing. **Done 22 Dec:** two bugs fixed
+   (4875cd2), override check added (2d59d17), report with five decisions for Vincent.
 
 ## 4. Cut list
 

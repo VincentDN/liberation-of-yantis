@@ -4,6 +4,13 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-22",
   "items": [
    {
+    "sha": "80f68d1",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Range radio static no longer comes back on in the main menu",
+    "detail": "Entering the range hands the menu song over to the range radio with a 6 s fallback that turned its output up. Leaving the range within those 6 s let the fallback fire in the main menu, and the static."
+   },
+   {
     "sha": "4875cd2",
     "kind": "Fixed",
     "area": "Game",

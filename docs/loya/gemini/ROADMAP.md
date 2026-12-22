@@ -34,7 +34,7 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 | G13 | [Resolution sweep of the 16 Dec screens](cards/13-resolution-sweep.md) | core | layout | M | G05, G11, G12 | **done** dfe5ee6, 8fb3b01 (Claude), with that night's new screens; repeat it with `loya-screens-sheet.mjs` |
 | G14 | [Built folder follows the hosting rules](cards/14-dist-hosting.md) | core | check | S | | **done** a597f0e |
 | G15 | [Soft targets report](cards/15-soft-targets-report.md) | core | report | S | | **done** 4a9909c (Claude): [report](../qa/2026-12-21-soft-targets.md) |
-| G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open: a Claude thread is running the full suite on `beta` (22 Dec); not green yet |
+| G16 | [Full test suite green on beta](cards/16-ci-beta.md) | core | CI | M | all but G17 | open (Claude): all green on 0cc2bcd; two test faults fixed since in 5ae0994, that run still going 22 Dec 06:50 UTC |
 | G17 | [Roadmap, status and changelog catch-up](cards/17-docs-sweep.md) | core | docs | S | everything | **done** 22 Dec (Claude) |
 
 ## Batch 2 (20 Dec midday, from `beta` 14a7e28)
