@@ -57,7 +57,7 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind |
 |---|---|---|
 | W1 | **Done, beta e8177b9 (22 Dec).** A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
-| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and helmets and binoculars, so Heavy and Skirmisher still need convoys or villages | Wiring |
+| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and binoculars. Helmets come from the supply convoy (W11) | Wiring |
 | W3 | **Done, beta e8177b9 (22 Dec).** A strong garrison is a harder raid, and every soldier you kill is gone from it next time. Garrison size scales the enemy count from 0.6 to 1.6 | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
 | W5 | **Done, beta 32200e3 (22 Dec).** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
@@ -74,8 +74,8 @@ needs Vincent's yes before anyone starts.
 |---|---|---|---|
 | W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
 | W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
-| W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
-| W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
+| W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
+| W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
 
 ### Phase 3: the people
