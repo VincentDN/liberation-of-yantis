@@ -408,14 +408,16 @@ function findPath(from, to, sid = -1) {
 }
 function navWalkable(a, b) {
   const d = hyp(b.x - a.x, b.z - a.z), steps = Math.ceil(d / 0.45);
-  let h = a.y;
+  let h = a.y, px = a.x, pz = a.z;
   for (let i = 1; i <= steps; i++) {
-    const t = i / steps, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t);
+    const t = i / steps, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), ph = h;
     const cx = Math.floor(x - NAV.x0), cz = Math.floor(z - NAV.z0);
     if (cx < 0 || cz < 0 || cx >= NAV.W || cz >= NAV.H) return false;
     let ok = false;
     for (const id of NAV.cells[cz * NAV.W + cx]) { if (Math.abs(NAV.ny[id] - h) <= 0.5) { h = NAV.ny[id]; ok = true; break; } }
     if (!ok || !efcNavRuntimeClear(x, h, z)) return false;
+    if (!navLinkClear(px, pz, ph, x, z, h)) return false; // LoYa W50: a wall thinner than the grid lies between two walkable cells; the links avoid it, the shortcut went through it
+    px = x; pz = z;
     if (VOID.on && groundHeight(x, z, h + 0.05, 0.3) <= VOID.floor + 1) return false; // un raccourci ne passe pas au-dessus du vide (coin d'une case du bord)
   }
   return Math.abs(h - b.y) < 0.5;
