@@ -76,13 +76,17 @@ assert.ok(force('kastro') < 1, 'nearly empty');
 assert.equal(encounterFor(c, 'raiders').variant.strength, 1.6, 'hunters keep their scale');
 console.log(`force: village ${village}, town ${town}, city ${city}, fort ${fort}`);
 
-let campaigns = 0;
+let campaigns = 0, deaths = 0;
 for (const player of Object.keys(PLAYERS))
   for (let seed = 1; seed <= 5; seed++) {
     const one = simulate({seed, player, days: 60}); // throws when the clock stands still
     assert.ok(one.yantov !== null || one.hours >= 60 * 24, `${player} ${seed} ends`);
     assert.equal(one.state.settled.length, one.raids);
+    assert.equal(one.deadEnd, null, `${player} ${seed}: losses never lock a campaign (W14)`);
+    assert.ok(one.state.band.fighters.player && one.state.band.fallen.every(f => !one.state.band.fighters[f.id]));
+    deaths += one.deaths;
     if (seed === 1) assert.deepEqual(simulate({seed, player, days: 60}), one, `${player}: the same seed gives the same campaign`);
     campaigns++;
   }
-console.log(`OK campaign soak: 90 encounters, ${campaigns} whole campaigns`);
+assert.ok(deaths > 0, 'some fighters died for good');
+console.log(`OK campaign soak: 90 encounters, ${campaigns} whole campaigns, ${deaths} deaths`);

@@ -86,12 +86,13 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. **Vincent said yes on 22 Dec, and wants this one first** | New | W2 |
+| W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
 | W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. **Vincent said yes on 22 Dec, after W14** | New | W14 |
 | W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
-**Rules proposed for W14** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
+**Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
+and the last fighter is never lost. In simulation a town by town player loses 3 to 5 in a campaign; one who also hits every convoy loses 8 to 24:
 
 1. An ally who goes down can still be saved: reach them and hold to pick them up, or a surgeon does it. Saved means home wounded.
    Left behind means dead.
@@ -103,6 +104,19 @@ needs Vincent's yes before anyone starts.
 6. The campaign can never get stuck: with too few fighters left, freed places still send volunteers.
 7. Volunteers who fall at Yantov (W23) get their name on the beam too.
 8. Measured with campaign-sim.mjs: a careful player loses a few fighters in a campaign, not a dozen.
+
+**Rules proposed for W15** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
+
+1. Every village and town has a mood the player reads in words, never a score: shut, afraid, watching, with you, ready to rise.
+2. It warms when you free the place, hold its defence, trade fairly, or bring a fighter from there home alive.
+3. It cools when you raid nearby and leave the place to be punished, when you lose its defence, or when its fighters die and nobody
+   comes back to say so. Coming back with the news is how you mend it.
+4. With you: it warns you of columns and hunters nearby, gives a better trade, and sends one volunteer more. Shut: no trade and no
+   volunteers, but you may always rest there, so the campaign can never get stuck.
+5. Ready to rise: attack an occupied place in that mood and some of its people fight beside you, as W23 does for Yantov.
+6. The occupier punishes openly: the raid report and the field log say what he did, where and why. No civilians are shown being hurt.
+7. The raid shows the mood in small things only: open or shut shutters, green cloth, a light in a window (YANTIS.md).
+8. Measured with campaign-sim.mjs: a careful player ends with most places warm, a careless one with some shut, and nobody locks up.
 
 ### Phase 4: the occupier answers
 

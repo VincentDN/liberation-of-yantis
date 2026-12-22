@@ -92,7 +92,7 @@ try {
   assert.ok(medic.post < 1.5 && medic.away === 40, 'an order comes first');
   }
 
-  // the surgeon: a fallen ally back on his feet where he fell and not counted as down; you, with 40 health
+  // the surgeon: a fallen ally back on his feet where he fell, home wounded in the result (W14); you, with 40 health
   if (want('surgeon')) {
   const surgeon = await ev(() => {
     const [s, f] = TA.start(['surgeon', 'insurgent']), me = PL.ent, out = {}; TA.run(1);
@@ -104,7 +104,7 @@ try {
   });
   console.log('surgeon', JSON.stringify(surgeon));
   assert.ok(surgeon.dead && surgeon.up && surgeon.t >= 8 && surgeon.d < 1.5 && surgeon.shown); assert.ok(surgeon.hp >= 40 && surgeon.hp < 60);
-  assert.equal(surgeon.follows, 'follow'); assert.equal(surgeon.result, false); assert.ok(surgeon.downed); assert.equal(surgeon.me, 40); assert.deepEqual(surgeon.by, ['N0']); assert.ok(surgeon.cool, 'once in 40 s');
+  assert.equal(surgeon.follows, 'follow'); assert.equal(surgeon.result, true); assert.ok(surgeon.downed); assert.equal(surgeon.me, 40); assert.deepEqual(surgeon.by, ['N0']); assert.ok(surgeon.cool, 'once in 40 s');
   }
 
   // covering fire: nothing while it is quiet; in the fight, at one who ducked: rounds go out, he and his neighbours are pinned; not through you

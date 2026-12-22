@@ -21,7 +21,7 @@ import {
 import {response} from 'pp/shared/campaign/response.js';
 import {villageServices} from './village-services.js';
 import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
-import {SQUAD_MIN} from 'pp/convoy/roster.js';
+import {beamSection, squadMin} from 'pp/loya/fallen.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
@@ -163,7 +163,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       names: NAMES,
       fit,
       first: fitFighters(campaign).slice(0, src.kind === 'roadblock' ? 3 : 9),
-      min: src.kind === 'roadblock' ? 2 : SQUAD_MIN,
+      min: squadMin(campaign, src.kind === 'roadblock'),
       max: src.kind === 'roadblock' ? 4 : 9,
       onPick: ids => {
         e.fighters = ids;
@@ -239,7 +239,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         kind: src.kind,
         caught: caughtBy(campaign, c.id),
         verb: act.verb,
-        canAttack: fit.length >= (src.kind === 'roadblock' ? 2 : SQUAD_MIN),
+        canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),
         fit,
         names: NAMES,
         onAttack: () => attack(e),
@@ -502,6 +502,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       camp.squadCards({}),
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
+      ...beamSection(el, campaign), // LoYa (W14): those who died for good
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',

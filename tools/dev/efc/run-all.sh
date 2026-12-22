@@ -131,6 +131,7 @@ run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
+run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
@@ -249,6 +250,7 @@ run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
+run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs

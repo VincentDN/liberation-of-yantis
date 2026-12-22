@@ -22,16 +22,27 @@ export const NEWCOMERS = [
   'Elira', 'Zhivko', 'Irina', 'Toma', 'Lyuba', 'Vasil', 'Sofi', 'Ilya', 'Daria', 'Borko', 'Nino', 'Stanko',
 ];
 
-/** A name nobody in the band has: the same order for the same campaign seed. It is also the fighter's id. */
+/** Names in use: the band's, and those of the dead (their names stay theirs, island/loya/fallen.js). */
+const living = c => new Set(Object.entries(c.band.fighters).map(([id, f]) => f.name || NAMES[id] || id));
+/** A newcomer's name from place `start` in the list on, that nobody has or had, `also` included. Once every name has been used, one of the dead's is given again. */
+export function freeName(c, start, also = new Set()) {
+  const now = living(c),
+    dead = new Set((c.band.fallen || []).map(f => f.name)),
+    order = NEWCOMERS.map((_, i) => NEWCOMERS[(start + i) % NEWCOMERS.length]).filter(n => !now.has(n) && !also.has(n));
+  return order.find(n => !dead.has(n)) || order[0] || null;
+}
+/** A name for somebody new, the same for the same campaign. */
 export function newcomerName(c) {
-  const F = c.band.fighters,
-    taken = new Set(Object.entries(F).map(([id, f]) => f.name || NAMES[id] || id)),
-    start = (c.seed >>> 0) % NEWCOMERS.length;
-  for (let i = 0; i < NEWCOMERS.length; i++) {
-    const name = NEWCOMERS[(start + i) % NEWCOMERS.length];
-    if (!F[name] && !taken.has(name)) return name;
-  }
-  throw new Error('No volunteers remain this week.');
+  const name = freeName(c, (c.seed >>> 0) % NEWCOMERS.length);
+  if (!name) throw new Error('No volunteers remain this week.');
+  return name;
+}
+/** The id a new fighter of that name goes by: the name, or "Ana 2" after an earlier Ana. */
+export function newcomerId(c, name) {
+  const used = id => c.band.fighters[id] || (c.band.fallen || []).some(f => f.id === id);
+  let id = name;
+  for (let n = 2; used(id); n++) id = `${name} ${n}`;
+  return id;
 }
 
 /** Whole days this fighter has been with the band. */
@@ -50,6 +61,11 @@ export function rememberPeople(c) {
     if (f.name) NAMES[id] = f.name;
     if (!byId(f.home)) f.home = founder ? founder.home : joinedLog?.settlement || numbered?.[1].toLowerCase() || null; // those villages' ids are their old names
     if (!Number.isFinite(f.joined)) f.joined = founder ? 1 - founder.seasons * SEASON : joinedLog?.day || 1;
+    f.homeName = f.home && byId(f.home) ? trueName(f.home) : null;
+  }
+  // the dead keep their names on every screen that still speaks of them, and the hideout's beam reads their homes (island/loya/fallen.js)
+  for (const f of c.band.fallen || []) {
+    NAMES[f.id] ??= f.name;
     f.homeName = f.home && byId(f.home) ? trueName(f.home) : null;
   }
   return c;

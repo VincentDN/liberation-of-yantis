@@ -12,6 +12,7 @@ import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
 import {freedLine} from './victory.js';
+import {fallenLine} from './fallen.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
@@ -125,16 +126,18 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
     head = title(c, was, e, fell),
     losses = theirLosses(c, was, e),
     hurt = wounded(c, e),
+    dead = (e.fallen || []).map(fallenLine).join(' '),
     got = taken(lead),
     next = nextMoves(c, was, e).join(' ');
-  const xp = lead?.name
+  const xp = lead?.name && !e.fallen?.some(f => f.id === lead.id)
     ? `${lead.name} earned ${lead.xp} XP${lead.after > lead.before ? ` and reached level ${lead.after}` : ''}.${lead.points > 0 ? ` ${lead.points} perk point${lead.points === 1 ? '' : 's'} to spend in Rebel band (P).` : ''}`
     : null;
-  e.changed = [head, losses, lead && got !== 'Nothing.' ? `Taken: ${got}` : '', hurt ? `Wounded: ${hurt}.` : ''].filter(Boolean).join(' ');
+  e.changed = [head, dead && `Fallen: ${dead}`, losses, lead && got !== 'Nothing.' ? `Taken: ${got}` : '', hurt ? `Wounded: ${hurt}.` : ''].filter(Boolean).join(' ');
   return {
     title: head,
     note: fell ? line : '',
     rows: [
+      ['Fallen', dead],
       ['Their losses', losses],
       ['Taken', lead ? got : null],
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],

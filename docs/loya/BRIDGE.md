@@ -40,7 +40,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
-  up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are not in the result.
+  up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after
@@ -72,6 +72,11 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `heard: [id]` (W12): the calls the player decoded and got out with. Each is an `intercept` entry in the field log, and its party keeps its
     nameplate on the map for a day.
   - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
+  - `fallen: [{ id, name, from, how, gun }]` (W14, `src/efc/98h-efc-loya-loss.js`; read by `island/loya/fallen.js`): who died for good, left out when nobody
+    did. `how`: `left` (still down when you got out, or when time ran out with nobody standing), `twice` (went down a second time), `all` (nobody was
+    left standing when you were killed), `lead` (the fighter you played, then). `gun`: you brought their gun out, it goes to the armoury. An ally who
+    was saved has `down: true` in `allies` and comes home wounded. Never the Lead rebel (`player`), never in a Quick raid; a result without it
+    (auto-resolve, a raid that was left, an older one) only wounds. The dead stand in the save as `band.fallen` (name, home, day, place, how).
   A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
   In the raid `efcCall('loya:objective')` is `{ done, ... }`, or null when it has none.
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,

@@ -5,7 +5,7 @@
 import {response} from 'pp/shared/campaign/response.js';
 import {NAMES} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
-import {NEWCOMERS} from './people.js';
+import {NEWCOMERS, freeName} from './people.js';
 import {CITY} from './districts.js';
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {sendsVolunteers} from 'pp/shared/campaign/territory.js';
@@ -25,18 +25,18 @@ export function alliesOf(c, ids, looks = {}) {
 /**
  * W23: who comes to fight for Yantov from the places you freed, one from each, on top of the band's own: [{id, name, from, class, level}],
  * the first place freed first. Lithia and Vrisi were never taken, so they are not among them. They are not in the band: no meal, no place in
- * the 18, and none of the week's volunteers is used up. The same person comes from a place each time, until somebody of that name joins the band.
+ * the 18, and none of the week's volunteers is used up. The same person comes from a place each time, until somebody of that name joins the band
+ * or they die there (fallen.js): then the place sends somebody else.
  */
 export function cityVolunteers(c) {
-  const taken = new Set(Object.entries(c.band.fighters).map(([id, f]) => f.name || NAMES[id] || id)),
+  const taken = new Set(),
     since = s => c.world.settlements[s.id]?.taken ?? 0;
   return SETTLEMENTS.filter(s => s.id !== CITY && s.faction !== 'resistance' && sendsVolunteers(c, s))
     .sort((a, b) => since(a) - since(b))
     .map(s => {
       let i = c.seed >>> 0;
       for (const ch of s.id) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
-      while (taken.has(NEWCOMERS[i % NEWCOMERS.length])) i++; // 24 names, a band of 18 with 8 founders: some are always left
-      const name = NEWCOMERS[i % NEWCOMERS.length];
+      const name = freeName(c, i % NEWCOMERS.length, taken) || trueName(s.id); // (24 names, a band of 18 and five places: some are always left)
       taken.add(name);
       return {id: `from-${s.id}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
     });
