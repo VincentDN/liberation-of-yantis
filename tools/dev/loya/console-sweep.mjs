@@ -3,6 +3,7 @@
 // http, with the page's own CSP and without EFC_TEST, so the title scene, the lazy packs and the opening load as they do for a player.
 // Usage: python3 build.py && node tools/dev/loya/console-sweep.mjs [flow ...] [--quality=low|high] [--json=out.json] [--secs=120]
 // Flows: menu, range, island, op, raid:<map> (raid = Simoun), raids (every Quick raid map). Default: menu range raid island op.
+// --url=https://.../beta/ plays a deployed site instead of dist/ (check-live.mjs does that after every beta deploy).
 // Exits 1 when an error or a failed request was seen. tools/dev/efc/test-console-clean.mjs runs the range and raid flows from here.
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -19,7 +20,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const BROWSER_NOISE = /GPU stall due to ReadPixels|Automatic fallback to software WebGL|GL Driver Message/;
 
 export async function openSweep(o = {}) {
-  const root = resolve(o.dist || join(REPO, 'dist')), fetched = new Set(), found = [];
+  const root = resolve(o.dist || join(REPO, 'dist')), fetched = new Set(), found = [], pages = new Set();
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), p = resolve(root, '.' + path.replace(/\/$/, '/index.html'));
     try {
@@ -34,14 +35,15 @@ export async function openSweep(o = {}) {
     } catch { res.writeHead(404); res.end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  const base = o.url ? o.url.replace(/\/?$/, '/') : `http://127.0.0.1:${server.address().port}/`;
+  const chan = (/\/(beta|unstable)\/$/.exec(o.url || '') || [])[1], sk = (chan ? `claudov-${chan}:` : '') + 'dc_settings'; // storage keys of a pre-release site (docs/loya/BRIDGE.md)
   const browser = await chromium.launch({ executablePath: process.env.EFC_CHROMIUM || undefined,
     args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const settings = { quality: o.quality || 'low', sv: 7, dynres: false, eco: false, map: 'simoun', mode: 'raid', difficulty: 1 };
 
   /* A player's page: a fresh profile, `step` names what is going on, everything the browser complains about lands in `found` */
   async function open(url, { flow, w = 960, h = 540, init } = {}) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(), P = { page, step: 'load' };
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } }), page = await ctx.newPage(), P = { page, flow, step: 'load' }; pages.add(P);
     page.setDefaultTimeout(180000);
     const add = (kind, text, at) => { if (!BROWSER_NOISE.test(text)) found.push({ kind, flow, step: P.step, text: String(text).slice(0, 600), at: (at || '').replace(base, '') }); };
     page.on('console', (m) => {
@@ -50,17 +52,17 @@ export async function openSweep(o = {}) {
       add(t, m.text(), l.url && `${l.url}:${l.lineNumber + 1}:${l.columnNumber + 1}`);
     });
     page.on('pageerror', (e) => add('pageerror', e.message, (e.stack || '').split('\n').slice(1, 4).map((s) => s.trim()).join(' < ')));
-    page.on('response', (r) => { if (r.status() >= 400) add('http', `${r.status()} ${r.url().replace(base, '')}`); });
+    page.on('response', (r) => { if (o.url && r.ok() && r.url().startsWith(base)) fetched.add(r.url().slice(base.length).replace(/[?#].*/, '')); if (r.status() >= 400) add('http', `${r.status()} ${r.url().replace(base, '')}`); });
     page.on('requestfailed', (r) => { const e = r.failure()?.errorText || ''; if (e !== 'net::ERR_ABORTED') add('request', `${e} ${r.url().replace(base, '')}`); }); // aborted: a stream stopped or a page left
-    await page.addInitScript(`try { if (!localStorage.getItem('dc_settings')) localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(settings))}); } catch (e) {} window.MATCH_COUNTDOWN = 0;
+    await page.addInitScript(`try { if (!localStorage.getItem('${sk}')) localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(settings))}); } catch (e) {} window.MATCH_COUNTDOWN = 0;
       addEventListener('unhandledrejection', (e) => console.error('unhandled rejection: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));`);
     if (init) await page.addInitScript(init);
     P.at = async (name, fn) => { P.step = name; const t = Date.now(), r = await fn(); if (o.log) console.log(`  ${flow} / ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); return r; };
-    P.close = () => ctx.close();
+    P.close = () => { pages.delete(P); return ctx.close(); };
     await page.goto(base + url);
     return P;
   }
-  return { base, root, open, found, fetched, close: async () => { await browser.close(); server.close(); } };
+  return { base, root, open, found, fetched, pages, close: async () => { await browser.close(); server.close(); } };
 }
 
 /* The main menu, past the title */
@@ -212,7 +214,7 @@ export async function runFlow(S, name, o = {}) {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
   let flows = args.filter((a) => !a.startsWith('--')); if (!flows.length) flows = ['menu', 'range', 'raid', 'island', 'op'];
-  const S = await openSweep({ quality: opt.quality, log: true });
+  const S = await openSweep({ quality: opt.quality, url: opt.url, log: true });
   if (flows.includes('raids')) {
     const P = await S.open('index.html', { flow: 'maps' }); await toMenu(P);
     const ids = await P.page.evaluate(() => MAPS.filter((m) => efcUiRaidable(m.id)).map((m) => m.id)); await P.close();
