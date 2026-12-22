@@ -40,7 +40,7 @@ efcOn('loya:raidStart', () => {
 /* Men a settlement can still send, beyond those on their feet (Infinity: not a settlement) */
 function efcObjReserve() {
   const op = efcObjOp(); if (!op || !(op.men > 0)) return Infinity;
-  return Math.max(0, op.men - EFC_OBJ.losses - entities.filter((b) => b.squad === 'w' && b.alive && !b.off).length);
+  return Math.max(0, op.men - EFC_OBJ.losses - entities.filter((b) => b.squad === 'w' && ((b.alive && !b.off) || b.efcHeld)).length); // efcHeld: still riding in the column (97c)
 }
 const efcObjRespawn0 = efcWardenCanRespawn;
 efcWardenCanRespawn = function (b, now) { return efcObjReserve() > 0 && efcObjRespawn0(b, now); };

@@ -87,13 +87,14 @@ export function opFor(c) {
     // at a place, a post or in a party, which the raid cannot outnumber (W37); a settlement's losses come back (enemyLosses)
     strength: camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
     force: d.variant?.strength ?? 1,
-    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters'].includes(d.enemy?.kind) ? d.enemy.strength : null,
+    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters', 'convoy'].includes(d.enemy?.kind) ? d.enemy.strength : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
     target: byId(d.source) ? (d.source === CITY && districtOf(d) ? DISTRICT_MAPS[districtOf(d).map] : trueName(d.source)) : null, // (in Yantov the district) the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,
-    column: d.cargo ? {vehicles: d.vehicles || 3} : null,
+    // the vehicles the map shows; `armour`: its armoured cars come too, and the raid fields the APC and a fifth vehicle (97c, W39)
+    column: d.cargo ? {vehicles: d.variant?.convoy?.vehicles?.length || 3, armour: d.variant?.convoy?.vehicles?.includes('humvee') ?? true} : null,
     squad: d.fighters.length,
     allies,
     volunteers: d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : [], // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)

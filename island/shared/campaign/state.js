@@ -159,6 +159,8 @@ export function normalize(raw) {
     if (at.militia > s.militia) at.militia = s.militia;
   }
   c.world.heat = num(w.heat, 0, 0);
+  if (Number.isFinite(w.nextCounterAt)) c.world.nextCounterAt = w.nextCounterAt; // LoYa (W39): when his next counter-attack may set out (territory.js)
+  if (w.countersSent > 0) c.world.countersSent = Math.floor(num(w.countersSent, 0, 0));
   if (isObj(w.counterattacks))
     c.world.counterattacks = Object.fromEntries(
       Object.entries(w.counterattacks)
