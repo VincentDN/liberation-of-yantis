@@ -94,7 +94,7 @@ needs Vincent's yes before anyone starts.
 |---|---|---|---|
 | W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
 | W15 | **Done, beta 052a43e (22 Dec), not yet played by a person.** **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. A neutral village that is ready frees itself; Yantov never rises by itself. Rules in island/loya/moods.js. Vincent said yes on 22 Dec; numbers and wording are not confirmed | New | W14 |
-| W16 | **Built, beta 6407daa (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. The rack shows the stolen guns, a named green cloth hangs for each freed place, and the guard says how near the occupier is. It follows the band when it moves: a walled farm for every town, the fort's compound at Ghoravi. Vincent said yes on 22 Dec | New | W14 |
+| W16 | **Built, beta 6407daa (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. The rack shows the stolen guns, a named green cloth hangs for each freed place, and the guard says how near the occupier is. It follows the band when it moves (beta 860eb99): a beach near Marezha and Myrtia, a shepherd's cottage near Lithia and Vrisi, a walled farm near Yantov, Velekha and Khorava, the fort's compound at Ghoravi. Which place gets which camp is not confirmed by Vincent. Vincent said yes on 22 Dec | New | W14 |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 **Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
@@ -243,6 +243,7 @@ thread keeps that and ports only what is missing.
 | W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
 | W69 | The Orion patrol is met on the move. Today it stands at the river checkpoint like a garrison | Wiring | 94c (W47, W59), 91 |
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
+| W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
 
 ## What we do not do
 
@@ -265,5 +266,5 @@ thread keeps that and ports only what is missing.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W70 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W71 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
