@@ -140,9 +140,18 @@ efcProvide('runner:update', (b, dt, now) => {
 /* Killed on the way: he counts for the post he came from again (reinforcements, silent posts) */
 efcOn('died', (v) => { const R = v && v.efcRunner; if (R && R.ph === 'run') efcRunEnd(v, R.home, 'dead'); });
 
-/* ---------- The despatch bag (his outfit is the Commando's body, 93i) ---------- */
+/* ---------- The despatch bag (his outfit is in 93i) ---------- */
 function efcRunBag(B, skin, hi) {
   const G = skinGear(skin), P = SB.PEL;
+  if (EFC_LOYA_RUNNER === 'own') { // olive, with a white stripe like the one on his helmet
+    const m = (x, y, z) => gMat(x, y, z, 0, 0, 0.08);
+    gBox(B, 0.11, 0.21, 0.3, 0.022, m(-0.225, 0.915, 0.06), P, G.bag, 'nyl', undefined, hi ? 2 : 0);
+    gBox(B, 0.12, 0.09, 0.312, 0.016, m(-0.231, 0.985, 0.06), P, G.flap, 'nyl');
+    gBox(B, 0.116, 0.045, 0.306, 0.004, m(-0.226, 0.895, 0.06), P, G.badge, 'nyl');
+    if (hi) for (const z of [-0.03, 0.15]) gBox(B, 0.012, 0.13, 0.022, 0.003, m(-0.29, 0.92, z), P, G.poly, 'nyl'); // buckle straps
+    efcImpBelt(B, skin, false, 1);
+    return;
+  }
   gBox(B, 0.09, 0.2, 0.25, 0.018, gMat(-0.195, 0.93, 0.05, 0, 0, 0.08), P, G.bag, 'nyl', undefined, hi ? 2 : 0);
   gBox(B, 0.1, 0.1, 0.262, 0.014, gMat(-0.202, 0.985, 0.05, 0, 0, 0.08), P, G.flap, 'nyl'); // flap
   gBox(B, 0.008, 0.045, 0.09, 0.003, gMat(-0.255, 0.965, 0.05, 0, 0, 0.08), P, G.badge, 'nyl'); // red tab: urgent

@@ -6,9 +6,6 @@
 - **Rig:** UE5 Epic skeleton (tag "Epicskeleton").
 - **Fit for Claudov:** one AR-15-style rifle (M4 stand-in). A pistol pack exists on the same framework. Realistic tactical style.
 
-![Listing](img/infima-tactical-ar-listing.jpg)
-![100+ animations](img/infima-tactical-ar-animations.jpg)
-
 ## Features
 
 - 100+ animations: first person, matching third-person upper body, and weapon mesh.

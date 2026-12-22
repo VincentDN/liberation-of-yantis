@@ -1,5 +1,5 @@
 /* C26 bodycam HUD (C26-4 and C26-5): the raid GUI drawn as the camera's own on-screen display, after the owner's round-2 proposal
-   (vdn-internal outbound/claudov-bodycam-gui/HANDOFF.md, 5 December 2026). His rules: very minimal and small, one font pixel is two
+   (private hand-off, 5 December 2026). His rules: very minimal and small, one font pixel is two
    screen pixels at 1080p; gameplay elements only (no REC, date or unit flavour); no centre crosshair; our own 5x7 OSD type
    (EFC OSD) with light key caps; a slight curve and chromatic fringing on the GUI layer; text first appears in the invented Yantis
    script (EFC Yantis) and decodes to English letter by letter, while digits and key caps are never encoded.
