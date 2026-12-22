@@ -15,17 +15,19 @@ function efcIntroSeen() { try { return !!localStorage.getItem(EFC_INTRO.key); } 
 function efcIntroStill() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 /* ---------- Coming in and going out ---------- */
+function efcIntroSong() { const L = efcLoopNew(efcMusicUrl('radio-yantis-a'), AU.ctx ? AU.duckG || AU.bus : null); L.once = true; return L; }
 async function efcIntroOpen(from) {
   const I = EFC_INTRO; if (I.on || I.opening || MATCH.state !== 'menu' || UI.busy) return false;
   I.opening = true; I.from = from || '';
   enterGameFullscreen(); LOCK.inputT = performance.now(); requestLock(true); // asked inside the click, as the range does
   const F = { map: 'convoy', raid: true }; UI.busy = true; UI.flow = F; uiHide();
   try {
-    initAudio(); const voice = sfxLoad('loya_intro').then(() => sfxWakeAll('loya_intro')).catch(() => 0), load = menuLoading(F); $('mlName').textContent = 'This is Yantis'; $('mlDesc').textContent = '';
-    if (!await load) return false; // the loading screen shows the error and its Back button
+    initAudio(); const voice = sfxLoad('loya_intro').then(() => sfxWakeAll('loya_intro')).catch(() => 0), load = menuLoading(F); efcLoopStop(I.song); I.song = efcIntroSong(); // the song loads with the map
+    $('mlName').textContent = 'This is Yantis'; $('mlDesc').textContent = '';
+    if (!await load) { efcLoopStop(I.song); I.song = null; return false; } // the loading screen shows the error and its Back button
     await voice; $('matchload').classList.add('hidden'); UI.busy = false; UI.flow = null;
     efcIntroStart(); return true;
-  } catch (e) { console.error('[efc] the intro could not start', e); UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
+  } catch (e) { console.error('[efc] the intro could not start', e); efcLoopStop(I.song); I.song = null; UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
 }
 function efcIntroStart() {
   const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = false; I.voiced = [];
@@ -265,7 +267,7 @@ const EFC_INTRO_BEATS = [
       I.quiet = false; I.pal.wave = 2; efcIntroPalGo(I.palFire, true); I.pal.look = new V3(I.stop, 0, 0);
       const V = efcVehMake({ kind: 'apc', x: -96, z: 0, dir: 1, hold: true }), W = efcVehMake({ kind: 'truck', x: -110, z: 0, dir: 1, hold: true }); V.hp = 150; V.role = 'apc'; W.role = 'truck';
       V.want = V.v = W.want = W.v = 8.5; V.stopAt = I.stop; W.stopAt = I.stop - 13; I.veh = [V, W];
-      I.song = efcLoopNew(efcMusicUrl('radio-yantis-a'), AU.ctx ? AU.duckG || AU.bus : null); I.song.once = true; I.songVol = 0.25; efcLoopPlay(I.song);
+      I.song = I.song || efcIntroSong(); I.songVol = 0.25; efcLoopPlay(I.song);
     },
     step(dt, I) {
       const V = I.veh[0]; EFC_RPG.slot && (EFC_RPG.slot.reserve = Math.max(2, EFC_RPG.slot.reserve));
@@ -298,7 +300,7 @@ efcOn('tick', (dt) => {
   EFC_RAID.hold = 0; I.t += dt; // standing on an extract never ends it
   if (I.sayT > 0 && (I.sayT -= dt) <= 0) I.ui.say.textContent = '';
   if ((I.bird -= dt) <= 0) { const p = PL.ent.pos, a = rand(0, TAU), near = I.quiet; I.bird = near ? rand(0.7, 1.8) : rand(2.5, 6); if (I.beat < 6 && !I.helis.length) sfxBird(new V3(p.x + Math.cos(a) * rand(8, 18), p.y + rand(3, 7), p.z + Math.sin(a) * rand(8, 18))); }
-  if (I.song) { I.song.vol = damp(I.song.vol, efcMusicLevel() * I.songVol, 1.2, dt); efcLoopTick(I.song); }
+  if (I.song && I.song.playing) { I.song.vol = damp(I.song.vol, efcMusicLevel() * I.songVol, 1.2, dt); efcLoopTick(I.song); }
   efcIntroTextsTick(dt); efcIntroFleetTick(dt);
   if (EFC_INTRO_BEATS[I.beat].step(dt, I)) efcIntroNext();
 });
@@ -316,4 +318,9 @@ efcOn('ui:init', () => {
   if (c) c.addEventListener('click', (e) => { if (EFC.loya.test || efcIntroSeen() || !efcIntroNewPlayer()) return; e.stopImmediatePropagation(); efcIntroOpen('campaign'); }, true);
   if (!after || $('efcMmIntro')) return;
   const b = document.createElement('button'); b.className = 'mbtn m2'; b.type = 'button'; b.id = 'efcMmIntro'; b.innerHTML = '<b>This is Yantis</b><span>Play the opening</span>'; b.addEventListener('click', () => efcIntroOpen('menu')); after.after(b);
+});
+/* On the loading screen (89f): the fleet's helicopter, the engine's own geometry and materials */
+if (typeof efcRaidWarm === 'function') efcRaidWarm((W) => {
+  if (W.map !== 'convoy' || !(EFC_INTRO.opening || EFC_INTRO.on)) return;
+  const G = heliGeometry(); for (const [g, m] of [[G.gBody, G.body], [G.gDark, G.dark], [G.gGlass, G.glass], [G.gRotor, G.dark], [G.disc, G.blur], [G.gTail, G.dark]]) W.mesh(g, m);
 });
