@@ -13,7 +13,7 @@ const r = await page.evaluate(() => {
     if (!marks.length) fails.push(id + ': no city landmark in its table');
     for (const [x, , z, n] of marks) { const p = Y[names[n]]; if (Math.hypot(x + o[0] - p[0], z + o[1] - p[1]) > 1) fails.push(`${id}: ${n} at ${x},${z} is not where the city plan puts it`); }
     const off = deg(Math.abs(az(d) - az(H))); if (off > 5) fails.push(`${id}: sun ${off.toFixed(0)} degrees away from the harbour's`);
-    if (d.skyPhoto.key !== H.skyPhoto.key || Math.abs(d.skyPhoto.rot - H.skyPhoto.rot) > 0.02) fails.push(id + ': another sky, or not turned onto the sun');
+    if (d.skyPhoto.key !== H.skyPhoto.key || Math.abs(efcSkyRot(d.skyPhoto.key, d.atmo.sun) - efcSkyRot(H.skyPhoto.key, H.atmo.sun)) > 0.02) fails.push(id + ': another sky, or not turned onto the sun');
     if (!(A.fog[0] > A.fog[1] && A.fog[1] > A.fog[2])) fails.push(id + ': cold haze ' + A.fog);
     const odd = Object.values(T.words || {}).concat(T.signs || []).filter((w) => /[^\x20-\x7e\n·]/.test(w)); if (odd.length) fails.push(`${id}: painted words ${odd.join(' | ')}`);
     for (const [id2, [o2]] of Object.entries(D)) if (id < id2 && Math.hypot(o[0] - o2[0], o[1] - o2[1]) < 80) fails.push(`${id} and ${id2} stand on each other`);

@@ -194,7 +194,7 @@ MAP_DEFS.range = {
   cam: 20,
   surface: (p) => (p.y > 0.3 ? 'metal' : 'concrete'),
   zones: [['Firing line', -EFC_RANGE_W, EFC_RANGE_W, EFC_RANGE_LINE - 2, EFC_RANGE_LINE + 1], ['Downrange', -EFC_RANGE_W, EFC_RANGE_W, EFC_RANGE_LINE + 1, 47], ['Weapon table', -EFC_RANGE_W, EFC_RANGE_W, -4, EFC_RANGE_LINE - 2]],
-  skyPhoto: { key: 'kloofendal_48d', rot: 0.35, gain: 1.4 },
+  skyPhoto: { key: 'kloofendal_48d', gain: 1.4 },
   atmo: EFC_RANGE_ATMO,
   efc: { inserts: [EFC_RANGE_INSERT], extracts: [], containers: [], guards: [{ x: 0, z: -17, r: 11, n: 6, elite: false }] }, // the arena's post
 };
