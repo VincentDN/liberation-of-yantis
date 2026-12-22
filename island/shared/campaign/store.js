@@ -1,6 +1,9 @@
 // The campaign save in browser storage, one writer at a time (WP-W1, W24). `load()` returns {campaign, status}:
 // 'loaded', 'migrated' (built from the older saves, which are left in place for the standalone modules), 'new', or
-// 'recovered' (the stored save was unreadable; its raw text is kept under `<key>-corrupt` and a fresh one starts).
+// 'recovered' (the stored save was unreadable: its raw text is kept under `<key>-corrupt`, and the last good copy is loaded, or a fresh one).
+// LoYa (W83): every save that went well, and every save that loaded, is also kept as `<key>-good`. The map asks check() before it loads and
+// lets the player choose (loya/save-rescue.js): restore() or startOver(). The campaign's own write always goes first: when storage is full the
+// copy is given up, never the save.
 // Every save carries a revision. A tab writes only over the revision it loaded: if another tab saved in between, the
 // write is refused, the store is `stale` and `onConflict` is called (the page tells the player to reload), so two
 // tabs can never both settle a mission or overwrite each other's progress. `watch()` notices another tab's save as it
@@ -8,13 +11,24 @@
 import {normalize, newCampaign, migrate, CAMPAIGN_KEY} from './state.js';
 import {allyCount} from 'pp/loya/allies.js';
 
-/** The revision stored under `raw` (0 for none, or for a save from before revisions). */
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+/** The revision stored under `raw` (null for none or for an unreadable one, which a save writes over; 0 for a save from before revisions). */
 function revOf(raw) {
   if (raw === null) return null;
   try {
-    return Number(JSON.parse(raw)?.rev) || 0;
+    const o = JSON.parse(raw);
+    return isObj(o) ? Number(o.rev) || 0 : null;
   } catch {
-    return 0; // unreadable: load() recovers it; a save writes over it
+    return null;
+  }
+}
+/** The campaign in `raw`, or null when it is damaged. A save without its world or its band is: normalize would quietly fill in a new one. */
+function campaignIn(raw) {
+  try {
+    const o = JSON.parse(raw);
+    return isObj(o?.world) && isObj(o.band) ? normalize(o) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -35,6 +49,13 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       return false; // full or blocked storage: the campaign keeps running in memory
     }
   };
+  const drop = k => {
+    try {
+      storage?.removeItem(k);
+    } catch {}
+  };
+  const GOOD = key + '-good',
+    CORRUPT = key + '-corrupt';
   const store = {
     key,
     /** True once another tab has saved over what this one loaded: this tab must reload before it writes. */
@@ -42,18 +63,40 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
     load(opts = {}) {
       const raw = read(key);
       if (raw !== null) {
-        try {
-          return {campaign: normalize(raw), status: 'loaded'};
-        } catch {
-          write(key + '-corrupt', raw);
-          return {campaign: newCampaign({now: now(), ...opts}), status: 'recovered'};
+        const campaign = campaignIn(raw);
+        if (campaign) {
+          if (read(GOOD) !== raw) write(GOOD, raw);
+          return {campaign, status: 'loaded'};
         }
+        write(CORRUPT, raw);
+        return {campaign: campaignIn(read(GOOD)) || newCampaign({now: now(), ...opts}), status: 'recovered'};
       }
       // LoYa: never migrate Partisan's own saves (same origin on GitHub Pages); a new LoYa campaign starts fresh
       const squad = null,
         band = null;
       const campaign = migrate({squad, band}, {now: now(), ...opts});
       return {campaign, status: campaign.migratedFrom.length ? 'migrated' : 'new'};
+    },
+    /** Is the stored save damaged, and is there a good copy of it? {damaged, good: a campaign or null}. Writes nothing. */
+    check() {
+      const raw = read(key),
+        damaged = raw !== null && !campaignIn(raw);
+      return {damaged, good: damaged ? campaignIn(read(GOOD)) : null};
+    },
+    /** Put the last good copy back in the place of a damaged save, which is kept aside. */
+    restore() {
+      const raw = read(key),
+        good = read(GOOD);
+      if (!campaignIn(good)) return false;
+      if (raw !== null) write(CORRUPT, raw);
+      return write(key, good) || (drop(CORRUPT), write(key, good)); // storage full: the campaign comes first
+    },
+    /** Put a damaged save aside, so that the next load starts a new campaign. */
+    startOver() {
+      const raw = read(key);
+      if (raw !== null) write(CORRUPT, raw);
+      drop(key);
+      drop(GOOD);
     },
     /** Stamp the time and write, a revision on; false (and stale) if another tab saved since this one loaded. */
     save(campaign) {
@@ -68,8 +111,16 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       campaign.saved = now();
       campaign.allies = allyCount(campaign); // LoYa: how many go in with you, for the game page's Quick raids
       campaign.rev = (campaign.rev || 0) + 1;
-      const ok = write(key, JSON.stringify(campaign));
+      const text = JSON.stringify(campaign);
+      let ok = write(key, text);
+      const good = ok ? null : read(GOOD);
+      if (!ok) {
+        drop(CORRUPT); // full: room for the campaign itself first
+        ok = write(key, text) || (good !== null && (drop(GOOD), write(key, text)));
+        if (!ok && good !== null) write(GOOD, good); // it was not the room: the copy stays
+      }
       if (!ok) campaign.rev--; // not written: the stored revision is still the old one
+      else if (campaignIn(text)) write(GOOD, text);
       return ok;
     },
     /** Notice another tab's save as it happens (the storage event): this tab is stale at once. */
@@ -77,7 +128,8 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       if (typeof addEventListener !== 'function') return store;
       addEventListener('storage', e => {
         if (e.key !== key || store.stale || e.newValue === null) return;
-        if (revOf(e.newValue) !== (campaign.rev || 0)) {
+        const rev = revOf(e.newValue);
+        if (rev !== null && rev !== (campaign.rev || 0)) {
           store.stale = true;
           onConflict();
         }
@@ -85,9 +137,8 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       return store;
     },
     clear() {
-      try {
-        storage?.removeItem(key);
-      } catch {}
+      drop(key);
+      drop(GOOD);
     },
   };
   return store;

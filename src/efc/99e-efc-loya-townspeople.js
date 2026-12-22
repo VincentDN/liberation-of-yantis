@@ -7,11 +7,11 @@ const EFC_TOWN = {
   on: [], t: 0, near: 5, speed: 1.15, run: 3.1, shown: 85, fine: 16, // m: beside them; m/s; m: drawn at all, drawn in full
   // who lives there (who: their number in EFC_PEOPLE, 93l), in this order; every town starts somewhere else in the list
   looks: [
-    { who: 2, neck: 'scarf-red', shirt: 'waistcoat-brown', pants: 'surplus-green', hat: 'none' }, { who: 5, neck: 'scarf-charcoal', shirt: 'sheepskin-grey', pants: 'jeans-black', hat: 'beanie' },
-    { who: 1, neck: 'scarf-sand', shirt: 'smock-navy', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-olive', shirt: 'work-olive', pants: 'khaki', hat: 'none' },
+    { who: 2, neck: 'scarf-red', shirt: 'smock-navy', pants: 'surplus-green', hat: 'none' }, { who: 5, neck: 'scarf-charcoal', shirt: 'sheepskin-grey', pants: 'jeans-black', hat: 'beanie' },
+    { who: 1, neck: 'scarf-sand', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-olive', shirt: 'work-olive', pants: 'khaki', hat: 'none' },
     { who: 6, neck: 'scarf-charcoal', shirt: 'waistcoat-olive', pants: 'khaki', hat: 'none' }, { who: 4, neck: 'scarf-red', shirt: 'denim', pants: 'khaki', hat: 'none' },
-    { who: 3, neck: 'scarf-charcoal', shirt: 'sheepskin-brown', pants: 'jeans-black', hat: 'none' }, { who: 7, neck: 'scarf-sand', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
-    { who: 2, neck: 'scarf-sand', shirt: 'smock-sand', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-charcoal', shirt: 'smock-navy', pants: 'surplus-green', hat: 'boonie' },
+    { who: 3, neck: 'scarf-charcoal', shirt: 'hunting-brown', pants: 'jeans-black', hat: 'none' }, { who: 7, neck: 'scarf-sand', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
+    { who: 8, neck: 'scarf-sand', shirt: 'waistcoat-brown', pants: 'khaki', hat: 'none' }, { who: 9, neck: 'scarf-charcoal', shirt: 'waistcoat-olive', pants: 'jeans-black', hat: 'none' },
   ],
   // where they are, by the map or the town's own id (as EFC_SCT_TOWNS): at [x, z, looking towards x, z], or a round of places they walk
   places: {
@@ -22,6 +22,10 @@ const EFC_TOWN = {
     outpost: { // Ghoravi: the hamlet, the gate and the grove
       stand: [[43, 26, 44, 27], [44, 27.2, 43, 26], [52, -20, 44, -20], [-30, 34, -15, 30], [12, -30, 13, -29], [13, -28.8, 12, -30]],
       walk: [[[46.5, 20], [46.5, -12.5], [40, -2]], [[0, -58], [0, -30], [20, -33]], [[-31, -5], [-38, -34], [-48, -10]], [[31, 2], [31, 27], [2, 29]]],
+    },
+    village: { // the market, the well, the street and the gardens
+      stand: [[-6.4, -2.9, -6.4, -5], [-2.4, -3.2, -2.6, -5], [2.8, 3.4, 4, 2], [4.6, 4, 2.8, 3.4], [-35, 19.6, -36, 21], [12.4, 14, 13.4, 14.6]],
+      walk: [[[-3, 14], [3, 9], [0, -1.5]], [[-40, 3.4], [-12, 3.6]], [[26, 1], [18.5, 2], [27, 4]], [[6, 16], [6, 40]]],
     },
     simoun: {
       stand: [[33, 40, 35, 41], [35, 41.3, 33, 40], [-3, 48, 0, 40], [-26, 18, -20, 10], [20, 20, 10, 10], [44, 38, 36, 40]],
@@ -115,6 +119,14 @@ function efcTownMove(F, dt) {
   }
   F.k = damp(F.k, v > 0.1 ? 1 : 0, 8, dt); F.ph += (v * dt) / 1.16;
 }
+/* Out of the way of an armoured vehicle (97l), to the nearer side of its street: beside its hull, or in the metres it is about to drive */
+function efcTownAside(F, dt) {
+  for (const V of EFC_VEH.list) {
+    const dx = F.x - V.x, dz = F.z - V.z, f = (dx * V.ux + dz * V.uz) * V.gear, s = dx * V.uz - dz * V.ux, L = V.K.half[0] + 0.5, w = V.K.half[1] + 0.5;
+    if (f < -L || f > L + (V.v > 0.1 ? 5 : 0) || Math.abs(s) >= w) continue;
+    const m = Math.min(EFC_TOWN.run * dt, w - Math.abs(s)) * (s < 0 ? -1 : 1); F.x += V.uz * m; F.z -= V.ux * m;
+  }
+}
 /* An old back: the chest forward over the hips, the head forward of it */
 function efcTownBent(F, D) {
   if (!F.stoop) return D;
@@ -137,7 +149,7 @@ efcOn('tick', (dt) => {
   T.t += dt;
   for (const F of T.on) {
     if (F.gone) continue;
-    efcTownMove(F, dt); efcTownDraw(F, dt);
+    efcTownMove(F, dt); efcTownAside(F, dt); efcTownDraw(F, dt);
     if (F.flee && (F.hideT = (F.hideT || 0) - dt) <= 0) { // out of sight: indoors
       F.hideT = 0.5; const p = _town.v.set(F.x, F.y + 1.2, F.z), far = p.distanceTo(camera.position) > 8, seen = p.clone().sub(camera.position).normalize().dot(camFwd(new V3())) > 0.4 && lineClear(camera.position, p);
       if (far && !seen) { F.gone = true; F.M.root.visible = false; }

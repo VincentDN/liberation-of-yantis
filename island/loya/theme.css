@@ -45,7 +45,8 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active dt, .campaign-active .note, .campaign-active .empty-stash, .campaign-active .fighter-readiness,
 .campaign-active .objective-next, .campaign-active small, .campaign-route strong, .campaign-active .campaign-route p { color: var(--muted) !important; }
 .campaign-active dd, .campaign-active p, .campaign-active li { color: var(--paper); }
-.campaign-active .objective-camp { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
+.campaign-active .objective-camp, .campaign-active .objective-relief { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
+.campaign-active .campaign-objective .objective-relief-go { border-bottom: 0; }
 .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* Buttons: menu lines. Grey capitals, white with the flat green dot on hover, focus or selection; no box. */
@@ -273,6 +274,15 @@ html { color-scheme: dark; }
   #raid-report h2 { font-size: 22px; }
 }
 @media (max-height: 1000px) { .campaign-active:has(.loya-victory) #raid-report { visibility: hidden; } }
+
+/* W83: a damaged save, before the map is built (loya/save-rescue.js) */
+.save-rescue { position: fixed; inset: 0; z-index: 10000; display: grid; place-content: center; background: #0b0d0c; }
+.save-rescue section { width: min(560px, calc(100vw - 64px)); }
+.save-rescue h2 { margin: 0 0 16px; font-size: 34px; line-height: 1.1; }
+.save-rescue p { margin: 0 0 12px; font: 400 16px/1.5 var(--font); }
+.save-rescue button { display: block; width: 100%; min-height: 48px; padding-block: 12px; text-align: left; cursor: pointer; }
+@media (min-height: 1200px) and (min-width: 1800px) { .save-rescue section { zoom: 1.333; } }
+@media (min-height: 2000px) and (min-width: 3000px) { .save-rescue section { zoom: 2; } }
 
 /* 1440 high and up: the panels scale with `zoom` in island.html, so nothing is sized twice. Only the names on the map get their own sizes
    here: a zoom would move them off their places (map-runtime.js projects them in window pixels). */

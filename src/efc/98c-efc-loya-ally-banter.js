@@ -4,7 +4,7 @@
    43 s, each conversation once before any repeats; a shot ends it and nobody chats for 20 s after one. In a fight they bark; an order is
    answered (convoy/sim-orders.js).
    They speak Yantesian, the player's own language, so it is plain text, never the Imperial runes of the Wardens' barks. With one ally, the
-   rebel you play is the other half of the conversation. Shown with the Settings row for captions (efcBarkCaptions). No voices yet. */
+   rebel you play is the other half of the conversation. What they say about this campaign is 98o and 98p. Shown with the Settings row for captions (efcBarkCaptions). No voices yet. */
 const EFC_BANTER = { quiet: 20, pair: 14, near: 25, root: null, feed: null, rows: [], said: new Map(), deck: [], convo: null, nextChat: 1e9, shotT: -99, log: null };
 const EFC_BANTER_ACK = { hold: 'Holding.', follow: 'On you.', move: 'Moving.', attack: 'Engaging.', cover: 'Watching that sector.' };
 function efcBanterRead(text) { return Math.min(9, Math.max(3, 1.6 + text.length * 0.055)); } // seconds a line stays: long enough to read
@@ -43,6 +43,8 @@ function efcBanterStart() {
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[i].pos.distanceTo(L[j].pos) < EFC_BANTER.pair) pairs.push([L[i], L[j]]);
   if (!pairs.length && L.length === 1 && L[0].pos.distanceTo(PL.ent.pos) < EFC_BANTER.pair) pairs.push([L[0], PL.ent]);
   if (!pairs.length) return false;
+  const W = efcCall('ally:warTalk', pairs, L); // this war (W64, 98p), when there is something to say
+  if (W) { EFC_BANTER.convo = { ...W, i: 0, at: MATCH.time }; return true; }
   const p = pick(pairs);
   EFC_BANTER.convo = { lines: efcBanterCard(), i: 0, who: Math.random() < 0.5 ? p : [p[1], p[0]], at: MATCH.time };
   return true;
@@ -53,7 +55,7 @@ function efcBanterTalk(now) {
   const dur = efcBanterRead(text);
   efcBanterSay(C.who[who], text, 'chat', 0, dur);
   C.at = now + dur + 0.3;
-  if (++C.i >= C.lines.length) { B.convo = null; B.nextChat = now + dur + 18 + Math.random() * 25; }
+  if (++C.i >= C.lines.length) { if (C.done) C.done(); B.convo = null; B.nextChat = now + dur + 18 + Math.random() * 25; }
 }
 function efcBanterTick() {
   const B = EFC_BANTER, now = MATCH.time; if (!B.root) return;
