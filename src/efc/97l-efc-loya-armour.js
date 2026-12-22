@@ -1,12 +1,15 @@
-/* Armour in town raids (GREATEST.md W20, first half, 22 Dec 2026): the wheeled APC or the half-track stands in a street or drives up and down
-   it, and fights. Behind a test switch: Settings > Raid realism > Armour in towns, a row only developer mode shows; a player never meets it.
+/* Armour in town raids (GREATEST.md W20, 22 Dec 2026): the wheeled APC or the half-track stands in a street or drives up and down it, and
+   fights. It comes late in the war only, by the Occupation response on the island (op.response, W18, 99b): at containment (2) it is parked
+   in every other raid on such a map, at suppression (3) it drives its beat in every one. Never before, never in a Quick raid, a town defence
+   (98d has its own vehicle) or a prepared ambush (99). The operation card says so before you deploy, so you can pack for it.
+   A test switch brings it at any time: Settings > Raid realism > Armour in towns, a row only developer mode shows.
    - The vehicle, its gun, the rocket and the mine are the convoy's (97, 97b, 97i). This file knows the streets, drives it and says so.
    - It keeps to its street: it stops to shoot at whoever its gunner sees, waits EFC_ARM.calm s once he has lost him, and drives on.
    - Without a rocket or a mine you are not lost. Its engine is heard first; walls stop its rounds; it never leaves the street and at least
      one way out is far from it; smoke (Partisan's rule, convoy/sim.js, and the engine's for its own machines) and thick fog hide you from
      it; a Molotov on the hull blinds the gunner while it burns, and three of them burn it out. And a rocket launcher lies in a crate out of its sight,
      named and marked on the HUD from the moment you meet the vehicle. Destroying it is never part of the operation's target.
-   When armour comes in a real raid is for the island's response level to say (W18): it only has to answer in efcArmWant. */
+*/
 const EFC_ARM = {
   V: null, R: null, crate: null, i: 0, waitTo: 0, calmAt: 0, jam: 0, fires: [], fireT: 0, told: false, line: '', paid: 0, kind: null, log: null, // kind: tests, one kind only
   speed: 3.6, wait: [12, 22], calm: 6, // m/s in the street, s at each end, s after the last sight of you
@@ -30,12 +33,24 @@ for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // at 
   const n = rows.findIndex((r, k) => k > i && r[0] === 'head');
   rows.splice(n < 0 ? rows.length : n, 0, ['select', 'efcArmour', 'Armour in towns (developer)', [['off', 'Off'], ['stand', 'Parked in the street'], ['drive', 'Drives up and down']], null, 'dev']); break;
 }
-/* 'stand', 'drive' or null for a raid on this map */
-function efcArmWant(id) {
-  const how = Settings.efcArmour;
-  if (!EFC_ARM_MAPS[id] || !(how === 'stand' || how === 'drive') || !EFC_DEV.on || MATCH.online || efcDefWant() || efcCall('intro:active')) return null;
-  return how;
+/* What an operation brings by the island's response: 'stand', 'drive' or null. Drawn from its seed, so the card and the raid agree */
+function efcArmFor(op, id = op && op.map) {
+  if (!op || !EFC_ARM_MAPS[id] || op.quick || op.loadout || op.defend || op.prepared || !Number.isInteger(op.response)) return null;
+  return op.response >= 3 ? 'drive' : op.response === 2 && ((op.seed >>> 0) % 2 === 0) ? 'stand' : null;
 }
+/* 'stand', 'drive' or null for the raid that is starting or running on this map */
+function efcArmWant(id) {
+  const how = Settings.efcArmour, L = EFC_LOYA_RAID; if (!EFC_ARM_MAPS[id] || MATCH.online || efcDefWant() || efcCall('intro:active')) return null;
+  if (EFC_DEV.on && (how === 'stand' || how === 'drive')) return how;
+  return L.op && !L.result ? efcArmFor(L.op, id) : null;
+}
+/* The operation card says it, under the map */
+const efcArmCard0 = efcLoyaOpCardHtml;
+// eslint-disable-next-line no-func-assign
+efcLoyaOpCardHtml = function () {
+  const h = efcArmCard0(), op = EFC_LOYA_OP.op, how = efcArmFor(op); if (!how) return h;
+  return h.replace(/<dt>Map<\/dt><dd>[^<]*<\/dd>/, (q) => `${q}<dt>Armour</dt><dd>${how === 'drive' ? 'An armoured vehicle patrols' : 'An armoured vehicle is parked on'} ${EFC_ARM_MAPS[op.map].name}. Rifles do nothing to it.</dd>`);
+};
 /* The loading screen prepares both looks of the vehicle and the launcher (89f) */
 const efcArmVehicles0 = efcRaidVehicles;
 // eslint-disable-next-line no-func-assign

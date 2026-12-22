@@ -218,6 +218,23 @@ html { color-scheme: dark; }
 .campaign-active .enc-district { margin: 6px 0; }
 .campaign-active .enc-district select { font: inherit; min-height: 28px; }
 
+/* W33: what the raid changed, over the clock bar between the two side columns. A toast goes to the top meanwhile; on a low window the card
+   waits until the liberation banner is gone. */
+#raid-report { position: absolute; left: calc(var(--sidebar) + (100% - var(--sidebar) - 328px) / 2); bottom: 142px; transform: translateX(-50%); z-index: 7;
+  width: min(560px, calc(100vw - var(--sidebar) - 360px)); max-height: calc(100dvh - 200px); overflow-y: auto; padding: 16px 20px 10px; }
+#raid-report h2, .enc-changed h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.15; }
+#raid-report p, .enc-changed p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+#raid-report dl, .enc-changed dl { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 7px 14px; margin: 0; font-size: 14px; line-height: 1.4; }
+.campaign-active #raid-report dd, .campaign-active .enc-changed dd { margin: 0; font-weight: 400; text-align: left; }
+#raid-report button { margin-top: 8px; border-bottom: 0; }
+.campaign-active:has(#raid-report) .toast { top: 50px; bottom: auto; }
+@media (max-width: 1100px) {
+  #raid-report { left: calc(var(--sidebar) + (100% - var(--sidebar) - 288px) / 2); width: calc(100vw - var(--sidebar) - 320px); padding: 12px 16px 6px; }
+  #raid-report dl { grid-template-columns: 92px minmax(0, 1fr); font-size: 13px; gap: 5px 12px; }
+  #raid-report h2 { font-size: 22px; }
+}
+@media (max-height: 1000px) { .campaign-active:has(.loya-victory) #raid-report { visibility: hidden; } }
+
 /* G12: scale HUD, panels, top bar, timebar and map nameplates at 2560x1440 and 3440x1440 (same breakpoint as game page; no CSS zoom so 3D projected labels stay aligned; map-runtime.js keeps its intentional 1.2 Mpx canvas pixel budget) */
 @media (min-height: 1200px) and (min-width: 1800px) {
   .loya-bar { height: 44px; padding: 0 24px; gap: 28px; font-size: 16px; }
@@ -247,6 +264,10 @@ html { color-scheme: dark; }
   .campaign-active .band-panel h3, .campaign-active .encounter h3 { font-size: 20px !important; }
   .campaign-active .fighter-readiness, .campaign-active .enc-cargo, .campaign-active .enc-count, .campaign-active .enc-sides,
   .campaign-active .enc-ambush, .campaign-active .stash-list, .campaign-active .band-panel .path button { font-size: 15px; }
+  #raid-report { left: calc(var(--sidebar) + (100% - var(--sidebar) - 424px) / 2); bottom: 234px; width: 740px; padding: 24px 28px 14px; }
+  #raid-report h2, .enc-changed h2 { font-size: 34px; }
+  #raid-report dl, #raid-report p, .enc-changed dl, .enc-changed p { font-size: 18px; }
+  #raid-report dl, .enc-changed dl { grid-template-columns: 170px minmax(0, 1fr); gap: 9px 20px; }
   .plate-party, .plate-town { font-size: 15px; padding: 3px 9px 3px 4px; gap: 7px; }
   .plate-town.town .tname { font-size: 18px; }
   .plate-district { font-size: 15px; padding: 4px 9px; }

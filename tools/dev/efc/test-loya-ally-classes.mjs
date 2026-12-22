@@ -28,6 +28,7 @@ try {
   for (const [n, p] of Object.entries(PASSIVES)) assert.deepEqual([R.pass[n]?.cool, R.pass[n]?.supp], [p.cooldown, p.suppOut], n);
   for (const [n, a] of Object.entries(R.act)) {
     assert.deepEqual([a.cd, a.range], [ACTIVES[n].cd, ACTIVES[n].range], n);
+    if (a.spot || a.load) continue; // test-loya-ally-rockets.mjs
     // what it does to a friend a step away, and to soldiers in and out of its circle
     const u = { side: 'partisan', x: 0, z: 0, alive: true, hp: 100, id: 'u' }, mate = { side: 'partisan', x: 1, z: 0, alive: n !== 'Revive', hp: 0, id: 'm' };
     const inside = { side: 'army', x: 50 + (a.r || 0) - 0.1, z: 0, alive: true, supp: 0 }, out = { side: 'army', x: 50 + (a.r || 0) + 0.1, z: 0, alive: true, supp: 0 };

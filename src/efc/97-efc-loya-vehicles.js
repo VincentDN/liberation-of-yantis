@@ -314,9 +314,9 @@ function efcVehHit(V, dmg, who, side) {
   if (V.tgt === null && who && efcVehFoe(who)) { V.tgt = who; V.seen = V.K.gun ? V.K.gun.see * 0.6 : 0; V.lost = 0.1; entChest(who, V.aim); } // it knows where that came from
   return { V, dmg, killed: false };
 }
-function efcVehRocket(V, dir, who) {
+function efcVehRocket(V, dir, who, k = 1) { // k: a stronger warhead than the RPG's (98g)
   const along = dir.x * V.ux + dir.z * V.uz, side = Math.abs(dir.x * V.uz - dir.z * V.ux) > Math.abs(along) ? 'side' : along < 0 ? 'front' : 'rear';
-  return Object.assign(efcVehHit(V, EFC_VEH_ROCKET[side], who, side), { side });
+  return Object.assign(efcVehHit(V, EFC_VEH_ROCKET[side] * k, who, side), { side });
 }
 function efcVehKill(V, who) {
   if (!V.alive) return;

@@ -85,6 +85,24 @@ for (const map of maps) {
   want(c.sides.join() === 'front,side,rear', map + ' sides', c.sides); want(c.mined && c.paid === 1, map + ' a mine under it', [c.mined, c.paid]);
   want(c.line.length === 1 && c.line[0][1], map + ' its line is done', c.line); want(!c.left[0] && !c.left[1] && !c.left[2] && !c.left[3], map + ' nothing left over', c.left);
 }
+// by the island's response: nothing early, parked in every other raid at 2, driving at 3; never in a Quick raid, a defence or a prepared ambush
+const r = await page.evaluate(async (map) => {
+  const o = {}, op = (more) => Object.assign({ id: 'op-w20', region: 'x', op: 'checkpoint', map, night: false, seed: 4, rebel: { id: 'player', name: 'Ana', perks: {} }, response: 3 }, more);
+  o.rule = [null, 0, 1, 2, 3].map((response) => efcArmFor(op({ response }))); o.odd = [2, 3].map((response) => efcArmFor(op({ response, seed: 5 })));
+  o.never = [efcArmFor(op({ quick: true })), efcArmFor(op({ defend: 'Marezha' })), efcArmFor(op({ prepared: true })), efcArmFor(op({ map: 'simoun' })), efcArmFor(null)];
+  EFC_DEV.on = false; Settings.efcArmour = 'off'; const S = EFC_LOYA_OP, was = [S.op, S.rebel]; S.rebel = { name: 'Ana', level: 1 };
+  o.card = [1, 2, 3].map((response) => { EFC_LOYA_OP.op = op({ response }); return (/<dt>Armour<\/dt><dd>([^<]*)/.exec(efcLoyaOpCardHtml()) || [])[1] || ''; }); [S.op, S.rebel] = was;
+  o.raid = []; for (const response of [1, 3]) {
+    efcSumHide(); if (MATCH.state !== 'menu') toMenu(); const q = op({ response }); efcEmit('loya:op', q); efcCall('loya:start', { op: q, rebel: q.rebel }); Settings.map = map; await mapEnsure(map); startMatch({}); step(0.5);
+    const V = EFC_ARM.V; o.raid.push([!!V, !!(V && V.drive), EFC_RPG.crates.length]); if (!V) continue;
+    efcVehKill(V, PL.ent); step(0.2); efcRaidExtract({ name: 'x' }); step(0.5); o.xp = [EFC_LOYA_RAID.result.xp, EFC_ARM.paid];
+  }
+  return o;
+}, maps[0]);
+console.log('response', JSON.stringify(r));
+want(JSON.stringify(r.rule) === '[null,null,null,"stand","drive"]' && JSON.stringify(r.odd) === '[null,"drive"]' && r.never.every((v) => v === null), 'when it comes', r);
+want(!r.card[0] && /is parked on/.test(r.card[1]) && /patrols/.test(r.card[2]), 'the card', r.card);
+want(JSON.stringify(r.raid) === '[[false,false,0],[true,true,1]]' && r.xp[0] >= 60 && r.xp[1] === 1, 'the raids', [r.raid, r.xp]);
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

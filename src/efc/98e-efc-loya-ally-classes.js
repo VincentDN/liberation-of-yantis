@@ -8,21 +8,21 @@
    - Smoke ('Smoke out'): the engine's own smoke grenades between the hostiles and a friend who is down, treated or badly hurt.
    - Steady shot ('Hold breath'): a marksman's next shot has almost no spread.
    Partisan's suppression runs 0 to 1 and the engine's (b.suppr) 0 to 1.5: SUPP converts. In Partisan the player presses the button; here the ally
-   picks the moment. An ally with an order other than Follow keeps its post and helps only within reach. Not carried over: Partisan's
-   other abilities (rockets, drones, mines, sandbags, scouting) and the blast of 'Fire mission'. */
+   picks the moment. An ally with an order other than Follow keeps its post and helps only within reach. Rockets and scouting are in 98g, on the
+   same tables. Not carried over: strike drones, grenade launchers, charges, mines, sandbags, jamming and the blast of 'Fire mission'. */
 const EFC_AC = {
   SUPP: 1.5,
   // class: [the class it comes from, its abilities used here]
   tree: {
     volunteer: [null], fighter: ['volunteer'], insurgent: ['fighter'], heavy: ['insurgent'], guerrilla: ['insurgent', 'Covering fire'], skirmisher: ['insurgent'],
     machinegunner: ['heavy', 'Deploy bipod', 'Beaten zone'], heavygunner: ['machinegunner', 'Hose down'], gunteamleader: ['heavygunner', 'Fire mission', 'Interlocking fire'],
-    grenadier: ['heavy', 'Flush out'], breacher: ['grenadier'], demolitionist: ['breacher'], antiarmour: ['heavy'], tankhunter: ['antiarmour'], atgmteam: ['tankhunter'],
+    grenadier: ['heavy', 'Flush out'], breacher: ['grenadier'], demolitionist: ['breacher', 'Chain reaction'], antiarmour: ['heavy', 'Rocket'], tankhunter: ['antiarmour', 'Weak spots', 'Tandem round'], atgmteam: ['tankhunter', 'Guided missile'],
     rifleman: ['guerrilla'], veteran: ['rifleman'], squadleader: ['veteran'], shocktrooper: ['veteran'],
     engineer: ['guerrilla'], sapper: ['engineer'], mastersapper: ['sapper', 'Remote detonation'], fortifier: ['engineer'],
     medic: ['guerrilla', 'Patch up'], surgeon: ['medic', 'Revive'], combatdoctor: ['surgeon', 'Nobody left behind', 'Adrenaline'],
-    droneop: ['guerrilla', 'Spotter'], fpvpilot: ['droneop', 'Fast hands'], swarmcommander: ['fpvpilot', 'Hardened link'], overwatchop: ['droneop'],
-    signaller: ['guerrilla', 'Radio net'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman'],
-    scout: ['skirmisher'], recon: ['scout'], pathfinder: ['recon', 'Forward observer'], ghost: ['recon'],
+    droneop: ['guerrilla', 'Recon drone', 'Spotter'], fpvpilot: ['droneop', 'Fast hands'], swarmcommander: ['fpvpilot', 'Hardened link'], overwatchop: ['droneop', 'Overwatch', 'Laser mark'],
+    signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman'],
+    scout: ['skirmisher', 'Scout ahead'], recon: ['scout', 'Mark route'], pathfinder: ['recon', 'Forward observer'], ghost: ['recon'],
     marksman: ['skirmisher', 'Hold breath'], sharpshooter: ['marksman', 'Suppressing marksman'], sniper: ['sharpshooter'], countersniper: ['sharpshooter'],
     saboteur: ['skirmisher'], infiltrator: ['saboteur', 'Smoke out'], shadow: ['infiltrator'],
   },
@@ -32,10 +32,16 @@ const EFC_AC = {
     Revive: { cd: 40, range: 0, amount: 40, reach: 4, dur: 8 },
     'Covering fire': { cd: 14, range: 60, r: 4, amount: 0.7, dur: 3 }, 'Hose down': { cd: 25, range: 70, r: 7, amount: 1, dur: 10 },
     'Fire mission': { cd: 35, range: 90, r: 9, amount: 1, dur: 6 }, 'Suppressing marksman': { cd: 10, range: 90, r: 2, amount: 0.8, dur: 3 },
+    // rockets (98g): blast, dmg and veh as Partisan's rounds stand to its plain RPG round
+    Rocket: { cd: 12, range: 80, load: 'rpg' }, 'Tandem round': { cd: 20, range: 80, load: 'tandem' }, 'Guided missile': { cd: 40, range: 130, load: 'atgm' },
+    // scouting (98g): spot = metres round the point, mark = seconds the hostiles stay marked
+    'Scout ahead': { cd: 25, range: 50, spot: 25, mark: 15 }, 'Mark route': { cd: 30, range: 0, spot: 30, mark: 10, unseen: 6 }, 'Recon drone': { cd: 25, range: 80, spot: 40, mark: 20 },
+    Overwatch: { cd: 60, range: 0, spot: 50, mark: 60 }, 'Laser mark': { cd: 15, range: 90, spot: 3, mark: 20, r: 2, amount: 0.3, dur: 2 }, 'Listen in': { cd: 30, range: 0, spot: 60, mark: 10 },
     'Smoke out': { cd: 20, range: 30 }, 'Hold breath': { cd: 8, range: 0 }, 'Deploy bipod': { cd: 1, range: 0 },
   },
-  // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress
+  // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress, veh = damage to vehicles
   pass: {
+    'Weak spots': { veh: 1.5 }, 'Chain reaction': { veh: 1.2 },
     'Beaten zone': { supp: 1.3 }, 'Interlocking fire': { supp: 1.2 }, 'Flush out': { supp: 1.1 }, 'Remote detonation': { cool: 0.85 }, 'Nobody left behind': { cool: 0.8 },
     Spotter: { cool: 0.9 }, 'Fast hands': { cool: 0.6 }, 'Hardened link': { cool: 0.9 }, 'Radio net': { cool: 0.9 }, Relay: { cool: 0.9 }, 'Forward observer': { cool: 0.85 },
   },
@@ -154,7 +160,7 @@ function efcAcBurst(b, name, p) {
 }
 function efcAcCanBurst(b) {
   const K = efcAcOf(b), A = b.arms, w = armsW(b);
-  return !K.burst && !K.task && b.health > 40 && !A.reload && b.throwT <= 0 && w.mag >= w.def.mag * 0.4 && efcAllyFree(b);
+  return !K.burst && !K.task && !K.tube && b.health > 40 && !A.reload && b.throwT <= 0 && w.mag >= w.def.mag * 0.4 && efcAllyFree(b);
 }
 function efcAcSuppressTick(b, K, now) {
   const B = K.burst;

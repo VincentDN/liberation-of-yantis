@@ -1,0 +1,37 @@
+// The occupier's response sets how hard a raid starts (99b-efc-loya-response.js, W18): per tier the elite posts, shields, Marksman,
+// specialists, reactions and aim, the number of Wardens unchanged, HQ's answer to the first lost post; no op.response, nothing changes.
+// Headless and muted: node tools/dev/efc/test-loya-response.mjs
+import assert from 'node:assert/strict';
+import { openGame, launchEfcBrowser } from './harness.mjs';
+const browser = await launchEfcBrowser(['--mute-audio']);
+const { page, errors } = await openGame({ browser, settings: { map: 'elatos', difficulty: 1 } });
+try {
+  const R = await page.evaluate(() => {
+    EFC.loya.test = true; EFC_LOYA_RAID.test = true; const heard = []; efcOn('radio:intercept', (d) => heard.push(d.text));
+    const step = (s) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { PL.ent.health = 100; matchTick(1 / 30, false); } };
+    const run = (response) => {
+      efcSumHide(); EFC_LOYA_RAID.result = null; Math.random = efcRng(3); EFC_ESC.log = [];
+      const op = { id: 'r' + response, region: 'x', op: 'checkpoint', map: 'elatos', night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, response, force: 1.6 };
+      efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; BOT_ARM.map = null; botArmForMap(); BOT_ARM.map = MAPL.id; startMatch({}); step(0.5);
+      const W = entities.filter((b) => b.squad === 'w' && !b.off), posts = efcCall('warden:posts'), reg = W.find((b) => !b.efcElite && !b.efcMarksman), D = efcAiDiff(reg);
+      const o = { tier: efcCall('raid:response'), n: W.length, elite: posts.filter((p) => p.elite).length, eliteMen: W.filter((b) => b.efcElite).length, target: posts[efcCall('raid:target')].elite, shields: W.filter((b) => b.efcShw).length, mk: W.filter((b) => b.efcMarksman).length,
+        guns: W.map((b) => b.efcMkWas ? b.efcMkWas.key : b.weapon.key), gren: W.filter((b) => b.efcGrenadier).length, nades: W.filter((b) => b.efcGrenadier).every((b) => b.nades >= 4 && b.nadeOn), react: +D.react[0].toFixed(3), err: +D.err.toFixed(4), dmg: D.dmg, heat: EFC_ESC.heat, tier0: EFC_ESC.tier };
+      heard.length = 0; for (const e of entities) if (!e.isPlayer) { e.nadeOn = false; } EFC.cfg.graceTime = 999; step(16); o.say = heard.filter((t) => EFC_RESP.say.includes(t)); o.quietTier = EFC_ESC.tier; o.heatLater = EFC_ESC.heat;
+      EFC_ESC.log = []; efcEscHeat(1, 'wipe', posts[1]); o.after = { heat: EFC_ESC.heat, tier: EFC_ESC.tier, squads: EFC_ESC.squads };
+      return o;
+    };
+    return [undefined, 0, 1, 2, 3].map(run);
+  });
+  R.forEach((r) => console.log(JSON.stringify(r)));
+  const [N, A, B, C, D] = R, has = (r, k) => r.guns.includes(k);
+  assert.equal(N.tier, null); assert.deepEqual([A, B, C, D].map((r) => r.tier), [0, 1, 2, 3]);
+  assert.equal(new Set(R.map((r) => r.n)).size, 1, 'the response adds no men');
+  assert.deepEqual([A.elite, B.elite, C.elite], [0, N.elite, N.elite + 1]); assert.ok(D.elite >= C.elite); assert.ok(C.target && D.target && !A.target);
+  assert.equal(A.eliteMen, 0); assert.deepEqual([A.shields, A.mk], [0, 0]); assert.equal(B.shields, N.shields); assert.equal(D.shields, N.shields + 1); assert.equal(D.mk, N.mk);
+  assert.equal(A.gren, 0); assert.ok(B.gren >= 1 && B.nades); assert.ok(has(C, 'rpk')); assert.ok(has(D, 'rpk') && has(D, 'sks'));
+  assert.ok(A.react > B.react && B.react > C.react && C.react > D.react && B.react === N.react); assert.ok(A.err > B.err && C.err > D.err && B.err === N.err); assert.equal(A.dmg, D.dmg);
+  assert.deepEqual([N, A, B, C, D].map((r) => r.heat), [0, -1, 0, 1, 2]); assert.ok(R.every((r) => r.quietTier === 0), 'nothing is sent before something happens');
+  assert.equal(A.after.squads, 0, 'the first silent post is not answered'); assert.equal(B.after.tier, 1); assert.equal(C.after.tier, 2); assert.ok(D.after.tier >= 2 && D.after.heat === 3);
+  assert.equal(N.say.length, 0); for (const r of [A, B, C, D]) assert.equal(r.say.length, 1);
+  assert.deepEqual(errors, []); console.log('PASS');
+} catch (e) { console.error('FAIL', e.message, errors.slice(0, 3)); process.exitCode = 1; } finally { await browser.close(); }

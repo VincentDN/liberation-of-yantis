@@ -3,14 +3,19 @@
      night's 0.6. The engine's own rule that haze hides (botSense) already takes some of that at a distance, so the two never add up: the
      stronger one counts. Past the distance where the player can no longer make out a soldier, nobody else can either (smokeBlocks).
      Night vision does not see through fog: the Marksman gets no exception here;
+   - rain hides steps (W34): footsteps carry EFC_WX.hear of the usual way, on top of the quiet phase's EFC.cfg.aiQuietHear (40-efc-wardens.js).
+     Not between two people under a roof. Shots carry as far as ever, and so do steps in fog;
    - the look: an overcast sky in the engine's own procedural sky, thicker haze, little sun; rain is one mesh moved by the graphics card,
      wet ground and roofs are a few lines in the map materials, compiled on the loading screen. Clear raids run none of it;
-   - the sound: one loop, muffled under a roof (pack amb_rain, tools/sfx/amb_rain.py), loaded with a rainy map only;
+   - the sound: one loop and thunder far off now and then, muffled under a roof (pack amb_rain, tools/sfx/amb_rain.py), loaded with a rainy
+     map only;
    - when: the island sends op.weather ('clear' | 'fog' | 'rain', rolled by island/shared/campaign/contacts.js); a Quick raid reads
      Settings.efcRaidWeather. */
 Settings.efcRaidWeather ??= 'clear';
 const EFC_WX = {
   sight: { clear: 1, fog: 0.6, rain: 0.8 }, // Partisan's WEATHER_SIGHT
+  hear: { clear: 1, fog: 1, rain: 0.6 }, // how far steps carry: a runner's 11 m become 6.6, or 3.3 before the player's first shot
+  says: { fog: 'Nobody sees far', rain: 'Hides your steps' }, // to the player, where the weather is shown
   blind: 0.04, // share of a soldier's colour left by the haze under which nobody sees them (fog: about 63 m)
   day: {
     fog: { fog: [0.56, 0.58, 0.59], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 0.95, zen: 1.12, exp: 0.95, sat: 0.72, wind: 0.6 },
@@ -23,9 +28,10 @@ const EFC_WX = {
   rain: { n: 5200, lean: 2400, box: [26, 14, 26], low: 5, len: 0.42, wide: 0.003, vel: [1.6, -9.5, 0.9], a: 0.26, splash: 72, life: 0.22, reach: 11 },
   wet: { dark: 0.7, rough: 0.3, pool: 0.05, shine: 1.8 },
   snd: { out: 0.6, roof: 0.3 },
+  thunder: { first: [12, 40], every: [40, 100], gain: [0.45, 0.9] }, // s to the first and between two; gain within the rain's own
   map: null, kind: 'clear', // the raid asked for
   worn: null, // { D, kind, atmo, skyPhoto, sound, clearD }: what the loaded map wore before, put back on unload
-  mesh: null, spl: null, voice: null, jobKind: 'clear',
+  mesh: null, spl: null, voice: null, boom: 0, jobKind: 'clear',
 };
 function efcWxKind(w) { return w === 'fog' || w === 'rain' ? w : 'clear'; }
 /* The weather this map is wanted in: only the raid's own map, and only solo */
@@ -198,7 +204,14 @@ function efcWxSoundStart() {
   lp.type = 'lowpass'; lp.frequency.value = 16000; out.gain.value = 0.0001; lp.connect(out); out.connect(AU.bus);
   const v = sfxPlay('lx_rain', lp, t, { loop: true, off: rand(0, 10) });
   if (!v) { out.disconnect(); return; }
-  EFC_WX.voice = { v, lp, out };
+  EFC_WX.voice = { v, lp, out }; EFC_WX.boom = rand(...EFC_WX.thunder.first);
+}
+/* Thunder somewhere over the island: through the rain's own filter, so a roof muffles it too. Only heard: it alerts nobody and lights nothing */
+function efcWxThunder() {
+  const V = EFC_WX.voice, T = EFC_WX.thunder, p = AU.ctx.createStereoPanner(); p.pan.value = rand(-0.7, 0.7); p.connect(V.lp);
+  const v = sfxPlay('lx_thunder', p, AU.ctx.currentTime, { rate: rand(0.8, 1.02), gain: rand(...T.gain) });
+  if (v) v.s.onended = () => p.disconnect(); else p.disconnect();
+  return !!v;
 }
 function efcWxSoundStop() {
   const V = EFC_WX.voice; if (!V) return; EFC_WX.voice = null;
@@ -217,12 +230,20 @@ ambTick = function (dt) {
   efcWxAmbTick0(dt);
   const V = EFC_WX.voice; if (!V) return;
   const t = AU.ctx.currentTime, ins = AU.inside || 0, S = EFC_WX.snd;
+  if ((EFC_WX.boom -= dt) <= 0) { EFC_WX.boom = rand(...EFC_WX.thunder.every); efcWxThunder(); }
   V.lp.frequency.setTargetAtTime(lerp(16000, 900, ins), t, 0.25); V.out.gain.setTargetAtTime(lerp(S.out, S.roof, ins), t, 0.3);
 };
 
 /* ---------- the rule ---------- */
 /* How much of a figure d metres away the engine lets a soldier make out in haze of that density (botSense) */
 function efcWxHaze(rho, d) { return clamp(0.2 + Math.exp(-Math.pow(rho * d, 2)), 0.2, 1); }
+const efcWxRoofed = (e) => ceilingAbove(e.pos.x, e.pos.z, e.pos.y + 1.5, 0.1) < e.pos.y + 12;
+const efcWxHear0 = efcAiHear;
+efcAiHear = function (b, e) {
+  const k = efcWxHear0(b, e), w = EFC_WX.worn ? EFC_WX.hear[EFC_WX.worn.kind] : 1;
+  if (w === 1 || hyp(e.pos.x - b.pos.x, e.pos.z - b.pos.z) > 12) return k * w; // (past the longest range of a step: no roof to look up)
+  return efcWxRoofed(b) && efcWxRoofed(e) ? k : k * w;
+};
 const efcWxSee0 = efcAiSee, efcWxSmoke0 = smokeBlocks;
 efcAiSee = function (b, e) {
   const k = efcWxSee0(b, e), w = EFC_WX.worn; if (!w) return k;
@@ -242,7 +263,7 @@ efcProvide('raid:weather', efcWxNow);
 const efcWxRaidPage0 = EFC_RAID_PAGES.raid;
 EFC_RAID_PAGES.raid = () => {
   const P = efcWxRaidPage0(), i = P.rows.findIndex((r) => r.key === 'time');
-  P.rows.splice(i + 1, 0, { k: 'seg', key: 'weather', label: 'Weather', items: [['clear', 'Clear'], ['fog', 'Fog'], ['rain', 'Rain']],
+  P.rows.splice(i + 1, 0, { k: 'seg', key: 'weather', label: 'Weather', sub: EFC_WX.says[efcWxKind(Settings.efcRaidWeather)], items: [['clear', 'Clear'], ['fog', 'Fog'], ['rain', 'Rain']],
     get: () => efcWxKind(Settings.efcRaidWeather), set: (v) => { Settings.efcRaidWeather = efcWxKind(v); saveSettings(); } });
   return P;
 };
@@ -250,5 +271,5 @@ EFC_RAID_PAGES.raid = () => {
 const efcWxCard0 = efcLoyaOpCardHtml;
 efcLoyaOpCardHtml = function () {
   const h = efcWxCard0(), op = EFC_LOYA_OP.op, w = efcWxKind(op && op.weather);
-  return w === 'clear' ? h : h.replace(/<dt>Time<\/dt><dd>[^<]*<\/dd>/, (q) => `${q}<dt>Weather</dt><dd>${w === 'fog' ? 'Fog' : 'Rain'}</dd>`);
+  return w === 'clear' ? h : h.replace(/<dt>Time<\/dt><dd>[^<]*<\/dd>/, (q) => `${q}<dt>Weather</dt><dd>${w === 'fog' ? 'Fog' : 'Rain'}. ${EFC_WX.says[w]}</dd>`);
 };

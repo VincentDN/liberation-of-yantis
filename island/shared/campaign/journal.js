@@ -39,7 +39,8 @@ export function journalEntry(e, names = {}) {
     const by = e.rebel ? ` ${e.rebelName || name(e.rebel)} earned ${e.xp || 0} XP.` : '';
     text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} occupier${e.kills === 1 ? '' : 's'} down.${by}`;
     source = 'Quick raid';
-  } else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
+  } else if (e.kind === 'result' && e.changed) text = e.changed; // LoYa (W33): loya/raid-report.js
+  else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
   else if (e.kind === 'result')
     text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : e.outcome === 'raid' ? 'Raid' : 'Withdrawal'} at ${name(e.source)}.`;
   else return null;

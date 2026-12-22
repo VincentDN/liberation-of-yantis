@@ -15,7 +15,7 @@ async function open(save, result = null) {
   pg.on('pageerror', e => errs.push(e.message));
   pg.said = []; await pg.exposeFunction('loyaSaid', t => pg.said.push(t));
   await pg.addInitScript(([k, c, r]) => {
-    addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const t = document.querySelector('#toast')?.textContent; if (t && t !== window.lastSaid) window.loyaSaid(window.lastSaid = t); }).observe(document, {subtree: true, childList: true, characterData: true}));
+    addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const t = ['#toast', '#raid-report'].map(q => document.querySelector(q)?.textContent || '').join(' ').trim(); if (t && t !== window.lastSaid) window.loyaSaid(window.lastSaid = t); }).observe(document, {subtree: true, childList: true, characterData: true}));
     if (!c || sessionStorage.getItem('in')) return;
     sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); if (r) localStorage.setItem('loya-result', JSON.stringify(r));
   }, [KEY, save, result]);
@@ -67,7 +67,7 @@ try {
     if (shots && shot) { await pg.waitForTimeout(1500); await pg.screenshot({path: path.join(shots, shot)}); }
   };
   await Promise.all([
-    back({outcome: 'extracted', defence: 'held'}, async (pg, s) => { await heard(pg, /Raiding party: destroyed/); assert.equal(s.world.camp, null); assert.equal(s.stash.ak74, 7); }),
+    back({outcome: 'extracted', defence: 'held'}, async (pg, s) => { await heard(pg, /Oros Camp held\. The raiding party is broken\./); assert.equal(s.world.camp, null); assert.equal(s.stash.ak74, 7); }),
     back({outcome: 'extracted', defence: 'fallen'}, overrun('camp-lost.png')),
     back({outcome: 'killed', defence: 'fallen'}, overrun()),
   ]);
