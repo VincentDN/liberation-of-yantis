@@ -22,7 +22,7 @@ window.BOT = {
     if (!b) return;
     const o = entEye(me, new V3()), dir = entChest(b, new V3()).sub(o).normalize(); me.yaw = PL.yaw = Math.atan2(-dir.x, -dir.z);
     this.fireAt = MATCH.time + 0.28; this.shots++; me.lastShotT = MATCH.time;
-    if (Math.random() < 0.62 - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m, Math.random() < 0.12, dir);
+    if (Math.random() < 0.62 - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m.name, Math.random() < 0.12, dir);
   },
   /* one step of the way to p: false when there is no path */
   walk(p, dt, v = 4.6) {
@@ -55,11 +55,18 @@ window.BOT = {
     }
     this.say('looted', { got }); return got;
   },
+  /* nothing within 9 m of the muzzle that a rocket would burst on: a rock, a wall, a soldier who has come close (he waits, and shoots that one) */
+  muzzleFree(at) {
+    const o = entEye(PL.ent, new V3()), d = at.clone().sub(o).normalize(); if (!lineClear(o, o.clone().addScaledVector(d, 9))) return false;
+    return !entities.some((e) => { if (e === PL.ent || !e.alive || e.off) return false; const c = entChest(e, new V3()).sub(o), t = c.dot(d); return t > 0 && t < 10 && c.addScaledVector(d, -t).length() < 0.9; });
+  },
   /* rockets from here, if the vehicle's side can be seen from here: what a player on the slope does first */
   rocketFrom(V, n = 3) { const me = PL.ent, at = () => new V3(V.x, V.y + 1.3, V.z); if (!V || !V.alive || at().distanceTo(me.pos) > 70) return;
-    for (let i = 0; i < n && V.alive && this.live() && efcVehSees(V, entChest(me, new V3())); i++) { const o = entEye(me, new V3()); me.lastShotT = MATCH.time; fireRay(me, o, at().sub(o).normalize(), WEAPONS.rpg, o.clone()); this.step(3.5); } this.say('rocketed from cover', { kind: V.K.name, alive: V.alive }); },
+    for (let i = 0; i < n && V.alive && this.live() && efcVehSees(V, entChest(me, new V3())); i++) { if (!this.muzzleFree(at())) { this.step(1.5); continue; } const o = entEye(me, new V3()); me.lastShotT = MATCH.time; fireRay(me, o, at().sub(o).normalize(), WEAPONS.rpg, o.clone()); this.step(3.5); } this.say('rocketed from cover', { kind: V.K.name, alive: V.alive }); },
   rocket(V) { const me = PL.ent; if (!V || !V.alive) return; const side = [[0, 9], [0, -9], [0, 14], [0, -14]].map(([a, b]) => new V3(V.x + a, gy0(V.x + a, V.z + b), V.z + b)).find((p) => navNode(p.x, p.y, p.z) >= 0) || new V3(V.x, 0, V.z + 9);
-    this.goTo(side, 3, 60); for (let i = 0; i < 6 && V.alive && this.live(); i++) { const o = entEye(me, new V3()), d = new V3(V.x, V.y + 1.3, V.z).sub(o).normalize(); me.lastShotT = MATCH.time; fireRay(me, o, d, WEAPONS.rpg, o.clone()); this.step(2.5); } this.say('rocketed', { kind: V.K && V.K.name, alive: V.alive }); },
+    // on the way he fires as soon as he sees it from within 50 m: nobody with a launcher walks up to a turret first
+    const clear = () => hyp(V.x - me.pos.x, V.z - me.pos.z) < 50 && efcVehSees(V, entChest(me, new V3())) && this.muzzleFree(new V3(V.x, V.y + 1.3, V.z));
+    for (let i = 0; i < 6 && V.alive && this.live(); i++) { this.step(60, (dt) => { if (clear() || this.at(side, 3)) return true; this.walk(side, dt); return false; }); const o = entEye(me, new V3()), d = new V3(V.x, V.y + 1.3, V.z).sub(o).normalize(); me.lastShotT = MATCH.time; fireRay(me, o, d, WEAPONS.rpg, o.clone()); this.step(2.5); } this.say('rocketed', { kind: V.K && V.K.name, alive: V.alive }); },
   takeRpg(list) { const C = list && list.find((c) => !c.used); if (!C) return false; this.goTo({ x: C.x + 1, z: C.z + 1 }, 1.6, 90); this.step(0.3); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1.5); this.say('rpg', { have: !!EFC_RPG.slot }); return !!EFC_RPG.slot; },
   cutRadio() { const S = EFC_CUT.set; if (!S || EFC_CUT.down) return false; let best = null; for (let a = 0; a < 16 && !best; a++) { const x = S.x + Math.cos(a * TAU / 16) * 1.25, z = S.z + Math.sin(a * TAU / 16) * 1.25, id = navNode(x, S.y, z); if (id >= 0 && Math.abs(NAV.ny[id] - S.y) < 0.7 && hyp(NAV.nx[id] - x, NAV.nz[id] - z) < 0.8 && lineClear(new V3(NAV.nx[id], NAV.ny[id] + 1.4, NAV.nz[id]), new V3(S.x, S.y + EFC_CUT.h + 0.08, S.z)) && findPath(PL.ent.pos, new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]))) best = new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]); }
     if (!best) { this.say('radio unreachable'); return false; } this.goTo(best, 0.6, 200);

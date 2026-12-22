@@ -7,6 +7,7 @@ import {starterKit} from './starter-kit.js';
 import {SETTLEMENTS} from 'pp/map/island.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
+import {cleanFelt} from 'pp/loya/felt.js';
 import {cleanFallen} from 'pp/loya/fallen.js';
 import {cleanCampHunt} from 'pp/loya/camp-hunt.js';
 import {cleanArms, newArms} from 'pp/loya/standard.js';
@@ -105,6 +106,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
       aftermath: [], // what fights left on the map: {id, kind: wreck|fight|raid, x, z, day, hour} (WP-W13)
       camp: null, // after an overrun: {id: the settlement that is the camp now, ready: {day, hour}} (WP-W11)
       counterattacks: {},
+      felt: {}, // LoYa (W107): what raids left at a place: {[id]: {silent, burnt, fights}} (loya/felt.js)
       hunters: {}, // hunters on the map by contact id: {x, z, hunting} (WP-W11)
       burnt: [], // camps the Invader burnt
     },
@@ -164,6 +166,7 @@ export function normalize(raw) {
   if (Number.isFinite(w.nextCounterAt) && w.nextCounterAt <= (c.world.clock.day + 366) * 24) c.world.nextCounterAt = w.nextCounterAt; // LoYa (W39): when his next counter-attack may set out (territory.js)
   if (Number.isFinite(w.countersSent) && w.countersSent >= 1 && w.countersSent <= 1000) c.world.countersSent = Math.floor(num(w.countersSent, 0, 0));
   c.world.counterattacks = cleanCounters(w.counterattacks, c);
+  c.world.felt = cleanFelt(w.felt, c); // LoYa (W107): radios silenced and armour burnt
   c.world.seen = num(w.seen, 0, 0);
   c.world.rumourDay = num(w.rumourDay, 0, 0);
   c.world.camp = cleanCamp(w.camp, c);

@@ -74,7 +74,7 @@ efcRaidWarm((W) => { if (!EFC_CUT_AT[W.map]) return; const G = efcCutGeo(), M = 
 function efcCutHere() { return efcRaidMode() && efcIsHost() && !MATCH.online && typeof MAPL !== 'undefined' && !!EFC_CUT_AT[MAPL.id] && !efcCall('intro:active'); }
 function efcCutClear() {
   const S = EFC_CUT.set; if (S) { scene.remove(S.root); efcRuntimeBoxRemove('radio-set'); }
-  Object.assign(EFC_CUT, { set: null, down: false, near: false, holdT: -1, hinted: false, hum: 0 }); efcCutPrompt(''); efcCutMark();
+  Object.assign(EFC_CUT, { set: null, down: false, was: false, near: false, holdT: -1, hinted: false, hum: 0 }); efcCutPrompt(''); efcCutMark();
 }
 function efcCutBegin() {
   efcCutClear(); if (!efcCutHere()) return;
@@ -85,6 +85,8 @@ function efcCutBegin() {
   const box = { x0: x - hx, x1: x + hx, y0: y, y1: y + EFC_CUT.h, z0: z - hz, z1: z + hz, m: 'metal' };
   efcRuntimeBoxAdd('radio-set', box);
   EFC_CUT.set = { x, y, z, yaw, hp: EFC_CUT.hp, root, live, dead, lit, box, at: new V3(x, y + 0.9, z) };
+  const op = EFC_LOYA_RAID.op; // silenced in a raid here less than a day ago (W107): it stands there dead
+  if (op && op.radioSilent && !op.quick) { EFC_CUT.down = EFC_CUT.was = EFC_RADIO_CHATTER.held = true; EFC_CUT.set.hp = 0; live.visible = lit.visible = false; dead.visible = true; }
 }
 
 /* ---------- Damage, and what stops with it ---------- */
@@ -213,5 +215,5 @@ efcOn('tick', (dt) => {
 efcOn('raid:begin', efcCutBegin);
 efcOn('match:left', efcCutClear);
 efcOn('raid:over', () => { EFC_CUT.near = false; EFC_CUT.holdT = -1; efcCutPrompt(''); if (EFC_CUT.mark) EFC_CUT.mark.style.display = 'none'; });
-/* For other systems: is there a set, does it still work, and where is it */
-efcProvide('radio:set', () => { const S = EFC_CUT.set; return S ? { down: EFC_CUT.down, x: S.x, y: S.y, z: S.z } : null; });
+/* For other systems: is there a set, does it still work, was it dead before the raid began (W107), and where is it */
+efcProvide('radio:set', () => { const S = EFC_CUT.set; return S ? { down: EFC_CUT.down, was: EFC_CUT.was, x: S.x, y: S.y, z: S.z } : null; });
