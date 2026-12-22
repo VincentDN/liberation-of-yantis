@@ -104,6 +104,7 @@ run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
+run node tools/dev/efc/test-loya-radio-operator.mjs
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
@@ -269,6 +270,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
+run node tools/dev/efc/test-loya-war-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
