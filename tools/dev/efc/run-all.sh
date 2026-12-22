@@ -241,6 +241,7 @@ run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
+run node tools/dev/efc/test-loya-minefields.mjs roadblock claudov elatos
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs

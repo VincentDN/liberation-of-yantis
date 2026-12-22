@@ -52,11 +52,12 @@ function efcMineAdd(p, yaw, owner, arm) {
   const m = { id: EFC_MINE.next++, p: p.clone(), owner, life: owner.spawnAt, at: MATCH.time + arm, armed: arm <= 0, mesh };
   EFC_MINE.list.push(m); return m;
 }
-function efcMineDrop(m) { const i = EFC_MINE.list.indexOf(m); if (i >= 0) EFC_MINE.list.splice(i, 1); scene.remove(m.mesh); }
+function efcMineDrop(m) { if (m.foe) efcMfGone(m); const i = EFC_MINE.list.indexOf(m); if (i >= 0) EFC_MINE.list.splice(i, 1); scene.remove(m.mesh); }
 const _mineA = new V3(), _mineB = new V3();
 /* What sets it off now: a hostile soldier within reach and not behind a wall, or a vehicle rolling over it */
 function efcMineOn(m) {
   const K = EFC_MINE;
+  if (m.foe) return efcMfOn(m); // one of the Occupier's (97n)
   if (!m.road) for (const e of entities) { // (road: a charge that waits for a vehicle, 98o)
     if (!e.alive || e.off || e.out || efcDowned(e) || Math.abs(e.pos.y - m.p.y) > 0.9 || hyp(e.pos.x - m.p.x, e.pos.z - m.p.z) >= K.trip || allied(e, m.owner)) continue;
     if (lineClear(_mineA.set(m.p.x, m.p.y + 0.25, m.p.z), _mineB.set(e.pos.x, e.pos.y + 0.5, e.pos.z))) return { e };
@@ -65,7 +66,7 @@ function efcMineOn(m) {
   return V ? { V } : null;
 }
 function efcMineBlow(m, on) {
-  efcMineDrop(m);
+  efcMineDrop(m); if (m.foe) { efcMfBlow(m, on); return; }
   const p = new V3(m.p.x, m.p.y + 0.15, m.p.z), skip = EFC_VEH_BLAST.skip;
   EFC_VEH_BLAST.skip = !!on.V; // the vehicle on top takes the mine itself, not the grenade's share as well
   try { explode(p, m.owner, 'Mine', EFC_MINE.r, EFC_MINE.dmg, m.life); } finally { EFC_VEH_BLAST.skip = skip; }
@@ -90,6 +91,13 @@ function efcMineBag() { return EFC.inv && Array.isArray(EFC.inv.bag) ? EFC.inv.b
 function efcMineCount() { return EFC.inv && Array.isArray(EFC.inv.bag) ? EFC.inv.bag.reduce((n, it) => n + (it.id === EFC_MINE.item ? it.n : 0), 0) : 0; }
 function efcMineStart() {
   const me = PL.ent; if (EFC_MINE.cur || efcMedCur || !me.alive || efcDowned(me) || !efcMedHoldAllowed()) return false;
+  const L = PL.onGround && efcMfReach(me); // one of the Occupier's in front of you: it comes out of the ground (97n)
+  if (L) {
+    PL.adsWant = false; efcWeaponCheckCancel(); EFC_MINE.cur = { t: 0, lift: L, p: L.p, yaw: PL.yaw, from: me.pos.clone(), mesh: null, stood: !PL.crouchToggle, time: EFC_MF.lift };
+    if (EFC_MINE.cur.stood) PL.crouchToggle = true;
+    sfxMech('ads'); return true;
+  }
+  if (efcMfAt(me.pos)) { hudMsg('Move up to a mine and face it', 'none', 1.6); return false; } // at the tape, or inside it
   if (efcMineBag() < 0) { hudMsg('No mines in your pack', 'none', 1.6); return false; }
   const x = me.pos.x - Math.sin(PL.yaw) * EFC_MINE.ahead, z = me.pos.z - Math.cos(PL.yaw) * EFC_MINE.ahead, p = PL.onGround ? efcMineSpot(x, z, me.pos.y) : null;
   if (!p || !lineClear(_mineA.set(me.pos.x, me.pos.y + 0.6, me.pos.z), _mineB.set(x, p.y + 0.25, z))) { hudMsg('No room for a mine here', 'none', 1.6); return false; }
@@ -100,6 +108,7 @@ function efcMineStart() {
 }
 function efcMineStop() {
   const C = EFC_MINE.cur; if (!C) return; EFC_MINE.cur = null;
+  if (C.lift) C.lift.mesh.visible = true;
   if (C.mesh) scene.remove(C.mesh); if (C.stood) PL.crouchToggle = false; if (EFC_MINE.rig) EFC_MINE.rig.group.visible = false;
 }
 function efcMineDig(k) {
@@ -108,8 +117,9 @@ function efcMineDig(k) {
 }
 function efcMineLayTick(dt) {
   const C = EFC_MINE.cur, me = PL.ent; if (!C) return;
-  const i = efcMineBag();
+  const i = C.lift ? 0 : efcMineBag();
   if (i < 0 || !me.alive || efcDowned(me) || !efcMedHoldAllowed() || hyp(me.pos.x - C.from.x, me.pos.z - C.from.z) > EFC_MINE.slack) { efcMineStop(); return; }
+  if (C.lift) { efcMfLiftTick(C, dt); return; }
   const was = C.t / EFC_MINE.time; C.t += dt > 0 ? dt : 0; const p = C.t / EFC_MINE.time;
   if (was < EFC_MINE.set && p >= EFC_MINE.set) { C.mesh = efcMineMesh(); C.mesh.position.copy(C.p); C.mesh.rotation.y = C.yaw; scene.add(C.mesh); efcMineDig('down'); }
   if (C.mesh) C.mesh.position.y = C.p.y - EFC_MINE.sink * smoothstep(EFC_MINE.set, 0.85, p); // worked into the ground
@@ -138,7 +148,7 @@ const efcMineHealBase = efcUirHeal;
 // eslint-disable-next-line no-func-assign
 efcUirHeal = function () {
   efcMineHealBase(); const C = EFC_MINE.cur; if (!C || !EFC_UIR.on) return;
-  $('efcHeal').classList.add('show'); $('efcHealT').textContent = 'Laying a mine'; $('efcHealBar').style.transform = `scaleX(${clamp(C.t / EFC_MINE.time, 0, 1)})`;
+  $('efcHeal').classList.add('show'); $('efcHealT').textContent = C.lift ? 'Lifting a mine' : 'Laying a mine'; $('efcHealBar').style.transform = `scaleX(${clamp(C.t / (C.time || EFC_MINE.time), 0, 1)})`;
 };
 
 /* ---------- Both hands: the mine comes up, goes down to the ground, and the hands push earth over it ---------- */
@@ -150,7 +160,7 @@ const efcMineBandageBase = efcBandageUpdate;
 // eslint-disable-next-line no-func-assign
 efcBandageUpdate = function () {
   const C = EFC_MINE.cur; if (!C) { efcMineBandageBase(); return; }
-  const R = EFC_MINE.rig || (EFC_MINE.rig = efcMineRig()), p = clamp(C.t / EFC_MINE.time, 0, 1), up = smoothstep(0, 0.2, p), down = smoothstep(0.26, EFC_MINE.set, p), earth = smoothstep(EFC_MINE.set, 0.7, p), out = smoothstep(0.88, 1, p);
+  const R = EFC_MINE.rig || (EFC_MINE.rig = efcMineRig()), p = C.lift ? 1 - clamp(C.t / C.time, 0, 1) : clamp(C.t / EFC_MINE.time, 0, 1), up = smoothstep(0, 0.2, p), down = smoothstep(0.26, EFC_MINE.set, p), earth = smoothstep(EFC_MINE.set, 0.7, p), out = smoothstep(0.88, 1, p);
   R.group.visible = true; VM.holder.visible = false; VM.knifeRig.visible = false;
   const y = -0.2 - 0.3 * (1 - up) - 0.16 * down - 0.25 * out, z = -0.52 - 0.08 * down, sweep = earth * Math.sin((p - EFC_MINE.set) * 26) * 0.05;
   R.mine.visible = p < EFC_MINE.set; R.mine.position.set(0, y, z); R.mine.rotation.x = 0.55 * (1 - down);
@@ -191,7 +201,7 @@ efcProvide('mines:lay', (o) => {
   const owner = o.owner || PL.ent, p = efcMineSpot(o.x, o.z, o.y === undefined ? gy0(o.x, o.z) : o.y); if (!p) return null;
   const m = efcMineAdd(p, o.yaw || 0, owner, 0); m.road = !!o.road; return m.id;
 });
-efcProvide('mines:list', () => EFC_MINE.list.map((m) => ({ id: m.id, x: m.p.x, y: m.p.y, z: m.p.z, armed: m.armed, owner: m.owner })));
-efcProvide('mines:state', () => (EFC_MINE.cur ? { t: EFC_MINE.cur.t, time: EFC_MINE.time } : null));
+efcProvide('mines:list', () => EFC_MINE.list.map((m) => ({ id: m.id, x: m.p.x, y: m.p.y, z: m.p.z, armed: m.armed, owner: m.owner, foe: !!m.foe })));
+efcProvide('mines:state', () => (EFC_MINE.cur ? { t: EFC_MINE.cur.t, time: EFC_MINE.cur.time || EFC_MINE.time, lift: !!EFC_MINE.cur.lift } : null));
 /* And on the loading screen, in the background, before that (efcRaidWarm, 89f): a mine can be laid in any raid */
 efcRaidWarm((W) => W.object(efcMineMesh()));
