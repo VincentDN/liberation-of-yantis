@@ -110,14 +110,16 @@ const sim = await page.evaluate((secs) => {
     }
   }
   const v = [...st.values()];
-  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: v.map((s) => Math.round(s.dist)), maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
+  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: bots.filter((e) => e.alive).map((e) => Math.round(st.get(e).dist)), dead: bots.filter((e) => !e.alive).length, // (Lykos pass opens with a blast that kills guards)
+     maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
 }, secs);
 console.log('bot match', JSON.stringify(sim));
 if (sim.ran < secs - 1) fails.push('match stopped at ' + sim.ran + ' s');
 if (sim.out) fails.push(sim.out + ' bot steps out of the map');
 if (sim.maxBump > 10) fails.push('a bot pushed against the decor for ' + sim.maxBump + ' s');
 if (sim.maxStill > 0) fails.push('a bot stood stuck for ' + (10 + sim.maxStill).toFixed(1) + ' s');
-if (sim.metres.filter((m) => m > 30).length < sim.metres.length * 0.75) fails.push('bots barely move: ' + sim.metres.join(','));
+if (sim.metres.filter((m) => m > 30).length < Math.min(sim.metres.length * 0.75, sim.metres.length - 1)) // one may stand watch: the Marksman holds its perch
+  fails.push('bots barely move: ' + sim.metres.join(','));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

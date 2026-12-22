@@ -124,6 +124,7 @@ Every outside gun model is listed here with its author, licence and source page 
 - "Low Poly Colt M4A1" by puresaltt (https://sketchfab.com/PureSaltt), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/low-poly-colt-m4a1-de142447b4d047bbb0311c2974520f1e. In game: `m4a1lp`; files: `assets/guns/m4a1.glb`. Changes: Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used.
 - "Low-Poly vz.58" by TastyTony (https://sketchfab.com/TastyTony), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/low-poly-vz58-ae3ef83660ea4616aedb179f5a774038. In game: `vz58a`; files: `assets/guns/vz58.glb`. Changes: Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used.
 - "low-poly Sa vz.58" by D_U (https://sketchfab.com/DU1701), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/low-poly-sa-vz58-6c93b39c293b4930833df7635ca01c99. In game: `vz58b`; files: `assets/guns/vz58b.glb`. Changes: Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used.
+- "Animated PP-19-01" by JUST (https://sketchfab.com/teenjust500), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/animated-pp-19-01-15c8e4a315da4683976ad67b35f7e965. In game: `pp19`; files: `assets/fppack-sealed.enc`. Changes: Arms, hands and every clip but the idle pose removed; the gun's meshes frozen at that pose for our own first-person arms. Committed only sealed, opened when the site is built (owner's decision, 7 Dec 2026).
 
 ### Gun parts (attachments)
 
@@ -143,14 +144,6 @@ Every outside gun model is listed here with its author, licence and source page 
 - "HK G3 Steel Bipod (Low-Poly)" by GoldbergR (https://sketchfab.com/GoldbergR), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/hk-g3-steel-bipod-low-poly-b525a696d09d48a484db53c2002d02fb.
 
 <!-- models-credits:end -->
-
-## PP-19-01
-
-The PP-19-01 gun model (`src/efc/18c-efc-pp19.js`) comes from "Animated PP-19-01" by JUST
-(https://sketchfab.com/3d-models/animated-pp-19-01-15c8e4a315da4683976ad67b35f7e965), marked by its file as CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/). Changes: the file's arms, hands and every clip but the idle pose were removed, and the
-gun's meshes are frozen at that pose for our own viewmodel. It is committed only sealed (`assets/fppack-sealed.enc`) and opened when the
-site is built (owner's decision, 7 December 2026). Not under the MIT License.
 
 ## Liberation of Yantis additions
 

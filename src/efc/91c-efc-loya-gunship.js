@@ -15,12 +15,12 @@ const EFC_GUNSHIP = {
 /* Hand-placed wrecks (x, z, yaw in radians); a map not listed searches its own spot */
 const EFC_GUNSHIP_WRECKS = {
   claudov: null,
-  sable: null,
   simoun: null,
   // Yantov districts too tight for the search's margins: placed by eye; a flood fill from an insert showed no ground cut off (21 Dec)
   meltem: { x: -20, z: 1, yaw: Math.PI }, // Old Town: the middle of the quay, before the pier
   givre: { x: 5, z: -41, yaw: Math.PI / 4 }, // Central Station: the north yard
   lotissement: { x: -9, z: 0, yaw: 1.5 * Math.PI }, // Suburbs: across the main street
+  sable: { x: -30, z: -21, yaw: 0 }, // Outskirts: along the north half of Long street, a way past on both sides
 };
 
 /* ---------- Fly-over ---------- */
@@ -144,7 +144,7 @@ function efcGunshipFindSpot() {
     const x = B.x0 + m + rnd() * (B.x1 - B.x0 - 2 * m), z = B.z0 + m + rnd() * (B.z1 - B.z0 - 2 * m), yaw = rnd() * TAU;
     for (let j = 0; j < 4; j++) if (efcGunshipSpotOk(x, z, yaw + j * Math.PI / 4, md, keep)) return { x, z, yaw: yaw + j * Math.PI / 4 };
   }
-  // a tight map (Khamsin's alleys): every 1.5 m, eight headings
+  // a tight map (the Outskirts' alleys): every 1.5 m, eight headings
   for (let x = B.x0 + m; x < B.x1 - m; x += 1.5) for (let z = B.z0 + m; z < B.z1 - m; z += 1.5)
     for (let j = 0; j < 8; j++) if (efcGunshipSpotOk(x, z, j * Math.PI / 4, md, keep)) return { x, z, yaw: j * Math.PI / 4 };
   return null;

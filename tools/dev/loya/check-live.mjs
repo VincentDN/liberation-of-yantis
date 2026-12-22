@@ -43,7 +43,8 @@ async function attempt(name) {
       await P.page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu', null, { timeout: 300000, polling: 300 });
       const clips = await P.page.evaluate(() => (window.SOCLE && SOCLE.anim ? Object.keys(SOCLE.anim.clips).length : 0));
       if (!clips) out.push('the real soldier animations are not in this deploy');
-      console.log(`  soldier animations: ${clips} clips`);
+      const pp19 = await P.page.evaluate(() => !!efcPp19Url());
+      console.log(`  soldier animations: ${clips} clips; PP-19-01 ${pp19 ? 'in the build' : 'MISSING: no EFC_FPPACK_KEY secret, or the wrong one (S75)'}`);
     }
   } catch (e) {
     out.push(`stopped: ${e.message.split('\n')[0]}`);

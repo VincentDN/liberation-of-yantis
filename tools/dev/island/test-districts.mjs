@@ -27,11 +27,11 @@ const look = async (pg, x, z, d, yaw = 0.2) => { // the camera there, and two fr
 };
 const named = pg => pg.evaluate(() => [...document.querySelectorAll('.plate-district')].filter(e => e.style.display !== 'none').map(e => e.textContent));
 const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1')));
-const MAPS = {harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra'};
+const MAPS = {harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra', outskirts: 'sable'};
 try {
   const p = await open();
   await look(p, 222, 156, 180, 0);
-  assert.deepEqual((await named(p)).sort(), ['Central Station', 'Classical Centre', 'Harbour', 'Old Town', 'Quarry', 'Suburbs']);
+  assert.deepEqual((await named(p)).sort(), ['Central Station', 'Classical Centre', 'Harbour', 'Old Town', 'Outskirts', 'Quarry', 'Suburbs']);
   if (shots) {
     await p.evaluate(() => { document.querySelector('#toast').hidden = true; for (const e of document.querySelectorAll('.hud, .loya-bar')) e.style.visibility = 'hidden'; });
     for (const [n, ...a] of [['city', 222, 156, 175, 0.25], ['harbour', 226, 172, 95, 0.55]]) { await look(p, ...a); await p.screenshot({path: path.join(shots, `districts-${n}.png`)}); }
@@ -57,13 +57,13 @@ try {
   }, await saved(p));
   assert.deepEqual(Object.fromEntries(maps.picked), MAPS); assert.deepEqual(Object.fromEntries(maps.near), MAPS);
   assert.equal(maps.old, 'floreal'); assert.equal(maps.unknown, 'floreal');
-  assert.deepEqual([maps.country, maps.marezha, maps.orion, maps.hills, maps.nowhere], ['claudov', 'claudov', 'sable', 'simoun', 'claudov']);
+  assert.deepEqual([maps.country, maps.marezha, maps.orion, maps.hills, maps.nowhere], ['claudov', 'claudov', 'claudov', 'simoun', 'claudov']);
 
   // the band marches in from the south-west: the Old Town is offered first; the Quarry is chosen and launched
   const meet = (pg, x, z) => pg.evaluate(a => { PARP_MAP.setSpeed(0); Object.assign(PARP_MAP.travel.party, {...a, route: null}); PARP_MAP.travel.place(); const c = PARP_MAP.campaign.contactAt(a); PARP_MAP.campaign.showEncounter(c); return c.id; }, {x, z});
   assert.equal(await meet(p, 208, 178), 'kastro');
   assert.equal(await p.inputValue('#enc-district'), 'oldtown');
-  assert.equal(await p.locator('#enc-district option').count(), 6);
+  assert.equal(await p.locator('#enc-district option').count(), 7);
   await p.selectOption('#enc-district', 'quarry');
   assert.match(await p.textContent('#enc-district-text'), /limestone/);
   if (shots) { await look(p, 215, 165, 100, 0.4); await p.screenshot({path: path.join(shots, 'districts-panel.png')}); }
