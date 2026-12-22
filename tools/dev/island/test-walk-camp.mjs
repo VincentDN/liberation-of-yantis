@@ -19,12 +19,12 @@ async function walk(save, shot) {
   const pg = await open(save); await pg.waitForSelector('.party-card .loya-walk-camp', {timeout: 60000}); if (shot) { await pg.waitForTimeout(2000); await pg.screenshot({path: shot}); }
   await pg.route(/index\.html/, r => r.fulfill({contentType: 'text/html', body: '<p>game</p>'}));
   await pg.locator('.party-card .loya-walk-camp').click(); await pg.waitForURL(/index\.html#camp=/, {timeout: 60000});
-  const out = {name: decodeURIComponent(new URL(pg.url()).hash.slice(6)), clock: (await saved(pg)).world.clock}; await pg.close(); return out;
+  const [, name, at] = /^#camp=([^&]*)&at=(.*)$/.exec(new URL(pg.url()).hash), out = {name: decodeURIComponent(name), at, clock: (await saved(pg)).world.clock}; await pg.close(); return out;
 }
 try {
   const p0 = await open(null), c = await saved(p0); await p0.close();
   c.world.openingSeen = true; c.world.clock = {day: 3, hour: 12, speed: 0};
   const [home, moved] = await Promise.all([walk(c, process.env.SHOT), walk({...c, world: {...c.world, camp: {id: 'lithia', ready: null}, burnt: ['oros-camp']}})]);
-  assert.equal(home.name, 'Oros Camp'); assert.equal(moved.name, 'The camp at Lithia'); assert.deepEqual([home.clock.day, Math.floor(home.clock.hour)], [3, 12]);
+  assert.equal(home.name, 'Oros Camp'); assert.equal(moved.name, 'The camp at Lithia'); assert.deepEqual([home.at, moved.at], ['oros-camp', 'lithia']); assert.deepEqual([home.clock.day, Math.floor(home.clock.hour)], [3, 12]);
   assert.deepEqual(errs, []); console.log('walk the camp: ok');
 } finally { await b.close(); srv.close(); }
