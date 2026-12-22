@@ -1,4 +1,4 @@
-// The M4A1, SIG Spear, SKS and RPK on the workbench (18i, 18j; Vincent 21 Dec 2026), next to the AK (test-loya-ak.mjs): every part fits and
+// The M4A1, SIG Spear, SKS, RPK (18i, 18j; Vincent 21 Dec 2026) and StG 44 (18k, 22 Dec) on the workbench, next to the AK (test-loya-ak.mjs): every part fits and
 // changes the gun, first person and world, saves keep the build, the range bench works on the gun in hand, the SKS changes how it reloads.
 // EFC_TEST_URL=http://127.0.0.1:8000/index.html node tools/dev/efc/test-loya-guns.mjs
 import assert from 'node:assert/strict';
@@ -9,9 +9,9 @@ const ok = (name) => console.log('ok   ' + name);
 try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 120000, polling: 300 });
   await page.evaluate(() => efcLazyStart('test'));
-  await page.waitForFunction(() => EFC_LAZY.ready && !['', 'loading'].includes(EFC_RPKC_GLB.state), null, { timeout: 60000, polling: 200 });
+  await page.waitForFunction(() => EFC_LAZY.ready && ![EFC_RPKC_GLB.state, EFC_STG44.state].some((s) => ['', 'loading'].includes(s)), null, { timeout: 60000, polling: 200 });
   const SLOTS = ['optic', 'muzzle', 'handguard', 'under', 'side', 'grip', 'stock', 'mag'];
-  const guns = await page.evaluate(() => Object.fromEntries(['m4', 'spear', 'sks', 'rpk'].map((gun) => {
+  const guns = await page.evaluate(() => Object.fromEntries(['m4', 'spear', 'sks', 'rpk', 'stg44'].map((gun) => {
     const item = { id: 'w_' + gun, n: 1 }, bad = [], per = {};
     const look = (key) => { const I = buildGunModel(key), ids = [String(I.magExt || 1)], b = new THREE.Box3(); I.group.traverse((o) => { if (o.isMesh) { o.updateWorldMatrix(true, false); const p = o.getWorldPosition(new V3()); ids.push(o.geometry.uuid + o.material.uuid + p.toArray().map((v) => v.toFixed(4))); } }); return ids.sort().join(); };
     const factory = look(gun), parts = efcCall('weaponmods:parts').filter((d) => efcCall('weaponmods:fit', item, d.id));
@@ -26,25 +26,25 @@ try {
   })));
   for (const [gun, r] of Object.entries(guns)) {
     assert.deepEqual(r.bad, [], gun + ': every part fits, shows and counts');
-    assert.deepEqual(r.slots, [...SLOTS, ...(gun === 'sks' || gun === 'rpk' ? ['furniture'] : [])].sort(), gun);
+    assert.deepEqual(r.slots, [...SLOTS, ...(['sks', 'rpk', 'stg44'].includes(gun) ? ['furniture'] : [])].sort(), gun);
     assert.equal(r.free, 0, 'a free kit gun stays as it is');
     for (const s of SLOTS) assert.ok(r.per[s] >= 1, gun + ' ' + s);
   }
-  ok('M4, SIG Spear, SKS and RPK: ' + Object.entries(guns).map(([g, r]) => g + ' ' + Object.values(r.per).reduce((a, b) => a + b)).join(', ') + ' parts, each fits, shows, counts and survives save and network');
+  ok('M4, SIG Spear, SKS, RPK and StG 44: ' + Object.entries(guns).map(([g, r]) => g + ' ' + Object.values(r.per).reduce((a, b) => a + b)).join(', ') + ' parts, each fits, shows, counts and survives save and network');
 
   const m = await page.evaluate(() => {
     const at = (gun, ...att) => { const d = weaponDef(gun, att), I = buildGunModel(d.key); return { d, I, tip: +I.muzzle.position.z.toFixed(3), x: Math.abs(I.sightX || 0) < 1e-6 }; };
     const out = {};
-    for (const gun of ['m4', 'spear', 'sks', 'rpk']) {
-      const std = at(gun), s = at(gun, gun + '_short'), red = at(gun, 'red');
+    for (const gun of ['m4', 'spear', 'sks', 'rpk', 'stg44']) {
+      const std = at(gun), s = at(gun, (gun === 'stg44' ? 'stg' : gun) + '_short'), red = at(gun, 'red');
       out[gun] = [s.tip > std.tip, s.d.range[0] < std.d.range[0], red.x && red.I.sightY > (gun === 'spear' || gun === 'm4' ? 0.06 : std.I.sightY)];
     }
-    const rounds = ['m4_20', 'm4_40', 'm4_drum', 'spear_25', 'sks_20', 'sks_30', 'rpk_waffle', 'rpk_30'].map((k) => weaponDef(k.split('_')[0], [k]).mag);
+    const rounds = ['m4_20', 'm4_40', 'm4_drum', 'spear_25', 'sks_20', 'sks_30', 'rpk_waffle', 'rpk_30', 'stg_poly'].map((k) => weaponDef(k.replace(/^stg_/, 'stg44_').split('_')[0], [k]).mag);
     const can = weaponDef('spear', ['spear_slx']), sks = weaponDef('sks', ['sks_30']);
     return { out, rounds, silent: can.silent, tube: [WEAPONS.sks.tube, weaponDef('sks', ['sks_20']).tube, sks.tube, buildGunModel(sks.key).tubeFed] };
   });
-  assert.deepEqual(m.out, { m4: [true, true, true], spear: [true, true, true], sks: [true, true, true], rpk: [true, true, true] }, 'short barrels are shorter, optics sit over the bore');
-  assert.deepEqual(m.rounds, [20, 40, 60, 25, 20, 30, 40, 30]);
+  assert.deepEqual(m.out, { m4: [true, true, true], spear: [true, true, true], sks: [true, true, true], rpk: [true, true, true], stg44: [true, true, true] }, 'short barrels are shorter, optics sit over the bore');
+  assert.deepEqual(m.rounds, [20, 40, 60, 25, 20, 30, 40, 30, 30]);
   assert.equal(m.silent, true);
   assert.deepEqual(m.tube.map(Boolean), [true, true, false, false], 'only the detachable magazine changes the SKS reload');
   ok('barrel lengths, sight lines, magazine sizes, suppressor and the SKS reload');
@@ -53,7 +53,7 @@ try {
   const rails = await page.evaluate(() => {
     const bad = []; let n = 0;
     const at = (key, slot) => { const I = buildGunModel(key), b = new THREE.Box3(); I.group.updateMatrixWorld(true); efcRailParts(I, slot).forEach((o) => b.expandByObject(o)); return { z: b.min.z, with: slot === 'optic' ? I.adsZ : slot === 'under' ? I.gripL.z : I.laser ? I.laser.z : null }; };
-    for (const gun of ['m4', 'spear', 'sks', 'rpk']) for (const [slot, parts] of [['optic', ['red', 'holo', 'acog', 'rpk_dot']], ['under', ['vgrip', 'agrip']], ['side', ['laser', 'scout']]]) for (const p of parts) for (const hg of ['', gun === 'sks' || gun === 'rpk' ? gun + '_rail' : gun + '_short']) {
+    for (const gun of ['m4', 'spear', 'sks', 'rpk', 'stg44']) for (const [slot, parts] of [['optic', ['red', 'holo', 'acog', 'rpk_dot']], ['under', ['vgrip', 'agrip']], ['side', ['laser', 'scout']]]) for (const p of parts) for (const hg of ['', gun === 'sks' || gun === 'rpk' ? gun + '_rail' : (gun === 'stg44' ? 'stg' : gun) + '_short']) {
       const att = weaponDef(gun, [hg, p].filter(Boolean)).att; if (!att.includes(p)) continue;
       const t = efcRailTravel(gun, slot, att); if (!t) continue;
       for (const mm of t) {
@@ -65,7 +65,7 @@ try {
     return { bad, n };
   });
   assert.deepEqual(rails.bad, []); assert.ok(rails.n > 40, String(rails.n));
-  ok('rail sliders on all four guns: part, sight, laser and support hand travel together (' + rails.n + ' ends)');
+  ok('rail sliders on all five guns: part, sight, laser and support hand travel together (' + rails.n + ' ends)');
 
   // an old save: a plain gun, and one with a part that no longer fits it
   assert.deepEqual(await page.evaluate(() => [efcItemNorm({ id: 'w_m4', n: 1, mag: 30, res: 0 })?.id, !!efcItemNorm({ id: 'w_rpk', n: 1, mag: 10, res: 0, mods: { parts: ['part_m4_drum'], finish: 'stock' } })?.mods]), ['w_m4', false]);
