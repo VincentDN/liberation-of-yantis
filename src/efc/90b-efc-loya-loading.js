@@ -25,6 +25,7 @@ const EFC_LOYA_PLACES = {
   tephra: { line: 'Our grandfathers cut Yantov out of this hill, stone by stone. It is not theirs to dig.' },
   outpost: { line: 'There was a hamlet here. They put a wall around it and sleep in the houses.' },
   roadblock: { line: 'You could drive to the chapel once without showing papers.' },
+  river: { line: 'Our fathers built this bridge by hand. Now you queue to cross it.' },
   elatos: { line: 'We cut wood here and swam in the mill pond. Now they count us from the ridge.' },
   convoy: { line: 'We took this road to market. Now only their columns pass.' },
 };

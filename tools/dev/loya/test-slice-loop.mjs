@@ -21,6 +21,7 @@ async function deploy() {
 }
 try {
   await page.evaluate(() => efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined)));
+  await page.evaluate((id) => { const m = MAPS.find((q) => q.id === id); if (m) { m.campaignOnly = false; m.yantov = true; } }, MAP_ID); // a campaign map (river, roadblock...) is put on the quick list for this run
   await deploy(); await shot('raid');
   const raid = await page.evaluate(() => {
     const me = PL.ent, dt = 1 / 30, at = (p) => new V3(p.x, groundHeight(p.x, p.z, (p.y ?? gy0(p.x, p.z)) + 0.5), p.z);
@@ -29,6 +30,7 @@ try {
     const step = () => { me.vel.set(0, 0, 0); matchTick(dt, false); secs += dt; };
     const walk = (path) => { // 5 m/s along the path, a tick of the raid per step
       for (const w of path) for (;;) {
+        if (w.jump && Math.hypot(w.x - me.pos.x, w.z - me.pos.z) < 4) { walked += Math.hypot(w.x - me.pos.x, w.z - me.pos.z); me.pos.copy(w); step(); break; } // a low wall or sill the player hops over
         const dx = w.x - me.pos.x, dz = w.z - me.pos.z, d = Math.hypot(dx, dz); if (d < 0.4) break; // as close as a wall beside the waypoint may allow
         const s = Math.min(d, 5 * dt), x = me.pos.x + dx / d * s, z = me.pos.z + dz / d * s;
         me.pos.set(x, groundHeight(x, z, Math.max(me.pos.y, w.y) + 0.6), z); walked += s; step();
@@ -43,7 +45,7 @@ try {
     const near = crates.sort((a, b) => Math.hypot(a.x - me.pos.x, a.z - me.pos.z) - Math.hypot(b.x - me.pos.x, b.z - me.pos.z)).slice(0, 6);
     const c = near.map((q) => ({ q, p: route(q) })).filter((o) => o.p && o.p.length).sort((a, b) => len(a.p) - len(b.p))[0];
     if (!c) return { fail: 'no crate with a path', crates: crates.length };
-    if (!walk(c.p)) return { fail: 'walk to the crate', walked, state: EFC_RAID.state };
+    if (!walk(c.p)) return { fail: 'walk to the crate', walked, state: EFC_RAID.state, start, at: me.pos.toArray().map((v) => +v.toFixed(2)), crate: [c.q.x, c.q.z], path: c.p.map((w) => [w.x, +w.y.toFixed(1), w.z, w.jump ? 1 : 0].join(' ')) };
     const id = c.q.items[0].id, took = efcCall('world:take', c.q.id, 0), has = (efcCall('inv:all', EFC.inv) || []).some((it) => it.id === id && !it.free);
     const x = efcRaidExtracts().filter((e) => e.open).map((e) => ({ e, p: route(e) })).filter((o) => o.p && o.p.length).sort((a, b) => len(a.p) - len(b.p))[0];
     if (!x) return { fail: 'no open extract with a path' };

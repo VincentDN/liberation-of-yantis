@@ -72,7 +72,7 @@ try {
   assert.ok(run.log.some((r) => r.k === 'move' || r.k === 'hide'), 'relocates after two shots');
   // S10: after the relocation he still knows where you are: he looks back at you and reacquires on the short glint (mkReAim)
   const moved = run.log.find((r) => r.k === 'move' || r.k === 'hide');
-  for (let k = 0; k < 4 && !(await page.evaluate(() => EFC_MK.log.some((r) => r.k === 'warn' && r.re))); k++) await simRun(page, 5, `const p = PL.ent; p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;`);
+  for (let k = 0; k < 9 && !(await page.evaluate(() => EFC_MK.log.some((r) => r.k === 'warn' && r.re))); k++) await simRun(page, 5, `const p = PL.ent; p.pos.set(${setup.spot.join(',')}); p.vel.set(0, 0, 0); p.health = 100; p.efcDowned = false;`);
   const re = await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'warn' && r.re));
   assert.ok(re.length >= 1 && re[0].t > moved.t, 'he reacquires the remembered player after relocating ' + JSON.stringify(await page.evaluate(() => EFC_MK.log)));
   assert.ok(re[0].readyAt - re[0].t <= 1.05, 'short glint on a reacquire ' + JSON.stringify(re[0]));

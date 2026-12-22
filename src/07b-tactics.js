@@ -249,6 +249,7 @@ function updateBot(b, dt, now) {
     ctlMove(b, dt); animSoldier(b, dt); return;
   }
   if (efcCall('exec:update', b, dt, now)) return; // raid: walking up to execute a downed player (src/efc/45c-efc-execution.js)
+  if (efcCall('break:update', b, dt, now)) return; // raid: a Warden falling back with a broken squad; also counts who is pinned (src/efc/40h-efc-warden-break.js)
   if (efcCall('scav:update', b, dt, now)) return;
   if (efcCall('mk:update', b, dt, now)) return; // raid: the rooftop Marksman Warden (src/efc/82-efc-marksman.js)
   const D = botDiff(b), def = b.weapon;

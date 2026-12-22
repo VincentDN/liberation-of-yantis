@@ -18,17 +18,15 @@ const stand = await page.evaluate((RESPAWN) => {
     used.push('allied/soundFoe');
   }
   window.T = { inv: false, kills: [], ff: 0, bodies: [] };
-  const hasFilter = /efcFilter\(\s*'damage'/.test(applyDamage.toString()), hasDied = /'died'/.test(killEnt.toString()) || [...document.scripts].some((s) => /efcEmit\('died'/.test(s.textContent)); // (LoYa gore wraps killEnt: look at the page's script too)
+  // the engine itself runs the 'damage' filter and sends 'died': no stand-ins, a second 'died' would leave a second body
   const ad0 = applyDamage;
   applyDamage = function (v, dmg, a, w, head, ...r) {
     if (v.isPlayer && T.inv) return;
     if (v.squad === 'w' && a && a.squad === 'w' && a !== v) T.ff++;
-    if (!hasFilter && efcRaidMode() && !v.isRemote) dmg = efcFilter('damage', dmg, v, a, w, head);
     return ad0(v, dmg, a, w, head, ...r);
   };
   const ke0 = killEnt;
-  killEnt = function (v, a, ...r) { T.kills.push({ v: v.name, vs: v.squad, as: a && a.squad, self: a === v }); ke0(v, a, ...r); if (!hasDied && efcRaidMode()) efcEmit('died', v, a); };
-  if (!hasFilter) used.push('damage filter'); if (!hasDied) used.push('died event');
+  killEnt = function (v, a, ...r) { T.kills.push({ v: v.name, vs: v.squad, as: a && a.squad, self: a === v }); ke0(v, a, ...r); };
   { const real = EFC.services['world:body']; efcProvide('world:body', (p, items, name) => { T.bodies.push({ p, items, name }); if (real) real(p, items, name); }); if (!real) used.push('world:body'); } // records, and passes on to the real WORLD service when it is loaded
   if (!efcHas('loot:roll')) { efcProvide('loot:roll', (t) => [{ id: 'test_' + t, n: 1 }]); used.push('loot:roll'); }
   EFC.cfg.wardenRespawn = RESPAWN;
@@ -140,7 +138,7 @@ if (c0) {
   await page.evaluate(() => { T.tFirst = -1; T.farT = 0; T.n = 0; });
   const look = `PL.ent.pos.set(...SPOT); PL.ent.vel.set(0, 0, 0); T.n++;
     if (T.tFirst < 0 && entities.some((e) => e.alive && e.efcPost === CP && e.visible && e.target === PL.ent)) T.tFirst = T.n / 30;
-    T.farT += FARW.filter((e) => e.alive && e.visible && e.target === PL.ent).length;`;
+    T.farT += FARW.filter((e) => { const q = EFC.wd.posts[e.efcPost]; return e.alive && e.visible && e.target === PL.ent && hyp(e.pos.x - q.x, e.pos.z - q.z) < q.r + 5; }).length;`; // one whose patrol brings him over may see the player;
   await simRun(page, 10, look);
   // both idle Wardens of a post can face away for 10 s on a CI roll: give them up to 20 s more to look round
   for (let k = 0; k < 4 && await page.evaluate(() => T.tFirst < 0); k++) await simRun(page, 5, look);

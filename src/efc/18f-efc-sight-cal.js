@@ -28,6 +28,7 @@ const EFC_SIGHT_READ = {
   usp: { rear: [0, 48.8, 21], post: [0, 48.9, -129.5], eye: 410 },
   glock18: { rear: [0, 47.9, 23], post: [0, 47.9, -139], eye: 410 },
   revolver: { rear: [0, 57.5, 13], post: [0, 57.5, -212], eye: 410 },
+  rpg: { rear: [-56, 125, -20], post: [-56, 125, -290], eye: 190 }, // irons on the left of the tube (97b-efc-loya-rpg.js)
   rem870: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 145, bead: true }, // a bead and no rear sight: along the receiver's top
   spas12: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 145, bead: true },
 };

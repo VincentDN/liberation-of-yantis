@@ -185,6 +185,7 @@ run node tools/dev/efc/test-loya-spot.mjs
 run node tools/dev/efc/test-loya-takedown.mjs
 run node tools/dev/efc/test-loya-warden-dodge.mjs
 run node tools/dev/efc/test-loya-warden-prone.mjs
+run node tools/dev/efc/test-loya-warden-break.mjs
 run node tools/dev/efc/test-self-legs.mjs
 run node tools/dev/efc/test-shield-exec.mjs
 run node tools/dev/efc/test-shield-fit.mjs
@@ -207,6 +208,7 @@ run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
+run node tools/dev/efc/test-loya-missions.mjs river
 run node tools/dev/efc/test-loya-operator.mjs
 run node tools/dev/efc/test-loya-field-sounds.mjs
 run node tools/dev/efc/test-loya-quick.mjs
