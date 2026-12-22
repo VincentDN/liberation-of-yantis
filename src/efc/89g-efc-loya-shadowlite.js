@@ -140,7 +140,10 @@ function efcBodyShadowGeo(geo, far) {
     const near = due.filter((l) => l === csm.lights[0] || !csm.lights.includes(l)), far = due.filter((l) => !near.includes(l));
     const asked = sm.needsUpdate; if (!sm.autoUpdate && !asked) return undefined; // the maps are drawn once a picture (renderFrame)
     if (near.length) pass(this, near, sc, cam, false);
-    if (far.length) { sm.needsUpdate = asked; pass(this, far, sc, cam, true); } // the first pass has taken the request
+    // small objects stay out of the farthest map (at Low, of both far ones): 01-core sees to it only when it is given the near and far maps together
+    const bare = far.filter((l) => RQ.q.lean || l === SHADOW_FAR.light), some = far.filter((l) => !bare.includes(l));
+    if (some.length) { sm.needsUpdate = asked; pass(this, some, sc, cam, true); } // the pass before has taken the request
+    if (bare.length) { const mask = cam.layers.mask; sm.needsUpdate = asked; cam.layers.disable(LAYER_NEAR); try { pass(this, bare, sc, cam, true); } finally { cam.layers.mask = mask; } }
     return undefined;
   };
 }

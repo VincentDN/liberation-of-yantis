@@ -449,3 +449,45 @@ the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then
 
 Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
 `dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
+
+## A weaker computer: Low and Medium (W97, 22 Dec)
+
+`tools/dev/loya/low-cost.mjs` counts what a heavy raid (night, rain, four allies, five volunteers, the highest response) asks for per picture at each setting. Counted
+in software graphics; no frame rate on a weak computer has been measured. Low drew about as many triangles as High: the profiles lower
+the resolution, the flash lights and the map's textures, and nothing else. About half of all triangles were shadows.
+
+`89m-efc-loya-lowcost.js` now saves, at Low and Medium: the two far shadow maps take turns in a turn of the view too; the ground casts no shadow;
+men far off take their light gun and shadow sooner; soldiers nobody sees are posed at half rate down to 25 pictures a second. At Low also: thinner
+shapes in every shadow map, and soldiers' outfits at half size (4.2 MB less each on the graphics card). High is unchanged. One fault fixed for every
+setting (89g): small things were drawn into the farthest shadow map whenever it was drawn alone, and at Low into both far ones.
+
+Automatic quality no longer freezes a raid when it steps down: each profile has its own number of flash lights, so every shader of the map was
+built again at the next shot (18 on Oros crossroads). The number the map was compiled with now stays until the next map.
+
+A walk with a slow turn (1 radian a second at 40 pictures a second), triangles before and after; the memory is the textures at Low. Before and after were
+counted an hour apart with other threads' work merged in between (more looks and pieces), so a small rise is theirs.
+
+| Map | Low before | Low now | draws | Medium before | Medium now | draws | textures before | now |
+|---|---|---|---|---|---|---|---|---|
+| village | 1.92 M | 1.68 M | 359 | 1.96 M | 1.79 M | 375 | 213 MB | 146 MB |
+| elatos | 1.84 M | 1.79 M | 368 | 1.86 M | 1.85 M | 382 | 236 MB | 169 MB |
+| roadblock | 1.81 M | 1.62 M | 399 | 1.85 M | 1.72 M | 415 | 216 MB | 149 MB |
+| outpost | 1.72 M | 1.50 M | 345 | 1.76 M | 1.59 M | 359 | 202 MB | 135 MB |
+| sable | 1.67 M | 1.52 M | 403 | 1.83 M | 1.79 M | 449 | 226 MB | 159 MB |
+| simoun | 1.57 M | 1.39 M | 372 | 1.66 M | 1.53 M | 393 | 177 MB | 110 MB |
+| convoy | 1.56 M | 1.34 M | 292 | 1.60 M | 1.42 M | 309 | 208 MB | 141 MB |
+| river | 1.55 M | 1.33 M | 347 | 1.61 M | 1.47 M | 364 | 210 MB | 143 MB |
+| forest | 1.50 M | 1.32 M | 272 | 1.53 M | 1.38 M | 288 | 253 MB | 186 MB |
+| embruns | 1.38 M | 1.33 M | 383 | 1.44 M | 1.42 M | 399 | 197 MB | 130 MB |
+| claudov | 1.21 M | 1.12 M | 346 | 1.26 M | 1.26 M | 362 | 213 MB | 146 MB |
+| meltem | 1.19 M | 1.14 M | 491 | 1.23 M | 1.22 M | 507 | 204 MB | 137 MB |
+| floreal | 1.15 M | 1.18 M | 370 | 1.17 M | 1.21 M | 388 | 244 MB | 177 MB |
+| givre | 1.13 M | 1.01 M | 345 | 1.16 M | 1.09 M | 359 | 204 MB | 137 MB |
+| lotissement | 0.86 M | 0.88 M | 351 | 0.88 M | 0.93 M | 364 | 199 MB | 132 MB |
+| tephra | 0.71 M | 0.69 M | 267 | 0.73 M | 0.73 M | 279 | 170 MB | 103 MB |
+
+A brisk turn (2.4 radians a second), same build, savings off and on: Oros crossroads 2.26 to 1.62 M at Low and 2.31 to 1.69 M at Medium; Suburbs 1.05 to 0.84 M and Elatos
+ridge 2.25 to 1.78 M at Low. `EFC_LOW.off = true` shows the old way. Test: `test-loya-lowcost.mjs`.
+
+Left: Elatos ridge is the heaviest map at Low, and what weighs there is its firs and ground on screen: fewer trees would show.
+Next check: `real-gpu.mjs` with `QS=low,medium` on a computer with built-in graphics.
