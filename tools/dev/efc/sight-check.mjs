@@ -6,6 +6,8 @@
 // aperture) fails here.
 // Usage: node tools/dev/efc/sight-check.mjs [ids comma-separated|all] [--jobs=3] [--tiles=<dir>] [--json=<file>]
 //   --tiles: one zoomed picture of the aimed sight per gun (red cross: screen centre, green ring: the shot). Exit code 1 on a failure.
+//   --read='{"pp19":{"rear":[..],"post":[..],"eye":300}}': try EFC_SIGHT_READ entries (18f) on a build that does not have them yet.
+//   EFC_TEST_URL=https://vincentdn.github.io/liberation-of-yantis/beta/ checks the deployed site, the only build that has the PP-19-01.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,13 +15,13 @@ import { spawn } from 'node:child_process';
 import { REPO } from './harness.mjs';
 
 const args = process.argv.slice(2), opt = (k) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const want = args.find((a) => !a.startsWith('--')) || 'all', shard = opt('shard'), tiles = opt('tiles'), json = opt('json');
+const want = args.find((a) => !a.startsWith('--')) || 'all', shard = opt('shard'), tiles = opt('tiles'), json = opt('json'), read = opt('read');
 const MAX = 1; // px at 1080p
 
 if (!shard) { // one browser per shard, side by side
   const jobs = Math.max(1, Number(opt('jobs') || 3)), rows = [];
   const codes = await Promise.all(Array.from({ length: jobs }, (_, i) => new Promise((res) => {
-    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), want, `--shard=${i}/${jobs}`, ...(tiles ? [`--tiles=${tiles}`] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), want, `--shard=${i}/${jobs}`, ...(tiles ? [`--tiles=${tiles}`] : []), ...(read ? [`--read=${read}`] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
     let buf = ''; p.stdout.on('data', (d) => { buf += d; }); p.on('close', (c) => { for (const l of buf.split('\n')) if (l.startsWith('{')) rows.push(JSON.parse(l)); else if (l) console.log(l); res(c); });
   })));
   rows.sort((a, b) => a.n - b.n);
@@ -31,10 +33,13 @@ if (!shard) { // one browser per shard, side by side
 }
 
 const [si, sn] = shard.split('/').map(Number);
-const PORT = 8000 + si * 300 + Math.floor(Math.random() * 290);
-const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(REPO, 'dist'), stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 800));
-process.env.EFC_TEST_URL = `http://127.0.0.1:${PORT}/index.html`;
+let srv = null;
+if (!process.env.EFC_TEST_URL) {
+  const PORT = 8000 + si * 300 + Math.floor(Math.random() * 290);
+  srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(REPO, 'dist'), stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 800));
+  process.env.EFC_TEST_URL = `http://127.0.0.1:${PORT}/index.html`;
+}
 const { openGame } = await import('./harness.mjs');
 const { browser, page, errors } = await openGame({ hash: '#range', noMap: true, w: 1920, h: 1080, keepCsp: true, settings: { map: 'claudov', mode: 'raid', quality: 'medium', efcLens: false } });
 try {
@@ -69,6 +74,7 @@ try {
       },
     };
   });
+  if (read) await page.evaluate((o) => { for (const k in o) EFC_SIGHT_CAL[k] = efcSightSolve(o[k]); }, JSON.parse(read));
   const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'sks~sks_short', 'rpk~rpk_short', 'rpk~rpk_rail', 'm4~m4_quad', 'spear~red', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
   const ids = (want === 'all' ? all : want.split(',')).map((id, n) => ({ id, n })).filter((o) => o.n % sn === si);
   if (tiles) fs.mkdirSync(tiles, { recursive: true });
@@ -116,4 +122,4 @@ try {
     console.log(JSON.stringify({ n, ...r }));
   }
   if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exitCode = 1; }
-} finally { await browser.close(); srv.kill(); }
+} finally { await browser.close(); srv?.kill(); }

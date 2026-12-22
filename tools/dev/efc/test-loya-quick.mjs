@@ -73,11 +73,26 @@ try {
   assert.deepEqual([r.raids, r.rebel, r.xp], [2, 'player', 50]);
   assert.deepEqual(r.xpBy, { mila: 20, player: 50 });
 
-  // a campaign operation's result waiting for the island is never overwritten by a quick raid
+  // a campaign operation's result waiting for the island is never overwritten by a quick raid, and carries the quick raids' XP (S74)
   await page.evaluate(() => localStorage.setItem('loya-result', JSON.stringify({ opId: 'op-9', outcome: 'extracted', kills: 4, xp: 200, items: [] })));
   await page.evaluate(() => { const op = efcLoyaOpenQuick(null, { free: true }); efcCall('loya:start', { op, rebel: op.rebel }); });
   await page.evaluate(() => { efcEmit('raid:over', { result: 'extracted', kills: 0, value: 10, items: [] }); efcLoyaFinishNow(); });
-  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('loya-result')))).opId, 'op-9');
+  r = await page.evaluate(() => JSON.parse(localStorage.getItem('loya-result')));
+  assert.deepEqual([r.opId, r.quick, r.kills, r.xp], ['op-9', undefined, 4, 200]);
+  const firstXp = r.quickRaids.xp;
+  assert.ok(firstXp >= 50); assert.deepEqual([r.quickRaids.quick, r.quickRaids.raids, r.quickRaids.xpBy], [true, 1, { player: firstXp }]);
+  // a second one adds up inside it; the level-up screen counts what waits
+  await page.evaluate(() => { const op = efcLoyaOpenQuick(null, { free: true }); efcCall('loya:start', { op, rebel: op.rebel }); });
+  await page.evaluate(() => { efcEmit('raid:over', { result: 'dead', kills: 1, value: 0, items: [] }); });
+  assert.equal(await page.evaluate(() => efcLvlPlan().before - (efcLoyaRead('loya-campaign-v1').band.fighters.player.career || 0)), firstXp);
+  await page.evaluate(() => efcLoyaFinishNow());
+  r = await page.evaluate(() => JSON.parse(localStorage.getItem('loya-result')));
+  assert.deepEqual([r.opId, r.xp, r.quickRaids.raids, r.quickRaids.xpBy], ['op-9', 200, 2, { player: firstXp + 20 }]);
+  // an operation that ends while quick raids wait takes them along
+  r = await page.evaluate((q) => { localStorage.setItem('loya-result', JSON.stringify(q)); EFC.loya.test = true;
+    EFC.loya.op = { id: 'op-11', op: 'depot', map: 'claudov', rebel: { id: 'player' } };
+    EFC.loya.finish({ opId: 'op-11', outcome: 'extracted', kills: 1, xp: 70 }); return JSON.parse(localStorage.getItem('loya-result')); }, r.quickRaids);
+  assert.deepEqual([r.opId, r.xp, r.quickRaids.raids, r.quickRaids.xpBy], ['op-11', 70, 2, { player: firstXp + 20 }]);
 
   // a campaign operation takes the player's own loadout (what its operator screen shows)
   await page.evaluate(() => { efcCall('stash:setFreeKit', true); EFC.loya.op = { id: 'op-10', op: 'depot', map: 'claudov', rebel: { id: 'player' } };
