@@ -289,6 +289,8 @@ run node tools/dev/efc/test-minimal-hud.mjs
 run node tools/dev/efc/test-search-foley.mjs
 run node tools/dev/efc/test-steady-aim.mjs
 # the Quick raid on every map, in four parts (one map takes up to a minute and a half)
+run env QUICK_MAPS=0/2 node tools/dev/efc/test-loya-quick-men.mjs
+run env QUICK_MAPS=1/2 node tools/dev/efc/test-loya-quick-men.mjs
 run env QUICK_MAPS=0/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run env QUICK_MAPS=1/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run env QUICK_MAPS=2/4 node tools/dev/efc/test-loya-quick-maps.mjs
