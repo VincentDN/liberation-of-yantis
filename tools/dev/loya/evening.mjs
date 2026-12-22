@@ -83,5 +83,9 @@ for (let round = 0; round < ROUNDS; round++) for (const name of evening) {
 // what was made in the last round and is still held, by where it was made
 const stay = await page.evaluate((R) => { const o = {}; for (const b of BORN) { const x = b.r.deref(); if (!x || !b.at.startsWith(R + '-')) continue; const k = `${b.k} ${b.at} ${x.name || x.type || ''} ${b.s}`; o[k] = (o[k] || 0) + 1; } return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 200); }, ROUNDS);
 fs.writeFileSync(out, JSON.stringify({ rows, stay, errors }, null, 1));
+// every texture still held, largest first: where it was made and in which raid
+const tex = await page.evaluate(() => BORN.filter((b) => b.k === 'tex').map((b) => [b.r.deref(), b]).filter(([x]) => x && x.image && x.image.width > 1).map(([x, b]) => [Math.round(x.image.width * x.image.height * 4 / 1e5) / 10, b.at || 'start', `${x.image.width}x${x.image.height} ${x.name} ${b.s}`]).sort((a, b) => b[0] - a[0]));
+fs.writeFileSync(out, JSON.stringify({ rows, stay, tex, errors }, null, 1));
+console.log('textures held, MB by the raid they were made in:', JSON.stringify(tex.reduce((o, [mb, at]) => { o[at] = +((o[at] || 0) + mb).toFixed(1); return o; }, {})));
 console.log('still held from the last round:', stay.slice(0, +(process.env.TOP || 25)).map(([k, n]) => `\n  ${n} x ${k}`).join('')); console.log('errors', JSON.stringify(errors.slice(0, 5)));
 await browser.close();
