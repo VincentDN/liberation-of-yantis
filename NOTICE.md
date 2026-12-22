@@ -168,5 +168,8 @@ attachment. No animation or arms from the files are used.
   `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
   work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
 
+**Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
+in it.
+
 **Workbench parts of the M4A1, SIG Spear, SKS and RPK** (`src/efc/18i-efc-loya-guns.js`, `18j-efc-loya-spear-rpk.js`, 21 Dec 2026): built in code for this
 game, or taken from meshes already listed here (the Partisan attachment geometry and the RPK Custom's own furniture). No new outside asset.

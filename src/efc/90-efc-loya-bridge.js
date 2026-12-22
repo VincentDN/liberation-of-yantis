@@ -69,7 +69,23 @@ function efcLoyaToIsland(hash) {
 /* A quick raid's result for the island (Vincent 11 Dec: what you extract goes to the campaign's faction stash and counts towards the
    campaign). The items themselves are already banked in Claudov's stash, which is the Resistance stash (raid:commit, 22-efc-stash.js);
    'loya-result' carries the rest with quick: true and no navigation. Quick raids played before the island is opened again add up in
-   one result (raids, kills, xp, value, items); a campaign operation's result still waiting there is never overwritten. */
+   one result (raids, kills, xp, value, items). When a campaign operation's result still waits there, they travel with it as its
+   'quickRaids' (S74), and an operation that ends while quick raids wait takes them along the same way: neither replaces the other. */
+/* The quick raids waiting for the island, on their own or inside an operation's result; null when there are none */
+function efcLoyaWaitingQuick(res) {
+  const q = res && typeof res === 'object' ? (res.quick ? res : res.quickRaids) : null;
+  return q && typeof q === 'object' && q.quick ? q : null;
+}
+/* XP a rebel has earned that the island has not booked yet: waiting quick raids, and a waiting operation they led */
+function efcLoyaWaitingXp(id) {
+  const res = efcLoyaRead(EFC_LOYA_KEYS.result), q = efcLoyaWaitingQuick(res), n = (v) => Math.max(0, Math.round(Number(v) || 0));
+  let xp = q ? (q.xpBy && typeof q.xpBy === 'object' ? n(q.xpBy[id]) : q.rebel === id ? n(q.xp) : 0) : 0;
+  if (res && !res.quick) {
+    const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), d = c && c.deployment;
+    if (d && d.id === res.opId && Array.isArray(d.fighters) && d.fighters[0] === id) xp += n(res.xp);
+  }
+  return xp;
+}
 function efcLoyaQuickResult(op, result) {
   const r = Object.assign({ outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
   const thisXp = Math.max(0, Math.round(r.xp || 0));
@@ -78,9 +94,8 @@ function efcLoyaQuickResult(op, result) {
     xp: thisXp, xpBy: {}, carriedValue: Math.max(0, Math.round(r.carriedValue || 0)), items: Array.isArray(r.items) ? r.items.slice() : [] };
   if (q.rebel && thisXp > 0) q.xpBy[q.rebel] = thisXp;
   if (EFC_SLICE) { efcSliceBook(q.rebel, thisXp); return q; } // no island to book it: straight into the slice's save
-  const prev = efcLoyaRead(EFC_LOYA_KEYS.result);
-  if (prev && !prev.quick) return q; // a campaign operation's result is waiting for the island: leave it alone
-  if (prev && prev.quick) {
+  const waiting = efcLoyaRead(EFC_LOYA_KEYS.result), prev = efcLoyaWaitingQuick(waiting);
+  if (prev) {
     q.raids += prev.raids | 0; q.extracted += prev.extracted | 0; q.kills += prev.kills | 0;
     q.carriedValue += prev.carriedValue | 0; q.items = (Array.isArray(prev.items) ? prev.items : []).concat(q.items).slice(-200);
     const merged = {};
@@ -96,7 +111,8 @@ function efcLoyaQuickResult(op, result) {
     q.xpBy = merged;
     q.xp = q.rebel ? (merged[q.rebel] || 0) : (prev.xp | 0) + thisXp;
   }
-  efcLoyaWrite(EFC_LOYA_KEYS.result, q);
+  // a campaign operation's result is waiting for the island: it stays as it is and carries the quick raids
+  efcLoyaWrite(EFC_LOYA_KEYS.result, waiting && typeof waiting === 'object' && !waiting.quick ? Object.assign(waiting, { quickRaids: q }) : q);
   return q;
 }
 
@@ -107,6 +123,8 @@ function efcLoyaFinish(result) {
     const q = efcLoyaQuickResult(op, result); EFC.loya.op = null; efcEmit('loya:result', q); return q;
   }
   const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
+  const quickRaids = efcLoyaWaitingQuick(efcLoyaRead(EFC_LOYA_KEYS.result));
+  if (quickRaids) r.quickRaids = quickRaids;
   efcLoyaWrite(EFC_LOYA_KEYS.result, r);
   EFC.loya.op = null;
   efcEmit('loya:result', r);

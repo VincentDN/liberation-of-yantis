@@ -24,7 +24,7 @@ function efcLvlPlan() {
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), f = c && c.band && c.band.fighters && c.band.fighters[id];
   if (!f) return null; // a Quick raid without a campaign: the XP goes nowhere
   let before = Math.max(0, Number(f.career) || 0);
-  if (op.quick) { const p = efcLoyaRead(EFC_LOYA_KEYS.result); if (p && p.quick && p.rebel === id) before += Math.max(0, p.xp | 0); } // earlier quick raids the island has not booked yet
+  before += efcLoyaWaitingXp(id); // earlier raids the island has not booked yet
   const X = EFC_LOYA_XP, out = r.outcome === 'extracted', kx = r.kills * X.kill, ox = out ? X.extracted : 0;
   const rows = [
     { label: 'Enemies killed', n: String(r.kills), xp: kx },
