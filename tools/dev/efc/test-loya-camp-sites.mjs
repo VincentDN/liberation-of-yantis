@@ -23,7 +23,8 @@ for (const at of list) {
     const live = () => { PL.ent.pos.copy(S.at0); PL.ent.vel.set(0, 0, 0); return false; }; step(20, live); o.safe = PL.ent.alive && EFC_RAID.state;
     // everybody gone: they come in from every side and take it
     for (const e of EFC_ALLY.on) { e.off = true; e.alive = false; } const hide = efcDefFloor(MAPL.id === 'simoun' ? 50 : at === 'pelekas' ? -50 : 50, -50), away = () => { PL.ent.pos.copy(hide); PL.ent.vel.set(0, 0, 0); return S.phase === 'fallen'; };
-    for (const w of S.waves) w.at = 5; S.t0 = MATCH.time; S.endAt = S.t0 + 400; step(150, away); o.phase = [S.phase, Math.round(MATCH.time - S.t0)]; step(30, () => { away(); return foes().every((e) => e.pos.distanceTo(S.at0) < 25); }); o.far = foes().map((e) => Math.round(e.pos.distanceTo(S.at0)));
+    EFC_DEV.aggro = true; for (const w of S.waves) w.at = 5; // a mine tells whom it hurts where its owner is: they would go after you, out here, instead of the camp
+     S.t0 = MATCH.time; S.endAt = S.t0 + 400; step(150, away); o.phase = [S.phase, Math.round(MATCH.time - S.t0)]; step(30, () => { away(); return foes().every((e) => e.pos.distanceTo(S.at0) < 25); }); EFC_DEV.aggro = false; const men = S.waves.flatMap((w) => w.men); o.lost = men.filter((b) => !b.alive || b.efcRout || efcCall('break:out', b)).length; o.far = foes().map((e) => Math.round(e.pos.distanceTo(S.at0)));
     o.out = efcRaidExtracts().map((x) => x.open && !!findPath(S.at0, new V3(x.x, gy0(x.x, x.z), x.z))); efcRaidExtract(efcRaidExtracts()[0]); step(0.5); o.res = EFC_LOYA_RAID.result.defence; o.title = $('efcSumTitle').textContent;
     efcSumHide(); toMenu(); const m = MAPL.id, ready = mapReady(op.map); if (at === 'myrtia') await mapEnsure(op.map); o.after = [ready, at === 'myrtia' ? !MAP_DEFS.simoun.ring || MAP_DEFS.simoun.ring.r < 80 : true]; return o;
   }, at);
@@ -33,7 +34,7 @@ for (const at of list) {
   want(r.start[0] === 0 && r.start[1] < 2 && r.start[2] === 1 && r.start[3] < 6 && r.camp.every(Boolean), 'you start by the fire, the camp round you', [r.start, r.camp]);
   want(r.ways.length === 4 && r.ways.every((w) => w && !w.seen && w.d > 25 && w.path), 'ways in', r.ways);
   want(r.walls >= 3, 'walls of a prepared camp', r.walls); want(['pelekas', 'fort-orion'].includes(at) ? r.car[0] && r.car[1] : !r.car[0], 'a vehicle only where a road is', r.car);
-  want(r.safe === 'live', 'safe by the fire', r.safe); want(r.phase[0] === 'fallen' && r.far.filter((d) => d < 25).length >= 8, 'left alone they take it', [r.phase, r.far]);
+  want(r.safe === 'live', 'safe by the fire', r.safe); want(r.phase[0] === 'fallen' && r.far.filter((d) => d < 26).length >= 4 && r.far.filter((d) => d < 26).length + r.lost >= 8, 'left alone they take it (the mines of 99i kill some and break others)', [r.phase, r.far, r.lost]);
   want(r.out.length > 0 && r.out.every(Boolean) && r.res === 'fallen' && r.title === 'The camp at Home has fallen', 'result and ways out', [r.out, r.res, r.title]);
   want(!r.after[0] && r.after[1], 'the map is the Occupier’s again', r.after);
   await browser.close(); fails.push(...errors.slice(0, 5).map((e) => `${at}: ${e}`));

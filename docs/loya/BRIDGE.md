@@ -44,8 +44,11 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys, hunters and the Orion patrol): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
-  them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
+  them; the column comes as it always does. A map with no room for it starts as usual. Any file can lay a
   wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
+  With `defend` it means the band dug in before the column came (W70): "Prepare the defence (2 h)" in the objective panel, offered while the band is
+  in the place and the column at least two hours off (`canDigIn`, `digIn` in stances.js; kept as `world.counterattacks[id].prepared`). The square then
+  has sandbags towards its ways in and mines across two of them (`src/efc/99i-efc-loya-dug-in.js`, the camp included).
   `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
   slower reactions, wider shots, and HQ lets the first silent post pass, sends two squads at most and
   nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned, HQ taking a minute from

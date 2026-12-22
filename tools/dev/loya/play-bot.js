@@ -79,8 +79,17 @@ window.BOT = {
     if (EFC_DEF.on) return this.defend();
     if (efcConvoyMap() && EFC_AMB.on) return this.convoy();
     if (!O || O.rule !== 'post') { this.loot(60, 8); return; }
+    if (efcCall('prepared:state')) this.ambush();
     const P = EFC_OBJ.post; this.goTo({ x: P.x, y: P.y, z: P.z }, Math.max(2, P.r * 0.6), 300);
     this.step(200, (dt) => { if (EFC_OBJ.done) return true; const f = EFC_OBJ.foes.find((b) => b.alive && !b.off && !efcCall('break:out', b) && b.pos.distanceTo(PL.ent.pos) > 6 && !this.sees(b) && hyp(b.pos.x - P.x, b.pos.z - P.z) < 45), g = f ? f.pos : P; if (!this.at(g, 2)) this.walk({ x: g.x, y: g.y, z: g.z }, dt); return false; });
+  },
+  /* dug in with your fighters: low and quiet behind the bags until it is sprung, then fire from there while anybody is near */
+  ambush() {
+    const shoot = this.shoot, sprung = () => efcCall('prepared:state')?.phase === 'sprung' || !!efcCall('patrol:state')?.met;
+    this.shoot = function () { if (sprung()) shoot.call(this); };
+    this.step(150, () => { PL.ent.crouch = true; return sprung(); });
+    this.step(60, () => { PL.ent.crouch = true; return !this.foes().some((e) => e.pos.distanceTo(PL.ent.pos) < 45); });
+    this.shoot = shoot; this.say('ambush over', { sprung: sprung() });
   },
   convoy() {
     this.takeRpg(EFC_AMB.crates); const p0 = { x: PL.ent.pos.x, z: PL.ent.pos.z };
