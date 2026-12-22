@@ -13,6 +13,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
+  W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
+  (`island/loya/standard.js`, `NEED` of one kind = standard issue). The game reads only `arms.issue`, `{ gun: item id | null (Mosin), guns: { [gear]:
+  item id } }` or null: the free loadout, an operation's empty rifle slot and the allies' guns (`src/efc/99c-efc-loya-standard.js`).
 - `loya-op` (island writes, game consumes and deletes):
   `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one

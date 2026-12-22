@@ -30,6 +30,7 @@ import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {alliesOf, allyCount, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
+import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
@@ -442,6 +443,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stash: campaign.stash,
     goods: campaign.goods,
     scrip: campaign.scrip,
+    standard: standardKinds(campaign), // LoYa (W13)
   });
   const camp = createCamp({
     get: asSquad,
@@ -605,6 +607,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           ),
         ),
       ),
+      ...standardSection({el, c: campaign, save, refresh: () => (renderBand(), bandPanel.querySelector('#standard-carry [aria-pressed="true"]')?.focus()), toast}), // LoYa (W13)
       el('div', {class: 'enc-actions'}, el('button', {onclick: () => toggleBand(false)}, 'Close')),
     );
     organiseBand(bandPanel, campaign);

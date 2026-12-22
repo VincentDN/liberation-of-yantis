@@ -29,6 +29,7 @@ const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
 const {toPartisan} = await import('pp/loya/bridge.js');
 const {alliesOf} = await import('pp/loya/allies.js');
 const {gearOf} = await import('pp/loya/spoils.js');
+const {standardKinds} = await import('pp/loya/standard.js');
 const {squadMin} = await import('pp/loya/fallen.js');
 
 export const CAPITAL = 'kastro';
@@ -105,7 +106,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -158,6 +159,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     settle(c, e.id);
     m.deaths += c.band.fallen.length - before, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
     m.raids++;
+    if (m.firstStandard === null && standardKinds(c).length) m.firstStandard = elapsed(c); // W13
     if (!home) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
     if (home && !won) m.stood++;
     if (!home) m.lost++, (m.lostTo[k.source.kind] = (m.lostTo[k.source.kind] || 0) + 1);
@@ -204,7 +206,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   function spend() {
     for (const [id, f] of Object.entries(c.band.fighters))
       for (const to of TROOPS[f.class].to) {
-        const n = promote({classes: {[id]: f.class}, xp: {[id]: f.xp}, stash: c.stash}, id, to);
+        const n = promote({classes: {[id]: f.class}, xp: {[id]: f.xp}, stash: c.stash, standard: standardKinds(c)}, id, to);
         if (!n) continue;
         Object.assign(f, {class: n.classes[id], xp: n.xp[id]});
         c.stash = n.stash;
@@ -278,6 +280,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     news(world.step(0.1));
   }
   m.hours = elapsed(c);
+  m.standard = standardKinds(c).length;
   m.playMinutes = Math.round(m.raids * RAID_MINUTES + m.hours / HOURS_PER_SECOND / 60);
   return {...m, state: c};
 }
@@ -297,6 +300,7 @@ export function summary(rows) {
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
     promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),
     stood: f(mean(rows.map(x => x.stood))), firstPromotionDay: f(q(rows.map(x => x.firstPromotion === null ? null : x.firstPromotion / 24 + 1), 0.5)),
+    standardIn: f((100 * rows.filter(x => x.firstStandard !== null).length) / rows.length), firstStandardDay: f(q(rows.map(x => x.firstStandard === null ? null : x.firstStandard / 24 + 1), 0.5)), standardAt: f(100 * mean(rows.filter(x => x.firstStandard !== null).map(x => x.firstStandard / Math.max(1, x.hours)))), standard: f(mean(rows.map(x => x.standard))),
     recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }
