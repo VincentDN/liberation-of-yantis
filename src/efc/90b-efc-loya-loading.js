@@ -72,7 +72,7 @@ efcProvide('load:screen', (m) => {
   return efcLoyaFontsReady();
 });
 /* The hour and the weather of the raid (W106): the same picture, graded by CSS alone, so nothing is fetched, decoded or waited for, and a
-   line that says it (six campaign maps have no picture). The hour is op.time as 96b wants it for this map, the weather op.weather as 96c
+   line that says it. The hour is op.time as 96b wants it for this map, the weather op.weather as 96c
    does; the camp by the fire is always in the evening (98i, 98m3), and says so itself. By day in clear weather the screen is as it always was. */
 const EFC_LOYA_AIR = {
   time: { dawn: 'At dawn', dusk: 'At dusk', night: 'At night' }, weather: { fog: 'in the fog', rain: 'in the rain' },

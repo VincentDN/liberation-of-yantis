@@ -11,8 +11,9 @@
 Settings.efcPostMusic ??= true;
 const EFC_PMU = {
   tunes: ['occupier-march', 'occupier-shift', 'occupier-evening'],
-  gain: 0.75, ref: 5, roll: 0.8, verb: 0.15, wall: { gain: 0.6, hz: 0.45 }, // through a wall: quieter, and duller by this factor
+  gain: 0.39, ref: 10, roll: 0.8, verb: 0.15, wall: { gain: 0.6, hz: 0.45 }, // through a wall: quieter, and duller by this factor
   // measured: about 8 dB under the open-air ambience at 35 m, 13 dB at 70 m (above 300 Hz)
+  // W114: full level from 10 m in (was 5), so beside the speaker it leaves you the steps; from 15 m on it is as loud as it was
   calm: 40, gap: [3, 6], away: 30, // s of quiet before it comes back; s between two pieces; m: not at a post this close to where you come in
   w: 0.3, d: 0.2, h: 0.75, // half width and depth of the crate, height with the speaker
   set: null, geo: null, mat: null, litMat: null, watch: 0, log: [],
