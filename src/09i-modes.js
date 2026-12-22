@@ -303,7 +303,7 @@ function spawnSpot(e, x, z, C) {
    vers le milieu des adversaires en vie), vers le centre de la carte chacun pour soi, vers le point à prendre le plus proche en
    domination ; tourné au besoin pour ne pas regarder un mur (spawnFace) */
 function spawnYaw(e, p) {
-  if (e.efcYaw !== undefined) return spawnFace(p, e.efcYaw); // raid insertion: the heading of the insertion point
+  if (e.efcYaw !== undefined) return e.efcYawDoor ? e.efcYaw : spawnFace(p, e.efcYaw); // raid insertion: the heading of the insertion point
   let tx = 0, tz = 0;
   if (MATCH.mode === 'dom') {
     let bd = 1e9;

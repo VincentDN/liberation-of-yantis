@@ -53,7 +53,6 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 | S80 | Steady hands perk: the text says a third less recoil, the raid gives 15 %. Which is right? | None |
 | S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | Khamsin as it is; "Escape From Yantov" |
 | Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | Proposals only |
-| F7 | Which map has the invisible wall at a starting container? | None |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
 | SND1 | Which sound library list to buy, if any? | $243.70 budget list or about $1,140 to $1,300 |
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
@@ -211,7 +210,7 @@ already solved. So:
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
 | F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
 | F6 | 8 Dec | Simoun as a coastal Mediterranean map | **Done 16 Dec on beta** (d9ea76a, e163bfc) |
-| F7 | 8 Dec | Invisible wall at a starting container | Open, waits for Vincent: which map. A dev-only `[F7]` log prints the spot when movement is blocked (`10-efc-raid-prone.js`) |
+| F7 | 8 Dec | Invisible wall at a starting container | **Fixed 22 Dec.** Claudov: the open containers were drawn open at both ends but closed for the player; their back is now a drawn steel wall (`60-efc-claudov-kit.js`). Raid starts also faced backwards on every map (`10-efc-raid.js`). Checked by `test-insert-start.mjs` and the `thin` list of `audit-map.mjs` |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 | F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
 | F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | **Done 9 Dec** (1d2dac1; grip and world wood fixed 20 Dec) |
