@@ -75,6 +75,6 @@ console.log('news', JSON.stringify(n));
 assert.equal(n.quiet, 0); assert.equal(n.first, news[0].text); assert.equal(n.none, 0); assert.equal(n.noneRes, false); assert.equal(n.second, news[1].text);
 assert.deepEqual(n.heard, ['fuel-convoy']); assert.deepEqual(n.res, [['fuel-convoy'], null]); assert.ok(n.setDown.down); assert.equal(n.cut, 0); assert.match(n.sum, /News for the band1/); assert.equal(n.quick, 0);
 const tris = await page.evaluate(() => Object.keys(EFC_ITEMS).filter((k) => k.startsWith('cargo_')).map((k) => [k, efcThumbTris(efcThumbProp(EFC_ITEMS[k]))]));
-console.log('thumbs', JSON.stringify(tris)); assert.ok(tris.length === 8 && tris.every((t) => t[1] >= 50 && t[1] <= 900));
+console.log('thumbs', JSON.stringify(tris)); assert.ok(tris.length === 8 && tris.every((t) => t[1] >= 50 && t[1] <= 300));
 assert.deepEqual(errors, []);
 await browser.close(); console.log('test-loya-cargo-news ok');

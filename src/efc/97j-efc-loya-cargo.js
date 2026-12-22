@@ -140,15 +140,15 @@ efcTpLoot = function (g, id) {
     efcTpCyl(g, 0.055, 0.055, 1.5, 10, steel, 0, 0.5, 0, 0, 0, Z); efcTpCyl(g, 0.085, 0.085, 0.5, 10, wood, -0.1, 0.5, 0, 0, 0, Z); efcTpCyl(g, 0.13, 0.055, 0.2, 10, dark, -0.84, 0.5, 0, 0, 0, -Z);
     for (const x of [0.18, 0.42]) efcTpBox(g, 0.06, 0.24, 0.05, wood, x, 0.34, 0, 0, 0, -0.15); efcTpBox(g, 0.16, 0.13, 0.08, dark, 0.3, 0.63, 0.06);
   } else if (id === 'cargo_rockets') {
-    for (let i = 0; i < 3; i++) { const z = (i - 1) * 0.28; efcTpCyl(g, 0.045, 0.045, 0.7, 8, pale, -0.3, 0.14, z, 0, 0, Z); efcTpCyl(g, 0.12, 0.07, 0.3, 10, olive, 0.18, 0.14, z, 0, 0, Z); efcTpCyl(g, 0.02, 0.12, 0.3, 10, olive, 0.48, 0.14, z, 0, 0, -Z); }
+    for (let i = 0; i < 3; i++) { const z = (i - 1) * 0.28; efcTpCyl(g, 0.045, 0.045, 0.7, 6, pale, -0.3, 0.14, z, 0, 0, Z); efcTpCyl(g, 0.12, 0.07, 0.3, 8, olive, 0.18, 0.14, z, 0, 0, Z); efcTpCyl(g, 0.02, 0.12, 0.3, 8, olive, 0.48, 0.14, z, 0, 0, -Z); }
   } else if (id === 'cargo_grenades' || id === 'cargo_smoke') {
     const smoke = id === 'cargo_smoke'; box(smoke ? efcTpMat(0x5c625c, 0.8) : olive);
-    for (const x of [-0.2, 0, 0.2]) { if (smoke) efcTpCyl(g, 0.075, 0.075, 0.24, 10, pale, x, 0.48, 0); else efcTpAdd(g, new THREE.IcosahedronGeometry(0.1, 1), olive, x, 0.45, 0); efcTpBox(g, 0.03, 0.1, 0.05, steel, x, smoke ? 0.64 : 0.58, 0); }
+    for (const x of [-0.2, 0, 0.2]) { if (smoke) efcTpCyl(g, 0.075, 0.075, 0.24, 10, pale, x, 0.48, 0); else efcTpAdd(g, new THREE.DodecahedronGeometry(0.11, 0), olive, x, 0.45, 0); efcTpBox(g, 0.03, 0.1, 0.05, steel, x, smoke ? 0.64 : 0.58, 0); }
   } else if (id === 'cargo_charge') {
     for (const x of [-0.24, 0, 0.24]) efcTpBox(g, 0.22, 0.24, 0.62, pale, x, 0.12, 0); for (const z of [-0.18, 0.18]) efcTpBox(g, 0.76, 0.26, 0.06, dark, 0, 0.13, z);
     efcTpBox(g, 0.24, 0.09, 0.2, olive, 0, 0.3, 0); efcTpCyl(g, 0.012, 0.012, 0.4, 5, efcTpMat(0xa83426, 0.6), 0.2, 0.32, 0.1, 0, 0.5, Z);
   } else if (id === 'cargo_helmet') {
-    efcTpAdd(g, new THREE.SphereGeometry(0.5, 14, 7, 0, TAU, 0, Z), olive, 0, 0.12, 0); efcTpCyl(g, 0.51, 0.56, 0.09, 14, olive, 0, 0.1, 0); efcTpTorus(g, 0.34, 0.02, 4, 10, dark, 0, 0.1, 0.12, 0.5, 0, Math.PI, Math.PI);
+    efcTpAdd(g, new THREE.SphereGeometry(0.5, 12, 6, 0, TAU, 0, Z), olive, 0, 0.12, 0); efcTpCyl(g, 0.51, 0.56, 0.09, 12, olive, 0, 0.1, 0); efcTpTorus(g, 0.34, 0.02, 4, 10, dark, 0, 0.1, 0.12, 0.5, 0, Math.PI, Math.PI);
   } else {
     efcTpBox(g, 0.62, 0.3, 0.26, dark, 0, 0.4, 0); for (const x of [-0.18, 0.18]) { efcTpCyl(g, 0.11, 0.12, 0.34, 12, dark, x, 0.4, 0.26, Z, 0, 0); efcTpCyl(g, 0.09, 0.09, 0.02, 12, efcTpMat(0x2e6a4a, 0.15, 0.5), x, 0.4, 0.44, Z, 0, 0); }
     efcTpTorus(g, 0.36, 0.03, 4, 12, olive, 0, 0.42, -0.1, Z, 0, 0);
