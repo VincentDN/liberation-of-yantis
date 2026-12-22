@@ -80,7 +80,8 @@ for (const id of maps) {
   await start(id === 'claudov' ? 0 : null);
   await page.evaluate(() => { TS.died = null; TS.back = -1; });
   const long = { killed: false };
-  for (let t = 0; t < LONG; t += 10) {
+  // he only comes back where no human is near or watching, so a post in the player's view (the convoy's) can take longer: up to twice the time
+  for (let t = 0; t < LONG || (t < LONG * 2 && !(long.back > 0)); t += 10) {
     const r = await page.evaluate((t) => {
       const me = PL.ent;
       for (let i = 0; i < 300 && MATCH.state === 'playing'; i++) {
