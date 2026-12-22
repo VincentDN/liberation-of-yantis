@@ -54,6 +54,7 @@ try {
     const audioOut = efcCall('molotov:audio');
     // the player's own throw (G pressed and released): held rag flame & crackle start on pull/cook and stop on release, no spoon, one fire
     PL.nadeType = 'molotov'; PL.nades = 1; me.health = 1e6; let fires = 0; const s0 = VM.shells.filter((x) => x.mesh.visible).length;
+    PL.pitch = me.pitch = -0.7; // down at the ground ahead: Claudov's starts face the quay since 22 Dec, and nothing burns on water
     cookNade(); step(0.6);
     const heldLit = !!(held && held.userData.ragFlame && held.userData.ragFlame.visible);
     const audioCook = efcCall('molotov:audio');
