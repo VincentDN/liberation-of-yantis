@@ -5,6 +5,7 @@
 import {roadLine, byId} from 'pp/map/island.js';
 import {logEvent} from './state.js';
 import {ageOf} from './contacts.js';
+import {isSilent} from 'pp/loya/felt.js';
 
 /** The convoys: the road they drive (from its seat, to where it delivers) and the soldiers each arrival brings. */
 export const CONVOYS = {
@@ -78,12 +79,13 @@ export const garrisonOf = (c, s) => c.world.settlements[s.id]?.garrison ?? s.gar
 
 /**
  * Convoy `id` has reached `end` ('to' or 'from'): an Invader-held settlement there takes in its soldiers. Returns
- * {settlement, added, garrison} or null (not held by the Invader, or already full).
+ * {settlement, added, garrison} or null (not held by the Invader, already full, or its radio silenced).
  */
 export function arrive(c, id, end) {
   const v = CONVOYS[id],
     s = byId(end === 'to' ? v.to : v.from);
   if (!s || (c.world.settlements[s.id]?.owner || s.faction) !== 'invader') return null;
+  if (isSilent(c, s.id)) return null; // LoYa (W107): nobody there could ask for men
   const now = garrisonOf(c, s),
     cap = Math.round(s.garrison * GARRISON_CAP);
   const added = Math.max(0, Math.min(v.brings, cap - now));

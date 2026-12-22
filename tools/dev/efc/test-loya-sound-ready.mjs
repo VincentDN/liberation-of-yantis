@@ -3,12 +3,13 @@
 // build or after a new one; without an audio context, or without any pack in the build, the map still loads; the range asks for no raid
 // pack; a pack that never arrives holds the loading screen no longer than the cap, and the raid starts with the other packs ready.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { openGame, startSolo, simRun, launchEfcBrowser } from './harness.mjs';
 
 const RAID = ['realism_space', 'realism_fire', 'realism_body', 'pain', 'inventory_foley', 'barks_shield', 'barks'];
 const open = async () => {
   const g = await openGame({ noMap: true, browser: await launchEfcBrowser(['--mute-audio']), w: 320, h: 180, settings: { quality: 'low', map: 'simoun' } });
-  g.asked = []; g.page.on('request', (r) => { const m = /\/sfx\/([a-z_]+)\.[0-9a-f]+\.js/.exec(r.url()); if (m && !m[1].startsWith('amb_')) g.asked.push(m[1]); }); // amb_: freed and loaded again with its map
+  g.asked = []; g.page.on('request', (r) => { const m = /\/sfx\/([a-z_]+)\d*\.[0-9a-f]+\.js/.exec(r.url()); if (m && !/^amb_|_more$/.test(m[1])) g.asked.push(m[1]); }); // amb_: freed and loaded again with its map; _more: later on purpose, below
   return g;
 };
 const states = (page) => page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, (SFX.state.get(k) || { s: 'none' }).s])), RAID);
@@ -35,6 +36,12 @@ const clean = (errors) => assert.deepEqual(errors.filter((e) => !/favicon|AudioC
     await page.evaluate(() => { toMenu(); mapRelease(); return mapEnsure('simoun'); });
     await startSolo(page); await simRun(page, 2);
     assert.deepEqual(asked.slice(n), [], 'no raid fetches a pack again');
+    // W96: the takes kept for later come while the raid is played, and then every take of the sources is there
+    const count = () => page.evaluate(() => Object.fromEntries(['bark_', 'radio_', 'pain_'].map((p) => [p, [...SFX.bank].filter(([id]) => id.startsWith(p) && !id.startsWith('bark_h_')).reduce((t, [, a]) => t + a.length, 0)])));
+    const some = await count(), later = await page.evaluate(async () => { const L = EFC_SOUNDWARM.later; Object.assign(L, { from: 0, gap: 0, job: null }); await efcSoundLater(); return Object.keys(SFX_PACKS).filter((k) => /_more\d+$/.test(k)).map(sfxReady); }), every = await count();
+    const takes = (dir, re, not) => fs.readdirSync(`assets/sfx/${dir}`).filter((f) => f.endsWith('.mp3') && re.test(f) && !not.test(f)).length;
+    assert.ok(later.length > 1 && later.every(Boolean), 'every later pack arrived'); assert.ok(some.bark_ < every.bark_ && some.bark_ > 0);
+    assert.deepEqual(every, { bark_: takes('barks', /^bark_/, /^bark_s_/), radio_: takes('barks', /^radio_/, /^$/), pain_: takes('pain', /^pain_/, /^pain_s_/) }, 'no take is lost');
     // a build without packs: nothing to load, nothing to wait for
     const none = await page.evaluate(async () => { for (const k of Object.keys(SFX_PACKS)) delete SFX_PACKS[k]; EFC_SOUNDWARM.job = null; await efcSoundWarmWait(); return EFC_SOUNDWARM.last; });
     assert.equal(none.late, false); assert.ok(none.ms < 2000, 'no pack, no wait: ' + none.ms + ' ms');
