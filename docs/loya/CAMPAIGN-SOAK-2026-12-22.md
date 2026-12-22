@@ -70,6 +70,19 @@ With 100 seeds a difference under about 10 points can be luck.
 4. **Leave the counter-attack delay at 24 h.** 48 h was worse: the columns arrive when the band is further away.
 5. **Give the first town some gear**, so that promotions start without convoys. W2 (stolen guns reach the stash) may settle this.
 
+## More volunteers (W17), measured the same day
+
+Freed towns and the fort now send two volunteers a week as well. On the same 100 seeds at 70 % skill, before and after:
+
+| Player | Volunteers who joined | Day of the win | Locked up |
+| --- | --- | --- | --- |
+| Town by town, sends everyone | 3.5, now 8.2 | 15, now 14 | 9 %, now 4 % |
+| Town by town, sends six | 3.5, now 7.4 | 14, now 11 | 1 %, now 2 % |
+| Convoys and posts first | 2.2, now 6.3 | 30, now 24 | 46 %, now 40 % |
+
+It is not too many: the band stays under its limit of 18 on average, and a win needs about as many raids as before. The Occupation response now
+stands at its top tier in nearly every campaign by the time Yantov falls (it averaged 2.6 to 2.9 out of 3). The lock-ups remain.
+
 ## How far to trust this
 
 The rules are the game's own: map, clock, convoys, hunters, counter-attacks, healing, the raid result. These parts are assumed:

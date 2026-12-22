@@ -19,7 +19,7 @@ const {campOf, CAMP_RANGE, FIRST_CAMP} = await import('pp/shared/campaign/defenc
 const {withdrawWithRearguard, caughtBy} = await import('pp/shared/campaign/stances.js');
 const {rest, safeHaven} = await import('pp/shared/campaign/operations.js');
 const {response} = await import('pp/shared/campaign/response.js');
-const {recruit, villageAvailable, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
+const {recruit, volunteersAvailable, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
 const {promote} = await import('pp/convoy/progression.js');
 const {SQUAD_MIN, SQUAD_MAX} = await import('pp/convoy/roster.js');
 const {TROOPS} = await import('pp/band/troops.js');
@@ -153,7 +153,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
         break;
       }
     const s = safeHaven(c, SETTLEMENTS);
-    if (s && villageAvailable(c, s) && ownerOf(c, s) === 'resistance')
+    if (s && volunteersAvailable(c, s))
       while (provisions(c, s).recruits > 0 && provisions(c, s).food > 0 && Object.keys(c.band.fighters).length < ROSTER_LIMIT) recruit(c, s), m.recruits++;
   }
   let healing = false;
@@ -236,7 +236,7 @@ export function summary(rows) {
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))),
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
-    recruits: f(mean(rows.map(x => x.recruits))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
+    recruits: f(mean(rows.map(x => x.recruits))), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }
 const runs = () => Object.keys(PLAYERS).flatMap(player => [0.5, 0.7, 0.9].map(skill => ({player, skill})));
