@@ -272,6 +272,7 @@ function efcRangeGunsBuild() {
   try { const it = efcRadioBuild(); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: no radio', e); } // 66-efc-range-radio.js
   efcFoxBuild(grp); // Neuralfox and Grey (66-efc-range-fox.js)
   efcTuneBuild(grp); // the enemy tuning board (66-efc-range-tune.js)
+  efcRangeCreditsBuild(grp); // the gun credit signs over both tables (66-efc-range-credits.js)
   scene.add(grp); EFC_RANGE.group = grp;
 }
 function efcRangeGunsClear() {

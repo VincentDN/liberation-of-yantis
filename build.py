@@ -1,4 +1,4 @@
-"""Assemble le jeu en un seul fichier HTML : dist/index.html
+"""Assemble le jeu : dist/index.html (la page) et dist/game/game.<condensat>.js (son script)
 three.js r147 est servi par le site (assets/vendor, tools/vendor.py) ; les modules de src/ sont concaténés dans l'ordre alphabétique.
 Les images (assets/logo.webp) sont intégrées en data URI, et
 changelog.json (journal des mises à jour, validé ici) dans shell.html, à la place des marqueurs qui y figurent. La musique
@@ -9,6 +9,10 @@ et leurs illustrations (dist/maps/).
 import base64,datetime,glob,hashlib,html as _html,json,os,re,shutil,subprocess,sys,tempfile
 sys.path.insert(0,"tools")
 import i18n,minif
+# Files nothing loads any more (S79; report docs/loya/qa/2026-12-21-unused-files.md): kept in assets/, left out of dist/. The maps that used them
+# are re-dressed as Yantov districts. A map that needs one again (or a district switched back to its old look) takes its key off this list;
+# tools/dev/efc/test-loya-packs.mjs fails when a playable map names a pack that is not in the build.
+UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_givre","amb_tephra"}}
 # Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
 # Without it the same build still opens the slice with ?slice=1
 slice_build = "--slice" in sys.argv[1:]
@@ -68,6 +72,10 @@ _perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
 js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
 # The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
 js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
+# Gun model credits (assets/models-credits.json, the ledger NOTICE.md is written from): the Credits screen and the range credit signs read it
+_mc = json.load(open("assets/models-credits.json", encoding="utf-8"))
+_mc = {"line": _mc["in_code"]["line"], "inCode": _mc["in_code"]["weapons"], "models": [{k: m[k] for k in ("id", "kind", "title", "author", "licence", "source", "weapons") if k in m} for m in _mc["models"]]}
+js = "const EFC_MODEL_CREDITS = " + json.dumps(_mc, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + ";\n" + js
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
     # GitHub Pages project sites on the same account share an origin and browser storage: every key gets "claudov-<channel>:" in front,
@@ -81,6 +89,7 @@ packs={}
 os.makedirs("dist/tex",exist_ok=True)
 for d in sorted(glob.glob("assets/tex/*/")):
     key=os.path.basename(os.path.normpath(d))
+    if key in UNUSED["tex"]: continue
     parts={}
     for kind in ("map","normal","rough"):
         f=os.path.join(d,kind+".webp")
@@ -94,6 +103,7 @@ for d in sorted(glob.glob("assets/tex/*/")):
 # même emballage, clé sky_<nom>, chargés au lancement de la carte qui en demande un (skyPhoto de sa définition)
 for f in sorted(glob.glob("assets/sky/*.webp")):
     key="sky_"+os.path.splitext(os.path.basename(f))[0]
+    if key[4:] in UNUSED["sky"]: continue
     body="texPack("+json.dumps(key)+","+json.dumps({"map":data_uri(f)})+");\n"
     name="tex/"+key+"."+hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]+".js"
     packs[key]=name
@@ -152,6 +162,7 @@ sfx={}
 os.makedirs("dist/sfx",exist_ok=True)
 for d in sorted(glob.glob("assets/sfx/*/")):
     key=os.path.basename(os.path.normpath(d)); mp=os.path.join(d,"meta.json")
+    if key in UNUSED["sfx"]: continue
     if not os.path.exists(mp): raise SystemExit(f"assets/sfx/{key} : meta.json manquant (python3 tools/build_sfx.py)")
     meta=json.load(open(mp,encoding="utf-8")); s={}
     for f in sorted(glob.glob(os.path.join(d,"*.mp3"))):
@@ -224,7 +235,18 @@ if not os.environ.get("RIPOSTE_LISIBLE"):
     print("réduction : script",n0//1024,"Ko ->",len(js)//1024,"Ko, style",n1//1024,"Ko ->",(shell.index("</style>")-a)//1024,"Ko")
 else: print("réduction : aucune (RIPOSTE_LISIBLE)")
 if shell.count("<!--SOCLE_UI-->")!=1: raise SystemExit("marqueur <!--SOCLE_UI--> introuvable ou en double dans shell.html")
-if re.search(r"</script",js,re.I): raise SystemExit("le code du jeu contient </script : il fermerait la balise qui le porte")
+# The game script is a file of its own beside the page, dist/game/game.<hash>.js (S79): the same classic script at the same place, so the
+# globals and the run order do not change, but an update that leaves it alone does not send its 4 MB again (assets/pwa/sw.js keeps it).
+# A page kept by the browser from before an update can name a script that is no longer on the site: the line after it then opens the page
+# again past that cache, once (the v parameter, which src/09h-update.js takes off the address), and says so if that did not help either.
+js="window.EFC_GAME_FILE = 1;\n"+js
+game_name="game/game."+hashlib.sha1(js.encode("utf-8")).hexdigest()[:8]+".js"
+os.makedirs("dist/game",exist_ok=True)
+for f in glob.glob("dist/game/*.js"): os.remove(f)
+open("dist/"+game_name,"w",encoding="utf-8").write(js)
+GAME_TAG=('<script src="'+game_name+'"></script>\n<script>if(!window.EFC_GAME_FILE){var u=new URL(location.href);if(u.searchParams.has("v"))'
+    'document.getElementById("loadMsg").textContent="The game did not load. Check your connection and reload the page.";'
+    'else{u.searchParams.set("v",Date.now());location.replace(u.href)}}</script>')
 m_slice=re.search(r'<meta name="efc-slice" content="([^"]+)" data-on=""',shell)
 if not m_slice: raise SystemExit("shell.html: the efc-slice meta is missing")
 if slice_build:
@@ -235,7 +257,7 @@ if slice_build:
         shell,n=re.subn(r'(<meta '+re.escape(k)+r' content=")[^"]*"',lambda m:m.group(1)+slice_title+'"',shell)
         if n!=1: raise SystemExit("shell.html: "+k+" expected once")
     print("public slice build:",_html.unescape(slice_title))
-html=shell.replace("<!--SOCLE_UI-->",'<script src="'+socle["socle-ui"]+'"></script>').replace("<!--SCRIPTS-->", '<script src="'+socle["socle"]+'"></script>\n<script src="'+socle["three"]+'"></script>'+tags+"\n<script>\n"+js+"\n</script>")
+html=shell.replace("<!--SOCLE_UI-->",'<script src="'+socle["socle-ui"]+'"></script>').replace("<!--SCRIPTS-->", '<script src="'+socle["socle"]+'"></script>\n<script src="'+socle["three"]+'"></script>'+tags+"\n"+GAME_TAG)
 # Icône du jeu (assets/icon/) : le favicon est intégré à la page (il marche aussi hors ligne), les autres tailles sont des fichiers à côté
 # du HTML, dist/icons/<nom>.<condensat>.png, en cache indéfiniment (icône d'écran d'accueil, onglets épinglés, manifeste).
 icons={}
@@ -267,12 +289,8 @@ json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Libe
              {"src":icons["maskable-192"],"sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":icons["maskable-512"],"sizes":"512x512","type":"image/png","purpose":"maskable"}]},
     open("dist/manifest.webmanifest","w",encoding="utf-8"),ensure_ascii=False,indent=1)
 # Service worker (assets/pwa/sw.js) : à la racine de dist/ pour couvrir tout le site
-if beta_pages:
-    # Avoid sharing the production service worker's origin-wide cache management.
-    if os.path.exists("dist/sw.js"):
-        os.remove("dist/sw.js")
-else:
-    shutil.copyfile("assets/pwa/sw.js", "dist/sw.js")
+# (/beta/ and /unstable/ have theirs too since S79: its cache carries the folder's name and it only ever clears its own)
+shutil.copyfile("assets/pwa/sw.js", "dist/sw.js")
 shutil.copyfile("assets/icon/favicon.ico","dist/favicon.ico")  # /favicon.ico : chemin par défaut que les moteurs de recherche essaient
 html=html.replace("__ICON_FAVICON96__",icons["favicon-96"]).replace("__ICON_FAVICON__",data_uri("assets/icon/favicon-64.png")).replace("__ICON_APPLE__",icons["apple-touch-icon"])
 print("icônes :",", ".join(icons))
@@ -318,13 +336,9 @@ for f in glob.glob("dist/music/*.ogg"):
 music=tracks.get("menu-theme","")
 if not music and os.path.exists("dist/menu-theme.mp3"):
     music="menu-theme.mp3?v="+hashlib.sha1(open("dist/menu-theme.mp3","rb").read()).hexdigest()[:8]
-for track in ("duce-uniform", "abdulena", "campaign-acoustic-guitars"):
-    filename = "showcase/assets/audio/"+track+".mp3"
-    if os.path.isfile(filename):
-        tracks[track] = filename
 html=html.replace("__MENU_MUSIC__",music)
 html=html.replace('<meta name="menu-music" content="'+music+'">','<meta name="menu-music" content="'+music+'">\n<meta name="efc-music" content="'+_html.escape(json.dumps(tracks),quote=True)+'">',1)
-print("musique :",music or "aucune pour les menus,",len(tracks),"pistes dans dist/music,",sum(os.path.getsize(("dist/" if n.startswith("music/") else "")+n) for n in tracks.values())//1024,"Ko")
+print("musique :",music or "aucune pour les menus,",len(tracks),"pistes dans dist/music,",sum(os.path.getsize("dist/"+n) for n in tracks.values())//1024,"Ko")
 # Identifiant de version : condensat de la page elle-même (marqueur compris), inscrit dans la page et dans dist/version.json.
 # Le jeu compare les deux pour se recharger quand une nouvelle version est en ligne (voir src/09h-update.js et vercel.json).
 # Third-party test-gun files (src/efc/18c-efc-pp19.js): assets/fppack/<name>.glb, opened from the sealed copy by the Pages workflow
@@ -350,7 +364,7 @@ print("identifiant de version :",build_id)
 # injectée) ne s'exécute pas, et les données ne partent que vers le site et le serveur de jeu. frame-ancestors et X-Frame-Options ne
 # valent qu'en en-tête : vercel.json. Les attributs style="" des gabarits demandent 'unsafe-inline' pour les styles (sans risque d'exécution).
 inline=re.findall(r"<script>(.*?)</script>",html,re.S)
-if len(inline)<2: raise SystemExit("CSP : scripts en ligne attendus (code du jeu, Vercel Analytics)")
+if len(inline)<2: raise SystemExit("CSP : scripts en ligne attendus (secours du script du jeu, Vercel Analytics)")
 sha=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode("ascii")+"'" for x in inline)
 if relay:
     host=re.match(r"wss?://([^/]+)",relay).group(1); net="https://"+host+" wss://"+host
@@ -368,20 +382,19 @@ if not relay:
     for name in ("peerjs-1.5.5.min.js", "peerjs-1.5.5.LICENSE"):
         shutil.copyfile("assets/vendor/" + name, "dist/assets/vendor/" + name)
 open("dist/index.html","w",encoding="utf-8").write(html)
-with open("dist/version.json","w",encoding="utf-8") as f: f.write(json.dumps({"build":build_id,"version":log[0]["version"]})+"\n")
-# The Partisan opening scene and StG 44 viewer load as standalone modules on demand.
-if os.path.isdir("showcase"): shutil.copytree("showcase", "dist/showcase", dirs_exist_ok=True)
-showcase_foley={}
-for path in (sorted(glob.glob("assets/sfx/handling/hf_*.mp3")) if os.path.isdir("showcase") else []):
-    filename=os.path.basename(path)
-    category=filename[3:].rsplit("-",1)[0]
-    folder="dist/showcase/assets/audio/foley/"+category
-    os.makedirs(folder,exist_ok=True)
-    shutil.copyfile(path,folder+"/"+filename)
-    showcase_foley.setdefault(category,[]).append(filename)
-if showcase_foley:
-  with open("dist/showcase/assets/audio/foley/manifest.json","w",encoding="utf-8") as f:
-    json.dump(showcase_foley,f)
+# the commit too: the check of the deployed beta site waits for it (.github/workflows/beta-check.yml)
+try: commit=subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,check=True).stdout.strip()
+except (OSError,subprocess.CalledProcessError): commit=""
+with open("dist/version.json","w",encoding="utf-8") as f: f.write(json.dumps({"build":build_id,"version":log[0]["version"],"commit":commit})+"\n")
+# The Partisan opening scene (title and menu background, src/efc/55-efc-opening.js) is a standalone module page, with only the files it reads (S79).
+# The old StG 44 workbench page and its sounds stay in showcase/ as the source the game's own 3D bench was ported from.
+shutil.rmtree("dist/showcase",ignore_errors=True)
+if os.path.isdir("showcase"):
+    shutil.copytree("showcase/intro","dist/showcase/intro",ignore=shutil.ignore_patterns("mech.js","sfx.js"))
+    shutil.copytree("showcase/assets/lighting","dist/showcase/assets/lighting")
+    shutil.copytree("showcase/vendor/three","dist/showcase/vendor/three",ignore=shutil.ignore_patterns("OrbitControls.js","SkeletonUtils.js"))
+    for f in ("shared/loader.js","shared/loader.css","assets/models/weapons/ak-74m-zenitco.glb","LICENSE.Partisan","asset-credits.json"):
+        os.makedirs(os.path.dirname("dist/showcase/"+f),exist_ok=True); shutil.copyfile("showcase/"+f,"dist/showcase/"+f)
 # Mod layer: each mod's assets/ folder is served beside the page as dist/mods/<name>/ (relative URLs, loaded by the mod's own code)
 for m in _mod_names:
     if os.path.isdir("mods/"+m+"/assets"): shutil.copytree("mods/"+m+"/assets","dist/mods/"+m,dirs_exist_ok=True)
@@ -430,7 +443,7 @@ def serveur_de_jeu():
     print("serveur de jeu : version",srv_ver,"(dist/serveur/, serveur/installer.sh,",len(inst.encode())//1024,"Ko)")
     if len(inst.encode())>32*1024: raise SystemExit("serveur/installer.sh dépasse 32 Ko, la taille maximale du champ « Cloud config » de Hetzner")
 if os.path.isdir("serveur"): serveur_de_jeu()
-bad=[(i+1) for i,l in enumerate(html.split("\n")) if re.search("[\u2013\u2014\u2015]",l)]
+bad=[(i+1) for i,l in enumerate((html+"\n"+js).split("\n")) if re.search("[\u2013\u2014\u2015]",l)]
 if "[Nom ou raison sociale" in html: print("ATTENTION : mentions légales à compléter (src/09k-legal.js : LEGAL.name, address, email) avant la mise en production")
 print("taille",len(html),"lignes avec tirets interdits:",bad)
 # style des textes vus par le joueur (tools/dev/check_texte.py, README « Style des textes ») : le build échoue au moindre écart
@@ -454,7 +467,7 @@ if slice_build: # the slice never opens the campaign, so its page does not ship 
 elif os.path.exists("island.html"):
     shutil.copy("island.html", "dist/island.html")
     shutil.rmtree("dist/island", ignore_errors=True)
-    if os.path.isdir("island"): shutil.copytree("island", "dist/island")
+    if os.path.isdir("island"): shutil.copytree("island", "dist/island", ignore=shutil.ignore_patterns("PORT.md", "VENDORED.txt", "panel-ui.css", "tokens.css"))
     print("île : island.html copiée dans dist/")
 # LoYa blind A/B review pages (docs/loya/AB-TESTS.md 2.5): only on the Pages beta build or with EFC_AB=1, and only while
 # docs/loya/ab/active.json names a round; never fails this build
