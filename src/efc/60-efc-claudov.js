@@ -98,7 +98,7 @@ function clvInserts() {
   CLV_INSERTS.forEach(([x, z, dx, dz], i) => clvShelter(x - dx * 1.83, z - dz * 1.83, dx, dz, CLV_TINT.boxes[(i * 3 + 1) % CLV_TINT.boxes.length]));
 }
 const CLV_RAID = {
-  inserts: CLV_INSERTS.map(([x, z, dx, dz]) => ({ x, z, yaw: Math.atan2(dx, dz), line: [-dx, -dz] })),
+  inserts: CLV_INSERTS.map(([x, z, dx, dz]) => ({ x, z, yaw: Math.atan2(dx, dz), line: [-dx, -dz], door: true })),
   extracts: [
     { id: 'x0', name: 'Pilot boat', x: -60, z: 52, r: 4.5, openAt: 0 },
     { id: 'x1', name: 'Checkpoint gate', x: 75, z: -52, r: 4.5, openAt: 0 },

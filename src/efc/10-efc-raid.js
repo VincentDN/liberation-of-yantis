@@ -86,7 +86,8 @@ function efcRaidInsert(e) {
   const k = Math.max(0, efcSquadMembers(sq).indexOf(e)), a = k * 2.1 + (ins.yaw || 0), r = k ? 1.6 : 0;
   const x = ins.line ? ins.x + ins.line[0] * 1.2 * k : ins.x + Math.sin(a) * r, z = ins.line ? ins.z + ins.line[1] * 1.2 * k : ins.z + Math.cos(a) * r;
   const y = gy0(x, z), id = navNode(x, y, z);
-  e.efcYaw = ins.yaw || 0;
+  e.efcYaw = (ins.yaw || 0) + Math.PI; // ins.yaw points along (sin, cos), out of the doors; a soldier faces (-sin, -cos) of his own yaw
+  e.efcYawDoor = !!ins.door; // inside a container: straight out of the doors, even with a wall a few steps beyond them
   return id >= 0 && Math.hypot(NAV.nx[id] - x, NAV.nz[id] - z) < 4 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, y, z);
 }
 

@@ -24,7 +24,7 @@ Item      { id, n }                     // n: count. Weapons also carry { mag, r
 Inventory { slots: { primary: Item|null, sidearm: Item|null, armor: Item|null, pack: Item|null }, bag: Item[] }
 Grid      { cols, rows, entries: [{ item: Item, x, y, rotated: boolean }] }
 Container { id, kind: 'crate'|'locker'|'bag'|'body'|'drop', x, y, z, yaw, name, grid: Grid, rev, items: Item[] }
-MapData   { inserts:  [{ x, z, yaw }],                       // one per squad, members spawn around it
+MapData   { inserts:  [{ x, z, yaw }],                       // one per squad, members spawn around it; yaw: faces (sin yaw, cos yaw)
             extracts: [{ id, name, x, z, r, openAt }],        // openAt: raid seconds before it opens
             containers: [{ kind, table, x, z, yaw }],         // table: loot table name
             guards:   [{ x, z, r, n, elite }] }               // Warden group posts
