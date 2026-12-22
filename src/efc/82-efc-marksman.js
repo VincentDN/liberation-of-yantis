@@ -115,7 +115,7 @@ function efcMkClear(b) {
 }
 efcOn('scav:assign', () => {
   const W = EFC.wd;
-  if (!efcRaidMode() || W.posts === EFC_MK.posts) return; // a host migration hands over a Scavenger only: the Marksman stays
+  if (!efcRaidMode() || W.posts === EFC_MK.posts) return; // the same deal, asked twice
   EFC_MK.posts = W.posts;
   for (const b of efcWardenBots()) efcMkClear(b);
   if (!efcIsHost() || (W.n || 0) < EFC.cfg.mkMinWardens || !W.posts.length) return;

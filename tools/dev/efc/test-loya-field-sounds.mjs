@@ -40,12 +40,12 @@ try {
     ceilingAbove = () => 3; AU.inside = 1; out.blast = [efcBlastBank(roof, 10)]; ceilingAbove = ceil; AU.inside = 0; // eslint-disable-line no-global-assign
     out.blast.push(efcBlastBank(roof, 10), efcBlastBank(roof, 60), efcBlastBank(roof, 200)); AU.inside = inside; L();
     sfxSmokePop(cam.clone()); out.smoke = L();
-    // plates: a Warden at 6 m, at 25 m, crouched, and a scavenger
-    const b = entities.find((e) => !e.isPlayer && e.team !== me.team), was = b.pos.clone(), scav = b.efcScav, crouch = b.crouch;
-    b.efcScav = null; b.crouch = false;
+    // plates: a Warden at 6 m, at 25 m, and crouched
+    const b = entities.find((e) => !e.isPlayer && e.team !== me.team), was = b.pos.clone(), crouch = b.crouch;
+    b.crouch = false;
     const step = (d) => { b.pos.set(cam.x + d, cam.y - 1.6, cam.z); sfxStep(b.pos, 0.26, 'concrete'); return L().includes('lx_plate'); };
-    out.plate = [step(6), step(25)]; b.crouch = true; out.plate.push(step(6)); b.crouch = false; b.efcScav = {}; out.plate.push(step(6));
-    b.efcScav = scav; b.crouch = crouch; b.pos.copy(was);
+    out.plate = [step(6), step(25)]; b.crouch = true; out.plate.push(step(6)); b.crouch = false;
+    b.crouch = crouch; b.pos.copy(was);
     // stance
     me.crouch = false; efcFieldStance(1); L(); me.crouch = true; efcFieldStance(1); out.cloth = L(); efcFieldStance(1); out.still = L(); me.crouch = false; efcFieldStance(1); L();
     // distant fighting: on its clock, no sound event, off with its setting
@@ -66,7 +66,7 @@ try {
   assert.ok(r.ms < 0.5, `looking for a car takes ${r.ms} ms`);
   assert.deepEqual(r.blast, ['lx_blast_in', null, 'lx_blast_mid', null]);
   assert.deepEqual(r.smoke, ['lx_smoke']);
-  assert.deepEqual(r.plate, [true, false, false, false]);
+  assert.deepEqual(r.plate, [true, false, false]);
   assert.deepEqual([r.cloth, r.still], [['lx_cloth'], []]);
   assert.ok(r.war >= 2 && r.war <= 5, `distant fighting in two minutes: ${r.war}`);
   assert.deepEqual([r.events, r.off], [0, 0]);

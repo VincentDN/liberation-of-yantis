@@ -17,7 +17,7 @@ function efcGunWarmDefs(containers, lootOnly) {
   if (!lootOnly) {
     const later = efcDefWant(); // a town defence: its men are off until their wave comes (98d)
     for (const e of entities) if (!e.isPlayer && !e.isRemote && (later || !e.efcOff)) add(e.weapon);
-    for (const k of ['m9', 'revolver', EFC.cfg.mkWeapon]) add(WEAPONS[k]); // Scavengers, Shield Warden, Marksman: armed after loading
+    for (const k of ['revolver', EFC.cfg.mkWeapon]) add(WEAPONS[k]); // Shield Warden, Marksman: armed after loading
   }
   for (const c of containers || []) for (const en of (c.grid && c.grid.entries) || []) {
     const it = en.item || en, d = it && efcCall('item:def', it.id); if (!d || d.kind !== 'weapon') continue;
@@ -49,10 +49,10 @@ function efcGunWarmOperator(defs) {
   const mine = (efcStartWarmArms() || []).map((w) => (typeof w === 'string' ? w : w.key));
   for (const key of new Set([skinPvGunKey(), ...mine, ...defs.map((d) => d.key)])) efcLoyaOpDrawWaist(cv.getContext('2d'), 300, 400, skin, 0.55, key, null, 0);
 }
-/* Soldier looks a raid can hand out: what everybody wears now (allies included) and what the Warden, Scavenger, Shield Warden and Marksman
+/* Soldier looks a raid can hand out: what everybody wears now (allies included) and what the Warden, Runner, Shield Warden and Marksman
    rosters give inside startMatch (81, 43, 83, 82). Both sides: the player's team can change online. Engine caches keep them. */
 function efcSoldierWarmSkins() {
-  const out = new Set([skinOf(PL.ent), ...EFC_WARDEN_OUTFITS, 'shotgun', 'riot', EFC.cfg.mkSkin]);
+  const out = new Set([skinOf(PL.ent), ...EFC_WARDEN_OUTFITS, 'runner', 'riot', EFC.cfg.mkSkin]);
   for (const e of entities) if (!e.isPlayer && !e.efcOff) out.add(skinOf(e));
   return [...out].filter((s) => SKINS[s]);
 }

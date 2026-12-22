@@ -4,18 +4,655 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-22",
   "items": [
    {
-    "sha": "80f68d1",
+    "sha": "93687787",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Scout every occupied town unarmed, among townspeople who differ",
+    "detail": ""
+   },
+   {
+    "sha": "7758738b",
+    "kind": "New",
+    "area": "Operator",
+    "title": "The Marksman wears a pea-dot shelter half instead of the blue storm cloak",
+    "detail": ""
+   },
+   {
+    "sha": "98a312b2",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "A radio by the fire when nobody is there to play the guitar",
+    "detail": ""
+   },
+   {
+    "sha": "d278e79e",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Scavengers retired, the Imperial Runner takes their place",
+    "detail": ""
+   },
+   {
+    "sha": "a28dc009",
+    "kind": "New",
+    "area": "Game",
+    "title": "Every Quick raid counts for the Lead rebel and shows the level-up screen",
+    "detail": ""
+   },
+   {
+    "sha": "88037b95",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "One counter-attack at a time, first convoys as the map shows them",
+    "detail": ""
+   },
+   {
+    "sha": "b1de08fa",
+    "kind": "New",
+    "area": "Game",
+    "title": "The camp you walk through moves with the band",
+    "detail": ""
+   },
+   {
+    "sha": "78a2d6a0",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "A campaign operation never ends up on the main menu",
+    "detail": ""
+   },
+   {
+    "sha": "cb87f8b2",
+    "kind": "New",
+    "area": "Game",
+    "title": "Anthem A opens the main menu again, and a song always plays between raids",
+    "detail": "It now always opens on anthem take A, with its singer. After a raid: the lament and sad songs when killed, missing or somebody died for good; anthem B or C and happy songs when out alive, from the summary on to the menu radio or the island."
+   },
+   {
+    "sha": "8a7e32f6",
+    "kind": "New",
+    "area": "Game",
+    "title": "This week's meals are counted before you walk the camp",
+    "detail": "So the bread on the table follows each place's mood."
+   },
+   {
+    "sha": "57d27f1a",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The towns and the camp hunt meet",
+    "detail": "A place that shut its doors to the band talks: each makes the search for the camp a quarter faster, two at most. A place that is with the band slows it by a quarter when it is within 200 units of the camp, and wherever it is, sends word 15 clues earlier; the news, the field log and the camp section name the place."
+   },
+   {
+    "sha": "ded11558",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The town's mood decides whether it covers for a scout",
+    "detail": ""
+   },
+   {
+    "sha": "7f5ff530",
+    "kind": "New",
+    "area": "Game",
+    "title": "The camp shows what you did: guns, green cloth, bread",
+    "detail": ""
+   },
+   {
+    "sha": "052a43e1",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The towns choose sides",
+    "detail": "Every place on the island has a mood, in words: doors shut, afraid, watching, with you, ready to rise. Freeing, holding, trading and bringing fighters home warm it; lost defences, reprisals after raids at its gates and dead nobody told about cool it."
+   },
+   {
+    "sha": "05acdcb5",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Yantov falls district by district, after the other towns",
+    "detail": "One won raid freed the capital, even on day 2. Now it can only be raided for supplies while any other place is occupied; after that each won raid frees one district on its own map, and with the fourth of seven the occupier gives up the rest."
+   },
+   {
+    "sha": "e21b3fbc",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Scout an occupied town unarmed, Marezha first",
+    "detail": "By day one fighter walks into Marezha in plain clothes, with empty hands or a hidden pistol. Running, staring, creeping, a drawn weapon or a forbidden place makes each Warden suspicious step by step; stop and he loses interest."
+   },
+   {
+    "sha": "c6e0425f",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The occupier looks for your camp himself",
+    "detail": "He gathers clues by himself, faster with heat and with fights near the camp. The band hears of it twice before he knows."
+   },
+   {
+    "sha": "dbf213ee",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The camp you walk through between raids, first version",
+    "detail": "The seat of somebody who died in the last five days stays empty. Nothing hostile, empty hands, save and stash untouched."
+   },
+   {
+    "sha": "eae09bc8",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The guns you steal most become standard issue",
+    "detail": "Eight guns of one kind brought home make that kind standard: promotions no longer use one up, the free loadout and an operation's empty rifle slot get the model taken most often, and allies whose class carries that kind carry it. Rockets, PKM, parts and armour stay scarce."
+   },
+   {
+    "sha": "d84ff8ff",
+    "kind": "New",
+    "area": "Game",
+    "title": "One action per press of F, and a handbook for every system",
+    "detail": "No mine or bandage during a search. 3 is the third order while the menu is open."
+   },
+   {
+    "sha": "e2c11d58",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "The war stands still behind the ending, Skip where it belongs",
+    "detail": ""
+   },
+   {
+    "sha": "aa187a32",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "A post goes silent once a raid, and HQ takes its time at response 1",
+    "detail": "In island operations the end of a squad HQ sent to a silent post no longer counts as another post gone, at every response. Measured on the Oros roadblock at response 1 with a man killed every 5 s: mortars still came 9 to 14 s after the first call, so HQ now takes 60 s from each level to the next there; what the wait held back comes when it is over."
+   },
+   {
+    "sha": "97023fc6",
+    "kind": "New",
+    "area": "Game",
+    "title": "The ending: the names, the anthem, the empty places in the last group shot",
+    "detail": "The dead keep their places, empty; a gun that came home stands there. Saved, plays once, resumes if the page was closed, replay from the band panel."
+   },
+   {
+    "sha": "bd32dcf0",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The first raid stays small",
+    "detail": "Measured on the Oros roadblock, a man killed every 5 or 12 s: letting one post pass was not enough. HQ still went from its first squad to mortars in 3 to 12 s, because a post there is one to three men."
+   },
+   {
+    "sha": "4171ea36",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The island counts a garrison as the raid meets it",
+    "detail": "Occupied places hold 16, 24, 32 and 40 men in all, hunters 16 and 14, the first roadblock 10; a raid never fields more than that and its dead come off it. Convoys make losses good and no garrison grows past its start; older saves are brought down once."
+   },
+   {
+    "sha": "bc612a53",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Wet lawns no longer look like snow at night",
+    "detail": "In rain, lawn, moss and leaf mould only darken; they no longer turn smooth and throw the moonlight back white. Path gravel barely shines."
+   },
+   {
+    "sha": "ac94c070",
+    "kind": "New",
+    "area": "Raids",
+    "title": "A lost raid takes one fighter for good, not the whole team",
+    "detail": "With nobody left standing the one who went down first dies and the others get away wounded; the summary and the raid report say so. Left behind in a raid you get out of is still death."
+   },
+   {
+    "sha": "f6f98bc8",
+    "kind": "New",
+    "area": "Raids",
+    "title": "A fighter can die for good",
+    "detail": "Killed with an ally standing, everybody is carried home; with nobody standing the fighter you played dies too, never the Lead rebel. Quick raids, auto-resolve, rearguards and older results cost no lives."
+   },
+   {
+    "sha": "33396db5",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Myrtia's depot is by the wells, not on an oasis island",
+    "detail": "The map has been a pine coast since 16 Dec."
+   },
+   {
+    "sha": "f2758c57",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "A page opened just after an update waits for the new one",
+    "detail": ""
+   },
+   {
+    "sha": "755da592",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Smoke, fog and Molotovs work on every vehicle",
+    "detail": "The convoy's, the town defence's and the towns' vehicles share one rule (97): smoke and thick fog hide you, a Molotov on the hull blinds the gunner while it burns and takes 40 % of the vehicle's health, so three burn it out."
+   },
+   {
+    "sha": "44cca0c6",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The places you freed send fighters to Yantov",
+    "detail": "They bring no extra enemies, are no part of the band and none of the raid's result. Not in a defence, elsewhere or in Quick raids."
+   },
+   {
+    "sha": "5e4fb156",
+    "kind": "New",
+    "area": "Operator",
+    "title": "Netted recon hood from the key art as a militia hat",
+    "detail": "Collars and strap tops under it are left out. Nobody wears it by default."
+   },
+   {
+    "sha": "0c118e78",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Armour in three town streets, behind a developer switch",
+    "detail": "The APC or the half-track stands in or drives up and down Hill street, Main street and the west road at Oros. Vehicles can now drive along z and back up."
+   },
+   {
+    "sha": "4a396dac",
+    "kind": "New",
+    "area": "Raids",
+    "title": "A camp that was prepared has sandbags and mines",
+    "detail": ""
+   },
+   {
+    "sha": "de22a7d0",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The island says what each raid changed",
+    "detail": "It stays until closed or until the band has marched off, and replaces the long toast. The field log keeps the short version; an auto-resolved fight shows the same above its recovery report."
+   },
+   {
+    "sha": "b2c8368c",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Prepared ambushes and the occupier's response reach the raid",
+    "detail": "The hunters set out after 30 s as one group and walk onto them; on Lykos pass the mines lie on the verge where the crews get out. Quick raids and older saves are unchanged."
+   },
+   {
+    "sha": "8c5817dd",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Allies scout and fire rockets",
+    "detail": "Vehicles with a gun come first, soldiers only when two or more stand together, trucks never. No shot when you or an ally could be in the blast or in the way."
+   },
+   {
+    "sha": "677b8663",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Soft Grenadier, older Shield Warden body, smaller heads",
+    "detail": ""
+   },
+   {
+    "sha": "bcada138",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Rain hides your steps, and thunders",
+    "detail": ""
+   },
+   {
+    "sha": "af3be7ce",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Occupiers have real head sizes and proper necks",
+    "detail": "A leftover gas filter on the Harbour Guard's chest is gone."
+   },
+   {
+    "sha": "719333d9",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Your own legs in first person wear your current outfit",
+    "detail": ""
+   },
+   {
+    "sha": "814dbe7a",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The occupier's modern rifles pay for a promotion",
+    "detail": "M16, M4A1 Carbine, CZ 805 BREN, IA2 and Honey Badger count as the band's modern rifle, as the M4 does. raids 22 had such a rifle on the map, 8 at the target post."
+   },
+   {
+    "sha": "3e7d0b1b",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Big garrisons fight harder than small ones",
+    "detail": "Small places keep the numbers they had, whatever bots earlier raids left behind."
+   },
+   {
+    "sha": "539b8785",
+    "kind": "New",
+    "area": "Game",
+    "title": "A convoy's cargo is in its truck, decoded radio is news at home",
+    "detail": "The weapons truck on Lykos pass carries the manifest the island showed; the band brings what is left in the crates the player opened, a burnt truck loses half of what is still closed. Up to two true calls about convoys and hunters go out on the enemy net in a raid; one decoded and brought out goes into the field log and keeps its party on the map for a day."
+   },
+   {
+    "sha": "aaade606",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The first Oros roadblock always drops a vest",
+    "detail": "Until the band has promoted somebody, the first Warden to fall there carries one: the first promotion needs it. Not with a vest already in the stash, and nowhere else."
+   },
+   {
+    "sha": "a53fa1d9",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The camp is defended in person",
+    "detail": "The encounter panel says what is at stake."
+   },
+   {
+    "sha": "7bba37e2",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Enemies reach every room, floor and watchtower of the three mission maps; lamps lit up to 15 m",
+    "detail": "Upstairs and cottage inner doors sit on the 1 m path grid, tower stairs are less steep, seven crates no longer shut a room, a barn on Kastri keeps the two southern starts out of each other's sight."
+   },
+   {
+    "sha": "37e75083",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The first hour asks for a stolen gun and a promotion",
+    "detail": ""
+   },
+   {
+    "sha": "9761a037",
+    "kind": "New",
+    "area": "Operator",
+    "title": "All ten occupiers sculpted, each with its own Stahlmhelm",
+    "detail": ""
+   },
+   {
+    "sha": "95bc08ac",
+    "kind": "New",
+    "area": "Game",
+    "title": "Raids decide the war, stolen guns pay, garrisons shrink",
+    "detail": "Results from before the change count as they did."
+   },
+   {
+    "sha": "5648a1c8",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "The opening can be paused and left, the anthem swells, the RPG crate is pointed at",
+    "detail": "The steps and the song now wait while paused, the opening's layer sits under the pause menu and the click-to-play prompt, the title never pauses, Escape there continues, and Enter without the mouse takes it back instead of skipping. When the APC dies the final refrain of anthem A comes in from the full stereo recording, not ducked by gunfire and above the usual music level."
+   },
+   {
+    "sha": "bd01c63f",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Counter-attacks are a hold-the-town mission",
+    "detail": "The square is a Domination point: empty, it falls to them. Held: home from the square."
+   },
+   {
+    "sha": "ac83a958",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Cut the enemy radio: destroy the post's radio set and HQ sends nobody else",
+    "detail": ""
+   },
+   {
+    "sha": "372b8e64",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Fog and rain in raids, by day and by night",
+    "detail": "Look: grey sky and haze on every raid map, rain and splashes, wet ground compiled on the loading screen. Also: Simoun at night no longer gets its daylight back on the first frame."
+   },
+   {
+    "sha": "11610d26",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The first hour teaches by playing",
+    "detail": "The first raid gets one short line at a time: stay low, search him, take his gun, the way out. Also: the ready promotion button is readable, and marching back to an enemy just left meets it again."
+   },
+   {
+    "sha": "bb713234",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Warden squads break and fall back, and Wardens get pinned under fire",
+    "detail": "When 40 % or less of the men in a fight still stand, the rest run to the nearest other post away from the enemy, belong to it from then on, and rally there. Near misses, hits and blasts pin a man: no step and no shot until it calms down."
+   },
+   {
+    "sha": "d4dfecf9",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Lay your own mines in raids",
+    "detail": "Found in crates; a crate of three stands near the RPG on the convoy map. A mine on the road stops the column and springs the ambush."
+   },
+   {
+    "sha": "d110f729",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "The Draco's wood takes the furniture paints",
+    "detail": ""
+   },
+   {
+    "sha": "3a978306",
+    "kind": "Fixed",
+    "area": "Campaign",
+    "title": "Caught by hunters with nobody fit, the band can scatter; the campaign no longer locks up",
+    "detail": "Every button on that panel was off, and a reload brought it back. Scattering costs a third of each stash stack and sends the hunters home for 24 h."
+   },
+   {
+    "sha": "bd6c51a1",
+    "kind": "New",
+    "area": "Raids",
+    "title": "River checkpoint map for the island's checkpoint operation",
+    "detail": "Eight furnished buildings to enter, road bridge, footbridge, riverbed and a tunnel into the customs hall cellar; five guard posts, 33 containers, four starts with room for a squad, three exits."
+   },
+   {
+    "sha": "30b70cbf",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "AK barrel types and furniture paint",
+    "detail": "The khaki stash part is gone; old builds with it keep the colour. The workbench shows damage and rpm."
+   },
+   {
+    "sha": "4d988bbf",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Allies no longer open fire at the start of a raid that follows one in which you were hit",
+    "detail": ""
+   },
+   {
+    "sha": "5b029afb",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Volunteers come from every freed place",
+    "detail": "Freed towns and the fort send two volunteers a week like the villages; the liberation banner and the band panel say where they wait, the fighter cards and the field log say where each one is from. Older saves with a freed town get this week's volunteers."
+   },
+   {
+    "sha": "70b70d47",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Allies fight by class: medics heal, surgeons revive, gunners suppress, smoke and steady shots",
+    "detail": ""
+   },
+   {
+    "sha": "55bee2ae",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "The Draco, a second build path that ends as an AK-15K",
+    "detail": ""
+   },
+   {
+    "sha": "478aff2c",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "The range developer is Kaiser Cat, in a cat mask",
+    "detail": ""
+   },
+   {
+    "sha": "0e2c3253",
+    "kind": "Fixed",
+    "area": "Workbench and range",
+    "title": "Foregrip thumb wraps round instead of standing up",
+    "detail": ""
+   },
+   {
+    "sha": "299abd79",
+    "kind": "Fixed",
+    "area": "Workbench and range",
+    "title": "Magazine check, pistol magazines and shotgun check hands",
+    "detail": "The magazine check still used the old fixed hand, whose thumb went through the magazine; it now holds the real magazine like the reloads do, pistols included. Checking a pump gun keeps the hold on the pump, and the M1014's hand no longer slides off a forend that does not move."
+   },
+   {
+    "sha": "b4d5b1c7",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Kastri outpost rebuilt to the converted maps' level, tinted props keep their colour",
+    "detail": "The compound stands on a hill shoulder with relief all round. HQ and barracks have windows and furniture; motor pool under a net, tents, open container, comms mast; the hamlet, pump house, barn and shepherd's cottage are enterable houses of the country kit."
+   },
+   {
+    "sha": "5cd0763e",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Raid sound packs load on the loading screen, not at raid start",
+    "detail": "No pack for the range, nothing without an audio context, nothing fetched again for a second raid."
+   },
+   {
+    "sha": "8b0ac817",
+    "kind": "Fixed",
+    "area": "Workbench and range",
+    "title": "Hands close on the real gun, no more loose thumbs",
+    "detail": "The fingers closed on rough boxes and on many guns the right hand was aimed beside the grip. Support thumb lies along the handguard; pistols get a thumbs-forward grip; the stiff open hand is relaxed."
+   },
+   {
+    "sha": "1b9fd451",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Elatos ridge, a mountain woods map with an Occupier outpost",
+    "detail": "Seven of the buildings are furnished houses to enter. Offered for Quick raids, by day and night, and used for the campaign's hilltop fights."
+   },
+   {
+    "sha": "ace34731",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "A heavy hit can no longer knock the player down in the opening",
+    "detail": "The opening's own damage limit ran after the rule that puts a player down, so one big hit could leave them bleeding out in the last fight."
+   },
+   {
+    "sha": "80f0558e",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Lykos pass fits the moving convoy and the intro, lamps lit in country houses",
+    "detail": "The road stays level out to the horizon, the store cottage moves off the intro's start, one crate off the felled trees."
+   },
+   {
+    "sha": "48b80368",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Lykos pass rebuilt as a terraced valley with enterable houses",
+    "detail": "The valley sides climb in dry-stone terraces; chapel lookout, two-storey farm with barn, three cottages, two ruins, dry stream with a culvert, pines and olives, all from the country kit. Kit: grass painted per pixel, no glare on gravel slopes, stairs snapped to the bots' grid."
+   },
+   {
+    "sha": "602ddcde",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "No invisible wall in Claudov's start containers, raid starts face the way out",
+    "detail": ""
+   },
+   {
+    "sha": "3b2042fd",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Khamsin becomes Yantov's Outskirts, the city's seventh district",
+    "detail": "Fort Orion's side now fights on Claudov, Vrisi and Myrtia on Simoun."
+   },
+   {
+    "sha": "df621b29",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Allied militia in raids, orders on hold F, Partisan banter",
+    "detail": "2 to 6 more Wardens and bigger reinforcement squads. An ally who went down in a won raid comes home wounded."
+   },
+   {
+    "sha": "e6d2c6c2",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Half-track as a variant of the occupier APC",
+    "detail": "Tracks, road wheels, steered front wheels, turret, recoil, ramp, sight and a wreck with a thrown track. Its cannon sits between the APC's machine gun and the MRAP's 30 mm."
+   },
+   {
+    "sha": "f828f8d7",
+    "kind": "New",
+    "area": "Raids",
+    "title": "In-house sounds instead of bought libraries",
+    "detail": ""
+   },
+   {
+    "sha": "af8dbbc6",
+    "kind": "Fixed",
+    "area": "Campaign",
+    "title": "No letter shadow behind the seahorse on name plates",
+    "detail": ""
+   },
+   {
+    "sha": "0fb00f3d",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Pack mule and Tough do what their texts say",
+    "detail": "Tough: 120 health and 45 s of bleed-out, in place of 10 % less damage; medicine, the health bar, the hurt tint and the one-shot rule read the rebel's own maximum."
+   },
+   {
+    "sha": "7430759d",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Free places fly the seahorse",
+    "detail": "The flag is also on the liberation banner and the end screen."
+   },
+   {
+    "sha": "5537ac6e",
+    "kind": "New",
+    "area": "Game",
+    "title": "The song with a voice missing after a fighter falls",
+    "detail": "After a death in a raid the menu radio, the range radio and the song carried home to the island play the anthem and the lament without their singer; the voice is back once three more raids are over. The range and the end of a recovery raid do not count."
+   },
+   {
+    "sha": "a5e1f8e6",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Convoy ambush on Lykos pass with an APC, a 30 mm MRAP and an RPG",
+    "detail": "Take the RPG from a crate, the charges take the lead truck at the felled trees, crews get out, both turrets open fire. Rockets are the only thing that kills them."
+   },
+   {
+    "sha": "fd3a8f75",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Modern StG 44 rebuilt from the concept sheets, with its own animations",
+    "detail": "New low-poly StG 44 with a bolt, trigger, fire selector, magazine catch and chambered round that move. It has its own reload with a round left, empty reload and inspection."
+   },
+   {
+    "sha": "421657fa",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Steady hands takes a third off recoil, as its text says",
+    "detail": "Weapon sway stays at 15 % less."
+   },
+   {
+    "sha": "b386c1f6",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "A raid's XP or result is never lost between game and island",
+    "detail": ""
+   },
+   {
+    "sha": "77d1e392",
+    "kind": "Fixed",
+    "area": "Workbench and range",
+    "title": "PP-19-01 iron sights aim through the notch at the post",
+    "detail": "The aim point sat below the rear notch, so the front post was hidden."
+   },
+   {
+    "sha": "dd74b1b7",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Yantov Harbour's price slate, posters and tide table fit their boards",
+    "detail": ""
+   },
+   {
+    "sha": "c6c61647",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Slow-mo is a bar that drains and refills, usable in bursts",
+    "detail": "T starts slow-mo and T again stops it, keeping what is left in the bar. The bar refills by itself whenever slow-mo is off and shows on screen until it is full; the magazine check shows it too, in place of the ring."
+   },
+   {
+    "sha": "80f68d1e",
     "kind": "Fixed",
     "area": "Game",
     "title": "Range radio static no longer comes back on in the main menu",
-    "detail": "Entering the range hands the menu song over to the range radio with a 6 s fallback that turned its output up. Leaving the range within those 6 s let the fallback fire in the main menu, and the static."
-   },
-   {
-    "sha": "4875cd2",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Campaign operations reach the raid on the beta site; Khamsin checkpoint insert",
-    "detail": "On a build made with =1 put \"claudov-<channel>:\" in front of every storage key of the game page, the bridge keys included, while the island page writes them bare. So on /beta/ an operation launched on the island opened the main menu, the game never read the campaign's rebels or looks, and results never reached the island."
+    "detail": "Entering the range hands the menu song over to the range radio with a 6 s fallback that turned its output up."
    }
   ]
  },
@@ -23,366 +660,303 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-21",
   "items": [
    {
-    "sha": "805a9c7",
+    "sha": "805a9c7d",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "Iron sights stay true on the modded M4, Spear, SKS and RPK",
-    "detail": "Joins the V3 sight table with the workbench builds: the RPK and the Spear are built on their centre line, and a short barrel brings its front post back. Verified: on 26 builds of the five guns, test-, test-, test-, smoke."
+    "detail": ""
    },
    {
-    "sha": "e876a1f",
-    "kind": "Fixed",
-    "area": "Workbench and range",
-    "title": "M1014 no longer whips when its bolt is racked after an empty reload",
-    "detail": "The gun now keeps going from the loading pose to rest instead of rolling to the other side and back. Largest turn in one frame at 60 fps: 4 degrees."
-   },
-   {
-    "sha": "35e5023",
+    "sha": "35e50232",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "Iron sights line up on every gun, reloads keep the angle",
-    "detail": "16 guns aimed with the wrong part of the sight or sat off the screen centre. Exact sight points now come from the mesh; the USP and Glock get a real rear notch, the G3 and Chauchat use their own irons, the revolver's hammer no longer stands in the sight line, the Spear's shots go to its drawn reticle."
+    "detail": "16 guns aimed with the wrong part of the sight or sat off the screen centre. Every gun with irons, parts and barrels included, now shoots at its drawn front post in aim."
    },
    {
-    "sha": "0d16642",
+    "sha": "0d16642c",
     "kind": "New",
     "area": "Workbench and range",
     "title": "The M4, SIG Spear, SKS and RPK are fully moddable",
     "detail": "Same depth as the AK: optic, muzzle, barrel, underbarrel, side rail, grip, stock, magazine, plus khaki furniture on the SKS and the RPK. Between 21 and 30 parts per gun, on the hideout and range workbenches, in raids, loot and saves, with the rail sliders and the snap camera."
    },
    {
-    "sha": "c0004f7",
+    "sha": "c0004f7f",
     "kind": "New",
     "area": "Raids",
     "title": "Night raids on every raid map",
-    "detail": "A port, nothing invented: the engine's own moonlit night laid over any raid map's day while it is loaded, and Partisan's night sight rule. Operations follow the island's clock; Quick raids get a Time: Day / Night row."
+    "detail": "Far skyline and glass towers light a third of their windows."
    },
    {
-    "sha": "f1f4d0f",
+    "sha": "f1f4d0f8",
     "kind": "Fixed",
     "area": "Raids",
     "title": "One \"Back to the island\" button on the raid summary",
     "detail": "After an island operation both summary buttons read \"Back to the island\" and did the same thing. Only one shows now; after a death the pair stays, because there the main button is \"Recovery raid\"."
    },
    {
-    "sha": "420983c",
+    "sha": "420983ca",
     "kind": "Fixed",
     "area": "Game",
     "title": "Enemy voices decode per voice, every line plays its real take",
-    "detail": "The bark packs load with no enemy line decoded; a voice wakes once a speaker is in the raid or is first heard, and a line decodes its own take off the frame before it starts. Measured on Simoun: enemy lines 21.7 to 14.9 MB after 5 min, first lines wait 21 ms median, 26 ms at most."
+    "detail": "Measured on Simoun: enemy lines 21.7 to 14.9 MB after 5 min, first lines wait 21 ms median, 26 ms at most. s50-stutter."
    },
    {
-    "sha": "0477505",
+    "sha": "04775058",
     "kind": "New",
     "area": "Operator",
     "title": "Wardrobe for the island partisan: fitted hats and scarves, new jackets, rigs and packs",
-    "detail": "Every hat, head band, scarf and face cover now sits on the sculpted head. New cuts: hooded smock, waistcoat with rolled sleeves, sheepskin coat; crossed bandoliers and a canvas magazine rig in a new Chest rig slot; carrying frame with crate, day pack and duffel."
+    "detail": "Rigs are fitted to every jacket, packs to its back. Looks are entered when first worn; ids and saves from before the rig slot stay what they were."
    },
    {
-    "sha": "019ac63",
+    "sha": "019ac63f",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "Old wristwatch no longer pokes through the new sleeve",
     "detail": ""
    },
    {
-    "sha": "7afc580",
+    "sha": "7afc580d",
     "kind": "New",
     "area": "Raids",
     "title": "The citadel of Yantov stands clear on its hill",
-    "detail": "No houses within 62 m of the citadel and no concrete blocks within 130 m: the blocks on its hill hid it from the Station and the Classical Centre. Landmark places are unchanged."
+    "detail": "Landmark places are unchanged. Harbour, Old Town and Suburbs menu pictures shot again."
    },
    {
-    "sha": "b202ca3",
+    "sha": "b202ca3f",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Mosin clip and single-round loading, bolt from the gun's own points",
-    "detail": "Place any turning bolt; without them the L96's points stay. The Mosin's bolt is opened, the right hand goes back to the grip, the left brings the clip, presses the rounds in with the thumb and flicks the clip away, or loads single rounds."
+    "detail": "The Mosin's bolt is opened, the right hand goes back to the grip, the left brings the clip, presses the rounds in with the thumb and flicks the clip away, or loads single rounds."
    },
    {
-    "sha": "ab4f79a",
-    "kind": "Fixed",
-    "area": "Workbench and range",
-    "title": "A build picked mid-snap no longer stops the camera halfway; code map",
-    "detail": ""
-   },
-   {
-    "sha": "50216ee",
+    "sha": "50216ee9",
     "kind": "Fixed",
     "area": "Game",
     "title": "Nothing in the browser console during play",
-    "detail": "The engine's account check answers at once in the page instead of a 404 on every load: the rail wagons' three missing materials: the flatcar's logs and wagon markings show: the retired specular-glossiness extension the loader ignored is out of the file; same look in game: the phone screen's two canvases, read back every frame, ask for it: plays the menus, range, island, campaign op and any Quick raid as a player's page: range and Claudov raid, 2 min 12 s: a \"wagons\" view of Claudov."
+    "detail": ""
    },
    {
-    "sha": "2e3c899",
+    "sha": "2e3c8992",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "Mosin support hand further forward, clear of the rear sight",
     "detail": ""
    },
    {
-    "sha": "ddc426b",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "No purple guns in the Classical Centre, last roofs solid, dev heading hidden",
-    "detail": "Classical Centre lit by the \"sky\" light map like the Old Town: the garden's old \"park\" one is blue and turned the gun, arms and timber purple in the shade. Old Town church vault and fish market lantern have collision that follows the drawn roof."
-   },
-   {
-    "sha": "3c1dbdb",
+    "sha": "3c1dbdba",
     "kind": "Fixed",
     "area": "Game",
     "title": "No coloured stripes or gold fades left on menu rows and panels",
-    "detail": "The chosen row of Quick raid and Settings is marked as in the main menu instead of the Riposte gold fade and pale left bar; the stripes left on other panels and rows are gone too.: the encounter's fighter list loses its coloured left edge."
-   },
-   {
-    "sha": "3d04eae",
-    "kind": "New",
-    "area": "Raids",
-    "title": "The Yantov districts read as one city",
-    "detail": "One morning sun: Old Town, Central Station and the Quarry now take the harbour's bearing, with the harbour's sky photo turned onto it. The Quarry's and Suburbs' haze joins the warm family."
-   },
-   {
-    "sha": "8fb3b01",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Quick raid sizes step aside for the district picker",
-    "detail": "From 1440 high only the list and the kit are enlarged; the new picker (90e) keeps its own card sizes and is no longer enlarged twice. The two-maps-a-row rule at 1024 goes, as the picker has its own."
-   },
-   {
-    "sha": "9fb36fb",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "No freeze on the first shot, gun pickup or loot panel",
-    "detail": "Guns this raid can hand over, their hand positions and materials, and the loot panel's operator are now prepared on the loading screen (89d). The loot seed is drawn at loading, same rules and odds."
-   },
-   {
-    "sha": "ffd5aaf",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Yantov's six districts on the island map, operations fought in them",
-    "detail": "The capital shows its districts as low-poly landmarks, named when the camera is near. An operation on it picks a district and carries that district's raid map; fights in the city use the nearest one."
-   },
-   {
-    "sha": "07efad6",
-    "kind": "Fixed",
-    "area": "Campaign",
-    "title": "The first slow-mo purchase gives rank 2",
-    "detail": "Every rebel has slow-mo rank 1 for free in a raid, but the island counted ranks from zero, so the first 2 points bought nothing. Now counts the free rank, for the island and the game page alike."
-   },
-   {
-    "sha": "b7eb80a",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "One Barrel slot and khaki green furniture for the AK",
-    "detail": "The handguard slot is now \"Barrel\": a part swaps the handguard and the barrel in front of it. Railed barrel, Short railed barrel and Long barrel with the engine's own short/long barrel stats."
-   },
-   {
-    "sha": "19ca2a9",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Snap-to-part camera and -10/+10 rail sliders from Partisan",
-    "detail": "Camera: Partisan's garage snap with its per-slot angles, parts glide in and along their rail, drag the part in view to slide it, Whole gun button. Rails (18h): optic, underbarrel and side part move in 10 mm steps; kept as on the weapon and one token in the gun key, so hands, soldiers, pickups and thumbnails show the same gun; sight line, laser and support hand move along."
-   },
-   {
-    "sha": "dfe5ee6",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Resolution sweep, Quick raid, summary, Neuralfox and tuning board fit every window size",
-    "detail": "The Quick raid kit no longer runs off the screen at 1024x640 and 1280x720; two maps a row at 1024; the screen is larger from 1440 high, as the summary and operator screens; map cards get their dark fade back under the name; the focused main button of the summary and level-up screens is readable.,: larger from 1440 high; the chip hides behind the open tuning board. New: 20 screens at the five sizes, with a layout audit."
-   },
-   {
-    "sha": "30d441f",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "The occupier's counter-attacks play through LoYa's raids",
-    "detail": "Partisan's counter-attack system came over with the island port; its rules are unchanged. This finishes LoYa's side: the raid is \"Defend <place>\" on the operator card and in the brief, the report and the field log say whether the place held or fell, a rest no longer hides the news of a column, and a lost defence does not open the place's own attack panel at once."
-   },
-   {
-    "sha": "8c54da4",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "The Marksman stands on the roofs, not in the air or inside them",
-    "detail": "Suburbs: 21 of his 27 roofs were the tops of invisible walls 10 m up, so he hung in the sky. Station, harbour, old town: gable roofs had one collision box at half height and the old town's tiles had none, so he floated 1 m over the eaves or stood in the roof up to 1.7 m deep."
-   },
-   {
-    "sha": "5ebbbb4",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Mosin-Nagant 91/30 as the free loadout's rifle",
-    "detail": "Model by with a moving bolt and stripper clip, bolt-action stats, clip loading in the controller, texts and tests."
-   },
-   {
-    "sha": "7605113",
-    "kind": "New",
-    "area": "Game",
-    "title": "The last French signs are English, with a test that keeps it so",
-    "detail": "Menus, HUD and the island page had no French left. What the player still saw was painted: the shop signs, posters and stencils every map shares, and the port signs Claudov, Kastri and Lykos pass borrow.: English words in the Yantis script for the shared atlases, through the harbour's translator (84b); draws the port atlases with the harbour's words and keeps wide lines inside their frame.,: kit uses."
-   },
-   {
-    "sha": "3f51579",
-    "kind": "New",
-    "area": "Game",
-    "title": "Quick raid district picker",
-    "detail": "The Raid screen's Map page shows one card per map on offer: a still, the name, one line and the raid's length, Yantov districts first. Which maps are offered stays with and the slice's."
-   },
-   {
-    "sha": "8044d8a",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Every LoYa screen works from the keyboard, with visible focus",
-    "detail": "Tab and Shift+Tab now go round inside Neuralfox's talk, the tuning board, the raid summary and the level-up screen. Before, Tab in the talk or the board opened the raid inventory: now leaves Tab alone while a dialog is over the game."
-   },
-   {
-    "sha": "907e8a7",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "LoYa screens reach their end state at once under reduced motion",
-    "detail": "With reduce motion on, the loading bars step instead of sliding, the execution white screen is there at once, and the island's menu lines switch without a fade. The level-up badge and rows follow in the G23 commit."
-   },
-   {
-    "sha": "2e104d3",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Yantov districts' wrecks, harbour menu picture, names final",
-    "detail": "Hand-placed gunship wrecks for Old Town, Central Station and Suburbs; Harbour, Classical Centre and Quarry find their own. The gunship test covers the districts."
-   },
-   {
-    "sha": "2289254",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Natural leg stance for the new militia body",
-    "detail": "The sculpted boots carried 14 degrees of toe-out each on top of every pose's own turn: straightened in the bake, so all poses gain. Operator, hideout and raid inventory stance: boots closer and turned less, body 2.5 cm taller so the knees no longer bow out."
-   },
-   {
-    "sha": "e16d6ac",
-    "kind": "New",
-    "area": "Game",
-    "title": "Slice perks, its own stash and settings, wording and map pictures",
-    "detail": "Perk points are spent on the slice's operator screen with the island's own rules. Slice mode keeps every key under \"slice:\", starting from the normal game's settings; normal keys are unchanged."
-   },
-   {
-    "sha": "3c5466b",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Groma Yantis out of the radios",
-    "detail": "Approved the other nine new songs on 21 Dec and turned this one down as too aggressive. File, credits and Options entry removed."
-   },
-   {
-    "sha": "0cd2bbe",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "New first-person hands, and handling per gun on all 41",
-    "detail": "A sculpted low-poly hand in a leather work glove replaces the cube and cylinder hand, on the engine's own hand bones, with a gauntlet, strap and jacket sleeve. Soldiers keep their hands."
-   },
-   {
-    "sha": "5352c79",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Tephra becomes Yantov's Quarry Outskirts",
-    "detail": "The volcano station keeps its layout, nav and spawns; around it now stand a stepped limestone face, a crushing plant, dry hills and the city skyline to the north. Limewash, terracotta, English signs in the Yantis script, summer light, hill ambience, new menu image."
-   },
-   {
-    "sha": "ce7a67d",
-    "kind": "New",
-    "area": "Game",
-    "title": "Meltem becomes Yantov Old Town",
-    "detail": "Re-dress in whitewash, limestone and terracotta with English words in the Yantis script, the Yantov skyline, its own raid data and a new menu picture. Small hooks in the Cycladic kit; window."
-   },
-   {
-    "sha": "ad46582",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Classical Centre menu picture, marked as a Yantov district for the slice",
     "detail": ""
    },
    {
-    "sha": "61560fa",
+    "sha": "3d04eae0",
+    "kind": "New",
+    "area": "Raids",
+    "title": "The Yantov districts read as one city",
+    "detail": ""
+   },
+   {
+    "sha": "8fb3b01a",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Quick raid sizes step aside for the district picker",
+    "detail": "The two-maps-a-row rule at 1024 goes, as the picker has its own."
+   },
+   {
+    "sha": "9fb36fb9",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "No freeze on the first shot, gun pickup or loot panel",
+    "detail": "The loot seed is drawn at loading, same rules and odds. The tracer mesh joins the late warm-up."
+   },
+   {
+    "sha": "ffd5aaf8",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Yantov's six districts on the island map, operations fought in them",
+    "detail": "The capital shows its districts as low-poly landmarks, named when the camera is near. One won raid still frees Yantov."
+   },
+   {
+    "sha": "07efad64",
+    "kind": "Fixed",
+    "area": "Campaign",
+    "title": "The first slow-mo purchase gives rank 2",
+    "detail": "Old saves: a purchase already made now counts as rank 2, two as rank 3, and the points of a third come back."
+   },
+   {
+    "sha": "b7eb80af",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "One Barrel slot and khaki green furniture for the AK",
+    "detail": "The handguard slot is now \"Barrel\": a part swaps the handguard and the barrel in front of it. Khaki green furniture is a cheap part in its own slot that paints the wood left on the gun, olive in the world model too."
+   },
+   {
+    "sha": "19ca2a92",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Snap-to-part camera and -10/+10 rail sliders from Partisan",
+    "detail": "Also: side parts stood inside the AK's handguard, optics 10 mm above the B-33 rail; both fixed."
+   },
+   {
+    "sha": "dfe5ee6e",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Resolution sweep, Quick raid, summary, Neuralfox and tuning board fit every window size",
+    "detail": ""
+   },
+   {
+    "sha": "30d441f8",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "The occupier's counter-attacks play through LoYa's raids",
+    "detail": "On the same screens: the region shows its true name instead of its old id, the fighter rows lose their coloured edge, the mission line its serif font."
+   },
+   {
+    "sha": "8c54da4f",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "The Marksman stands on the roofs, not in the air or inside them",
+    "detail": "Station, harbour, old town: gable roofs had one collision box at half height and the old town's tiles had none, so he floated 1 m over the eaves or stood in the roof up to 1.7 m deep. Gable and hip roofs now carry steps that follow the slope."
+   },
+   {
+    "sha": "5ebbbb4c",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Mosin-Nagant 91/30 as the free loadout's rifle",
+    "detail": ""
+   },
+   {
+    "sha": "3f515799",
+    "kind": "New",
+    "area": "Game",
+    "title": "Quick raid district picker",
+    "detail": "The panel's coloured left edge is gone on this screen."
+   },
+   {
+    "sha": "8044d8a3",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "Every LoYa screen works from the keyboard, with visible focus",
+    "detail": "Leaving Edit rebel returns to the Edit rebel line, not Ready up. The item menu closes on Tab and gives the focus back to the item."
+   },
+   {
+    "sha": "907e8a79",
+    "kind": "Fixed",
+    "area": "Game",
+    "title": "LoYa screens reach their end state at once under reduced motion",
+    "detail": ""
+   },
+   {
+    "sha": "2e104d3a",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Yantov districts' wrecks, harbour menu picture, names final",
+    "detail": "New Yantov Harbour menu picture. Loading screens already show each district's own name and line."
+   },
+   {
+    "sha": "22892540",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Natural leg stance for the new militia body",
+    "detail": "Operator, hideout and raid inventory stance: boots closer and turned less, body 2.5 cm taller so the knees no longer bow out. screens and five angles rendered before and after, plus walk, run, crouch and aim."
+   },
+   {
+    "sha": "0cd2bbe5",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "New first-person hands, and handling per gun on all 41",
+    "detail": "Soldiers keep their hands."
+   },
+   {
+    "sha": "5352c790",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Tephra becomes Yantov's Quarry Outskirts",
+    "detail": "Raid data: 4 hidden inserts, 4 posts, 3 extracts, 33 loot spots. Offered in the Raid and Quick raid map lists."
+   },
+   {
+    "sha": "ce7a67db",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Meltem becomes Yantov Old Town",
+    "detail": ""
+   },
+   {
+    "sha": "61560fa2",
     "kind": "Fixed",
     "area": "Operator",
     "title": "No pale sliver between the militia's legs",
     "detail": "A stretched facet whose smoothed normal is far off its own plane now shades flat, so grazing light no longer paints it white."
    },
    {
-    "sha": "b3e0f2c",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Yantov Suburbs menu picture and slice flag",
-    "detail": "The map menu showed the French street: new picture from, framed on the towers. Yantov: true keeps the district on the slice's list whatever its final name."
-   },
-   {
-    "sha": "095072e",
+    "sha": "095072ef",
     "kind": "New",
     "area": "Raids",
     "title": "Hortus becomes Yantov's Classical Centre",
-    "detail": "The botanical garden keeps its layout, collisions, nav and spawns. New 84g re-dresses it and the streets outside, 84g2 adds the raid data."
+    "detail": ""
    },
    {
-    "sha": "e39c0b3",
+    "sha": "e39c0b37",
     "kind": "New",
     "area": "Raids",
     "title": "Val-Blanc re-dressed as Yantov Central Station",
-    "detail": "Local commit before merging beta; checks in the merge below."
+    "detail": ""
    },
    {
-    "sha": "7137815",
+    "sha": "71378150",
     "kind": "New",
     "area": "Game",
     "title": "Music variety, 2 sung songs in 5 on the radios",
-    "detail": "The menu radio and the range radio share one list: the anthem, Lai-lo and Groma Yantis against six guitar pieces and three Balkan folk pieces, all CC0. The menu radio moves on when a song ends instead of looping it; a track chosen in Options still loops."
+    "detail": "The menu radio moves on when a song ends instead of looping it; a track chosen in Options still loops."
    },
    {
-    "sha": "c27c028",
+    "sha": "c27c0288",
     "kind": "New",
     "area": "Campaign",
     "title": "Two names for held places, homes for every fighter",
-    "detail": "Hook 5: places the occupier holds show its name; freed, the map, field log and banner use the true one, and a retaken place loses it again. Ids are unchanged, so saves keep working."
+    "detail": "Ids are unchanged, so saves keep working."
    },
    {
-    "sha": "d880824",
+    "sha": "d8808242",
     "kind": "New",
     "area": "Raids",
     "title": "French Dream becomes the Yantov Suburbs",
-    "detail": "Limewashed villas with terracotta roofs, rendered garden walls for the thuja hedges, stone pines, olives and cypresses, signs in the Yantis script, the harbour's low sun, a hillside of villas and post-war blocks, and the shared Yantov skyline seen from the ridge. Layout, collision boxes, nav and spawns are unchanged."
+    "detail": ""
    },
    {
-    "sha": "187776c",
-    "kind": "New",
-    "area": "Game",
-    "title": "Public slice mode",
-    "detail": "New districts join by themselves."
-   },
-   {
-    "sha": "d18d23e",
+    "sha": "d18d23ea",
     "kind": "New",
     "area": "Raids",
     "title": "Kill skull, retro pixels, split in two by a slash",
-    "detail": "Centred on the crosshair, 18x20 px at 1080p; the red kill X opens up around it. Reduced motion: fade only."
+    "detail": "Reduced motion: fade only."
    },
    {
-    "sha": "53d1f72",
+    "sha": "53d1f72e",
     "kind": "New",
     "area": "Raids",
-    "title": "Bodycam camera feel (V4)",
-    "detail": "The camera trails the gun on turns, sits 8 cm lower from the hip, twists with the steps and shakes with each gun's recoil. Stronger barrel and grain, brightness sharpening, edge blur under near misses, louder crack and whiz."
+    "title": "Bodycam camera feel",
+    "detail": "The camera trails the gun on turns, sits 8 cm lower from the hip, twists with the steps and shakes with each gun's recoil. Reduced motion holds the camera still."
    },
    {
-    "sha": "eedca31",
+    "sha": "eedca31e",
     "kind": "New",
     "area": "Operator",
     "title": "Island partisan, the new militia body",
-    "detail": "'s pick: sculpted low-poly jacket, chest rig, trousers, boots, head with face cover, boonie and rucksack replace the earlier rebel body. One 1.1 MB GLB of vertex-coloured pieces on the engine's own skeleton, two levels of detail, fewer triangles than before."
+    "detail": "Cosmetics still tint every garment; other hats, scarves and faces keep the earlier head on the new body. Operator views: armour prop no longer sticks through the rig, tighter depth range so thin layers do not flicker."
    },
    {
-    "sha": "2a38607",
+    "sha": "2a386075",
     "kind": "Fixed",
     "area": "Campaign",
     "title": "Scale island campaign HUD and labels at 2560x1440 and 3440x1440",
     "detail": ""
    },
    {
-    "sha": "7247150",
+    "sha": "72471503",
     "kind": "Fixed",
-    "area": "Game",
+    "area": "Stash",
     "title": "Scale raid inventory overlay at 2560x1440 and 3440x1440",
     "detail": ""
    }
@@ -392,74 +966,53 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-20",
   "items": [
    {
-    "sha": "e04180d",
+    "sha": "e04180df",
     "kind": "New",
     "area": "Raids",
     "title": "Add Molotov lit rag flame and positional fire sounds",
-    "detail": "Share the ground fire's ConeGeometry and two additive MeshBasicMaterials across a small flickering rag flame and a tiny warmup group mounted at so the first throw compiles zero new WebGL programs. Add synthesized positional fire audio: ignition whoosh, burning loop with periodic crackle pops, and quiet held rag crackle loop, stopping cleanly on burnout, and player death."
+    "detail": "Damage, timing and balance are unchanged."
    },
    {
-    "sha": "4bf827d",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Swap range port signs to English in Yantis script",
-    "detail": "Port 's text-swap pattern to the Tutorial & Firing Range only: swaps and words to plain English militia-hideout/range labels drawn in Yantis, then restores and CanvasRenderingContext2D in finally."
-   },
-   {
-    "sha": "5545abd",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Open campaign with 's Yantis lines",
-    "detail": "Replace with 's approved seven-line opening call and extend to 26 s so each beat holds ~3 s."
-   },
-   {
-    "sha": "36462fd",
+    "sha": "36462fde",
     "kind": "Fixed",
     "area": "Campaign",
     "title": "Preserve per-rebel XP across multi-rebel quick raids",
-    "detail": "Add optional: alongside rebel and xp on accumulated quick records so quick raids by two different rebels credit each rebel their own XP and name both in the journal entry and map report, while keeping single-rebel and old-format results backwards-compatible."
+    "detail": ""
    },
    {
-    "sha": "6a95824",
+    "sha": "6a958240",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Lykos pass charges never hurt the player, keep kill credit",
-    "detail": "Wrap explode in with temporary PL.ent. Protection so the Resistance's charges leave the player completely unhurt and without damage flash while keeping PL.ent as so Warden kills remain credited to the player."
+    "detail": ""
    },
    {
-    "sha": "ab6327e",
+    "sha": "ab6327e4",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Bench floor smoke, soft horizon and rim light on the 3D workbench",
-    "detail": "Smoke on the floor so the hard floor / horizon line is not as visible, and a rim light so the gun pops. Smoke: a band round the floor's far edge and a ring over the floor, slow domain-warped value noise in a ShaderMaterial, animated."
+    "detail": ""
    },
    {
-    "sha": "e66db76",
+    "sha": "e66db764",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Exclude starting raid kit from campaign op loot",
-    "detail": "Snapshot non-free item counts in the raid kit on and subtract them from extracted items, and loot XP in while preserving the free-kit exclusion for Quick raids and the S.value fallback when nothing is dropped. Clear L.kit on:start and, and keep it across body recovery."
+    "detail": ""
    },
    {
-    "sha": "a6461d0",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "3D workbench stage with Partisan's bench lighting, turning and handling foley",
-    "detail": "The full workbench like Partisan's StG 44 page, Yantov GUI, nice lighting, 3D modding, foley when handling. The workbench screen's flat thumbnail is replaced by a live 3D bench, ported from Partisan's gunsmith bench: warm key / cold rim / orange kick lights, soft shadows on the dusty floor pool, fog, ACES tone mapping, a procedural softbox room for reflections."
-   },
-   {
-    "sha": "bde052c",
+    "sha": "bde052c8",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "AK world model wood is red wood, not olive drab",
-    "detail": "The engine's sorts world-model meshes into flat colour families by material identity; the AKMN file's own wood, bakelite grip and bakelite magazine are not engine materials, so their warm colour fell in 'light' and the AK read green on soldiers, pickups, the range rack and thumbnails. While an AK world model builds, those warm materials now take the engine's red wood."
+    "detail": ""
    },
    {
-    "sha": "3734135",
+    "sha": "3734135a",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "AK support hand sits on the wood handguard, not over the gas tube",
-    "detail": "The AKMS kept the Zenitco's C-clamp hand point and grip shape, so on the thin AKMN wood the left hand rode on top with the fingers over the gas tube. With the wood handguard fitted, the hand now takes the same C-clamp lower: palm on the left flank of the lower handguard, thumb along its top, fingers under."
+    "detail": "The railed handguard and RK-1 builds are unchanged."
    }
   ]
  },
@@ -467,324 +1020,249 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-16",
   "items": [
    {
-    "sha": "2043527",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Run 5 reds: bark-voice fixture, ragdoll pools, escalation drone launch room, reload slap timing",
-    "detail": "The fixture's returns like 05a since lazy take decoding. Test-: 7 to 9 pools; a body that slides off a step mid-settle loses one."
-   },
-   {
-    "sha": "ae604e5",
+    "sha": "ae604e50",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Yantov Harbour gets its haze back as a warm summer haze",
-    "detail": "The earlier haze hid the low poly nicely. Fog back to the old Kervénec density in warm gold (0.86, 0.76, 0.6), sky horizon warmed to match."
+    "detail": ""
    },
    {
-    "sha": "1ea4c86",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Part 2: deploy hitch, sound takes decoded on first use, walled-in path spikes",
-    "detail": "Builds the raid guns' first-person models and support-hand frames on the deploy screen; 03-nav skips sampling far from runtime boxes; 89b late warm-up compiles in the driver's background on desktop.: 05a-sfx decodes the first take of each bank at pack load, the rest on first draw with a ready take standing in once; stay eager. Decoded PCM 510 -> 154 MB, packs ready at 102 s, not 267 s."
-   },
-   {
-    "sha": "91dd4f6",
+    "sha": "91dd4f6e",
     "kind": "New",
     "area": "Raids",
     "title": "Kervénec becomes Yantov Harbour, raidable, with the shared Yantov skyline",
-    "detail": "Yantov palette and: the city in its own coordinates, cathedral dome, bell tower, citadel, glass towers, old town and post-war blocks. Every district map calls it with its own origin so the landmarks line up from map to map.: re-dress around the engine build: palette and terracotta roofs, every painted text as English in the Yantis script, clear golden morning, Meltem's Aegean water, skyline backdrop, English zones, map entry \"Yantov Harbour\"."
+    "detail": ""
    },
    {
-    "sha": "f79d336",
+    "sha": "f79d3366",
     "kind": "New",
     "area": "Raids",
-    "title": "S24a Molotov in the free loadout, SKS common in containers",
-    "detail": "Molotov: a fifth type on the engine grenade system. No fire/incendiary code exists in Claudov or the engine to port."
+    "title": "Molotov in the free loadout, SKS common in containers",
+    "detail": "No fire/incendiary code exists in Claudov or the engine to port. Bottle model in hand and in flight; grip and fingers copied from the smoke grenade at runtime."
    },
    {
-    "sha": "5ec5ce2",
-    "kind": "New",
-    "area": "Game",
-    "title": "Hooks 2, 4, 8, 10, 12, 13 on the game page",
-    "detail": "Hook 2: death plays the lament Lai-lo Yantis, not anthem take A. Hooks 4 and 10: six decoded captions now show the occupation and the invader's fear at stages 3-4."
-   },
-   {
-    "sha": "31a086d",
+    "sha": "31a086d7",
     "kind": "New",
     "area": "Game",
     "title": "Menu download 18.3 -> 5.9 MB: guns, rebel heads and rifle meshes load on leaving the menu",
-    "detail": "Splits the Partisan rifle data: the page keeps names, mounts, weights and compatibility; the meshes and part vertices go to tex/partisan-geo.*.js, listed in <meta name=\"\">. New holds every GLTFLoader load of guns/ and characters/ and the rifle meshes until the first click or key on the menu, a screen past the menu, a map load or a match start."
+    "detail": "Gun model code untouched."
    },
    {
-    "sha": "e163bfc",
+    "sha": "e163bfc3",
     "kind": "New",
     "area": "Raids",
     "title": "Simoun coast follow-up: stone pines for palms, paler sand, surf ambience",
-    "detail": "Oasis palms become stone pines; palms under 6 m become olives; the far palms east of the axis become low-poly pines/olives. Swap only while Simoun builds, same spots and same random draws, so nothing else moves."
+    "detail": "Six surf loops along the waterline, gulls over the sea, cicadas in the inland groves."
    },
    {
-    "sha": "7b35767",
+    "sha": "7b357670",
     "kind": "Fixed",
     "area": "Game",
     "title": "Extract result, level-up and island HUD scale with the screen at 1440 high and ultrawide",
-    "detail": "The summary and level-up boxes and the island HUD panels get CSS zoom 4/3 at >= 1800x1200 and 2 at >= 3000x2000, as 92c does for the operator list; vh/dvh height caps divided back. Map canvas and the inventory overlay are not zoomed."
+    "detail": ""
    },
    {
-    "sha": "485078e",
+    "sha": "485078e2",
     "kind": "Fixed",
     "area": "Game",
     "title": "Post-kill freeze, first-explosion shader stall, bark memory, bench Minimum label",
-    "detail": "Hard freeze: fallback gets lift; defaults a missing lift/mag; clamps its search to the map +200 m; / skip non-finite or off-map points.: compiles loot containers, gunship wreck and shot sparks/smoke at, lit and unlit. Barks* packs decode at 24 on desktop: 431 -> 235 MB."
+    "detail": ""
    },
    {
-    "sha": "cfdaa2a",
+    "sha": "cfdaa2a9",
     "kind": "New",
     "area": "Raids",
     "title": "More escalation drones from the map edge, wanted level coloured on the radio scroller",
-    "detail": "\"the drone can spawn offmap. I would add more drones, and add some kind of color coding to the bottom left radio scroller\"."
+    "detail": "Text colour only, no edge stripes."
    },
    {
-    "sha": "63dbfec",
+    "sha": "63dbfec2",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Escalation drone launches without the arena announcer",
-    "detail": "\"the drone launch is a little weird, its in english?\". The tier-4 drone went through the engine's, which plays the multiplayer killstreak announcer and an English red HUD banner."
+    "detail": ""
    },
    {
-    "sha": "d9ea76a",
+    "sha": "d9ea76aa",
     "kind": "New",
     "area": "Raids",
     "title": "Simoun on the Mediterranean coast, full re-dress",
-    "detail": "West of the play ring the far dunes give way to a beach and the sea, the low western sun setting over it. Re-dress ported from Meltem's Cycladic kit: olives in the acacias' places, rosemary and oleander maquis, agaves and prickly pears by the camps, limewashed ruins and insert cover."
+    "detail": ""
    },
    {
-    "sha": "abd2a0c",
+    "sha": "abd2a0c1",
     "kind": "Fixed",
-    "area": "Game",
+    "area": "Stash",
     "title": "Resolution sweep, Hideout backpack grid fits at 1024x640 and 1280x720; operator loadout list scales at 1440 high",
-    "detail": "Resolution sweep of main menu, Hideout, operator screen, extract result and island page at 1024x640, 1280x720, 1920x1080, 2560x1440 and 3440x1440. Hideout: the right column fills the card and the backpack grid takes what is left under the equipment, sized to fit whole."
+    "detail": ""
    },
    {
-    "sha": "6742d96",
+    "sha": "6742d96f",
     "kind": "New",
     "area": "Raids",
     "title": "Layer overlapping enemy radio calls; only the front call beeps",
-    "detail": "Overlapping intercepts no longer play side by side at full level. One call is in front; the others sit behind it low-passed at 0.36 and 0.2 gain, and the next call comes up smoothly when the front one ends."
+    "detail": "Overlapping intercepts no longer play side by side at full level. Mixing code only, audio assets untouched."
    },
    {
-    "sha": "6fb9b6a",
+    "sha": "6fb9b6aa",
     "kind": "New",
-    "area": "Game",
+    "area": "Stash",
     "title": "Quick raid Free loadout panel opens your loadout on click",
-    "detail": "Clicking the weapon or any slot of the Free loadout panel on the Quick raid screen opens the Hideout; Back returns to the raid screen. Delegated click in 92e, rows get a pointer cursor and the hover shade empty rows lacked."
+    "detail": ""
    },
    {
-    "sha": "7a4b2ad",
+    "sha": "7a4b2add",
     "kind": "Fixed",
     "area": "Operator",
-    "title": "P1 L1 rebel legs follow the body: right leg forward-right, left leg back and turned out",
-    "detail": "The 10 Dec spec asks for the right leg and knee facing forward-right and the left leg set slightly back, turned slightly out, in line with the rifle and body. The base pose had the opposite stagger, and this morning's pass only turned both boots right.stance now also places the boots, turns the hips 8 degrees to bring the right hip forward, turns the boots 14 / -24 degrees, and solves the knees over the boots."
+    "title": "Rebel legs follow the body: right leg forward-right, left leg back and turned out",
+    "detail": ""
    },
    {
-    "sha": "58bf26e",
+    "sha": "58bf26e3",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Stuck executioner still takes the shot; whiteout line \"OPFOR got you. Better luck next time, rebel\"",
-    "detail": "An executioner who makes no 0.4 m of progress towards the downed player in (3 s) of walking shoots from where he stands: his rifle with the scope glint, or the pistol if he has no long gun. The usual line-of-sight rule still applies."
+    "detail": ""
    },
    {
-    "sha": "85bc0d6",
+    "sha": "85bc0d63",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Range kit, 2 field dressings at the start and on every reset",
-    "detail": "The player starts on the Tutorial & Firing Range with 2 field dressings; the red reset button also heals him to full and tops the dressings back to exactly 2."
+    "detail": ""
    },
    {
-    "sha": "e00092d",
+    "sha": "e00092df",
     "kind": "Fixed",
     "area": "Workbench and range",
     "title": "No help line at the top of the Tutorial & Firing Range",
-    "detail": "The corner banner \"Tutorial & Firing Range · look at a weapon and press F to take it · arena behind you · animation debug · Esc to leave\" and its CSS are gone; the F prompt under the crosshair stays. Now checks the prompt instead of the banner."
+    "detail": ""
    },
    {
-    "sha": "c4ea935",
-    "kind": "Fixed",
-    "area": "Workbench and range",
-    "title": "Neuralfox's Yantis answer takes 's hiking line",
-    "detail": "\"I hiked extensively in both Bosnia and Greece, and the people, culture and landscape always spoke to me\" replaces the drafted hiking clause."
-   },
-   {
-    "sha": "d6e919d",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Range test button calls the gunship fly-over",
-    "detail": "A yellow plate with a dark button and a GUNSHIP / FLY-OVER TEST label on the range side of the back wall, east of the east reset button (x 7.2). Look at it and press F: a fly-over passes close by at once."
-   },
-   {
-    "sha": "eaca877",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Range-only enemy tuning board by the arena doors",
-    "detail": "Picked range-only. A chalk-slider board on the range side of the back wall, left of the west reset button: F opens a side panel with the A4 AI sliders, a new spot distance, presets Easy.Skynet plus My settings, Reset enemies, Copy to my Settings, and a live list of the six arena Wardens, refreshed 4x a second while the match runs behind the panel."
-   },
-   {
-    "sha": "5c91c40",
+    "sha": "5c91c406",
     "kind": "New",
     "area": "Raids",
     "title": "Gunship prop: a rare fly-over and a wreck on every raid map",
-    "detail": "Ports the engine's own low-poly attack helicopter instead of a new model. No combat: never shoots, takes no hits, is not a killstreak helicopter."
+    "detail": "Claudov yard, Khamsin square, Simoun dunes."
    },
    {
-    "sha": "a53883c",
+    "sha": "a53883c4",
     "kind": "New",
     "area": "Raids",
     "title": "Elite Wardens dash away from incoming fire; prone Wardens tuned to the difficulty",
-    "detail": "An elite post Warden, and every Warden at the Skynet preset, may dash sideways across the line of fire when a bullet passes close or a hit lands that did not stagger him. He keeps facing the foe, holds fire for the 0.42 s dash, then crouches low for 0.45 s and may shoot."
+    "detail": "Not the Shield Warden, Marksman, prone, tipped, downed or executing Wardens."
    },
    {
-    "sha": "c33d095",
+    "sha": "c33d095b",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Neuralfox and Grey on the Tutorial & Firing Range",
-    "detail": "Neuralfox leans with his forearms folded on the yellow rail of the shooting platform: low-poly green kitsune fox mask with gold markings, charcoal knit scarf, olive fatigues, a \"!\" speech bubble that turns to \".\" once you have talked. His head follows a player within 7 m."
+    "detail": "His head follows a player within 7 m. Keys 1-5, arrows, Enter, Escape/F."
    },
    {
-    "sha": "17c4fa2",
+    "sha": "17c4fa28",
     "kind": "New",
     "area": "Operator",
     "title": "Smaller rebel eyes and calmer brows, Imperial Trooper Warden outfit",
-    "detail": "'s hand-modelled eyes are fitted as data: eye white, pupil and lid shrink to 82 % round the eye centre, the brow loses part of its angry inner-down slant and is thinner, so the face reads determined or neutral. Every moved vertex keeps its height over the Tripo face."
+    "detail": ""
    },
    {
-    "sha": "a7fb002",
+    "sha": "a7fb0023",
     "kind": "New",
     "area": "Raids",
     "title": "Occupiers speak Imperial: radio and bark captions in new Imperial glyphs; row marked shipped",
-    "detail": "Enemy radio intercepts and Warden bark captions are now called Imperial and drawn in a new pixel script, Imperial. The Yantis script stays for the player HUD, range walls and rebel things."
+    "detail": ""
    },
    {
-    "sha": "0107cf8",
+    "sha": "0107cf80",
     "kind": "New",
     "area": "Raids",
     "title": "Escalation, a wanted level that rises as squads go missing",
-    "detail": "Heat rises by 1 per wiped guard post and by 0.5 per stretch of fighting in one area. Tiers, each called on the enemy net first, tuned per AI preset: 1 HQ call-in: a reinforcement squad walks in after a lead from the post farthest from the player, out of sight, to the lost post, on alert."
+    "detail": ""
    },
    {
-    "sha": "56f200b",
+    "sha": "56f200bb",
     "kind": "New",
-    "area": "Game",
+    "area": "Stash",
     "title": "Quick buttons STASH LOOT, EQUIP BASIC LOADOUT, EQUIP AMMO with hover tooltips, stash auto-sort",
-    "detail": "Three buttons above the loadout, Sort stash above the stash, each with a hover tooltip in the main-menu look; keyboard focus shows it under kbnav/padnav. Stash loot: the whole backpack to the stash, which then sorts itself."
+    "detail": "Ammo highlight unchanged."
    },
    {
-    "sha": "12191f8",
+    "sha": "12191f8b",
     "kind": "New",
-    "area": "Game",
-    "title": "B3 rebels start at 45 backpack squares, rising to 70 at level 10",
-    "detail": "Picked the squares rule with a 45-square start."
+    "area": "Stash",
+    "title": "Rebels start at 45 backpack squares, rising to 70 at level 10",
+    "detail": ""
    },
    {
-    "sha": "23fba25",
+    "sha": "23fba259",
     "kind": "New",
     "area": "Raids",
     "title": "Spot, then aggro: Wardens radio what they saw and hold fire first",
-    "detail": "A post Warden who was not on alert and first sees you holds fire for a spot delay, radios a line on the enemy net and shows a white '!' over his head. The delay reads (b): 1.6 s at Casual, scaled by the square root of the row's reaction time, plus a little for distance; none inside 8 m."
+    "detail": "A hit, or you firing within 15 m, ends the hold."
    },
    {
-    "sha": "c9451a6",
+    "sha": "c9451a63",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Simoun rocks no longer let you walk into them",
-    "detail": "'s wall bulges up to ~1.5 m past its collision boxes, a design that counts the man-height zone from y0 (1.0); Simoun's sand sits about a metre higher, so a player pressed against the gara, the camp rocks or the great rock had his camera inside the rock and saw through it. Adds a thin collision box at every outline point where the wall reaches past the box over body heights above the local sand, leaving at most 0.12 m."
+    "detail": ""
    },
    {
-    "sha": "858420e",
+    "sha": "858420e2",
     "kind": "Fixed",
     "area": "Raids",
     "title": "A prone Warden stands up before he walks over to execute you",
-    "detail": "Replaces the bot's tactics, so the prone drive (40e) never ran and nothing ended his prone state: he slid flat across the ground. The executioner now ends prone first and waits (0.8 s) for the body to rise before walking; crouch input is cleared."
+    "detail": ""
    },
    {
-    "sha": "0d04319",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Suite: Continue i18n entry, warden-outfits test, 150 min for two passes",
-    "detail": "'s \"Continue\" button had no entry. Claudov fields 4 Wardens plus the Marksman since LoYa, and the Marksman is picked after the outfits are dealt, so all four outfits can no longer show; the test checks the rotation hands out at least three different looks.: timeout 90 -> 150 min."
-   },
-   {
-    "sha": "baba759",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "And green, range test flake, dark scrollbars, play/resume, /jam line gone",
-    "detail": "The developer-mode note and button had no entries. Simoun now fields a Marksman: the name check and post-radius checks allow him; LoYa gore wraps, so the test no longer adds a second 'died' stand-in; the \"in view\" step picks the post with the most Wardens first."
-   },
-   {
-    "sha": "c150f3c",
+    "sha": "c150f3c0",
     "kind": "New",
-    "area": "Game",
-    "title": "B3 carry by backpack squares, rotated and bigger icons, tall rifle slots",
-    "detail": "B3: the backpack's squares are the carry limit: 35 for an unleveled rebel, rising evenly to the full 70 at level 10. The counter over the backpack reads used/limit."
+    "area": "Stash",
+    "title": "Carry by backpack squares, rotated and bigger icons, tall rifle slots",
+    "detail": "The counter over the backpack reads used/limit. Names moved to a thin bottom strip."
    },
    {
-    "sha": "b6277b3",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Raid HUD and death polish",
-    "detail": "The mag check's extract line gets an arrow to the nearest extract, and a small radar bottom right lights up every extract, new. No \"Slow-mo ready (T)\" message; a T key cap and recharge ring show bottom left during the mag check."
-   },
-   {
-    "sha": "4434bae",
+    "sha": "4434bae7",
     "kind": "New",
     "area": "Operator",
     "title": "Legs follow the bladed stance, raid inventory rebel sharp and idling",
-    "detail": "Stance: the hips turn 12 degrees about the pelvis towards the bladed upper body, the toes turn 10/26 degrees towards the rebel's right, the knees are solved again over the toes with the engine's ik2, so the feet no longer splay in a V. Shared by the hideout and the operator screen.: every operator preview renders at its box's pixel size with the operator screen's idle; resize and visibility redraw every view."
+    "detail": ""
    },
    {
-    "sha": "e5f2870",
+    "sha": "e5f28702",
     "kind": "New",
     "area": "Operator",
     "title": "Operator screen buttons get the stash's UI sounds",
-    "detail": "Hover on the action lines, look steps and loadout rows, on Ready up, back on, tick on a look step. A press keeps the menus' own click; keeps the strongest sound of one tick, so nothing doubles."
+    "detail": ""
    },
    {
-    "sha": "381abc3",
+    "sha": "381abc31",
     "kind": "Fixed",
     "area": "Operator",
-    "title": "B1 B2 operator render no longer cut at a hard edge, no seam line",
-    "detail": "The rebel's canvas used to be a 3:4 box in the middle column, so the rifle's muzzle and the right arm were sliced at its right edge (B1) and its anti-aliased left edge showed as a 1 px line (B2). It now runs under both side columns, with a soft mask at its left and right edges, so there is no hard edge left; the framing still fits the rebel to the middle column, one render scale for both axes."
+    "title": "Operator render no longer cut at a hard edge, no seam line",
+    "detail": "Keyboard focus shows a thin line under the model instead of an outline round the canvas."
    },
    {
-    "sha": "a298e94",
+    "sha": "a298e94c",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Shield Warden's plate stays out of walls",
-    "detail": "The plate sits 0.5 m in front and its left edge 0.66 m out, past his body, so walking along a wall or into a corner put it through the wall. New: ten times a second it picks the furthest-out clear plate, first pulling it in, then sliding it to his right; pulling in is instant, going back out eases."
+    "detail": "The plate sits 0.5 m in front and its left edge 0.66 m out, past his body, so walking along a wall or into a corner put it through the wall."
    },
    {
-    "sha": "fb3eda7",
+    "sha": "fb3eda76",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Marksman remembers whom he engaged and reacquires after relocating",
-    "detail": "After two shots, a hit or a lost line he used to clear his target and go back to a blind sweep of his perch's view, so he seemed to lose aggro. He now keeps a memory for the bot row's chase time, watches that spot, notices that person at a third of the notice time anywhere in sight, and glints 1 s instead of 2 s before the first shot."
+    "detail": "After two shots, a hit or a lost line he used to clear his target and go back to a blind sweep of his perch's view, so he seemed to lose aggro."
    },
    {
-    "sha": "19dc703",
+    "sha": "19dc7031",
     "kind": "New",
     "area": "Game",
     "title": "Extract result stats and level-up screen with filling XP bars",
-    "detail": "The raid summary of a LoYa raid gains Enemies killed, Headshots, Accuracy and XP earned, and loses the \"Raid over, <map>\" eyebrow line. Leaving it opens a level-up screen first: XP rows for kills, getting out and loot fill one by one, then the level bar fills from the rebel's XP before the raid, the hex badge pops for each level crossed, with synthesized rising whooshes and the unlock chime."
-   }
-  ]
- },
- {
-  "date": "2026-12-15",
-  "items": [
-   {
-    "sha": "79a474f",
-    "kind": "New",
-    "area": "Game",
-    "title": "In-range A/B review page for blind model rounds",
-    "detail": "Beta/ runs two builds of the same task in the firing range, one frame each, with big A and B buttons. The flip carries the held gun, position and view."
+    "detail": "Click or Escape skips the fill, reduced motion jumps to the end; Continue goes on as the summary would. No campaign fighter or no XP: no screen."
    }
   ]
  },
@@ -792,18 +1270,18 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-12",
   "items": [
    {
-    "sha": "87fba6e",
+    "sha": "87fba6e8",
     "kind": "New",
     "area": "Raids",
     "title": "Every kill plays only the headshot crunch",
-    "detail": "Until better sounds ship, a kill plays just -1, the ElevenLabs crunch: no kill confirm, headshot tick or bone snap layered with it. Picks for kills when it is in the pack; 45a no longer layers its own crunch and snap."
+    "detail": ""
    },
    {
-    "sha": "db64a0d",
+    "sha": "db64a0d6",
     "kind": "Fixed",
     "area": "Game",
-    "title": "Remove the Riposte round-start sound (R1)",
-    "detail": "The orchestral sting still played whenever the firing range or a raid opened: LoYa sets the countdown to 0, but still fired the sting. Removed the whole round-start sound set, the asset and meta entry, its generator and dev audio line."
+    "title": "Remove the Riposte round-start sound",
+    "detail": ""
    }
   ]
  },
@@ -811,312 +1289,207 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-11",
   "items": [
    {
-    "sha": "9154162",
+    "sha": "91541628",
     "kind": "New",
     "area": "Raids",
     "title": "One walkie-talkie in sound and one out sound",
-    "detail": "\"-2 is always the in sound, -2 is always the out sound. Deprecate the other\"."
+    "detail": "Listening plays the in sound on hold 1 and the out sound on release."
    },
    {
-    "sha": "6d61cb6",
+    "sha": "6d61cb6e",
     "kind": "New",
     "area": "Raids",
     "title": "Real walkie-talkie beeps on the enemy radio and listening mode",
-    "detail": "\"your radio on sound is weak, replace them with these actual cc0 walkie talkie sounds mixing in an in and out pattern\". His four Freesound files become -1, -1/2 and -1/2 via, -20 LUFS."
+    "detail": "Every line on the net now keys up with an in beep and ends with an out beep; holding 1 plays the power-on plus a key-up, releasing a key-down. The synthesised squelch stays only as the fallback when the pack is not loaded."
    },
    {
-    "sha": "1211166",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Escalating enemy radio chatter, audio and captions only",
-    "detail": "\"do them all now. We are doing audio only for the time being\"."
-   },
-   {
-    "sha": "1eb7ba1",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Says which pass it is and logs hitches and freezes",
-    "detail": "11 Dec: \"plays in full and then boots back to the start of the bench with no results screen\". Each quality replays the same 90 s flight after a page reload and nothing said which pass was running, so a five-quality run looked like the bench starting over."
-   },
-   {
-    "sha": "c2c8ecd",
-    "kind": "New",
-    "area": "Raids",
-    "title": "'s headshot take with the bone snap layered under it at 40 %",
-    "detail": "Sent his pick of the ElevenLabs takes; it is byte-identical to take 4 of flow T1eSKGNMnplc8CVSsP1U. Re-imported with as -1, replacing take 1."
-   },
-   {
-    "sha": "2f6d4d3",
-    "kind": "New",
-    "area": "Raids",
-    "title": "ElevenLabs headshot crunch replaces the bone-snap placeholder",
-    "detail": "Take 1 of the 4 Sound Effects v3 generations in flow T1eSKGNMnplc8CVSsP1U, picked as the punchiest: peak 10 ms after onset, 62 % of its energy in the first 50 ms. Imported with into as -1, ledger source elevenlabs-, line added."
-   },
-   {
-    "sha": "a348e37",
+    "sha": "a348e374",
     "kind": "New",
     "area": "Raids",
     "title": "Warden bodies drop the gun they fought with and always a health item",
-    "detail": "'' takes and: the body drops that exact gun, bare, with the rounds left in it. The 'died' handler passes the Warden's gun, his long gun when he dies with the execution pistol drawn."
-   },
-   {
-    "sha": "6b5e5cf",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Player headshots kill OPFOR at once, with a crunch",
-    "detail": "A 'damage' filter makes any player headshot on a non-human soldier lethal. AI headshots on the player are unchanged."
-   },
-   {
-    "sha": "0f8f1b6",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Boonie look is the default rebel cosmetic on first load",
-    "detail": "R1's defaults now wear the boonie hat: boonie, sand face and neck cover, olive work shirt, dark rig and rucksack, 's pick. Heavy build and chest rig unchanged."
-   },
-   {
-    "sha": "5427ed8",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Listening mode on hold 1, a tap still switches to the primary",
-    "detail": "Listen mode moves from Y to the 1 key. In a raid, hands Digit1 to: a press held 0.2 s listens and never switches weapon; released sooner it is a tap and switches to the primary."
-   },
-   {
-    "sha": "bcd11a3",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Listening dolly zoom slower, no tremble, one big breath",
-    "detail": "11 Dec: the dolly zoom now pulls in over 2.4 s and out over 0.6 s, with no tremble. Pressing Y draws one large, slow breath in under the zoom; releasing lets a long breath out."
-   },
-   {
-    "sha": "3f8f45b",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Blood tuning sliders in Settings, developer mode only",
-    "detail": "Sliders to tune the gore when developer mode is active. Developer mode = the dev menu unlocked; it now persists until \"Leave developer mode\" in that menu."
-   },
-   {
-    "sha": "6025c90",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Listening mode dolly zoom and heartbeat",
-    "detail": "11 Dec: as Y goes down the world FOV widens (x1.12) while the weapon's narrows (x0.86), the two pulling against each other over 0.6 s, with a slight tremble while held; back over 0.35 s on release. Factors wrap and once; off with reduced motion."
-   },
-   {
-    "sha": "1b27713",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Big blood burst when a soldier goes down, gore ramp",
-    "detail": "Built on Claudov's own blood, turned up in a new: a kill throws a red mist cloud, a cone of drops out of the exit wound, heavy drops that land and mark the ground, and a splash on the wall behind a pool spreads under the body at 1, 2.5 and 5 s every hit throws more spray, a longer wall streak and drops on the floor soldiers under 45 health drip as they move blood particle pool 300 -> 1600, blood decals 60 -> 200 Settings > Raid realism > \"Heavy blood\" gives Claudov's level back No new art, no sound changes."
-   },
-   {
-    "sha": "38ef99f",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "Range execution plays out lying down; Wardens forget you after the respawn",
-    "detail": "Going down in the Tutorial & Firing Range arena cleared the downed mark the moment the death moment began, so the player stood back up for the whole hold and the Wardens saw a standing target and took aim again; after the respawn they kept hunting him. Now the player stays downed until the respawn, the bleed-out clock and a second execution are held off, the downed screen gives way to the moment, and the respawn clears every Warden's target, attention and hunt."
-   },
-   {
-    "sha": "57c337d",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Listening mode third pass: Y LISTEN always shown, darker world, closer sound",
-    "detail": "'s 11 Dec notes on listening mode: \"Y LISTEN\" stays above R CHECK for the whole raid; during enemy radio chatter LISTEN becomes the short Yantis ticker box from his mockup; while listening the full lines roll in above it. Radio classes renamed -*."
-   },
-   {
-    "sha": "9508fb1",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "A Shield Warden stows his shield to execute you",
-    "detail": "When a shield guy downs you he kept his shield-bash stance during the execution. Now, while he holds an execution job, his shield goes to a new phase 'stow': slung on his back, it stops no bullets, the charge/bash drive is off, and the one-handed shield hold is off so he walks up in the normal soldier stance with the pistol."
-   },
-   {
-    "sha": "4e27a78",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Hold Y is a listening mode: silhouettes, radio pose, Yantis captions",
-    "detail": "'s 11 Dec feedback and mockup on the radio decode: New: holding Y in a live raid lifts the world bus, shows hostiles within 30 m as faint silhouettes through walls, dims the screen edges, and plays a first-person pose: rifle lowered and canted, left hand off the handguard to a chest radio at the bottom left. Aiming is blocked; aim or fire snaps back to the weapon until Y is pressed again."
-   },
-   {
-    "sha": "052ade8",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Takedown reads as its own move, works on arena Wardens",
-    "detail": "No takedown seen in the Tutorial & Firing Range arena. Takedowns did run there, but arena Wardens were almost never \"unaware\" and the move looked like the plain knife."
-   },
-   {
-    "sha": "9f3c62d",
-    "kind": "New",
-    "area": "Game",
-    "title": "Click to resume in the Last of Us look; no coloured top stripes on in-raid notes and dialogs",
-    "detail": "9 and 11 Dec: the mouse-capture prompt still had the Riposte panel and typography. It is now just \"CLICK TO RESUME\" in tall Barlow Condensed capitals over a dim veil, like the loading screens."
-   },
-   {
-    "sha": "37d08b7",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Enemy radio reads in Yantis until you hold Y to decode it",
-    "detail": "The Warden radio intercept now sits bottom left above the R CHECK hint, drawn like the bodycam OSD. It shows in the Yantis script behind a Y key cap; holding Y decodes it letter by letter into English and lifts the call's voice while held."
-   },
-   {
-    "sha": "2ed6960",
-    "kind": "New",
-    "area": "Game",
-    "title": "Rummage foley while holding F to search a container",
-    "detail": "Lid, door, zip or cloth start cue by container kind, then random rummage beats from the credited and handling banks until the loot panel opens or the hold is cancelled. No new audio files."
-   },
-   {
-    "sha": "9ad4c25",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Runs every quality pass and keeps its report",
-    "detail": "The reload between quality passes happened mid-match, so the engine's leave-page guard raised Chrome's \"Leave site?\" prompt and the run stalled or looked closed. Bench reloads now pass the guard."
-   },
-   {
-    "sha": "db2a546",
-    "kind": "New",
-    "area": "Operator",
-    "title": "'s hand-modelled eye, lid, pupil and brow in engine",
-    "detail": "93f holds the right-eye meshes from 's Blender remodel; 93e mirrors them to the left eye and uses them in place of the procedural eyes. Verified:, smoke ok, eye close-ups and head renders r1-r4."
-   },
-   {
-    "sha": "525be28",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "No more quick breathing when the player is wounded",
-    "detail": "The shaky breathing loop that played under 60 health is gone. Hit grunts, wounded cries of enemies, the low-health heartbeat and the steady-aim breath are unchanged."
-   },
-   {
-    "sha": "c9b94f9",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Arena downs and executions as in a raid; click respawns, never through the first execution",
-    "detail": "\"in the firing range combat room, add the execution we have in normal play as well. Player can mouse click to fast respawn, but make the execution unskippable the first time it happens\"."
-   },
-   {
-    "sha": "c82f34e",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Flat skin under the mesh eyes on the rebel head texture",
-    "detail": "Painted the baked eye and brow area of the Tripo remodel head texture with one flat skin tone, so the mesh eyes and brows no longer sit on top of painted ones. Verified:, smoke ok, eye close-up renders r1 and r3."
-   },
-   {
-    "sha": "87c2166",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Tutorial & Firing Range, one fighting arena where going down respawns",
-    "detail": "\"Firing Range\" becomes \"Tutorial & Firing Range\" with his tooltip; the movement and combat rooms merge into one arena with the same enemies spread over both halves and cover reworked for a fight; the player can die in there and respawns automatically."
-   },
-   {
-    "sha": "5fbbb86",
-    "kind": "New",
-    "area": "Game",
-    "title": "Quick raid is a 20-minute free-loadout raid that feeds the campaign",
-    "detail": "The title line's tooltip now reads \" Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress\", with a small clock icon."
-   },
-   {
-    "sha": "2ca0b72",
-    "kind": "New",
-    "area": "Game",
-    "title": "Loading screens without font flicker, one screen per place",
-    "detail": "Font flicker: the loading screens drew their titles in a fallback font, then swapped to Barlow Condensed / Inter. Both pages now preload the faces, hold text until they are in, the island is dark from its first frame, and the map loading screen waits for its fonts before it shows."
-   },
-   {
-    "sha": "d052651",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Breath sound and focus mix when steadying; gunshots at half volume",
-    "detail": "Holding Shift to steady now sounds like it: a drawn-in breath when the hold starts, a let-go exhale when you release, and a sharp gasp with a ragged exhale when the breath runs out. While you hold, distant sound and ambience go soft so it feels like focusing; gunfire and your own body stay clear."
-   },
-   {
-    "sha": "c00ab73",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Face and neck cover as one seamless wrap",
-    "detail": "The face wrap now runs on down the neck to the collar as one mesh; the front drapes straight down from the chin onto the chest. Gaiter + bandana stay as the fallback for parametric heads."
-   },
-   {
-    "sha": "7909929",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "A pause during play no longer kills the menu song for good",
-    "detail": "Marked a loop dead on any play rejection. A pause or fade that lands while play is still starting rejects with AbortError, so the menu song went dead and returned early ever after: no menu music on return from a raid until the track changed."
-   },
-   {
-    "sha": "96e432a",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "I18n dictionary matches the LoYa shell texts",
-    "detail": "23 shell texts had no entry and 12 old Claudov spellings were unused. All are English already, so the new entries are identity (=)."
-   },
-   {
-    "sha": "ea33001",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Mesh eyes and brows, face cover wraps the whole head, hats fitted to the real Tripo head",
-    "detail": "Stylised eyes as mesh; face cover all round with a closing top rim. Root cause of high/floating hats: the heavy build scaled every head-bone piece 1.15x but not the separate Tripo head."
-   },
-   {
-    "sha": "f722b39",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Flat-topped boonie with flattened skull; face and neck cover as one slot, default on every rebel",
-    "detail": "Boonie gets a flat crown, the head flattened under it so it never clips; lower-face bandana and neck gaiter in one colour as one cosmetic, the default for all rebels. Head bands and wraps keep their own colour., boonie lid cut flat; face cover drawn from second baked head geometry with the crown clamped, used when four mask-* entries in the neck slot, face bandanas removed from the head-band slot, new defaults."
-   },
-   {
-    "sha": "9b05a8e",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Keep the Tripo head at full size",
     "detail": ""
    },
    {
-    "sha": "79f8be2",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Pages verify waits out the 10-minute CDN cache",
-    "detail": "The first beta-triggered deploy deployed fine but /beta/ still served yesterday's build after 60 s. Verify now polls up to 11 minutes."
+    "sha": "6b5e5cfc",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Player headshots kill OPFOR at once, with a crunch",
+    "detail": ""
    },
    {
-    "sha": "74e9836",
+    "sha": "0f8f1b6d",
     "kind": "New",
     "area": "Operator",
-    "title": "Militia chest rig, worn cloth, face covers, smoother Tripo head",
-    "detail": "Rebels keep the heavy build and get a rig; no load-dependent armour visuals; renders only until assessed. Soft canvas vest with four flapped mag pouches, map pocket, canteen, side pouch; civilian belt and hip pouch; no drop-leg holster or knee pads on militia worn-cloth mottling in the fabric atlas and per-garment wear; brighter values, tone 1.1; sand and charcoal face scarves; rig colour follows the kit colour; four distinct defaults neck scarf is a rolled collar, no bib Tripo head smoothed normals, linear filtering, 95 % scale, painted shading flattened towards skin tone."
+    "title": "Boonie look is the default rebel cosmetic on first load",
+    "detail": "Heavy build and chest rig unchanged."
    },
    {
-    "sha": "b999b43",
+    "sha": "5427ed80",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Listening mode on hold 1, a tap still switches to the primary",
+    "detail": ""
+   },
+   {
+    "sha": "bcd11a39",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Listening dolly zoom slower, no tremble, one big breath",
+    "detail": "Synthesised like the steady-aim breath, so no sample to credit; the slow breathing resumes after the big inhale."
+   },
+   {
+    "sha": "6025c908",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Listening mode dolly zoom and heartbeat",
+    "detail": "Radio hand pose moved in a little so it stays in view."
+   },
+   {
+    "sha": "1b27713b",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Big blood burst when a soldier goes down, gore ramp",
+    "detail": ""
+   },
+   {
+    "sha": "38ef99f3",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "Range execution plays out lying down; Wardens forget you after the respawn",
+    "detail": ""
+   },
+   {
+    "sha": "57c337db",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Listening mode third pass: Y LISTEN always shown, darker world, closer sound",
+    "detail": ""
+   },
+   {
+    "sha": "9508fb1a",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "A Shield Warden stows his shield to execute you",
+    "detail": ""
+   },
+   {
+    "sha": "052ade87",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Takedown reads as its own move, works on arena Wardens",
+    "detail": ""
+   },
+   {
+    "sha": "9f3c62db",
+    "kind": "New",
+    "area": "Game",
+    "title": "Click to resume in the Last of Us look; no coloured top stripes on in-raid notes and dialogs",
+    "detail": ""
+   },
+   {
+    "sha": "2ed6960f",
+    "kind": "New",
+    "area": "Stash",
+    "title": "Rummage foley while holding F to search a container",
+    "detail": ""
+   },
+   {
+    "sha": "525be280",
+    "kind": "Fixed",
+    "area": "Raids",
+    "title": "No more quick breathing when the player is wounded",
+    "detail": "Hit grunts, wounded cries of enemies, the low-health heartbeat and the steady-aim breath are unchanged."
+   },
+   {
+    "sha": "c9b94f99",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Arena downs and executions as in a raid; click respawns, never through the first execution",
+    "detail": ""
+   },
+   {
+    "sha": "c82f34ed",
+    "kind": "New",
+    "area": "Operator",
+    "title": "Flat skin under the mesh eyes on the rebel head texture",
+    "detail": ""
+   },
+   {
+    "sha": "87c21665",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Tutorial & Firing Range, one fighting arena where going down respawns",
+    "detail": ""
+   },
+   {
+    "sha": "5fbbb86c",
+    "kind": "New",
+    "area": "Game",
+    "title": "Quick raid is a 20-minute free-loadout raid that feeds the campaign",
+    "detail": ""
+   },
+   {
+    "sha": "2ca0b720",
+    "kind": "New",
+    "area": "Game",
+    "title": "Loading screens without font flicker, one screen per place",
+    "detail": ""
+   },
+   {
+    "sha": "d0526511",
+    "kind": "New",
+    "area": "Workbench and range",
+    "title": "Breath sound and focus mix when steadying; gunshots at half volume",
+    "detail": "Holding Shift to steady now sounds like it: a drawn-in breath when the hold starts, a let-go exhale when you release, and a sharp gasp with a ragged exhale when the breath runs out. Audio settings: Breath and focus when steadying."
+   },
+   {
+    "sha": "c00ab73f",
+    "kind": "New",
+    "area": "Operator",
+    "title": "Face and neck cover as one seamless wrap",
+    "detail": "Gaiter + bandana stay as the fallback for parametric heads."
+   },
+   {
+    "sha": "79099299",
     "kind": "Fixed",
     "area": "Game",
-    "title": "A push to beta redeploys /beta/ by itself; agents push to beta, never main",
-    "detail": "Only ran on main, so beta pushes never reached /beta/; on 10 Dec Gemini worked around it with an empty commit on main and eight manual dispatches. New: on push to beta it dispatches on main, which builds main at the root and beta at /beta/."
+    "title": "A pause during play no longer kills the menu song for good",
+    "detail": "AbortError now just leaves the loop paused, to play again later."
    },
    {
-    "sha": "3486818",
+    "sha": "f722b39a",
+    "kind": "New",
+    "area": "Operator",
+    "title": "Flat-topped boonie with flattened skull; face and neck cover as one slot, default on every rebel",
+    "detail": ""
+   },
+   {
+    "sha": "3486818b",
     "kind": "Fixed",
     "area": "Campaign",
     "title": "Tell the player the raid's XP and level up on the island",
-    "detail": "The raid result did apply: -> adds the lead rebel's career XP, Partisan settles it, levels and perk points follow. But nothing said so: the only toast was \"Oros roadblock: destroyed\", and the level sat at the bottom of the band panel."
+    "detail": "But nothing said so: the only toast was \"Oros roadblock: destroyed\", and the level sat at the bottom of the band panel. P perk points to spend in Rebel band (P)."
    },
    {
-    "sha": "66c1bdc",
+    "sha": "66c1bdc0",
     "kind": "New",
     "area": "Raids",
     "title": "Silent melee takedown on F from behind",
-    "detail": "F on a hostile within 2 m, with the player in its rear arc and the hostile unaware of him, plays the engine's knife stab on it and kills it whatever its armour or elite cut. With no witness the kill is silent: no radio call or man-down bark from its post, and the engine's death note is undone."
+    "detail": "A mate that sees it fall, or stands within 3 m, makes it loud as before. F priority: a valid target wins over a container prompt and the plain knife; otherwise F does what it did."
    },
    {
-    "sha": "d80f920",
+    "sha": "d80f920b",
     "kind": "New",
     "area": "Game",
     "title": "Difficulty presets Easy, Casual, Gamer Dad, Skynet and detailed AI sliders in Settings",
-    "detail": "Settings > Game opens with an Enemy AI group: a preset picker and 11 sliders. Ported from Claudov's DIFF table: become Easy/Casual/ Gamer Dad, Skynet is a new fourth row."
+    "detail": "Moving a slider switches to Custom; \"Reset sliders to the preset\" restores it."
    },
    {
-    "sha": "1c72b46",
+    "sha": "1c72b464",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Hold Shift while aiming to steady your aim and zoom in",
-    "detail": "Shift while aiming down any sight now holds your breath: the sight's drift calms, the gun's look lag and walk bob drop to 30 %, and the view eases in about 1.16x on top of the sight. A breath lasts 4 s and refills in 5 s; run it out and the aim shakes harder until it is half back, and you let go of Shift before holding again."
+    "detail": "A breath lasts 4 s and refills in 5 s; run it out and the aim shakes harder until it is half back, and you let go of Shift before holding again. Shift at the hip still sprints."
    }
   ]
  },
@@ -1124,80 +1497,38 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-10",
   "items": [
    {
-    "sha": "d5137ab",
+    "sha": "d5137ab7",
     "kind": "New",
     "area": "Game",
     "title": "Unify carried inventory into a single 10x7 Backpack grid",
-    "detail": "Removes separate pockets, armour/vest rig, and equipment-dependent carried grids in favour of one 10x7 rectangular Backpack grid, and removes the unused Rig equipment slot."
+    "detail": ""
    },
    {
-    "sha": "5fa87b5",
+    "sha": "5fa87b57",
     "kind": "New",
     "area": "Operator",
     "title": "Add always-on large rucksack backpack cosmetic to all rebels",
-    "detail": "Adds a large expedition rucksack as an always-on cosmetic slot for all rebel models and suppresses the duplicate inventory pack overlay in Operator and Hideout previews. Verified:, and browser visual inspection on scr-."
+    "detail": ""
    },
    {
-    "sha": "8d829e8",
+    "sha": "8d829e84",
     "kind": "Fixed",
     "area": "Game",
     "title": "Remove Long rifle attachments list from Hideout stash screen",
-    "detail": "Omits the 9-row Long rifle attachments list on so Pockets and vest/pack grids fill the freed space, while keeping Open workbench and in-raid field attachment swapping."
+    "detail": ""
    },
    {
-    "sha": "9c27cb0",
+    "sha": "9c27cb06",
     "kind": "New",
     "area": "Game",
     "title": "Rework stash screen layout, operator pose, and rummaging SFX",
-    "detail": "+ user request: Hide redundant and text lists on and expand and to fill the columns. Remove the unused Hands / Quick slots bar from while keeping it intact for in-raid and."
+    "detail": ""
    },
    {
-    "sha": "8723588",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Pull rifle FPS hip pose back 1.66 cm per updated 03_ Blender layer",
-    "detail": "Updated.rifle Z from -0.245 to -0.228 to match the updated 03_vincent_feedback layer."
-   },
-   {
-    "sha": "912342e",
-    "kind": "New",
-    "area": "Workbench and range",
-    "title": "Apply 03_ FPS weapon cant, lowered rail/optic, B-33 rear ramp, and support hand rework",
-    "detail": "Applied exact 6-DOF weapon pose & +9.9 deg inward cant from 03_vincent_feedback so the rear receiver and PT-1 butt read clearly in frame, lowered the B-33 top rail and CompM4 riser/optic, added a faceted sloped rear end-cap ramp to the B-33 rail, and reworked left arm IK + Lcc support hand cradle for a clean ~45 deg forearm entry with zero clipping."
-   },
-   {
-    "sha": "30e048a",
+    "sha": "30e048a1",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Rework FPS view/arm pose and add AK B-33 top rail + CompM4 optic",
-    "detail": "Reworked default rifle FPS viewmodel framing, lowered/centered left arm IK for ~45 deg bottom-center-left entry, set AK Zenitco support hand to direct Lcc thumb-forward handguard cradle, and added moddable B-33 top Picatinny rail + raised skeletonized bridge CompM4 tubular red-dot optic with open-ended ADS sight picture."
-   },
-   {
-    "sha": "ae673c8",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Default green wrap headband, refit face bandana below eyes, and refit beanie/boonie to Tripo skull",
-    "detail": ""
-   },
-   {
-    "sha": "2d21d9f",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Make Tripo P2 Remodel default face and add always-on Neck scarf/gaiter slot",
-    "detail": ""
-   },
-   {
-    "sha": "a4f4085",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Attach Tripo GLB head to Operator preview",
-    "detail": ""
-   },
-   {
-    "sha": "89d18ab",
-    "kind": "New",
-    "area": "Operator",
-    "title": "Tripo P2 militia heads with Operator face selector",
     "detail": ""
    }
   ]
@@ -1206,109 +1537,88 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-09",
   "items": [
    {
-    "sha": "9a5646e",
+    "sha": "9a5646e3",
     "kind": "Fixed",
     "area": "Game",
-    "title": "Proofread credits, menu, and island UI typos and casing (N21)",
-    "detail": "Fix punctuation, sentence-case, faction-case, and singular/plural inconsistencies across, and Wording and all names are unchanged."
-   },
-   {
-    "sha": "aa624ae",
-    "kind": "New",
-    "area": "Game",
-    "title": "Filter hideout stash by clicked operator loadout slot (N12)",
-    "detail": "Tag the four operator loadout slot rows with data-lo-slot in and pass the clicked slot to a new service in Both the list and grid stash views filter via with a Show all button to clear; leaving hideout or clicking Edit loadout clears the filter."
-   },
-   {
-    "sha": "bbb18ae",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Fade in Yantis anthem on raid death and fade out on leave (N11)",
-    "detail": "Reuse and in to fade in the Yantis anthem under the raid death/summary screen and fade it out when leaving or starting a recovery/new raid. Respects Settings.music == 0 and keeps and cleared on death so existing music tests stay intact."
-   },
-   {
-    "sha": "0afd15a",
-    "kind": "Fixed",
-    "area": "Missions",
-    "title": "Tune convoy APC blast radius and damage (N7)",
-    "detail": "Raise.radius (9 -> 42) and.dmg (260 -> 1200) in so the opening planted-charge blast kills 2 to 4 nearby escort Wardens on average while staying clear of player insert huts."
-   },
-   {
-    "sha": "89c0622",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Add dev-only [] movement-blocked diagnostic log (N6)",
-    "detail": "Adds a read-only dev-gated check in that logs PL., yaw, map id, and insert index once per raid with a [] prefix when movement is pressed > 1.5 s with < 0.1 m displacement."
-   },
-   {
-    "sha": "3146ba2",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Add Marksman panoramic GPNVG-18 quad-tube red-lens outfit",
-    "detail": "Adds dedicated bot-only SKINS.marksman outfit preserving the hooded storm cloak silhouette while replacing the blue visor and body neons with a low-poly panoramic GPNVG-18 quad-tube NVG rig whose four objective lenses self-illuminate pure red at both hi and lo LOD."
-   },
-   {
-    "sha": "c004ab4",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Lower AKMS low-ready hold offset on operator screen (N13)",
-    "detail": "Adds per-gun hold offset table for ak47 in aligning AKMS grips with the engine AK-47 so it sits cleanly in the hands. Does not touch.ak47engine or."
-   },
-   {
-    "sha": "f19f14b",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Brighten operator preview lighting with key, fill and rim (N5)",
+    "title": "Proofread credits, menu, and island UI typos and casing",
     "detail": ""
    },
    {
-    "sha": "239196a",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Calm glowing green armband and headband to dyed-cloth family (N4)",
-    "detail": "Replaces the bright lime armband/headband tint with dyed-cloth teal-green and zero emissive glow on the operator screen, island map rebels, and campaign end-screen rebels."
-   },
-   {
-    "sha": "4ee8a0d",
+    "sha": "aa624ae5",
     "kind": "New",
-    "area": "Campaign",
-    "title": "Add 12 loading-screen tips picked at random (N14)",
-    "detail": "Adds to and shows one at random in the existing loading copy element."
+    "area": "Game",
+    "title": "Filter hideout stash by clicked operator loadout slot",
+    "detail": ""
    },
    {
-    "sha": "34e1cdb",
+    "sha": "0afd15a7",
     "kind": "Fixed",
     "area": "Missions",
-    "title": "Hide campaign-only maps from Quick raid (N1)",
-    "detail": "Marks outpost and convoy with: true in MAPS and excludes entries from so they do not appear in the Quick raid picker while remaining raidable for campaign operations."
+    "title": "Tune convoy APC blast radius and damage",
+    "detail": ""
    },
    {
-    "sha": "dac84aa",
+    "sha": "3146ba20",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Add Marksman panoramic GPNVG-18 quad-tube red-lens outfit",
+    "detail": ""
+   },
+   {
+    "sha": "c004ab4b",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Lower AKMS low-ready hold offset on operator screen",
+    "detail": ""
+   },
+   {
+    "sha": "f19f14b7",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Brighten operator preview lighting with key, fill and rim",
+    "detail": ""
+   },
+   {
+    "sha": "239196a5",
+    "kind": "Fixed",
+    "area": "Operator",
+    "title": "Calm glowing green armband and headband to dyed-cloth family",
+    "detail": ""
+   },
+   {
+    "sha": "4ee8a0d3",
+    "kind": "New",
+    "area": "Campaign",
+    "title": "Add 12 loading-screen tips picked at random",
+    "detail": ""
+   },
+   {
+    "sha": "34e1cdb2",
+    "kind": "Fixed",
+    "area": "Missions",
+    "title": "Hide campaign-only maps from Quick raid",
+    "detail": ""
+   },
+   {
+    "sha": "dac84aaf",
     "kind": "Fixed",
     "area": "Game",
     "title": "Menu song carries into the campaign in a real browser; every rebel has slow-mo rank 1",
-    "detail": "Saw no intro music on the campaign map and no slow-mo on the live build, which is the current beta. Music: Chrome blocks sound on until the player touches it, so the carried song was silent; it now starts at the point it would have reached on the first click or key, and opens from the radio band to full sound once the map is up and plays on instead of fading."
+    "detail": ""
    },
    {
-    "sha": "536a502",
+    "sha": "536a5024",
     "kind": "New",
     "area": "Operator",
     "title": "Eased mouse-wheel zoom to the whole rebel, eased turning",
-    "detail": "Wheel zooms from waist-up to head-to-boots; zoom and turn ease to their targets with a 0.22 s time constant; instant under reduced motion. Loadout rows use compact thumbnails up to 1440 px wide."
+    "detail": ""
    },
    {
-    "sha": "7d323da",
-    "kind": "New",
-    "area": "Game",
-    "title": "One tap on the build number opens the changelog",
-    "detail": "A dialog in the main-menu look lists every feat/fix since the restart, newest day first, with the first paragraph of each commit as detail. Seven quick taps still open the developer menu."
-   },
-   {
-    "sha": "7148b12",
+    "sha": "7148b126",
     "kind": "New",
     "area": "Campaign",
     "title": "Soldiers stand with the pack's idle clip, not the procedural idle",
-    "detail": "\"switch standing idle to animations as well, the procedural animations just aren't great\". Engine: loads; lays the clip's pelvis sway, hips and torso over the stance when standing still, not aiming, not crouched, the clip's mean torso yaw removed so the rifle stays forward."
+    "detail": "Feet stay planted, arms stay on the weapon, as with the walk clips."
    }
   ]
  },
@@ -1316,319 +1626,158 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-08",
   "items": [
    {
-    "sha": "f65e258",
-    "kind": "Fixed",
-    "area": "Raids",
-    "title": "Quick raids keep Claudov's summary buttons; one-shot test follows the downed rule",
-    "detail": "An op with quick: true keeps 'Hideout' / 'Raid again'; island ops still read 'Back to the island'. The one-shot check predates the downed rule and the raid damage cut; it failed the same way on the Claudov import."
-   },
-   {
-    "sha": "e242da5",
+    "sha": "e242da5e",
     "kind": "New",
     "area": "Operator",
     "title": "Island Loadout and looks op hides Ready up",
-    "detail": "Shows Loadout and looks, Edit loadout, Edit rebel and Back to the island; no Ready up, no Map/Time rows, Ready up action ignored."
+    "detail": ""
    },
    {
-    "sha": "12fcedf",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Pages deploys only from main; island loadout op; menu song carried to the island; map soldiers' walk bake step",
-    "detail": "Push trigger main only; beta-triggered runs failed on the github-pages environment rule and, in the shared 'pages' concurrency group, cancelled the queued main runs, so the live site."
-   },
-   {
-    "sha": "b2d62f7",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Claudov loading screen, loadout entry, anthem carry-over, clip walk on deploy",
-    "detail": "Loading: Partisan's Nokia loader restyled to Claudov's match-loading look, fixed over the whole window; the top bar and HUD stay hidden until the map is up. Loadout and looks: a button under the band card and one per rebel in the band panel; writes and."
-   },
-   {
-    "sha": "a3200b8",
+    "sha": "a3200b8a",
     "kind": "New",
     "area": "Operator",
     "title": "Quick ops read Quick raid, Back returns to the main menu",
-    "detail": "With the card title is Quick raid and the island button reads Back and."
+    "detail": ""
    },
    {
-    "sha": "e1448fd",
+    "sha": "e1448fd0",
     "kind": "New",
     "area": "Game",
     "title": "Operator screen in the normal flow; page title",
-    "detail": "The operator screen did not show in the live build, and the tab title becomes 'Liberation of Yantis | Insurgency Warfare Simulator'. Quick operations do not write and do not go to the island."
+    "detail": ""
    },
    {
-    "sha": "f7c65b9",
+    "sha": "f7c65b9a",
     "kind": "Fixed",
     "area": "Game",
     "title": "Title build number styled like the bottom links; Riposte fork credit moved into Credits",
-    "detail": "Build number too big; remove 'A fork of Riposte' from the bottom bar, put it in the credits. Now matches.mfoot.link exactly."
-   },
-   {
-    "sha": "ef7a037",
-    "kind": "New",
-    "area": "Game",
-    "title": "Prone pose hooks, from the raid lane's patch",
     "detail": ""
    },
    {
-    "sha": "566a40e",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Khrapa Yantis victory song, captured APC on the end screen",
-    "detail": "The liberation banner now plays Khrapa Yantis take B, 96 kbps stereo, 1.8 MB. The two rebels on top stand where a ray meets the hull, so either vehicle works."
-   },
-   {
-    "sha": "3d7e1a1",
+    "sha": "3d7e1a17",
     "kind": "New",
     "area": "Raids",
     "title": "Shot Wardens may drop prone and fire back; prone body pose",
-    "detail": "After a non-fatal hit that does not tip him over, a Warden in a fight with a foe at least 10 m away drops prone on a 30 % chance for 4-8 s: no steps, fires from the ground after 0.55 s, gets up when the time is over, a foe comes within 5 m, or he loses every target for 4 s. Never the Shield Warden or the rooftop Marksman.; 79 asks it first in and on hits."
+    "detail": ""
    },
    {
-    "sha": "1d2dac1",
+    "sha": "1d2dac17",
     "kind": "New",
     "area": "Workbench and range",
     "title": "AKMS = Claudov's AK-74M Zenitco with the AKMN wood",
-    "detail": "Bring the Zenitco back as the base, swap only its furniture for the wood of the newer build; the result is the AKMS, the moddable gun. 18g now builds ak47 through Claudov's on the ak74m model, drops its furniture and adds handguard-wood, grip-wood and stock-wood from, mapped bore-on-bore and front-post-on-front-post with small per-node fits."
+    "detail": ""
    },
    {
-    "sha": "c3ba962",
+    "sha": "c3ba9623",
     "kind": "New",
     "area": "Missions",
     "title": "Kastri outpost and Lykos pass convoy ambush maps",
-    "detail": "Two new raid maps for the island's mission types, built with Claudov's kit, data format and raid flow: 'outpost': walled Occupier compound with HQ hall, barracks, motor pool with a parked APC, comms corner, two watchtowers, red flag; the hamlet billets east, olive grove west. 'convoy': a column halted on the valley road between rock ridges, lead APC, three trucks, rear APC, chapel lookout and farmhouse."
+    "detail": ""
    },
    {
-    "sha": "d92f924",
+    "sha": "d92f9240",
     "kind": "New",
     "area": "Campaign",
     "title": "End screen, rebels posed on and around a captured vehicle",
-    "detail": "Own scene over the map: eight militia rebels on a dry hillside, low wide camera with a slow push-in, core's thank-you/OpenGame line, Back to the island / Main menu in the menu look. The vehicle is Claudov's baked army truck until the mission maps lane's APC can be baked."
+    "detail": ""
    },
    {
-    "sha": "fba373d",
-    "kind": "New",
-    "area": "Game",
-    "title": "Engine hooks for player prone, from the raid lane's patch",
-    "detail": "Calls /; and use (e) for the lying pose so prone reuses the downed pose, hit volumes and eye points."
-   },
-   {
-    "sha": "8f23b18",
+    "sha": "8f23b181",
     "kind": "New",
     "area": "Raids",
     "title": "Player prone in raids",
-    "detail": "Hold C 0.4 s to drop flat; tap C or Space comes up to a crouch, sprinting stands up. Ported from Claudov's downed state: the same lying body pose, hit volumes and points, the view at 0.42 m, a crawl at 0.18 of walking speed, the crouch recoil cut, no shot while going down or getting up."
+    "detail": ""
    },
    {
-    "sha": "6c15f7c",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Liberation banner and victory song hook",
-    "detail": "The song files are not in yet."
-   },
-   {
-    "sha": "a2d6167",
-    "kind": "New",
-    "area": "Raids",
-    "title": "'outpost' operation type at the map's elite post",
-    "detail": "The island's Fort Orion attack inserts nearest the map's elite guard post, with its own brief."
-   },
-   {
-    "sha": "2da4614",
+    "sha": "2da46146",
     "kind": "Fixed",
     "area": "Raids",
     "title": "Wardens knocked down about a third as often; Shield Warden tankier",
-    "detail": "Knock-downs cut to ~35 %, repeated hits stagger and spoil the aim instead of dropping the soldier; the Shield Warden tankier and harder to knock down. 79 stagger: past the Warden now tips only on 0.15; when he keeps his feet the aim kick is 1.6x."
+    "detail": ""
    },
    {
-    "sha": "fac62d6",
+    "sha": "fac62d6f",
     "kind": "Fixed",
     "area": "Game",
     "title": "UI rule across Claudov screens: neutral accent instead of yellow, no dash before labels",
-    "detail": "'s rule: --acc is now the paper white, so deploy and Start raid blocks, focus rings and highlights are neutral;.lbl lost its accent dash. Item values keep --xp."
+    "detail": ""
    },
    {
-    "sha": "b56cc06",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Bridge op types, flow test, foley fallback",
-    "detail": "Attacks on a base go out as op 'outpost', convoys as 'column'.: island -> march to the Oros roadblock -> Raid -> operator screen -> stand-in -> settled by Partisan's own rules. Old island tests removed with the code they tested."
-   },
-   {
-    "sha": "b7d2c99",
+    "sha": "b7d2c999",
     "kind": "New",
     "area": "Operator",
     "title": "Inventory improvements on Claudov's stash and hideout",
-    "detail": "Card Stash loot + basic loadout, Equip ammo on a worn weapon in a new right-click menu with Workbench and Inspect, ammo highlight both ways on hover or focus, Sort stash. All through the stash's own copy-and-publish; hideout markup untouched."
+    "detail": ""
    },
    {
-    "sha": "06e335f",
-    "kind": "New",
-    "area": "Game",
-    "title": "Easy ones: no raid countdown, tall bare build number, audio pauses off focus, credits top line",
-    "detail": "AudioContext suspended and playing <audio> paused on blur/hidden, resumed on focus; defaults to 0: build number tall in Barlow Condensed, no box; credits top line with the OpenGame support line."
-   },
-   {
-    "sha": "6aa144a",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "LoYa adaptations of the ported Partisan campaign",
-    "detail": "Map people are Claudov's soldier bodies, not Partisan's sprite cards. Convoy vehicles and wrecks are Claudov's baked army truck, turned so the cab faces the way it drives."
-   },
-   {
-    "sha": "4aa7b11",
+    "sha": "4aa7b110",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Range workbench replaces the AK parts table",
-    "detail": "The parts area becomes the main-menu workbench; walk up, press F, mod from the workbench screen. Ports the menu bench prop to the range's spawn wall with the current AK on it."
+    "detail": ""
    },
    {
-    "sha": "0801e39",
+    "sha": "0801e390",
     "kind": "Fixed",
     "area": "Game",
     "title": "An operation opens the operator screen and Ready up starts the raid",
-    "detail": "Live bug on main: showed the main menu. Two causes:op fired on before the operator screen was mounted, and the end of the load then opened the main menu over it."
+    "detail": ""
    },
    {
-    "sha": "56d7cb4",
-    "kind": "Fixed",
-    "area": "Operator",
-    "title": "Neck scarf is the engine's own rolled scarf, not a new piece",
-    "detail": "Port audit: the olive neck scarf now calls from with its front drop, replacing the hand-built tube."
-   },
-   {
-    "sha": "3738fc4",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Port Partisan's campaign map whole into island/",
-    "detail": "Verbatim port of Partisan Project main: the import closure of map/ + map/ and the map stylesheets, Partisan's folder layout kept under island/, made by The only change is mechanical: './' module paths become bare 'pp/<path>' specifiers that 's import map points at./island/. Replaces the partial rebuild."
-   },
-   {
-    "sha": "ae59064",
+    "sha": "ae59064d",
     "kind": "New",
     "area": "Raids",
     "title": "Steady, mule and tough rebel perks in the raid",
-    "detail": "Read from the operation's rebel perks like slow-mo, applied at every raid start from saved bases so a plain raid resets them. Steady: recoil and viewmodel sway -15 % per rank."
+    "detail": ""
    },
    {
-    "sha": "59f4282",
-    "kind": "New",
-    "area": "Raids",
-    "title": "'column' operation type",
-    "detail": "The island lane sends a fourth op type, 'column'. It inserts like 'ambush' and on Simoun at the north camp by the convoy, with its own brief."
-   },
-   {
-    "sha": "6e9b57f",
+    "sha": "6e9b57fa",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Slow-mo at its top rank in the shooting range for everyone",
-    "detail": "8 Dec: \"slowmo at max should be default in shooting range\". While the range is on, the slow-mo perk rank that reads at is 3, whatever the rebel's perks: T gives 4 s at half speed, then the rank-3 cooldown (22 s)."
+    "detail": ""
    },
    {
-    "sha": "e2f4ac6",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Occupier columns use Claudov's own army truck and burnt wreck, baked to GLB; Sketchfab trucks removed",
-    "detail": "Road) and ok, no page errors."
-   },
-   {
-    "sha": "8583dbe",
+    "sha": "8583dbe9",
     "kind": "New",
     "area": "Raids",
     "title": "Body recovery raid, one try",
-    "detail": "After the first death of a solo raid the summary's primary button reads 'Recovery raid'. It puts the player back in the same raid with the free SKS kit at the insert farthest from the body, keeps elapsed raid time and lifts the clock to at least 10 minutes, keeps the Wardens killed before the death dead, and fields two squads of three regular Wardens on a 20-50 m ring around the body."
+    "detail": "A second death ends the raid; in a LoYa operation the result is written only then."
    },
    {
-    "sha": "643ed79",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Sealed clips open with a key pasted with trailing whitespace",
-    "detail": "Whitespace is now stripped from before seal and open."
-   },
-   {
-    "sha": "ffeea1f",
-    "kind": "New",
-    "area": "Game",
-    "title": "Campaign on the title menu opens the island; solo-only menu; island build cleanup; NOTICE lines",
-    "detail": "Campaign goes to via; Raid renamed Quick raid; Squad raid hidden. Clears before copying."
-   },
-   {
-    "sha": "6de9701",
+    "sha": "6de97014",
     "kind": "New",
     "area": "Campaign",
     "title": "Island page with the LoYa campaign: regions, band, turns, columns, operations and their Claudov map, roster, ranked slow-mo, bridge",
-    "detail": "+, over the ported Partisan map. Rules in *.js: save; launch writes and; applies and folds."
-   },
-   {
-    "sha": "94cdae7",
-    "kind": "Fixed",
-    "area": "Game",
-    "title": "Dev menu slow-mo label says T",
     "detail": ""
    },
    {
-    "sha": "06e794b",
+    "sha": "06e794b2",
     "kind": "New",
     "area": "Workbench and range",
     "title": "Low-poly AK-47 as the only moddable gun, bunker range with an AK parts table",
-    "detail": "Swaps the engine AK-47 for the low-poly AKMN gun file. The engine AK still builds unseen for its anchors and stands in until the file loads."
+    "detail": "Eight slots, one part each."
    },
    {
-    "sha": "d5f5645",
+    "sha": "d5f56451",
     "kind": "New",
     "area": "Raids",
     "title": "Slow-mo on T as a ranked rebel perk",
-    "detail": "The key moves from Caps Lock to T. With the developer toggle on, T toggles as before; otherwise T gives one burst from the rebel's slowmo perk rank: rank 1 0.8x for 2 s / 35 s cooldown, rank 2 0.65x 3 s / 28 s, rank 3 0.5x 4 s / 22 s, rank 0 none."
+    "detail": "\"Slow-mo in N s\" while cooling down, \"Slow-mo ready (T)\" when ready."
    },
    {
-    "sha": "2a2ad26",
+    "sha": "2a2ad26b",
     "kind": "New",
     "area": "Campaign",
     "title": "Claudov militia rebels and Wardens on the map, trucks face their road, warmer land and warm teal sea",
-    "detail": "Soldiers baked from Claudov's own soldier body by, procedural engine motion; optional clip walk on deploy. Placeholder sprites removed."
+    "detail": "Army truck model turned round so the cab leads along the route."
    },
    {
-    "sha": "45eff68",
-    "kind": "New",
-    "area": "Raids",
-    "title": "Island operation launches Claudov's raid and writes",
-    "detail": "Service:start starts the solo raid on with fixing the insert plan; operation types ambush / checkpoint / depot pick the hidden insert nearest their target guard post and show a brief on the HUD. On the summary buttons read \"Back to the island\"; leaving the summary calls.: the first squad's insert asks the optional service raid: before /seed.: checkpoint op on Claudov lands at insert 1, extraction writes outcome extracted with xp, death writes killed with no items."
-   },
-   {
-    "sha": "90a206f",
-    "kind": "New",
-    "area": "Campaign",
-    "title": "Port Partisan's campaign-map renderer as island/",
-    "detail": "Ported from DN/partisan-project map/ and shared/. LoYa's 8 regions on Partisan's seats in Placeholder sprite set not committed."
-   },
-   {
-    "sha": "055376f",
-    "kind": "New",
-    "area": "Game",
-    "title": "Skip the title on; NOTICE line for the operator lane",
-    "detail": ""
-   },
-   {
-    "sha": "d32e5d6",
+    "sha": "d32e5d64",
     "kind": "New",
     "area": "Operator",
     "title": "Operator screen and militia cosmetics on Claudov's soldier",
-    "detail": "3 bandanas, 3 shirts, 3 trousers, beanie and boonie as outfit layers on the heavy Claudov body. First-person sleeves take the shirt colour."
-   },
-   {
-    "sha": "7fdc4bb",
-    "kind": "New",
-    "area": "Game",
-    "title": "Soldier clips rebaked and resealed with a new key; Pages on for main and beta",
-    "detail": "The 5 Dec was never kept. Rebaked the 50 clips from 's own Mixamo downloads with and, manifest rebuilt from Riposte's clip ids, loops and directions."
-   },
-   {
-    "sha": "b8f6ad0",
-    "kind": "New",
-    "area": "Game",
-    "title": "Game-side bridge",
-    "detail": "Per: reads and consumes when the page opens with, emits:op after, writes and."
+    "detail": "First-person sleeves take the shirt colour."
    }
   ]
  }

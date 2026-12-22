@@ -28,6 +28,7 @@ if [ -z "${EFC_TEST_URL:-}" ]; then
 fi
 run python3 tools/dev/check_decl.py
 run python3 tools/dev/loya/check-overrides.py
+run python3 tools/dev/loya/check-release.py
 run python3 tools/dev/check_i18n.py
 run node tools/dev/loya/check-dist.mjs dist
 run node tools/dev/efc/smoke.mjs
@@ -141,6 +142,7 @@ run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
+run node tools/dev/island/test-old-saves.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
@@ -179,7 +181,7 @@ run node tools/dev/efc/test-stg44.mjs
 run node tools/dev/efc/test-preview-close.mjs
 run node tools/dev/efc/test-simoun-sun.mjs
 run node tools/dev/efc/test-reticle-lag.mjs
-run node tools/dev/efc/test-scavengers.mjs
+run node tools/dev/efc/test-loya-runner.mjs
 run node tools/dev/efc/test-marksman.mjs
 run node tools/dev/efc/test-migration.mjs
 run node tools/dev/efc/test-container-collision.mjs
@@ -262,6 +264,7 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
@@ -269,6 +272,7 @@ run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
+run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs

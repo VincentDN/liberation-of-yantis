@@ -41,7 +41,6 @@ try {
     out.vHit = efcFilter('wound:vocal', 'c21_b1', post, { fall: false }, false);
     out.vFall = efcFilter('wound:vocal', 'c21_b3', post, { fall: true }, false);
     out.vHead = efcFilter('wound:vocal', null, post, { fall: true }, true);
-    out.vScav = efcPainBank({ squad: 's', name: 'x' }, 'hit');
     out.bankBuddy = efcBarkVoiceBank({ voice: 'w', kind: 'buddy_down', call: 'Echo 2' });
     window.sfxHas = has;
     out.bankFallback = efcBarkVoiceBank({ voice: 'w', kind: 'buddy_down', call: 'Echo' });
@@ -80,7 +79,6 @@ try {
   assert.match(r.vHit, /_hit_v[0-3]$/);
   assert.match(r.vFall, /_(down|death)_v[0-3]$/);
   assert.equal(r.vHead, null, 'headshots stay silent');
-  assert.match(r.vScav, /^pain_s_hit_v[0-3]$/);
   assert.equal(r.bankBuddy, 'bark_w_buddy_down_echo');
   assert.equal(r.bankFallback, 'bark_w_man_down', 'no callsign take: man_down');
   assert.equal(r.legs.plated, false, 'limb hits skip the plate'); assert.equal(r.legs.health, 80);
@@ -99,7 +97,7 @@ try {
   // the banks the code asks for exist in the packs (assets/sfx/<pack>/meta.json)
   const meta = (p) => Object.keys(JSON.parse(readFileSync(`assets/sfx/${p}/meta.json`, 'utf8')).s);
   const pain = meta('pain'), barks = meta('barks'), n = (keys, bank) => keys.filter((k) => k.startsWith(bank + '-')).length;
-  for (const g of ['w', 's', 'x']) {
+  for (const g of ['w', 'x']) {
     for (const k of ['hit', 'plate', 'down', 'death']) for (let v = 0; v < 4; v++) assert.equal(n(pain, `pain_${g}_${k}_v${v}`), 4, `pain_${g}_${k}_v${v}`);
     assert.equal(n(barks, `bark_${g}_plate_ok`), 12); assert.equal(n(barks, `bark_${g}_wounded`), 8);
     for (const c of ['alpha', 'echo', 'november']) assert.equal(n(barks, `bark_${g}_buddy_down_${c}`), 2);

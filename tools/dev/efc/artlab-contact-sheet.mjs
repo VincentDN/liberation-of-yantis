@@ -27,7 +27,7 @@ try {
     EFC_ART.split = false;
     return url;
   }, [VIEW, preset, split]);
-  const tiles = [['Owner reference (PS1 retro with dither)', 'data:image/webp;base64,' + fs.readFileSync(path.join(REPO, 'docs/artlab/reference-ps1-dither.webp')).toString('base64')]];
+  const tiles = process.env.ART_REF ? [['Owner reference (PS1 retro with dither)', 'data:image/webp;base64,' + fs.readFileSync(process.env.ART_REF).toString('base64')]] : [];
   for (const p of ['Current game', 'PS1 dither (reference)', 'PSX heavy low-res', 'Modern retro (subtle)', 'Newsprint halftone']) {
     tiles.push([p === 'Modern retro (subtle)' ? p + ': viewmodel kept clean' : p, await shot(p)]);
     console.log('captured', p);

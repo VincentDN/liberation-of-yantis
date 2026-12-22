@@ -12,7 +12,7 @@ import i18n,minif
 # Files nothing loads any more (S79; report docs/loya/qa/2026-12-21-unused-files.md): kept in assets/, left out of dist/. The maps that used them
 # are re-dressed as Yantov districts. A map that needs one again (or a district switched back to its old look) takes its key off this list;
 # tools/dev/efc/test-loya-packs.mjs fails when a playable map names a pack that is not in the build.
-UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_tephra"}}
+UNUSED={"tex":{"ash"},"sky":{"sunflowers","sunflowers_lo","wasteland_feu","wasteland_feu_lo"},"sfx":{"amb_tephra"},"take":("bark_s_","pain_s_")} # take: the scavengers' voices (no scavengers since S88)
 # Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
 # Without it the same build still opens the slice with ?slice=1
 slice_build = "--slice" in sys.argv[1:]
@@ -175,6 +175,7 @@ for d in sorted(glob.glob("assets/sfx/*/")):
     for f in sorted(glob.glob(os.path.join(d,"*.mp3"))):
         sid=os.path.splitext(os.path.basename(f))[0]
         if sid not in meta["s"]: raise SystemExit(f"assets/sfx/{key}/{sid}.mp3 absent de meta.json")
+        if sid.startswith(UNUSED["take"]): continue
         s[sid]=meta["s"][sid]+[base64.b64encode(open(f,"rb").read()).decode("ascii")]
     if not s: continue
     body="sfxPack("+json.dumps(key)+","+json.dumps({"rate":meta["rate"],"s":s},separators=(",",":"))+");\n"
@@ -289,16 +290,20 @@ for k in ("favicon-64","favicon-96","apple-touch-icon","icon-192","icon-512"):
 # Aperçu des liens partagés (balises og: de shell.html) : assets/apercu.jpg (composée par tools/dev/apercu.py), copiée comme les icônes avec
 # une empreinte (cache indéfini). SITE est l'adresse publique de référence du jeu (lien canonique, og:url, og:image) : les autres
 # adresses (sans www, préversions, anciennes adresses .vercel.app) y renvoient ou n'ont pas à être référencées.
-SITE=os.environ.get("EFC_SITE","https://vincentdn.github.io/escape-from-claudov").rstrip("/")
+SITE=os.environ.get("EFC_SITE","https://vincentdn.github.io/liberation-of-yantis").rstrip("/")
+# /beta/ and /unstable/: the link preview shows their own picture and address, the canonical address stays the live game's, and search
+# engines are told to leave them out
+HERE=SITE+"/"+pages_channel if beta_pages else SITE
 data=open("assets/apercu.jpg","rb").read(); apercu="icons/apercu."+hashlib.sha1(data).hexdigest()[:8]+".jpg"
 if not os.path.exists("dist/"+apercu): open("dist/"+apercu,"wb").write(data)
 for f in glob.glob("dist/icons/apercu.*.jpg"):
     if "icons/"+os.path.basename(f)!=apercu: os.remove(f)
-html=html.replace("__SITE__",SITE).replace("__APERCU__",apercu)
+if beta_pages: html=html.replace('<link rel="canonical"','<meta name="robots" content="noindex">\n<link rel="canonical"',1)
+html=html.replace("__HERE__",HERE).replace("__SITE__",SITE).replace("__APERCU__",apercu)
 # Manifeste de l'application installable (Android : « Ajouter à l'écran d'accueil » ouvre le jeu en plein écran, en paysage, sans barre d'adresse)
 for k in ("maskable-192","maskable-512"):
     if k not in icons: raise SystemExit("icône manquante : assets/icon/"+k+".png")
-json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Liberation of Yantis","short_name":_html.unescape(slice_title) if slice_build else "Yantis","description":"Free, open-source PvE extraction shooter template that runs in your browser. Loot, survive, extract.",
+json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Liberation of Yantis","short_name":_html.unescape(slice_title) if slice_build else "Yantis","description":"Free, open-source PvE extraction shooter that runs in your browser. Loot, survive, extract.",
     "start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","categories":["games"],
     "background_color":"#0E110D","theme_color":"#0E110D","prefer_related_applications":False,
     "icons":[{"src":icons["icon-192"],"sizes":"192x192","type":"image/png","purpose":"any"},{"src":icons["icon-512"],"sizes":"512x512","type":"image/png","purpose":"any"},

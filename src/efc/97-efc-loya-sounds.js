@@ -70,7 +70,7 @@ sfxStep = function (pos, gain = 0.3, surface = 'concrete') { // eslint-disable-l
   if (!pos) k = efcFieldOwnPlates() ? EFC_FIELD.gain.ownPlate : 0;
   else if (pos.distanceTo(camera.position) < EFC_FIELD.plateD) {
     const b = entities.find((e) => e.pos === pos);
-    if (b && !b.isPlayer && !b.efcScav && !b.crouch && b.team !== PL.ent.team) k = EFC_FIELD.gain.plate * (EFC_LISTEN.on ? EFC_LISTEN.steps : 1);
+    if (b && !b.isPlayer && !b.crouch && b.team !== PL.ent.team) k = EFC_FIELD.gain.plate * (EFC_LISTEN.on ? EFC_LISTEN.steps : 1);
   }
   if (k > 0 && sfxPlay('lx_plate', auOut(pos, 0.03, pos ? 1.3 : 1), AU.ctx.currentTime + 0.02, { gain: gain * k, rate: rand(0.92, 1.08) })) efcFieldLog('lx_plate');
 };

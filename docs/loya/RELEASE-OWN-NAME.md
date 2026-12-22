@@ -9,9 +9,7 @@
 > Built with Claude Code." (test `tools/dev/loya/test-credit-line.mjs`, which replaced `test-no-alias.mjs`). Kaiser Cat may be named.
 > The rest of this file is the 17 Dec plan as it was; where it says "no Kaiser Cat", that no longer holds.
 
-**Decision (Vincent, 17 Dec):** Yantis is released as "a Vincent De Nil game", open source, with no alias. Kaiser Cat is not linked
-or mentioned anywhere in the game, its repo or its pages. Vincent does not deny the game if asked. This is the top of the roadmap,
-ahead of the 17 Dec card waves (`PLAN-2026-12-17.md`), which also wait for his go.
+**Decision:** see the note above. This is the top of the roadmap.
 
 ## 0. What the inventory found (read only, 17 Dec)
 
@@ -84,11 +82,6 @@ ahead of the 17 Dec card waves (`PLAN-2026-12-17.md`), which also wait for his g
    signs (port kit sign look, Yantis-script words from card 2E). Low-poly, no eyebrow text, no coloured edge stripes.
 4. Shares files with card 2E (range signs, `66-efc-range*.js`): run after 2E or in the same thread.
 5. Screenshots from the player's standing spot and close up: `liberation-of-yantis/range/2026-12-17_gun-credits-sign_*.png`.
-
-## 4. If someone asks about AI
-
-Vincent's own answer is kept in the project thread, for reference only. It is not published, not put in the repo or the game, unless
-he asks.
 
 ## 5. Questions for Vincent (work waits on Q1; the rest have defaults)
 

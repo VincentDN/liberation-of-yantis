@@ -1,7 +1,8 @@
 /* Plain clothes (W21, 22 Dec 2026): any militia look without the chest rig, the pack and the things that say militia (face cover, head band,
    recon hood). Worn by whoever walks into an occupied town (99d) and by the people who live there (99d). It is the same wardrobe (93h):
-   the jacket alone, a scarf at the neck. The skin id is the look's own with a 'p' behind it, so the engine's paths wear it unchanged. */
-const efcPlainIs = (id) => typeof id === 'string' && /^loya~\d+p$/.test(id);
+   the jacket alone, a scarf at the neck. The skin id is the look's own with a 'p' behind it (and a number for one of the
+   townspeople, 93l), so the engine's paths wear it unchanged. */
+const efcPlainIs = (id) => typeof id === 'string' && /^loya~\d+p\d*$/.test(id);
 /* The look somebody keeps when they leave the militia things at home */
 function efcPlainLook(look, rebelId) {
   const L = efcLoyaLookClean(look, rebelId), dark = /charcoal|black/.test(L.neck);
@@ -15,7 +16,7 @@ const efcPlainRegister0 = efcLoyaRegister;
 efcLoyaRegister = function (id) {
   if (!efcPlainIs(id)) return efcPlainRegister0(id);
   if (SKINS[id]) return true;
-  const own = id.slice(0, -1); if (!efcPlainRegister0(own)) return false;
+  const own = id.replace(/p\d*$/, ''); if (!efcPlainRegister0(own)) return false;
   const S = SKINS[own]; SKINS[id] = Object.assign({}, S, { loya: Object.assign({}, S.loya, { plain: true }) });
   return true;
 };

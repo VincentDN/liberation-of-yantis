@@ -1,4 +1,4 @@
-// W21 on the island: a town the band knows how to walk into offers "Scout it unarmed" by day; one fighter goes, three hours pass, nothing leaves
+// W21 on the island: every place they hold offers "Scout it unarmed" by day; one fighter goes, three hours pass, nothing leaves
 // the stash; what they saw is on the next raid's operation for three days; recognised, the town is on its guard and the hunters hear of it.
 // Usage: python3 build.py; node tools/dev/island/test-scout.mjs [dist] [picture]
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
@@ -29,6 +29,15 @@ try {
     C.passTime(c, 71); O.late = raidOp(c).scouted; C.passTime(c, 2); O.old = raidOp(c).scouted ?? null;
     O.caught = walk(structuredClone(base), {outcome: 'killed', scout: {seen: [1], radio: true, ways: ['x2'], burnt: true}});
     O.left = walk(structuredClone(base), null);
+    // W44: every place they hold, and each district of Yantov on its own
+    const D = await import('pp/loya/districts.js'); O.maps = {};
+    for (const [sid, district] of [['agia-marina'], ['fort-orion'], ['myrtia'], ['korfos'], ...D.DISTRICTS.map(q => ['kastro', q.id])]) {
+      const m = structuredClone(base), t = I.byId(sid); (m.world.settlements[sid] ||= {}).owner = 'invader'; if (sid === 'korfos') m.world.settlements[sid].garrison = 10;
+      const make = q => { const e = C.encounterFor(m, sid, C.settlementSource(t, m)); if (q) e.variant.settlement.district = q; return {...e, at: {x: t.x, z: t.z}}; };
+      E.deploy(m, S.asScout(m, make(district))); const op = B.opFor(m); localStorage.setItem('loya-result', JSON.stringify({opId: m.deployment.id, kills: 0, xp: 50, items: [], spoils: [], outcome: 'extracted', scout: {seen: [1], radio: false, ways: ['x2']}})); B.takeResult(m); E.settle(m);
+      const next = q => { const k = structuredClone(m); E.deploy(k, make(q)); return B.opFor(k); }, own = next(district), other = district ? next(D.DISTRICTS.find(q => q.id !== district).id) : null;
+      O.maps[district || sid] = {map: op.map, scout: op.scout, said: m.log.at(-1).text, own: [own.map, own.scouted], other: other && (other.scouted ?? null), can: S.canScout(sid), ways: !!S.SCOUT_WAYS[op.map]};
+    }
     const n = structuredClone(base); n.world.clock.hour = 23; O.night = S.scoutBar(n, id); O.day = S.scoutBar(base, id); n.world.clock.hour = 12; O.noon = S.scoutBar(n, id);
     O.cover = [5, 25, 45, 65, 80].map(v => { const m = structuredClone(base); (m.world.settlements[id] ||= {}).mood = {v, at: m.world.clock.day * 24 + m.world.clock.hour}; const op = walk(m, {outcome: 'extracted', scout: {}}).op; return op.volunteers.length ? 'volunteers' : op.cover; });
     return O;
@@ -42,7 +51,10 @@ try {
   assert.ok(out.late && !out.old, 'three days, no longer');
   assert.equal(out.caught.st.scouted, undefined); assert.match(out.caught.card.title, /was caught in Marezha/); assert.equal(out.caught.wounded.length, 1); assert.match(out.left.log.text, /turned back/); assert.ok(out.left.st === undefined || !out.left.st.scouted);
   assert.deepEqual(out.cover, [1.35, 1.1, 1, 0.75, 0.6], 'shut, afraid, watching, with you, ready');
-  assert.match(out.night, /By day only/); assert.equal(out.day, null); assert.equal(out.noon, null);
+  assert.match(out.night, /By day only/);
+  assert.equal(Object.keys(out.maps).length, 11);
+  for (const [k, m] of Object.entries(out.maps)) { assert.ok(m.scout && m.can && m.ways, k); assert.deepEqual(m.own, [m.map, {seen: [1], radio: false, ways: ['x2']}], k); assert.equal(m.other, null, 'one district says nothing of another'); assert.match(m.said, /saw 1 guard post and the /); }
+  assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.equal(out.day, null); assert.equal(out.noon, null);
 
   // the real panel: the band stands before the town by day
   const save = await pg.evaluate(async k => { const {byId} = await import('pp/map/island.js'), t = byId('agia-marina'), c = JSON.parse(localStorage.getItem(k)); c.world.openingSeen = true; c.world.clock = {...c.world.clock, day: 2, hour: 10}; c.world.party = {x: t.x, z: t.z}; return c; }, KEY);
