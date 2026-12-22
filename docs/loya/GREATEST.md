@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72, W73, W76, W80 and W81 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72, W73, W75, W76 and W80 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -258,7 +258,7 @@ thread keeps that and ports only what is missing.
 | W78 | After W59, W60, W66 and W72: the length and difficulty of a campaign measured again | Report | None |
 | W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
 | W80 | Mila, Ivana, Lena and Sara look like women, in raids, at the camp and on the island map. Today all four have the militia man's body and face. It starts from the townswomen's heads, and needs hands that can hold a rifle | Wiring | 93, 93g, 93m, bake-soldiers.mjs |
-| W81 | Rumours in the field log can be true. Today they are three fixed lines in turn, whatever happens on the island. They come from what is really going on (a convoy setting out, a column forming, a search near the camp, a town's mood), stay vague and unconfirmed, and never give a position | Text | island/shared/campaign/journal.js |
+| W81 | **Done, beta 4915941 (22 Dec), not yet played by a person.** The daily rumour in the field log comes from what is really going on: a column forming, the search for the camp, hunters out, a beaten convoy loading again, convoys on the road, a town's mood. Only a mood names its town | Text | island/loya/rumours.js |
 | W82 | Captions you can follow: soldiers, allies, townspeople and the radio each have a place of their own on screen, and only the soldiers' can be switched off. Check a loud raid at every size, stop what overlaps, and put one text size and one switch for all of them in Settings | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c, 99e |
 | W83 | **Done, beta 36b371c (22 Dec), tried on the live beta site with a damaged save.** Every save is kept twice. When it cannot be read, the player is told before the map opens and carries on from the last good copy or starts anew. Not covered: a save that reads well but holds values that break the map later | Wiring | island/shared/campaign/store.js, island/map/travel.js |
 | W84 | Settling a small fight from the map, measured against playing it: what it wins and costs, now that fighters can die and guns come home. Today it always pays AK-74s and nobody dies in it. A report with proposed numbers, nothing changed | Report | None: reads auto-resolve.js and the simulator of W8 |
