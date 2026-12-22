@@ -98,7 +98,8 @@ needs Vincent's yes before anyone starts.
 | W18 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** His response level on the island sets how good the enemy is: slow and careless at first, elite posts, machine gunners and quicker answers late. It adds no men; the garrison does that (W3, W30) | Wiring | W3, W7 |
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
 | W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
-| W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
+| W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
+| W36 | Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20 | Wiring | W20 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
 ### Phase 5: the battle for Yantov
@@ -106,7 +107,7 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
-| W23 | Freed towns send their fighters. What you built decides who stands beside you in the last raid | Wiring | W17, W22 |
+| W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
 ### Phase 6: release
@@ -139,5 +140,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W35 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W36 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

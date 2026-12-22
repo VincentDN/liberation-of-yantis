@@ -112,7 +112,7 @@ function efcHtTick(V, dt) {
   T.steer = damp(T.steer, clamp(V.steer + (V.v > 1 ? Math.sin(V.rolled * 0.21 + V.id) * 0.035 : 0), -H.steerMax, H.steerMax), 6, dt);
   M.steerL.rotation.y = M.steerR.rotation.y = T.steer;
   // the ramp falls once it has stopped to let its soldiers out, and closes before it drives on
-  const out = V.rolled > 5 && V.v < 0.2 && !V.hold;
+  const out = V.rolled > 5 && V.v < 0.2 && !V.hold && !V.town; // (one that patrols a street, 97l, has nobody to let out)
   T.ramp = clamp(T.ramp + (out ? dt / H.rampTime : -dt / H.rampTime), 0, 1);
   M.ramp.rotation.x = H.rampOpen * T.ramp * T.ramp; // falls, not lowered
   // the sight looks round by itself until the gunner has somebody

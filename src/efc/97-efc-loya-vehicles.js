@@ -1,6 +1,8 @@
 /* LoYa Occupier vehicles that move and fight (Vincent, 22 Dec 2026: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you
    can take out with an RPG"). Low-poly vertex-coloured models in the map kit's look (94-efc-loya-mapkit.js, whose APC is reused), driven
-   along the x axis of a road, with a turret that turns, aims and fires. Used by the convoy ambush (97c) and the intro (97d).
+   along a straight road, with a turret that turns, aims and fires. Used by the convoy ambush (97c), the intro (97d), the town defence
+   (98d) and armour in the towns (97l).
+   - A road runs along x (the default) or z (axis: 'z'). V.ux, V.uz: the nose as a unit vector. V.gear -1: it backs up instead.
    - The hull is one runtime collision box (02-map.js), so soldiers, rounds, sight and paths all meet it; it follows the vehicle while it
      drives, and the paths are only told once it has stopped (efcVehPlace).
    - Rifles do nothing to it. A rocket (97b) does EFC_VEH_ROCKET, more from the side and most from behind; other blasts a little.
@@ -12,7 +14,7 @@
                       a gun, axle and axleW only with `wheels`); without it efcVehGeo builds one of the three below
      material()       its own material (default: the maps' vertex-colour one)
      onMake(V)        add own parts to V.body (moves with the suspension) or V.root (does not)
-     onTick(V, dt)    every step, alive or not: V.v speed, V.rolled metres driven so far, V.steer radians (0 on the straight road),
+     onTick(V, dt)    every step, alive or not: V.v speed, V.rolled metres driven so far (less what it backed up), V.steer radians (0 on the straight road),
                       V.yaw and V.pitch turret aim against the hull, V.shots fired so far, V.rec recoil 1 to 0, V.alive
      onKill(V, who)   after the hull has changed to its wreck
    variant of the column's APC: put the kind's name in EFC_VEH_APCS. */
@@ -120,20 +122,20 @@ function efcVehGeo(kind) {
 }
 
 /* ---------- A vehicle ---------- */
-/* o: { kind, x, z, dir (1: nose towards +x, -1), hold (its gunner does not fire) } */
+/* o: { kind, x, z, axis ('x' or 'z': the road's), dir (1: nose towards + on that axis, -1), hold (its gunner does not fire) } */
 function efcVehMake(o) {
   const K = EFC_VEH_KINDS[o.kind], G = efcVehGeo(o.kind), root = new THREE.Group(), body = new THREE.Group(), mat = K.material ? K.material() : efcLmMaterial();
   const mk = (geo, parent) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   root.name = 'vehicle:' + o.kind; root.add(body);
-  const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, dir: o.dir || 1, v: 0, want: 0, stopAt: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
+  const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, axis: o.axis || 'x', dir: o.dir || 1, ux: 0, uz: 0, gear: 1, v: 0, want: 0, stopAt: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
     intact: mk(G.hull, body), wreck: mk(G.wreck, body), axles: (K.wheels || []).map((z) => { const a = mk(G.axle, root); a.position.set(0, K.wheelR, z); return a; }),
     turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0 };
-  V.wreck.visible = false;
+  V[V.axis === 'z' ? 'uz' : 'ux'] = V.dir; V.wreck.visible = false;
   if (K.gun) {
     V.turret = new THREE.Group(); V.turret.position.set(...K.turretAt); body.add(V.turret); mk(G.base, V.turret);
     V.gun = new THREE.Group(); V.gun.position.set(0, K.gunY, 0); V.turret.add(V.gun); mk(G.gun, V.gun);
   }
-  root.rotation.y = V.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  root.rotation.y = Math.atan2(V.ux, V.uz);
   scene.add(root); EFC_VEH.list.push(V);
   if (K.onMake) K.onMake(V);
   efcVehPlace(V, true);
@@ -142,7 +144,7 @@ function efcVehMake(o) {
 /* Its place in the world. The box follows it; paths are told only when it stands (told): a moving box would throw away every cached path */
 function efcVehPlace(V, told) {
   V.y = gy0(clamp(V.x, MAP.x0, MAP.x1), V.z); V.root.position.set(V.x, V.y, V.z);
-  const h = V.K.half, rev = efcRuntimeBoxRevision;
+  const h = V.axis === 'z' ? [V.K.half[1], V.K.half[0]] : V.K.half, rev = efcRuntimeBoxRevision;
   V.box = { x0: V.x - h[0], x1: V.x + h[0], y0: V.y - 0.1, y1: V.y + (V.alive ? V.K.h : V.K.h - 0.35), z0: V.z - h[1], z1: V.z + h[1], m: 'metal', efcVeh: V };
   efcRuntimeBoxAdd('veh:' + V.id, V.box);
   if (!told) efcRuntimeBoxRevision = rev;
@@ -161,28 +163,29 @@ function efcVehMuzzle(V, out, dir) {
 }
 
 /* ---------- Driving ---------- */
-/* Drives along its nose direction towards stopAt (an x), at most `want` m/s, slowing down in time */
+/* Drives along its nose direction (backwards with gear -1) towards stopAt (a place on its axis), at most `want` m/s, slowing down in time */
 function efcVehDrive(V, dt) {
-  let goal = V.alive ? V.want : 0;
-  if (V.stopAt !== null) { const left = (V.stopAt - V.x) * V.dir; goal = left <= 0.05 ? 0 : Math.min(goal, Math.sqrt(2 * 2.6 * left) + 0.15); }
+  let goal = V.alive ? V.want : 0; const gx = V.ux * V.gear, gz = V.uz * V.gear; // the way it moves
+  if (V.stopAt !== null) { const left = (V.stopAt - V[V.axis]) * V.dir * V.gear; goal = left <= 0.05 ? 0 : Math.min(goal, Math.sqrt(2 * 2.6 * left) + 0.15); }
   const was = V.v, rate = V.alive ? (goal < V.v ? 6 : 1.8) : 5;
   V.v += clamp(goal - V.v, -rate * dt, rate * dt);
   if (V.v < 0.03 && goal === 0) V.v = 0;
   const acc = dt > 0 ? (V.v - was) / dt : 0;
-  V.lean = damp(V.lean, V.alive ? clamp(acc * 0.012, -0.05, 0.03) : 0, 5, dt); // squats when it pulls away, dips when it brakes
+  V.lean = damp(V.lean, V.alive ? clamp(acc * V.gear * 0.012, -0.05, 0.03) : 0, 5, dt); // squats when it pulls away, dips when it brakes
   V.body.rotation.x = -V.lean + V.rec * 0.012; V.body.position.y = V.v > 0.5 && V.alive ? Math.sin(MATCH.time * 11 + V.id) * 0.012 * Math.min(1, V.v / 6) : 0;
   if (was <= 0 && V.v <= 0) return;
-  V.x += V.v * V.dir * dt; V.rolled += V.v * dt;
-  for (const a of V.axles) a.rotation.x += (V.v * dt) / V.K.wheelR;
+  V.x += V.v * gx * dt; V.z += V.v * gz * dt; V.rolled += V.v * V.gear * dt;
+  for (const a of V.axles) a.rotation.x += (V.v * V.gear * dt) / V.K.wheelR;
   efcVehPlace(V, V.v === 0);
   if (V.v > 2 && (V.dust -= dt) <= 0) { // dust off the back wheels
-    V.dust = 0.09; const bx = V.x - V.dir * V.K.half[0], s = Math.random() < 0.5 ? -1 : 1;
-    FX.smoke.spawn(bx, V.y + 0.25, V.z + s * V.K.wheelX, -V.dir * rand(0.2, 1), rand(0.3, 0.8), rand(-0.4, 0.4), rand(1.2, 2.2), 0.5, rand(1.8, 2.8), 0.62, 0.55, 0.45, 0.22, 0, -0.05, 0.8, rand(-0.5, 0.5));
+    V.dust = 0.09; const s = (Math.random() < 0.5 ? -1 : 1) * V.K.wheelX, bx = V.x - gx * V.K.half[0] + gz * s, bz = V.z - gz * V.K.half[0] + gx * s, back = -rand(0.2, 1), side = rand(-0.4, 0.4);
+    FX.smoke.spawn(bx, V.y + 0.25, bz, gx * back + gz * side, rand(0.3, 0.8), gz * back + gx * side, rand(1.2, 2.2), 0.5, rand(1.8, 2.8), 0.62, 0.55, 0.45, 0.22, 0, -0.05, 0.8, rand(-0.5, 0.5));
   }
   if (V.v > 1.5) for (const e of entities) { // run over
-    if (!e.alive || e.off || e.squad === 'w' || Math.abs(e.pos.z - V.z) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
-    const f = (e.pos.x - V.x) * V.dir; if (f < 0 || f > V.K.half[0] + 0.6) continue;
-    applyDamage(e, 400 * dt * V.v, efcVehGunner(V), V.K.name, false, new V3(V.dir, 0.2, 0), new V3(V.x, V.y + 1, V.z));
+    const dx = e.pos.x - V.x, dz = e.pos.z - V.z;
+    if (!e.alive || e.off || e.squad === 'w' || Math.abs(dx * gz - dz * gx) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
+    const f = dx * gx + dz * gz; if (f < 0 || f > V.K.half[0] + 0.6) continue;
+    applyDamage(e, 400 * dt * V.v, efcVehGunner(V), V.K.name, false, new V3(gx, 0.2, gz), new V3(V.x, V.y + 1, V.z));
   }
 }
 
@@ -195,11 +198,11 @@ const _vehA = new V3(), _vehB = new V3();
 function efcVehThrough(V, test) { const b = V && V.box, top = b && b.y1; if (b) b.y1 = b.y0; try { return test(); } finally { if (b) b.y1 = top; } }
 /* Sight from the turret (the roof without one), past its own hull */
 function efcVehSees(V, p) {
-  const t = V.K.turretAt; if (t) _vehA.set(V.x + V.dir * t[2], V.y + t[1] + V.K.gunY + 0.35, V.z); else _vehA.set(V.x, V.y + V.K.h, V.z);
-  return efcVehThrough(V, () => lineClear(_vehA, p));
+  const t = V.K.turretAt; if (t) _vehA.set(V.x + V.ux * t[2], V.y + t[1] + V.K.gunY + 0.35, V.z + V.uz * t[2]); else _vehA.set(V.x, V.y + V.K.h, V.z);
+  return !(V.smoke && smokeBlocks(_vehA, p)) && efcVehThrough(V, () => lineClear(_vehA, p)); // V.smoke: smoke and thick fog stop its sight (97l)
 }
 function efcVehLook(V, e) {
-  if (hyp(e.pos.x - V.x, e.pos.z - V.z) > V.K.gun.range) return false;
+  if (hyp(e.pos.x - V.x, e.pos.z - V.z) > (V.range || V.K.gun.range)) return false;
   return efcVehSees(V, entChest(e, _vehB)) || efcVehSees(V, entHead(e, _vehB));
 }
 function efcVehTarget(V, dt) {
@@ -220,7 +223,7 @@ function efcVehFight(V, dt) {
   const now = MATCH.time; if ((V.lookT = (V.lookT || 0) + dt) >= 0.12) { efcVehTarget(V, V.lookT); V.lookT = 0; }
   if (!V.tgt || V.seen < g.see * 0.5) { V.onT = 0; V.burst = 0; if (!V.tgt) efcVehTurn(V, 0, 0, g.slew * 0.35, dt); return; }
   // where the barrel should point, in the hull's frame
-  _vehA.set(V.x + V.dir * V.K.turretAt[2], V.y + V.K.turretAt[1] + V.K.gunY, V.z);
+  _vehA.set(V.x + V.ux * V.K.turretAt[2], V.y + V.K.turretAt[1] + V.K.gunY, V.z + V.uz * V.K.turretAt[2]);
   const dx = V.aim.x - _vehA.x, dy = V.aim.y - _vehA.y, dz = V.aim.z - _vehA.z, yaw = Math.atan2(dx, dz) - V.root.rotation.y, pitch = clamp(Math.atan2(dy, hyp(dx, dz)), -0.35, 0.8);
   const off = efcVehTurn(V, yaw, pitch, g.slew, dt);
   if (V.seen < g.see || off > 0.03) { if (off > 0.12) { V.onT = 0; V.burst = 0; } return; }
@@ -312,7 +315,7 @@ function efcVehHit(V, dmg, who, side) {
   return { V, dmg, killed: false };
 }
 function efcVehRocket(V, dir, who, k = 1) { // k: a stronger warhead than the RPG's (98g)
-  const along = dir.x * V.dir, side = Math.abs(dir.z) > Math.abs(dir.x) ? 'side' : along < 0 ? 'front' : 'rear';
+  const along = dir.x * V.ux + dir.z * V.uz, side = Math.abs(dir.x * V.uz - dir.z * V.ux) > Math.abs(along) ? 'side' : along < 0 ? 'front' : 'rear';
   return Object.assign(efcVehHit(V, EFC_VEH_ROCKET[side] * k, who, side), { side });
 }
 function efcVehKill(V, who) {
@@ -341,22 +344,24 @@ explode = function (p, owner, weaponName, radius, maxDmg, life, roofK) {
   efcVehExplodeBase(p, owner, weaponName, radius, maxDmg, life, roofK);
   if (EFC_VEH_BLAST.skip || !EFC_VEH.list.length || (owner && owner.squad === 'w')) return;
   for (const V of EFC_VEH.list.slice()) {
-    const h = V.K.half, d = Math.hypot(Math.max(0, Math.abs(p.x - V.x) - h[0]), Math.max(0, Math.abs(p.z - V.z) - h[1])); if (d < radius) efcVehHit(V, maxDmg * EFC_VEH_BLAST.k * (1 - d / radius), owner, 'blast');
+    const d = efcVehGap(V, p); if (d < radius) efcVehHit(V, maxDmg * EFC_VEH_BLAST.k * (1 - d / radius), owner, 'blast');
   }
 };
+/* Level distance from a point to its hull */
+function efcVehGap(V, p) { const b = V.box; return Math.hypot(Math.max(0, b.x0 - p.x, p.x - b.x1), Math.max(0, b.z0 - p.z, p.z - b.z1)); }
 /* The vehicle whose box a point touches (a rocket's end) */
 function efcVehAt(p, pad = 0.12) { return EFC_VEH.list.find((V) => { const b = V.box; return p.x > b.x0 - pad && p.x < b.x1 + pad && p.y > b.y0 - pad && p.y < b.y1 + pad && p.z > b.z0 - pad && p.z < b.z1 + pad; }) || null; }
 
 /* ---------- Wreck: fire, smoke, the thrown turret, a second explosion ---------- */
 function efcVehBurn(V, dt) {
-  if (V.cookAt && MATCH.time >= V.cookAt) { V.cookAt = 0; const q = new V3(V.x - V.dir * 0.8, V.y + 2, V.z + 0.3); explosionFx(q, 1.2); sfxExplosion(q, 0.9); }
+  if (V.cookAt && MATCH.time >= V.cookAt) { V.cookAt = 0; const q = new V3(V.x - V.ux * 0.8, V.y + 2, V.z - V.uz * 0.8 + 0.3); explosionFx(q, 1.2); sfxExplosion(q, 0.9); }
   if (V.fly) {
     const F = V.fly, T = V.turret; F.v.y -= 9.8 * dt; T.position.addScaledVector(F.v, dt); T.rotation.x += F.w.x * dt; T.rotation.z += F.w.z * dt; T.rotation.y += F.w.y * dt;
     if (F.v.y < 0 && (Math.abs(T.position.x) > V.K.half[1] ? T.position.y < 0.35 : T.position.y < V.K.h - 0.1)) { V.fly = null; sfxAt('m_fall', new V3(V.x, V.y + 1, V.z), 0.8, { ref: 12 }); }
   }
   if ((V.burnT -= dt) <= 0) return;
   if ((V.dust -= dt) > 0) return; V.dust = 0.1;
-  const x = V.x + rand(-1.6, 1.6), z = V.z + rand(-0.7, 0.7), y = V.y + V.K.h - 0.5;
+  const a = rand(-1.6, 1.6), b = rand(-0.7, 0.7), x = V.x + a * V.ux + b * V.uz, z = V.z + a * V.uz + b * V.ux, y = V.y + V.K.h - 0.5;
   FX.add.spawn(x, y, z, rand(-0.2, 0.2), rand(1.2, 2.6), rand(-0.2, 0.2), rand(0.35, 0.7), rand(0.5, 0.9), 0.2, 1.7, 0.65, 0.14, 0.6, 0, -1.5, 1, rand(-2, 2));
   FX.smoke.spawn(x, y + 0.7, z, rand(0, 0.6), rand(1.6, 3), rand(-0.3, 0.3), rand(2.6, 4.2), 0.8, rand(2.8, 4.2), 0.07, 0.065, 0.06, 0.55, 0, -0.25, 0.5, rand(-0.6, 0.6));
 }
