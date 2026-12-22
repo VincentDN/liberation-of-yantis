@@ -137,9 +137,13 @@ function efcAmbList() {
   return [['Take the RPG', armed], ['Destroy the APC', down(v.apc)], ['Destroy the MRAP', down(v.mrap)], ...(down(v.apc) && down(v.mrap) ? [['Take the weapons and get out', false]] : [])];
 }
 function efcAmbObjectives() {
-  let el = EFC_AMB.el; const L = efcAmbList();
-  if (!el) {
-    if (!L.length || !$('hud')) return;
+  const L = efcAmbList(); if (!EFC_AMB.el && (!L.length || !efcAmbHud())) return;
+  EFC_AMB.el.innerHTML = L.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${esc(t)}</div>`).join(''); if (!L.length) EFC_AMB.mark.style.display = 'none';
+}
+/* The lines and the dot, made once; false without a HUD */
+function efcAmbHud() {
+  if (!EFC_AMB.el) {
+    if (!$('hud')) return false;
     const css = document.createElement('style'); css.textContent = `
 #efcAmbObj { position: absolute; left: calc(22 * var(--hu, 1px)); top: calc(96 * var(--hu, 1px)); font: 600 calc(15 * var(--hu, 1px))/1.6 var(--hud, sans-serif); color: var(--paper, #eee); text-shadow: 0 1px 2px rgba(0,0,0,.85); pointer-events: none; }
 #efcAmbObj div::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .6em; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; vertical-align: .08em; }
@@ -147,10 +151,10 @@ function efcAmbObjectives() {
 #efcAmbMark { position: absolute; left: 0; top: 0; font: 600 calc(13 * var(--hu, 1px))/1.2 var(--hud, sans-serif); color: var(--paper, #eee); text-shadow: 0 1px 2px rgba(0,0,0,.85); text-align: center; pointer-events: none; display: none; }
 #efcAmbMark::before { content: ''; display: block; width: .6em; height: .6em; margin: 0 auto .25em; border-radius: 50%; background: var(--ally, #8fd06b); }
 body #hud.efc-raid.efc-hud-bodycam > :is(#efcAmbObj, #efcAmbMark) { visibility: visible; }`; document.head.appendChild(css);
-    el = EFC_AMB.el = document.createElement('div'); el.id = 'efcAmbObj'; el.setAttribute('aria-live', 'polite'); $('hud').appendChild(el);
+    const el = EFC_AMB.el = document.createElement('div'); el.id = 'efcAmbObj'; el.setAttribute('aria-live', 'polite'); $('hud').appendChild(el);
     EFC_AMB.mark = document.createElement('div'); EFC_AMB.mark.id = 'efcAmbMark'; $('hud').appendChild(EFC_AMB.mark);
   }
-  el.innerHTML = L.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${esc(t)}</div>`).join(''); if (!L.length) EFC_AMB.mark.style.display = 'none';
+  return true;
 }
 const _ambP = new V3();
 function efcAmbMarkAt(p, text) {

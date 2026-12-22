@@ -134,10 +134,10 @@ function efcArLoad(name) { const L = EFC_AR.load[EFC_AC.act[name].load]; return 
 function efcArTry(b, name, V, e) {
   const S = EFC_AC.act[name], W = efcArLoad(name), c = efcArAim({ V, e }), L = b.pos.distanceTo(c);
   if (L < EFC_AR.min || L > S.range || !efcAllyInSector(b, { pos: c })) return null;
-  const vel = V ? new V3(V.v * V.dir, 0, 0) : new V3(e.vel.x, 0, e.vel.z);
+  const vel = V ? new V3(V.v * V.gear * V.ux, 0, V.v * V.gear * V.uz) : new V3(e.vel.x, 0, e.vel.z);
   for (const f of V ? [0, 0.6, -0.6] : [0]) { // the middle of the hull, else what shows of either end
-    const s = efcArShot(b, V ? new V3(c.x + V.K.half[0] * f, c.y, c.z) : c, vel, V); if (!s || !efcArClearOf(b, s.p, W.blast, s.t) || !efcArClearOf(b, s.end, W.blast, s.tEnd)) continue;
-    if (V && !efcArClearOf(b, new V3(V.x + vel.x * s.t, V.y, V.z), V.K.half[1] + EFC_AR.wreck, s.t)) continue;
+    const s = efcArShot(b, V ? new V3(c.x + V.ux * V.K.half[0] * f, c.y, c.z + V.uz * V.K.half[0] * f) : c, vel, V); if (!s || !efcArClearOf(b, s.p, W.blast, s.t) || !efcArClearOf(b, s.end, W.blast, s.tEnd)) continue;
+    if (V && !efcArClearOf(b, new V3(V.x + vel.x * s.t, V.y, V.z + vel.z * s.t), V.K.half[1] + EFC_AR.wreck, s.t)) continue;
     return Object.assign(s, { W });
   }
   return null;
