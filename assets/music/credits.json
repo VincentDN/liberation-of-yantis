@@ -384,6 +384,13 @@
    "detail": "shooting-range radio: take A (3 min), loudness to -18 LUFS, mono 22.05 kHz Ogg Vorbis q1 (the radio band stops at 3.4 kHz)"
   },
   {
+   "id": "intro-anthem-swell",
+   "pack": "music",
+   "source": "efc-yantis-anthem",
+   "fichier": "yantis-anthem-yantesian-a.mp3",
+   "detail": "'This is Yantis' opening, when the APC explodes: take A from 1:43.75 to 2:40.75 (the final refrain), stereo 44.1 kHz, -1 dB, 0.25 s fade-in, 7 s fade-out, peak limiter, Ogg Vorbis q1"
+  },
+  {
    "id": "radio-yantis-b",
    "pack": "music",
    "source": "efc-yantis-anthem",
