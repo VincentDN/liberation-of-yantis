@@ -199,7 +199,7 @@ function efcGripCost(u, f, a, A0, shapes, M, wA) {
     c += Math.max(0, _egW.y - y0 - 0.035) ** 2 * 2500 + Math.max(0, _egW.z - z0 + 0.045) ** 2 * 1500;
   }
   // the right thumb goes round or lies forward along the gun, it does not stand up behind it
-  if (th && (over != null || shapes[shapes.length - 1].low)) { const y0 = _egW.copy(_egP[0]).applyMatrix4(M).y; c += Math.max(0, _egW.copy(_egP[3]).applyMatrix4(M).y - y0 - 0.012) ** 2 * 4000; }
+  if (th && (over != null || shapes[shapes.length - 1].low)) { const y0 = _egW.copy(_egP[0]).applyMatrix4(M).y; c += Math.max(0, _egW.copy(_egP[3]).applyMatrix4(M).y - y0 - 0.012) ** 2 * (over == null ? 9000 : 4000); }
   // round the grip: tips of thumb and fingers end on its far side
   if (E.right != null) c += Math.max(0, E.right - _egW.copy(_egP[3]).applyMatrix4(M).x) ** 2 * 2e4; // but the finger at rest stays on its own side
   else if (over != null) c += Math.min(0.03, Math.max(0, _egW.copy(_egP[3]).applyMatrix4(M).x - over)) ** 2 * (th ? 5000 : 3000);
