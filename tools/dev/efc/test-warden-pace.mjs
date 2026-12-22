@@ -132,7 +132,8 @@ async function huntRun(want, paced, sawIt, secs) {
 const sAlert = await huntRun('alert', true, false, 14);
 ok(sAlert.n > 150 && near(sAlert.v, cfg.alert), `(3) alert hunt and search ground speed within 15 % of ${cfg.alert} m/s`, sAlert);
 // (4) combat advance on the last known position just after losing sight of the enemy: engine first (pace off), then paced
-const sEng = await huntRun('*', false, true, 9);
+let sEng = await huntRun('*', false, true, 9);
+if (sEng.n <= 100) sEng = await huntRun('*', false, true, 9); // the random place to hunt can end the run after a few steps: once more
 const sCombat = await huntRun('combat', true, true, 9);
 ok(sEng.n > 100 && near(sEng.v, 3.3 * 1.05, 0.1), '(4) engine (pace off) combat advance at the engine\'s hunt speed (3.3 x 1.05 m/s)', sEng);
 ok(sCombat.n > 100 && near(sCombat.v, sEng.v * cfg.mul), `(4) combat advance within 15 % of ${cfg.mul} x the engine's speed`, { combat: sCombat, want: +(sEng.v * cfg.mul).toFixed(2) });
