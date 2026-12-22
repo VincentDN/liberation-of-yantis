@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
-const {bodyFor, lookBase} = await import('pp/loya/rebel-looks.js');
+const {bodyFor, common, lookBase, WOMEN} = await import('pp/loya/rebel-looks.js');
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 /** The JSON part of a GLB. */
@@ -23,7 +23,8 @@ const looks = Object.fromEntries(Object.entries(defaults).filter(([id]) => !/^r[
 
 const rebels = bodies(glb('rebel-militia.glb')), army = bodies(glb('occupier.glb'));
 for (const [file, all] of [['rebel-militia.glb', rebels], ['ending-band.glb', bodies(glb('ending-band.glb'))]])
-  assert.deepEqual(Object.fromEntries(all.map(b => [b.name, b.userData.look])), JSON.parse(JSON.stringify(looks)), `${file} wears the looks of today`);
+  assert.deepEqual(Object.fromEntries(common(all).map(b => [b.name, b.userData.look])), JSON.parse(JSON.stringify(looks)), `${file} wears the looks of today`);
+for (const all of [rebels, bodies(glb('ending-band.glb'))]) assert.deepEqual(all.filter(b => !common(all).includes(b)).map(b => b.name), WOMEN.map(id => `${id}-w`), 'the women have bodies of their own');
 assert.deepEqual(army.map(b => b.name), ['grenadier', 'assault', 'sentry', 'smg']);
 for (const b of [...rebels, ...army]) assert.ok(b.tris < 7000, `${b.name}: ${b.tris} triangles is too many for the map`);
 for (const f of ['rebel-militia.glb', 'occupier.glb']) assert.deepEqual(glb(f).animations.map(a => a.name), ['idle', 'walk']);
@@ -33,4 +34,7 @@ assert.equal(bodyFor(rebels, {base: lookBase('mila')}), 'mila');
 assert.equal(bodyFor(rebels, {base: 'mila', look: looks.dragan}), 'dragan', 'dressed as somebody else');
 assert.equal(bodyFor(rebels, {base: 'mila', look: {...looks.sara, pants: 'khaki'}}), 'sara', 'the nearest body');
 assert.equal(bodyFor(rebels, {base: 'nobody'}), 'r1');
+assert.equal(bodyFor(rebels, {id: 'mila', base: 'mila'}), 'mila', 'the switch is off until it is turned on');
+assert.equal(bodyFor(rebels, {id: 'mila', base: 'mila', look: looks.dragan}, true), 'mila-w', 'with the switch on she is herself');
+assert.equal(bodyFor(rebels, {id: 'Marko', base: 'mila'}, true), 'mila', 'a volunteer who only borrows her clothes is not');
 console.log('map soldiers ok');
