@@ -27,6 +27,7 @@ if [ -z "${EFC_TEST_URL:-}" ]; then
   sleep 1
 fi
 run python3 tools/dev/check_decl.py
+run python3 tools/dev/loya/check-overrides.py
 run python3 tools/dev/check_i18n.py
 run node tools/dev/loya/check-dist.mjs dist
 run node tools/dev/efc/smoke.mjs
