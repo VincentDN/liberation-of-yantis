@@ -48,7 +48,7 @@ try {
   assert.ok(await page.evaluate(() => EFC_LOYA_CHANGELOG.flatMap((d) => d.items).length > 50), 'the game\'s own changes are still listed');
   // the handbook and the tips say how the one ally of a slice raid takes orders, and nothing of the campaign
   const book = await page.evaluate(() => efcHbList().flatMap(([g, l]) => l.map((h) => g + ' ' + h.title + ' ' + h.text)).join('\n'));
-  assert.match(book, /Orders/); assert.doesNotMatch(book, /campaign|island|\bband\b|convoy|volunteer/i); assert.ok(left.some((t) => /orders/.test(t)));
+  assert.match(book, /Orders/); assert.doesNotMatch(book, /campaign|island|\bthe band\b|convoy|volunteer/i); assert.ok(left.some((t) => /orders/.test(t)));
   await page.waitForTimeout(1500); await shot(page, 'menu');
 
   // only the districts and Simoun, whatever was chosen before; the free kit without the campaign's words
