@@ -4,8 +4,8 @@
    - Told to hold, to cover or to move somewhere, an engineer builds a wall in front of his post ('Dig in', 6 s, 3 m; a fortifier a 'Bunker', 15 s,
      4 m and a wall at each side), then one for each of the others who hold a post close by, and for you if you stay crouched beside him.
      He looks the way you told him, or towards the last hostile he knows of, or the way you looked when you gave the order.
-   - A sapper also lays a row of mines ('Lay mines', three; a master sapper's 'Kill zone', five) on the way the nearest post out there would
-     come to him, up to 12 or 14 m out. Only while it is quiet.
+   - A sapper also lays a row of mines ('Lay mines', three; a master sapper's 'Kill zone', five) on the way the nearest post out there (in a
+     defence: the attackers) would come to him, up to 12 or 14 m out. Only while it is quiet.
    - 'Clear mines': told to follow again, he first lifts what he and his friends laid, while it is quiet. Sent to a mine with Move, he lifts every
      mine of ours within 6 m; yours go back into your pack. The occupier lays no mines, so there are none of his to find.
    A hostile in sight or a hit ends the work; a half-built wall stays and is finished later. 'Improvised charge': where an armed vehicle's road passes
@@ -63,11 +63,12 @@ function efcAwWalls(name, p, yaw) {
   }
   return null;
 }
-/* A row of n mines across the way the nearest post in that direction would take to p, at most range out; straight ahead when there is none */
+/* A row of n mines across the way the nearest post (or attackers' way in) in that direction would take to p, at most range out; straight ahead when there is none */
 function efcAwRow(p, yaw, range, n) {
   const W = EFC_AW, md = efcCall('map:data') || {}, eye = new V3(p.x, p.y + 1.5, p.z), sees = (q) => lineClear(eye, _awB.set(q.x, q.y + 0.4, q.z)), turn = (q) => Math.abs(angDiff(yaw, Math.atan2(-(q.x - p.x), -(q.z - p.z))));
   let K = null, dx = -Math.sin(yaw), dz = -Math.cos(yaw);
-  const from = (md.guards || []).map((g) => ({ g, d: hyp(g.x - p.x, g.z - p.z) })).filter((o) => o.d > range + 4 && turn(o.g) < 1).sort((a, b) => a.d - b.d).slice(0, 2);
+  // (defending, there are no posts out there: they come by the ways of 98d)
+  const from = (EFC_DEF.on ? EFC_DEF.sides.map((w) => efcDefFloor(w.x, w.z)) : md.guards || []).map((g) => ({ g, d: hyp(g.x - p.x, g.z - p.z) })).filter((o) => o.d > range + 4 && turn(o.g) < 1).sort((a, b) => a.d - b.d).slice(0, 2);
   for (const { g } of from) {
     const road = findPath(new V3(g.x, g.y === undefined ? gy0(g.x, g.z) : g.y, g.z), new V3(p.x, p.y, p.z)); if (!road) continue;
     for (let i = 1; i < road.length && !K; i++) {
