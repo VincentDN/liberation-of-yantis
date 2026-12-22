@@ -88,11 +88,18 @@ function efcLoyaTakeMusic() {
     if (efcBradioTakeBack(S.id, S.at + (Date.now() - S.t) / 1000)) initAudio(); // a browser that wants a click first starts it then
   } catch (e) { /* no storage: the menu's own song */ }
 }
+/* To another page of the game, without the browser keeping this one: Chrome holds a page left the usual way for "Back", its map, sounds and
+   graphics memory with it, over 1 GB per raid (W52). A page that is replaced is not kept; the copy of its history entry put in first makes Back
+   come here as before. The island does the same on its way here (island/loya/leave.js). */
+function efcGoTo(url) {
+  try { history.pushState(history.state, '', location.href); } catch (e) { /* the address then takes the place of this one */ }
+  location.replace(url);
+}
 const EFC_LOYA_AWAY = { on: false }; // on the way to the island: no menu shows meanwhile (90e)
 function efcLoyaToIsland(hash) {
   if (EFC_SLICE || typeof location === 'undefined' || EFC.loya.test) return; // the slice has no island
   efcLoyaCarryMusic(); efcLoyaKeepLive(null); EFC_LOYA_AWAY.on = true;
-  location.href = 'island.html' + (hash ? '#' + hash : '');
+  efcGoTo('island.html' + (hash ? '#' + hash : ''));
 }
 
 /* A quick raid's result for the island (Vincent 11 Dec: what you extract goes to the campaign's faction stash and counts towards the

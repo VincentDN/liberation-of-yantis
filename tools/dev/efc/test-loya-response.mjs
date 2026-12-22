@@ -15,7 +15,7 @@ try {
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; BOT_ARM.map = null; botArmForMap(); BOT_ARM.map = MAPL.id; startMatch({}); step(0.5);
       const W = entities.filter((b) => b.squad === 'w' && !b.off), posts = efcCall('warden:posts'), reg = W.find((b) => !b.efcElite && !b.efcMarksman), D = efcAiDiff(reg);
       const o = { tier: efcCall('raid:response'), n: W.length, elite: posts.filter((p) => p.elite).length, eliteMen: W.filter((b) => b.efcElite).length, target: posts[efcCall('raid:target')].elite, shields: W.filter((b) => b.efcShw).length, mk: W.filter((b) => b.efcMarksman).length,
-        guns: W.map((b) => b.efcMkWas ? b.efcMkWas.key : b.weapon.key), gren: W.filter((b) => b.efcGrenadier).length, nades: W.filter((b) => b.efcGrenadier).every((b) => b.nades >= 4 && b.nadeOn), react: +D.react[0].toFixed(3), err: +D.err.toFixed(4), dmg: D.dmg, heat: EFC_ESC.heat, tier0: EFC_ESC.tier };
+        guns: W.map((b) => b.efcMkWas ? b.efcMkWas.key : b.weapon.key), gren: W.filter((b) => b.efcLauncher).length, mg: W.filter((b) => b.efcGunner).length, old: W.filter((b) => b.efcGrenadier).length, react: +D.react[0].toFixed(3), err: +D.err.toFixed(4), dmg: D.dmg, heat: EFC_ESC.heat, tier0: EFC_ESC.tier };
       heard.length = 0; for (const e of entities) if (!e.isPlayer) { e.nadeOn = false; } EFC.cfg.graceTime = 999; step(16); o.say = heard.filter((t) => EFC_RESP.say.includes(t)); o.quietTier = EFC_ESC.tier; o.heatLater = EFC_ESC.heat;
       EFC_ESC.log = []; efcEscHeat(1, 'wipe', posts[1]); o.after = { heat: EFC_ESC.heat, tier: EFC_ESC.tier, squads: EFC_ESC.squads };
       return o;
@@ -40,7 +40,7 @@ try {
   assert.equal(new Set(R.map((r) => r.n)).size, 1, 'the response adds no men');
   assert.deepEqual([A.elite, B.elite, C.elite], [0, N.elite, N.elite + 1]); assert.ok(D.elite >= C.elite); assert.ok(C.target && D.target && !A.target);
   assert.equal(A.eliteMen, 0); assert.deepEqual([A.shields, A.mk], [0, 0]); assert.equal(B.shields, N.shields); assert.equal(D.shields, N.shields + 1); assert.equal(D.mk, N.mk);
-  assert.equal(A.gren, 0); assert.ok(B.gren >= 1 && B.nades); assert.ok(has(C, 'rpk')); assert.ok(has(D, 'rpk') && has(D, 'sks'));
+  assert.deepEqual([A, B, C, D].map((r) => [r.gren > 0, r.mg > 0, r.old]), [[false, false, 0], [true, false, 0], [true, true, 0], [true, true, 0]], 'the specialists are the grenadier and the machine gunner of 96f'); assert.ok(has(C, 'rpkc') && has(D, 'rpkc') && has(D, 'sks'));
   assert.ok(A.react > B.react && B.react > C.react && C.react > D.react && B.react === N.react); assert.ok(A.err > B.err && C.err > D.err && B.err === N.err); assert.equal(A.dmg, D.dmg);
   assert.deepEqual([N, A, B, C, D].map((r) => r.heat), [0, -1, 0, 1, 2]); assert.ok(R.every((r) => r.quietTier === 0), 'nothing is sent before something happens');
   assert.equal(A.after.squads, 0, 'the first silent post is not answered'); assert.equal(B.after.tier, 1); assert.equal(C.after.tier, 2); assert.ok(D.after.tier >= 2 && D.after.heat === 3);

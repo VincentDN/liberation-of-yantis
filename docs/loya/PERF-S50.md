@@ -403,5 +403,91 @@ A freeze of 0.12 to 0.2 s showed up now and then: `getProgramInfoLog`, a shader 
 radio set (every raid map, once unlit and once under a flash light), the half-track's rolling pieces in the depth pre-pass, armour parked in towns, the "!"
 over a guard's head. All are now built on the loading screen; 12 maps list nothing new in 60 to 70 s. `test-loya-shader-warm.mjs` now also draws everything in the
 raid at once, lit and unlit.
+W94 (22 Dec, late): the evening's systems, on every map and in every kind of raid (`OP=` in `late-shaders.mjs`: convoy, patrol, prepared, defence, camp, scouting, Quick
+raid). Found and moved to the loading screen: the radio operator's handset, the lit rag of a molotov in the hand (the engine built the whole throwing hand on the
+raid's first picture), the picture on a defended square's flag, the cloths and notices of a town's mood, an engineer's sandbags on maps without any.
 Rule: a new thing in a raid registers with `efcRaidWarm(fn)` (or `efcOn('raid:warm', fn)` in a file before 89f) and keeps its materials from raid to raid.
 A new InstancedMesh that casts sets `userData.noPrepass`.
+
+### The map's painted textures (W51, 22 Dec, evening)
+
+Every map paints about 85 to 93 textures on the graphics card while it loads. Their programs were built one by one, each used at once (so the page waited for it) and
+then thrown away: every photo with relief built the same six again: 104 to 124 builds inside `buildTextures` on the three maps counted.
+Now `texLabWarm` (`02b-texlab.js`) makes each program once, in the background, while the photos download: 60 to 78 a map, and none left in `buildTextures`.
+`buildTextures` itself, on this machine without a graphics card: 4.8 to 5.6 s before, 2.3 to 2.7 s after on those maps (`TLAB.off = true` switches the preparation off; the
+sharing stays). All 265 textures of the Suburbs, Simoun and the station have the same pixels as in the build before; three more maps match with and without the preparation. Checked by `test-loya-shader-warm.mjs`.
+Four programs are still built on the spot: the sky's reflection cube, Simoun's water simulation and two for the item pictures.
+
+On Rocinante (RTX 4070, 1080p High, a fresh profile for every load, `tools/dev/loya/real-load.mjs`), 11 loads:
+
+| Map | Loads, old / new | Loading | Longest standstill | Standing still in all |
+|---|---|---|---|---|
+| Suburbs | 3 / 2 | 15.5 s, now 11.1 s | 4.5 to 6.7 s, now 0.8 to 0.9 s | 10.2 s, now 5.7 s |
+| Yantov harbour | 3 / 3 | 16.2 s, now 11.5 s | 5.6 to 6.1 s, now 0.8 to 0.9 s | 11.3 s, now 5.9 s |
+
+"Old" is the same build with the sharing and the preparation switched off. Five more loads broke off, most likely because the game's own update check reopens the main menu's page when beta
+changes; the tool now switches that check off. What is left: about 4 s of "Compiling shaders", then several standstills of 0.3 to 0.9 s.
+Seen on the side, not explained: 4 of the 11 waited 39 to 203 s for the main menu (the others 6.5 to 9.4 s), while beta was being redeployed every few minutes.
+
+## Memory over an evening (W52, 22 Dec)
+
+Two ways to play an evening, two tools. `evening-pages.mjs`: island and raid pages in turn in one tab (the campaign), in full Chromium with the
+back/forward cache on, as in a player's Chrome. `evening.mjs`: raids and camp visits one after another in one page (Quick raids, the camp).
+Headless, software graphics; not yet measured in Chrome on a PC.
+
+| What stayed | Cost | Now |
+|---|---|---|
+| Every page left for the island or a raid, kept whole by Chrome for its Back button | 1.2 to 1.4 GB a raid (2.1, 3.5, 4.7, 6.1 GB) | `efcGoTo` (game) and `leaveFor` (island) leave no copy: 2.2, 2.0, 2.1 GB |
+| Every gun ever built | about 250 MB for all 44, more with attachments | 24 latest guns stay, and those in somebody's hands (89l) |
+| Sounds decoded during a raid | 0.1 to 3 MB each | back to MP3 one map later (`sfxSleep`) |
+| Each map's sky light on the graphics card | 6 MB a map load | freed with its render target (`setEnvMap`, 01-core) |
+
+Ten raids and two camp visits in one page, before the sky light fix: memory after each raid levels off from the sixth on (script heap 77 MB, arrays
+460 to 470 MB, 172 shader programs), no page errors. Loading time showed no
+steady climb, but the machine was shared and the times are noisy: the same five raids took 28, 20, 19, 26, 34 s the first time and 26, 25, 22, 33, 30 s
+the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then 21, 21, 20 s, and textures the same after Old Town both times (197 MB).
+
+Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
+`dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
+
+## A weaker computer: Low and Medium (W97, 22 Dec)
+
+`tools/dev/loya/low-cost.mjs` counts what a heavy raid (night, rain, four allies, five volunteers, the highest response) asks for per picture at each setting. Counted
+in software graphics; no frame rate on a weak computer has been measured. Low drew about as many triangles as High: the profiles lower
+the resolution, the flash lights and the map's textures, and nothing else. About half of all triangles were shadows.
+
+`89m-efc-loya-lowcost.js` now saves, at Low and Medium: the two far shadow maps take turns in a turn of the view too; the ground casts no shadow;
+men far off take their light gun and shadow sooner; soldiers nobody sees are posed at half rate down to 25 pictures a second. At Low also: thinner
+shapes in every shadow map, and soldiers' outfits at half size (4.2 MB less each on the graphics card). High is unchanged. One fault fixed for every
+setting (89g): small things were drawn into the farthest shadow map whenever it was drawn alone, and at Low into both far ones.
+
+Automatic quality no longer freezes a raid when it steps down: each profile has its own number of flash lights, so every shader of the map was
+built again at the next shot (18 on Oros crossroads). The number the map was compiled with now stays until the next map.
+
+A walk with a slow turn (1 radian a second at 40 pictures a second), triangles before and after; the memory is the textures at Low. Before and after were
+counted an hour apart with other threads' work merged in between (more looks and pieces), so a small rise is theirs.
+
+| Map | Low before | Low now | draws | Medium before | Medium now | draws | textures before | now |
+|---|---|---|---|---|---|---|---|---|
+| village | 1.92 M | 1.68 M | 359 | 1.96 M | 1.79 M | 375 | 213 MB | 146 MB |
+| elatos | 1.84 M | 1.79 M | 368 | 1.86 M | 1.85 M | 382 | 236 MB | 169 MB |
+| roadblock | 1.81 M | 1.62 M | 399 | 1.85 M | 1.72 M | 415 | 216 MB | 149 MB |
+| outpost | 1.72 M | 1.50 M | 345 | 1.76 M | 1.59 M | 359 | 202 MB | 135 MB |
+| sable | 1.67 M | 1.52 M | 403 | 1.83 M | 1.79 M | 449 | 226 MB | 159 MB |
+| simoun | 1.57 M | 1.39 M | 372 | 1.66 M | 1.53 M | 393 | 177 MB | 110 MB |
+| convoy | 1.56 M | 1.34 M | 292 | 1.60 M | 1.42 M | 309 | 208 MB | 141 MB |
+| river | 1.55 M | 1.33 M | 347 | 1.61 M | 1.47 M | 364 | 210 MB | 143 MB |
+| forest | 1.50 M | 1.32 M | 272 | 1.53 M | 1.38 M | 288 | 253 MB | 186 MB |
+| embruns | 1.38 M | 1.33 M | 383 | 1.44 M | 1.42 M | 399 | 197 MB | 130 MB |
+| claudov | 1.21 M | 1.12 M | 346 | 1.26 M | 1.26 M | 362 | 213 MB | 146 MB |
+| meltem | 1.19 M | 1.14 M | 491 | 1.23 M | 1.22 M | 507 | 204 MB | 137 MB |
+| floreal | 1.15 M | 1.18 M | 370 | 1.17 M | 1.21 M | 388 | 244 MB | 177 MB |
+| givre | 1.13 M | 1.01 M | 345 | 1.16 M | 1.09 M | 359 | 204 MB | 137 MB |
+| lotissement | 0.86 M | 0.88 M | 351 | 0.88 M | 0.93 M | 364 | 199 MB | 132 MB |
+| tephra | 0.71 M | 0.69 M | 267 | 0.73 M | 0.73 M | 279 | 170 MB | 103 MB |
+
+A brisk turn (2.4 radians a second), same build, savings off and on: Oros crossroads 2.26 to 1.62 M at Low and 2.31 to 1.69 M at Medium; Suburbs 1.05 to 0.84 M and Elatos
+ridge 2.25 to 1.78 M at Low. `EFC_LOW.off = true` shows the old way. Test: `test-loya-lowcost.mjs`.
+
+Left: Elatos ridge is the heaviest map at Low, and what weighs there is its firs and ground on screen: fewer trees would show.
+Next check: `real-gpu.mjs` with `QS=low,medium` on a computer with built-in graphics.

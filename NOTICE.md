@@ -69,6 +69,7 @@ What remains under its own terms:
    - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`): our own lyrics, music generated with ElevenLabs Music v2.5
      on the owner's account, under ElevenLabs' generated-output terms; no reference audio. The `radio-*-missing` takes are the same
      recordings with the singer removed (track separation on the owner's Magnific account)
+   - The Occupier's music (`occupier-*`): our own pieces, computed by `tools/sfx/occupier_music.py`; no recording, sample or service
    - *Khrapa Yantis* (`island/assets/audio/victory/khrapa-yantis.mp3`), the song of a freed town: made the same way as the Yantis songs above
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The

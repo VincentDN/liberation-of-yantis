@@ -18,7 +18,7 @@ const SFX_PACKS = /*__SFX_PACKS__*/ {};
 const SFX_GAME = ['armes', 'platform_fire', 'foley', 'impacts', 'series', 'fin', 'mecha', 'handling', 'ballistics', 'weapon_foley', 'loya_field'];
 // bank : id → [{ b : AudioBuffer, o : début du son dans le tampon (s), d : durée (s), pk : instant de la crête (s) }]
 // state : paquet → { s : 'loading' | 'ready' | 'failed', p : promesse } ; of : paquet → banques qu'il a remplies
-const SFX = { bank: new Map(), last: new Map(), state: new Map(), cb: new Map(), of: new Map(), dec: new Map() };
+const SFX = { bank: new Map(), last: new Map(), state: new Map(), cb: new Map(), of: new Map(), dec: new Map(), woken: new Set(), turn: 0 };
 
 function sfxPack(key, d) { const f = SFX.cb.get(key); if (f) f(d); }
 /* Le fichier du paquet, par une balise script (comme les textures, voir fetchTexPack) */
@@ -112,10 +112,16 @@ function sfxWake(e) {
     if (e.b || !e.z || !AU.ctx) return !!e.b;
     const b = await sfxDecode(sfxDecodeCtx(e.k, e.id), e.z);
     if (!b) { e.p = null; return false; }
-    e.b = b; e.o = sfxLead(b, e.n, e.pk * 48000, e.r); e.z = null;
+    e.b = b; e.o = sfxLead(b, e.n, e.pk * 48000, e.r); e.mp3 = e.z; e.z = null; e.turn = SFX.turn; SFX.woken.add(e);
     return true;
   });
   return e.p;
+}
+/* LoYa W52 : au départ d'une carte, les prises réveillées avant la carte d'avant redeviennent des MP3 (décodées, elles s'accumulaient d'un raid à
+   l'autre, jusqu'à 350 Mo). La première prise de chaque banque reste ; une prise endormie se réveille à son prochain tirage, comme la première fois */
+function sfxSleep() {
+  for (const e of SFX.woken) if (e.turn < SFX.turn) { e.z = e.mp3; e.mp3 = null; e.b = null; e.p = null; SFX.woken.delete(e); }
+  SFX.turn++;
 }
 /* Toutes les prises d'un paquet décodées (écoute des prises, 46-efc-c21-audition.js) */
 function sfxWakeAll(key) { const ids = SFX.of.get(key) || []; return Promise.all([...ids].flatMap((g) => (SFX.bank.get(g) || []).map(sfxWake))); }

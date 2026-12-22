@@ -112,9 +112,11 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
     M('rock', { tex: 'rock', grime: 0.4, macro: 0.5, dust: 0.1 }); // the skyline's hills
   };
   D.build = function () {
-    efcYvSwap([[FDP, 'crepi', S.wallS], [FDP, 'crepiS', S.wallN], [FDP, 'volet', Y.shutter], [FDP, 'tiles', S.roof], [FDP, 'ridge', S.ridge], [FDP, 'pitch', S.pitch],
+    // the red and white blocks across the west end of Hill street are off it when you defend the place: his vehicle comes that way (98d)
+    const move0 = DECOR.move; if (EFC_DEF.built) DECOR.move = function (x, y, z) { return move0.call(this, x, x === -35.5 && Math.abs(z) < 2.5 ? y - 3 : y, z); };
+    try { efcYvSwap([[FDP, 'crepi', S.wallS], [FDP, 'crepiS', S.wallN], [FDP, 'volet', Y.shutter], [FDP, 'tiles', S.roof], [FDP, 'ridge', S.ridge], [FDP, 'pitch', S.pitch],
       [FDP, 'roofs', ['rooftiles', 'rooftiles']], [FDP, 'socle', [0.82, 0.76, 0.64]], [FDP, 'fence', efcYvGardenWall], [FDP, 'ground', [S.flat[0] * 2, S.flat[1] * 2, S.lawn]],
-      [PF, 'tree', efcYvSuburbTree]], () => build0.call(this));
+      [PF, 'tree', efcYvSuburbTree]], () => build0.call(this)); } finally { if (EFC_DEF.built) delete DECOR.move; }
   };
   PF.fdNain = () => PF.efcYvJar(); // only this map places it; props are also rebuilt between rounds, outside the build
   D.textures = [...new Set([...D.textures, 'stone', 'rock'])];
@@ -124,7 +126,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
   D.atmo = Object.assign({}, D.atmo, EFC_YV_HARBOUR.atmo, { sun: S.sun, sunI: 1.9, fogD: 0.0028, fog: [0.78, 0.71, 0.59], volOpen: true, hdri: null, bloom: [0.2, 0.55, 1.1],
     grade: Object.assign({}, EFC_YV_HARBOUR.atmo.grade, { exp: 0.92 }), // white caravans, cars and washing in full low sun: held back so they do not glow
     sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun
   const at = (p, y) => [p[0] - S.origin[0], y - S.level, p[1] - S.origin[1]];
   D.landmarks = [[24, 6.5, 0, 'stone pine'], [...at(Y.towers, 104), 'glass towers'], [...at(Y.cathedral, 46), 'cathedral dome'], [...at(Y.citadel, 58), 'citadel']];
   D.zones = D.zones.map(([n, ...r]) => [S.zones[n] || S.zones[Object.keys(S.zones).find((k) => _t(k) === n)] || n, ...r]);

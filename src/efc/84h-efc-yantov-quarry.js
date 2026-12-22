@@ -255,7 +255,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.tephra && EFC_YQ.on) {
   };
   D.after = null; D.update = null; // no ash, steam, lightning or eruption
   D.atmo = Object.assign({}, ATMO_DEFAULT, Q.atmo, { sky: Object.assign({}, ATMO_DEFAULT.sky, Q.sky) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun
   D.far = Q.far;
   // hill air: wind, doves and cicadas (Simoun's pack), no sea
   D.sound = { pack: 'amb_simoun', bed: 0.35,

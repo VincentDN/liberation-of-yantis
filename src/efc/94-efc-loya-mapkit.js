@@ -172,7 +172,7 @@ function efcLmDef(o) {
     heli: [60, 60],
     cam: 70,
     surface: (p) => (p.y > gy0(p.x, p.z) + 0.3 ? 'wood' : 'gravel'),
-    skyPhoto: { key: 'kloofendal_48d', rot: 0.35, gain: 1.4 },
+    skyPhoto: { key: 'kloofendal_48d', gain: 1.4 },
     atmo: EFC_LM_ATMO,
     get grass() { return this.relief ? EFC_LC_GRASS : undefined; },
   }, o);

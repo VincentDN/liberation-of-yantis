@@ -19,6 +19,8 @@ const {raidReport, lookBefore} = await import('pp/loya/raid-report.js');
 const {journalEntry} = await import('pp/shared/campaign/journal.js');
 const {isKnown} = await import('pp/loya/homecoming.js');
 const {MOOD, moodOf, moodValue, peopleLines, stepMoods, willRise} = await import('pp/loya/moods.js');
+const {defenders, defendersLine} = await import('pp/loya/allies.js');
+const {counterSource} = await import('pp/shared/campaign/territory.js');
 const {VOICES, voiceLine} = await import('pp/loya/voices.js');
 const {SETTLEMENTS, byId} = await import('pp/map/island.js');
 globalThis.localStorage ??= {getItem: () => null, setItem() {}, removeItem() {}};
@@ -29,7 +31,7 @@ const at = (c, id) => ((c.world.party = {x: S(id).x, z: S(id).z}), S(id));
 const six = ['player', 'mila', 'dragan', 'ivana', 'petar', 'lena'];
 function fight(c, id, result, {where = null, fighters = six, intent = 'capture'} = {}) {
   for (const x of Object.values(c.band.fighters)) Object.assign(x, {wounded: false, healIn: 0});
-  const s = S(id), e = encounterFor(c, id, s ? settlementSource(s, c) : sourceFor(c, id));
+  const s = S(id), e = encounterFor(c, id, s ? settlementSource(s, c) : counterSource(c, id) || sourceFor(c, id));
   if (e.variant.settlement) e.variant.settlement.intent = intent;
   deploy(c, {...e, fighters, at: where || {x: s.x, z: s.z}});
   const op = opFor(c), was = lookBefore(c);
@@ -150,6 +152,20 @@ assert.equal(settlementSource(S('myrtia'), c).militia, militia, 'the militia is 
 f = fight(k, 'myrtia', done); assert.equal(ownerOf(k, S('myrtia')), 'resistance'); assert.match(f.people, /Myrtia is with you\./);
 // Yantov never rises by itself (when it can be freed is not decided here)
 set(k, 'kastro', 100); assert.equal(moodOf(k, S('kastro')), 'with'); assert.ok(!willRise(k, S('kastro')));
+
+// W79: a free place that a column marches on is defended by its own people too, more of them the better its mood, and never by an occupied one's
+c = newCampaign({id: 'w79', seed: 5}); c.world.settlements['agia-marina'] = {owner: 'resistance', garrison: 0, militia: 0, taken: 1};
+for (const [v, n] of [[5, 0], [30, 0], [50, 1], [65, 3], [90, 4]]) {
+  set(c, 'agia-marina', v); const L = defenders(c, 'agia-marina');
+  assert.equal(L.length, n, `mood ${v}`); assert.equal(new Set(L.map(a => a.name)).size, n); assert.ok(L.every(a => a.from === 'Marezha' && !Object.values(c.band.fighters).some(f => f.name === a.name)));
+  assert.match(defendersLine(c, 'agia-marina'), n ? /^Marezha .*\. .+ will fight beside you\.$/ : /Nobody there will fight beside you\.$/);
+}
+assert.deepEqual(defenders(c, 'agia-marina'), defenders(reload(c), 'agia-marina'), 'the panel and the raid name the same people');
+c.world.counterattacks['agia-marina'] = {id: 'retake-agia-marina', target: 'agia-marina', state: 'besieging', strength: 14, day: 2};
+assert.ok(counterSource(c, 'retake-agia-marina'));
+f = fight(c, 'retake-agia-marina', {outcome: 'extracted', defence: 'held', fallen: [{id: 'from-agia-marina-2', name: 'x', how: 'left'}]}, {where: {x: S('agia-marina').x, z: S('agia-marina').z}});
+assert.deepEqual([f.op.defend, f.op.volunteers.length], ['Marezha', 4]); assert.equal(c.band.fallen.at(-1)?.home, 'agia-marina', 'and who dies defending home is remembered');
+set(c, 'myrtia', 90); assert.equal(defenders(c, 'myrtia').length, 0);
 console.log('island moods, rules: ok');
 if (process.env.RULES) process.exit(0);
 

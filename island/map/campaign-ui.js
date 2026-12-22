@@ -28,14 +28,15 @@ import {SEASON} from 'pp/loya/people.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
-import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
+import {launch, openLoadout, opFor, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
-import {alliesOf, allyCount, volunteersLine} from 'pp/loya/allies.js';
+import {alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
+import {MINES_LINE, minesAhead} from 'pp/loya/minefields.js'; // LoYa (W110)
 import {asScout, scoutNodes, scoutReport} from 'pp/loya/scout.js'; // LoYa (W21)
 import {MOOD_WORDS, moodOf, moodSection, peopleLines} from 'pp/loya/moods.js';
 import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
@@ -200,6 +201,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
+      counterTarget(c.id) ? el('p', {class: 'enc-people'}, defendersLine(campaign, counterTarget(c.id))) : null, // LoYa (W79): who of the place stands with you
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,
@@ -257,6 +259,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           )
         : null,
       districtChoice(c, e), // LoYa (S56): which district of the capital
+      minesLine(e),
       ...picker.nodes,
       auto.node,
       ...scoutNodes(el, campaign, {id: c.id, fit, onScout: () => attack(asScout(campaign, e))}), // LoYa (W21)
@@ -264,6 +267,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       actionRow({
         el,
         kind: src.kind,
+        patrol: !!src.patrol,
         caught: caughtBy(campaign, c.id),
         verb: verb(),
         canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),
@@ -284,6 +288,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
   }
+  /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. */
+  const minesText = e => (minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
+  const minesLine = e => el('p', {class: 'enc-mines', id: 'enc-mines', role: 'status'}, minesText(e));
   /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the held one nearest the band is offered first. */
   function districtChoice(c, e) {
     if (c.id !== CITY || !e.variant.settlement) return null;
@@ -292,6 +299,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const pick = id => {
       s.district = id;
       text.textContent = ` ${districtById(id).text}`;
+      const mines = panel.querySelector('#enc-mines');
+      if (mines) mines.textContent = minesText(e); // each district has its own ground
     };
     pick(cityEncounter(campaign, c.id, travel.party).district); // (the save's own party is where the last save left it)
     return el(
@@ -389,12 +398,14 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     setSpeed(resumeSpeed);
     backFromEncounter();
   }
+  function fightAt() {
+    return open?.source?.kind === 'hunters' ? {x: travel.party.x, z: travel.party.z} : open?.at || null;
+  }
   function attack(e) {
     try {
       // where it happens (the aftermath is left there, WP-W13): hunters fight the band where they catch it, at the band
       // (so a fight at the camp is the camp's defence, WP-W11); everyone else where they stand
-      const at = open?.source?.kind === 'hunters' ? {x: travel.party.x, z: travel.party.z} : open?.at || null;
-      deploy(campaign, {...e, at});
+      deploy(campaign, {...e, at: fightAt()});
     } catch (err) {
       toast(`Cannot attack: ${err.message}`);
       return;

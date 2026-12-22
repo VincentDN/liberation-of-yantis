@@ -2,6 +2,7 @@
 // tactical mission (convoy/), and the raid's result comes back into Partisan's mission bridge (shared/campaign/encounter.js:
 // writeResult, then the map's usual settle). The deployment stays Partisan's: the squad picked and its kit reserved as Partisan
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
+import {leaveFor} from './leave.js';
 import {timeOf} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
@@ -10,8 +11,9 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
-import {alliesOf, cityVolunteers, risers} from './allies.js';
+import {alliesOf, cityVolunteers, defenders, risers} from './allies.js';
 import {moodOf} from './moods.js';
+import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
@@ -73,7 +75,7 @@ export function opFor(c) {
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
     camp = campOp(c, d, allies.length), // the hunters have found the camp, or the band on the march: they come at you
-    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : []; // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
+    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : counterTarget(d.source) ? defenders(c, counterTarget(d.source)) : []; // allies.js. W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises; W79: a town you defend
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
@@ -105,6 +107,8 @@ export function opFor(c) {
     volunteers,
     war: warOf(c, [...allies, ...volunteers], {region: d.at ? provinceAt(d.at.x, d.at.z)?.id : null, target: counterTarget(d.source) || d.source}), // W64: what the allies talk about (war-talk.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
+    radioSilent: isSilent(c, d.source), // W107: silenced less than a day ago, headquarters hears nobody there (src/efc/99i-efc-loya-felt.js)
+    armourBurnt: burntAt(c, d.source), // W107: 'APC' | 'half-track' burnt there last time and not replaced
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
     ...scoutFields(c, d), // W21: a walk through the town unarmed, or what an earlier one is worth to this raid (scout.js)
   };
@@ -118,7 +122,7 @@ export function openLoadout(c, id) {
   const looks = read(LOOK_KEY) || {};
   const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
   if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
@@ -128,7 +132,7 @@ export function launch(c, save) {
   c.deployment.entered = true;
   save();
   if (!write(OP_KEY, {...opFor(c), ...takenAlong(c)})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
@@ -174,6 +178,7 @@ export function toPartisan(d, r) {
     outcome,
     fighters,
     fallen: r.fallen, // who died for good (W14, fallen.js)
+    felt: feltOf(extrasIn(r.extras), r.alarm), // what the island notices of it (W107, felt.js)
     kills: r.kills | 0,
     vehicles: d.cargo ? 3 : 0,
     destroyed: 0,
@@ -274,11 +279,17 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo)};
+  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;
 }
+
+/** The raid's optional objectives as the game sent them (W86, src/efc/99h-efc-loya-extras.js), checked: [{id, kind, done, xp}]. */
+const extrasIn = list =>
+  (Array.isArray(list) ? list : [])
+    .filter(x => ['radio', 'armour', 'home'].includes(x?.id))
+    .map(x => ({id: x.id, kind: x.kind === 'halftrack' ? 'half-track' : 'APC', done: x.done === true, xp: Math.max(0, x.xp | 0)}));
 
 /** What the last raid did for the lead rebel, said once on the map (map/campaign-ui.js): experience, a new level, perk points. */
 let report = null;

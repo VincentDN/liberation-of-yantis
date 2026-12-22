@@ -2,9 +2,9 @@
 // player reads in words and never as a number. It warms when the band frees or holds the place, trades there, fights the occupier away from
 // people's doors and brings their sons and daughters home; it cools when the band fights at their gates and leaves them to be punished, loses
 // them to the occupier, or loses one of theirs and does not come to say so. What a mood does:
-//  with you    more volunteers, meals and a better price; the band is harder to find among them, and they tell it who passes nearby
+//  with you    more volunteers, meals and a better price; three or four of its people stand with you when a column comes for it; the band is harder to find among them, and they tell it who passes nearby
 //  ready       a village nobody holds raises the green flag itself; in an occupied one the militia stands aside and people fight beside you
-//  afraid      fewer volunteers and meals          shut  no trade, no volunteers, no meals; a rest is never refused (no campaign locks up)
+//  afraid      fewer volunteers and meals, and nobody helps you defend it          shut  no trade, no volunteers, no meals; a rest is never refused (no campaign locks up)
 // Yantov never rises by itself: when the city can be freed is still Vincent's to decide. All numbers are here. Pure, no DOM except moodSection.
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
@@ -33,6 +33,7 @@ export const MOOD = {
   fade: 2, // a day: fear fades up to `calm`, slowly enough to be felt
   calm: 30,
   risers: 2, // how many fight beside you in an occupied place that is ready
+  defenders: {shut: 0, afraid: 0, watching: 1, with: 3, ready: 4}, // W79: how many of a free place's people stand with you when a column comes for it
   respite: 72, // hours before the Occupier marches on a village that rose by itself
 };
 const CAPITAL = 'kastro';
@@ -71,6 +72,8 @@ export const moodLine = (c, s) => `${trueName(s.id)} ${SAID[moodOf(c, s)]}.`;
 /** Weekly volunteers and meals of a free place, by its mood. */
 export const volunteersOf = (c, s) => ({shut: 0, afraid: 1, watching: 2, with: 3, ready: 3})[moodOf(c, s)];
 export const mealsOf = (c, s) => ({shut: 0, afraid: 2, watching: 4, with: 5, ready: 5})[moodOf(c, s)];
+/** W79: how many people of a free place defend it beside the band. (A free place has nothing to rise against, so moodOf stops at `with`: the best mood counts here.) */
+export const defendersOf = (c, s) => (owner(c, s) !== 'resistance' ? 0 : MOOD.defenders[isWarm(c, s) && moodValue(c, s) >= MOOD.levels.at(-1)[1] ? 'ready' : moodOf(c, s)]);
 /** What a place that is with you takes off its prices, on top of what it gives a free village. */
 export const discountOf = (c, s) => (isWarm(c, s) ? 0.05 : 0);
 

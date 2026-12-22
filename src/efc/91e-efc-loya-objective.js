@@ -7,7 +7,7 @@
    - The garrison is the one met on the island: op.force (Partisan's 0.6 to 1.6) scales the raid's Wardens within the bots already made, on to 2.4 with more bots for a big garrison (W30),
      and a settlement never fields more men than it has left (op.men). The fallen go back in the result as `losses`.
    The result gains { objective: { done, left, of }, losses, spoils: [{ id, name, kind, cat, value }] }; island/loya/bridge.js reads them.
-   Quick raids have none of this; a defence (op.defend) has its own rules and only sends its spoils. */
+   Quick raids have none of this, only their own number of men (EFC_QUICK); a defence (op.defend) has its own rules and only sends its spoils. */
 const EFC_OBJ = { on: false, rule: '', post: null, foes: [], down: null, half: 0, held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0, el: null, mark: null, hold: 10, maxBots: 24 }; // maxBots: enemy bots of one raid, reserves included (a town defence fields as many, 98d)
 
 function efcObjOp() { const L = EFC_LOYA_RAID, o = L.op; return o && !L.result && !o.quick && !o.defend && !o.loadout && !MATCH.online && !efcCall('intro:active') ? o : null; }
@@ -25,9 +25,16 @@ function efcObjBots() { const n = efcAllyPlan().length, A = EFC_ALLY; return 11 
 function efcObjKept() { return EFC_ESC_DIFF[1].squad + (EFC_ALLY.esc[efcAllyPlan().length] || 0); }
 /* Wardens a big garrison (force 1.6 to 2.4: the city, the fort) adds to the most a small place fields: up to half as many again, within maxBots */
 function efcObjExtra(most) { const f = efcObjOp().force; return Math.round(clamp((f - 1.6) / 0.8, 0, 1) * clamp(EFC_OBJ.maxBots - efcObjKept() - most, 0, most / 2)); }
+/* A Quick raid (W115): THE numbers. small: the fewest men a map starts with, before allies bring more (the map's size gave the small ones three);
+   apart: men who stand at no post (the Marksman, 82). Every post has a man: counted with those apart and the elite post's three. */
+const EFC_QUICK = { small: 5, apart: 1 };
+function efcQuickMen(n) {
+  const op = EFC_LOYA_RAID.op, md = op && op.quick && !MATCH.online && efcCall('map:data'), G = (md && md.guards) || []; if (!G.length) return n;
+  return Math.max(n + Math.max(0, EFC_QUICK.small - efcWardenNumber(1)), G.length + EFC_QUICK.apart + (G.some((g) => g.elite) ? 2 : 0)); // (with fewer the Marksman comes from a post of one)
+}
 /* The raid's Warden number n for the enemy met: a reinforcement squad's worth of bots is always kept back */
 efcProvide('raid:garrison', (n) => {
-  const op = efcObjOp(); if (!op || !(op.force > 0)) return n;
+  const op = efcObjOp(); if (!op) return efcQuickMen(n); if (!(op.force > 0)) return n;
   const most = Math.max(n, efcObjBots() - efcObjKept()), N = clamp(Math.round(n * clamp(op.force, 0.6, 1.6)), 3, most) + efcObjExtra(most);
   return Math.min(N, op.men > 0 ? Math.max(3, op.men) : N);
 });

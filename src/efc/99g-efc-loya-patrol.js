@@ -5,12 +5,14 @@
    - then they fight as any post does, on the ground where it started: their post goes with them. Left alone long enough, they walk on;
    - the lookout and the woodcutters' yard keep their men. No trucks, so nothing lies by the road: what the patrol carries is the loot;
    - the operation is won as any other (91e): the patrol fallen, or half of it down, the rest gone and the ground held.
+   Prepared for (W87, op.prepared), you wait in a firing line (99) and the patrol walks onto the mines across its road.
    Until the first contact the HUD mark is the road, never where the patrol is: finding it is yours to do.
    The march is the prepared ambush's (99, efcPrepGoal0), on a beat instead of one way. Host only (LoYa is solo). Service 'patrol:state'. */
 const EFC_PAT = {
   map: 'forest', post: 1, most: 10, // the post the patrol is (the road's: 91e's target), the most men in it
   ends: [-56, 24], side: 1.7, file: 4.2, leg: 9, // x where the front man turns (short of the felled trees), m from the middle of the road, between two men, between two goals
   wait: 7, slow: 25, again: 30, // s at an end, s the others wait for a straggler, s of calm before they walk on
+  dug: { at: [6, 0], dir: [1, 0], see: [[-6, 0]], mines: [[6, -2.2], [6, 0], [6, 2.2]], near: 18, far: 34, best: 24, past: 4 }, // a prepared ambush (99): the mines, across both files, the stretch the line sees, and the x it keeps beyond, so that they reach the mines before they pass it
   on: false, phase: 'off', dir: 1, men: [], P: null, turnAt: 0, endT: 0, calmT: 0, next: 0, t0: 0,
 };
 function efcPatrolOp() { const op = EFC_LOYA_RAID.op || (EFC.loya && EFC.loya.op); return op && op.patrol && !op.quick && !op.defend ? op : null; }
@@ -76,6 +78,11 @@ function efcPatContact(now) {
   for (const b of S.men) if (b.efcBeat) { b.efcBeat = 0; if (b.alive && !b.visible) efcPatFree(b); }
   efcEmit('patrol:contact'); efcObjDraw();
 }
+efcOn('mine:blown', (m) => { // whoever hears it go off under his own column is on guard
+  const S = EFC_PAT; if (!S.on || S.phase !== 'beat') return;
+  for (const b of S.men) if (b.alive && b.pos.distanceTo(m.p) < 45) { b.warnT = MATCH.time + 60; efcPatFree(b); botLookAt(b, m.p, MATCH.time, 1.2); }
+  efcPatContact(MATCH.time);
+});
 efcOn('died', (v) => { if (EFC_PAT.on && EFC_PAT.men.includes(v)) efcPatContact(MATCH.time); });
 efcOn('tick', () => {
   const S = EFC_PAT; if (!S.on || !efcRaidLive()) return;
@@ -103,7 +110,8 @@ efcProvide('patrol:state', () => { const S = EFC_PAT; return S.on ? { phase: S.p
 
 /* ---------- What you are told ---------- */
 const efcPatBrief0 = efcLoyaBrief;
-efcLoyaBrief = function (op) { return op && op.patrol && !op.defend && !op.quick ? 'Ambush the patrol on the forest road' : efcPatBrief0(op); };
+efcLoyaBrief = function (op) { return op && op.patrol && !op.defend && !op.quick ? (efcPatDug(op) ? 'You are dug in above their road. Let the patrol walk onto the mines' : 'Ambush the patrol on the forest road') : efcPatBrief0(op); };
+function efcPatDug(op) { return op.prepared && op === EFC_LOYA_RAID.op && !!EFC_PREP.plan; }
 {
   const M = MAPS.find((m) => m.id === EFC_PAT.map), tag = M.tag, desc = M.desc;
   Object.defineProperty(M, 'tag', { get: () => (efcPatrolOp() ? 'Patrol ambush' : tag), configurable: true, enumerable: true });
@@ -113,7 +121,7 @@ const _patV = new V3(), efcPatMark0 = efcObjMark;
 efcObjMark = function () {
   efcPatMark0();
   const S = EFC_PAT, el = EFC_OBJ.mark, me = PL.ent; if (!el || !S.on || S.met || EFC_OBJ.done) return;
-  const x = (S.ends[0] + S.ends[1]) / 2, d = hyp(x - me.pos.x, me.pos.z); _patV.set(x, 2.2, 0).project(camera);
+  const dug = EFC_PREP.on, x = dug ? EFC_PREP.plan.K.x : (S.ends[0] + S.ends[1]) / 2, d = hyp(x - me.pos.x, me.pos.z); _patV.set(x, dug ? 0.9 : 2.2, 0).project(camera);
   const on = me.alive && d > 14 && _patV.z < 1 && Math.abs(_patV.x) < 0.97 && Math.abs(_patV.y) < 0.95; el.style.display = on ? 'block' : 'none'; if (!on) return;
-  el.textContent = `Their road ${Math.round(d)} m`; el.style.transform = `translate(calc(${((_patV.x + 1) * 50).toFixed(2)}vw - 50%), calc(${((1 - _patV.y) * 50).toFixed(2)}vh - 50%))`;
+  el.textContent = `${dug ? 'Your mines' : 'Their road'} ${Math.round(d)} m`; el.style.transform = `translate(calc(${((_patV.x + 1) * 50).toFixed(2)}vw - 50%), calc(${((1 - _patV.y) * 50).toFixed(2)}vh - 50%))`;
 };

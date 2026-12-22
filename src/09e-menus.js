@@ -295,7 +295,8 @@ const OPT_TABS = [
     ['check', 'efcHudBodycam', 'Bodycam HUD in raids (compass only; hold R for status)', () => efcBhudSync()],
     ['check', 'efcHitMarker', 'Hit marker and kill confirm in raids (small X at centre, tick and confirm sounds)'],
     ['select', 'efcMagCount', _t('Affichage du contenu du chargeur'), [['rough', _t('Approximatif')], ['exact', _t('Exact')]]],
-    ['check', 'efcBarkCaptions', 'Enemy bark captions', efcBarkCaptionUpdate],
+    ['check', 'efcBarkCaptions', 'Captions: enemies, allies, townspeople and radio', () => efcCapSwitch()],
+    ['select', 'efcCapSize', 'Caption text size', [['0.85', '85' + PCT], ['1', '100' + PCT], ['1.25', '125' + PCT], ['1.5', '150' + PCT]], () => efcCapSize()],
     ['check', 'allyMarks', _t('Marqueurs d\u0027alliés (au-dessus de leur tête)')],
     ['check', 'nadeArc', _t('Trajectoire des grenades (en tenant une grenade)')],
     ['select', 'hudScale', _t('Taille de l\u0027interface en jeu'), [['0.85', '85' + PCT], ['1', '100' + PCT], ['1.15', '115' + PCT], ['1.3', '130' + PCT]], null, 'desk'], // --hud-k (updateHud) ; au doigt, le HUD suit la hauteur de l'écran
@@ -312,6 +313,7 @@ const OPT_TABS = [
     ['check', 'efcGore', 'Heavy blood'],
     ['check', 'efcSpaces', 'Room acoustics (reverb follows the room)'],
     ['check', 'efcFarWar', 'Distant fighting (far-off gunfire and artillery)'],
+    ['check', 'efcPostMusic', 'The Occupier\u2019s music at one of their posts'],
     ['check', 'efcBodyMic', 'Body-mic colour on your own shots', () => efcMixSettings()],
     ['check', 'efcEarRing', 'Ear ringing near explosions'],
     ['check', 'efcHdr', 'Loud shots mask quiet sounds'],

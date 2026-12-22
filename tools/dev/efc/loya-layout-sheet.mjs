@@ -31,7 +31,7 @@ const { openGame } = await import('./harness.mjs?url=' + encodeURIComponent(BASE
 
 const OP = { id: 'op-1', region: 'north-coast', op: 'raid-depot', map: 'simoun', night: true, seed: 7,
   rebel: { id: 'r2', name: 'Mira Vos', level: 3, perks: { slowmo: 1 }, cosmetics: { bandana: 1, shirt: 1, pants: 1, hat: 1 } } };
-const CAMPAIGN = { version: 1, id: 'c1', band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90 } } } };
+const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10, hour: 10, speed: 0 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90 } } } };
 const browser = await launchEfcBrowser(['--mute-audio']);
 const errors = [];
 const settle = (page, ms = 700) => page.waitForTimeout(ms);

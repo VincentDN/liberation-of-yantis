@@ -39,6 +39,10 @@ try {
   assert.equal(plain.op.prepared, false); assert.equal(dug.op.prepared, true); assert.equal(dug.op.op, 'ambush'); assert.equal(dug.op.defend, null);
   for (const r of [plain, dug]) { assert.ok([0, 1, 2, 3].includes(r.op.response), `response ${r.op.response}`); assert.equal(r.op.response, r.save.deployment.variant.response.tier); }
   assert.ok(dug.save.world.clock.hour >= 12, 'two hours spent');
+  // the Orion patrol, met where it walks (W87): the same choice, a raid on its road
+  const o = structuredClone(c); o.world.hunters = {}; o.world.party = {x: 72, z: 52, route: null};
+  const orion = await meet(o, true);
+  assert.equal(orion.op.prepared, true); assert.equal(orion.op.patrol, true); assert.equal(orion.op.op, 'ambush'); assert.equal(orion.op.defend, null); assert.ok(orion.save.world.clock.hour >= 12, 'two hours spent on the patrol too');
   assert.deepEqual(errs, []);
   console.log('island prepared ambush: ok, response', plain.op.response);
 } finally { await b.close(); srv.close(); }

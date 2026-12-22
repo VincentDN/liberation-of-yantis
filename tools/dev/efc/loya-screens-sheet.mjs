@@ -1,7 +1,7 @@
 // Resolution sweep (card G13): every LoYa screen at the five window sizes AGENTS.md lists, as contact sheets plus a layout audit
 // (text outside the window, text cut off by its box, lines printed over each other, text under 12 px at 1440 high).
 // node tools/dev/efc/loya-screens-sheet.mjs out-dir [label]   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json
-// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
+// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp,cache,hill,patrol (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
 // muted. The menu, stash and island in the campaign's own look are in loya-layout-sheet.mjs, every Settings tab in loya-settings-shots.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { homeSave } from './loya-home-save.mjs';
 import { SIZES, audit, contactSheet } from './loya-screens-lib.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'screens-shots'), LABEL = process.argv[3] || '';
-const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp,cache,hill,patrol').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const SEED = `if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result'); }`;
@@ -41,6 +41,7 @@ const SCREENS = {
   menu: {
     'title': (p) => p.evaluate(() => uiOpen('main')),
     'quick-raid': (p) => p.evaluate(() => uiOpen('raid', ['main'])),
+    'quick-raid-dusk': (p) => p.evaluate(() => { Settings.efcRaidTime = 'dusk'; uiOpen('raid', ['main']); }),
     'quick-raid-maps': (p) => p.evaluate(() => { uiOpen('raid', ['main']); lmPush(EFC_UI.raidL, 'map'); }),
     'settings-bodycam': (p) => p.evaluate(() => {
       $('scr-raid').classList.add('hidden'); uiOpen('options');
@@ -56,6 +57,8 @@ const SCREENS = {
     'loading-start': async (p) => { await p.evaluate(() => { $('efcLoyaCl')?.close(); const l = $('loading'); l.classList.remove('hidden', 'done', 'out'); l.style.cssText = 'display:grid;opacity:1;visibility:visible'; }); },
     'loading-range': async (p) => { await p.evaluate(() => { $('loading').style.cssText = ''; $('loading').classList.add('hidden'); }); await p.evaluate(mapLoad, 'range'); },
     'loading-raid': (p) => p.evaluate(mapLoad, 'floreal'),
+    'loading-night-rain': async (p) => { await p.evaluate(() => { EFC_NIGHT.map = EFC_WX.map = 'embruns'; EFC_NIGHT.time = 'night'; EFC_WX.kind = 'rain'; setMapArt($('mlMap'), mapById('embruns')); }); await p.evaluate(mapLoad, 'embruns'); }, // W106
+    'loading-dusk': async (p) => { await p.evaluate(() => { EFC_NIGHT.map = EFC_WX.map = 'lotissement'; EFC_NIGHT.time = 'dusk'; EFC_WX.kind = 'clear'; setMapArt($('mlMap'), mapById('lotissement')); }); await p.evaluate(mapLoad, 'lotissement'); },
   },
   slice: {
     'slice-title': (p) => p.evaluate(() => uiOpen('main')),
@@ -132,6 +135,37 @@ const SCREENS = {
       document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true })); matchTick(1 / 30, true);
     }),
   },
+  // W60: a supply raid at dusk; the crate, the cache in it, on the way out with it
+  cache: {
+    'cache-mark': async (p) => { await RAID(p, { op: 'depot', region: 'agia-marina', target: 'Marezha', intent: 'raid', map: 'claudov', men: 40, force: 1, time: 'dusk' }); await p.evaluate(() => {
+      for (const b of efcWardenBots()) { b.off = true; b.model.root.visible = false; }
+      const w = efcCacheWorld(), way = findPath(PL.ent.pos, w), q = way.filter((n) => hyp(n.x - w.x, n.z - w.z) > 5).pop() || way[0]; PL.ent.pos.set(q.x, q.y, q.z); PL.ent.vel.set(0, 0, 0); look(w.x, w.y + 1, w.z); step(0.3, true);
+    }); },
+    'cache-open': (p) => p.evaluate(() => { const w = efcCacheWorld(), way = findPath(PL.ent.pos, w), q = way[way.length - 1]; PL.ent.pos.set(q.x, q.y, q.z); look(w.x, w.y + 0.5, w.z); step(0.2, true); efcUirOpen('loot', w.id); }),
+    'cache-carried': (p) => p.evaluate(() => {
+      const w = efcCacheWorld(), it = efcItemNorm({ id: EFC_CACHE.item, n: 1 }); efcUirClose(true); efcNetToAll('w:del', { id: w.id });
+      EFC.inv.bag.length = 0; efcCall('inv:add', EFC.inv, it); efcEmit('inv:changed'); if (!EFC_CACHE.had) throw new Error('the cache did not fit in the pack'); step(0.3, true);
+    }),
+    'cache-pack': (p) => p.evaluate(() => { efcUirOpen('inv'); }),
+    'cache-summary': async (p) => { await p.evaluate(() => efcUirClose(true)); await SUMMARY(p); },
+  },
+  // W59: caught in the open
+  hill: {
+    'hill-start': async (p) => { await RAID(p, { region: 'lithia', level: 'hilltop', map: 'simoun', hill: true, defend: 'the hilltop', strength: 18, time: 'dawn' }); await p.evaluate(() => { look(48.5, 9, 51.5); step(0.2, true); }); },
+    'hill-losing': (p) => p.evaluate(() => {
+      put(47.5, 54); step(14); const S = EFC_DEF; S.t0 = MATCH.time - S.waves[0].at + 0.5; S.endAt = S.t0 + S.hold; step(6);
+      S.waves[0].men.filter((q) => q.alive).slice(0, 3).forEach((q, i) => q.pos.copy(efcDefFloor(S.at0.x + i * 1.6 - 1.5, S.at0.z - 4 - i))); S.sq.v = 0.45; look(48, 9, 48); step(0.2, true);
+    }),
+    'hill-summary': SUMMARY,
+  },
+  // W69: the Orion patrol, on the operator screen, the loading screen and the road
+  patrol: {
+    'patrol-operator': async (p) => { await RAID(p, { region: 'fort-orion', level: 'checkpoint', patrol: true, map: 'forest', men: 24, strength: 24, force: 1, time: 'dawn' }, true); await p.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 60000 }); await p.waitForTimeout(2000); },
+    'patrol-loading': (p) => p.evaluate(mapLoad, 'forest'),
+    'patrol-road': async (p) => { await p.evaluate(async () => { $('matchload').classList.add('hidden'); efcCall('loya:start', { op: EFC.loya.op, rebel: EFC.loya.op.rebel }); Settings.map = 'forest'; await mapEnsure('forest'); startMatch({}); window.requestAnimationFrame = () => 0; step(2); look(-16, 2, 0); step(0.2, true); }); },
+    'patrol-met': (p) => p.evaluate(() => { const m = EFC_PAT.men[0]; put(m.pos.x + EFC_PAT.dir * 14, 8); look(m.pos.x, 1.4, m.pos.z); step(0.3, true); efcPatContact(MATCH.time); step(0.2, true); }),
+    'patrol-summary': SUMMARY,
+  },
 };
 
 const browser = await launchEfcBrowser(['--mute-audio']);
@@ -140,6 +174,7 @@ const OPEN = {
   menu: { noMap: true }, slice: { noMap: true, hash: '?slice=1' }, result: { noMap: true, reducedMotion: 'reduce' }, raid: { settings: { map: 'claudov' } },
   scout: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, town: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, ambush: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } },
   camp: { noMap: true, hash: '#camp=The%20camp', settings: { map: 'simoun', quality: 'low', mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(homeSave()))});` },
+  cache: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, hill: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } }, patrol: { noMap: true, settings: { map: 'forest', quality: 'low', mode: 'raid' } },
   range: { hash: '#range', noMap: true, settings: { map: 'claudov', mode: 'raid', quality: 'low' } },
 };
 try {
@@ -150,7 +185,7 @@ try {
     const live = !['menu', 'slice', 'result'].includes(g);
     if (g === 'range') await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
     if (g === 'camp') { await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 400000, polling: 500 }); await RAID(page, null); }
-    if (live && g !== 'scout') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+    if (live && g !== 'scout' && g !== 'patrol') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
     if (g === 'raid') await startSolo(page);
     for (const name of names) {
       await SCREENS[g][name](page);

@@ -1,10 +1,13 @@
 // LoYa (GREATEST.md W64): what this war has done lately, for the allies in a raid to talk about (op.war, src/efc/98p-efc-loya-war-talk.js).
+// The people at the camp talk about the same and more (W98: campWar, src/efc/98p2-efc-loya-camp-talk.js).
 // Only what the campaign itself knows: who died, which places were freed, lost and held, and whether each ally's home is free. Pure data, no DOM.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
+import {CONVOYS} from 'pp/shared/campaign/convoys.js';
 import {counterTarget} from 'pp/shared/campaign/territory.js';
+import {isShut} from './moods.js';
 
 /** Campaign days a thing stays on people's minds. */
-export const TALK_DAYS = {fallen: 7, freed: 7, lost: 7, held: 4};
+export const TALK_DAYS = {fallen: 7, freed: 7, lost: 7, held: 4, done: 4};
 
 /** {fallen: [{name, place, near, here, gun, days}], freed: [{name, held, here, days}], lost: [{name}], held: [{name}], homes: {[ally id]: {name, free, ours, here, local}}, more}, the newest first. */
 export function warOf(c, people = [], at = {}) {
@@ -34,5 +37,24 @@ export function warOf(c, people = [], at = {}) {
     held: once(log('result', TALK_DAYS.held).filter(e => e.outcome === 'won' && ago(e.day) >= 1).map(e => counterTarget(e.source))).filter(s => owner(s) === 'resistance').slice(0, 1).map(named),
     homes,
     more: SETTLEMENTS.some(s => owner(s) === 'invader'), // the Occupier still holds something to come back from
+  };
+}
+
+/** What a won fight was, for the talk by the fire: a convoy stopped, the Orion patrol beaten, a hilltop held; or null. */
+const deed = e => (CONVOYS[e.source] ? 'convoy' : e.source === 'orion-patrol' ? 'patrol' : e.level === 'hilltop' ? 'hilltop' : null);
+
+/** For the camp by the fire: warOf, and {day, done: [{on, source, went: [fighter ids], days}] the latest of each kind, shut: [{name, id}] places that shut their doors}. */
+export function campWar(c) {
+  const day = c.world.clock.day,
+    done = {};
+  for (const e of c.log || []) {
+    const on = e.kind === 'result' && e.outcome === 'won' && day - e.day <= TALK_DAYS.done && deed(e);
+    if (on) done[on] = {on, source: e.source, went: e.squad || [], days: day - e.day};
+  }
+  return {
+    ...warOf(c, Object.keys(c.band.fighters).map(id => ({id}))),
+    day,
+    done: Object.values(done),
+    shut: SETTLEMENTS.filter(s => isShut(c, s)).map(s => ({name: trueName(s.id), id: s.id})),
   };
 }
