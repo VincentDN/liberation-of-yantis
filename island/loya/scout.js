@@ -4,14 +4,33 @@
 // src/efc/99d-efc-loya-scout.js. Rules and numbers are here, none of them confirmed by Vincent. Pure, but for the panel's button and line.
 import {byId, trueName} from 'pp/map/island.js';
 import {isShut, isWarm, moodOf} from './moods.js';
+import {MAP_OF} from './bridge.js';
+import {CITY, DISTRICT_MAPS, districtById, districtOf} from './districts.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {daylight} from 'pp/shared/campaign/daylight.js';
 import {passTime} from 'pp/shared/campaign/contacts.js';
 import {alert} from 'pp/shared/campaign/hunt.js';
 import {NAMES} from 'pp/convoy/camp.js';
 
-/** The towns a walk is built for (EFC_SCT_TOWNS), and what their shut ways in are called. */
-export const SCOUT_TOWNS = {'agia-marina': {map: 'claudov', ways: {x2: 'the rail tunnel'}}};
+/** The maps a walk is built for (EFC_SCT_TOWNS: every place's map, and each district of Yantov), and what the shut way in is called there. */
+export const SCOUT_WAYS = {
+  claudov: {x2: 'the rail tunnel'},
+  simoun: {x2: 'the salt flat'},
+  embruns: {x2: 'the landing quay'},
+  meltem: {x2: 'the pier'},
+  floreal: {x2: 'the north-west gate'},
+  givre: {x2: 'the station yard'},
+  lotissement: {x2: 'the north common'},
+  tephra: {x2: 'the works square'},
+  sable: {x2: 'the main street'},
+};
+/** The map of a place; of one district where the place is Yantov. */
+const mapAt = (id, district) => (id === CITY ? districtById(district)?.map : MAP_OF[id] || 'simoun');
+const waysAt = (id, district) => SCOUT_WAYS[mapAt(id, district)] || {};
+/** Can this place be walked into at all (the panel asks only where the occupier holds it)? */
+export const canScout = id => !!byId(id) && byId(id).kind !== 'camp';
+const districtIn = d => (d.source === CITY ? districtOf(d)?.id : undefined);
+const placeName = (id, district) => (district ? DISTRICT_MAPS[districtById(district)?.map] : null) || trueName(id);
 export const SCOUT_HOURS = 3, // the walk there, about and back
   SCOUT_LASTS = 72, // hours before the garrison has moved about too much for it to help
   GUARD_HOURS = 24, // after a scout was recognised
@@ -27,8 +46,8 @@ export function scoutBar(c, id) {
 }
 export const onGuard = (c, id) => state(c, id).guardUntil > now(c);
 /** What is known of a place from the last walk through it, while it still holds: {seen, radio, ways, left (hours)} or null. */
-export function scoutedAt(c, id) {
-  const s = state(c, id).scouted,
+export function scoutedAt(c, id, district) {
+  const s = id === CITY ? state(c, id).scoutedIn?.[district] : state(c, id).scouted, // (Yantov: each district is a map of its own)
     left = s ? s.at + SCOUT_LASTS - now(c) : 0;
   return left > 0 ? {seen: s.seen, radio: s.radio, ways: s.ways, left} : null;
 }
@@ -47,7 +66,7 @@ const coverLine = (c, id) => (isShut(c, byId(id)) ? ' Its people will not cover 
 export function scoutFields(c, d) {
   const id = d.source;
   if (d.variant?.scout) return {scout: true, free: true, allies: [], volunteers: [], intent: null, night: false, cover: coverIn(c, id), known: knownIn(c, id, d.fighters[0])};
-  const s = SCOUT_TOWNS[id] && scoutedAt(c, id);
+  const s = canScout(id) && scoutedAt(c, id, districtIn(d));
   return {
     ...(s ? {scouted: {seen: s.seen, radio: s.radio, ways: s.ways}} : {}),
     ...(onGuard(c, id) ? {response: Math.min(3, (d.variant?.response?.tier ?? 0) + 1)} : {}), // they expect you
@@ -63,18 +82,22 @@ export function asScout(c, e) {
 export function scoutHome(c, d, r) {
   if (!d.variant?.scout) return;
   const id = d.source,
-    T = SCOUT_TOWNS[id],
+    district = districtIn(d),
+    W = waysAt(id, district),
     s = r.scout && typeof r.scout === 'object' ? r.scout : {},
     home = r.outcome === 'extracted',
     burnt = !!s.burnt || !home,
-    old = scoutedAt(c, id),
+    old = scoutedAt(c, id, district),
     st = (c.world.settlements[id] ||= {});
   const list = (a, ok) => [...new Set((Array.isArray(a) ? a : []).filter(ok))],
     seen = home ? list(s.seen, n => Number.isInteger(n) && n >= 0 && n < 12) : [],
-    ways = home ? list(s.ways, w => T && Object.hasOwn(T.ways, w)) : [],
+    ways = home ? list(s.ways, w => Object.hasOwn(W, w)) : [],
     radio = home && !!s.radio;
-  if (seen.length || ways.length || radio)
-    st.scouted = {at: now(c), seen: list([...(old?.seen || []), ...seen], () => true).sort((a, b) => a - b), radio: radio || !!old?.radio, ways: list([...(old?.ways || []), ...ways], () => true)};
+  if (seen.length || ways.length || radio) {
+    const known = {at: now(c), seen: list([...(old?.seen || []), ...seen], () => true).sort((a, b) => a - b), radio: radio || !!old?.radio, ways: list([...(old?.ways || []), ...ways], () => true)};
+    if (id === CITY) (st.scoutedIn ||= {})[district] = known;
+    else st.scouted = known;
+  }
   const dead = Math.min(r.kills | 0, d.variant.settlement?.garrison | 0); // who fell when it went wrong is gone from the garrison (W37)
   if (dead) st.garrison = Math.max(0, (st.garrison ?? d.variant.settlement.garrison) - dead);
   if (burnt) {
@@ -82,7 +105,7 @@ export function scoutHome(c, d, r) {
     c.world.heat = Math.min(100, c.world.heat + BURNT_HEAT);
     alert(c, d.at);
   }
-  const entry = {kind: 'scout', encounter: d.id, source: id, fighter: d.fighters[0], home, burnt, seen: seen.length, radio, ways, kills: r.kills | 0};
+  const entry = {kind: 'scout', encounter: d.id, source: id, ...(district ? {district} : {}), fighter: d.fighters[0], home, burnt, seen: seen.length, radio, ways, kills: r.kills | 0};
   entry.text = scoutText(entry);
   logEvent(c, entry);
 }
@@ -91,18 +114,18 @@ export function scoutHome(c, d, r) {
 export function walkLeft(c, d) {
   if (c.log.some(e => e.kind === 'scout' && e.encounter === d.id)) return;
   const who = NAMES[d.fighters[0]] || d.fighters[0];
-  logEvent(c, {kind: 'scout', encounter: d.id, source: d.source, fighter: d.fighters[0], home: true, burnt: false, seen: 0, radio: false, ways: [], kills: 0, text: `${who} turned back before ${trueName(d.source)}.`});
+  logEvent(c, {kind: 'scout', encounter: d.id, source: d.source, fighter: d.fighters[0], home: true, burnt: false, seen: 0, radio: false, ways: [], kills: 0, text: `${who} turned back before ${placeName(d.source, districtIn(d))}.`});
 }
 
 const count = n => `${n} guard post${n === 1 ? '' : 's'}`;
-const things = (id, {seen, radio, ways}) => {
-  const L = [seen && count(seen), radio && 'their radio set', ...(ways || []).map(w => SCOUT_TOWNS[id]?.ways[w])].filter(Boolean);
+const things = (id, {seen, radio, ways}, district) => {
+  const L = [seen && count(seen), radio && 'their radio set', ...(ways || []).map(w => waysAt(id, district)[w])].filter(Boolean);
   return L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0] || '';
 };
 function scoutText(e) {
   const who = NAMES[e.fighter] || e.fighter,
-    place = trueName(e.source),
-    saw = things(e.source, e);
+    place = placeName(e.source, e.district),
+    saw = things(e.source, e, e.district);
   if (!e.home) return `${who} walked into ${place} unarmed and was caught.`;
   return `${who} walked through ${place} unarmed${saw ? ` and saw ${saw}` : ' and saw nothing of use'}.${e.burnt ? ' They were recognised.' : ''}`;
 }
@@ -114,10 +137,11 @@ export function scoutReport(c, was, lead = null) {
   if (!e) return null;
   const who = NAMES[e.fighter] || e.fighter,
     f = c.band.fighters[e.fighter],
-    saw = things(e.source, e),
-    s = scoutedAt(c, e.source);
+    saw = things(e.source, e, e.district),
+    place = placeName(e.source, e.district),
+    s = scoutedAt(c, e.source, e.district);
   return {
-    title: !e.home ? `${who} was caught in ${trueName(e.source)}.` : e.burnt ? `They knew ${who} in ${trueName(e.source)}.` : `${who} walked through ${trueName(e.source)}.`,
+    title: !e.home ? `${who} was caught in ${place}.` : e.burnt ? `They knew ${who} in ${place}.` : `${who} walked through ${place}.`,
     rows: [
       ['Seen', saw ? `${saw[0].toUpperCase()}${saw.slice(1)}.` : 'Nothing of use.'],
       ['What it is worth', saw && s ? `Marked on your raids there for ${days(s.left)}.` : null],
@@ -131,11 +155,11 @@ export function scoutReport(c, was, lead = null) {
 
 /** The encounter panel: what is known of the place, and the walk as one more choice. [] where no walk is built. */
 export function scoutNodes(el, c, {id, fit, onScout}) {
-  if (!SCOUT_TOWNS[id]) return [];
-  const s = scoutedAt(c, id),
+  if (!canScout(id)) return [];
+  const known = (id === CITY ? Object.keys(state(c, id).scoutedIn || {}) : [undefined]).map(q => [q, scoutedAt(c, id, q)]).filter(([, s]) => s),
     bar = scoutBar(c, id) || (fit.length ? null : 'Nobody is fit to go');
   return [
-    s ? el('p', {class: 'enc-scouted'}, `You have seen ${things(id, {...s, seen: s.seen.length})}. It holds for ${days(s.left)}.`) : null,
+    ...known.map(([q, s]) => el('p', {class: 'enc-scouted'}, `${q ? `${districtById(q).name}: you` : 'You'} have seen ${things(id, {...s, seen: s.seen.length}, q)}. It holds for ${days(s.left)}.`)),
     el(
       'p',
       {class: 'enc-scout'},
