@@ -9,16 +9,20 @@ import {CITY, DISTRICTS, districtById, districtIs} from './districts.js';
 
 /** after: 'towns' (every other place must be free first) or 'any' (whenever the player likes; then the best the Occupier has stands in the
  * city for as long as another place is held). raids: districts to win before the city falls; 1 is the rule until 22 Dec 2026 (the handbook says the number too: src/efc/88d-efc-loya-handbook.js). men: the
- * share of the city's first garrison that holds on in the rest, after the first district and before the last. */
-export const CITY_RULE = {after: 'towns', raids: 4, men: [0.9, 0.5]};
+ * share of the city's first garrison that holds on in the rest, after the first district and before the last. hours: campaign hours a freed
+ * district must be held before the next can be freed, so the Occupier's own rules (a column, the hunters, the search for the camp) get their turn;
+ * 0: one after the other. */
+export const CITY_RULE = {after: 'towns', raids: 4, men: [0.9, 0.5], hours: 24};
 
 const city = SETTLEMENTS.find(s => s.id === CITY);
 const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
+const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
 const nearest = (all, at) => (at ? [...all].sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z)) : all)[0] || null;
 
-/** Where the battle for the city stands: {fallen, free, held: districts, left: how many more must be won, waitingFor: the places that must be free first}. */
+/** Where the battle for the city stands: {fallen, free, held: districts, left: how many more must be won,
+ * waitingFor: the places that must be free first, hold: hours the last district must still be held before the next}. */
 export function cityState(c) {
   const fallen = owner(c, city) === 'resistance',
     ids = c.world.settlements[CITY]?.districts || [],
@@ -28,6 +32,7 @@ export function cityState(c) {
     free,
     held: DISTRICTS.filter(d => !free.includes(d)),
     left: fallen ? 0 : Math.max(1, CITY_RULE.raids - free.length),
+    hold: fallen ? 0 : Math.max(0, (c.world.settlements[CITY]?.holdUntil ?? 0) - now(c)),
     waitingFor: CITY_RULE.after === 'any' || fallen ? [] : SETTLEMENTS.filter(s => s.id !== CITY && owner(c, s) === 'invader'),
   };
 }
@@ -37,7 +42,7 @@ export const districtFree = (c, id) => cityState(c).free.some(d => d.id === id);
 export function cityEncounter(c, id, at = c.world.party) {
   if (id !== CITY) return {intent: 'capture'};
   const s = cityState(c);
-  return {intent: s.waitingFor.length ? 'raid' : 'capture', district: nearest(s.held, at)?.id};
+  return {intent: s.waitingFor.length || s.hold ? 'raid' : 'capture', district: nearest(s.held, at)?.id};
 }
 /** With `after: 'any'`: the response level the city fights at. */
 export const cityTier = (c, id, tier) =>
@@ -55,12 +60,14 @@ export function takeDistrict(c, e) {
   // (waitingFor: only a raid begun under the older rule can win here too early; its district counts, the city does not fall)
   if (!district || (before.left <= 1 && !before.waitingFor.length)) {
     delete state.districts;
+    delete state.holdUntil;
     // no garrison is left on the island to send or feed a column
     if (!SETTLEMENTS.some(s => s.id !== CITY && owner(c, s) === 'invader'))
       for (const a of Object.values(c.world.counterattacks || {})) if (['marching', 'besieging'].includes(a.state)) a.state = 'defeated';
     return null;
   }
   state.districts = [...(state.districts || []), district.id];
+  if (CITY_RULE.hours) state.holdUntil = now(c) + CITY_RULE.hours;
   const {left} = cityState(c),
     [most, least] = CITY_RULE.men,
     share = CITY_RULE.raids > 2 ? least + ((most - least) * (left - 1)) / (CITY_RULE.raids - 2) : least;
@@ -69,7 +76,12 @@ export function takeDistrict(c, e) {
 }
 
 /** "They still hold three districts." / "Win three more and the city is yours." */
-export function leftLine({left, held}) {
+export function leftLine({left, held, hold = 0}) {
+  const h = Math.ceil(hold - 1e-6),
+    wait = h > 0 ? ` Hold what you have for ${h > 1 ? `${h} hours` : 'an hour'}, then go for the next.` : '';
+  return leftOnly({left, held}) + wait;
+}
+function leftOnly({left, held}) {
   if (left === held.length) return left === 1 ? `Only the ${held[0].name} ${districtIs(held[0])} still theirs.` : `They still hold ${NUMBERS[left]} districts.`;
   return `Win ${NUMBERS[left]} more ${left === 1 ? 'district' : 'districts'} and they give up the rest of the city.`;
 }

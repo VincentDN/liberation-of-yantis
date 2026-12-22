@@ -193,7 +193,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     ignored = now && (now.id === k.id || now.id === counterTarget(k.id)) ? now : null;
   }
   /** Does this player want the fight they have walked into? */
-  const wants = k => k.source.kind === 'settlement' ? k.id === CAPITAL ? !cityState(c).waitingFor.length : P.order !== 'yantov' || cityState(c).waitingFor.length > 0 : k.source.kind === 'counterattack' ? P.defend : P.order === 'all' && k.source.kind !== 'hunters';
+  const wants = k => k.source.kind === 'settlement' ? k.id === CAPITAL ? !cityState(c).waitingFor.length && !cityState(c).hold : P.order !== 'yantov' || cityState(c).waitingFor.length > 0 : k.source.kind === 'counterattack' ? P.defend : P.order === 'all' && k.source.kind !== 'hunters';
 
   function meet(k) {
     const fit = fitOf(c);
@@ -276,6 +276,15 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
       if (extra.length) return march(extra.map(k => k.at));
     }
     const goals = !others.length || (P.order === 'yantov' && !cityState(c).waitingFor.length) ? [byId(CAPITAL)] : others;
+    // a district of Yantov must be held for a while before the next (loya/yantov.js): rest in the nearest free place, then go back
+    if (goals[0]?.id === CAPITAL && cityState(c).hold > 6) {
+      if (!safeHaven(c, SETTLEMENTS)) return march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader'));
+      at.route = null;
+      m.restHours += 12;
+      rest(c, SETTLEMENTS, 12, h => news(world.skip(h)).healed);
+      if (ignored && sentTo(c, ignored.id)) ignored = null;
+      return;
+    }
     march(goals);
   }
   function march(goals) {
