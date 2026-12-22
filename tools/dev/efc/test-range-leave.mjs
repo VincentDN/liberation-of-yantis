@@ -61,6 +61,9 @@ try {
   const gain = () => page.evaluate(() => (EFCR.nodes ? EFCR.nodes.out.gain.value : 0));
   await page.waitForFunction(() => !EFCR.nodes || EFCR.nodes.out.gain.value < 0.01, null, { timeout: 30000, polling: 100 }).catch(() => {});
   assert.ok(await gain() < 0.01, 'its static is silent: ' + await gain());
+  // and it stays silent: the hand-over from the menu song has a 6 s fallback that used to turn the static back on in the menu
+  await page.waitForTimeout(6500);
+  assert.ok(await gain() < 0.01, 'its static stays silent in the menu: ' + await gain());
   if (left.before && left.menuSong) {
     assert.equal(left.menuSong.menuTrack, left.before.id, 'the menu takes the range radio song over');
     const on = left.menuSong.t - left.before.t; // it has played on for as long as leaving took, no more

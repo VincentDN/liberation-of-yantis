@@ -9,7 +9,8 @@ try {
   await page.waitForFunction(() => ['realism_fire', 'realism_body', 'realism_space'].every(sfxReady) && sfxReady('armes'), null, { timeout: 300000, polling: 500 });
   await page.evaluate(() => sfxVerbSetup());
   // the take buttons are drawn once every take of a pack is decoded (sfxWakeAll since lazy decoding), a while after sfxReady
-  await page.waitForFunction(() => document.querySelectorAll('#efcC21 button[data-a*=":"]:not([data-a^="sc:"])').length >= 430, null, { timeout: 300000, polling: 1000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelectorAll('#efcC21 button[data-a*=":"]:not([data-a^="sc:"])').length >= 430
+    && document.querySelectorAll('#efcC21 button[data-a^="h1:"], #efcC21 button[data-a^="h2:"], #efcC21 button[data-a^="h3:"]').length >= 9, null, { timeout: 300000, polling: 1000 }).catch(() => {});
   const takes = await page.$$eval('#efcC21 button[data-a*=":"]:not([data-a^="sc:"])', (x) => x.length);
   const hitTakes = await page.$$eval('#efcC21 button[data-a^="h"]', (x) => x.filter((b) => /^h[123]:/.test(b.dataset.a)).length);
   const scenes = await page.$$eval('#efcC21 button[data-a^="sc:"]', (x) => x.map((b) => b.dataset.a));
