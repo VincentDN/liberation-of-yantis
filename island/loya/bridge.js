@@ -13,6 +13,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {alliesOf, cityVolunteers, risers} from './allies.js';
 import {moodOf} from './moods.js';
+import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
@@ -106,6 +107,8 @@ export function opFor(c) {
     volunteers,
     war: warOf(c, [...allies, ...volunteers], {region: d.at ? provinceAt(d.at.x, d.at.z)?.id : null, target: counterTarget(d.source) || d.source}), // W64: what the allies talk about (war-talk.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
+    radioSilent: isSilent(c, d.source), // W107: silenced less than a day ago, headquarters hears nobody there (src/efc/99i-efc-loya-felt.js)
+    armourBurnt: burntAt(c, d.source), // W107: 'APC' | 'half-track' burnt there last time and not replaced
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
     ...scoutFields(c, d), // W21: a walk through the town unarmed, or what an earlier one is worth to this raid (scout.js)
   };
@@ -175,6 +178,7 @@ export function toPartisan(d, r) {
     outcome,
     fighters,
     fallen: r.fallen, // who died for good (W14, fallen.js)
+    felt: feltOf(extrasIn(r.extras), r.alarm), // what the island notices of it (W107, felt.js)
     kills: r.kills | 0,
     vehicles: d.cargo ? 3 : 0,
     destroyed: 0,

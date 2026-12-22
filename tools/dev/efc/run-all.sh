@@ -122,6 +122,7 @@ run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-extras.mjs
+run node tools/dev/efc/test-loya-felt.mjs
 run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
@@ -143,6 +144,7 @@ run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-convoy-road.mjs
 run node tools/dev/island/test-map-rest.mjs
 run node tools/dev/island/test-counter-pace.mjs
+run node tools/dev/island/test-felt.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist

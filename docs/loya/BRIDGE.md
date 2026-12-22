@@ -112,6 +112,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
   - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
     optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
+  - `alarm: true|false` (W107, `src/efc/99i-efc-loya-felt.js`): whether headquarters heard of the raid. Left out for a defence, a walk unarmed, a convoy and
+    a Quick raid. With the radio and the armour in `extras` it decides what the island notices (`island/loya/felt.js`, every number in `FELT`; saved as
+    `world.felt`). The next operation at that place carries `radioSilent: true` (within a day: the radio set is dead from the start) and
+    `armourBurnt: 'APC'|'half-track'|null` (none on the street in the next fight there).
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
