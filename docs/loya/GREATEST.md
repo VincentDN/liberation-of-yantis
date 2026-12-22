@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W77, W90 to W98, W100 and W103 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W77, W91 to W98, W100 and W103 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -267,7 +267,7 @@ thread keeps that and ports only what is missing.
 | W87 | **Done, beta 4636f73 (22 Dec), not yet played by a person.** "Prepare an ambush" is offered against the Orion patrol, which walks onto your mines across the forest road | Wiring | stances.js, 99, 99g |
 | W88 | **Done, beta 51cdbeb (22 Dec), nobody has listened to it yet.** The radio operator, the supply cache, engineers, medics, rockets and the patrol can be heard, with recordings we already had | Wiring | 97m-new-sounds |
 | W89 | **Done, on beta (22 Dec).** The evening's new screens at every window size, by keyboard and with reduced motion. Fixed: the after-raid summary's list of the supply cache, the attack panel's choices, the cut edges of the villagers' pictures. Overlapping soldiers' calls are left to W82 | Test and fix | Styles only |
-| W90 | A save that opens but holds broken values no longer breaks the map (what W83 leaves open): each part is checked on loading, and only the broken part starts again | Wiring | island/shared/campaign/state.js |
+| W90 | **Done, beta 4331ba1 (22 Dec).** A save that opens but holds broken values is repaired part by part on loading; healthy and older saves load as before. Whoever adds a field to the campaign save adds its check in save-check.js | Wiring | island/shared/campaign/save-check.js |
 | W91 | After W46, W63 and W72: the evening's systems played together, island to raid and back, on saves of the early, middle and late war, and what breaks is fixed | Test and fix | Whatever breaks |
 | W92 | An ally can take the supply cache (W60): on your order, or when you go down with it, so one bad fall does not lose the raid. Partisan lets any of the squad carry it | Port | 91f, 98o-ally-works |
 | W93 | Two more soldiers you learn to look for, as W61 did for the radio operator: a grenadier who drives you out of cover with a launcher, and a machine gunner who pins you down (Partisan's grenadier and mg). Check first what the Wardens' own guns and grenades already do. None in the first campaign raid | Port | New file, 96e as the example, 93i |
