@@ -23,6 +23,7 @@ function play() {
   audio?.pause();
   audio = new Audio(src);
   audio.volume = VOLUME;
+  dispatchEvent(new CustomEvent('loya-song', {detail: audio})); // the island's music (music.js) makes room for it
   const start = () => audio.play().catch(() => {});
   audio.play().catch(() => {
     const once = () => (start(), removeEventListener('pointerdown', once), removeEventListener('keydown', once));

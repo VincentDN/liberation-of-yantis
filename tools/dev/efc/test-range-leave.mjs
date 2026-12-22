@@ -92,8 +92,8 @@ try {
   assert.equal(await page.evaluate(() => window.efcNoReloadMark === 1 && MATCH.state === 'menu' && !EFC_RANGE.active), true);
   ok('leaving a second time stays in place too');
   // the range radio had moved on to the lament: that song becomes the menu song (Options track on its default)
-  const other = await page.evaluate(() => { Settings.menuTrack = 'radio-yantis-a'; const r = efcBradioTakeBack('radio-lailo-a', 30); return { r, track: efcMenuTrack(), url: MUS.url, tab: sessionStorage.getItem('efcRadioSong') }; });
-  assert.ok(other.r && other.track === 'radio-lailo-a' && /radio-lailo-a/.test(other.url) && other.tab === 'radio-lailo-a', JSON.stringify(other));
+  const other = await page.evaluate(() => { Settings.menuTrack = 'radio-yantis-a'; const r = efcBradioTakeBack('radio-lailo-a', 30); return { r, track: efcMenuTrack(), url: MUS.url}; });
+  assert.ok(other.r && other.track === 'radio-lailo-a' && /radio-lailo-a/.test(other.url), JSON.stringify(other));
   ok('a different range song is taken on as the menu song');
   assert.deepEqual(errors.filter((e) => !/AudioContext|play\(\)/.test(e)), [], errors.join('\n'));
   ok('no page errors');

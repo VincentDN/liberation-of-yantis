@@ -47,18 +47,29 @@ function efcLoyaRebel(id) {
   return efcLoyaRoster().find(r => r && r.id === id) || null;
 }
 
-/* The menu song carries into the island (campaign lane, island/loya/music-carry.js plays it on from where it was, then fades it out) */
+/* The song carries into the island and back (docs/loya/BRIDGE.md; island/loya/music.js plays it on from where it was): the menu's, or after a
+   raid the summary's (EFCM.after, 46). mood and left: how many more sad or happy songs are due. 'loya-volume' is the level the island plays at. */
+function efcLoyaVolume() { return clamp(Settings.music * Settings.volume, 0, 1); }
 function efcLoyaCarryMusic() {
   try {
-    const L = typeof MUS !== 'undefined' ? MUS.el : null, a = L && !L.dead && L.playing ? L.els[L.cur] : null;
-    if (!a || a.paused || typeof efcMenuTrack !== 'function') {
-      const song = efcMissingCarry(); // home from a raid where a fighter fell: the song with a voice missing (46b)
-      if (song) sessionStorage.setItem('loya-music', JSON.stringify(song));
-      return;
-    }
-    const id = efcMenuTrack();
-    sessionStorage.setItem('loya-music', JSON.stringify({ id, url: efcSongUrl(id), at: a.currentTime, t: Date.now(), vol: Settings.music }));
-  } catch (e) { /* no music or no storage: the island starts quiet */ }
+    localStorage.setItem('loya-volume', String(efcLoyaVolume()));
+    const L = typeof MUS !== 'undefined' ? MUS.el : null, a = L && !L.dead && L.playing ? L.els[L.cur] : null, now = Date.now();
+    const out = { t: now, vol: efcLoyaVolume(), mood: EFCSG.mood, left: EFCSG.left }, S = EFCM.after;
+    if (a && !a.paused) Object.assign(out, { id: efcMenuTrack(), url: MUS.url, at: a.currentTime });
+    else if (S && now - S.t < 60000) Object.assign(out, { id: S.id, url: efcSongUrl(S.id), at: S.at + (now - S.t) / 1000 });
+    EFCM.after = null;
+    sessionStorage.setItem('loya-music', JSON.stringify(out));
+  } catch (e) { /* no storage: the island starts on a song of its own */ }
+}
+/* From the island into an operation: its song goes on over the operator screen and the loading. The main menu opens on the anthem instead */
+function efcLoyaTakeMusic() {
+  try {
+    localStorage.setItem('loya-volume', String(efcLoyaVolume()));
+    const S = JSON.parse(sessionStorage.getItem('loya-music') || 'null'); sessionStorage.removeItem('loya-music');
+    if (!S || !S.id || !EFC.loya.op || !(Date.now() - S.t < 60000)) return;
+    if (S.mood && EFC_TUNES.MOODS[S.mood]) Object.assign(EFCSG, { mood: S.mood, left: S.left | 0 });
+    if (efcBradioTakeBack(S.id, S.at + (Date.now() - S.t) / 1000)) initAudio(); // a browser that wants a click first starts it then
+  } catch (e) { /* no storage: the menu's own song */ }
 }
 function efcLoyaToIsland(hash) {
   if (EFC_SLICE || typeof location === 'undefined' || EFC.loya.test) return; // the slice has no island
@@ -136,7 +147,8 @@ EFC.loya = { keys: EFC_LOYA_KEYS, op: null, test: false, rebel: efcLoyaRebel, fi
   read: efcLoyaRead, write: efcLoyaWrite };
 EFC.loya.op = efcLoyaTakeOp();
 /* Once the load has finished and opened the main menu (ui:ready, 09-game.js): every screen is mounted and nothing replaces ours after */
-efcOn('ui:ready', () => { if (EFC.loya.op) efcEmit('loya:op', efcLoyaOpMap(EFC.loya.op)); });
+if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { localStorage.setItem('loya-volume', String(efcLoyaVolume())); } catch (e) { /* storage unavailable */ } });
+efcOn('ui:ready', () => { efcLoyaTakeMusic(); if (EFC.loya.op) efcEmit('loya:op', efcLoyaOpMap(EFC.loya.op)); });
 /* Convoy ambushes and base attacks are fought on their own maps (94c-efc-loya-missions.js): set op.map before any listener draws the
    operation, so the operator screen names the map the raid really happens on (Lykos pass, Kastri), not the region's */
 function efcLoyaOpMap(op) {

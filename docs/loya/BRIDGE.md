@@ -70,6 +70,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `weather: 'clear'|'fog'|'rain'` (the encounter's own `variant.weather`, `island/shared/campaign/contacts.js`; missing or unknown = clear)
   loads the raid map in that weather, by day or night (`src/efc/96c-efc-loya-weather.js`); a Quick raid takes `Settings.efcRaidWeather`, the
   Weather row under Time. `efcCall('raid:weather')` says what the loaded map has.
+- `loya-music` (sessionStorage, both pages write it on the way out; good for a minute): `{ id, url, at, t, vol, mood, left }`, the song that was playing, the
+  point it had reached at time `t`, and how many more `'sad'` or `'happy'` songs are due after a raid. The island goes on with it
+  (`island/loya/music.js`); the game does so only when it opens on an operation, the main menu opens on the anthem. `loya-volume` (the game writes):
+  Music x Volume, 0 to 1, the island's music level. `loya-missing-voice` (the game writes): raids left without the fallen singer.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
@@ -110,7 +114,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 `build.py` with `EFC_BETA_PAGES=1` puts `claudov-<channel>:` in front of the game page's storage keys, so a pre-release build keeps its own
 stash and settings on the address it shares with the live game. The island page is copied as it is and has no channel, so the keys above
-that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, and `loya-music` in sessionStorage)
+that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, `loya-volume`, `loya-missing-voice`, and `loya-music` in sessionStorage)
 are left without the prefix (`EFC_PAGES_SHARED`, `src/00-efc-slice-store.js`). **A new key shared by both pages must be added to that list**,
 or it works everywhere except on /beta/. Until 22 Dec 2026 the list did not exist: on /beta/ an operation launched on the island opened the
 main menu and the game never saw the campaign's rebels. `tools/dev/loya/test-pages-handoff.mjs` makes such a build and checks both pages.
