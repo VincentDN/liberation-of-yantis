@@ -245,6 +245,19 @@ thread keeps that and ports only what is missing.
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
 | W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
 
+**Third batch (22 Dec, 20:40 UTC).**
+
+| Card | What changes for the player | Kind | Files it shares |
+|---|---|---|---|
+| W72 | Every class can be reached. Today 19 of the 44 cannot, the surgeon, the sapper, the drone pilots and the snipers among them: eight things their promotions need (surgical kit, mines, quadcopter, FPV drone, jammer, rangefinder, hooded cloak, guided missile launcher) come from nowhere in the game. Each gets a source, in convoy cargo, raid loot or a village's stock | Fix | island/loya/spoils.js, village.js (W66), 20, 24, 97j |
+| W73 | The camp by the fire shows the day: the island's rain and fog, who came home hurt, who has just joined | Wiring | 98i, 98j (W71) |
+| W74 | People in the villages speak for their own place and what happened to it. Today every village has the same face and the same line | Text | island/map/village-dialogue.js |
+| W75 | The island map stays smooth late in the war. Only raids have been measured so far; measure first | Performance | island/map/map.js, render-budget.js |
+| W76 | Allies carry the gun of their class. Today a marksman has an SKS, a gunner an RPK and everybody else an AK | Wiring | 98 `efcAllyGun`, 99c-standard |
+| W77 | After W67: every raid map looked at by night, dusk, fog and rain, and what cannot be seen or read is fixed | Test and fix | The maps' light data |
+| W78 | After W59, W60, W66 and W72: the length and difficulty of a campaign measured again | Report | None |
+| W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
+
 ## What we do not do
 
 - No player against player and no seasons.
@@ -266,5 +279,5 @@ thread keeps that and ports only what is missing.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W71 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W79 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
