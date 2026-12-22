@@ -56,7 +56,7 @@ function efcDefWant() { const L = EFC_LOYA_RAID; return !!(L.op && L.op.defend &
 function efcDefMen() { const n = EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.strength; return clamp(Math.round(n > 0 ? n : EFC_DEF.strength), 3, 24); }
 function efcDefPlace() { const op = EFC_LOYA_RAID.op; const n = (op && op.defend) || 'The town'; return n[0].toUpperCase() + n.slice(1); }
 
-/* ---------- The place is ours: green flags instead of the Occupier's red. The same map with the other flags is another map, as in 96b ---------- */
+/* ---------- The place is ours: green flags with the seahorse (98n) instead of the Occupier's red. The same map with the other flags is another map, as in 96b ---------- */
 function efcDefFor(id) { return efcDefWant() && EFC_DEF.map === mapById(id).id; }
 const efcDefReady0 = mapReady, efcDefEnsure0 = mapEnsure, efcDefBuild0 = mapBuild, efcDefUnload0 = mapUnload;
 mapReady = function (id) { return efcDefReady0(id) && EFC_DEF.built === efcDefFor(id); };
@@ -214,7 +214,7 @@ efcOn('raid:begin', () => {
   S.t0 = MATCH.time; S.endAt = S.t0 + S.hold;
   // the point is Alpha's (team 0, yours) from the start; its score never counts here
   S.prev = { rad: DOM.rad, rate: DOM.rate }; DOM.rad = S.post.r; DOM.rate = S.rate; DOM.acc[0] = DOM.acc[1] = -1e9; DOM.side = [0, 1];
-  S.sq = { i: 0, name: '', x: S.at0.x, z: S.at0.z, y: S.at0.y, owner: 0, v: 1, n: [0, 0], contest: false }; domBuild(S.sq);
+  S.sq = { i: 0, name: '', x: S.at0.x, z: S.at0.z, y: S.at0.y, owner: 0, v: 1, n: [0, 0], contest: false }; domBuild(S.sq); efcDefFlagMaps(S.sq);
   const road = S.waves[2].road;
   if (road) {
     const kind = S.men >= S.mrapFrom ? 'mrap' : EFC_VEH_APCS[(op.seed >>> 0) % EFC_VEH_APCS.length];
@@ -267,12 +267,19 @@ efcRaidExtracts = function () {
   return [{ id: 'square', name: efcDefSpot(), x: S.at0.x, z: S.at0.z, r: 4, openAt: S.homeAt, open: efcRaidTime() >= S.homeAt, d: hyp(p.x - S.at0.x, p.z - S.at0.z) }];
 };
 
+/* The square's flag is a flat plate of the engine's: the seahorse while it is yours, plain cloth when they pull it down. Both have a picture, so
+   the change in the middle of a fight compiles nothing */
+function efcDefFlagMaps(p) {
+  const [w, h] = EFC_SHF.flag, white = document.createElement('canvas'); white.width = white.height = 4; const g = white.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4);
+  p.maps = { ours: efcShfDraw(w, h, (c, im) => c.drawImage(im, 0, 0, w, h)), theirs: new THREE.CanvasTexture(white) }; p.maps.ours.flipY = true; p.flagMat.map = p.maps.ours; p.flagMat.needsUpdate = true;
+}
+
 /* ---------- What you see: the point's ring and flag, the objective lines, one mark ---------- */
 function efcDefDraw(dt) {
   const S = EFC_DEF, p = S.sq, me = PL.ent, now = MATCH.time, c = p.owner === 1 ? DOM_COL.enemy : p.contest || (p.n[1] && !p.n[0]) ? DOM_COL.hot : DOM_COL.ally;
   const here = hyp(me.pos.x - p.x, me.pos.z - p.z) <= DOM.rad;
   p.ringMat.color.setRGB(c[0] * 0.8, c[1] * 0.8, c[2] * 0.8); p.veilMat.color.copy(p.ringMat.color); p.veilMat.opacity = damp(p.veilMat.opacity, here ? 0.1 : 0.4, 4, dt);
-  const m = p.v > 0 ? EFC_LC_FLAG.ours : EFC_LC_FLAG.theirs, k = S.layout.flag || 1; p.flagMat.color.setRGB(m[0] * k, m[1] * k, m[2] * k); // the map's own flag colours: the point's are for a HUD, and come out white in the sun
+  const mine = p.v > 0, m = mine ? [1, 1, 1] : EFC_LC_FLAG.theirs, k = mine ? Math.sqrt(S.layout.flag || 1) : S.layout.flag || 1; p.flagMat.map = mine ? p.maps.ours : p.maps.theirs; p.flagMat.color.setRGB(m[0] * k, m[1] * k, m[2] * k); // the map's own flag colours: the point's are for a HUD, and come out white in the sun
   p.flag.position.y = 0.4 + 2.0 * Math.abs(p.v); p.flag.rotation.y = Math.sin(now * 2.2) * 0.25;
   const line = efcDefList().map((l) => l.join('|')).join('\n'); if (line !== S.line) { S.line = line; efcAmbObjectives(); }
   if (!EFC_AMB.mark || !me.alive) { if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; return; }
@@ -316,6 +323,7 @@ efcRaidTimeUp = function () {
 efcOn('raid:over', () => {
   const S = EFC_DEF; if (!S.on || !efcDefHad()) return;
   const el = $('efcSumTitle'); if (el) el.textContent = `${efcDefPlace()} ${S.phase === 'held' ? 'held' : 'has fallen'}`;
+  if (S.phase !== 'held' && $('efcSum').dataset.res === 'extracted') $('efcSum').dataset.res = 'lost'; // you came home, the place did not: no green title
 });
 function efcDefClear() {
   const S = EFC_DEF;

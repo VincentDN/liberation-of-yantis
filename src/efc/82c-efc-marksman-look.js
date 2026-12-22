@@ -1,5 +1,5 @@
 /* C4 Marksman Warden look (owner, 9 Dec 2026: distinct GPNVG with quad tubes, each lens bright red and visible to the player):
-   dedicated bot-only outfit 'marksman' keeping the hooded storm cloak silhouette of Tempest (06gc-tenues-defi.js) while replacing
+   dedicated bot-only outfit 'marksman' keeping the hooded cloak silhouette of Tempest (06gc-tenues-defi.js) while replacing
    its blue visor and body neons with a low-poly panoramic GPNVG-18 quad-tube night vision rig whose four objective lenses self-illuminate
    bright red (atlas 'glow' tile + high neon intensity) at both hi and lo LOD so they stay clearly visible in daylight, hostile dark tone,
    and night raids. */
@@ -58,11 +58,51 @@ function efcMarksmanModel(B, skin, hi) {
   dArmor(B, G, hi, { fore: G.plate, shin: G.plate, knee: G.plate, thigh: G.plate });
 }
 
+/* His cloak (22 Dec 2026, after Vincent's Western Front infantry art): a canvas shelter half worn over the back and the left shoulder, field grey
+   with dark pea dots, a point behind and one in front, a darker sewn edge with eyelets. The rifle arm stays free. It is the engine's
+   simulated cloth (clothRing), on the same rings as the storm cloak it replaces, which had a blue shard pattern with a white arrow.
+   To get the older one back, put 'storm' here. */
+const EFC_MK_CLOAK = 'shelter';
+const EFC_MK_HEM = [[0, 0.7], [0.3, 1], [0.64, 0.72], [1, 0.92]]; // [place along the edge, from behind the right arm to the front; length]
+function efcMkHem(s) {
+  for (let i = 1; i < EFC_MK_HEM.length; i++) {
+    const [a, la] = EFC_MK_HEM[i - 1], [b, lb] = EFC_MK_HEM[i];
+    if (s <= b) return lerp(la, lb, (s - a) / (b - a));
+  }
+  return EFC_MK_HEM[EFC_MK_HEM.length - 1][1];
+}
+function efcMkShelterArt(g, W, H) {
+  const R = mulberry32(417), at = (s, up) => [(1 - s) * W, efcMkHem(s) * H - up];
+  g.fillStyle = '#585a4c'; g.fillRect(0, 0, W, H);
+  // flat six-sided dots, large and pale first, small and dark last
+  for (const [n, r0, r1, col] of [[34, 13, 24, '#686853'], [70, 7, 14, '#454a3a'], [130, 3.5, 7, '#3a3128'], [70, 3, 5, '#7a7459']]) {
+    g.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      const x = R() * W, y = R() * H, r = (r0 + R() * (r1 - r0)) * W / 256, q = 0.7 + R() * 0.3, t = R() * 3;
+      g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(t + k * TAU / 6) * r, y + Math.sin(t + k * TAU / 6) * r * q); g.closePath(); g.fill();
+    }
+  }
+  // seam down the back, sewn edges, eyelets
+  g.strokeStyle = '#33352b'; g.lineWidth = W * 0.008; g.beginPath(); g.moveTo(...at(0.3, H)); g.lineTo(...at(0.3, 0)); g.stroke();
+  g.lineWidth = W * 0.035; g.beginPath(); g.moveTo(W, 0); for (let i = 0; i <= 40; i++) g.lineTo(...at(i / 40, 0)); g.lineTo(0, 0); g.stroke();
+  g.fillStyle = '#8b8a7c'; for (let i = 1; i < 14; i++) { const [x, y] = at(i / 14, H * 0.035); g.beginPath(); g.arc(x, y, W * 0.007, 0, TAU); g.fill(); }
+}
+function efcMkShelterCloth() {
+  const T = clothBuild([clothRing({
+    rings: [[1.47, 0.2, 0.125, 0.1], [1.38, 0.315, 0.195, 0.175], [1.15, 0.33, 0.225, 0.215], [0.82, 0.32, 0.245, 0.245], [0.5, 0.31, 0.255, 0.265]],
+    a0: TEMPEST_A[0], a1: TEMPEST_A[1], cu: 17, rv: 14, hem: efcMkHem,
+    w: (p, a) => ponchoWeights(p, a), maxD: (p) => 0.02 + Math.max(0, 1.47 - p.y) * 0.75,
+    uv: (s, t) => atlasUV('art', 1 - s, t), shade: 0.6,
+  })]);
+  T.noIn = 0.06; // it never swings through his back on a quick turn (the storm cloak could, and stay there)
+  return T;
+}
+
 SKINS.marksman = {
   name: 'Marksman', role: 'Rooftop sniper, GPNVG-18', seed: 733, sym: 'X', efcBot: true,
   camo: { style: 'poly', base: '#2c3038', soft: ['#353a44', '#23262d', '#3a414c'], mid: ['#4a5362', '#1c1e24', '#636c7a'], n: [46, 38, 24], branch: ['#181a1f'], hi: '#8d96a3' },
   gear: { vest: '#1b1d22', pouch: '#23262c', glove: '#181a1e', boot: '#1e2025', sole: '#101114', belt: '#22252b', poly: '#17191d', cup: '#1e2026', knee: '#24272e', knit: '#15171b',
     mask: '#131518', lens: '#0c0e10', patch: '#22252b', symc: '#cfd6de', plate: '#282c34', navy: '#222836', nvg: '#191c20', nvgMetal: '#32373f', glowc: '#d80008' },
   parts: { hood: true, mask: 'fab', glasses: false, pouches: 'sn' },
-  tone: [[1.35, 1.35, 1.38], [0.5, 0.5, 0.52]], art: tempestArt, model: efcMarksmanModel, cloth: tempestCloth, neon: 1.45, bulk: EFC_BULK_HEAVY,
+  tone: [[1.35, 1.35, 1.38], [0.5, 0.5, 0.52]], model: efcMarksmanModel, ...(EFC_MK_CLOAK === 'storm' ? { art: tempestArt, cloth: tempestCloth } : { art: efcMkShelterArt, cloth: efcMkShelterCloth }), neon: 1.45, bulk: EFC_BULK_HEAVY,
 };

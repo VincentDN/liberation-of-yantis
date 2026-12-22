@@ -10,7 +10,7 @@ export function rumour(c) {
   const reports = [
     'Travellers report military trucks on the main roads. Their destination is unknown.',
     'A local contact heard engines after dark. This may be a supply convoy; the report is unconfirmed.',
-    'Villagers say occupation patrols have been asking about the resistance. No route has been confirmed.',
+    'Villagers say Occupier patrols have been asking about the resistance. No route has been confirmed.',
   ];
   logEvent(c, {kind: 'rumour', text: reports[((c.seed >>> 0) + day) % reports.length], source: 'Local contacts'});
   return true;
@@ -28,9 +28,9 @@ export function journalEntry(e, names = {}) {
     source = 'Heard on their radio';
   } else if (e.kind === 'standard') text = e.text; // LoYa (W13): loya/standard.js
   else if (e.kind === 'counterattack-out') {
-    text = `An occupation column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
+    text = `An Occupier column has orders to retake ${trueName(e.target)}.`;
     source = 'Intercepted orders';
-  } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the occupier.`;
+  } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the Occupier.`;
   else if (e.kind === 'recruit') text = `${name(e.fighter)}, of ${trueName(e.settlement)}, joined the band.`; // LoYa (W17)
   else if (e.kind === 'people') text = e.text; // LoYa (W15): loya/moods.js
   else if (e.kind === 'scatter') text = `The band scattered before the ${name(e.source)}${e.items ? `; ${e.items} item${e.items === 1 ? '' : 's'} of the stash stayed behind` : ''}.`; // LoYa
@@ -43,7 +43,7 @@ export function journalEntry(e, names = {}) {
     const raids = e.raids > 1 ? `${e.raids} quick raids` : 'A quick raid';
     const got = e.items ? `brought ${e.items} item${e.items === 1 ? '' : 's'} (value ${Number(e.value || 0).toLocaleString('en-US')}) to the Resistance stash` : 'brought nothing home';
     const by = e.rebel ? ` ${e.rebelName || name(e.rebel)} earned ${e.xp || 0} XP.` : '';
-    text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} occupier${e.kills === 1 ? '' : 's'} down.${by}`;
+    text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} Occupier${e.kills === 1 ? '' : 's'} down.${by}`;
     source = 'Quick raid';
   } else if (e.kind === 'result' && e.changed) text = e.changed; // LoYa (W33): loya/raid-report.js
   else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');

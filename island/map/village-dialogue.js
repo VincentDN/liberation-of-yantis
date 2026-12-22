@@ -22,20 +22,20 @@ export function villageDialogue({el, campaign, settlement, save, refresh}) {
   function attempt(topic) {
     try {
       const r = villageTransaction(campaign, save, next => persuasion(next, settlement, topic));
-      output.textContent = `D20: ${r.die} + ${r.modifier} liberated-village trust = ${r.die + r.modifier}; target ${r.target}. ${r.success ? 'Success.' : 'Unsuccessful.'} ${r.success ? (topic === 'barter' ? 'Barter costs are reduced by another 10 percentage points this week. Return to supplies to exchange items.' : `${r.fighter}, of ${settlement.name}, joined, healthy and unequipped. One village meal spent.`) : 'No items or meals spent; ordinary village services remain available.'} This decision is saved for this week.`;
+      output.textContent = `D20: ${r.die} + ${r.modifier} trust as a free village = ${r.die + r.modifier}; target ${r.target}. ${r.success ? 'Success.' : 'Unsuccessful.'} ${r.success ? (topic === 'barter' ? 'Barter costs are reduced by another 10 percentage points this week. Return to supplies to exchange items.' : `${r.fighter}, of ${settlement.name}, joined, healthy and unequipped. One village meal spent.`) : 'No items or meals spent; ordinary village services remain available.'} This decision is saved for this week.`;
     } catch (err) {
       output.textContent = err.message;
     }
   }
   const buttons = [
-    el('button', {onclick: () => attempt('barter')}, 'A · Ask for better prices — D20, target 12'),
-    el('button', {onclick: () => attempt('recruit')}, 'B · Convince an extra volunteer — D20, target 14'),
+    el('button', {onclick: () => attempt('barter')}, 'A · Ask for better prices (D20, 12 or more)'),
+    el('button', {onclick: () => attempt('recruit')}, 'B · Ask for an extra volunteer (D20, 14 or more)'),
     el(
       'button',
       {
         onclick: () => {
           output.textContent =
-            'Liberated villages give +3 trust to your roll. Each topic has one saved roll per village per week. A successful recruitment needs a liberated village, a free band slot and one village meal. It adds an extra volunteer without using the regular weekly volunteers. Barter still requires items of sufficient value.';
+            'A free village adds 3 to your roll. Each question has one roll per village per week. An extra volunteer needs a free village, a free band slot and one village meal. It adds an extra volunteer without using the regular weekly volunteers. Barter still requires items of sufficient value.';
         },
       },
       'C · Explain the terms',
@@ -48,7 +48,7 @@ export function villageDialogue({el, campaign, settlement, save, refresh}) {
       'section',
       {class: 'dialogue-copy'},
       el('h2', {id: 'speaker-name'}, `${settlement.name} · Village representative`),
-      el('p', {}, 'Persuasion: D20 + 3 trust in liberated villages; +0 in neutral villages. One attempt per topic each week.'),
+      el('p', {}, 'A roll of a D20, plus 3 in a free village. One try per question each week.'),
       output,
       ...buttons,
     ),

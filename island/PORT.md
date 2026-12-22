@@ -27,6 +27,6 @@ To re-port after Partisan changes: run the tool on a Partisan checkout, then re-
 
 Checks: `node tools/dev/island/test-flow.mjs dist [extracted|killed|timeout]` (island -> roadblock -> operator screen -> result settled).
 | `island.html`, `island/loya/theme.css` | Loading screen in Claudov's match-loading look (title, one line, step, thin bar) over the whole window; top bar and HUD hidden until the map is up (Vincent 8 Dec: no Partisan loader) |
-| `island/loya/music-carry.js` | The menu song carries on through the map's loading and fades out over the map (reads sessionStorage `loya-music`, written by core) |
+| `island/loya/music.js` | Always a song on the map: the menu's or the after-raid song carries on (sessionStorage `loya-music`, written by core), then the shared list (`songs.js`) |
 | `island/loya/bridge.js` `openLoadout`, `perks.js`, `campaign-ui.js` | "Loadout and looks" under the band card and per rebel in the band panel: opens the game's operator screen with op `loadout` |
 | `tools/dev/island/deploy-motion.sh` | Deploy step: map soldiers walk with the baked Mixamo clips the Wardens use (soldier-motion.json in dist only) |

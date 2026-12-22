@@ -28,6 +28,7 @@ if [ -z "${EFC_TEST_URL:-}" ]; then
 fi
 run python3 tools/dev/check_decl.py
 run python3 tools/dev/loya/check-overrides.py
+run python3 tools/dev/loya/check-release.py
 run python3 tools/dev/check_i18n.py
 run node tools/dev/loya/check-dist.mjs dist
 run node tools/dev/efc/smoke.mjs
@@ -112,9 +113,12 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run node tools/dev/efc/test-loya-crowd-cost.mjs
+run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
+run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
 run node tools/dev/efc/test-loya-exec-stuck.mjs
@@ -123,10 +127,14 @@ run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs
 run node tools/dev/efc/test-loya-music-mix.mjs
 run node tools/dev/efc/test-loya-missing-voice.mjs
+run node tools/dev/efc/test-loya-raid-songs.mjs
 run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
+run node tools/dev/island/test-convoy-road.mjs
+run node tools/dev/island/test-counter-pace.mjs
+run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
@@ -136,6 +144,7 @@ run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
+run node tools/dev/island/test-old-saves.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
@@ -145,8 +154,13 @@ run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/island/test-camp-hunt.mjs dist
 run node tools/dev/island/test-walk-camp.mjs dist
+run node tools/dev/island/test-music.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
+# every island panel, card and banner at the five window sizes, then with Tab (layout audit, no pictures)
+run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
@@ -173,7 +187,7 @@ run node tools/dev/efc/test-stg44.mjs
 run node tools/dev/efc/test-preview-close.mjs
 run node tools/dev/efc/test-simoun-sun.mjs
 run node tools/dev/efc/test-reticle-lag.mjs
-run node tools/dev/efc/test-scavengers.mjs
+run node tools/dev/efc/test-loya-runner.mjs
 run node tools/dev/efc/test-marksman.mjs
 run node tools/dev/efc/test-migration.mjs
 run node tools/dev/efc/test-container-collision.mjs
@@ -215,7 +229,9 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
+run node tools/dev/efc/test-loya-mines.mjs forest
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
@@ -230,6 +246,7 @@ run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-missions.mjs river
+run node tools/dev/efc/test-loya-missions.mjs forest
 run node tools/dev/efc/test-loya-operator.mjs
 run node tools/dev/efc/test-loya-field-sounds.mjs
 run node tools/dev/efc/test-loya-quick.mjs
@@ -256,12 +273,17 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-radio.mjs
+run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
+run node tools/dev/efc/test-loya-prepared.mjs forest
 run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
+run node tools/dev/efc/test-loya-soldier-drop.mjs
+run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
@@ -269,6 +291,7 @@ run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
 run node tools/dev/efc/test-range-tune.mjs
 run node tools/dev/efc/test-range.mjs
+run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-quick-operator.mjs

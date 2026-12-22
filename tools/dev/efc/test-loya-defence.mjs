@@ -24,7 +24,7 @@ await page.evaluate(() => {
 // held, by breaking the attack
 const a = await page.evaluate(async () => {
   const op = await begin(), S = EFC_DEF, o = {};
-  o.map = [op.map, MAPL.id, S.built, EFC_LC_FLAG.color === EFC_LC_FLAG.ours]; o.brief = efcLoyaBrief(op);
+  o.map = [op.map, MAPL.id, S.built, EFC_LC_FLAG.color === EFC_LC_FLAG.ours, TOILES.filter((t) => t.mesh.material.map === (TEX.efcSeahorse || {}).map).length > 0]; o.brief = efcLoyaBrief(op);
   o.start = { foes: foes().length, inSquare: PL.ent.pos.distanceTo(S.at0), allies: EFC_ALLY.on.map((b) => b.pos.distanceTo(PL.ent.pos) < 8), out: efcRaidExtracts().length, list: efcAmbList().map((l) => l[0]) };
   o.waves = S.waves.map((w) => w.men.length); o.car = S.car && [S.car.kind, S.car.root.visible];
   o.seen = []; o.calls = []; const h0 = hudMsg; hudMsg = (t, ...r) => { o.calls.push(t); return h0(t, ...r); };
@@ -42,7 +42,7 @@ const a = await page.evaluate(async () => {
   hudMsg = h0; o.state = EFC_RAID.state; o.res = EFC_LOYA_RAID.result; o.title = $('efcSumTitle').textContent; return o;
 });
 console.log('held', JSON.stringify(a));
-want(a.map.join() === 'roadblock,roadblock,true,true', 'map and green flags', a.map);
+want(a.map.join() === 'roadblock,roadblock,true,true,true', 'map and green seahorse flags', a.map);
 want(/^Defend Marezha: hold the square/.test(a.brief), 'brief', a.brief);
 want(a.start.foes === 0 && a.start.inSquare < 2 && a.start.allies.join() === 'true,true' && a.start.out === 0 && /^Get ready/.test(a.start.list[0]), 'the start', a.start);
 want(a.waves.join() === '4,5,3' && a.car && a.car.join() === 'mrap,false', 'waves', [a.waves, a.car]);
@@ -87,11 +87,11 @@ want(c.dead && c.dead.join() === 'killed,fallen', 'death loses the place', c.dea
 // an ordinary raid on the same map
 const d = await page.evaluate(async () => {
   const op = await begin({ id: 'op-road', op: 'checkpoint', level: 'roadblock', defend: null, strength: undefined }), o = {};
-  o.on = EFC_DEF.on; o.map = [MAPL.id, EFC_DEF.built, EFC_LC_FLAG.color === EFC_LC_FLAG.theirs]; o.foes = foes().length; o.out = efcRaidExtracts().length; o.list = efcAmbList().length; o.state = efcCall('defence:state');
+  o.on = EFC_DEF.on; o.map = [MAPL.id, EFC_DEF.built, EFC_LC_FLAG.color === EFC_LC_FLAG.theirs, !TEX.efcSeahorse]; o.foes = foes().length; o.out = efcRaidExtracts().length; o.list = efcAmbList().length; o.state = efcCall('defence:state');
   o.brief = efcLoyaBrief(op); efcRaidExtract(efcRaidExtracts()[0]); step(0.5); o.res = 'defence' in EFC_LOYA_RAID.result; o.title = $('efcSumTitle').textContent; return o;
 });
 console.log('ordinary raid', JSON.stringify(d));
-want(!d.on && d.map.join() === 'roadblock,false,true' && d.foes > 3 && d.out > 0 && !d.list && !d.state && !d.res && !/Defend/.test(d.brief) && !/held|fallen/.test(d.title), 'an ordinary raid afterwards', d);
+want(!d.on && d.map.join() === 'roadblock,false,true,true' && d.foes > 3 && d.out > 0 && !d.list && !d.state && !d.res && !/Defend/.test(d.brief) && !/held|fallen/.test(d.title), 'an ordinary raid afterwards', d);
 
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));

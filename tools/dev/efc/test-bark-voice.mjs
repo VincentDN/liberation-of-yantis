@@ -31,7 +31,7 @@ const at = (id, kind, x = 10, voice = 'w', t = 0) => ({ id, kind, voice, line: '
 test('banks follow the voice group and every kind of the catalogue has a recorded bank', () => {
   const { ctx } = fixture();
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 'w')), 'bark_w_spot');
-  assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 's')), 'bark_s_spot');
+  assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 's')), 'bark_w_spot', 'the scavengers have no voice of their own any more (S88)');
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 'x')), 'bark_x_spot');
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, undefined)), 'bark_w_spot');
   const meta = JSON.parse(readFileSync(new URL('../../../assets/sfx/barks/meta.json', import.meta.url), 'utf8'));
@@ -101,12 +101,12 @@ const groups = (woken) => [...new Set(woken.map((id) => id[5]))].sort().join('')
 
 test('a voice is decoded only once one of its speakers is in the raid, or is heard', async () => {
   const { ctx, woken, bark, begin } = sleeping();
-  ctx.entities.push({ id: 'me', isPlayer: true, squad: 's' }, { id: 1, squad: 'w' });
+  ctx.entities.push({ id: 'me', isPlayer: true, squad: 0 }, { id: 1, squad: 'w' });
   assert.equal(woken.length, 0, 'nothing before the raid');
   await begin();
   assert.equal(groups(woken), 'w', 'only the Wardens are here');
   assert.equal(woken.length, 4, 'one take per kind');
-  bark(at(9, 'spot', 10, 's')); assert.equal(groups(woken), 'sw', 'a Scavenger is heard for the first time');
+  bark(at(9, 'spot', 10, 'x')); assert.equal(groups(woken), 'wx', 'a special is heard for the first time');
   const n = woken.length; await begin(); assert.equal(woken.length, n, 'each voice is woken once');
 });
 
@@ -117,9 +117,9 @@ test('the Shield Warden wakes his own cues and the specials voice, elites the sp
 
 test('the first line of a new voice plays its own take, decoded before the line starts and not in that frame', async () => {
   const { ctx, played, bark, begin } = sleeping(); await begin();
-  const b = at(5, 'spot', 10, 's', 3.21), own = ctx.SFX.bank.get('bark_s_spot')[ctx.efcBarkVoiceTake(b, 4)];
+  const b = at(5, 'spot', 10, 'x', 3.21), own = ctx.SFX.bank.get('bark_x_spot')[ctx.efcBarkVoiceTake(b, 4)];
   bark(b); assert.equal(played.length, 0, 'not in the frame of the bark');
-  bark(at(5, 'reload', 10, 's', 3.22)); // he is already talking
+  bark(at(5, 'reload', 10, 'x', 3.22)); // he is already talking
   await pause(60);
   assert.equal(played.length, 1, 'one line'); assert.equal(played[0].e, own, 'the real take, not a stand-in');
 });

@@ -31,6 +31,9 @@ test('guns, heads and rifle meshes wait for the player to leave the menu', { tim
     const tris = `(g) => { let n = 0; g.traverse((o) => { if (o.isMesh && o.geometry) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return n; }`;
     await page.evaluate(() => { const e = entities.find((x) => x.model && x.model.gun); if (e) setSoldierGun(e.model, 'ak47'); });
     const before = await page.evaluate(`(${tris})(entities.find((x) => x.model && x.model.gunKey === 'ak47').model.gun)`);
+    // the Quick raid screen asks for the free kit's gun at once: its picture waits too, or it would stay blank
+    const asked = await page.evaluate(() => { efcCall('thumb:get', 'w_ak47', 'slot'); return [EFC_TH.held.size, EFC_TH.queue.length]; });
+    assert.deepEqual(asked, [1, 0], 'the gun picture waits for its meshes');
     await page.click('#efcMmOperator');
     const right = await page.evaluate(() => [UI.screen, EFC_LAZY.ready]);
     assert.deepEqual(right, ['main', false], 'the operator screen waits for the pack');
@@ -46,6 +49,11 @@ test('guns, heads and rifle meshes wait for the player to leave the menu', { tim
     assert.ok(after > before && after === fresh, 'the boot bot holds the full AKMS');
     const parts = await page.evaluate(() => Object.values(EFC_PARTISAN_PARTS).every((p) => p.positions.length > 100) && EFC_PARTISAN_MODELS.ak74m.meshes.length > 0 && EFC_LOYA_AK.model.meshes === EFC_PARTISAN_MODELS.ak74m.meshes);
     assert.ok(parts, 'parts and rifle meshes filled in place');
+    await page.waitForFunction(() => EFC_TH.url['w_ak47|slot'], null, { timeout: 30000 });
+    const inked = await page.evaluate(async () => { const i = new Image(); i.src = EFC_TH.url['w_ak47|slot']; await i.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); c.drawImage(i, 0, 0);
+      const d = c.getImageData(0, 0, i.width, i.height).data; let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 128) n++; return n / (i.width * i.height); });
+    assert.ok(inked > 0.08, 'the gun is in its picture: ' + inked);
     await page.waitForTimeout(1500);
     if (shot) await page.screenshot({ path: shot });
     await page.evaluate(() => mapEnsure(Settings.map));

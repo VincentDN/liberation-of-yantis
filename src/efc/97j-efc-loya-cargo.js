@@ -1,5 +1,5 @@
 /* LoYa W11: a convoy carries what the island said it carries (22 Dec 2026). The operation brings the convoy's manifest (op.cargo, the island's
-   equipment ids: island/shared/campaign/cargo.js) and on Lykos pass that load is in the crates of the weapons truck, in place of the random
+   equipment ids: island/shared/campaign/cargo.js) and in the raid that load is in the crates of the weapons truck, in place of the random
    ones that lay beside it:
    - open a crate (the ordinary search) and it is found. What you carry out is yours and the band's, like any loot (91e, `spoils`);
    - once the APC and the MRAP are beaten and you are out, the band brings what is still in the crates you opened. A crate nobody opened
@@ -92,8 +92,8 @@ const efcCargoLinesBase = efcAmbList;
 // eslint-disable-next-line no-global-assign
 efcAmbList = function () {
   const L = efcCargoLinesBase(), C = EFC_CARGO; if (!C.on || !C.down || !L.length) return L;
-  const n = efcCargoFound(), all = n === C.crates.length, won = !EFC_AMB.veh.apc.alive && !EFC_AMB.veh.mrap.alive;
-  return [...L.slice(0, 3), [`Open the weapons truck's crates (${n} of ${C.crates.length})`, all], ...(won ? [[n ? 'Get out. The band brings what you leave in open crates' : 'Get out', false]] : [])];
+  const n = efcCargoFound(), all = n === C.crates.length, won = efcAmbBeaten(), k = 1 + efcAmbTurrets().length;
+  return [...L.slice(0, k), [`Open the weapons truck's crates (${n} of ${C.crates.length})`, all], ...(won ? [[n ? 'Get out. The band brings what you leave in open crates' : 'Get out', false]] : [])];
 };
 const efcCargoMarkBase = efcAmbMark, _cargoP = new V3();
 // eslint-disable-next-line no-global-assign

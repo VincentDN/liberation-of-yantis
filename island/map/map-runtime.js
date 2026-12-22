@@ -254,7 +254,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   setLoader($('#loading'), 'Loading rebel sprites and equipment');
   loaderProgress($('#loading'), 2 / 4);
   const sprites = HD2D ? await createSpriteLayer({ground: (x, z) => sample(field, x, z)}) : null;
-  setLoader($('#loading'), 'Loading settlements and convoy vehicles');
+  setLoader($('#loading'), 'Loading towns and convoys');
   const parties = await buildParties(field, labels, sprites?.makers || {figure});
   // LoYa (YANTIS.md hook 15): what free places put up; the campaign says who holds what (campaign-ui.js refreshWorld)
   const freedom = mountFreedom({field, props, districts, figure: sprites?.makers.figure || null});

@@ -569,11 +569,14 @@ function efcLcPoles(pts) {
     for (const s of [-0.75, 0.75]) { const ox = Math.cos(ry) * s, oz = -Math.sin(ry) * s, y1 = gy0(q[0], q[1]), P = []; for (let k = 0; k <= 8; k++) { const t = k / 8; P.push([lerp(x, q[0], t) + ox, lerp(y, y1, t) + 7.75 - 4 * t * (1 - t) * 0.9, lerp(z, q[1], t) + oz]); } M.save().color([0.12, 0.12, 0.12]).local(1); M.cls = 1; M.tube('rubber', 0.018, P, 3); M.restore(); }
   });
 }
-/* Occupier flag on a pole: red cloth, black bar (Claudov's colours) */
+/* Occupier flag on a pole: red cloth; in a place of yours the green seahorse (98n) */
 const EFC_LC_FLAG = { theirs: [0.66, 0.12, 0.1], ours: [0.16, 0.42, 0.2], color: [0.66, 0.12, 0.1] }; // ours: a freed place, set by the town defence (98d)
 function efcLcFlag(x, z, h = 8) {
-  const M = DECOR, y = gy0(x, z); box('steel', x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, { tint: [0.6, 0.6, 0.58], m: 'metal' });
-  M.save().move(x, y + h - 1.6, z).color(EFC_LC_FLAG.color).local(1); clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z) }); M.restore();
+  const M = DECOR, y = gy0(x, z), ours = EFC_LC_FLAG.color === EFC_LC_FLAG.ours; box('steel', x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, { tint: [0.6, 0.6, 0.58], m: 'metal' });
+  M.save().move(x, y + h - 1.6, z).color(ours ? [1, 1, 1] : EFC_LC_FLAG.color).local(1);
+  clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z), mat: ours ? efcShfMat() : undefined });
+  if (ours) efcShfFlagUv(2.13, 1.4);
+  M.restore();
   efcLcKeep(x, z, 0.4);
 }
 /* Low wooden fence with collision, along points */
@@ -590,17 +593,17 @@ const efcLcNz = (x, z, f, s = 0) => { // smooth value noise in 0..1, period f me
 function efcLcRim(x, z, top) { const r = hyp(x, z), k = smoothstep(78, 230, r); return k ? k * top * (0.35 + 0.9 * efcLcNz(x, z, 95, 3)) + smoothstep(90, 160, r) * efcLcNz(x, z, 31, 8) * 5 : 0; }
 /* How grassy the ground is at (x, z), 0..1: drives both the grass layer and the tint */
 const efcLcGrass = (x, z) => smoothstep(0.27, 0.55, efcLcNz(x, z, 17, 21) * 0.65 + efcLcNz(x, z, 6, 33) * 0.35);
-/* The ground: splat (paint: roads and tracks), then the relief mesh. Call last, once every plot is levelled */
-function efcLcGround(paint) {
+/* The ground: splat (paint: roads and tracks), then the relief mesh. Call last, once every plot is levelled. o: other ground layers and tones (94g's forest) */
+function efcLcGround(paint, o = {}) {
   const sp = new Splat(), S = SPLAT;
   // grassy patches, painted pixel by pixel; faded at the rim, because the splat's edge pixels stretch to the horizon
   for (let j = 0; j < sp.H; j++) for (let i = 0; i < sp.W; i++) { const x = S.x0 + (i + 0.5) / S.ppm, z = S.z0 + (j + 0.5) / S.ppm; sp.px[(j * sp.W + i) * 4 + 2] = 0.85 * efcLcGrass(x, z) * (1 - smoothstep(71, 77, Math.max(Math.abs(x), Math.abs(z)))); }
   paint(sp);
   EFC_LM.splat = sp;
-  MAT.ground = groundMat(sp.finish(0.2), [S.x0, S.z0, S.w, S.d], EFC_LM_GROUND);
+  MAT.ground = groundMat(sp.finish(0.2), [S.x0, S.z0, S.w, S.d], o.ground || EFC_LM_GROUND);
   const U = MAT.ground.userData.wmU; if (U.tN2) U.tN2.value = U.tN3.value; // the gravel's own normals carry a gloss that turns slopes seen against the sun to white glare
   WORLD.force = 'g';
-  const scrub = [0.1, 0.135, 0.045], dirt = [0.3, 0.28, 0.225], dry = [0.27, 0.265, 0.135], rock = [0.3, 0.28, 0.25];
+  const { scrub, dirt, dry, rock } = Object.assign({ scrub: [0.1, 0.135, 0.045], dirt: [0.3, 0.28, 0.225], dry: [0.27, 0.265, 0.135], rock: [0.3, 0.28, 0.25] }, o.tones);
   reliefMesh(100, 500, { ring: 30, seg: 176, tintAt: (x, z, y) => {
     const r = hyp(x, z), g = efcLcGrass(x, z), n = efcLcNz(x, z, 42, 5), s = smoothstep(76, 110, r) * smoothstep(0.12, 0.48, n * 0.6 + efcLcNz(x, z, 13, 9) * 0.4), c = [0, 1, 2].map((i) => lerp(dirt[i], dry[i], g) * (0.9 + 0.2 * n) * (1 - 0.42 * Math.min(1, sp.at(1, clamp(x, S.x0 + 1, S.x0 + S.w - 1), clamp(z, S.z0 + 1, S.z0 + S.d - 1))))); // pale gravel burns out in this sun
     const hi = smoothstep(24, 44, y) * 0.6; return c.map((v, i) => lerp(lerp(v, scrub[i], s * 0.95), rock[i] * 0.8, hi));

@@ -3,11 +3,11 @@
 // readResults left it (shared/campaign/contacts.js), against a look at it just before; nothing here changes the war. The field log keeps
 // a short version on the result's own entry (`changed`, shared/campaign/journal.js). Used by map/campaign-ui.js.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
-import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js';
+import {SOURCES, FREED_BY, isGone, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
 import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
 import {response} from 'pp/shared/campaign/response.js';
-import {counterTarget, defenceLine} from 'pp/shared/campaign/territory.js';
+import {counterTarget, counterDue, defenceLine} from 'pp/shared/campaign/territory.js';
 import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
@@ -16,13 +16,13 @@ import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
 import {moodNews} from './moods.js';
 import {cityState, leftLine} from './yantov.js';
-import {districtById} from './districts.js';
+import {districtById, districtIs} from './districts.js';
 import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
 const upper = s => s[0].toUpperCase() + s.slice(1);
-const the = id => `the ${SOURCES[id].name[0].toLowerCase()}${SOURCES[id].name.slice(1)}`;
+const the = id => `the ${sourceInText(id)}`;
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 /** Campaign hours as people say them: "a day", "two days", "5 hours". */
 export function span(h) {
@@ -48,7 +48,7 @@ function title(c, was, e, fell) {
   if (fell) return `${upper(campName(byId(fell.from)))} has fallen.`;
   if (place) {
     if (ownerOf(c, place) === 'resistance' && was.owner[id] !== 'resistance') return freedLine(id);
-    if (e.district) return `The ${districtById(e.district.id).name} of Yantov is free.`; // LoYa (W22)
+    if (e.district) return `The ${districtById(e.district.id).name} of Yantov ${districtIs(districtById(e.district.id))} free.`; // LoYa (W22)
     return won ? `${place.name} is raided. It is still theirs.` : `${place.name} still stands.`;
   }
   const src = SOURCES[id];
@@ -99,14 +99,14 @@ const wounded = (c, e) =>
     .map(id => `${NAMES[id] || id} (fit in ${span(c.band.fighters[id].healIn || 0)})`)
     .join(', ');
 
-/** What the occupier does next, the most pressing first: only what the campaign's own rules will do, unless the player stops it. */
+/** What the Occupier does next, the most pressing first: only what the campaign's own rules will do, unless the player stops it. */
 export function nextMoves(c, was, e) {
   const out = [],
     freed = SETTLEMENTS.filter(s => was.owner[s.id] !== 'resistance' && ownerOf(c, s) === 'resistance');
   const canMarch = SETTLEMENTS.some(s => ownerOf(c, s) === 'invader' && (c.world.settlements[s.id]?.garrison ?? s.garrison) >= 12);
   for (const s of freed) {
-    const at = c.world.settlements[s.id].counterAt;
-    if (canMarch && Number.isFinite(at)) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
+    const at = counterDue(c, s.id);
+    if (canMarch && at !== null) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
   }
   for (const a of Object.values(c.world.counterattacks || {}))
     if (['marching', 'besieging'].includes(a.state)) out.push(`A column is ${a.state === 'marching' ? 'marching on' : 'at the gates of'} ${trueName(a.target)}.`);

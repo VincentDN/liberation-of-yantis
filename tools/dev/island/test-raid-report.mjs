@@ -55,13 +55,13 @@ try {
   assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '9 of 16 dead, the rest pulled out of Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');
   assert.match(out.free.next, /^They will march to take Myrtia back in about a day\./); assert.match(out.free.next, /They step up to active search\./);
   assert.equal(out.supply.title, 'Station Myrtia is raided. It is still theirs.'); assert.equal(out.supply.their, '4 dead, 12 left.');
-  assert.match(out.hot.next, /^The raiding party and the orion hunter column know where you fought and are coming\./i);
+  assert.match(out.hot.next, /^The raiding party and the Orion hunter column know where you fought and are coming\./);
   assert.equal(out.dead.taken, 'Nothing.'); assert.match(out.dead.wounded, /^Lead rebel \(fit in two days\), Mila \(fit in a day\)\.$/);
   assert.equal(out.gone.title, 'Station Myrtia still stands.'); assert.equal(out.gone.xp, null); assert.match(out.gone.wounded, /Lead rebel/);
   assert.equal(out.post.title, 'Checkpoint Khorava is gone. Khorava is free.'); assert.match(out.post.next, /take Khorava back in about three days/); assert.equal(out.postLeft.their, '3 down. They will be replaced.'); assert.equal(out.postLeft.next, 'No hunters are out yet.');
   assert.equal(out.convoy.title, 'The supply convoy is broken.'); assert.equal(out.convoy.taken, "From the convoy's crates: 1 AK-74."); assert.match(out.convoy.next, /another convoy in two days/); assert.equal(out.convoyLeft.title, 'The supply convoy got away.');
   assert.equal(out.camp.title, 'Oros Camp held. The raiding party is broken.'); assert.equal(out.campLost.title, 'Oros Camp has fallen.'); assert.match(out.campLost.note, /3 items of the stash/);
-  assert.equal(out.held.title, "Marezha held. The occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the occupier.');
+  assert.equal(out.held.title, "Marezha held. The Occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the Occupier.');
   assert.match(out.marched.next, /A column is at the gates of Marezha\./);
   for (const r of Object.values(told)) assert.doesNotMatch(JSON.stringify(r), /undefined|NaN|\[object/);
 

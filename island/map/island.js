@@ -108,7 +108,7 @@ export function sample(field, x, z) {
 // ---------- the political map (placeholder: the canon factions come with WP-D3) ----------
 export const FACTIONS = {
   resistance: {name: 'The Resistance', short: 'Free State', color: '#4f9a4a', banner: '#0e6a5c', emblem: 'λ'},
-  invader: {name: 'The Invader', short: 'Occupation', color: '#c2402f', banner: '#7a1f17', emblem: '✦'},
+  invader: {name: 'The Occupier', short: 'Occupation', color: '#c2402f', banner: '#7a1f17', emblem: '✦'},
   neutral: {name: 'Independent', short: 'Neutral', color: '#c9a64a', banner: '#7a6326', emblem: '◆'},
 };
 

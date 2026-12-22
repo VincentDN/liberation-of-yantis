@@ -16,20 +16,20 @@ html { background: #070806; }
 <style>
 @media (min-height: 1200px) and (min-width: 1800px) {
   .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
-  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 1.333; }
+  .toast, .loya-victory, #raid-report { zoom: 1.333; }
   .campaign-active .campaign-reports { max-height: calc(100dvh / 1.333 - 180px); }
   .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 1.333 - 76px); }
-  .campaign-active .campaign-help > div { max-height: calc(65vh / 1.333); }
+  #raid-report { max-height: calc(100dvh / 1.333 - 200px); }
 }
 @media (min-height: 2000px) and (min-width: 3000px) {
   .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
-  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 2; }
+  .toast, .loya-victory, #raid-report { zoom: 2; }
   .campaign-active .campaign-reports { max-height: calc(100dvh / 2 - 180px); }
   .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 2 - 76px); }
-  .campaign-active .campaign-help > div { max-height: calc(65vh / 2); }
+  #raid-report { max-height: calc(100dvh / 2 - 200px); }
 }
 </style>
-<script type="importmap">{"imports":{"three":"./island/vendor/three.module.min.js","three/addons/":"./island/vendor/addons/","pp/":"./island/"}}</script><script type="module" src="island/shared/loading-screen.js"></script><script type="module" src="island/loya/music-carry.js"></script></head>
+<script type="importmap">{"imports":{"three":"./island/vendor/three.module.min.js","three/addons/":"./island/vendor/addons/","pp/":"./island/"}}</script><script type="module" src="island/shared/loading-screen.js"></script><script type="module" src="island/loya/music.js"></script></head>
 <body class="map-theme">
 <main>
   <h1 class="sr-only">Liberation of Yantis: the island campaign</h1>
@@ -44,7 +44,7 @@ html { background: #070806; }
 
   <details class="legend hud" aria-label="Factions">
     <summary>Map key</summary>
-    <ul><li><i style="--c:#4f9a4a"></i>The Resistance</li><li><i style="--c:#c2402f"></i>The Invader</li><li><i style="--c:#c9a64a"></i>Independent</li></ul>
+    <ul><li><i style="--c:#4f9a4a"></i>The Resistance</li><li><i style="--c:#c2402f"></i>The Occupier</li><li><i style="--c:#c9a64a"></i>Independent</li></ul>
   </details>
 
   <section class="party-card hud" aria-label="Your party">
@@ -71,7 +71,7 @@ html { background: #070806; }
   </nav>
   <div id="toast" class="toast" role="status" hidden></div>
   <p class="hint hud">DRAG TO PAN · RIGHT-DRAG / Q E TO TURN · SCROLL TO ZOOM · WASD · SPACE PAUSES · 1-3 SPEED</p>
-  <div id="loading" class="nk-cover loya-load"><script id="loyaTips" type="application/json">["Hold R in cover to check your magazine before stepping into an Occupier patrol.", "Hold C to drop prone. Low profile and tighter fire keep rebels alive on open ground.", "Tap T for slow-mo when contact breaks out, tap again to stop. It drains a bar that refills, so spend it in bursts.", "Hold H to patch wounds behind cover. Bleeding out leaves your kit on the street.", "Occupier patrols radio their post on sight. Drop the spotter or shift ground fast.", "Every piece of kit you carry into a raid is at stake until you reach an extract.", "Ambush Occupier convoys along the pass to arm new rebels without draining camp scrip.", "Switch fire modes with B. Semi-auto saves scarce rounds when holding a ridge.", "Search fallen Occupiers and crates with F, then pull out before reinforcements arrive.", "Lean around corners with Q and E. Never give a checkpoint sentry your whole chest.", "Rest wounded rebels in friendly villages. A dead fighter cannot be replaced in a day.", "Yantis is won region by region. Take checkpoints, starve the Occupier, then strike.", "Hold F to give your allies orders. Point at one of them first to tell only that one.", "A friend is down? Hold F beside them. Whoever you leave behind dies there.", "Hold X to lay a mine on a road or in a doorway. Stand clear, the blast can hurt you too.", "Hold 1 to listen. Their radio turns into English, and enemies nearby show through walls.", "Destroy their radio set and headquarters sends nobody else. Shoot it, or hold F beside it to cut it quietly.", "They see less far in the dark, in fog and in rain. Rain also covers your steps.", "Three Molotovs burn out an armoured vehicle. Smoke blinds its gunner.", "Clear the post you came for, then get out alive. Leave early and the place stays theirs.", "Every gun you carry home can arm the next fighter.", "Stop the convoy, but spare the truck. Burn it and half of the closed crates are lost.", "A beaten squad runs for the next post. Be there first.", "Forgot how something works? Settings, Handbook explains it all."]</script><div class="loya-load-copy"><h1>Yantis</h1><p>Spring, the sixth year of the Occupation. Your band waits in the hills above Oros.</p><p class="loya-load-tip"></p></div><div class="nk-loader" role="status" aria-live="polite"><span class="nk-spin" aria-hidden="true"></span><span class="nk-text">Raising the island</span></div></div>
+  <div id="loading" class="nk-cover loya-load"><script id="loyaTips" type="application/json">["Hold R in cover to check your magazine before stepping into an Occupier patrol.", "Hold C to drop prone. Low profile and tighter fire keep rebels alive on open ground.", "Tap T for slow-mo when contact breaks out, tap again to stop. It drains a bar that refills, so spend it in bursts.", "Hold H to patch wounds behind cover. Bleeding out leaves your kit on the street.", "Occupier patrols radio their post on sight. Drop the spotter or shift ground fast.", "Every piece of kit you carry into a raid is at stake until you reach an extract.", "Ambush Occupier convoys on the pass and the forest road to arm new rebels without draining camp scrip.", "Switch fire modes with B. Semi-auto saves scarce rounds when holding a ridge.", "Search fallen Occupiers and crates with F, then pull out before reinforcements arrive.", "Lean around corners with Q and E. Never give a checkpoint sentry your whole chest.", "Rest wounded rebels in friendly villages. A dead fighter cannot be replaced in a day.", "Yantis is won region by region. Take checkpoints, starve the Occupier, then strike.", "Hold F to give your allies orders. Point at one of them first to tell only that one.", "A friend is down? Hold F beside them. Whoever you leave behind dies there.", "Hold X to lay a mine on a road or in a doorway. Stand clear, the blast can hurt you too.", "Hold 1 to listen. Their radio turns into English, and enemies nearby show through walls.", "Destroy their radio set and headquarters sends nobody else. Shoot it, or hold F beside it to cut it quietly.", "They see less far in the dark, in fog and in rain. Rain also covers your steps.", "Three Molotovs burn out an armoured vehicle. Smoke blinds its gunner.", "Clear the post you came for, then get out alive. Leave early and the place stays theirs.", "Every gun you carry home can arm the next fighter.", "Stop the convoy, but spare the truck. Burn it and half of the closed crates are lost.", "A beaten squad runs for the next post. Be there first.", "Forgot how something works? Settings, Handbook explains it all."]</script><div class="loya-load-copy"><h1>Yantis</h1><p>Spring, the sixth year of the Occupation. Your band waits in the hills above Oros.</p><p class="loya-load-tip"></p></div><div class="nk-loader" role="status" aria-live="polite"><span class="nk-spin" aria-hidden="true"></span><span class="nk-text">Raising the island</span></div></div>
 <script>(function(){try{var a=JSON.parse(document.getElementById("loyaTips").textContent),p=document.querySelector("#loading .loya-load-tip");if(p)p.textContent=a[Math.floor(Math.random()*a.length)]||""}catch(e){}})();</script>
 </main>
 <script type="module" src="island/map/map.js"></script>

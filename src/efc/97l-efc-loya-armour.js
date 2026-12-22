@@ -1,4 +1,4 @@
-/* Armour in town raids (GREATEST.md W20, 22 Dec 2026): the wheeled APC or the half-track stands in a street or drives up and down it, and
+/* Armour in town raids (GREATEST.md W20 and W49, 22 Dec 2026): the wheeled APC or the half-track stands in a street or drives up and down it, and
    fights. It comes late in the war only, by the Occupation response on the island (op.response, W18, 99b): at containment (2) it is parked
    in every other raid on such a map, at suppression (3) it drives its beat in every one. Never before, never in a Quick raid, a town defence
    (98d has its own vehicle) or a prepared ambush (99). The operation card says so before you deploy, so you can pack for it.
@@ -18,12 +18,16 @@ const EFC_ARM = {
   rockets: 1, xp: 60, // rockets on top of the one in the tube; the convoy's XP
 };
 /* The streets, one per map: name; axis, line: the road runs along that axis, at `line` on the other; dir: where its nose points; stops: the two
-   ends of its beat, stand: where it is parked, all along the axis; from: where it drives in from, off the map;
+   ends of its beat (none: too short a street to drive in, it only ever stands there), stand: where it is parked, all along the axis; from: where it drives in from, off the map;
    wreck: where the crashed gunship (91c) lies instead, when it would block the street; crate: the launcher, and in which words */
 const EFC_ARM_MAPS = {
   lotissement: { name: 'Hill street', axis: 'x', line: -1.25, dir: 1, stops: [-26, -9], stand: -14, wreck: { x: 0, z: 32, yaw: Math.PI / 2 }, crate: { x: 7.5, z: -20.5, yaw: 0.35, say: 'in the north gardens' } },
   sable: { name: 'Main street', axis: 'z', line: 1.25, dir: -1, stops: [30, 12], stand: 20, crate: { x: 21.5, z: 28.5, yaw: 0.35, say: 'in the packing shed' } },
   roadblock: { name: 'the west road', axis: 'x', line: 0, dir: 1, stops: [-46, -23], stand: -23, from: -120, crate: { x: -19.5, z: 19.5, yaw: 0.35, say: 'behind the kafeneio' } },
+  claudov: { name: 'the yard road', axis: 'z', line: 25, dir: 1, stops: [-11, 12], stand: 0, crate: { x: 43.5, z: -25.5, yaw: 0.35, say: 'by the customs office' } },
+  embruns: { name: 'Harbour street', axis: 'z', line: 11, dir: 1, stops: [-12, 12], stand: 7, crate: { x: 23.5, z: 24.5, yaw: 0.35, say: 'in the back lane' } }, // passes under the footbridge
+  floreal: { name: 'the north drive', axis: 'x', line: -41, dir: 1, stops: [-33, -17], stand: -18, crate: { x: -11.5, z: -17.5, yaw: 0.35, say: 'behind the glasshouse' } },
+  givre: { name: 'Station street', axis: 'z', line: 0, dir: -1, stand: -14, crate: { x: 17.5, z: -18.5, yaw: 0.35, say: 'in the square' } },
 };
 Settings.efcArmour ??= 'off';
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // at the end of its group, as the blood rows (56c), or the heading would show to players
@@ -34,12 +38,12 @@ for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // at 
 /* What an operation brings by the island's response: 'stand', 'drive' or null. Drawn from its seed, so the card and the raid agree */
 function efcArmFor(op, id = op && op.map) {
   if (!op || !EFC_ARM_MAPS[id] || op.quick || op.loadout || op.defend || op.prepared || !Number.isInteger(op.response)) return null;
-  return op.response >= 3 ? 'drive' : op.response === 2 && ((op.seed >>> 0) % 2 === 0) ? 'stand' : null;
+  return op.response >= 3 ? (EFC_ARM_MAPS[id].stops ? 'drive' : 'stand') : op.response === 2 && ((op.seed >>> 0) % 2 === 0) ? 'stand' : null;
 }
 /* 'stand', 'drive' or null for the raid that is starting or running on this map */
 function efcArmWant(id) {
   const how = Settings.efcArmour, L = EFC_LOYA_RAID; if (!EFC_ARM_MAPS[id] || MATCH.online || efcDefWant() || efcCall('intro:active')) return null;
-  if (EFC_DEV.on && (how === 'stand' || how === 'drive')) return how;
+  if (EFC_DEV.on && (how === 'stand' || how === 'drive')) return EFC_ARM_MAPS[id].stops ? how : 'stand';
   return L.op && !L.result ? efcArmFor(L.op, id) : null;
 }
 /* The operation card says it, under the map */
@@ -71,7 +75,7 @@ function efcArmBegin() {
   Object.assign(A.V, { town: true, range: A.range, drive });
   A.i = 0; A.waitTo = MATCH.time + (R.from !== undefined ? 0 : rand(A.wait[0], A.wait[1]));
   efcArmRoad(A.V, R, drive);
-  A.crate = efcRpgCrate({ x: R.crate.x, z: R.crate.z, yaw: R.crate.yaw, n: A.rockets, onTake: efcObjDraw });
+  if (!efcArmScout()) A.crate = efcRpgCrate({ x: R.crate.x, z: R.crate.z, yaw: R.crate.yaw, n: A.rockets, onTake: efcObjDraw });
   for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p); // as the ambush does
   efcAmbHud(); efcArmLog('begin', { how, kind: A.V.kind });
 }
@@ -89,11 +93,11 @@ function efcArmRoad(V, R, drive) {
 }
 
 /* ---------- Driving its beat ---------- */
-/* One of its own on foot in the way it is about to go */
+/* One of its own on foot in the way it is about to go, or somebody walking through unarmed whom nobody has recognised (99d) */
 function efcArmBlocked(V, gear) {
   const gx = V.ux * gear, gz = V.uz * gear;
   return entities.some((e) => {
-    if (!e.alive || e.off || e.squad !== 'w' || Math.abs(e.pos.y - V.y) > 1.6) return false;
+    if (!e.alive || e.off || (e.squad !== 'w' && !efcVehSpares(e)) || Math.abs(e.pos.y - V.y) > 1.6) return false;
     const dx = e.pos.x - V.x, dz = e.pos.z - V.z, f = dx * gx + dz * gz; return f > 0 && f < V.K.half[0] + EFC_ARM.way && Math.abs(dx * gz - dz * gx) < V.K.half[1] + 0.4;
   });
 }
@@ -109,7 +113,7 @@ function efcArmDrive(V, dt) {
   A.waitTo = 0;
   const gear = left > 0 ? 1 : -1; if (gear !== V.gear) { if (V.v > 0.05) { V.want = 0; return; } V.gear = gear; } // stands before it changes gear
   V.stopAt = stop;
-  A.jam = efcArmBlocked(V, gear) ? A.jam + dt : 0;
+  A.jam = efcArmBlocked(V, gear) ? (efcVehSpares(PL.ent) ? dt : A.jam + dt) : 0; // (it never creeps on while somebody unarmed may be the one in the way)
   V.want = A.jam > 0 && A.jam < A.jamMax ? 0 : A.jam > 0 ? 0.8 : A.R.from !== undefined && left > 14 && V.gear > 0 && Math.abs(V[V.axis]) > Math.abs(A.R.stops[0]) ? EFC_AMB.speed : A.speed;
 }
 
@@ -121,14 +125,17 @@ function efcArmMet(V) {
   if (hyp(V.x - me.pos.x, V.z - me.pos.z) > EFC_ARM.near) return false;
   entEye(me, _armA); return efcVehThrough(V, () => lineClear(_armA, _armB.set(V.x, V.y + 1.6, V.z)));
 }
+/* Somebody walking through unarmed (99d) is not told to fight it, and gets no launcher */
+function efcArmScout() { const op = EFC_LOYA_RAID.op; return !!(op && op.scout); }
 function efcArmTell() {
   const A = EFC_ARM, V = A.V; A.told = true; efcArmLog('told');
-  hudMsg(`${V.K.name} on ${A.R.name}. Rifles do nothing to it. Stay behind walls or fetch the RPG ${A.R.crate.say}.`, 'enemy', 7);
+  hudMsg(efcArmScout() ? `${V.K.name} on ${A.R.name}. It leaves the townspeople alone.` : `${V.K.name} on ${A.R.name}. Rifles do nothing to it. Stay behind walls or fetch the RPG ${A.R.crate.say}.`, 'enemy', 7);
   efcEmit('armour:met', V); efcObjDraw();
 }
 /* One line under the operation's own (91e), which does not count it */
 function efcArmLines() {
   const A = EFC_ARM, V = A.V; if (!V || (!A.told && V.alive)) return [];
+  if (efcArmScout()) return [];
   return [[!V.alive ? `${V.K.name} destroyed` : A.crate.used ? `${V.K.name} on ${A.R.name}: hit its side or rear, or keep clear` : `${V.K.name} on ${A.R.name}: keep clear, or take the RPG ${A.R.crate.say}`, !V.alive]];
 }
 const efcArmLines0 = efcObjLines;
@@ -138,7 +145,7 @@ function efcArmTick(dt) {
   const A = EFC_ARM, V = A.V; if (!V || !efcRaidLive()) return;
   if (V.alive) { if (V.drive) efcArmDrive(V, dt); if (!A.told && efcArmMet(V)) efcArmTell(); }
   const C = A.crate, me = PL.ent, el = EFC_AMB.mark; if (!el) return;
-  if (A.told && V.alive && !C.used && EFC_RPG.near !== C && me.alive) efcAmbMarkAt(_armA.set(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
+  if (A.told && V.alive && !efcArmScout() && !C.used && EFC_RPG.near !== C && me.alive) efcAmbMarkAt(_armA.set(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
   else el.style.display = 'none';
 }
 efcOn('tick', efcArmTick);

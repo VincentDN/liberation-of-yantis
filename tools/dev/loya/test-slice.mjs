@@ -24,7 +24,7 @@ try {
   const normal = await cards(g.page);
   for (const id of ['claudov', 'sable', 'simoun', 'embruns']) assert.ok(normal.includes(id), id + ' in the normal game');
   assert.deepEqual(await g.page.evaluate(() => Object.keys(localStorage).filter((k) => /slice/.test(k))), [], 'the normal game makes no slice save');
-  assert.equal(await g.page.evaluate(() => EFC_LOYA_TIPS.length), 12);
+  const tips = await g.page.evaluate(() => EFC_LOYA_TIPS.length); assert.ok(tips >= 12, 'the loading tips');
   assert.deepEqual(g.errors, []);
   await g.page.close();
 
@@ -42,14 +42,15 @@ try {
   assert.ok(await page.locator('#efcCreditsBtn').isVisible());
   assert.doesNotMatch(await page.locator('#scr-main').innerText(), /campaign|loya|claudov/i);
   assert.doesNotMatch(await page.locator('#efcMmRaid').textContent(), /campaign/i);
-  assert.ok(await page.evaluate(() => EFC_LOYA_TIPS.length === 9 && !EFC_LOYA_TIPS.some((t) => /convoys|region by region|villages/.test(t))));
+  const left = await page.evaluate(() => EFC_LOYA_TIPS); assert.ok(left.length >= 9 && left.length < tips, 'some tips, without the campaign ones');
+  assert.deepEqual(left.filter((t) => /convoy|region by region|villages|allies|friend is down|next fighter|stays theirs/i.test(t)), []);
   assert.doesNotMatch(await page.evaluate(() => efcLoyaClHtml()), /campaign|island/i);
   await page.waitForTimeout(1500); await shot(page, 'menu');
 
   // only the districts and Simoun, whatever was chosen before; the free kit without the campaign's words
   const maps = await cards(page);
   assert.ok(maps.includes('embruns') && maps.includes('simoun'));
-  assert.deepEqual(maps.filter((id) => ['claudov', 'outpost', 'convoy', 'roadblock', 'elatos', 'river', 'range'].includes(id)), []);
+  assert.deepEqual(maps.filter((id) => ['claudov', 'outpost', 'convoy', 'roadblock', 'elatos', 'river', 'forest', 'range'].includes(id)), []);
   assert.ok(await page.evaluate(() => EFC_RAID_PAGES.map().rows.every((r) => r.key === 'simoun' || /^Yantov\b/.test(r.label) || mapById(r.key).yantov)));
   assert.ok(await page.evaluate(() => { EFC_UI.map = 'claudov'; const id = efcUiRaidMap().id, op = efcLoyaQuickOp(); EFC_UI.map = null; return id !== 'claudov' && op.map === id; }));
   await page.click('#efcMmRaid');

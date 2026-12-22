@@ -17,7 +17,7 @@
 .efc-lo-card dd { margin: 0; color: rgba(242,238,227,.86); }
 .efc-lo-acts { display: flex; flex-direction: column; }
 .efc-lo-btn { position: relative; display: block; width: 100%; padding: 9px 24px 9px 26px; border: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; }
-.efc-lo-btn b { font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.5);
+.efc-lo-btn b { white-space: nowrap; font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.5);
   text-shadow: 0 1px 12px rgba(0,0,0,.7); transition: color .2s ease; }
 .efc-lo-btn::after { content: ""; position: absolute; left: 3px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #1a6b5e;
   opacity: 0; transform: scale(.3); transition: opacity .2s ease, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
@@ -49,6 +49,7 @@
 .efc-lo-right h3 { margin: 0 0 10px; font: 600 clamp(17px, 2.15vh, 23px)/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.86); }
 .efc-lo-right .efc-list { overflow: auto; max-height: 72vh; }
 .efc-lo-right .efc-it.efc-thr.noslot { grid-template-columns: 64px minmax(0, 1fr) 2.4em 3.8em 4.2em; }
+.efc-lo-right .efc-it.noslot > .nm { white-space: normal; line-height: 1.2; } /* a long name takes a second line */
 .efc-lo-right .efc-it.efc-thr.noslot .efc-th.gun { width: 64px; height: 24px; }
 @media (max-width: 1440px) { .efc-lo-right .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } .efc-lo-right .efc-th.slot { width: 120px; height: 46px; } }
 /* resolution sweep (16 Dec): the loadout list's rows are fixed-pixel Claudov rows, tiny at 1440 high: scale the whole column there */

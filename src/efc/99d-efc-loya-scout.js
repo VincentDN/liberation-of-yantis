@@ -10,7 +10,7 @@
    The result gains scout: { seen: [post], radio, ways: [extract id], burnt, pistol }. Nothing is searched and nothing is taken.
    All numbers are here and not confirmed by Vincent. */
 const EFC_SCT = {
-  on: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
+  on: false, count: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
   walk: 0.5,       // share of the engine's pace: an ordinary walk; Shift runs
   sight: { far: 32, near: 6, full: 0.6, none: 1.35 }, // m and radians: how a Warden sees somebody in the street
   rate: { run: 0.4, creep: 0.3, stare: 0.38, place: 0.42, armed: 2.6, close: 0.05 }, // suspicion a second, at arm's length
@@ -23,14 +23,21 @@ const EFC_SCT = {
   start: 2,        // s: how long they hold their fire once they know you (Gamer Dad); your first shot ends it
   hear: 45,        // m: who joins in when you are recognised
 };
-/* What nobody may walk into, and where you come into town. A town is played when it has a line here. */
+/* A town, by the map it is played on, or by its own id where two towns share a map: where you come in (towards: what you look at), the
+   buildings they took (shut: x0, x1, z0, z1), and how close to any other post is too close (m). How fast you are recognised is EFC_SCT, the same everywhere. */
 const EFC_SCT_TOWNS = {
-  claudov: {
-    start: { x: 69, z: 66, yaw: -Math.PI / 2 }, // the housing yard's north end
-    shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], // the two warehouses they took: x0, x1, z0, z1
-    post: 4.5, // m round the middle of any other post
-  },
+  claudov: { start: { x: 69, z: 66, towards: [50, 67] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Marezha: the housing yard's north end; the two warehouses
+  outpost: { start: { x: 47, z: 24, towards: [47, 6] }, shut: [[4, 20, 4, 16], [-22, -6, 6, 18]], post: 4 }, // Ghoravi (Fort Orion): the hamlet beside it, in with the people who work there; the HQ hall, the barracks
+  simoun: { start: { x: 0, z: 45.5, towards: [0, 20] }, shut: [[-11, -5, 32, 38], [5, 11, 32, 38], [-22, -15, 10, 17]], post: 4.5 }, // Myrtia: the north road; the camp's sheds, the ruined house
+  embruns: { start: { x: 10, z: 43, towards: [10, 20] }, shut: [[-12, 5, -14, 14], [16, 24, -8, 8]], post: 3.5 }, // Harbour: the south car park; the fish market, the ice works
+  meltem: { start: { x: 6, z: 42, towards: [-3, 30] }, shut: [[-21.5, -16.5, 14.5, 23.5], [-21.5, -16.5, -23.5, -14.5]], post: 4 }, // Old Town: the south yard; the two taverns
+  floreal: { start: { x: -20, z: 41, towards: [-20, 10] }, shut: [[9.5, 19.5, -13.5, 13.5]], post: 4 }, // Classical Centre: by the south orangery; the rock terrace
+  givre: { start: { x: 10, z: 38, towards: [4, 20] }, shut: [[-12, 4.5, -7, 7], [12.5, 20.5, -2, 12]], post: 3.5 }, // Central Station: the south yard; the station hall, the timber yard
+  lotissement: { start: { x: -14, z: 34, towards: [0, 28] }, shut: [[-3.5, 8.5, 10, 18.5], [-32, -23, 10, 18]], post: 4 }, // Suburbs: the south common; the show house, the building site
+  tephra: { start: { x: 6, z: 49, towards: [5.5, 20] }, shut: [[14.5, 32, -11.5, 11.5], [-20.5, -7.5, 12, 26]], post: 4 }, // Quarry: the south yard; the mill hall, the stone lab
+  sable: { start: { x: 0, z: 44, towards: [0, 20] }, shut: [[6.5, 19.5, -7, 10], [-25.5, -14.5, -29.5, -17]], post: 4 }, // Outskirts: the south road; the covered market, the balcony house
 };
+function efcSctTown() { const op = EFC_LOYA_RAID.op || {}; return EFC_SCT_TOWNS[op.region] || EFC_SCT_TOWNS[MAPL.id] || null; }
 Object.assign(EFC_BARKS, {
   scout_look: { lead: 0, cooldown: 9, priority: 1, range: 30, captions: ['Who is that?', 'Never seen that one.', 'What is that one looking at?'] },
   scout_ask: { lead: 0, cooldown: 6, priority: 3, range: 40, captions: ['You there. Where are you going?', 'Hey. Do I know you?', 'You. Slow down.', 'Papers. Now.'] },
@@ -43,15 +50,20 @@ function efcSctLog(k, o) { if (EFC_SCT.log) EFC_SCT.log.push(Object.assign({ k, 
 
 /* ---------- Its own kind of operation ---------- */
 const efcSctObj0 = efcObjOp, efcSctBrief0 = efcLoyaBrief, efcSctRecover0 = efcRecoverable, efcSctEsc0 = efcEscOn, efcSctRoll0 = efcWorldRollList, efcSctReach0 = efcCutReach, efcSctInsert0 = efcRaidInsert;
-efcObjOp = function () { const o = efcSctObj0(); return o && o.scout ? null : o; };
+efcObjOp = function () { const o = efcSctObj0(); return o && o.scout && !EFC_SCT.count ? null : o; };
+/* The garrison is as big as a raid would meet: without it a district of Yantov showed three men and two empty posts to whoever came to count them */
+function efcSctAsRaid(f, ...a) { EFC_SCT.count = true; try { return f(...a); } finally { EFC_SCT.count = false; } }
+const efcSctGarrison0 = EFC.services['raid:garrison'];
+efcProvide('raid:garrison', (n) => efcSctAsRaid(efcSctGarrison0, n));
+efcOn('loya:raidStart', () => { if (efcSctOp()) efcSctAsRaid(efcObjMakeBots); });
 efcLoyaBrief = function (op) { return op && op.scout ? 'Walk in, see what they have, walk out' : efcSctBrief0(op); };
 efcRecoverable = function () { return !EFC_SCT.on && efcSctRecover0(); }; // nothing of yours is left behind
 efcEscOn = function () { return !efcSctUnder() && efcSctEsc0(); }; // HQ has nothing to answer
 efcWorldRollList = function (seed) { return efcSctOp() ? { list: [], next: 1 } : efcSctRoll0(seed); };
 efcCutReach = function () { return !EFC_SCT.on && efcSctReach0(); };
 efcRaidInsert = function (e) {
-  const T = efcSctOp() && e.isPlayer && EFC_SCT_TOWNS[MAPL.id]; if (!T) return efcSctInsert0(e);
-  e.efcYaw = T.start.yaw + Math.PI; e.efcYawDoor = false;
+  const T = efcSctOp() && e.isPlayer && efcSctTown(); if (!T) return efcSctInsert0(e);
+  const [lx, lz] = T.start.towards; e.efcYaw = Math.atan2(-(lx - T.start.x), -(lz - T.start.z)); e.efcYawDoor = false;
   return efcDefFloor(T.start.x, T.start.z);
 };
 /* Any edge of town lets somebody in plain clothes out */
@@ -99,9 +111,11 @@ efcDownedInput = function (e, I) {
 /* ---------- Being seen ---------- */
 const efcSctGrace0 = efcWardenGrace;
 efcWardenGrace = function (e) { return (e === PL.ent && efcSctUnder()) || efcSctGrace0(e); };
+const efcSctVehFoe0 = efcVehFoe;
+efcVehFoe = function (e) { return !(e === PL.ent && efcSctUnder()) && efcSctVehFoe0(e); }; // nor does the gunner of an armoured vehicle (97l) fire on the townspeople
 /* Where nobody may stand: a building they took, the middle of a post, beside their radio */
 function efcSctShut(p) {
-  const T = EFC_SCT_TOWNS[MAPL.id]; if (!T) return false;
+  const T = efcSctTown(); if (!T) return false;
   if (T.shut.some(([x0, x1, z0, z1]) => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1)) return true;
   return (efcCall('warden:posts') || []).some((q) => hyp(p.x - q.x, p.z - q.z) < T.post);
 }
@@ -300,6 +314,7 @@ const efcSctResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcSctResult0(S), C = EFC_SCT, op = EFC_LOYA_RAID.op; if (!op || !op.scout) return r;
   r.scout = { seen: [...C.seen].sort((a, b) => a - b), radio: C.radio, ways: [...C.ways], burnt: C.burnt, pistol: !!op.pistol };
+  if (r.outcome === 'extracted' && !C.seen.size && !C.radio && !C.ways.size) r.xp = Math.max(0, r.xp - EFC_LOYA_XP.extracted); // walked in and out and saw nothing: nothing learned
   return r;
 };
 efcOn('raid:over', () => {

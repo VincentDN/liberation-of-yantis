@@ -3,7 +3,8 @@
 import {NAMES} from 'pp/convoy/roster.js';
 import {byId, trueName} from 'pp/map/island.js';
 
-export const SEASON = 90; // days, as the raid summary counts them (EFC_LVL_SEASON, src/efc/91b-efc-loya-levelup.js)
+export const SEASON = 30; // days, as the calendar on the map counts them (map/campaign-ui.js) and the raid summary (EFC_LVL_SEASON, src/efc/91b-efc-loya-levelup.js)
+const OLD_SEASON = 90; // what a season was until 22 Dec 2026: a founder of an older save joined that many days ago per season
 
 /** The band the campaign starts with: home and seasons already spent with it. The lead rebel is the player: no home is given for them. */
 const FOUNDERS = {
@@ -60,7 +61,7 @@ export function rememberPeople(c) {
     if (numbered && !f.name) f.name = newcomerName(c);
     if (f.name) NAMES[id] = f.name;
     if (!byId(f.home)) f.home = founder ? founder.home : joinedLog?.settlement || numbered?.[1].toLowerCase() || null; // those villages' ids are their old names
-    if (!Number.isFinite(f.joined)) f.joined = founder ? 1 - founder.seasons * SEASON : joinedLog?.day || 1;
+    if (!Number.isFinite(f.joined) || (founder && f.joined === 1 - founder.seasons * OLD_SEASON)) f.joined = founder ? 1 - founder.seasons * SEASON : joinedLog?.day || 1;
     f.homeName = f.home && byId(f.home) ? trueName(f.home) : null;
   }
   // the dead keep their names on every screen that still speaks of them, and the hideout's beam reads their homes (island/loya/fallen.js)

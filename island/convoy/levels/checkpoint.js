@@ -44,7 +44,7 @@ export default {
   title: 'Checkpoint assault',
   summary: 'Take a roadside checkpoint: barrier, sandbags, a tower and a radio.',
   brief:
-    'The Invader holds the valley road at a checkpoint: a barrier, sandbagged firing points, a guard hut, a watchtower with a marksman and a radio mast. Come out of the olive grove to the north-west and take the post. Kill or rout the garrison. The mast calls a truck of reinforcements down the road from the east; cut it first, or silence the radio operator, and they never come.',
+    'The Occupier holds the valley road at a checkpoint: a barrier, sandbagged firing points, a guard hut, a watchtower with a marksman and a radio mast. Come out of the olive grove to the north-west and take the post. Kill or rout the garrison. The mast calls a truck of reinforcements down the road from the east; cut it first, or silence the radio operator, and they never come.',
   bounds: BOUNDS,
   ground: {
     color: 0x67683f,

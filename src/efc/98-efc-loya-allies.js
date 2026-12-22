@@ -137,18 +137,18 @@ const efcAllyStanding0 = efcExecStanding;
 efcExecStanding = function (e) { return efcAllyStanding0(e) || !!(e && e.efcAlly && e.alive && !e.off); };
 
 /* ---------- Insertion ---------- */
-/* Beside the player's insert, on their floor and in their sight, spread out, not in front of them */
+/* Beside the player's insert, on their floor and in their sight, spread out, not in front of them, and rather on the floor than on a bed or a crate */
 function efcAllySpot() {
   const p = efcRaidInsert(PL.ent); if (!p) return null;
   const S = EFC_ALLY, yaw = PL.ent.efcYaw || 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw), eye = new V3(p.x, p.y + 1.2, p.z), at = new V3();
   let best = null, bs = 1e9;
   const far = 6.5 + Math.max(0, S.on.length - 4); // more of them need more room
-  for (const gap of [1.4, 0.9]) for (let r = 1.5; r <= far && (gap > 1 || !best); r += 1) for (let i = 0; i < 10; i++) { // a narrow place: closer together
+  for (const gap of [1.4, 0.9]) for (let r = 1.5; r <= far && (gap > 1 || bs > 2); r += 1) for (let i = 0; i < 10; i++) { // a narrow place: closer together
     const a = (i / 10) * TAU, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, id = navNode(x, p.y, z);
     if (id < 0 || NAV.comp[id] !== NAV.mainComp) continue;
     const nx = NAV.nx[id], ny = NAV.ny[id], nz = NAV.nz[id], d = hyp(nx - p.x, nz - p.z);
     if (d < 1.3 || d > far + 0.5 || Math.abs(ny - p.y) > 0.9 || S.spots.some((q) => hyp(q.x - nx, q.z - nz) < gap) || !botSpotFree(nx, nz, ny, false)) continue;
-    const ahead = ((nx - p.x) * fx + (nz - p.z) * fz) / d, s = Math.abs(d - 2.2) + Math.max(0, ahead) * 1.5 + (lineClear(eye, at.set(nx, ny + 1.2, nz)) ? 0 : 6);
+    const ahead = ((nx - p.x) * fx + (nz - p.z) * fz) / d, s = Math.abs(d - 2.2) + Math.max(0, ahead) * 1.5 + Math.max(0, Math.abs(ny - p.y) - 0.25) * 12 + (lineClear(eye, at.set(nx, ny + 1.2, nz)) ? 0 : 6);
     if (s < bs) { bs = s; best = new V3(nx, ny, nz); }
   }
   best = best || p.clone(); best.yaw = yaw + rand(-0.5, 0.5); S.spots.push(best);
@@ -288,7 +288,7 @@ function efcAllyAttackTick(b, now) {
 
 /* ---------- Every logic step ---------- */
 function efcAllyHeatTick(now) {
-  const S = EFC_ALLY, me = PL.ent, convoy = MAPL.id === 'convoy' && !S.sprung;
+  const S = EFC_ALLY, me = PL.ent, convoy = efcConvoyMap() && !S.sprung;
   if (me.lastShotT > S.shotT) { S.shotT = me.lastShotT; if (now - me.lastShotT < 1 && !(me.arms && armsW(me).def.silent)) { S.sprung = true; efcAllyHeat('shot'); } }
   const hurt = Math.max(PL.lastDmgT, ...S.on.map((b) => b.lastHitT));
   if (hurt > S.hurtT) { S.hurtT = hurt; S.sprung = true; efcAllyHeat('hurt'); }

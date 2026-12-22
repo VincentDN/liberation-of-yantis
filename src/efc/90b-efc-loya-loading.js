@@ -28,6 +28,7 @@ const EFC_LOYA_PLACES = {
   river: { line: 'Our fathers built this bridge by hand. Now you queue to cross it.' },
   elatos: { line: 'We cut wood here and swam in the mill pond. Now they count us from the ridge.' },
   convoy: { line: 'We took this road to market. Now only their columns pass.' },
+  forest: { line: 'We cut and carted pine here every autumn. Now their trucks use the road.' },
 };
 
 /* Simoun is a coast (82d-efc-simoun-coast.js), no longer the engine's sea of dunes: its entry on the map lists says so */

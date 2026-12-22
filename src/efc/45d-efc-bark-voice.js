@@ -1,6 +1,6 @@
 /* Escape From Claudov C16-7 and C16-8: the bark voices. On every 'bark' (the host's own, or relayed to a guest by 45c-efc-execution.js)
    the speaker's line plays from pack `barks` (ElevenLabs takes in our invented language, radio-processed by tools/sfx/c16_barks.py),
-   positional, within the kind's range. Banks: bark_<group>_<kind> with group w (Wardens), s (Scavengers) or x (specials). One line per
+   positional, within the kind's range. Banks: bark_<group>_<kind> with group w (Wardens) or x (specials). One line per
    speaker at a time; grenade and execution warnings (priority 4) always play and skip the loud-shot duck (they go to the HUD bus, still
    placed in space). The take follows the bark's id and time, so host and guests hear the same one. Captions stay as they are.
    Settings.efcBarkVoice === false mutes the voices (captions remain). With no pack built, nothing plays and nothing fails.
@@ -9,7 +9,7 @@
    starts when it is ready (a few tens of ms, like the travel of sound); past EFC_BARKV.wait it plays a ready take instead. */
 const EFC_BARKV = { busy: new Map(), log: null, awake: new Set(), wait: 400 };
 
-function efcBarkVoiceGroup(voice) { return voice === 's' ? 's' : voice === 'x' ? 'x' : voice === 'h' ? 'h' : 'w'; }
+function efcBarkVoiceGroup(voice) { return voice === 'x' ? 'x' : voice === 'h' ? 'h' : 'w'; }
 /* Group h (Shield Warden, pack barks_shield) has only its own cues; for the rest it speaks as the specials (x) */
 function efcBarkVoiceBank(bark) {
   const has = (k) => typeof sfxHas === 'function' && sfxHas(k);
@@ -37,7 +37,7 @@ function efcBarkVoicePlan(bark, now) {
 }
 
 /* The voice group of a soldier, as 45b-efc-barks.js gives it to his barks */
-function efcBarkVoiceOf(bot) { return efcBarkVoiceGroup(bot.efcBarkVoice ?? (bot.squad === 's' ? 's' : bot.efcElite ? 'x' : 'w')); }
+function efcBarkVoiceOf(bot) { return efcBarkVoiceGroup(bot.efcBarkVoice ?? (bot.efcElite ? 'x' : 'w')); }
 /* Decodes one take of every bank of a group, one after the other between frames (sfxWake); once per group, and only when its pack is ready */
 function efcBarkVoiceWake(g) {
   if (g === 'h') efcBarkVoiceWake('x'); // the Shield Warden borrows the specials' voice for the rest

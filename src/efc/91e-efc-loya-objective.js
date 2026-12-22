@@ -13,7 +13,7 @@ const EFC_OBJ = { on: false, rule: '', post: null, foes: [], down: null, half: 0
 function efcObjOp() { const L = EFC_LOYA_RAID, o = L.op; return o && !L.result && !o.quick && !o.defend && !o.loadout && !MATCH.online && !efcCall('intro:active') ? o : null; }
 /* The post to clear; a map without one for this type of operation: its hardest */
 function efcObjPost() {
-  const op = efcObjOp(), md = op && efcCall('map:data'), G = md && md.guards; if (!G || !G.length || MAPL.id === 'convoy' || op.intent === 'raid') return null;
+  const op = efcObjOp(), md = op && efcCall('map:data'), G = md && md.guards; if (!G || !G.length || efcConvoyMap() || op.intent === 'raid') return null;
   const i = efcLoyaPostFor(MAPL.id, op.op, md); return i !== null ? i : Math.max(0, G.findIndex((g) => g.elite));
 }
 efcProvide('raid:target', efcObjPost);
@@ -32,15 +32,16 @@ efcProvide('raid:garrison', (n) => {
   return Math.min(N, op.men > 0 ? Math.max(3, op.men) : N);
 });
 /* The bots for it, made when the raid is ordered, so the loading screen builds them with everybody else */
-efcOn('loya:raidStart', () => {
+function efcObjMakeBots() {
   const op = efcObjOp(); if (!op || !(op.force > 1.6)) return;
   const need = efcObjBots() + efcObjExtra(efcObjBots() - efcObjKept());
   for (let k = efcWardenBots().length; k < need; k++) { const b = makeBot(1, k % 6); b.efcOff = true; }
-});
+}
+efcOn('loya:raidStart', () => efcObjMakeBots());
 /* Men a settlement can still send, beyond those on their feet (Infinity: not a settlement) */
 function efcObjReserve() {
   const op = efcObjOp(); if (!op || !(op.men > 0)) return Infinity;
-  return Math.max(0, op.men - EFC_OBJ.losses - entities.filter((b) => b.squad === 'w' && b.alive && !b.off).length);
+  return Math.max(0, op.men - EFC_OBJ.losses - entities.filter((b) => b.squad === 'w' && ((b.alive && !b.off) || b.efcHeld)).length); // efcHeld: still riding in the column (97c)
 }
 const efcObjRespawn0 = efcWardenCanRespawn;
 efcWardenCanRespawn = function (b, now) { return efcObjReserve() > 0 && efcObjRespawn0(b, now); };
@@ -51,7 +52,7 @@ efcEscPool = function () { const n = efcObjReserve(), P = efcObjPool0(); return 
 efcOn('raid:begin', () => {
   const O = EFC_OBJ, op = efcObjOp(), i = efcObjPost(), P = i === null ? null : (efcCall('warden:posts') || [])[i];
   Object.assign(O, { on: !!op, rule: '', post: P, foes: P ? P.members.slice() : [], down: new Set(), held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0 });
-  if (op) O.rule = MAPL.id === 'convoy' ? 'convoy' : op.intent === 'raid' ? 'supplies' : 'post';
+  if (op) O.rule = efcConvoyMap() ? 'convoy' : op.intent === 'raid' ? 'supplies' : 'post';
   O.half = Math.ceil(O.foes.length / 2);
   efcObjDraw();
 });
@@ -66,7 +67,7 @@ function efcObjDone() {
   O.done = true; efcObjDraw(); efcEmit('objective:done');
   if (O.rule === 'post') hudMsg('Target cleared. ' + efcObjOut(), 'ally', 5);
 }
-function efcObjOut() { const op = EFC_LOYA_RAID.op, t = op && op.intent === 'capture' && op.target; return t ? `Get out alive and ${t} is free` : 'Get out alive to win the fight'; }
+function efcObjOut() { const op = EFC_LOYA_RAID.op, t = op && op.intent === 'capture' && op.target; return t ? `Get out alive to free ${t}` : 'Get out alive to win the fight'; }
 /* The post's men who are out of the fight for it: fallen, or broken and run (40h-efc-warden-break.js moves them to another post) */
 function efcObjGone() { const O = EFC_OBJ; return O.foes.filter((b) => O.down.has(b) || efcCall('break:out', b) || (O.post && b.efcPost !== O.post.i)).length; }
 function efcObjIn(e, P) { return hyp(e.pos.x - P.x, e.pos.z - P.z) <= P.r && Math.abs(e.pos.y - P.y) < 8; }

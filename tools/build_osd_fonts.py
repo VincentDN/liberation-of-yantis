@@ -179,7 +179,7 @@ OSD['ç'] = OSD['c'][:7] + ['..#..', '.#...']
 for ch, base, acc in [('É', 'E', 'acute'), ('È', 'E', 'grave'), ('À', 'A', 'grave'), ('Ê', 'E', 'circ')]:
     OSD[ch] = OSD[base]  # capitals: no room above a 7-row capital; the plain letter reads fine on a HUD
 
-# The Yantis script, from the owner-reviewed round-2 proposal (vdn-internal outbound/claudov-bodycam-gui/source/font.py): 5x9 glyphs for
+# The Yantis script, from the owner-reviewed round-2 proposal (his font table): 5x9 glyphs for
 # A..Z whose rows 0-1 rise above a Latin capital and rows 7-8 hang below the line. Tall stems and crossbars (Cyrillic), closed boxes
 # (Hangul), hooks and loops below the line (Georgian). Drawn two font pixels higher than Latin, as in the mockups.
 YANTIS_ROWS = [

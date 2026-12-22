@@ -22,7 +22,7 @@ export const villageAvailable = (c, s) => bandAt(c, s) && s.kind === 'village' &
 /** LoYa (W17): volunteers join at any free place, the towns and the fort too; barter stays with the villages. */
 export const volunteersAvailable = (c, s) => bandAt(c, s) && sendsVolunteers(c, s);
 function requireVillage(c, s) {
-  if (!villageAvailable(c, s)) throw new Error('Reach a neutral or liberated village to use its services.');
+  if (!villageAvailable(c, s)) throw new Error('Reach an independent or free village to use its services.');
 }
 /** Ownership never resets this week's stock; liberation improves the exchange rate immediately. */
 export function villageStock(c, s) {
@@ -93,7 +93,7 @@ export function barter(c, s, selection) {
   return q;
 }
 export function recruit(c, s) {
-  if (!volunteersAvailable(c, s)) throw new Error('Reach a liberated place to welcome its volunteers.');
+  if (!volunteersAvailable(c, s)) throw new Error('Go to a free place to welcome its volunteers.');
   if (Object.keys(c.band.fighters).length >= ROSTER_LIMIT) throw new Error(`The band can support ${ROSTER_LIMIT} fighters.`);
   const stock = provisions(c, s);
   if (stock.recruits < 1) throw new Error('No volunteers remain this week.');

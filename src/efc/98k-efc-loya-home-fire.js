@@ -1,6 +1,7 @@
 /* LoYa: the camp's fire, its guitar and what people hold (98i, 98j; GREATEST.md W16). The flames are the Molotov's (45h), the crackle too; the
    light on the faces is one of the engine's own flash lights kept burning, so no shader is compiled for it. The guitar plays the radio's
-   plain guitar songs (46), coming from the player's hands; while the song has lost its voice (46b) it plays the lament without it. */
+   plain guitar songs (46), coming from the player's hands; while the song has lost its voice (46b) it plays the lament without it.
+   With nobody there to play, a radio stands in its place. */
 const EFC_FIRE = { g: null, t: 0, lightT: 0, smokeT: 0, snd: null, stump: null, song: null, r: 0.62 };
 function efcHomeFireBuild() {
   const F = EFC_FIRE, x = EFC_FOLK.fire.x, z = EFC_FOLK.fire.z; efcHomeFireClear();
@@ -54,10 +55,16 @@ function efcHomeProp(e, kind) {
 }
 
 /* ---------- Sound ---------- */
+/* Nobody fit to play the guitar: the range's old valve radio (66-efc-range-radio.js) stands on the player's stump and plays the same songs,
+   softly, so the camp is never silent (Vincent, 22 Dec 2026: "always something playing"). In EFC_FOLK.group, which clears it */
+function efcHomeRadioBuild() {
+  const F = EFC_FOLK, s = F.seats[0]; if (F.list.some((e) => e.pose === 'guitar')) return;
+  const obj = EFCR.obj, glow = EFCR.glow, R = efcRadioBuild().obj; EFCR.obj = obj; EFCR.glow = glow; // the range keeps its own set
+  R.name = 'camp radio'; R.position.set(s.x, gy0(s.x, s.z) + 0.461, s.z); R.rotation.y = Math.atan2(F.fire.x - s.x, F.fire.z - s.z); F.group.add(R);
+}
 function efcHomeSoundStart() {
   const F = EFC_FIRE;
-  if (!EFC_FOLK.list.some((e) => e.pose === 'guitar')) return; // nobody to play
-  const el = new Audio(); el.preload = 'auto'; F.song = { el, nodes: null, id: '', gap: 0 }; el.addEventListener('ended', () => { if (F.song) F.song.gap = 5; }); efcHomeSongNext(); F.watch = setInterval(efcHomeSoundPause, 250);
+  const el = new Audio(); el.preload = 'auto'; F.song = { el, nodes: null, id: '', gap: 0, radio: !EFC_FOLK.list.some((e) => e.pose === 'guitar') }; el.addEventListener('ended', () => { if (F.song) F.song.gap = 5; }); efcHomeSongNext(); F.watch = setInterval(efcHomeSoundPause, 250);
 }
 function efcHomeSongNext() {
   const S = EFC_FIRE.song; if (!S) return; const L = efcMissingLeft() > 0 ? ['radio-lailo-a'] : EFC_SONGS.plain.slice(0, 6), P = L.filter((id) => efcMusicUrl(id) && (L.length < 2 || id !== S.id)); if (!P.length) return;
@@ -71,9 +78,13 @@ function efcHomeSoundStep(dt) {
   if (!S.nodes) {
     const c = AU.ctx, N = S.nodes = { src: c.createMediaElementSource(S.el), out: c.createGain(), pan: c.createPanner() }, a = EFC_FOLK.seats[0];
     N.pan.panningModel = 'equalpower'; N.pan.distanceModel = 'inverse'; N.pan.refDistance = 3; N.pan.rolloffFactor = 1.1; N.pan.maxDistance = 200; N.pan.setPosition(a.x, gy0(a.x, a.z) + 0.8, a.z);
-    N.src.connect(N.out); N.out.connect(N.pan); N.pan.connect(AU.bus);
+    if (S.radio) { // a small speaker's band
+      N.hp = c.createBiquadFilter(); N.hp.type = 'highpass'; N.hp.frequency.value = 300; N.lp = c.createBiquadFilter(); N.lp.type = 'lowpass'; N.lp.frequency.value = 3400;
+      N.src.connect(N.hp); N.hp.connect(N.lp); N.lp.connect(N.out);
+    } else N.src.connect(N.out);
+    N.out.connect(N.pan); N.pan.connect(AU.bus);
   }
-  S.nodes.out.gain.value = Math.min(1, efcMusicLevel() * 1.6);
+  S.nodes.out.gain.value = Math.min(1, efcMusicLevel() * (S.radio ? 1.1 : 1.6));
   if (S.play) { S.play = false; const p = S.el.play(); if (p && p.catch) p.catch(() => { S.play = !!EFC_FIRE.song; }); } // refused until the first click: asked again
 }
 /* The pause menu stops the clock and the song with it (no logic step runs then) */

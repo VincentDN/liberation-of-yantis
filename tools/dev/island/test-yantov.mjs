@@ -58,6 +58,17 @@ for (let n = 1; n <= CITY_RULE.raids; n++) {
   r = raid(r.c);
   c = r.c;
   assert.equal(r.op.intent, 'capture');
+  if (n < CITY_RULE.raids) {
+    // the next one waits: a raid now is for supplies only, and the wait survives a reload
+    assert.equal(Math.round(cityState(c).hold), CITY_RULE.hours);
+    assert.match(cityLine(c), /Hold what you have for 24 hours/);
+    const early = raid(reload(c));
+    assert.equal(early.op.intent, 'raid');
+    assert.equal(cityState(early.c).free.length, n);
+    c.world.clock.day++;
+    assert.equal(cityState(c).hold, 0);
+    assert.doesNotMatch(cityLine(c), /Hold/);
+  }
   assert.ok(held.includes(r.s.district), 'a district they still hold is offered');
   maps.add(r.op.map);
   assert.match(r.op.target, /^Yantov ./);
@@ -67,7 +78,7 @@ for (let n = 1; n <= CITY_RULE.raids; n++) {
     assert.ok(!isGone(c, 'kastro'));
     const g = c.world.settlements.kastro.garrison;
     assert.ok(g >= city.garrison * 0.45 && g <= city.garrison, `men left for the next district: ${g}`);
-    assert.match(r.report.title, /^The .+ of Yantov is free\.$/);
+    assert.match(r.report.title, /^The .+ of Yantov (is|are) free\.$/);
     assert.match(r.report.rows.find(([l]) => l === 'Their losses')[1], /districts?/);
     assert.match(battleLine(c), new RegExp(`${n} of 7 districts free`));
     assert.equal(c.world.counterattacks.myrtia.state, 'marching');
@@ -100,7 +111,7 @@ assert.equal(cityState(r.c).free.length, 1, 'an unknown district: the nearest');
 
 // the other answers Vincent can still pick
 const rule = {...CITY_RULE};
-Object.assign(CITY_RULE, {after: 'any', raids: 1});
+Object.assign(CITY_RULE, {after: 'any', raids: 1, hours: 0});
 assert.equal(ownerOf(raid(fresh(false)).c, city), 'resistance', 'the older rule: one raid, any day');
 CITY_RULE.raids = 3;
 c = fresh(false);

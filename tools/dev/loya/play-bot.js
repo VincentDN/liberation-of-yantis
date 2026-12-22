@@ -55,6 +55,9 @@ window.BOT = {
     }
     this.say('looted', { got }); return got;
   },
+  /* rockets from here, if the vehicle's side can be seen from here: what a player on the slope does first */
+  rocketFrom(V, n = 3) { const me = PL.ent, at = () => new V3(V.x, V.y + 1.3, V.z); if (!V || !V.alive || at().distanceTo(me.pos) > 70) return;
+    for (let i = 0; i < n && V.alive && this.live() && efcVehSees(V, entChest(me, new V3())); i++) { const o = entEye(me, new V3()); me.lastShotT = MATCH.time; fireRay(me, o, at().sub(o).normalize(), WEAPONS.rpg, o.clone()); this.step(3.5); } this.say('rocketed from cover', { kind: V.K.name, alive: V.alive }); },
   rocket(V) { const me = PL.ent; if (!V || !V.alive) return; const side = [[0, 9], [0, -9], [0, 14], [0, -14]].map(([a, b]) => new V3(V.x + a, gy0(V.x + a, V.z + b), V.z + b)).find((p) => navNode(p.x, p.y, p.z) >= 0) || new V3(V.x, 0, V.z + 9);
     this.goTo(side, 3, 60); for (let i = 0; i < 6 && V.alive && this.live(); i++) { const o = entEye(me, new V3()), d = new V3(V.x, V.y + 1.3, V.z).sub(o).normalize(); me.lastShotT = MATCH.time; fireRay(me, o, d, WEAPONS.rpg, o.clone()); this.step(2.5); } this.say('rocketed', { kind: V.K && V.K.name, alive: V.alive }); },
   takeRpg(list) { const C = list && list.find((c) => !c.used); if (!C) return false; this.goTo({ x: C.x + 1, z: C.z + 1 }, 1.6, 90); this.step(0.3); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1.5); this.say('rpg', { have: !!EFC_RPG.slot }); return !!EFC_RPG.slot; },
@@ -67,7 +70,7 @@ window.BOT = {
   objective() {
     const O = efcCall('loya:objective');
     if (EFC_DEF.on) return this.defend();
-    if (MAPL.id === 'convoy' && EFC_AMB.on) return this.convoy();
+    if (efcConvoyMap() && EFC_AMB.on) return this.convoy();
     if (!O || O.rule !== 'post') { this.loot(60, 8); return; }
     const P = EFC_OBJ.post; this.goTo({ x: P.x, y: P.y, z: P.z }, Math.max(2, P.r * 0.6), 300);
     this.step(200, (dt) => { if (EFC_OBJ.done) return true; const f = EFC_OBJ.foes.find((b) => b.alive && !b.off && !efcCall('break:out', b) && b.pos.distanceTo(PL.ent.pos) > 6 && !this.sees(b) && hyp(b.pos.x - P.x, b.pos.z - P.z) < 45), g = f ? f.pos : P; if (!this.at(g, 2)) this.walk({ x: g.x, y: g.y, z: g.z }, dt); return false; });
@@ -75,9 +78,9 @@ window.BOT = {
   convoy() {
     this.takeRpg(EFC_AMB.crates); const p0 = { x: PL.ent.pos.x, z: PL.ent.pos.z };
     if (efcCall('prepared:state')) this.goTo(p0, 1, 60); // back behind the sandbags
-    this.step(130, () => EFC_AMB.sprung); this.step(4);
+    this.step(130, () => EFC_AMB.sprung); this.step(1.5); for (const V of efcAmbTurrets().reverse()) this.rocketFrom(V, 2); this.step(2);
     for (let i = 0; i < 25 && this.foes().some((e) => e.squad === 'w' && e.pos.distanceTo(PL.ent.pos) < 45 && this.sees(e)); i++) this.step(1);
-    for (const k of ['apc', 'mrap']) this.rocket(EFC_AMB.veh[k]);
+    for (const V of efcAmbTurrets()) this.rocket(V);
     for (const c of EFC_CARGO.crates) { const w = efcCargoWorld(c); if (w) { this.goTo(w, 1.8, 60); this.loot(3, 1); } }
   },
   defend() {

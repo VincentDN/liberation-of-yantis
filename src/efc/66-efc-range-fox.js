@@ -107,7 +107,7 @@ function efcFoxBuild(grp) {
 function efcFoxClear() {
   if (typeof efcFoxTalkClose === 'function') efcFoxTalkClose(true);
   for (const F of EFC_FOX.figs) {
-    scene.remove(F.M.root); if (typeof EFC_LOYA_HEAD !== 'undefined') EFC_LOYA_HEAD.soldiers.delete(F.M);
+    efcSoldierDrop(F.M);
     if (F.mask) { F.mask.geometry.dispose(); F.mask.material.dispose(); }
     for (const o of [F.bubble, F.cig, F.smoke]) if (o) { scene.remove(o); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) { m.material.map?.dispose?.(); m.material.dispose(); } }); }
   }

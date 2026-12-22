@@ -244,7 +244,7 @@ function buildWorldGun(key) {
    ne sert plus qu'à ça (calque d'ombre seule). shadowOnly : arme du corps du joueur, qui ne s'affiche jamais. */
 function setGunLod(group, hi, shadowOnly) {
   for (const m of group.children) {
-    if (!m.userData.gunLod) continue;
+    if (!m.userData.gunLod || m.userData.gunLod === 'sh') continue; // sh : ombre seule, toujours (89g-efc-loya-shadowlite.js)
     if (m.userData.gunLod === 'hi') { m.visible = hi && !shadowOnly; m.layers.mask = MASK_SCREEN; }
     else m.layers.mask = hi || shadowOnly ? MASK_SHADOW : MASK_SCREEN;
   }

@@ -82,6 +82,16 @@ function start(at, clues, more = {}) {
   const g = start(FAR, 99.9, {parties: ['raiders', 'orion-hunters'].map(id => ({id, state: 'destroyed', day: 3, hour: 0}))});
   assert.equal(g.until('found').by, 'raiders'); assert.equal(isGone(g.c, 'raiders'), false); g.until('siege');
 }
+{ // the people (W15): a place that shut its doors talks, one near the camp that is with the band keeps them busy
+  const rate = moods => { const g = start(FAR, 10); for (const [id, v] of Object.entries(moods)) g.c.world.settlements[id] = {mood: {v, at: hour(g.c)}}; const a = g.c.world.campHunt.clues; g.rest(1); return [g.c.world.campHunt.clues - a, campHuntStatus(g.c).advice]; };
+  const [plain] = rate({}), [shut, talk] = rate({pelekas: 5}), [warm, hush] = rate({lithia: 65}), [far] = rate({vrisi: 65});
+  assert.ok(shut > plain * 1.2 && warm < plain * 0.8 && Math.abs(far - plain) < 0.01, `${plain} ${shut} ${warm} ${far}`);
+  const first = v => { const g = start(FAR, 20); g.c.world.settlements.vrisi = {mood: {v, at: hour(g.c)}}; const e = g.until('asking'); return [g.c.world.campHunt.clues, campHuntNews(e), g]; };
+  const [late, own] = first(50), [early, word, told] = first(65);
+  assert.ok(late >= HUNT.asking && early < HUNT.asking - HUNT.warnEarly + 1, `warned at ${early}, not ${late}`);
+  assert.match(own, /^Patrols are asking/); assert.match(word, /^Vrisi sends word: patrols are asking/); assert.match(journalEntry(told.c.log.at(-1)).text, /^Vrisi sends word/);
+  assert.match(talk, /People in Velekha talk to them/); assert.match(hush, /Lithia sends them the wrong way/);
+}
 { // the island is free: nobody marches on the camp any more
   const g = start(FAR, 99.9); g.until('marching'); for (const id of ['kastro', 'agia-marina', 'fort-orion', 'myrtia']) g.c.world.settlements[id] = {owner: 'resistance'};
   const n = g.all.length; g.rest(48); assert.equal(g.all.length, n); assert.equal(campHuntStatus(g.c).level, 0);
@@ -97,7 +107,7 @@ const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.j
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {'content-type': types[path.extname(p)] || 'application/octet-stream'}); r.end(d); }); }).listen(0);
 const b = await chromium.launch({args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}), errs = [];
 async function open(save) {
-  const pg = await b.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1});
+  const pg = await b.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1}); pg.setDefaultTimeout(90000); pg.setDefaultNavigationTimeout(90000);
   pg.on('pageerror', e => (errs.push(e.message), console.error('page:', e.message)));
   await pg.addInitScript(([k, c]) => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); } }, [KEY, save]);
   await pg.goto(`http://localhost:${srv.address().port}/island.html`, {timeout: 90000});
@@ -125,8 +135,8 @@ try {
   assert.match(await p2.locator('.objective-camp').innerText(), /is marching on Oros Camp, there in about \d+ hours/);
   await p2.evaluate(() => window.PARP_MAP.travel.look?.(-140, 0)); await shot(p2, 'camp-hunt-march.png');
   await p2.keyboard.press('p'); assert.equal(await p2.locator('#camp-move').count(), 1, 'at Vrisi the camp can move too');
-  await p2.click('text=Rest 12h'); // they arrive; then the guard's twelve hours run out
-  await p2.waitForFunction(() => /under attack/.test(document.querySelector('#camp-hunt').textContent), null, {timeout: 10000}); await p2.click('text=Rest 12h');
+  await p2.click('text=Rest 12 h'); // they arrive; then the guard's twelve hours run out
+  await p2.waitForFunction(() => /under attack/.test(document.querySelector('#camp-hunt').textContent), null, {timeout: 10000}); await p2.click('text=Rest 12 h');
   await p2.waitForFunction(() => /has fallen while the band was away/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
   const s = await saved(p2); assert.notEqual(s.world.camp.id, 'oros-camp'); assert.deepEqual(s.stash, {ak74: 4, medkit: 1});
   assert.deepEqual(errs, []);

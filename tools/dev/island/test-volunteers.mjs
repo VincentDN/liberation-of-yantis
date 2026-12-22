@@ -96,7 +96,7 @@ try {
     return out;
   }, c);
   assert.deepEqual(rules.old, {week: 0, food: 3, recruits: 3}); /* a place you freed is with you: three (W15) */ assert.equal(rules.oldHome, 'Ghoravi');
-  for (const id of ['kastro', 'korfos', 'oros-camp']) assert.deepEqual(rules[id], [0, 'Reach a liberated place to welcome its volunteers.'], id);
+  for (const id of ['kastro', 'korfos', 'oros-camp']) assert.deepEqual(rules[id], [0, 'Go to a free place to welcome its volunteers.'], id);
   assert.deepEqual(rules.retaken, [['lithia', 'vrisi'], true]);
   assert.match(rules.vrisi, /No volunteers remain/); assert.equal(rules.vrisiNext, 2); assert.match(rules.full, /18 fighters/);
   assert.deepEqual(errs, []);

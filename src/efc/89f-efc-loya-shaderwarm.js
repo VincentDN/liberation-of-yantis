@@ -9,7 +9,7 @@ const EFC_SHADERWARM = { last: null, more: [] };
    geometry and material. W.object(object): an object already built and not in the scene yet (it is put back as it was). W.gun(key): a gun to hold,
    built and measured (89d). Building the geometry and materials inside fn is the point: they must be the ones the raid then uses. */
 /* The convoy ambush, its intro, and a town defence (98d-efc-loya-defence.js) */
-function efcRaidVehicles(id) { return id === 'convoy' || efcDefWant(); }
+function efcRaidVehicles(id) { return efcConvoyMap(id) || efcDefWant(); }
 function efcRaidWarm(fn) { EFC_SHADERWARM.more.push(fn); }
 function efcRaidWarmRun(g) {
   const guns = [], W = {

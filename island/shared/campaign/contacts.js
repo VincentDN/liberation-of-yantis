@@ -33,6 +33,11 @@ export const SOURCES = {
   // turned out by heat 50 (hunt.js, WP-W7)
   'orion-hunters': {name: 'Orion hunter column', kind: 'hunters', level: 'hilltop', strength: 14},
 };
+/** A party's name inside a sentence: "raiding party", but "Orion hunter column", because Orion is a place. */
+export const sourceInText = id => {
+  const {name} = SOURCES[id];
+  return name.startsWith('Orion') ? name : name[0].toLowerCase() + name.slice(1);
+};
 /** Current strategic strength for a named party; fixed garrisons and convoy manifests remain authoritative. */
 export function sourceFor(c, id) {
   const source = SOURCES[id];
@@ -41,14 +46,21 @@ export function sourceFor(c, id) {
 /** What each kind of contact is called on the encounter panel, and what the band does there. */
 export const ACTIONS = {
   roadblock: {mission: 'Roadblock', verb: 'Raid the roadblock'},
-  counterattack: {mission: 'Settlement defence', verb: 'Defend against the counterattack'},
+  counterattack: {mission: 'Town defence', verb: 'Defend against the counterattack'},
   convoy: {mission: 'Convoy ambush', verb: 'Ambush the convoy'},
   post: {mission: 'Checkpoint assault', verb: 'Attack the post'},
   hunters: {mission: 'Defence', verb: 'Stand and fight'},
-  settlement: {mission: 'Raid', verb: 'Raid the settlement'},
+  settlement: {mission: 'Raid', verb: 'Raid the place'},
 };
 /** The mission's own name, for the encounter panel. */
 export const missionName = level => LEVELS[level]?.title || level;
+
+/** LoYa: no two convoys in a row are ambushed on the same road: after the valley the forest, after the forest the valley. The first goes by its
+ * ground, and one settled without playing it does not count. */
+function convoyRoad(c, level) {
+  const last = c.log.findLast(e => e.kind === 'result' && e.resolution !== 'auto' && (e.level === 'convoy' || e.level === 'forest-road'));
+  return !last ? level : last.level === 'convoy' ? 'forest-road' : 'convoy';
+}
 
 /**
  * Which map a meeting is fought on: a convoy in forest or mountains on the forest road, otherwise in the valley; a
@@ -116,7 +128,8 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
   const id = `${sourceId}-${n}-d${c.world.clock.day}`;
   let seed = c.seed * 7919 + n * 104729;
   for (const ch of sourceId) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
-  const level = levelFor(source, {ground: ground || 'plain', nearCamp});
+  let level = levelFor(source, {ground: ground || 'plain', nearCamp});
+  if (source.kind === 'convoy') level = convoyRoad(c, level);
   const h = c.world.clock.hour;
   const time = h < 5 || h >= 21 ? 'night' : h < 7 || h >= 18 ? 'dusk' : 'day';
   const w = ((seed >>> 3) % 100) / 100; // the weather of the day, from the meeting's seed
@@ -247,7 +260,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
       lines.push(
         `${name} overran ${o.from.name}: ${lost} item${lost === 1 ? '' : 's'} of the stash${o.troops ? ` and ${o.troops} troops` : ''} lost. ` +
           (o.to ? `The band fell back to ${o.to.name}; the new camp needs three days. ` : 'There is nowhere left to fall back to. ') +
-          'The Invader thinks it has won: the heat halves.',
+          'The Occupier thinks they have won: the heat halves.',
       );
       continue;
     }

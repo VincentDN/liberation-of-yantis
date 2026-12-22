@@ -5,7 +5,7 @@
 
 const MODAL = '[aria-modal="true"]:not([hidden])';
 const FOCUSABLE =
-  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 /** The dialog on top (the last open one in the document), or null. */
 function topModal() {
@@ -36,7 +36,7 @@ export function trapTab() {
       if (e.key !== 'Tab') return;
       const top = topModal();
       if (!top) return;
-      const all = [...top.querySelectorAll(FOCUSABLE)].filter(x => !x.closest('[hidden]'));
+      const all = [...top.querySelectorAll(FOCUSABLE)].filter(x => !x.closest('[hidden]') && x.checkVisibility()) // (nor what a closed <details> holds);
       if (!all.length) return;
       const i = all.indexOf(document.activeElement);
       // outside the dialog, or at either end: wrap round

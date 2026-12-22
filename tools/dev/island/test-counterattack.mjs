@@ -40,8 +40,14 @@ try {
   // a day's rest: the column has set out, and the rest's own line does not hide it
   const p1 = await open(c);
   await p1.keyboard.press('p');
-  await p1.getByRole('button', {name: 'Rest 12h'}).click();
-  await heard(p1, /^Rested 12 hours\. An occupation column is marching to retake Marezha/);
+  await p1.getByRole('button', {name: 'Rest 12 h'}).click();
+  await heard(p1, /^Rested 12 hours\. An Occupier column is marching to retake Marezha/);
+  // the hours stay in view with whether the band can be there (W55), and the place is a click away
+  assert.match(await p1.locator('.objective-relief').innerText(), /^An Occupier column is marching to retake Marezha and gets there in about \d+ hours\. The band is there to meet it\.$/);
+  await p1.keyboard.press('Escape');
+  await p1.evaluate(() => PARP_MAP.travel.look(200, 150));
+  await p1.getByRole('button', {name: 'Show Marezha'}).click();
+  await p1.waitForFunction(() => { const r = [...document.querySelectorAll('.tname')].find(e => e.textContent === 'Marezha').getBoundingClientRect(); return r.width && r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight; }, null, {timeout: 60000});
   const mid = await saved(p1);
   assert.equal(mid.world.counterattacks['agia-marina'].state, 'marching');
   await p1.close();
@@ -51,7 +57,7 @@ try {
   assert.match(await log(p2), /orders to retake Marezha/);
   await p2.evaluate(() => { const m = window.PARP_MAP; m.campaign.world.skip(40); });
   await p2.waitForSelector('#enc-attack', {timeout: 60000});
-  assert.match(await p2.locator('.encounter').innerText(), /Marezha counterattack[\s\S]*Settlement defence/i);
+  assert.match(await p2.locator('.encounter').innerText(), /Marezha counterattack[\s\S]*Town defence/i);
   if (shots) await p2.screenshot({path: path.join(shots, 'defence-panel.png')});
   await p2.click('#enc-attack');
   await p2.waitForURL(/index\.html#loya-op/, {timeout: 60000});
@@ -68,7 +74,7 @@ try {
   await p2.close();
 
   // back from the raid: held, fallen with you, or fallen behind you (you got out with your loot: the place is theirs all the same)
-  const HELD = /Marezha held\. The occupier's column is broken\./, FELL = /Marezha has fallen to the occupier\./;
+  const HELD = /Marezha held\. The Occupier's column is broken\./, FELL = /Marezha has fallen to the Occupier\./;
   for (const [outcome, defence, owner, state, line] of [['extracted', 'held', 'resistance', 'defeated', HELD], ['killed', 'fallen', 'invader', 'retaken', FELL], ['extracted', 'fallen', 'invader', 'retaken', FELL]]) {
     const p = await open(away, {opId: d.id, outcome, defence, kills: 6, xp: 120, carriedValue: 0, items: []});
     await heard(p, line);

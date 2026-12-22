@@ -64,6 +64,10 @@ function efcElMaterials(M) {
   M('rust', { tex: 'rust', metal: 0.75, ma: true, env: 0.55, macro: 0.25, grime: 0.6, streak: 0.4 });
   M('logend', { tex: 'logend', macro: 0.15 });
   M('drystone', { tex: 'drystone', grime: 0.5, dust: 0.05, macro: 0.35, pom: 0.04 });
+  efcElForestMaterials(M);
+}
+/* What the firs, ferns and moss are made of (the forest road, 94g, plants them too) */
+function efcElForestMaterials(M) {
   M('mulch', { tex: 'humus', rough: 0.98, macro: 0.3, env: 0.3 });
   M('conifer', { tex: 'conifer', cut: 0.42, rough: 0.88, env: 0.45, macro: 0.3, scale: 1, noNormal: true }); makeWind(MAT.conifer, WIND_AMP.conifer, { cards: true });
   M('leafA', { tex: 'leafA', cut: 0.4, rough: 0.82, env: 0.2, macro: 0.18, scale: 1, noNormal: true, color: [0.62, 0.72, 0.5] });

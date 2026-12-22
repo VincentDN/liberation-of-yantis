@@ -36,7 +36,7 @@ try {
   for (const n of ['Kastro', 'Post Sirius', 'Fort Orion', 'Station Myrtia', 'Velekha', 'Khorava', 'Lithia', 'Vrisi']) assert.ok(fresh.includes(n), `${n} in ${fresh}`);
   const c = await saved(p1);
   c.world.openingSeen = true;
-  assert.deepEqual([c.band.fighters.niko.homeName, c.band.fighters.niko.joined], ['Lithia', -269]);
+  assert.deepEqual([c.band.fighters.niko.homeName, c.band.fighters.niko.joined], ['Lithia', -89], 'three seasons of 30 days before the first');
   for (const [id, f] of Object.entries(c.band.fighters)) if (id !== 'player') assert.ok(f.homeName, `${id} has a home`);
 
   // recruits, an older save's numbered volunteer, and the operation handed to the game

@@ -68,12 +68,12 @@ needs Vincent's yes before anyone starts.
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
 | W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. Yantov itself is settled by W22. Numbers not confirmed by Vincent | Tuning |
 | W32 | **Done 22 Dec.** An automatic player won a whole campaign from a new save: day 15, about 25 raids, no page errors, the first stolen-gun promotions on day 2. It took almost no damage, so the flow is proven and the difficulty is not. Tools: tools/dev/loya/play-campaign.mjs, play-worst.mjs | Test and fix |
-| W37 | Honest numbers: what the island says about a garrison matches what you meet, and the panel says how many go in with you. Today a fort of "436" falls after 14 dead, and garrisons grow all campaign | Wiring |
+| W37 | **Done, beta 20b2ffb (22 Dec), not yet played by a person.** The island counts a garrison as the raid meets it (Yantov 32, Ghoravi 40, Marezha 24, Myrtia 16), losses count one for one, nothing grows above its start, and the panel says who goes in. Numbers not confirmed by Vincent | Wiring |
 | W38 | **Done, beta 853c979 (22 Dec), not yet played by a person.** The first raid stays small: until the campaign has won one, headquarters sends a single squad. At the lowest response level it sends two at most, and mortars wait at least a minute. Numbers not confirmed by Vincent | Tuning |
 | W42 | **Done, beta 16e97c5 (22 Dec), not yet played by a person.** A post counts as silent once per raid, and at response 1 mortars, elites and drones each wait 60 seconds after the step before. Responses 2 and 3 have no wait. Numbers not confirmed by Vincent | Fix |
-| W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally. Also: when two far-apart towns keep falling in turn, a few simulated campaigns never end (found by W22) | Tuning |
+| W39 | **Done, beta 681e4382 (22 Dec), not yet played by a person.** One counter-attack at a time, with at least three days between them, and smaller early convoys. All 400 simulated campaigns are won. Town by town at 70 % raid survival a win now takes 19 raids and 10 days, which may be too short. The armoured column stays very hard with one ally. Numbers not confirmed by Vincent | Tuning |
 | W40 | **Done, beta 9f9d59b (22 Dec), not yet played by a person.** One press of F gives one action, and only that one shows its prompt. Settings has a Handbook tab. Every new system adds an entry to EFC_HANDBOOK (88d), and a new action on F registers with efcUseAdd. Not confirmed by Vincent: the order of the F actions and the wording | Check and text |
-| W41 | Saves from before 22 Dec open with every new system, then a full automatic campaign runs again | Test and fix, once the systems have landed |
+| W41 | **Done, beta b6ef983 and 742fd6d (22 Dec).** Nine campaigns saved under the rules of 8, 16 and 21 Dec open and can reach the ending. The automatic player won a second whole campaign: day 15, 27 raids, 26 won, 9 dead, no page errors. It took an eighth of the damage, so the difficulty is still not proven (W45) | Test and fix |
 | W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
 ### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
@@ -94,7 +94,7 @@ needs Vincent's yes before anyone starts.
 |---|---|---|---|
 | W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
 | W15 | **Done, beta 052a43e (22 Dec), not yet played by a person.** **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. A neutral village that is ready frees itself; Yantov never rises by itself. Rules in island/loya/moods.js. Vincent said yes on 22 Dec; numbers and wording are not confirmed | New | W14 |
-| W16 | **First version on beta 3a9f767 (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. Still to do: stolen guns on a rack, green cloth per freed place, bread, and a town version for when the band has moved. Vincent said yes on 22 Dec | New | W14 |
+| W16 | **Built, beta 6407daa (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. The rack shows the stolen guns, a named green cloth hangs for each freed place, and the guard says how near the occupier is. It follows the band when it moves (beta 860eb99): a beach near Marezha and Myrtia, a shepherd's cottage near Lithia and Vrisi, a walled farm near Yantov, Velekha and Khorava, the fort's compound at Ghoravi. Which place gets which camp is not confirmed by Vincent. Vincent said yes on 22 Dec | New | W14 |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 **Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
@@ -181,16 +181,17 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 | W18 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** His response level on the island sets how good the enemy is: slow and careless at first, elite posts, machine gunners and quicker answers late. It adds no men; the garrison does that (W3, W30) | Wiring | W3, W7 |
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
 | W31 | **Done, beta fcb04dc (22 Dec), not yet played by a person.** The occupier gathers clues about the camp, faster after noisy fights nearby, and you are warned twice before he knows. Then a column comes: hold the camp, beat it on the way, move the camp, lead it away, or delay it. In simulation it comes once or twice a campaign.  Vincent said yes on 22 Dec; the numbers are not confirmed | New rule | W15, W19 |
-| W43 | The towns and the camp hunt meet: a town that is with you slows the search and warns you, a shut one talks | Wiring | W15, W31 |
+| W43 | **Done, beta 1ef5042 (22 Dec), not yet played by a person.** A town that is with you slows the occupier's search for the camp and warns you by name; a shut one speeds it up. In simulation a good player who frees towns quickly often sees no hunt, longer campaigns see one to three. Numbers not confirmed by Vincent | Wiring | W15, W31 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
 | W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
-| W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised. **Vincent said yes on 22 Dec** | New | W15 |
+| W21 | **Done, beta ded1155 (22 Dec), every town with W44, not yet played by a person.** You walk into an occupied town without a rifle, see everything, and must not be recognised. Vincent said yes on 22 Dec; numbers are not confirmed | New | W15 |
+| W44 | **Done, beta 95f478f (22 Dec), not yet played by a person.** Every place the occupier holds can be scouted unarmed, Yantov one district at a time, among eight kinds of townspeople. Limits: women's faces still look mannish close up, and the soldiers' new lines have no voices | Port of W21 | W21 |
 
 ### Phase 5: the battle for Yantov
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W22 | **Done, beta 05acdcb (22 Dec), not yet played by a person. The coordinator's pick, not confirmed by Vincent; his card is still open.** While any other place is occupied, Yantov can only be raided for supplies. After that each won raid frees one district on its own map, and with the fourth of seven the occupier gives up the rest. The ending plays only when no other place is occupied. In simulation a win takes 23 raids and 15 days. One constant, `CITY_RULE` in island/loya/yantov.js, switches to the other two choices | Vincent's choice | W1 |
+| W22 | **Done, beta 05acdcb (22 Dec), not yet played by a person. The coordinator's pick, not confirmed by Vincent; his card is still open.** While any other place is occupied, Yantov can only be raided for supplies. After that each won raid frees one district on its own map, and with the fourth of seven the occupier gives up the rest. The ending plays only when no other place is occupied. In simulation a win took 23 raids and 15 days, and 19 raids and 10 days since W39. Since beta 0ad9996 a freed district is held for a day before the next can be attacked. One constant, `CITY_RULE` in island/loya/yantov.js, switches to the other two choices | Vincent's choice | W1 |
 | W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | **Done, beta dfda0f9 (22 Dec), not yet played by a person.** The names of the dead come up to the anthem without its singer, then the last group shot, where the dead keep their places, empty. `island.html#end` shows it any time. When it plays stays with W22. Not confirmed by Vincent: the wording, the timings, the guns in the empty places | Wiring | W14, W22 |
 
@@ -202,6 +203,47 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
+
+### The queue (22 Dec, evening)
+
+Vincent, 22 Dec: "burndown continues, launch runners as soon as one finishes". These extend, port or check what exists, so none needs a
+new yes. Best first.
+
+| Card | What changes for the player | Kind | Files it shares |
+|---|---|---|---|
+| W45 | Every kind of raid is played by a stand-in who takes full damage, by night and day, with 1 and 4 allies: how often does he win, and what kills him? A report with proposed numbers, nothing changed | Report | None: tools/dev/loya/play-*.js |
+| W46 | You defend a town on the ground where you freed it. Today every town except Yantov is defended at Oros crossroads; Yantov's districts get a square worked out from the guard posts, without vehicles | Wiring | 98d (W58) |
+| W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
+| W48 | Allied engineers dig in, lay mines and clear them (Partisan's Dig in, Bunker, Lay mines, Kill zone, Clear mines), on the mines of W9 and the sandbags of W10 | Port | 98e (W57), services of 97i and 99 |
+| W49 | Late in the war armour stands in more places than three: the Harbour, the Classical Centre, Central Station and Claudov, where a street is wide enough | Wiring | 97l (W58) |
+| W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
+| W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
+| W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
+| W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
+| W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, the Runner's "they know the place he knew" | Tests | Tests only |
+| W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
+| W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
+| W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
+| W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
+
+**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W59 to W63 are running. Where Claudov's engine already does part of a card, the
+thread keeps that and ports only what is missing.
+
+| Card | What changes for the player | Kind | Files it shares |
+|---|---|---|---|
+| W59 | Hunters who catch you on open ground come at you. You have 30 seconds to take the hilltop, then three waves come up the slopes (Partisan's hilltop defence). Today that fight is an ordinary raid: you are sent to attack their men at the sawmill | Port | New file, 94c; uses the waves of 98d and 98f |
+| W60 | A supply raid has a real target: a marked cache to take, carry and bring out, dropped where its carrier falls (Partisan's steal, carry and extract). Today coming out with anything at all wins it | Port | 91e, 91 |
+| W61 | Squads have a radio operator. He needs four seconds to call the reaction force; kill him first and nobody comes (Partisan's rto). W7 covers only the fixed set | Port | 96, 96d |
+| W62 | The people on the island map look like the people in the raids. Their bodies were baked on 8 December, before the new militia and the new Occupiers | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
+| W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
+| W64 | Your allies talk about this war: the friend who fell, the town you freed, the gun you carry, the rain. Captions only | Text | 98c, new lines file |
+| W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |
+| W66 | Freed towns and the fort trade as free villages do. Today only villages trade | Wiring | village.js, village-services.js, moods.js |
+| W67 | Raids at dusk and dawn, between day and night, from the island's clock (Partisan has a dusk; the camp's evening light exists) | Port | 96b, island/loya/bridge.js |
+| W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
+| W69 | The Orion patrol is met on the move. Today it stands at the river checkpoint like a garrison | Wiring | 94c (W47, W59), 91 |
+| W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
+| W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
 
 ## What we do not do
 
@@ -224,5 +266,5 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W43 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W71 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

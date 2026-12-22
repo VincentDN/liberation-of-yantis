@@ -181,7 +181,7 @@ try {
   check(!cancel.open && /^FSearch/.test(cancel.text), 'releasing F early cancels the search', cancel);
 
   // ---------- Summary ----------
-  await page.evaluate(() => efcEmit('raid:over', { result: 'extracted', kills: 3, time: 754, extract: 'North gate', items: [{ id: 'watch', n: 1 }, { id: 'cog', n: 1 }], value: 1050 }));
+  await page.evaluate(() => { EFC_LOYA_RAID.test = true; efcEmit('raid:over', { result: 'extracted', kills: 3, time: 754, extract: 'North gate', items: [{ id: 'watch', n: 1 }, { id: 'cog', n: 1 }], value: 1050 }); }); // test: no level-up screen on the way out (test-loya-levelup.mjs)
   const sm = await page.evaluate(() => ({ open: !$('efcSum').classList.contains('hidden'), title: $('efcSumTitle').textContent, text: $('efcSum').innerText, prompt: $('efcPrompt').classList.contains('show') }));
   check(sm.open && sm.title === 'Extracted' && /12:34/.test(sm.text) && /North gate/.test(sm.text) && /1,050/.test(sm.text) && !sm.prompt, 'raid:over shows the summary', sm);
   const lv = await page.evaluate(() => { $('efcSumHide').click(); return { call: T.calls[T.calls.length - 1], screen: UI.screen, state: MATCH.state, hidden: $('efcSum').classList.contains('hidden') }; });

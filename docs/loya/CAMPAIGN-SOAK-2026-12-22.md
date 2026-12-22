@@ -1,5 +1,41 @@
 # Playing the campaign to the end (W8), 22 December 2026
 
+## The pace of the middle (W39), 22 December
+
+Before, the occupier sent a column for every freed place at once, a day after each fell. Now one column is out at a time, the next leaves at least
+three days after the last set out, and every column sent makes the next a day slower to raise (`COUNTER_EVERY`, `COUNTER_WEARS`,
+`island/shared/campaign/territory.js`). "Before" is beta 1ef5042, 60 campaigns a row, with the honest garrisons (W37), the Yantov districts (W22),
+the camp hunt (W31) and the moods (W15) in; "now" is 100 campaigns a row on top of that.
+
+| Player, raids survived | Counter-attacks | Places lost again | Raids | Days to win | Deaths | Not won in 120 days |
+| --- | --- | --- | --- | --- | --- | --- |
+| Town by town, 70 % | 5.8, now 2.3 | 3.0, now 1.4 | 24, now 19 | 14.2, now 9.9 | 5.9, now 4.0 | 0, now 0 |
+| Town by town, 50 % | 10.0, now 4.0 | 7.8, now 3.1 | 43, now 32 | 32.1, now 22.7 | 14.4, now 9.3 | 1.7 %, now 0 |
+| Convoys and posts first, 70 % | 7.9, now 3.3 | 4.5, now 1.9 | 46, now 39 | 21.7, now 17.5 | 11.3, now 8.5 | 1.7 %, now 0 |
+| Convoys and posts first, 50 % | 14.0, now 5.3 | 11.2, now 4.5 | 85, now 66 | 53, now 44.1 | 28, now 19.3 | 10 %, now 0 |
+
+With the three days alone, one campaign in 60 at 50 % still did not end: two far-apart places fell in turn. The day added per column closes that.
+The price is a shorter campaign, about a quarter to a third for a player who goes town by town.
+
+**Yantov takes days, not minutes.** The four districts could fall within 12 campaign minutes, because a raid costs no campaign time. A freed
+district must now be held for 24 h before the next can be freed (`CITY_RULE.hours`, `island/loya/yantov.js`); until then the city can only be raided
+for supplies, and the band may rest in a free place. 100 campaigns a row, before and now; every one is won:
+
+| Player, raids survived | Days for the city | Days to win | Raids | Counter-attacks | Deaths |
+| --- | --- | --- | --- | --- | --- |
+| Town by town, 70 % | 1.1, now 4.9 | 9.9, now 13.4 | 19, now 21 | 2.3, now 3.1 | 4.0, now 5.0 |
+| Town by town, 50 % | 5.4, now 10.9 | 22.7, now 25.9 | 32, now 35 | 4.0, now 4.7 | 9.3, now 10.2 |
+| Convoys and posts first, 70 % | 1.2, now 5.7 | 17.5, now 21.9 | 39, now 43 | 3.3, now 4.0 | 8.5, now 9.6 |
+
+With 12 h the win comes on day 11.9 and the city takes 3.2 days (town by town, 70 %).
+
+**The first convoys.** The raid always fielded the full column with the APC, whatever the map showed. A supply or fuel convoy is now a lead truck,
+the weapons truck and the MRAP, with no more men than its escort (14 and 9); the armoured column keeps the APC, the MRAP and 18 men. After your
+charges the turrets stay silent for 6 s, and on routine patrols the turret gunner is one difficulty preset easier. `convoy-odds.mjs`, one ally, a
+stand-in player who never takes cover and takes 35 % of the damage: full column won 1 of 8, light column 3 of 8 without the silent seconds and 5 of 8
+with them. Eight raids are few, so take the direction from it, not the numbers. Part of the earlier losses was the stand-in itself: it walked onto the
+road to fire its rockets. It now fires from the slope first.
+
 ## Do promotions come too fast? (W25), 22 December
 
 No. Five more rifles count as the band's modern rifle (`island/loya/spoils.js`) and the first Warden down at the Oros roadblock wears a vest. 100

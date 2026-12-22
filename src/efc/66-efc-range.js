@@ -2,7 +2,7 @@
    row of steel tool cabinets along the left wall, firing booths across the far end, steel targets downrange and a raised platform. The
    layout follows the range of the V4R bodycam demo (docs/plans/2026-12-05-shooting-range.md); the geometry is our own. It is the
    animation test level: look at a weapon and press F to take it (long guns go to the primary slot, pistols to the sidearm), ammunition
-   never runs out, nobody else is there. The range is a raid on map 'range' with no Wardens, Scavengers, extracts or containers and the
+   never runs out, nobody else is there. The range is a raid on map 'range' with no Wardens, extracts or containers and the
    free kit, like the art lab (47-efc-artlab.js), so the stored loadout is never at risk. The menu entry starts it in place, and leaving the match goes back to the main menu in place too (owner, 7 Dec 2026: no tab reload;
    efcRangeLeave takes the range down and the radio song carries on in the menu).
    Without the #range hash this file only adds the main menu entry. */
@@ -205,7 +205,7 @@ const _efcRangeBox = new THREE.Box3(), _efcRangeV = new THREE.Vector3();
 function efcRangeGunPlace(slot) {
   const G = buildWorldGun(slot.wkey), g = G.group;
   setGunLod(g, true);
-  for (const m of g.children) if (m.isMesh) { m.material = m.material.clone(); m.castShadow = m.userData.gunLod === 'lo'; m.receiveShadow = true; }
+  for (const m of g.children) if (m.isMesh) { m.material = m.material.clone(); m.castShadow = m.userData.gunLod === 'sh'; m.receiveShadow = true; }
   // the barrel axis of the model, from where its muzzle sits
   const mz = G.muzzle.position || G.muzzle, along = Math.abs(mz.x) > Math.abs(mz.z) ? 'x' : 'z', sign = Math.sign(along === 'x' ? mz.x : mz.z) || 1;
   const local = new THREE.Box3().setFromObject(g, true); // in the model's own frame (it has no parent yet)

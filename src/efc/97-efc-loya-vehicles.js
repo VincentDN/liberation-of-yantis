@@ -29,6 +29,8 @@ const EFC_VEH_KINDS = {
   truck: { name: 'Truck', hp: 150, half: [3.6, 1.25], h: 2.7, wheels: [-2.3, -1.15, 2.2], wheelR: 0.55, wheelX: 1.0 },
 };
 const EFC_VEH_LEVEL = { see: [1.7, 1.3, 1, 0.7], spread: [1.6, 1.25, 1, 0.75], dmg: [0.7, 0.85, 1, 1.15] };
+/* The player's AI preset; on routine patrols (the first tier of the Occupation response) the gunner is one preset easier, as his men are (99b, W39) */
+function efcVehLv() { return clamp((typeof efcAiBase === 'function' ? efcAiBase() : 1) - (efcCall('raid:response') === 0 ? 1 : 0), 0, 3); }
 const EFC_VEH_ROCKET = { front: 200, side: 330, rear: 420 };
 const EFC_VEH_FIRE = { share: 0.4, at: 0.4, tick: 0.5 }; // of a whole vehicle's health per Molotov, m from the hull a pool still counts, s between two losses
 const EFC_VEH = { list: [], shells: [], geo: {}, next: 1, log: null };
@@ -132,7 +134,7 @@ function efcVehMake(o) {
   root.name = 'vehicle:' + o.kind; root.add(body);
   const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, axis: o.axis || 'x', dir: o.dir || 1, ux: 0, uz: 0, gear: 1, v: 0, want: 0, stopAt: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
     intact: mk(G.hull, body), wreck: mk(G.wreck, body), axles: (K.wheels || []).map((z) => { const a = mk(G.axle, root); a.position.set(0, K.wheelR, z); return a; }),
-    turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0, fires: [] };
+    turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0, dazed: 0, fires: [] };
   V[V.axis === 'z' ? 'uz' : 'ux'] = V.dir; V.wreck.visible = false;
   if (K.gun) {
     V.turret = new THREE.Group(); V.turret.position.set(...K.turretAt); body.add(V.turret); mk(G.base, V.turret);
@@ -186,7 +188,7 @@ function efcVehDrive(V, dt) {
   }
   if (V.v > 1.5) for (const e of entities) { // run over
     const dx = e.pos.x - V.x, dz = e.pos.z - V.z;
-    if (!e.alive || e.off || e.squad === 'w' || Math.abs(dx * gz - dz * gx) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
+    if (!e.alive || e.off || e.squad === 'w' || efcVehSpares(e) || Math.abs(dx * gz - dz * gx) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
     const f = dx * gx + dz * gz; if (f < 0 || f > V.K.half[0] + 0.6) continue;
     applyDamage(e, 400 * dt * V.v, efcVehGunner(V), V.K.name, false, new V3(gx, 0.2, gz), new V3(V.x, V.y + 1, V.z));
   }
@@ -196,6 +198,8 @@ function efcVehDrive(V, dt) {
 /* Whoever is blamed for its fire: a living Warden, else any (a soldier must own damage) */
 function efcVehGunner() { return efcEscOwner() || entities.find((e) => !e.isPlayer) || PL.ent; }
 function efcVehFoe(e) { return e.alive && !e.off && !e.out && e.squad !== 'w' && e.squad !== 's' && !efcCall('dev:ignorePlayer', e); }
+/* A player it takes for one of the townspeople (99d) or a developer's ghost: neither shot at nor run over */
+function efcVehSpares(e) { return e.isPlayer && e.alive && !e.off && !e.out && !efcVehFoe(e); }
 const _vehA = new V3(), _vehB = new V3();
 /* Runs a ray test as if this vehicle's own hull were not there */
 function efcVehThrough(V, test) { const b = V && V.box, top = b && b.y1; if (b) b.y1 = b.y0; try { return test(); } finally { if (b) b.y1 = top; } }
@@ -209,7 +213,7 @@ function efcVehLook(V, e) {
   return efcVehSees(V, entChest(e, _vehB)) || efcVehSees(V, entHead(e, _vehB));
 }
 function efcVehTarget(V, dt) {
-  const lv = clamp(typeof efcAiBase === 'function' ? efcAiBase() : 1, 0, 3);
+  const lv = efcVehLv();
   if (V.tgt && !efcVehFoe(V.tgt)) { V.tgt = null; V.seen = 0; V.lost = 99; }
   if (V.tgt && efcVehLook(V, V.tgt)) { V.lost = 0; V.seen += dt; entChest(V.tgt, V.aim); return; }
   V.lost += dt;
@@ -222,8 +226,8 @@ function efcVehTarget(V, dt) {
 function efcVehFight(V, dt) {
   const g = V.K.gun; if (!g) return;
   V.rec = damp(V.rec, 0, 9, dt); V.gun.children[0].position.z = -V.rec * 0.16;
-  if (V.hold) return;
-  const now = MATCH.time; if ((V.lookT = (V.lookT || 0) + dt) >= 0.12) { efcVehTarget(V, V.lookT); V.lookT = 0; }
+  const now = MATCH.time; if (V.hold || now < V.dazed) return;
+  if ((V.lookT = (V.lookT || 0) + dt) >= 0.12) { efcVehTarget(V, V.lookT); V.lookT = 0; }
   if (!V.tgt || V.seen < g.see * 0.5) { V.onT = 0; V.burst = 0; if (!V.tgt) efcVehTurn(V, 0, 0, g.slew * 0.35, dt); return; }
   // where the barrel should point, in the hull's frame
   _vehA.set(V.x + V.ux * V.K.turretAt[2], V.y + V.K.turretAt[1] + V.K.gunY, V.z + V.uz * V.K.turretAt[2]);
@@ -246,7 +250,7 @@ function efcVehTurn(V, yaw, pitch, slew, dt) {
   return Math.max(Math.abs(angDiff(V.yaw, yaw)), Math.abs(pitch - V.pitch));
 }
 function efcVehShot(V) {
-  const g = V.K.gun, lv = clamp(typeof efcAiBase === 'function' ? efcAiBase() : 1, 0, 3), m = efcVehMuzzle(V, new V3());
+  const g = V.K.gun, lv = efcVehLv(), m = efcVehMuzzle(V, new V3());
   const dir = V.aim.clone().sub(m).normalize(), sp = g.spread * EFC_VEH_LEVEL.spread[lv] * (V.lost > 0 ? 1.8 : 1);
   dir.copy(coneDir(dir, sp));
   V.rec = 1; V.shots++;
@@ -295,7 +299,7 @@ function efcVehShellsTick(dt) {
   }
 }
 function efcVehBurst(V, h) {
-  const g = V.K.gun, lv = clamp(typeof efcAiBase === 'function' ? efcAiBase() : 1, 0, 3), k = EFC_VEH_LEVEL.dmg[lv], who = efcVehGunner(V), from = new V3(V.x, V.y + 2, V.z), p = h.p;
+  const g = V.K.gun, lv = efcVehLv(), k = EFC_VEH_LEVEL.dmg[lv], who = efcVehGunner(V), from = new V3(V.x, V.y + 2, V.z), p = h.p;
   explosionFx(p, 0.34); sfxExplosion(p, 0.45);
   const dc = p.distanceTo(camera.position); PL.shake = Math.max(PL.shake, clamp(1 - dc / 14, 0, 1) * 0.7);
   if (EFC_VEH.log) EFC_VEH.log.push({ k: 'burst', hit: !!h.e, p: p.toArray().map((v) => +v.toFixed(1)), t: +MATCH.time.toFixed(2) });

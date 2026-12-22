@@ -42,7 +42,7 @@ const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?
 /** Which Claudov map hosts a fight, by the seat nearest to it: towns and Fort Orion's side are Claudov's streets and
  * yards, the hill villages and the west are Simoun (Khamsin, 'sable', hosted the east until it became Yantov's Outskirts). In the capital it is the map of the
  * district fought over (S56, districts.js); the country round it keeps Claudov. */
-const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
+export const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
 const mapOf = d => {
   const seat = d.at ? provinceAt(d.at.x, d.at.z)?.id : null;
   return (seat === CITY && districtOf(d)?.map) || (d.at ? MAP_OF[seat] || 'simoun' : 'claudov');
@@ -87,13 +87,14 @@ export function opFor(c) {
     // at a place, a post or in a party, which the raid cannot outnumber (W37); a settlement's losses come back (enemyLosses)
     strength: camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
     force: d.variant?.strength ?? 1,
-    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters'].includes(d.enemy?.kind) ? d.enemy.strength : null,
+    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters', 'convoy'].includes(d.enemy?.kind) ? d.enemy.strength : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
     target: byId(d.source) ? (d.source === CITY && districtOf(d) ? DISTRICT_MAPS[districtOf(d).map] : trueName(d.source)) : null, // (in Yantov the district) the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,
-    column: d.cargo ? {vehicles: d.vehicles || 3} : null,
+    // the vehicles the map shows; `armour`: its armoured cars come too, and the raid fields the APC and a fifth vehicle (97c, W39)
+    column: d.cargo ? {vehicles: d.variant?.convoy?.vehicles?.length || 3, armour: d.variant?.convoy?.vehicles?.includes('humvee') ?? true} : null,
     squad: d.fighters.length,
     allies,
     volunteers: d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : [], // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
@@ -170,7 +171,7 @@ export function toPartisan(d, r) {
     kills: r.kills | 0,
     vehicles: d.cargo ? 3 : 0,
     destroyed: 0,
-    captured: outcome === 'won' && d.level !== 'convoy',
+    captured: outcome === 'won' && opOf(d) !== 'column',
     enemyLosses: lossesOf(d, r.losses),
     loot, // what was carried out, as the band's equipment: it pays for promotions (spoils.js)
     goods,
@@ -180,7 +181,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which

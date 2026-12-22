@@ -63,7 +63,7 @@ function efcIntroClear() {
   document.body.classList.remove('efc-intro'); if (I.ui) { I.ui.root.remove(); I.ui = null; }
   for (const T of I.texts) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); } I.texts.length = 0;
   for (const h of I.helis) { heliSoundStop(h); scene.remove(h.mesh); } I.helis.length = 0;
-  efcIntroPointEnd(); for (const m of I.brush || []) scene.remove(m); I.brush = null;
+  efcIntroPointEnd();
   efcIntroSongsStop(); efcVehClear(); I.veh = []; I.crew = [];
   const p = I.pal; I.pal = null; if (p) { scene.remove(p.b.model.root); Object.assign(p.b, p.was); p.b.efcIntroPal = false; }
   if (I.prev) EFC_LOYA_RAID.op = I.prev.op; I.prev = null;
@@ -92,20 +92,8 @@ efcOn('raid:begin', () => {
   me.pos.copy(p); PL.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); PL.pitch = -0.04;
   b.pos.copy(q); b.yaw = b.lookYaw = Math.atan2(-(p.x - q.x), -(p.z - q.z)); poseSoldier(b, 0); layoutSoldier(b.model, true);
   I.crate = efcRpgCrate({ x: I.crateAt[0], z: I.crateAt[1], yaw: 0.5, empty: true, n: 4, locked: true });
-  I.brush = efcIntroBrush(I.walk[1]);
 });
 function efcIntroSpot([x, z]) { const y = gy0(x, z), id = navNode(x, y, z); return id >= 0 && hyp(NAV.nx[id] - x, NAV.nz[id] - z) < 5 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, y, z); }
-/* Brush to duck into, thick enough to hide two people from above */
-function efcIntroBrush([x, z]) {
-  const out = [], R = rngOf(77);
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * TAU, r = R.range(2.6, 4), s = R.range(0.9, 1.5), m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), efcLmMaterial()), c = new THREE.Color([0x3d4a28, 0x46522e, 0x354226][i % 3]).convertSRGBToLinear(), n = m.geometry.attributes.position.count, col = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) c.toArray(col, k * 3); m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r; if (Math.abs(Math.sin(a)) < 0.35) continue; // a way in and a way out
-    m.position.set(bx, gy0(bx, bz) + 0.5 * s, bz); m.scale.set(s, s * 1.05, s); m.rotation.set(R.range(-0.4, 0.4), R.range(0, 3), 0); m.castShadow = m.receiveShadow = true; scene.add(m); out.push(m);
-  }
-  return out;
-}
 /* Nothing here can kill the player or touch the friend. First in the chain, before the rule that puts a player down (23a), and last again,
    after the filters that raise a hit */
 function efcIntroDamage(dmg, victim) {
@@ -153,7 +141,7 @@ function efcIntroPalWave(b, dt) {
   const H = J[S.jHa].clone().lerp(at, k), pole = J[S.jSh].clone().addScaledVector(l, 0.6).add(new V3(0, -0.3, 0));
   ik2(J[S.jSh], H, SD.ua, SD.fa, pole, J[S.jEl], J[S.jHa]); layoutSoldier(b.model, true);
 }
-{ const base = EFC.services['scav:update']; efcProvide('scav:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
+{ const base = EFC.services['runner:update']; efcProvide('runner:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
 
 /* ---------- Words in the sky: brushed in Yantis script, turning to English as they are read (the range's wall text) ---------- */
 function efcIntroTextMat(map) { return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); }

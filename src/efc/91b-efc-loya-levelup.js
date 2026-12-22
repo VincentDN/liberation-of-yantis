@@ -22,14 +22,15 @@ function efcLvlPlan() {
   const L = EFC_LOYA_RAID, r = L.result, op = L.op, id = op && op.rebel && op.rebel.id;
   if (!r || !id || !(r.xp > 0)) return null;
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), f = c && c.band && c.band.fighters && c.band.fighters[id];
-  if (!f) return null; // a Quick raid without a campaign: the XP goes nowhere
-  let before = Math.max(0, Number(f.career) || 0);
+  if (!f && (c || id !== 'player')) return null; // nobody of this campaign: the XP goes nowhere. No campaign yet: it waits for its Lead rebel
+  let before = Math.max(0, Number(f && f.career) || 0);
   before += efcLoyaWaitingXp(id); // earlier raids the island has not booked yet
   const X = EFC_LOYA_XP, out = r.outcome === 'extracted', kx = r.kills * X.kill, ox = out ? X.extracted : 0;
+  const bare = r.kills === 0 && !out; // only the least a Quick raid pays (EFC_LOYA_XP.quickMin)
   const rows = [
     { label: 'Enemies killed', n: String(r.kills), xp: kx },
     { label: 'Extracted', n: '', xp: ox },
-    { label: 'Taken back', n: efcUiVal(r.carriedValue), xp: Math.max(0, r.xp - kx - ox) },
+    { label: bare ? 'Went in' : 'Taken back', n: bare ? '' : efcUiVal(r.carriedValue), xp: Math.max(0, r.xp - kx - ox) },
   ].filter((w) => w.xp > 0);
   return { name: op.rebel.name || 'Rebel', before, gain: r.xp, after: before + r.xp, rows };
 }
@@ -47,7 +48,7 @@ function efcLvlStats(S) {
 
 /* Who went (docs/loya/YANTIS.md hook 3): "Ana, of Vrisi. Two seasons with the band." The operation carries home and days (docs/loya/BRIDGE.md);
    a Quick raid never saw the island, so its rebel is looked up in the campaign save. No campaign rebel: no line. */
-const EFC_LVL_SEASON = 90; // days (SEASON, island/loya/people.js)
+const EFC_LVL_SEASON = 30; // days, as the island's calendar has them (SEASON, island/loya/people.js)
 const EFC_LVL_NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 function efcLvlSince(days) {
   if (!Number.isFinite(days) || days < 0) return '';
