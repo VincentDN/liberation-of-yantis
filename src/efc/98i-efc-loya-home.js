@@ -84,8 +84,8 @@ efcOn('raid:begin', () => { if (EFC_HOME.on) { EFC_GUNSHIP.at = -1; efcMusicEnd(
 async function efcHomeOpen() {
   const H = EFC_HOME; if (H.on || H.opening || MATCH.state !== 'menu' || UI.busy) return false;
   efcHomeSite(efcHomeSiteFor(H.at)); H.opening = true; H.on = true; const F = { map: H.map, raid: true };
-  H.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, night: EFC_NIGHT.on, wx: EFC_WX.kind, minutes: EFC.cfg.raidMinutes };
-  EFC_LOYA_RAID.op = null; EFC_NIGHT.on = false; EFC_WX.kind = 'clear';
+  H.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, time: EFC_NIGHT.time, wx: EFC_WX.kind, minutes: EFC.cfg.raidMinutes };
+  EFC_LOYA_RAID.op = null; EFC_NIGHT.time = 'day'; EFC_WX.kind = 'clear';
   UI.busy = true; UI.flow = F; uiHide();
   try {
     if (!await menuLoading(F)) { efcHomeRestore(); H.on = false; return false; } // the loading screen shows the error and its Back button
@@ -104,7 +104,7 @@ function efcHomeStart() {
 }
 function efcHomeRestore() {
   const p = EFC_HOME.prev; if (!p) return; EFC_HOME.prev = null;
-  Settings.map = p.map; Settings.mode = p.mode; EFC_LOYA_RAID.op = p.op; EFC_NIGHT.on = p.night; EFC_WX.kind = p.wx; EFC.cfg.raidMinutes = p.minutes;
+  Settings.map = p.map; Settings.mode = p.mode; EFC_LOYA_RAID.op = p.op; EFC_NIGHT.time = p.time; EFC_WX.kind = p.wx; EFC.cfg.raidMinutes = p.minutes;
   try { saveSettings(); } catch (e) { /* storage unavailable */ }
 }
 function efcHomeClear() {

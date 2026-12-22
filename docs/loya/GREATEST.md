@@ -213,7 +213,7 @@ new yes. Best first.
 |---|---|---|---|
 | W45 | Every kind of raid is played by a stand-in who takes full damage, by night and day, with 1 and 4 allies: how often does he win, and what kills him? A report with proposed numbers, nothing changed | Report | None: tools/dev/loya/play-*.js |
 | W46 | **Done, on beta (22 Dec), not yet played by a person.** You defend a town on the ground where you freed it: eleven maps have a square and ways in of their own (Marezha at the container yard, Fort Orion in its yard, each Yantov district at its market, station, glasshouse or square). Myrtia and Vrisi are defended round the well of their village (W47). Only Oros and the village have a road for the vehicle until W58 | Wiring | 98d (W58) |
-| W47 | **Done, on beta (22 Dec), not yet played by a person.** Map `village` (94h, 94h2), also where they are defended (W46). Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
+| W47 | **Done, on beta (22 Dec), not yet played by a person.** Myrtia and Vrisi are fought in a village map of their own (`village`, 94h and 94h2), from Partisan's village raid. It is defended there once W46 adds its line in 98d | Port | 94h, 94h2, 94c, `MAP_OF` in island/loya/bridge.js |
 | W48 | **Done, beta b2f1e0c (22 Dec), not yet played by a person.** Told to hold, cover or move, an engineer builds sandbag walls, a fortifier a bunker, and a sapper lays three mines, which they lift again when told to follow. The sapper can be reached only once W72 lands. When they do it is not confirmed by Vincent. The occupier lays no mines; that would be a new system | Port | 98o |
 | W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59, W60, W63, W65, W67 to W69, W72 to W74, W76, W80, W81, W83 and W54 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72, W73, W76, W80 and W81 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -241,7 +241,7 @@ thread keeps that and ports only what is missing.
 | W66 | **Done, beta a492bef (22 Dec), not yet played by a person.** Every place that is not occupied trades, except the camp and a place with its doors shut. A player who trades wherever they can wins about a day sooner in simulation (13.6 to 12.5 days). Not confirmed by Vincent: the same stock everywhere | Wiring | village.js, village-services.js, moods.js |
 | W67 | Raids at dusk and dawn, between day and night, from the island's clock (Partisan has a dusk; the camp's evening light exists) | Port | 96b, island/loya/bridge.js |
 | W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
-| W69 | The Orion patrol is met on the move. Today it stands at the river checkpoint like a garrison | Wiring | 94c (W47, W59), 91 |
+| W69 | **Done, beta e3ff15e (22 Dec), not yet played by a person.** The Orion patrol is ambushed on the forest road, without a convoy. Six men, up to ten when you bring allies, walk the road in file and turn back at its end. They fight where you spring it, and walk on if they lose you. Numbers not confirmed by Vincent | Wiring | 94c, 91 |
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
 | W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
 
@@ -251,7 +251,7 @@ thread keeps that and ports only what is missing.
 |---|---|---|---|
 | W72 | Every class can be reached. Today 19 of the 44 cannot, the surgeon, the sapper, the drone pilots and the snipers among them: eight things their promotions need (surgical kit, mines, quadcopter, FPV drone, jammer, rangefinder, hooded cloak, guided missile launcher) come from nowhere in the game. Each gets a source, in convoy cargo, raid loot or a village's stock | Fix | island/loya/spoils.js, village.js (W66), 20, 24, 97j |
 | W73 | The camp by the fire shows the day: the island's rain and fog, who came home hurt, who has just joined | Wiring | 98i, 98j (W71) |
-| W74 | People in the villages speak for their own place and what happened to it. Today every village has the same face and the same line | Text | island/map/village-dialogue.js |
+| W74 | **Done, beta b57755c (22 Dec), not yet played by a person.** Eight people speak for their own place, one each: teacher, net mender, grandmother, baker, shepherd, carter, dyer and bell ringer. Each has a portrait of their own and six lines, chosen by what happened there. Roles, faces and lines not confirmed by Vincent | Text | island/loya/voices.js |
 | W75 | The island map stays smooth late in the war. Only raids have been measured so far; measure first | Performance | island/map/map.js, render-budget.js |
 | W76 | Allies carry the gun of their class. Today a marksman has an SKS, a gunner an RPK and everybody else an AK | Wiring | 98 `efcAllyGun`, 99c-standard |
 | W77 | After W67: every raid map looked at by night, dusk, fog and rain, and what cannot be seen or read is fixed | Test and fix | The maps' light data |
@@ -260,10 +260,11 @@ thread keeps that and ports only what is missing.
 | W80 | Mila, Ivana, Lena and Sara look like women, in raids, at the camp and on the island map. Today all four have the militia man's body and face. It starts from the townswomen's heads, and needs hands that can hold a rifle | Wiring | 93, 93g, 93m, bake-soldiers.mjs |
 | W81 | Rumours in the field log can be true. Today they are three fixed lines in turn, whatever happens on the island. They come from what is really going on (a convoy setting out, a column forming, a search near the camp, a town's mood), stay vague and unconfirmed, and never give a position | Text | island/shared/campaign/journal.js |
 | W82 | Captions you can follow: soldiers, allies, townspeople and the radio each have a place of their own on screen, and only the soldiers' can be switched off. Check a loud raid at every size, stop what overlaps, and put one text size and one switch for all of them in Settings | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c, 99e |
-| W83 | A campaign is not lost to a damaged save. Today an unreadable save is put aside and a new campaign starts. The last good save is kept and offered back, and the player is told what happened | Wiring | island/shared/campaign/store.js, island/map/travel.js |
+| W83 | **Done, beta 36b371c (22 Dec), tried on the live beta site with a damaged save.** Every save is kept twice. When it cannot be read, the player is told before the map opens and carries on from the last good copy or starts anew. Not covered: a save that reads well but holds values that break the map later | Wiring | island/shared/campaign/store.js, island/map/travel.js |
 | W84 | Settling a small fight from the map, measured against playing it: what it wins and costs, now that fighters can die and guns come home. Today it always pays AK-74s and nobody dies in it. A report with proposed numbers, nothing changed | Report | None: reads auto-resolve.js and the simulator of W8 |
 | W85 | Trees hide you on every map, and hide them from you. Today only on Elatos ridge and the forest road: elsewhere the enemy sees you through a tree crown that you cannot see through. One list per map of the crowns, the same rule, and the raid stays as fast | Wiring | `efcElCrownBlocks` in 94e3, one line per map with trees |
 | W86 | After W60: a raid names the extra things worth doing, and the raid report says which you did: silence the radio, knock out the armour, bring everyone home. Partisan lists these beside the main goal; here the systems exist and nothing asks for them. Only experience as a reward | Port | 91e (W60), island/loya/raid-report.js |
+| W87 | "Prepare an ambush" also works against the Orion patrol, with your people in position, sandbags and mines (W10). Today it is offered only against convoys and hunters | Wiring | island/shared/campaign/stances.js, 99 |
 
 ### Waits for Vincent's yes
 
@@ -299,5 +300,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W86 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W87 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
