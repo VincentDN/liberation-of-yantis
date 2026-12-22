@@ -30,6 +30,7 @@ const {toPartisan} = await import('pp/loya/bridge.js');
 const {alliesOf} = await import('pp/loya/allies.js');
 const {gearOf} = await import('pp/loya/spoils.js');
 const {squadMin} = await import('pp/loya/fallen.js');
+const {moodOf} = await import('pp/loya/moods.js');
 
 export const CAPITAL = 'kastro';
 const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
@@ -105,7 +106,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -115,6 +116,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     for (const e of s.territory) {
       if (e.kind === 'out') m.counters++;
       if (e.kind === 'retaken') m.fallen++;
+      if (e.kind === 'rose') m.rose++; // W15
     }
     return s;
   };
@@ -143,6 +145,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     e.fighters = fit.slice(0, k.source.kind === 'roadblock' ? 3 : P.squad);
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
+    if (e.variant.settlement?.risen) m.risen++; // W15: its people beside the band; that they make the raid easier is not counted
     const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack', won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
     // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
@@ -256,10 +259,11 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   }
   const horizon = days * 24;
   let still = 0, last = -1, nextSpend = 0;
+  const shut = new Set();
   while (elapsed(c) < horizon) {
     if (elapsed(c) !== last) (last = elapsed(c)), (still = 0);
     else if (++still > 50) throw new Error(`seed ${seed} ${player} ${skill}: the clock stands still: ${JSON.stringify({party: c.world.party, fit: fitOf(c).length, healing, ignored: ignored?.id, sea: groundAt(nav, c.world.party.x, c.world.party.z)})}`);
-    if (elapsed(c) >= nextSpend) spend(), (nextSpend = elapsed(c) + 1);
+    if (elapsed(c) >= nextSpend) spend(), (nextSpend = elapsed(c) + 1), SETTLEMENTS.forEach(s => moodOf(c, s) === 'shut' && shut.add(s.id));
     if (ignored && dist(c.world.party, ignored.at) >= CLEAR) ignored = null;
     const k = contactAt();
     if (k && k.id !== ignored?.id) {
@@ -277,6 +281,8 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     news(world.step(0.1));
   }
   m.hours = elapsed(c);
+  m.moods = Object.fromEntries(SETTLEMENTS.filter(s => s.kind !== 'camp').map(s => [s.id, moodOf(c, s)]));
+  m.shutEver = shut.size;
   m.playMinutes = Math.round(m.raids * RAID_MINUTES + m.hours / HOURS_PER_SECOND / 60);
   return {...m, state: c};
 }
@@ -296,6 +302,8 @@ export function summary(rows) {
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
     promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),
     stood: f(mean(rows.map(x => x.stood))), firstPromotionDay: f(q(rows.map(x => x.firstPromotion === null ? null : x.firstPromotion / 24 + 1), 0.5)),
+    moods: Object.fromEntries(['shut', 'afraid', 'watching', 'with', 'ready'].map(k => [k, f(mean(rows.map(x => Object.values(x.moods).filter(w => w === k).length)))])),
+    shutEver: f(mean(rows.map(x => x.shutEver))), risen: f(mean(rows.map(x => x.risen))), rose: f(mean(rows.map(x => x.rose))),
     recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }

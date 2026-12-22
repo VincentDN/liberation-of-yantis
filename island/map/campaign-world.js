@@ -86,11 +86,11 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
       const name = trueName(e.target); // LoYa: the band's own name for it, also as it falls
       said.set(
         e.target,
-        e.kind === 'out'
+        e.text || (e.kind === 'out'
           ? `An occupation column is marching to retake ${name}. Intercept it or defend the settlement.`
           : e.kind === 'siege'
             ? `${name} is under siege. Without the band, it will fall in six hours.`
-            : `${name} has fallen to the occupier.`,
+            : `${name} has fallen to the occupier.`),
       );
     }
     const text = [...said.values()].join(' ');

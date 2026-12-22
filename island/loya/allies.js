@@ -7,6 +7,7 @@ import {NAMES} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
 import {NEWCOMERS, freeName} from './people.js';
 import {CITY} from './districts.js';
+import {MOOD} from './moods.js';
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {sendsVolunteers} from 'pp/shared/campaign/territory.js';
 
@@ -40,6 +41,18 @@ export function cityVolunteers(c) {
       taken.add(name);
       return {id: `from-${s.id}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
     });
+}
+/** W15: the people of an occupied place who fight beside the band when it is ready to rise (moods.js), as cityVolunteers gives them. */
+export function risers(c, id) {
+  const s = SETTLEMENTS.find(p => p.id === id),
+    taken = new Set();
+  let i = c.seed >>> 0;
+  for (const ch of `${id}!`) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
+  return Array.from({length: MOOD.risers}, (_, k) => {
+    const name = freeName(c, (i + k * 7) % NEWCOMERS.length, taken) || trueName(id);
+    taken.add(name);
+    return {id: `from-${id}${k ? `-${k + 1}` : ''}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
+  });
 }
 /** The encounter panel's line about them, before an attack on the capital. */
 export function volunteersLine(c) {
