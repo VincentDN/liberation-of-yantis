@@ -1,6 +1,6 @@
 // Convoys on the map (WP-W6): each sets out from an Invader seat along a road (map/island.js ROADS) to another
-// Invader settlement, waits there and drives back, and so on. Arriving, it resupplies that garrison (up to half again
-// its size, never above). Ambushed and destroyed, it is gone from the map for two campaign days, then a new one sets
+// Invader settlement, waits there and drives back, and so on. Arriving, it resupplies that garrison (up to
+// its size at the start, never above). Ambushed and destroyed, it is gone from the map for two campaign days, then a new one sets
 // out from its seat. Its cargo (cargo.js) and escort (contacts.js SOURCES) are on its nameplate. Pure, no DOM.
 import {roadLine, byId} from 'pp/map/island.js';
 import {logEvent} from './state.js';
@@ -8,13 +8,13 @@ import {ageOf} from './contacts.js';
 
 /** The convoys: the road they drive (from its seat, to where it delivers) and the soldiers each arrival brings. */
 export const CONVOYS = {
-  'supply-convoy': {from: 'fort-orion', to: 'agia-marina', brings: 8},
-  'armoured-column': {from: 'kastro', to: 'fort-orion', brings: 12},
-  'fuel-convoy': {from: 'fort-orion', to: 'myrtia', brings: 4},
+  'supply-convoy': {from: 'fort-orion', to: 'agia-marina', brings: 3},
+  'armoured-column': {from: 'kastro', to: 'fort-orion', brings: 4},
+  'fuel-convoy': {from: 'fort-orion', to: 'myrtia', brings: 2},
 };
 export const CONVOY_ROADS = Object.fromEntries(Object.entries(CONVOYS).map(([id, v]) => [id, [v.from, v.to]]));
 export const RESPAWN_HOURS = 48;
-export const GARRISON_CAP = 1.5; // a garrison is resupplied to at most this much of its strength at the start
+export const GARRISON_CAP = 1; // a garrison is resupplied to at most this much of its strength at the start (LoYa, W37: losses are made good, it never grows)
 export const CONVOY_SPEED = 9,
   CONVOY_WAIT = 2.5, // map seconds at each end
   CONVOY_GAP = 10; // map units between vehicles

@@ -33,7 +33,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
   wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
   `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
-  slower reactions, wider shots, and HQ lets the first silent post pass; 1: the raid as tuned; 2 and 3: the target post is elite, machine
+  slower reactions, wider shots, and HQ lets the first silent post pass, sends two squads at most and
+  nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned; 2 and 3: the target post is elite, machine
   gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
   On Oros crossroads, the Suburbs and the Outskirts it also brings armour (W20, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid; not with `defend` or `prepared`.
@@ -46,8 +47,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   on the road or at the camp. The raid shows it in small things on the walls (`src/efc/99c-efc-loya-moods.js`). Kept in the save as
   `world.settlements[id].mood` (`{ v, at, why, day, owed, ... }`): read it only through `moodOf` / `isWarm` / `isShut`, change it with `warm`.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
-  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
-  `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after
+  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 16 men goes on to 2.4 (W30,
+  `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
+  a roadblock, a hunter party; W37), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).

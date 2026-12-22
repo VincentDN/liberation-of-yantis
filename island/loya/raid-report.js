@@ -62,9 +62,15 @@ function title(c, was, e, fell) {
 /** What it cost them. A settlement counts its dead; any other post or party is whole again until it is beaten. */
 function theirLosses(c, was, e) {
   const place = byId(e.source);
-  if (!place) return !e.kills ? null : e.outcome === 'won' || counterTarget(e.source) ? `${e.kills} down.` : `${e.kills} down. They will be replaced.`;
+  if (!place) {
+    const down = e.down ?? e.kills,
+      party = ['roadblock', 'post', 'hunters'].includes(SOURCES[e.source]?.kind) && !campFight(c, e.source, e.at);
+    if (!down) return null;
+    if (e.outcome !== 'won' && !counterTarget(e.source)) return `${down} down. They will be replaced.`;
+    return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
+  }
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
-  if (ownerOf(c, place) !== 'invader') return dead ? `${dead} of ${was.men[place.id]} dead. None left in ${trueName(place.id)}.` : `None left in ${trueName(place.id)}.`;
+  if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
   return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
 }
 

@@ -9,11 +9,11 @@ const EFC_MOOD = {
   words: { shut: 'Doors shut', afraid: 'Afraid', watching: 'Watching', with: 'With you', ready: 'Ready to rise' },
   mesh: null, at: [],
 };
-const EFC_MOOD_WALLS = /^(plaster|stone|brick|concrete|ashlar|adobe|chaux|limewash|drystone|crepi|enduit)/, EFC_MOOD_ROCK = { simoun: /^(stone|concrete)/ }; // (there the boulders are stone too)
+const EFC_MOOD_WALLS = /^(plaster|stone|brick|concrete|ashlar|adobe|chaux|limewash|drystone|crepi|enduit)/, EFC_MOOD_MAP = { simoun: { walls: /^metal/, top: 1.95 } }; // (its boulders are stone and concrete to a ray, so there: the huts and wagons of sheet metal, about 2 m high)
 
 /* Bare outside walls beside ground people walk on: [{ x, y (the ground), z, nx, nz }], n of them, w x (y0..y1) m of flat wall each */
 function efcMoodWalls(n, w, y0, y1, seed) {
-  const rock = EFC_MOOD_ROCK[CURMAP.id], wall = (m) => EFC_MOOD_WALLS.test(m) && !(rock && rock.test(m));
+  const own = EFC_MOOD_MAP[CURMAP.id], walls = own ? own.walls : EFC_MOOD_WALLS, wall = (m) => walls.test(m);
   const out = [], rng = efcRng(seed), N = NAV.nx ? NAV.nx.length : 0, S4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let k = 0; k < 6000 && out.length < n && N; k++) {
     const i = Math.floor(rng() * N); if (NAV.comp[i] !== NAV.mainComp) continue;
@@ -53,12 +53,13 @@ function efcMoodClear() {
 function efcMoodShow(mood, seed) {
   const S = EFC_MOOD; efcMoodClear();
   const cloth = S.cloth[mood] | 0, paper = S.paper[mood] | 0; if (!cloth && !paper) return;
-  const at = cloth ? efcMoodWalls(cloth, 0.6, 1.5, 2.75, seed) : efcMoodWalls(paper, 0.42, 1.25, 1.85, seed); if (!at.length) return;
-  const geo = cloth ? efcMoodClothGeo(0.56, 1.2) : new THREE.PlaneGeometry(0.4, 0.56).translate(0, 0, 0.012);
+  const top = (EFC_MOOD_MAP[CURMAP.id] || {}).top || 2.75, drop = top - 1.55; // the cloth's top edge, and how far it hangs
+  const at = cloth ? efcMoodWalls(cloth, 0.6, Math.min(1.5, top - 0.9), top, seed) : efcMoodWalls(paper, 0.42, 1.25, 1.85, seed); if (!at.length) return;
+  const geo = cloth ? efcMoodClothGeo(0.56, Math.max(0.8, drop)) : new THREE.PlaneGeometry(0.4, 0.56).translate(0, 0, 0.012);
   const mat = new THREE.MeshStandardMaterial(cloth ? { color: 0x1b4d30, roughness: 0.95, side: THREE.DoubleSide } : { map: efcMoodPaperTex(), color: 0xa8a59c, roughness: 1 });
   const M = new THREE.InstancedMesh(geo, mat, at.length), o = new THREE.Object3D(), rng = efcRng(seed + 1);
   at.forEach((p, i) => {
-    o.position.set(p.x, p.y + (cloth ? 2.72 : 1.55), p.z); o.rotation.set(0, Math.atan2(p.nx, p.nz), cloth ? 0 : (rng() - 0.5) * 0.09, 'YXZ'); o.scale.set(1, cloth ? 0.85 + rng() * 0.15 : 1, 1); o.updateMatrix(); M.setMatrixAt(i, o.matrix);
+    o.position.set(p.x, p.y + (cloth ? top - 0.03 : 1.55), p.z); o.rotation.set(0, Math.atan2(p.nx, p.nz), cloth ? 0 : (rng() - 0.5) * 0.09, 'YXZ'); o.scale.set(1, cloth ? 0.85 + rng() * 0.15 : 1, 1); o.updateMatrix(); M.setMatrixAt(i, o.matrix);
     if (cloth) M.setColorAt(i, new THREE.Color().setHSL(0, 0, 0.75 + rng() * 0.25));
   });
   M.name = 'town mood'; M.receiveShadow = true; M.frustumCulled = false; scene.add(M); S.mesh = M; S.at = at;

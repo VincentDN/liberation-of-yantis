@@ -5,10 +5,18 @@ import {SQUAD_MIN, SQUAD_MAX} from 'pp/convoy/roster.js';
 import {TROOPS} from 'pp/band/troops.js';
 
 /**
- * opts: {el, campaign, names: {id: name}, fit: [fit ids, in band order], first: [ids ticked at the start], onPick([ids])}.
+ * opts: {el, campaign, names: {id: name}, fit: [fit ids, in band order], first: [ids ticked at the start], onPick([ids]), inRaid(ids): the ids that
+ * go in beside the first}.
  * Returns {nodes: [heading, list, count or note], sync(panel)}: sync enables the actions for the current pick.
  */
-export function squadPicker({el, campaign, names, fit, first, onPick, min = SQUAD_MIN, max = SQUAD_MAX}) {
+export function squadPicker({el, campaign, names, fit, first, onPick, min = SQUAD_MIN, max = SQUAD_MAX, inRaid = null}) {
+  // LoYa (W37): only the first few of them fight in the raid itself (loya/allies.js), and the count says who
+  const list = L => (L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0]);
+  function goingIn(ids, with_) {
+    const name = id => names[id] || campaign.band.fighters[id].name || id,
+      rest = ids.length - 1 - with_.length;
+    return `You play ${name(ids[0])}. ${with_.length ? `${list(with_.map(name))} ${with_.length > 1 ? 'go' : 'goes'} in with you` : 'You go in alone'}${rest ? `; the other ${rest === 1 ? 'one waits' : `${rest} wait`} outside` : ''}.`;
+  }
   const selected = new Set(first);
   const enough = fit.length >= min;
   const count = el('p', {class: 'enc-count', 'aria-live': 'polite'});
@@ -19,7 +27,7 @@ export function squadPicker({el, campaign, names, fit, first, onPick, min = SQUA
       ok = ids.length >= min && ids.length <= max;
     onPick(ids);
     for (const b of panel?.querySelectorAll('#enc-attack, #enc-prepare') || []) b.disabled = !ok;
-    count.textContent = `Deploying ${ids.length} fighters · choose ${min}–${max}${ok ? '' : ' to continue'}.`;
+    count.textContent = ok && inRaid ? goingIn(ids, inRaid(ids)) : `Deploying ${ids.length} fighters · choose ${min}–${max}${ok ? '' : ' to continue'}.`;
     count.classList.toggle('bad', !ok);
   }
   const hurt = Object.entries(campaign.band.fighters).filter(([, f]) => f.wounded);
