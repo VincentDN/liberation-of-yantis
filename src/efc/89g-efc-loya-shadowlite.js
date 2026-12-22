@@ -11,7 +11,7 @@ const EFC_LITE = {
   farPx: 55, // height of a man on screen, in pixels, under which the second step serves
   gun: [0.008, 0.018], gunShadow: [0.014, 0.03], body: [0.028, 0.055], // metres: near, far
   map: 0.05, mapMin: 1500, // the map's pieces in the two far shadow maps
-  small: 300, guns: new WeakMap(), shadows: new WeakMap(), bodies: new WeakMap(),
+  small: 300, guns: new WeakMap(), shadows: new WeakMap(), whole: new WeakMap(), bodies: new WeakMap(),
 };
 
 /* geo thinned to `cell` metres. by: 'side' keeps surfaces that face different ways apart, 'bone' keeps bones apart. geo itself when it is
@@ -66,6 +66,9 @@ function efcGunLite(geo) {
 function efcGunLiteShadow(meshes) {
   return efcLiteOf(EFC_LITE.shadows, meshes[0].geometry, () => { const all = mergeGunParts(meshes.map((m) => ({ geo: m.geometry, m: m.matrix }))); return EFC_LITE.gunShadow.map((c) => efcThin(all, c, null)); });
 }
+function efcGunLiteWhole(meshes) {
+  return efcLiteOf(EFC_LITE.whole, meshes[0].geometry, () => [efcThin(mergeGunParts(meshes.map((m) => ({ geo: m.geometry, m: m.matrix }))), EFC_LITE.gunShadow[1], null)])[0];
+}
 const efcLiteGunBase = buildWorldGun;
 buildWorldGun = function (key) { // eslint-disable-line no-func-assign
   const G = efcLiteGunBase(key), lo = G.group.children.filter((m) => m.isMesh && m.userData.gunLod === 'lo'), mag = G.magParts || (G.magParts = []);
@@ -74,6 +77,8 @@ buildWorldGun = function (key) { // eslint-disable-line no-func-assign
     if (!part.length) continue;
     const two = efcGunLiteShadow(part), sh = new THREE.Mesh(two[0], WORLD_GUN_MATS.dark);
     sh.castShadow = true; sh.userData.noPrepass = true; sh.userData.gunLod = 'sh'; sh.userData.lite = two; sh.layers.mask = MASK_SHADOW; sh.name = 'gun shadow';
+    // far away the magazine is in the first piece (89i): null = left out then
+    const first = !G.group.children.some((m) => m.userData.gunWhole); sh.userData.gunWhole = first ? efcGunLiteWhole(lo) : null;
     G.group.add(sh); if (mag.includes(part[0])) mag.push(sh);
   }
   for (const m of lo) { m.userData.lite = efcGunLite(m.geometry); m.geometry = m.userData.lite[0]; m.castShadow = false; }
@@ -126,7 +131,7 @@ function efcBodyShadowGeo(geo, far) {
     for (const e of entities) body(e.model, far);
     if (KC.body) body(KC.body, far);
     if (far) for (const m of WORLD.meshes) if (m.userData.lite) put(m, m.userData.lite);
-    try { render.call(self, lights, sc, cam); } finally { back(); }
+    try { render.call(self, lights, EFC_SCENE.off ? sc : efcSceneShadow(far, put), cam); } finally { back(); }
   };
   sm.render = function (lights, sc, cam) {
     const due = sc === scene && csm && sm.enabled ? lights.filter((l) => l.shadow.needsUpdate || l.shadow.autoUpdate) : [];

@@ -20,8 +20,11 @@ const EFC_NM_CSS = `
   -webkit-mask-image: linear-gradient(var(--m), #000, transparent); mask-image: linear-gradient(var(--m), #000, transparent); }
 #efcNM.l b { left: 0; --m: 90deg; } #efcNM.r b { right: 0; --m: 270deg; }
 #efcNM.on { animation: efcNM .34s ease-out; } #efcNM.on b { animation: efcNMTear .34s steps(4); }
+#efcNM.on[data-n="1"] { animation-name: efcNM2; } #efcNM.on[data-n="1"] b { animation-name: efcNMTear2; }
 @keyframes efcNM { 0% { opacity: var(--o); } 30% { opacity: calc(var(--o) * .8); } 100% { opacity: 0; } }
 @keyframes efcNMTear { 0% { transform: translateX(0); } 25% { transform: translateX(-1.2%); } 50% { transform: translateX(.8%); } 75% { transform: translateX(-.4%); } 100% { transform: none; } }
+@keyframes efcNM2 { 0% { opacity: var(--o); } 30% { opacity: calc(var(--o) * .8); } 100% { opacity: 0; } }
+@keyframes efcNMTear2 { 0% { transform: translateX(0); } 25% { transform: translateX(-1.2%); } 50% { transform: translateX(.8%); } 75% { transform: translateX(-.4%); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #efcNM.on b { animation: none; } }
 `;
 
@@ -52,7 +55,8 @@ function efcNmEl() {
 function efcNmShow(at, k) {
   _efcNmA.copy(at).sub(camera.position).applyQuaternion(_efcNmQ.copy(camera.quaternion).invert());
   const sc = efcNmScreen(_efcNmA.x, _efcNmA.y), el = efcNmEl();
-  el.classList.remove('on', 'l', 'r'); void el.offsetWidth;
+  // the same animation under a second name starts it again; asking the page for its layout did too, but cost 1 to 3 ms for every bullet
+  el.classList.remove('l', 'r'); el.dataset.n = el.dataset.n === '1' ? '0' : '1';
   el.style.setProperty('--a', (-sc.a).toFixed(1) + 'deg'); el.style.setProperty('--o', (0.3 + 0.45 * k).toFixed(2));
   el.classList.add('on', sc.side);
   return sc;
