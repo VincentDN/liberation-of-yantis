@@ -72,7 +72,7 @@ needs Vincent's yes before anyone starts.
 | W38 | **Done, beta 853c979 (22 Dec), not yet played by a person.** The first raid stays small: until the campaign has won one, headquarters sends a single squad. At the lowest response level it sends two at most, and mortars wait at least a minute. Numbers not confirmed by Vincent | Tuning |
 | W42 | **Done, beta 16e97c5 (22 Dec), not yet played by a person.** A post counts as silent once per raid, and at response 1 mortars, elites and drones each wait 60 seconds after the step before. Responses 2 and 3 have no wait. Numbers not confirmed by Vincent | Fix |
 | W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
-| W40 | Keys and handbook: no two actions fight over one key, and the help, controls list and loading tips explain every system added on 22 Dec | Check and text |
+| W40 | **Done, beta 9f9d59b (22 Dec), not yet played by a person.** One press of F gives one action, and only that one shows its prompt. Settings has a Handbook tab. Every new system adds an entry to EFC_HANDBOOK (88d), and a new action on F registers with efcUseAdd. Not confirmed by Vincent: the order of the F actions and the wording | Check and text |
 | W41 | Saves from before 22 Dec open with every new system, then a full automatic campaign runs again | Test and fix, once the systems have landed |
 | W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
