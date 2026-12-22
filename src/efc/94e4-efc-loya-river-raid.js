@@ -67,7 +67,7 @@ MAP_DEFS.river = efcLmDef({
   },
   light: { d: 0.75, lampTop: 13 }, // the lamps of the upper floors stand 10 m above the riverbed
   atmo: Object.assign({}, EFC_LM_ATMO, { aoFloor: 0.36, lamps: 0.75, winLit: 0.1 }), // lamps lit in the rooms
-  art: { cam: [22, 11.5, 34], look: [-14, 5.5, 2], fov: 58 },
+  art: { cam: [9, 8.5, 30], look: [-8, 4.5, 0], fov: 58 },
   build() { efcRvLevel(); },
   // warm valley ambience: the dry wind bed, the stream along its bed, cicadas in the grove and on the terraces
   sound: { pack: 'amb_simoun', bed: 0.3,

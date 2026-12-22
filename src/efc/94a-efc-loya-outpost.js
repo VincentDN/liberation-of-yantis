@@ -218,7 +218,7 @@ const EFC_OP_POI = [
 MAP_DEFS.outpost = efcLmDef({
   bounds: { x0: -70, x1: 70, z0: -70, z1: 70 },
   relief: { fn: efcOpHeight, pad: 32 },
-  art: { cam: [-6, 7, -58], look: [4, 2, -10], fov: 55 },
+  art: { cam: [-8, 4, -40], look: [6, 3, -4], fov: 62 },
   build() { efcOpLevel(); },
   spawns: [[-12, 62], [-9, 62], [-6, 62], [-3, 62], [3, 62], [6, 62], [9, 62], [12, 62], [-12, 65], [-6, 65], [6, 65], [12, 65]],
   poi: EFC_OP_POI,
