@@ -7,6 +7,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {bodyFor} from './rebel-looks.js';
 
 const url = f => new URL(import.meta.resolve(`pp/assets/models/${f}`)).href;
 const APC_FILE = 'vehicles/occupier-apc.glb', // the missions lane's APC (tools/dev/island/bake-apc.mjs)
@@ -46,7 +47,6 @@ const PLACES = [
   {x: -9.3, z: 2.1, yaw: 0.4, pose: 'stand'},
 ];
 export const SHOT_PLACES = PLACES.length;
-const WEIGHT = {hat: 4, shirt: 4, neck: 2, rig: 2, backpack: 2, pants: 1, bandana: 1};
 const GREEN = new T.Color('#1a6b5e');
 
 /**
@@ -157,8 +157,6 @@ export async function groupShot(root, people) {
     clips = Object.fromEntries(kit.animations.map(a => [a.name, a])),
     looks = [];
   proto.traverse(o => o.isSkinnedMesh && looks.push(o));
-  const like = (a, b) => Object.keys(WEIGHT).reduce((n, k) => n + (a?.[k] === b?.[k] ? WEIGHT[k] : 0), 0),
-    bodyFor = p => looks.reduce((best, o) => (like(o.userData.look, p.look) > like(best.userData.look, p.look) ? o : best), looks.find(o => o.name === p.base) || looks[0]).name;
   // the bands on their arms in the flag's green (the game's own are bright, to be told apart in a fight)
   for (const o of looks) {
     const col = o.geometry.attributes.color;
@@ -183,7 +181,7 @@ export async function groupShot(root, people) {
       return;
     }
     const body = clone(proto),
-      show = bodyFor(person);
+      show = bodyFor(looks, person);
     body.traverse(o => {
       if (o.isSkinnedMesh) o.visible = o.name === show;
       if (o.isMesh) (o.castShadow = true), (o.receiveShadow = true), (o.frustumCulled = false);

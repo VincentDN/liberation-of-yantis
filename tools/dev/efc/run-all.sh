@@ -144,6 +144,7 @@ run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
+run node tools/dev/island/test-map-soldiers.mjs
 run node tools/dev/island/test-old-saves.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist

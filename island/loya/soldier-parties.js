@@ -1,11 +1,12 @@
 // LoYa: the campaign map's people as Claudov's soldier bodies instead of Partisan's sprite cards (map/sprite-parties.js, whose
 // RimWorld-style placeholder art must never ship). Same contract as createSpriteLayer: {makers: {figure}, update(camera, t), dress}.
-// Bodies baked to GLB by tools/dev/island/bake-soldiers.mjs (LoYa militia for the Resistance, Sentry Wardens with their red bands
-// for the Occupier), animated with Claudov's motion: the engine's procedural idle and walk baked in the GLB, or, on a deploy that
+// Bodies baked to GLB by tools/dev/island/bake-soldiers.mjs, as they are in the raids (W62): every default look of the militia, and four
+// kinds of occupier with their red bands; without normals, so three.js shades every facet flat. They are animated with Claudov's motion: the engine's procedural idle and walk baked in the GLB, or, on a deploy that
 // opened the sealed clips, the engine's clip-driven walk from soldier-motion.json. Carried over from the v1 island lane (view-soldiers.js).
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {bodyFor, lookBase, savedLooks} from './rebel-looks.js';
 
 const PERSON = 8; // map units: a person's height on the map (token scale; Partisan's sprite cards were 9 high)
 const SCALE = PERSON / 1.8; // the baked body is in metres
@@ -39,7 +40,7 @@ function walkFromMotion(m, names, name = 'walk') {
   return new T.AnimationClip(name, m.end, tracks);
 }
 
-/** Loads both soldiers and the motion file once; {partisan, army}: {scene, clips: {idle, walk}, looks: [mesh names]}. */
+/** Loads both soldiers and the motion file once; {partisan, army}: {scene, clips: {idle, walk}, bodies: [the skinned meshes, one per look]}. */
 let kit = null;
 function loadKit() {
   kit ||= (async () => {
@@ -77,7 +78,7 @@ function loadKit() {
           }
         }
       });
-      out[side] = {scene: gltf.scene, clips, looks: root.children.filter(o => o.isSkinnedMesh).map(o => o.name), source: walk ? 'clips' : 'procedural'};
+      out[side] = {scene: gltf.scene, clips, bodies: root.children.filter(o => o.isSkinnedMesh), source: walk ? 'clips' : 'procedural'};
     }
     return out;
   })();
@@ -85,22 +86,25 @@ function loadKit() {
 }
 
 /**
- * ground(x, z): terrain height. Returns {makers: {figure}, update, dress, source}: figure({side, crowd}) -> {root} places `crowd` soldiers in a
- * loose wedge behind the first, facing the root's +z; update(dt) walks them while their root moves, idles them otherwise.
+ * ground(x, z): terrain height. Returns {makers: {figure}, update, dress, source}: figure({side, crowd, from}) -> {root} places `crowd` soldiers in a
+ * loose wedge behind the first, facing the root's +z; update(dt) walks them while their root moves, idles them otherwise. `from`: the settlement a
+ * rebel on their own is from: dressed as who comes from there, or as one of the founders.
  */
 export async function createSpriteLayer({ground = null, reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches} = {}) {
   const K = await loadKit();
   const figures = []; // {root, members: [{holder, mixer, idle, walk}], last, moving}
-  let n = 0;
+  let n = 0,
+    army = 0;
 
-  async function figure({side = 'partisan', crowd = 1} = {}) {
+  async function figure({side = 'partisan', crowd = 1, from = null} = {}) {
     const k = K[side] || K.army;
     const root = new T.Group();
     const members = [];
     for (let i = 0; i < crowd; i++) {
       const id = n++;
       const body = clone(k.scene);
-      const look = k.looks[(side === 'partisan' ? i : id) % k.looks.length];
+      let look = k.bodies[(side === 'partisan' ? i : army++) % k.bodies.length].name; // a patrol's men differ
+      if (from) look = bodyFor(k.bodies, {base: k.bodies.some(o => o.name === `from-${from}`) ? `from-${from}` : lookBase(from)});
       body.traverse(o => o.isSkinnedMesh && (o.visible = o.name === look));
       body.scale.setScalar(SCALE);
       body.rotation.y = Math.PI; // the engine's soldier faces -z; a party faces +z
@@ -150,16 +154,15 @@ export async function createSpriteLayer({ground = null, reducedMotion = matchMed
       }
     }
   }
-  /** Partisan dresses the band as its first fighters (WP-W17); here each rebel keeps a militia look picked by their id. */
+  /** The band looks as its first fighters do in a raid: what the player dressed them in, or their own first clothes. people: [{id, look}] */
   function dress(root, people) {
     const f = figures.find(x => x.root === root);
     if (!f) return;
-    const k = K.partisan;
+    const looks = savedLooks();
     f.members.forEach((m, i) => {
       const p = people[i];
       if (!p) return;
-      const h = [...String(p.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-      const look = k.looks[h % k.looks.length];
+      const look = bodyFor(K.partisan.bodies, {base: lookBase(String(p.id)), look: looks[p.id] || p.look});
       m.holder.traverse(o => o.isSkinnedMesh && (o.visible = o.name === look));
     });
   }
