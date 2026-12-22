@@ -7,7 +7,7 @@ Animations (Updated for 2026)" by OnyxLock, 121 s, 1080p60, 23 weapons. Referenc
 Method (7 Dec 2026): downloaded on the owner's PC with yt-dlp and analysed there with ffmpeg only, with no playback (owner rule:
 audio muted). The video is one continuous take, so segments were set from 4 fps contact sheets; ten weapons were read from 10 fps
 sheets (times ±0.1 s; ≈ means ±0.25 s). Sheets, stills and logs stay on the owner's PC in
-`D:\SynologyDrive\Downloads-Temp\claudov-weapon-refs\analysis\`.
+the owner's local folder `claudov-weapon-refs/analysis/`.
 
 ## 1. Segments
 

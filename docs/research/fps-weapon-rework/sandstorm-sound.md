@@ -7,7 +7,7 @@ Method (7 Dec 2026): downloaded and analysed on the owner's PC with ffmpeg only,
 Loudness with `ebur128`, levels with `astats`, stereo with mid/side through `pan`, gaps with `silencedetect`, onsets from a 5 ms RMS
 envelope (a rise of 10 dB or more over the previous 40 ms, above −38 dBFS), spectrograms with `showspectrumpic`, and every event
 labelled by looking at frames at its time. Logs, sheets and spectrograms stay on the owner's PC in
-`D:\SynologyDrive\Downloads-Temp\claudov-weapon-refs\analysis\`.
+the owner's local folder `claudov-weapon-refs/analysis/`.
 
 **Caveats.**
 1. It is a **multi-game compilation**, not pure Sandstorm. Group A (cloudy range, olive sleeves, dark padded gloves: M82A1 CQ, M1
