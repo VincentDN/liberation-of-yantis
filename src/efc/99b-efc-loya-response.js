@@ -7,11 +7,15 @@
    - the raid's own heavies: no elite post, Shield Warden or rooftop Marksman on routine patrols; the operation's post is elite from
      containment on, and at suppression the post next to it too (while that leaves half the men regulars), with one more shield;
    - HQ (96): on routine patrols the first post that goes silent is put down to a bad radio; from containment on it already watches the
-     sector, so the first loss brings the heavier answer.
+     sector, so the first loss brings the heavier answer. On routine patrols it also never goes past mortars, sends two squads at most and
+     waits a minute between its first squad and anything heavier; until the campaign has won something, one squad is all it sends (W38).
    No op.response (Quick raids, older saves): nothing changes. Service 'raid:response': the tier, or null. */
 const EFC_RESP = {
   react: [1.6, 1.4, 1.2, 1], spread: [1.9, 1.65, 1.4, 1.2], // RESPONSE_TIERS
   heat: [-1, 0, 1, 2], shields: [-9, 0, 0, 1], rows: new WeakMap(), mk: null,
+  // routine patrols (W38): HQ's highest wanted level, squads in a whole raid, s from the first call to anything heavier. A post at the Oros
+  // roadblock is one or two men, so the heat alone went from the first squad to mortars in 3 s and to drones in 20
+  calm: { level: 2, squads: 2, pace: 60 }, first: { level: 1, squads: 1, pace: 0 }, opening: false, calledAt: Infinity,
   say: ['Actual: routine patrol today. Nothing to report.', 'Actual: keep looking. They were seen in this sector.', 'Actual: containment order stands. Special forces are with you.', 'Actual: suppression order. Anything that moves is a rebel.'],
 };
 function efcRespTier() {
@@ -64,7 +68,16 @@ efcOn('raid:begin', () => {
   const t = efcRespTier(); if (t === null || EFC_LOYA_RAID.op.defend) return;
   EFC_ESC.heat = EFC_RESP.heat[t]; // no answer yet: 96 only looks at it when something happens
   EFC_RESP.sayAt = MATCH.time + 14;
+  EFC_RESP.calledAt = Infinity; EFC_RESP.opening = efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid';
 });
+const efcRespEsc0 = efcEscD;
+efcEscD = function () {
+  const D = efcRespEsc0(), R = EFC_RESP; if (efcRespTier() !== 0) return D;
+  const C = R.opening ? R.first : R.calm, level = MATCH.time - R.calledAt >= C.pace ? C.level : 1;
+  return Object.assign({}, D, { tiers: D.tiers.slice(0, level), maxSquads: Math.min(D.maxSquads, C.squads) });
+};
+const efcRespHeat0 = efcEscHeat;
+efcEscHeat = function (n, why, post) { efcRespHeat0(n, why, post); if (EFC_ESC.tier && EFC_RESP.calledAt === Infinity) EFC_RESP.calledAt = MATCH.time; };
 efcOn('tick', () => {
   if (!EFC_RESP.sayAt || !efcRaidLive() || MATCH.time < EFC_RESP.sayAt) return;
   EFC_RESP.sayAt = 0; const t = efcRespTier(), set = efcCall('radio:set');
