@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W71, W77, W79, W91, W93, W96, W97, W100 to W103 and W105 to W108 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W105 to W108 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -243,7 +243,7 @@ thread keeps that and ports only what is missing.
 | W68 | **Done, beta 85b31ec (22 Dec), live and checked, not yet played by a person.** For 3.5 seconds after a clap of thunder, shots and steps carry half as far; the caption lasts as long as the cover. Rain leaves beads on the bodycam lens, never over the middle, and they dry under a roof. No lightning, on purpose. Numbers not confirmed by Vincent | Wiring | 96c, 62 |
 | W69 | **Done, beta e3ff15e (22 Dec), not yet played by a person.** The Orion patrol is ambushed on the forest road, without a convoy. Six men, up to ten when you bring allies, walk the road in file and turn back at its end. They fight where you spring it, and walk on if they lose you. Numbers not confirmed by Vincent | Wiring | 94c, 91 |
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
-| W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
+| W71 | **Done, beta beebfdd (22 Dec), not yet played by a person.** A camp that has moved is defended where it stands: the beach, the shepherd's cottage, the farm or the fort, with its own fire, cots and gun rack. A vehicle comes only at the farm and the fort, which lie on a road. Not confirmed by Vincent | Wiring | 98r-camp-sites |
 
 **Third batch (22 Dec, 20:40 UTC).**
 
