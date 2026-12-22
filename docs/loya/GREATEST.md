@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72 to W74, W76, W80, W81 and W83 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W46, W50, W52, W54, W57, W59, W60, W63, W65, W67, W68, W72, W73, W76, W80, W81 and W83 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -251,7 +251,7 @@ thread keeps that and ports only what is missing.
 |---|---|---|---|
 | W72 | Every class can be reached. Today 19 of the 44 cannot, the surgeon, the sapper, the drone pilots and the snipers among them: eight things their promotions need (surgical kit, mines, quadcopter, FPV drone, jammer, rangefinder, hooded cloak, guided missile launcher) come from nowhere in the game. Each gets a source, in convoy cargo, raid loot or a village's stock | Fix | island/loya/spoils.js, village.js (W66), 20, 24, 97j |
 | W73 | The camp by the fire shows the day: the island's rain and fog, who came home hurt, who has just joined | Wiring | 98i, 98j (W71) |
-| W74 | People in the villages speak for their own place and what happened to it. Today every village has the same face and the same line | Text | island/map/village-dialogue.js |
+| W74 | **Done, beta b57755c (22 Dec), not yet played by a person.** Eight people speak for their own place, one each: teacher, net mender, grandmother, baker, shepherd, carter, dyer and bell ringer. Each has a portrait of their own and six lines, chosen by what happened there. Roles, faces and lines not confirmed by Vincent | Text | island/loya/voices.js |
 | W75 | The island map stays smooth late in the war. Only raids have been measured so far; measure first | Performance | island/map/map.js, render-budget.js |
 | W76 | Allies carry the gun of their class. Today a marksman has an SKS, a gunner an RPK and everybody else an AK | Wiring | 98 `efcAllyGun`, 99c-standard |
 | W77 | After W67: every raid map looked at by night, dusk, fog and rain, and what cannot be seen or read is fixed | Test and fix | The maps' light data |
