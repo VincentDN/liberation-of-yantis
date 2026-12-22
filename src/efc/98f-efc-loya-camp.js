@@ -36,19 +36,3 @@ efcElBanner = function (x, y, z, rot, w = 0.8, h = 1.7) {
 };
 const efcCampUnload0 = mapUnload;
 mapUnload = function () { efcCampUnload0(); EFC_CAMP.flags = 0; };
-
-/* Two hours of digging in before the hunters came ("Prepare", Partisan's, island/shared/campaign/stances.js): a wall of sandbags towards each
-   way in (99, 'works:sandbag'), and mines where the map says so. The rest of a prepared ambush (99) is not for a defence */
-function efcCampWallAt(w) {
-  const c = EFC_DEF.at0, a0 = Math.atan2(w.x - c.x, w.z - c.z);
-  for (const r of [6.5, 5.5, 7.5, 4.5]) for (const o of [0, 0.25, -0.25, 0.5, -0.5]) {
-    const a = a0 + o, dx = Math.sin(a), dz = Math.cos(a), x = c.x + dx * r, z = c.z + dz * r, y = gy0(x, z);
-    if (Math.abs(y - c.y) < 0.6 && [-1.2, 0, 1.2].every((s) => botSpotFree(x + dz * s, z - dx * s, gy0(x + dz * s, z - dx * s), false)) && botSpotFree(x - dx, z - dz, gy0(x - dx, z - dz), false)) return { x, z, yaw: Math.atan2(-dx, -dz) };
-  }
-  return null;
-}
-efcOn('raid:begin', () => {
-  const op = efcCampOp(); if (!EFC_DEF.on || !op || !op.prepared) return;
-  for (const p of EFC_DEF.sides.map(efcCampWallAt)) if (p) efcCall('works:sandbag', p);
-  for (const [x, z] of EFC_DEF.layout.mines || []) efcCall('mines:lay', { x, z, y: gy0(x, z), yaw: Math.random() * TAU });
-});

@@ -31,7 +31,7 @@ const EFC_YV_STATION = {
   ground: { base: 'dirt', l1: 'cobble', l2: 'ashlar', l3: 'asphalt', pom: [0, 0.035, 0, 0], dirt: [0.72, 0.66, 0.56] }, // dusty earth, cobbled lanes and yards, limestone flags before the station, tarmac street
   // light: a clear summer morning, the sun over the business district to the east (the harbour's bearing, a little higher: the streets are narrow)
   sun: [0.7, 0.5, -0.263],
-  atmo: { sunColor: 0xffdcae, sunI: 3.0, vmSun: 0xffdcae, fogD: 0.0045, lit: false, lamps: 0.5, winLit: 0.08, snow: null, coat: null, snowfall: 0 },
+  atmo: { sunColor: 0xffdcae, sunI: 3.0, vmSun: 0xffdcae, fogD: 0.0045, lit: false, interior: [2.0, 0.7, 0.65], lamps: 0.5, winLit: 0.08, snow: null, coat: null, snowfall: 0 },
 };
 /* ---------- Pieces that take the place of the winter ones ---------- */
 /* Stone pine or cypress of height h, by seed (82d-efc-simoun-coast.js, plain low-poly crowns) */
@@ -216,7 +216,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.givre && EFC_YV_STATION.on) {
   // the harbour's light (one city, one sky), the sun turned for these streets
   const A = Object.assign({}, MAP_DEFS.embruns.atmo, EFC_YV_HARBOUR.atmo);
   D.atmo = Object.assign(A, S.atmo, { sun: S.sun, sky: Object.assign({}, A.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: Math.atan2(S.sun[2], S.sun[0]) / (Math.PI * 2) + 0.1446, gain: 1.6 }; // the photo's sun on the map's sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the photo's sun on the map's sun
   // a city park's birds and the hum of the town instead of mountain wind, crows and sliding snow
   D.sound = { pack: 'amb_floreal', bed: 0.35, spots: [{ id: 'a_bird', every: [4, 12], gain: 0.25, dist: [10, 30], y: [5, 12] }] };
   D.surface = (p) => (p.x < -12.9 ? 'gravel' : 'concrete'); // the tracks' ballast, paving and floors everywhere else

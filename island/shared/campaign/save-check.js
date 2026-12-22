@@ -4,6 +4,7 @@
 import {SIZE, byId} from 'pp/map/island.js';
 import {GEAR, TROOPS} from 'pp/band/troops.js';
 import {DEFAULT_SQUAD} from 'pp/convoy/roster.js';
+import {isFelt} from 'pp/loya/felt.js';
 import {starterKit} from './starter-kit.js';
 import {CONVOY_ROADS, convoyRoad} from './convoys.js';
 
@@ -62,7 +63,7 @@ export const cleanParties = (list, c) =>
     return isObj(m) && [m.s, m.wait, m.speed].every(isNum) && [1, -1].includes(m.dir) && Math.abs(m.s) <= far + 100 && m.wait <= 100 && m.speed > 0 && m.speed <= 100;
   });
 
-const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways);
+const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways) && (s.mines === undefined || listOf(isNum)(s.mines));
 /** What the war changed in each place. */
 export function cleanSettlements(all, c) {
   const out = {},
@@ -105,7 +106,7 @@ export function cleanCounters(all, c) {
   for (const [id, a] of Object.entries(isObj(all) ? all : {})) {
     if (!isObj(a) || !byId(a.target) || a.id !== `retake-${a.target}` || !isSpot(a) || !(isNum(a.strength) && a.strength > 0 && a.strength <= 100)) continue;
     if (!['marching', 'besieging', 'defeated', 'retaken'].includes(a.state)) continue;
-    out[id] = {...keep(a, {from: v => !!byId(v), arrived: isNum, heading: isNum}), route: isRoute(a.route) ? a.route : null}; // no route: it looks for one again
+    out[id] = {...keep(a, {from: v => !!byId(v), arrived: isNum, heading: isNum, prepared: v => v === true}), route: isRoute(a.route) ? a.route : null}; // no route: it looks for one again
     const s = (c.world.settlements[a.target] ||= {});
     if (!s.owner && ['marching', 'besieging'].includes(a.state)) Object.assign(s, {owner: 'resistance', garrison: s.garrison ?? 0, militia: s.militia ?? 0});
   }
@@ -184,7 +185,7 @@ function cleanWritten(r, went) {
   if (!isObj(r) || !['won', 'lost', 'withdrawn', 'raid'].includes(r.outcome)) return null;
   const n = v => (isCount(v) ? v : 0),
     counted = o => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([, v]) => isCount(v)));
-  const out = keep(r, {kits: isObj, guns: isObj, kitGains: orNull(isObj)});
+  const out = keep(r, {kits: isObj, guns: isObj, kitGains: orNull(isObj), felt: orNull(isFelt)});
   out.fighters = Object.fromEntries(
     went.map(id => [id, isObj(r.fighters?.[id]) ? r.fighters[id] : {}]).map(([id, f]) => [id, {...f, state: ['fit', 'wounded', 'down'].includes(f.state) ? f.state : 'fit', xp: n(f.xp), kills: n(f.kills)}]),
   );
@@ -202,7 +203,7 @@ const FIELDS = {
   gear: isStr, outcome: isStr, weather: isStr, resolution: isStr, changed: isStr, rebel: isStr, rebelName: isStr, map: isStr, place: orNull(isStr), intent: orNull(isStr), at: orNull(isSpot),
   defenders: orNull(isObj), enemyLosses: v => isObj(v) && Object.values(v).every(isCount), fighters: listOf(isStr), squad: listOf(isStr), wounded: listOf(isStr),
   fallen: listOf(f => isObj(f) && isStr(f.id) && isStr(f.name)), moods: listOf(m => isObj(m) && isStr(m.id)), district: v => isStr(v) || (isObj(v) && isStr(v.id)),
-  ...Object.fromEntries(['hours', 'kills', 'down', 'loot', 'added', 'strength', 'xp', 'raids', 'value'].map(k => [k, isNum])), men: orNull(isNum),
+  ...Object.fromEntries(['hours', 'kills', 'down', 'loot', 'added', 'strength', 'xp', 'raids', 'value'].map(k => [k, isNum])), men: orNull(isNum), felt: isFelt,
 };
 /** What an entry cannot be told without. */
 const NEEDS = {

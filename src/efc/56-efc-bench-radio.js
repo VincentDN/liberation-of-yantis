@@ -243,7 +243,7 @@ function efcBradioTick(dt) {
   if (playing && !EFC_BRADIO.playing) { if (EFC_BRADIO.started && !EFC_BRADIO.takeBack) efcBradioTune(); EFC_BRADIO.started = true; EFC_BRADIO.takeBack = false; }
   EFC_BRADIO.playing = playing;
   // bed and camp: Music x Volume in the menus (not while a raid loads), faded out otherwise
-  const want = MATCH.state === 'menu' && !UI.flow && !document.hidden && !(typeof MUS !== 'undefined' && MUS.off) ? 1 : 0;
+  const want = MATCH.state === 'menu' && !EFC_DO.open && !UI.flow && !document.hidden && !(typeof MUS !== 'undefined' && MUS.off) ? 1 : 0;
   EFC_BRADIO.level += (want - EFC_BRADIO.level) * Math.min(1, dt * (want ? 1.2 : 3.5));
   G.amb.gain.value = EFC_BRADIO.level * Math.max(0, Math.min(1, Settings.music * Settings.volume));
 }

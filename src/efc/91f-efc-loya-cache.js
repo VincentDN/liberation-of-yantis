@@ -57,6 +57,9 @@ efcOn('downed', (e, on) => {
 });
 
 /* ---------- What to do, and where ---------- */
+const efcCacheBrief0 = efcLoyaBrief;
+// eslint-disable-next-line no-global-assign
+efcLoyaBrief = function (op) { return op && op.intent === 'raid' && !op.defend ? 'Take their supplies and get out. The place stays theirs' : efcCacheBrief0(op); }; // (not the line of a raid that frees it)
 const efcCacheLines0 = efcObjLines;
 // eslint-disable-next-line no-global-assign
 efcObjLines = function () {

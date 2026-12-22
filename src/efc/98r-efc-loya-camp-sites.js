@@ -2,7 +2,7 @@
    the fort, the very places you walk through between raids (98m, 98m2). It is the camp defence of 98f with another map and another fire:
    - the camp's own things stand there (fire, benches, cots, rack, table), built by 98m's functions, in the raid's own light and weather;
    - what you hold is the ground by the fire. The farm and the fort lie on a road, so there a vehicle comes with the last wave.
-   The walls of a prepared camp are 98f's; the raid's map is the site's, whatever map the town itself is defended on (98d). */
+   The walls and mines of a prepared camp are 99i's; the raid's map is the site's, whatever map the town itself is defended on (98d). */
 const EFC_CAMP_SITES = {
   coast: {
     square: { x: -71.5, z: 23, r: 8.5, yaw: Math.PI / 2 }, flag: 0.3,

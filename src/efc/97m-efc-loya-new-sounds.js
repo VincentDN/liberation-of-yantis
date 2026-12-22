@@ -7,21 +7,23 @@
      medics (98e)              bandages and tins while they work, the bag closed when they are done
      rockets (98g)             the tube coming off the shoulder: your warning to keep out from behind it
      the patrol (99g)          straps and plates on the march, some way beyond where their steps carry
+   Levels measured next to steps, voices and the open air (W114, tools/dev/loya/sound-levels.mjs): run it again after changing one.
    Tests: EFC_HEAR.log has every sound asked for. */
 const EFC_HEAR = {
   // [bank, gain, delay in s, rate]; ref: m at which it is at full level; far: m beyond which it is not played; foe: louder while you listen (hold 1)
   set: {
     handset: { far: 60, ref: 4, foe: true, play: [['hf_handle', 0.4, 0, 1.1]] },
-    cacheUp: { far: 20, ref: 3, play: [['invf_plate_pick', 0.55, 0, 0.82], ['hf_handle', 0.3, 0.12, 0.8], ['lx_cloth', 0.3, 0.3, 0.9]] },
-    cacheDown: { far: 30, ref: 4, play: [['invf_plate_place', 0.7, 0, 0.75], ['i_dirt', 0.3, 0.03, 0.75]] },
-    bag: { far: 30, ref: 4, play: [['invf_fabric_place', 0.45, 0, 0.75], ['i_dirt', 0.16, 0.05, 0.7]] },
+    cacheUp: { far: 20, ref: 3, play: [['invf_plate_pick', 0.2, 0, 0.82], ['hf_handle', 0.12, 0.12, 0.8], ['lx_cloth', 0.12, 0.3, 0.9]] },
+    cacheDown: { far: 30, ref: 4, play: [['invf_plate_place', 0.28, 0, 0.75], ['i_dirt', 0.12, 0.03, 0.75]] },
+    bag: { far: 30, ref: 4, play: [['invf_fabric_place', 0.36, 0, 0.75], ['i_dirt', 0.13, 0.05, 0.7]] },
     mineSet: { far: 25, ref: 3, play: [['invf_metal_place', 0.4, 0, 0.85], ['hf_ratchet', 0.14, 0.35, 1.1]] },
     mineUp: { far: 25, ref: 3, play: [['invf_metal_pick', 0.45, 0, 0.9]] },
-    care: { far: 25, ref: 3, any: [['invf_med_pick', 0.5, 0, 1], ['invf_fabric_pick', 0.35, 0, 1.1], ['invf_med_place', 0.4, 0, 1]] },
+    care: { far: 25, ref: 3, any: [['invf_med_pick', 0.4, 0, 1], ['invf_fabric_pick', 0.44, 0, 1.1], ['invf_med_place', 0.32, 0, 1]] },
     careDone: { far: 25, ref: 3, play: [['invf_fabric_place', 0.4, 0, 1.05]] },
     tube: { far: 40, ref: 5, play: [['invf_rifle_equip', 0.6, 0, 0.85], ['hf_clunk', 0.35, 0.35, 0.85]] },
-    march: { far: 45, ref: 6, foe: true, any: [['s_gear', 0.34, 0, 1], ['s_gear', 0.34, 0, 0.9], ['lx_plate', 0.22, 0, 0.95]] },
+    march: { far: 45, ref: 6, foe: true, any: [['s_gear', 0.34, 0, 1], ['s_gear', 0.34, 0, 0.9], ['lx_plate', 0.4, 0, 0.95]] },
   },
+  radio: 1.6, // his set, here and while he talks (96e)
   every: { care: [1, 1.5], march: [0.5, 0.9] }, // s
   cache: false, marchT: 0, mines: new Set(), log: [],
 };
@@ -39,8 +41,8 @@ function efcHear(k, pos, your) {
 function efcHearRadio(b, kind) {
   if (!efcHear('handset', b.pos)) return;
   efcHearLog('radio ' + kind); if (!AU.ready) return;
-  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, EFC_LISTEN.on ? EFC_LISTEN.steps : 1, 1.2, 4), t = AU.ctx.currentTime + 0.12;
-  if (kind === 'open') nz(o, t, 1.6, 'bandpass', 2100, 1700, 1.2, 0.2, 0.02); // nobody lets go of the key: static until it fades
+  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, EFC_HEAR.radio * (EFC_LISTEN.on ? EFC_LISTEN.steps : 1), 1.2, 4), t = AU.ctx.currentTime + 0.12;
+  if (kind === 'open') nz(o, t, 1.6, 'bandpass', 2100, 1700, 1.2, 0.38, 0.02); // nobody lets go of the key: static until it fades
   else if (!efcRadioBeep(o, t, kind)) efcRadioSquelch(o, t, 0.4);
 }
 efcOn('operator:call', (b) => efcHearRadio(b, 'in'));

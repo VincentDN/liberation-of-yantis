@@ -6,6 +6,7 @@ import {byId, provinceAt, trueName} from 'pp/map/island.js';
 import {NAMES, SQUAD_MIN} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
 import {CITY} from './districts.js';
+import {counterTarget} from 'pp/shared/campaign/territory.js';
 import {loseGear} from './gear.js';
 
 /** Never lost: the Lead rebel is the player's own (EFC_LOSS.never on the game page). */
@@ -16,10 +17,10 @@ const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /** Fighters a fight asks for: Partisan's six (two at the roadblock), or the whole band once it is smaller, so losses never lock a campaign. */
 export const squadMin = (c, roadblock = false) => Math.min(roadblock ? 2 : SQUAD_MIN, Math.max(1, Object.keys(c.band.fighters).length));
 
-/** A volunteer who came to fight for the capital (allies.js, W23), or one of a town that rose (W15): the place they are from, or null. */
+/** A volunteer who came to fight for the capital (allies.js, W23), or one of a town that rose (W15) or was defended (W79): the place they are from, or null. */
 const volunteerHome = (d, id) => {
   const from = /^from-(.+?)(-\d)?$/.exec(id)?.[1];
-  return from && byId(from) && (d.source === CITY || (d.variant?.settlement?.risen && d.source === from)) ? from : null;
+  return from && byId(from) && (d.source === CITY || (d.variant?.settlement?.risen && d.source === from) || counterTarget(d.source) === from) ? from : null;
 };
 
 /** A result's `fallen`, kept to the people who were in that raid. */

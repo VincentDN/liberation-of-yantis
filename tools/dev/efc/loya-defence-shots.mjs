@@ -1,5 +1,6 @@
 // Pictures of the town defence (98d): getting ready in the square, the attack coming, the MRAP on the road, the square being taken, held.
 // Usage: python3 build.py; node tools/dev/efc/loya-defence-shots.mjs <out prefix> [w] [h]
+// DUG=1: the defence was prepared (99i), with a picture of a wall and of a row of mines as <prefix>_<map>_wall.png and _mines.png
 // MAPS=claudov,embruns ...: only the start and the first attack, on each of those maps (W46), as <prefix>_<map>.png <prefix>_<map>_attack.png and, where one comes, _vehicle.png
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -10,10 +11,11 @@ const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w, h, noMap: true, settings: { map: 'roadblock', quality: 'medium', mode: 'raid' } });
 const shot = async (name, fn, arg) => { const i = await page.evaluate(fn, arg); await page.screenshot({ path: `${prefix}_${name}.png`, timeout: 300000 }); console.log(name, JSON.stringify(i ?? null)); };
 try {
+  await page.evaluate((d) => { window.DUG = d; }, !!process.env.DUG);
   await page.evaluate(async () => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; efcOn('damage', (d, v) => (v === PL.ent || v.efcAlly ? 0 : undefined));
     window.begin = async (map, region) => { if (MATCH.state !== 'menu') toMenu(); const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 }));
-    const op = { id: 's', region, op: 'ambush', level: 'hilltop', map, defend: 'Marezha', strength: 14, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies };
+    const op = { id: 's', region, op: 'ambush', level: 'hilltop', map, defend: 'Marezha', strength: 14, night: false, seed: 5, prepared: !!window.DUG, rebel: { id: 'player', name: 'Ana', perks: {} }, allies, volunteers: ['Borko', 'Zhana', 'Stefan'].map((name, k) => ({ id: 'from-t-' + k, name, from: 'Marezha', class: 'volunteer', level: 1 })) }; // W79
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); };
     window.look = (x, y, z) => { const p = PL.ent.pos; PL.yaw = PL.ent.yaw = Math.atan2(-(x - p.x), -(z - p.z)); PL.pitch = Math.atan2(y - p.y - 1.6, Math.hypot(x - p.x, z - p.z)); };
     window.put = (x, z) => { PL.ent.pos.copy(efcDefFloor(x, z)); PL.ent.vel.set(0, 0, 0); };
@@ -25,6 +27,10 @@ try {
     for (const map of process.env.MAPS.split(',')) {
       await page.evaluate(async (m) => { await begin(m, m === 'outpost' ? 'fort-orion' : 'kastro'); step(2); }, map);
       await shot(map, () => { const S = EFC_DEF, a = S.layout.square.yaw; put(S.at0.x + Math.sin(a) * 7, S.at0.z + Math.cos(a) * 7); step(3); SNAP(() => look(S.at0.x, S.at0.y + 2, S.at0.z)); return [PL.ent.pos.toArray().map(Math.round), efcAmbList()]; });
+      if (process.env.DUG) {
+        await shot(map + '_wall', () => { const S = EFC_DEF, W = EFC_PREP.walls[0], fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw); put(W.x - fx * 3.6 - fz * 1.2, W.z - fz * 3.6 + fx * 1.2); SNAP(() => look(W.x + fx * 2, W.y0 + 0.7, W.z + fz * 2)); return EFC_PREP.walls.length; });
+        await shot(map + '_mines', () => { const S = EFC_DEF, r = EFC_DUG.done.rows[0], m = r[Math.floor(r.length / 2)], l = hyp(S.at0.x - m.x, S.at0.z - m.z); put(m.x + (S.at0.x - m.x) / l * 4, m.z + (S.at0.z - m.z) / l * 4); SNAP(() => look(m.x, m.y, m.z)); return r.map((q) => q.toArray().map(Math.round)); });
+      }
       await shot(map + '_attack', () => { const S = EFC_DEF; jump(0, -0.5); step(11); put(S.at0.x, S.at0.z); const b = S.waves[0].men.filter((q) => q.alive); SNAP(() => { const t = b[0].pos; look(t.x, t.y + 1, t.z); }); return b.map((q) => q.pos.toArray().map(Math.round)); });
       if (await page.evaluate(() => !!EFC_DEF.car)) await shot(map + '_vehicle', () => { // from the place in the square that sees it best
         const S = EFC_DEF, V = S.car; for (const w of S.waves.slice(0, 2)) { for (const q of w.men) if (q.alive) applyDamage(q, 999, EFC_ALLY.on[0], WEAPONS.ak74m); w.men = []; w.out = w.warned = true; }

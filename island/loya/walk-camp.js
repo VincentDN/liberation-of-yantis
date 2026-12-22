@@ -31,5 +31,5 @@ export function campButton(el, c, save) {
     } catch {} // storage full: they talk about other things
     leaveFor(href);
   };
-  return el('button', {class: 'loya-loadout loya-walk-camp', title: 'Sit by the fire with your people. No time passes on the map.', onclick: go}, 'Walk the camp');
+  return el('button', {class: 'loya-loadout loya-walk-camp', title: 'Sit by the fire with your people, or take your guns from the rack. No time passes on the map.', onclick: go}, 'Walk the camp');
 }

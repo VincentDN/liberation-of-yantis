@@ -17,7 +17,8 @@ function efcLazyUrls() {
 }
 /* Called by tex/partisan-geo.*.js: fills each model's meshes list in place (copies share it) and gives the parts their vertices */
 function efcPartisanGeo(pack) {
-  if (typeof EFC_PARTISAN_MODELS !== 'undefined') for (const [k, list] of Object.entries(pack.models || {})) {
+  if (typeof EFC_PARTISAN_MODELS !== 'undefined') for (const [k, own] of Object.entries(pack.models || {})) {
+    const list = typeof own === 'string' ? structuredClone(pack.models[own]) : own; // the name of the gun it shares its meshes with (build.py)
     const m = EFC_PARTISAN_MODELS[k]; if (m && Array.isArray(m.meshes)) { m.meshes.length = 0; m.meshes.push(...list); }
   }
   if (typeof EFC_PARTISAN_PARTS !== 'undefined') for (const [k, v] of Object.entries(pack.parts || {})) {
@@ -30,6 +31,26 @@ if (typeof EFC_PARTISAN_PARTS !== 'undefined') {
   for (const p of Object.values(EFC_PARTISAN_PARTS)) if (p.positions == null) { p.positions = 'AAAAAAAAAQAAAAAAAAABAAAA'; p.indices = 'AAABAAIA'; }
   if (Object.values(EFC_PARTISAN_MODELS).some((m) => m.meshes && m.meshes.length)) EFC_LAZY.partisan = 'ready'; // an old page with the meshes inline
 } else EFC_LAZY.partisan = 'ready';
+
+/* The bodies' files come packed (W96, tools/glb_pack.py): a triangle corner is written as how far it lies behind the newest vertex so far
+   (0 = the next new one), low bytes first, then high bytes. Puts the plain list back in place; any other file is left as it is */
+function efcGlbUnpack(data) {
+  if (!(data instanceof ArrayBuffer) || data.byteLength < 28) return data;
+  const V = new DataView(data); if (V.getUint32(0, true) !== 0x46546C67) return data;
+  const n = V.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 20, n)));
+  if (!j.asset || !j.asset.extras || j.asset.extras.efcIdx !== 1) return data;
+  data = data.slice(0); // a cached file may be read twice
+  for (const m of j.meshes) for (const p of m.primitives) {
+    const a = j.accessors[p.indices], at = 28 + n + (j.bufferViews[a.bufferView].byteOffset || 0) + (a.byteOffset || 0), c = a.count;
+    const src = new Uint8Array(data, at, c * 2).slice(), out = new Uint16Array(data, at, c);
+    for (let i = 0, top = 0; i < c; i++) { const v = top - (src[i] | src[c + i] << 8); out[i] = v; if (v === top) top++; }
+  }
+  return data;
+}
+if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader === 'function') {
+  const parse = THREE.GLTFLoader.prototype.parse;
+  THREE.GLTFLoader.prototype.parse = function (data, ...rest) { return parse.call(this, efcGlbUnpack(data), ...rest); };
+}
 
 /* Hold the GLB loads of guns/ and characters/ until release */
 if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader === 'function') {

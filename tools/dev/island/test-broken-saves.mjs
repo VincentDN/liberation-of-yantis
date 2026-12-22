@@ -47,6 +47,7 @@ const saves = {...old, 'played, day 9': simulate({seed: 3, player: 'thorough', s
   p.lithia = {...p.lithia, market: {week, stock: {food: 2, medkit: 1}}, dialogue: {week, barter: {die: 12, modifier: 0, target: 12, success: true}}};
   p.myrtia = {...p.myrtia, scouted: {at: t, seen: [1, 2], radio: true, ways: []}, guardUntil: t + 10, mood: {v: 60, at: t, why: 'You freed it.', day: 2, freed: true, owed: ['Mila'], traded: week}};
   p.kastro = {...p.kastro, districts: ['centre'], holdUntil: t + 12, scoutedIn: {centre: {at: t, seen: [3], radio: false, ways: []}}};
+  c.world.felt = {kastro: {silent: t + 10, burnt: 'APC', fights: 1}, 'oros-roadblock': {silent: t + 2}};
   c.goods = [{name: 'Icon', price: 40}];
   c.armoury.grids[0].items.push({item: starterKit('mila').primary, x: 0, y: 0});
   c.armoury.inbox.push(starterKit('petar').primary);
