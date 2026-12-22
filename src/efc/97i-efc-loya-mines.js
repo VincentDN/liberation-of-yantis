@@ -161,7 +161,7 @@ efcBandageUpdate = function () {
 
 /* ---------- The raid ---------- */
 function efcMineClear() { efcMineStop(); for (const m of EFC_MINE.list.slice()) efcMineDrop(m); EFC_MINE.told = false; }
-/* The material is compiled with the map, not at the first mine (as the Molotov's flames are) */
+/* Its shader is compiled at deploy, lit and unlit by the flash lights (89b), not at the first mine or the first shot */
 function efcMineWarm() {
   if (EFC_MINE.warm && EFC_MINE.warm.parent === scene) return;
   const m = EFC_MINE.warm = efcMineMesh(); m.name = 'mine warm'; m.position.set(0, -100, 0); m.scale.setScalar(0.001); m.frustumCulled = false; scene.add(m);
@@ -179,7 +179,10 @@ function efcMineConvoy() {
     efcCall('world:spawn', 'crate', { x, y: NAV.ny[id], z, yaw: C.yaw || 0 }, [1, 2, 3].map(() => ({ id: EFC_MINE.item, n: 1 })), 'Mine crate'); return;
   }
 }
-efcOn('raid:begin', () => { efcMineClear(); efcMineWarm(); efcMineConvoy(); efcMineTell(); });
+const efcMineLateBase = efcLateWarmTargets;
+// eslint-disable-next-line no-func-assign
+efcLateWarmTargets = function () { efcMineWarm(); return efcMineLateBase().concat(EFC_MINE.warm); };
+efcOn('raid:begin', () => { efcMineClear(); efcMineConvoy(); efcMineTell(); });
 efcOn('inv:changed', efcMineTell);
 for (const ev of ['raid:over', 'match:left']) efcOn(ev, efcMineClear);
 efcOn('died', (v) => { if (v === PL.ent) efcMineStop(); });

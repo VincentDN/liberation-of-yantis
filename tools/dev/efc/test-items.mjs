@@ -322,11 +322,12 @@ if (!process.env.NO_BROWSER) {
   const { openGame } = await import('./harness.mjs');
   const { browser, page, errors } = await openGame({ noMap: true });
   const r = await page.evaluate(() => {
-    const carried = Object.keys(WEAPONS).filter((k) => k !== 'rpg'); // the RPG is mission equipment, no item (97b)
-    const out = { missing: [], nWeapons: carried.length, items: 0, arms: [], throwErr: null };
+    const out = { missing: [], nWeapons: Object.keys(WEAPONS).filter((k) => k !== 'rpg').length, items: 0, arms: [], throwErr: null };
     const ws = efcCall('item:all').filter((d) => d.kind === 'weapon'); out.items = ws.length;
     for (const d of ws) if (!WEAPONS[d.weapon.wkey] || d.id !== 'w_' + d.weapon.wkey) out.missing.push(d.id);
-    for (const k of carried) if (!efcCall('item:def', 'w_' + k)) out.missing.push('no item for ' + k);
+    // the RPG is mission equipment (97b-efc-loya-rpg.js): found in a crate, left behind at the end, so it must never be an item
+    if (efcCall('item:def', 'w_rpg')) out.missing.push('the RPG is an item');
+    for (const k of Object.keys(WEAPONS)) if (k !== 'rpg' && !efcCall('item:def', 'w_' + k)) out.missing.push('no item for ' + k);
     try {
       for (const pair of [['w_ak47', 'w_m9'], ['w_l96', null], [null, 'w_deagle'], [null, null], ['w_aa12', 'w_glock18']]) {
         const inv = efcCall('inv:new'); for (const id of pair) if (id) efcCall('inv:add', inv, { id, n: 1 });
