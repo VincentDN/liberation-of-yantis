@@ -2,7 +2,7 @@
    - The target is the operation's post (EFC_LOYA_OPS, 91): it is cleared once every Warden posted there at the start has fallen, or, when
      at least half have fallen or run, once a rebel has stood in it for EFC_OBJ.hold seconds with no living Warden inside (Partisan's
      'eliminate' with 'routs', island/convoy/objectives.js). On the convoy map it is the APC and the MRAP ('convoy:clear', 97c). A supply
-     raid on a settlement (op.intent 'raid') is won by coming out with something taken.
+     raid on a settlement (op.intent 'raid') is won by bringing out their supply cache, which lies at the post (91f-efc-loya-cache.js).
    - Leaving before that is a raid: loot and XP are kept, the place still stands. The HUD and the exits say so.
    - The garrison is the one met on the island: op.force (Partisan's 0.6 to 1.6) scales the raid's Wardens within the bots already made, on to 2.4 with more bots for a big garrison (W30),
      and a settlement never fields more men than it has left (op.men). The fallen go back in the result as `losses`.
@@ -13,7 +13,7 @@ const EFC_OBJ = { on: false, rule: '', post: null, foes: [], down: null, half: 0
 function efcObjOp() { const L = EFC_LOYA_RAID, o = L.op; return o && !L.result && !o.quick && !o.defend && !o.loadout && !MATCH.online && !efcCall('intro:active') ? o : null; }
 /* The post to clear; a map without one for this type of operation: its hardest */
 function efcObjPost() {
-  const op = efcObjOp(), md = op && efcCall('map:data'), G = md && md.guards; if (!G || !G.length || efcConvoyMap() || op.intent === 'raid') return null;
+  const op = efcObjOp(), md = op && efcCall('map:data'), G = md && md.guards; if (!G || !G.length || efcConvoyMap()) return null;
   const i = efcLoyaPostFor(MAPL.id, op.op, md); return i !== null ? i : Math.max(0, G.findIndex((g) => g.elite));
 }
 efcProvide('raid:target', efcObjPost);
@@ -51,7 +51,7 @@ efcEscPool = function () { const n = efcObjReserve(), P = efcObjPool0(); return 
 /* ---------- The target ---------- */
 efcOn('raid:begin', () => {
   const O = EFC_OBJ, op = efcObjOp(), i = efcObjPost(), P = i === null ? null : (efcCall('warden:posts') || [])[i];
-  Object.assign(O, { on: !!op, rule: '', post: P, foes: P ? P.members.slice() : [], down: new Set(), held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0 });
+  Object.assign(O, { on: !!op, rule: '', post: P, foes: P && op.intent !== 'raid' ? P.members.slice() : [], down: new Set(), held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0 });
   if (op) O.rule = efcConvoyMap() ? 'convoy' : op.intent === 'raid' ? 'supplies' : 'post';
   O.half = Math.ceil(O.foes.length / 2);
   efcObjDraw();
@@ -85,11 +85,13 @@ efcOn('tick', () => {
     if (O.held >= O.hold) efcObjDone();
   }
   if (!O.warned && !efcObjWon() && (efcCall('raid:state') || {}).holdId) {
-    O.warned = true; hudMsg(O.rule === 'supplies' ? 'You have taken nothing yet' : 'The target still stands. Leaving now is only a raid', 'enemy', 4);
+    O.warned = true; hudMsg(O.rule === 'supplies' ? EFC_CACHE.on ? 'You do not have the supply cache. Leaving now is only a raid' : 'You have taken nothing yet' : 'The target still stands. Leaving now is only a raid', 'enemy', 4);
   }
 });
 /* Won if he gets out now? */
-function efcObjWon() { return EFC_OBJ.done || (EFC_OBJ.rule === 'supplies' && efcObjTaken((EFC.inv && efcCall('inv:all', EFC.inv)) || []).length > 0); }
+function efcObjWon() { return EFC_OBJ.done || (EFC_OBJ.rule === 'supplies' && efcObjSupplied(efcObjTaken((EFC.inv && efcCall('inv:all', EFC.inv)) || []).map((i) => i.id))); }
+/* Are these the supplies he came for? Anything will do where the map has no cache (91f) */
+function efcObjSupplied(items) { return items.length > 0; }
 /* The items not brought in: 91's own count, on any list */
 function efcObjTaken(items) {
   const left = Object.assign(Object.create(null), EFC_LOYA_RAID.kit), out = [];
@@ -108,7 +110,7 @@ efcLoyaResultOf = function (S) {
   if (!op || op.quick) return r;
   r.spoils = r.items.map((id) => { const d = efcItemDef(id); return d ? { id, name: d.name, kind: d.kind, cat: d.weapon ? d.weapon.cat : null, value: d.value } : null; }).filter(Boolean);
   if (!O.on) return r;
-  if (O.rule === 'supplies' && r.items.length) O.done = true;
+  if (O.rule === 'supplies') O.done = efcObjSupplied(r.items);
   r.losses = O.losses; r.objective = { done: O.done, left: O.foes.length - O.down.size, of: O.foes.length };
   return r;
 };
@@ -155,4 +157,4 @@ function efcObjMark() {
   el.textContent = `Target ${Math.round(d)} m`; el.style.transform = `translate(calc(${((_objP.x + 1) * 50).toFixed(2)}vw - 50%), calc(${((1 - _objP.y) * 50).toFixed(2)}vh - 50%))`;
 }
 /* What stands of the operation's target, or null when the raid has none (Quick raid, a defence). */
-efcProvide('loya:objective', () => { const O = EFC_OBJ; return !O.on ? null : { on: O.on, rule: O.rule, post: O.post ? O.post.i : null, of: O.foes.length, down: O.down ? O.down.size : 0, done: O.done, losses: O.losses }; });
+efcProvide('loya:objective', () => { const O = EFC_OBJ; return !O.on ? null : { on: O.on, rule: O.rule, post: O.post ? O.post.i : null, of: O.foes.length, down: O.down ? O.down.size : 0, done: efcObjWon(), losses: O.losses }; });
