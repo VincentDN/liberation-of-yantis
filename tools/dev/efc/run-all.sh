@@ -243,6 +243,7 @@ run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
+run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
