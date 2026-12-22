@@ -219,6 +219,7 @@ run node tools/dev/efc/test-loya-takedown.mjs
 run node tools/dev/efc/test-loya-warden-dodge.mjs
 run node tools/dev/efc/test-loya-warden-prone.mjs
 run node tools/dev/efc/test-loya-warden-break.mjs
+run node tools/dev/efc/test-loya-warden-bound.mjs
 run node tools/dev/efc/test-self-legs.mjs
 run node tools/dev/efc/test-shield-exec.mjs
 run node tools/dev/efc/test-shield-fit.mjs
