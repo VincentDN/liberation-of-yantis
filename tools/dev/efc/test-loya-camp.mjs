@@ -1,6 +1,6 @@
 // LoYa camp defence (98f over 98d, GREATEST.md W19): Oros Camp is fought on Elatos ridge round the fire, by day and by night: green banners,
 // no containers, no enemy radio set, every way in joined to the fire and out of its sight, the men come on foot in three waves; left alone
-// they walk in and take it; held, the fire takes you home. A camp in a town is fought on that town's map. Then an ordinary Elatos raid.
+// they walk in and take it; held, the fire takes you home. A camp that has moved: test-loya-camp-sites.mjs. Then an ordinary Elatos raid.
 // Headless, muted. node tools/dev/efc/test-loya-camp.mjs [held|fallen|after]   one part only, so the three can run side by side
 import { openGame } from './harness.mjs';
 
@@ -80,7 +80,7 @@ const c = await page.evaluate(async () => {
   o.on = EFC_DEF.on; o.map = [MAPL.id, EFC_DEF.built]; o.boxes = EFC_W.map.size; o.foes = foes().length; o.radio = !!EFC_CUT.set; o.banners = banners(); return o;
 });
 console.log('after', JSON.stringify(c));
-want(c.town[0] === 'roadblock' && /^Defend the camp at Marezha: hold the square/.test(c.town[1]), 'a camp in a town', c.town);
+want(c.town[0] === 'simoun' && /^Defend the camp at Marezha: hold the camp/.test(c.town[1]), 'a camp in a town', c.town);
 want(!c.on && c.map.join() === 'elatos,false' && c.boxes > 20 && c.foes > 5 && c.radio && !c.banners, 'an ordinary Elatos raid afterwards', c);
 }
 

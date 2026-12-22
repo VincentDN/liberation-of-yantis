@@ -36,7 +36,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought in the camp itself, W71: the beach, the cottage, the farm or the fort, `src/efc/98r-efc-loya-camp-sites.js`). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
