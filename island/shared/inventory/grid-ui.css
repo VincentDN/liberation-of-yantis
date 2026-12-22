@@ -64,3 +64,11 @@
 /* Explicit medicine actions supplement H without changing double-click quick transfer. */
 .inv-medicine { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .inv-medicine button { min-height: 44px; padding: 8px 12px; }
+
+/* LoYa (W100): what a fighter carries in a raid, above their grid kit (loya/gear.js) */
+.raid-gear { padding: 8px 16px 12px; }
+.raid-gear h3 { margin: 8px 0 2px; font-size: 15px; }
+.raid-gear p { margin: 0 0 8px; color: var(--dim); }
+.gear-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.gear-row .slot-name { flex: 0 0 120px; color: var(--dim); }
+.gear-row button { padding: 5px 10px; }
