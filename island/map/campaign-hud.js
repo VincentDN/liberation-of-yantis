@@ -108,6 +108,12 @@ export function organiseBand(panel, campaign) {
     ready.className = 'fighter-readiness';
     ready.textContent = `${f.wounded ? `Recovering · ${Math.ceil(f.healIn)}h` : 'Fit for deployment'} · ${kitRounds(f.kit)} carried rounds`;
     card.prepend(ready);
+    if (f.homeName) {
+      const from = document.createElement('small'); // LoYa (W17): the place each fighter comes from
+      from.className = 'fighter-home';
+      from.textContent = `From ${f.homeName}${f.joined > 0 ? ` · joined on day ${f.joined}` : ''}`;
+      ready.after(from);
+    }
     const actions = document.createElement('div');
     actions.className = 'fighter-actions';
     for (const selector of ['.kit-open', '.gun-open']) {

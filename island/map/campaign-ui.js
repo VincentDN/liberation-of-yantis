@@ -20,7 +20,7 @@ import {
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
 import {villageServices} from './village-services.js';
-import {counterSource, counterTarget, provisions} from 'pp/shared/campaign/territory.js';
+import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
@@ -436,6 +436,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const rebuilding = rebuildingFor(campaign);
     const haven = safeHaven(campaign, SETTLEMENTS, travel.party);
     const food = haven && haven.kind !== 'camp' ? provisions(campaign, haven).food : 0;
+    const waiting = waitingVolunteers(campaign);
     const hurt = Object.entries(campaign.band.fighters).filter(([, f]) => f.wounded);
     const gear = Object.entries(campaign.stash).filter(([g]) => GEAR[g]);
     fill(
@@ -471,9 +472,13 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         'p',
         {class: 'note'},
         safeHaven(campaign, SETTLEMENTS, travel.party)
-          ? 'Safe haven: rest here. Neutral and liberated villages offer barter; liberated villages also offer volunteers.'
+          ? 'Safe haven: rest here. Neutral and liberated villages offer barter; every liberated place offers volunteers.'
           : 'Reach a friendly or independent settlement to rest and trade.',
       ),
+      // LoYa (W17): which free places have people waiting to join
+      waiting.length
+        ? el('p', {id: 'volunteers-waiting'}, `Volunteers waiting this week: ${waiting.map(p => `${p.name} ${p.recruits}`).join(' · ')}. Go there to welcome them.`)
+        : null,
       food
         ? el(
             'p',

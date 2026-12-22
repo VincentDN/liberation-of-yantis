@@ -49,7 +49,7 @@ with `EFC`/`efc`; the inherited engine (`src/*.js`, French) stays French and is 
 Lane: core. Size: M.
 
 AGENTS.md: desktop, **mouse and keyboard**. Several screens added in December were built for the mouse. Check each: the operator
-screen (`92`, `92c`), the raid inventory quick buttons (`92d`/`92e`, S3), the extract summary and level-up (`91b`), Neuralfox's talk
+screen (`92`, `92c`), the raid inventory quick buttons (`92d`/`92e`, S3), the extract summary and level-up (`91b`), Kaiser Cat's talk
 choices (`66-efc-range-fox-talk.js`), the range tuning board (`66-efc-range-tune.js`), Settings > Gameplay AI presets and Custom
 sliders (`95-efc-loya-difficulty.js`), the changelog (`88`), the loading and click-to-play screens (`90b`, `90c`), the island page
 dialogs (`island/map/*`).

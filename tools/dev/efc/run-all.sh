@@ -94,6 +94,7 @@ run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-guns.mjs
+run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
@@ -119,6 +120,7 @@ run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
+run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/efc/test-loya-imperial.mjs
@@ -138,7 +140,7 @@ run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
-run node tools/dev/loya/test-no-alias.mjs
+run node tools/dev/loya/test-credit-line.mjs
 run node tools/dev/loya/test-models-credits.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs

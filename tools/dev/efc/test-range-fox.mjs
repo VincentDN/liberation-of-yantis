@@ -1,4 +1,4 @@
-// Neuralfox on the Tutorial & Firing Range (ROADMAP S31): he and Grey stand on the platform, Neuralfox's forearms on the yellow rail,
+// Kaiser Cat on the Tutorial & Firing Range (ROADMAP S31): he and Grey stand on the platform, Kaiser Cat's forearms on the yellow rail,
 // looking at him shows his name and role, F opens the talk, a number key answers, Escape ends it and the range goes on; Grey shows his
 // name only. Run after python3 build.py: node tools/dev/efc/test-range-fox.mjs
 import assert from 'node:assert/strict';
@@ -21,12 +21,12 @@ try {
     };
   });
   console.log(JSON.stringify(at));
-  assert.equal(at.figs, 2); assert.deepEqual(at.kinds, ['npc:Neuralfox', 'tag:Grey']);
+  assert.equal(at.figs, 2); assert.deepEqual(at.kinds, ['npc:Kaiser Cat', 'tag:Grey']);
   assert.ok(at.feet[0] > 0.7 && at.feet[0] < 0.85 && at.feet[2] > 0.7, 'standing on the deck');
   for (const [dx, y] of at.forearms) assert.ok(Math.abs(dx) < 0.3 && y > 1.7 && y < 1.82, 'forearms on the rail top: ' + JSON.stringify(at.forearms));
-  assert.deepEqual(at.bones, [0.265, 0.265], 'forearms keep their length'); assert.ok(at.mask, 'the fox mask on his head'); assert.equal(at.bubble, '!');
+  assert.deepEqual(at.bones, [0.265, 0.265], 'forearms keep their length'); assert.ok(at.mask, 'the cat mask on his head'); assert.equal(at.bubble, '!');
   assert.ok(at.col, 'collision blocks that stop soldiers only');
-  ok('Neuralfox leans on the platform rail in his fox mask under a "!" bubble, Grey stands by the wall, both block walking only');
+  ok('Kaiser Cat leans on the platform rail in his cat mask under a "!" bubble, Grey stands by the wall, both block walking only');
 
   const talk = await page.evaluate(() => {
     const look = (x, z, tx, ty, tz) => {
@@ -52,13 +52,13 @@ try {
     return out;
   });
   console.log(JSON.stringify(talk));
-  assert.equal(talk.far, 'Neuralfox', 'he answers to a look from 4 m'); assert.match(talk.prompt, /Talk to\s*Neuralfox\s*· Game developer/);
+  assert.equal(talk.far, 'Kaiser Cat', 'he answers to a look from 4 m'); assert.match(talk.prompt, /Talk to\s*Kaiser Cat\s*· Game developer/);
   assert.equal(talk.grey, 'tag:Grey · Tester'); assert.equal(talk.greyTalk, false, 'Grey has nothing to say');
-  assert.ok(talk.open && /Neuralfox/.test(talk.hello) && talk.opts === 5, 'F opens the talk: ' + talk.hello);
+  assert.ok(talk.open && /Kaiser Cat/.test(talk.hello) && talk.opts === 5, 'F opens the talk: ' + talk.hello);
   assert.ok(talk.overlay, 'an open overlay, so the freed cursor is not a pause'); assert.equal(talk.bubble, false); assert.equal(talk.walk, false, 'keys stay in the talk');
   assert.match(talk.answer, /Greece and Bosnia/); assert.equal(talk.seen, 1);
   assert.ok(talk.closed && talk.state === 'playing', 'Escape ends the talk and the range goes on'); assert.equal(talk.after, '...');
-  ok('a look shows "Neuralfox · Game developer" (Grey: "Grey · Tester"), F talks, 2 answers, keys stay in the talk, Escape ends it');
+  ok('a look shows "Kaiser Cat · Game developer" (Grey: "Grey · Tester"), F talks, 2 answers, keys stay in the talk, Escape ends it');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally { await browser.close(); }
