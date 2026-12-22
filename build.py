@@ -70,8 +70,9 @@ js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nre
 js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
-    # GitHub Pages project sites on the same account share an origin and browser storage.
-    js = re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2("claudov-' + pages_channel + ':" + ', js)
+    # GitHub Pages project sites on the same account share an origin and browser storage: every key gets "claudov-<channel>:" in front,
+    # except the keys shared with the island page, which has no channel (efcPagesStore, src/00-efc-slice-store.js)
+    js = re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'efcPagesStore(\1).\2(', js)
 # Textures photo CC0 (assets/tex/<surface>/map, normal, rough .webp, produites par tools/build_assets.py) : elles ne sont
 # plus dans la page. Chaque surface devient un petit script à côté du HTML, dist/tex/<surface>.<condensat>.js, qui appelle
 # texPack(clé, données) ; le jeu ne le charge qu'au lancement de la première carte qui s'en sert. Le condensat change

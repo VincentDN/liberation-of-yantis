@@ -218,6 +218,8 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-victory.mjs dist
+# The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
+run node tools/dev/loya/test-pages-handoff.mjs
 # Multiplayer, hidden in the demo but kept
 run node tools/dev/efc/test-bark-voice-net.mjs
 run node tools/dev/efc/test-magcheck-net.mjs

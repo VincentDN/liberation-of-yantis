@@ -15,3 +15,13 @@ const EFC_SLICE_STORE = typeof document !== 'undefined' && document.documentElem
     L.removeItem(base + 'loya-slice-v1');
   } catch (e) { /* storage unavailable: defaults, nothing kept */ }
 })();
+/* Pre-release channels on Pages (build.py with EFC_BETA_PAGES: /beta/, /unstable/) keep their keys apart from the live game's, which sits on the
+   same address: there build.py sends every storage call of this page through efcPagesStore. The island page is copied into dist/ as it is and
+   knows no channel, so the keys the two pages hand to each other (docs/loya/BRIDGE.md) keep their own names. With a prefix on this side only,
+   an operation launched on the island never reached the game on /beta/, and the game never saw the campaign's rebels (found 22 Dec 2026).
+   The slice has no island: its 'slice:' keys are not in the list, so they stay apart as before. */
+const EFC_PAGES_SHARED = ['loya-campaign-v1', 'loya-op', 'loya-result', 'loya-rebel-look', 'loya-music'];
+function efcPagesKey(k) { return EFC_BETA_PAGES && !EFC_PAGES_SHARED.includes(k) ? 'claudov-' + EFC_PAGES_CHANNEL + ':' + k : k; }
+function efcPagesStore(S) {
+  return { getItem: (k) => S.getItem(efcPagesKey(k)), setItem: (k, v) => S.setItem(efcPagesKey(k), v), removeItem: (k) => S.removeItem(efcPagesKey(k)) };
+}

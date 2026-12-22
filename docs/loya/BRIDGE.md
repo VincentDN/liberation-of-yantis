@@ -37,6 +37,16 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   the island folds it into the roster on return.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
+## Pre-release builds (/beta/, /unstable/)
+
+`build.py` with `EFC_BETA_PAGES=1` puts `claudov-<channel>:` in front of the game page's storage keys, so a pre-release build keeps its own
+stash and settings on the address it shares with the live game. The island page is copied as it is and has no channel, so the keys above
+that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, and `loya-music` in sessionStorage)
+are left without the prefix (`EFC_PAGES_SHARED`, `src/00-efc-slice-store.js`). **A new key shared by both pages must be added to that list**,
+or it works everywhere except on /beta/. Until 22 Dec 2026 the list did not exist: on /beta/ an operation launched on the island opened the
+main menu and the game never saw the campaign's rebels. `tools/dev/loya/test-pages-handoff.mjs` makes such a build and checks both pages.
+The campaign save is therefore one and the same on the live site, /beta/ and /unstable/ in one browser (it always was on the island's side).
+
 ## Navigation
 
 - Title "Campaign" / "Continue" → `island.html`.
