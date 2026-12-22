@@ -207,7 +207,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 ### The queue (22 Dec, evening)
 
 Vincent, 22 Dec: "burndown continues, launch runners as soon as one finishes". These extend, port or check what exists, so none needs a
-new yes. Best first; none has started.
+new yes. Best first.
 
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
@@ -219,12 +219,30 @@ new yes. Best first; none has started.
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
-| W53 | The Handbook catches up with the evening: the Runner's bag is no longer brown, there are two convoy roads, a freed district is held for a day | Text | 88d |
+| W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, the Runner's "they know the place he knew" | Tests | Tests only |
 | W55 | When a column marches on a town, the map says whether the band can be there in time. Two towns fell in W41 because the band was too far away. Check first what the map already says | Wiring | island/map/parties.js, campaign-world.js |
-| W56 | A one-page sheet for the first play sessions (W27): what to ask, what to watch, how to send back what happened | Document | None |
+| W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
+
+**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W55 are running. Where Claudov's engine already does part of a card, the
+thread keeps that and ports only what is missing.
+
+| Card | What changes for the player | Kind | Files it shares |
+|---|---|---|---|
+| W59 | Hunters who catch you on open ground come at you. You have 30 seconds to take the hilltop, then three waves come up the slopes (Partisan's hilltop defence). Today that fight is an ordinary raid: you are sent to attack their men at the sawmill | Port | New file, 94c; uses the waves of 98d and 98f |
+| W60 | A supply raid has a real target: a marked cache to take, carry and bring out, dropped where its carrier falls (Partisan's steal, carry and extract). Today coming out with anything at all wins it | Port | 91e, 91 |
+| W61 | Squads have a radio operator. He needs four seconds to call the reaction force; kill him first and nobody comes (Partisan's rto). W7 covers only the fixed set | Port | 96, 96d |
+| W62 | The people on the island map look like the people in the raids. Their bodies were baked on 8 December, before the new militia and the new Occupiers | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
+| W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
+| W64 | Your allies talk about this war: the friend who fell, the town you freed, the gun you carry, the rain. Captions only | Text | 98c, new lines file |
+| W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |
+| W66 | Freed towns and the fort trade as free villages do. Today only villages trade | Wiring | village.js, village-services.js, moods.js |
+| W67 | Raids at dusk and dawn, between day and night, from the island's clock (Partisan has a dusk; the camp's evening light exists) | Port | 96b, island/loya/bridge.js |
+| W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
+| W69 | The Orion patrol is met on the move. Today it stands at the river checkpoint like a garrison | Wiring | 94c (W47, W59), 91 |
+| W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
 
 ## What we do not do
 
@@ -247,5 +265,5 @@ new yes. Best first; none has started.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W58 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W70 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
