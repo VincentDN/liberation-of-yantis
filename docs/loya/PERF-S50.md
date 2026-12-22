@@ -308,7 +308,7 @@ Tests: `test-loya-sound-ready`, `test-loya-shader-warm`, `test-loya-action-stutt
 
 ## Heaviest raids (22 Dec)
 
-Worst case: `claudov` (Old Town case of `play-worst.mjs`), night, rain, nine friendlies, full garrison, High. Quiet case: one friendly, day, clear.
+Worst case: Yantov harbour (`claudov`), night, rain, nine friendlies, full garrison, High. Quiet case: one friendly, day, clear.
 No vehicle was on the street in this case. Two thirds of the triangles were shadows: three maps of them. Imported guns had no light version:
 up to 19,000 triangles in a man's hands 70 m away, on screen and again in every shadow map. Night and rain cost no measurable extra per
 pixel on the software renderer (noise about 10 %), so the extra cost is the soldiers.
