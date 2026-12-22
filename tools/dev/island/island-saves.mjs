@@ -1,0 +1,109 @@
+// Campaign saves for looking at the island's panels at their fullest: every row, warning and choice that can show at once does.
+// Built on the island's own modules, so a save is always one the page would write. Used by island-screens.mjs and its keyboard check.
+import './pp.mjs';
+globalThis.location ??= {hash: ''};
+globalThis.localStorage ??= {getItem: () => null, setItem() {}, removeItem() {}};
+const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
+const {createWorld} = await import('pp/shared/campaign/world.js');
+const {PARTY_SPOTS, SETTLEMENTS, byId} = await import('pp/map/island.js');
+const {deploy} = await import('pp/shared/campaign/encounter.js');
+const C = await import('pp/shared/campaign/contacts.js');
+const {asScout} = await import('pp/loya/scout.js');
+const HOMES = {raiders: PARTY_SPOTS.raiders, 'orion-hunters': PARTY_SPOTS.column};
+export const KEY = 'loya-campaign-v1';
+
+const hold = (c, ids) => ids.forEach(id => (c.world.settlements[id] = {owner: 'resistance', garrison: 0, militia: 0, taken: 4, counterAt: 9999}));
+const mood = (c, id, v, why) => ((c.world.settlements[id] ||= {}).mood = {v, at: c.world.clock.day * 24 + c.world.clock.hour, why, day: 11});
+const dead = (c, name, home, more = {}) => c.band.fallen.push({id: name.toLowerCase(), name, home, homeName: byId(home).name, class: 'insurgent', level: 3, joined: 1, day: 9, hour: 5, place: 'agia-marina', near: false, how: 'left', gun: false, ...more});
+const gone = (c, id) => c.world.parties.push({id, state: 'destroyed', day: 11, hour: 0});
+const join = (c, id, home) => (c.band.fighters[id] = {class: 'volunteer', xp: 40, wounded: false, healIn: 0, kit: null, name: id, home, homeName: byId(home).name, joined: 6, career: 120});
+
+/** A first morning: the introduction is over, nothing is done yet. */
+export function first() {
+  const c = newCampaign({seed: 5});
+  c.world.openingSeen = true;
+  return c;
+}
+/** The twelfth day of a long war: free places, volunteers, wounded, dead, stolen guns, every mood. `at`: the settlement the band stands beside. */
+export function late(at = 'lithia', dx = 6) {
+  const c = first(),
+    s = byId(at);
+  c.world.clock = {day: 12, hour: 10, speed: 0};
+  c.world.party = {x: s.x + dx, z: s.z + dx, route: null};
+  c.world.heat = 48;
+  hold(c, ['korfos', 'myrtia']);
+  mood(c, 'agia-marina', 80, 'You beat the occupier away from its doors.');
+  mood(c, 'pelekas', 8, 'Ana and Yannis died with you. Nobody has come to tell them.');
+  mood(c, 'korfos', 65, 'You held it against the occupier.');
+  mood(c, 'myrtia', 25, 'After your fight there the occupier sealed the wells.');
+  dead(c, 'Yannis', 'vrisi', {gun: true});
+  dead(c, 'Vera', 'lithia', {how: 'all'});
+  for (const [n, h] of [['Ana', 'korfos'], ['Luka', 'pelekas'], ['Eleni', 'myrtia'], ['Josip', 'korfos']]) join(c, n, h);
+  Object.assign(c.band.fighters.lena, {wounded: true, healIn: 50});
+  Object.assign(c.band.fighters.sara, {wounded: true, healIn: 20});
+  for (const f of Object.values(c.band.fighters)) f.career = Math.max(f.career || 0, 320);
+  c.stash = {ak74: 9, ak74m: 3, smg: 2, svd: 1, hunting: 2, medkit: 4, vest: 3};
+  c.arms = {taken: {ak74: 12, smg: 9, svd: 3, hunting: 2}, models: {w_mp5: {kind: 'smg', name: 'MP5', n: 9}, w_ak47: {kind: 'ak74', name: 'AK-47', n: 12}}, carry: null, issue: null};
+  for (const id of ['oros-roadblock', 'korfos-checkpoint']) gone(c, id);
+  return normalize(JSON.parse(JSON.stringify(c)));
+}
+/** `late` with the camp found and the raiding party on the march: the longest warning there is. */
+export function hunted(at = 'lithia') {
+  const c = late(at);
+  c.world.campHunt = {state: 'looking', clues: 99.9, told: 2, read: 0, quiet: 0};
+  const w = createWorld(c, {hunters: HOMES});
+  for (let i = 0; i < 9000 && c.world.campHunt.state !== 'marching'; i++) w.step(0.1);
+  if (c.world.campHunt.state !== 'marching') throw new Error('nobody marched on the camp');
+  return c;
+}
+/** The band stands before Yantov, two districts free, every other place too: the choice of a district and the volunteers from every free place. */
+export function yantov() {
+  const c = late('kastro', 8);
+  hold(c, ['korfos', 'myrtia', 'agia-marina', 'fort-orion', 'pelekas']);
+  c.world.settlements.kastro = {districts: ['harbour', 'station'], garrison: 20};
+  return c;
+}
+/** Hunters have caught the band at its camp. `hurt`: nobody is fit to fight. */
+export function caught(hurt = false) {
+  const c = late('oros-camp', 3);
+  if (hurt) for (const f of Object.values(c.band.fighters)) Object.assign(f, {wounded: true, healIn: 60});
+  return c;
+}
+/** Back from a raid whose report has every row it can have. {save, result} for `loya-campaign-v1` and `loya-result`. */
+export function report() {
+  const c = late('fort-orion', 0),
+    s = byId('fort-orion');
+  c.world.heat = 78;
+  c.arms.taken.ak74 = 7;
+  mood(c, 'fort-orion', 41, '');
+  deploy(c, {...C.encounterFor(c, s.id, C.settlementSource(s, c)), at: {x: s.x, z: s.z}});
+  c.deployment.entered = true;
+  const gun = (id, name, cat) => ({id, name, kind: 'weapon', cat, value: 4900});
+  return {
+    save: c,
+    result: {
+      opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, items: [],
+      spoils: [gun('w_ak47', 'AK-47', 'ar'), gun('w_mp5', 'MP5', 'smg'), {id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}],
+      allies: {mila: {down: true, kills: 1}, dragan: {down: true, kills: 2}}, fallen: [{id: 'dragan', how: 'left', gun: true}], heard: ['supply-convoy', 'fuel-convoy'],
+    },
+  };
+}
+/** Back from a walk through Marezha where the scout was recognised. */
+export function walked() {
+  const c = late('agia-marina', 0),
+    s = byId('agia-marina');
+  c.world.settlements['agia-marina'] = {};
+  deploy(c, {...asScout(c, C.encounterFor(c, s.id, C.settlementSource(s, c))), at: {x: s.x, z: s.z}});
+  c.deployment.entered = true;
+  return {save: c, result: {opId: c.deployment.id, outcome: 'extracted', kills: 0, xp: 50, items: [], spoils: [], scout: {seen: [0, 2, 3], radio: true, ways: ['x2'], burnt: true}}};
+}
+/** Yantis is free, and `n` people did not live to see it. */
+export function free(n) {
+  const c = late('kastro', 0);
+  hold(c, SETTLEMENTS.filter(s => s.faction !== 'resistance').map(s => s.id));
+  c.band.fallen = [];
+  const names = 'Konstantinos Vera Yannis Dragomira Luka Eleni Josip Mirela Stavros Ilinca Bojan Anastasia Teodor Marko Vesna Ruza Goran Nadia Pavle Irina Milos Zoran Katya Emil Sofia Andrei Lidija Oleg'.split(' ');
+  for (let i = 0; i < n; i++) dead(c, names[i % names.length], ['vrisi', 'lithia', 'agia-marina', 'korfos', 'myrtia'][i % 5], {id: `d${i}`, day: 3 + i, how: i % 4 ? 'left' : 'twice'});
+  c.ending = {day: 40, hour: 9, seen: true};
+  return c;
+}

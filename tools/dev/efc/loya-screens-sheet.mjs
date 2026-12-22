@@ -1,16 +1,15 @@
 // Resolution sweep (card G13): every LoYa screen at the five window sizes AGENTS.md lists, as contact sheets plus a layout audit
 // (text outside the window, text cut off by its box, lines printed over each other, text under 12 px at 1440 high).
 // node tools/dev/efc/loya-screens-sheet.mjs out-dir [label]   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json
-// The groups do not depend on each other: run them as separate processes at the same time. GROUPS=menu,slice,result,raid,range (default all) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
+// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
 // muted. The menu, stash and island in the campaign's own look are in loya-layout-sheet.mjs, every Settings tab in loya-settings-shots.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { launchEfcBrowser, openGame, startSolo } from './harness.mjs';
+import { SIZES, audit, contactSheet } from './loya-screens-lib.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'screens-shots'), LABEL = process.argv[3] || '';
-const SIZES = [[1024, 640], [1280, 720], [1920, 1080], [2560, 1440], [3440, 1440]];
-const GROUPS = (process.env.GROUPS || 'menu,slice,result,raid,range').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'menu,slice,result,raid,range').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const SEED = `if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result'); }`;
@@ -77,44 +76,6 @@ const SCREENS = {
   },
 };
 
-/* ---------- Layout audit, in the page ---------- */
-const audit = () => {
-  const vw = innerWidth, vh = innerHeight, out = { outside: [], cut: [], over: [], small: [] }, T = [];
-  const clip = (el, r) => { // the part of r that its scrolling and clipping parents let through
-    let q = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-    for (let p = el; p && p !== document.body; p = p.parentElement) {
-      const st = getComputedStyle(p); if (st.overflowX === 'visible' && st.overflowY === 'visible') continue;
-      const c = p.getBoundingClientRect(); q = { l: Math.max(q.l, c.left), t: Math.max(q.t, c.top), r: Math.min(q.r, c.right), b: Math.min(q.b, c.bottom) };
-    }
-    return q;
-  };
-  const scrolls = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return true; return false; };
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) {
-    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
-    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
-    if (el.closest('.mbtn span')?.getBoundingClientRect().width <= 2) continue; // the menu lines' tooltip, for screen readers only until hovered
-    const q = clip(el, r), w = q.r - q.l, h = q.b - q.t, name = txt.replace(/\s+/g, ' ').slice(0, 46);
-    if (w < 1 || h < 1) { if (!scrolls(el)) out.cut.push(name + ' (hidden)'); continue; }
-    const cx = (q.l + q.r) / 2, cy = (q.t + q.b) / 2, top = document.elementsFromPoint(cx, cy); // under another screen: not seen
-    const cover = top.findIndex((e) => { const b = getComputedStyle(e).backgroundColor, m = /rgba?\((.*)\)/.exec(b), a = m ? +(m[1].split(',')[3] ?? 1) : 0; return a > 0.75 && !e.contains(el); });
-    if (cover >= 0 && getComputedStyle(el).pointerEvents !== 'none' && (top.indexOf(el) < 0 || cover < top.indexOf(el))) continue;
-    if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) { if (!scrolls(el)) out.outside.push(`${name} [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}]`); }
-    else if ((r.width - w > 2 || r.height - h > 4) && !scrolls(el)) out.cut.push(`${name} (${Math.round(r.width - w)} x ${Math.round(r.height - h)} px)`);
-    const px = parseFloat(getComputedStyle(el).fontSize) * (el.currentCSSZoom || 1);
-    if (vh >= 1200 && px < 12) out.small.push(`${name} ${px.toFixed(1)} px`);
-    T.push({ el, name, q });
-  }
-  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
-    const a = T[i], b = T[j]; if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-    const w = Math.min(a.q.r, b.q.r) - Math.max(a.q.l, b.q.l), h = Math.min(a.q.b, b.q.b) - Math.max(a.q.t, b.q.t);
-    if (w > 3 && h > 5) out.over.push(`${a.name} / ${b.name} (${Math.round(w)} x ${Math.round(h)})`);
-  }
-  for (const k in out) out[k] = [...new Set(out[k])].slice(0, 12);
-  return out;
-};
-
 const browser = await launchEfcBrowser(['--mute-audio']);
 const shots = {}, found = {}, errors = [];
 const OPEN = {
@@ -151,31 +112,4 @@ try {
 fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(found, null, 1));
 if (errors.length) console.log('page errors:\n' + errors.join('\n'));
 
-// one contact sheet per group: a row per screen, a column per size, each shot 360 px high
-const py = `
-import sys, json
-from PIL import Image, ImageDraw, ImageFont
-rows = json.loads(sys.argv[1]); out = sys.argv[2]; title = sys.argv[3]
-H, G, L = 360, 12, 190
-cols = [int(w * H / h) for w, h in json.loads(sys.argv[4])]
-sheet = Image.new('RGB', (L + sum(cols) + G * (len(cols) + 1), 40 + len(rows) * (H + G + 22) + G), (20, 22, 18))
-d = ImageDraw.Draw(sheet)
-try: font = ImageFont.truetype('DejaVuSans-Bold.ttf', 17)
-except Exception: font = ImageFont.load_default()
-d.text((G, 10), title, fill=(230, 230, 220), font=font)
-y = 40
-for name, fs in rows:
-    d.text((G, y + H // 2), name, fill=(230, 230, 220), font=font)
-    x = L
-    for f, cw in zip(fs, cols):
-        im = Image.open(f).convert('RGB')
-        sheet.paste(im.resize((cw, H), Image.LANCZOS), (x, y + 22)); d.text((x, y), f.rsplit('-', 1)[1][:-4], fill=(170, 170, 160), font=font)
-        x += cw + G
-    y += H + G + 22
-sheet.save(out)
-`;
-for (const [g, rows] of Object.entries(shots)) {
-  const sheet = path.join(OUT, `sheet${LABEL ? '-' + LABEL : ''}-${g}.png`);
-  execFileSync('python3', ['-c', py, JSON.stringify(Object.entries(rows)), sheet, `LoYa screens, ${g} ${LABEL}`.trim(), JSON.stringify(SIZES)], { stdio: 'inherit' });
-  console.log('sheet', sheet);
-}
+for (const [g, rows] of Object.entries(shots)) contactSheet(rows, path.join(OUT, `sheet${LABEL ? '-' + LABEL : ''}-${g}.png`), `LoYa screens, ${g} ${LABEL}`.trim());
