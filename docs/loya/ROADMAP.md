@@ -32,8 +32,8 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress** | Full test suite green on the latest `beta` (G16; green on 0cc2bcd, two test faults fixed since) |
-| **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 · night raids · counter-attacks · every Gemini card but G16. Commits: [STATUS.md](STATUS.md) |
+| **In progress** | Nothing. G16 is done: full test suite green on 5ae0994 (22 Dec) |
+| **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 · night raids · counter-attacks · every Gemini card. Commits: [STATUS.md](STATUS.md) |
 | **Ready once something lands** | After Vincent's look at S63: the island map figure |
 | **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 names for the Harbour and the Quarry, Khamsin, the five decisions at the end of the code base review · how Yantov falls (one won raid today, or district by district) · names in YANTIS.md hooks 3 and 5 · S64 his look at the workbench camera · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
@@ -422,9 +422,8 @@ overrun. Range and workbench from the title and from the camp.
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 
 1. **Done 21-22 Dec:** the Yantov districts and slice (S56), island belief hooks (YANTIS.md 3, 5, 9), music (S48), Gemini merge.
-   Still running: tests green on `beta` (G16).
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
-3. **Done but G16:** the open Gemini cards (`gemini/ROADMAP.md`).
+3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. Vincent's look at the hands (S62) and the sights (V3).
 5. **Done 21-22 Dec:** district picker, one-city check, full loop, resolution sweep. Left: loading lines in a Yantis voice (hook 7).
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
