@@ -68,7 +68,7 @@ needs Vincent's yes before anyone starts.
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
 | W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
 | W32 | Every new system played together, from a new campaign to a free Yantov, plus one worst-case raid. This checks the gate | Test and fix |
-| W33 | After a raid the island shows what it changed: ground, garrison, guns, wounded, and the occupier's next move | Wiring |
+| W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
 ### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
 
