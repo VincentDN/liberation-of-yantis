@@ -6,6 +6,7 @@
 const EFC_HB_GROUPS = ['In a raid', 'Fight like an insurgent', 'Your people', 'The Occupier', 'On the island'];
 const EFC_HANDBOOK = [
   { group: 'In a raid', title: 'Winning a place', campaign: true, text: 'The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.' },
+  { group: 'In a raid', title: 'Supply raids', campaign: true, text: 'Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.' },
   { group: 'In a raid', title: 'Getting out', text: 'Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.' },
   { group: 'In a raid', title: 'One key for what is in front of you', text: '{knife} does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.' },
   { group: 'In a raid', title: 'Searching', text: 'Hold {knife} at a body or a crate. Inside, tap {knife} to take the selected item. {=Tab} opens your own pack.' },
