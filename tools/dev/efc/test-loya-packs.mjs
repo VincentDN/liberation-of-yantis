@@ -11,7 +11,7 @@ try {
     const sky = (id, P) => { if (P && !TEX_PACKS['sky_' + P.key]) miss.push(`${id}: sky ${P.key}`); };
     for (const id of ids) {
       const D = MAP_DEFS[id];
-      sky(id, D.skyPhoto); sky(id + ' at night', efcNightSky(D.atmo));
+      sky(id, D.skyPhoto); for (const t of Object.keys(EFC_NIGHT.sky)) sky(id + ' at ' + t, efcNightSky(D.atmo, t));
       if (D.sound && !SFX_PACKS[D.sound.pack]) miss.push(`${id}: sound ${D.sound.pack}`);
       for (const k of D.textures || []) if (!TEX_PACKS[k]) miss.push(`${id}: surface ${k}`);
     }
