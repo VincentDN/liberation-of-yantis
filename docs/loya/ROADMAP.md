@@ -111,7 +111,8 @@ line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district 
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. 4) Yantov and its districts
 on the island campaign map: **built 22 Dec** (`island/loya/districts.js`). The six districts stand round the city, named when the camera
 is near. An operation on the capital picks its district (the nearest to the band is offered first) and is fought on that map; one won
-raid still frees Yantov, as before. Open for Vincent: should the city fall district by district?
+raid still frees Yantov, as before. Assumed 22 Dec, easy to change: the city does not
+fall district by district.
 
 ## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; built 21 Dec, waits for his play test)
 
