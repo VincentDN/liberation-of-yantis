@@ -282,6 +282,8 @@ thread keeps that and ports only what is missing.
 | W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
 | W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 | W104 | After W80 is on by default: the women among the volunteers (Ana, Vesna and the others) look like women too, with their faces showing, in raids, at the camp and on the island map | Wiring | 93n, island/loya/people.js |
+| W105 | The player hears about tonight's systems at the right moment: loading tips for the radio operator, the cache, extras, thunder, trees, dawn and dusk, and the patrol; and the first time you meet one, a short line that says the Handbook has it. Never twice, never during a fight. The 25 tips are read again against the game as it is now | Text | shell.html, island/shared/loading-screen.js, 88d |
+| W106 | The loading screen shows the hour and the weather you are going into. Today a night raid in the rain loads behind a sunny picture of the place. The same pictures, graded for dawn, dusk, night, fog and rain, so nothing extra to download | Wiring | 90b |
 
 ### Waits for Vincent's yes
 
@@ -317,5 +319,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W104 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W106 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
