@@ -102,6 +102,11 @@ function readLog(c, h, camp) {
 export function stepCampHunt(c, dtHours, {homes = {}, hunts = [], resting = null, band = c.world.party} = {}) {
   if (!Object.keys(homes).length) return [];
   let h = stateOf(c);
+  // the island is free: nobody is left to look
+  if (!SETTLEMENTS.some(s => ownerOf(c, s) === 'invader')) {
+    if (h.clues || h.state !== 'looking') done(c);
+    return [];
+  }
   const camp = campOf(c, SETTLEMENTS),
     say = [],
     tell = (kind, more = {}) => {

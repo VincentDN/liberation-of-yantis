@@ -36,6 +36,7 @@ const CAMP = process.env.CAMP || 'defend';
 const {gearOf} = await import('pp/loya/spoils.js');
 const {standardKinds} = await import('pp/loya/standard.js');
 const {squadMin} = await import('pp/loya/fallen.js');
+const {cityState} = await import('pp/loya/yantov.js');
 
 export const CAPITAL = 'kastro';
 const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
@@ -87,10 +88,10 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const fitOf = c => Object.keys(c.band.fighters).filter(id => !c.band.fighters[id].wounded);
 let nav;
 
-/** Players. order: what they go after ('yantov' straight away; 'seats' nearest occupied place first, Yantov last; 'all' convoys and posts
+/** Players. order: what they go after ('yantov' as soon as the rule lets it be freed (W22, loya/yantov.js); 'seats' nearest occupied place first, Yantov last; 'all' convoys and posts
  * as well). squad: how many they send. healTo: they rest until this many are fit. defend: they answer counter-attacks. */
 export const PLAYERS = {
-  rush: {label: 'Straight for Yantov', order: 'yantov', squad: SQUAD_MAX, healTo: SQUAD_MIN, defend: false},
+  rush: {label: 'Straight for Yantov', order: 'yantov', squad: SQUAD_MAX, healTo: SQUAD_MIN, defend: true},
   steady: {label: 'Town by town', order: 'seats', squad: SQUAD_MAX, healTo: 8, defend: true},
   careful: {label: 'Town by town, sends six', order: 'seats', squad: SQUAD_MIN, healTo: 8, defend: true},
   thorough: {label: 'Convoys and posts first', order: 'all', squad: SQUAD_MAX, healTo: 8, defend: true},
@@ -111,7 +112,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -163,6 +164,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (wiped) while (fallen.length > WIPE) fallen.splice(Math.floor(die() * fallen.length), 1);
     if (wiped && fallen.length < WIPE) fallen.push({id: e.fighters[0], name: e.fighters[0], how: 'lead', gun: false});
     if (wiped) m.wipes++;
+    if (k.id === CAPITAL) m.cityRaids++, (m.cityFrom ??= {hours: elapsed(c), raids: m.raids}), m.cityForces.push(force);
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
       losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions) : [], ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
@@ -187,7 +189,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     ignored = now && (now.id === k.id || now.id === counterTarget(k.id)) ? now : null;
   }
   /** Does this player want the fight they have walked into? */
-  const wants = k => k.source.kind === 'settlement' ? P.order !== 'yantov' || k.id === CAPITAL : k.source.kind === 'counterattack' ? P.defend : P.order === 'all' && k.source.kind !== 'hunters';
+  const wants = k => k.source.kind === 'settlement' ? k.id === CAPITAL ? !cityState(c).waitingFor.length : P.order !== 'yantov' || cityState(c).waitingFor.length > 0 : k.source.kind === 'counterattack' ? P.defend : P.order === 'all' && k.source.kind !== 'hunters';
 
   function meet(k) {
     const fit = fitOf(c);
@@ -264,12 +266,12 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
       }
       return march(goal);
     }
-    const seats = SEATS.filter(s => ownerOf(c, s) === 'invader'), others = seats.filter(s => s.id !== CAPITAL);
+    const others = SETTLEMENTS.filter(s => ownerOf(c, s) === 'invader' && s.id !== CAPITAL); // also a village they took back
     if (P.order === 'all') {
       const extra = contacts().filter(k => !beaten.has(k.id) && ['convoy', 'post', 'roadblock'].includes(k.source.kind)); // each once: convoys come back
       if (extra.length) return march(extra.map(k => k.at));
     }
-    const goals = P.order === 'yantov' || !others.length ? [byId(CAPITAL)] : others;
+    const goals = !others.length || (P.order === 'yantov' && !cityState(c).waitingFor.length) ? [byId(CAPITAL)] : others;
     march(goals);
   }
   function march(goals) {
@@ -299,7 +301,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (free.length) m.firstFreed ??= elapsed(c);
     if (free.some(s => s.id === CAPITAL) && m.yantov === null) {
       m.yantov = elapsed(c);
-      m.atYantov = {raids: m.raids, seats: free.length, tier: response(c).tier, fighters: Object.keys(c.band.fighters).length};
+      m.atYantov = {raids: m.raids, seats: free.length, tier: response(c).tier, fighters: Object.keys(c.band.fighters).length, finaleDays: (elapsed(c) - m.cityFrom.hours) / 24, finaleRaids: m.raids - m.cityFrom.raids};
       if (free.length === SEATS.length) m.island = m.yantov;
       break;
     }
@@ -321,7 +323,7 @@ export function summary(rows) {
   return {
     won: f((100 * won.length) / rows.length), deadEnd: f((100 * dead.length) / rows.length), unfinished: f((100 * (rows.length - won.length - dead.length)) / rows.length),
     dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
-    raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
+    raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), finaleRaids: q(won.map(x => x.atYantov.finaleRaids), 0.5), finaleRaidsP90: q(won.map(x => x.atYantov.finaleRaids), 0.9), finaleDays: f(q(won.map(x => x.atYantov.finaleDays), 0.5)), cityRaids: q(won.map(x => x.cityRaids), 0.5), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), campFound: f(mean(rows.map(x => x.campFound))), campFoundDay: f(q(rows.map(x => x.foundAt.length ? x.foundAt[0] / 24 + 1 : null), 0.5)), campHeld: f(mean(rows.map(x => x.campHeld))), campLost: f(mean(rows.map(x => x.campLost))), campMoved: f(mean(rows.map(x => x.campMoved))), promotions: f(mean(rows.map(x => x.promotions))),
     promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),

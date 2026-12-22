@@ -258,6 +258,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const freedom = mountFreedom({field, props, districts, figure: sprites?.makers.figure || null});
   const showOwners = owner => {
     if (!freedom.sync(owner)) return;
+    districtLabels.sync(owner);
     terrain.paintTerritory(owner);
     renderDirty = true;
   };

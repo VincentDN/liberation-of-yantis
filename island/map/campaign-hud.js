@@ -2,6 +2,7 @@
 import {operation} from 'pp/shared/campaign/operations.js';
 import {firstHour} from 'pp/loya/first-hour.js';
 import {campHuntStatus} from 'pp/loya/camp-hunt.js';
+import {battleLine} from 'pp/loya/yantov.js';
 import {provinceAt} from './island.js';
 import {squadMin} from 'pp/loya/fallen.js';
 import {ARMS} from 'pp/shared/inventory/arms.js';
@@ -77,7 +78,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       warning = hunt.level > 1 ? `${hunt.text} ${hunt.advice}`.trim() : '';
     danger.hidden = !warning;
     if (danger.textContent !== warning) danger.textContent = warning;
-    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), lesson]);
+    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), lesson, battleLine(campaign)]);
     if (state === signature) return;
     signature = state;
     const steps = lesson ? lesson.steps.map(s => [s.done, s.title]) : [
@@ -103,7 +104,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
     objective.querySelector('.objective-next').textContent = lesson
       ? lesson.text
       : op.complete
-      ? 'Foothold secured. Keep building your resistance.'
+      ? battleLine(campaign) || 'Foothold secured. Keep building your resistance.' // LoYa (W22)
       : fit < squadMin(campaign)
         ? 'Recover at a safe settlement. Roadblocks need 2–4 fit fighters; larger battles need ' + (squadMin(campaign) < 6 ? 'everyone you have.' : 'six.')
         : rounds === 0

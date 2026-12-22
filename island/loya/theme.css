@@ -242,6 +242,8 @@ html { color-scheme: dark; }
 .plate-district { position: absolute; left: 0; top: 0; padding: 3px 7px; white-space: nowrap; background: rgba(8, 10, 9, 0.62); color: rgba(242, 238, 227, 0.86);
   font: 600 12px/1.1 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; will-change: transform; }
 .campaign-active .enc-fighters li, .campaign-active .enc-fighters li.hurt { border-left: 0; } /* never coloured stripes on edges */
+/* W22: a free district: the flag's green, as on the towns' banners */
+.plate-district.free { background: #0e6a5c; color: #f2eee3; }
 .campaign-active .enc-district { margin: 6px 0; }
 .campaign-active .enc-district select { font: inherit; min-height: 28px; }
 

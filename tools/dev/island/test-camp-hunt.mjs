@@ -82,6 +82,10 @@ function start(at, clues, more = {}) {
   const g = start(FAR, 99.9, {parties: ['raiders', 'orion-hunters'].map(id => ({id, state: 'destroyed', day: 3, hour: 0}))});
   assert.equal(g.until('found').by, 'raiders'); assert.equal(isGone(g.c, 'raiders'), false); g.until('siege');
 }
+{ // the island is free: nobody marches on the camp any more
+  const g = start(FAR, 99.9); g.until('marching'); for (const id of ['kastro', 'agia-marina', 'fort-orion', 'myrtia']) g.c.world.settlements[id] = {owner: 'resistance'};
+  const n = g.all.length; g.rest(48); assert.equal(g.all.length, n); assert.equal(campHuntStatus(g.c).level, 0);
+}
 for (const kind of ['asking', 'searching', 'found', 'drawn', 'marching', 'siege', 'led', 'empty', 'broken', 'fallen']) assert.doesNotMatch(campHuntNews({kind, camp: 'lithia', by: 'raiders'}), /undefined|null/);
 console.log('camp hunt rules: ok');
 if (process.argv[2] === 'rules') process.exit(0);

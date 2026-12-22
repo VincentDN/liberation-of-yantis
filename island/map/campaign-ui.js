@@ -35,8 +35,9 @@ import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
 import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
+import {CITY, districtById} from 'pp/loya/districts.js';
+import {cityEncounter, cityState, cityLine, battleLine, districtFree} from 'pp/loya/yantov.js';
 import {campButton} from 'pp/loya/walk-camp.js';
-import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
@@ -114,7 +115,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     Object.assign(names, placeNames());
-    showOwners?.(s => ownerOf(campaign, s)); // LoYa: flags, bells, cloth and the land's colour
+    showOwners?.(s => (s.district ? (districtFree(campaign, s.district) ? 'resistance' : 'invader') : ownerOf(campaign, s))); // LoYa: flags, bells, cloth and the land's colour
     for (const l of townLabels) {
       l.el.querySelector('.tname').textContent = l.s.name;
       const owner = ownerOf(campaign, l.s);
@@ -232,7 +233,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                   e.variant.settlement.intent = event.target.value;
                 },
               },
-              el('option', {value: 'capture'}, 'Liberate the settlement'),
+              // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
+              e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Liberate the settlement') : null,
               el('option', {value: 'raid'}, 'Raid supplies and leave'),
             ),
           )
@@ -264,7 +266,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
   }
-  /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the one nearest the band is offered first. */
+  /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the held one nearest the band is offered first. */
   function districtChoice(c, e) {
     if (c.id !== CITY || !e.variant.settlement) return null;
     const s = e.variant.settlement,
@@ -273,7 +275,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       s.district = id;
       text.textContent = ` ${districtById(id).text}`;
     };
-    pick((districtAt(travel.party, Infinity) || DISTRICTS[0]).id);
+    pick(cityEncounter(campaign, c.id, travel.party).district); // (the save's own party is where the last save left it)
     return el(
       'div',
       {class: 'enc-district'},
@@ -284,10 +286,11 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         el(
           'select',
           {id: 'enc-district', 'aria-describedby': 'enc-district-text', onchange: event => pick(event.target.value)},
-          DISTRICTS.map(d => el('option', {value: d.id, selected: d.id === s.district}, d.name)),
+          cityState(campaign).held.map(d => el('option', {value: d.id, selected: d.id === s.district}, d.name)),
         ),
       ),
       text,
+      el('p', {id: 'enc-city'}, cityLine(campaign)), // LoYa (W22): how much of the city is left, or why it cannot be freed yet
       el('p', {id: 'enc-volunteers'}, volunteersLine(campaign)), // LoYa (W23): who comes from the places you freed
     );
   }
@@ -487,6 +490,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       bandPanel,
       el('h2', {id: 'band-title', class: 'plate'}, 'Band & supplies'),
       el('p', {}, operation(campaign).text),
+      battleLine(campaign) ? el('p', {id: 'battle-for-yantov'}, battleLine(campaign)) : null, // LoYa (W22)
       el(
         'p',
         {id: 'campaign-response'},
