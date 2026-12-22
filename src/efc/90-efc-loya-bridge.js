@@ -15,15 +15,32 @@ function efcLoyaWrite(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
 
-/* The launched operation, only when the page was opened with #loya-op; the key is consumed so a reload does not relaunch it. */
+/* The operation under way, kept for this tab until it is over (22 Dec 2026): 'loya-op' is consumed when the page opens, so a page that reloads
+   (F5, the graphics card dropping the page, "try again in economy mode") used to lose the operation and open the main menu.
+   { op, began }: began once the raid itself runs. Quick raids are kept too, for the engine's own restart (90e-efc-loya-return.js). */
+const EFC_LOYA_LIVE_KEY = 'loya-op-live';
+function efcLoyaLive() { try { return JSON.parse(sessionStorage.getItem(EFC_LOYA_LIVE_KEY) || 'null'); } catch (e) { return null; } }
+function efcLoyaKeepLive(op, began) {
+  try { if (op) sessionStorage.setItem(EFC_LOYA_LIVE_KEY, JSON.stringify({ op, began: !!began })); else sessionStorage.removeItem(EFC_LOYA_LIVE_KEY); } catch (e) { /* storage blocked: a reload loses the operation */ }
+}
+/* The kept operation, when it can still be opened: its raid had not begun, and the campaign still waits for its result */
+function efcLoyaLiveOp() {
+  const V = efcLoyaLive(), op = V && V.op; if (!op || op.quick || V.began) return null;
+  const c = op.loadout ? null : efcLoyaRead(EFC_LOYA_KEYS.campaign), d = c && c.deployment;
+  return !c || (d && d.id === op.id && !d.result) ? op : null;
+}
+
+/* The launched operation, only when the page was opened with #loya-op; the key is consumed, a reload finds the operation in the tab's own copy. */
 function efcLoyaTakeOp() {
   if (EFC_SLICE || typeof location === 'undefined' || location.hash !== '#loya-op') return null;
-  const op = efcLoyaRead(EFC_LOYA_KEYS.op);
+  let op = efcLoyaRead(EFC_LOYA_KEYS.op);
   try { localStorage.removeItem(EFC_LOYA_KEYS.op); } catch (e) { /* storage blocked: the op still runs once */ }
+  if (!op || typeof op !== 'object') op = efcLoyaLiveOp();
   if (op && typeof op === 'object' && op.op === 'loadout') { // the island's Loadout entry: the operator screen for that rebel, no raid
-    op.id = op.id || 'loadout-' + Date.now().toString(36); op.loadout = true; return op;
+    op.id = op.id || 'loadout-' + Date.now().toString(36); op.loadout = true;
   }
-  return op && typeof op === 'object' && op.id ? op : null;
+  const ok = op && typeof op === 'object' && op.id ? op : null;
+  efcLoyaKeepLive(ok); return ok;
 }
 
 /* The campaign save keeps its rebels as Partisan's band (c.band.fighters: { id: { career, perks, wounded, cosmetics } }); older notes
@@ -31,7 +48,7 @@ function efcLoyaTakeOp() {
 const EFC_LOYA_LEVEL_XP = [0, 0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
 function efcLoyaFighter(id, f) {
   if (!f || typeof f !== 'object') return null;
-  let level = 1; const xp = Number(f.career) || 0;
+  let level = 1; const xp = (Number(f.career) || 0) + efcLoyaWaitingXp(id); // raids the island has not booked yet count at once
   while (level < 10 && xp >= EFC_LOYA_LEVEL_XP[level + 1]) level++;
   const perks = EFC_PERKS.perkMap(f); // the island's own count (island/loya/perks.js, by build.py), free slow-mo rank included
   const name = id === 'player' ? 'Lead rebel' : String(id).charAt(0).toUpperCase() + String(id).slice(1);
@@ -71,9 +88,10 @@ function efcLoyaTakeMusic() {
     if (efcBradioTakeBack(S.id, S.at + (Date.now() - S.t) / 1000)) initAudio(); // a browser that wants a click first starts it then
   } catch (e) { /* no storage: the menu's own song */ }
 }
+const EFC_LOYA_AWAY = { on: false }; // on the way to the island: no menu shows meanwhile (90e)
 function efcLoyaToIsland(hash) {
   if (EFC_SLICE || typeof location === 'undefined' || EFC.loya.test) return; // the slice has no island
-  efcLoyaCarryMusic();
+  efcLoyaCarryMusic(); efcLoyaKeepLive(null); EFC_LOYA_AWAY.on = true;
   location.href = 'island.html' + (hash ? '#' + hash : '');
 }
 
@@ -131,6 +149,7 @@ function efcLoyaQuickResult(op, result) {
 function efcLoyaFinish(result) {
   const op = EFC.loya.op;
   if ((op && op.quick) || (result && /^quick-/.test(String(result.opId || '')))) {
+    efcLoyaKeepLive(null);
     const q = efcLoyaQuickResult(op, result); EFC.loya.op = null; efcEmit('loya:result', q); return q;
   }
   const r = Object.assign({ opId: op ? op.id : null, outcome: 'killed', kills: 0, xp: 0, carriedValue: 0, items: [] }, result || {});
@@ -176,9 +195,15 @@ efcOn('ui:screen', (name) => {
 /* Vincent 8 Dec: the operator screen (92) is reachable outside the campaign too. Quick raid's Go (map picker) and the title menu's
    Operator entry open it with a quick operation: no island trip, the summary returns to the menu as Claudov's does, and the result
    goes to the island as a quick result (efcLoyaQuickResult). Vincent 11 Dec: Quick raid is a 20-minute solo raid with the free
-   loadout (op.free); the rebel is the campaign's first fit fighter, who earns the raid's XP on the island. */
+   loadout (op.free). Vincent 22 Dec: it always counts for your campaign character, so the rebel is the Lead rebel, wounded or not (a quick
+   raid is off the map and changes no wound). Before any campaign it is the Lead rebel of the one to come: the XP waits for it. */
+function efcLoyaQuickRebel() {
+  const list = efcLoyaRoster().filter(Boolean);
+  if (!list.length && !EFC_SLICE && !efcLoyaRead(EFC_LOYA_KEYS.campaign)) return efcLoyaFighter('player', {});
+  return list.find((x) => x.id === 'player') || list.find((x) => !x.wounded) || list[0] || null;
+}
 function efcLoyaQuickOp(mapId, opt) {
-  const list = efcLoyaRoster(), r = list.find((x) => x && !x.wounded) || null;
+  const r = efcLoyaQuickRebel();
   const map = mapId || (EFC_SLICE ? efcUiRaidMap().id : '') || (typeof EFC_UI !== 'undefined' && EFC_UI.map) || 'claudov';
   return { id: 'quick-' + Date.now().toString(36), op: 'raid', map, quick: true, free: !!(opt && opt.free), night: false, seed: (Math.random() * 1e9) >>> 0,
     rebel: r ? { id: r.id, name: r.name, level: r.level || 1, perks: r.perks || {}, cosmetics: r.cosmetics || {} } : { id: 'quick', name: 'Rebel', level: 1, perks: {}, cosmetics: {} } };
@@ -194,6 +219,18 @@ efcOn('ui:init', () => {
   if (go) go.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); efcLoyaOpenQuick(null, { free: true }); }, true);
   const op = document.getElementById('efcMmOperator');
   if (op) op.addEventListener('click', () => efcLoyaOpenQuick());
+});
+
+/* "Raid again" after a Quick raid is another Quick raid: same map and kit, a new operation, so it earns XP like the first (22 Dec; it used to
+   start a bare Claudov raid that counted for nothing). Asked by the summary (efcSumLeave, 50-efc-ui-summary.js); false: not a Quick raid. */
+let efcLoyaLastQuick = null;
+efcOn('loya:raidStart', (e) => { efcLoyaLastQuick = e && e.op && e.op.quick ? { map: e.map, free: !!e.op.free } : null; });
+efcProvide('sum:again', () => {
+  const q = efcLoyaLastQuick;
+  if (!q || !efcHas('loya:start')) return false;
+  const op = EFC.loya.op = efcLoyaQuickOp(q.map, { free: q.free });
+  efcCall('loya:start', { op, rebel: op.rebel });
+  return true;
 });
 
 /* The raid kit follows the operation: the free loadout for a Quick raid (op.free), the player's own loadout otherwise (what the operator

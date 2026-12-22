@@ -10,7 +10,7 @@ export function campHref(c) {
   const camp = campOf(c, SETTLEMENTS);
   if (!camp) return null;
   const name = campName(camp);
-  return `index.html#camp=${encodeURIComponent(name[0].toUpperCase() + name.slice(1))}`;
+  return `index.html#camp=${encodeURIComponent(name[0].toUpperCase() + name.slice(1))}&at=${camp.id}`;
 }
 
 /** "Walk the camp" in the menu's plain style (theme.css .loya-loadout), or null while the band has none. `save`: the durable save, first. */

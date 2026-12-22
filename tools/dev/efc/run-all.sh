@@ -112,9 +112,11 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
+run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
 run node tools/dev/efc/test-loya-exec-stuck.mjs
@@ -128,6 +130,7 @@ run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
+run node tools/dev/island/test-counter-pace.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
@@ -258,6 +261,7 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-response.mjs
@@ -271,6 +275,7 @@ run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
 run node tools/dev/efc/test-range-tune.mjs
 run node tools/dev/efc/test-range.mjs
+run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-quick-operator.mjs

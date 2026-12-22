@@ -3,11 +3,11 @@
    the seat by the fire empty for EFC_FOLK.mourn days; nobody says so. The poses are data in the figure's own frame (metres, feet on the
    ground at the origin, facing -z), placed as Kaiser Cat is on the range (66-efc-range-fox.js, whose joint solver this uses).
    Look at somebody to read the name; F and they say a line or two, all of it true in this campaign. By the fire they talk among
-   themselves: Partisan's conversations (98c). The names of the dead stand on the hideout's beam (66-efc-range-beam.js), here under the gallery. */
+   themselves: Partisan's conversations (98c). The numbers here are the lodge's; the other places' are in 98m. The names of the dead stand on the hideout's beam (66-efc-range-beam.js), here under the gallery. */
 const EFC_FOLK = {
   list: [], beam: [], group: null, hover: null, convo: null, nextChat: 0, mourn: 5, look: 4.5, reach: 3.4, blanket: null, // days; m a head turns to you; m to talk
   fire: { x: 9.6, z: 17.4 },
-  beamAt: { x: 14, w: 11.4, h: 0.5, deep: 0.24, y: 6.03, z: 26.12 }, // hung under the gallery's front edge, facing the yard
+  beamAt: { x: 14, w: 11.4, h: 0.5, deep: 0.24, y: 2.43, z: 26.12 }, // hung under the gallery's front edge, facing the yard
   // seats, the first to be taken first: at (x, z), facing (towards, or a yaw), pose; h: height of the seat above the ground
   seats: [
     { x: 9.7, z: 19.75, at: 'fire', pose: 'guitar', stump: true },
@@ -78,18 +78,18 @@ function efcHomeFolkBuild() {
   const { c, folk, dead } = efcFolkBand(), missed = efcFolkMissed(c, dead), fit = folk.filter((p) => !p.wounded), hurt = folk.filter((p) => p.wounded);
   F.c = c; F.missed = missed; const seats = efcFolkSeats(fit, missed); F.empty = seats.empty;
   for (const [p, s] of seats.pairs) efcFolkAdd(p, s.pose, s.x, s.z, s.at === 'fire' ? Math.atan2(-(F.fire.x - s.x), -(F.fire.z - s.z)) : s.yaw, { by: !!s.by || !!s.stump });
-  hurt.slice(0, F.beds.length).forEach((p, i) => { const [x, z, head] = F.beds[i]; efcFolkAdd(p, 'lie', x - head * 0.02, z, head * Math.PI / 2, { bed: true }); efcFolkBlanket(x, z, head); });
-  const B = F.beamAt; F.beam = efcBeamMake(F.group, efcBeamNames(), B.w, B.h, B.deep, B.x, B.y, B.z, 1); F.beam[1].material.color.setHex(0xd2b8a2); // in the last sun: darker than the range's lamps need it
+  hurt.slice(0, F.beds.length).forEach((p, i) => { const [x, z, head, up = F.mattress] = F.beds[i]; efcFolkAdd(p, 'lie', x - head * 0.02, z, head * Math.PI / 2, { bed: true, up }); efcFolkBlanket(x, z, head, up); });
+  const B = F.beamAt; F.beam = efcBeamMake(F.group, efcBeamNames(), B.w, B.h, B.deep, B.x, gy0(F.fire.x, F.fire.z) + B.y, B.z, 1); F.beam[1].material.color.setHex(0xd2b8a2); // in the last sun: darker than the range's lamps need it
   efcYardPlace(c, F.group); // guns, cloth and bread (98l)
   F.nextChat = 0; F.convo = null;
 }
 /* A blanket over the legs, low-poly: a bent sheet */
-function efcFolkBlanket(x, z, head) {
+function efcFolkBlanket(x, z, head, up) {
   const g = new THREE.PlaneGeometry(1.08, 0.84, 5, 8), P = g.attributes.position, R = rngOf(Math.round(x * 7 + z * 13));
   for (let i = 0; i < P.count; i++) { const u = P.getX(i), v = P.getY(i), k = Math.max(0, 1 - Math.abs(v / 0.41) ** 2.6); P.setXYZ(i, u, 0.03 + 0.34 * Math.sqrt(k) + R.range(-0.012, 0.012), v); }
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color([0x5a5f48, 0x6a4a3a, 0x4c5560][Math.floor(R.range(0, 3))]).convertSRGBToLinear(), roughness: 1, flatShading: true, side: THREE.DoubleSide }));
-  m.position.set(x - head * 0.46, gy0(x, z) + EFC_FOLK.mattress, z); m.castShadow = m.receiveShadow = true; EFC_FOLK.group.add(m);
+  m.position.set(x - head * 0.46, gy0(x, z) + up, z); m.castShadow = m.receiveShadow = true; EFC_FOLK.group.add(m);
 }
 function efcHomeFolkClear() {
   const F = EFC_FOLK;
@@ -105,7 +105,7 @@ function efcFolkPose(e, dt) {
   const D = e.D, M = e.model, t = efcFoxStill() ? 0 : EFC_HOME.t, J = efcFoxJoints(D, t / 4.4 + e.ph, e.pose === 'guitar' ? efcHomeStrum(t) : null), v = _efcFolk.v;
   for (let i = 0; i < 15; i++) {
     const p = J[i]; if (D.lie) p.set(p.x, -p.z, p.y - 1.0); // on their back: the head along +z
-    M.J[i].copy(p).applyAxisAngle(UP, e.yaw).add(v.set(e.pos.x, e.pos.y + (D.lie ? EFC_FOLK.mattress + 0.13 : 0), e.pos.z));
+    M.J[i].copy(p).applyAxisAngle(UP, e.yaw).add(v.set(e.pos.x, e.pos.y + (D.lie ? e.up + 0.13 : 0), e.pos.z));
   }
   layoutSoldier(M, !D.lie);
   if (D.lie) return;

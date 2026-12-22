@@ -16,7 +16,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
   (`island/loya/standard.js`, `NEED` of one kind = standard issue). The game reads only `arms.issue`, `{ gun: item id | null (Mosin), guns: { [gear]:
   item id } }` or null: the free loadout, an operation's empty rifle slot and the allies' guns (`src/efc/99c-efc-loya-standard.js`).
-- `loya-op` (island writes, game consumes and deletes):
+- `loya-op` (island writes, game consumes and deletes; the tab keeps its own copy, see Navigation):
   `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
   picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
@@ -56,8 +56,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 16 men goes on to 2.4 (W30,
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
-  a roadblock, a hunter party; W37), after
+  a roadblock, a hunter party, a convoy's escort; W37, W39), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `column: { vehicles, armour } | null`: an ambushed convoy. `armour` false (W39; the supply and fuel convoys, no jeeps on the island's map) is
+  a lead truck, the weapons truck and the MRAP; true or missing: the APC and a rear truck as well.
   `scout: true` (22 Dec, W21) with `free: true`, no allies and no volunteers: one fighter walks into an occupied town by day in plain clothes, without a
   rifle (`src/efc/99d-efc-loya-scout.js`, clothes 93k, townspeople 99e; `island/loya/scout.js`). `cover` (1; lower when the town hides you, higher when
   it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Only
@@ -110,7 +112,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   result; a waiting operation result is never replaced: the quick raids travel inside it as `quickRaids` (a quick result, same shape), and
   an operation that ends while quick raids wait carries them the same way.
   `allies: { [id]: { down, kills } }` (22 Dec): on a won operation an ally who went down comes home wounded, and their kills count. The island (`island/loya/bridge.js` takeQuick) gives the XP to `rebel` (the
-  band's first fit fighter, chosen by the game page from `c.band.fighters`), writes a `quick-raid` journal entry (its `raid` is the result's `opId`, so
+  Lead rebel, wounded or not, `efcLoyaQuickRebel`; before any campaign the XP waits for the new campaign's; a finished Quick raid pays at least 10), writes a `quick-raid` journal entry (its `raid` is the result's `opId`, so
   the same result is never counted twice) and says it on the
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
@@ -130,11 +132,16 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 ## Navigation
 
 - Title "Campaign" / "Continue" → `island.html`.
-- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>` (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
+- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>` (no `at`: Oros Camp; `98m` picks the lodge, a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
   The opening "This is Yantis" ends on `island.html#intro`: the island then skips its own opening lines, which say the same.
+- **An operation never ends up on the main menu** (22 Dec 2026, `src/efc/90e-efc-loya-return.js`, `tools/dev/loya/test-op-return.mjs`). The game page keeps
+  the operation it took in the tab's sessionStorage (`loya-op-live`, `{ op, began }`, the game's own key) until it is over: a reload before the raid
+  begins opens it again, one during the raid goes to the island (withdrawn). The loading screen stays until the operator screen can show; a
+  failed map load leads back to it; leaving the raid from the pause menu goes to `island.html#map`. `#loya-op` with no operation left opens the
+  island. A new screen between the island and the raid must keep to this.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`

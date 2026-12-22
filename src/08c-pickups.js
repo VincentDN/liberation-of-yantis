@@ -114,7 +114,7 @@ function updateDrops(dt) {
     const dist = camera.position.distanceTo(d.obj.position) / zoom, hi = lk / (dist * zoom + 0.01) > th, sh = dist < DROP.shadowR, vis = dist < DROP.farR;
     if (d.hi !== hi) { d.hi = hi; setGunLod(d.obj, hi); }
     if (d.vis !== vis) { d.vis = vis; d.obj.visible = vis; }
-    if (d.sh !== sh) { d.sh = sh; for (const m of d.obj.children) if (m.userData.gunLod === 'lo') m.castShadow = sh; }
+    if (d.sh !== sh) { d.sh = sh; for (const m of d.obj.children) if (m.userData.gunLod === 'sh') m.castShadow = sh; }
   }
   DROP.msgT -= dt;
   const P = PL.ent, A = P.arms;

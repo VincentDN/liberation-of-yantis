@@ -305,3 +305,30 @@ textures, still compile one by one: that lengthens loading, not the raid. A seco
 `efcGripField` (`76k`, first-person hands) was written flat: same 12 fields to the bit, 2430 to 1098 ms.
 
 Tests: `test-loya-sound-ready`, `test-loya-shader-warm`, `test-loya-action-stutter` (extended). Run the last one alone: it has time budgets.
+
+## Heaviest raids (22 Dec)
+
+Worst case: Yantov harbour (`claudov`), night, rain, nine friendlies, full garrison, High. Quiet case: one friendly, day, clear.
+No vehicle was on the street in this case. Two thirds of the triangles were shadows: three maps of them. Imported guns had no light version:
+up to 19,000 triangles in a man's hands 70 m away, on screen and again in every shadow map. Night and rain cost no measurable extra per
+pixel on the software renderer (noise about 10 %), so the extra cost is the soldiers.
+
+- `89g-efc-loya-shadowlite.js`: guns get a thinned version for distance (two steps) and one shadow piece plus the magazine; bodies are thinned
+  in the shadow maps only; heavy map pieces are thinned for the two far shadow maps only; riot shield and gunship wreck cast one piece.
+- `89h-efc-loya-animlite.js`: in a raid, above 45 images a second, soldiers out of the picture and over 12 m away are posed every other step.
+
+Before and after, switched every 24 frames inside the same raid (graphics calls stubbed, so processor time is our code and three.js only):
+
+| | Before | After |
+|---|---|---|
+| Worst: triangles / draw calls a frame | 2.27 M / 689 | 1.65 M / 657 |
+| Worst: processor time, mean | 9.74 ms | 9.58 ms (within noise) |
+| Quiet: triangles / draw calls a frame | 1.33 M / 451 | 1.21 M / 453 |
+
+The shield and wreck pieces are joined in both columns. Pictures with both versions of the shadows (12 views on three maps, eight guns at 7 to
+44 m): no visible difference. Thinning adds about 0.2 to 0.4 s of a 33 to 58 s headless loading. The gain is on the graphics card, and is not measured on a real one.
+
+Careful: `renderer.shadowMap.autoUpdate` is off. A second `shadowMap.render` in one picture draws nothing unless `needsUpdate` is set again, and
+a test that calls `renderFrame` by hand must set it too, or it looks at old shadows.
+Left: processor time in the worst case is still about 1.5 times the quiet one: posing and thinking of 30 soldiers, and three.js walking the scene.
+Test: `test-loya-crowd-cost.mjs`.
