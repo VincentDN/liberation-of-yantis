@@ -1,5 +1,6 @@
 // Campaign overview: durable objectives, current travel state and concise next-step guidance without demo statistics.
 import {operation} from 'pp/shared/campaign/operations.js';
+import {firstHour} from 'pp/loya/first-hour.js';
 import {provinceAt} from './island.js';
 import {ARMS} from 'pp/shared/inventory/arms.js';
 import {kitCounts} from 'pp/shared/campaign/loot-report.js';
@@ -8,14 +9,19 @@ export function kitRounds(kit) {
   const counts = kitCounts({fighter: kit});
   return [...new Set(Object.values(ARMS).map(a => a.round))].reduce((n, slug) => n + (counts[slug] || 0), 0);
 }
-export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh}) {
+export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, rings = null, openPromotion = null}) {
   document.body.classList.add('campaign-active');
   const objective = document.createElement('section');
   objective.className = 'campaign-objective hud';
   objective.setAttribute('aria-label', 'Campaign objective');
   objective.innerHTML =
-    '<p class="eyebrow">CAMPAIGN · OPERATION 01</p><h2>Establish a foothold</h2><p class="objective-next"></p><details><summary>Operation progress <span></span></summary><ul></ul></details>';
+    '<h2>Establish a foothold</h2><p class="objective-next"></p><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
   document.querySelector('main').append(objective);
+  // LoYa (W25): the first hour's steps lead to a place on the map or to the band panel
+  let lesson = null,
+    led = false; // the map has opened with the first raid in view, not under this panel
+  const go = objective.querySelector('.objective-go');
+  go.onclick = () => (lesson?.band ? openPromotion?.() : lesson?.target && travel.look(lesson.target.x, lesson.target.z));
   const route = document.createElement('section');
   route.className = 'campaign-route hud';
   route.setAttribute('aria-label', 'Travel status');
@@ -56,15 +62,27 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh})
     const rounds = fighters.reduce((n, f) => n + kitRounds(f.kit), 0);
     const goal = travel.party.route?.points?.at(-1),
       speed = getSpeed();
-    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked()]);
+    lesson = firstHour(campaign);
+    if (!led) {
+      led = true;
+      const t = lesson?.step.id === 'raid' && lesson.target,
+        at = travel.party;
+      if (t && !at.route && Math.hypot(t.x - at.x, t.z - at.z) < 60) travel.look((t.x + at.x) / 2 + (t.x - at.x) * 0.25, (t.z + at.z) / 2 + (t.z - at.z) * 0.25);
+    }
+    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), lesson]);
     if (state === signature) return;
     signature = state;
-    const steps = [
+    const steps = lesson ? lesson.steps.map(s => [s.done, s.title]) : [
       [op.convoy, 'Intercept a convoy'],
       [op.victories >= 3, `Win three battles (${Math.min(3, op.victories)}/3)`],
       [op.fort, 'Liberate Fort Orion'],
     ];
-    objective.querySelector('summary span').textContent = `${steps.filter(([done]) => done).length}/3`;
+    objective.querySelector('summary span').textContent = `${steps.filter(([done]) => done).length}/${steps.length}`;
+    objective.querySelector('h2').textContent = lesson ? lesson.step.title : 'Establish a foothold';
+    go.hidden = !(lesson?.band ? openPromotion : lesson?.target);
+    go.textContent = lesson?.band ? 'Open the band' : 'Show on the map';
+    if (lesson?.target) rings?.show('first-hour', lesson.target.x, lesson.target.z, 9, '#f6e7b0');
+    else rings?.hide('first-hour');
     const list = objective.querySelector('ul');
     list.replaceChildren(
       ...steps.map(([done, text]) => {
@@ -74,7 +92,9 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh})
         return li;
       }),
     );
-    objective.querySelector('.objective-next').textContent = op.complete
+    objective.querySelector('.objective-next').textContent = lesson
+      ? lesson.text
+      : op.complete
       ? 'Foothold secured. Keep building your resistance.'
       : fit < 6
         ? 'Recover at a safe settlement. Roadblocks need 2–4 fit fighters; larger battles need six.'
