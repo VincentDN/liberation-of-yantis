@@ -53,7 +53,7 @@ const HELPERS = () => {
       for (const k in KEYS) KEYS[k] = false; PL.crouchToggle = false; PL.adsWant = false; efcLeanReset(); Settings.leanToggle = false;
     },
     // other soldiers parked far away and harmless (the test drives one when it needs one)
-    park() { let n = 0; for (const b of entities) if (b !== PL.ent) { b.pos.set(MAP.x0 + 2 + n++ * 1.5, groundHeight(MAP.x0 + 2, MAP.z0 + 2, 30), MAP.z0 + 2); b.vel.set(0, 0, 0); b.health = 100; b.blindT = 1e9; b.target = null; } PL.ent.health = 100; },
+    park() { let n = 0; for (const b of entities) if (b !== PL.ent) { b.pos.set(MAP.x0 + 2 + n++ * 1.5, groundHeight(MAP.x0 + 2, MAP.z0 + 2, 30), MAP.z0 + 2); b.vel.set(0, 0, 0); b.health = 100; b.blindT = 1e9; b.target = null; } PL.ent.health = 100; EFC_ESC.off = true; },
     each: 'PL.ent.health = 100; LT.park();',
     side(e, p) { return (p.x - e.pos.x) * Math.cos(e.yaw) - (p.z - e.pos.z) * Math.sin(e.yaw); }, // m to the right of e's view
   };
@@ -136,7 +136,7 @@ try {
     const eye = new V3(p.x + 0.35, p.y + 1.6, p.z - 15), see = (pt) => lineClear(eye, pt);
     const r = { head0: see(entHead(PL.ent, new V3())), chest0: see(entChest(PL.ent, new V3())) };
     for (let i = 0; i < 12; i++) { KEYS.LeanR = true; LT.park(); matchTick(1 / 30, false); }
-    r.leanX = PL.ent.leanX; r.head = see(entHead(PL.ent, new V3())); r.chest = see(entChest(PL.ent, new V3()));
+    r.leanX = PL.ent.leanX; if (!r.leanX) r.why = { state: MATCH.state, raid: efcCall('raid:state')?.state, alive: PL.ent.alive, downed: !!PL.ent.efcDowned, sprint: !!PL.ent.sprinting, ground: PL.ent.onGround, busy: busy(), panel: !!efcCall('ui:busy') }; r.head = see(entHead(PL.ent, new V3())); r.chest = see(entChest(PL.ent, new V3()));
     r.body = see(new V3(PL.ent.pos.x, PL.ent.pos.y + 1.06, PL.ent.pos.z)); r.hips = see(new V3(PL.ent.pos.x, PL.ent.pos.y + 0.9, PL.ent.pos.z));
     // the bot's own shot ray at the aim points (what botFire would trace)
     const foe = entities.find((b) => b !== PL.ent && !allied(b, PL.ent));
