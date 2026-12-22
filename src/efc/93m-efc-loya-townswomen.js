@@ -6,8 +6,8 @@
 const EFC_TWOMEN = { state: '', ready: false, pieces: ['head-wbun', 'head-wbob', 'head-wscarf', 'head-wold', 'body-wskirt', 'body-wcoat'] };
 const efcTwomanOf = (skin) => { const W = EFC_TWOMEN.ready && efcLoyaPartOn(skin) && efcPersonOf(skin); return W && W.head ? W : null; };
 /* One piece, with this woman's hair and skin */
-function efcTwomanAdd(B, skin, hi, name, W) {
-  const v0 = B.count, C = EFC_LOYA_PART.g[name + (hi ? '-hi' : '-lo')].userData.region; efcLoyaPartAdd(B, skin, hi, name);
+function efcTwomanAdd(B, skin, hi, name, W, o) {
+  const v0 = B.count, C = EFC_LOYA_PART.g[name + (hi ? '-hi' : '-lo')].userData.region; efcLoyaPartAdd(B, skin, hi, name, o);
   const hair = new THREE.Color(W.tint), s = W.skin || 1;
   for (let i = v0; i < B.count; i++) {
     const r = C[i - v0], k = i * 3;
