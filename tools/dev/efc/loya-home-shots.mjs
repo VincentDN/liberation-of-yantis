@@ -1,5 +1,5 @@
 // Pictures of the camp you walk through (98i, 98j, 98k): a made-up campaign, then what the player sees.
-// Usage: python3 build.py; node tools/dev/efc/loya-home-shots.mjs <out prefix> [w] [h] [quality] [views, comma separated]   SCALE=2 for twice the pixels, AT=<settlement> for a camp that has moved, WX=rain|fog, DAY=1 for people just hurt and just joined, WOMEN=1: the band's women (93n), FIT=1: nobody wounded
+// Usage: python3 build.py; node tools/dev/efc/loya-home-shots.mjs <out prefix> [w] [h] [quality] [views, comma separated]   SCALE=2 for twice the pixels, AT=<settlement> for a camp that has moved, WX=rain|fog, DAY=1 for people just hurt and just joined, TALK=<line id of 98p2 or 98o> for two who say it, WOMEN=1: the band's women (93n), FIT=1: nobody wounded
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -34,7 +34,10 @@ try {
   });
   for (const [name, v] of Object.entries(V)) {
     if (only.length && !only.includes(name)) continue;
-    const i = await page.evaluate((v) => { put(v[0], v[1]); return SNAP(() => { put(v[0], v[1]); look(v[2], v[3], v[4]); }); }, v);
+    const i = await page.evaluate(([v, talk]) => {
+      put(v[0], v[1]); const l = EFC_CAMP_LINES.concat(EFC_WAR_LINES).find((q) => q.id === talk), L = EFC_FOLK.list.filter((q) => q.by && q.pose !== 'guitar'); efcBanterClear();
+      if (l) EFC_FOLK.convo = { lines: l.talk.map(([a, t]) => [a, efcWarFill(t, { town: 'Vrisi', name: 'Vera' })]), i: 0, who: [L[1], L[2]], at: 0 };
+      return SNAP(() => { put(v[0], v[1]); look(v[2], v[3], v[4]); }); }, [v, process.env.TALK]);
     await page.screenshot({ path: `${prefix}_${name}.png`, timeout: 300000 }); console.log(name, JSON.stringify(i));
   }
   if (process.env.DAY && (!only.length || only.includes('bedside'))) { // whoever was just hurt, and the friend by the bed
