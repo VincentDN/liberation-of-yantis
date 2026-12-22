@@ -19,7 +19,7 @@ function efcMenuTrack() {
 
 function efcMenuTrackChange() {
   const m = document.querySelector('meta[name="menu-music"]');
-  const url = efcMusicUrl(efcMenuTrack()) || m?.content || '';
+  const url = efcSongUrl(efcMenuTrack()) || m?.content || '';
   if (MUS.url === url) return;
   efcLoopStop(MUS.el);
   Object.assign(MUS, { url, el: null, vol: 0, dead: !url });

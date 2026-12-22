@@ -2,6 +2,9 @@
 
 21 Dec 2026, on `beta` with the G25 fixes. Report only: nothing was deleted and `build.py` was not changed.
 
+**22 Dec: done in `build.py` (S79, Vincent's yes), with two differences.** The `kloppenheim_02` sky stays, because night raids use it now, and so does the
+APC wreck, which is tiny and may serve the convoy work. The sources stay in the repository. `test-loya-packs.mjs` fails when a map names a pack that is left out.
+
 `dist/` holds **467 files, 125.3 MB**. A full session fetched 303; 164 files (34.6 MB) were never asked for.
 **20.6 MB of that could go.** The rest is there on purpose or loads on a path the sweep did not take.
 

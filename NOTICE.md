@@ -28,6 +28,10 @@ What remains under its own terms:
    - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
      generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.
+   - Field sounds (`assets/sfx/loya_field/`, S83, 22 December 2026): ElevenLabs Sound Effects v3 generations made on the owner's account for
+     Liberation of Yantis, under ElevenLabs' generated-output terms (source `elevenlabs-loya-field`, every generation ID in the ledger); and our
+     own suppressed AK, middle-distance blast and distant gunfire, built by `tools/sfx/loya_field.py` from recordings already credited in
+     the ledger (source `loya-field-own`). The quarry and harbour echoes are synthesized by `tools/sfx/ir_synth.py`.
 2. **Textures, skies and HDRI** (`assets/tex/`, `assets/sky/`, `assets/vendor/hdri/`): Poly Haven and ambientCG, CC0 (`assets/tex/credits.json`).
 3. **Libraries**: three.js r147 (MIT, notice at the top of `assets/vendor/three-r147.js`); PeerJS 1.5.5 (MIT), from
    https://registry.npmjs.org/peerjs/-/peerjs-1.5.5.tgz for online lobbies. Its distribution and license are in `assets/vendor/`.
@@ -58,7 +62,8 @@ What remains under its own terms:
      (https://freesound.org/people/EKVelika/sounds/668509/) by EKVelika; *Sad Mandolin* by cottager
      (https://freesound.org/people/cottager/sounds/90058/)
    - Our own Yantis songs (`radio-yantis-*`, `radio-lailo-*`): our own lyrics, music generated with ElevenLabs Music v2.5
-     on the owner's account, under ElevenLabs' generated-output terms; no reference audio
+     on the owner's account, under ElevenLabs' generated-output terms; no reference audio. The `radio-*-missing` takes are the same
+     recordings with the singer removed (track separation on the owner's Magnific account)
 
 6. **Kotwica emblem** (`assets/brand/kotwica.svg`): the anchor sign of Polska Walcząca, the Polish Underground State (1942). The
    drawing used here is *Kotwica jako symbol Polski Walczącej* by Paweł Kruczyński, from Wikimedia Commons
@@ -71,7 +76,9 @@ What remains under its own terms:
 6a. **Yantis resistance seahorse coat of arms** (`assets/brand/yantis-resistance-seahorse-coa.svg`): supplied by the owner for the
    game's own setting. The intro flag texture (`showcase/intro/yantis-resistance-flag.png`) is drawn from it by
    `tools/dev/efc/brand-yantis-flag.mjs`, and the site icons (`assets/icon/`, `showcase/assets/img/favicon.svg`) by
-   `tools/dev/efc/brand-yantis-icon.mjs`.
+   `tools/dev/efc/brand-yantis-icon.mjs`. The island map's flag and plate emblem (`island/assets/textures/yantis-flag.png`,
+   `yantis-seahorse.png`) are drawn from it by `tools/dev/island/bake-flag.mjs`. The island's `island/assets/audio/church-bell.mp3` is a
+   copy of `assets/sfx/amb_meltem/a_bell.mp3` (freesound 153580 by Thejack288, CC0 1.0, see `assets/sfx/credits.json`).
 
 
 7. **UI fonts** (`assets/fonts/`), both under the **SIL Open Font License 1.1**. Each family includes its upstream `OFL.txt`.
@@ -83,7 +90,7 @@ What remains under its own terms:
 
 The 3D workbench stage (`src/efc/50b-efc-loya-bench3d.js`) ports Partisan Project's gunsmith bench code (stage lighting, showroom floor, turn and foley handling from `workbench/stg44/`), Vincent De Nil's own project, used here with his permission.
 
-The raid StG 44 is our own model built in code (`src/efc/72-efc-stg44-native.js`, MIT); no outside StG 44 mesh is used in the game.
+The raid StG 44 is our own model (Modern StG 44, below); no outside StG 44 mesh is used in the game.
 The Partisan showcase workbench copy under `showcase/` still holds four StG 44 (2044) test files whose sources are not cleared
 (`docs/loya/LICENCES.md`); they are not part of the game.
 
@@ -166,6 +173,9 @@ site is built (owner's decision, 7 December 2026). Not under the MIT License.
 - `src/efc/76g-efc-loya-hands-data.js` (first-person hands, 21 Dec 2026): starts from the left hand of the WebXR Input Profiles
   `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
   work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
+
+**Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
+in it.
 
 **Workbench parts of the M4A1, SIG Spear, SKS and RPK** (`src/efc/18i-efc-loya-guns.js`, `18j-efc-loya-spear-rpk.js`, 21 Dec 2026): built in code for this
 game, or taken from meshes already listed here (the Partisan attachment geometry and the RPK Custom's own furniture). No new outside asset.
