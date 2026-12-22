@@ -221,12 +221,12 @@ new yes. Best first.
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
 | W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, the Runner's "they know the place he knew" | Tests | Tests only |
-| W55 | When a column marches on a town, the map says whether the band can be there in time. Two towns fell in W41 because the band was too far away. Check first what the map already says | Wiring | island/map/parties.js, campaign-world.js |
+| W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
 | W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W55 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W59 to W63 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
