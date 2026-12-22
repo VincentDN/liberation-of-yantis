@@ -35,7 +35,7 @@ function makeCtx(store) {
 /* ---------- catalogue ---------- */
 {
   const { ctx } = makeCtx(), all = ctx.call('item:all');
-  ok(all.length === Object.keys(ctx.WEAPONS).length + 26, 'catalogue size ' + all.length); // 18 engine weapons + 26 = 44 in the game
+  ok(all.length === Object.keys(ctx.WEAPONS).length + 27, 'catalogue size ' + all.length); // the engine weapons and 27 other items (the land mine is the 27th)
   ok(new Set(all.map((d) => d.id)).size === all.length, 'unique ids');
   for (const k of Object.keys(ctx.WEAPONS)) ok(ctx.call('item:def', 'w_' + k) && ctx.call('item:def', 'w_' + k).name === ctx.WEAPONS[k].name, 'weapon item w_' + k);
   ok(ctx.call('item:def', 'w_aa12').weapon.fam === 'shotgun', 'AA-12 fires shotgun shells');
@@ -322,10 +322,11 @@ if (!process.env.NO_BROWSER) {
   const { openGame } = await import('./harness.mjs');
   const { browser, page, errors } = await openGame({ noMap: true });
   const r = await page.evaluate(() => {
-    const out = { missing: [], nWeapons: Object.keys(WEAPONS).length, items: 0, arms: [], throwErr: null };
+    const carried = Object.keys(WEAPONS).filter((k) => k !== 'rpg'); // the RPG is mission equipment, no item (97b)
+    const out = { missing: [], nWeapons: carried.length, items: 0, arms: [], throwErr: null };
     const ws = efcCall('item:all').filter((d) => d.kind === 'weapon'); out.items = ws.length;
     for (const d of ws) if (!WEAPONS[d.weapon.wkey] || d.id !== 'w_' + d.weapon.wkey) out.missing.push(d.id);
-    for (const k of Object.keys(WEAPONS)) if (!efcCall('item:def', 'w_' + k)) out.missing.push('no item for ' + k);
+    for (const k of carried) if (!efcCall('item:def', 'w_' + k)) out.missing.push('no item for ' + k);
     try {
       for (const pair of [['w_ak47', 'w_m9'], ['w_l96', null], [null, 'w_deagle'], [null, null], ['w_aa12', 'w_glock18']]) {
         const inv = efcCall('inv:new'); for (const id of pair) if (id) efcCall('inv:add', inv, { id, n: 1 });
