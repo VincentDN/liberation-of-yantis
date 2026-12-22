@@ -3,7 +3,7 @@
 // node tools/dev/efc/test-insert-start.mjs [map ids]
 import assert from 'node:assert/strict';
 import { openGame, startSolo } from './harness.mjs';
-const maps = process.argv.length > 2 ? process.argv.slice(2) : ['claudov', 'simoun', 'outpost', 'roadblock', 'embruns'];
+const maps = process.argv.length > 2 ? process.argv.slice(2) : ['claudov', 'simoun', 'outpost', 'roadblock', 'elatos', 'embruns'];
 const { browser, page, errors } = await openGame({ settings: { map: maps[0] } });
 try {
   for (const map of maps) {

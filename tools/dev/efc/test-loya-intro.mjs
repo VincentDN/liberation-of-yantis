@@ -32,6 +32,7 @@ const r = await page.evaluate(async () => {
   while (V.v > 0 && n++ < 900) { PL.ent.pos.lerp(spot, 0.05); look(V.x, 1.4, V.z); sim(1, note); }
   look(V.x, 2.0, V.z); sim(20, note); dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true })); sim(2, note); dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true }));
   sim(40, note); out.killed = !V.alive; out.rockets = curW().mag; out.free = until('free', 5, note); sim(150, note); out.out = EFC_INTRO.crew.filter((b) => !b.off).length; out.crew = EFC_INTRO.crew.length;
+  PL.ent.health = 60; const foe = EFC_INTRO.crew[0]; out.hits = []; for (const head of [false, true, false]) { applyDamage(PL.ent, 300, foe, WEAPONS.ak47, head); out.hits.push([PL.ent.health, !!PL.ent.efcDowned, PL.ent.alive]); }
   out.title = until('title', 1200, note); sim(5); out.hp = PL.ent.health; out.beats = [...beats]; out.texts = [...texts]; out.say = [...say].filter(Boolean);
   out.focus = document.activeElement.textContent; startFrames(); document.activeElement.click();
   out.end = [MATCH.state, EFC_INTRO.on, EFC_VEH.list.length, EFC_INTRO.texts.length, entities.filter((e) => e.efcIntroPal).length, Settings.map, document.getElementById('efcIntro') ? 1 : 0, EFC_RPG.slot ? 1 : 0];
@@ -46,6 +47,7 @@ assert.ok(r.magOk, 'holding R checks the magazine');
 assert.ok(r.opened, 'F opens the crate'); assert.deepEqual(r.gun, ['rpg', 1], 'the rebel loads the RPG');
 assert.ok(r.song && r.killed, 'one rocket fired with the mouse destroys the APC');
 assert.ok(r.crew > 0 && r.out === r.crew, 'the crew gets out'); assert.ok(r.hp > 0);
+assert.ok(r.hits.every(([hp, down, alive]) => hp >= 25 && !down && alive), 'no hit puts the player down or kills: ' + JSON.stringify(r.hits));
 for (const t of ['THIS IS YANTIS.', 'THIS IS YOUR HOME.', 'THEY HAVE TAKEN IT FROM YOU.', 'THEY HAVE TAKEN YOUR LAND.', 'YOUR MISSION IS SIMPLE.', 'DESTROY THE INVADER.', 'TAKE HIS WEAPONS.', 'FREE YANTIS!']) assert.ok(r.texts.includes(t), 'words shown: ' + t);
 assert.equal(r.focus, 'Continue', 'the title button has the focus');
 assert.deepEqual(r.end, ['menu', false, 0, 0, 0, 'simoun', 0, 0], 'everything is put away'); assert.ok(r.stash, 'the stash is untouched'); assert.ok(r.seen);

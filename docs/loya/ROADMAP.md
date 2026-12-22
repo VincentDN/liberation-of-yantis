@@ -32,11 +32,11 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign|
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
 | **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
-| **Landed 21-22 Dec** | S78 beta site check · S79 lighter build · S81 song with a voice missing · S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
+| **Landed 21-22 Dec** | S84 Khamsin as Yantov's Outskirts · S78 beta site check · S79 lighter build · S81 song with a voice missing · S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
 | **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
 
 ### Questions for Vincent (22 Dec)
@@ -47,7 +47,7 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 **Answered by Vincent, 22 Dec 07:57 UTC:** yes to S77 ("dedicate a lot of resources to stutter"), S78, S79, N2, N3, S81 and S82 ("Green
 Yantis seahorse flags everywhere"). Steady hands is a third less recoil (S80). F7 is on Claudov, "the shipping container you start in".
 The final title is **Liberation of Yantis**. No sound libraries are bought for now: self-made synths and some ElevenLabs work (S83, built 22 Dec).
-Khamsin becomes an outskirt of Yantov (S84).
+Khamsin becomes an outskirt of Yantov (S84, done).
 
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S67 | **Mountain woodland outpost, new map (in progress)** | raid (maps) | L |
 | S68 | **River checkpoint, new map (layout approved by Vincent 22 Dec; in progress).** Three ways over the river, a tunnel into the customs hall, eight buildings to enter, room for S70's allies and larger enemy groups. Name is a placeholder (`94e`) | raid (maps) | L |
 | S69 | **Slow motion as a bar (on beta 22 Dec, c6c6164).** It drains while used, refills by itself and can be used in bursts. Replaces the fixed time and cooldown of F2, so the perk ranks and the recharge ring (S15) change with it (`78-efc-slowmo.js`) | raid | M |
-| S70 | **Allied militia in raids (in progress).** 1 to 4 fighters go in with you, by campaign progress; they follow, fight and take orders from a radial menu on hold F; enemy groups grow to match; raids open with Partisan's banter. F already means hold to loot, takedown, revive and talk, so the menu must not get in their way | raid + campaign | L |
+| S70 | **Allied militia in raids (built 22 Dec, waits for Vincent to play it).** 1 to 4 deployed fighters go in with you, one more with each Occupation response tier; they follow, hold their fire until the fight starts, fight from cover, pick you up when you go down and take five orders from a radial menu on hold F; 2, 3, 5 or 6 more Wardens and bigger reinforcements to match; Partisan's banter as captions. Not done: recorded voices (`98-efc-loya-allies.js`, `98b`, `98c`, `island/loya/allies.js`) | raid + campaign | L |
 | S71 | **Convoy ambush, full mission (on beta 22 Dec).** Vincent, 22 Dec: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you can take out with an RPG". The convoy drives in on the Lykos pass map; S66 owns the terrain, this card owns vehicles, RPG and script: take an RPG from a crate, the column drives in, the charges or the first rocket stop it, the crews get out. MRAP with a 30 mm turret (360 health: two front hits, or one front and one side), APC with a machine gun; rifles do nothing to them (`97-efc-loya-vehicles.js`, `97b-efc-loya-rpg.js`, `97c-efc-loya-ambush.js`). Variant of the APC (22 Dec): Vincent's half-track with its own turret and camouflage and a 30 mm cannon, in about half the ambushes (`97h-efc-loya-halftrack.js`) | raid | L |
 | S72 | **"This is Yantis" intro mission (on beta 22 Dec),** built from the convoy ambush: nine steps from waking up to the title, played on the first Campaign press and from the main menu (`97d-efc-loya-intro.js`). Waits for Vincent: song rights (Abdulena), the friend's voice (captions only now). Takes up the idea of S32 | raid + campaign | M |
 | S73 | **Loading lines and summary in a Yantis voice (on beta 22 Dec).** Every place has its own line: Claudov and Khamsin use the approved ones from YANTIS.md section 6, the other nine are new and wait for Vincent's look. Simoun's tag is "Pine coast" everywhere. The summary says what was taken back for the band ("3 rifles and 1 pack taken back for the band."), without the kit the rebel went in with. A new map shows its description until it gets a line in `EFC_LOYA_PLACES` | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
@@ -99,7 +99,8 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S81 | **On `beta` 22 Dec. The song with a voice missing** (YANTIS.md hook 14, `46b-efc-loya-missing-voice.js`, `test-loya-missing-voice.mjs`): after a death in a raid, the menu radio, the range radio and the song that comes home to the island play the anthem and the lament without their singer, until three more raids are over. Waits for Vincent's ear | campaign + raid | M |
 | S82 | **Go given 22 Dec, in progress. Liberation you can see** (YANTIS.md hook 15): visible changes on the island map once a place is free. Vincent, 22 Dec: "Green Yantis seahorse flags everywhere" | campaign | M |
 | S83 | **Built 22 Dec** (`97-efc-loya-sounds.js`, pack `loya_field`, made by `tools/sfx/loya_field.py`; test `test-loya-field-sounds.mjs`). **Self-made sounds instead of bought libraries:** the player's silenced AK, bullets into cars and sandbags, grenades under a roof and at middle distance, burning Molotov, smoke grenade, armour plates on Wardens close by and on the player, cloth on a change of stance, distant fighting (Settings, Audio, "Distant fighting"), and the open-air echo of the quarry and the harbours. 28 ElevenLabs takes, the rest our own. Levels set by measurement: Vincent's ear is still needed. S19's pain sounds still start from Vincent's voice | raid (audio) | M |
-| S84 | **Go given 22 Dec, in progress. Khamsin as an outskirt of Yantov:** the last open map of S56 gets the city's look (`02s-sable.js`) | raid (maps) | M |
+| S84 | **On beta 22 Dec. Khamsin as an outskirt of Yantov:** the hill village north of the citadel (`84i`, raid data `84i2`), the city's seventh district, on the island map too; Fort Orion's side now fights on Claudov, Vrisi and Myrtia on Simoun. The name "Yantov Outskirts" is assumed: edit `name` in `84i` | raid (maps) | M |
+| S85 | **Pilot on beta 22 Dec, waits for Vincent's look. Occupiers after his own concept art** ("I want the Occupiers to look like this. Start with a pilot for two distinct characters"): Line Grenadier (olive, round goggles, scarf, shoulder plates, tan pouches) and Night Jumper (charcoal, four-lens goggles, folded drone), names provisional. `93i-efc-loya-occupiers.js`, `loya-occupiers.glb` baked by `build-occupiers.py`; pictures `loya-occupier-shots.mjs`. While they are pilots every raid with three or more normal Wardens has one of each (`EFC.cfg.occPilots`). After his yes: the other five outfits, and the island's occupier figure | operator | L |
 
 ## New cards, 17-21 Dec (Sheepdog and Vincent's messages, ingested 21 Dec 22:11 UTC)
 
@@ -120,7 +121,7 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
 Suburbs, Yantov Central Station, Yantov Classical Centre. **Names assumed (22 Dec, Vincent told us to
 assume an answer):** Yantov Harbour and Yantov Quarry; to change one, edit `name` in `84b` or `84h`. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
-the districts on the island map (ffd5aaf). Simoun is done as a coast (F6); Khamsin becomes an outskirt too (Vincent, 22 Dec; S84).
+the districts on the island map (ffd5aaf). Simoun is done as a coast (F6); Khamsin is Yantov's Outskirts (Vincent, 22 Dec; S84).
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
 Yantis: a Mediterranean capital that mixes classical stone (colonnades, domes, arcades, terracotta roofs), post-war modern concrete
@@ -141,7 +142,7 @@ in development):
 | Val-Blanc (`givre`) | Snowy mountain railway station | `02t-givre.js`, `02i-hiver.js`, `02j-rail.js` | **Central station / rail yards**, snow off (or a hill station above the city) |
 | Tephra (`tephra`) | Volcano research station in eruption | `02yg`-`02yh` | **Outskirts**: quarry or industrial zone on the hills (the eruption only if Yantis has a volcano) |
 | Stratus (`stratus`) | Floating islands with rope bridges | `02yi`-`02yj` | **Stays retired** (Vincent, 12 Dec: floating islands make no sense in this setting) |
-| Khamsin (`sable`), Simoun (`simoun`) | Desert village, oasis in dunes (kept, played today) | `02s-sable.js`, `02yk`-`02yl` | Simoun done as a coast (F6); Khamsin becomes an outskirt of Yantov (Vincent, 22 Dec; S84) |
+| Khamsin (`sable`), Simoun (`simoun`) | Desert village, oasis in dunes (kept, played today) | `02s-sable.js`, `02yk`-`02yl` | Simoun done as a coast (F6); Khamsin done as Yantov's Outskirts, `84i` (Vincent, 22 Dec; S84) |
 | Claudov (`efc/60-efc-claudov.js`) | Claudov's own raid map (kept) | | Stays as it is unless Vincent says otherwise |
 
 **How (port, never reinvent).** Keep each map's layout, collisions, nav and spawns, and re-dress it with the existing kit
@@ -471,7 +472,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
-5. Also running since his answers on 22 Dec: S77 to S82, S84, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
+5. Also running since his answers on 22 Dec: S77 to S82, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at

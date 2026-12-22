@@ -12,16 +12,6 @@ const EFC_LM_APC = { hull: 0x4b4f47, dark: 0x262823, tyre: 0x1b1b1a, red: 0xa322
 
 /* Ground: dry dirt, asphalt roads, gravel tracks and dry grass patches (Mediterranean scrub) */
 const EFC_LM_GROUND = { base: 'dirt', l1: 'asphalt', l2: 'pathgravel', l3: 'lawn', pom: [0, 0, 0.02, 0], dirt: [0.62, 0.55, 0.45], mul: 0, env: 0.35 };
-function efcLmGround(paint) {
-  const sp = new Splat();
-  paint(sp);
-  EFC_LM.splat = sp;
-  MAT.ground = groundMat(sp.finish(0.2), [SPLAT.x0, SPLAT.z0, SPLAT.w, SPLAT.d], EFC_LM_GROUND);
-  const M = DECOR; WORLD.force = 'g';
-  M.save().color([0.5, 0.5, 0.5]).local(1); M.aoFn = null;
-  M.save().move(0, 0, 0); M.plane('ground', 720, 720, 1, 1); M.restore();
-  M.restore(); WORLD.force = null;
-}
 const EFC_LM_TEXTURES = ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pavers', 'asphalt', 'wood', 'concrete', 'rock', 'boards', 'slate', 'crate', 'canvas', 'rust',
   'rollshutter', 'steel', 'paintwood', 'timber', 'burlap', 'rooftiles', 'ashlar', 'dirt', 'lawn', 'pathgravel', 'cardboard', 'drystone', 'shutter', 'laine', 'linge'];
 /* Country materials (94d): the port's, plus Meltem's flora and dry stone, Simoun's plain far leaves, firewood, clear window panes */
@@ -72,75 +62,7 @@ function efcLmFlush() {
     list.length = 0;
   }
 }
-/* Olive tree: twisted trunk and three flat grey-green crowns; trunk collision only */
-function efcLmOlive(x, z, s = 1) {
-  const R = EFC_LM.R, h = 2.2 * s, lean = R.range(-0.25, 0.25);
-  efcLmPart(efcWmCyl(0.2 * s, h, 6), 0x3a2e24, x, h / 2, z, lean, 0, -lean);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * TAU + R() * 0.6, d = 0.9 * s;
-    efcLmPart(new THREE.IcosahedronGeometry(1.2 * s, 0), R.pick([0x3d4a28, 0x46522e, 0x354226]), x + Math.cos(a) * d, h + 0.3 * s + R() * 0.4, z + Math.sin(a) * d, R(), R(), 0, [1.1, 0.62, 1.1]);
-  }
-  WORLD.col({ x0: x - 0.25, x1: x + 0.25, y0: 0, y1: h, z0: z - 0.25, z1: z + 0.25 }, 'wood');
-}
-/* Cypress: dark green flame */
-function efcLmCypress(x, z, h = 7) {
-  efcLmPart(new THREE.ConeGeometry(0.9, h, 6), 0x1f2b18, x, h / 2 + 0.4, z, 0, EFC_LM.R() * TAU, 0);
-  efcLmPart(efcWmCyl(0.16, 0.6, 5), 0x30261c, x, 0.3, z);
-  WORLD.col({ x0: x - 0.4, x1: x + 0.4, y0: 0, y1: h * 0.6, z0: z - 0.4, z1: z + 0.4 }, 'wood');
-}
-/* Scrub bush (no collision: bullets and soldiers pass, eyes do not see much through it) */
-function efcLmBush(x, z, s = 1) {
-  efcLmPart(new THREE.IcosahedronGeometry(0.7 * s, 0), EFC_LM.R.pick([0x3f4024, 0x353f22, 0x4a4630]), x, 0.35 * s, z, EFC_LM.R(), EFC_LM.R(), 0, [1.2, 0.7, 1.0]);
-}
-/* Rock: one faceted block, collision box to its height (cover); w, h, d its size */
-function efcLmRock(x, z, w, h, d, col = true) {
-  const R = EFC_LM.R;
-  efcLmPart(new THREE.DodecahedronGeometry(0.5, 0), R.pick([0x5c574d, 0x665f52, 0x524d44]), x, h * 0.42, z, R() * 0.3, R() * TAU, R() * 0.3, [w, h, d]);
-  if (col) WORLD.col({ x0: x - w * 0.36, x1: x + w * 0.36, y0: 0, y1: h * 0.8, z0: z - d * 0.36, z1: z + d * 0.36 }, 'concrete');
-}
-/* Rocky ridge along a line of points: big blocks side by side (a cover line, the valley sides of the convoy map) */
-function efcLmRidge(pts, w, h, step = 3) {
-  const R = EFC_LM.R;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = hyp(bx - ax, bz - az), n = Math.max(1, Math.round(L / step));
-    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; efcLmRock(lerp(ax, bx, t) + R.range(-0.6, 0.6), lerp(az, bz, t) + R.range(-0.6, 0.6), w * R.range(0.8, 1.2), h * R.range(0.75, 1.15), w * R.range(0.8, 1.2)); }
-  }
-}
-/* Far hills all around (no collision, past the play area): squashed low-poly mounds */
-function efcLmHills(r0, r1, n, seed) {
-  const R = rngOf(seed);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + R.range(-0.15, 0.15), r = R.range(r0, r1), s = R.range(40, 90);
-    EFC_LM.far.push([new THREE.IcosahedronGeometry(1, 1), R.pick([0x6a6048, 0x5d5a40, 0x72684e, 0x53553c]), efcWmM(Math.cos(a) * r, -s * 0.12, Math.sin(a) * r, 0, R() * TAU, 0, [s, s * R.range(0.22, 0.4), s * R.range(0.7, 1.1)])]);
-  }
-}
-
 /* ---------- Built pieces (engine materials) ---------- */
-/* Dry-stone field wall, waist high (cover); along x or z by its longer side */
-function efcLmFieldWall(x0, x1, z0, z1, h = 1.1) { box('stone', x0, x1, 0, h, z0, z1, { tint: EFC_LM_TINT.stoneDark, m: 'concrete' }); }
-/* Shepherd's hut (raid insert): stone walls, flat slab roof, one door 2 m wide (the nav grid needs it) facing [dx, dz] (an axis), no window, so nobody inside sees a post.
-   Returns the insert point 1.2 m inside the door, the squad lining up behind it. Inside 3 x 4 m (doors along the long side). */
-function efcLmHut(cx, cz, dx, dz) {
-  const t = 0.4, h = 2.6, alongX = dz !== 0, hw = (alongX ? 3.6 : 5) / 2, hd = (alongX ? 5 : 3.6) / 2;
-  const x0 = cx - hw, x1 = cx + hw, z0 = cz - hd, z1 = cz + hd, w = { tint: EFC_LM_TINT.stone, frameTint: [0.42, 0.34, 0.26] }, door = (c) => [{ a0: c - 1, a1: c + 1, b0: 0, b1: 2.2 }];
-  wallOpen('stone', 'x', z0 + t / 2, t, x0, x1, 0, h, dz < 0 ? door(cx) : [], w);
-  wallOpen('stone', 'x', z1 - t / 2, t, x0, x1, 0, h, dz > 0 ? door(cx) : [], w);
-  wallOpen('stone', 'z', x0 + t / 2, t, z0 + t, z1 - t, 0, h, dx < 0 ? door(cz) : [], w);
-  wallOpen('stone', 'z', x1 - t / 2, t, z0 + t, z1 - t, 0, h, dx > 0 ? door(cz) : [], w);
-  box('concrete', x0 - 0.2, x1 + 0.2, h, h + 0.18, z0 - 0.2, z1 + 0.2, { tint: [0.5, 0.48, 0.44] });
-  const ix = cx + dx * (alongX ? hd : hw) - dx * 1.2, iz = cz + dz * (alongX ? hd : hw) - dz * 1.2;
-  return { x: +ix.toFixed(2), z: +iz.toFixed(2), yaw: Math.atan2(dx, dz), line: [-dx, -dz] };
-}
-/* Village house: solid island block with a tiled or flat roof (no interior), walls in limewash or stone */
-function efcLmHouse(x0, x1, z0, z1, h, faces, stone) {
-  building(x0, x1, z0, z1, h, { key: stone ? 'stone' : 'plaster', tint: stone ? EFC_LM_TINT.stone : EFC_LM_TINT.plaster, style: 'colonial', faces, pitched: !stone });
-}
-/* Ruined house: two broken stone walls (a corner), chest to head high; [x, z] corner, lengths along x and z (signed) */
-function efcLmRuin(x, z, lx, lz, h = 2) {
-  const xa = Math.min(x, x + lx), xb = Math.max(x, x + lx), za = Math.min(z, z + lz), zb = Math.max(z, z + lz), t = 0.45;
-  box('stone', xa, xb, 0, h, z - t / 2, z + t / 2, { tint: EFC_LM_TINT.stoneDark, m: 'concrete' });
-  box('stone', x - t / 2, x + t / 2, 0, h * 0.75, za, zb, { tint: EFC_LM_TINT.stoneDark, m: 'concrete' });
-}
 /* Occupier barrier: a run of filled gabion baskets (HESCO-like), 2.2 m high, along the longer side */
 function efcLmBarrier(x0, x1, z0, z1, h = 2.2) {
   box('burlap', x0, x1, 0, h, z0, z1, { tint: EFC_LM_TINT.hesco, m: 'dirt' });

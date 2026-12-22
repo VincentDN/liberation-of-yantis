@@ -10,7 +10,7 @@ const EFC_LOYA_TIPS = (() => {
 })();
 
 /* One screen per place: its title and line. The line is something a person from Yantis would tell a friend: what the place was to us, then
-   what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and Khamsin's lines are from there). A map not
+   what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and the Outskirts' (Khamsin's) lines are from there). A map not
    listed keeps its own name and description, so a new map works before it has a line. */
 const EFC_LOYA_PLACES = {
   range: { title: 'Tutorial & Firing Range', line: 'Learn LoYa’s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!' },
@@ -25,6 +25,7 @@ const EFC_LOYA_PLACES = {
   tephra: { line: 'Our grandfathers cut Yantov out of this hill, stone by stone. It is not theirs to dig.' },
   outpost: { line: 'There was a hamlet here. They put a wall around it and sleep in the houses.' },
   roadblock: { line: 'You could drive to the chapel once without showing papers.' },
+  elatos: { line: 'We cut wood here and swam in the mill pond. Now they count us from the ridge.' },
   convoy: { line: 'We took this road to market. Now only their columns pass.' },
 };
 

@@ -69,6 +69,9 @@ js = re.sub(r"""(["'`])/api/avatar\?""", r"\1api/avatar?", js)
 # Perk rules (names, costs, ranks, levels, points): the island's own module serves the game page too, for the public slice, as filtre.js above
 _perks=open("island/loya/perks.js",encoding="utf-8").read()
 _perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
+# What the militia say (conversations and barks): Partisan's lines, the island's own copy, for the allies in a raid (98c-efc-loya-ally-banter.js)
+_lines=open("island/convoy/banter-lines.js",encoding="utf-8").read()
+js="const EFC_BANTER_LINES = (() => {\n"+re.sub(r"^export ","",_lines,flags=re.M)+"\nreturn { MILITIA, BARKS };\n})();\n"+js
 js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
 # The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
 js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { openGame, startSolo, launchEfcBrowser } from './harness.mjs';
 
 // district map -> the table that holds its place in the city
-const DISTRICTS = { embruns: '[0, 0]', meltem: 'EFC_YV_OLDTOWN.origin', floreal: 'EFC_YV_CENTRE.origin', givre: 'EFC_YV_STATION.city.origin', lotissement: 'EFC_YV_SUBURBS.origin', tephra: 'EFC_YQ.origin' };
+const DISTRICTS = { embruns: '[0, 0]', meltem: 'EFC_YV_OLDTOWN.origin', floreal: 'EFC_YV_CENTRE.origin', givre: 'EFC_YV_STATION.city.origin', lotissement: 'EFC_YV_SUBURBS.origin', tephra: 'EFC_YQ.origin', sable: 'EFC_YV_HILL.origin' };
 const prefix = path.resolve(process.argv[2] || 'yantov-city'), maps = (process.argv[3] || Object.keys(DISTRICTS).join(',')).split(',');
 const only = process.argv[4] ? process.argv[4].split(',') : null, W = +(process.env.W || 1600), H = +(process.env.H || 900);
 mkdirSync(path.dirname(prefix), { recursive: true });

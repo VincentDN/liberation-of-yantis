@@ -6,7 +6,7 @@ import { openGame } from './harness.mjs';
 const { browser, page, errors } = await openGame({ noMap: true });
 const r = await page.evaluate(() => {
   const fails = [], Y = EFC_YANTOV, H = MAP_DEFS.embruns, deg = (a) => (a * 180) / Math.PI;
-  const D = { embruns: [[0, 0], EFC_YV_HARBOUR], meltem: [EFC_YV_OLDTOWN.origin, EFC_YV_OLDTOWN], floreal: [EFC_YV_CENTRE.origin, EFC_YV_CENTRE], givre: [EFC_YV_STATION.city.origin, EFC_YV_STATION], lotissement: [EFC_YV_SUBURBS.origin, EFC_YV_SUBURBS], tephra: [EFC_YQ.origin, EFC_YQ] };
+  const D = { embruns: [[0, 0], EFC_YV_HARBOUR], meltem: [EFC_YV_OLDTOWN.origin, EFC_YV_OLDTOWN], floreal: [EFC_YV_CENTRE.origin, EFC_YV_CENTRE], givre: [EFC_YV_STATION.city.origin, EFC_YV_STATION], lotissement: [EFC_YV_SUBURBS.origin, EFC_YV_SUBURBS], tephra: [EFC_YQ.origin, EFC_YQ], sable: [EFC_YV_HILL.origin, EFC_YV_HILL] };
   const names = { 'cathedral dome': 'cathedral', 'bell tower': 'belltower', citadel: 'citadel', 'glass towers': 'towers' }, az = (d) => Math.atan2(d.atmo.sun[2], d.atmo.sun[0]), out = {};
   for (const [id, [o, T]] of Object.entries(D)) {
     const d = MAP_DEFS[id], A = d.atmo, marks = d.landmarks.filter((l) => names[l[3]]);

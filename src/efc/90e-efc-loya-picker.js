@@ -1,7 +1,7 @@
 /* The Quick raid district picker: the Raid screen's Map page as cards, one per map on offer, with a still of the map, its name, a line on what
    it is and the raid's length. Only the look and the order are here: which maps are offered is efcUiRaidable's (50-efc-ui-menu.js; the slice's
    rule is efcSliceMap, 90d), names and lines are the MAPS entries'. A new map shows up by itself, after the ones listed in EFC_PICKER_ORDER. */
-const EFC_PICKER_ORDER = ['embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra', 'simoun', 'sable', 'claudov']; // the Yantov districts first
+const EFC_PICKER_ORDER = ['embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra', 'sable', 'simoun', 'claudov']; // the Yantov districts first
 /* Small stills, assets/loya/maps (tools/dev/loya/map-stills.mjs); a map without one shows its full menu picture */
 const EFC_PICKER_STILLS = /*__LOYA_STILLS__*/ {};
 

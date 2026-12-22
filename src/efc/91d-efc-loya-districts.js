@@ -32,5 +32,10 @@ const EFC_LOYA_DISTRICT_OPS = {
     ambush: { post: 2, brief: 'Hit the Occupier patrol at the south truck park' },
     checkpoint: { post: 1, brief: 'Hit the checkpoint in the works square' },
   },
+  sable: {
+    depot: { post: 'elite', brief: 'Take the covered market. The Occupier keeps their stores there' },
+    ambush: { post: 3, brief: 'Hit the Occupier patrol on Main street' },
+    checkpoint: { post: 1, brief: 'Hit the checkpoint at the gateway' },
+  },
 };
 if (typeof EFC_LOYA_OPS !== 'undefined') Object.assign(EFC_LOYA_OPS, EFC_LOYA_DISTRICT_OPS);

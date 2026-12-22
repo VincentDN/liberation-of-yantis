@@ -6,6 +6,7 @@
 // tabs can never both settle a mission or overwrite each other's progress. `watch()` notices another tab's save as it
 // happens. Pure apart from the storage given (and `addEventListener` for watch).
 import {normalize, newCampaign, migrate, CAMPAIGN_KEY} from './state.js';
+import {allyCount} from 'pp/loya/allies.js';
 
 /** The revision stored under `raw` (0 for none, or for a save from before revisions). */
 function revOf(raw) {
@@ -65,6 +66,7 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
         return false;
       }
       campaign.saved = now();
+      campaign.allies = allyCount(campaign); // LoYa: how many go in with you, for the game page's Quick raids
       campaign.rev = (campaign.rev || 0) + 1;
       const ok = write(key, JSON.stringify(campaign));
       if (!ok) campaign.rev--; // not written: the stored revision is still the old one

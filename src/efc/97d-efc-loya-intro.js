@@ -91,12 +91,14 @@ function efcIntroBrush([x, z]) {
   }
   return out;
 }
-/* Nothing here can kill the player or touch the friend */
-(EFC.hooks.damage || (EFC.hooks.damage = [])).push((dmg, victim) => {
+/* Nothing here can kill the player or touch the friend. First in the chain, before the rule that puts a player down (23a), and last again,
+   after the filters that raise a hit */
+function efcIntroDamage(dmg, victim) {
   const I = EFC_INTRO; if (!I.on) return undefined;
   if (I.pal && victim === I.pal.b) return 0;
-  return victim === PL.ent ? Math.max(0, Math.min(dmg * 0.6, PL.ent.health - I.floor)) : undefined;
-});
+  return victim === PL.ent ? Math.max(0, Math.min(dmg, PL.ent.health - I.floor)) : undefined;
+}
+{ const L = EFC.hooks.damage || (EFC.hooks.damage = []); L.unshift((dmg, victim) => efcIntroDamage(dmg * 0.6, victim)); L.push(efcIntroDamage); }
 
 /* ---------- The friend: a rebel walked by the script, who shoots once the APC is dead ---------- */
 function efcIntroPal(b) {
