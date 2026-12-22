@@ -16,7 +16,7 @@ Object.assign(EFC_HOME_SITES, {
   hills: {
     map: 'outpost', start: { x: -14.6, z: 36.8, yaw: -1.63 }, fire: { x: -30.6, z: 35.5 },
     seats: [...EFC_HOME_RING(-30.6, 35.5), { x: -18.8, z: 31.2, yaw: 2.9, pose: 'watch' }, // at the end of the field wall, over the valley
-      { x: -24.8, z: 38.3, yaw: -2.2, pose: 'cross' }, { x: -34.8, z: 34.2, yaw: 1.3, pose: 'stand' }, { x: -26.6, z: 33.5, yaw: -0.6, pose: 'cross' }, { x: -35.0, z: 37.4, yaw: 1.9, pose: 'stand' }, { x: -23.2, z: 33.6, yaw: 0.2, pose: 'stand' }],
+      { x: -24.8, z: 38.3, yaw: -2.2, pose: 'cross' }, { x: -34.8, z: 34.2, yaw: 1.3, pose: 'stand' }, { x: -26.6, z: 33.5, yaw: -0.6, pose: 'cross' }, { x: -33.4, z: 32.2, yaw: 1.1, pose: 'stand' }, { x: -23.2, z: 33.6, yaw: 0.2, pose: 'stand' }],
     beds: [], // efcHomeCottage: they follow the house
     beam: { x: -28, w: 8.6, h: 0.5, deep: 0.2, y: 2.4, z: 38.7 }, // hung before the eave, on two posts
     hang: [-31.0, 2.3, 38.95], rack: { x: -31.0, z: 39.1, lit: 0.12 }, table: { x: -25.6, z: 35.6, yaw: 0.15 }, line: { a: [-20.6, 32.9, 3.6], b: [-19.4, 42.4, 3.6], own: true },
