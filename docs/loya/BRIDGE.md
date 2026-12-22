@@ -61,6 +61,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
+  W79: for a counter-attack (`defend` on a town, not the camp or a hilltop) they are 0 to 4 people of that town, by its mood (`MOOD.defenders`).
   `mood` (W15, `island/loya/moods.js`): how the people of the place fought over feel, `'shut' | 'afraid' | 'watching' | 'with' | 'ready'`, or null
   on the road or at the camp. The raid shows it in small things on the walls (`src/efc/99c-efc-loya-moods.js`). Kept in the save as
   `world.settlements[id].mood` (`{ v, at, why, day, owed, ... }`): read it only through `moodOf` / `isWarm` / `isShut`, change it with `warm`.
@@ -115,6 +116,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
   - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
     optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
+  - `alarm: true|false` (W107, `src/efc/99i-efc-loya-felt.js`): whether headquarters heard of the raid. Left out for a defence, a walk unarmed, a convoy and
+    a Quick raid. With the radio and the armour in `extras` it decides what the island notices (`island/loya/felt.js`, every number in `FELT`; saved as
+    `world.felt`). The next operation at that place carries `radioSilent: true` (within a day: the radio set is dead from the start) and
+    `armourBurnt: 'APC'|'half-track'|null` (none on the street in the next fight there).
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.

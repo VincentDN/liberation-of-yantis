@@ -2,7 +2,7 @@
 // cover builds a wall that stops a bullet, then one for a friend and one for you; a fortifier a bunker; a sapper lays a row of three out in front,
 // a master sapper five and a wall; following again, they take their own mines with them and leave yours, unless sent to one; nobody works
 // with a hostile in sight; without an engineer nothing happens.
-// Headless and muted: node tools/dev/efc/test-loya-ally-works.mjs [rules dig bunker mines kill lift fight none: only these]; MAP=<id>; SEED=n
+// Headless and muted: node tools/dev/efc/test-loya-ally-works.mjs [rules defence dig bunker mines kill lift fight none: only these]; MAP=<id>; SEED=n
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
@@ -32,9 +32,9 @@ try {
     efcOn('damage', (d, v) => (TW.safe && (v === PL.ent || v.efcAlly) ? 0 : undefined));
     TW.clear = () => { for (const e of entities) if (!e.off && e.alive && !allied(e, PL.ent) && e !== TW.foe) { e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; } };
     TW.run = (s, f) => { let i = 0; for (; i < s * 30 && MATCH.state === 'playing'; i++) { TW.clear(); if (f && f(i / 30)) break; matchTick(1 / 30, false); } return +(i / 30).toFixed(1); };
-    TW.start = (classes) => {
+    TW.start = (classes, more) => {
       Math.random = efcRng(TW.seed); TW.foe = null; TW.safe = true; efcSumHide(); EFC_LOYA_RAID.result = null; EFC_ALLY.log = []; EFC_MINE.told = true;
-      const op = { id: 'w', region: 'oros', op: 'checkpoint', map, night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: classes.map((c, i) => ({ id: 'a' + i, name: 'N' + i, class: c, level: 2 })) };
+      const op = { id: 'w', region: 'oros', op: 'checkpoint', map, night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: classes.map((c, i) => ({ id: 'a' + i, name: 'N' + i, class: c, level: 2 })), ...more };
       efcCall('loya:start', { op, rebel: op.rebel }); startMatch({}); TW.run(1);
       PL.crouchToggle = false; TW.open(); return EFC_ALLY.on;
     };
@@ -57,6 +57,16 @@ try {
     Settings.map = map; await mapEnsure(map);
   }, { seed: +(process.env.SEED || 7), map });
 
+  if (want('defence')) { // W91: holding a town, the mines lie on a way the attackers come by, not on the way to a guard post
+    const r = await ev(() => {
+      const [a] = TW.start(['sapper'], { defend: 'Oros' }), out = { on: EFC_DEF.on, ways: EFC_DEF.sides.length, tries: 0 }; if (!out.on) return out;
+      const roads = EFC_DEF.sides.map((w) => findPath(efcDefFloor(w.x, w.z), a.pos)).filter(Boolean);
+      const off = (p) => Math.min(...roads.flatMap((R) => R.slice(1).map((q, i) => { const o = R[i], dx = q.x - o.x, dz = q.z - o.z, k = clamp(((p.x - o.x) * dx + (p.z - o.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hyp(p.x - o.x - dx * k, p.z - o.z - dz * k); })));
+      for (const w of EFC_DEF.sides) { out.tries++; TW.order({ type: 'cover', yaw: Math.atan2(-(w.x - a.pos.x), -(w.z - a.pos.z)) }); TW.run(16, () => EFC_MINE.list.length > 1); if (EFC_MINE.list.length > 1) break; }
+      out.t = +MATCH.time.toFixed(0); out.mines = EFC_MINE.list.length; out.off = out.mines ? +Math.min(...EFC_MINE.list.map((m) => off(m.p))).toFixed(2) : null; return out;
+    });
+    console.log('defence', JSON.stringify(r)); assert.ok(r.on && r.ways > 1 && r.mines >= 2 && r.off < 2.3);
+  }
   if (want('dig')) {
     const r = await ev(() => {
       const [e, m] = TW.start(['engineer', 'insurgent']), out = {}; TW.run(8); out.follow = TW.walls().length; TW.open();

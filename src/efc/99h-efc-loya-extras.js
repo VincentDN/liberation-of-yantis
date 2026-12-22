@@ -14,7 +14,7 @@ function efcXtrMates() { return EFC_ALLY.on.filter((b) => b.efcAlly && b.efcAlly
 function efcXtrList(S) {
   if (!EFC_XTR.on) return [];
   const L = [], radio = efcCall('radio:set'), V = efcCall('armour:state');
-  if (radio) L.push({ id: 'radio', done: !!radio.down });
+  if (radio && !radio.was) L.push({ id: 'radio', done: !!radio.down });
   if (V) L.push({ id: 'armour', kind: V.kind, done: !V.alive });
   // carried home from a lost raid is not brought home: then it is neither done nor missed
   if (efcXtrMates().length && (!S || S.result === 'extracted' || S.result === 'out')) L.push({ id: 'home', done: !!S && !efcLossFallenAt(S).length });

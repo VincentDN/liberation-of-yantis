@@ -23,7 +23,7 @@ function efcLostTick() {
   if (entities.some((b) => efcLostAlerted(b, now))) EFC_LOST.calmSince = now;
   for (const p of posts) {
     if (!p.members.length) continue;
-    if (p.members.some((b) => b.alive)) { p.efcWiped = null; continue; }
+    if (p.members.some((b) => b.alive) || !p.members.some((b) => b.efcStarted)) { p.efcWiped = null; continue; } // (never yet spawned, a crew still in its truck, is not missing: 96)
     if (!p.efcWiped) p.efcWiped = { t: now, said: false };
     const W = p.efcWiped;
     if (W.said || now - W.t < EFC.cfg.lostWait || now - EFC_LOST.calmSince < EFC.cfg.lostCalm) continue;

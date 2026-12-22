@@ -33,7 +33,7 @@ try {
   assert.deepEqual(S[1].names, ['Mila', 'Dragan', 'Ivana', 'Petar', 'Ana from Khorava', 'Marko from Velekha', 'Vesna from Marezha', 'Luka from Myrtia', 'Tamar from Ghoravi']);
   for (const s of S) assert.ok(s.up && s.far < 12 && s.gap > 0.8, 'beside you, nobody inside anybody: ' + JSON.stringify(s));
   assert.ok(S[1].bots <= 24, 'never more than 24 enemies made'); assert.deepEqual([S[1].foes, S[1].bots, S[1].squad], [S[0].foes, S[0].bots, S[0].squad], 'they bring no extra enemies');
-  assert.ok(S[1].guns.slice(4).every((g) => /^(ak74m|ak47|vz58a)$/.test(g))); assert.equal(S[1].looks, 9, 'nine different looks');
+  assert.ok(S[1].guns.slice(4).every((g) => g === 'mosin'), 'the hunting rifle of their class (W76)'); assert.equal(S[1].looks, 9, 'nine different looks');
 
   // the walk: nine people keep up with you through the lanes; you are told where they are from once the brief is over
   const walk = await ev(() => {

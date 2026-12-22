@@ -17,7 +17,8 @@ function efcLazyUrls() {
 }
 /* Called by tex/partisan-geo.*.js: fills each model's meshes list in place (copies share it) and gives the parts their vertices */
 function efcPartisanGeo(pack) {
-  if (typeof EFC_PARTISAN_MODELS !== 'undefined') for (const [k, list] of Object.entries(pack.models || {})) {
+  if (typeof EFC_PARTISAN_MODELS !== 'undefined') for (const [k, own] of Object.entries(pack.models || {})) {
+    const list = typeof own === 'string' ? structuredClone(pack.models[own]) : own; // the name of the gun it shares its meshes with (build.py)
     const m = EFC_PARTISAN_MODELS[k]; if (m && Array.isArray(m.meshes)) { m.meshes.length = 0; m.meshes.push(...list); }
   }
   if (typeof EFC_PARTISAN_PARTS !== 'undefined') for (const [k, v] of Object.entries(pack.parts || {})) {

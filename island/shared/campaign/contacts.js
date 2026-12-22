@@ -7,9 +7,11 @@ import {logEvent} from './state.js';
 import {LEVELS} from 'pp/convoy/levels/index.js';
 import {enemyCount} from 'pp/convoy/levels/variants.js';
 import {manifestFor} from './cargo.js';
+import {byId} from 'pp/map/island.js';
 import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
+import {heatOf, markFelt} from 'pp/loya/felt.js';
 import {moodAfter, owners, willRise} from 'pp/loya/moods.js';
 import {cityEncounter, cityTier, takeDistrict} from 'pp/loya/yantov.js';
 
@@ -230,10 +232,10 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
       }
     }
     // LoYa: a raid that left the place standing still stirs the occupier up, as a supply raid does
-    if (e.outcome === 'raid' && (e.loot || e.kills)) c.world.heat = Math.min(100, c.world.heat + 10);
+    if (e.outcome === 'raid' && (e.loot || e.kills)) c.world.heat = Math.min(100, c.world.heat + heatOf(e));
     alert(c, e.at); // every fight tells the hunter columns where the band was (hunt.js, WP-W7)
     if (e.outcome === 'won' && e.source) {
-      c.world.heat = Math.min(100, c.world.heat + 10);
+      c.world.heat = Math.min(100, c.world.heat + heatOf(e)); // LoYa (W107): less when nobody raised the alarm
       // LoYa (W22): a district of Yantov won, the city still held: nothing else changes hands (loya/yantov.js)
       const part = !src && e.intent !== 'raid' ? takeDistrict(c, e) : null;
       if (part) e.district = {id: part.district.id, left: part.left};
@@ -258,6 +260,8 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
         };
       }
     }
+    const place = byId(e.source);
+    markFelt(c, e, place ? ownerOf(c, place) === 'invader' : !!src && !isGone(c, e.source)); // LoYa (W107): their radio, their armour
     moodAfter(c, e, {target: src?.target, before}); // LoYa (W15): what it did to the people
     // a lost defence of the camp: TAC-K-03 (shared/campaign/defence.js, WP-W11)
     if (settlements && isOverrun(c, e, settlements)) {

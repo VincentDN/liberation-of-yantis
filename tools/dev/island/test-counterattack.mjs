@@ -58,6 +58,7 @@ try {
   await p2.evaluate(() => { const m = window.PARP_MAP; m.campaign.world.skip(40); });
   await p2.waitForSelector('#enc-attack', {timeout: 60000});
   assert.match(await p2.locator('.encounter').innerText(), /Marezha counterattack[\s\S]*Town defence/i);
+  assert.match(await p2.locator('.encounter').innerText(), /Marezha [^\n]*will fight beside you\./); // W79: its own people, by name, or nobody
   if (shots) await p2.screenshot({path: path.join(shots, 'defence-panel.png')});
   await p2.click('#enc-attack');
   await p2.waitForURL(/index\.html#loya-op/, {timeout: 60000});
@@ -67,9 +68,9 @@ try {
   assert.doesNotMatch(await p2.locator('#scr-loyaop').textContent(), /Agia Marina/); // the region too goes by its true name
   const away = await saved(p2), d = away.deployment;
   // the game got the column man for man, and fights it as the town defence (98d)
-  const got = await p2.evaluate(() => { const o = EFC.loya.op; return {defend: o.defend, strength: o.strength, map: o.map, brief: efcLoyaBrief(o)}; });
+  const got = await p2.evaluate(() => { const o = EFC.loya.op; return {people: o.volunteers.map(v => v.from), defend: o.defend, strength: o.strength, map: o.map, brief: efcLoyaBrief(o)}; });
   assert.deepEqual([got.defend, got.strength, got.map], ['Marezha', away.world.counterattacks['agia-marina'].strength, 'claudov']);
-  assert.match(got.brief, /hold the square/);
+  assert.match(got.brief, /hold the square/); assert.deepEqual(got.people, ['Marezha', 'Marezha', 'Marezha']); // W79
   assert.equal(d.source, 'retake-agia-marina');
   await p2.close();
 

@@ -303,6 +303,13 @@
    "preuve": "Freesound page links creativecommons.org/publicdomain/zero/1.0; high-quality preview file used",
    "attribution": "Sad Mandolin by cottager (freesound.org/people/cottager/sounds/90058/), CC0",
    "fetched": "2026-12-21"
+  },
+  "loya-occupier-own": {
+   "nom": "The Occupier's music",
+   "auteur": "Liberation of Yantis (computed by tools/sfx/occupier_music.py)",
+   "licence": "our own content",
+   "url": "",
+   "preuve": "Original pieces written as note lists in tools/sfx/occupier_music.py on 22 Dec 2026 and computed with numpy; no recording, sample or generator service."
   }
  },
  "sons": [
@@ -599,6 +606,27 @@
    "source": "fs-90058",
    "fichier": "90058_1454243-hq.mp3",
    "detail": "menu and range radio song (S48): silence trimmed, gain to -18 LUFS (peaks limited where needed), 1.5 s fade-out, mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "occupier-march",
+   "pack": "music",
+   "source": "loya-occupier-own",
+   "fichier": "",
+   "detail": "the Occupier's post music (W102): D minor, 108 bpm, 62 s; small speaker baked in, -18 LUFS, mono 12 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "occupier-shift",
+   "pack": "music",
+   "source": "loya-occupier-own",
+   "fichier": "",
+   "detail": "the Occupier's post music (W102): E minor, 124 bpm, 69 s; small speaker baked in, -18 LUFS, mono 12 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "occupier-evening",
+   "pack": "music",
+   "source": "loya-occupier-own",
+   "fichier": "",
+   "detail": "the Occupier's post music (W102): C major, 84 bpm, in three, 62 s; small speaker baked in, -18 LUFS, mono 12 kHz Ogg Vorbis q1"
   }
  ]
 }

@@ -38,6 +38,15 @@ try {
     { const b = raid(), p = other(b); for (const o of p.members) kill(o); step(1); const early = { own: EFC_RTO.job && EFC_RTO.job.own, squads: EFC_ESC.squads }; step(5); out.other = { early, squads: EFC_ESC.squads }; }
     // the radio set destroyed: his call is lost with it, and he makes no other
     { const b = raid(); calling(b); efcCutHurt(999, me); step(1); const j = !!EFC_RTO.job; contact(b); step(6, () => { contact(b); }); out.set = { j, squads: EFC_ESC.squads, n: EFC_RTO.log.filter((l) => l.k === 'call').length }; }
+    // W91: an ally jams the air. His call waits until it is clear, brings one squad and counts once; dead by then, it brings none
+    { const jam = (s) => { EFC_AB.jamUntil = MATCH.time + s; }, sent = () => EFC_RTO.log.filter((l) => l.k === 'sent').length;
+      const b = raid(); calling(b); jam(20); step(6); const during = [!!EFC_RTO.job, !!EFC_RTO.wait, EFC_ESC.squads, radio.some((t) => /nobody to spare|say again/.test(t))]; step(16);
+      const after = [!!EFC_RTO.wait, EFC_ESC.squads, EFC_ESC.heat, sent()], post = efcCall('warden:posts')[b.efcPost]; for (const o of post.members.filter((o) => o.alive)) kill(o); step(2);
+      const c = raid(); jam(10); contact(c); step(5, () => { contact(c); }); const quiet = !EFC_RTO.job && !EFC_RTO.wait; jam(-1); calling(c); jam(20); step(6); const held = !!EFC_RTO.wait; kill(c); const hud = huds.slice(-1)[0]; step(18);
+      out.jam = { during, after, quiet, held, hud, squads: EFC_ESC.squads }; }
+    // W91: two operators: killing one in his call does not end HQ's help, and nobody says it does
+    { const b = raid(), o = entities.find((e) => e.efcPost >= 0 && e.efcPost !== b.efcPost && e.alive && !e.efcRunner && efcBrkMan(e)); o.efcRto = { called: true, skin: o.skin, name: o.name };
+      calling(b); huds.length = radio.length = 0; const near = entities.find((e) => e !== b && e.efcPost === b.efcPost && e.alive); if (near) near.pos.copy(b.pos).x += 3; kill(b); step(2); const one = [huds.slice(), radio.slice()]; huds.length = 0; kill(o); out.two = { one, last: huds.slice() }; }
     // where there is none
     { const op = EFC_LOYA_RAID.op; out.not = [{ defend: 'x' }, { prepared: true }].map((o) => { EFC_LOYA_RAID.op = o; efcRtoClear(); efcRtoPick(); return EFC_RTO.had; }); EFC_LOYA_RAID.op = op; }
     return out;
@@ -54,6 +63,9 @@ try {
   assert.equal(r.back.rto, false); assert.notEqual(r.back.skin, 'operator'); assert.match(r.back.name, /^Warden /);
   assert.deepEqual(r.other, { early: { own: false, squads: 0 }, squads: 1 });
   assert.deepEqual(r.set, { j: false, squads: 0, n: 1 });
+  assert.deepEqual(r.jam.during, [false, true, 0, false], 'jammed: HQ has heard nothing and answers nothing'); assert.deepEqual(r.jam.after, [false, 1, 1, 1], 'the air is clear: the squad comes');
+  assert.ok(r.jam.quiet && r.jam.held && r.jam.squads === 0, 'no new call in a dead air, and a dead man\'s call is lost'); assert.match(r.jam.hud, /cut the call off/);
+  assert.match(r.two.one[0].join(), /One more radio operator is left/); assert.ok(!/Nobody|on our own|Radio's down/.test(r.two.one.flat().join())); assert.match(r.two.last.join(), /HQ sends no more squads/);
   assert.deepEqual(r.not, [false, false]);
   assert.deepEqual(errors, []);
   console.log('PASS the radio operator');
