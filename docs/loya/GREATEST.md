@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W75, W77, W90 to W98 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W77, W90 to W98, W100 and W103 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -257,7 +257,7 @@ thread keeps that and ports only what is missing.
 | W77 | Every raid map looked at by night, dawn, dusk, fog and rain, and what cannot be seen or read is fixed. Also check the day skies: the sun in the photo seems about 25 degrees away from the light | Test and fix | The maps' light data |
 | W78 | **Done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md), top section.** The evening's systems did not change the length. Town by town at 70 % survival a win takes 13.3 days (was 13.1), 20 raids and 4.8 deaths; with trading 12.6 days. No simulated player goes on supply raids, so W60 is not in it | Report | None |
 | W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
-| W80 | **Built, beta 967f02c (22 Dec), off until Vincent has seen it.** With the developer switch "Women's bodies in the band" on, Mila, Ivana, Lena and Sara have a woman's head and build in raids, at the camp, on the island map and in the last group shot. Not done: women among the volunteers, and on the map a woman always wears her own first clothes | Wiring | 93n |
+| W80 | **Built, beta 967f02c; Vincent chose the look on 22 Dec (evening): the women's look, with their faces showing.** Mila, Ivana, Lena and Sara have a woman's head and build in raids, at the camp, on the island map and in the last group shot. The switch goes on by default with that choice. The women among the volunteers are W104 | Wiring | 93n |
 | W81 | **Done, beta 4915941 (22 Dec), not yet played by a person.** The daily rumour in the field log comes from what is really going on: a column forming, the search for the camp, hunters out, a beaten convoy loading again, convoys on the road, a town's mood. Only a mood names its town | Text | island/loya/rumours.js |
 | W82 | **Done, beta 6d98ce9 (22 Dec), not yet played by a person.** In a loud raid the captions of soldiers, allies and the radio covered each other at every window size; now they keep clear of each other and of the HUD. Settings has one switch and one text size (85 to 150 percent) for all captions. Not confirmed by Vincent | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c |
 | W83 | **Done, beta 36b371c (22 Dec), tried on the live beta site with a damaged save.** Every save is kept twice. When it cannot be read, the player is told before the map opens and carries on from the last good copy or starts anew. Not covered: a save that reads well but holds values that break the map later | Wiring | island/shared/campaign/store.js, island/map/travel.js |
@@ -281,6 +281,7 @@ thread keeps that and ports only what is missing.
 | W101 | After W100: the suppressor, sight or bipod you fit for a friend works in their hands. A suppressed ally is heard from less far, a scope steadies, a bipod pins harder (Partisan's `builds.js`, with its numbers). A part is on one gun only | Port | New file, 98, kit-screen.js |
 | W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
 | W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
+| W104 | After W80 is on by default: the women among the volunteers (Ana, Vesna and the others) look like women too, with their faces showing, in raids, at the camp and on the island map | Wiring | 93n, island/loya/people.js |
 
 ### Waits for Vincent's yes
 
@@ -291,7 +292,6 @@ New systems and choices that are his. None of these is in the queue.
 - Oros crossroads, Potami bridge, Kastri and the new village as Quick raids.
 - Raids that cost campaign time.
 - Torches or night vision for the player.
-- Whether the women of the band get their new bodies (W80), and then the women among the volunteers too.
 - ElevenLabs credits for the voices of the allies and the soldiers' new lines.
 - Small fights settled from the map ([AUTO-RESOLVE-2026-12-22.md](AUTO-RESOLVE-2026-12-22.md)): offered more often, paid in the guns Wardens carry, and a fighter can die in one. The parts belong together: offered more often without the risk, settling would be the safest way to win.
 - The seven larger rewrites of the code review. The speed trade-offs in [PERF-S50.md](PERF-S50.md) are no longer needed: heavy raids run at about 100 frames a second on his PC (22 Dec).
@@ -317,5 +317,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W103 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W104 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
