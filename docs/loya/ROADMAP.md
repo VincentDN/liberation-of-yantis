@@ -52,7 +52,7 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 | S79 | Remove 20.6 MB of unused files, and move the game script out of the page? | Yes to both; leave splitting off the hidden features for later |
 | S80 | Steady hands perk: the text says a third less recoil, the raid gives 15 %. Which is right? | None |
 | S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | Khamsin as it is; "Escape From Yantov" |
-| Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | Proposals only |
+| Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | **Answered 22 Dec: yes to both.** 14 is built (`46b-efc-loya-missing-voice.js`); 15 has its own thread |
 | F7 | Which map has the invisible wall at a starting container? | None |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
 | SND1 | Which sound library list to buy, if any? | $243.70 budget list or about $1,140 to $1,300 |

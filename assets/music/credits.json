@@ -412,6 +412,20 @@
    "detail": "shooting-range radio: lament \"Lai-lo Yantis\" take C (3 min, ElevenLabs Music v2.5, 6 Dec 2026, our own Yantesian lyrics), loudness to -18 LUFS, mono 22.05 kHz Ogg Vorbis q1"
   },
   {
+   "id": "radio-yantis-missing",
+   "pack": "music",
+   "source": "efc-yantis-anthem",
+   "fichier": "radio-yantis-a.ogg",
+   "detail": "anthem take A with the lead singer missing: 0 to 50 s and from 166 s the music track of a track separation (Magnific, 22 Dec 2026, +1.5 dB), the choir part in between is the recording itself; mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "radio-lailo-missing",
+   "pack": "music",
+   "source": "efc-yantis-lailo",
+   "fichier": "radio-lailo-a.ogg",
+   "detail": "lament take A with the singer missing: the music track of a track separation (Magnific, 22 Dec 2026, +5 dB); mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
    "id": "range-hideout-amb-room-1",
    "pack": "music",
    "source": "fs-278987",

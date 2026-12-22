@@ -51,9 +51,13 @@ function efcLoyaRebel(id) {
 function efcLoyaCarryMusic() {
   try {
     const L = typeof MUS !== 'undefined' ? MUS.el : null, a = L && !L.dead && L.playing ? L.els[L.cur] : null;
-    if (!a || a.paused || typeof efcMenuTrack !== 'function') return;
+    if (!a || a.paused || typeof efcMenuTrack !== 'function') {
+      const song = efcMissingCarry(); // home from a raid where a fighter fell: the song with a voice missing (46b)
+      if (song) sessionStorage.setItem('loya-music', JSON.stringify(song));
+      return;
+    }
     const id = efcMenuTrack();
-    sessionStorage.setItem('loya-music', JSON.stringify({ id, url: efcMusicUrl(id), at: a.currentTime, t: Date.now(), vol: Settings.music }));
+    sessionStorage.setItem('loya-music', JSON.stringify({ id, url: efcSongUrl(id), at: a.currentTime, t: Date.now(), vol: Settings.music }));
   } catch (e) { /* no music or no storage: the island starts quiet */ }
 }
 function efcLoyaToIsland(hash) {
