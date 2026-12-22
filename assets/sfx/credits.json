@@ -20911,6 +20911,20 @@
    "source": "elevenlabs-loya-rain",
    "fichier": "rain.mp3",
    "detail": "generation qkFAeUW3FrvG7OQqz0Nq; lows cut, patter raised, looped, RMS -20 dBFS"
+  },
+  {
+   "id": "lx_thunder-1",
+   "pack": "amb_rain",
+   "source": "fs-127140",
+   "fichier": "freesound/127140.mp3",
+   "detail": "8,3-14,3 s, 30-2500 Hz"
+  },
+  {
+   "id": "lx_thunder-2",
+   "pack": "amb_rain",
+   "source": "fs-127140",
+   "fichier": "freesound/127140.mp3",
+   "detail": "74,1-80,1 s, 30-2500 Hz"
   }
  ]
 }
