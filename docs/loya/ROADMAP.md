@@ -33,7 +33,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission |
-| **Ready, nothing needed from Vincent** | S73 loading lines and "taken back" summary · S74 no lost raid results · S75 PP-19 sights. Low: S27 barrel types and paint, F11 Draco (both after S62) |
+| **Ready, nothing needed from Vincent** | S73 loading lines and "taken back" summary · S74 no lost raid results. Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
 | **Landed 21-22 Dec** | S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
@@ -94,7 +94,7 @@ S80 collect what the overnight threads and the code base review left open, so no
 | S72 | **"This is Yantis" intro mission (in progress, after S71),** built from the convoy ambush. Takes up the idea of S32 | raid + campaign | M |
 | S73 | **Ready. Loading lines and summary in a Yantis voice** (YANTIS.md hooks 7 and 11, approved 16 Dec). Claudov still loads with "The original map."; use the lines in YANTIS.md section 6 for Claudov and Khamsin. Simoun needs a new line and menu tag ("Dune sea"), since it is a coast now. The raid summary says what was taken back for the band | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
 | S74 | **Ready. No lost raid results.** Two small holes from the code review: a Quick raid's XP is dropped when a campaign result still waits for the island (`90-efc-loya-bridge.js`), and the island removes a result before it has saved the campaign (`island/loya/bridge.js`). Old saves must still load | core + campaign | S |
-| S75 | **Ready. PP-19-01 iron sights.** The one gun V3 could not check, because its sealed file only opens on the deployed site. Run the sight check against the beta address and correct it | workbench | XS |
+| S75 | **Sights corrected 22 Dec, waits for the gun itself.** The PP-19-01 aimed below its rear notch, front post hidden; fixed in `18f`, 0 px off. The gun is **not in LoYa's builds**: its file is sealed and this repository has no `EFC_FPPACK_KEY` secret (Claudov's has), so the deploy skips it. Vincent adds the secret if he wants the gun in | workbench | XS |
 | S76 | **Landed 22 Dec (dd74b1b). Harbour price slate, posters and tide table** fit their boards, checked by `test-yantov-harbour.mjs` | raid (maps) | XS |
 | S77 | **Waits for Vincent. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen | core | M |
 | S78 | **Waits for Vincent. Check the beta site after every deploy:** about five minutes, with the real animations and gun pack that no test build has | core | S |
