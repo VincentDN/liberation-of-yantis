@@ -260,7 +260,7 @@ html=html.replace("__SITE__",SITE).replace("__APERCU__",apercu)
 # Manifeste de l'application installable (Android : « Ajouter à l'écran d'accueil » ouvre le jeu en plein écran, en paysage, sans barre d'adresse)
 for k in ("maskable-192","maskable-512"):
     if k not in icons: raise SystemExit("icône manquante : assets/icon/"+k+".png")
-json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Escape From Claudov","short_name":_html.unescape(slice_title) if slice_build else "Claudov","description":"Free, open-source PvE extraction shooter template that runs in your browser. Loot, survive, extract.",
+json.dump({"id":"/","name":_html.unescape(slice_title) if slice_build else "Liberation of Yantis","short_name":_html.unescape(slice_title) if slice_build else "Yantis","description":"Free, open-source PvE extraction shooter template that runs in your browser. Loot, survive, extract.",
     "start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","categories":["games"],
     "background_color":"#0E110D","theme_color":"#0E110D","prefer_related_applications":False,
     "icons":[{"src":icons["icon-192"],"sizes":"192x192","type":"image/png","purpose":"any"},{"src":icons["icon-512"],"sizes":"512x512","type":"image/png","purpose":"any"},
