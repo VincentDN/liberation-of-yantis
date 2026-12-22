@@ -191,7 +191,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 |---|---|---|---|
 | W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied. **Being built on the coordinator's pick, not confirmed by Vincent:** Yantov opens only after the other towns, then falls district by district. His card is still open | Vincent's choice | W1 |
 | W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
-| W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
+| W24 | **Done, beta dfda0f9 (22 Dec), not yet played by a person.** The names of the dead come up to the anthem without its singer, then the last group shot, where the dead keep their places, empty. `island.html#end` shows it any time. When it plays stays with W22. Not confirmed by Vincent: the wording, the timings, the guns in the empty places | Wiring | W14, W22 |
 
 ### Phase 6: release
 
