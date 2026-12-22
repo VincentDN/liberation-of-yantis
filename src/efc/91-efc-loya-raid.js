@@ -17,9 +17,9 @@ const EFC_LOYA_OPS = {
   },
   simoun: {
     ambush: { post: 3, brief: 'Ambush the Occupier patrol at the airliner wreck' },
-    checkpoint: { post: 1, brief: 'Hit the north camp checkpoint' },
+    checkpoint: { post: 1, brief: 'Hit the south camp checkpoint' },
     depot: { post: 0, brief: 'Raid the supply depot by the wells' },
-    column: { post: 1, brief: 'Ambush the Occupier truck column by the north convoy' },
+    column: { post: 1, brief: 'Ambush the Occupier truck column by the south convoy' },
     outpost: { post: 'elite', brief: 'Storm the Occupier outpost, their strongest post' },
   },
 };

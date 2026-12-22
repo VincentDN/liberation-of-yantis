@@ -310,6 +310,7 @@ run node tools/dev/efc/test-loya-dug-in.mjs roadblock claudov village simoun out
 run node tools/dev/efc/test-loya-dug-in.mjs meltem floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-camp-sites.mjs
+run node tools/dev/efc/test-loya-compass.mjs
 run node tools/dev/efc/test-loya-hilltop.mjs held
 run node tools/dev/efc/test-loya-hilltop.mjs fallen
 run node tools/dev/efc/test-loya-hilltop.mjs after

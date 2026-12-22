@@ -15,7 +15,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 /** The maps a walk is built for (EFC_SCT_TOWNS: every place's map, and each district of Yantov), and what the shut way in is called there. */
 export const SCOUT_WAYS = {
   claudov: {x2: 'the rail tunnel'},
-  outpost: {x2: 'the south road'},
+  outpost: {x2: 'the north road'},
   village: {x2: 'the east road'},
   simoun: {x2: 'the salt flat'},
   embruns: {x2: 'the landing quay'},
