@@ -58,11 +58,13 @@ needs Vincent's yes before anyone starts.
 | W1 | A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
 | W2 | Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once | Wiring |
 | W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
-| W4 | Your medic revives, your machine gunner pins them down, your marksman holds the long view | Port |
+| W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
 | W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
 | W6 | Enemy squads get pinned, fall back when they are losing, and break | Port |
 | W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
-| W8 | Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck | Port, report only |
+| W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
+| W28 | A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8, asked of the W1 to W3 thread) | Wiring |
+| W29 | A way out when hunters catch a band with nobody fit, for example it scatters and loses some stash. Today every button is off, for good | New rule, needs yes |
 
 ### Phase 2: fight like an insurgent
 
@@ -81,7 +83,7 @@ needs Vincent's yes before anyone starts.
 | W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home | New | W2, yes |
 | W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors | New | W3, yes |
 | W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
-| W17 | Volunteers come from places you freed, and say which one (Partisan's village roster) | Port | W1 |
+| W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 ### Phase 4: the occupier answers
 
@@ -96,7 +98,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city | Vincent's choice | W1 |
+| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
 | W23 | Freed towns send their fighters. What you built decides who stands beside you in the last raid | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
@@ -130,5 +132,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W27 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W29 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

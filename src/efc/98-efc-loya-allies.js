@@ -85,6 +85,7 @@ function efcAllyPrepare() {
 efcOn('loya:raidStart', efcAllyPrepare);
 efcOn('raid:placed', () => {
   const S = EFC_ALLY;
+  PL.lastDmgT = -9; // (the clock starts again at 0: a hit late in the last raid would be a fight at the start of this one)
   Object.assign(S, { hotUntil: -99, sprung: false, trail: [], head: null, next: 0, shotT: MATCH.time, hurtT: MATCH.time, rescuer: null, spots: [] });
   if (S.on.length || efcAllyPlan().length || entities.some((e) => e.efcAlly && !e.efcOff)) efcAllyPrepare();
 });
