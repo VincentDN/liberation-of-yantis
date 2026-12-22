@@ -77,6 +77,8 @@ export function opFor(c) {
     level: d.level,
     defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, or the camp
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
+    prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
+    response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
     map: mapOf(d),
     // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 1.6, contacts.js). `men`: a
     // settlement's own garrison and militia, which the raid cannot outnumber and whose losses come back (enemyLosses)

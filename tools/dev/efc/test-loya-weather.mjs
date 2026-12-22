@@ -1,6 +1,6 @@
 // Fog and rain in raids (96c-efc-loya-weather.js). The Weather row of a Quick raid and an island operation's op.weather load the map in that
 // weather, day or night; eyes follow Partisan's rule (fog 0.6, rain 0.8, times the night's 0.6) and nobody sees through thick fog; the clear
-// map comes back untouched; rain is compiled and its sound loaded before the raid starts; then a rainy night raid runs with no page error.
+// map comes back untouched; rain covers steps but not indoors (W34), and thunders; rain is compiled and its sound loaded before the raid starts; then a rainy night raid runs with no page error.
 // node tools/dev/efc/test-loya-weather.mjs [seconds=20]
 import { openGame, startSolo, simRun } from './harness.mjs';
 const secs = +(process.argv[2] || 20);
@@ -19,12 +19,12 @@ await page.evaluate(() => {
 });
 
 const ui = await page.evaluate(() => {
-  const row = () => EFC_RAID_PAGES.raid().rows.find((r) => r.key === 'weather'), out = { first: row().get(), dry: efcLoyaQuickOp('simoun', { free: true }).weather };
+  const row = () => EFC_RAID_PAGES.raid().rows.find((r) => r.key === 'weather'), out = { first: row().get(), said: row().sub, dry: efcLoyaQuickOp('simoun', { free: true }).weather };
   row().set('fog'); out.fog = efcLoyaQuickOp('simoun', { free: true }).weather; out.operator = efcLoyaQuickOp('simoun').weather;
-  row().set('nonsense'); out.bad = row().get();
+  row().set('rain'); out.rain = row().sub; row().set('nonsense'); out.bad = row().get();
   return out;
 });
-ok(ui.first === 'clear' && ui.dry === 'clear' && ui.fog === 'fog' && ui.operator === 'clear' && ui.bad === 'clear', 'the Weather row ' + JSON.stringify(ui));
+ok(ui.first === 'clear' && ui.dry === 'clear' && ui.fog === 'fog' && ui.operator === 'clear' && ui.bad === 'clear' && !ui.said && /steps/.test(ui.rain), 'the Weather row ' + JSON.stringify(ui));
 
 const fog = await page.evaluate(async () => {
   wxOp({ weather: 'fog' }); const other = efcWxWant('embruns'); await mapEnsure('simoun');
@@ -46,12 +46,30 @@ const rain = await page.evaluate(async () => {
     wet: 'EFC_WET' in MAT.ground.defines, mesh: !!EFC_WX.mesh && EFC_WX.mesh.parent === MAPL.root, birds: CURMAP.def.sound.spots.filter((s) => EFC_NIGHT.dayLife.test(s.id)).length };
 });
 ok(!rain.stale && rain.now === 'rain' && rain.night && rain.sun < 0.5 && rain.mesh && rain.wet && rain.snd && !rain.birds, 'the rainy night ' + JSON.stringify(rain));
+const hear = await page.evaluate(() => {
+  // out in the open (as in the wild around the map) and under the first roof found; quiet = before the player's first shot
+  const mk = (x, z, y = 40) => ({ squad: 'w', pos: new V3(x, y, z) }), b = mk(0, 0), run = (d) => { const e = mk(d, 0); e.vel = new V3(5, 0, 0); return botEars(Object.assign(b, { stepHeardT: 1e9 }), e, d, 0, 0.1, 1, { see: 1 }) > 0; };
+  let roof = null;
+  for (let x = -40; x <= 40 && !roof; x += 2) for (let z = -40; z <= 40; z += 2) { const y = groundHeight(x, z, 1.5); if (ceilingAbove(x, z, y + 1.5, 0.1) < y + 5 && ceilingAbove(x + 0.5, z, y + 1.5, 0.1) < y + 5) { roof = [x, z, y]; break; } }
+  const worn = EFC_WX.worn.kind, out = { open: efcAiHear(b, mk(5, 0)), far: efcAiHear(b, mk(30, 0)), at6: run(6), at8: run(8), roof, inside: roof && efcAiHear(mk(...roof), mk(roof[0] + 0.5, roof[1], roof[2])), through: roof && efcAiHear(mk(...roof), mk(roof[0], roof[1], 40)) };
+  EFC_WX.worn.kind = 'fog'; out.fog = efcAiHear(b, mk(5, 0)); EFC_WX.worn.kind = worn;
+  const q0 = efcAiQuiet; efcAiQuiet = () => true; out.quiet = efcAiHear(b, mk(5, 0)); efcAiQuiet = q0;
+  return out;
+});
+ok(hear.open === 0.6 && hear.far === 0.6 && hear.at6 && !hear.at8 && hear.fog === 1 && Math.abs(hear.quiet - 0.3) < 1e-9, 'steps in the rain ' + JSON.stringify(hear));
+ok(hear.roof && hear.inside === 1 && hear.through === 0.6, 'steps under a roof ' + JSON.stringify(hear));
 // efcNightSee0 is below the night's own rule: 0.8 x 0.6
 ok(Math.abs(rain.both - 0.48) < 1e-3, 'rain and night sight ' + rain.both);
 await startSolo(page);
 const progs = await page.evaluate(() => { renderFrame(0.016); const n = renderer.info.programs.length; for (let i = 0; i < 3; i++) { matchTick(1 / 30, false); mapUpdate(2 + i, 0.05); renderFrame(0.016); } return [n, renderer.info.programs.length, renderer.info.programs.filter((p) => p.diagnostics && !p.diagnostics.runnable).length, !!EFC_WX.voice]; });
 ok(progs[2] === 0, 'a program of the rainy map does not compile'); ok(progs[1] === progs[0], 'something is still compiled in the raid ' + progs);
 ok(progs[3], 'the rain is not heard');
+const boom = await page.evaluate(() => {
+  let n = 0; const p0 = sfxPlay; sfxPlay = function (id, ...a) { const v = p0(id, ...a); if (id === 'lx_thunder' && v) n++; return v; };
+  for (let i = 0; i < 60; i++) ambTick(1); const first = n; for (let i = 0; i < 540; i++) ambTick(1); sfxPlay = p0;
+  return { first, all: n };
+});
+ok(boom.first >= 1 && boom.first <= 2 && boom.all >= 5 && boom.all <= 16, 'the thunder ' + JSON.stringify(boom));
 const ran = await simRun(page, secs, 'PL.ent.health = 100;');
 ok(ran >= Math.min(secs, 5), 'the rainy raid did not run: ' + ran);
 
@@ -63,6 +81,6 @@ const back = await page.evaluate(async () => {
 ok(!back.stale && back.same && back.now === 'clear' && back.see === 1 && !back.s70 && !back.wet && !back.mesh && !back.voice && !back.snd, 'the clear map is not back ' + JSON.stringify(back));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 8));
-console.log(JSON.stringify({ ui, fog, rain, progs, ran, back }));
+console.log(JSON.stringify({ ui, fog, rain, hear, boom, progs, ran, back }));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
 console.log('test-loya-weather ok');

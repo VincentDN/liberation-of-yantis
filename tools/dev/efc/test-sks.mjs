@@ -169,7 +169,8 @@ try {
     if (has) {
       await ev(() => efcCall('thumb:get', 'w_sks', 'big'));
       await page.waitForFunction(() => !!efcCall('thumb:get', 'w_sks', 'big'), null, { timeout: 600000, polling: 1000 });
-      const url = await ev(() => efcCall('thumb:get', 'w_sks', 'big'));
+      // the picture is a data: or a blob: address: read its bytes in the page
+      const url = await ev(async () => { const b = await (await fetch(efcCall('thumb:get', 'w_sks', 'big'))).blob(); return new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); });
       fs.writeFileSync(SHOTS + '/efc-sks-side.png', Buffer.from(url.split(',')[1], 'base64'));
       console.log('side view (thumb:get big): ' + SHOTS + '/efc-sks-side.png');
     } else console.log('thumb:get not present: no side view');
