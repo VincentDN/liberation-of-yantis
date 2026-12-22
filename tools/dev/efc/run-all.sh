@@ -156,6 +156,7 @@ run node tools/dev/island/test-yantov.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/island/test-camp-hunt.mjs dist
+run node tools/dev/island/test-rumours.mjs
 run node tools/dev/island/test-walk-camp.mjs dist
 run node tools/dev/island/test-music.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
