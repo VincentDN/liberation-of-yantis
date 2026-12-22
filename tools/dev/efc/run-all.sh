@@ -105,6 +105,8 @@ run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
+run node tools/dev/efc/test-loya-leaves.mjs claudov simoun village floreal lotissement elatos
+run node tools/dev/efc/test-loya-captions.mjs
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
@@ -118,6 +120,7 @@ run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
+run node tools/dev/efc/test-loya-extras.mjs
 run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
@@ -168,6 +171,7 @@ run node tools/dev/efc/test-loya-keyboard.mjs
 run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs

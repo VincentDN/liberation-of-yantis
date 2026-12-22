@@ -369,7 +369,12 @@ function gpuDefer(f, keep) {
    attendrait aussi) ; les autres le sont, leurs uniformes sont donc bien envoyés. Les caméras d'ombre reprennent ensuite leur place : le relevé
    satellite dépend de leur orientation de départ (voir buildSatelliteMap). */
 async function gpuDryWarm(f) {
-  const gl = renderer.getContext(), own = {}, n0 = new Set(renderer.info.programs), nop = () => { /* rien n'est dessiné */ };
+  const n0 = new Set(renderer.info.programs); gpuDryRun(f);
+  await gpuProgramsReady(); gpuDryCheck(n0);
+}
+/* La passe elle-même, sans attendre : pour en lancer plusieurs à la suite (texLabWarm, 02b-texlab.js), puis gpuProgramsReady et gpuDryCheck une fois */
+function gpuDryRun(f) {
+  const gl = renderer.getContext(), own = {}, nop = () => { /* rien n'est dessiné */ };
   const mute = { drawElements: nop, drawArrays: nop, drawElementsInstanced: nop, drawArraysInstanced: nop, blitFramebuffer: nop, readPixels: nop };
   const use = gl.useProgram, S = SHADOW_STAGGER, f0 = S.frame, L = csm && csm.lights.every((l) => l.shadow.map) ? csm.lights : []; // cartes pas encore allouées : l'orientation prise ici remplace le rendu préalable du relevé
   const cams = L.map((l, i) => [l.shadow.camera.position.clone(), l.shadow.camera.quaternion.clone(), l.position.clone(), l.target.position.clone(), S.q[i] && S.q[i].clone(), S.p[i] && S.p[i].clone()]);
@@ -383,9 +388,11 @@ async function gpuDryWarm(f) {
     if (csm) for (const l of csm.lights) l.shadow.needsUpdate = true; // cartes d'ombre effacées, rien n'y a été dessiné
     renderer.shadowMap.needsUpdate = true;
   }
-  await gpuProgramsReady();
+}
+/* Erreurs d'édition de liens, que three.js n'a pas lues : les programmes qui ne sont pas dans n0 */
+function gpuDryCheck(n0) {
+  const gl = renderer.getContext();
   if (gpuLostNow()) { gpuShowOverlay(); throw gpuError(); }
-  // erreurs d'édition de liens, que three.js n'a pas lues
   for (const p of renderer.info.programs) if (!n0.has(p) && !gl.getProgramParameter(p.program, gl.LINK_STATUS)) console.error('shader refusé', p.name, gl.getProgramInfoLog(p.program));
 }
 /* Attend que le pilote ait fini de compiler tous les programmes lancés en parallèle (COMPLETION_STATUS_KHR), la main rendue au navigateur entre
