@@ -44,7 +44,7 @@ These are fixed. Searching and picking up stay on F even if the knife is moved t
 | --- | --- | --- | --- |
 | Search a body or crate | F | Hold | Raid, range |
 | Take what you look at, talk to Neuralfox, use a board | F | Tap | Range |
-| Slow-mo | T | Tap | Raid, range |
+| Slow-mo on or off; it drains a bar that refills by itself | T | Tap | Raid, range |
 | Look around without turning | Alt | Hold | Raid, range |
 | Fire | Left mouse | Tap or hold | Raid, range |
 | Aim down sights | Right mouse | Hold | Raid, range |

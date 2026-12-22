@@ -70,12 +70,12 @@ try {
   assert.deepEqual(saved, [false, false, 'playing', ['red', 'ak_drum', 'ak_pt1'], 75, true]);
   ok('range workbench: F opens the workbench screen for the AK in hand, all ten slots, the saved build is in hand and on the bench');
   const slow = await page.evaluate(() => {
-    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
+    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.charge];
     for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
-    return r.concat([EFC_SLOWMO.perk.cool > 0]);
+    return r.concat([!EFC_SLOWMO.perk.on && EFC_SLOWMO.perk.charge < 4]);
   });
   assert.deepEqual(slow, [3, true, 0.5, 4, true], 'slow-mo at its top rank in the range');
-  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the cooldown');
+  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the bar refills');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally {

@@ -33,7 +33,7 @@ const BINDS = {
 const FIXED = [
   ['Search a body or crate', 'F', 'Hold', RR],
   ['Take what you look at, talk to Neuralfox, use a board', 'F', 'Tap', 'Range'],
-  ['Slow-mo', 'T', 'Tap', RR],
+  ['Slow-mo on or off; it drains a bar that refills by itself', 'T', 'Tap', RR],
   ['Look around without turning', 'Alt', 'Hold', RR],
   ['Fire', 'Left mouse', 'Tap or hold', RR],
   ['Aim down sights', 'Right mouse', 'Hold', RR],
