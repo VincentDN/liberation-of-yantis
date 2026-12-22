@@ -414,3 +414,22 @@ Now `texLabWarm` (`02b-texlab.js`) makes each program once, in the background, w
 `buildTextures` itself, on this machine without a graphics card: 4.8 to 5.6 s before, 2.3 to 2.7 s after on those maps (`TLAB.off = true` switches the preparation off; the
 sharing stays). All 265 textures of the Suburbs, Simoun and the station have the same pixels as in the build before; three more maps match with and without the preparation. Checked by `test-loya-shader-warm.mjs`.
 Four programs are still built on the spot: the sky's reflection cube, Simoun's water simulation and two for the item pictures.
+
+## Memory over an evening (W52, 22 Dec)
+
+Two ways to play an evening, two tools. `evening-pages.mjs`: island and raid pages in turn in one tab (the campaign), in full Chromium with the
+back/forward cache on, as in a player's Chrome. `evening.mjs`: raids and camp visits one after another in one page (Quick raids, the camp).
+Headless, software graphics; not yet measured in Chrome on a PC.
+
+| What stayed | Cost | Now |
+|---|---|---|
+| Every page left for the island or a raid, kept whole by Chrome for its Back button | 1.2 to 1.4 GB a raid (2.1, 3.5, 4.7, 6.1 GB) | `efcGoTo` (game) and `leaveFor` (island) leave no copy: 2.2, 2.0, 2.1 GB |
+| Every gun ever built | about 250 MB for all 44, more with attachments | 24 latest guns stay, and those in somebody's hands (89l) |
+| Sounds decoded during a raid | 0.1 to 3 MB each | back to MP3 one map later (`sfxSleep`) |
+| Each map's sky light on the graphics card | 6 MB a map load | freed with its render target (`setEnvMap`, 01-core) |
+
+Ten raids and two camp visits in one page, before the sky light fix: memory after each raid levels off from the sixth on (script heap 77 MB, arrays
+460 to 470 MB, 172 shader programs), no page errors. Map build 28 s for the first raid, 16 to 24 s later: the tenth starts no slower than the first.
+
+Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
+`dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
