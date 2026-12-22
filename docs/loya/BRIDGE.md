@@ -55,12 +55,13 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
+  The opening "This is Yantis" ends on `island.html#intro`: the island then skips its own opening lines, which say the same.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`
 and emits `loya:op` on the core event bus; lanes listen there instead of reading the keys themselves.
 
-## Public slice mode (placeholder title, one place: `efc-slice` meta in `shell.html`)
+## Public slice mode (title: `efc-slice` meta in `shell.html`)
 
 `index.html?slice=1`, or a whole build with `python3 build.py --slice` (which also leaves `island.html` and `island/` out of `dist/`).
 One switch, `EFC_SLICE` (`src/efc/90-efc-loya-bridge.js`): null in the normal game, else `{ title, save }`; the differences are in

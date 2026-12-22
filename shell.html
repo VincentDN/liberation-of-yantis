@@ -11,9 +11,9 @@
 <meta name="cod-build" content="__BUILD_ID__">
 <meta name="menu-music" content="__MENU_MUSIC__">
 <title>Liberation of Yantis | Insurgency Warfare Simulator</title>
-<!-- Public slice mode (src/efc/90d-efc-loya-slice.js): its title lives here and nowhere else (a placeholder until Vincent confirms it).
+<!-- Public slice mode (src/efc/90d-efc-loya-slice.js): its title, the final one (Vincent, 22 Dec 2026).
      On with ?slice=1, or for a whole build with build.py's slice flag, which sets data-on. data-campaign-tips: the loyaTips it leaves out -->
-<meta name="efc-slice" content="Escape From Yantov" data-on="" data-campaign-tips="6,10,11">
+<meta name="efc-slice" content="Liberation of Yantis" data-on="" data-campaign-tips="6,10,11">
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
      Référencement (README « Référencement ») : le nom du jeu en tête du titre, la fiche structurée plus bas, robots.txt et sitemap.xml faits par build.py -->
 <meta name="application-name" content="Liberation of Yantis">
@@ -21,25 +21,25 @@
 <meta name="keywords" content="extraction shooter, PvE, browser game, open source, MIT license, game template, moddable, three.js">
 <link rel="canonical" href="__SITE__/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Escape From Claudov">
+<meta property="og:site_name" content="Liberation of Yantis">
 <meta property="og:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
 <meta property="og:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
 <meta property="og:url" content="__SITE__/">
 <meta property="og:image" content="__SITE__/__APERCU__">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Escape From Claudov">
+<meta property="og:image:alt" content="Liberation of Yantis">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Escape From Claudov | The Free Open-Source Extraction Shooter Template">
+<meta name="twitter:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
 <meta name="twitter:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
-<!-- Fiche structurée (schema.org) : dit aux moteurs de recherche que « Escape From Claudov » (ou « Escape From Claudov ») est ce jeu et ce site.
+<!-- Fiche structurée (schema.org) : dit aux moteurs de recherche que « Liberation of Yantis » est ce jeu et ce site.
      Bloc de données, jamais exécuté (hors CSP) ; build.py vérifie que le JSON est valide -->
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
-  {"@type": "WebSite", "@id": "__SITE__/#site", "url": "__SITE__/", "name": "Escape From Claudov", "alternateName": ["Escape From Claudov", "Claudov"], "inLanguage": ["fr", "en"]},
-  {"@type": "VideoGame", "@id": "__SITE__/#jeu", "name": "Escape From Claudov", "alternateName": "Escape From Claudov", "url": "__SITE__/", "image": "__SITE__/__APERCU__",
+  {"@type": "WebSite", "@id": "__SITE__/#site", "url": "__SITE__/", "name": "Liberation of Yantis", "inLanguage": ["fr", "en"]},
+  {"@type": "VideoGame", "@id": "__SITE__/#jeu", "name": "Liberation of Yantis", "url": "__SITE__/", "image": "__SITE__/__APERCU__",
    "description": "Free, open-source PvE extraction shooter template that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.",
    "genre": ["First-person shooter", "Extraction shooter"], "keywords": "extraction shooter, PvE, browser game, open source, game template, moddable", "gamePlatform": ["Desktop web browser"],
    "applicationCategory": "Game", "operatingSystem": "Windows, macOS, Linux", "playMode": ["SinglePlayer", "MultiPlayer"],
@@ -2913,7 +2913,7 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
     <button type="button" id="efcBuild">Build __BUILD_ID__</button>
     <div class="main-col">
       <header class="brand">
-        <h1 class="logo" role="img" aria-label="Escape From Claudov"></h1>
+        <h1 class="logo" role="img" aria-label="Liberation of Yantis"></h1>
       </header>
       <!-- Escape From Claudov title screen (src/efc/57-efc-title.js): shown once after the load, until any key, click or gamepad button -->
       <p class="efc-press" id="efcPress">Press any button</p>
@@ -3141,8 +3141,13 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
           <li>Stings: Dark Stinger 1 by Kresiek The Furry, String and piano horror stings by congusbongus, Light Through a Pale Window by Tsorthan Grove.</li>
           <li>Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds).</li>
         </ul></div>
+      <!-- N2/N3: filled from assets/models-credits.json (EFC_MODEL_CREDITS, src/efc/88c-efc-loya-model-credits.js), like the range credit signs -->
+      <div class="card"><p class="lbl">Gun models</p>
+        <p>These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game.</p>
+        <ul class="efc-cr" id="efcCrGuns"></ul>
+        <p id="efcCrGunsCode"></p></div>
       <div class="card"><p class="lbl">Source code</p>
-        <p>github.com/VincentDN/escape-from-claudov</p>
+        <p>github.com/VincentDN/liberation-of-yantis</p>
         <div class="btns"><button class="btn" id="efcCrSrc" type="button">Open the repository</button></div></div>
     </div>
   </section>
@@ -3334,7 +3339,6 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
     <p>Developer mode is on: Settings &gt; Audio &gt; Raid realism shows the blood tuning sliders.</p>
     <button class="btn" type="button" id="efcDevLeave">Leave developer mode</button>
     <p id="efcDevStatus" role="status" hidden></p>
-    <a href="showcase/modules/">Module index</a>
     <button class="btn" type="submit">Close</button>
   </form>
 </dialog>
@@ -3385,7 +3389,7 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
 <div id="pwaOffer" class="hidden" role="dialog" aria-modal="true" aria-labelledby="poTitle">
   <div class="po-box">
     <div class="po-head">
-      <h1 class="logo" role="img" aria-label="Escape From Claudov"></h1>
+      <h1 class="logo" role="img" aria-label="Liberation of Yantis"></h1>
       <h2 id="poTitle">Installez le jeu pour y jouer</h2>
       <p class="po-lead" id="poLead">Il se joue en application. Plein écran, sans barre d'adresse, lancée d'un toucher depuis l'écran d'accueil.</p>
     </div>
@@ -3440,7 +3444,7 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
     <div class="btns"><button id="ecoOn" class="btn primary" type="button" data-focus>Activer</button><button id="ecoOff" class="btn" type="button">Non merci</button></div>
   </div>
 </div>
-<div id="mobileOnly" role="alert"><div><b>Not available on mobile</b><span>Escape From Claudov is a desktop game. Open it on a computer with a keyboard and mouse.</span><a class="btn primary" href="https://vincentdn.github.io/partisan-project/">Go to the experience home page</a></div></div>
+<div id="mobileOnly" role="alert"><div><b>Not available on mobile</b><span>Liberation of Yantis is a desktop game. Open it on a computer with a keyboard and mouse.</span><a class="btn primary" href="https://vincentdn.github.io/partisan-project/">Go to the experience home page</a></div></div>
 <button id="lockPrompt" type="button"><div class="lp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6M6 9.5h12"/></svg><b>Cliquez pour jouer</b><span>Un clic ou une touche reprend la capture de la souris. Échap met en pause.</span></div></button>
 <div id="lockNote">Capture de la souris refusée par le navigateur. La visée suit la souris tant qu'elle reste dans la fenêtre. Passez en plein écran pour un meilleur confort. Échap met en pause.</div>
 <!--SCRIPTS-->

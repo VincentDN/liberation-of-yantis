@@ -348,7 +348,7 @@ const EFC_LOYA_CHANGELOG = [
     "sha": "187776c",
     "kind": "New",
     "area": "Game",
-    "title": "Escape From Yantov slice mode",
+    "title": "Public slice mode",
     "detail": "New districts join by themselves."
    },
    {

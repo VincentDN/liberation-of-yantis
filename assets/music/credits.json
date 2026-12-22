@@ -303,6 +303,15 @@
    "preuve": "Freesound page links creativecommons.org/publicdomain/zero/1.0; high-quality preview file used",
    "attribution": "Sad Mandolin by cottager (freesound.org/people/cottager/sounds/90058/), CC0",
    "fetched": "2026-12-21"
+  },
+  "owner-abdulena": {
+   "nom": "Abdulena",
+   "auteur": "(supplied by owner)",
+   "licence": "Supplied by the project owner",
+   "url": "",
+   "preuve": "showcase/asset-credits.json (music-abdulena): owner to re-confirm recording rights before any public release",
+   "attribution": "",
+   "fetched": "2026-12-22"
   }
  },
  "sons": [
@@ -410,6 +419,20 @@
    "source": "efc-yantis-lailo",
    "fichier": "lai-lo-yantis-c.mp3",
    "detail": "shooting-range radio: lament \"Lai-lo Yantis\" take C (3 min, ElevenLabs Music v2.5, 6 Dec 2026, our own Yantesian lyrics), loudness to -18 LUFS, mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "radio-yantis-missing",
+   "pack": "music",
+   "source": "efc-yantis-anthem",
+   "fichier": "radio-yantis-a.ogg",
+   "detail": "anthem take A with the lead singer missing: 0 to 50 s and from 166 s the music track of a track separation (Magnific, 22 Dec 2026, +1.5 dB), the choir part in between is the recording itself; mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "radio-lailo-missing",
+   "pack": "music",
+   "source": "efc-yantis-lailo",
+   "fichier": "radio-lailo-a.ogg",
+   "detail": "lament take A with the singer missing: the music track of a track separation (Magnific, 22 Dec 2026, +5 dB); mono 22.05 kHz Ogg Vorbis q1"
   },
   {
    "id": "range-hideout-amb-room-1",
@@ -578,6 +601,13 @@
    "source": "fs-90058",
    "fichier": "90058_1454243-hq.mp3",
    "detail": "menu and range radio song (S48): silence trimmed, gain to -18 LUFS (peaks limited where needed), 1.5 s fade-out, mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "yantis-abdulena",
+   "pack": "music",
+   "source": "owner-abdulena",
+   "fichier": "abdulena.mp3",
+   "detail": "the song of the opening \"This is Yantis\": gain to -18 LUFS, mono 22.05 kHz Ogg Vorbis; supplied by the project owner, recording rights to be re-confirmed before a public release"
   }
  ]
 }
