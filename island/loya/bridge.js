@@ -42,7 +42,7 @@ const opOf = d => (d.level === 'compound' && d.at && provinceAt(d.at.x, d.at.z)?
 /** Which Claudov map hosts a fight, by the seat nearest to it: towns and Fort Orion's side are Claudov's streets and
  * yards, the hill villages and the west are Simoun (Khamsin, 'sable', hosted the east until it became Yantov's Outskirts). In the capital it is the map of the
  * district fought over (S56, districts.js); the country round it keeps Claudov. */
-const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
+export const MAP_OF = {kastro: 'claudov', 'agia-marina': 'claudov', 'fort-orion': 'claudov', vrisi: 'simoun', myrtia: 'simoun'};
 const mapOf = d => {
   const seat = d.at ? provinceAt(d.at.x, d.at.z)?.id : null;
   return (seat === CITY && districtOf(d)?.map) || (d.at ? MAP_OF[seat] || 'simoun' : 'claudov');

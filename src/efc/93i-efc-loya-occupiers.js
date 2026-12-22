@@ -8,7 +8,7 @@
    - runner (S88, 43): the Commando's sculpted body and helmet in field brown, with a despatch bag on the left hip;
    - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
    - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
-   - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak stays);
+   - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak, a pea-dot shelter half, is in 82c);
    - riot (Shield Warden): his older body (83c) with only the new head, a gunmetal helmet with neck plates and a face shield (Vincent, 22 Dec);
    - sniper (Ghillie): burlap and leaves over the helmet, a camera, a short burlap cape.
    Same method as the militia's body (93g, whose reader and adder it uses): vertex-coloured pieces already in the soldier's rest pose
