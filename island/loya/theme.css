@@ -267,6 +267,7 @@ html { color-scheme: dark; }
 #raid-report dl, .enc-changed dl { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 7px 14px; margin: 0; font-size: 14px; line-height: 1.4; }
 .campaign-active #raid-report dd, .campaign-active .enc-changed dd { margin: 0; font-weight: 400; text-align: left; }
 #raid-report button { margin-top: 8px; border-bottom: 0; }
+#raid-report .report-actions { position: sticky; bottom: 0; background: #0b0d0c; } /* a long report on a low window scrolls, its buttons stay */
 .campaign-active:has(#raid-report) .toast { top: 50px; bottom: auto; }
 @media (max-width: 1100px) {
   #raid-report { left: calc(var(--sidebar) + (100% - var(--sidebar) - 288px) / 2); width: calc(100vw - var(--sidebar) - 320px); padding: 12px 16px 6px; }

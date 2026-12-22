@@ -97,7 +97,7 @@ export function report() {
   return {
     save: c,
     result: {
-      opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, items: [],
+      opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, extras: [{id: 'radio', done: true, xp: 40}, {id: 'home', done: false, xp: 0}, {id: 'armour', kind: 'halftrack', done: true, xp: 40}], items: [],
       spoils: [gun('w_ak47', 'AK-47', 'ar'), gun('w_mp5', 'MP5', 'smg'), {id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}],
       allies: {mila: {down: true, kills: 1}, dragan: {down: true, kills: 2}}, fallen: [{id: 'dragan', how: 'left', gun: true}], heard: ['supply-convoy', 'fuel-convoy'],
     },
