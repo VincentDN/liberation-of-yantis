@@ -34,6 +34,12 @@ const EFC_DEF_MAPS = {
     crate: { x: -12.5, z: 5.2 },
   },
 };
+/* What the place held is called, in the lines the player reads: a town's square; 98f has the camp's own */
+const EFC_DEF_WORDS = {
+  town: { spot: 'square', load: 'They want it back. Hold the square until they give up.', held: 'Take what they left, then go home from the square.', home: 'Go home from the square' },
+};
+function efcDefWords() { return EFC_DEF_WORDS.town; }
+function efcDefSpot() { const w = efcDefWords().spot; return w[0].toUpperCase() + w.slice(1); }
 /* Which map a defence is fought on, by region: Yantov keeps the district, Fort Orion is the outpost, any other place its crossroads */
 function efcDefMap(op) {
   if (typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map]) return null;
@@ -44,11 +50,11 @@ efcLoyaMissionMap = function (op) { return op && op.defend ? efcDefMap(op) : efc
 
 function efcDefLog(k, o) { if (EFC_DEF.log) EFC_DEF.log.push(Object.assign({ k, t: +(MATCH.time - EFC_DEF.t0).toFixed(1) }, o)); }
 const efcDefBrief0 = efcLoyaBrief;
-efcLoyaBrief = function (op) { return op && op.defend ? `Defend ${op.defend}: hold the square with your allies until their attack breaks` : efcDefBrief0(op); };
+efcLoyaBrief = function (op) { return op && op.defend ? `Defend ${op.defend}: hold the ${efcDefWords().spot} with your allies until their attack breaks` : efcDefBrief0(op); };
 /* Is the raid that is starting or running a defence? */
 function efcDefWant() { const L = EFC_LOYA_RAID; return !!(L.op && L.op.defend && !L.result && !MATCH.online); }
 function efcDefMen() { const n = EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.strength; return clamp(Math.round(n > 0 ? n : EFC_DEF.strength), 3, 24); }
-function efcDefPlace() { const op = EFC_LOYA_RAID.op; return (op && op.defend) || 'The town'; }
+function efcDefPlace() { const op = EFC_LOYA_RAID.op; const n = (op && op.defend) || 'The town'; return n[0].toUpperCase() + n.slice(1); }
 
 /* ---------- The place is ours: green flags instead of the Occupier's red. The same map with the other flags is another map, as in 96b ---------- */
 function efcDefFor(id) { return efcDefWant() && EFC_DEF.map === mapById(id).id; }
@@ -67,7 +73,7 @@ mapUnload = function () { efcDefUnload0(); EFC_DEF.built = false; EFC_LC_FLAG.co
 const efcDefLoad0 = EFC.services['load:screen'];
 efcProvide('load:screen', (m) => {
   const r = efcDefLoad0(m);
-  if (m && efcDefFor(m.id)) for (const [id, t] of [['mlName', efcDefPlace()], ['mlDesc', 'They want it back. Hold the square until they give up.']]) { const el = document.getElementById(id); if (el) el.textContent = t; }
+  if (m && efcDefFor(m.id)) for (const [id, t] of [['mlName', efcDefPlace()], ['mlDesc', efcDefWords().load]]) { const el = document.getElementById(id); if (el) el.textContent = t; }
   return r;
 });
 
@@ -243,12 +249,12 @@ efcOn('tick', efcDefTick);
 const efcDefChanged0 = domChanged;
 domChanged = function (p, was) {
   if (p !== EFC_DEF.sq) { efcDefChanged0(p, was); return; }
-  if (p.owner === -1) hudMsg('Their hands are on the square. Get them out.', 'enemy', 4); else if (p.owner === 0) hudMsg('The square is ours again', 'ally', 3);
+  if (p.owner === -1) hudMsg(`Their hands are on the ${efcDefWords().spot}. Get them out.`, 'enemy', 4); else if (p.owner === 0) hudMsg(`The ${efcDefWords().spot} is ours again`, 'ally', 3);
   efcDefLog('square', { owner: p.owner });
 };
 function efcDefEnd(how) {
   const S = EFC_DEF; S.phase = how; S.overAt = MATCH.time; S.homeAt = efcRaidTime() + S.home; efcDefLog(how, { left: efcDefLeft() });
-  hudMsg(how === 'held' ? `${efcDefPlace()} held. Take what they left, then go home from the square.` : `${efcDefPlace()} has fallen. Get out.`, how === 'held' ? 'ally' : 'enemy', 6);
+  hudMsg(how === 'held' ? `${efcDefPlace()} held. ${efcDefWords().held}` : `${efcDefPlace()} has fallen. Get out.`, how === 'held' ? 'ally' : 'enemy', 6);
   efcEmit('defence:over', how); efcAmbObjectives();
 }
 /* Ways out: none while they fight for it, the square once it is held, the map's own when it is lost */
@@ -258,7 +264,7 @@ efcRaidExtracts = function () {
   if (S.phase === 'fallen') return efcDefExtracts0().map((x) => Object.assign(x, { open: true }));
   if (S.phase !== 'held') return [];
   const p = PL.ent.pos;
-  return [{ id: 'square', name: 'Square', x: S.at0.x, z: S.at0.z, r: 4, openAt: S.homeAt, open: efcRaidTime() >= S.homeAt, d: hyp(p.x - S.at0.x, p.z - S.at0.z) }];
+  return [{ id: 'square', name: efcDefSpot(), x: S.at0.x, z: S.at0.z, r: 4, openAt: S.homeAt, open: efcRaidTime() >= S.homeAt, d: hyp(p.x - S.at0.x, p.z - S.at0.z) }];
 };
 
 /* ---------- What you see: the point's ring and flag, the objective lines, one mark ---------- */
@@ -272,17 +278,17 @@ function efcDefDraw(dt) {
   if (!EFC_AMB.mark || !me.alive) { if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; return; }
   const C = S.crate, wantRpg = C && !C.used && S.car && S.car.alive && S.car.root.visible && S.phase === 'fight', d = hyp(p.x - me.pos.x, p.z - me.pos.z);
   if (wantRpg && !EFC_RPG.near) efcAmbMarkAt(new V3(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
-  else if (S.phase !== 'fallen' && !here) efcAmbMarkAt(new V3(p.x, p.y + 3.3, p.z), `Square ${Math.round(d)} m`);
+  else if (S.phase !== 'fallen' && !here) efcAmbMarkAt(new V3(p.x, p.y + 3.3, p.z), `${efcDefSpot()} ${Math.round(d)} m`);
   else EFC_AMB.mark.style.display = 'none';
 }
 function efcDefList() {
   const S = EFC_DEF, p = S.sq; if (!S.on || !p) return [];
-  if (S.phase === 'held') return [[`${efcDefPlace()} is held`, true], ['Go home from the square', false]];
+  if (S.phase === 'held') return [[`${efcDefPlace()} is held`, true], [efcDefWords().home, false]];
   if (S.phase === 'fallen') return [['Get out', false]];
   const t = MATCH.time - S.t0, car = S.car, next = S.waves.find((w) => !w.warned);
   const state = p.owner === -1 || p.v < 0.98 ? (p.contest ? 'fighting for it' : p.n[1] ? 'they are taking it' : 'taking it back') : p.contest ? 'fighting for it' : '';
-  const L = [[S.phase === 'ready' && next && next.i === 0 ? `Get ready, they come in ${fmtTime(Math.ceil(S.at[0] - t))}` : `Hold the square ${fmtTime(Math.max(0, Math.ceil(S.endAt - MATCH.time)))}`, false]];
-  if (state) L.push([`The square: ${state}`, false]);
+  const L = [[S.phase === 'ready' && next && next.i === 0 ? `Get ready, they come in ${fmtTime(Math.ceil(S.at[0] - t))}` : `Hold the ${efcDefWords().spot} ${fmtTime(Math.max(0, Math.ceil(S.endAt - MATCH.time)))}`, false]];
+  if (state) L.push([`The ${efcDefWords().spot}: ${state}`, false]);
   if (S.phase === 'fight') L.push([`${efcDefLeft()} of ${S.men} men left`, false]);
   if (S.crate && !S.crate.used) L.push(['Take the RPG from the crate', false]);
   if (car && (car.root.visible || !car.alive)) L.push([`Destroy the ${car.K.name}`, !car.alive]);
@@ -303,7 +309,7 @@ function efcDefHad() { const op = EFC_LOYA_RAID.op; return !!(op && op.defend); 
 /* Time up (the raid's own clock) after the place was held: you are home, not missing */
 const efcDefTimeUp0 = efcRaidTimeUp;
 efcRaidTimeUp = function () {
-  if (EFC_DEF.on && EFC_DEF.phase === 'held' && EFC_RAID.state === 'live' && PL.ent.alive) { efcRaidExtract({ name: 'Square' }); return; }
+  if (EFC_DEF.on && EFC_DEF.phase === 'held' && EFC_RAID.state === 'live' && PL.ent.alive) { efcRaidExtract({ name: efcDefSpot() }); return; }
   efcDefTimeUp0();
 };
 /* The summary's title says how the place fared (the summary itself: 50-efc-ui-summary.js, earlier in the event) */

@@ -1,0 +1,35 @@
+// LoYa: the camp is defended in person (docs/loya/GREATEST.md W19). Partisan already has the whole rule: hunters who catch the band within
+// CAMP_RANGE of its camp fight it there, and a lost fight there overruns the camp (shared/campaign/defence.js). This only tells the raid
+// that a hunters fight is one, what the camp is called, and how many of them the player faces.
+import {SETTLEMENTS, trueName} from 'pp/map/island.js';
+import {SOURCES, ownerOf} from 'pp/shared/campaign/contacts.js';
+import {campOf, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
+import {SQUAD_MAX} from 'pp/convoy/roster.js';
+
+/** The camp this hunters fight is about (its settlement), or null. Same test as isOverrun: a fight without a place is never one. */
+export function campFight(c, source, at) {
+  if (SOURCES[source]?.kind !== 'hunters' || !Number.isFinite(at?.x) || !Number.isFinite(at?.z)) return null;
+  const camp = campOf(c, SETTLEMENTS);
+  return camp && Math.hypot(at.x - camp.x, at.z - camp.z) < CAMP_RANGE ? camp : null;
+}
+/** The camp in a sentence: "Oros Camp", or "the camp at Marezha" once the band has moved. */
+export const campName = camp => (camp.id === FIRST_CAMP ? trueName(camp.id) : `the camp at ${trueName(camp.id)}`);
+
+export const CAMP_MEN_MIN = 8;
+/** How many come at the player: Partisan's hunters are counted for a squad of nine, so those who really go in (the lead and the allies)
+ * face their share of them. */
+export const campMen = (strength, inRaid) => Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(SQUAD_MAX, inRaid)) / SQUAD_MAX));
+
+/** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. */
+export function campOp(c, d, allies) {
+  const camp = campFight(c, d.source, d.at);
+  return camp ? {camp: camp.id, defend: campName(camp), strength: campMen(d.enemy?.strength || SQUAD_MAX, 1 + allies)} : null;
+}
+
+/** What is at stake, for the encounter panel: what overrun() takes, and where the band would go (the same choice as overrun). */
+export function campStakes(c, camp) {
+  const near = o => SETTLEMENTS.filter(s => s.id !== camp.id && ownerOf(c, s) === o).sort((a, b) => Math.hypot(a.x - camp.x, a.z - camp.z) - Math.hypot(b.x - camp.x, b.z - camp.z))[0];
+  const to = near('resistance') || near('neutral'),
+    name = campName(camp);
+  return `They have found ${name}. If it falls, half of the stash is lost and ${to ? `the band moves to ${trueName(to.id)}` : 'there is nowhere left to go'}.`;
+}
