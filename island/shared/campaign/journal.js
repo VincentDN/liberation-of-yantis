@@ -28,7 +28,8 @@ export function journalEntry(e, names = {}) {
   else if (e.kind === 'counterattack-out') {
     text = `An Occupier column has orders to retake ${trueName(e.target)}.`;
     source = 'Intercepted orders';
-  } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the Occupier.`;
+  } else if (e.kind === 'dug-in') text = `The band dug in at ${trueName(e.target)}: sandbags and mines on the ways in.`; // LoYa (W70)
+  else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the Occupier.`;
   else if (e.kind === 'recruit') text = `${name(e.fighter)}, of ${trueName(e.settlement)}, joined the band.`; // LoYa (W17)
   else if (e.kind === 'people') text = e.text; // LoYa (W15): loya/moods.js
   else if (e.kind === 'scatter') text = `The band scattered before the ${name(e.source)}${e.items ? `; ${e.items} item${e.items === 1 ? '' : 's'} of the stash stayed behind` : ''}.`; // LoYa
