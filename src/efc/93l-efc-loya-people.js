@@ -21,7 +21,7 @@ const EFC_PEOPLE = [ // size: the whole figure; tint: hair. Women: head, body = 
   { id: 'sara', torso: 0.8, arm: 0.76, leg: 0.86, face: 'wbun', tint: '#15100d', skin: 0.84 },
 ];
 /* p: plain clothes (93k); w: a woman of the band in her kit (93n), with an h behind it at home (98j) */
-const efcPersonOf = (skin) => { const m = /^loya~\d+[pw](\d+)h?$/.exec(skin); return (m && EFC_PEOPLE[+m[1]]) || null; };
+const efcPersonOf = (skin) => { const m = /^loya~\d+[pw](\d+)[hbn]?$/.exec(skin); return (m && EFC_PEOPLE[+m[1]]) || null; };
 function efcPersonSkin(look, n) { const id = efcPlainSkin(look, 'r1') + (n || ''); efcLoyaRegister(id); return id; }
 
 const EFC_PEOPLE_ARM = new Set([SB.UAL, SB.ELL, SB.FAL, SB.TWL, SB.HAL, SB.UAR, SB.ELR, SB.FAR, SB.TWR, SB.HAR]), EFC_PEOPLE_LEG = new Set([SB.THL, SB.KNL, SB.SHL, SB.THR, SB.KNR, SB.SHR, SB.SHHL, SB.SHHR]);

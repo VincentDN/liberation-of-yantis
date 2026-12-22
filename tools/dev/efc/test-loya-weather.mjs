@@ -71,6 +71,20 @@ const boom = await page.evaluate(() => {
   return { first, all: n };
 });
 ok(boom.first >= 1 && boom.first <= 2 && boom.all >= 5 && boom.all <= 16, 'the thunder ' + JSON.stringify(boom));
+// W68: a clap covers a shot and a run for a few seconds, never a shot in the same building; it is captioned; beads gather on the lens and dry
+const clap = await page.evaluate(() => {
+  const foe = { squad: 'w', team: 1, pos: new V3(0, 40, 0) }, was = efcWxFoe0(({ pos: new V3(45, 40, 0), team: 0, t: 0, loud: true }), foe);
+  const shot = (d, after, o) => { EFC_WX.boomT = MATCH.time; const s = { pos: new V3(d, 40, 0), team: 0, t: MATCH.time + after, loud: true, ...o }; return s.pos.distanceTo(foe.pos) < (s.quiet ? 9 : s.loud ? 60 : 34) && soundFoe(s, foe); };
+  const out = { was, far: shot(45, 1), near: shot(25, 1), late: shot(45, 4), before: shot(45, -1), soft: shot(6, 1, { loud: false, quiet: true }) };
+  EFC_WX.boomT = MATCH.time; out.step = efcAiHear(foe, { pos: new V3(5, 40, 0) }); EFC_WX.boomT = -99; out.stepAfter = efcAiHear(foe, { pos: new V3(5, 40, 0) });
+  efcWxThunder(); out.caption = [...document.querySelectorAll('.efc-talk')].some((e) => e.textContent === '[Thunder]'); out.on = EFC_WX.boomT === MATCH.time;
+  const at = camera.position.clone(), go = (s) => { for (let i = 0; i < s * 10; i++) efcWxRainUpdate(1, 0.1); return +EFC_WX.beads.toFixed(2); };
+  EFC_WX.beads = 0; camera.position.set(300, 40, 300); out.wet = go(30); efcLensSync(); out.uni = EFC_LENS.pass.mat.uniforms.uDrops.value.x;
+  const roof = ceilingAbove; ceilingAbove = () => camera.position.y + 2; out.dry = go(40); ceilingAbove = roof; camera.position.copy(at);
+  return out;
+});
+ok(clap.was && !clap.far && clap.near && clap.late && clap.before && !clap.soft && Math.abs(clap.step - 0.3) < 1e-9 && clap.stepAfter === 0.6, 'thunder over a shot ' + JSON.stringify(clap));
+ok(clap.caption && clap.on && clap.wet === 1 && clap.uni > 0.9 && clap.dry === 0, 'the caption and the beads ' + JSON.stringify(clap));
 const ran = await simRun(page, secs, 'PL.ent.health = 100;');
 ok(ran >= Math.min(secs, 5), 'the rainy raid did not run: ' + ran);
 

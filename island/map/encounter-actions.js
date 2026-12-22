@@ -13,11 +13,11 @@ export function sidesLine(el, {campaign, fit, ground}) {
 }
 
 /**
- * The action row. opts: {el, kind, caught (hunters on the hunt), verb, canAttack, fit: [ids], names: {id: name}, onAttack, onPrepare,
+ * The action row. opts: {el, kind, patrol (a post that walks), caught (hunters on the hunt), verb, canAttack, fit: [ids], names: {id: name}, onAttack, onPrepare,
  * onRearguard(id), onScatter, onLeave}.
  */
-export function actionRow({el, kind, caught, verb, canAttack, fit, names, onAttack, onPrepare, onRearguard, onScatter, onLeave}) {
-  const can = stancesFor(kind, {caught, fit: fit.length});
+export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names, onAttack, onPrepare, onRearguard, onScatter, onLeave}) {
+  const can = stancesFor(kind, {caught, fit: fit.length, patrol});
   const pick = can.rearguard
     ? el(
         'select',

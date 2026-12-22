@@ -38,7 +38,7 @@ try {
       const from = b.pos.clone(); me.pos.set(290, 0, 290); let v = 0;
       out.secs = step(30 * 60, () => { v = Math.max(v, hyp(b.vel.x, b.vel.z)); return b.efcRunner.ph === 'run'; }) / 30;
       out.told = { bd, ph: b.efcRunner.ph, evs: evs.slice(), ran: b.pos.distanceTo(from), v, left: hyp(b.pos.x - Z.x, b.pos.z - Z.z), r: Z.r, inZ: Z.members.includes(b) && b.efcPost === Z.i, chase: men.every((o) => o.chaseE === me), known: Math.max(...men.map((o) => o.lastKnown.distanceTo(at))), log: EFC_RUN.log };
-      const d0 = Math.min(...men.map((o) => hyp(o.pos.x - at.x, o.pos.z - at.z))); let near = d0; step(30 * 40, () => { near = Math.min(near, ...men.map((o) => hyp(o.pos.x - at.x, o.pos.z - at.z))); return near > 12; }); out.come = [d0, near];
+      const d0 = Math.min(...men.map((o) => hyp(o.pos.x - at.x, o.pos.z - at.z))); let near = d0; step(30 * 60, /* the last 30 m in two halves: 40i */ () => { near = Math.min(near, ...men.map((o) => hyp(o.pos.x - at.x, o.pos.z - at.z))); return near > 12; }); out.come = [d0, near];
       evs.length = 0; contact(); step(90); out.again = evs.filter((e) => e[0] === 'left').length; }
     // killed on the way
     { const men = scene(2); contact(); step(300, () => { blind(); return b.efcRunner.ph !== 'run'; }); me.pos.set(290, 0, 290); step(20); applyDamage(b, 9999, me, 'test', true, new V3(0, 0, -1)); step(60);
