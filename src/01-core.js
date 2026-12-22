@@ -1553,7 +1553,8 @@ for (const ms of [300, 1000, 2500, 5000]) setTimeout(viewCheck, ms); // la haute
 let envMap = null;
 const ENV_CACHE = new Map();
 function setEnvMap(t) {
-  if (envMap && envMap !== t && ![...ENV_CACHE.values()].includes(envMap)) envMap.dispose();
+  // la texture d'une cible de rendu ne se libère qu'avec sa cible (envRT) : seule, dispose() laissait 6 Mo par carte sur la carte graphique
+  if (envMap && envMap !== t && ![...ENV_CACHE.values()].includes(envMap)) (envMap.envRT || envMap).dispose();
   envMap = t; scene.environment = t; vmScene.environment = t;
   buildEnvCubes(t);
 }
@@ -1567,7 +1568,8 @@ function buildEnvironment() {
   envScene.add(s2);
   const g = new THREE.Mesh(new THREE.CircleGeometry(49, 24), new THREE.MeshBasicMaterial({ color: A.envGround }));
   g.rotation.x = -Math.PI / 2; g.position.y = -2; envScene.add(g);
-  setEnvMap(pm.fromScene(envScene, 0.03).texture);
+  const rt = pm.fromScene(envScene, 0.03); rt.texture.envRT = rt;
+  setEnvMap(rt.texture);
   pm.dispose();
   for (const m of [s2, g]) { m.geometry.dispose(); m.material.dispose(); }
 }

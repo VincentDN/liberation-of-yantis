@@ -23,15 +23,17 @@ try {
   assert.ok(g.left.length <= Math.max(g.budget, g.held.length), `${g.left.length} guns stay, ${g.budget} at most`); for (const k of g.held) assert.ok(g.left.includes(k), k + ' is in somebody\'s hands and stays');
   assert.ok(g.cur, 'the gun in your hands is the same one'); assert.ok(g.back.length > 3); for (const [k, a, b] of g.back) assert.equal(a, b, k + ' comes back the same');
   assert.deepEqual([g.smallAfter, g.joinedAfter], [null, 0]);
+  const sky = await page.evaluate(() => { const n = () => renderer.info.memory.textures; buildEnvironment(); const a = n(); for (let i = 0; i < 3; i++) buildEnvironment(); return [a, n()]; });
+  assert.equal(sky[1], sky[0], 'the light of a new sky replaces the last one on the graphics card');
 
   const s = await page.evaluate(async () => {
     initAudio(); await sfxLoad('armes'); await sfxLoad('impacts');
-    const awake = () => [...SFX.bank.values()].flat().filter((e) => e.b).length, banks = () => [...SFX.bank].filter(([, a]) => a.length && !a.some((e) => e.b)).length;
-    const first = awake(), e = [...SFX.bank.values()].flat().find((q) => q.z), id = [...SFX.bank].find(([, a]) => a.includes(e))[0];
-    await sfxWake(e); const woken = awake(), mp3 = e.z; sfxSleep(); const one = !!e.b; sfxSleep(); const two = awake(), asleep = !e.b && !!e.z;
-    await sfxWake(e); return { first, woken, mp3, one, two, asleep, again: !!e.b, plays: !!sfxPlay(id, AU.master || AU.ctx.destination, AU.ctx.currentTime, { e }), empty: banks() };
+    const banks = () => [...SFX.bank].filter(([, a]) => a.length && !a.some((e) => e.b)).length;
+    const e = [...SFX.bank.values()].flat().find((q) => q.z), id = [...SFX.bank].find(([, a]) => a.includes(e))[0];
+    await sfxWake(e); const woken = SFX.woken.has(e), mp3 = e.z; sfxSleep(); const one = !!e.b; sfxSleep(); const asleep = !e.b && !!e.z && !SFX.woken.size;
+    await sfxWake(e); return { woken, mp3, one, asleep, again: !!e.b, plays: !!sfxPlay(id, AU.master || AU.ctx.destination, AU.ctx.currentTime, { e }), empty: banks() };
   });
-  assert.equal(s.woken, s.first + 1); assert.equal(s.mp3, null, 'a decoded take shows no MP3 (45d asks e.z)'); assert.ok(s.one, 'it stays through the next map'); assert.ok(s.asleep && s.two === s.first, 'then sleeps'); assert.ok(s.again && s.plays, 'and wakes again'); assert.equal(s.empty, 0, 'every bank keeps a ready take');
+  assert.ok(s.woken); assert.equal(s.mp3, null, 'a decoded take shows no MP3 (45d asks e.z)'); assert.ok(s.one, 'it stays through the next map'); assert.ok(s.asleep, 'then sleeps'); assert.ok(s.again && s.plays, 'and wakes again'); assert.equal(s.empty, 0, 'every bank keeps a ready take');
 
   const h = await page.evaluate(() => history.length); await Promise.all([page.waitForURL(/version\.json/), page.evaluate(() => { PAGE_LEAVE.ok = true; setTimeout(() => efcGoTo('version.json'), 0); })]);
   assert.equal(await page.evaluate(() => history.length), h + 1, 'one step further, so Back comes here');
