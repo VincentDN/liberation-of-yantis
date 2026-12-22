@@ -59,7 +59,7 @@ function efcSoldierWarmSkins() {
 async function efcSoldierWarm() {
   const t0 = performance.now(), skins = efcSoldierWarmSkins();
   for (const s of skins) {
-    soldierGeometry(s, 'hi'); soldierGeometry(s, 'lo'); soldierMaterial(s, 1);
+    soldierGeometry(s, 'hi'); efcBodyShadowGeo(soldierGeometry(s, 'lo')); soldierMaterial(s, 1);
     const m = soldierMaterial(s, 0); for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) renderer.initTexture(t); // sent to the graphics card now, not in the first frame
     await new Promise((r) => setTimeout(r, 0));
   }
