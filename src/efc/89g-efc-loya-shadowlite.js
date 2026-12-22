@@ -133,8 +133,9 @@ function efcBodyShadowGeo(geo, far) {
     if (!due.length || EFC_LITE.off) return render.call(this, lights, sc, cam);
     // the near map (the first cascade) with the fine versions, the two far ones with the coarse
     const near = due.filter((l) => l === csm.lights[0] || !csm.lights.includes(l)), far = due.filter((l) => !near.includes(l));
+    const asked = sm.needsUpdate; if (!sm.autoUpdate && !asked) return undefined; // the maps are drawn once a picture (renderFrame)
     if (near.length) pass(this, near, sc, cam, false);
-    if (far.length) pass(this, far, sc, cam, true);
+    if (far.length) { sm.needsUpdate = asked; pass(this, far, sc, cam, true); } // the first pass has taken the request
     return undefined;
   };
 }
