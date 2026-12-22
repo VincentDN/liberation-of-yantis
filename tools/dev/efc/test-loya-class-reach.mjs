@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import '../island/pp.mjs';
 import { openGame } from './harness.mjs';
 const { TROOPS, GEAR, pathTo } = await import('pp/band/troops.js'), { MANIFESTS } = await import('pp/shared/campaign/cargo.js'), { gearOf } = await import('pp/loya/spoils.js');
-const { IN_RAIDS, IN_TRADE, whereFrom } = await import('pp/loya/sources.js'), { newCampaign } = await import('pp/shared/campaign/state.js');
+const { IN_RAIDS, IN_CACHE, IN_TRADE, whereFrom } = await import('pp/loya/sources.js'), { newCampaign } = await import('pp/shared/campaign/state.js');
 const { SETTLEMENTS } = await import('pp/map/island.js'), { villageStock, villageAvailable, barterValue } = await import('pp/shared/campaign/village.js');
 
 // the free places' stock over a year of weeks, the band standing in each
@@ -16,10 +16,10 @@ for (let week = 0; week < 52; week++) {
 }
 
 const N = 20000, { browser, page, errors } = await openGame({});
-const { rolls, defs } = await page.evaluate((N) => {
+const { rolls, defs, cache } = await page.evaluate((N) => {
   let s = 1; const rng = () => (s = (s * 16807) % 2147483647) / 2147483647, rolls = {};
   for (const t of [...Object.keys(EFC_LOOT), 'warden', 'warden_elite']) { const c = (rolls[t] = {}); for (let i = 0; i < N; i++) for (const it of efcCall('loot:roll', t, rng)) c[it.id] = (c[it.id] || 0) + 1; }
-  return { rolls, defs: Object.fromEntries(efcCall('item:all').map((d) => [d.id, { id: d.id, name: d.name, kind: d.kind, cat: d.weapon ? d.weapon.cat : null }])) };
+  return { rolls, cache: EFC_CACHE_LOAD, defs: Object.fromEntries(efcCall('item:all').map((d) => [d.id, { id: d.id, name: d.name, kind: d.kind, cat: d.weapon ? d.weapon.cat : null }])) };
 }, N);
 assert.deepEqual(errors, []); await browser.close();
 const per = {}; // gear -> table -> how many a container (or body) holds on average
@@ -33,6 +33,7 @@ assert.deepEqual(missing, []); assert.deepEqual(blocked, []);
 
 const TABLE = { 'medical crates': 'medical', 'weapons crates': 'weapons', lockers: 'locker' };
 for (const [g, where] of Object.entries(IN_RAIDS)) assert.ok(per[g]?.[TABLE[where]] >= 0.01, `${g} is in ${where}, at least once in a hundred: ${JSON.stringify(per[g])}`);
+for (const g of IN_CACHE) assert.ok(cache.some((id) => gearOf(defs[id]) === g), `${g} is in every supply cache`);
 for (const g of IN_TRADE) assert.ok(trade.has(g), `${g} is traded`);
 // kit found in no raid worth the name has to be told, and what is told names a place
 for (const g of needed) { const raid = Math.max(0, ...Object.values(per[g] || {})); assert.ok(raid >= 0.01 || convoys.has(g) || trade.has(g), `${g} is too rare: ${raid}`); if (!Object.keys(per[g] || {}).length) assert.ok(whereFrom(g), `${g} (${GEAR[g].label}) says where it is`); }

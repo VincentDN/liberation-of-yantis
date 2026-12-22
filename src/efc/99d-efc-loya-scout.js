@@ -28,7 +28,8 @@ const EFC_SCT = {
 const EFC_SCT_TOWNS = {
   claudov: { start: { x: 69, z: 66, towards: [50, 67] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Marezha: the housing yard's north end; the two warehouses
   outpost: { start: { x: 47, z: 24, towards: [47, 6] }, shut: [[4, 20, 4, 16], [-22, -6, 6, 18]], post: 4 }, // Ghoravi (Fort Orion): the hamlet beside it, in with the people who work there; the HQ hall, the barracks
-  simoun: { start: { x: 0, z: 45.5, towards: [0, 20] }, shut: [[-11, -5, 32, 38], [5, 11, 32, 38], [-22, -15, 10, 17]], post: 4.5 }, // Myrtia: the north road; the camp's sheds, the ruined house
+  village: { start: { x: -54, z: 2, towards: [-20, 2] }, shut: [[-14, 1, -24, -15], [27, 37, -13, -5]], post: 4.5 }, // Myrtia and Vrisi: the west road; the school, the billet
+  simoun: { start: { x: 0, z: 45.5, towards: [0, 20] }, shut: [[-11, -5, 32, 38], [5, 11, 32, 38], [-22, -15, 10, 17]], post: 4.5 }, // the north road; the camp's sheds, the ruined house
   embruns: { start: { x: 10, z: 43, towards: [10, 20] }, shut: [[-12, 5, -14, 14], [16, 24, -8, 8]], post: 3.5 }, // Harbour: the south car park; the fish market, the ice works
   meltem: { start: { x: 6, z: 42, towards: [-3, 30] }, shut: [[-21.5, -16.5, 14.5, 23.5], [-21.5, -16.5, -23.5, -14.5]], post: 4 }, // Old Town: the south yard; the two taverns
   floreal: { start: { x: -20, z: 41, towards: [-20, 10] }, shut: [[9.5, 19.5, -13.5, 13.5]], post: 4 }, // Classical Centre: by the south orangery; the rock terrace

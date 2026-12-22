@@ -15,6 +15,8 @@ export const IN_RAIDS = {
   quad: 'lockers',
   designator: 'lockers',
 };
+/** Always in the cache a supply raid is after (W60, src/efc/91f-efc-loya-cache.js). */
+export const IN_CACHE = ['helmet', 'grenades'];
 /** In the weekly stock of the free places; the cloak in villages only. */
 export const IN_TRADE = ['grenades', 'smoke', 'binoculars', 'bipod', 'ghillie'];
 const CONVOY = {'supply-convoy': 'supply convoys', 'armoured-column': 'armoured columns', 'fuel-convoy': 'fuel convoys'};
@@ -24,6 +26,6 @@ const HARD = new Set([...Object.keys(IN_RAIDS), ...IN_TRADE, 'helmet', 'nvg', 'e
 export const whereFrom = gear =>
   !HARD.has(gear)
     ? ''
-    : [IN_RAIDS[gear], (gear === 'ghillie' ? 'village trade' : IN_TRADE.includes(gear) && 'trade'), ...Object.keys(MANIFESTS).map(id => MANIFESTS[id][gear] && CONVOY[id])]
+    : [IN_RAIDS[gear], IN_CACHE.includes(gear) && 'supply raids', (gear === 'ghillie' ? 'village trade' : IN_TRADE.includes(gear) && 'trade'), ...Object.keys(MANIFESTS).map(id => MANIFESTS[id][gear] && CONVOY[id])]
         .filter(Boolean)
         .join(', ');
