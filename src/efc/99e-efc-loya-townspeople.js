@@ -78,7 +78,7 @@ function efcTownFigure(i) {
   return { M, size: W ? W.size : 1, stoop: !!(W && W.stoop), x: 0, y: 0, z: 0, yaw: 0, head: 0, ph: i * 0.37, k: 0, pose: null, path: null, i: 0, to: 0, wait: 0 };
 }
 function efcTownClear() {
-  for (const F of EFC_TOWN.on) { scene.remove(F.M.root); if (typeof EFC_LOYA_HEAD !== 'undefined') EFC_LOYA_HEAD.soldiers.delete(F.M); }
+  for (const F of EFC_TOWN.on) efcSoldierDrop(F.M);
   EFC_TOWN.on = [];
 }
 efcOn('raid:begin', () => {

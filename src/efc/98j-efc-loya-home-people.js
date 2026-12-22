@@ -94,7 +94,7 @@ function efcFolkBlanket(x, z, head, up) {
 }
 function efcHomeFolkClear() {
   const F = EFC_FOLK;
-  for (const e of F.list) { scene.remove(e.model.root); EFC_LOYA_HEAD.soldiers.delete(e.model); }
+  for (const e of F.list) efcSoldierDrop(e.model);
   efcBeamDrop(F.beam); F.beam = []; F.list = []; F.hover = null; F.convo = null;
   if (F.group) { scene.remove(F.group); F.group.traverse((m) => { if (m.isMesh && !m.userData.efcShared) { m.geometry.dispose(); [].concat(m.material).forEach((k) => { if (k.map) k.map.dispose(); k.dispose(); }); } }); F.group = null; }
   efcHomeFireClear();
