@@ -1,0 +1,30 @@
+// Pictures of the camp you walk through (98i, 98j, 98k): a made-up campaign, then what the player sees.
+// Usage: python3 build.py; node tools/dev/efc/loya-home-shots.mjs <out prefix> [w] [h] [quality] [views, comma separated]   SCALE=2 for twice the pixels
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { openGame, launchEfcBrowser } from './harness.mjs';
+import { homeSave } from './loya-home-save.mjs';
+const prefix = process.argv[2] || '/tmp/home', w = +(process.argv[3] || 1280), h = +(process.argv[4] || 720), quality = process.argv[5] || 'medium', only = (process.argv[6] || '').split(',').filter(Boolean);
+mkdirSync(path.dirname(prefix), { recursive: true });
+const browser = await launchEfcBrowser(['--mute-audio', ...(process.env.SCALE ? [`--force-device-scale-factor=${process.env.SCALE}`] : [])]);
+const { page, errors } = await openGame({ browser, w, h, hash: '#camp', noMap: true, settings: { map: 'elatos', quality, mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(homeSave()))});` });
+// name: [from x, z, look x, y, z, y above the floor (when not on the ground)]
+const V = {
+  arrive: [-4.6, 19.6, 11, 5.3, 20.4], fire: [9.3, 13.2, 10.2, 5.0, 21], guitar: [8.5, 16.1, 9.7, 4.55, 19.75], beam: [10.9, 22.2, 11.6, 5.75, 26],
+  faces: [8.3, 15.3, 10.4, 4.5, 18.6], wounded: [28.4, 20.0, 30.9, 4.35, 21.2], hall: [28.0, 18.0, 28.2, 4.6, 14], gate: [-12.6, 22.6, -10.6, 4.9, 21.4], back: [12.9, 25.0, 9, 4.6, 17], stand: [11.6, 20.6, 13.2, 5, 22.2],
+};
+try {
+  await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 500000, polling: 500 });
+  await page.evaluate(() => {
+    EFC.loya.test = true; window.requestAnimationFrame = () => 0;
+    window.look = (x, y, z) => { const p = PL.ent.pos; PL.yaw = PL.ent.yaw = Math.atan2(-(x - p.x), -(z - p.z)); PL.pitch = Math.atan2(y - p.y - 1.62, Math.hypot(x - p.x, z - p.z)); };
+    window.put = (x, z) => { PL.ent.pos.copy(efcDefFloor(x, z)); PL.ent.pos.x = x; PL.ent.pos.z = z; PL.ent.vel.set(0, 0, 0); };
+    window.SNAP = (f) => { for (let i = 0; i < 40; i++) { f(); matchTick(1 / 30, i > 34); } f(); for (let i = 0; i < 2; i++) { updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderer.info.reset(); renderFrame(1 / 30); } return { tris: renderer.info.render.triangles, folk: EFC_FOLK.list.length, say: document.querySelector('.efc-home-p').textContent, talk: document.querySelector('#efcTalk').textContent }; };
+  });
+  for (const [name, v] of Object.entries(V)) {
+    if (only.length && !only.includes(name)) continue;
+    const i = await page.evaluate((v) => { put(v[0], v[1]); return SNAP(() => { put(v[0], v[1]); look(v[2], v[3], v[4]); }); }, v);
+    await page.screenshot({ path: `${prefix}_${name}.png`, timeout: 300000 }); console.log(name, JSON.stringify(i));
+  }
+  if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exitCode = 1; }
+} finally { await browser.close(); }

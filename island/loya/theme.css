@@ -210,6 +210,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .loya-load.nk-cover { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 0 clamp(28px, 8vh, 90px) clamp(22px, 6vw, 96px); background: radial-gradient(ellipse at 70% 40%, #1a1c16 0, #070806 70%), #070806; }
 .loya-load.nk-cover[hidden] { display: none; }
 .party-card .loya-loadout { margin: 12px 0 0; }
+.party-card .loya-loadout + .loya-loadout { display: flex; margin-top: 2px; }
 .loya-load-copy, .loya-load .nk-loader { position: static; width: min(720px, 88vw); }
 .loya-load-copy { margin-bottom: 40px; }
 body:has(#loading:not([hidden])) .loya-bar, body:has(#loading:not([hidden])) .hud { visibility: hidden; }

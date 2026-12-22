@@ -8,7 +8,7 @@ let failed = 0;
 const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) failed++; };
 
 const dir = path.join(REPO, 'src/efc');
-const loose = readdirSync(dir).filter((f) => f.endsWith('.js') && !['10-efc-loya-use.js', '66-efc-range-fox-talk.js'].includes(f)) // (the talk panel takes every key while it is open)
+const loose = readdirSync(dir).filter((f) => f.endsWith('.js') && !['10-efc-loya-use.js', '66-efc-range-fox-talk.js', '00c-efc-loya-home-keys.js'].includes(f)) // (the talk panel and the walkable camp take every key while they are open)
   .filter((f) => {
   const s = readFileSync(path.join(dir, f), 'utf8'); return /addEventListener\('keydown'/.test(s) && /'KeyF'/.test(s) && !/efcUseIs\(/.test(s);
 });

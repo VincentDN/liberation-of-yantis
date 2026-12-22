@@ -44,7 +44,7 @@ efcRaidKit = function (opt) {
   if (!kit) return efcIssueKit0(opt);
   st.loadout = efcInvNew(); efcStashFreeRaid = false; efcStashSave(); return kit; // the player's own things are at risk, as ever
 };
-efcProvide('raid:kit', (opt) => efcRaidKit(opt));
+// ('raid:kit' calls it by name, 22; not provided again here: the intro, 97d, and the camp, 98i, have their own kit on top)
 /* The operator screen shows what the raid will hand over; the deploy screen warms it */
 const efcIssueInv0 = efcLoyaOpInv;
 efcLoyaOpInv = function () { const inv = efcIssueInv0(); return (efcIssueOp(EFC_LOYA_OP.op) && efcIssueInto(inv)) || inv; };
