@@ -315,6 +315,7 @@ run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-loya-ally-guns.mjs
+run node tools/dev/efc/test-loya-ally-gear.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
@@ -334,6 +335,7 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-allies.mjs
+run node tools/dev/island/test-gear.mjs
 run node tools/dev/island/test-prepared.mjs dist
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder

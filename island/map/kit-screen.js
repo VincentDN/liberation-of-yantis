@@ -11,6 +11,7 @@ import {mountInventory} from 'pp/shared/inventory/grid-ui.js';
 import {useMed} from 'pp/shared/inventory/meds.js';
 import {newArmoury, logEvent} from 'pp/shared/campaign/state.js';
 import {starterKit} from 'pp/shared/campaign/starter-kit.js';
+import {gearSection} from 'pp/loya/gear.js';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -44,9 +45,10 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
   close.type = 'button';
   close.onclick = () => shut();
   const head = el('div', 'search-head'),
+    raid = el('div', 'raid-gear'), // LoYa (W100): what they carry in a raid
     root = el('div', 'inv');
   head.append(title, status, close);
-  box.append(head, root);
+  box.append(head, raid, root);
   document.body.append(box);
   let isOpen = false,
     current = null;
@@ -78,6 +80,19 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
     };
     title.textContent = `${name}'s kit`;
     status.textContent = count();
+    const drawRaid = () =>
+      raid.replaceChildren(
+        gearSection({
+          c: campaign,
+          id,
+          name,
+          onChange: why => {
+            save();
+            status.textContent = why;
+          },
+        }),
+      );
+    drawRaid();
     mountInventory(root, {
       cat,
       panels: [
@@ -97,6 +112,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
       },
       onChange: why => {
         save();
+        drawRaid(); // a rifle swapped here is the one they carry
         status.textContent = `${why ? why + ' ' : ''}${count()}.`;
       },
     });
