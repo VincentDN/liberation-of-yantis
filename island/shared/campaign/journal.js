@@ -2,6 +2,7 @@
 import {trueName} from 'pp/map/island.js';
 import {logEvent} from './state.js';
 import {counterTarget, defenceLine} from './territory.js';
+import {campHuntNews} from 'pp/loya/camp-hunt.js';
 export function rumour(c) {
   const {day, hour} = c.world.clock;
   if (hour < 8 || c.world.rumourDay >= day) return false;
@@ -33,6 +34,8 @@ export function journalEntry(e, names = {}) {
   else if (e.kind === 'recruit') text = `${name(e.fighter)}, of ${trueName(e.settlement)}, joined the band.`; // LoYa (W17)
   else if (e.kind === 'scatter') text = `The band scattered before the ${name(e.source)}${e.items ? `; ${e.items} item${e.items === 1 ? '' : 's'} of the stash stayed behind` : ''}.`; // LoYa
   else if (e.kind === 'scout') text = e.text; // LoYa (W21): loya/scout.js
+  else if (e.kind === 'camp-moved') text = `The camp moved from ${trueName(e.from)} to ${trueName(e.camp)}.`; // LoYa (W31)
+  else if (/^camp-/.test(e.kind)) text = campHuntNews(e); // LoYa (W31)
   else if (e.kind === 'rest') text = `Rested ${e.hours} hours at ${name(e.settlement)}.`;
   else if (e.kind === 'quick-raid') {
     // LoYa: quick raids from the game's title menu (island/loya/bridge.js takeQuick)

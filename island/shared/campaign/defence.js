@@ -6,7 +6,7 @@
 // rebuilding for three days (no kit screen or trader there meanwhile), the old camp burns, and the heat halves. Pure.
 import {logEvent} from './state.js';
 import {ownerOf, SOURCES} from './contacts.js';
-import {isOut, track} from './hunt.js';
+import {isOut, sentTo, track} from './hunt.js';
 
 export const HUNT_HEAT = 20; // heat at which the hunters set out after the band
 export const HUNT_SPEED = 4.5; // map units a second of campaign time: three quarters of the band's (nav.js BASE_SPEED)
@@ -40,8 +40,9 @@ export function pursue(c, id, home, band, dt, {spot = Infinity} = {}) {
   // thrown back by a rearguard (shared/campaign/stances.js, WP-W8): they rest at their post until h.rest
   const k = c.world.clock,
     rested = !h.rest || k.day > h.rest.day || (k.day === h.rest.day && k.hour >= h.rest.hour);
-  const out = isOut(c, id) && !!band && rested;
-  const {target, event} = out ? track(c, id, h, band, home, dt, spot) : {target: {x: home[0], z: home[1]}, event: null};
+  const sent = sentTo(c, id); // LoYa (W31): marching on the camp, whatever the heat; the camp is where it goes with no band in sight
+  const out = (isOut(c, id) || !!sent) && !!band && rested;
+  const {target, event} = out ? track(c, id, h, band, sent ? [sent.x, sent.z] : home, dt, spot) : {target: {x: home[0], z: home[1]}, event: null};
   const hunting = out && !!h.seen;
   const [tx, tz] = [target.x, target.z];
   const dx = tx - h.x,
@@ -67,9 +68,9 @@ export function isOverrun(c, e, settlements) {
 /**
  * The camp is overrun (TAC-K-03). Halves every stash stack and troop stack (rounded down), moves the band and its camp
  * to the nearest friendly settlement (Resistance first, else independent), burns the old camp, halves the heat.
- * Returns {from, to, lost: {gear: n}, troops: n lost}.
+ * Returns {from, to, lost: {gear: n}, troops: n lost}. LoYa (W31): `away`, the band was not there: only the camp moves.
  */
-export function overrun(c, settlements) {
+export function overrun(c, settlements, {away = false} = {}) {
   const from = campOf(c, settlements);
   const lost = {};
   for (const [g, n] of Object.entries(c.stash)) {
@@ -94,7 +95,7 @@ export function overrun(c, settlements) {
   const readyAt = k.hour + REBUILD_HOURS;
   if (to) {
     c.world.camp = {id: to.id, ready: {day: k.day + Math.floor(readyAt / 24), hour: readyAt % 24}};
-    c.world.party = {x: to.x + 8, z: to.z + 8};
+    if (!away) c.world.party = {x: to.x + 8, z: to.z + 8};
   }
   // the old camp burns: its smoke and scorch on the map (map/aftermath.js)
   (c.world.aftermath ||= []).push({id: from.id, kind: 'raid', x: from.x, z: from.z, day: k.day, hour: k.hour});

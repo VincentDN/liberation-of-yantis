@@ -10,6 +10,7 @@ import {manifestFor} from './cargo.js';
 import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
+import {cityEncounter, cityTier, takeDistrict} from 'pp/loya/yantov.js';
 
 /** The enemies on the map: id -> what they are, and the mission meeting them starts. LoYa (W37): `strength` is the men a raid there can meet, all
  * told; Partisan's roadblock had 4, its hunters 31 and 26, for a squad of nine. */
@@ -143,7 +144,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
       ground: GROUND_LOOK[ground] || 'plain',
       strength,
       ...convoyVariant,
-      response: {tier: occupation.tier, ...(source.kind === 'hunters' ? {hunters: source.strength} : {})},
+      response: {tier: cityTier(c, sourceId, occupation.tier), ...(source.kind === 'hunters' ? {hunters: source.strength} : {})},
       ...(source.kind === 'counterattack' ? {counterattack: source.strength} : {}),
       ...(source.kind === 'settlement'
         ? {
@@ -152,7 +153,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
               militia: source.militia || 0,
               name: source.name,
               kind: source.settlementKind,
-              intent: 'capture',
+              ...cityEncounter(c, source.settlement), // intent, and Yantov's district (LoYa W22)
             },
           }
         : {}),
@@ -208,16 +209,19 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     alert(c, e.at); // every fight tells the hunter columns where the band was (hunt.js, WP-W7)
     if (e.outcome === 'won' && e.source) {
       c.world.heat = Math.min(100, c.world.heat + 10);
-      if ((src || e.intent !== 'raid') && !isGone(c, e.source)) {
+      // LoYa (W22): a district of Yantov won, the city still held: nothing else changes hands (loya/yantov.js)
+      const part = !src && e.intent !== 'raid' ? takeDistrict(c, e) : null;
+      if (part) e.district = {id: part.district.id, left: part.left};
+      if (!part && (src || e.intent !== 'raid') && !isGone(c, e.source)) {
         c.world.parties.push({id: e.source, state: 'destroyed', day: e.day, hour: e.hour ?? 0});
         freeVillageOf(c, e);
       }
       // what the fight left on the map: wrecks and smoke where a convoy died, smoke over a taken place (WP-W13)
       if (Number.isFinite(e.at?.x) && Number.isFinite(e.at?.z)) {
         const kind = src?.kind === 'convoy' ? 'wreck' : src ? 'fight' : 'raid';
-        (c.world.aftermath ||= []).push({id: e.source, kind, x: e.at.x, z: e.at.z, day: e.day, hour: e.hour ?? 0});
+        (c.world.aftermath ||= []).push({id: e.source, kind, x: part?.district.x ?? e.at.x, z: part?.district.z ?? e.at.z, day: e.day, hour: e.hour ?? 0});
       }
-      if (!src && e.intent !== 'raid') {
+      if (!src && !part && e.intent !== 'raid') {
         delete c.world.counterattacks[e.source];
         c.world.settlements[e.source] = {
           ...c.world.settlements[e.source],
@@ -248,7 +252,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     }
     lines.push(
       e.outcome === 'won'
-        ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : 'taken for the Resistance'}${loot}${hurt}.`
+        ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : e.district ? 'a district taken for the Resistance' : 'taken for the Resistance'}${loot}${hurt}.`
         : e.outcome === 'raid'
           ? `${name}: raided, and it still stands${loot}${hurt}. ${src ? 'They have to be beaten to be rid of them' : 'Clear the target to free it'}.` // LoYa
           : e.outcome === 'withdrawn'

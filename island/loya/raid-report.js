@@ -11,8 +11,11 @@ import {counterTarget, defenceLine} from 'pp/shared/campaign/territory.js';
 import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
+import {campHuntNext} from './camp-hunt.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
+import {cityState, leftLine} from './yantov.js';
+import {districtById} from './districts.js';
 import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
@@ -44,6 +47,7 @@ function title(c, was, e, fell) {
   if (fell) return `${upper(campName(byId(fell.from)))} has fallen.`;
   if (place) {
     if (ownerOf(c, place) === 'resistance' && was.owner[id] !== 'resistance') return freedLine(id);
+    if (e.district) return `The ${districtById(e.district.id).name} of Yantov is free.`; // LoYa (W22)
     return won ? `${place.name} is raided. It is still theirs.` : `${place.name} still stands.`;
   }
   const src = SOURCES[id];
@@ -70,6 +74,7 @@ function theirLosses(c, was, e) {
     return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
   }
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
+  if (e.district) return `${dead ? `${dead} dead. ` : ''}The rest fell back into the city. ${leftLine(cityState(c))}`; // LoYa (W22)
   if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
   return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
 }
@@ -109,6 +114,8 @@ export function nextMoves(c, was, e) {
   const hunters = Object.keys(COLUMNS).filter(id => !isGone(c, id)),
     hunting = hunters.filter(id => isOut(c, id) && !resting(c.world.hunters?.[id]) && c.world.hunters?.[id]?.seen);
   if (hunting.length) out.push(`${upper(hunting.map(the).join(' and '))} ${hunting.length > 1 ? 'know' : 'knows'} where you fought and ${hunting.length > 1 ? 'are' : 'is'} coming.`);
+  const camp = campHuntNext(c); // LoYa (W31)
+  if (camp) out.unshift(camp);
   const place = byId(e.source);
   if (place && ownerOf(c, place) === 'invader' && men(c, place) < was.men[place.id]) {
     const garrison = c.world.settlements[place.id]?.garrison ?? place.garrison,
