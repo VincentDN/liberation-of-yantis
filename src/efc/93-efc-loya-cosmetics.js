@@ -91,8 +91,24 @@ const EFC_LOYA_COSMETICS = {
     r2: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', rig: 'rig-field', backpack: 'rucksack-olive' },
     r3: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none', rig: 'rig-field', backpack: 'rucksack-tan' },
     r4: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'boonie', rig: 'rig-field', backpack: 'rucksack-tan' },
+    // the band's founders (island/loya/people.js), told apart when they go into a raid beside you (22 Dec, 98-efc-loya-allies.js)
+    mila: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'smock-navy', pants: 'khaki', hat: 'beanie', rig: 'rig-canvas', backpack: 'daypack-olive' },
+    dragan: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'sheepskin-brown', pants: 'surplus-green', hat: 'beanie', rig: 'rig-bandoliers', backpack: 'duffel-tan' },
+    ivana: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'waistcoat-olive', pants: 'jeans-black', hat: 'boonie', rig: 'rig-canvas', backpack: 'daypack-charcoal' },
+    petar: { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie', rig: 'rig-field', backpack: 'rucksack-olive' },
+    lena: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'smock-sand', pants: 'surplus-green', hat: 'beanie', rig: 'rig-field', backpack: 'daypack-olive' },
+    niko: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'none', shirt: 'waistcoat-brown', pants: 'khaki', hat: 'beanie', rig: 'rig-bandoliers', backpack: 'duffel-brown' },
+    sara: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'hunting-brown', pants: 'jeans-black', hat: 'boonie', rig: 'rig-canvas', backpack: 'rucksack-charcoal' },
   },
 };
+/* A rebel's look before anyone edits it: their own entry; the lead and nameless rebels r1; a volunteer one of the founders', by name */
+function efcLoyaLookBase(id) {
+  const D = EFC_LOYA_COSMETICS.defaults;
+  if (Object.hasOwn(D, String(id))) return D[id];
+  if (!id || /^(r\d+|player|quick|rebel|volunteer)$/.test(id)) return D.r1;
+  const F = ['mila', 'dragan', 'ivana', 'petar', 'lena', 'niko', 'sara'];
+  return D[F[efcStrHash(String(id)) % F.length]];
+}
 const EFC_LOYA_LOOK_KEY = 'loya-rebel-look';
 /* Heavy build without the 1.15x head growth: the Tripo head is its own mesh (93c) and keeps its size, so everything fitted on the
    head bone (hats, bands, eyes, face cover) must keep it too or it floats above the head (the cause of the high hats). */
@@ -106,7 +122,7 @@ function efcLoyaIndex(slot, v) {
 }
 /* A clean look (ids) from anything: saved edits win over the starting look from loya-op, then the rebel's default */
 function efcLoyaLookClean(look, rebelId) {
-  const base = EFC_LOYA_COSMETICS.defaults[rebelId] || EFC_LOYA_COSMETICS.defaults.r1, out = {};
+  const base = efcLoyaLookBase(rebelId), out = {};
   for (const s of EFC_LOYA_COSMETICS.slots) out[s] = EFC_LOYA_COSMETICS[s][efcLoyaIndex(s, look && look[s] != null ? look[s] : base[s])].id;
   return out;
 }
