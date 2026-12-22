@@ -13,8 +13,14 @@ try {
     return [c(0), c(1), c(1, [{ gear: 'ak74m', from: 'Oros roadblock' }]), c(1, [{ gear: 'ak74', from: 'Khorava barter' }]), c(3), efcFirstRaidNeed(null)];
   });
   assert.deepEqual(need, ['raid', 'gun', '', 'gun', '', '']);
+  // the roadblock's vest: only there, only without one in the stash, only until the first promotion
+  const vest = await page.evaluate(() => {
+    const c = (o, cls = 'insurgent') => efcFirstRaidVest({ deployment: { source: 'oros-roadblock' }, stash: {}, band: { fighters: { player: { class: 'insurgent' }, mila: { class: 'marksman' }, sara: { class: cls } } }, ...o });
+    return [c(), c({ deployment: { source: 'korfos-checkpoint' } }), c({ stash: { vest: 1 } }), c({}, 'guerrilla'), efcFirstRaidVest(null)];
+  });
+  assert.deepEqual(vest, [true, false, false, false, false]);
   await page.evaluate(() => {
-    localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { played: 0, won: 0 } }, ledger: [], band: { fighters: { player: {} } } }));
+    localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { played: 0, won: 0 } }, ledger: [], stash: {}, deployment: { id: 'op-1', source: 'oros-roadblock' }, band: { fighters: { player: { class: 'insurgent' } } } }));
     window.op = (o) => ({ id: 'op-1', region: 'korfos', op: 'checkpoint', level: 'roadblock', map: 'roadblock', night: false, seed: 7, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, ...o });
     window.go = (o) => { EFC.loya.test = true; EFC_LOYA_RAID.test = true; efcCall('loya:start', { op: op(o) }); LOCK.fallback = true; startMatch({}); };
     window.step = (n) => { for (let i = 0; i < n * 30; i++) { PL.ent.health = 100; matchTick(1 / 30, false); } };
@@ -28,8 +34,10 @@ try {
     const foe = entities.find((e) => !e.isPlayer && e.alive && !e.off && e.team !== PL.ent.team); killEnt(foe, PL.ent, WEAPONS.ak47, false, new V3(0, 0, 1)); step(0.5); o.search = said();
     const body = efcCall('world:list').find((c) => c.kind === 'body'); o.body = !!body && body.items.map((i) => i.id);
     PL.ent.pos.set(body.x + 0.6, body.y ?? foe.pos.y, body.z); // a panel closes by itself away from its body
-    efcUirOpen('loot', body.id); step(0.1); o.panel = said(); window.body = body; efcUirClose(true); step(0.1); o.gun = said(); return o;
+    efcUirOpen('loot', body.id); step(0.1); o.panel = said(); window.body = body; efcUirClose(true); step(0.1); o.gun = said();
+    const vests = () => efcCall('loot:roll', 'warden', () => 0.99).filter((i) => i.id === 'armor_t1').length; o.next = vests(); EFC_FR.vest = true; efcCall('loot:roll', 'crate'); o.owed = EFC_FR.vest; EFC_FR.vest = false; return o;
   });
+  assert.equal(b.body.filter((i) => i === 'armor_t1').length, 1, 'the first to fall wears a vest'); assert.ok(b.body.some((i) => i.startsWith('w_'))); assert.equal(b.next, 0, 'only the first'); assert.equal(b.owed, true, 'a crate does not use it up');
   assert.equal(b.after, ''); assert.match(b.search, /^Hold F.*Search/); assert.equal(b.panel, '', 'quiet over an open panel'); assert.match(b.gun, /Take his gun/); await shot('raid-2-gun');
   const c = await page.evaluate(() => {
     const i = body.items.findIndex((x) => efcItemDef(x.id).kind === 'weapon'); efcCall('world:take', body.id, i); const o = { i }; let done = false;

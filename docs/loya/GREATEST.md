@@ -57,7 +57,7 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind |
 |---|---|---|
 | W1 | **Done, beta e8177b9 (22 Dec).** A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
-| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and helmets and binoculars, so Heavy and Skirmisher still need convoys or villages | Wiring |
+| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and binoculars. Helmets come from the supply convoy (W11) | Wiring |
 | W3 | **Done, beta e8177b9 (22 Dec).** A strong garrison is a harder raid, and every soldier you kill is gone from it next time. Garrison size scales the enemy count from 0.6 to 1.6 | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
 | W5 | **Done, beta 32200e3 (22 Dec).** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
@@ -66,7 +66,9 @@ needs Vincent's yes before anyone starts.
 | W8 | **Measured twice, 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** On the new rules none of 2,400 simulated campaigns locked up. Town by town, at 70 % raid survival, a win takes 16 raids and 11 days, with the first promotion on day 3. Straight to Yantov still wins on day 2 (see W22 and W30) | Port, report only |
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
-| W30 | A garrison of 260 fights harder than one of 43. Today size stops counting above about 25 men, so Yantov and Myrtia field the same number of enemies | Tuning, within the bots a map can hold |
+| W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
+| W32 | Every new system played together, from a new campaign to a free Yantov, plus one worst-case raid. This checks the gate | Test and fix |
+| W33 | After a raid the island shows what it changed: ground, garrison, guns, wounded, and the occupier's next move | Wiring |
 
 ### Phase 2: fight like an insurgent
 
@@ -74,9 +76,11 @@ needs Vincent's yes before anyone starts.
 |---|---|---|---|
 | W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
 | W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
-| W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
-| W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
+| W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
+| W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
+| W34 | **Done, beta bcada13 (22 Dec).** Rain hides your steps: enemies hear them at 0.6 of the usual distance, unless you are both under a roof. Thunder rolls now and then. Numbers and loudness not confirmed by Vincent | Wiring | W5 |
+| W35 | Your allies scout ahead and fire rockets, if their class can | Port | W4 |
 
 ### Phase 3: the people
 
@@ -92,7 +96,8 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
-| W19 | He finds the camp, and you defend it in person or lose it and move (Partisan's camp defence) | Port | town defence |
+| W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
+| W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
@@ -108,7 +113,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W25 | **Partly on beta 5314a82 (22 Dec).** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. On: the first raid and freeing Khorava. Built but switched off until W2 is on beta: the stolen gun and the first promotion | Port (Operation Foothold) | gate 1 |
+| W25 | **Done, beta e43f98d (22 Dec), not yet played by a person.** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. Open: a vest drops only about 12 % of the time, so the promotion can fall outside the first hour | Port (Operation Foothold) | gate 1 |
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
@@ -134,5 +139,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W30 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W35 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

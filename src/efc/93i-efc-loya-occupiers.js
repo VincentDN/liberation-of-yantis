@@ -77,7 +77,8 @@ function efcLoyaOccReady() {
     const K = SKINS[id];
     for (const k of ['hi', 'lo']) { delete SOLDIER_GEOS[id + k]; delete SOLDIER_GEOS['stats' + id + k]; }
     K.parts = { ...EFC_LOYA_OCC.bare, pouches: K.parts.pouches }; delete K.model; delete K.tagHead;
-    if (id === 'riot') K.bulk = { ...EFC_BULK_HEAVY, upperArm: 1.12, foreArm: 1.12 }; // (his bomb suit is modelled at nearly its full width)
+    // head and neck are modelled at their real size, the Shield Warden's bomb suit at nearly its full width
+    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'riot' ? { upperArm: 1.12, foreArm: 1.12 } : {}) };
     if (EFC_LOYA_OCC.neon[id]) {
       K.neon = EFC_LOYA_OCC.neon[id];
       for (const r of [0, 1]) { const m = SOLDIER_MATS[id + r]; if (m) m.userData.skU.neon.value = K.neon; }

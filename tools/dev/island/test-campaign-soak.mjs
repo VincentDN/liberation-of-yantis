@@ -61,6 +61,21 @@ assert.ok(resting(c, 'raiders'), 'the hunters rest, also after a reload');
 passTime(c, 24);
 assert.ok(!resting(c, 'raiders') && fitFighters(c).length === 8);
 
+// How hard a place fights follows the men it has (W30): small places as before, then more up to the fort, less again as it is worn down
+const {settlementSource} = await import('pp/shared/campaign/contacts.js');
+const {SETTLEMENTS} = await import('pp/map/island.js');
+c = newCampaign({id: 'garrisons', seed: 4});
+const seat = id => SETTLEMENTS.find(s => s.id === id), force = id => encounterFor(c, id, settlementSource(seat(id), c)).variant.strength;
+const [village, town, city, fort] = ['myrtia', 'agia-marina', 'kastro', 'fort-orion'].map(force);
+assert.equal(village, 1.6);
+assert.ok(village < town && town < city && city < fort && fort === 2.4, `${[village, town, city, fort]}`);
+c.world.settlements.kastro = {garrison: 100, militia: 0};
+assert.ok(force('kastro') < city && force('kastro') > village, 'worn down');
+c.world.settlements.kastro = {garrison: 8, militia: 0};
+assert.ok(force('kastro') < 1, 'nearly empty');
+assert.equal(encounterFor(c, 'raiders').variant.strength, 1.6, 'hunters keep their scale');
+console.log(`force: village ${village}, town ${town}, city ${city}, fort ${fort}`);
+
 let campaigns = 0;
 for (const player of Object.keys(PLAYERS))
   for (let seed = 1; seed <= 5; seed++) {

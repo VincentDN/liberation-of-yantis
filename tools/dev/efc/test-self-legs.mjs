@@ -57,10 +57,15 @@ try {
     VM.root.visible = true;
     efcSelfLegsTick(PL.ent);
     const backInFirstPerson = mesh.visible;
+    // another outfit on the same body: the legs change with it
+    const worn = skinOf(PL.ent), other = Object.keys(SKINS).find((s) => s !== worn && soldierGeometry(s, 'lo') !== original);
+    soldierLook(model, other, 0); efcSelfLegsTick(PL.ent);
+    const follows = mesh.geometry.attributes.position === soldierGeometry(other, 'lo').attributes.position && efcSelfLegsMesh === mesh;
+    soldierLook(model, worn, 0); efcSelfLegsTick(PL.ent);
     killEnt(PL.ent, PL.ent, NET_WSPECIAL.fall, false);
     return {
       triangles: mesh.geometry.index.count / 3,
-      equipmentExcluded: original.userData.selfLegs.length === 3 && original.userData.selfLegs
+      equipmentExcluded: original.userData.selfLegs.some(([start, end]) => end > start) && original.userData.selfLegs
         .flatMap(([start, end]) => [...original.index.array.slice(start, end)])
         .every((index, i) => index === mesh.geometry.index.array[i]),
       lowerBodyIndexCount: original.userData.selfLegs.reduce((n, [start, end]) => n + end - start, 0),
@@ -70,7 +75,7 @@ try {
       screenLayer: mesh.layers.mask === MASK_SCREEN,
       castsShadow: mesh.castShadow,
       playing, outsideFirstPerson, backInFirstPerson,
-      dead: mesh.visible,
+      dead: mesh.visible, follows,
       maxPoseChange, maxPoseError, bodyHidden, offsets, cameraYawOffsetError, bodyYawOffsetError, insideBody, outsideBody,
     };
   });
@@ -79,6 +84,7 @@ try {
   assert.equal(result.triangles * 3, result.lowerBodyIndexCount);
   assert.equal(result.sameSkeleton, true);
   assert.equal(result.sameMesh, true);
+  assert.equal(result.follows, true, 'the legs follow a change of outfit');
   assert.equal(result.screenLayer, true);
   assert.equal(result.castsShadow, false);
   assert.equal(result.playing, true);

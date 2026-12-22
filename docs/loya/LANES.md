@@ -24,10 +24,11 @@ workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`;
 
 - raid: `97-efc-loya-vehicles.js` (vehicles and their contract), `97b-efc-loya-rpg.js`, `97c-efc-loya-ambush.js`, `97d-efc-loya-intro.js`,
   `97e-efc-loya-firstraid.js` (the first raid's prompts; the island half is `island/loya/first-hour.js`, campaign),
-  and their tests (`test-loya-convoy.mjs`, `test-loya-intro.mjs`, `test-loya-first-raid.mjs`); `97i-efc-loya-mines.js` (W9) with `test-loya-mines.mjs`, `loya-mine-shots.mjs`.
+  and their tests (`test-loya-convoy.mjs`, `test-loya-intro.mjs`, `test-loya-first-raid.mjs`); `97i-efc-loya-mines.js` (W9) with `test-loya-mines.mjs`, `loya-mine-shots.mjs`; `97j-efc-loya-cargo.js` and `97k-efc-loya-news.js`
+  (W11, W12) with `test-loya-cargo-news.mjs`, and on the island `island/loya/homecoming.js` with `tools/dev/island/test-homecoming.mjs`.
 - raid, then core: `50b-efc-radio-chatter.js`, `56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `96b-efc-loya-night.js`, `96d-efc-loya-radio-cut.js`,
   `97-efc-loya-sounds.js` (with `tools/sfx/loya_field.py`),
-  `98-efc-loya-allies.js`, `98b-efc-loya-ally-orders.js`, `98c-efc-loya-ally-banter.js` (with `island/loya/allies.js`), `98d-efc-loya-defence.js` (the town defence, `test-loya-defence.mjs`, `loya-defence-shots.mjs`), `98e-efc-loya-ally-classes.js` (class abilities, Partisan's numbers), and their tests (`test-loya-allies.mjs`, `test-loya-ally-classes.mjs`, `test-loya-escalation.mjs`, `test-loya-radio-cut.mjs`, `loya-radio-cut-shots.mjs`, `test-loya-field-sounds.mjs`, `test-loya-night.mjs`, `loya-night-shots.mjs`).
+  `98-efc-loya-allies.js`, `98b-efc-loya-ally-orders.js`, `98c-efc-loya-ally-banter.js` (with `island/loya/allies.js`), `98d-efc-loya-defence.js` (the town defence, `test-loya-defence.mjs`, `loya-defence-shots.mjs`), `98f-efc-loya-camp.js` (the camp defence, `island/loya/camp.js`, `test-loya-camp.mjs`, `tools/dev/island/test-camp.mjs`, `loya-camp-shots.mjs`), `98e-efc-loya-ally-classes.js` (class abilities, Partisan's numbers), and their tests (`test-loya-allies.mjs`, `test-loya-ally-classes.mjs`, `test-loya-escalation.mjs`, `test-loya-radio-cut.mjs`, `loya-radio-cut-shots.mjs`, `test-loya-field-sounds.mjs`, `test-loya-night.mjs`, `loya-night-shots.mjs`).
 - raid, then core: `96c-efc-loya-weather.js` (fog and rain, W5; with `tools/sfx/amb_rain.py`) and `test-loya-weather.mjs`.
 - core, then campaign: `90d-efc-loya-slice.js`, `91b-efc-loya-levelup.js`, and their tests (`test-slice.mjs`, `test-loya-levelup.mjs`,
   `test-loya-quick.mjs`, `tools/dev/island/test-quick.mjs`).
