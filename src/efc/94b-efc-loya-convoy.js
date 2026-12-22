@@ -98,6 +98,16 @@ function efcCvPlants() {
   for (const [x, z] of [[-60, -14.6], [-46, -24], [-37, -36], [-44, -52], [-28, -57], [0, -36], [31, -40], [48, -23], [-6, -23], [58, 52], [30, 46], [46, 52], [-4, 56], [-66, 26], [64, -16]]) efcLcPine(x, z, 9);
   for (const [x, z] of [[-24, 24], [24, 23], [-38, 40], [58, 40]]) efcLcCypress(x, z, 8);
   efcLcScrub();
+  efcCvThicket();
+}
+/* The thicket the opening's two ducks into (97d, walk[1]): bushes on both sides of a clear lane, which comes in from the north-west and leaves east at z 27.6 */
+function efcCvThicket() {
+  const R = rngOf(77), lane = [[-31, 30.8], [-21.7, 29.5], [-20.6, 27.6], [-9, 27.5]];
+  const off = (x, z) => Math.min(...lane.slice(1).map(([bx, bz], i) => { const [ax, az] = lane[i], t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); return hyp(x - ax - (bx - ax) * t, z - az - (bz - az) * t); }));
+  for (let i = 0; i < 90; i++) {
+    const a = R() * TAU, r = R.range(1.8, 5), x = -20.6 + Math.cos(a) * r, z = 27.4 + Math.sin(a) * r, s = R.range(1.2, 1.7); if (off(x, z) < 0.9 + s * 0.5) continue;
+    DECOR.place(PF.cyBush(1.15, 1 + (i % 2)), x, gy0(x, z) - 0.1, z, R() * TAU, { nocol: true, s, tint: EFC_LC_TINT.maquis[i % 3] });
+  }
 }
 function efcCvGround() {
   efcLcGround((sp) => {

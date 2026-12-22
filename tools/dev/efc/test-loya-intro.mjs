@@ -23,7 +23,7 @@ const r = await page.evaluate(async () => {
   const out = { open: await efcIntroOpen('menu'), on: EFC_INTRO.on, active: efcCall('intro:active'), map: MAP && MATCH.state }; stopFrames(); LOCK.fallback = true;
   const texts = new Set(), say = new Set(), note = () => { for (const T of EFC_INTRO.texts) for (const l of T.o.lines) texts.add(l); if (EFC_INTRO.ui) say.add(EFC_INTRO.ui.say.textContent); };
   out.home = until('home', 400, note); out.fleet = until('fleet', 1800, () => { follow(); note(); }); out.helis = EFC_INTRO.helis.length;
-  key('ControlLeft'); out.mag = until('magazine', 600, note); key('ControlLeft', true);
+  key('ControlLeft'); const F = EFC_INTRO.helis.slice(); out.clear = 1e9; out.mag = until('magazine', 600, () => { note(); for (const h of F) out.clear = Math.min(out.clear, h.pos.y - RELIEF.fn(h.pos.x, h.pos.z)); }); key('ControlLeft', true);
   key('KeyR'); sim(150, note); key('KeyR', true); out.magOk = EFC_INTRO.magOk; out.crate = until('crate', 300, note);
   const C = EFC_INTRO.crate; let n = 0; while (EFC_INTRO.pal.b.pos.distanceTo(PL.ent.pos) > 3 && n++ < 900) { follow(); sim(1, note); }
   const at = () => PL.ent.pos.set(C.x - 1.2, gy0(C.x - 1.2, C.z + 1.4), C.z + 1.4); sim(120, () => { at(); note(); });
@@ -42,7 +42,7 @@ console.log(JSON.stringify(r));
 assert.ok(!r.stuck, 'reached the APC');
 assert.ok(r.open && r.on && r.active, 'the opening starts');
 assert.deepEqual(r.beats, ['wake', 'home', 'fleet', 'magazine', 'crate', 'load', 'apc', 'free', 'title']);
-assert.equal(r.helis, 6, 'six helicopters');
+assert.equal(r.helis, 6, 'six helicopters'); assert.ok(r.clear > 12, 'the fleet flies over the hills, not through them: ' + r.clear);
 assert.deepEqual(r.voiced, ['li_ghuro', 'li_yalla'], 'the friend whispers both lines'); assert.ok(r.magOk, 'holding R checks the magazine');
 assert.ok(r.opened, 'F opens the crate'); assert.deepEqual(r.gun, ['rpg', 1], 'the rebel loads the RPG');
 assert.ok(r.song && r.killed, 'one rocket fired with the mouse destroys the APC');
