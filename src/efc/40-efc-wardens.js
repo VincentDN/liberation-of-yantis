@@ -34,7 +34,8 @@ efcOn('raid:placed', () => efcWardenAssign()); // RAID fixed the inserts in use:
    EFC.cfg.wardenElite3 Wardens, the others one each, then a second each, the posts farthest from the inserts in use first; more go round robin. */
 function efcWardenAssign() {
   const W = EFC.wd, md = efcCall('map:data'), G = (md && md.guards) || [], C = EFC.cfg;
-  const ri = efcCall('raid:inserts'), used = (ri && ri.used) || [], N = efcWardenNumber(ri && ri.squads ? ri.squads : 1) + (efcCall('ally:foes') || 0); // more of them when allies come along (98-efc-loya-allies.js)
+  const ri = efcCall('raid:inserts'), used = (ri && ri.used) || [], N0 = efcWardenNumber(ri && ri.squads ? ri.squads : 1) + (efcCall('ally:foes') || 0); // more of them when allies come along (98-efc-loya-allies.js)
+  const N = efcCall('raid:garrison', N0) || N0, target = efcCall('raid:target'); // a LoYa operation: the garrison met on the island, and the post to clear (91e-efc-loya-objective.js)
   W.map = typeof MAPL !== 'undefined' ? MAPL.id : null; W.legs = 0; W.n = N; W.used = used.map((p) => ({ x: p.x, z: p.z, y: gy0(p.x, p.z) }));
   W.posts = G.map((g, i) => ({ i, x: g.x, z: g.z, r: g.r || 10, n: 0, elite: !!g.elite, y: gy0(g.x, g.z), nodes: null, members: [],
     patrolT: MATCH.time + rand(8, 30), alertT: -99 }));
@@ -52,7 +53,9 @@ function efcWardenAssign() {
   const order = W.posts.slice().sort((a, b) => b.elite - a.elite || away(b) - away(a) || a.i - b.i);
   let k = 0;
   const give = (p) => { if (k < bots.length) { p.members.push(bots[k++]); p.n++; } };
-  if (order[0].elite && bots.length >= C.wardenElite3) for (let j = 0; j < 3; j++) give(order[0]);
+  const aim = Number.isInteger(target) ? W.posts[target] : null; // the operation's target is never left empty
+  if (aim) for (let j = 0; j < (bots.length >= 5 ? 3 : 2); j++) give(aim);
+  if (order[0].elite && order[0] !== aim && bots.length - k >= C.wardenElite3) for (let j = 0; j < 3; j++) give(order[0]);
   for (let round = 0; round < 2 && k < bots.length; round++) for (const p of order) if (p.members.length <= round) give(p);
   for (let j = 0; k < bots.length; j++) give(order[j % order.length]);
   for (const p of W.posts) for (const b of p.members) { b.efcPost = p.i; b.efcElite = p.elite; }
