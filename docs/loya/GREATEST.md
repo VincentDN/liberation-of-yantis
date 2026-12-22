@@ -220,13 +220,13 @@ new yes. Best first.
 | W51 | **Done, beta fde4ec1c (22 Dec), timed on Rocinante.** A map loads in about 11 s instead of 16, and the longest standstill of the loading page went from about 5.5 s to under 1 s: the programs that paint its textures are made once each, in the background (`PERF-S50.md`) | Performance | Engine material files, 89f |
 | W52 | **On beta 91323b3 (22 Dec).** Memory no longer climbs: the game page stays near 2 GB raid after raid, where it grew by about 1.2 GB each time. Ten raids and two camp visits in one page level off too (numbers at the end of PERF-S50.md) | Test and fix | 89l, 90, island/loya/leave.js |
 | W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
-| W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, loya-runner (1 of 2 runs, on beta too) and warden-break (1 of 4 runs since W61's branch, also with the operator off). Also ally-classes, 1 of 4 runs, on its smoke line | Tests | Tests only |
+| W54 | **Done, beta f7eedfa (22 Dec).** Warden cover, online downed, action stutter, the Runner and breaking squads no longer fail by chance; the fault was in the checks, not the game. Radio operator, the minefields' sapper and ally classes each failed once elsewhere and could not be made to fail again: see flaky-tests.md | Tests | Tests only |
 | W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
 | W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W77, W99, W103, W112 and W117 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W77 and W99 are running; W121 to W124 are ready. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -298,6 +298,10 @@ thread keeps that and ports only what is missing.
 | W118 | **Done, beta 77d690a (22 Dec), not yet heard by a person.** In dry weather a Warden walking 8 m away stands above the wind on every map; a gust close by in the Old Town can still bring him level with it. Gusts are 5 to 8 dB softer and the calm wind 3 to 4; steps and rain are unchanged. Rain still covers him part of the time, from 13 % on Claudov's concrete to 71 % on the Classical Centre's grass. Clips are at the top of W114's listening page | Fix | `ambCalm` in 05c-ambiance.js |
 | W119 | **Done, beta 71c014a (22 Dec), headless tests only.** A mine does not say where you are. The men it hurts and their mates search round the mine, within about 10 m for some 12 seconds, and a vehicle that survives one no longer aims at its owner. Whoever saw you in the last five seconds keeps what he knows. Grenades and bullets tell as before, and so does a mine that stops the convoy (the ambush's own rule, 97c) | Fix | 97i, test-loya-mine-silent.mjs |
 | W120 | **Done, beta f7dca87 (22 Dec), not yet looked at by a person.** Place names agree with the compass, where north is -z. North and south were turned round on Claudov, Simoun, Kastri, Lykos pass, the forest road, Oros crossroads and the village, in areas, exits and briefings. The Yantov districts were already right. Saves are untouched. A test checks every such name on every map, so a new map must follow it | Fix | The map files, test-loya-compass |
+| W121 | The code that landed after W103's review (W70, W107, W110, W111, W113, W118 to W120) read the same way, and the last leak found: textures still creep by about one every two raids when the map changes | Test and fix | Whatever is found |
+| W122 | The screens that came after W89 at every window size, by keyboard and with reduced motion: a fighter's gun and armour on the kit screen (W100), "Prepare the defence" (W70), the mines line (W110), the raid report's new lines (W107), and the stash and workbench opened from the camp (W111) | Test and fix | Styles only |
+| W123 | Ready to go live, checked again after the evening. The title screen's changelog stops at 17:51 Brussels time on 22 Dec, so it is made again, last of all; then `check-release.py`, the old saves and a save made this morning, on one commit with the full suite green. Nothing is promoted: that waits for Vincent | Test and fix | 88a (generated), the fixtures |
+| W124 | Timed on Vincent's PC, muted and out of sight: the camp's opening, old and new way (`camp-time.mjs`, W112), and the heaviest raids again with the evening's soldiers, mines and weather (`real-gpu.mjs`). The last frame rates were taken before most of them | Performance | PERF-S50.md |
 
 ### Waits for Vincent's yes
 
@@ -335,5 +339,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W120 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W124 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
