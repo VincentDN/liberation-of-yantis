@@ -39,7 +39,7 @@ function efcWardenAssign() {
   W.map = typeof MAPL !== 'undefined' ? MAPL.id : null; W.legs = 0; W.n = N; W.used = used.map((p) => ({ x: p.x, z: p.z, y: gy0(p.x, p.z) }));
   W.posts = G.map((g, i) => ({ i, x: g.x, z: g.z, r: g.r || 10, n: 0, elite: !!g.elite, y: gy0(g.x, g.z), nodes: null, members: [],
     patrolT: MATCH.time + rand(8, 30), alertT: -99 }));
-  const all = efcWardenBots(), scavengers = efcCall('scav:count', N) || 0, bots = all.slice(0, N - scavengers);
+  const all = efcWardenBots(), bots = all.slice(0, N);
   W.n = bots.length;
   all.forEach((b, k) => {
     if (!b.efcName) b.efcName = b.name;
@@ -59,7 +59,7 @@ function efcWardenAssign() {
   for (let round = 0; round < 2 && k < bots.length; round++) for (const p of order) if (p.members.length <= round) give(p);
   for (let j = 0; k < bots.length; j++) give(order[j % order.length]);
   for (const p of W.posts) for (const b of p.members) { b.efcPost = p.i; b.efcElite = p.elite; }
-  efcEmit('scav:assign', all.slice(bots.length, N));
+  efcEmit('scav:assign'); // "the garrison is dealt": specialists and outfits are picked now (the name is Claudov's; there are no scavengers any more, S88)
 }
 function efcWardenEnsure() { if (efcRaidMode() && (!EFC.wd.posts.length || EFC.wd.map !== MAPL.id)) efcWardenAssign(); }
 
@@ -242,12 +242,12 @@ function efcWardenAlert(b, foe, now, barkReady = false) {
 }
 /* botSense seam: how fast a raid hostile's awareness of a seen enemy builds, as a share of the engine's (owner, 7 Dec 2026: the AI found
    the player too fast). The Marksman runs his own sight (82-efc-marksman.js). */
-function efcAiSee(b, e) { return b.squad === 'w' || b.squad === 's' ? EFC.cfg.aiSee * (efcAiQuiet(b, e) ? EFC.cfg.aiQuietSee : 1) : 1; }
+function efcAiSee(b, e) { return b.squad === 'w' ? EFC.cfg.aiSee * (efcAiQuiet(b, e) ? EFC.cfg.aiQuietSee : 1) : 1; }
 /* Quiet phase (owner, 7 Dec 2026: "give them generous room to sneak around before fighting begins"): until a human fires his first shot
    of the raid, a calm hostile (not warned, not in a fight, no contact for 10 s) sees him at EFC.cfg.aiQuietSee of the rate above and hears
    his steps at EFC.cfg.aiQuietHear of the engine's range. A shot ends it for that human; a radio call or a hit ends it for that hostile. */
 function efcAiQuiet(b, e) {
-  if (!efcIsHumanEnt(e) || (b.squad !== 'w' && b.squad !== 's')) return false;
+  if (!efcIsHumanEnt(e) || b.squad !== 'w') return false;
   const now = MATCH.time;
   if (!efcAiHumanQuiet(e)) return false;
   return !b.visible && (b.tactic === 'roam' || !b.tactic) && now >= (b.warnT || 0) && now - (b.lastSeenT ?? -99) > 10 && now - (b.lastHitT ?? -99) > 10;
@@ -281,7 +281,7 @@ efcOn('damage', (dmg, victim, attacker, weapon, head) => (efcRaidMode() && victi
 /* Hostile bots hit humans a little softer in raids (EFC.cfg.aiDmg; headshots unchanged). The vitals filter (23) asks for it before armour,
    so the downed rule (23a) decides on the damage that will land. */
 function efcAiDmg(dmg, v, a, head) {
-  return efcRaidMode() && a && !head && !a.isPlayer && !(a.isRemote && !a.remoteBot) && (a.squad === 'w' || a.squad === 's') && efcIsHumanEnt(v) ? dmg * EFC.cfg.aiDmg : dmg;
+  return efcRaidMode() && a && !head && !a.isPlayer && !(a.isRemote && !a.remoteBot) && a.squad === 'w' && efcIsHumanEnt(v) ? dmg * EFC.cfg.aiDmg : dmg;
 }
 efcProvide('damage:aiCut', efcAiDmg);
 /* Elite Warden? A guest knows the host's Wardens by their bot id: its own copy of the assignment is the same (same rule, same inserts) */
@@ -334,13 +334,3 @@ efcProvide('warden:info', () => {
 });
 
 efcProvide('warden:posts', () => EFC.wd.posts);
-efcOn('scav:alert', (post, threat, now) => {
-  const warden = EFC.wd.posts[post]?.members.find(member => member.alive);
-  if (warden) {
-    efcWardenAlert(warden, threat, now);
-    warden.lastKnown.copy(threat.pos);
-    warden.lastSeenT = now;
-    warden.warnT = now + 15;
-    warden.chaseE = threat;
-  }
-});

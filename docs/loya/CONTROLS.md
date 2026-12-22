@@ -147,6 +147,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 
 - **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
+- **The runner.** One man in the garrison carries a brown despatch bag on a strap. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
 - **He grows with you.** The more you free, the better the soldiers he sends. Late in the war, armour stands in some streets.
 
 ### On the island

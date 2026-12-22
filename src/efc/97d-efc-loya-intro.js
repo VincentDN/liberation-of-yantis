@@ -153,7 +153,7 @@ function efcIntroPalWave(b, dt) {
   const H = J[S.jHa].clone().lerp(at, k), pole = J[S.jSh].clone().addScaledVector(l, 0.6).add(new V3(0, -0.3, 0));
   ik2(J[S.jSh], H, SD.ua, SD.fa, pole, J[S.jEl], J[S.jHa]); layoutSoldier(b.model, true);
 }
-{ const base = EFC.services['scav:update']; efcProvide('scav:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
+{ const base = EFC.services['runner:update']; efcProvide('runner:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
 
 /* ---------- Words in the sky: brushed in Yantis script, turning to English as they are read (the range's wall text) ---------- */
 function efcIntroTextMat(map) { return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); }

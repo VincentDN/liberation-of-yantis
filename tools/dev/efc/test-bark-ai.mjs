@@ -11,8 +11,7 @@ try {
   });
   await startSolo(page);
   await page.waitForFunction(() => MATCH.state === 'playing' &&
-    entities.some((entity) => entity.squad === 'w' && entity.alive && efcWardenPost(entity)) &&
-    entities.some((entity) => entity.squad === 's' && entity.alive),
+    entities.some((entity) => entity.squad === 'w' && entity.alive && efcWardenPost(entity)),
     null, { timeout: 90000, polling: 250 }).catch(async (error) => {
       const state = await page.evaluate(() => ({
         map: MAPL.id, mode: MATCH.mode, difficulty: Settings.difficulty,
@@ -24,10 +23,8 @@ try {
     GPUX.halt = true;
     const player = PL.ent;
     const warden = entities.find((entity) => entity.squad === 'w' && entity.alive && efcWardenPost(entity));
-    const scavenger = entities.find((entity) => entity.squad === 's' && entity.alive);
-    if (!warden || !scavenger) throw new Error('The Claudov raid needs one Warden and one Scavenger');
+    if (!warden) throw new Error('The Claudov raid needs a Warden');
     warden.pos.copy(player.pos).x += 4;
-    scavenger.pos.copy(player.pos).z += 4;
     const events = [], results = {};
     efcOn('bark', (bark) => events.push(bark));
     let time = 10;
@@ -44,7 +41,7 @@ try {
       MATCH.time += 0.011;
       advance();
       if (!acted()) throw new Error(`${kind}: action did not happen after its lead`);
-      results[kind + (speaker === scavenger ? '_scavenger' : '')] = { lead: MATCH.time - bark.at, voice: bark.voice, expect: speaker === scavenger ? 's' : speaker.efcElite ? 'x' : 'w' };
+      results[kind] = { lead: MATCH.time - bark.at, voice: bark.voice, expect: speaker.efcElite ? 'x' : 'w' };
     };
 
     const post = efcWardenPost(warden);
@@ -136,25 +133,15 @@ try {
       for (const bot of pair) bot.input.fire = bot.input.firePressed = false;
     }
 
-    const oldLine = lineClear;
-    try {
-      lineClear = () => true;
-      const state = scavenger.efcScav;
-      state.next = 0;
-      state.target = null;
-      test('spot', () => efcCall('scav:update', scavenger, 1 / 30, MATCH.time), () => state.target === player, scavenger);
-    } finally {
-      lineClear = oldLine;
-    }
     return results;
   });
-  assert.deepEqual(Object.keys(timing), ['spot', 'search', 'frag', 'flash', 'smoke', 'reload', 'suppress', 'spot_scavenger']);
+  assert.deepEqual(Object.keys(timing), ['spot', 'search', 'frag', 'flash', 'smoke', 'reload', 'suppress']);
   for (const [key, value] of Object.entries(timing)) {
     assert.ok(value.lead >= 0.6, key);
     assert.equal(value.voice, value.expect); // elite Warden posts speak as specials (C16-7)
   }
   assert.deepEqual(errors, []);
-  console.log('Warden and Scavenger action hooks honored bark lead time');
+  console.log('Warden action hooks honored bark lead time');
 } finally {
   await browser.close();
 }

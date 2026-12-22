@@ -14,9 +14,9 @@ function fixture() {
   const events = [], hooks = new Map();
   const player = { isPlayer: true, alive: true, pos: position(0) };
   const warden = { id: 1, alive: true, squad: 'w', pos: position(10) };
-  const scavenger = { id: 2, alive: true, squad: 's', pos: position(12) };
+  const elite = { id: 2, alive: true, squad: 'w', efcElite: true, pos: position(12) };
   const context = {
-    MATCH: { time: 0 }, live: true, host: true, entities: [player, warden, scavenger],
+    MATCH: { time: 0 }, live: true, host: true, entities: [player, warden, elite],
     efcRaidLive: () => context.live,
     efcIsHost: () => context.host,
     efcIsHumanEnt: (actor) => actor.isPlayer || (actor.isRemote && !actor.remoteBot),
@@ -25,7 +25,7 @@ function fixture() {
     efcEmit: (kind, event) => events.push([kind, event]),
   };
   const catalogue = runInNewContext(source + '\nEFC_BARKS;', context);
-  return { context, player, warden, scavenger, events, hooks, catalogue, bark: context.efcBark };
+  return { context, player, warden, elite, events, hooks, catalogue, bark: context.efcBark };
 }
 
 test('only the raid host can emit a bark from a live local hostile', () => {
@@ -44,12 +44,12 @@ test('only the raid host can emit a bark from a live local hostile', () => {
 });
 
 test('per-speaker and per-kind cooldowns expire and reset between raids', () => {
-  const { context, warden, scavenger, bark, hooks } = fixture();
+  const { context, warden, elite, bark, hooks } = fixture();
   assert.ok(bark(warden, 'spot'));
   context.MATCH.time = 2;
   assert.equal(bark(warden, 'move_up'), null);
-  assert.equal(bark(scavenger, 'spot'), null);
-  assert.ok(bark(scavenger, 'move_up'));
+  assert.equal(bark(elite, 'spot'), null);
+  assert.ok(bark(elite, 'move_up'));
   context.MATCH.time = 4;
   assert.ok(bark(warden, 'spot'));
   context.MATCH.time = 0;
@@ -58,14 +58,14 @@ test('per-speaker and per-kind cooldowns expire and reset between raids', () => 
 });
 
 test('urgent barks interrupt lower priority and grenade warnings bypass both cooldowns', () => {
-  const { warden, scavenger, bark } = fixture();
+  const { warden, elite, bark } = fixture();
   assert.ok(bark(warden, 'search'));
   assert.ok(bark(warden, 'help'));
   assert.equal(bark(warden, 'reload'), null);
   for (const kind of ['frag', 'flash', 'smoke']) {
     assert.ok(bark(warden, kind));
     assert.ok(bark(warden, kind));
-    assert.ok(bark(scavenger, kind));
+    assert.ok(bark(elite, kind));
   }
   assert.equal(bark(warden, 'all_clear'), null);
 });
@@ -91,19 +91,19 @@ test('seeded choice and the event payload are deterministic', () => {
     return seed / 0x100000000;
   };
   const sample = () => {
-    const { bark, events, context, warden, scavenger, catalogue } = fixture();
+    const { bark, events, context, warden, elite, catalogue } = fixture();
     const rng = sequence(1);
     assert.equal(Object.keys(catalogue).length, 20); // 15 combat cues, the two execution cues (C16-11), three C36 reaction lines
     assert.ok(Object.entries(catalogue).every(([kind, rule]) => C36_REACTIONS.has(kind) || rule.lead >= 0.6));
     context.MATCH.time = 2;
     assert.ok(bark(warden, 'spot', { rng }));
-    assert.ok(bark(scavenger, 'frag', { rng }));
+    assert.ok(bark(elite, 'frag', { rng }));
     return JSON.parse(JSON.stringify(events));
   };
   const events = sample();
   assert.deepEqual(events, sample());
   assert.deepEqual(events[0], ['bark', { id: 1, kind: 'spot', line: 'Contact!', voice: 'w', pos: [10, 0, 0], at: 2 }]);
-  assert.equal(events[1][1].voice, 's');
+  assert.equal(events[1][1].voice, 'x');
 });
 
 test('each action waits for the emitted cue and the full catalogue lead', () => {
@@ -167,32 +167,32 @@ test('an audible firing burst waits for the warning while other modes are unaffe
 });
 
 test('two hostiles can open fire after contact without waiting for chatter cooldowns', () => {
-  const { context, warden, scavenger, bark, events } = fixture();
+  const { context, warden, elite, bark, events } = fixture();
   assert.ok(bark(warden, 'spot'));
-  assert.ok(bark(scavenger, 'move_up'));
+  assert.ok(bark(elite, 'move_up'));
 
   context.MATCH.time = 0.4;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), false);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), false);
   assert.deepEqual(events.filter(([, e]) => e.kind === 'suppress').map(([, e]) => e.id), [1, 2]);
   context.MATCH.time = 0.99;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), false);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), false);
   context.MATCH.time = 1;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), true);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), true);
   context.MATCH.time = 1.2;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), true);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), true);
   assert.equal(events.filter(([, e]) => e.kind === 'suppress').length, 2);
   context.MATCH.time = 2.6;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), false);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), false);
   assert.equal(events.filter(([, e]) => e.kind === 'suppress').length, 4);
   context.MATCH.time = 3.21;
-  for (const speaker of [warden, scavenger]) assert.equal(context.efcBarkFireReady(speaker), true);
+  for (const speaker of [warden, elite]) assert.equal(context.efcBarkFireReady(speaker), true);
 });
 
 test('combat reloads warn promptly during firing and another bot’s reload', () => {
-  const { context, warden, scavenger, bark, events } = fixture();
+  const { context, warden, elite, bark, events } = fixture();
   const reloaded = [];
   assert.ok(bark(warden, 'suppress'));
-  context.efcBarkAction(scavenger, 'reload', () => reloaded.push(2));
+  context.efcBarkAction(elite, 'reload', () => reloaded.push(2));
   context.efcBarkAction(warden, 'reload', () => reloaded.push(1));
   assert.deepEqual(events.filter(([, e]) => e.kind === 'reload').map(([, e]) => e.id), [2, 1]);
   context.MATCH.time = 0.59;
