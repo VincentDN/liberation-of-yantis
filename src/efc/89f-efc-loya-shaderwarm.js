@@ -3,7 +3,22 @@
    loot containers, the crashed gunship, tracers, shot sparks and smoke, the raid kit's own guns and the body camera lens. Stand-ins with the
    raid's own materials and geometry hang in the scene, hidden, while mapCompile runs: it compiles hidden objects too, lit and unlit, and
    shadowWarm (09-game.js) takes their shadow programs from them. The late warm-up (89b) then finds everything ready. */
-const EFC_SHADERWARM = { last: null };
+const EFC_SHADERWARM = { last: null, more: [] };
+/* For files that bring something of their own into a raid after deploy (a vehicle, a rocket, a gun out of a crate): fn(W) runs on the loading
+   screen of every raid map, before the shaders compile. W.map: the map's id. W.mesh(geometry, material): a stand-in, hidden, with the thing's own
+   geometry and material. W.object(object): an object already built and not in the scene yet (it is put back as it was). W.gun(key): a gun to hold,
+   built and measured (89d). Building the geometry and materials inside fn is the point: they must be the ones the raid then uses. */
+function efcRaidWarm(fn) { EFC_SHADERWARM.more.push(fn); }
+function efcRaidWarmRun(g) {
+  const guns = [], W = {
+    map: MAPL.id,
+    mesh: (geo, mat) => { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; g.add(o); },
+    object: (o) => { if (o && !o.parent) g.add(o); },
+    gun: (key) => guns.push(key),
+  };
+  for (const fn of EFC_SHADERWARM.more) try { fn(W); } catch (e) { console.warn('efcRaidWarm', e); }
+  EFC_SHADERWARM.guns = guns.filter((k) => WEAPONS[k]);
+}
 
 /* Hidden stand-ins, one per material and geometry layout */
 function efcShaderWarmGroup() {
@@ -26,14 +41,14 @@ mapCompile = async function (prog) {
       if (EFC_LAZY.started) await EFC_LAZY.promise; // the kit's guns need the lazy gun pack
       if (Settings.efcShotFx !== false && FX) { efcStreakMesh(); efcSmokePool(); } // they stay in the scene, empty
       if (efcTracersOn()) efcTracerMesh();
-      world = efcShaderWarmGroup(); scene.add(world);
+      world = efcShaderWarmGroup(); efcRaidWarmRun(world); scene.add(world);
       guns = new THREE.Group(); guns.name = 'efc shader warm guns'; guns.visible = false;
       for (const key of efcStartWarm().keys) { const m = VM.models[key].group; if (!m.parent) guns.add(m); }
       vmScene.add(guns);
     } catch (e) { console.warn('efcShaderWarm', e); }
   }
   try { await efcShaderWarmCompile(prog); } finally {
-    if (world) scene.remove(world); // materials and geometries are the raid's own: kept
+    if (world) { scene.remove(world); world.clear(); } // materials and geometries are the raid's own: kept
     if (guns) { guns.clear(); vmScene.remove(guns); }
   }
   if (!world || COARSE || GFX_SAFE) return;

@@ -51,7 +51,8 @@ const clean = (errors) => assert.deepEqual(errors.filter((e) => !/favicon|AudioC
     const id = await page.evaluate(async () => { MAPS.push({ id: 'range', name: 'Range', ok: true, desc: '' }); initAudio(); await mapEnsure('range'); return MAPL.id; });
     assert.equal(id, 'range');
     assert.deepEqual(await states(page), all('none'), 'the range asks for no raid pack');
-    await page.route('**/sfx/realism_body.*', () => {}); // held for ever
+    // held for ever, past the engine's own 45 s limit too: a slow machine can take longer than that to build the map
+    await page.evaluate(() => { const fetch0 = sfxFetch; sfxFetch = (k) => (k === 'realism_body' ? new Promise(() => {}) : fetch0(k)); });
     const r = await page.evaluate(async () => {
       Object.assign(EFC_SOUNDWARM, { cap: 8000, step: 500 });
       await mapEnsure('simoun'); return { ...EFC_SOUNDWARM.last, ready: MAPL.state, msg: MAPL.msg };
