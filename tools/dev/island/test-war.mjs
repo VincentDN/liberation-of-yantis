@@ -42,6 +42,7 @@ try {
     R.lostWith = pick(fight('myrtia', {outcome: 'killed', allies: {mila: {down: false, kills: 1}}})); R.lateWith = pick(fight('myrtia', {outcome: 'timeout', allies: {mila: {down: true, kills: 0}}}));
     R.away = pick(fight('korfos-checkpoint', left));
     R.post = pick(fight('korfos-checkpoint', done));
+    R.patrol = pick(fight('orion-patrol', done));
     R.convoyLeft = pick(fight('supply-convoy', left));
     R.convoy = pick(fight('supply-convoy', done));
     R.supply = pick(fight('myrtia', {...done, spoils}, {intent: 'raid'}));
@@ -82,6 +83,7 @@ try {
   assert.equal(out.supply.owner, 'invader'); assert.equal(out.supply.won, out.free.won); assert.equal(gained(out.supply, 'ak74'), 2);
   assert.equal(out.ground, 6); assert.equal(out.groundOp.men, 6); assert.ok(out.groundOp.force <= out.raid.op.force);
   assert.equal(out.raid.op.men, 16); assert.equal(out.raid.op.strength, 16); assert.equal(out.raid.op.target, 'Myrtia'); assert.equal(out.raid.op.intent, 'capture'); assert.equal(out.post.op.men, 12); assert.equal(out.post.op.strength, 12);
+  assert.deepEqual([out.patrol.op.op, out.patrol.op.patrol, out.patrol.op.men, out.patrol.gone, out.post.op.op, out.post.op.patrol], ['ambush', true, 24, true, 'checkpoint', false]); // W69: the Orion patrol is ambushed, a checkpoint is not
   assert.equal(out.oldDeploy.owner, 'resistance');
   assert.deepEqual(out.held, {owner: 'resistance', strength: 17, men: null, lead: 0}); assert.equal(out.heldDead.owner, 'resistance'); assert.equal(out.heldDead.lead, 48);
   assert.equal(out.fallen.owner, 'invader'); assert.equal(out.fallen.lead, 0); assert.equal(out.plain.owner, 'resistance'); assert.equal(out.plainDead.owner, 'invader');

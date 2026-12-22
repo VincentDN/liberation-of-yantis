@@ -14,6 +14,7 @@ import {
   villageTransaction,
   ROSTER_LIMIT,
 } from 'pp/shared/campaign/village.js';
+import {whoOf} from 'pp/loya/voices.js';
 import {isShut, moodOf, MOOD_WORDS} from 'pp/loya/moods.js';
 export function villageServices({el, campaign: c, settlement: s, save, refresh, toast}) {
   if (s && s.kind !== 'camp' && isShut(c, s))
@@ -101,7 +102,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
     el(
       'button',
       {id: 'village-talk', onclick: () => villageDialogue({el, campaign: c, settlement: s, save, refresh})},
-      `Talk to the ${word} representative`,
+      `Talk to ${whoOf(s)}`,
     ),
     el(
       'p',

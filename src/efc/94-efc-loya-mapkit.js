@@ -46,7 +46,7 @@ const EFC_LM_SOUND = { pack: 'amb_sable', bed: 0.4, spots: [
 
 /* The roads a convoy is ambushed on: Lykos pass (94b) and the forest road (94g). Same line, same stopping places (97c) */
 const EFC_CONVOY_MAPS = ['convoy', 'forest'];
-const efcConvoyMap = (id = typeof MAPL !== 'undefined' ? MAPL.id : '') => EFC_CONVOY_MAPS.includes(id);
+const efcConvoyMap = (id = typeof MAPL !== 'undefined' ? MAPL.id : '') => EFC_CONVOY_MAPS.includes(id) && !efcPatrolOp(); // (a patrol walks the forest road without a convoy, 99g)
 
 /* ---------- Low-poly vertex-coloured parts (trees, rocks, hills), merged into one mesh per map after the build ---------- */
 function efcLmPart(geo, hex, x, y, z, rx, ry, rz, s) { EFC_LM.parts.push([geo, hex, efcWmM(x, y, z, rx, ry, rz, s)]); }

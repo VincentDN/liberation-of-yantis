@@ -19,6 +19,7 @@ const {raidReport, lookBefore} = await import('pp/loya/raid-report.js');
 const {journalEntry} = await import('pp/shared/campaign/journal.js');
 const {isKnown} = await import('pp/loya/homecoming.js');
 const {MOOD, moodOf, moodValue, peopleLines, stepMoods, willRise} = await import('pp/loya/moods.js');
+const {VOICES, voiceLine} = await import('pp/loya/voices.js');
 const {SETTLEMENTS, byId} = await import('pp/map/island.js');
 globalThis.localStorage ??= {getItem: () => null, setItem() {}, removeItem() {}};
 
@@ -95,6 +96,18 @@ for (const id of ['agia-marina', 'fort-orion', 'kastro', 'myrtia']) {
   set(k, id, 5); assert.equal(villageAvailable(k, S(id)), false, `${id}, shut`);
 }
 at(c, 'oros-camp'); assert.equal(villageAvailable(c, S('oros-camp')), false); at(c, 'vrisi');
+
+// everybody speaks for their own place, and of what happened there (W74): all different, one person each, a face in the folder
+const said = Object.entries(VOICES).flatMap(([, V]) => [V.who, V.open, V.freed, V.again, V.afraid, V.with, V.dead('Ana')]);
+assert.equal(new Set(said).size, said.length); assert.ok(said.every(t => t.length <= 100), said.filter(t => t.length > 100).join());
+for (const s of SETTLEMENTS) if (s.kind !== 'camp') assert.ok(VOICES[s.id] && fs.existsSync(new URL(`../../../island/assets/textures/people/${s.id}.webp`, import.meta.url)), s.id);
+{
+  const k = newCampaign({id: 'm', seed: 2}), M = S('myrtia'), V = VOICES.myrtia, line = () => voiceLine(k, M);
+  fight(k, 'myrtia', done); assert.equal(line(), V.freed); k.world.clock.day += 7; set(k, 'myrtia', 50); assert.equal(line(), V.open);
+  set(k, 'myrtia', 65); assert.equal(line(), V.with); set(k, 'myrtia', 25); assert.equal(line(), V.afraid); k.world.settlements.myrtia.mood.freed = true;
+  Object.assign(k.world.settlements.myrtia, {owner: 'invader', garrison: 10, militia: 0}); k.world.parties = []; set(k, 'myrtia', 50); k.world.settlements.myrtia.mood.freed = true;
+  fight(k, 'myrtia', done); assert.equal(line(), V.again); (k.band.fallen ||= []).push({id: 'x', name: 'Toma', home: 'myrtia', day: k.world.clock.day}); assert.equal(line(), V.dead('Toma'));
+}
 
 // among people who are with it the band is hard to find, and they say who passes
 const w = createWorld(c), seen = w.spotted(); set(c, 'vrisi', 65); assert.equal(w.spotted(), seen * MOOD.hides);

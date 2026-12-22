@@ -1,6 +1,6 @@
 // The camp found by the hunters (GREATEST.md W19), headless and muted: the panel says what is at stake, the fight goes to the game as the
 // defence of Oros Camp with the hunters' share for those who go in, a camp held stays, a fallen one is overrun and the band moves (Partisan's
-// overrun), also when the lead got away with loot; a camp already moved is "the camp at ..."; hunters far from the camp are no camp defence.
+// overrun), also when the lead got away with loot; a camp already moved is "the camp at ..."; hunters far from the camp are met on a hilltop (W59).
 // Usage: python3 build.py; node tools/dev/island/test-camp.mjs [dist]   SHOT_DIR=dir writes PNGs.
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -54,7 +54,8 @@ try {
   assert.equal(home.op.strength, Math.max(8, Math.round(all * inRaid / 9)), `the share of ${all} for ${inRaid}`);
   assert.deepEqual([moved.op.camp, moved.op.defend], ['lithia', 'the camp at Lithia']);
   assert.match(moved.text, /They have found the camp at Lithia\./);
-  assert.deepEqual([far.op.camp, far.op.defend, far.op.strength], [null, null, all]);
+  assert.deepEqual([home.op.hill, far.op.camp, far.op.hill, far.op.defend, far.op.strength], [false, null, true, 'the hilltop', home.op.strength], 'caught in the open: a hilltop (W59)');
+  assert.match(far.text, new RegExp(`Hilltop defence · ${far.op.strength} enemies`, 'i'));
   assert.doesNotMatch(far.text, /Camp defence|They have found/i);
 
   // back from the raid
