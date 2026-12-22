@@ -23,7 +23,7 @@ def _roles(j):
     return out
 
 
-def lighten(data):
+def lighten(data, coarser=1):
     """The .glb file `data` (bytes) with its floats rounded; the same bytes back when there is nothing to round."""
     if data[:4] != b"glTF" or struct.unpack_from("<I", data, 4)[0] != 2:
         return data
@@ -36,7 +36,7 @@ def lighten(data):
     sides = [b - a for i, r in roles.items() if r == {"POSITION"} and acc[i]["componentType"] == 5126 and "min" in acc[i] for a, b in zip(acc[i]["min"], acc[i]["max"])]
     if not sides or max(sides) <= 0:
         return data
-    place = 2.0 ** (15 - math.ceil(math.log2(max(sides))))
+    place = 2.0 ** (15 - math.ceil(math.log2(max(sides)))) / coarser
     steps = {"POSITION": place, "NORMAL": 1024.0, "TANGENT": 1024.0, "TEXCOORD": 16384.0, "anim:rotation": 32768.0, "anim:translation": 65536.0, "anim:scale": 65536.0}
     for i, r in roles.items():
         a = acc[i]

@@ -70,17 +70,17 @@ raid at the Oros roadblock, empty browser cache.
 
 | Stage | Before | After |
 |---|---|---|
-| Menu | 2.73 | 2.73 |
-| Leaving the menu (guns, bodies, faces) | 12.12 | 10.39 |
-| Until the raid begins | 18.55 | 13.42 |
-| First seconds of the raid | 7.54 | 6.48 |
-| Island page | 6.52 | 4.25 |
-| Fetched quietly while the island map is on screen | 0 | 31.15 |
-| Left for a first raid started from the island | everything above | 1.21 |
+| Menu | 2.73 | 2.86 (beta grew meanwhile) |
+| Leaving the menu (guns, bodies, faces) | 12.12 | 9.58 |
+| Loading the raid and its first seconds | 26.09 | 18.37 |
+| Island page (one song of several is picked: up to 1 MB more or less) | 6.52 | 4.26 to 5.25 |
+| Fetched quietly while the island map is on screen | 0 | 30.02 |
+| Left for a first raid started from the island | everything above | 1.37 |
 
 - `barks` and `pain` are split by `build.py` (`SFX_FIRST`): the first takes with the raid, the rest as `<pack>_more1..n` from 10 s into it
   (`89e-efc-loya-soundwarm.js`). No take is dropped (`test-loya-sound-ready.mjs` counts them against the sources).
 - `tools/glb_light.py` rounds model numbers at build time so gzip packs them better; sources stay as they are. `tools/glb_webp.py` (by
   hand) turned the two rebel head textures from PNG to WebP. Four island ground pictures were saved again at quality 92.
 - `island/loya/ahead.js` fetches the files `build.py` lists in `<meta name="efc-ahead">`, one at a time, not on a data-saving connection.
-- Left: `assets/characters/loya-occupiers.glb` (3.7 MB sent), waits for W93 to finish with that file.
+- `tools/glb_pack.py` packs the four body files (occupiers, wardrobe, militia, townswomen) in `dist/`: 6.4 to 5.2 MB sent, the occupiers 3.94 to
+  3.14. `efcGlbUnpack` (`00b-efc-lazy.js`) puts the triangle lists back. `test-glb-pack.mjs` checks every triangle against the sources.

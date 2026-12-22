@@ -22,7 +22,7 @@ import {
 import {response} from 'pp/shared/campaign/response.js';
 import {sentTo} from 'pp/shared/campaign/hunt.js';
 import {villageServices} from './village-services.js';
-import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
+import {counterSource, counterTarget, provisions, waitingVolunteers, HOLD_RANGE} from 'pp/shared/campaign/territory.js';
 import {beamSection, squadMin} from 'pp/loya/fallen.js';
 import {SEASON} from 'pp/loya/people.js';
 import {squadPicker} from './encounter-squad.js';
@@ -54,7 +54,7 @@ import {rememberFocus, trapTab} from 'pp/shared/modal.js';
 import {describeManifest, describeProvenance, provenance, recordIn, FIRST_CACHE} from 'pp/shared/campaign/cargo.js';
 import {AMBUSHES} from 'pp/convoy/levels/columns.js';
 import {campOf, rebuildingFor, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
-import {prepare, withdrawWithRearguard, scatter, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
+import {prepare, digIn, dugIn, withdrawWithRearguard, scatter, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
 import {lootReport} from 'pp/shared/campaign/loot-report.js';
 import {resolveAuto} from 'pp/shared/campaign/auto-resolve.js';
 import {autoChoice} from './encounter-auto.js';
@@ -170,6 +170,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       ground: groundAt(travel.nav, travel.party.x, travel.party.z),
       nearCamp: camp.id === FIRST_CAMP && Math.hypot(travel.party.x - camp.x, travel.party.z - camp.z) < CAMP_RANGE,
     });
+    if (dugIn(campaign, c.id, !!src.target && near(travel.party, byId(src.target), HOLD_RANGE))) e.variant = {...e.variant, prepared: true}; // LoYa (W70)
     const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
     const men = src.kind === 'hunters' && !e.variant.prepared ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
     const v = e.variant,
@@ -200,6 +201,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
+      src.kind === 'counterattack' && v.prepared ? el('p', {class: 'enc-dug'}, 'The band has dug in: sandbags and mines on the ways in.') : null, // LoYa (W70)
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
       counterTarget(c.id) ? el('p', {class: 'enc-people'}, defendersLine(campaign, counterTarget(c.id))) : null, // LoYa (W79): who of the place stands with you
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
@@ -764,6 +766,18 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       b?.focus({preventScroll: true});
     },
     blocked: () => !!open || !bandPanel.hidden || kitScreen.isOpen,
+    // LoYa (W70): two hours of digging in before the column comes; the world goes on meanwhile, as in a rest
+    onDigIn: target => {
+      travel.stop();
+      const step = digIn(campaign, target, world.skip);
+      stepHunters(0);
+      const said = news(step);
+      refreshWorld();
+      greetRisen(step);
+      renderCard();
+      save();
+      toast([`The band has dug in at ${trueName(target)}.`, said].filter(Boolean).join(' '), 6500);
+    },
   });
 
   // LoYa: written into `names` itself, so the log follows a place's name as it changes hands

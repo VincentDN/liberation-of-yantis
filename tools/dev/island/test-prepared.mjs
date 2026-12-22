@@ -1,5 +1,5 @@
 // What the island hands the raid about a prepared ambush and the Occupation response (W10, W18), headless and muted: hunters met in the open,
-// "Prepare an ambush" pressed or not, at the lowest and the highest response.
+// "Prepare an ambush" pressed or not, at the lowest and the highest response; and a freed place whose defence was prepared before the column came (W70).
 // Usage: python3 build.py; node tools/dev/island/test-prepared.mjs [dist]
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -32,7 +32,7 @@ async function meet(save, prepared) {
   const out = await pg.evaluate(k => ({op: JSON.parse(localStorage.getItem('loya-op')), save: JSON.parse(localStorage.getItem(k))}), KEY); await pg.close(); return out;
 }
 try {
-  const p0 = await open(null), c = await saved(p0); await p0.close();
+  const p0 = await open(null), c = await saved(p0), p0spots = await p0.evaluate(async () => { const {byId} = await import('pp/map/island.js'), k = byId('korfos'), f = byId('agia-marina'); return {korfos: {x: k.x, z: k.z, from: {x: f.x, z: f.z}}}; }); await p0.close();
   c.world.openingSeen = true; c.world.clock = {day: 3, hour: 10, speed: 0};
   c.world.party = {x: -60, z: 40, route: null}; c.world.hunters = {raiders: {x: -54, z: 40, hunting: true, seen: {x: -60, z: 40}}};
   const [plain, dug] = await Promise.all([meet(c, false), meet(c, true)]);
@@ -43,6 +43,27 @@ try {
   const o = structuredClone(c); o.world.hunters = {}; o.world.party = {x: 72, z: 52, route: null};
   const orion = await meet(o, true);
   assert.equal(orion.op.prepared, true); assert.equal(orion.op.patrol, true); assert.equal(orion.op.op, 'ambush'); assert.equal(orion.op.defend, null); assert.ok(orion.save.world.clock.hour >= 12, 'two hours spent on the patrol too');
+  // W70: a band waiting in a freed place has two hours to dig in before the column is there; the world goes on, once is enough, and the raid is told
+  const t = structuredClone(c), {korfos} = p0spots; t.world.hunters = {}; t.world.party = {...korfos, route: null}; t.world.settlements.korfos = {...t.world.settlements.korfos, owner: 'resistance', garrison: 0, militia: 0, taken: 1, counterAt: 1};
+  const column = (x, z) => ({korfos: {id: 'retake-korfos', target: 'korfos', from: 'agia-marina', strength: 12, x, z, route: null, state: 'marching'}});
+  t.world.counterattacks = column(korfos.from.x, korfos.from.z); delete t.world.party.from;
+  const tp = await open(t), digs = tp.locator('.objective-dig'); await digs.waitFor({timeout: 30000}); assert.equal(await digs.textContent(), 'Prepare the defence (2 h)');
+  if (shots) await tp.screenshot({path: path.join(shots, 'dig-in.png')});
+  await digs.click(); await digs.waitFor({state: 'hidden', timeout: 10000}); const after = await saved(tp), A = after.world.counterattacks.korfos;
+  assert.equal(A.prepared, true); assert.equal(Math.round(after.world.clock.hour), 12); assert.ok(Math.hypot(A.x - korfos.from.x, A.z - korfos.from.z) > 1, 'the column came closer');
+  assert.match(await tp.locator('.objective-relief').textContent(), /has dug in/); assert.match(await tp.locator('#campaign-journal').textContent(), /dug in at Khorava/); assert.ok(tp.said.some(x => /dug in at Khorava/.test(x)), 'said');
+  if (shots) await tp.screenshot({path: path.join(shots, 'dug-in.png')}); await tp.close();
+  /** The column at the gates of the place, the band in it. */
+  async function defend(save, prepared) {
+    const s = structuredClone(save), a = s.world.counterattacks.korfos; Object.assign(a, {x: korfos.x + 3, z: korfos.z, route: null}); if (!prepared) delete a.prepared;
+    const pg = await open(s); await pg.waitForSelector('.encounter:not([hidden])', {timeout: 60000}); const text = await pg.locator('.encounter').textContent(); if (shots && prepared) await pg.screenshot({path: path.join(shots, 'panel.png')});
+    assert.equal(await pg.locator('#enc-prepare').count(), 0, 'too late for it at the gates'); await pg.route(/index\.html/, r => r.fulfill({contentType: 'text/html', body: '<p>game</p>'})); await pg.click('#enc-attack'); await pg.waitForURL(/index\.html#loya-op/, {timeout: 60000});
+    const op = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-op'))); await pg.close(); return {op, text};
+  }
+  const [ready, late] = await Promise.all([defend(after, true), defend(after, false)]);
+  assert.ok(ready.op.prepared && ready.op.defend && /has dug in/.test(ready.text), 'the raid is told'); assert.ok(!late.op.prepared && late.op.defend && !/dug in/.test(late.text));
+  // no time left: nothing is offered
+  const l = structuredClone(t); l.world.counterattacks = column(korfos.x + 14, korfos.z); const lp = await open(l); await lp.waitForSelector('.objective-relief:not([hidden]), .encounter:not([hidden])', {timeout: 60000}); assert.equal(await lp.locator('.objective-dig:visible').count(), 0, 'no time left'); await lp.close();
   assert.deepEqual(errs, []);
   console.log('island prepared ambush: ok, response', plain.op.response);
 } finally { await b.close(); srv.close(); }

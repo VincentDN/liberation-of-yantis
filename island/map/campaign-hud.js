@@ -3,6 +3,7 @@ import {operation} from 'pp/shared/campaign/operations.js';
 import {firstHour} from 'pp/loya/first-hour.js';
 import {campHuntStatus} from 'pp/loya/camp-hunt.js';
 import {relief, reliefText} from 'pp/loya/relief.js';
+import {canDigIn, PREPARE_HOURS} from 'pp/shared/campaign/stances.js';
 import {goalLine} from 'pp/loya/yantov.js';
 import {byId, provinceAt} from './island.js';
 import {squadMin} from 'pp/loya/fallen.js';
@@ -13,13 +14,13 @@ export function kitRounds(kit) {
   const counts = kitCounts({fighter: kit});
   return [...new Set(Object.values(ARMS).map(a => a.round))].reduce((n, slug) => n + (counts[slug] || 0), 0);
 }
-export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, rings = null, openPromotion = null}) {
+export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, rings = null, openPromotion = null, onDigIn = null}) {
   document.body.classList.add('campaign-active');
   const objective = document.createElement('section');
   objective.className = 'campaign-objective hud';
   objective.setAttribute('aria-label', 'Campaign objective');
   objective.innerHTML =
-    '<h2>Establish a foothold</h2><p class="objective-next"></p><p class="objective-camp" hidden></p><p class="objective-relief" hidden></p><button type="button" class="objective-relief-go" hidden></button><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
+    '<h2>Establish a foothold</h2><p class="objective-next"></p><p class="objective-camp" hidden></p><p class="objective-relief" hidden></p><button type="button" class="objective-relief-go" hidden></button><button type="button" class="objective-dig" hidden></button><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
   document.querySelector('main').append(objective);
   // LoYa (W25): the first hour's steps lead to a place on the map or to the band panel
   let lesson = null,
@@ -34,6 +35,15 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
   relieveGo.onclick = () => {
     const s = due && byId(due.target);
     if (s) travel.look(s.x, s.z);
+  };
+  // LoYa (W70): the band waits there and has the time to dig in
+  const dig = objective.querySelector('.objective-dig');
+  dig.textContent = `Prepare the defence (${PREPARE_HOURS} h)`;
+  dig.title = `${PREPARE_HOURS} hours to dig in: you fight for it with sandbags and mines on the ways in`;
+  dig.onclick = () => {
+    if (!due || blocked() || !canDigIn(campaign, relief(campaign, travel.nav, travel.party))) return;
+    onDigIn?.(due.target);
+    dueAt = 0;
   };
   const route = document.createElement('section');
   route.className = 'campaign-route hud';
@@ -95,6 +105,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       const text = reliefText(due);
       relieve.hidden = relieveGo.hidden = !text;
       if (relieve.textContent !== text) relieve.textContent = text;
+      dig.hidden = !canDigIn(campaign, due);
       if (due) relieveGo.textContent = `Show ${due.name}`;
     }
     const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), won, lesson, goalLine(campaign)]);

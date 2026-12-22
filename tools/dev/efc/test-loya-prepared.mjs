@@ -36,6 +36,11 @@ for (const map of maps) {
       out.stay = EFC_ALLY.on.map((b, i) => +b.pos.distanceTo(p0[i]).toFixed(1));
       out.sprungAt = step(170, () => { safe(); return efcAllyHot(); }); out.t = +MATCH.time.toFixed(0); out.first = blown; out.why = EFC_ALLY.log.filter((l) => l.k === 'hot').map((l) => l.why + '@' + l.t); out.saw = foes().filter((b) => b.visible).map((b) => [b.name, b.efcPost, +b.pos.distanceTo(me.pos).toFixed(0), b.target && b.target.name, b.efcMarksman]); out.party = EFC_PREP.men.map((b) => [+hyp(b.pos.x - K.x, b.pos.z - K.z).toFixed(0), b.efcMarch]); out.phase = EFC_PREP.phase; out.face = face;
       if (out.pat) out.met = efcCall('patrol:state'); step(45, () => { safe(); }); out.blown = blown; out.by = by; out.dead = n0 - foes().length; out.n0 = n0; out.allies = EFC_ALLY.on.filter((b) => b.alive).length; out.obj = efcCall('loya:objective'); out.pos = +hyp(me.pos.x - K.x, me.pos.z - K.z).toFixed(0);
+      if (S.phase === 'wait') { // you open fire before they set out: nobody is announced as on his way
+        const said = [], hud0 = hudMsg; toMenu(); start({ prepared: true }); hudMsg = (t, ...a) => { said.push(t); return hud0(t, ...a); };
+        step(EFC_PREP.goAt - MATCH.time - 3, safe); EFC_ALLY.hotUntil = MATCH.time + 10; step(5, safe); hudMsg = hud0;
+        out.early = { phase: EFC_PREP.phase, said: said.filter((t) => /on their way/.test(t)).length, march: EFC_PREP.men.filter((b) => b.efcMarch).length };
+      }
       const boxes = EFC_RUNTIME_BOXES.size; toMenu(); out.left = [EFC_PREP.walls.length, [...EFC_RUNTIME_BOXES.keys()].filter((k) => /^bags/.test(k)).length, scene.children.filter((o) => o.name === 'sandbags').length, COVERS.filter((c) => c.low && EFC_PREP.walls.length).length, boxes];
       return out;
     }, [map, process.env.SEED || 11]);
@@ -47,6 +52,7 @@ for (const map of maps) {
     assert.ok(r.sprungAt >= 0, 'the ambush is sprung'); assert.ok(r.obj.losses >= 1, 'and it hurts them'); // (nobody fires the RPG here, so the column's guns win)
     if (map === 'patrol') { assert.ok(r.first >= 1, 'by a mine'); assert.match(r.hud, /dug in above their road/); assert.ok(r.look.every((l) => !l[2]), 'nobody has made you out'); assert.equal(r.met.phase, 'fight', 'the patrol is on guard'); assert.ok(r.met.met && Math.abs(r.met.x - r.state.K.x) < 25, 'and fights at your mines'); }
     else if (!/convoy|forest/.test(map)) { assert.ok(r.first >= 1, 'by a mine'); assert.match(r.brief, /hunting party/); assert.ok(r.state.men >= 5, 'one party'); }
+    if (r.state.phase === 'wait') assert.deepEqual(r.early, { phase: 'sprung', said: 0, march: 0 }, 'a fight begun early ends the wait');
     assert.deepEqual(r.left.slice(0, 3), [0, 0, 0], 'nothing left behind'); assert.deepEqual(errors, []);
     console.log('PASS', map);
   } catch (e) { bad++; console.error('FAIL', map, e.message, errors.slice(0, 3)); }
