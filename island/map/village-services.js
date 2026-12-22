@@ -5,8 +5,8 @@ import {scripFor} from 'pp/convoy/loot.js';
 import {ownerOf} from 'pp/shared/campaign/contacts.js';
 import {provisions} from 'pp/shared/campaign/territory.js';
 import {
+  placeWord,
   villageAvailable,
-  volunteersAvailable,
   villageStock,
   barterQuote,
   barter,
@@ -14,13 +14,14 @@ import {
   villageTransaction,
   ROSTER_LIMIT,
 } from 'pp/shared/campaign/village.js';
+import {whoOf} from 'pp/loya/voices.js';
 import {isShut, moodOf, MOOD_WORDS} from 'pp/loya/moods.js';
 export function villageServices({el, campaign: c, settlement: s, save, refresh, toast}) {
   if (s && s.kind !== 'camp' && isShut(c, s))
     return el('p', {class: 'note', id: 'village-shut'}, `${s.name} has shut its doors to you: no trade and nobody joins. You may still rest here. Fear fades in time, sooner if you win fights away from its gates.`); // LoYa (W15)
-  const trades = villageAvailable(c, s);
-  if (!trades && !volunteersAvailable(c, s)) return el('p', {class: 'note'}, 'Trade at independent or free villages. There is no trader at camp.');
-  const stock = trades ? villageStock(c, s) : {},
+  if (!villageAvailable(c, s)) return el('p', {class: 'note'}, 'Trade at any free or independent place. There is no trader at camp.');
+  const word = placeWord(s), // LoYa (W66)
+    stock = villageStock(c, s),
     supplies = provisions(c, s),
     friendly = ownerOf(c, s) === 'resistance';
   const selection = {offer: {}, goods: [], take: {}};
@@ -94,21 +95,19 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
         )
       : null,
   ];
-  // LoYa (W17): a freed town or fort has no trader, but its people join the band as the villagers do
-  if (!trades) return el('section', {id: 'village-services'}, el('h3', {}, `${s.name}: volunteers`), ...volunteers);
   return el(
     'section',
     {id: 'village-services'},
-    el('h3', {}, `${s.name}: the village`),
+    el('h3', {}, `${s.name}: the ${word}`),
     el(
       'button',
       {id: 'village-talk', onclick: () => villageDialogue({el, campaign: c, settlement: s, save, refresh})},
-      'Talk to the village representative',
+      `Talk to ${whoOf(s)}`,
     ),
     el(
       'p',
       {},
-      `${MOOD_WORDS[moodOf(c, s)]}. Stock refreshes weekly. ${friendly ? 'Free villages offer 15% better rates and larger weekly stocks.' : 'Independent villages trade at ordinary rates.'} Meals add six recovery hours per 12 hours of rest.`,
+      `${MOOD_WORDS[moodOf(c, s)]}. Stock refreshes weekly. ${friendly ? 'Free places offer 15% better rates and larger weekly stocks.' : 'Independent villages trade at ordinary rates.'} Meals add six recovery hours per 12 hours of rest.`,
     ),
     ...volunteers,
     el('fieldset', {}, el('legend', {}, 'Supplies to receive'), ...quantities(stock, 'take')),

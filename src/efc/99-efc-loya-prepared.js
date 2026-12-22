@@ -9,7 +9,7 @@
      EFC_PREP.wait s, walk down the way that crosses the mines. Once they know of you they fight as any Wardens do.
    The line and the place are found on the map itself (efcPrepFind), so every map can host one; a map with no such place starts as usual.
    A defence (op.defend) has its own opening, a recovery raid starts far from the line, and Quick raids have none of this.
-   Services: 'works:sandbag'({ x, z, yaw, len? }) puts a solid wall down, facing yaw; 'prepared:state' for tests and other files. */
+   Services: 'works:sandbag'({ x, z, yaw, len? }) puts a solid wall down, facing yaw (efcPrepWallGrow builds one up row by row, 98o); 'prepared:state' for tests and other files. */
 const EFC_PREP = {
   wait: 30, party: 8, // s before the hunters set out; most men in the party
   ahead: 1.4, len: 2.2, h: 0.9, step: 3.4, // Partisan's wall; m between two fighters
@@ -51,7 +51,7 @@ function efcPrepWall(o) {
   const S = EFC_PREP, len = o.len || S.len, fx = -Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = -fz, rz = fx, rng = efcRng((Math.round(o.x * 131 + o.z * 17) >>> 0) + 7), P = [], n = Math.max(2, Math.round(len / 0.6)), k = len / n / 0.6, turn = Math.atan2(-rz, rx);
   const under = (a) => { const x = o.x + rx * a, z = o.z + rz * a; return groundHeight(x, z, (o.y === undefined ? gy0(x, z) : o.y) + 0.6, 0.1); };
   const e0 = under(-len / 2), e1 = under(len / 2), lift = under(0) - (e0 + e1) / 2, roll = Math.atan2(e1 - e0, len), floor = (a) => lerp(e0, e1, a / len + 0.5) + Math.min(0, lift); // the wall leans with the slope, no bag hangs in the air
-  const W = { id: S.next++, x: o.x, z: o.z, yaw: o.yaw, boxes: [], covers: [], mesh: null };
+  const W = { id: S.next++, x: o.x, z: o.z, yaw: o.yaw, len, up: 1, y0: under(0), cells: [], boxes: [], covers: [], mesh: null };
   const put = (half, a, r, yaw, back) => { P.push([half, o.x + rx * a, floor(a) + (r * S.h) / 4 - 0.03, o.z + rz * a, yaw, back ? -roll : roll, k, sandbagTint(SANDBAG_TINT.kaki, rng)]); };
   for (let r = 0; r < 4; r++) {
     for (let i = 0; i < n - (r % 2); i++) put(false, ((i + 0.5 + (r % 2) / 2) / n - 0.5) * len, r, turn + (rng() - 0.5) * 0.06);
@@ -61,12 +61,18 @@ function efcPrepWall(o) {
   const m = Math.max(3, Math.round(len / 0.4));
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.5) / m - 0.5) * len, x = o.x + rx * a, z = o.z + rz * a, y = floor(a), id = `bags:${W.id}:${i}`;
-    efcRuntimeBoxAdd(id, { x0: x - 0.2, x1: x + 0.2, y0: y - 0.2, y1: y + S.h, z0: z - 0.2, z1: z + 0.2, m: 'dirt' }); W.boxes.push(id);
+    efcRuntimeBoxAdd(id, { x0: x - 0.2, x1: x + 0.2, y0: y - 0.2, y1: y + S.h, z0: z - 0.2, z1: z + 0.2, m: 'dirt' }); W.boxes.push(id); W.cells.push([x, y, z]);
   }
   // the engine's own fighters know it as low cover (07b-tactics.js), from behind
   const bx = o.x - fx * 0.8, bz = o.z - fz * 0.8, cv = { x: bx, y: groundHeight(bx, bz, under(0) + 0.6, 0.1), z: bz, nx: fx, nz: fz, low: true, owner: null, badT: -99 }, key = Math.floor(bx / CG) * 1000 + Math.floor(bz / CG);
   COVERS.push(cv); if (!COVER_GRID.has(key)) COVER_GRID.set(key, []); COVER_GRID.get(key).push(cv); W.covers.push([key, cv]);
   S.walls.push(W); return W.id;
+}
+/* The share of the wall that stands, 0 to 1: the bags are laid from the ground up, and what is not there yet stops nobody */
+function efcPrepWallGrow(W, k) {
+  const g = W.mesh.geometry, n = g.index.count; W.up = k; g.setDrawRange(0, Math.round((n * k) / 3) * 3);
+  W.boxes.forEach((id, i) => { const [x, y, z] = W.cells[i]; if (k > 0.05) efcRuntimeBoxAdd(id, { x0: x - 0.2, x1: x + 0.2, y0: y - 0.2, y1: y + EFC_PREP.h * k, z0: z - 0.2, z1: z + 0.2, m: 'dirt' }); else efcRuntimeBoxRemove(id); });
+  for (const [, cv] of W.covers) cv.badT = k < 1 ? 1e9 : -99; // no cover before it is finished
 }
 function efcPrepWallsClear() {
   for (const W of EFC_PREP.walls) {

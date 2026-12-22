@@ -159,7 +159,7 @@ transformed.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * transformed
   function volunteerFor(p) {
     if (!p.volunteer || p.person || !figure) return;
     p.person = {}; // holds the place while the body loads
-    figure({side: 'partisan', crowd: 1}).then(({root}) => {
+    figure({side: 'partisan', crowd: 1, from: p.s.id}).then(({root}) => {
       const {x, z, rot} = p.volunteer;
       root.scale.setScalar(VOLUNTEER);
       root.position.set(x, sample(field, x, z), z);

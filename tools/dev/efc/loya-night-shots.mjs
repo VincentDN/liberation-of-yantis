@@ -1,5 +1,5 @@
 // Night raids (96b-efc-loya-night.js): the same street views of a map at night (or by day), no HUD, no viewmodel. Muted.
-// node tools/dev/efc/loya-night-shots.mjs <out-prefix> <map> [night|day] [clear|fog|rain] ; W=1600 H=900 QUALITY=high VIEWS=0,1 (default all)  -> <out-prefix>_<map>_<night|day>_<i>.png
+// node tools/dev/efc/loya-night-shots.mjs <out-prefix> <map> [dawn|day|dusk|night] [clear|fog|rain] ; W=1600 H=900 QUALITY=high VIEWS=0,1 (default all)  -> <out-prefix>_<map>_<time>_<i>.png
 // Views: the map's art camera, then eye height at three hidden inserts looking at the nearest guard post.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ const prefix = path.resolve(process.argv[2]), map = process.argv[3], when = proc
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, noMap: true, w: +(process.env.W || 1600), h: +(process.env.H || 900), settings: { map, minutes: 60, quality: process.env.QUALITY || 'high' } });
 try {
-  await page.evaluate(([map, night, sky]) => { window.requestAnimationFrame = () => 0; EFC_NIGHT.on = night; EFC_NIGHT.map = map; EFC_WX.kind = sky; EFC_WX.map = map; return mapEnsure(map); }, [map, when === 'night', sky]);
+  await page.evaluate(([map, night, sky]) => { window.requestAnimationFrame = () => 0; EFC_NIGHT.time = night; EFC_NIGHT.map = map; EFC_WX.kind = sky; EFC_WX.map = map; return mapEnsure(map); }, [map, when, sky]);
   await startSolo(page);
   const views = await page.evaluate(() => {
     for (let i = 0; i < 15; i++) matchTick(1 / 30, false);

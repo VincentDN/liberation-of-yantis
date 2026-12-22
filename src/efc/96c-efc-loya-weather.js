@@ -25,6 +25,10 @@ const EFC_WX = {
     fog: { fog: [0.085, 0.1, 0.14], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 1.1, zen: 0.6, wind: 0.6 },
     rain: { fog: [0.06, 0.075, 0.11], fogD: 0.011, fogH: [70, 0], sunI: 0.4, hemi: 1.05, zen: 0.5, wind: 1.3 },
   },
+  low: { // dusk and dawn: what is left of the light is grey
+    fog: { fog: [0.3, 0.32, 0.37], fogD: 0.022, fogH: [70, 0], sunI: 0.35, hemi: 0.68, zen: 0.95, exp: 1.12, sat: 0.72, wind: 0.6 },
+    rain: { fog: [0.2, 0.225, 0.28], fogD: 0.01, fogH: [70, 0], sunI: 0.3, hemi: 0.72, zen: 0.7, exp: 1.15, sat: 0.76, wind: 1.3 },
+  },
   rain: { n: 5200, lean: 2400, box: [26, 14, 26], low: 5, len: 0.42, wide: 0.003, vel: [1.6, -9.5, 0.9], a: 0.26, splash: 72, life: 0.22, reach: 11 },
   wet: { dark: 0.7, rough: 0.3, pool: 0.05, shine: 1.8 },
   snd: { out: 0.6, roof: 0.3 },
@@ -39,8 +43,8 @@ function efcWxWant(id) { return !MATCH.online && EFC_WX.map === mapById(id).id ?
 function efcWxNow() { return EFC_WX.worn ? EFC_WX.worn.kind : 'clear'; }
 
 /* ---------- the look ---------- */
-function efcWxAtmo(A, kind, night) {
-  const W = EFC_WX[night ? 'night' : 'day'][kind], f = W.fog, k = (v) => f.map((c) => c * v);
+function efcWxAtmo(A, kind, time) {
+  const night = time === 'night', W = EFC_WX[night || time === 'day' ? time : 'low'][kind], f = W.fog, k = (v) => f.map((c) => c * v);
   const o = Object.assign({}, A, {
     fog: f, fogD: W.fogD, fogH: W.fogH, fogSun: 0.05, sunI: night ? A.sunI * W.sunI : W.sunI,
     hemi: [A.hemi[0], A.hemi[1], (night ? A.hemi[2] : 1) * W.hemi], hdri: null, // the map's light comes from this grey sky, not from a sunny photo
@@ -58,7 +62,7 @@ function efcWxAtmo(A, kind, night) {
 }
 function efcWxDress(D, kind) {
   EFC_WX.worn = { D, kind, atmo: D.atmo, skyPhoto: D.skyPhoto, sound: D.sound, clearD: D.atmo.fogD * (D.atmo.fogH && D.atmo.fogH[0] > 0 ? 1.3 : 1) };
-  D.atmo = efcWxAtmo(D.atmo, kind, efcNightOn()); D.skyPhoto = null;
+  D.atmo = efcWxAtmo(D.atmo, kind, efcNightNow()); D.skyPhoto = null;
   if (kind === 'rain' && D.sound && D.sound.spots) D.sound = Object.assign({}, D.sound, { spots: D.sound.spots.filter((q) => !EFC_NIGHT.dayLife.test(q.id)) });
 }
 function efcWxUndress() {
@@ -88,7 +92,7 @@ mapDressing = function () { efcWxDressing0(); if (efcWxNow() === 'rain') efcWxRa
 /* Simoun's sandstorm code writes that map's sunny day into the light on its first frame; a raid has no storm (73), so it stays out of the
    way of a map that wears another light, night included */
 const efcWxStorm0 = smStorm;
-smStorm = function (t) { if (!EFC_WX.worn && !efcNightOn()) efcWxStorm0(t); };
+smStorm = function (t) { if (!EFC_WX.worn && !EFC_NIGHT.worn) efcWxStorm0(t); };
 /* Water under a grey sky: no sunlight dancing on the bottom, duller colours */
 const efcWxWater0 = waterBuild;
 waterBuild = function (o) {

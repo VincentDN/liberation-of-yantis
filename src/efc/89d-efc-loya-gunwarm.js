@@ -52,7 +52,7 @@ function efcGunWarmOperator(defs) {
 /* Soldier looks a raid can hand out: what everybody wears now (allies included) and what the Warden, Runner, Shield Warden and Marksman
    rosters give inside startMatch (81, 43, 83, 82). Both sides: the player's team can change online. Engine caches keep them. */
 function efcSoldierWarmSkins() {
-  const out = new Set([skinOf(PL.ent), ...EFC_WARDEN_OUTFITS, 'runner', 'riot', EFC.cfg.mkSkin]);
+  const out = new Set([skinOf(PL.ent), ...EFC_WARDEN_OUTFITS, 'runner', 'operator', 'riot', EFC.cfg.mkSkin]);
   for (const e of entities) if (!e.isPlayer && !e.efcOff) out.add(skinOf(e));
   return [...out].filter((s) => SKINS[s]);
 }

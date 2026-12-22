@@ -16,6 +16,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 export const SCOUT_WAYS = {
   claudov: {x2: 'the rail tunnel'},
   outpost: {x2: 'the south road'},
+  village: {x2: 'the east road'},
   simoun: {x2: 'the salt flat'},
   embruns: {x2: 'the landing quay'},
   meltem: {x2: 'the pier'},
@@ -66,7 +67,7 @@ const coverLine = (c, id) => (isShut(c, byId(id)) ? ' Its people will not cover 
 /** The operation's own fields (bridge.js opFor): a walk, or what an earlier walk is worth to this raid. */
 export function scoutFields(c, d) {
   const id = d.source;
-  if (d.variant?.scout) return {scout: true, free: true, allies: [], volunteers: [], intent: null, night: false, cover: coverIn(c, id), known: knownIn(c, id, d.fighters[0])};
+  if (d.variant?.scout) return {scout: true, free: true, allies: [], volunteers: [], intent: null, time: 'day', night: false, cover: coverIn(c, id), known: knownIn(c, id, d.fighters[0])};
   const s = canScout(id) && scoutedAt(c, id, districtIn(d));
   return {
     ...(s ? {scouted: {seen: s.seen, radio: s.radio, ways: s.ways}} : {}),

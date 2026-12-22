@@ -9,7 +9,8 @@ globalThis.location ??= {hash: ''};
 const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
 const {deploy, writeResult, settle} = await import('pp/shared/campaign/encounter.js');
 const {encounterFor, settlementSource, readResults, sourceFor, ownerOf} = await import('pp/shared/campaign/contacts.js');
-const {barter, volunteersAvailable, villageAvailable, barterQuote} = await import('pp/shared/campaign/village.js');
+const {barter, volunteersAvailable, villageAvailable, villageStock, barterQuote} = await import('pp/shared/campaign/village.js');
+const {persuasion} = await import('pp/shared/campaign/dialogue.js');
 const {provisions, sendsVolunteers, stepTerritory, mealBonus} = await import('pp/shared/campaign/territory.js');
 const {safeHaven, rest} = await import('pp/shared/campaign/operations.js');
 const {createWorld} = await import('pp/shared/campaign/world.js');
@@ -18,6 +19,7 @@ const {raidReport, lookBefore} = await import('pp/loya/raid-report.js');
 const {journalEntry} = await import('pp/shared/campaign/journal.js');
 const {isKnown} = await import('pp/loya/homecoming.js');
 const {MOOD, moodOf, moodValue, peopleLines, stepMoods, willRise} = await import('pp/loya/moods.js');
+const {VOICES, voiceLine} = await import('pp/loya/voices.js');
 const {SETTLEMENTS, byId} = await import('pp/map/island.js');
 globalThis.localStorage ??= {getItem: () => null, setItem() {}, removeItem() {}};
 
@@ -84,6 +86,28 @@ c = newCampaign({id: 'w15', seed: 5}); at(c, 'vrisi'); c.stash = {ak74: 9};
 const quote = v => (set(c, 'vrisi', v), barterQuote(c, S('vrisi'), {offer: {ak74: 9}, take: {medkit: 2}}).cost);
 assert.ok(quote(70) < quote(50), 'a better price'); barter(c, S('vrisi'), {offer: {ak74: 1}, take: {medkit: 1}});
 const once = moodValue(c, S('vrisi')); assert.equal(once, 50 + MOOD.trade); barter(c, S('vrisi'), {offer: {ak74: 1}, take: {smoke: 1}}); assert.equal(moodValue(c, S('vrisi')), once, 'once a week');
+
+// a freed town and the fort trade as a free village does (W66); held, shut or the camp: no trade
+for (const id of ['agia-marina', 'fort-orion', 'kastro', 'myrtia']) {
+  const k = newCampaign({id: 'm', seed: 2}); k.stash = {ak74: 9}; at(k, id); assert.equal(villageAvailable(k, S(id)), false, `${id}, held`);
+  k.world.settlements[id] = {owner: 'resistance'}; set(k, id, 50); assert.equal(villageAvailable(k, S(id)), true, id);
+  const n = villageStock(k, S(id)).medkit; assert.equal(n, 2, 'the stock of a free place'); barter(k, S(id), {offer: {ak74: 1}, take: {medkit: 1}});
+  assert.equal(k.stash.medkit, 1); assert.equal(villageStock(reload(k), S(id)).medkit, n - 1); assert.equal(moodValue(k, S(id)), 50 + MOOD.trade); assert.ok(persuasion(k, S(id), 'recruit').die > 0);
+  set(k, id, 5); assert.equal(villageAvailable(k, S(id)), false, `${id}, shut`);
+}
+at(c, 'oros-camp'); assert.equal(villageAvailable(c, S('oros-camp')), false); at(c, 'vrisi');
+
+// everybody speaks for their own place, and of what happened there (W74): all different, one person each, a face in the folder
+const said = Object.entries(VOICES).flatMap(([, V]) => [V.who, V.open, V.freed, V.again, V.afraid, V.with, V.dead('Ana')]);
+assert.equal(new Set(said).size, said.length); assert.ok(said.every(t => t.length <= 100), said.filter(t => t.length > 100).join());
+for (const s of SETTLEMENTS) if (s.kind !== 'camp') assert.ok(VOICES[s.id] && fs.existsSync(new URL(`../../../island/assets/textures/people/${s.id}.webp`, import.meta.url)), s.id);
+{
+  const k = newCampaign({id: 'm', seed: 2}), M = S('myrtia'), V = VOICES.myrtia, line = () => voiceLine(k, M);
+  fight(k, 'myrtia', done); assert.equal(line(), V.freed); k.world.clock.day += 7; set(k, 'myrtia', 50); assert.equal(line(), V.open);
+  set(k, 'myrtia', 65); assert.equal(line(), V.with); set(k, 'myrtia', 25); assert.equal(line(), V.afraid); k.world.settlements.myrtia.mood.freed = true;
+  Object.assign(k.world.settlements.myrtia, {owner: 'invader', garrison: 10, militia: 0}); k.world.parties = []; set(k, 'myrtia', 50); k.world.settlements.myrtia.mood.freed = true;
+  fight(k, 'myrtia', done); assert.equal(line(), V.again); (k.band.fallen ||= []).push({id: 'x', name: 'Toma', home: 'myrtia', day: k.world.clock.day}); assert.equal(line(), V.dead('Toma'));
+}
 
 // among people who are with it the band is hard to find, and they say who passes
 const w = createWorld(c), seen = w.spotted(); set(c, 'vrisi', 65); assert.equal(w.spotted(), seen * MOOD.hides);

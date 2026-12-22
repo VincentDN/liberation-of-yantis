@@ -9,7 +9,7 @@
    - Steady shot ('Hold breath'): a marksman's next shot has almost no spread.
    Partisan's suppression runs 0 to 1 and the engine's (b.suppr) 0 to 1.5: SUPP converts. In Partisan the player presses the button; here the ally
    picks the moment. An ally with an order other than Follow keeps its post and helps only within reach. Rockets and scouting are in 98g, on the
-   same tables. Not carried over: strike drones, grenade launchers, charges, mines, sandbags, jamming and the blast of 'Fire mission'. */
+   same tables; sandbags and mines are in 98o. Not carried over: strike drones, grenade launchers, charges, jamming and the blast of 'Fire mission'. */
 const EFC_AC = {
   SUPP: 1.5,
   // class: [the class it comes from, its abilities used here]
@@ -18,7 +18,7 @@ const EFC_AC = {
     machinegunner: ['heavy', 'Deploy bipod', 'Beaten zone'], heavygunner: ['machinegunner', 'Hose down'], gunteamleader: ['heavygunner', 'Fire mission', 'Interlocking fire'],
     grenadier: ['heavy', 'Flush out'], breacher: ['grenadier'], demolitionist: ['breacher', 'Chain reaction'], antiarmour: ['heavy', 'Rocket'], tankhunter: ['antiarmour', 'Weak spots', 'Tandem round'], atgmteam: ['tankhunter', 'Guided missile'],
     rifleman: ['guerrilla'], veteran: ['rifleman'], squadleader: ['veteran'], shocktrooper: ['veteran'],
-    engineer: ['guerrilla'], sapper: ['engineer'], mastersapper: ['sapper', 'Remote detonation'], fortifier: ['engineer'],
+    engineer: ['guerrilla', 'Dig in', 'Clear mines'], sapper: ['engineer', 'Lay mines'], mastersapper: ['sapper', 'Kill zone', 'Remote detonation'], fortifier: ['engineer', 'Bunker', 'Repair'],
     medic: ['guerrilla', 'Patch up'], surgeon: ['medic', 'Revive'], combatdoctor: ['surgeon', 'Nobody left behind', 'Adrenaline'],
     droneop: ['guerrilla', 'Recon drone', 'Spotter'], fpvpilot: ['droneop', 'Fast hands'], swarmcommander: ['fpvpilot', 'Hardened link'], overwatchop: ['droneop', 'Overwatch', 'Laser mark'],
     signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman'],
@@ -37,12 +37,15 @@ const EFC_AC = {
     // scouting (98g): spot = metres round the point, mark = seconds the hostiles stay marked
     'Scout ahead': { cd: 25, range: 50, spot: 25, mark: 15 }, 'Mark route': { cd: 30, range: 0, spot: 30, mark: 10, unseen: 6 }, 'Recon drone': { cd: 25, range: 80, spot: 40, mark: 20 },
     Overwatch: { cd: 60, range: 0, spot: 50, mark: 60 }, 'Laser mark': { cd: 15, range: 90, spot: 3, mark: 20, r: 2, amount: 0.3, dur: 2 }, 'Listen in': { cd: 30, range: 0, spot: 60, mark: 10 },
+    // sandbags and mines (98o): works = seconds of work, len = metres of wall, mines = how many in the row, lift = metres round him
+    'Dig in': { cd: 30, range: 4, works: 6, len: 3 }, Bunker: { cd: 50, range: 4, works: 15, len: 4 }, 'Lay mines': { cd: 30, range: 12, works: 6.6, mines: 3 },
+    'Kill zone': { cd: 60, range: 14, works: 30, mines: 5, len: 4 }, 'Clear mines': { cd: 20, range: 0, works: 3, lift: 6 },
     'Smoke out': { cd: 20, range: 30 }, 'Hold breath': { cd: 8, range: 0 }, 'Deploy bipod': { cd: 1, range: 0 },
   },
-  // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress, veh = damage to vehicles
+  // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress, veh = damage to vehicles, work = how fast he builds (98o)
   pass: {
     'Weak spots': { veh: 1.5 }, 'Chain reaction': { veh: 1.2 },
-    'Beaten zone': { supp: 1.3 }, 'Interlocking fire': { supp: 1.2 }, 'Flush out': { supp: 1.1 }, 'Remote detonation': { cool: 0.85 }, 'Nobody left behind': { cool: 0.8 },
+    'Beaten zone': { supp: 1.3 }, 'Interlocking fire': { supp: 1.2 }, 'Flush out': { supp: 1.1 }, 'Remote detonation': { cool: 0.85 }, Repair: { work: 1.2 }, 'Nobody left behind': { cool: 0.8 },
     Spotter: { cool: 0.9 }, 'Fast hands': { cool: 0.6 }, 'Hardened link': { cool: 0.9 }, 'Radio net': { cool: 0.9 }, Relay: { cool: 0.9 }, 'Forward observer': { cool: 0.85 },
   },
   steady: 0.2, bipod: 0.55, bipodSupp: 1.25, gunSupp: 0.34 / 0.22, // Partisan's spread with each, and its PKM's suppression a round against the AK's

@@ -29,7 +29,7 @@ try {
       const me = PL.ent, out = {}, S = () => EFC_CUT.set, step = (s) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; matchTick(1 / 30, false); } };
       const said = []; efcOn('radio:intercept', (d) => said.push(d.text));
       const huds = [], hud0 = window.hudMsg; window.hudMsg = (m, ...a) => { huds.push(String(m)); return hud0(m, ...a); };
-      EFC_ESC.log = []; EFC_CUT.log = [];
+      EFC_ESC.log = []; EFC_CUT.log = []; EFC_RTO.off = true;
       const D = efcEscD(), w = entities.find((b) => !b.isPlayer && b.squad === 'w' && b.alive), seen = () => { w.chaseE = me; w.lastSeenT = MATCH.time; w.lastKnown.copy(me.pos); };
       const shoot = (who) => { const s = S(), o = new V3(s.x + Math.sin(s.yaw) * 1.5, s.y + 0.9, s.z + Math.cos(s.yaw) * 1.5), at = new V3(s.x, s.y + 0.8, s.z); fireRay(who, o, at.sub(o).normalize(), WEAPONS.ak47, null, false); };
       // with a working set HQ answers: a call for a squad, a fire mission
