@@ -1,6 +1,6 @@
 // LoYa W14: a fighter can die for good (98h-efc-loya-loss.js). An ally who goes down is saved by hand and comes home wounded; the second time
 // is final and their gun can be taken; left at the exit they die; an ally on their feet carries everybody home when you fall; with nobody
-// standing the one you played dies too, never the Lead rebel; a place that held looks after its own; Quick raids lose nobody. The summary
+// standing the raid takes the one who went down first (or, the hard version, everybody and the one you played, never the Lead rebel); a place that held looks after its own; Quick raids lose nobody. The summary
 // says it, the exit warns, the song loses a voice only then, a recovery raid works it out again, and the hideout's beam has the names.
 // Headless and muted: node tools/dev/efc/test-loya-loss.mjs [save end hud over beam: only these]; SHOT=dir writes PNGs of the HUD, the summary and the beam
 import assert from 'node:assert/strict';
@@ -50,8 +50,9 @@ try {
   // who carries whom home
   if (want('end')) {
   const end = await ev(() => {
-    const out = {}; let L = TA.start(2); TA.kill(L[0]); out.standing = TA.who(TA.end('dead')); out.standingLate = TA.who(TA.end('mia'));
-    TA.kill(L[1]); out.none = TA.who(TA.end('dead')); out.noneLate = TA.who(TA.end('mia')); out.both = TA.who(TA.end('extracted'));
+    const out = {}; let L = TA.start(2); TA.kill(L[1]); out.standing = TA.who(TA.end('dead')); out.standingLate = TA.who(TA.end('mia'));
+    TA.kill(L[0]); EFC_LOSS.wipe = 99; out.hard = TA.who(TA.end('dead')); EFC_LOSS.wipe = 1; const w = TA.end('dead'); out.none = TA.who(w); out.hurt = w.allies.mila.down; out.line = efcLossLine(w.fallen); out.noneLate = TA.who(TA.end('mia')); out.both = TA.who(TA.end('extracted'));
+    out.alone = (L = TA.start(0, { allies: [] }), TA.who(TA.end('dead')));
     L = TA.start(1, {}, 'player'); TA.kill(L[0]); out.player = TA.who(TA.end('dead'));
     L = TA.start(1, { quick: true }); TA.kill(L[0]); TA.kill(L[0]); const q = TA.end('dead'); out.quick = TA.who(q); out.quickAsk = !!(TA.beside(L[0]), efcReviveTarget());
     L = TA.start(1, { volunteers: [{ id: 'from-myrtia', name: 'Toma', from: 'Khorava', class: 'volunteer', level: 1 }] }); TA.kill(L[0]); TA.kill(L[1]); out.town = TA.end('extracted').fallen;
@@ -59,8 +60,9 @@ try {
     return out;
   });
   console.log('end', JSON.stringify(end));
-  assert.deepEqual(end.standing, []); assert.deepEqual(end.standingLate, []); assert.deepEqual(end.none, ['niko lead', 'mila all', 'petar all']); assert.deepEqual(end.noneLate, ['mila left', 'petar left']);
-  assert.deepEqual(end.both, ['mila left', 'petar left']); assert.deepEqual(end.player, ['mila all'], 'never the Lead rebel'); assert.deepEqual(end.quick, []); assert.equal(end.quickAsk, false);
+  assert.deepEqual(end.standing, []); assert.deepEqual(end.standingLate, []); assert.deepEqual(end.none, ['petar all'], 'the first to go down'); assert.ok(end.hurt); assert.equal(end.line, 'Petar did not come home. The others got away wounded.');
+  assert.deepEqual(end.hard, ['petar all', 'mila all', 'niko lead']); assert.deepEqual(end.noneLate, ['petar all']); assert.deepEqual(end.alone, ['niko lead']);
+  assert.deepEqual(end.both, ['petar left', 'mila left']); assert.deepEqual(end.player, ['mila all'], 'never the Lead rebel'); assert.deepEqual(end.quick, []); assert.equal(end.quickAsk, false);
   assert.deepEqual(end.town.map((f) => [f.id, f.name, f.from]), [['mila', 'Mila', null], ['from-myrtia', 'Toma', 'Khorava']]); assert.deepEqual(end.held, [[], 0]);
   }
 
@@ -89,7 +91,7 @@ try {
   });
   console.log('over', JSON.stringify(over));
   assert.deepEqual(over.fine, ['', 0]); assert.deepEqual(over.lost, ['Mila did not come home.', 3]);
-  assert.match(over.first[0], /Niko, Mila and Petar are still out there\. A recovery raid/); assert.equal(over.first[1], 3); assert.deepEqual(over.back, [1, true, null]);
+  assert.match(over.first[0], /^Mila is still out there\. A recovery raid/); assert.equal(over.first[1], 3); assert.deepEqual(over.back, [1, true, null]);
   assert.ok(over.up); assert.deepEqual(over.second, ['Mila did not come home.', 3, ['mila left']]);
   if (shot) await page.screenshot({ path: path.join(shot, 'w14-summary.png') });
   }

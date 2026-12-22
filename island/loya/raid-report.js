@@ -126,7 +126,10 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
     head = title(c, was, e, fell),
     losses = theirLosses(c, was, e),
     hurt = wounded(c, e),
-    dead = (e.fallen || []).map(fallenLine).join(' '),
+    lost = e.fallen || [],
+    // a lost raid with nobody left standing takes one of them (EFC_LOSS.wipe, src/efc/98h-efc-loya-loss.js)
+    away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? ' The others got away wounded.' : '',
+    dead = lost.map(fallenLine).join(' ') + away,
     got = taken(lead),
     next = nextMoves(c, was, e).join(' ');
   const xp = lead?.name && !e.fallen?.some(f => f.id === lead.id)

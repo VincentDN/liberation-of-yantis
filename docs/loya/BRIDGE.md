@@ -73,8 +73,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
     nameplate on the map for a day.
   - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
   - `fallen: [{ id, name, from, how, gun }]` (W14, `src/efc/98h-efc-loya-loss.js`; read by `island/loya/fallen.js`): who died for good, left out when nobody
-    did. `how`: `left` (still down when you got out, or when time ran out with nobody standing), `twice` (went down a second time), `all` (nobody was
-    left standing when you were killed), `lead` (the fighter you played, then). `gun`: you brought their gun out, it goes to the armoury. An ally who
+    did. `how`: `left` (still down when you got out), `twice` (went down a second time), `all` (a lost
+    raid with nobody left standing takes the one who went down first, `EFC_LOSS.wipe`), `lead` (the fighter you played, when no ally was there). `gun`: you brought their gun out, it goes to the armoury. An ally who
     was saved has `down: true` in `allies` and comes home wounded. Never the Lead rebel (`player`), never in a Quick raid; a result without it
     (auto-resolve, a raid that was left, an older one) only wounds. The dead stand in the save as `band.fallen` (name, home, day, place, how).
   A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
