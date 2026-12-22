@@ -17,7 +17,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   (`island/loya/standard.js`, `NEED` of one kind = standard issue). The game reads only `arms.issue`, `{ gun: item id | null (Mosin), guns: { [gear]:
   item id } }` or null: the free loadout, an operation's empty rifle slot and the allies' guns (`src/efc/99c-efc-loya-standard.js`).
 - `loya-op` (island writes, game consumes and deletes; the tab keeps its own copy, see Navigation):
-  `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `{ id, region, op, map: 'claudov'|'simoun'|'village' (Myrtia and Vrisi, 94h)|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
   picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
   Freeing Yantov (W22): the whole rule is `CITY_RULE` in `island/loya/yantov.js`. `intent` is `'raid'` while any other place is occupied; then each

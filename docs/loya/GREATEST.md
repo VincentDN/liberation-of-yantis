@@ -212,8 +212,8 @@ new yes. Best first.
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
 | W45 | Every kind of raid is played by a stand-in who takes full damage, by night and day, with 1 and 4 allies: how often does he win, and what kills him? A report with proposed numbers, nothing changed | Report | None: tools/dev/loya/play-*.js |
-| W46 | **Done, on beta (22 Dec), not yet played by a person.** You defend a town on the ground where you freed it: ten maps have a square and ways in of their own (Marezha at the container yard, Fort Orion in its yard, each Yantov district at its market, station, glasshouse or square). Myrtia and Vrisi are on Simoun until their village map (W47) is in. Only Oros has a road for the attack's vehicle until W58 | Wiring | 98d (W58) |
-| W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
+| W46 | **Done, on beta (22 Dec), not yet played by a person.** You defend a town on the ground where you freed it: eleven maps have a square and ways in of their own (Marezha at the container yard, Fort Orion in its yard, each Yantov district at its market, station, glasshouse or square). Myrtia and Vrisi are defended round the well of their village (W47). Only Oros has a road for the attack's vehicle until W58 | Wiring | 98d (W58) |
+| W47 | **Done, on beta (22 Dec), not yet played by a person.** Map `village` (94h, 94h2), also where they are defended (W46). Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
 | W48 | **Done, beta b2f1e0c (22 Dec), not yet played by a person.** Told to hold, cover or move, an engineer builds sandbag walls, a fortifier a bunker, and a sapper lays three mines, which they lift again when told to follow. The sapper can be reached only once W72 lands. When they do it is not confirmed by Vincent. The occupier lays no mines; that would be a new system | Port | 98o |
 | W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59, W60, W63, W65, W67 to W69, W72 to W74, W76, W80, W81 and W83 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59, W60, W63, W65, W67 to W69, W72 to W74, W76, W80, W81, W83 and W54 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -262,6 +262,8 @@ thread keeps that and ports only what is missing.
 | W82 | Captions you can follow: soldiers, allies, townspeople and the radio each have a place of their own on screen, and only the soldiers' can be switched off. Check a loud raid at every size, stop what overlaps, and put one text size and one switch for all of them in Settings | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c, 99e |
 | W83 | A campaign is not lost to a damaged save. Today an unreadable save is put aside and a new campaign starts. The last good save is kept and offered back, and the player is told what happened | Wiring | island/shared/campaign/store.js, island/map/travel.js |
 | W84 | Settling a small fight from the map, measured against playing it: what it wins and costs, now that fighters can die and guns come home. Today it always pays AK-74s and nobody dies in it. A report with proposed numbers, nothing changed | Report | None: reads auto-resolve.js and the simulator of W8 |
+| W85 | Trees hide you on every map, and hide them from you. Today only on Elatos ridge and the forest road: elsewhere the enemy sees you through a tree crown that you cannot see through. One list per map of the crowns, the same rule, and the raid stays as fast | Wiring | `efcElCrownBlocks` in 94e3, one line per map with trees |
+| W86 | After W60: a raid names the extra things worth doing, and the raid report says which you did: silence the radio, knock out the armour, bring everyone home. Partisan lists these beside the main goal; here the systems exist and nothing asks for them. Only experience as a reward | Port | 91e (W60), island/loya/raid-report.js |
 
 ### Waits for Vincent's yes
 
@@ -297,5 +299,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W84 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W86 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

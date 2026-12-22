@@ -103,8 +103,8 @@ run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
+for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
-for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
@@ -248,6 +248,7 @@ run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
+run node tools/dev/efc/test-loya-missions.mjs village
 run node tools/dev/efc/test-loya-missions.mjs river
 run node tools/dev/efc/test-loya-missions.mjs forest
 run node tools/dev/efc/test-loya-operator.mjs
