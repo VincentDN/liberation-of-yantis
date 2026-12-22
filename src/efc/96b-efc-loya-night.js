@@ -17,15 +17,14 @@ const EFC_NIGHT = {
   lowY: { dawn: 0.26, dusk: 0.24 }, // height of the low sun (sine, before normalising)
   moonY: 0.62, // lowest moon (sine of its height, before normalising): the streets of a city get some of it
   lit: { dawn: 0.1, dusk: 0.22, night: 0.34 }, // share of the far skyline's windows with a light on
-  sky: { // turn: brings the photo's sun or moon onto azimuth 0
-    dawn: { key: 'qwantani_dawn', turn: 0.0999, gain: 0.62 }, dusk: { key: 'qwantani_dusk_2', turn: 0.112, gain: 0.7 }, night: { key: 'kloppenheim_02', turn: 0.4448, gain: 0.14 },
-  },
+  sky: { dawn: { key: 'qwantani_dawn', gain: 0.62 }, dusk: { key: 'qwantani_dusk_2', gain: 0.7 }, night: { key: 'kloppenheim_02', gain: 0.14 } },
   win: [1.2, 0.74, 0.33], // their colour
   // what the night takes from the engine's snow night; the rest (dust, fog height, snow, ridges) stays the map's own
   take: ['sunColor', 'sunI', 'vmSun', 'fog', 'hemi', 'vmHemi', 'envGround', 'hdri', 'lit', 'lamps', 'winLit', 'bounce', 'motes', 'grade', 'rays', 'bloom', 'aoFloor', 'raysThr', 'raysCap', 'satExp'],
   light: { sunI: 0.95, hemi: 1.0, sat: 0.82, aoFloor: 0.62, interior: [1.3, 0.9, 0.9], lift: 0.1 }, // stronger than on the snow it was made for: dark paving gives little of it back, and a corner must stay readable; colours fade
   water: { dawn: 0.75, dusk: 0.55, night: 0.3 }, // the day's water body colours are drawn for a high sun
   dayLife: /^a_(bird|dove|gull|crow|cicadas|rooster|goats|donkey)$/, // asleep
+  shade: { forest: 1.45, floreal: 1.2 }, // maps that stand under trees: their share more light from the sky at any time but the day (W77)
   map: null, time: 'day', // the raid asked for
   worn: null, // { D, time, atmo, skyPhoto, sound }: the loaded map's day, put back on unload
 };
@@ -57,20 +56,22 @@ function efcNightLowAtmo(A, time) {
     lamps: 0.6, winLit: 0.25, bounce: [0.6, 0.44, 0.42], envGround: 0x6a6066, grade: { lo: [0.94, 0.96, 1.08], hi: [1.07, 0.99, 0.93], exp: 0.95, sat: 0.95, con: 1.05 }, bloom: [0.35, 0.55, 0.95],
   });
 }
-/* The photo's sun or moon over the light (the sky shader reads the photo at the azimuth plus rot) */
-function efcNightSky(A, time) {
-  const S = EFC_NIGHT.sky[time];
-  return { key: S.key, rot: S.turn - Math.atan2(A.sun[2], A.sun[0]) / (Math.PI * 2), gain: S.gain };
-}
+/* Where the sun or moon stands in each sky photo, in turns from its left edge (measured on assets/sky; W77). Every map's photo is turned so
+   that it stands over the map's light, by day too: a map names its photo and no turn. The shader reads the photo at azimuth + 0.5 + rot. */
+const EFC_SKY_SUN = { kloofendal_48d: 0.5998, kloofendal_misty_morning: 0.5978, kloppenheim_02: 0.5996, quarry_01: 0.6017, qwantani_dawn: 0.6014, qwantani_dusk_2: 0.602, sunflowers: 0.6009, wasteland_feu: 0.6036 };
+function efcSkyRot(key, sun) { return EFC_SKY_SUN[key] - 0.5 - Math.atan2(sun[2], sun[0]) / (Math.PI * 2); }
+function efcNightSky(A, time) { const S = EFC_NIGHT.sky[time]; return { key: S.key, rot: efcSkyRot(S.key, A.sun), gain: S.gain }; }
 /* The time of day of an operation, and the one this map is wanted at: only the raid's own map, and only solo (a lobby has no such choice) */
 function efcNightTime(t) { return EFC_NIGHT.times.some((q) => q[0] === t) ? t : 'day'; }
 function efcNightTimeOf(op) { return !op ? 'day' : op.time ? efcNightTime(op.time) : op.night ? 'night' : 'day'; }
 function efcNightWant(id) { return !MATCH.online && EFC_NIGHT.map === mapById(id).id ? EFC_NIGHT.time : 'day'; }
 function efcNightNow() { return EFC_NIGHT.worn ? EFC_NIGHT.worn.time : 'day'; }
 function efcNightOn() { return efcNightNow() === 'night'; }
+/* More light from the sky on a map under trees */
+function efcNightShade(D, A) { const k = EFC_NIGHT.shade[Object.keys(EFC_NIGHT.shade).find((id) => MAP_DEFS[id] === D)] || 1; return k === 1 ? A : Object.assign({}, A, { hemi: [A.hemi[0], A.hemi[1], A.hemi[2] * k] }); }
 function efcNightDress(D, time) {
   EFC_NIGHT.worn = { D, time, atmo: D.atmo, skyPhoto: D.skyPhoto, sound: D.sound };
-  D.atmo = time === 'night' ? efcNightAtmo(D.atmo) : efcNightLowAtmo(D.atmo, time); D.skyPhoto = efcNightSky(D.atmo, time);
+  D.atmo = efcNightShade(D, time === 'night' ? efcNightAtmo(D.atmo) : efcNightLowAtmo(D.atmo, time)); D.skyPhoto = efcNightSky(D.atmo, time);
   if (time === 'night' && D.sound && D.sound.spots) D.sound = Object.assign({}, D.sound, { spots: D.sound.spots.filter((q) => !EFC_NIGHT.dayLife.test(q.id)) });
 }
 function efcNightUndress() {
@@ -89,8 +90,9 @@ mapEnsure = function (id) {
   return efcNightEnsure0(id);
 };
 mapBuild = function (id) {
-  const time = efcNightWant(id);
-  if (time !== 'day' && MAP_DEFS[id]) efcNightDress(MAP_DEFS[id], time);
+  const time = efcNightWant(id), D = MAP_DEFS[id];
+  if (D && D.skyPhoto && D.skyPhoto.key in EFC_SKY_SUN) D.skyPhoto.rot = efcSkyRot(D.skyPhoto.key, D.atmo.sun);
+  if (time !== 'day' && D) efcNightDress(D, time);
   return efcNightBuild0(id);
 };
 mapUnload = function () { efcNightUnload0(); efcNightUndress(); };

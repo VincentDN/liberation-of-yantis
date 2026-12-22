@@ -124,7 +124,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
   D.atmo = Object.assign({}, D.atmo, EFC_YV_HARBOUR.atmo, { sun: S.sun, sunI: 1.9, fogD: 0.0028, fog: [0.78, 0.71, 0.59], volOpen: true, hdri: null, bloom: [0.2, 0.55, 1.1],
     grade: Object.assign({}, EFC_YV_HARBOUR.atmo.grade, { exp: 0.92 }), // white caravans, cars and washing in full low sun: held back so they do not glow
     sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.78, 0.64], glow: [1.3, 1.05, 0.7] }) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun
   const at = (p, y) => [p[0] - S.origin[0], y - S.level, p[1] - S.origin[1]];
   D.landmarks = [[24, 6.5, 0, 'stone pine'], [...at(Y.towers, 104), 'glass towers'], [...at(Y.cathedral, 46), 'cathedral dome'], [...at(Y.citadel, 58), 'citadel']];
   D.zones = D.zones.map(([n, ...r]) => [S.zones[n] || S.zones[Object.keys(S.zones).find((k) => _t(k) === n)] || n, ...r]);

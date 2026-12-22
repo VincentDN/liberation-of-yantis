@@ -212,7 +212,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.floreal && EFC_YV_CENTRE.on) {
   D.build = function () { efcYvSwap([[TREE_KINDS, 'maple', H.trees.maple], [TREE_KINDS, 'ginkgo', H.trees.ginkgo]], () => build0.call(this)); };
   D.far = 460; // the citadel and the glass towers
   D.atmo = Object.assign({}, D.atmo, H.atmo, { sky: Object.assign({}, D.atmo.sky, { hor: [0.86, 0.8, 0.68], glow: [1.2, 1.0, 0.7] }) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun side
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun side
   const at = (p) => efcYvCentreAt(p), [cx, cz] = at(Y.cathedral), [bx, bz] = at(Y.belltower), [tx, tz] = at(Y.towers);
   D.landmarks = [[cx, 46, cz, 'cathedral dome'], [bx, 30, bz, 'bell tower'], [tx, 104, tz, 'glass towers'], [0, 13, PARIS.rz, 'library']];
   D.zones = D.zones.map(([n, ...r]) => [H.zones[n] || H.zones[Object.keys(H.zones).find((k) => _t(k) === n)] || n, ...r]);
