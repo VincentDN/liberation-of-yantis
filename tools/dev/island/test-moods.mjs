@@ -59,7 +59,7 @@ c.world.clock.day += 30; assert.equal(moodValue(c, S('myrtia')), MOOD.calm, 'fea
 c = newCampaign({id: 'w15', seed: 5});
 for (const s of SETTLEMENTS) if (s.id !== 'kastro' && s.kind !== 'camp') c.world.settlements[s.id] = {...c.world.settlements[s.id], owner: 'resistance'};
 const city = moodValue(c, S('kastro')); f = fight(c, 'kastro', done);
-assert.ok(f.log.district && f.log.moods.every(m => m.kind !== 'reprisal')); assert.equal(moodValue(c, S('kastro')), city + MOOD.district);
+assert.ok(f.log.district && f.log.moods.every(m => m.kind !== 'reprisal')); assert.equal(moodValue(c, S('kastro')), city + MOOD.district + MOOD.home); // (one of the six is from Yantov)
 
 // a fight at a village's gates against one far from everybody's
 c = newCampaign({id: 'w15', seed: 5});
