@@ -8,6 +8,7 @@ import {SETTLEMENTS} from 'pp/map/island.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
 import {cleanFallen} from 'pp/loya/fallen.js';
+import {cleanArms, newArms} from 'pp/loya/standard.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
@@ -112,6 +113,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
       fallen: [], // LoYa (W14): those who died for good, first to last (island/loya/fallen.js)
     },
     stash: {...CAMPAIGN_START_STASH}, // all further equipment must be acquired
+    arms: newArms(), // LoYa (W13): guns taken by kind, and what is standard issue (loya/standard.js)
     armoury: newArmoury(), // loose grid kit: magazines, rounds, weapons set aside (TAC-C-11)
     goods: [],
     scrip: squad.scrip,
@@ -229,6 +231,7 @@ export function normalize(raw) {
   if (Array.isArray(o.settled)) c.settled = o.settled.filter(s => typeof s === 'string');
   if (Array.isArray(o.ledger))
     c.ledger = o.ledger.filter(e => isObj(e) && GEAR[e.gear] && Number.isFinite(e.n) && e.n >= 1 && typeof e.from === 'string');
+  cleanArms(o.arms, c); // LoYa (W13), after the stash and the ledger
   if (Array.isArray(o.log)) c.log = o.log.filter(isObj).slice(-LOG_LIMIT);
   // saves from before entries had a seq: number them, and turn `seen` (then a position in the log) into a seq
   if (c.log.some(e => !Number.isFinite(e.seq))) {
@@ -277,6 +280,7 @@ export function migrate({squad = null, band = null} = {}, opts = {}) {
       from.push(BAND_KEY);
     }
   }
+  cleanArms(null, c); // LoYa (W13)
   c.migratedFrom = from;
   return rememberPeople(c);
 }

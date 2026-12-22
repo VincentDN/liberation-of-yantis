@@ -91,6 +91,7 @@ export function award(squad, earned, mission = null) {
 /** Equipment class `to` needs that the stash lacks: [[gear id, short by]] (empty: it can be paid for). */
 export function missingFor(squad, to) {
   return Object.entries(TROOPS[to]?.needs || {})
+    .filter(([g]) => !squad.standard?.includes(g)) // LoYa (W13): standard issue is never short (loya/standard.js)
     .map(([g, n]) => [g, n - (squad.stash?.[g] || 0)])
     .filter(([, short]) => short > 0);
 }
@@ -114,6 +115,6 @@ export function promote(squad, id, to) {
   const t = TROOPS[squad.classes[id]];
   if (!canPromote(squad, id, to)) return null;
   const stash = {...squad.stash};
-  for (const [g, n] of Object.entries(TROOPS[to].needs)) if (!(stash[g] -= n)) delete stash[g];
+  for (const [g, n] of Object.entries(TROOPS[to].needs)) if (!squad.standard?.includes(g) && !(stash[g] -= n)) delete stash[g];
   return {...squad, classes: {...squad.classes, [id]: to}, xp: {...squad.xp, [id]: squad.xp[id] - t.xp}, stash};
 }
