@@ -1,13 +1,22 @@
-/* The band's women (GREATEST.md W80): Mila, Ivana, Lena and Sara with a woman's head and build in raids, at the camp and in the operator
-   screen. On for everyone, faces showing (Vincent, 22 Dec 2026). Settings > Game > "Women's bodies in the band (developer)" turns it off:
-   localStorage 'loya-women' = 'off', which the island page reads too (island/loya/rebel-looks.js, bodies baked by tools/dev/island/bake-soldiers.mjs).
+/* The band's women (GREATEST.md W80, W104): Mila, Ivana, Lena and Sara, and the women among the volunteers (by name, EFC_BAND_NEW), with a
+   woman's head and build in raids, at the camp and in the operator screen. On for everyone, faces showing (Vincent, 22 Dec 2026). Settings > Game >
+   "Women's bodies in the band (developer)" turns it off: localStorage 'loya-women' = 'off', which the island page reads too (island/loya/rebel-looks.js, bodies baked by tools/dev/island/bake-soldiers.mjs).
    They wear the militia's own wardrobe (93g, 93h), so whatever the player dresses them in is what they wear, and hold the rifle with the
    engine's hands. Jacket, trousers, rig and pack are cut to their build while the soldier is put together (EFC_PEOPLE, 93l); the head is one of
    the townswomen's (93m), under the same hats. A cover over nose and mouth is worn down round the neck, or nobody would see it is them.
    The skin id is the look's own with 'w' and the person's number behind it, 'p' and that number in plain clothes (93k). */
 const EFC_BAND_KEY = 'loya-women', EFC_BAND_HEAD = { size: 0.94, y: 1.5, z: -0.02, hat: 0.014 }; // the townswomen's heads were made for a shorter figure
 let efcBandOn = () => { try { return localStorage.getItem(EFC_BAND_KEY) !== 'off'; } catch { return true; } };
-const efcBandNo = (id) => EFC_PEOPLE.findIndex((W) => W && W.face && W.id === id);
+/* The women among the names of those who join: NEWCOMER_WOMEN in island/loya/people.js, in that order (test-loya-band-women.mjs compares them).
+   Name, head, hair, skin. Until the player gives her a hat, one with a bun goes bareheaded (under a brim none of her hair shows) and 'scarf'
+   wears a headscarf */
+const EFC_BAND_NEW = [
+  ['Ana', 'wbob', '#2b1b12'], ['Vesna', 'wbun', '#301d0e'], ['Zhana', 'wbob', '#15100d', 0.9, 'scarf'], ['Nadia', 'wbun', '#1b120d', 0.86], ['Milena', 'wbob', '#382411'], ['Tamar', 'wbun', '#120d0b', 0.88, 'scarf'],
+  ['Elira', 'wbob', '#3a1e11'], ['Irina', 'wbun', '#3f2d19'], ['Lyuba', 'wbun', '#3a3937', 0.94, 'scarf'], ['Sofi', 'wbob', '#1d120c', 0.92], ['Daria', 'wbun', '#3a1e11'], ['Nino', 'wbob', '#120d0b', 0.86],
+];
+EFC_BAND_NEW.forEach(([id, face, tint, skin = 1, scarf], i) => EFC_PEOPLE.push({ id, torso: 0.79 + (i % 4) * 0.012, arm: 0.76, leg: 0.86, face, tint, skin, ...(scarf ? { bare: 'wscarf' } : {}), ...(scarf || face === 'wbun' ? { wear: { hat: 'none', bandana: 'none' } } : {}) }));
+/* Her number in EFC_PEOPLE, -1 for everybody else. A founder goes by her id, a volunteer by her name ("Ana 2" is an Ana too) */
+const efcBandNo = (id, name) => { const n = String(name || id || '').replace(/ \d+$/, ''); return EFC_PEOPLE.findIndex((W) => W && W.face && (W.id === id || W.id === n)); };
 Settings.efcWomen = efcBandOn() ? 'on' : 'off';
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // with the other developer rows (56c, 97l)
   const i = rows ? rows.findIndex((r) => r[1] === 'efcGore') : -1; if (i < 0) continue;
@@ -23,7 +32,7 @@ function efcBandSet(on) {
 /* ---------- Who it is stays with the look, from there with the skin ---------- */
 const efcBandLook0 = efcLoyaLookFor, efcBandSave0 = efcLoyaLookSave, efcBandSkin0 = efcLoyaSkinId, efcBandPlain0 = efcPlainSkin, efcBandRegister0 = efcLoyaRegister;
 efcLoyaLookFor = function (rebel) {
-  const look = efcBandLook0(rebel), id = rebel && rebel.id, n = efcBandOn() ? efcBandNo(id) : -1; if (n < 0) return look;
+  const look = efcBandLook0(rebel), id = rebel && rebel.id, n = efcBandOn() ? efcBandNo(id, rebel && rebel.name) : -1; if (n < 0) return look;
   if (!efcLoyaLookSaved()[id] && !rebel.cosmetics) Object.assign(look, EFC_PEOPLE[n].wear);
   look.who = n; return look;
 };
@@ -33,7 +42,7 @@ efcLoyaSkinId = function (look) {
   efcLoyaRegister(id + 'w' + look.who); return id + 'w' + look.who;
 };
 efcPlainSkin = function (look, rebelId) {
-  const id = efcBandPlain0(look, rebelId), n = efcBandOn() ? efcBandNo(rebelId) : -1; if (n < 0) return id;
+  const id = efcBandPlain0(look, rebelId), own = look && EFC_PEOPLE[look.who], n = own && own.face ? look.who : efcBandOn() ? efcBandNo(rebelId) : -1; if (n < 0) return id; // (a townsperson's look has a who too, 99e)
   efcLoyaRegister(id + n); return id + n;
 };
 efcLoyaRegister = function (id) {

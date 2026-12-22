@@ -57,6 +57,8 @@ const SCREENS = {
     'loading-start': async (p) => { await p.evaluate(() => { $('efcLoyaCl')?.close(); const l = $('loading'); l.classList.remove('hidden', 'done', 'out'); l.style.cssText = 'display:grid;opacity:1;visibility:visible'; }); },
     'loading-range': async (p) => { await p.evaluate(() => { $('loading').style.cssText = ''; $('loading').classList.add('hidden'); }); await p.evaluate(mapLoad, 'range'); },
     'loading-raid': (p) => p.evaluate(mapLoad, 'floreal'),
+    'loading-night-rain': async (p) => { await p.evaluate(() => { EFC_NIGHT.map = EFC_WX.map = 'embruns'; EFC_NIGHT.time = 'night'; EFC_WX.kind = 'rain'; setMapArt($('mlMap'), mapById('embruns')); }); await p.evaluate(mapLoad, 'embruns'); }, // W106
+    'loading-dusk': async (p) => { await p.evaluate(() => { EFC_NIGHT.map = EFC_WX.map = 'lotissement'; EFC_NIGHT.time = 'dusk'; EFC_WX.kind = 'clear'; setMapArt($('mlMap'), mapById('lotissement')); }); await p.evaluate(mapLoad, 'lotissement'); },
   },
   slice: {
     'slice-title': (p) => p.evaluate(() => uiOpen('main')),

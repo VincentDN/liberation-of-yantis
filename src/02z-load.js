@@ -104,7 +104,7 @@ function mapDressing() {
 async function mapEnvironment() {
   const name = CURMAP.def.atmo.hdri;
   if (ENV_CACHE.has(name)) { setEnvMap(ENV_CACHE.get(name)); return; }
-  buildEnvironment();
+  const free = await envSkyWarm(); buildEnvironment(); free();
   if (!name || GPUX.lean.hdri) return; // carte sans HDRI, ou adaptation apprise sur cet appareil : ciel procédural, l'HDRI n'est pas converti (01a-gpu.js)
   const j = hdriFetch(name);
   await Promise.race([j.ready, new Promise((r) => setTimeout(r, Math.max(0, 6000 - (performance.now() - j.t0))))]);
