@@ -68,7 +68,7 @@ export function cleanArms(raw, c) {
   if (isObj(raw) && isObj(raw.taken)) {
     for (const k of Object.keys(KINDS)) if (count(raw.taken[k])) a.taken[k] = count(raw.taken[k]);
     for (const [id, m] of Object.entries(isObj(raw.models) ? raw.models : {}))
-      if (/^w_\w+$/.test(id) && isObj(m) && KINDS[m.kind] && count(m.n)) a.models[id] = {kind: m.kind, name: String(m.name || id).slice(0, 40), n: count(m.n)};
+      if (/^w_\w+$/.test(id) && isObj(m) && KINDS[m.kind] && count(m.n)) a.models[id] = {kind: m.kind, name: (typeof m.name === 'string' && m.name || id).slice(0, 40), n: count(m.n)};
     if (typeof raw.carry === 'string') a.carry = raw.carry;
   } else {
     for (const e of c.ledger || []) if (KINDS[e.gear] && !/barter$|^the trader$/.test(e.from)) a.taken[e.gear] = (a.taken[e.gear] || 0) + count(e.n);
