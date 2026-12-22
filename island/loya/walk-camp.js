@@ -2,6 +2,7 @@
 // (src/efc/98i-efc-loya-home.js), which only reads the save; the hours of the campaign stand still meanwhile, and its M key comes back here.
 import {SETTLEMENTS} from 'pp/map/island.js';
 import {campOf} from 'pp/shared/campaign/defence.js';
+import {provisions} from 'pp/shared/campaign/territory.js';
 import {campName} from './camp.js';
 
 /** The address of the camp, with its name for the loading screen, or null while the band has none. */
@@ -17,6 +18,7 @@ export function campButton(el, c, save) {
   if (!campHref(c)) return null;
   const go = () => {
     const href = campHref(c);
+    for (const s of SETTLEMENTS) provisions(c, s); // this week's meals, counted before the save: the bread on the camp's table (98l)
     if (href && save() !== false) location.href = href;
   };
   return el('button', {class: 'loya-loadout loya-walk-camp', title: 'Sit by the fire with your people. No time passes on the map.', onclick: go}, 'Walk the camp');

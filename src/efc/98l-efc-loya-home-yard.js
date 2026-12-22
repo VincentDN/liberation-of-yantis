@@ -46,7 +46,7 @@ function efcYardGuns(c) {
 function efcYardOwner(c, id) { const s = c && c.world && c.world.settlements && c.world.settlements[id]; return (s && s.owner) || EFC_YARD.places[id][1]; }
 /* The places you freed, by the name their own people use */
 function efcYardFreed(c) { return Object.entries(EFC_YARD.places).filter(([id, p]) => p[1] !== 'resistance' && efcYardOwner(c, id) === 'resistance').map(([, p]) => p[0]); }
-/* Meals left this week in every place that feeds the band: only read here, the island counts them (territory.js, provisions) */
+/* Meals left this week in every place that feeds the band: only read here, the island counts them before you walk in (walk-camp.js; W15: how many follows the place's mood). 4 is a place that has not been counted */
 function efcYardMeals(c) {
   const week = Math.floor(((c && c.world && c.world.clock && c.world.clock.day || 1) - 1) / 7); let n = 0;
   for (const id of Object.keys(EFC_YARD.places)) {
