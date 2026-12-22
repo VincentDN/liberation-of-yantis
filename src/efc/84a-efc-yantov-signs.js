@@ -1,7 +1,7 @@
 /* Painted text every map shares, in English (card G22): the shop signs, posters and stencils of the engine's common atlases
    (signAtlas, decalAtlas, src/02c-materials.js) are French, and the materials step paints them again for every map. They are drawn
    here with English words in the Yantis script, by the harbour's translator (84b-efc-yantov-harbour.js) with this table.
-   Claudov, Kastri and Lykos pass use the harbour's own words for the port atlases: efcYvPortKit(). */
+   Yantov Harbour, Claudov, Kastri and Lykos pass paint the port atlases with the harbour's own words: efcYvPortKit(). */
 const EFC_YV_SIGN_WORDS = {
   'ÉPICERIE': 'GROCER', 'PHARMACIE': 'PHARMACY', 'CAFÉ DU SOUK': 'SOUK CAFE', 'BOULANGERIE': 'BAKERY', 'GARAGE': 'GARAGE', 'HÔTEL': 'HOTEL', 'TAILLEUR': 'TAILOR', 'TÉLÉPHONE': 'TELEPHONE',
   'GRAND': 'GRAND', 'CONCERT': 'CONCERT', 'ÉLECTIONS': 'ELECTIONS', 'FÊTE': 'VILLAGE', 'DU VILLAGE': 'FEAST', 'CIRQUE': 'CIRCUS',
@@ -19,7 +19,7 @@ function efcYvPaintWords(words, max, fn) {
   };
   try { return efcYvSwap([[EFC_YV_HARBOUR, 'words', words]], () => efcYvYantisText(fn)); } finally { Object.assign(C, F); }
 }
-/* The port atlases (02l-port.js) with the harbour's words, for the maps that borrow the port kit. Decal widths by text size: the price
+/* The port atlases (02l-port.js) with the harbour's words, for the harbour and the maps that borrow the port kit. Decal widths by text size: the price
    slate (24 px, a price on the same line), the tide table's columns (16 px, from the left), the graffito (66 px), the posters and the rest */
 function efcYvPortKit() {
   const W = EFC_YV_HARBOUR.words, width = (px, align) => (px === 24 ? 96 : px === 16 && align === 'left' ? 62 : px === 66 ? 200 : 160);
