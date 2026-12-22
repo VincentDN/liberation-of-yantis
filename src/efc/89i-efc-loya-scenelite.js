@@ -1,0 +1,170 @@
+/* LoYa: less work per picture for the processor in a big raid (roadmap: smooth frames). About 60 % of its time went into handing objects to the
+   graphics card one at a time, and into walking through the scene to find them. The picture is the same; there are fewer things to hand over:
+   - Shadows: the map's pieces that span the whole map, all the loot containers, and a far man's gun with its magazine, are each one object in
+     the shadow maps. The shadow passes get a flat list of what casts (made once a picture) instead of walking the whole scene up to three times.
+   - A soldier is 31 empty points and a body: while the picture is drawn the empty points are left out of the scene (900 of 1,400 objects), and
+     their matrices are only computed again when they have moved, once a picture instead of once per pass.
+   - Small men and the light guns skip the depth pre-pass: it saves shading behind large surfaces only.
+   Uses the shadow passes of 89g. EFC_SCENE.off = true puts the old way back (for comparing). */
+const EFC_SCENE = {
+  off: false, map: [], crates: null, cratesOld: true, tick: 0, frame: 0,
+  casters: [], bag: new THREE.Object3D(), roots: [], kids: [],
+};
+
+/* ---------- The shadow passes' list ---------- */
+/* Every visible thing that casts, without its place in the scene. One with things of its own under it stays whole (the renderer walks those) */
+function efcSceneCasters(o, out) {
+  if (!o.visible) return;
+  const kids = o.children;
+  if (o.castShadow && (o.isMesh || o.isLine || o.isPoints)) { if (!o.userData.efcJoined) out.push(o); if (kids.length) return; }
+  for (let i = 0; i < kids.length; i++) if (kids[i].children.length || kids[i].castShadow) efcSceneCasters(kids[i], out);
+}
+/* The stand-in scene of one shadow pass. put(mesh, geometry) lends a mesh another geometry until the pass is over (89g) */
+function efcSceneShadow(far, put) {
+  const S = EFC_SCENE, bag = S.bag, list = bag.children; list.length = 0;
+  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneMapCheck(); efcSceneCratesJoin(); efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
+  const whole = new Set();
+  for (const e of entities) { const M = e.model; if (M && M.gun && M.root.visible && (far || (M.lod && M.lod.far))) whole.add(M.gun); }
+  for (const m of S.casters) {
+    const g = m.userData.gunWhole;
+    if (g !== undefined && whole.has(m.parent)) { if (!g) continue; put(m, g); } // the magazine is in it
+    list.push(m);
+  }
+  if (MAPL.root && MAPL.root.visible) for (const G of S.map) list.push(far ? G.far : G.near);
+  if (S.crates) list.push(S.crates);
+  return bag;
+}
+function efcSceneProxy(geo, layers) {
+  const S = EFC_SCENE; S.mat = S.mat || new THREE.MeshBasicMaterial();
+  const m = new THREE.Mesh(geo, S.mat); m.customDepthMaterial = depthOwn(S.mat); m.castShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.layers.mask = layers;
+  return m;
+}
+/* One geometry (points only) from several; at[i] is the place of the i-th, or nothing when its points are in the world already */
+function efcSceneMerge(geos, at) {
+  let nv = 0, ni = 0; for (const g of geos) { nv += g.attributes.position.count; ni += (g.index || g.attributes.position).count; }
+  const P = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, k = 0;
+  geos.forEach((g, j) => {
+    const p = g.attributes.position, idx = g.index, n = p.count, m = at && at[j].elements;
+    if (!m) P.set(p.array, v * 3);
+    else for (let i = 0, a = p.array; i < n; i++) { const x = a[i * 3], y = a[i * 3 + 1], z = a[i * 3 + 2], o = (v + i) * 3; P[o] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
+    if (idx) for (let i = 0, a = idx.array; i < idx.count; i++) I[k++] = a[i] + v; else for (let i = 0; i < n; i++) I[k++] = i + v;
+    v += n;
+  });
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setIndex(new THREE.BufferAttribute(I, 1));
+  return out;
+}
+
+/* ---------- The map ---------- */
+/* Pieces that span the map are in every shadow map whatever their material: joined per layer, and the pieces of one sector with each other.
+   Made after their thinned versions (89g), before the engine lets go of the points */
+const efcSceneFinalize = finalizeWorld;
+finalizeWorld = function () { // eslint-disable-line no-func-assign
+  const r = efcSceneFinalize(), S = EFC_SCENE, by = new Map();
+  for (const m of WORLD.meshes) {
+    const [, mat, cls, ck] = m.name.split(':'), M = m.material;
+    // the ground stays apart: a map can take its shadow away later (94e3)
+    if (m.userData.efcJoined || cls !== '0' || !m.castShadow || mat === 'ground' || LIVING.has(mat) || m.isInstancedMesh || M.side !== THREE.FrontSide || M.shadowSide !== null || M.alphaTest || M.alphaMap || M.displacementMap || !m.geometry.attributes.position.array) continue;
+    const k = m.layers.mask + '|' + (/^-?\d/.test(ck) ? ck : '*'), l = by.get(k); if (l) l.push(m); else by.set(k, [m]);
+  }
+  for (const l of by.values()) {
+    if (l.length < 2) continue;
+    const full = efcSceneMerge(l.map((m) => m.geometry)), thin = l.some((m) => m.userData.lite) ? efcSceneMerge(l.map((m) => m.userData.lite || m.geometry)) : full;
+    for (const g of new Set([full, thin])) { g.computeBoundingSphere(); g.attributes.position.onUpload(freeArray); g.index.onUpload(freeArray); }
+    const G = { of: l, near: efcSceneProxy(full, l[0].layers.mask), far: efcSceneProxy(thin, l[0].layers.mask) };
+    G.near.frustumCulled = G.far.frustumCulled = true; S.map.push(G);
+    for (const m of l) { m.userData.efcJoined = true; if (m.userData.lite) { m.userData.lite.dispose(); m.userData.lite = null; } }
+  }
+  return r;
+};
+/* A group goes with its map. A piece that no longer casts, or is hidden, takes its group apart again (nothing does so today) */
+function efcSceneMapCheck() {
+  const S = EFC_SCENE;
+  for (let i = S.map.length - 1; i >= 0; i--) {
+    const G = S.map[i]; if (G.of.every((m) => m.castShadow && m.visible && m.parent === MAPL.root)) continue;
+    for (const m of G.of) m.userData.efcJoined = false;
+    G.near.geometry.dispose(); G.far.geometry.dispose(); S.map.splice(i, 1);
+  }
+}
+
+/* ---------- The loot containers ---------- */
+/* About forty small boxes that stand still. Joined again when one opens, comes or goes */
+const efcSceneMeshSet = efcWorldMeshSet, efcSceneMeshDel = efcWorldMeshDel;
+efcWorldMeshSet = function (c) { EFC_SCENE.cratesOld = true; return efcSceneMeshSet(c); }; // eslint-disable-line no-func-assign
+efcWorldMeshDel = function (id) { EFC_SCENE.cratesOld = true; return efcSceneMeshDel(id); }; // eslint-disable-line no-func-assign
+function efcSceneCratesJoin() {
+  const S = EFC_SCENE; if (!S.cratesOld) return;
+  S.cratesOld = false; if (S.crates) { S.crates.geometry.dispose(); S.crates = null; }
+  const all = Array.from(EFC_WM.meshes.values()), l = all.filter((m) => m.visible && m.castShadow && !m.matrixAutoUpdate && !m.children.length && m.geometry.attributes.position.array);
+  for (const m of all) m.userData.efcJoined = false;
+  if (l.length < 2) return;
+  S.crates = efcSceneProxy(efcSceneMerge(l.map((m) => m.geometry), l.map((m) => m.matrixWorld)), l[0].layers.mask);
+  for (const m of l) m.userData.efcJoined = true;
+}
+
+/* ---------- Soldiers: bones ---------- */
+/* The bones hang straight from a root that never moves, so a bone's matrix is its own place and turn: computed only when one of them changed */
+function efcSceneBones(M) {
+  const root = M.root, B = M.bones; if (!B || root.parent !== scene || root.position.x || root.position.y || root.position.z || root.quaternion.w !== 1 || root.scale.x !== 1) return false;
+  const c = M.efcBoneAt || (M.efcBoneAt = new Float64Array(B.length * 10)); let moved = false;
+  for (let i = 0, k = 0; i < B.length; i++, k += 10) {
+    const b = B[i], p = b.position, q = b.quaternion, s = b.scale;
+    if (!(c[k] === p.x && c[k + 1] === p.y && c[k + 2] === p.z && c[k + 3] === q.x && c[k + 4] === q.y && c[k + 5] === q.z && c[k + 6] === q.w && c[k + 7] === s.x && c[k + 8] === s.y && c[k + 9] === s.z)) {
+      c[k] = p.x; c[k + 1] = p.y; c[k + 2] = p.z; c[k + 3] = q.x; c[k + 4] = q.y; c[k + 5] = q.z; c[k + 6] = q.w; c[k + 7] = s.x; c[k + 8] = s.y; c[k + 9] = s.z;
+      b.matrix.compose(p, q, s); b.matrixWorld.copy(b.matrix); b.matrixWorldNeedsUpdate = false; moved = true;
+    }
+    for (let j = 0; j < b.children.length; j++) b.children[j].updateMatrixWorld(true); // the body, the head
+  }
+  for (const o of root.children) if (o.children.length && !B.includes(o)) o.updateMatrixWorld();
+  if (moved) for (const m of [M.lod && M.lod.hi, M.lod && M.lod.lo]) if (m) m.skeleton.efcStale = true;
+  return true;
+}
+/* The skin's matrices: once a picture, and only for a man who moved. Outside renderFrame, or for any other skeleton, as three.js does it */
+{
+  const P = THREE.Skeleton.prototype, base = P.update;
+  P.update = function () {
+    const at = EFC_SCENE.frame;
+    if (at && this.efcAt === at) return;
+    if (at && this.efcStale === false) return;
+    base.call(this); this.efcAt = at; if (this.efcStale) this.efcStale = false;
+  };
+}
+const efcSceneRenderFrame = renderFrame;
+renderFrame = function (dt) { // eslint-disable-line no-func-assign
+  const S = EFC_SCENE, R = S.roots; if (S.off) return efcSceneRenderFrame(dt);
+  R.length = 0; S.frame = ++S.tick;
+  const one = (M) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
+  for (const e of entities) one(e.model);
+  one(KC.body);
+  const composed = composer.render;
+  composer.render = function (d) { // the matrices are done: the empty points leave the scene for the passes
+    composer.render = composed;
+    for (const r of R) { S.kids.push(r, r.children); r.children = r.children.filter((o) => o.children.length || o.type !== 'Object3D'); }
+    try { return composed.call(this, d); } finally { for (let i = 0; i < S.kids.length; i += 2) S.kids[i].children = S.kids[i + 1]; S.kids.length = 0; }
+  };
+  try { return efcSceneRenderFrame(dt); } finally { composer.render = composed; for (const r of R) r.matrixWorldAutoUpdate = true; S.frame = 0; }
+};
+
+/* ---------- Small men skip the pre-pass ---------- */
+const efcSceneLods = updateSoldierLods;
+updateSoldierLods = function () { // eslint-disable-line no-func-assign
+  efcSceneLods(); const on = EFC_SCENE.off ? MASK_SCREEN : 1;
+  for (const e of entities) {
+    const M = e.model; if (!M || !M.gun || !M.lod || !M.lod.lo || !M.root.visible) continue;
+    for (const m of M.gun.children) if (m.userData.gunLod === 'lo' && m.layers.mask !== MASK_SHADOW) m.layers.mask = on;
+    if (!M.lod.hiOn && M.lod.lo.layers.mask !== MASK_SHADOW) M.lod.lo.layers.mask = M.lod.far ? on : MASK_SCREEN;
+  }
+};
+
+/* ---------- The riot shield ---------- */
+/* Fourteen boxes in four materials: one piece per material */
+const efcSceneShieldBase = efcShwBuild;
+efcShwBuild = function () { // eslint-disable-line no-func-assign
+  const g = efcSceneShieldBase(), by = new Map();
+  for (const m of g.children.slice()) { if (!m.isMesh || m.castShadow || m.layers.mask === MASK_SHADOW) continue; m.updateMatrix(); const l = by.get(m.material); if (l) l.push(m); else by.set(m.material, [m]); }
+  for (const [mat, l] of by) {
+    if (l.length < 2) continue;
+    const m = new THREE.Mesh(mergeGunParts(l.map((o) => ({ geo: o.geometry, m: o.matrix }))), mat); m.layers.mask = l[0].layers.mask; m.userData = Object.assign({}, l[0].userData);
+    for (const o of l) g.remove(o); g.add(m);
+  }
+  return g;
+};
