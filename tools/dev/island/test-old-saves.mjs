@@ -19,7 +19,7 @@ const {ownerOf, readResults} = await import('pp/shared/campaign/contacts.js');
 const {settleAbandoned} = await import('pp/shared/campaign/encounter.js');
 const {SETTLEMENTS, PARTY_SPOTS} = await import('pp/map/island.js');
 const {moodValue} = await import('pp/loya/moods.js');
-const {cityState} = await import('pp/loya/yantov.js');
+const {cityState, goalLine} = await import('pp/loya/yantov.js');
 
 const only = process.env.ONLY; // part of a save's name
 const saves = Object.fromEntries(Object.entries(JSON.parse(gunzipSync(fs.readFileSync(new URL('old-saves.json.gz', import.meta.url))))).filter(([name]) => !only || name.includes(only)));
@@ -41,6 +41,9 @@ for (const [name, old] of Object.entries(saves)) {
   assert.deepEqual([c.stash, c.scrip, c.log.length], [old.stash, old.scrip, old.log.length], name);
   for (const s of SETTLEMENTS) assert.ok(Number.isFinite(moodValue(c, s)), `${name}: the mood of ${s.id}`);
   for (const s of occupied(c)) assert.ok((c.world.settlements[s.id]?.garrison ?? 0) <= Math.max(24, s.garrison), `${name}: the garrison of ${s.id}`);
+  // the goal panel names every place that is still held, and Yantov while it is
+  for (const s of cityState(c).waitingFor) assert.ok(goalLine(c).includes(s.name), `${name}: ${goalLine(c)}`);
+  assert.equal(!goalLine(c), cityState(c).fallen && !occupied(c).length, `${name}: ${goalLine(c)}`);
   // the map opens (what was waiting is read) and two days pass
   open(c);
   assert.ok(c.deployment === null, `${name}: no raid left open`);

@@ -79,6 +79,12 @@ export function cityLine(c) {
   if (s.waitingFor.length) return `Yantov cannot be freed while they hold ${list(s.waitingFor.map(p => p.name))}. Until then you can raid it for supplies.`;
   return `${s.free.length ? `Free so far: ${list(s.free.map(d => d.name))}. ` : ''}${leftLine(s)}`;
 }
+/** What is left to do, for the goal panel once the foothold stands: the places still held by name, then the city's own line. */
+export function goalLine(c) {
+  const held = SETTLEMENTS.filter(s => s.id !== CITY && owner(c, s) === 'invader').map(s => s.name),
+    after = cityState(c).waitingFor.length ? ' Yantov can only be freed after that.' : ''; // (an older save may have freed the city first)
+  return battleLine(c) || (held.length ? `Next: free ${list(held)}.${after}` : null);
+}
 /** The band panel's line once the city is what is left, or partly free; else null. */
 export function battleLine(c) {
   const s = cityState(c);
