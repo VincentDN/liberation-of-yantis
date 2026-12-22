@@ -136,6 +136,7 @@ function gpuAutoRetry(mapId) {
 function gpuResume() {
   let r = null; try { r = JSON.parse(sessionStorage.getItem('dc_gpu_resume') || 'null'); sessionStorage.removeItem('dc_gpu_resume'); } catch (e) { r = null; }
   if (!r || Date.now() - r.t > 600000 || !MAP_DEFS[r.map]) return;
+  if (efcEmit('gpu:resume', r.map)) return; // LoYa: the operation or Quick raid that was loading goes on, not a plain raid (90e-efc-loya-return.js)
   Settings.map = r.map; saveSettings();
   menuLaunch({ online: false, map: r.map, deploy: () => startMatch() });
 }
