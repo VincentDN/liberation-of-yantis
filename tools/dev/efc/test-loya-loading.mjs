@@ -13,7 +13,7 @@ for (const f of ['shell.html', 'island.html']) ok(/rel="preload" href="assets\/f
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov' }, w: 1280, h: 720, noMap: true });
 const boot = await page.evaluate(() => ({ tip: document.getElementById('loadTip').textContent, title: document.querySelector('#loading .ld-title').textContent }));
 ok(boot.title === 'Liberation of Yantis' && shell.includes(boot.tip), `start screen: "${boot.title}", tip "${boot.tip}"`);
-for (const [map, title, line] of [['claudov', 'Claudov', 'The harbour where our fathers mended nets. They put a fence around it.'], ['simoun', 'Simoun', 'We learned to swim here.'], ['range', 'Tutorial & Firing Range', 'Neuralfox']]) {
+for (const [map, title, line] of [['claudov', 'Claudov', 'The harbour where our fathers mended nets. They put a fence around it.'], ['simoun', 'Simoun', 'We learned to swim here.'], ['range', 'Tutorial & Firing Range', 'Kaiser Cat']]) {
   const r = await page.evaluate(async ([map]) => {
     if (map === 'range') efcRangeRegister();
     let seen = null;

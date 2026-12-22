@@ -154,7 +154,7 @@ function efcRangeLevel() {
   efcRoomsLevel(); // the arena behind the spawn end (66-efc-range-rooms.js)
   efcRadioLevel(); // the crate under the radio (66-efc-range-radio.js)
   efcTuneLevel(); // the enemy tuning board by the west arena door (66-efc-range-tune.js)
-  efcFoxLevel(); // Neuralfox and Grey stand on the platform (66-efc-range-fox.js)
+  efcFoxLevel(); // Kaiser Cat and Grey stand on the platform (66-efc-range-fox.js)
   efcRangeGround();
 }
 const EFC_RANGE_ATMO = Object.assign({}, ATMO_DEFAULT, {
@@ -270,7 +270,7 @@ function efcRangeGunsBuild() {
   efcTestGunsBuild(grp); // 66-efc-range-testguns.js
   efcRBenchBuild(grp); // 66-efc-range-workbench.js
   try { const it = efcRadioBuild(); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: no radio', e); } // 66-efc-range-radio.js
-  efcFoxBuild(grp); // Neuralfox and Grey (66-efc-range-fox.js)
+  efcFoxBuild(grp); // Kaiser Cat and Grey (66-efc-range-fox.js)
   efcTuneBuild(grp); // the enemy tuning board (66-efc-range-tune.js)
   efcRangeCreditsBuild(grp); // the gun credit signs over both tables (66-efc-range-credits.js)
   scene.add(grp); EFC_RANGE.group = grp;
@@ -292,7 +292,7 @@ function efcRangeHoverSet(gun) {
   const p = EFC_RANGE.prompt;
   if (p) { p.classList.toggle('show', !!gun); if (gun && (gun.kind === 'npc' || gun.kind === 'tag')) p.innerHTML = efcFoxPrompt(gun); else if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' || gun.kind === 'tune' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
 }
-/* The weapon under the crosshair within reach (2.6 m; Neuralfox and Grey 4.5 m), every frame */
+/* The weapon under the crosshair within reach (2.6 m; Kaiser Cat and Grey 4.5 m), every frame */
 function efcRangePick() {
   if (!EFC_RANGE.active || !EFC_RANGE.guns.length || MATCH.state !== 'playing' || !PL.ent.alive || efcCall('ui:busy') || EFC_BENCH.dialog?.open || EFC_FOX_TALK.open || EFC_TUNE.open) { efcRangeHoverSet(null); return null; }
   const R = EFC_RANGE.ray || (EFC_RANGE.ray = new THREE.Raycaster());
@@ -472,7 +472,7 @@ function efcRangeMenuEntry() {
   const after = document.getElementById('efcMmSettings'); if (!after || document.getElementById('efcMmRange')) return;
   const b = document.createElement('button');
   b.className = 'mbtn m2 efc-tip'; b.type = 'button'; b.id = 'efcMmRange';
-  b.innerHTML = '<b>Tutorial &amp; Firing Range</b><span>Learn LoYa\'s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!</span>';
+  b.innerHTML = '<b>Tutorial &amp; Firing Range</b><span>Learn LoYa\'s mechanics, try out all guns in the firing range, and talk to the developer, Kaiser Cat!</span>';
   b.addEventListener('click', efcRangeOpen);
   after.after(b);
 }

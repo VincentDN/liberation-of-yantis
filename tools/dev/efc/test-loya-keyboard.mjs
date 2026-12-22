@@ -1,7 +1,7 @@
 // LoYa G23: every LoYa screen works from the keyboard, with visible focus. Drives each one with real key presses only: open, Tab and
 // Shift+Tab round, activate a control, Escape out; every stop must be inside the screen and look different with the focus than without.
 // Screens: changelog, operator screen (and Edit rebel), Hideout quick buttons and right-click menu, Settings AI rows, summary and
-// level-up, Neuralfox's talk, the range tuning board, the island's introduction, band panel, kit and end screen. PART=menu|range|island
+// level-up, Kaiser Cat's talk, the range tuning board, the island's introduction, band panel, kit and end screen. PART=menu|range|island
 // runs one part. Headless and muted; run after python3 build.py: node tools/dev/efc/test-loya-keyboard.mjs
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -174,7 +174,7 @@ async function range() {
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
   assert.equal(await page.locator('.efc-fox-btn.seen').count(), 1, 'Enter asks');
   await page.keyboard.press('Escape'); assert.equal(await page.locator('.efc-fox.on').count(), 0);
-  ok('Neuralfox: Tab and arrows go round, Enter asks, Escape ends the talk');
+  ok('Kaiser Cat: Tab and arrows go round, Enter asks, Escape ends the talk');
 
   assert.equal(await page.evaluate(() => { const B = EFC_TUNE.board, x = (B.x0 + B.x1) / 2; return __at(x, -1.4, x, 1.4, -3); }), 'tune');
   await page.keyboard.press('f'); await page.waitForSelector('.efc-tune.on input:focus');

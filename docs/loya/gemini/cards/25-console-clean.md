@@ -49,7 +49,7 @@ with `EFC`/`efc`; the inherited engine (`src/*.js`, French) stays French and is 
 Lane: core. Size: M.
 
 **Measure:** build `dist/`, serve it, and run headless (muted): title menu, Settings, stash, operator, the Tutorial & Firing Range
-for 60 s (shoot, reload, talk to Neuralfox), a Quick raid on Simoun for 120 s (fight, loot, extract or die), the summary and
+for 60 s (shoot, reload, talk to Kaiser Cat), a Quick raid on Simoun for 120 s (fight, loot, extract or die), the summary and
 level-up, the island page. Collect every console error and warning, every failed request (404, CORS) and every unhandled rejection,
 with the step it happened in. Keep the script: `tools/dev/loya/console-sweep.mjs`.
 

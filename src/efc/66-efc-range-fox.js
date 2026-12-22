@@ -1,5 +1,5 @@
-/* Neuralfox on the Tutorial & Firing Range (ROADMAP S31, Vincent's Sheepdog cards of 9 and 11 Dec): the game's developer, in his fox
-   mask, leans on the yellow rail of the shooting platform with a speech bubble over his head; looking at him shows "Neuralfox, Game
+/* Kaiser Cat on the Tutorial & Firing Range (ROADMAP S31, Vincent's Sheepdog cards of 9 and 11 Dec): the game's developer, in his cat
+   mask, leans on the yellow rail of the shooting platform with a speech bubble over his head; looking at him shows "Kaiser Cat, Game
    developer" and F talks to him (66-efc-range-fox-talk.js). Behind him "Grey, tester" leans on the wall, one boot against it, smoking.
    Both are militia bodies (makeSoldier on a 'loya~' look) posed by hand: the poses are data below (metres, in the figure's own frame:
    feet on the floor at the origin, facing -z), placed on the platform and turned to face the range. Arms keep their bone lengths; knees
@@ -19,7 +19,7 @@ const EFC_FOX = {
     pel: [0, 0.95, 0.0], che: [0, 1.39, 0.06], head: [0, 0.185, -0.015],
     elbow: { L: [-0.16, 1.1, -0.06] }, hand: { L: [0.09, 1.07, -0.13], rest: [0.15, 1.27, -0.2], draw: [0.03, 1.44, -0.17] },
     foot: { L: [-0.1, 0.077, -0.2], R: [0.11, 0.37, 0.07] }, fy: [0.3, 0.6],
-    look: [0.35, -0.08], // head turned a little towards Neuralfox and the range (yaw, pitch)
+    look: [0.35, -0.08], // head turned a little towards Kaiser Cat and the range (yaw, pitch)
     smoke: { period: 11, draw: [1.2, 3.4], exhale: 4.2 }, // seconds in the loop: hand up, hand down; the breath out
   },
   collide: [[-4.25, -3.4, 15.85, 16.6], [-6.5, -6.0, 14.4, 15.05]], // x0, x1, z0, z1 on the deck: soldiers stop, rounds and sight pass
@@ -82,7 +82,7 @@ function efcFoxFigure(key) {
   M.lod.mat = mat; for (const k of ['hi', 'lo']) if (M.lod[k]) M.lod[k].material = mat;
   M.gun.visible = false; M.fp = [0, 0]; M.fy = D.fy.slice();
   setSoldierLod(M, true);
-  M.root.name = key === 'fox' ? 'Neuralfox' : 'Grey';
+  M.root.name = key === 'fox' ? 'Kaiser Cat' : 'Grey';
   return { key, D, M, yaw: 0, pitch: key === 'fox' ? D.look.pitch : D.look[1] };
 }
 function efcFoxBuild(grp) {
@@ -95,14 +95,14 @@ function efcFoxBuild(grp) {
     grey.cig = efcFoxCigarette(); scene.add(grey.cig);
     grey.smoke = efcFoxSmoke(); scene.add(grey.smoke);
     efcFoxStep(0);
-    // things to look at: Neuralfox (F talks) and Grey (name only)
-    for (const [F, kind, name, role, box] of [[fox, 'npc', 'Neuralfox', 'Game developer', [0.7, 1.1, 0.8]], [grey, 'tag', 'Grey', 'Tester', [0.6, 1.8, 0.7]]]) {
+    // things to look at: Kaiser Cat (F talks) and Grey (name only)
+    for (const [F, kind, name, role, box] of [[fox, 'npc', 'Kaiser Cat', 'Game developer', [0.7, 1.1, 0.8]], [grey, 'tag', 'Grey', 'Tester', [0.6, 1.8, 0.7]]]) {
       const hit = new THREE.Mesh(new THREE.BoxGeometry(...box), new THREE.MeshBasicMaterial());
       hit.position.set(F.D.at[0], EFC_FOX.floor + (kind === 'npc' ? 1.25 : 0.9), F.D.at[1]); hit.visible = false; grp.add(hit);
       const it = { kind, wkey: F.key, name, role, pistol: false, obj: hit, hit, meshes: [] };
       hit.userData.gun = it; EFC_RANGE.guns.push(it); EFC_FOX.hits.push(it);
     }
-  } catch (e) { console.error('[efc] range: no Neuralfox', e); efcFoxClear(); }
+  } catch (e) { console.error('[efc] range: no Kaiser Cat', e); efcFoxClear(); }
 }
 function efcFoxClear() {
   if (typeof efcFoxTalkClose === 'function') efcFoxTalkClose(true);
@@ -120,7 +120,7 @@ function efcFoxStep(dt) {
   const [fox, grey] = EFC_FOX.figs; if (!fox) return;
   const still = efcFoxStill(); if (!still) EFC_FOX.t += dt;
   const t = EFC_FOX.t;
-  // Neuralfox: breathes, looks down the range, turns his head to a player nearby (always while talking)
+  // Kaiser Cat: breathes, looks down the range, turns his head to a player nearby (always while talking)
   efcFoxPlace(fox, efcFoxJoints(fox.D, t / 4.2, null));
   let ty = 0, tp = fox.D.look.pitch;
   const me = typeof PL !== 'undefined' && PL.ent && PL.ent.pos, hj = fox.M.J[J_HEAD];
@@ -167,4 +167,4 @@ function efcFoxCigStep(grey, up, p, dt, still) {
   }
   efcFoxSmokeStep(grey.smoke, dt);
 }
-efcOn('tick', (dt) => { if (EFC_RANGE.active && EFC_FOX.figs.length) { try { efcFoxStep(dt); } catch (e) { console.error('[efc] range: Neuralfox', e); EFC_FOX.figs.length = 0; } } });
+efcOn('tick', (dt) => { if (EFC_RANGE.active && EFC_FOX.figs.length) { try { efcFoxStep(dt); } catch (e) { console.error('[efc] range: Kaiser Cat', e); EFC_FOX.figs.length = 0; } } });
