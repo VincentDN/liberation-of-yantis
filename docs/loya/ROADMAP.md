@@ -32,7 +32,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign|
 | **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
@@ -212,7 +212,7 @@ already solved. So:
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
 | F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
 | F6 | 8 Dec | Simoun as a coastal Mediterranean map | **Done 16 Dec on beta** (d9ea76a, e163bfc) |
-| F7 | 8 Dec | Invisible wall at a starting container | In progress. Vincent, 22 Dec: "claudov the shipping container you start in". A dev-only `[F7]` log prints the spot when movement is blocked (`10-efc-raid-prone.js`) |
+| F7 | 8 Dec | Invisible wall at a starting container | **Fixed 22 Dec.** Claudov: the open containers were drawn open at both ends but closed for the player; their back is now a drawn steel wall (`60-efc-claudov-kit.js`). Raid starts also faced backwards on every map (`10-efc-raid.js`). Checked by `test-insert-start.mjs` and the `thin` list of `audit-map.mjs` |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 | F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
 | F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | **Done 9 Dec** (1d2dac1; grip and world wood fixed 20 Dec) |
@@ -472,7 +472,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
-5. Also running since his answers on 22 Dec: S77 to S82, S84, N2, N3, F7. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
+5. Also running since his answers on 22 Dec: S77 to S82, S84, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at

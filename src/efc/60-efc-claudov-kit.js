@@ -32,11 +32,25 @@ function clvQuayWall(x0, x1, z0, z1, side) {
 /* Invisible wall along a water edge: stops soldiers, not bullets (02m-water.js) */
 function clvEdge(x0, x1, z0, z1) { waterEdge(x0, x1, z0, z1); }
 
+/* Closed back of an open container (PF.container(true) is drawn open at both ends): corrugated steel seen from both sides, at the -z end
+   of the container's own frame. Every container whose back has a collision box draws it, or that end is an invisible wall (F7). */
+PF.clvContainerBack = () => prefab('clvContainerBack', (M, P) => {
+  P.tintable = ['paint'];
+  const W = 2.44, H = 2.6, hw = W / 2, hl = 6.06 / 2, post = 0.16;
+  M.local(1); M.aoFn = (x, y) => lerp(0.65, 1, smoothstep(0, 0.4, y));
+  const prof = corrugProfile(W - post * 2, 0.24, 0.03);
+  M.save().move(hw - post, 0.18, -hl + 0.05).mul(basis([-1, 0, 0], [0, 0, -1], [0, 1, 0]));
+  M.extrude('paint', prof, H - 0.36, { closed: false, sharp: 0.3 });
+  M.color([0.8, 0.8, 0.8]); M.move(0, -0.004, 0); M.extrude('paint', prof.slice().reverse(), H - 0.36, { closed: false, sharp: 0.3 });
+  M.restore();
+});
+
 /* Shipping container (20 ft) with its collision box; axis: 'x' or 'z' (length direction) */
 function clvContainer(cx, y, cz, axis, tint, open = false) {
   DECOR.place(PF.container(open), cx, y, cz, axis === 'x' ? Math.PI / 2 : 0, { tint, nocol: true });
   const w = axis === 'x' ? 6.06 : 2.44, d = axis === 'x' ? 2.44 : 6.06;
   if (open) { // three walls and a roof: the doors face +length
+    DECOR.place(PF.clvContainerBack(), cx, y, cz, axis === 'x' ? Math.PI / 2 : 0, { tint, nocol: true });
     const t = 0.12, s = 1;
     if (axis === 'z') {
       WORLD.col({ x0: cx - w / 2, x1: cx - w / 2 + t, y0: y, y1: y + 2.6, z0: cz - d / 2, z1: cz + d / 2 }, 'metal');
@@ -57,6 +71,7 @@ function clvContainer(cx, y, cz, axis, tint, open = false) {
 function clvShelter(cx, cz, dx, dz, tint) {
   const L = 6.06, W = 2.44, t = 0.12, h = 2.6, alongX = dx !== 0, hl = (alongX ? L : W) / 2, hd = (alongX ? W : L) / 2;
   DECOR.place(PF.container(true), cx, 0, cz, Math.atan2(dx, dz), { tint, nocol: true });
+  DECOR.place(PF.clvContainerBack(), cx, 0, cz, Math.atan2(dx, dz), { tint, nocol: true });
   const x0 = cx - hl, x1 = cx + hl, z0 = cz - hd, z1 = cz + hd, col = (a, b, c, d) => WORLD.col({ x0: a, x1: b, y0: 0, y1: h, z0: c, z1: d }, 'metal');
   if (alongX) { col(x0, x1, z0, z0 + t); col(x0, x1, z1 - t, z1); if (dx > 0) col(x0, x0 + t, z0, z1); else col(x1 - t, x1, z0, z1); }
   else { col(x0, x0 + t, z0, z1); col(x1 - t, x1, z0, z1); if (dz > 0) col(x0, x1, z0, z0 + t); else col(x0, x1, z1 - t, z1); }

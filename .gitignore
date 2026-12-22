@@ -37,6 +37,8 @@ audio-out/
 
 # intro flag texture (tools/dev/efc/brand-kotwica.mjs)
 !showcase/intro/*.png
+# island map's flag and seahorse (tools/dev/island/bake-flag.mjs)
+!island/assets/textures/*.png
 !outbound/**/*.png
 
 # C21-2: raw downloads from tools/sfx/freesound_cc0.py, packed into assets/sfx/ only after review
