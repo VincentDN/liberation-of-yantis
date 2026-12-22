@@ -148,11 +148,17 @@ function efcIntroText(lines, o) {
   m.lookAt(me.x, m.position.y - (o.at ? 0 : 4), me.z); scene.add(m);
   Object.assign(T, { t: -(o.wait || 0), hold: o.hold || 9, turn: !!o.at }); EFC_INTRO.texts.push(T); return T;
 }
+/* A soft dark edge behind the strokes (drawn small, then stretched), so pale words hold against pale clouds */
+function efcIntroShade(T) {
+  const { cv, g } = T, k = 0.25, c = T.shade || (T.shade = document.createElement('canvas')); c.width = Math.ceil(cv.width * k); c.height = Math.ceil(cv.height * k);
+  const q = c.getContext('2d'); q.filter = 'blur(2.5px) brightness(0)'; q.drawImage(cv, 0, 0, c.width, c.height);
+  g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 3; i++) g.drawImage(c, 0, 0, cv.width, cv.height); g.restore(); T.tex.needsUpdate = true;
+}
 function efcIntroTextsTick(dt) {
   const L = EFC_INTRO.texts, still = efcIntroStill();
   for (let i = L.length - 1; i >= 0; i--) {
     const T = L[i]; T.t += dt; if (T.t < 0) continue;
-    T.p = still ? 1.06 : clamp((T.t - 0.5) / 1.9, 0, 1) * 1.06; efcWallTextDraw(T);
+    T.p = still ? 1.06 : clamp((T.t - 0.5) / 1.9, 0, 1) * 1.06; { const was = T.sig; efcWallTextDraw(T); if (T.sig !== was || !T.shade) efcIntroShade(T); }
     T.mesh.material.opacity = smoothstep(0, 0.7, T.t) * (1 - smoothstep(T.hold, T.hold + 1.2, T.t));
     if (T.turn) T.mesh.lookAt(PL.ent.pos.x, T.mesh.position.y, PL.ent.pos.z);
     if (T.t > T.hold + 1.3) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); L.splice(i, 1); }
@@ -188,7 +194,7 @@ function efcIntroUi() {
 <style>#efcIntro { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
 #efcIntro p { margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 #efcIntro .lid { position: absolute; left: 0; right: 0; height: 51%; background: #000; } #efcIntro .lid.a { top: 0; } #efcIntro .lid.b { bottom: 0; }
-#efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: 1.25em; font-weight: 500; font-style: italic; white-space: nowrap; }
+#efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: 1.25em; font-weight: 500; font-style: italic; white-space: nowrap; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
 #efcIntro .key { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: .35em .8em; background: rgba(10,12,12,.62); white-space: nowrap; } #efcIntro .key:empty { display: none; }
 #efcIntro .key b, #efcIntro .skip b { margin-right: .5em; }
 #efcIntro .skip { position: absolute; right: 7%; bottom: 7%; font-size: .85em; color: rgba(242,238,227,.7); }

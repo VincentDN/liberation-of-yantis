@@ -60,7 +60,7 @@ const m = await page.evaluate(async (op) => {
   const C = EFC_AMB.crates[0], near = () => PL.ent.pos.set(C.x + 1.1, gy0(C.x + 1.1, C.z + 1), C.z + 1), F = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true }));
   step(3, near); out.near = !!EFC_RPG.near; F(); out.open = C.open; step(20, near); F(); step(40, near);
   out.gun = curW().def.id; out.ammo = [curW().mag, curW().reserve]; out.obj = efcAmbList().map((x) => x[1]);
-  dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true })); step(30, near); out.key1 = curW().def.id;
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true })); step(1, near); dispatchEvent(new KeyboardEvent('keyup', { code: 'Digit1', bubbles: true })); step(40, near); out.key1 = curW().def.id;
   dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3', bubbles: true })); step(30, near); out.key3 = curW().def.id;
   EFC_VEH_APCS.length = 1;
   // the column on its stops, crews still aboard: rockets on known sides
