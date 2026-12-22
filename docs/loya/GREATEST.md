@@ -217,7 +217,7 @@ new yes. Best first.
 | W48 | **Done, beta b2f1e0c (22 Dec), not yet played by a person.** Told to hold, cover or move, an engineer builds sandbag walls, a fortifier a bunker, and a sapper lays three mines, which they lift again when told to follow. The sapper can be reached only once W72 lands. When they do it is not confirmed by Vincent. The occupier lays no mines; that would be a new system | Port | 98o |
 | W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | **Done 22 Dec:** all eight maps play to extraction; paths no longer cut through thin walls; no campaign words in the changelog, tips or handbook | 90d |
-| W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
+| W51 | **Done, beta fde4ec1c (22 Dec), timed on Rocinante.** A map loads in about 11 s instead of 16, and the longest standstill of the loading page went from about 5.5 s to under 1 s: the programs that paint its textures are made once each, in the background (`PERF-S50.md`) | Performance | Engine material files, 89f |
 | W52 | **On beta 91323b3 (22 Dec).** Memory no longer climbs: the game page stays near 2 GB raid after raid, where it grew by about 1.2 GB each time. Ten raids and two camp visits in one page level off too (numbers at the end of PERF-S50.md) | Test and fix | 89l, 90, island/loya/leave.js |
 | W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, loya-runner (1 of 2 runs, on beta too) and warden-break (1 of 4 runs since W61's branch, also with the operator off). Also ally-classes, 1 of 4 runs, on its smoke line | Tests | Tests only |
@@ -282,6 +282,8 @@ thread keeps that and ports only what is missing.
 | W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
 | W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 | W104 | After W80 is on by default: the women among the volunteers (Ana, Vesna and the others) look like women too, with their faces showing, in raids, at the camp and on the island map | Wiring | 93n, island/loya/people.js |
+| W105 | The player hears about tonight's systems at the right moment: loading tips for the radio operator, the cache, extras, thunder, trees, dawn and dusk, and the patrol; and the first time you meet one, a short line that says the Handbook has it. Never twice, never during a fight. The 25 tips are read again against the game as it is now | Text | shell.html, island/shared/loading-screen.js, 88d |
+| W106 | The loading screen shows the hour and the weather you are going into. Today a night raid in the rain loads behind a sunny picture of the place. The same pictures, graded for dawn, dusk, night, fog and rain, so nothing extra to download | Wiring | 90b |
 
 ### Waits for Vincent's yes
 
@@ -317,5 +319,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W104 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W106 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
