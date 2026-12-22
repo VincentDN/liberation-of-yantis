@@ -1,5 +1,31 @@
 # Playing the campaign to the end (W8), 22 December 2026
 
+## After the evening of 22 December (W78)
+
+The campaign kept its length. "Before" is beta 0ad99965 with the simulator of that hour, "now" is beta c94c7dbc with hunters who come up a hilltop
+(W59), trade in freed towns (W66) and rare kit in raids and convoys (W72); 300 campaigns a row, target cleared in 80 % of the raids survived.
+
+| Player, raids survived | Days to win | Slowest tenth | Raids | Counter-attacks | Deaths | Promotions |
+| --- | --- | --- | --- | --- | --- | --- |
+| Town by town, 90 % | 7.4, now 7.4 | 12.5, now 12.5 | 15, now 14 | 2.3, now 2.2 | 2.4, now 2.2 | 7.6, now 8.3 |
+| Town by town, 70 % | 13.1, now 13.3 | 24.1, now 24.4 | 21, now 20 | 3.1, now 3.1 | 4.9, now 4.8 | 8.1, now 8.9 |
+| Town by town, 50 % | 26.7, now 27.3 | 57.9, now 58.2 | 34, now 34 | 4.7, now 4.7 | 10.5, now 10.7 | 7.8, now 9.0 |
+| Convoys and posts first, 90 % | 15.0, now 14.6 | 18.3, now 18.4 | 31, now 31 | 3.2, now 3.1 | 5.0, now 4.9 | 34.4, now 38.7 |
+| Convoys and posts first, 70 % | 21.6, now 21.3 | 33.4, now 30.2 | 43, now 42 | 4.1, now 4.0 | 9.9, now 9.6 | 39.1, now 43.4 |
+| Convoys and posts first, 50 % | 47.5, now 44.8 | 73.9, now 71.9 | 69, now 68 | 5.9, now 5.7 | 21.4, now 20.6 | 45.9, now 49.1 |
+
+- **Won:** every row 100 %, except 2 of 300 now unfinished after 120 days (town by town, 50 %). Before, 2 of 300 were (convoys first, 50 %).
+  Nobody got stuck.
+- **Hunters in the open (W59):** 2 to 4 hilltop fights in a town by town campaign, up to 6 for a weak player who also hunts convoys. A held hilltop always breaks the hunters,
+  where the old raid also needed its target cleared, so the band is caught a little less often (4.1 to 3.4 times at 70 %).
+- **Trade (W66):** a player who trades wherever they can wins on day 12.6 instead of 13.3 (town by town, 70 %), with 12.2 promotions instead of 8.9;
+  at 50 % on day 25.0 instead of 27.3. It helps, and it does not decide a campaign.
+- **Rare kit (W72):** about one promotion more town by town, three to four more for a player who hunts convoys.
+- **Supply caches (W60) do not show.** They only change raids for supplies, and no player in the simulator makes one.
+
+Still assumed, not measured: how often a raid is survived, and that a hilltop fight is as survivable as any other. A raid counts for 20 minutes, so
+70 % town by town is about 7 hours. The containers opened per raid (two weapons crates, one medical crate, two lockers) are a guess as well.
+
 ## The pace of the middle (W39), 22 December
 
 Before, the occupier sent a column for every freed place at once, a day after each fell. Now one column is out at a time, the next leaves at least

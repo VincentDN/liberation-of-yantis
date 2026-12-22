@@ -11,6 +11,10 @@ import {cleanFallen} from 'pp/loya/fallen.js';
 import {cleanCampHunt} from 'pp/loya/camp-hunt.js';
 import {cleanArms, newArms} from 'pp/loya/standard.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
+import {
+  classOf, cleanAftermath, cleanArmoury, cleanCamp, cleanClock, cleanCounters, cleanDeployment, cleanGoods, cleanHuntDates, cleanKit, cleanLedger,
+  cleanLog, cleanMarks, cleanParties, cleanParty, cleanSettlements, isObj, isSpot,
+} from './save-check.js'; // LoYa (W90)
 
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
 export const CAMPAIGN_START_STASH = {};
@@ -18,8 +22,8 @@ export const VERSION = 1;
 export const CAMPAIGN_KEY = 'loya-campaign-v1'; // LoYa (docs/loya/BRIDGE.md); Partisan's is parp-campaign-v1
 export const BAND_KEY = 'parp-band-v2';
 const LOG_LIMIT = 200;
+const MOST_HEAL = 30 * 24; // no wound takes a month
 
-const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const num = (v, fallback = 0, min = -Infinity) => (Number.isFinite(v) ? Math.max(min, v) : fallback);
 const str = (v, fallback = '') => (typeof v === 'string' ? v : fallback);
 
@@ -44,27 +48,28 @@ function cleanTroops(o) {
 function cleanFighters(o, fallback) {
   const out = {};
   if (isObj(o))
-    for (const [id, f] of Object.entries(o))
-      if (isObj(f) && TROOPS[f.class])
-        out[id] = {
-          class: f.class,
-          xp: num(f.xp, 0, 0),
-          wounded: !!f.wounded,
-          healIn: f.wounded ? num(f.healIn, 24, 0) : 0,
-          kit: isKit(f.kit) ? f.kit : null,
-          // the gun assigned in the Weapon Modder (WP-W16): {rifle, parts: {slot: option}, hash}
-          ...(isObj(f.build) && typeof f.build.rifle === 'string' && isObj(f.build.parts)
-            ? {build: {rifle: f.build.rifle, parts: {...f.build.parts}, hash: String(f.build.hash || '')}}
-            : {}),
-          // LoYa: lifetime experience (levels and perk points, island/loya/perks.js), perks taken, militia look
-          ...(Number.isFinite(f.career) && f.career > 0 ? {career: Math.floor(f.career)} : {}),
-          ...(Array.isArray(f.perks) ? {perks: f.perks.filter(p => typeof p === 'string')} : {}),
-          ...(isObj(f.cosmetics) ? {cosmetics: {...f.cosmetics}} : {}),
-          // LoYa: where they come from and since when (island/loya/people.js)
-          ...(typeof f.name === 'string' && f.name ? {name: f.name} : {}),
-          ...(typeof f.home === 'string' ? {home: f.home} : {}),
-          ...(Number.isFinite(f.joined) ? {joined: Math.floor(f.joined)} : {}),
-        };
+    for (const [id, raw] of Object.entries(o)) {
+      const f = isObj(raw) ? raw : {}; // LoYa (W90): nobody leaves the band over a broken value
+      out[id] = {
+        class: classOf(id, f),
+        xp: num(f.xp, 0, 0),
+        wounded: !!f.wounded,
+        healIn: f.wounded ? (f.healIn <= MOST_HEAL ? num(f.healIn, 24, 0) : 24) : 0,
+        kit: cleanKit(f.kit, id),
+        // the gun assigned in the Weapon Modder (WP-W16): {rifle, parts: {slot: option}, hash}
+        ...(isObj(f.build) && typeof f.build.rifle === 'string' && isObj(f.build.parts)
+          ? {build: {rifle: f.build.rifle, parts: {...f.build.parts}, hash: String(f.build.hash || '')}}
+          : {}),
+        // LoYa: lifetime experience (levels and perk points, island/loya/perks.js), perks taken, militia look
+        ...(Number.isFinite(f.career) && f.career >= 1 ? {career: Math.floor(f.career)} : {}),
+        ...(Array.isArray(f.perks) ? {perks: f.perks.filter(p => typeof p === 'string')} : {}),
+        ...(isObj(f.cosmetics) ? {cosmetics: {...f.cosmetics}} : {}),
+        // LoYa: where they come from and since when (island/loya/people.js)
+        ...(typeof f.name === 'string' && f.name ? {name: f.name} : {}),
+        ...(typeof f.home === 'string' ? {home: f.home} : {}),
+        ...(Number.isFinite(f.joined) ? {joined: Math.floor(f.joined)} : {}),
+      };
+    }
   return Object.keys(out).length ? out : fallback;
 }
 
@@ -72,11 +77,8 @@ const fightersFromSquad = squad =>
   Object.fromEntries(
     Object.keys(squad.classes).map(id => [id, {class: squad.classes[id], xp: squad.xp[id] || 0, wounded: false, healIn: 0, kit: null}]),
   );
-/** A fighter's grid kit (shared/inventory/kit.js, TAC-C-11): kept as it came back from the last mission. */
-const isKit = k => isObj(k) && (k.primary === null || isObj(k.primary)) && isObj(k.pockets);
 /** The band's armoury: a grid container of loose kit (placed by a page with the catalogue), and items not placed yet. */
 export const newArmoury = () => ({uid: 'armoury', slug: 'stash', label: 'Armoury', grids: [{w: 10, h: 30, items: []}], inbox: []});
-const isGrid = a => isObj(a) && Array.isArray(a.grids) && a.grids.every(g => isObj(g) && Array.isArray(g.items));
 
 /**
  * A fresh campaign. `id` names it (deployments and results are keyed on it later, WP-W2); `seed` drives the world
@@ -136,7 +138,6 @@ function addCounts(into, from) {
  * A stored campaign repaired against the current rules: unknown classes and gear are dropped, missing fields take
  * their fresh values. Throws on anything that is not a version-1 campaign object (the store treats that as corrupt).
  */
-const isPoint = p => isObj(p) && Number.isFinite(p.x) && Number.isFinite(p.z);
 export function normalize(raw) {
   const o = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!isObj(o)) throw new Error('campaign save is not an object');
@@ -146,10 +147,11 @@ export function normalize(raw) {
   c.rev = num(o.rev, 0, 0); // the save's revision: a tab writes only over the revision it loaded (store.js)
   const w = isObj(o.world) ? o.world : {};
   c.world.openingSeen = w.openingSeen !== false; // older campaigns resume directly
-  if (isObj(w.clock)) c.world.clock = {day: num(w.clock.day, 1, 1), hour: num(w.clock.hour, 8, 0) % 24, speed: num(w.clock.speed, 0, 0)};
-  if (isObj(w.party) && Number.isFinite(w.party.x) && Number.isFinite(w.party.z)) c.world.party = {...w.party};
-  if (Array.isArray(w.parties)) c.world.parties = w.parties.filter(isObj);
-  if (isObj(w.settlements)) c.world.settlements = w.settlements;
+  // LoYa (W90): every part is checked on its own and only what is broken in it starts again (save-check.js); the clock first, the dates go by it
+  c.world.clock = cleanClock(w.clock, o.log);
+  c.world.party = cleanParty(w.party);
+  c.world.parties = cleanParties(w.parties, c);
+  c.world.settlements = cleanSettlements(w.settlements, c);
   // LoYa (W37): a save from before the garrisons were counted in the raid's own men: no place holds more than it starts with, or than a
   // column that took it back (24)
   for (const s of SETTLEMENTS) {
@@ -158,39 +160,16 @@ export function normalize(raw) {
     if (at.garrison > Math.max(24, s.garrison)) at.garrison = s.garrison;
     if (at.militia > s.militia) at.militia = s.militia;
   }
-  c.world.heat = num(w.heat, 0, 0);
-  if (Number.isFinite(w.nextCounterAt)) c.world.nextCounterAt = w.nextCounterAt; // LoYa (W39): when his next counter-attack may set out (territory.js)
-  if (w.countersSent > 0) c.world.countersSent = Math.floor(num(w.countersSent, 0, 0));
-  if (isObj(w.counterattacks))
-    c.world.counterattacks = Object.fromEntries(
-      Object.entries(w.counterattacks)
-        .filter(
-          ([, a]) =>
-            isObj(a) &&
-            typeof a.id === 'string' &&
-            typeof a.target === 'string' &&
-            Number.isFinite(a.x) &&
-            Number.isFinite(a.z) &&
-            Number.isFinite(a.strength) &&
-            a.strength > 0 &&
-            ['marching', 'besieging', 'defeated', 'retaken'].includes(a.state),
-        )
-        .map(([id, a]) => [
-          id,
-          {
-            ...a,
-            route:
-              a.route && Array.isArray(a.route.points) && a.route.points.every(isPoint) && Number.isInteger(a.route.leg) ? a.route : null,
-          },
-        ]),
-    );
+  c.world.heat = Math.min(100, num(w.heat, 0, 0));
+  if (Number.isFinite(w.nextCounterAt) && w.nextCounterAt <= (c.world.clock.day + 366) * 24) c.world.nextCounterAt = w.nextCounterAt; // LoYa (W39): when his next counter-attack may set out (territory.js)
+  if (Number.isFinite(w.countersSent) && w.countersSent >= 1 && w.countersSent <= 1000) c.world.countersSent = Math.floor(num(w.countersSent, 0, 0));
+  c.world.counterattacks = cleanCounters(w.counterattacks, c);
   c.world.seen = num(w.seen, 0, 0);
   c.world.rumourDay = num(w.rumourDay, 0, 0);
-  if (isObj(w.camp) && typeof w.camp.id === 'string')
-    c.world.camp = {id: w.camp.id, ready: isObj(w.camp.ready) ? {day: num(w.camp.ready.day, 1), hour: num(w.camp.ready.hour, 0)} : null};
+  c.world.camp = cleanCamp(w.camp, c);
   if (isObj(w.hunters))
     for (const [id, h] of Object.entries(w.hunters)) {
-      if (!isObj(h) || !((Number.isFinite(h.x) && Number.isFinite(h.z)) || isPoint(h.seen))) continue;
+      if (!isObj(h) || !(isSpot(h) || isSpot(h.seen))) continue;
       // each field checked, in the order it was saved: where they stand, whether they hunt, their rest after a
       // rearguard (WP-W8), and what they know (WP-W7): where the band was last seen, how long they have searched
       const ok = {
@@ -198,27 +177,24 @@ export function normalize(raw) {
         z: v => Number.isFinite(v),
         hunting: v => typeof v === 'boolean',
         rest: v => isObj(v) && Number.isFinite(v.day) && Number.isFinite(v.hour),
-        seen: v => v === null || isPoint(v),
+        seen: v => v === null || isSpot(v),
         search: v => Number.isFinite(v) && v >= 0,
         lost: v => typeof v === 'boolean',
       };
       const out = {};
       for (const [k, v] of Object.entries(h)) if (ok[k]?.(v)) out[k] = isObj(v) ? {...v} : v;
-      if (!Number.isFinite(out.x) || !Number.isFinite(out.z)) (delete out.x, delete out.z);
+      if (!isSpot(out)) (delete out.x, delete out.z);
       out.hunting = !!out.hunting;
       c.world.hunters[id] = out;
     }
-  const hunt = cleanCampHunt(w.campHunt); // LoYa (W31)
+  const hunt = cleanHuntDates(cleanCampHunt(w.campHunt), c); // LoYa (W31)
   if (hunt) c.world.campHunt = hunt;
   if (Array.isArray(w.burnt)) c.world.burnt = w.burnt.filter(s => typeof s === 'string');
-  if (Array.isArray(w.aftermath))
-    c.world.aftermath = w.aftermath.filter(
-      a => isObj(a) && ['wreck', 'fight', 'raid'].includes(a.kind) && [a.x, a.z, a.day].every(Number.isFinite),
-    );
+  c.world.aftermath = cleanAftermath(w.aftermath, c);
   const b = isObj(o.band) ? o.band : {};
   if (isObj(b.leader)) c.band.leader = {...c.band.leader, ...b.leader};
   c.band.fighters = cleanFighters(b.fighters, c.band.fighters);
-  if (!b.rosterVersion) {
+  if (!b.rosterVersion && !b.fallen?.length) {
     const additions = fightersFromSquad(newSquad());
     for (const [id, fighter] of Object.entries(additions)) c.band.fighters[id] ??= fighter;
   }
@@ -226,25 +202,24 @@ export function normalize(raw) {
   if (isObj(o.ending) && Number.isFinite(o.ending.day)) c.ending = {day: o.ending.day, hour: num(o.ending.hour, 0, 0), seen: !!o.ending.seen}; // LoYa (W24): Yantis is free, and whether the ending was seen
   if (isObj(b.troops)) c.band.troops = cleanTroops(b.troops);
   if (isObj(o.stash)) c.stash = cleanStash(o.stash);
-  if (isGrid(o.armoury))
-    c.armoury = {...newArmoury(), ...o.armoury, inbox: Array.isArray(o.armoury.inbox) ? o.armoury.inbox.filter(isObj) : []};
-  if (Array.isArray(o.goods)) c.goods = o.goods.filter(g => isObj(g) && typeof g.name === 'string' && Number.isFinite(g.price));
+  c.armoury = cleanArmoury(o.armoury, newArmoury());
+  c.goods = cleanGoods(o.goods);
   c.scrip = num(o.scrip, c.scrip, 0);
   if (isObj(o.record))
     for (const id of Object.keys(c.record))
       if (isObj(o.record[id])) c.record[id] = {played: num(o.record[id].played, 0, 0), won: num(o.record[id].won, 0, 0)};
-  c.deployment = isObj(o.deployment) ? o.deployment : null;
+  c.deployment = cleanDeployment(o.deployment, c);
   if (Array.isArray(o.settled)) c.settled = o.settled.filter(s => typeof s === 'string');
-  if (Array.isArray(o.ledger))
-    c.ledger = o.ledger.filter(e => isObj(e) && GEAR[e.gear] && Number.isFinite(e.n) && e.n >= 1 && typeof e.from === 'string');
+  c.ledger = cleanLedger(o.ledger);
   cleanArms(o.arms, c); // LoYa (W13), after the stash and the ledger
-  if (Array.isArray(o.log)) c.log = o.log.filter(isObj).slice(-LOG_LIMIT);
+  c.log = cleanLog(o.log).slice(-LOG_LIMIT);
   // saves from before entries had a seq: number them, and turn `seen` (then a position in the log) into a seq
   if (c.log.some(e => !Number.isFinite(e.seq))) {
     const wasIndex = c.world.seen;
     c.log.forEach((e, i) => (e.seq = i + 1));
     c.world.seen = Math.min(wasIndex, c.log.length);
   }
+  cleanMarks(c);
   if (Array.isArray(o.migratedFrom)) c.migratedFrom = o.migratedFrom.filter(s => typeof s === 'string');
   return rememberPeople(c);
 }
