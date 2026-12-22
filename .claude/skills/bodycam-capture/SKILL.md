@@ -9,7 +9,8 @@ Parked on 22 Dec 2026, to be revisited. The method works; this stub says where e
 
 ## Where things are
 
-- **Local project folder (Vincent's PC):** `D:\SynologyDrive\Dropbox\KCC 25-26\KCC PROJECT 25-26\WW2044\WW2044 LoYa Engine Bodycam Capture test`
+- **Local project folder (Vincent's PC):** folder `WW2044 LoYa Engine Bodycam Capture test`, inside `WW2044`.
+  This repo is public: the full path is in project memory (`loya-capture-engine.md`), keep it out of here.
   Read `PROJECT LOG - LoYa bodycam capture.md` there first: results, costs, the full prompts, next steps. New results go into this folder.
 - **Technical notes:** `docs/loya/CAPTURE.md`. **Tool:** `tools/dev/loya/capture-plates.mjs` with `capture-page.js`. **Roadmap:** S33.
 - No access to the PC? The log and clips are also in the project files, `liberation-of-yantis/capture-engine/`.
