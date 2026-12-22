@@ -163,6 +163,7 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
   keeps a page left that way for "Back", map and all, over 1 GB per raid (W52). Back works the same. Test: `tools/dev/loya/evening-pages.mjs`.
 - Title "Campaign" / "Continue" → `island.html`.
 - Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>[&wx=rain|fog]` (`wx`: the day's weather, W73, `island/loya/day.js`; no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
+  Inside, F at the gun rack opens the game page's own stash screen (`efc_stash_v1` may change, by the player's choice), F at the map table leaves as M does (W111, `98m5`). The campaign save is not written there and no time passes.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
