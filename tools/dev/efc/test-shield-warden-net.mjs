@@ -62,8 +62,13 @@ try {
     return { ent: !!h };
   }, [lane.id, lane.dx, lane.dz]);
   assert.equal(shot.ent, false, 'the shot stops on the plate');
-  await step(0.6);
-  const hostHp = await host.evaluate(() => { const b = entities.find((e) => e.efcTest); return { hp: b.efcShw.hp, health: b.health }; });
+  // the hit crosses between two browser pages in real time, which a slow machine can delay past a fixed wait: up to 5 s of steps
+  let hostHp = null;
+  for (let k = 0; k < 9; k++) {
+    await step(0.6);
+    hostHp = await host.evaluate(() => { const b = entities.find((e) => e.efcTest); return { hp: b.efcShw.hp, health: b.health }; });
+    if (hostHp.hp < EFC_SHW_HP || hostHp.health < 100) break;
+  }
   assert.ok(hostHp.hp < EFC_SHW_HP && hostHp.health === 100, 'the host dents the shield, not the Warden: ' + JSON.stringify(hostHp));
   // charge: the host lets him go
   const g0 = await guest.evaluate(() => ({ health: PL.ent.health }));

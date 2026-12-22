@@ -67,7 +67,7 @@ try {
   // ---------- 3. time to kill at 25 m against a still target ----------
   const ttk = await ev(() => {
     const rifles = Object.keys(WEAPONS).filter((k) => ['ar', 'sniper'].includes(WEAPONS[k].cat)), out = {};
-    for (const k of rifles) { const d = WEAPONS[k], dm = propDamage(d, 25), n = Math.ceil(100 / dm); out[k] = { dmg: +dm.toFixed(1), shots: n, engine: +(((n - 1) * 60) / d.rpm).toFixed(3), auto: !!d.auto }; }
+    for (const k of rifles) { const d = WEAPONS[k], dm = propDamage(d, 25), n = Math.ceil(100 / dm); out[k] = { dmg: +dm.toFixed(1), shots: n, engine: +(((n - 1) * 60) / d.rpm).toFixed(3), auto: !!d.auto, bolt: !!d.bolt }; }
     return out;
   });
   // stepped measurement: the player re-aimed at the chest of a frozen Warden 25 m away every step, firing as fast as the weapon allows
@@ -153,7 +153,8 @@ try {
     check('stepped TTK: the SKS kills', meas.sks && meas.sks.dead, meas.sks);
     // K9: the stepped duel compares the SKS with the other semi-automatic rifles only; automatic rifles sometimes miss their
     // scripted kill (RPK, retro SPEAR on GitHub, 6 Dec 2026). The engine-number check above still covers every rifle.
-    const semi = others.filter((k) => !ttk[k].auto);
+    // Bolt-actions (the L96) are left out: one missed shot costs them a whole bolt cycle.
+    const semi = others.filter((k) => !ttk[k].auto && !ttk[k].bolt);
     check('stepped TTK: the SKS is the longest of the semi-automatic rifles', semi.every((k) => meas[k].ttk !== null && meas[k].ttk < meas.sks.ttk), Object.fromEntries(semi.concat('sks').map((k) => [k, meas[k]])));
   }
 
