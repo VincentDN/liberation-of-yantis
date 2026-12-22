@@ -22,7 +22,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
   Freeing Yantov (W22): the whole rule is `CITY_RULE` in `island/loya/yantov.js`. `intent` is `'raid'` while any other place is occupied; then each
   won `'capture'` frees one district (`world.settlements.kastro.districts` in the save, a log entry's `district: {id, left}`) and the settlement's
-  owner turns `'resistance'` with the last one needed. `target` is then the district ("Yantov Harbour").
+  owner turns `'resistance'` with the last one needed. For `CITY_RULE.hours` (24) after each district (`kastro.holdUntil`, a campaign hour)
+  `intent` is `'raid'` again. `target` is then the district ("Yantov Harbour").
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square

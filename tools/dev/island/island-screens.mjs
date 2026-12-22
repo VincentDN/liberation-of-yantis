@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, yantov, caught, report, walked, free, armed} from './island-saves.mjs';
+import {KEY, first, late, hunted, yantov, yantovHeld, caught, report, walked, free, armed} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
@@ -72,6 +72,7 @@ const SCREENS = {
     'enc-town': [() => late('agia-marina', 3), meet, '.encounter'],
     'enc-scout': [() => late('agia-marina', 3), async p => { await meet(p); await p.evaluate(() => (window.__each = () => document.querySelector('.enc-scout').scrollIntoView({block: 'center'}))); }],
     'enc-yantov': [yantov, meet, '.encounter'],
+    'enc-yantov-held': [yantovHeld, meet, '.encounter'],
     'enc-convoy': [late, meetAt('supply-convoy'), '.encounter'],
     'enc-camp': [caught, meetAt('raiders'), '.encounter'],
     'enc-scatter': [() => caught(true), meetAt('raiders'), '.encounter'],

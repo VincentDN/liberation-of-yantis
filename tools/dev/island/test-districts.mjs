@@ -96,6 +96,13 @@ try {
   assert.equal(await meet(p, 208, 178), 'kastro');
   assert.equal(await p.locator('#enc-district option').count(), 6);
   assert.match(await p.textContent('#enc-city'), /^Free so far: Quarry\./);
+  // it must be held for a day before the next one can be freed (CITY_RULE.hours)
+  assert.match(await p.textContent('#enc-city'), /Hold what you have for 24 hours/);
+  assert.deepEqual(await p.locator('#enc-intent option').evaluateAll(o => o.map(x => x.value)), ['raid']);
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { PARP_MAP.travel.campaign.world.clock.day++; });
+  assert.equal(await meet(p, 208, 178), 'kastro');
+  assert.equal(await p.inputValue('#enc-intent'), 'capture');
   if (shots) await p.screenshot({path: path.join(shots, 'districts-panel-second.png')});
 
   // the last one: the city is Yantov again
