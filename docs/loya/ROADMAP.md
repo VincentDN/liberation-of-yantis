@@ -33,7 +33,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
-| **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint, F11 Draco (both after S62) |
+| **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
 | **Landed 21-22 Dec** | S84 Khamsin as Yantov's Outskirts · S78 beta site check · S79 lighter build · S81 song with a voice missing · S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
@@ -216,7 +216,7 @@ already solved. So:
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 | F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
 | F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | **Done 9 Dec** (1d2dac1; grip and world wood fixed 20 Dec) |
-| F11 | 8 Dec | **Stretch, only if time at the end:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | Open, bottom of the list |
+| F11 | 8 Dec | **Stretch, only if time at the end:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | **Waits for Vincent, checked 22 Dec: the Draco parts do not exist yet.** Reference found: `Bodycam Draco (PKS Malfoy).jpg` in his Dropbox folder PARP Weird Guns. The AK-15K end is there (its handguard, stock, grip and magazine are separate meshes in the game's model; fitting them on the AKMS receiver is untested). Missing: the pale wood foregrip with the hand scoop, the short barrel with front sight and gas block in one, the short gas tube with its top rail, the bare receiver end without a stock |
 | F12 | 8 Dec | Build number in the same font and style as the bottom links; "A fork of Riposte" moved from the title bar into Credits | Done by core |
 | F13 | 8 Dec | The operator screen reachable in the normal flow: title menu Operator entry and before every Quick raid (not only campaign operations) | Done by core (`90-efc-loya-bridge.js`) |
 | F14 | 8 Dec | Page title "Liberation of Yantis \| Insurgency Warfare Simulator" (game and island) | Done by core |
