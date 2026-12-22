@@ -116,7 +116,8 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### In a raid
 
 - **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
-- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you, and an ally takes it. Order an ally to move to it and they carry it for you. Get out with it, or with them, and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Extras.** Some goals on the screen are optional: silence their radio, knock out their armour, bring everyone home. They do not decide the fight. Each one you do pays experience, and the raid report says which.
 - **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
 - **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
 - **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.

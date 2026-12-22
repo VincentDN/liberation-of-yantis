@@ -415,6 +415,7 @@ Now `texLabWarm` (`02b-texlab.js`) makes each program once, in the background, w
 sharing stays). All 265 textures of the Suburbs, Simoun and the station have the same pixels as in the build before; three more maps match with and without the preparation. Checked by `test-loya-shader-warm.mjs`.
 Four programs are still built on the spot: the sky's reflection cube, Simoun's water simulation and two for the item pictures.
 
+<<<<<<< Updated upstream
 ## Memory over an evening (W52, 22 Dec)
 
 Two ways to play an evening, two tools. `evening-pages.mjs`: island and raid pages in turn in one tab (the campaign), in full Chromium with the
@@ -435,3 +436,15 @@ the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then
 
 Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
 `dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
+=======
+On Rocinante (RTX 4070, 1080p High, a fresh profile for every load, `tools/dev/loya/real-load.mjs`), 11 loads:
+
+| Map | Loads, old / new | Loading | Longest standstill | Standing still in all |
+|---|---|---|---|---|
+| Suburbs | 3 / 2 | 15.5 s, now 11.1 s | 4.5 to 6.7 s, now 0.8 to 0.9 s | 10.2 s, now 5.7 s |
+| Yantov harbour | 3 / 3 | 16.2 s, now 11.5 s | 5.6 to 6.1 s, now 0.8 to 0.9 s | 11.3 s, now 5.9 s |
+
+"Old" is the same build with the sharing and the preparation switched off. Five more loads broke off, most likely because the game's own update check reopens the main menu's page when beta
+changes; the tool now switches that check off. What is left: about 4 s of "Compiling shaders", then several standstills of 0.3 to 0.9 s.
+Seen on the side, not explained: 4 of the 11 waited 39 to 203 s for the main menu (the others 6.5 to 9.4 s), while beta was being redeployed every few minutes.
+>>>>>>> Stashed changes
