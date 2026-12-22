@@ -66,7 +66,7 @@ const SCREENS = {
   result: {
     'summary': (p) => p.evaluate(() => {
       EFC.loya.test = true; EFC_LOYA_RAID.test = true; EFC_LVL.force = true;
-      const op = { id: 'op-lvl', op: 'depot', map: 'embruns', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {}, home: 'Vrisi', days: 271 } };
+      const op = { id: 'op-lvl', op: 'depot', map: 'embruns', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {}, home: 'Vrisi', days: 91 } };
       Settings.map = 'embruns'; EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel }); PL.shots = 20; PL.hits = 9; PL.hsKills = 2;
       efcEmit('raid:over', { result: 'extracted', kills: 3, time: 600, extract: 'North gate', value: 14000, items: ['pack_s', 'ammo_545', 'pack_s', 'ammo_545', 'pack_s', 'ammo_545', 'pack_s', 'ammo_545'].map((id) => ({ id })) });
     }),
