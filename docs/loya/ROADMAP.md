@@ -32,11 +32,11 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · N1 credits line |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission |
 | **Ready, nothing needed from Vincent** | S73 loading lines and "taken back" summary · S74 no lost raid results · S75 PP-19 sights · S76 Harbour signs. Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
-| **Landed 21-22 Dec** | S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
+| **Landed 21-22 Dec** | N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
 | **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
 
 ### Questions for Vincent (22 Dec)
@@ -470,7 +470,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 1. **Done 21-22 Dec:** the Yantov districts and slice (S56), island belief hooks (YANTIS.md 3, 5, 9), music (S48), Gemini merge.
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
-4. **Running 22 Dec:** S62 second pass, S65 to S72 (S69 has landed), N1 credits line.
+4. **Running 22 Dec:** S62 second pass, S65 to S72 (S69 has landed).
 5. Next: S73 to S76, then S77 to S80 as Vincent answers. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
