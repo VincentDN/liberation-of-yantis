@@ -22,6 +22,9 @@ export function journalEntry(e, names = {}) {
   else if (e.kind === 'rumour') {
     text = e.text;
     source = 'Rumour · unconfirmed';
+  } else if (e.kind === 'intercept') {
+    text = e.text; // LoYa (W12): decoded in a raid (loya/homecoming.js)
+    source = 'Heard on their radio';
   } else if (e.kind === 'counterattack-out') {
     text = `An occupation column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
     source = 'Intercepted orders';
@@ -36,7 +39,8 @@ export function journalEntry(e, names = {}) {
     const by = e.rebel ? ` ${e.rebelName || name(e.rebel)} earned ${e.xp || 0} XP.` : '';
     text = `${raids}${e.map ? ` in ${e.map}` : ''} ${got}, ${e.kills || 0} occupier${e.kills === 1 ? '' : 's'} down.${by}`;
     source = 'Quick raid';
-  } else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
+  } else if (e.kind === 'result' && e.changed) text = e.changed; // LoYa (W33): loya/raid-report.js
+  else if (e.kind === 'result' && counterTarget(e.source)) text = defenceLine(counterTarget(e.source), e.outcome === 'won');
   else if (e.kind === 'result')
     text = `${e.outcome === 'won' ? 'Victory' : e.outcome === 'lost' ? 'Defeat' : e.outcome === 'raid' ? 'Raid' : 'Withdrawal'} at ${name(e.source)}.`;
   else return null;

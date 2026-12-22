@@ -9,7 +9,7 @@ const EFC_BANTER = { quiet: 20, pair: 14, near: 25, root: null, feed: null, rows
 const EFC_BANTER_ACK = { hold: 'Holding.', follow: 'On you.', move: 'Moving.', attack: 'Engaging.', cover: 'Watching that sector.' };
 function efcBanterRead(text) { return Math.min(9, Math.max(3, 1.6 + text.length * 0.055)); } // seconds a line stays: long enough to read
 
-function efcBanterName(e) { return e === PL.ent ? (EFC_LOYA_RAID.rebel && EFC_LOYA_RAID.rebel.name) || 'You' : e.name; }
+function efcBanterName(e) { return e === PL.ent ? (EFC_LOYA_RAID.rebel && EFC_LOYA_RAID.rebel.name) || 'You' : efcAllyFull(e); }
 /* One line from e; every: seconds before the same person says that kind again. False when it is not said. */
 function efcBanterSay(e, text, key, every, dur = 2.6) {
   const B = EFC_BANTER, now = MATCH.time, k = e.id + ':' + key;
@@ -117,7 +117,7 @@ efcOn('died', (v, a) => {
 /* The nearest ally calls out a friend who goes down */
 function efcBanterDown(v) {
   const L = EFC_ALLY.on.filter((b) => b.alive && b !== v).sort((a, b) => a.pos.distanceTo(v.pos) - b.pos.distanceTo(v.pos));
-  if (L[0]) efcBanterBark(L[0], 'mateDown', 2, efcBanterName(v));
+  if (L[0]) efcBanterBark(L[0], 'mateDown', 2, v.efcAlly ? v.efcAlly.name : efcBanterName(v));
 }
 /* You going down: the check each step (the 'downed' event comes for the local player as for the others) */
 efcOn('downed', (e, on) => { if (on && e === PL.ent) efcBanterDown(e); });

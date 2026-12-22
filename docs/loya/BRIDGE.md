@@ -23,11 +23,32 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
   for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
+  `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
+  mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
+  moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
+  `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
+  `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys and hunters): you and the allies start in a firing
+  line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
+  them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
+  wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
+  `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
+  slower reactions, wider shots, and HQ lets the first silent post pass; 1: the raid as tuned; 2 and 3: the target post is elite, machine
+  gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
+  On Oros crossroads, the Suburbs and the Outskirts it also brings armour (W20, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
+  in the street in every other raid (even `seed`), at 3 one that patrols it in every raid; not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
+  up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
-  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; `men` is a settlement's garrison and militia, after
+  `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
+  `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
+  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
+  `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
+  enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -45,7 +66,17 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
+  - `cargo: [{ id, name, kind, cat }]` (W11, only when the operation had one): what is left in the convoy crates the player opened, on a won
+    ambush; the band brings it, never more than the manifest. What the player carried is in `spoils`. A result without `cargo` keeps
+    Partisan's rule (the whole manifest on a win).
+  - `heard: [id]` (W12): the calls the player decoded and got out with. Each is an `intercept` entry in the field log, and its party keeps its
+    nameplate on the map for a day.
   - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
+  - `fallen: [{ id, name, from, how, gun }]` (W14, `src/efc/98h-efc-loya-loss.js`; read by `island/loya/fallen.js`): who died for good, left out when nobody
+    did. `how`: `left` (still down when you got out), `twice` (went down a second time), `all` (a lost
+    raid with nobody left standing takes the one who went down first, `EFC_LOSS.wipe`), `lead` (the fighter you played, when no ally was there). `gun`: you brought their gun out, it goes to the armoury. An ally who
+    was saved has `down: true` in `allies` and comes home wounded. Never the Lead rebel (`player`), never in a Quick raid; a result without it
+    (auto-resolve, a raid that was left, an older one) only wounds. The dead stand in the save as `band.fallen` (name, home, day, place, how).
   A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
   In the raid `efcCall('loya:objective')` is `{ done, ... }`, or null when it has none.
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,

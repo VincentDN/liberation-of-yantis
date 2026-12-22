@@ -61,7 +61,7 @@ function efcMineOn(m) {
     if (!e.alive || e.off || e.out || efcDowned(e) || Math.abs(e.pos.y - m.p.y) > 0.9 || hyp(e.pos.x - m.p.x, e.pos.z - m.p.z) >= K.trip || allied(e, m.owner)) continue;
     if (lineClear(_mineA.set(m.p.x, m.p.y + 0.25, m.p.z), _mineB.set(e.pos.x, e.pos.y + 0.5, e.pos.z))) return { e };
   }
-  const V = EFC_VEH.list.find((v) => v.alive && v.root.visible && v.v > 0.2 && Math.abs(m.p.y - v.y) < 1.5 && Math.abs(m.p.x - v.x) < v.K.half[0] + K.pad && Math.abs(m.p.z - v.z) < v.K.half[1] + K.pad);
+  const V = EFC_VEH.list.find((v) => v.alive && v.root.visible && v.v > 0.2 && Math.abs(m.p.y - v.y) < 1.5 && efcVehGap(v, m.p) < K.pad);
   return V ? { V } : null;
 }
 function efcMineBlow(m, on) {

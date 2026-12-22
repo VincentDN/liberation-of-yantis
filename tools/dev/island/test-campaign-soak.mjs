@@ -61,13 +61,32 @@ assert.ok(resting(c, 'raiders'), 'the hunters rest, also after a reload');
 passTime(c, 24);
 assert.ok(!resting(c, 'raiders') && fitFighters(c).length === 8);
 
-let campaigns = 0;
+// How hard a place fights follows the men it has (W30): small places as before, then more up to the fort, less again as it is worn down
+const {settlementSource} = await import('pp/shared/campaign/contacts.js');
+const {SETTLEMENTS} = await import('pp/map/island.js');
+c = newCampaign({id: 'garrisons', seed: 4});
+const seat = id => SETTLEMENTS.find(s => s.id === id), force = id => encounterFor(c, id, settlementSource(seat(id), c)).variant.strength;
+const [village, town, city, fort] = ['myrtia', 'agia-marina', 'kastro', 'fort-orion'].map(force);
+assert.equal(village, 1.6);
+assert.ok(village < town && town < city && city < fort && fort === 2.4, `${[village, town, city, fort]}`);
+c.world.settlements.kastro = {garrison: 100, militia: 0};
+assert.ok(force('kastro') < city && force('kastro') > village, 'worn down');
+c.world.settlements.kastro = {garrison: 8, militia: 0};
+assert.ok(force('kastro') < 1, 'nearly empty');
+assert.equal(encounterFor(c, 'raiders').variant.strength, 1.6, 'hunters keep their scale');
+console.log(`force: village ${village}, town ${town}, city ${city}, fort ${fort}`);
+
+let campaigns = 0, deaths = 0;
 for (const player of Object.keys(PLAYERS))
   for (let seed = 1; seed <= 5; seed++) {
     const one = simulate({seed, player, days: 60}); // throws when the clock stands still
     assert.ok(one.yantov !== null || one.hours >= 60 * 24, `${player} ${seed} ends`);
     assert.equal(one.state.settled.length, one.raids);
+    assert.equal(one.deadEnd, null, `${player} ${seed}: losses never lock a campaign (W14)`);
+    assert.ok(one.state.band.fighters.player && one.state.band.fallen.every(f => !one.state.band.fighters[f.id]));
+    deaths += one.deaths;
     if (seed === 1) assert.deepEqual(simulate({seed, player, days: 60}), one, `${player}: the same seed gives the same campaign`);
     campaigns++;
   }
-console.log(`OK campaign soak: 90 encounters, ${campaigns} whole campaigns`);
+assert.ok(deaths > 0, 'some fighters died for good');
+console.log(`OK campaign soak: 90 encounters, ${campaigns} whole campaigns, ${deaths} deaths`);

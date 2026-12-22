@@ -29,7 +29,10 @@ try {
     return null;
   });
   assert.ok(spot, 'open ground for the guest');
-  await step(1);
+  // moves cross between two browser pages in real time: step until the other page has caught up, not a fixed wait
+  const until = async (page, fn, arg) => { for (let k = 0; k < 15; k++) { await step(0.4); if (await page.evaluate(fn, arg)) return true; } return false; };
+  await step(0.6);
+  assert.ok(await until(host, (s) => { const T = [...NET.remotes.values()].find((e) => !e.remoteBot && !e.netBot); return Math.hypot(T.pos.x - s.x, T.pos.z - s.z) < 0.5; }, spot), 'the host sees the guest at the spot');
   // host: one Warden with a shield, 8 m from the guest in an open lane, facing it, held still for now
   const lane = await host.evaluate(() => {
     const T = [...NET.remotes.values()].find((e) => !e.remoteBot && !e.netBot), b = entities.find((e) => !e.isPlayer && !e.isRemote && e.alive && e.squad === 'w');
@@ -40,8 +43,8 @@ try {
       b.pos.set(x, y, z); b.vel.set(0, 0, 0); b.yaw = b.lookYaw = Math.atan2(dx, dz); b.efcShw.cd = 1e9; // (no charge yet)
       T.efcGrace = { t: -999, x: T.pos.x, z: T.pos.z, shot: 0, on: false };
       window.efcShT = T;
-      efcOn('tick', () => { if (b.alive && window.efcShT) { b.target = window.efcShT; b.visible = true; b.lastSeenT = MATCH.time; b.reactT = 99; } });
-      return { dx, dz, name: b.name, id: netIdOf(b) };
+      efcOn('tick', () => { if (b.alive && window.efcShT) { b.target = window.efcShT; b.visible = true; b.lastSeenT = MATCH.time; b.reactT = 99; if (b.efcShw.cd > 1e6) { b.pos.set(x, y, z); b.vel.set(0, 0, 0); b.yaw = b.lookYaw = Math.atan2(dx, dz); } } });
+      return { dx, dz, x, z, name: b.name, id: netIdOf(b) };
     }
     return null;
   });
@@ -53,6 +56,7 @@ try {
     efcOn('tick', () => { const w = entities.find((e) => e.isRemote && e.efcShwMade && e.efcShw); const ph = w && w.efcShw.ph; if (ph && window.efcShPh[window.efcShPh.length - 1] !== ph) window.efcShPh.push(ph); });
   });
   await step(1.2);
+  assert.ok(await until(guest, (l) => { const w = netEntity(l.id); return w && Math.hypot(w.pos.x - l.x, w.pos.z - l.z) < 0.4 && Math.cos(w.yaw - Math.atan2(l.dx, l.dz)) > 0.98; }, lane), 'the guest sees the Warden in the lane, facing it');
   const seen = await guest.evaluate((id) => { const w = netEntity(id); return w ? { made: !!w.efcShwMade, hp: w.efcShw && w.efcShw.hp, mesh: !!(w.model.efcShield && w.model.efcShield.visible) } : null; }, lane.id);
   assert.deepEqual(seen, { made: true, hp: EFC_SHW_HP, mesh: true }, 'the guest sees the shield');
   // the guest fires at the plate from its own spot: the bullet stops, the host's shield takes it
@@ -72,10 +76,10 @@ try {
     if (k % 3 === 2) await fire(); // the host may have turned him a little further than the guest saw, and refuse the hit
   }
   assert.ok(hostHp.hp < EFC_SHW_HP && hostHp.health === 100, 'the host dents the shield, not the Warden: ' + JSON.stringify(hostHp));
-  // charge: the host lets him go
+  // charge: the host lets him go (a rush that is blocked breaks off, and he tries again after a pause)
   const g0 = await guest.evaluate(() => ({ health: PL.ent.health }));
   await host.evaluate(() => { const b = entities.find((e) => e.efcTest); b.efcShw.cd = 0; });
-  for (let i = 0; i < 12; i++) { await step(0.5); if (await guest.evaluate(() => window.efcShBash > 0)) break; }
+  for (let i = 0; i < 40; i++) { await step(0.5); if (await guest.evaluate(() => window.efcShBash > 0)) break; }
   await step(0.3);
   const g1 = await guest.evaluate(() => ({ health: PL.ent.health, bash: window.efcShBash, ph: window.efcShPh, barks: window.efcShBarks }));
   console.log(JSON.stringify({ seen, hostHp, g0, g1 }));

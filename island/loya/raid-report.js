@@ -1,0 +1,181 @@
+// LoYa (GREATEST.md W33): what a raid changed, said once on the map when the band is back: whose the place is now, what its garrison
+// lost, what the band took, who is wounded and what the occupier does next. Every line is read from the campaign as Partisan's
+// readResults left it (shared/campaign/contacts.js), against a look at it just before; nothing here changes the war. The field log keeps
+// a short version on the result's own entry (`changed`, shared/campaign/journal.js). Used by map/campaign-ui.js.
+import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
+import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js';
+import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
+import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
+import {response} from 'pp/shared/campaign/response.js';
+import {counterTarget, defenceLine} from 'pp/shared/campaign/territory.js';
+import {GEAR} from 'pp/band/troops.js';
+import {NAMES} from 'pp/convoy/camp.js';
+import {campFight, campName} from './camp.js';
+import {freedLine} from './victory.js';
+import {fallenLine} from './fallen.js';
+
+const now = c => c.world.clock.day * 24 + c.world.clock.hour;
+const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
+const upper = s => s[0].toUpperCase() + s.slice(1);
+const the = id => `the ${SOURCES[id].name[0].toLowerCase()}${SOURCES[id].name.slice(1)}`;
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+/** Campaign hours as people say them: "a day", "two days", "5 hours". */
+export function span(h) {
+  const d = Math.round(h / 24);
+  if (h < 20) return h <= 1.5 ? 'an hour' : `${Math.round(h)} hours`;
+  return d === 1 ? 'a day' : `${NUMBERS[d] || d} days`;
+}
+
+/** The campaign just before readResults: what the report compares with. */
+export const lookBefore = c => ({
+  seen: c.world.seen,
+  tier: response(c).tier,
+  men: Object.fromEntries(SETTLEMENTS.map(s => [s.id, men(c, s)])),
+  owner: Object.fromEntries(SETTLEMENTS.map(s => [s.id, ownerOf(c, s)])),
+});
+
+/** Whose it is now, as the title. */
+function title(c, was, e, fell) {
+  const id = e.source,
+    won = e.outcome === 'won',
+    place = byId(id);
+  if (counterTarget(id)) return defenceLine(counterTarget(id), won);
+  if (fell) return `${upper(campName(byId(fell.from)))} has fallen.`;
+  if (place) {
+    if (ownerOf(c, place) === 'resistance' && was.owner[id] !== 'resistance') return freedLine(id);
+    return won ? `${place.name} is raided. It is still theirs.` : `${place.name} still stands.`;
+  }
+  const src = SOURCES[id];
+  if (!src) return won ? 'The enemy is beaten.' : 'The enemy still stands.';
+  if (src.kind === 'convoy') return won ? `${upper(the(id))} is broken.` : `${upper(the(id))} got away.`;
+  if (src.kind === 'hunters') {
+    const camp = won && campFight(c, id, e.at);
+    return won ? `${camp ? `${upper(campName(camp))} held. ` : ''}${upper(the(id))} is broken.` : `${upper(the(id))} is still out there.`;
+  }
+  const village = FREED_BY[id];
+  return won
+    ? `${src.name} is gone.${village && was.owner[village] !== 'resistance' && ownerOf(c, byId(village)) === 'resistance' ? ` ${freedLine(village)}` : ''}`
+    : `${src.name} still stands.`;
+}
+
+/** What it cost them. A settlement counts its dead; any other post or party is whole again until it is beaten. */
+function theirLosses(c, was, e) {
+  const place = byId(e.source);
+  if (!place) return !e.kills ? null : e.outcome === 'won' || counterTarget(e.source) ? `${e.kills} down.` : `${e.kills} down. They will be replaced.`;
+  const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
+  if (ownerOf(c, place) !== 'invader') return dead ? `${dead} of ${was.men[place.id]} dead. None left in ${trueName(place.id)}.` : `None left in ${trueName(place.id)}.`;
+  return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
+}
+
+const isGun = part => Object.values(GEAR).some(g => g.kind === 'weapon' && part.endsWith(` ${g.label}`));
+/** "2 AK-74, 1 Plate carrier", the guns first. */
+const gunsFirst = text => {
+  const parts = (text || '').split(', ').filter(Boolean);
+  return [...parts.filter(isGun), ...parts.filter(p => !isGun(p))].join(', ');
+};
+function taken(lead) {
+  const goods = lead?.goods ? `${lead.goods} thing${lead.goods === 1 ? '' : 's'} to trade` : '',
+    own = [gunsFirst(lead?.loot), goods].filter(Boolean).join(', '),
+    crates = gunsFirst(lead?.cargo);
+  return [own && `${own}.`, crates && `From the convoy's crates: ${crates}.`].filter(Boolean).join(' ') || 'Nothing.';
+}
+
+const wounded = (c, e) =>
+  (e.wounded || [])
+    .filter(id => c.band.fighters[id])
+    .map(id => `${NAMES[id] || id} (fit in ${span(c.band.fighters[id].healIn || 0)})`)
+    .join(', ');
+
+/** What the occupier does next, the most pressing first: only what the campaign's own rules will do, unless the player stops it. */
+export function nextMoves(c, was, e) {
+  const out = [],
+    freed = SETTLEMENTS.filter(s => was.owner[s.id] !== 'resistance' && ownerOf(c, s) === 'resistance');
+  const canMarch = SETTLEMENTS.some(s => ownerOf(c, s) === 'invader' && (c.world.settlements[s.id]?.garrison ?? s.garrison) >= 12);
+  for (const s of freed) {
+    const at = c.world.settlements[s.id].counterAt;
+    if (canMarch && Number.isFinite(at)) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
+  }
+  for (const a of Object.values(c.world.counterattacks || {}))
+    if (['marching', 'besieging'].includes(a.state)) out.push(`A column is ${a.state === 'marching' ? 'marching on' : 'at the gates of'} ${trueName(a.target)}.`);
+  const k = c.world.clock,
+    resting = h => h?.rest && !(k.day > h.rest.day || (k.day === h.rest.day && k.hour >= h.rest.hour));
+  const hunters = Object.keys(COLUMNS).filter(id => !isGone(c, id)),
+    hunting = hunters.filter(id => isOut(c, id) && !resting(c.world.hunters?.[id]) && c.world.hunters?.[id]?.seen);
+  if (hunting.length) out.push(`${upper(hunting.map(the).join(' and '))} ${hunting.length > 1 ? 'know' : 'knows'} where you fought and ${hunting.length > 1 ? 'are' : 'is'} coming.`);
+  const place = byId(e.source);
+  if (place && ownerOf(c, place) === 'invader' && men(c, place) < was.men[place.id]) {
+    const garrison = c.world.settlements[place.id]?.garrison ?? place.garrison,
+      convoy = Object.keys(CONVOYS).find(id => [CONVOYS[id].to, CONVOYS[id].from].includes(place.id) && !isGone(c, id) && garrison < Math.round(place.garrison * GARRISON_CAP));
+    if (convoy) out.push(`${upper(the(convoy))} will bring ${place.name} new men.`);
+  }
+  if (CONVOYS[e.source] && isGone(c, e.source)) out.push(`They will send another convoy in ${span(RESPAWN_HOURS)}.`);
+  const r = response(c);
+  if (r.tier > was.tier) out.push(`They step up to ${r.label.toLowerCase()}.`);
+  if (!out.length) out.push(hunters.length && !hunters.some(id => isOut(c, id)) ? 'No hunters are out yet.' : 'Nothing you know of.');
+  return out.slice(0, 3);
+}
+
+/**
+ * The report on the last result since `was`, or null. `lead`: what bridge.js says of the lead rebel (takeReport), or null; `line`: what
+ * readResults said of it. Returns {title, note, rows: [[label, text]]} and leaves the short version on the log entry.
+ */
+export function raidReport(c, was, {lead = null, line = ''} = {}) {
+  const e = c.log.filter(x => x.kind === 'result' && x.seq > was.seen).at(-1);
+  if (!e) return null;
+  const fell = c.log.find(x => x.kind === 'overrun' && x.seq > e.seq) || null,
+    head = title(c, was, e, fell),
+    losses = theirLosses(c, was, e),
+    hurt = wounded(c, e),
+    lost = e.fallen || [],
+    // a lost raid with nobody left standing takes one of them (EFC_LOSS.wipe, src/efc/98h-efc-loya-loss.js)
+    away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? ' The others got away wounded.' : '',
+    dead = lost.map(fallenLine).join(' ') + away,
+    got = taken(lead),
+    next = nextMoves(c, was, e).join(' ');
+  const xp = lead?.name && !e.fallen?.some(f => f.id === lead.id)
+    ? `${lead.name} earned ${lead.xp} XP${lead.after > lead.before ? ` and reached level ${lead.after}` : ''}.${lead.points > 0 ? ` ${lead.points} perk point${lead.points === 1 ? '' : 's'} to spend in Rebel band (P).` : ''}`
+    : null;
+  e.changed = [head, dead && `Fallen: ${dead}`, losses, lead && got !== 'Nothing.' ? `Taken: ${got}` : '', hurt ? `Wounded: ${hurt}.` : ''].filter(Boolean).join(' ');
+  return {
+    title: head,
+    note: fell ? line : '',
+    rows: [
+      ['Fallen', dead],
+      ['Their losses', losses],
+      ['Taken', lead ? got : null],
+      ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
+      ['Experience', xp],
+      ['Heard on their radio', lead?.news?.join(' ')],
+      ['What they do next', next],
+    ].filter(([, text]) => text),
+  };
+}
+
+/** The report's title and rows as nodes, for the card on the map and for the auto-resolve panel. */
+export function reportNodes(el, r, id = null) {
+  return [
+    el('h2', {id}, r.title),
+    r.note ? el('p', {}, r.note) : null,
+    el('dl', {}, r.rows.flatMap(([label, text]) => [el('dt', {}, label), el('dd', {}, text)])),
+  ];
+}
+
+/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. Returns {close}. */
+export function showReport(el, r) {
+  const close = () => {
+    removeEventListener('keydown', key);
+    card.remove();
+  };
+  const key = ev => {
+    if (ev.key === 'Escape' && !document.querySelector('[aria-modal="true"]:not([hidden])')) close();
+  };
+  const card = el(
+    'section',
+    {id: 'raid-report', class: 'hud', 'aria-labelledby': 'raid-report-title'},
+    reportNodes(el, r, 'raid-report-title'),
+    el('button', {id: 'raid-report-close', onclick: close}, 'Close'),
+  );
+  document.querySelector('main').append(card);
+  addEventListener('keydown', key);
+  return {close};
+}

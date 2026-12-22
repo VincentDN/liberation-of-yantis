@@ -131,11 +131,11 @@ const EFC_RB_RAID = {
     // the ruin first (tests stand the player at container 0, away from the post)
     ['crate', 'crate', -17, -34.6], ['bag', 'bag', -21.5, -30],
     // the command post: weapons in the yard, below and upstairs
-    ['crate', 'weapons', 10.2, -10.3], ['crate', 'weapons', 14.7, -16.4, 2.85], ['crate', 'weapons', 18, -7.4], ['locker', 'locker', 10, -14.7, 2.85], ['crate', 'medical', 19.6, -19.6],
+    ['crate', 'weapons', 10.2, -10.3], ['crate', 'weapons', 14.5, -16.1, 2.85], ['crate', 'weapons', 18, -7.4], ['locker', 'locker', 10, -14.7, 2.85], ['crate', 'medical', 19.6, -19.6],
     // barrier, guard hut, tower
     ['crate', 'crate', 5.4, 7], ['locker', 'locker', -6.6, -9.4], ['bag', 'bag', -8.6, 6.4], ['crate', 'crate', 22, 10.6],
     // the hamlet
-    ['bag', 'bag', -21.5, 16.9], ['crate', 'crate', -23.9, 13.4], ['bag', 'bag', 4.4, 20.4], ['locker', 'locker', -15.2, 31.1], ['crate', 'medical', -4.4, 49], ['bag', 'bag', 9.4, 37.4, 2.85],
+    ['bag', 'bag', -21.5, 16.9], ['crate', 'crate', -23.9, 13.4], ['bag', 'bag', 4.4, 20.4], ['locker', 'locker', -15.7, 30.7], ['crate', 'medical', -4.4, 49], ['bag', 'bag', 9.4, 37.4, 2.85],
     // the farm
     ['crate', 'crate', 47.9, 23.2], ['bag', 'bag', 35.5, 27.4], ['crate', 'medical', 33.4, 26.3, 2.85], ['crate', 'crate', 38, 20.4],
     // the filling station, the country

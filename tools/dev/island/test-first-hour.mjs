@@ -25,6 +25,11 @@ const steal = (c, kit) => { for (const [g, n] of Object.entries(kit)) c.stash[g]
 const at = (c) => firstHour(c)?.step.id ?? null;
 
 // ---------- the rules ----------
+{ // the rifles that pay for the first promotion: the occupier's modern ones, not the old AKs
+  const { gearOf } = await import(island + 'loya/spoils.js'), as = (id) => gearOf({ id, kind: 'weapon', cat: 'ar' });
+  for (const id of ['w_m4', 'w_m4a1lp', 'w_m16', 'w_bren805', 'w_ia2', 'w_qhb']) assert.equal(as(id), 'ak74m', id);
+  assert.equal(as('w_ak47'), 'ak74'); assert.equal(as('w_sks'), 'ak74');
+}
 { // without loot from operations (LOOT_COMES_HOME off) nobody is asked for a gun they cannot bring home
   const c = newCampaign(); LESSON.LOOT_COMES_HOME = false;
   assert.deepEqual(firstHour(c).steps.map((s) => s.id), ['raid', 'village']); fight(c, 'oros-roadblock'); assert.equal(at(c), 'village');
@@ -74,15 +79,14 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
 const U = `http://localhost:${srv.address().port}`, KEY = 'loya-campaign-v1', errs = [];
 const b = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-async function open(save) {
+async function open(save, result = null) {
   const pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: shots ? 2 : 1 });
   pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.addInitScript(([k, c]) => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); }
+  await pg.addInitScript(([k, c, r]) => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); if (r) localStorage.setItem('loya-result', JSON.stringify(r)); }
     new MutationObserver(() => { const v = document.querySelector('.loya-victory'); if (v) window.greeted = v.textContent; }).observe(document, { childList: true, subtree: true }); // the banner goes after 10 s
-  }, [KEY, save]);
+  }, [KEY, save, result]);
   await pg.goto(`${U}/island.html`, { timeout: 90000 });
   await pg.waitForFunction(() => window.PARP_MAP?.campaign && document.querySelector('.objective-next')?.textContent, null, { timeout: 90000 });
-  await pg.evaluate(async () => { (await import('pp/loya/first-hour.js')).LESSON.LOOT_COMES_HOME = true; }); // all four steps, whatever the switch says
   return pg;
 }
 const shot = async (pg, n) => { if (shots) { await pg.waitForTimeout(2500); await pg.screenshot({ path: path.join(shots, n + '.png') }); } };
@@ -118,8 +122,16 @@ async function village3(c) { // back from the checkpoint: Khorava is free, and O
   assert.ok(await p3.locator('.plate-town.resistance', { hasText: 'Khorava' }).count());
   assert.ok(await p3.evaluate(() => PARP_MAP.parties.parties.some((p) => p.id === 'retake-korfos')), 'the column that comes for it can be seen');
 }
+async function loot4(c) { // the real way: the game page's result of the roadblock carries his rifle and vest home, and they pay for the lead's promotion
+  const e = encounterFor(c, 'oros-roadblock'); deploy(c, { ...e, at: { x: -138, z: 60 } }); c.deployment.entered = true;
+  const spoils = [{ id: 'w_m4', name: 'M4A1', kind: 'weapon', cat: 'ar', value: 4500 }, { id: 'armor_t1', name: 'Padded work vest', kind: 'armor', cat: null, value: 1500 }];
+  const p4 = await open(c, { opId: c.deployment.id, outcome: 'extracted', kills: 4, xp: 130, carriedValue: 0, items: spoils.map((s) => s.id), objective: { done: true }, losses: 4, spoils });
+  await says(p4, /is ready to become a Guerrilla/); assert.match(await p4.locator('.campaign-objective').textContent(), /2\s*\/\s*4/);
+  await p4.click('.objective-go'); assert.match(await p4.evaluate(() => document.activeElement?.dataset.promote || ''), /^player:guerrilla$/);
+  await p4.keyboard.press('Enter'); await p4.keyboard.press('Escape'); await says(p4, /Free Khorava/); await p4.close();
+}
 try {
-  await Promise.all([march1(c1), promotion2(c2), village3(c3)]);
+  await Promise.all([march1(c1), promotion2(c2), village3(c3), loot4(structuredClone(c1))]);
   assert.deepEqual(errs, []);
   console.log('first hour on the island: ok');
 } finally { await b.close(); srv.close(); }

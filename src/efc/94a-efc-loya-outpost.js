@@ -121,7 +121,7 @@ function efcOpMotorPool() {
   for (const [x, z, a] of [[-17.6, -13.2, Math.PI], [-8.8, -17.6, 0]]) { M.place(PF.tent(), x, 0, z, a, { nocol: true }); WORLD.col({ x0: x - 3.5, x1: x + 3.5, y0: 0, y1: 2.6, z0: z - 2.2, z1: z + 2.2 }, 'canvas'); }
   M.place(PF.smFire(), -8.2, 0, -12.6, 0); for (const [x, z, a] of [[-9.6, -12.4, 1.5], [-7.2, -11.6, -2.4]]) M.dyn('chair', x, 0, z, a, { tint: [0.3, 0.34, 0.27] });
   // stores along the west wall and by the gate: containers (one open to walk into), ammunition, pallets of sandbags
-  clvContainer(-23.6, 0, -7.4, 'z', [0.34, 0.37, 0.29]); clvContainer(-1, 0, 15.6, 'z', [0.42, 0.36, 0.26], true); clvContainer(23.4, 0, 2.6, 'z', [0.36, 0.38, 0.32]);
+  clvContainer(-23.6, 0, -5.6, 'z', [0.34, 0.37, 0.29]); clvContainer(-1, 0, 15.6, 'z', [0.42, 0.36, 0.26], true); clvContainer(23.4, 0, 2.6, 'z', [0.36, 0.38, 0.32]);
   clvCrates(1.4, 18.6, 3); clvCrates(-23.8, 3, 2); M.place(PF.efcLcAmmo(), 21.6, 0, -2, 1.2); M.place(PF.efcLcAmmo(), -10.8, 0, 3.6, 0.1);
   for (const [x, z, n] of [[2.2, -17.6, 3], [3.8, -17.4, 2]]) for (let i = 0; i < n; i++) M.dyn('crate', x, i * 0.6, z, 0.1 * i, { s: 0.6 });
   sandbagWall(-7.4, 1, 3, Math.PI / 2); sandbagWall(0, -6, 4, 0);
@@ -155,13 +155,14 @@ function efcOpCountry() {
   for (const P of [[[-52, 33], [-20, 32]], [[-9, 33.4], [10, 33]], [[16, 33.4], [34, 34]], [[-46, 52], [-36, 52]], [[-20, 52], [-6, 52.6]], [[10, 48], [36, 48.6]], [[37, 34], [37, 60]], [[-33.6, 8], [-33.4, 28]], [[8, -46], [26, -46]], [[42, -44], [60, -43]], [[-28, -40], [-10, -40]]]) efcLcStoneWall(P);
   efcLcCottage(-28, 43, 2, { tint: T.lime[4], shutter: T.shutter[2], seed: 76 }); efcLcBarn(34, -32, 3, { seed: 77 }); efcLcRuin(24, 56, 0, 5);
   for (const [x, z, s] of [[-14, 42, 2.6], [10, 57, 2.8], [44, 40, 2.8], [24, -38, 2.6], [-22, -56, 2.8], [56, -30, 2.8], [-52, 0, 2.6], [-58, 38, 3], [12, -57, 2.4], [50, 46, 2.6], [-14, -34, 2.2], [30, -21, 2], [-38, 16, 2.4], [-62, -58, 2.6], [46, -56, 2.8]]) efcLcOutcrop(x, z, s);
+  efcLcBarn(30, -59, 0, { seed: 78 }); // also keeps the two southern starts out of each other's sight
   efcLcVehicle(PF.car('sedan', { wreck: true }), -8, -50, 0.4, { tint: null });
   for (let z = -66; z <= 66; z += 2.4) for (let k = 0; k < 3; k++) { const R = EFC_LC.R, x = efcOpBed(z) + R.range(-2.3, 2.3); DECOR.place(PF.efcLcRock(R.pick([0.3, 0.45, 0.6, 0.75]), 1 + ((k + Math.round(z + 70)) % 6)), x, gy0(x, z) - 0.04, z, R() * TAU, { nocol: true, cls: 2 }); }
   efcLcPoles([[6.4, -66], [6.2, -44], [-8.4, -28.5]]);
 }
 function efcOpPlants() {
   efcLcGrove(-64, -34, -48, -9, 7); efcLcGrove(-60, -42, 12, 26, 7); efcLcGrove(10, 34, 38, 45, 7);
-  for (const [x, z] of [[-18, 29], [20, 29], [-44, 58], [30, -54], [-20, -30], [58, 36], [-6, 58], [42, 54], [50, -36], [18, -30], [-56, 44]]) efcLcPine(x, z, 9);
+  for (const [x, z] of [[-18, 29], [20, 29], [-44, 58], [39, -52], [-20, -30], [58, 36], [-6, 58], [42, 54], [50, -36], [18, -30], [-56, 44]]) efcLcPine(x, z, 9);
   for (const [x, z] of [[-22, 36], [-35, 40], [4, 40]]) efcLcCypress(x, z, 8);
   efcLcScrub();
 }
@@ -187,7 +188,7 @@ const EFC_OP_RAID = {
   ],
   containers: [
     // the hamlet, first (tests stand the player at container 0, away from the compound)
-    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 53, 12.6], ['crate', 'medical', 36.9, 16.5, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.2, -11],
+    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 52.5, 12.2], ['crate', 'medical', 39.7, 17.4, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.5, -11.5],
     // HQ: the elite post, the best loot
     ['crate', 'weapons', 6, 12], ['crate', 'weapons', 17, 12], ['crate', 'weapons', 15, 7.5], ['locker', 'locker', 18.6, 10.5], ['crate', 'medical', 6, 6],
     // barracks
@@ -197,7 +198,7 @@ const EFC_OP_RAID = {
     // the towers' feet, the gate
     ['bag', 'bag', 22.5, 12.5], ['crate', 'crate', -18.6, -20], ['crate', 'crate', 8, -26],
     // the grove pump house, the country
-    ['crate', 'crate', -38, -23.6], ['bag', 'bag', -41.6, -30], ['crate', 'medical', -27.2, 42.5], ['bag', 'bag', 24, 51.6], ['crate', 'crate', 34, -32],
+    ['crate', 'crate', -38, -23.6], ['bag', 'bag', -41.6, -30], ['crate', 'medical', -27.3, 42.7], ['bag', 'bag', 24, 51.6], ['crate', 'crate', 34, -32],
   ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: (i * 2.39996) % 6.283 })),
   // guard posts (n: the most Wardens it fields; the raid's Warden number decides, efcWardenNumber)
   guards: [

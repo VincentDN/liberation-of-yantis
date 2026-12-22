@@ -51,7 +51,7 @@ export function squadPicker({el, campaign, names, fit, first, onPick, min = SQUA
       ),
       hurt.map(([id, f]) => el('li', {class: 'hurt'}, `${names[id] || id}: wounded, ${Math.ceil(f.healIn)}h to heal`)),
     ),
-    enough ? count : el('p', {class: 'note'}, `At least ${min} fit fighters are needed. Rest at a friendly settlement until they heal.`),
+    enough ? count : el('p', {class: 'note'}, `At least ${min} fit fighter${min === 1 ? ' is' : 's are'} needed. Rest at a friendly settlement until they heal.`),
   ];
   return {nodes, sync};
 }

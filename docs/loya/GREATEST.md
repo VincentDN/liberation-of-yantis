@@ -52,62 +52,102 @@ Smooth frames (S50, S77) run through all six phases.
 **Port** = Claudov or Partisan already has it. **Wiring** = both ends exist and are not connected. **New** = a new system, which
 needs Vincent's yes before anyone starts.
 
-### Phase 1: the raid decides the war (all built 22 Dec; gate not yet checked)
+### Phase 1: the raid decides the war (all built 22 Dec; the gate holds for an automatic player, not yet for a person)
 
 | Card | What changes for the player | Kind |
 |---|---|---|
 | W1 | **Done, beta e8177b9 (22 Dec).** A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
-| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and helmets and binoculars, so Heavy and Skirmisher still need convoys or villages | Wiring |
+| W2 | **Done, beta e8177b9 (22 Dec).** Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once. Not covered: Quick raid loot, and binoculars. Helmets come from the supply convoy (W11) | Wiring |
 | W3 | **Done, beta e8177b9 (22 Dec).** A strong garrison is a harder raid, and every soldier you kill is gone from it next time. Garrison size scales the enemy count from 0.6 to 1.6 | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
-| W5 | **Done, beta 32200e3 (22 Dec); the island's own weather is still to be checked end to end.** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
+| W5 | **Done, beta 32200e3 (22 Dec).** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; W3 now sends the island's weather. Look, numbers and rain loudness not confirmed by Vincent | Port |
 | W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
 | W7 | **Done, beta 97d2dc8 (22 Dec).** Destroy the radio set on a raid map and headquarters sends no more squads, mortars or drones for the whole raid. Shoot it, blow it up, or hold F to do it silently. Lykos pass has no set | Port |
-| W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
+| W8 | **Measured twice, 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** On the new rules none of 2,400 simulated campaigns locked up. Town by town, at 70 % raid survival, a win takes 16 raids and 11 days, with the first promotion on day 3. Straight to Yantov still wins on day 2 (see W22 and W30) | Port, report only |
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
+| W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
+| W32 | **Done 22 Dec.** An automatic player won a whole campaign from a new save: day 15, about 25 raids, no page errors, the first stolen-gun promotions on day 2. It took almost no damage, so the flow is proven and the difficulty is not. Tools: tools/dev/loya/play-campaign.mjs, play-worst.mjs | Test and fix |
+| W37 | Honest numbers: what the island says about a garrison matches what you meet, and the panel says how many go in with you. Today a fort of "436" falls after 14 dead, and garrisons grow all campaign | Wiring |
+| W38 | The first raid stays small. At Oros the enemy reached its third level 10 to 13 seconds after the first silent post, because a post is one or two men. W18 now lets one post pass; check that it is enough | Tuning |
+| W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
+| W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
-### Phase 2: fight like an insurgent
+### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
-| W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
-| W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
-| W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
+| W10 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid. Hunters set out after 30 seconds and walk onto the mines. In the Old Town and Suburbs only you get a wall | Wiring | W3, W9 |
+| W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
+| W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
+| W34 | **Done, beta bcada13 (22 Dec).** Rain hides your steps: enemies hear them at 0.6 of the usual distance, unless you are both under a roof. Thunder rolls now and then. Numbers and loudness not confirmed by Vincent | Wiring | W5 |
+| W35 | **Done, beta cd930a3 (22 Dec), not yet played by a person.** Your allies scout ahead, mark enemies and fire rockets, if their class can. Rockets go to armed vehicles first and never at cargo trucks. Not confirmed by Vincent: no rocket limit beyond the cooldowns, and marks that show through walls for up to a minute | Port | W4 |
 
 ### Phase 3: the people
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home | New | W2, yes |
-| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors | New | W3, yes |
+| W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
+| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. **Vincent said yes on 22 Dec, after W14** | New | W14 |
 | W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
+
+**Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
+and the last fighter is never lost. Softened the same day (beta e537d2c): a lost raid with nobody standing takes one fighter, the first who went
+down, not the whole team (`EFC_LOSS.wipe`: 1, or 99 for the hard version). In simulation at 70 % raid survival a town by town player
+loses about 4 in a campaign, one who also hits every convoy about 11:
+
+1. An ally who goes down can still be saved: reach them and hold to pick them up, or a surgeon does it. Saved means home wounded.
+   Left behind means dead.
+2. When you go down for good and an ally still stands, they carry you home wounded, as now. If nobody stands, the first
+   who went down dies.
+3. No deaths in auto-resolve, Quick raids, "Scatter into the hills" or older results. The player must have seen why.
+4. Bring their gun out and it is kept. Otherwise it is lost.
+5. The raid report and the field log say who died, where and how. The hideout's beam carries the name, home and day (YANTIS.md hook 13),
+   and the song loses their voice (hook 14, built). The tone is quiet, with no score.
+6. The campaign can never get stuck: with too few fighters left, freed places still send volunteers.
+7. Volunteers who fall at Yantov (W23) get their name on the beam too.
+8. Measured with campaign-sim.mjs: a careful player loses a few fighters in a campaign, not a dozen.
+
+**Rules proposed for W15** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
+
+1. Every village and town has a mood the player reads in words, never a score: shut, afraid, watching, with you, ready to rise.
+2. It warms when you free the place, hold its defence, trade fairly, or bring a fighter from there home alive.
+3. It cools when you raid nearby and leave the place to be punished, when you lose its defence, or when its fighters die and nobody
+   comes back to say so. Coming back with the news is how you mend it.
+4. With you: it warns you of columns and hunters nearby, gives a better trade, and sends one volunteer more. Shut: no trade and no
+   volunteers, but you may always rest there, so the campaign can never get stuck.
+5. Ready to rise: attack an occupied place in that mood and some of its people fight beside you, as W23 does for Yantov.
+6. The occupier punishes openly: the raid report and the field log say what he did, where and why. No civilians are shown being hurt.
+7. The raid shows the mood in small things only: open or shut shutters, green cloth, a light in a window (YANTIS.md).
+8. Measured with campaign-sim.mjs: a careful player ends with most places warm, a careless one with some shut, and nobody locks up.
 
 ### Phase 4: the occupier answers
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
-| W19 | He finds the camp, and you defend it in person or lose it and move (Partisan's camp defence) | Port | town defence |
-| W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
+| W18 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** His response level on the island sets how good the enemy is: slow and careless at first, elite posts, machine gunners and quicker answers late. It adds no men; the garrison does that (W3, W30) | Wiring | W3, W7 |
+| W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
+| W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
+| W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
+| W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
 
 ### Phase 5: the battle for Yantov
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
-| W23 | Freed towns send their fighters. What you built decides who stands beside you in the last raid | Wiring | W17, W22 |
+| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied | Vincent's choice | W1 |
+| W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
 ### Phase 6: release
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W25 | **Partly on beta 5314a82 (22 Dec).** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. On: the first raid and freeing Khorava. Built but switched off until W2 is on beta: the stolen gun and the first promotion | Port (Operation Foothold) | gate 1 |
+| W25 | **Done, beta e43f98d (22 Dec), not yet played by a person.** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. Open: a vest drops only about 12 % of the time, so the promotion can fall outside the first hour | Port (Operation Foothold) | gate 1 |
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
@@ -133,5 +173,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W29 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W39 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

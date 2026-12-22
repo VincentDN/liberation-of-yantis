@@ -1,6 +1,6 @@
 // What an update costs a player (S79), on a copy of dist/ served from a folder like GitHub Pages, every file stamped as new: the second visit
 // takes the game script and the other hashed files from the service worker; an update of the script sends the page and that script only and drops the
-// old one; a page kept from before the update, whose script is gone, opens itself again once, then says so instead of hanging.
+// old one; a page kept from before the update, whose script is gone, opens itself again once, then says so and opens the new page by itself once the site has it.
 // Run after python3 build.py: node tools/dev/loya/test-updates.mjs
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -49,12 +49,14 @@ try {
   const K = await kept(); assert.ok(K.includes('game/' + next) && !K.includes('game/' + game), 'the old script is dropped from the cache');
   assert.ok(await page.evaluate(() => caches.has('someone-elses-cache')), 'other caches of the origin are left alone');
 
-  // a page from before the update, whose script is on neither the site nor the disk: opened again once with ?v=, then a message
+  // a page from before the update, whose script is on neither the site nor the disk: opened again once with ?v=, then a message until the site hands out the new page
   writeFileSync(index, old); await page.goto('about:blank'); hits = [];
   await page.goto(url + '#loya-op', { waitUntil: 'load' }); await page.waitForURL(/\?v=\d+#loya-op$/);
   await page.waitForFunction(() => /did not load/.test(document.getElementById('loadMsg').textContent));
   assert.equal(hits.filter((f) => f === 'index.html').length, 2, 'opened again once, not in a loop');
-  writeFileSync(index, old.replace(game, next)); await page.reload(); await menu();
+  await page.waitForTimeout(12000); assert.ok(await page.evaluate(() => /did not load/.test(document.getElementById('loadMsg').textContent)), 'still the old page: it waits, without reloading');
+  writeFileSync(index, old.replace(game, next)); await menu(); // nobody presses anything
+  assert.ok(page.url().endsWith('#loya-op'), 'the address keeps its hash');
   assert.ok(!/[?&]v=/.test(page.url()), 'the address is clean again');
 
   // a page left open hears of a new version (version.json beside the page): it waits while the stash is open, and loads it at the main menu

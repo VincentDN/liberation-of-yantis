@@ -1,6 +1,6 @@
 /* The occupiers after Vincent's own concept art (22 Dec 2026: "I want the Occupiers to look like this", then "make sure they all have
    distinct Stahlmhelm variations and helmet attachments"). Every occupier outfit has a sculpted body and its own Stahlmhelm:
-   - grenadier (Line Grenadier): cloth-covered olive helmet, round goggles, Kevlar cowl, full plate armour, tan pouches;
+   - grenadier (Line Grenadier): cloth-covered olive helmet, round goggles, cloth scarf, soft Kevlar vest (no plates), tan pouches;
    - jumper (Night Jumper): charcoal helmet with rails, headset and a four-lens night goggle, plate carrier, a folded drone on the back;
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
@@ -8,7 +8,7 @@
    - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
    - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
    - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak stays);
-   - riot (Shield Warden): gunmetal helmet with neck plates and a face shield, bomb suit;
+   - riot (Shield Warden): his older body (83c) with only the new head, a gunmetal helmet with neck plates and a face shield (Vincent, 22 Dec);
    - sniper (Ghillie): burlap and leaves over the helmet, a camera, a short burlap cape.
    Same method as the militia's body (93g, whose reader and adder it uses): vertex-coloured pieces already in the soldier's rest pose
    with the engine's bone weights (assets/characters/loya-occupiers.glb, baked by tools/dev/loya/build-occupiers.py). The rifle hands
@@ -22,6 +22,7 @@ const EFC_LOYA_OCC = {
   neon: { assault: 0.5, harbour: 0.6 },
 };
 EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // lamps and night goggle lenses: lit a little (SKINS neon)
+const EFC_LOYA_OCC_HEAD = ['riot']; // these keep their older body, whole, and only wear the new head
 const efcLoyaOccOn = (skin) => EFC_LOYA_OCC.ready && EFC_LOYA_OCC.ids.includes(skin);
 
 function efcLoyaOccAdd(B, skin, hi, part) {
@@ -29,10 +30,26 @@ function efcLoyaOccAdd(B, skin, hi, part) {
   efcLoyaPartAdd(B, skin, hi, skin + '-' + part);
   if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k;
 }
+/* Draws with 'draw' and leaves out all that hangs on the head bone; the sections stay in their order */
+function efcLoyaOccHeadless(B, draw, mark) {
+  const T = new SkinBuilder(), cuts = [];
+  draw(T, (n, self) => cuts.push([n, self, T.idx.length]));
+  const onHead = (v) => { let w = 0; for (let q = 0; q < 4; q++) if (T.si[v * 4 + q] === SB.HEA) w += T.sw[v * 4 + q]; return w > 0.5; };
+  let i0 = 0;
+  for (const [n, self, i1] of [...cuts, ['', false, T.idx.length]]) {
+    efcLoyaPartCopy(B, T, i0, i1, (v) => !onHead(v)); i0 = i1;
+    if (n && mark) mark(n, self);
+  }
+}
 const efcLoyaOccBase = soldierBase;
 // eslint-disable-next-line no-global-assign
 soldierBase = function (B, skin, hi, mark = () => {}) {
   if (!efcLoyaOccOn(skin)) return efcLoyaOccBase(B, skin, hi, mark);
+  if (EFC_LOYA_OCC_HEAD.includes(skin)) {
+    efcLoyaOccHeadless(B, (T, m) => efcLoyaOccBase(T, skin, hi, m), mark);
+    EFC_LOYA_PART.ranges = [];
+    return efcLoyaOccAdd(B, skin, hi, 'head');
+  }
   const T = new SkinBuilder(), at = {}, hand = new Set([SB.HAR, SB.HLS, SB.HLG]);
   efcLoyaOccBase(T, skin, hi, (n) => { at[n] = T.idx.length; });
   EFC_LOYA_PART.ranges = [];
@@ -43,18 +60,21 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
 };
 const efcLoyaOccBoots = soldierBoots;
 // eslint-disable-next-line no-global-assign
-soldierBoots = function (B, skin, hi) { if (!efcLoyaOccOn(skin)) efcLoyaOccBoots(B, skin, hi); };
+soldierBoots = function (B, skin, hi) { if (!efcLoyaOccOn(skin) || EFC_LOYA_OCC_HEAD.includes(skin)) efcLoyaOccBoots(B, skin, hi); };
 const efcLoyaOccVest = soldierVest;
 // eslint-disable-next-line no-global-assign
-soldierVest = function (B, skin, hi) { if (!efcLoyaOccOn(skin)) efcLoyaOccVest(B, skin, hi); };
+soldierVest = function (B, skin, hi) { if (!efcLoyaOccOn(skin) || EFC_LOYA_OCC_HEAD.includes(skin)) efcLoyaOccVest(B, skin, hi); };
 const efcLoyaOccTags = skinTags;
 // eslint-disable-next-line no-global-assign
-skinTags = function (B, skin, hi) { if (!efcLoyaOccOn(skin)) efcLoyaOccTags(B, skin, hi); };
+skinTags = function (B, skin, hi) {
+  if (!efcLoyaOccOn(skin)) efcLoyaOccTags(B, skin, hi);
+  else if (EFC_LOYA_OCC_HEAD.includes(skin)) efcLoyaOccHeadless(B, (T) => efcLoyaOccTags(T, skin, hi));
+};
 
 /* camo and gear only colour the engine's hands (glove) and a guest's stand-in body while the file is missing */
 Object.assign(SKINS, {
   grenadier: {
-    name: 'Line Grenadier', role: 'Line infantry, plate armour and Kevlar cowl', seed: 1511, sym: 'L', efcBot: true,
+    name: 'Line Grenadier', role: 'Line infantry, cloth-covered helmet and soft Kevlar vest', seed: 1511, sym: 'L', efcBot: true,
     camo: { style: 'poly', base: '#4b4d38', soft: ['#4f513b', '#474935', '#4d4f3a'], mid: ['#40422f', '#545640', '#3b3d2c'], n: [30, 24, 14], branch: ['#3a3c2b'], hi: '#6b6d52' },
     gear: { vest: '#4a4436', pouch: '#7a6c52', helm: '#4c5140', glove: '#2a2a27', boot: '#322d27', sole: '#1a1816', belt: '#3f3a2e', poly: '#1e1f1c', cup: '#2a2a27', knee: '#4a4c39',
       knit: '#2b2c2e', lens: '#141719', patch: '#40422f', symc: '#8c8a74' },
@@ -76,8 +96,15 @@ function efcLoyaOccReady() {
   for (const id of EFC_LOYA_OCC.ids) {
     const K = SKINS[id];
     for (const k of ['hi', 'lo']) { delete SOLDIER_GEOS[id + k]; delete SOLDIER_GEOS['stats' + id + k]; }
+    if (EFC_LOYA_OCC_HEAD.includes(id)) {
+      const model = K.model;
+      K.parts = { ...K.parts, helmet: false, mask: false, glasses: false }; K.bulk = { ...K.bulk, head: 1, neck: 1 };
+      if (model) K.model = (B, skin, hi) => efcLoyaOccHeadless(B, (T) => model(T, skin, hi));
+      continue;
+    }
     K.parts = { ...EFC_LOYA_OCC.bare, pouches: K.parts.pouches }; delete K.model; delete K.tagHead;
-    if (id === 'riot') K.bulk = { ...EFC_BULK_HEAVY, upperArm: 1.12, foreArm: 1.12 }; // (his bomb suit is modelled at nearly its full width)
+    // head and neck are modelled at their real size; the Commando is the narrowest and gets broader shoulders
+    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'smg' ? { torso: [1.32, 1.22] } : {}) };
     if (EFC_LOYA_OCC.neon[id]) {
       K.neon = EFC_LOYA_OCC.neon[id];
       for (const r of [0, 1]) { const m = SOLDIER_MATS[id + r]; if (m) m.userData.skU.neon.value = K.neon; }
@@ -97,7 +124,7 @@ function efcLoyaOccLoad() {
     try {
       const g = {};
       f.scene.traverse((o) => { if (o.isMesh) g[o.name] = efcLoyaPartRead(o.geometry); });
-      for (const id of S.ids) for (const p of S.parts) for (const l of ['-hi', '-lo']) if (!g[`${id}-${p}${l}`]) throw new Error(`no ${id}-${p}${l}`);
+      for (const id of S.ids) for (const p of EFC_LOYA_OCC_HEAD.includes(id) ? ['head'] : S.parts) for (const l of ['-hi', '-lo']) if (!g[`${id}-${p}${l}`]) throw new Error(`no ${id}-${p}${l}`);
       Object.assign(EFC_LOYA_PART.g, g);
       S.ready = true; S.state = 'ready';
       efcLoyaOccReady();

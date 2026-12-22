@@ -1,9 +1,110 @@
 # Playing the campaign to the end (W8), 22 December 2026
 
-Measured on beta 8584371, before "Make raids decide the war" (W1 to W3). Nothing in the rules was changed. 2,400 campaigns: four
+## Do promotions come too fast? (W25), 22 December
+
+No. Five more rifles count as the band's modern rifle (`island/loya/spoils.js`) and the first Warden down at the Oros roadblock wears a vest. 100
+campaigns per row at 70 % skill, old gun table and new; both have the vest. The simulator now draws guns from what Wardens really carry (275 counted in the game), so its
+promotions are lower than in the tables further down.
+
+| Player | Takes | First promotion, day | In the first 3 days | In the first 7 days | Whole campaign |
+| --- | --- | --- | --- | --- | --- |
+| Town by town | any gun | 4.0, 3.9 | 0.9, 1.1 | 3.0, 3.2 | 6.4, 6.9 |
+| Town by town | the rifle that promotes | 3.6, 3.0 | 1.5, 1.5 | 4.6, 4.5 | 9.4, 8.5 |
+| Convoys and posts first | any gun | 1.3, 1.3 | 4.2, 4.4 | 12.6, 13.1 | 36.5, 36.9 |
+| Convoys and posts first | the rifle that promotes | 1.3, 1.1 | 4.5, 3.8 | 14.8, 13.6 | 36.4, 36.2 |
+
+These differences are small, and some go the other way, so they are within luck. Anyone who hunts every convoy gets about 36 promotions with
+either table, over some 43 raids.
+
+## After "Big garrisons fight harder" (W30), 22 December
+
+Garrison size now counts past a village. `BIG_GARRISON` in `island/shared/campaign/contacts.js` runs from 45 men (1.6, as before) to Fort Orion's
+340 (2.4); a place worn down below that gets easier again. The raid turns it into Wardens (`91e-efc-loya-objective.js`), at most 24 enemy bots with
+reserves, which is what a town defence fields already. Occupiers on the Claudov map in the test, fresh raid without allies, then with four:
+
+| Place | Men | Scale, before and now | No allies, before and now | Four allies, before and now |
+| --- | --- | --- | --- | --- |
+| Myrtia | 43 | 1.6, 1.6 | 7, 7 | 15, 15 |
+| Agia Marina | 190 | 1.6, 2.17 | not run | not run |
+| Yantov | 260 | 1.6, 2.29 | 7, 10 (tried at 2.2) | not run |
+| Fort Orion | 340 | 1.6, 2.4 | 7, 11 | 15, 18 |
+
+With four allies the limit of 24 leaves room for three more. Two more on that map are scavengers and are not counted.
+
+1,800 campaigns again (100 seeds per row for "sends six" and "convoys first", 200 for the rest). New assumption: each extra Warden is as dangerous as
+the others, so a 70 % player comes home from Yantov about 60 % of the time. No campaign locked up.
+
+| Player | Skill | Won | Day of the win, before and now | Raids, before and now |
+| --- | --- | --- | --- | --- |
+| Straight for Yantov | 50 % | 100 % | 2, 2 | 2, 3 |
+| Straight for Yantov | 70 % | 100 % | 2, 2 | 1, 2 |
+| Straight for Yantov | 90 % | 100 % | 2, 2 | 1, 1 |
+| Town by town, sends everyone | 50 % | 98 % | 18, 22 | 28, 31 |
+| Town by town, sends everyone | 70 % | 100 % | 11, 13 | 16, 18 |
+| Town by town, sends everyone | 90 % | 100 % | 6, 7 | 12, 12 |
+| Town by town, sends six | 50 % | 98 % | 18, 21 | 28, 32 |
+| Town by town, sends six | 70 % | 100 % | 11, 12 | 16, 18 |
+| Town by town, sends six | 90 % | 100 % | 6, 7 | 12, 12 |
+| Convoys and posts first | 50 % | 96 % | 35, 35 | 66, 70 |
+| Convoys and posts first | 70 % | 100 % | 21, 21 | 43, 43 |
+| Convoys and posts first | 90 % | 100 % | 14, 15 | 30, 31 |
+
+**Yantov is harder, but still falls first.** Winning with the very first raid drops from 58 % to 50 % at 70 % skill. More Wardens alone will not
+make it the last step; when it can be freed is Vincent's open choice.
+
+## After "Raids decide the war" (W1 to W3, W28), beta e8177b9
+
+Measured again the same day: 2,400 campaigns, 200 per row, up to 120 days. A raid you come home from has now cleared its target 80 % of the time
+(assumed); otherwise it is only a raid and the place stands. The volunteers (W17) and the town defence (S86) are in as well.
+
+- **Nobody gets locked up any more:** 0 in 2,400.
+- **Yantov still falls first, on day 2.** Between 42 % and 72 % of the players who march straight there win with their first raid.
+- **Yantov is no harder than a village.** The island sends 1.6 times the usual Wardens, the most it can, for any garrison above about 25 men.
+  Myrtia (43), Agia Marina (190), Yantov (260) and Fort Orion (340) all get the same. About 10 fall in a raid, so wearing Yantov down shows
+  only after some 24 raids. At 70 % skill, 92 % of the town-by-town player's raids on places met that same maximum.
+- **Stolen guns now promote people:** the first promotion is on day 3 and about 11 follow by the win. Before, that player got none.
+- **Town by town, a win is 16 raids and 11 days** at 70 % skill. Fewer days than before, because fewer are wounded.
+
+| Player | Skill | Won | Day of the win | Raids | Days spent resting | First promotion, day | Promotions | Places lost again |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Straight for Yantov | 50 % | 100 % | 2 | 2 | 6 % | - | 0 | 0 |
+| Straight for Yantov | 70 % | 100 % | 2 | 1 | 3 % | - | 0 | 0 |
+| Straight for Yantov | 90 % | 100 % | 2 | 1 | 1 % | - | 0 | 0 |
+| Town by town, sends everyone | 50 % | 99 % | 18 | 28 | 26 % | 5 | 14 | 5.9 |
+| Town by town, sends everyone | 70 % | 100 % | 11 | 16 | 18 % | 3 | 11 | 2.4 |
+| Town by town, sends everyone | 90 % | 100 % | 6 | 12 | 8 % | 2 | 9 | 1.1 |
+| Town by town, sends six | 50 % | 98 % | 18 | 28 | 25 % | 5 | 13 | 6.8 |
+| Town by town, sends six | 70 % | 100 % | 11 | 16 | 18 % | 4 | 10 | 3.1 |
+| Town by town, sends six | 90 % | 100 % | 6 | 12 | 8 % | 2 | 7 | 1.1 |
+| Convoys and posts first | 50 % | 99 % | 35 | 66 | 30 % | 4 | 41 | 9.3 |
+| Convoys and posts first | 70 % | 100 % | 21 | 43 | 23 % | 1 | 37 | 5.5 |
+| Convoys and posts first | 90 % | 100 % | 14 | 30 | 10 % | 1 | 30 | 3.3 |
+
+The rest ran out of days; none got stuck. Rows are rounded.
+
+Two assumptions tried on 100 seeds at 70 % skill. Clearing the target only half the time: town by town takes 23 raids and 13 days, and Yantov first
+still wins on day 2. Carrying nothing out: no promotions town by town, so all of them come from stolen gear; the length hardly changes.
+
+### What I would change now
+
+1. **Make Yantov the last step.** The raid changes did not do it. Either it can only be freed once other towns are (Vincent's choice), or it takes
+   more than one raid, for example one won raid per district.
+2. **Let the size of a garrison count above 25 men.** `variant.strength` in `island/shared/campaign/contacts.js` stops at 1.6. A scale from
+   Myrtia to Fort Orion would let raids on Yantov wear it down in a way you feel. How many Wardens a map can hold sets the limit.
+3. Leave the loot as it is: the first promotion comes early without a flood of them, unless you hunt every convoy (30 to 40).
+
+### What is assumed on top of the notes at the end
+
+Two guns come out of each raid you survive (one long, one short), sometimes a vest, a plate carrier, a trauma kit or a part. The dead are your kills
+and one for each ally. A defence is held when you come home. The odds are the same everywhere, so a raid with 1.6 times the Wardens is not
+harder here than a small one; in the game it is.
+
+## Before: the first measurement, beta 8584371
+
+Before "Make raids decide the war". Nothing in the rules was changed. 2,400 campaigns: four
 kinds of player, three levels of skill, 200 seeds each, up to 120 campaign days.
 
-## What a player would notice
+### What a player would notice
 
 - **You can win in one raid.** March straight to Yantov, come home alive once, and the end screen plays: day 2, about 20 minutes.
 - **The campaign can lock up for good.** After a lost raid all eight fighters are wounded. If a hunter column then catches the band, every
@@ -11,14 +112,14 @@ kinds of player, three levels of skill, 200 seeds each, up to 120 campaign days.
 - **Taken town by town, a win is about 14 raids and 15 days** (some 5 hours), and nearly a third of the days go to resting.
 - **Nobody gets promoted that way.** Towns give no gear, so only a player who hits convoys sees a promotion.
 
-## Fixed the same day
+### Fixed the same day
 
 The panel now has a way out when nobody is fit: **Scatter into the hills**. The wounded get away, a third of each stash stack stays behind, and
 those hunters go home for 24 hours (`scatter` in `island/shared/campaign/stances.js`). A save that was already stuck opens with that button. On
 600 campaigns (two players, three skills, with W17) none locked up. The third and the 24 hours are Claude's pick, not yet Vincent's. Wounding
 only those who went in comes with W1 to W3. The figures below are from before the fix.
 
-## Results
+### Results
 
 "Skill" is the chance to come home from a raid. Days and raids are medians of the campaigns that were won.
 
@@ -39,7 +140,7 @@ only those who went in comes with W1 to W3. The figures below are from before th
 
 Percentages are rounded, so a row can add up to 101. The rest of each row ran out of days.
 
-## Where bands get stuck
+### Where bands get stuck
 
 1. **Caught with nobody fit.** Fighting needs six fit fighters, a rearguard needs one, and "Leave" is off when hunters have caught you. With
    none fit there is no move. It comes a median of 2 to 5 campaign hours after a lost raid. The panel's default sends everyone, and a lost
@@ -51,7 +152,7 @@ Percentages are rounded, so a row can add up to 101. The rest of each row ran ou
 
 Also seen: a town you defend once is never attacked again, because the beaten column stays on record.
 
-## Which numbers I would change
+### Which numbers I would change
 
 Tried on 100 seeds at 70 % skill, one change at a time.
 
@@ -77,7 +178,7 @@ With 100 seeds a difference under about 10 points can be luck.
 4. **Leave the counter-attack delay at 24 h.** 48 h was worse: the columns arrive when the band is further away.
 5. **Give the first town some gear**, so that promotions start without convoys. W2 (stolen guns reach the stash) may settle this.
 
-## More volunteers (W17), measured the same day
+### More volunteers (W17), measured the same day
 
 Freed towns and the fort now send two volunteers a week as well. On the same 100 seeds at 70 % skill, before and after:
 
@@ -94,14 +195,16 @@ stands at its top tier in nearly every campaign by the time Yantov falls (it ave
 
 The rules are the game's own: map, clock, convoys, hunters, counter-attacks, healing, the raid result. These parts are assumed:
 
-- A raid is a dice roll with the same odds everywhere. That matches today, since garrison size does not reach the raid yet.
+- A raid is a dice roll with the same odds everywhere.
 - A raid takes 20 minutes with its loading. An ally goes down in 30 % of the raids you come home from.
 - The player is simple: never buys, prepares an ambush, auto-resolves or plays Quick raids, and fights hunters whenever six are fit.
   A careful person would lock up less often.
 
 ## Run it again
 
-- `node tools/dev/island/campaign-sim.mjs 200 120` prints every row in about 70 seconds on four cores.
+- `node tools/dev/island/campaign-sim.mjs 200 120` prints every row in about three minutes on four cores.
 - `LOYA_WHATIF='{"shared/campaign/territory.js":[["COUNTER_DELAY = 24","COUNTER_DELAY = 72"]]}'` in front of it tries another number
   without touching the game (`tools/dev/island/pp.mjs`).
+- `CLEAR=0.5` in front of it changes the chance to clear the target, `LOOT=0` brings nothing home, `LOOT=best` always the rifle that
+  promotes.
 - `node tools/dev/island/test-campaign-soak.mjs` is Partisan's soak test, now in the suite: 90 encounters in a row, then 20 campaigns.

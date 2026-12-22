@@ -72,6 +72,15 @@ try {
   assert.ok(r.lineInks.some(([c, ink]) => /efc-esc-t1/.test(c) && ink === 'rgb(242, 208, 75)') && r.lineInks.some(([c, ink]) => /efc-esc-t4/.test(c) && ink === 'rgb(255, 59, 107)'), 'escalation lines keep their tier colour ' + JSON.stringify(r.lineInks));
   assert.ok(!r.ann.some((l) => /fpv/.test(l)) && !r.huds.some((m) => /drone/i.test(m)), 'no English arena announcer or HUD banner for the drone ' + JSON.stringify([r.ann, r.huds]));
   assert.ok(r.sizes[0] < r.sizes[1], 'Easy sends smaller squads than Skynet');
+  // the raid is over and its summary is up: the posts that fell are not counted again, HQ sends nobody (W32)
+  const after = await page.evaluate(() => {
+    for (const b of entities) if (b.squad === 'w') { b.efcStarted = true; b.alive = false; }
+    EFC_RAID.overSent = true; efcEmit('raid:over'); for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
+    const over = { heat: EFC_ESC.heat, squads: EFC_ESC.squads, jobs: EFC_ESC.jobs.length };
+    EFC_RAID.overSent = false; for (let i = 0; i < 90; i++) matchTick(1 / 30, false); return { over, live: EFC_ESC.heat };
+  });
+  assert.deepEqual(after.over, { heat: 0, squads: 0, jobs: 0 }, 'HQ keeps calling over the summary ' + JSON.stringify(after));
+  assert.ok(after.live > 0, 'and the same dead posts do count in a live raid ' + JSON.stringify(after));
   assert.deepEqual(errors, []);
   console.log('test-loya-escalation ok');
 } finally { await browser.close(); }

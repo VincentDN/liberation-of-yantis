@@ -95,9 +95,10 @@ function efcLmTower(cx, cz, y = 3.6, w = 3.6, side = 1) {
   box('burlap', cx - h, cx + h, y, y + ph, cz + h - p, cz + h, { tint: EFC_LM_TINT.hesco, m: 'dirt' });
   if (side > 0) box('burlap', cx - h, cx - h + p, y, y + ph, cz - h + p, cz + h - p, { tint: EFC_LM_TINT.hesco, m: 'dirt' });
   else box('burlap', cx + h - p, cx + h, y, y + ph, cz - h + p, cz + h - p, { tint: EFC_LM_TINT.hesco, m: 'dirt' });
-  // stair: a ramp from the ground up to the open side's deck edge
-  const sx0 = side > 0 ? cx + h : cx - h - y * 1.6, sx1 = side > 0 ? cx + h + y * 1.6 : cx - h;
-  clvStair(sx0, sx1, cz - 0.6, cz + 0.6, 'x', side > 0 ? y : 0, side > 0 ? 0 : y);
+  // stair: a ramp from the ground up to the open side's deck edge, no steeper than soldiers' paths allow (0.62 per metre), over whole 1 m path cells
+  const sx0 = side > 0 ? cx + h : cx - h - y * 1.75, sx1 = side > 0 ? cx + h + y * 1.75 : cx - h;
+  const sc = clamp(Math.floor(cz) + 0.5, cz - h + p + 0.6, cz + h - p - 0.6);
+  clvStair(sx0, sx1, sc - 0.6, sc + 0.6, 'x', side > 0 ? y : 0, side > 0 ? 0 : y);
 }
 /* Static military truck (Occupier olive, red-marked door: Claudov's army truck) along x or z */
 function efcLmTruck(x, z, rot, wreck = false) { vehicle(PF.truck('army', { wreck }), x, 0, z, rot, { tint: wreck ? undefined : [0.34, 0.37, 0.31] }); }
@@ -152,7 +153,7 @@ function efcLmDef(o) {
   return Object.assign({
     type: 'open',
     near: { x: 72, z: 72 },
-    light: { d: 0.75 },
+    light: { d: 0.75, lampTop: 15 },
     textures: EFC_LM_TEXTURES,
     surfaces: [...PORT_SURFACES, 'drystone', 'barkw', 'logend'],
     kit: () => { efcYvPortKit(); TEX.cyfol = cyFloraAtlas(); },

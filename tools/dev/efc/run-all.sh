@@ -114,6 +114,7 @@ run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
+run node tools/dev/efc/test-loya-cargo-news.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
 run node tools/dev/efc/test-loya-exec-stuck.mjs
@@ -127,12 +128,16 @@ run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-war.mjs dist
+run node tools/dev/island/test-homecoming.mjs dist
+run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
+run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-scatter.mjs dist
+run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs
@@ -237,8 +242,16 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
+run node tools/dev/efc/test-loya-armour.mjs
+run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-defence.mjs
+run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
+run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
+run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
+run node tools/dev/efc/test-loya-loss.mjs
+run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
@@ -252,6 +265,7 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-allies.mjs
+run node tools/dev/island/test-prepared.mjs dist
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
 run node tools/dev/loya/test-pages-handoff.mjs

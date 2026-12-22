@@ -1,10 +1,12 @@
 // Bodycam plates: plays a staged firefight in the real game on a clock we hold, and writes the same shot as several matching videos:
 // beauty (game picture with the bodycam lens and camera feel, no HUD, no round mask, no grain), depth (near white: metres = 4 / v - 4),
 // clown (one flat colour per soldier, gun and set material, colours listed in legend.json) clay (grey, no textures) and
-// guide (clay, with each soldier and gun tinted in its clown colour, so a prompt can say "the purple figure is ...").
+// guide (clay, with each soldier and gun tinted in its clown colour, so a prompt can say "the purple figure is ...", plus the gunfire:
+// flashes, sparks and tracers in yellow, smoke in white) and fx (that gunfire alone, on black).
 // 1080p landscape and 1080x1920 vertical come from the same moments. Muted. Needs python3 build.py first, and ffmpeg.
 // node tools/dev/loya/capture-plates.mjs <out-dir> [--seconds 5] [--fps 24] [--map embruns] [--seed 7] [--formats wide,tall]
-//   [--passes depth,clown,clay,guide] [--quality high] [--stills n]   --stills n: only n frames spread over the shot, as images, to check a shot
+//   [--at x,z]  start here instead of at the spawn (the start is in legend.json), to film the same street again
+//   [--passes depth,clown,clay,guide,fx] [--quality high] [--stills n]   --stills n: only n frames spread over the shot, as images, to check a shot
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -15,7 +17,7 @@ const { capPatch, capSetup } = createRequire(import.meta.url)('./capture-page.js
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(process.argv[2] || 'capture'), FPS = +arg('fps', 24), SECS = +arg('seconds', 5), STILLS = +arg('stills', 0);
 const FORMATS = { wide: { name: 'wide', w: 1920, h: 1080 }, tall: { name: 'tall', w: 1080, h: 1920, fov: 92, vmFov: 78 } };
-const fmts = arg('formats', 'wide,tall').split(',').map((f) => FORMATS[f]), passes = arg('passes', 'depth,clown,clay,guide').split(',').filter(Boolean);
+const fmts = arg('formats', 'wide,tall').split(',').map((f) => FORMATS[f]), passes = arg('passes', 'depth,clown,clay,guide,fx').split(',').filter(Boolean);
 const seed = +arg('seed', 7), N = Math.round(FPS * SECS);
 
 /* Seeded random numbers, set again before every step, so a seed gives nearly the same take each run: same street, same
@@ -28,10 +30,11 @@ const { page, errors } = await openGame({ browser, w: 1920, h: 1080, init: `(${c
 try {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await page.evaluate(`(${capSetup})(); plateSeed(0); LOCK.fallback = true; startMatch({});`); // in one go: nothing else may draw a random number
-  const info = await page.evaluate(() => {
+  const info = await page.evaluate((at) => {
     EFC_LENS.grain = 0; EFC_BODYCAM.lens.grain = 0;
     for (let i = 0; i < 15; i++) { plateSeed(-1 - i); PLATES.step(1000 / 30); }
-    plateSeed(-99); const me = PL.ent, foes = entities.filter((e) => !e.isPlayer && e.alive);
+    plateSeed(-99); const me = PL.ent; if (at) me.pos.set(at[0], groundHeight(at[0], at[1], 3), at[1]);
+    const foes = entities.filter((e) => !e.isPlayer && e.alive);
     /* longest clear street from the start: walk that way, soldiers across it */
     let best = null;
     for (let a = 0; a < 72; a++) {
@@ -47,7 +50,7 @@ try {
     PL.yaw = me.yaw = best.yaw + 0.5; PL.pitch = 0;
     window.PLATE_DIR = { cast, t: 0, cool: 0, dead: 0, me, far: foes.slice(4) };
     return { map: MAPL.id, start: me.pos.toArray(), yaw: best.yaw, clear: best.r, cast: cast.length, gun: armsW(me).def ? armsW(me).def.name : '' };
-  });
+  }, arg('at', '') ? arg('at').split(',').map(Number) : null);
   console.log(JSON.stringify(info));
   /* The cameraman: walks up the street, finds the nearest soldier, brings the gun over, fires bursts */
   const direct = () => page.evaluate((dt) => {

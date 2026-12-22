@@ -7,6 +7,7 @@ import {SQUAD_MAX} from 'pp/convoy/roster.js';
 import {GEAR} from 'pp/band/troops.js';
 import {logEvent} from './state.js';
 import {cargoTaken, recordIn} from './cargo.js';
+import {bury, cleanFallenOf, squadMin} from 'pp/loya/fallen.js';
 
 // LoYa: 'raid': the band came home, with what it carried, without doing what it went for (loya/bridge.js)
 export const OUTCOMES = ['won', 'lost', 'withdrawn', 'raid'];
@@ -46,7 +47,7 @@ export function deploy(
   if (typeof id !== 'string' || !id) throw new Error('an encounter needs an id');
   if (c.settled.includes(id)) throw new Error(`encounter ${id} was already fought`);
   if (!Array.isArray(fighters) || !fighters.length) throw new Error('deploy at least one fighter');
-  if (level === 'roadblock' && (fighters.length < 2 || fighters.length > 4)) throw new Error('Roadblocks need two to four fit fighters');
+  if (level === 'roadblock' && (fighters.length < squadMin(c, true) || fighters.length > 4)) throw new Error('Roadblocks need two to four fit fighters');
   if (fighters.length > SQUAD_MAX || new Set(fighters).size !== fighters.length) throw new Error('deploy up to nine distinct fighters');
   for (const f of fighters) {
     if (!c.band.fighters[f]) throw new Error(`no fighter ${f}`);
@@ -152,13 +153,15 @@ export function cleanResult(d, raw) {
             )
           : null,
     fighters,
+    fallen: cleanFallenOf(d, r.fallen), // LoYa (W14): who died for good in the raid
     loot: outcome === 'withdrawn' ? {} : loot,
     goods: outcome === 'withdrawn' ? [] : goods,
     kills: count(r.kills),
     time: Number.isFinite(r.time) ? r.time : 0,
     destroyed: count(r.destroyed),
     vehicles: count(r.vehicles),
-    cargo: cargoTaken(d.cargo, {
+    // LoYa (W11): a raid that says what the band brings of the load decides it (loya/homecoming.js); any other goes by the vehicles
+    cargo: isObj(r.cargo) && d.cargo ? (outcome === 'won' ? {...r.cargo} : {}) : cargoTaken(d.cargo, {
       outcome,
       vehicles: count(r.vehicles),
       destroyed: count(r.destroyed),
@@ -219,6 +222,7 @@ export function settle(c, encounterId = c.deployment?.id) {
     if (fighter) fighter.kit = back;
     // A changed primary is a field transfer, not permission to recreate the original kit.
   }
+  const fallen = bury(c, d, r.fallen); // LoYa (W14): the dead leave the band (loya/fallen.js)
   c.goods.push(...r.goods);
   if (c.record[d.level] && r.outcome !== 'withdrawn') {
     c.record[d.level].played++;
@@ -238,7 +242,8 @@ export function settle(c, encounterId = c.deployment?.id) {
     outcome: r.outcome,
     resolution: d.resolution || 'played',
     kills: r.kills,
-    wounded: Object.keys(r.fighters).filter(f => r.fighters[f].state !== 'fit'),
+    wounded: Object.keys(r.fighters).filter(f => r.fighters[f].state !== 'fit' && c.band.fighters[f]),
+    ...(fallen.length ? {fallen} : {}),
     loot: [r.loot, cargo].flatMap(Object.values).reduce((a, b) => a + b, 0) + r.goods.length,
   });
   return r;

@@ -6,6 +6,7 @@
 import {starterKit} from './starter-kit.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
+import {cleanFallen} from 'pp/loya/fallen.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
@@ -107,6 +108,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
       fighters: Object.fromEntries(Object.entries(fightersFromSquad(squad)).map(([id, f]) => [id, {...f, kit: starterKit(id)}])),
       rosterVersion: 2,
       troops: structuredClone(START_BAND),
+      fallen: [], // LoYa (W14): those who died for good, first to last (island/loya/fallen.js)
     },
     stash: {...CAMPAIGN_START_STASH}, // all further equipment must be acquired
     armoury: newArmoury(), // loose grid kit: magazines, rounds, weapons set aside (TAC-C-11)
@@ -204,6 +206,7 @@ export function normalize(raw) {
     const additions = fightersFromSquad(newSquad());
     for (const [id, fighter] of Object.entries(additions)) c.band.fighters[id] ??= fighter;
   }
+  c.band.fallen = cleanFallen(b.fallen);
   if (isObj(b.troops)) c.band.troops = cleanTroops(b.troops);
   if (isObj(o.stash)) c.stash = cleanStash(o.stash);
   if (isGrid(o.armoury))

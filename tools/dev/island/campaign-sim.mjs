@@ -1,8 +1,10 @@
 // Whole campaigns from the first morning to the liberation of Yantov, headless (card W8). Ported from Partisan's campaign bench
 // (partisan-project/tools/campaign: simulate, policy, report): the real rules run (world, contacts, encounter, territory, defence) and a
 // simple player gives the orders. New here: raids are played, not auto-resolved. A raid is a dice roll with the player's chance to come
-// home, and its result goes through LoYa's own bridge (toPartisan). The meeting rules are those of map/campaign-ui.js.
-// It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
+// home and to have cleared the target by then, and its result (target, losses, loot, defence held or fallen) goes through LoYa's own
+// bridge (toPartisan). The meeting rules are those of map/campaign-ui.js.
+// Bigger garrisons make coming home less likely (W30). It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
+// CLEAR=0.6 (chance that the target is cleared before going home, 0.8 without it) and LOOT=0 (nothing carried out) or best (always a rifle that promotes) try other players;
 // LOYA_WHATIF (pp.mjs) tries other numbers
 import './pp.mjs';
 import {writeFileSync} from 'node:fs';
@@ -26,11 +28,50 @@ const {TROOPS} = await import('pp/band/troops.js');
 const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
 const {toPartisan} = await import('pp/loya/bridge.js');
 const {alliesOf} = await import('pp/loya/allies.js');
+const {gearOf} = await import('pp/loya/spoils.js');
+const {squadMin} = await import('pp/loya/fallen.js');
 
 export const CAPITAL = 'kastro';
 const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
 export const RAID_MINUTES = 20; // assumed: a raid with its loading and summary, for the hours of play
-const ALLY_DOWN = 0.3; // assumed: chance that one ally beside you goes down in a raid you come home from
+const ALLY_DOWN = Number(process.env.DOWN ?? 0.14); // chance that an ally beside you is down at the end of a raid you come home from: 5 of 35 in 18 raids of the campaign run of 22 Dec 2026 (a stand-in player who revives nobody)
+/** W14. ALLY_LOST: the same in a raid that kills you (12 of 12 in that run); assumed: SAVE: chance that one who is down is reached in time and does not go down again.
+ * Then the game's own rules (98h-efc-loya-loss.js): killed with an ally on their feet, everybody is carried home; with nobody standing WIPE of them die (EFC_LOSS.wipe there; WIPE=99: all, the hard version).
+ * RECOVER: chance that the recovery raid the game then offers once (40d) brings them home after all.
+ * DEATHS=0: nobody dies, as before 22 Dec 2026. */
+const ALLY_LOST = Number(process.env.LOST ?? 1), SAVE = Number(process.env.SAVE ?? 0.7), WIPE = Number(process.env.WIPE ?? 1), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
+export const CLEARS = Number(process.env.CLEAR ?? 0.8); // assumed: chance that the target is cleared in a raid you come home from
+/** Wardens on the map, as src/efc/91e-efc-loya-objective.js counts them, by allies and the island's force. Assumed: every man more than a small
+ * place fields is as dangerous as the others, so twice the men is surviving the same raid twice over. */
+function wardens(allies, force) {
+  const n = Math.min(4, Math.max(0, allies)), bots = 11 + [0, 2, 5, 7, 10][n], kept = 2 + [0, 0, 1, 1, 2][n], most = bots - kept;
+  return most + Math.round(Math.min(1, Math.max(0, (force - 1.6) / 0.8)) * Math.min(most / 2, Math.max(0, 24 - kept - most)));
+}
+const LOOT = process.env.LOOT !== '0';
+/** Assumed: what a player carries out: one gun in each of the two weapon slots, off the bodies of eight Wardens, and sometimes armour, a trauma
+ * kit or a part, at about the odds of src/efc/24-efc-loot-tables.js for them. Wardens carry any gun of their kind of weapon with equal odds
+ * (botArmForMap, src/07-bots.js); how often each kind comes was counted on 275 of them in the game. LOOT=best: the player always looks for a
+ * rifle that promotes somebody, else they take any gun. */
+const KINDS = {ar: 0.36, sniper: 0.26, shotgun: 0.15, smg: 0.14, pistol: 0.09};
+const GUNS = {
+  ar: 'm4 ak74m stg44 m16 ak15k m4a1lp vz58a vz58b chauchat rpk rpkc bren spear spearretro ia2 g3 g3m sks bren805 ak47 famas draco qhb scarh'.split(' '),
+  sniper: 'l96 svd m82 mosin mk14'.split(' '), shotgun: 'spas12 rem870 aa12 m1014'.split(' '), smg: 'ppsh41 vector mp5 ump45 mp7'.split(' '), pistol: ['revolver'],
+};
+const VEST = {id: 'armor_t1', kind: 'armor', name: 'Vest', value: 3000};
+const EXTRAS = [[0.5, VEST], [0.25, {id: 'armor_t2', kind: 'armor', name: 'Plate carrier', value: 9000}],
+  [0.5, {id: 'med_kit', kind: 'med', name: 'Trauma kit', value: 2400}], [0.25, {id: 'part_dot', kind: 'attachment', name: 'Red dot', value: 1500}], [0.1, {id: 'part_can', kind: 'attachment', name: 'Suppressor', value: 2500}]];
+const pick = (list, rand) => list[Math.floor(rand() * list.length)];
+function gun(rand) {
+  let r = rand();
+  const cat = Object.keys(KINDS).find(k => (r -= KINDS[k]) < 0) || 'ar', id = `w_${pick(GUNS[cat], rand)}`;
+  return {id, name: id, kind: 'weapon', cat, value: 4900};
+}
+function spoils(rand, firstVest) {
+  const bodies = Array.from({length: 8}, () => gun(rand)), long = bodies.filter(g => g.cat === 'ar' || g.cat === 'sniper'), short = bodies.filter(g => !long.includes(g));
+  const wanted = process.env.LOOT === 'best' && long.find(g => gearOf(g) === 'ak74m');
+  const extras = EXTRAS.filter(([p, item]) => rand() < p || (firstVest && item === VEST)).map(([, item]) => item); // the roadblock's vest (97e, W25)
+  return [wanted || pick(long, rand), pick(short, rand), ...extras].filter(Boolean);
+}
 const HOMES = {raiders: PARTY_SPOTS.raiders, 'orion-hunters': PARTY_SPOTS.column};
 const POSTS = {'oros-roadblock': SOURCES['oros-roadblock'].at, 'orion-patrol': PARTY_SPOTS.orion, 'korfos-checkpoint': PARTY_SPOTS.korfos};
 const VEHICLES = Object.fromEntries(Object.entries(SOURCES).filter(([, s]) => s.vehicles).map(([id, s]) => [id, s.vehicles.length]));
@@ -49,20 +90,22 @@ export const PLAYERS = {
   thorough: {label: 'Convoys and posts first', order: 'all', squad: SQUAD_MAX, healTo: 8, defend: true},
 };
 
-/** One campaign. skill: the chance to come home from a raid. Ends when Yantov is free (`island`: all four
+/** One campaign. skill: the chance to come home from a raid, clear: to have cleared its target by then (a defence: skill alone). Ends when Yantov is free (`island`: all four
  * occupied places were free at that moment), when the band has no legal move left, or after `days`. */
-export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
+export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, days = 120}) {
   const P = PLAYERS[player];
   nav ||= buildNav();
   let r = (seed * 2654435761) >>> 0;
   const rand = () => (r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let r2 = (seed * 40503 + 7) >>> 0;
+  const die = () => (r2 = (Math.imul(r2, 1664525) + 1013904223) >>> 0) / 4294967296;
   let c = newCampaign({id: `soak-${seed}`, seed});
   c.world.party = {x: PARTY_SPOTS.player[0], z: PARTY_SPOTS.player[1], route: null};
   let world, ignored = null, nextPlan = 0;
   let lastLoss = null;
   const beaten = new Set();
-  const m = {seed, player, skill, raids: 0, lost: 0, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, promotions: 0, firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
+  const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
+    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstPromotion: null, recruits: 0, firstFreed: null, yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -92,7 +135,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
     return out;
   }
   const contactAt = () => contacts().find(p => dist(c.world.party, p.at) < p.r);
-  const need = src => (src.kind === 'roadblock' ? 2 : SQUAD_MIN);
+  const need = src => squadMin(c, src.kind === 'roadblock');
 
   function raid(k) {
     const at = c.world.party, camp = campOf(c, SETTLEMENTS), fit = fitOf(c);
@@ -100,16 +143,27 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
     e.fighters = fit.slice(0, k.source.kind === 'roadblock' ? 3 : P.squad);
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
-    const won = rand() < skill, kills = won ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
-    const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < ALLY_DOWN, kills: 1}]));
-    writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: won ? 'extracted' : 'killed', kills, xp: kills * 20 + (won ? 75 : 0), allies}));
+    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack', won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
+    // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
+    const downs = DEATHS ? Object.keys(allies).filter(id => allies[id].down) : [], wiped = DEATHS && !home && Object.keys(allies).length === downs.length && die() >= RECOVER;
+    const fallen = downs.filter(() => (wiped ? true : home && die() >= SAVE)).map(id => ({id, name: id, how: wiped ? 'all' : 'left', gun: false}));
+    if (wiped) while (fallen.length > WIPE) fallen.splice(Math.floor(die() * fallen.length), 1);
+    if (wiped && fallen.length < WIPE) fallen.push({id: e.fighters[0], name: e.fighters[0], how: 'lead', gun: false});
+    if (wiped) m.wipes++;
+    if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
+    writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
+      losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions) : [], ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
+    const before = c.band.fallen.length;
     settle(c, e.id);
+    m.deaths += c.band.fallen.length - before, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
     m.raids++;
-    if (!won) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
-    if (!won) m.lost++, (m.lostTo[k.source.kind] = (m.lostTo[k.source.kind] || 0) + 1);
+    if (!home) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
+    if (home && !won) m.stood++;
+    if (!home) m.lost++, (m.lostTo[k.source.kind] = (m.lostTo[k.source.kind] || 0) + 1);
     if (won) beaten.add(k.id);
-    if (won && k.source.kind === 'counterattack') m.held++;
-    if (!won && k.source.kind === 'counterattack') m.fallen++;
+    if (won && defence) m.held++;
+    if (!won && defence) m.fallen++;
     // back on the map: a fresh page
     const overruns = c.log.filter(x => x.kind === 'overrun').length;
     readResults(c, {}, {settlements: SETTLEMENTS});
@@ -126,7 +180,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
     const fit = fitOf(c);
     if (k.source.kind === 'hunters' && caughtBy(c, k.id)) {
       m.caught++;
-      if (fit.length >= SQUAD_MIN) return raid(k);
+      if (fit.length >= squadMin(c)) return raid(k);
       m.caughtShort++;
       if (!fit.length) {
         if (stancesFor('hunters', {caught: true, fit: 0}).scatter) {
@@ -154,7 +208,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
         if (!n) continue;
         Object.assign(f, {class: n.classes[id], xp: n.xp[id]});
         c.stash = n.stash;
-        m.promotions++;
+        m.promotions++, m.promotedAt.push(elapsed(c));
         m.firstPromotion ??= elapsed(c);
         break;
       }
@@ -165,10 +219,10 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
   let healing = false;
   function orders() {
     const at = c.world.party, fit = fitOf(c).length, all = Object.keys(c.band.fighters).length;
-    if (fit < SQUAD_MIN) healing = true;
+    if (fit < squadMin(c)) healing = true;
     if (fit >= Math.min(P.healTo, all)) healing = false;
     const threat = P.defend && Object.values(c.world.counterattacks).find(a => counterSource(c, a.id));
-    if (healing && !(threat && fit >= SQUAD_MIN)) {
+    if (healing && !(threat && fit >= squadMin(c))) {
       if (safeHaven(c, SETTLEMENTS)) {
         at.route = null;
         m.restHours += 12;
@@ -179,24 +233,23 @@ export function simulate({seed, player = 'steady', skill = 0.7, days = 120}) {
       return march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader'));
     }
     if (at.route && elapsed(c) < nextPlan) return;
-    // a target just lost or left opens its panel again only once the band has moved off: step away first
-    const again = id => id === ignored?.id && dist(at, ignored.at) < CLEAR;
     const away = () => march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader' && dist(s, ignored.at) >= CLEAR));
     // the map shows one contact at a time: one that was left hides a siege standing on the same spot, so walk off and come back
-    if (threat) return again(threat.id) || (ignored && dist(at, threat) < CONTACT) ? away() : march([threat]);
+    if (threat) return ignored && ignored.id !== threat.id && dist(at, threat) < CONTACT ? away() : march([threat]);
     const seats = SEATS.filter(s => ownerOf(c, s) === 'invader'), others = seats.filter(s => s.id !== CAPITAL);
     if (P.order === 'all') {
-      const extra = contacts().filter(k => !beaten.has(k.id) && !again(k.id) && ['convoy', 'post', 'roadblock'].includes(k.source.kind)); // each once: convoys come back
+      const extra = contacts().filter(k => !beaten.has(k.id) && ['convoy', 'post', 'roadblock'].includes(k.source.kind)); // each once: convoys come back
       if (extra.length) return march(extra.map(k => k.at));
     }
-    const goals = P.order === 'yantov' || !others.length ? [byId(CAPITAL)] : others, open = goals.filter(s => !again(s.id));
-    if (open.length) march(open);
-    else away();
+    const goals = P.order === 'yantov' || !others.length ? [byId(CAPITAL)] : others;
+    march(goals);
   }
   function march(goals) {
     const at = c.world.party;
     nextPlan = elapsed(c) + 1;
     const goal = goals.sort((a, b) => dist(at, a) - dist(at, b))[0];
+    // ordered back to the enemy it left or lost to, the band meets it again without walking away first (map/campaign-ui.js, W25)
+    if (goal && ignored && contacts().find(k => dist(goal, k.at) < k.r)?.id === ignored.id) ignored = null;
     if (!goal || dist(at, goal) < 3) return void (at.route = null);
     if (at.route && at.route.to?.x === goal.x && at.route.to?.z === goal.z) return; // already on its way there
     const p = findPath(nav, at, goal);
@@ -242,7 +295,9 @@ export function summary(rows) {
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),
     counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
-    recruits: f(mean(rows.map(x => x.recruits))), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
+    promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),
+    stood: f(mean(rows.map(x => x.stood))), firstPromotionDay: f(q(rows.map(x => x.firstPromotion === null ? null : x.firstPromotion / 24 + 1), 0.5)),
+    recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }
 const runs = () => Object.keys(PLAYERS).flatMap(player => [0.5, 0.7, 0.9].map(skill => ({player, skill})));
