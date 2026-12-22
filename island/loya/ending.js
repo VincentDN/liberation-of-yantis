@@ -91,6 +91,8 @@ export function fade(audio, s) {
 
 // ---------- the ending ----------
 let open = null;
+/** Is it on? The map stands still behind it (map/map-runtime.js). */
+export const endingOpen = () => !!open;
 
 /**
  * Plays it over the map. c: the campaign; names: false goes straight to the picture; onSeen: the picture was reached; onClose: back on the map.

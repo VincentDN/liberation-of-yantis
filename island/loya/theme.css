@@ -189,7 +189,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .loya-end-copy .loya-end-support { color: rgba(242, 238, 227, 0.6); font-size: clamp(12px, 1.6vh, 20px); }
 .loya-end-copy nav { display: flex; align-items: center; gap: 28px; flex: none; }
 .loya-end-copy nav > * { position: relative; display: inline-block; margin: 0; }
-.loya-end-skip { position: absolute; right: clamp(24px, 4vw, 80px); bottom: clamp(18px, 4vh, 56px); }
+.loya-end > button.loya-end-skip { position: absolute; right: clamp(24px, 4vw, 80px); bottom: clamp(18px, 4vh, 56px); }
 .loya-end-skip, .loya-end-copy nav button, .loya-end-copy nav a { padding: 6px 0 6px 20px; background: none; border: 0; cursor: pointer; text-decoration: none;
   font: 600 clamp(15px, 1.9vh, 20px)/1.2 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(242, 238, 227, 0.6); }
 .loya-end-skip::before, .loya-end-copy nav button::before, .loya-end-copy nav a::before { content: ''; position: absolute; left: 2px; top: 50%; width: 8px; height: 8px; margin-top: -4px;

@@ -58,6 +58,8 @@ if (!process.env.RULES) {
     await page.goto(`${U}/island.html`); await at('names');
     assert.equal(await page.getAttribute('.loya-end', 'data-song'), 'radio-yantis-missing'); assert.equal((await saved()).seen, false);
     assert.deepEqual(await page.$$eval('.loya-end-names li', L => L.map(l => l.innerText.replace(/\s*\n\s*/, ' / '))), ['MILA / Vrisi · day 4', 'NIKO / Lithia · day 4']);
+    const skip = await page.$eval('.loya-end-skip', e => e.getBoundingClientRect().toJSON()); assert.ok(skip.x > 640 && skip.right < 1280 && skip.y > 360 && skip.bottom < 720, 'Skip is on the screen, bottom right');
+    assert.equal(await page.evaluate(async () => { const f = window.PARP_MAP?.performanceStats?.frames, t = document.getElementById('date').textContent; await new Promise(r => setTimeout(r, 1500)); return t === document.getElementById('date').textContent && f === window.PARP_MAP?.performanceStats?.frames; }), true, 'the war stands still behind it');
     // closed here: it plays again at the next visit, and is still the only one
     await page.reload(); await at('names'); await page.keyboard.press('Enter'); await at('shot');
     assert.equal(await page.getAttribute('.loya-end', 'data-song'), 'intro-anthem-swell');

@@ -33,7 +33,7 @@ const PLACES = [
   {x: -2.3, z: 0.0, yaw: -0.15, pose: 'stand', top: true},
   {x: 5.7, z: 2.2, yaw: -0.3, pose: 'stand'},
   {x: -5.6, z: 2.1, yaw: 0.25, pose: 'stand'},
-  {x: 2.75, z: 0.75, yaw: -0.4, pose: 'kneel', top: true},
+  {x: 1.95, z: 0.95, yaw: -0.4, pose: 'kneel', top: true},
   {x: -0.75, z: 2.7, yaw: 0.0, pose: 'stand'},
   {x: 0.75, z: 2.7, yaw: 0.0, pose: 'stand'},
   {x: -2.25, z: 2.6, yaw: 0.2, pose: 'stand'},
