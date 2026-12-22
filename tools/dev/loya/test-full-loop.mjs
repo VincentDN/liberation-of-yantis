@@ -64,11 +64,14 @@ async function lootAndExtract(lootIds) {
   }, lootIds);
 }
 
-/* On the island: walk the band onto the first enemy party that opens the encounter panel, then press its attack button */
-async function meetAndAttack(tag) {
-  const met = await pg.evaluate(async () => {
+/* On the island: walk the band onto the first enemy party that opens the encounter panel, then press its attack button. `weather`: the
+ * campaign's seed is moved until that meeting falls on a day of fog, or of rain (the island draws the weather from the seed itself) */
+async function meetAndAttack(tag, weather) {
+  const met = await pg.evaluate(async (weather) => {
     const M = window.PARP_MAP, ps = M.parties.parties.filter((p) => p.id && p.root.visible);
+    const { encounterFor } = await import(new URL('island/shared/campaign/contacts.js', location.href).href), c = M.travel.campaign;
     for (const p of ps) {
+      for (let i = 0; i < 200 && encounterFor(c, p.id)?.variant.weather !== weather; i++) c.seed++;
       Object.assign(M.travel.party, { x: p.root.position.x + 2, z: p.root.position.z, route: null }); M.travel.place && M.travel.place();
       // the panel opens on a later frame, and headless frames can take seconds: wait for it, up to 8 s per party
       let panel = null;
@@ -76,7 +79,7 @@ async function meetAndAttack(tag) {
       if (panel && !panel.hidden) return { id: p.id, title: panel.querySelector('h2')?.textContent, buttons: [...panel.querySelectorAll('button')].map((x) => x.textContent.trim()) };
     }
     return { tried: ps.map((p) => p.id) };
-  });
+  }, weather);
   ok(`${tag}: encounter panel opens on contact`, !!met.title, JSON.stringify(met));
   await shot(tag.replace(/ /g, '') + '-encounter');
   const attackBtn = met.buttons && met.buttons.find((t) => /^(attack|ambush|raid|assault|hit|storm|strike|liberate)/i.test(t));
@@ -92,7 +95,7 @@ try {
   await shot('island-new');
 
   // ---------- 2. the band meets an enemy party: the encounter panel, Attack ----------
-  await meetAndAttack('island');
+  await meetAndAttack('island', 'fog');
   const c1 = await save();
   ok('island: deployment written and entered', !!(c1.deployment && c1.deployment.entered), c1.deployment && `${c1.deployment.id}, ${c1.deployment.level}, fighters ${c1.deployment.fighters.join(',')}`);
   const lead = c1.deployment.fighters[0], career0 = c1.band.fighters[lead].career || 0;
@@ -114,6 +117,8 @@ try {
   const ex = await lootAndExtract(['loot_wrench', 'med_kit']);
   const raidMap = await pg.evaluate(() => MAPL.id);
   ok('raid: started on the operation map', raidMap === (op.op && op.op.map) || (op.op.map === 'sable' && raidMap === 'sable'), `${raidMap} (op ${op.op.map})`);
+  const wx = await pg.evaluate(() => efcCall('raid:weather'));
+  ok('raid: the fog of the island meeting', c1.deployment.variant.weather === 'fog' && op.op.weather === 'fog' && /Fog/i.test(op.card || '') && wx === 'fog', `${c1.deployment.variant.weather}, op ${op.op.weather}, map ${wx}`);
   ok('raid: extracted with loot', ex.state === 'out' && ex.summary && ex.summary.result === 'extracted' && ex.summary.items.includes('loot_wrench'), JSON.stringify(ex));
   await pg.waitForFunction(() => !document.getElementById('efcSum').hidden && document.getElementById('efcSum').offsetParent !== null, null, { timeout: 20000 }).catch(() => {});
   const sum = await pg.evaluate(() => ({ again: $('efcSumAgain').textContent, stats: $('efcSumStats') && $('efcSumStats').textContent, res: efcCall('loya:raidState').result }));
@@ -146,13 +151,15 @@ try {
   await shot('island-back');
 
   // ---------- 6. a second operation, the rebel is killed: back to the island, the lead carried off, the result booked ----------
-  await meetAndAttack('island 2');
+  await meetAndAttack('island 2', 'rain');
   const d1 = await save(), lead2 = d1.deployment.fighters[0], career2 = d1.band.fighters[lead2].career || 0;
   await gameMenu();
   await pg.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 30000 }).catch(() => {});
   ok('op 2: operator screen', await pg.evaluate(() => UI.screen === 'loyaop'), `${d1.deployment.id} ${d1.deployment.level}, lead ${lead2}`);
   await god(); await pg.click('#efcLoActs [data-lo="ready"]');
   await pg.waitForFunction(() => MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 300000, polling: 500 });
+  const wx2 = await pg.evaluate(() => [efcCall('raid:weather'), EFC.loya.op && EFC.loya.op.weather, !!EFC_WX.mesh]);
+  ok('op 2: the rain of the island meeting', d1.deployment.variant.weather === 'rain' && wx2[0] === 'rain' && wx2[2], `${d1.deployment.variant.weather}, map, op, rain mesh: ${wx2.join(', ')}`);
   const died = await pg.evaluate(() => {
     for (let i = 0; i < 14 * 30; i++) matchTick(1 / 30, false);
     PL.ent.health = 0; efcEmit('died', PL.ent, null);

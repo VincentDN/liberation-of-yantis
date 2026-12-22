@@ -35,5 +35,18 @@ sound, a menu.
 | Kling 4.0 (1,650 credits) | game picture | held in the 6 frames compared | almost unchanged, still a game |
 | Seedance 2.6 (10,050 credits) | game picture + guide | held, but one muzzle flash went missing | the rifle became worn metal, the rest almost unchanged |
 
-Editing the game picture keeps the action and the game look with it. Untested next step: generate instead of edit, with the guide clip as
-the only motion reference and one photoreal still of the first frame as the look.
+Editing the game picture keeps the action and the game look with it.
+
+## Second photoreal test (22 Dec): generate from the clay. This is the recipe that works
+
+1. Turn the first frame of `wide-beauty.mp4` into one photoreal still (Magnific auto image model, 2K, 135 credits).
+2. *Generate* (not edit) with Seedance 2.6, 5 s at 1080p (6,700 credits): the `guide` clip as video reference, the still as image
+   reference, and a prompt that says what each guide colour is and what happens when. Do not give it the game picture.
+
+Compared with the game shot in 32 frames: camera path, buildings, trucks, crates, own arm and gun, and the three soldiers' places and poses
+match, and it looks filmed. What went wrong:
+
+- **Almost no muzzle flashes, sparks or tracers.** The guide has no effects in it, so the prompt alone has to ask for them.
+  Next fix: draw flashes, tracers and smoke into the guide.
+- **A fourth soldier** beside the truck cab. The still invented him and the video kept him. Check the still against the guide first.
+- The first soldier falls, without the game's blood; small props changed (the pale locker became dark, the warehouse sign went).
