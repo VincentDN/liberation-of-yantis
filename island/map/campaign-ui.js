@@ -35,6 +35,7 @@ import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
 import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
+import {campButton} from 'pp/loya/walk-camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
@@ -103,7 +104,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  let card = report && showReport(el, report); // LoYa (W33): closed by the player, or once the band has marched off
+  let card = report && showReport(el, report, campButton(el, campaign, save)); // LoYa (W33): closed by the player, or once the band has marched off
   const cardAt = {x: travel.party.x, z: travel.party.z},
     closeCard = () => (card?.close(), (card = null));
   // LoYa: what the card does not say: quick raids (island/loya/bridge.js), and older results read at the same time
@@ -711,6 +712,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     partyCard.append(
       el('button', {class: 'loya-loadout', title: 'Change the lead rebel\'s kit and looks in the hideout', onclick: () => openLoadout(campaign, lead) || toast('The hideout could not open.')}, 'Loadout and looks'),
     );
+    const walk = campButton(el, campaign, save); // W16: the camp by the fire
+    if (walk) partyCard.append(walk);
   }
   const hud = mountCampaignHud({
     campaign,
