@@ -11,7 +11,7 @@ const { page, errors } = await openGame({ browser, w, h, hash: '#camp', noMap: t
 // name: [from x, z, look x, y, z, y above the floor (when not on the ground)]
 const V = {
   arrive: [-4.6, 19.6, 11, 5.3, 20.4], fire: [9.3, 13.2, 10.2, 5.0, 21], guitar: [8.5, 16.1, 9.7, 4.55, 19.75], beam: [10.9, 22.2, 11.6, 5.75, 26],
-  faces: [8.3, 15.3, 10.4, 4.5, 18.6], wounded: [28.4, 20.0, 30.9, 4.35, 21.2], hall: [28.0, 18.0, 28.2, 4.6, 14], gate: [-12.6, 22.6, -10.6, 4.9, 21.4], back: [12.9, 25.0, 9, 4.6, 17], stand: [11.6, 20.6, 13.2, 5, 22.2],
+  faces: [8.3, 15.3, 10.4, 4.5, 18.6], wounded: [28.4, 20.0, 30.9, 4.35, 21.2], hall: [28.0, 18.0, 28.2, 4.6, 14], gate: [-12.6, 22.6, -10.6, 4.9, 21.4], back: [12.9, 25.0, 9, 4.6, 17], rack: [14.6, 22.3, 15.5, 4.35, 25.1], bread: [12.9, 14.9, 13.45, 4.3, 16.3], cloth: [0.6, 19.6, 6, 6.3, 19.2], lineback: [11.2, 21.6, 5.9, 6.4, 19], stand: [11.6, 20.6, 13.2, 5, 22.2],
 };
 try {
   await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 500000, polling: 500 });
