@@ -184,8 +184,8 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 | W43 | **Done, beta 1ef5042 (22 Dec), not yet played by a person.** A town that is with you slows the occupier's search for the camp and warns you by name; a shut one speeds it up. In simulation a good player who frees towns quickly often sees no hunt, longer campaigns see one to three. Numbers not confirmed by Vincent | Wiring | W15, W31 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
 | W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
-| W21 | **Done for one town, Marezha, beta ded1155 (22 Dec), not yet played by a person.** You walk into an occupied town without a rifle, see everything, and must not be recognised. Vincent said yes on 22 Dec; numbers are not confirmed | New | W15 |
-| W44 | Scout the other occupied towns unarmed too, among townspeople who do not all share one face and body | Port of W21 | W21 |
+| W21 | **Done, beta ded1155 (22 Dec), every town with W44, not yet played by a person.** You walk into an occupied town without a rifle, see everything, and must not be recognised. Vincent said yes on 22 Dec; numbers are not confirmed | New | W15 |
+| W44 | **Done, beta 95f478f (22 Dec), not yet played by a person.** Every place the occupier holds can be scouted unarmed, Yantov one district at a time, among eight kinds of townspeople. Limits: women's faces still look mannish close up, and the soldiers' new lines have no voices | Port of W21 | W21 |
 
 ### Phase 5: the battle for Yantov
 
