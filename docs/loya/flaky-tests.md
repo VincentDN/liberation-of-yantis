@@ -109,3 +109,10 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   just entered the `fight` tactic may keep the engine's starting move `strafe` for one step before `efcWcFightMove` picks another.
 - **Suggested fix**: stop the Warden (`vel`, `path`, `goal`) before the second part, and look at where `b.move` is first set in
   `src/07b-tactics.js`. The strafe check should stay as strict as it is.
+
+## 7. `tools/dev/efc/test-loya-ally-classes.mjs`, the `steady` part
+
+- **Symptom** (22 Dec 2026): `"used":0,"shots":0`, the sharpshooter never spots the hostile in 30 s. `SEED=21` fails, seeds 3, 7 and 12 pass,
+  the same with and without W65; once in a full run on the default seed.
+- **Likely cause (not proven)**: the spot picked for him depends on the seed, and from some he has no clear line once he moves.
+- **Re-run alone**: `node tools/dev/efc/test-loya-ally-classes.mjs steady`.

@@ -17,3 +17,10 @@ export function daylight(hour) {
 
 /** How far the band sees at `hour`, in map units. */
 export const sightRange = hour => SIGHT_NIGHT + (SIGHT_DAY - SIGHT_NIGHT) * daylight(hour);
+
+/** LoYa (W67): the time of day a raid is fought at, from the same hours: dawn and dusk are the ones between full day and full night. */
+export function timeOf(hour) {
+  const h = ((hour % 24) + 24) % 24,
+    light = daylight(h);
+  return light === 1 ? 'day' : light === 0 ? 'night' : h < 12 ? 'dawn' : 'dusk';
+}
