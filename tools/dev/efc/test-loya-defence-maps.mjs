@@ -17,12 +17,13 @@ for (const [region, map, on, spot] of list) {
     const step = (s, until) => { for (let i = 0; i < 30 * s && !(until && until()); i++) matchTick(1 / 30, false); }, foes = () => entities.filter((e) => e.alive && !e.off && e.squad === 'w');
     efcSumHide(); if (MATCH.state !== 'menu') toMenu();
     const op = { id: 'op-' + map, region, op: 'depot', level: 'village', map, defend: 'Testovo', strength: 14, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} },
-      allies: ['mila', 'dragan', 'ivana', 'petar'].map((id) => ({ id, name: id, class: 'insurgent', level: 1 })) };
+      allies: ['mila', 'dragan', 'ivana', 'petar'].map((id) => ({ id, name: id, class: 'insurgent', level: 1 })), volunteers: [1, 2, 3, 4].map((k) => ({ id: 'from-t-' + k, name: 'V' + k, from: 'Testovo', class: 'volunteer', level: 1 })) };
     const calls = [], h0 = hudMsg; hudMsg = (t, ...a) => { calls.push(t); return h0(t, ...a); };
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); step(0.1);
     const S = EFC_DEF, me = PL.ent, o = { map: MAPL.id, brief: efcLoyaBrief(op), foes: foes().length, me: +me.pos.distanceTo(S.at0).toFixed(1), dy: +(S.at0.y - gy0(S.at0.x, S.at0.z)).toFixed(1), allies: EFC_ALLY.on.map((b) => +b.pos.distanceTo(S.at0).toFixed(1)) };
     o.main = NAV.comp[navNode(S.at0.x, S.at0.y, S.at0.z)] === NAV.mainComp;
     o.ways = S.sides.map((w) => { const L = efcDefEntry(w); return [Math.round(hyp(w.x - S.at0.x, w.z - S.at0.z)), L.length, L.filter((p) => p.seen).length]; });
+    step(14); o.said = calls.some((t) => /^Four of .+'s people stand with you\.$/.test(t)); // W79
     o.waves = S.waves.map((w) => w.men.length); o.seen = []; o.reach = [];
     for (const w of S.waves) {
       S.t0 = MATCH.time - w.at + 10; S.endAt = MATCH.time + 400; step(12, () => w.out);
@@ -47,7 +48,7 @@ for (const [region, map, on, spot] of list) {
   console.log(on, JSON.stringify(r));
   want(r.map === on, on + ' map', r.map);
   want(r.brief.startsWith(`Defend Testovo: hold the ${spot} `), on + ' brief', r.brief);
-  want(!r.foes && r.me < 2 && r.main && r.allies.length === 4 && r.allies.every((d) => d < 9), on + ' start', [r.foes, r.me, r.main, r.allies]);
+  want(!r.foes && r.me < 2 && r.main && r.allies.length === 8 && r.allies.every((d) => d < 9) && r.said, on + ' start', [r.foes, r.me, r.main, r.allies, r.said]);
   want(r.ways.length >= 3 && r.ways.every(([d, n]) => d >= 28 && n >= 6), on + ' ways in', r.ways);
   want(r.waves.reduce((a, b) => a + b, 0) === 14 && r.seen.every(([n, d], i) => n === r.waves[i] && d > 20), on + ' waves whole, from outside', r.seen);
   want(r.reach.every(([n, of]) => n >= of - 1), on + ' they reach it', [r.reach, r.stuck]);
