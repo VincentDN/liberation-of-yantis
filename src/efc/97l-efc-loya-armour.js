@@ -27,7 +27,7 @@ const EFC_ARM_MAPS = {
   claudov: { name: 'the yard road', axis: 'z', line: 25, dir: 1, stops: [-11, 12], stand: 0, crate: { x: 43.5, z: -25.5, yaw: 0.35, say: 'by the customs office' } },
   embruns: { name: 'Harbour street', axis: 'z', line: 11, dir: 1, stops: [-12, 12], stand: 7, crate: { x: 23.5, z: 24.5, yaw: 0.35, say: 'in the back lane' } }, // passes under the footbridge
   floreal: { name: 'the north drive', axis: 'x', line: -41, dir: 1, stops: [-33, -17], stand: -18, crate: { x: -11.5, z: -17.5, yaw: 0.35, say: 'behind the glasshouse' } },
-  givre: { name: 'Station street', axis: 'z', line: 0, dir: -1, stand: -14, crate: { x: 17.5, z: -18.5, yaw: 0.35, say: 'in the little square' } },
+  givre: { name: 'Station street', axis: 'z', line: 0, dir: -1, stand: -14, crate: { x: 17.5, z: -18.5, yaw: 0.35, say: 'in the square' } },
 };
 Settings.efcArmour ??= 'off';
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // at the end of its group, as the blood rows (56c), or the heading would show to players
