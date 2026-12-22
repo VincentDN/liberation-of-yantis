@@ -183,7 +183,7 @@ run node tools/dev/efc/test-loya-keyboard.mjs
 run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
-run env SHOTS=0 PART=save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=kit,save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
@@ -311,6 +311,7 @@ run node tools/dev/efc/test-loya-dug-in.mjs roadblock claudov village simoun out
 run node tools/dev/efc/test-loya-dug-in.mjs meltem floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-camp-sites.mjs
+run node tools/dev/efc/test-loya-compass.mjs
 run node tools/dev/efc/test-loya-hilltop.mjs held
 run node tools/dev/efc/test-loya-hilltop.mjs fallen
 run node tools/dev/efc/test-loya-hilltop.mjs after
