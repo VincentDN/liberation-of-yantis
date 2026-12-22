@@ -177,5 +177,3 @@ efcGunsPostShift = function (s) { return s.A.handguard === 'stg_short' ? EFC_STG
 
 defineGun('stg44', 'rifle', efcStg44Build);
 efcStg44Load();
-// the hideout workbench's iframe bench page, for guns the 3D bench does not know (50-efc-ui-workbench.js)
-EFC_EXT.benchPreview = 'showcase/workbench/stg44/raid-preview.html';

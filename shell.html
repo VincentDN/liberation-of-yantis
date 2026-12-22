@@ -3141,8 +3141,13 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
           <li>Stings: Dark Stinger 1 by Kresiek The Furry, String and piano horror stings by congusbongus, Light Through a Pale Window by Tsorthan Grove.</li>
           <li>Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds).</li>
         </ul></div>
+      <!-- N2/N3: filled from assets/models-credits.json (EFC_MODEL_CREDITS, src/efc/88c-efc-loya-model-credits.js), like the range credit signs -->
+      <div class="card"><p class="lbl">Gun models</p>
+        <p>These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game.</p>
+        <ul class="efc-cr" id="efcCrGuns"></ul>
+        <p id="efcCrGunsCode"></p></div>
       <div class="card"><p class="lbl">Source code</p>
-        <p>github.com/VincentDN/escape-from-claudov</p>
+        <p>github.com/VincentDN/liberation-of-yantis</p>
         <div class="btns"><button class="btn" id="efcCrSrc" type="button">Open the repository</button></div></div>
     </div>
   </section>
@@ -3334,7 +3339,6 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
     <p>Developer mode is on: Settings &gt; Audio &gt; Raid realism shows the blood tuning sliders.</p>
     <button class="btn" type="button" id="efcDevLeave">Leave developer mode</button>
     <p id="efcDevStatus" role="status" hidden></p>
-    <a href="showcase/modules/">Module index</a>
     <button class="btn" type="submit">Close</button>
   </form>
 </dialog>

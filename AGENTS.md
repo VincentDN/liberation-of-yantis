@@ -22,6 +22,8 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
   https://vincentdn.github.io/liberation-of-yantis/beta/ by itself within minutes (`pages-beta.yml` runs `pages.yml` on main).
   Do not push to `main`, commit there, or dispatch Pages to "force" a beta deploy. Only the core thread moves `main`, with
   `git push origin beta:main` after the checks pass, when Vincent says to promote.
+  After each push the workflow "Check the beta site" plays the deployed site (`tools/dev/loya/check-live.mjs`, S78). Red means the site
+  Vincent plays is broken: whoever pushed reads that run first.
 - **Until further notice, every thread merges back to `beta` (Vincent 20 Dec):** branch from `origin/beta` and push to `beta`,
   not `unstable`. The `unstable` rule below is paused; Vincent says when it applies again.
 - **(Paused 20 Dec) Burndown threads push to `unstable` (Vincent 16 Dec).** Burndown work branches from `origin/unstable` and lands there

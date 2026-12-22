@@ -117,11 +117,24 @@ const r = await page.evaluate(async (id) => {
     if (!hit) ghost.push([+c.x0.toFixed(2), +c.x1.toFixed(2), +c.y0.toFixed(2), +c.y1.toFixed(2), +c.z0.toFixed(2), +c.z1.toFixed(2), c.m, c.noRay ? 'noRay' : '']);
   }
   out.ghost = ghost;
+  /* thin walls (the ends of an open container, F7): both long faces sampled along the wall, half or more of it not drawn */
+  const thin = []; for (const c of COL) {
+    if (c.ray || c.inv || c.noRay) continue; const w = c.x1 - c.x0, d = c.z1 - c.z0, h = Math.min(c.y1, c.y0 + 2.2) - c.y0, L = Math.max(w, d), t = Math.min(w, d); if (h < 1 || t >= 0.25 || L < 0.8) continue;
+    if (c.x1 < MAP.x0 || c.x0 > MAP.x1 || c.z1 < MAP.z0 || c.z0 > MAP.z1) continue;
+    let bare = 0, n = 0; const ax = w >= d;
+    for (let k = 0.5; k < Math.ceil(L / 0.4); k++) for (const ty of [0.35, 0.65]) {
+      const s = k / Math.ceil(L / 0.4), y = c.y0 + h * ty, r2 = t + 0.5; n++;
+      const a = ax ? ray(c.x0 + s * w, y, c.z0 - 0.25, 0, 0, 1, r2) || ray(c.x0 + s * w, y, c.z1 + 0.25, 0, 0, -1, r2) : ray(c.x0 - 0.25, y, c.z0 + s * d, 1, 0, 0, r2) || ray(c.x1 + 0.25, y, c.z0 + s * d, -1, 0, 0, r2);
+      if (!a) bare++;
+    }
+    if (bare * 2 >= n) thin.push([+c.x0.toFixed(2), +c.x1.toFixed(2), +c.y0.toFixed(2), +c.y1.toFixed(2), +c.z0.toFixed(2), +c.z1.toFixed(2), c.m, bare + '/' + n]);
+  }
+  out.thin = thin;
   return out;
 }, id);
 await browser.close();
 for (const k of ['nofloor', 'float', 'sunk', 'through', 'traps']) r[k + 'Total'] = r[k].reduce((s, c) => s + c.n, 0), r[k] = r[k].slice(0, 30);
 if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(r));
 console.log(r.map, r.name, 'perches', r.perches.length, 'cells', r.cells, 'tris', r.tris, 'released meshes', r.lostMeshes);
-for (const k of ['badInserts', 'exits', 'containers', 'guards', 'traps', 'nofloor', 'float', 'sunk', 'through', 'badPerches', 'ghost']) { const L = r[k] || []; console.log(`-- ${k} ${r[k + 'Total'] ?? L.length}`); for (const e of L.slice(0, 22)) console.log('  ', JSON.stringify(e)); }
+for (const k of ['badInserts', 'exits', 'containers', 'guards', 'traps', 'nofloor', 'float', 'sunk', 'through', 'badPerches', 'ghost', 'thin']) { const L = r[k] || []; console.log(`-- ${k} ${r[k + 'Total'] ?? L.length}`); for (const e of L.slice(0, 22)) console.log('  ', JSON.stringify(e)); }
 if (errors.length) console.log(errors);

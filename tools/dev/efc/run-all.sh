@@ -77,6 +77,7 @@ run node tools/dev/efc/test-warden-outfits.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
+run node tools/dev/efc/test-insert-start.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-city.mjs
@@ -123,6 +124,8 @@ run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
 run node tools/dev/efc/test-console-clean.mjs
+run node tools/dev/efc/test-loya-packs.mjs
+run node tools/dev/loya/test-updates.mjs
 run node tools/dev/efc/test-loya-operator-canvas.mjs
 run node tools/dev/loya/test-old-saves.mjs
 run node tools/dev/efc/test-loya-kill-skull.mjs
@@ -133,6 +136,7 @@ run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-no-alias.mjs
+run node tools/dev/loya/test-models-credits.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
@@ -183,6 +187,8 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-halftrack.mjs
+run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs
 run node tools/dev/efc/test-loya-gunship.mjs
