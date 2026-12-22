@@ -15,7 +15,7 @@ function efcRunLog(k, b, o) { if (EFC_RUN.log) EFC_RUN.log.push(Object.assign({ 
 /* ---------- Who is the Runner (the garrison is dealt, every specialist picked) ---------- */
 function efcRunWanted() {
   const op = EFC_LOYA_RAID.op;
-  if (EFC_RUN.off || !efcRaidMode() || !efcIsHost() || MAPL.id === 'convoy' || efcCall('intro:active')) return false;
+  if (EFC_RUN.off || !efcRaidMode() || !efcIsHost() || efcConvoyMap() || efcCall('intro:active')) return false;
   return !(op && (op.defend || op.prepared || (!op.quick && efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid')));
 }
 function efcRunMake(b) {

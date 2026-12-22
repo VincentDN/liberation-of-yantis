@@ -198,11 +198,11 @@ export function moodNews(c, e, most = 3) {
   const mood = id => (said.has(id) ? '' : (said.add(id), ` ${moodLine(c, at(id))}`));
   for (const m of M.filter(m => m.kind === 'crushed')) out.push(`${trueName(m.id)} rose with you, and you left without freeing it.${mood(m.id)}`);
   for (const m of M.filter(m => m.kind === 'reprisal')) out.push(`For this fight the Occupier ${m.deed} ${/^(shut|sealed|took)/.test(m.deed) ? 'in' : 'to'} ${trueName(m.id)}.${mood(m.id)}`);
-  const dead = M.filter(m => m.kind === 'dead');
-  for (const id of new Set(dead.map(m => m.id))) {
-    said.add(id);
-    out.push(`${trueName(id)} does not know about ${list(dead.filter(m => m.id === id).map(m => m.name))} yet. Go there and tell them.`);
-  }
+  const dead = M.filter(m => m.kind === 'dead'), // one line, however many died and wherever they were from
+    homes = [...new Set(dead.map(m => m.id))].map(id => ({id, names: list(dead.filter(m => m.id === id).map(m => m.name))}));
+  for (const h of homes) said.add(h.id);
+  if (homes.length === 1) out.push(`${trueName(homes[0].id)} does not know about ${homes[0].names} yet. Go there and tell them.`);
+  else if (homes.length) out.push(`Their homes do not know yet: ${trueName(homes[0].id)} about ${homes[0].names}, ${list(homes.slice(1).map(h => `${trueName(h.id)} about ${h.names}`))}. Go there and tell them.`);
   for (const m of M.filter(m => ['freed', 'held', 'lost'].includes(m.kind))) if (!said.has(m.id)) out.push(mood(m.id).trim());
   for (const id of new Set(M.map(m => m.id))) {
     const first = M.find(m => m.id === id).from,

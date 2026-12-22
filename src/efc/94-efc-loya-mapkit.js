@@ -44,6 +44,10 @@ const EFC_LM_SOUND = { pack: 'amb_sable', bed: 0.4, spots: [
   { id: 'a_dove', every: [16, 36], gain: 0.3, dist: [15, 40], y: [5, 10] },
 ] };
 
+/* The roads a convoy is ambushed on: Lykos pass (94b) and the forest road (94g). Same line, same stopping places (97c) */
+const EFC_CONVOY_MAPS = ['convoy', 'forest'];
+const efcConvoyMap = (id = typeof MAPL !== 'undefined' ? MAPL.id : '') => EFC_CONVOY_MAPS.includes(id);
+
 /* ---------- Low-poly vertex-coloured parts (trees, rocks, hills), merged into one mesh per map after the build ---------- */
 function efcLmPart(geo, hex, x, y, z, rx, ry, rz, s) { EFC_LM.parts.push([geo, hex, efcWmM(x, y, z, rx, ry, rz, s)]); }
 /* Nature parts sit in the full afternoon sun with no baked shade, so their material dims the vertex colours (vehicles keep theirs) */

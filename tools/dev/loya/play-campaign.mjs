@@ -67,7 +67,7 @@ async function fight(note, before) {
   await pg.evaluate(() => { BOT.step(3); }); await shot(`${note}-start`);
   if (before) await pg.evaluate(before);
   await pg.evaluate(() => BOT.objective()); await shot(`${note}-objective`);
-  await pg.evaluate(() => { if (BOT.live() && !EFC_DEF.on && MAPL.id !== 'convoy') BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
+  await pg.evaluate(() => { if (BOT.live() && !EFC_DEF.on && !efcConvoyMap()) BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
   await pg.evaluate(() => { for (let i = 0; i < 400 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false); });
   const rep = await pg.evaluate(() => ({ ...BOT.report(), result: efcCall('loya:raidState').result, sum: $('efcSumStats')?.innerText.replace(/\s+/g, ' '), title: $('efcSumTitle')?.textContent, log: BOT.log }));
   fs.writeFileSync(path.join(out, `raid-${raids.length + 1}-${note}.json`), JSON.stringify(rep, null, 1)); const { log: L, ...short } = rep; log('raid', short); raids.push({ note, ...short }); await shot(`${note}-summary`);

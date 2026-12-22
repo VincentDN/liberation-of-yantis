@@ -23,6 +23,7 @@ import {sentTo} from 'pp/shared/campaign/hunt.js';
 import {villageServices} from './village-services.js';
 import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {beamSection, squadMin} from 'pp/loya/fallen.js';
+import {SEASON} from 'pp/loya/people.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
@@ -174,6 +175,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         .filter(Boolean)
         .join(', ');
     // who goes in (WP-W12, map/encounter-squad.js): six to nine of the fit fighters; the rest stay with the band
+    // LoYa: the button says what the aim says ("Raid" for a place you mean to free misled)
+    const verb = () => (e.variant.settlement?.intent === 'capture' ? (c.id === CITY ? 'Free the district' : 'Free the place') : act.verb);
     const auto = autoChoice({el, campaign, encounter: e, onResolve: () => autoFight(e)});
     const picker = squadPicker({
       el,
@@ -243,6 +246,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                 'aria-label': 'What the raid is for',
                 onchange: event => {
                   e.variant.settlement.intent = event.target.value;
+                  panel.querySelector('#enc-attack').textContent = verb();
                 },
               },
               // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
@@ -260,7 +264,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         el,
         kind: src.kind,
         caught: caughtBy(campaign, c.id),
-        verb: act.verb,
+        verb: verb(),
         canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),
         fit,
         names: NAMES,
@@ -423,7 +427,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // ---------- the clock: campaign time, healing ----------
   function clockText() {
     const k = campaign.world.clock,
-      season = SEASONS[Math.floor((k.day - 1) / 30) % 4];
+      season = SEASONS[Math.floor((k.day - 1) / SEASON) % 4];
     return `${season} ${((k.day - 1) % 30) + 1}, Year ${6 + Math.floor((k.day - 1) / 120)} of the Occupation · ${String(Math.floor(k.hour)).padStart(2, '0')}:00`;
   }
 

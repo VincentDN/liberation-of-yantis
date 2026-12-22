@@ -2,12 +2,12 @@
 // at them, 94c); the column operation inserts at the hut nearest the lead group. The ambush (97, 97b, 97c): the column drives in, the
 // charges take the lead truck, crews and loot appear where it stops; the crate gives the RPG; rockets kill by side, rifles do nothing;
 // objectives and XP; the 30 mm warns, then hits; smoke and Molotovs (W36). Headless, muted.
-// node tools/dev/efc/test-loya-convoy.mjs
+// node tools/dev/efc/test-loya-convoy.mjs [convoy|forest]: Lykos pass, or the forest road (op.level 'forest-road')
 import { openGame } from './harness.mjs';
 
-const fails = [];
-const { browser, page, errors } = await openGame({ settings: { map: 'convoy', mode: 'raid', difficulty: 2 } });
-const op = { id: 'op-column', region: 'vrisi', op: 'column', map: 'simoun', night: false, seed: 7, rebel: { id: 'r1', name: 'Mira', perks: { slowmo: 0 } } };
+const MAP = process.argv[2] || 'convoy', fails = [];
+const { browser, page, errors } = await openGame({ settings: { map: MAP, mode: 'raid', difficulty: 2 } });
+const op = { id: 'op-column', region: 'vrisi', op: 'column', level: MAP === 'forest' ? 'forest-road' : 'convoy', map: 'simoun', night: false, seed: 7, rebel: { id: 'r1', name: 'Mira', perks: { slowmo: 0 } } };
 
 const r = await page.evaluate(async (op) => {
   const out = {};
@@ -38,7 +38,7 @@ const r = await page.evaluate(async (op) => {
 console.log('timer', JSON.stringify(r));
 if (r.outpostMap !== 'outpost') fails.push("'outpost' op not sent to the outpost map: " + r.outpostMap);
 if (r.depotMap !== 'claudov') fails.push('a depot op lost its own map: ' + r.depotMap);
-if (r.columnMap !== 'convoy' || r.map !== 'convoy') fails.push("'column' op not on the convoy map: " + r.columnMap + ' / ' + r.map);
+if (r.columnMap !== MAP || r.map !== MAP) fails.push(`'column' op not on ${MAP}: ` + r.columnMap + ' / ' + r.map);
 if (!r.started) fails.push('loya:start did not start');
 if (r.insert[0] !== r.want || r.insert[1] > 4) fails.push(`not at the lead group's insert (${r.insert}, want ${r.want})`);
 if (!r.armed || !r.armed.armed || r.armed.blown) fails.push('charges not armed at raid start: ' + JSON.stringify(r.armed));

@@ -1,13 +1,14 @@
 // W39: the raid fields the convoy the island shows. A supply or fuel convoy (op.column.armour false) has no APC and no rear truck, is won with
 // the MRAP alone and never has more men than its escort; the armoured column keeps everything. Headless, muted.
-// node tools/dev/efc/test-loya-convoy-light.mjs
+// node tools/dev/efc/test-loya-convoy-light.mjs [convoy|forest]
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
-const { browser, page, errors } = await openGame({ settings: { map: 'convoy', mode: 'raid', difficulty: 1 } });
+const MAP = process.argv[2] || 'convoy';
+const { browser, page, errors } = await openGame({ settings: { map: MAP, mode: 'raid', difficulty: 1 } });
 try {
   await page.evaluate(() => { EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.N = 0; });
   const play = (column, men) => page.evaluate(async ([column, men]) => {
-    const op = { id: 'light-' + ++N, op: 'column', map: 'convoy', seed: 7, column, men, force: 1, allies: [{ id: 'mila', name: 'Mila', level: 1, class: 'volunteer' }], cargo: { tools: 2 }, rebel: { id: 'r1', name: 'Mira', perks: {} } };
+    const op = { id: 'light-' + ++N, op: 'column', level: Settings.map === 'forest' ? 'forest-road' : 'convoy', map: Settings.map, seed: 7, column, men, force: 1, allies: [{ id: 'mila', name: 'Mila', level: 1, class: 'volunteer' }], cargo: { tools: 2 }, rebel: { id: 'r1', name: 'Mira', perks: {} } };
     efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({});
     const A = EFC_AMB, box = PL.ent.pos.clone(), step = (s, f) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing' && !(f && f()); i++) { PL.ent.pos.copy(box); PL.ent.health = 100; matchTick(1 / 30, false); } };
     step(0.2); const o = { cars: Object.keys(A.veh), lines: efcAmbList().map((l) => l[0]), brief: efcLoyaBrief(op) }, men0 = () => entities.filter((b) => b.squad === 'w' && ((b.alive && !b.off) || b.efcHeld)).length;

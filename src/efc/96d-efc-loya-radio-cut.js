@@ -30,7 +30,7 @@ const EFC_CUT_AT = {
   roadblock: [9.3, 0.16, -12.75, 1.571], // command post, between the map table and the hearth
   elatos: [8.63, 3.65, 33.5, 1.571], // headquarters, ground floor
   river: [-37.62, 8.8, 14.2, 1.571], // customs hall, operations room upstairs (place given by the map's builder)
-}; // Lykos pass (convoy) has no post with a set: nothing to cut there
+}; // Lykos pass and the forest road (the convoys) have no post with a set: nothing to cut there
 
 /* ---------- The model: a steel rack with two sets, a hand microphone, a battery box and a whip antenna; front along +z ---------- */
 function efcCutGeo() {

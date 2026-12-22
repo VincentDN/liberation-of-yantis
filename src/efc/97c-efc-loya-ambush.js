@@ -1,4 +1,4 @@
-/* The convoy ambush on Lykos pass (Vincent, 22 Dec 2026: "a full convoy ambush mission, with an APC and an MRAP vehicle with a very
+/* The convoy ambush on Lykos pass and on the forest road (Vincent, 22 Dec 2026: "a full convoy ambush mission, with an APC and an MRAP vehicle with a very
    dangerous 30mm turret that you can take out with an RPG"). The island's convoy level (Partisan, island/convoy) in first person:
      1 take the RPG from the crate on the slope; the column sets off once it is taken (or after EFC_AMB.wait s)
      2 the column drives in from the west: lead truck, APC, weapons truck, MRAP, rear truck
@@ -6,7 +6,7 @@
        Shooting, or being seen close by, springs it early: they stop where they are
      4 destroy the APC and the MRAP, take what the weapons truck carries, get out
    A supply or fuel convoy (op.column.armour false, W39) is what the island's map shows: the MRAP and the trucks, no APC and no rear truck.
-   Vehicles are in 97, the launcher in 97b. The map itself (road, slopes, buildings, loot, posts) stays 94b's; this file replaces its
+   Vehicles are in 97, the launcher in 97b. The maps themselves (road, slopes, buildings, loot, posts) stay 94b's and 94g's; this file replaces the
    parked column and its opening. Host only (LoYa is solo). */
 const EFC_AMB = {
   on: false, phase: 'off', t0: 0, goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], el: null, mark: null, paid: 0,
@@ -23,7 +23,7 @@ function efcAmbAim() { return `Hit ${efcAmbNames(efcAmbTurrets().map((V) => V.ro
 
 /* ---------- Level: no parked column; felled trees across the road, and the road running on out of the map to the west ---------- */
 // eslint-disable-next-line no-global-assign
-efcCvColumn = function () {
+efcCvColumn = function (road = 0x2f2e2b) {
   const x = EFC_AMB.block, bark = 0x4a3828, cut = 0x9a7a50, along = Math.PI / 2;
   for (const [dx, y, z, r, l, yaw] of [[0, 0.34, 0.2, 0.34, 9.4, 0.06], [0.8, 0.3, -0.3, 0.3, 8.8, -0.09], [0.4, 0.82, 0.1, 0.28, 8.2, 0.02]]) {
     efcLmPart(efcWmCyl(r, l, 7), bark, x + dx, y, z, along, yaw, 0);
@@ -31,12 +31,12 @@ efcCvColumn = function () {
   }
   for (const [dx, z, s] of [[1.9, -3.6, 1.3], [2.3, -1.8, 1.5], [2, 0.4, 1.2], [2.4, 2.4, 1.5], [1.7, 3.9, 1.1]]) efcLmPart(new THREE.IcosahedronGeometry(0.8 * s, 0), [0x3d4a28, 0x46522e, 0x354226][Math.abs(Math.round(z)) % 3], x + dx, 0.55 * s, z, z, dx, 0, [0.9, 0.8, 1.1]);
   WORLD.col({ x0: x - 0.35, x1: x + 1.15, y0: 0, y1: 1.1, z0: -4.6, z1: 4.7 }, 'wood');
-  EFC_LM.far.push([efcWmBox(150, 0.02, 7), 0x2f2e2b, efcWmM(-155, 0.0, 0)]);
+  EFC_LM.far.push([efcWmBox(150, 0.02, 7), road, efcWmM(-155, 0.0, 0)]);
 };
 // the old opening (static APC, charges at the start) never arms: EFC_CV.apc stays null
 
 /* ---------- Raid start ---------- */
-function efcAmbHere() { return efcRaidMode() && typeof MAPL !== 'undefined' && MAPL.id === 'convoy' && efcIsHost() && !MATCH.online; }
+function efcAmbHere() { return efcRaidMode() && efcConvoyMap() && efcIsHost() && !MATCH.online; }
 function efcAmbClear() {
   const A = EFC_AMB; if (A.veh || EFC_VEH.list.length) efcVehClear();
   Object.assign(A, { on: false, phase: 'off', goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], paid: 0 }); efcAmbObjectives();
@@ -187,7 +187,10 @@ efcOn('match:left', efcAmbClear);
 efcOn('raid:over', () => { if (EFC_AMB.el) EFC_AMB.el.innerHTML = ''; if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; });
 efcProvide('convoy:state', () => { const A = EFC_AMB, v = A.veh; return { armed: A.on && !A.blown && !A.sprung, blown: A.blown, sprung: A.sprung, phase: A.phase, apc: v && v.apc ? v.apc.alive : null, mrap: v ? v.mrap.alive : null }; });
 {
-  const O = EFC_LOYA_MISSION_OPS.convoy, brief = () => `Take the RPG, stop the column, destroy ${efcAmbNames(efcAmbOrder().map(([k]) => k).filter((k) => k === 'apc' || k === 'mrap'))}`;
-  for (const k of ['column', 'ambush']) Object.defineProperty(O[k], 'brief', { get: brief, configurable: true, enumerable: true });
-  const M = MAPS.find((m) => m.id === 'convoy'); if (M) M.desc = 'An Occupier column on the valley road, an APC and an MRAP guarding the weapons truck. Trees across the road, charges under it.';
+  const brief = () => `Take the RPG, stop the column, destroy ${efcAmbNames(efcAmbOrder().map(([k]) => k).filter((k) => k === 'apc' || k === 'mrap'))}`;
+  const desc = { convoy: 'An Occupier column on the valley road', forest: 'An Occupier column on the road through the pines' };
+  for (const id of EFC_CONVOY_MAPS) {
+    for (const k of ['column', 'ambush']) Object.defineProperty(EFC_LOYA_MISSION_OPS[id][k], 'brief', { get: brief, configurable: true, enumerable: true });
+    const M = MAPS.find((m) => m.id === id); if (M) M.desc = desc[id] + ', an APC and an MRAP guarding the weapons truck. Trees across the road, charges under it.';
+  }
 }

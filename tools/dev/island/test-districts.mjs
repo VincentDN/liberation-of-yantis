@@ -21,16 +21,16 @@ const open = async save => {
   await pg.waitForFunction(() => PARP_MAP.ready, null, {timeout: 60000});
   return pg;
 };
-const look = async (pg, x, z, d, yaw = 0.2, again = false) => { // the camera there, and two frames drawn since: software frames can take seconds
-  const n = await pg.evaluate(a => { const m = PARP_MAP; for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, {key: 'd', bubbles: true})); /* a pan key: the camera stops following the band */ Object.assign(m.cam, {tx: a.x, tz: a.z, td: a.d, tyaw: a.yaw, x: a.x, z: a.z, d: a.d, yaw: a.yaw}); m.setSpeed(1); return m.performance.frames; }, {x, z, d, yaw});
+const look = async (pg, x, z, d, yaw = 0.2) => { // the camera there, and two frames drawn since: software frames can take seconds
+  const n = await pg.evaluate(a => { const m = PARP_MAP; m.travel.look(a.x, a.z); /* the camera stops following the band */ Object.assign(m.cam, {tx: a.x, tz: a.z, td: a.d, tyaw: a.yaw, x: a.x, z: a.z, d: a.d, yaw: a.yaw}); m.setSpeed(1); return m.performance.frames; }, {x, z, d, yaw});
   await pg.waitForFunction(n => PARP_MAP.performance.frames >= n + 2, n, {timeout: 60000});
-  if (!again && await pg.evaluate(a => Math.hypot(PARP_MAP.cam.tx - a.x, PARP_MAP.cam.tz - a.z) > 1, {x, z})) await look(pg, x, z, d, yaw, true); // the opening's end puts the camera on the band once more
 };
 const named = pg => pg.evaluate(() => [...document.querySelectorAll('.plate-district')].filter(e => e.style.display !== 'none').map(e => e.textContent));
 const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1')));
 const MAPS = {harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra', outskirts: 'sable'};
 try {
   const p = await open();
+  await p.waitForFunction(() => !PARP_MAP.travel.following, null, {timeout: 60000}); // a new campaign shows its first target once (campaign-hud.js); look away after that
   await look(p, 222, 156, 180, 0);
   assert.deepEqual((await named(p)).sort(), ['Central Station', 'Classical Centre', 'Harbour', 'Old Town', 'Outskirts', 'Quarry', 'Suburbs']);
   if (shots) {

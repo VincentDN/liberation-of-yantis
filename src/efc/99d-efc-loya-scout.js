@@ -314,6 +314,7 @@ const efcSctResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcSctResult0(S), C = EFC_SCT, op = EFC_LOYA_RAID.op; if (!op || !op.scout) return r;
   r.scout = { seen: [...C.seen].sort((a, b) => a - b), radio: C.radio, ways: [...C.ways], burnt: C.burnt, pistol: !!op.pistol };
+  if (r.outcome === 'extracted' && !C.seen.size && !C.radio && !C.ways.size) r.xp = Math.max(0, r.xp - EFC_LOYA_XP.extracted); // walked in and out and saw nothing: nothing learned
   return r;
 };
 efcOn('raid:over', () => {
