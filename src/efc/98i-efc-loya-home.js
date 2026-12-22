@@ -1,7 +1,7 @@
 /* LoYa: the camp by the fire (GREATEST.md W16; Vincent's yes 22 Dec 2026): a place you walk through between raids. "Home is worth it. The
    camp is gentle so that the fighting is terrible." It is the camp the hunters would find (98f): the log lodge on Elatos ridge, at dusk,
    green cloth instead of the Occupier's banners. This file is the place and the way in and out; who is in it is 98j, the guitar and the
-   fire 98k.
+   fire 98k, the guns, green cloth and bread 98l.
    - index.html#camp (the island's "Walk the camp", island/loya/walk-camp.js) opens it; M goes back to the island map at once.
    - It is a raid on the map 'elatos' with nobody hostile, nothing to search, no way to be hurt and an empty kit, as the range (66) and the
      intro (97d): the stash never hears about it, and the campaign save is only read. Nothing here costs time on the island.
@@ -132,7 +132,7 @@ function efcHomeHands() {
 efcOn('tick', (dt) => {
   if (!EFC_HOME.on || MATCH.state !== 'playing') return;
   EFC_HOME.t += dt;
-  try { efcHomeHands(); efcHomeFolkStep(dt); efcHomeFireStep(dt); efcHomeSoundStep(dt); } catch (e) { if (!EFC_HOME.err) console.error('[efc] camp', e); EFC_HOME.err = e; }
+  try { efcHomeHands(); efcHomeFolkStep(dt); efcHomeFireStep(dt); efcYardStep(); efcHomeSoundStep(dt); } catch (e) { if (!EFC_HOME.err) console.error('[efc] camp', e); EFC_HOME.err = e; }
 });
 
 /* ---------- The screen: a name under the crosshair, the way out in the corner ---------- */
