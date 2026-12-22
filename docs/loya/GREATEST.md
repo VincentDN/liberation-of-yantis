@@ -70,12 +70,12 @@ needs Vincent's yes before anyone starts.
 | W32 | Every new system played together, from a new campaign to a free Yantov, plus one worst-case raid. This checks the gate | Test and fix |
 | W33 | After a raid the island shows what it changed: ground, garrison, guns, wounded, and the occupier's next move | Wiring |
 
-### Phase 2: fight like an insurgent
+### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
-| W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
+| W10 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid. Hunters set out after 30 seconds and walk onto the mines. In the Old Town and Suburbs only you get a wall | Wiring | W3, W9 |
 | W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
 | W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
@@ -95,7 +95,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
+| W18 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** His response level on the island sets how good the enemy is: slow and careless at first, elite posts, machine gunners and quicker answers late. It adds no men; the garrison does that (W3, W30) | Wiring | W3, W7 |
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
 | W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe | New rule, needs yes | W19 |
 | W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
