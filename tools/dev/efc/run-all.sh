@@ -110,6 +110,8 @@ run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs
 run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
+run node tools/dev/efc/test-loya-sound-ready.mjs
+run node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-range-signs.mjs
