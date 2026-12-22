@@ -251,8 +251,18 @@ function computeComponents() {
   NAV.comp = comp; NAV.mainComp = big;
 }
 
+/* LoYa W95: ground that every bot keeps off though nothing stands on it (a minefield, 97n-efc-loya-minefields.js): turned rectangles
+   { x, y, z, c, s, hw, hd }, c and s the cosine and sine of its yaw. They count as a runtime box does: change the list with efcNavZonesSet. */
+const EFC_NAV_ZONES = [];
+function efcNavZonesSet(L) { EFC_NAV_ZONES.length = 0; EFC_NAV_ZONES.push(...L); efcRuntimeBoxRevision++; }
+function efcNavZoneAt(x, y, z, pad = 0) {
+  for (const q of EFC_NAV_ZONES) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx * q.c - dz * q.s) < q.hw + pad && Math.abs(dx * q.s + dz * q.c) < q.hd + pad && Math.abs(y - q.y) < 1.6) return q; }
+  return null;
+}
+
 /* The static path graph stays intact. Reject only nodes and sampled segments touched by current raid boxes. */
 function efcNavRuntimeClear(x, y, z) {
+  if (EFC_NAV_ZONES.length && efcNavZoneAt(x, y, z)) return false;
   if (!EFC_RUNTIME_BOXES.size) return true;
   const r = NAV_R;
   for (let cx = Math.floor((x - r) / HCELL); cx <= Math.floor((x + r) / HCELL); cx++)
@@ -271,6 +281,7 @@ function efcNavRuntimeClear(x, y, z) {
 /* Any runtime box cell within NAV_R of the box spanned by two points? (the cells every efcNavRuntimeClear sample along that edge looks at) */
 function efcNavRuntimeNear(x0, z0, x1, z1) {
   const r = NAV_R;
+  for (const q of EFC_NAV_ZONES) { const R = q.hw + q.hd; if (Math.max(x0, x1) > q.x - R && Math.min(x0, x1) < q.x + R && Math.max(z0, z1) > q.z - R && Math.min(z0, z1) < q.z + R) return true; }
   for (let cx = Math.floor((Math.min(x0, x1) - r) / HCELL); cx <= Math.floor((Math.max(x0, x1) + r) / HCELL); cx++)
     for (let cz = Math.floor((Math.min(z0, z1) - r) / HCELL); cz <= Math.floor((Math.max(z0, z1) + r) / HCELL); cz++) {
       const bucket = EFC_RUNTIME_CELLS.get(cx * 1000 + cz);
@@ -294,7 +305,7 @@ function efcNavRuntimeEdge(from, to) {
    rebuild or a runtime collider change. The graph itself is never modified. */
 const EFC_NAV_EDGE_CACHE = { graph: null, revision: -1, states: null };
 function efcNavEdgeStates() {
-  if (!EFC_RUNTIME_BOXES.size) return null;
+  if (!EFC_RUNTIME_BOXES.size && !EFC_NAV_ZONES.length) return null;
   const c = EFC_NAV_EDGE_CACHE;
   if (c.graph !== NAV.adj) {
     c.graph = NAV.adj;

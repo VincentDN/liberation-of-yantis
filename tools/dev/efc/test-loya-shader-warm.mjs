@@ -4,7 +4,7 @@
 // programs linked by the satellite picture, water probes, warm-up picture, shadow warm-up, startMatch, the first 10 s of the raid and a picture with everything in it: none.
 // The generated textures' programs (02b-texlab.js) are made once each, in the background while the photos download.
 // Not covered, still compiled on the spot: the sky's reflection cube (buildEnvCubes, 1 program), Simoun's water simulation (waterReady, 1), the item pictures (efcThumbRender, 2), the loot panel's operator (efcGunWarmOperator, 89d).
-// MAP and QUALITY choose another map or preset.
+// MAP and QUALITY choose another map or preset; MINES=1 an operation with the Occupier's minefields (97n).
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
 
@@ -13,10 +13,10 @@ const { browser, page, errors } = await openGame({
   settings: { map: process.env.MAP || 'simoun', quality: process.env.QUALITY || 'high', dynres: false, fpsMax: '60', efcAiPreset: '0' },
 });
 try {
-  const r = await page.evaluate(async () => {
+  const r = await page.evaluate(async (mines) => {
     Error.stackTraceLimit = 60;
     const gl = renderer.getContext(), DONE = 0x91B1, born = new Map(), links = {}, waits = {};
-    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
+    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'buildEnvironment', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
     let raid = false;
     Error.stackTraceLimit = 30; const who = () => { const s = new Error().stack; return NAMES.find((n) => new RegExp('\\b' + n + '\\b').test(s)) || (raid ? 'raid' : 'other'); };
     for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};
@@ -28,6 +28,7 @@ try {
     const param = gl.getProgramParameter.bind(gl); gl.getProgramParameter = (p, k) => { if (k === DONE) return ready(p); read(p); return param(p, k); };
     for (const n of ['useProgram', 'getProgramInfoLog', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation']) { const o = gl[n].bind(gl); gl[n] = (p, ...a) => { read(p); return o(p, ...a); }; }
 
+    if (mines) { const op = { id: 'w', region: 'x', op: 'checkpoint', map: Settings.map, night: false, seed: 42, response: 3, rebel: { id: 'player', name: 'L', perks: {} }, allies: [] }; EFC.loya.test = true; EFC_LOYA_RAID.test = true; efcCall('loya:start', { op, rebel: op.rebel }); }
     await mapEnsure(Settings.map);
     const loaded = { ...links }, bad = gpuCheckPrograms(), late = GPUD.late.size, kit = efcStartWarmArms().length;
     LOCK.fallback = true; startMatch({}); raid = true;
@@ -43,16 +44,17 @@ try {
     const radio = !!EFC_CUT.set;
     // the queue is not only empty: materials got their real uniform lists back
     let blank = 0; scene.traverse((o) => { for (const m of [].concat(o.material || [])) { const q = renderer.properties.get(m); if (q.currentProgram && !m.isShaderMaterial && !(q.uniformsList && q.uniformsList.length)) blank++; } });
-    return { state: MATCH.state, loaded, links, waits, bad, late, kit, blank, frames: renderer.info.render.frame - f0, warm: EFC_SHADERWARM.last, containers: EFC_WM.meshes.size, wreck: !!EFC_GUNSHIP.wreckObj, lens: !!(EFC_LENS.pass && EFC_LENS.pass.enabled), tracers: !!EFC_TRACER.mesh, radio };
-  });
+    return { state: MATCH.state, fields: EFC_MF.fields.length, loaded, links, waits, bad, late, kit, blank, frames: renderer.info.render.frame - f0, warm: EFC_SHADERWARM.last, containers: EFC_WM.meshes.size, wreck: !!EFC_GUNSHIP.wreckObj, lens: !!(EFC_LENS.pass && EFC_LENS.pass.enabled), tracers: !!EFC_TRACER.mesh, radio };
+  }, !!process.env.MINES);
   console.log(JSON.stringify(r));
+  if (process.env.MINES) assert.ok(r.fields > 0, 'minefields in the raid');
   assert.equal(r.state, 'playing'); assert.ok(r.frames > 30, 'the raid was drawn');
   assert.ok(r.warm && r.kit > 0 && r.containers > 0 && r.lens && r.tracers && r.radio, 'the raid has the things warmed at loading');
   assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm > 10, 'the background compiles did the work');
   assert.ok(r.loaded.texLabWarm > 40 && r.loaded.texLabWarm < 90, 'the textures\' programs are made once each, ahead');
   for (const n of ['buildTextures', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
   assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 2, 'no more programs than the known four are made on the spot');
-  for (const n of ['texLabWarm', 'buildTextures', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
+  for (const n of ['texLabWarm', 'buildTextures', 'buildEnvironment', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
   assert.deepEqual(r.bad, []); assert.equal(r.late, 0); assert.equal(r.blank, 0);
   assert.deepEqual(errors, []);
   console.log('shader warm-up: OK');

@@ -1,5 +1,5 @@
 // Pictures of the allied militia in a raid: them beside you with a line of banter, and the order menu.
-// Usage: python3 build.py; node tools/dev/efc/loya-ally-shots.mjs <out prefix> [map] [w] [h]   CLASSES=medic,breacher,...: other classes than the founders'; OPEN=1: on open ground, not at the start
+// Usage: python3 build.py; node tools/dev/efc/loya-ally-shots.mjs <out prefix> [map] [w] [h]   CLASSES=medic,breacher,...: other classes than the founders'; GEAR='[{"gun":"ak74m","parts":["scope"]},...]': what they were given (98r); OPEN=1: on open ground, not at the start
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -8,9 +8,9 @@ mkdirSync(path.dirname(prefix), { recursive: true });
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w, h, settings: { map, quality: 'medium' } });
 try {
-  await page.evaluate(([map, classes, open]) => {
+  await page.evaluate(([map, classes, open, gear]) => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true;
-    const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent'], ['petar', 'Petar', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 })); classes.forEach((c, i) => { allies[i].class = c; });
+    const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent'], ['petar', 'Petar', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 })); if (gear) allies.forEach((a, i) => Object.assign(a, gear[i])); classes.forEach((c, i) => { allies[i].class = c; });
     const op = { id: 's', region: 'oros', op: 'checkpoint', map, night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies };
     efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({});
     for (const e of entities) if (!e.isPlayer && !e.efcAlly) { e.off = true; e.alive = false; if (e.model) e.model.root.visible = false; }
@@ -31,7 +31,7 @@ try {
     const stand = A.map((b) => [b.pos.clone(), b.yaw]), still = () => A.forEach((b, i) => { b.pos.copy(stand[i][0]); b.vel.set(0, 0, 0); b.yaw = b.lookYaw = stand[i][1]; });
     for (let i = 0; i < (open ? 30 : 6); i++) { if (open) still(); matchTick(1 / 30, true); }
     efcBanterSay(A[1], EFC_BANTER_LINES.MILITIA[0][0][1], 'chat', 0, 60); efcBanterTick(); SNAP();
-  }, [map, (process.env.CLASSES || '').split(',').filter(Boolean).slice(0, 4), !!process.env.OPEN]);
+  }, [map, (process.env.CLASSES || '').split(',').filter(Boolean).slice(0, 4), !!process.env.OPEN, JSON.parse(process.env.GEAR || 'null')]);
   await page.screenshot({ path: `${prefix}_beside-you.png`, timeout: 300000 });
   await page.evaluate(() => { efcOrdOpen(); EFC_ORD.down = true; efcOrdPick(1); efcBanterClear(); SNAP(); });
   await page.screenshot({ path: `${prefix}_orders.png`, timeout: 300000 });

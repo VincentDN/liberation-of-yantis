@@ -3,7 +3,7 @@
    the seat by the fire empty for EFC_FOLK.mourn days; nobody says so. The poses are data in the figure's own frame (metres, feet on the
    ground at the origin, facing -z), placed as Kaiser Cat is on the range (66-efc-range-fox.js, whose joint solver this uses).
    Look at somebody to read the name; F and they say a line or two, all of it true in this campaign. By the fire they talk among
-   themselves: Partisan's conversations (98c). The numbers here are the lodge's; the other places' are in 98m. The names of the dead stand on the hideout's beam (66-efc-range-beam.js), here under the gallery. */
+   themselves: about this war (98p2), and Partisan's conversations (98c). The numbers here are the lodge's; the other places' are in 98m. The names of the dead stand on the hideout's beam (66-efc-range-beam.js), here under the gallery. */
 const EFC_FOLK = {
   list: [], beam: [], group: null, hover: null, convo: null, nextChat: 0, mourn: 5, look: 4.5, reach: 3.4, blanket: null, // days; m a head turns to you; m to talk
   fire: { x: 9.6, z: 17.4 },
@@ -58,7 +58,7 @@ function efcFolkSeats(fit, missed) {
 const efcFolkPack0 = efcLoyaWardPack;
 efcLoyaWardPack = function (B, skin, hi) { if (SKINS[skin].loya.backpack.shape !== 'none') efcFolkPack0(B, skin, hi); };
 function efcFolkSkin(p) {
-  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya; if (p.fresh || p.bandage) return efcDaySkin(id, p); // just arrived, or just hurt (98m3)
+  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, name: p.name, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya; if (p.fresh || p.bandage) return efcDaySkin(id, p); // just arrived, or just hurt (98m3)
   if (!SKINS[own]) SKINS[own] = Object.assign({}, SKINS[id], { loya: Object.assign({}, L, { backpack: Object.assign({}, L.backpack, { shape: 'none' }) }) });
   return own;
 }
@@ -144,7 +144,7 @@ function efcFolkWatch(c) {
   const h = c && c.world && c.world.campHunt; if (!h || typeof h !== 'object') return '';
   return h.state === 'marching' ? 'They are coming here. Sleep in your boots.' : h.state === 'gathering' ? 'They know where we are.' : ['', 'They ask about us in the villages.', 'Patrols in the hills again. Closer.'][h.told] || '';
 }
-/* Two lines at most, all from the save: the wound, who is missing, the last raid, home */
+/* Two lines at most, all from the save: the wound, who is missing, the last raid, what they were part of (98p2), home */
 function efcFolkLines(e) {
   const F = EFC_FOLK, p = e.p, i = F.list.indexOf(e), out = [], gone = F.missed || [];
   out.push(...efcDayLines(e)); if (p.wounded) out.push(efcFolkDays(p.healIn));
@@ -152,6 +152,7 @@ function efcFolkLines(e) {
   if (gone.length) { const g = gone[i % gone.length].name; out.push([`${g} is on the beam now.`, `I keep a place for ${g}.`, `${g} should be here.`][i % 3]); }
   const last = F.c && Array.isArray(F.c.log) ? F.c.log.filter((x) => x && x.kind === 'result').at(-1) : null;
   if (last && typeof last.changed === 'string' && i % 2 === 0) { const s = /^[^.]+\./.exec(last.changed); if (s) out.push(`${s[0]} I heard.`.replace('. I heard.', ', I heard.')); }
+  const war = efcCampWarLine(p); if (war) out.push(war);
   if (p.from) out.push(p.joined > 0 ? `I came from ${p.from} on day ${p.joined}.` : `${p.from} is home. This will do.`);
   if (!out.length) out.push('Sit down. It is warm here.');
   return out.slice(0, 2);
@@ -168,11 +169,12 @@ function efcFolkChat() {
   if (F.convo && !near) { F.convo = null; F.nextChat = now + 6; }
   if (F.convo) {
     const C = F.convo; if (now < C.at) return;
-    if (C.i >= C.lines.length) { F.convo = null; F.nextChat = now + 18 + Math.random() * 25; return; }
+    if (C.i >= C.lines.length) { if (C.done) C.done(); F.convo = null; F.nextChat = now + 18 + Math.random() * 25; return; }
     const [who, text] = C.lines[C.i++], dur = efcBanterRead(text); efcBanterSay(C.who[who], text, 'chat', 0, dur); C.at = now + dur + 0.3; return;
   }
   if (!near || now < F.nextChat) return;
   const L = F.list.filter((e) => e.by && e.pose !== 'guitar'); if (L.length < 2) { F.nextChat = now + 30; return; }
+  const W = efcCall('camp:warTalk', L); if (W) { F.convo = { ...W, i: 0, at: now }; return; } // this war (98p2), when there is something to say
   const a = L.splice(Math.floor(Math.random() * L.length), 1)[0], b = L[Math.floor(Math.random() * L.length)];
   F.convo = { lines: efcBanterCard(), i: 0, who: [a, b], at: now };
 }
