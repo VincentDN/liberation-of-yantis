@@ -67,7 +67,16 @@ window.BOT = {
     // on the way he fires as soon as he sees it from within 50 m: nobody with a launcher walks up to a turret first
     const clear = () => hyp(V.x - me.pos.x, V.z - me.pos.z) < 50 && efcVehSees(V, entChest(me, new V3())) && this.muzzleFree(new V3(V.x, V.y + 1.3, V.z));
     for (let i = 0; i < 6 && V.alive && this.live(); i++) { this.step(60, (dt) => { if (clear() || this.at(side, 3)) return true; this.walk(side, dt); return false; }); const o = entEye(me, new V3()), d = new V3(V.x, V.y + 1.3, V.z).sub(o).normalize(); me.lastShotT = MATCH.time; fireRay(me, o, d, WEAPONS.rpg, o.clone()); this.step(2.5); } this.say('rocketed', { kind: V.K && V.K.name, alive: V.alive }); },
-  takeRpg(list) { const C = list && list.find((c) => !c.used); if (!C) return false; this.goTo({ x: C.x + 1, z: C.z + 1 }, 1.6, 90); this.step(0.3); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1.5); this.say('rpg', { have: !!EFC_RPG.slot }); return !!EFC_RPG.slot; },
+  /* the nearest ground from which a crate can be reached (2.3 m) */
+  beside(C) {
+    let best = { x: C.x + 1, z: C.z + 1 }, bd = 1e9; const me = PL.ent.pos;
+    for (let a = 0; a < 16; a++) for (const r of [1.3, 1.7]) {
+      const id = navNode(C.x + Math.cos(a * TAU / 16) * r, C.y, C.z + Math.sin(a * TAU / 16) * r); if (id < 0 || hyp(NAV.nx[id] - C.x, NAV.nz[id] - C.z) > 1.75 || Math.abs(NAV.ny[id] - C.y) > 1.2) continue;
+      const d = hyp(NAV.nx[id] - me.x, NAV.nz[id] - me.z); if (d < bd && findPath(me, new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]))) { bd = d; best = { x: NAV.nx[id], y: NAV.ny[id], z: NAV.nz[id] }; }
+    }
+    return best;
+  },
+  takeRpg(list) { const C = list && list.find((c) => !c.used); if (!C) return false; this.goTo(this.beside(C), 0.5, 90); this.step(0.3); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1); this.key('KeyF'); this.step(0.1); this.key('KeyF', 1); this.step(1.5); this.say('rpg', { have: !!EFC_RPG.slot }); return !!EFC_RPG.slot; },
   cutRadio() { const S = EFC_CUT.set; if (!S || EFC_CUT.down) return false; let best = null; for (let a = 0; a < 16 && !best; a++) { const x = S.x + Math.cos(a * TAU / 16) * 1.25, z = S.z + Math.sin(a * TAU / 16) * 1.25, id = navNode(x, S.y, z); if (id >= 0 && Math.abs(NAV.ny[id] - S.y) < 0.7 && hyp(NAV.nx[id] - x, NAV.nz[id] - z) < 0.8 && lineClear(new V3(NAV.nx[id], NAV.ny[id] + 1.4, NAV.nz[id]), new V3(S.x, S.y + EFC_CUT.h + 0.08, S.z)) && findPath(PL.ent.pos, new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]))) best = new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]); }
     if (!best) { this.say('radio unreachable'); return false; } this.goTo(best, 0.6, 200);
     for (let i = 0; i < 20 && this.foes().some((e) => e.squad === 'w' && e.pos.distanceTo(PL.ent.pos) < 25 && this.sees(e)); i++) this.step(1);
