@@ -2,6 +2,7 @@
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {buildNav, findPath, advance} from './nav.js';
 import {logEvent} from './state.js';
+import {abandoned, isShut, mealsOf, stepMoods, volunteersOf} from 'pp/loya/moods.js';
 const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
 const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 let fallbackNav;
@@ -18,9 +19,9 @@ export function counterSource(c, id) {
   return {name: `${trueName(a.target)} counterattack`, kind: 'counterattack', level: 'hilltop', strength: a.strength, target: a.target};
 }
 
-export const WEEKLY_VOLUNTEERS = 2;
-/** LoYa (W17): every free place where people live sends volunteers: the villages, and the towns and the fort you free. Not the camp. */
-export const sendsVolunteers = (c, s) => owner(c, s) === 'resistance' && s.kind !== 'camp';
+/** LoYa (W17): every free place where people live sends volunteers: the villages, and the towns and the fort you free. Not the camp, and nobody comes from
+ * a place that has shut its doors (W15: how many come follows its mood, loya/moods.js). */
+export const sendsVolunteers = (c, s) => owner(c, s) === 'resistance' && s.kind !== 'camp' && !isShut(c, s);
 /** LoYa (W17): who waits where this week: [{id, name, recruits, food}], the places with nobody left are out. */
 export const waitingVolunteers = c =>
   SETTLEMENTS.filter(s => sendsVolunteers(c, s))
@@ -34,15 +35,15 @@ export function provisions(c, s) {
   if (!state.provisions || state.provisions.week !== week)
     state.provisions = {
       week,
-      food: owner(c, s) === 'resistance' ? 4 : 0,
-      recruits: sendsVolunteers(c, s) ? WEEKLY_VOLUNTEERS : 0,
+      food: owner(c, s) === 'resistance' ? mealsOf(c, s) : 0,
+      recruits: sendsVolunteers(c, s) ? volunteersOf(c, s) : 0,
     };
   // LoYa (W17): nobody left although nobody ever joined from here: this week was counted before the place sent volunteers (an older save)
-  else if (!state.provisions.recruits && !state.recruited && sendsVolunteers(c, s)) state.provisions.recruits = WEEKLY_VOLUNTEERS;
+  else if (!state.provisions.recruits && !state.recruited && sendsVolunteers(c, s)) state.provisions.recruits = volunteersOf(c, s);
   return state.provisions;
 }
 export function mealBonus(c, s, hoursRested) {
-  if (owner(c, s) === 'invader' || s.kind === 'camp') return 0;
+  if (owner(c, s) === 'invader' || s.kind === 'camp' || isShut(c, s)) return 0;
   const stock = provisions(c, s),
     meals = Math.min(stock.food, Math.floor(hoursRested / 12));
   stock.food -= meals;
@@ -51,7 +52,7 @@ export function mealBonus(c, s, hoursRested) {
 
 /** Fixed-step movement. A band present at the target can fight; an undefended seat falls after a six-hour siege. */
 export function stepTerritory(c, {dt, nav = null, party = c.world.party} = {}) {
-  const events = [],
+  const events = stepMoods(c, party), // LoYa (W15)
     now = hours(c);
   c.world.counterattacks ||= {};
   for (const s of SETTLEMENTS) {
@@ -104,6 +105,7 @@ export function stepTerritory(c, {dt, nav = null, party = c.world.party} = {}) {
       delete state.counterAt;
       a.state = 'retaken';
       c.world.parties = c.world.parties.filter(p => p.id !== s.id);
+      abandoned(c, s); // LoYa (W15)
       logEvent(c, {kind: 'retaken', source: a.id, target: s.id});
       events.push({kind: 'retaken', target: s.id});
     }
