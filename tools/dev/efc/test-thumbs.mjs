@@ -126,7 +126,7 @@ try {
   // hover the M82 where the player sees it: the stash grid (the list row while the lists are shown)
   const row = page.locator(listsHidden ? '#scr-hideout .efc-op-item[data-efc-id="w_m82"]' : '#efcHoStash .efc-it[data-efc-id="w_m82"]').first();
   await row.hover();
-  await page.waitForFunction(() => { const i = document.querySelector('#efcPrev img'); return i && i.dataset.pend === undefined && /webp|png/.test(i.src); }, null, { timeout: 60000 });
+  await page.waitForFunction(() => { const i = document.querySelector('#efcPrev img'); return i && i.dataset.pend === undefined && /^blob:|webp|png/.test(i.src); }, null, { timeout: 60000 });
   const pv = await page.evaluate(() => {
     const el = $('efcPrev'), r = el.getBoundingClientRect(), im = el.querySelector('.efc-prev-im').getBoundingClientRect();
     return { show: el.classList.contains('show'), text: el.innerText.replace(/\s+/g, ' '), im: [Math.round(im.width), Math.round(im.height)], inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight,
