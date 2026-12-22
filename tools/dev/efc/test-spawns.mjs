@@ -80,13 +80,12 @@ for (const id of maps) {
   await start(id === 'claudov' ? 0 : null);
   await page.evaluate(() => { TS.died = null; TS.back = -1; });
   const long = { killed: false };
-  // he only comes back where no human is near or watching, so a post in the player's view (the convoy's) can take longer: up to twice the time
-  for (let t = 0; t < LONG || (t < LONG * 2 && !(long.back > 0)); t += 10) {
+  for (let t = 0; t < LONG; t += 10) {
     const r = await page.evaluate((t) => {
       const me = PL.ent;
       for (let i = 0; i < 300 && MATCH.state === 'playing'; i++) {
         me.health = 100; matchTick(1 / 30, false);
-        if (t >= 10 && !TS.died) { const w = entities.find((e) => e.squad === 'w' && e.alive && !e.isPlayer); if (w) { applyDamage(w, 1000, me, 'test', true, new V3(0, 0, -1)); TS.died = w; TS.diedT = MATCH.time; } }
+        if (t >= 10 && !TS.died) { const w = entities.find((e) => e.squad === 'w' && e.alive && !e.isPlayer && !e.efcMarksman); /* a Marksman is one of a kind: nobody replaces him */ if (w) { applyDamage(w, 1000, me, 'test', true, new V3(0, 0, -1)); TS.died = w; TS.diedT = MATCH.time; } }
         if (TS.died && TS.back < 0 && TS.died.alive) TS.back = MATCH.time - TS.diedT;
         TS.max = Math.max(TS.max, entities.filter((e) => e.squad === 'w' && e.alive && !e.isPlayer).length);
       }
