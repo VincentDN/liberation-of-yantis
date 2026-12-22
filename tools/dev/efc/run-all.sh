@@ -170,6 +170,7 @@ run node tools/dev/efc/test-loya-keyboard.mjs
 run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
