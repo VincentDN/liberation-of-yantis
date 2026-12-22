@@ -6,6 +6,9 @@ import {provisions} from 'pp/shared/campaign/territory.js';
 import {campName} from './camp.js';
 import {dayWeather} from './day.js';
 import {leaveFor} from './leave.js';
+import {campWar} from './war-talk.js';
+
+export const CAMP_WAR_KEY = 'loya-camp-war'; // what they talk about by the fire (src/efc/98p2-efc-loya-camp-talk.js)
 
 /** The address of the camp, with its name for the loading screen, or null while the band has none. */
 export function campHref(c) {
@@ -22,7 +25,11 @@ export function campButton(el, c, save) {
   const go = () => {
     const href = campHref(c);
     for (const s of SETTLEMENTS) provisions(c, s); // this week's meals, counted before the save: the bread on the camp's table (98l)
-    if (href && save() !== false) leaveFor(href);
+    if (!href || save() === false) return;
+    try {
+      localStorage.setItem(CAMP_WAR_KEY, JSON.stringify(campWar(c)));
+    } catch {} // storage full: they talk about other things
+    leaveFor(href);
   };
   return el('button', {class: 'loya-loadout loya-walk-camp', title: 'Sit by the fire with your people. No time passes on the map.', onclick: go}, 'Walk the camp');
 }

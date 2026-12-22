@@ -1,18 +1,18 @@
 /* LoYa W64 (GREATEST.md, 22 Dec 2026): what the allies say about this war. Text only; when each is said is 98p. Captions, no voices.
    { id, on: topic, if: a test on the fact, talk: [[speaker, line], ...] }. Speakers 0 and 1 take turns as in Partisan's banter-lines.js. On
    'home' speaker 0 is the one from there; on 'gun' speaker 1 is you. {name} the dead, {other} the one who died before them, {place} where,
-   {town} a place by its true name, {held} the Occupier's name for it, {gun} what you carry. Rules for new lines: short, nothing the campaign
+   raid: true, not at the camp, which has these and its own (98p2). {town} a place by its true name, {held} the Occupier's name for it, {gun} what you carry. Rules for new lines: short, nothing the campaign
    does not know to be true, no he or she for the dead (the save does not say), no tears: grief is what is missing (YANTIS.md). */
 const EFC_WAR_LINES = [
   // somebody died for good in the last week
-  { id: 'gap', on: 'fallen', talk: [[0, '{name} always walked on my left.'], [1, 'Leave the gap.'], [0, 'I am.']] },
+  { id: 'gap', on: 'fallen', raid: true, talk: [[0, '{name} always walked on my left.'], [1, 'Leave the gap.'], [0, 'I am.']] },
   { id: 'count', on: 'fallen', talk: [[0, 'I count us, and I keep getting it wrong.'], [1, '{name}.'], [0, 'Yes.']] },
   { id: 'song', on: 'fallen', if: (f) => f.days > 0, talk: [[0, 'The song sounded wrong last night.'], [1, 'It was missing {name}.'], [0, 'Then we sing it wrong.']] },
   { id: 'beam', on: 'fallen', talk: [[0, 'Who carved {name} into the beam?'], [1, 'All of us. The knife went round.'], [0, 'It is crooked.'], [1, 'It is deep.']] },
-  { id: 'road', on: 'fallen', if: (f) => f.place && !f.here, talk: [[0, 'I keep thinking about {place}.'], [1, '{name} would tell you to watch the road.'], [0, 'I am watching the road.']] },
+  { id: 'road', on: 'fallen', raid: true, if: (f) => f.place && !f.here, talk: [[0, 'I keep thinking about {place}.'], [1, '{name} would tell you to watch the road.'], [0, 'I am watching the road.']] },
   { id: 'nearhere', on: 'fallen', if: (f) => f.here, talk: [[0, 'We lost {name} near here.'], [1, 'I know where we are.']] },
   { id: 'gunhome', on: 'fallen', if: (f) => f.gun, talk: [[0, "{name}'s gun came home."], [1, 'Who carries it?'], [0, 'Nobody has asked for it yet.']] },
-  { id: 'both', on: 'fallen', if: (f) => f.other, talk: [[0, '{other}. And now {name}.'], [1, 'Not here.'], [0, 'No. After.']] },
+  { id: 'both', on: 'fallen', raid: true, if: (f) => f.other, talk: [[0, '{other}. And now {name}.'], [1, 'Not here.'], [0, 'No. After.']] },
 
   // a place you freed in the last week
   { id: 'lamps', on: 'freed', if: (f) => f.days > 0, talk: [[0, '{town} had its lamps lit last night. All of them.'], [1, 'You could see that from the hills.'], [0, 'Good.']] },
@@ -44,8 +44,8 @@ const EFC_WAR_LINES = [
   { id: 'deliver', on: 'gun', if: (g) => g.issue, talk: [[0, 'Half the band carries the {gun} now.'], [1, 'They keep delivering them.'], [0, 'We should send a card.']] },
 
   // the sky
-  { id: 'socks', on: 'rain', talk: [[0, 'My boots are full of rain.'], [1, 'They will not hear you coming.'], [0, 'They will hear my boots.']] },
-  { id: 'olives', on: 'rain', talk: [[0, 'Good rain. The olives needed it.'], [1, 'You are soaked.'], [0, 'The olives needed it.']] },
+  { id: 'socks', on: 'rain', raid: true, talk: [[0, 'My boots are full of rain.'], [1, 'They will not hear you coming.'], [0, 'They will hear my boots.']] },
+  { id: 'olives', on: 'rain', raid: true, talk: [[0, 'Good rain. The olives needed it.'], [1, 'You are soaked.'], [0, 'The olives needed it.']] },
   { id: 'ourrain', on: 'rain', talk: [[0, 'They hate our rain.'], [1, 'Everybody hates our rain.'], [0, 'I like it more than I did.']] },
   { id: 'hands', on: 'fog', talk: [[0, 'I cannot see a thing.'], [1, 'Then neither can they.']] },
   { id: 'harbour', on: 'fog', talk: [[0, 'My father fished in fog like this.'], [1, 'How did he find the harbour?'], [0, 'He stopped talking and listened.']] },

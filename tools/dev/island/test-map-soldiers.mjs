@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+const {NEWCOMERS, NEWCOMER_WOMEN, isWoman} = await import('pp/loya/people.js');
 const {bodyFor, common, lookBase, WOMEN} = await import('pp/loya/rebel-looks.js');
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -38,4 +39,10 @@ assert.equal(bodyFor(rebels, {id: 'mila', base: 'mila'}), 'mila-w', 'on by defau
 assert.equal(bodyFor(rebels, {id: 'mila', base: 'mila'}, false), 'mila', 'with the switch off');
 assert.equal(bodyFor(rebels, {id: 'mila', base: 'mila', look: looks.dragan}, true), 'mila-w', 'with the switch on she is herself');
 assert.equal(bodyFor(rebels, {id: 'Marko', base: 'mila'}, true), 'mila', 'a volunteer who only borrows her clothes is not');
+for (const id of NEWCOMERS) {
+  assert.equal(/-w$/.test(bodyFor(rebels, {id, base: lookBase(id)})), NEWCOMER_WOMEN.includes(id), `${id} (W104)`);
+  assert.doesNotMatch(bodyFor(rebels, {id, base: lookBase(id)}, false), /-w$/);
+}
+assert.equal(bodyFor(rebels, {id: 'from-oros', name: 'Ana', base: 'from-oros', look: looks.sara}), 'sara-w', 'in the clothes nearest to hers');
+assert.ok(isWoman('Ana 2') && !isWoman('Marko 2'));
 console.log('map soldiers ok');

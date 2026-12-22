@@ -60,7 +60,7 @@ efcStartWarmArms = function () {
 const EFC_ISSUE_KINDS = { ak74: ['ak15k', 'ak74m', 'ak74'], ak74m: ['ak15k', 'ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], smg: ['smg'], shotgun: ['shotgun'], hunting: ['svd', 'mk14', 'hunting'], svd: ['svd', 'mk14'], mk14: ['mk14'] };
 const efcIssueAlly0 = efcAllyGun;
 efcAllyGun = function (a, k) {
-  const own = efcIssueAlly0(a, k), I = efcIssue(); if (!I || !I.guns) return own;
+  const own = efcIssueAlly0(a, k), I = efcIssue(); if (a.gun || !I || !I.guns) return own; // a gun you gave them stays theirs (W100)
   const kind = (EFC_ISSUE_KINDS[efcAllyKind(a.class)] || []).find((g) => I.guns[g]), d = kind && efcItemDef(I.guns[kind]);
   return d && d.weapon && WEAPONS[d.weapon.wkey] ? d.weapon.wkey : own;
 };
