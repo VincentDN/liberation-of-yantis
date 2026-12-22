@@ -163,10 +163,17 @@ function buildSettlements(field) {
   const group = new T.Group();
   group.name = 'settlements';
   const pieces = {house: [], flatroof: [], church: [], tower: [], wall: [], concrete: [], hangar: [], watch: [], tent: []};
-  const flags = [],
+  const flags = {}, // by settlement id
+    spots = [], // LoYa: every piece with its settlement, for what a free place puts up (loya/freedom-props.js)
     chimneys = [];
-  const put = (kind, x, z, rot = 0, sc = 1) => pieces[kind].push([x, sample(field, x, z), z, rot, sc]);
+  let id = null;
+  const put = (kind, x, z, rot = 0, sc = 1) => {
+    const y = sample(field, x, z);
+    pieces[kind].push([x, y, z, rot, sc]);
+    spots.push({id, kind, x, y, z, rot, sc});
+  };
   for (const s of SETTLEMENTS) {
+    id = s.id;
     if (s.kind === 'town' || s.kind === 'village') {
       const R = s.kind === 'town' ? 24 : 12,
         n = s.kind === 'town' ? 46 : 11;
@@ -226,7 +233,7 @@ function buildSettlements(field) {
     f.position.set(s.x + (onChurch ? 0 : 4), sample(field, s.x, s.z) + (onChurch ? 4.6 : 0), s.z + (onChurch ? 0 : 4));
     f.scale.setScalar(1.8);
     group.add(f);
-    flags.push(f);
+    flags[s.id] = f;
   }
   const GEOS = {
     house: HOUSE,
@@ -252,7 +259,7 @@ function buildSettlements(field) {
     inst.castShadow = inst.receiveShadow = true;
     group.add(inst);
   }
-  return {group, flags, chimneys};
+  return {group, flags, spots, chimneys};
 }
 
 // ---------- roads ----------
@@ -428,7 +435,8 @@ export function buildProps(field) {
       c.visible = show > 0.02;
     }
     // flags ripple in the wind
-    for (const f of towns.flags) {
+    for (const f of Object.values(towns.flags)) {
+      if (!f.visible) continue;
       const cloth = f.userData.cloth,
         pos = cloth.geometry.attributes.position,
         base = cloth.userData.base;
@@ -457,5 +465,5 @@ export function buildProps(field) {
     }
     smoke.update(dt);
   }
-  return {group, roads, update, treeCount: trees.count};
+  return {group, roads, flags: towns.flags, spots: towns.spots, update, treeCount: trees.count};
 }

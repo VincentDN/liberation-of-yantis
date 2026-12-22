@@ -21,6 +21,9 @@ try {
   // the operation's rebel wins over the campaign roster
   await page.evaluate(() => { EFC.loya.op = { id: 't', rebel: { level: 4 } }; });
   assert.equal((await fill()).limit, 53);
+  // Pack mule: 10 squares more at any level, on an extra row once the 70 are full
+  const mule = async (level) => { await page.evaluate((l) => { EFC.loya.op = { id: 't', rebel: { level: l, perks: { mule: 1 } } }; }, level); const f = await fill(); return [f.limit, f.used, f.kg >= f.limit]; };
+  assert.deepEqual([await mule(1), await mule(10)], [[55, 55, true], [80, 80, true]]);
   await page.evaluate(() => { EFC.loya.op = null; localStorage.removeItem(EFC_LOYA_KEYS.campaign); });
   // the backpack counter reads used/limit
   await page.evaluate(() => { EFC_CARRY.at = -1e9; uiOpen('hideout'); });

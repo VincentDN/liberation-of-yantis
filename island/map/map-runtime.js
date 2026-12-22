@@ -9,6 +9,7 @@ import {bakeHeights, sample, SETTLEMENTS, FACTIONS, provinceAt} from './island.j
 import {buildTerrain} from './terrain.js';
 import {buildWater} from './water.js';
 import {buildProps} from './props.js';
+import {mountFreedom} from 'pp/loya/freedom-props.js';
 import {buildDistricts, mountDistrictLabels} from 'pp/loya/district-props.js';
 import {districtAt} from 'pp/loya/districts.js';
 import {buildParties} from './parties.js';
@@ -63,7 +64,8 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const terrain = buildTerrain(field, {anisotropy: renderer.capabilities.getMaxAnisotropy()});
   const water = buildWater(field, sunDir);
   const props = buildProps(field);
-  scene.add(terrain.mesh, water.mesh, props.group, buildDistricts(field));
+  const districts = buildDistricts(field);
+  scene.add(terrain.mesh, water.mesh, props.group, districts);
 
   // town names on the map, Bannerlord-style banners
   const townLabels = SETTLEMENTS.map(s => {
@@ -250,6 +252,15 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const sprites = HD2D ? await createSpriteLayer({ground: (x, z) => sample(field, x, z)}) : null;
   setLoader($('#loading'), 'Loading settlements and convoy vehicles');
   const parties = await buildParties(field, labels, sprites?.makers || {figure});
+  // LoYa (YANTIS.md hook 15): what free places put up; the campaign says who holds what (campaign-ui.js refreshWorld)
+  const freedom = mountFreedom({field, props, districts, figure: sprites?.makers.figure || null});
+  const showOwners = owner => {
+    if (!freedom.sync(owner)) return;
+    terrain.paintTerritory(owner);
+    renderDirty = true;
+  };
+  showOwners(s => s.faction);
+  scene.add(freedom.group);
   const hd2d = HD2D ? createHD2D(renderer) : null;
   scene.add(parties.group);
   setLoader($('#loading'), 'Restoring campaign and preparing map');
@@ -280,6 +291,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     getSpeed: () => speed,
     toast,
     rings,
+    showOwners,
     // the band on the map dressed as its first fighters are (WP-W17); the 3-D style keeps its figure
     dressBand: sprites ? people => sprites.dress(parties.hero.root, people) : null,
   });
@@ -336,7 +348,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     if (!opening?.active) campaignUi?.update(dt); // the world moves first (WP-W5), then the map draws the band and follows it
     if (opening?.active) opening.update(Math.min(elapsed, 1));
     else travel.update(dt);
-    ambience?.update(real, {moving: dt > 0 && !!travel.party.route, active: !opening?.active});
+    ambience?.update(real, {moving: dt > 0 && !!travel.party.route, active: !opening?.active, hour: travel.campaign?.world.clock.hour, bell: freedom.bellNear(cam)});
     if (aftermath) syncAftermath();
     const hour = travel.campaign ? travel.campaign.world.clock.hour : day.hours,
       sight = sightRange(hour);
@@ -354,6 +366,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     terrain.uniforms.uTime.value = worldT;
     water.uniforms.uTime.value = worldT;
     props.update(reduceMotion ? 0 : dt, reduceMotion ? 0 : worldT, camera);
+    freedom.update(reduceMotion ? 0 : worldT, cam);
     aftermath?.update(worldT);
     const w = stageEl.clientWidth,
       h = stageEl.clientHeight;
@@ -416,6 +429,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     travel,
     campaign: campaignUi,
     aftermath,
+    freedom,
     sprites,
     hd2d,
     performance: performanceStats,

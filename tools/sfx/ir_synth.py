@@ -38,6 +38,11 @@ SPACES = {
                      diffuse=0.35, label='street, no roof, façades 5 to 60 m: sharp slaps'),
     'ir_open': dict(box=None, rt=(2.8, 2.5, 1.6, 0.8, 0.4), er=0.0, absorb=0.0, dur=3.2, roll=True, diffuse=0.6,
                     label='open ground or forest, no walls: rolling thunder, trees soften the highs'),
+    # LoYa S83: two outdoor places of Yantis. Keep new spaces at the end: each one's seed is its place in this table.
+    'ir_quarry': dict(box=None, rt=(2.6, 2.4, 2.0, 1.2, 0.6), er=0.0, absorb=0.0, dur=3.2, slaps=[(0.17, 0.6), (0.29, 0.5), (0.46, 0.42), (0.71, 0.3), (1.05, 0.2), (1.5, 0.12)],
+                      diffuse=0.4, label='open pit with rock faces 30 to 90 m off: hard, separate echoes'),
+    'ir_harbour': dict(box=None, rt=(2.2, 2.0, 1.5, 0.9, 0.5), er=0.0, absorb=0.0, dur=2.8, slaps=[(0.09, 0.4), (0.24, 0.34), (0.55, 0.26), (0.98, 0.16)], roll=True,
+                       diffuse=0.45, label='quay between sheds, containers and open water: a few hulls answer, then a long flat roll'),
 }
 
 

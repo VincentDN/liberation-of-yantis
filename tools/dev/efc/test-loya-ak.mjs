@@ -25,7 +25,7 @@ try {
   assert.equal(gun.nodes, 19, 'base, rail and every part node');
   for (const [key, row] of Object.entries(gun.rows)) assert.ok(row.fits && row.meshes, key + ' ' + JSON.stringify(row));
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
-  assert.deepEqual(gun.others.sort(), ['m4', 'rpk', 'sks', 'spear'], 'the four guns of 18i and 18j (test-loya-guns.mjs); every other gun stays fixed');
+  assert.deepEqual(gun.others.sort(), ['m4', 'rpk', 'sks', 'spear', 'stg44'], 'the guns of 18i, 18j and 18k (test-loya-guns.mjs); every other gun stays fixed');
   assert.equal(gun.loot, Object.keys(gun.rows).length);
   ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once`);
 
