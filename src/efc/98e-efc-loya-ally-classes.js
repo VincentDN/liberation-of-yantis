@@ -75,12 +75,11 @@ function efcAcUse(b, name) {
   if (name !== 'Hold breath' && name !== 'Deploy bipod') efcBanterSay(b, name + '!', 'ab-' + name, 2);
   efcAllyLog('ability', { who: b.name, name });
 }
-/* The plan of the raid carries the class; 98 keeps only the gun it gives */
+/* The plan of the raid carries the class (b.efcAlly.cls, 98); each raid starts with its cooldowns clear */
 const efcAcPrepare0 = efcAllyPrepare;
 efcAllyPrepare = function () {
   efcAcPrepare0();
-  const plan = efcAllyPlan();
-  EFC_ALLY.on.forEach((b, k) => { b.efcAlly.cls = plan[k] && plan[k].class; b.efcAlly.ac = null; });
+  for (const b of EFC_ALLY.on) b.efcAlly.ac = null;
   EFC_AC.pins.clear(); EFC_AC.next = 0;
 };
 

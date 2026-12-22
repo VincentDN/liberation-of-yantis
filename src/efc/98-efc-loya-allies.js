@@ -4,6 +4,8 @@
    - An ally is a bot (makeBot) with e.efcAlly set, squad 0 (the player's: allied() in 09i-modes.js), team 0. They are extra bots: never
      Wardens, never spares, never back once down. The ones not in this raid stay efcOff.
    - How many and who: op.allies, from the island (island/loya/allies.js) or for a Quick raid from the campaign save.
+   - Volunteers (W23): in a raid on Yantov every place you freed sends one more (op.volunteers, cityVolunteers in island/loya/allies.js), after
+     the band's own in EFC_ALLY.on. They bring no extra enemies, and their names say where they are from.
    - They hold their fire until the fight starts (a loud shot of yours, a hit, a hostile who has seen one of you) and go quiet again after
      EFC_ALLY.hotFor seconds without any; on the convoy map until 'convoy:sprung', your loud shot or a hit. Hostiles see them no sooner
      than they see you: the insertion grace and the quiet phase cover the whole group.
@@ -13,6 +15,7 @@
 const EFC_ALLY = {
   foes: [0, 2, 3, 5, 6], esc: [0, 0, 1, 1, 2], // by number of allies
   hotFor: 20, leash: { follow: 22, hold: 8 }, near: 1.3, lost: 38, lostFor: 10,
+  volunteers: 5, // most of them: the places on the island that can be freed, Yantov aside
   tough: 0.42, // damage share they take: Partisan's REBEL_HEALTH is 180 against a bot's 100 (0.55), and a raid is longer than a convoy
   sector: 0.9,      // half-width of a watched sector, radians (Partisan)
   on: [], hotUntil: -99, sprung: false, trail: [], head: null, next: 0, shotT: -99, hurtT: -99, rescuer: null, spots: [],
@@ -45,6 +48,12 @@ function efcAllyPlan() {
   if (!L.op || L.result || MATCH.online || !Array.isArray(L.op.allies) || efcCall('intro:active')) return [];
   return L.op.allies.filter((a) => a && a.id).slice(0, 4);
 }
+/* W23: the fighters of the freed places, only beside a raid's allies, never instead of them */
+function efcAllyVolunteers() {
+  const plan = efcAllyPlan(), V = plan.length && EFC_LOYA_RAID.op.volunteers;
+  return Array.isArray(V) ? V.filter((a) => a && a.id && a.from && !plan.some((p) => p.id === a.id)).slice(0, EFC_ALLY.volunteers) : [];
+}
+function efcAllyAll() { return efcAllyPlan().concat(efcAllyVolunteers()); } // in the order of EFC_ALLY.on
 efcProvide('ally:foes', () => EFC_ALLY.foes[efcAllyPlan().length]);
 efcProvide('ally:list', () => EFC_ALLY.on);
 
@@ -54,6 +63,17 @@ function efcAllyGun(a, k) {
   if (/marksman|sharpshooter|sniper/.test(c)) return 'sks';
   if (/gunner|gunteam|heavy/.test(c)) return 'rpk';
   return ['ak74m', 'ak47', 'vz58a'][(efcStrHash(a.id) + k) % 3];
+}
+/* W23: a volunteer's name with the place he comes from. Over his head it shows for the one you look at only, or nine long names would lie
+   across each other (09m-marqueurs.js writes b.name) */
+function efcAllyFull(b) { const A = b.efcAlly; return A && A.from ? `${A.name} from ${A.from}` : b.name; }
+function efcAllyNameTick() {
+  const S = EFC_ALLY, me = PL.ent; let one = null, best = 0.12; // radians off the crosshair
+  for (const b of S.on) {
+    if (!b.efcAlly.from || !b.alive) continue;
+    const a = Math.abs(angDiff(PL.yaw, Math.atan2(-(b.pos.x - me.pos.x), -(b.pos.z - me.pos.z)))); if (a < best) { best = a; one = b; }
+  }
+  for (const b of S.on) if (b.efcAlly.from) b.name = b === one ? efcAllyFull(b) : b.efcAlly.name;
 }
 function efcAllyDress(b) {
   const A = b.efcAlly; if (!A || !A.id) return;
@@ -66,17 +86,17 @@ function efcAllyDress(b) {
 /* The bots a raid with these allies needs: the allies, and enough others for the bigger enemy force and its reinforcements. Made when the
    raid is ordered, so the loading screen compiles and builds them with everybody else. */
 function efcAllyPrepare() {
-  const plan = efcAllyPlan(), n = plan.length, S = EFC_ALLY;
+  const plan = efcAllyAll(), n = efcAllyPlan().length, S = EFC_ALLY; // n: the enemy grows with the band's own only
   const pool = entities.filter((e) => e.efcAlly);
-  while (pool.length < n) { const b = makeBot(0, pool.length % 6); b.efcAlly = {}; b.efcOff = true; b.squad = 0; pool.push(b); }
+  while (pool.length < plan.length) { const b = makeBot(0, pool.length % 6); b.efcAlly = {}; b.efcOff = true; b.squad = 0; pool.push(b); }
   if (n) for (let k = efcWardenBots().length; k < 11 + S.foes[n] + S.esc[n] * 2; k++) { const b = makeBot(1, k % 6); b.efcOff = true; }
-  S.on = pool.slice(0, n);
+  S.on = pool.slice(0, plan.length); S.said = false;
   pool.forEach((b, k) => {
     const a = plan[k];
     b.squad = 0; b.efcOff = !a; b.efcStayDead = true;
     if (!a) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } return; }
     const level = clamp(a.level | 0 || 1, 1, 10);
-    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, cosmetics: a.cosmetics })),
+    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, cosmetics: a.cosmetics })),
       diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }),
       order: { type: 'follow', settled: true }, slot: null, stuck: 0, lostT: 0, rv: 0, failT: -99, saw: -99 };
     efcAllyDress(b);
@@ -104,7 +124,7 @@ efcWcOn = function (b) { return efcAllyWc0(b) || (!!b && !!b.efcAlly && efcRaidM
 const efcAllyDiff0 = efcAiDiff;
 efcAiDiff = function (b) { return b && b.efcAlly && b.efcAlly.diff ? b.efcAlly.diff : efcAllyDiff0(b); }; // the player's AI setting is the enemy's
 const efcAllyEsc0 = efcEscD;
-efcEscD = function () { const D = efcAllyEsc0(), x = EFC_ALLY.esc[EFC_ALLY.on.length]; return x ? Object.assign({}, D, { squad: D.squad + x }) : D; };
+efcEscD = function () { const D = efcAllyEsc0(), x = EFC_ALLY.esc[efcAllyPlan().length]; return x ? Object.assign({}, D, { squad: D.squad + x }) : D; };
 
 /* ---------- Seen no sooner than you ---------- */
 const efcAllyGrace0 = efcWardenGrace;
@@ -122,11 +142,12 @@ function efcAllySpot() {
   const p = efcRaidInsert(PL.ent); if (!p) return null;
   const S = EFC_ALLY, yaw = PL.ent.efcYaw || 0, fx = -Math.sin(yaw), fz = -Math.cos(yaw), eye = new V3(p.x, p.y + 1.2, p.z), at = new V3();
   let best = null, bs = 1e9;
-  for (let r = 1.5; r <= 6.5; r += 1) for (let i = 0; i < 10; i++) {
+  const far = 6.5 + Math.max(0, S.on.length - 4); // more of them need more room
+  for (const gap of [1.4, 0.9]) for (let r = 1.5; r <= far && (gap > 1 || !best); r += 1) for (let i = 0; i < 10; i++) { // a narrow place: closer together
     const a = (i / 10) * TAU, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, id = navNode(x, p.y, z);
     if (id < 0 || NAV.comp[id] !== NAV.mainComp) continue;
     const nx = NAV.nx[id], ny = NAV.ny[id], nz = NAV.nz[id], d = hyp(nx - p.x, nz - p.z);
-    if (d < 1.3 || d > 7 || Math.abs(ny - p.y) > 0.9 || S.spots.some((q) => hyp(q.x - nx, q.z - nz) < 1.4) || !botSpotFree(nx, nz, ny, false)) continue;
+    if (d < 1.3 || d > far + 0.5 || Math.abs(ny - p.y) > 0.9 || S.spots.some((q) => hyp(q.x - nx, q.z - nz) < gap) || !botSpotFree(nx, nz, ny, false)) continue;
     const ahead = ((nx - p.x) * fx + (nz - p.z) * fz) / d, s = Math.abs(d - 2.2) + Math.max(0, ahead) * 1.5 + (lineClear(eye, at.set(nx, ny + 1.2, nz)) ? 0 : 6);
     if (s < bs) { bs = s; best = new V3(nx, ny, nz); }
   }
@@ -156,10 +177,10 @@ efcWardenRaising = function (b, now) { return b.efcAlly ? !efcAllyFree(b) : efcA
 
 /* ---------- Where they belong ---------- */
 /* Partisan's slots: two abreast behind the leader's heading (2.6 m back, 2.8 m a row, 2 m to each side), on ground that is reachable, in the
-   leader's sight and free; round a corner or in a corridor, the leader's own footsteps instead */
+   leader's sight and free (from the fifth on, W23: outside those two, so ten people are not one long file); round a corner or in a corridor, the leader's own footsteps instead */
 function efcAllySlot(b, taken) {
   const me = PL.ent, S = EFC_ALLY, H = S.head, eye = new V3(me.pos.x, me.pos.y + 1.1, me.pos.z), at = new V3();
-  const k = S.on.filter((o) => o.alive && o.efcAlly.order.type === 'follow').indexOf(b), row = Math.floor(Math.max(0, k) / 2), side = k % 2 ? 2 : -2;
+  const k = S.on.filter((o) => o.alive && o.efcAlly.order.type === 'follow').indexOf(b), row = Math.floor(Math.max(0, k) / 2) - (k > 3 ? 2 : 0), side = (k % 2 ? 2 : -2) * (k > 7 ? 0 : k > 3 ? 2.4 : 1);
   const ok = (x, z) => {
     const id = navNode(x, me.pos.y, z); if (id < 0 || NAV.comp[id] !== NAV.mainComp) return null;
     const nx = NAV.nx[id], ny = NAV.ny[id], nz = NAV.nz[id];
@@ -311,7 +332,7 @@ function efcAllyRescueTick(dt) {
   if ((A.rv += dt) < EFC.cfg.reviveTime) return;
   A.rv = 0;
   efcNetToAll('dnS', { id: efcMyId(), on: 0, rv: 'ally' });
-  hudMsg(`Revived by ${r.name}`, 'ally', 2);
+  hudMsg(`Revived by ${efcAllyFull(r)}`, 'ally', 2);
   efcAllyLog('revived', { who: r.name });
 }
 function efcAllyTick(dt) {
@@ -327,7 +348,8 @@ function efcAllyTick(dt) {
   }
   if (now < S.next) return;
   const step = 0.25; S.next = now + step;
-  efcAllyHeatTick(now);
+  efcAllyHeatTick(now); efcAllyNameTick();
+  if (!S.said && now > 12) { S.said = true; const L = S.on.map((b) => b.efcAlly.from).filter(Boolean); if (L.length && !efcAllyHot()) hudMsg(`With you: fighters from ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`, 'ally', 5); } // after the brief and the orders hint
   const taken = [];
   for (const b of S.on) {
     if (!b.alive) continue;
@@ -356,7 +378,8 @@ efcOn('tick', efcAllyTick);
 const efcAllyResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcAllyResult0(S);
-  if (EFC_ALLY.on.length) r.allies = Object.fromEntries(EFC_ALLY.on.map((b) => [b.efcAlly.id, { down: !b.alive, kills: b.kills | 0 }]));
+  const own = EFC_ALLY.on.filter((b) => !b.efcAlly.from); // (the volunteers go home to their own towns)
+  if (own.length) r.allies = Object.fromEntries(own.map((b) => [b.efcAlly.id, { down: !b.alive, kills: b.kills | 0 }]));
   return r;
 };
 efcOn('ui:init', () => {

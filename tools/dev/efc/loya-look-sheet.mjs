@@ -1,5 +1,6 @@
 // Contact sheet of rebel and Warden looks in the Outfits studio (S29 heads, S49 Empire set): head close-ups and full bodies, one row per look.
-// LOOKS=r1,r2,face,assault,... VIEWS=face,head,... node tools/dev/efc/loya-look-sheet.mjs out.png  (rN = rebel default look, face = bare head, else a SKINS id)
+// LOOKS=r1,r2,face,assault,... VIEWS=face,head,... node tools/dev/efc/loya-look-sheet.mjs out.png  (rN = rebel default look, face = bare head,
+// r1+hat=hood-olive+shirt=denim = that look with those pieces changed, else a SKINS id)
 // Headless and muted. Needs a built dist/ and Pillow for the sheet.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,6 +35,7 @@ try {
       const D = EFC_LOYA_COSMETICS.defaults;
       if (L === 'face') return efcLoyaSkinId(Object.assign({}, D.r1, { neck: 'gaiter-olive', hat: 'none', bandana: 'none' }));
       if (D[L]) return efcLoyaSkinId(D[L]);
+      if (L.includes('+')) { const [r, ...e] = L.split('+'); return efcLoyaSkinId(Object.assign({}, D[r], Object.fromEntries(e.map((x) => x.split('='))))); }
       return L;
     }, L);
     await page.evaluate((sk) => { skinView(sk); SKV.a = 0; for (let i = 0; i < 60; i++) { SKV.acc = 1 / 30; skinLiveDraw(); } }, sk);

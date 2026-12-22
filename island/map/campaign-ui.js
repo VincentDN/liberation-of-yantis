@@ -27,6 +27,7 @@ import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
+import {volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campStakes} from 'pp/loya/camp.js';
@@ -280,6 +281,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         ),
       ),
       text,
+      el('p', {id: 'enc-volunteers'}, volunteersLine(campaign)), // LoYa (W23): who comes from the places you freed
     );
   }
   /** Resolve on a copy: a failed storage write leaves the original encounter available for a safe retry. */
