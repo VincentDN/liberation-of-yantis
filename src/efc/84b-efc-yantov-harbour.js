@@ -6,7 +6,7 @@
    skyline, 84-efc-yantov.js, instead of the slate-roofed town and its steeple). window.EFC_KERVENEC_BRETON = true keeps the old port. */
 const EFC_YV_HARBOUR = {
   on: !(typeof window !== 'undefined' && window.EFC_KERVENEC_BRETON === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name assumed on 22 Dec (Vincent: "assume an answer"); easy to change here
   name: 'Yantov Harbour', tag: 'Harbour district', desc: 'The harbour of Yantov, the capital. Fishing boats, the fish market, and the Occupier on the quays.',
   // painted words: French or Breton on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
   words: {
