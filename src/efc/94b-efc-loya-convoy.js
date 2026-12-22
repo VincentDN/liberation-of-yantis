@@ -173,9 +173,9 @@ const EFC_CV_RAID = {
     // the rear group
     ['crate', 'crate', -18, 5], ['bag', 'bag', -30, -4.5], ['crate', 'medical', -14, -4.8],
     // the chapel lookout, the keeper's cottage
-    ['crate', 'crate', 5, 34], ['bag', 'bag', 15.4, 34], ['locker', 'locker', 10.2, 40.6], ['crate', 'medical', -13, 41],
+    ['crate', 'crate', 5, 34], ['bag', 'bag', 15.4, 34], ['locker', 'locker', 10.2, 40.6], ['crate', 'medical', -13.5, 41.4],
     // the country: shepherds' houses, ruins, slopes, the stream
-    ['bag', 'bag', -54, 37], ['crate', 'crate', 50, 41], ['crate', 'medical', 40, -46], ['bag', 'bag', 42, 26], ['crate', 'crate', -52, -25], ['bag', 'bag', 24.6, -32], ['crate', 'crate', 28, 33],
+    ['bag', 'bag', -54, 37], ['crate', 'crate', 49.5, 41.4], ['crate', 'medical', 40, -46], ['bag', 'bag', 42, 26], ['crate', 'crate', -52, -25], ['bag', 'bag', 24.6, -32], ['crate', 'crate', 28, 33],
   ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: (i * 2.39996) % 6.283 })),
   guards: [
     { x: 4, z: -6, r: 10, n: 3, elite: true }, // the weapons trucks
