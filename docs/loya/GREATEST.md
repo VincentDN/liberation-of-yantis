@@ -60,7 +60,7 @@ needs Vincent's yes before anyone starts.
 | W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
 | W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
-| W6 | Enemy squads get pinned, fall back when they are losing, and break | Port |
+| W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
 | W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
 | W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
 | W28 | A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8, asked of the W1 to W3 thread) | Wiring |
