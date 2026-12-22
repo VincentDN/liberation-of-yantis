@@ -70,7 +70,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W9 | Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov) | Port | nothing |
+| W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
 | W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
 | W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
 | W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
