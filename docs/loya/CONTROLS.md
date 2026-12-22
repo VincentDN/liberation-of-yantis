@@ -116,6 +116,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### In a raid
 
 - **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
+- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
 - **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
 - **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
 - **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.
@@ -135,7 +136,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### Your people
 
 - **Orders.** Hold F, move the mouse to an order and let go: follow me, move there, attack, cover that way, hold here. The keys 1 to 5 work too. Point at one ally first to tell only that one. The right mouse button closes the menu.
-- **What they do by themselves.** They hold their fire until the fight starts. A medic treats you, a machine gunner pins the enemy down, a scout marks enemies and a rocket gunner goes for armed vehicles. Each does what their class can do. With an order other than follow, they help only within reach.
+- **What they do by themselves.** They hold their fire until the fight starts. A medic treats you, a machine gunner pins the enemy down, a scout marks enemies and a rocket gunner goes for armed vehicles. Each does what their class can do, and every promotion makes them a little better too: in aim, reloading, toughness or stealth. With an order other than follow, they help only within reach.
 - **Engineers.** Tell an engineer to hold, cover or move, and they build sandbags there, then for friends close by, and for you if you stay crouched near them. A sapper also lays mines where the enemy would come from. Told to follow, they take their own mines back. Order one to move to a mine and they lift it, yours too.
 - **A friend who is down.** Hold F beside them for five seconds, without moving. They fight on and come home wounded. A second fall in the same raid is final. You can then take their gun home, also with F.
 - **Who does not come home.** Leave with a friend still down and they die. If you fall and an ally still stands, everyone who is down is carried home wounded. If nobody stands, one of you dies. Their name goes on the beam at the firing range and in the camp.
@@ -149,6 +150,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
+- **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
 
 ### On the island

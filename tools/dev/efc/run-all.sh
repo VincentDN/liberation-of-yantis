@@ -103,7 +103,8 @@ run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
-for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
+for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
+run node tools/dev/efc/test-loya-radio-operator.mjs
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
@@ -117,6 +118,7 @@ run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
+run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
 run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
@@ -146,6 +148,7 @@ run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
 run node tools/dev/island/test-map-soldiers.mjs
 run node tools/dev/island/test-old-saves.mjs dist
+run node tools/dev/island/test-save-rescue.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
@@ -246,6 +249,7 @@ run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
+run node tools/dev/efc/test-loya-missions.mjs village
 run node tools/dev/efc/test-loya-missions.mjs river
 run node tools/dev/efc/test-loya-missions.mjs forest
 run node tools/dev/efc/test-loya-operator.mjs
@@ -274,6 +278,7 @@ run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-hilltop.mjs
 run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
@@ -288,6 +293,7 @@ run node tools/dev/efc/test-loya-soldier-drop.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
+run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
