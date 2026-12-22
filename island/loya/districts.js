@@ -11,6 +11,7 @@ export const DISTRICTS = [
   {id: 'station', name: 'Central Station', map: 'givre', x: 206, z: 156, text: 'The station hall and the rail yards.'},
   {id: 'suburbs', name: 'Suburbs', map: 'lotissement', x: 207, z: 123, text: 'Villas and walled gardens on the hill.'},
   {id: 'quarry', name: 'Quarry', map: 'tephra', x: 252, z: 126, text: 'The limestone works above the city.'},
+  {id: 'outskirts', name: 'Outskirts', map: 'sable', x: 166, z: 190, text: 'A dry hill village, its covered market and olive terraces.'},
 ];
 const REACH = 30; // map units: a fight further than this from every district is in the country, not in the city
 

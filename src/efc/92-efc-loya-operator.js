@@ -6,7 +6,7 @@
    coloured edge stripes. Opens on the bridge's loya:op event (90-efc-loya-bridge.js, core); Ready up calls the loya:start service
    (raid lane) and emits loya:ready, or falls back to Claudov's raid launch. */
 const EFC_LOYA_OP = { op: null, rebel: null, look: null, skin: '', mode: 'menu', angle: 0.35, angleT: 0.35, zoom: 0, zoomT: 0, eased: 0, t0: 0, frame: 0, drawn: '', canvas: null };
-const EFC_LOYA_MAPS = { claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun' };
+const EFC_LOYA_MAPS = { claudov: 'Claudov', simoun: 'Simoun' };
 const efcLoyaWords = (s) => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 function efcLoyaOpOpen(op) {
