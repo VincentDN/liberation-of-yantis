@@ -101,6 +101,10 @@ assert.equal(ownerOf(c, S('myrtia')), 'invader'); assert.equal(moodValue(c, S('m
 c = newCampaign({id: 'w15', seed: 5}); const v0 = moodValue(c, S('vrisi'));
 f = fight(c, 'myrtia', {...done, fallen: [{id: 'mila', name: 'Mila', how: 'left'}]});
 assert.match(f.people, /Vrisi does not know about Mila yet\. Go there and tell them\./);
+{ // several dead from several places: one line
+  const two = newCampaign({id: 'w15b', seed: 5}), g = fight(two, 'myrtia', {...done, fallen: ['mila', 'ivana'].map(id => ({id, name: id[0].toUpperCase() + id.slice(1), how: 'left'}))});
+  assert.match(g.people, /Their homes do not know yet: Vrisi about Mila, Lithia about Ivana\. Go there and tell them\./); assert.equal(g.people.match(/tell them/g).length, 1);
+}
 const cold = moodValue(c, S('vrisi')); assert.ok(cold < v0); c = reload(c);
 assert.deepEqual(stepMoods(c, {x: 0, z: 0}), []); const told = stepMoods(c, at(c, 'vrisi'));
 assert.match(told[0].text, /^You tell Vrisi how Mila died\./); assert.equal(moodValue(c, S('vrisi')), cold + MOOD.told); assert.deepEqual(stepMoods(c, S('vrisi')), [], 'once');

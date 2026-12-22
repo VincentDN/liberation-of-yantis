@@ -99,10 +99,14 @@ try {
     const me = PL.ent, S = EFC_SCT; scene1(8); out.mag = me.arms.slots.map((s) => [s.def.id, s.mag > 0]); const grace = efcWardenGrace(me); switchWeapon(1); out.drawn = S.drawn; step(1.2, still);
     out.burnt = S.burnt; out.grace = [grace, efcWardenGrace(me)]; out.line = $('efcObj').innerText; out.flee = EFC_TOWN.on.every((F) => F.flee); step(0.6); out.held = [me.health, efcDowned(me), efcWardenBots().some((w) => w.efcSpotHold)]; const shots = me.arms.shots; PL.queued = true; PL.held = true; step(0.2); PL.held = false; out.shoots = me.arms.shots - shots;
     W.holdT = 0; me.health = 1e6; step(4, () => { me.health = 1e6; }); out.fights = W.visible || W.tactic; me.health = 100; step(25, () => { me.health = 1e6; }); out.gone = EFC_TOWN.on.filter((F) => F.gone).length;
-    out.fov = efcLoyaResultOf({ result: 'dead', kills: 0, items: [] }); return out;
+    out.fov = efcLoyaResultOf({ result: 'dead', kills: 0, items: [] });
+    // out again: XP only when the walk taught something
+    const was = [S.seen, S.radio, S.ways], home = () => efcLoyaResultOf({ result: 'out', kills: 0, items: [] }); Object.assign(S, { seen: new Set(), radio: false, ways: new Set() }); out.xp = [home()];
+    S.seen.add(1); out.xp.push(home()); S.seen.clear(); S.ways.add('x2'); out.xp.push(home()); S.ways.clear(); S.radio = true; out.xp.push(home()); [S.seen, S.radio, S.ways] = was; out.xp = out.xp.map((r) => [r.outcome, r.xp]); return out;
   });
   console.log(JSON.stringify(b));
   assert.deepEqual(b.mag, [['m9', true]]); assert.ok(b.drawn && b.burnt); assert.deepEqual(b.grace, [true, false]); assert.match(b.line, /Reach any way out/); assert.ok(b.flee && b.gone >= 5, 'the street empties ' + b.gone); assert.deepEqual(b.held, [100, false, true], 'time to run or fight'); assert.equal(b.shoots, 1);
+  assert.deepEqual(b.xp, [['extracted', 0], ['extracted', 50], ['extracted', 50], ['extracted', 50]], 'no XP for a walk that saw nothing');
   assert.ok(b.fov.scout.burnt && b.fov.scout.pistol && b.fov.outcome === 'killed');
   assert.deepEqual(errors, []);
   console.log('test-loya-scout ok');

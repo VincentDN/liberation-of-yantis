@@ -5,7 +5,7 @@
 /** [speaker, line] pairs. */
 export const MILITIA = [
   [
-    [0, 'I grew up here, you know. Around Agios Mynerios. My dad had an olive farm north of this forest.'],
+    [0, 'I grew up here, you know. Around Lithia. My dad had an olive farm there, above the village.'],
     [1, 'What happened?'],
     [0, 'He refused to sell olives to the Occupier, so they shot him and burned our farm. I fled and joined the Resistance that night.'],
   ],

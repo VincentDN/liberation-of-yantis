@@ -4,7 +4,7 @@
    alive: the result gains { heard: [id] }, and the island puts it in the field log and on the map.
    A call nobody decoded is said again later, EFC_NEWS.say times in all. Once their radio set is destroyed (96d) nothing more is said: a
    silent net costs you the news. With captions off there is nothing to read, so no news either. Quick raids have none. */
-const EFC_NEWS = { list: [], heard: [], next: Infinity, line: null, first: 60, gap: 110, say: 4 }; // s into the raid, s between calls, times each
+const EFC_NEWS = { list: [], heard: [], next: Infinity, line: null, first: 60, gap: 150, say: 2 }; // s into the raid, s between calls, times each
 
 function efcNewsBegin() {
   const N = EFC_NEWS, op = EFC_LOYA_RAID.op, ok = op && !op.quick && !op.loadout && !MATCH.online && !efcCall('intro:active') && Array.isArray(op.news);

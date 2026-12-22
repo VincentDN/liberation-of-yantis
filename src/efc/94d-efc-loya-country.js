@@ -569,11 +569,14 @@ function efcLcPoles(pts) {
     for (const s of [-0.75, 0.75]) { const ox = Math.cos(ry) * s, oz = -Math.sin(ry) * s, y1 = gy0(q[0], q[1]), P = []; for (let k = 0; k <= 8; k++) { const t = k / 8; P.push([lerp(x, q[0], t) + ox, lerp(y, y1, t) + 7.75 - 4 * t * (1 - t) * 0.9, lerp(z, q[1], t) + oz]); } M.save().color([0.12, 0.12, 0.12]).local(1); M.cls = 1; M.tube('rubber', 0.018, P, 3); M.restore(); }
   });
 }
-/* Occupier flag on a pole: red cloth, black bar (Claudov's colours) */
+/* Occupier flag on a pole: red cloth; in a place of yours the green seahorse (98n) */
 const EFC_LC_FLAG = { theirs: [0.66, 0.12, 0.1], ours: [0.16, 0.42, 0.2], color: [0.66, 0.12, 0.1] }; // ours: a freed place, set by the town defence (98d)
 function efcLcFlag(x, z, h = 8) {
-  const M = DECOR, y = gy0(x, z); box('steel', x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, { tint: [0.6, 0.6, 0.58], m: 'metal' });
-  M.save().move(x, y + h - 1.6, z).color(EFC_LC_FLAG.color).local(1); clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z) }); M.restore();
+  const M = DECOR, y = gy0(x, z), ours = EFC_LC_FLAG.color === EFC_LC_FLAG.ours; box('steel', x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, { tint: [0.6, 0.6, 0.58], m: 'metal' });
+  M.save().move(x, y + h - 1.6, z).color(ours ? [1, 1, 1] : EFC_LC_FLAG.color).local(1);
+  clothPiece(M, [0.07, 0, 0], [2.2, 0, 0], [2.2, 1.4, 0], [0.07, 1.4, 0], [0, 0, 1], { hoist: true, genre: 'drapeau', grp: 'efcLcFlag' + Math.round(x + z), mat: ours ? efcShfMat() : undefined });
+  if (ours) efcShfFlagUv(2.13, 1.4);
+  M.restore();
   efcLcKeep(x, z, 0.4);
 }
 /* Low wooden fence with collision, along points */

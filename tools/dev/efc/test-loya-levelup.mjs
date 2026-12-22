@@ -16,7 +16,7 @@ try {
   // a campaign operation, extracted with 3 kills and 4000 of loot: 60 + 50 + 20 = 130 XP, 90 -> 220 = level 1 -> 2
   await page.evaluate(() => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; EFC_LVL.force = true;
-    const op = { id: 'op-lvl', op: 'depot', map: 'claudov', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {}, home: 'Vrisi', days: 271 } };
+    const op = { id: 'op-lvl', op: 'depot', map: 'claudov', seed: 7, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {}, home: 'Vrisi', days: 91 } };
     EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
     PL.shots = 20; PL.hits = 9; PL.hsKills = 2;
     efcEmit('raid:over', { result: 'extracted', kills: 3, time: 600, extract: 'North gate', value: 4000, items: [{ id: 'pack_s' }] });
