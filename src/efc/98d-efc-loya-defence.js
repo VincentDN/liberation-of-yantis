@@ -337,6 +337,12 @@ function efcDefFlagMaps(p) {
   p.maps = { ours: efcShfDraw(w, h, (c, im) => c.drawImage(im, 0, 0, w, h)), theirs: new THREE.CanvasTexture(white) }; p.maps.ours.flipY = true; p.flagMat.map = p.maps.ours; p.flagMat.needsUpdate = true;
 }
 
+efcRaidWarm((W) => { // the flag with a picture, on the loading screen: the engine's own warm-up has the plain one
+  if (!efcDefWant()) return;
+  if (!EFC_DEF.warm) { const p = { flagMat: new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }) }; efcDefFlagMaps(p); EFC_DEF.warm = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.62), p.flagMat); EFC_DEF.warm.userData.noAO = true; }
+  W.object(EFC_DEF.warm);
+});
+
 /* ---------- What you see: the point's ring and flag, the objective lines, one mark ---------- */
 function efcDefDraw(dt) {
   const S = EFC_DEF, p = S.sq, me = PL.ent, now = MATCH.time, c = p.owner === 1 ? DOM_COL.enemy : p.contest || (p.n[1] && !p.n[0]) ? DOM_COL.hot : DOM_COL.ally;

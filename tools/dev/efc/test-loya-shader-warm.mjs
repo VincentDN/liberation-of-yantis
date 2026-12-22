@@ -35,6 +35,8 @@ try {
     await new Promise((ok) => setTimeout(ok, 10000));
     // everything the raid put in the scene, in sight or not, lit by the flash lights and unlit: a thing first seen after a minute must be ready too
     const b = entities.find((e) => !e.isPlayer && e.model); efcWardenSpotMark(b, 1); efcMkGlintSprite(b).visible = true;
+    scene.add(efcRtoSet()); efcRtoSet().visible = true; NADE_RIG.g.visible = true; for (const m of Object.values(NADE_RIG.models)) { m.visible = true; if (m.userData.ragFlame) m.userData.ragFlame.visible = true; } // the radio operator's call, a lit bottle in the hand
+    NADE_RIG.g.traverse((o) => { o.frustumCulled = false; });
     const culled = []; scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
     for (const lit of [true, false]) { setFlashLightsVisible(lit); renderer.shadowMap.needsUpdate = true; renderFrame(0); }
     for (const o of culled) o.frustumCulled = true;

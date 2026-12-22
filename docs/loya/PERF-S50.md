@@ -403,6 +403,9 @@ A freeze of 0.12 to 0.2 s showed up now and then: `getProgramInfoLog`, a shader 
 radio set (every raid map, once unlit and once under a flash light), the half-track's rolling pieces in the depth pre-pass, armour parked in towns, the "!"
 over a guard's head. All are now built on the loading screen; 12 maps list nothing new in 60 to 70 s. `test-loya-shader-warm.mjs` now also draws everything in the
 raid at once, lit and unlit.
+W94 (22 Dec, late): the evening's systems, on every map and in every kind of raid (`OP=` in `late-shaders.mjs`: convoy, patrol, prepared, defence, camp, scouting, Quick
+raid). Found and moved to the loading screen: the radio operator's handset, the lit rag of a molotov in the hand (the engine built the whole throwing hand on the
+raid's first picture), the picture on a defended square's flag, the cloths and notices of a town's mood, an engineer's sandbags on maps without any.
 Rule: a new thing in a raid registers with `efcRaidWarm(fn)` (or `efcOn('raid:warm', fn)` in a file before 89f) and keeps its materials from raid to raid.
 A new InstancedMesh that casts sets `userData.noPrepass`.
 
