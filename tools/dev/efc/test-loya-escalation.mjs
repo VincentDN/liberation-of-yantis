@@ -18,7 +18,7 @@ try {
     efcOn('radio:intercept', (d) => { radio.push(d.text); const l = EFC_RADIO_UI.lines[EFC_RADIO_UI.lines.length - 1]; if (l && d.efcEsc) lineInks.push([l.el.className, getComputedStyle(l.el).color]); });
     const ann = [], huds = [], ann0 = window.sfxAnnounce, hud0 = window.hudMsg; // spies: the engine's arena announcer and HUD banner
     window.sfxAnnounce = (l, ...a) => { ann.push(l); return ann0(l, ...a); }; window.hudMsg = (m, ...a) => { huds.push(String(m)); return hud0(m, ...a); };
-    EFC_DEV.aggro = true; EFC_ESC.log = [];
+    EFC_DEV.aggro = true; EFC_ESC.log = []; EFC_RTO.off = true; // (HQ by itself; his call: test-loya-radio-operator)
     Settings.efcAiPreset = '1'; efcAiPresetPick(); // Casual
     const D = efcEscD(), pool0 = efcEscPool().length;
     const posts = efcCall('warden:posts'), p = posts.find((q) => q.members.length && q.members.every((b) => b.alive));

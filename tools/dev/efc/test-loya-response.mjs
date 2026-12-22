@@ -10,7 +10,7 @@ try {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; const heard = []; efcOn('radio:intercept', (d) => heard.push(d.text));
     const step = (s) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { PL.ent.health = 100; matchTick(1 / 30, false); } };
     const run = (response) => {
-      efcSumHide(); EFC_LOYA_RAID.result = null; Math.random = efcRng(3); EFC_ESC.log = [];
+      efcSumHide(); EFC_LOYA_RAID.result = null; Math.random = efcRng(3); EFC_ESC.log = []; EFC_RTO.off = true;
       const op = { id: 'r' + response, region: 'x', op: 'checkpoint', map: 'elatos', night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, response, force: 1.6 };
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; BOT_ARM.map = null; botArmForMap(); BOT_ARM.map = MAPL.id; startMatch({}); step(0.5);
       const W = entities.filter((b) => b.squad === 'w' && !b.off), posts = efcCall('warden:posts'), reg = W.find((b) => !b.efcElite && !b.efcMarksman), D = efcAiDiff(reg);

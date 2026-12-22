@@ -13,7 +13,7 @@ const EFC_CUT = {
   hp: 150, hold: 2.5, reach: 1.7, // points (Partisan's mast), seconds of F, metres
   half: [0.46, 0.3], h: 1.32, // its box: along x, along z, height without the antenna
   hear: 16, // metres: its crackle
-  set: null, down: false, near: false, holdT: -1, el: null, mark: null, hinted: false, hum: 0, geo: null, mat: null, log: null,
+  set: null, down: false, near: false, holdT: -1, el: null, mark: null, hinted: false, hum: 0, geo: null, mat: null, litMat: null, log: null,
 };
 /* Map id: x, floor y (null: the ground), z, yaw (the front, with the dials, looks along sin yaw, cos yaw) */
 const EFC_CUT_AT = {
@@ -61,22 +61,29 @@ function efcCutGeo() {
   return (EFC_CUT.geo = { live: make(false), dead: make(true), lit });
 }
 
+/* Kept from raid to raid: a new material would have its shader built in the middle of one */
+function efcCutMats() {
+  EFC_CUT.mat ??= csmMaterial(volumeLit(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0.1 }))); // in the light and shadow of its room
+  EFC_CUT.litMat ??= new THREE.MeshBasicMaterial({ vertexColors: true });
+  return EFC_CUT;
+}
+efcRaidWarm((W) => { if (!EFC_CUT_AT[W.map]) return; const G = efcCutGeo(), M = efcCutMats(); W.mesh(G.live, M.mat); W.mesh(G.lit, M.litMat); });
+
 /* ---------- Placing it ---------- */
 function efcCutHere() { return efcRaidMode() && efcIsHost() && !MATCH.online && typeof MAPL !== 'undefined' && !!EFC_CUT_AT[MAPL.id] && !efcCall('intro:active'); }
 function efcCutClear() {
-  const S = EFC_CUT.set; if (S) { scene.remove(S.root); S.litMat.dispose(); efcRuntimeBoxRemove('radio-set'); }
+  const S = EFC_CUT.set; if (S) { scene.remove(S.root); efcRuntimeBoxRemove('radio-set'); }
   Object.assign(EFC_CUT, { set: null, down: false, near: false, holdT: -1, hinted: false, hum: 0 }); efcCutPrompt(''); efcCutMark();
 }
 function efcCutBegin() {
   efcCutClear(); if (!efcCutHere()) return;
   const [x, y0, z, yaw] = EFC_CUT_AT[MAPL.id], y = y0 === null ? gy0(x, z) : y0, G = efcCutGeo(), root = new THREE.Group(), mk = (g, mat) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
-  const mat = EFC_CUT.mat || (EFC_CUT.mat = csmMaterial(volumeLit(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0.1 })))); // in the light and shadow of its room
-  const litMat = new THREE.MeshBasicMaterial({ vertexColors: true }), live = mk(G.live, mat), dead = mk(G.dead, mat), lit = mk(G.lit, litMat);
+  const { mat, litMat } = efcCutMats(), live = mk(G.live, mat), dead = mk(G.dead, mat), lit = mk(G.lit, litMat);
   root.name = 'radio set'; dead.visible = false; lit.castShadow = false; root.position.set(x, y, z); root.rotation.y = yaw; scene.add(root);
   const c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw)), hx = EFC_CUT.half[0] * c + EFC_CUT.half[1] * s, hz = EFC_CUT.half[0] * s + EFC_CUT.half[1] * c;
   const box = { x0: x - hx, x1: x + hx, y0: y, y1: y + EFC_CUT.h, z0: z - hz, z1: z + hz, m: 'metal' };
   efcRuntimeBoxAdd('radio-set', box);
-  EFC_CUT.set = { x, y, z, yaw, hp: EFC_CUT.hp, root, live, dead, lit, litMat, box, at: new V3(x, y + 0.9, z) };
+  EFC_CUT.set = { x, y, z, yaw, hp: EFC_CUT.hp, root, live, dead, lit, box, at: new V3(x, y + 0.9, z) };
 }
 
 /* ---------- Damage, and what stops with it ---------- */

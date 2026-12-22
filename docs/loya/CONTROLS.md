@@ -150,10 +150,12 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
+- **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
 
 ### On the island
 
+- **Trade.** Every place that is free or independent trades: villages, towns and the fort. Open the rebel band there and offer guns, kit or valuables for supplies. There is no money. Stocks refill each week, and free places give better rates. Your camp has no trader.
 - **How the towns feel.** Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town they hold that is ready to rise, two of its people fight beside you.
 - **Convoys.** Convoys use two roads, the Lykos pass and the forest road. Ambush one and the next you meet is on the other. A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
 - **Quick raids.** A Quick raid from the main menu gives your lead rebel experience, even when it goes wrong. What you carry out goes to the Resistance stash. No place changes hands.
