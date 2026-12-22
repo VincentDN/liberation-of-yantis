@@ -59,7 +59,7 @@ function efcWardenAssign() {
   for (let round = 0; round < 2 && k < bots.length; round++) for (const p of order) if (p.members.length <= round) give(p);
   for (let j = 0; k < bots.length; j++) give(order[j % order.length]);
   for (const p of W.posts) for (const b of p.members) { b.efcPost = p.i; b.efcElite = p.elite; }
-  efcEmit('scav:assign'); // "the garrison is dealt": specialists and outfits are picked now (the name is Claudov's; there are no scavengers any more, S87)
+  efcEmit('scav:assign'); // "the garrison is dealt": specialists and outfits are picked now (the name is Claudov's; there are no scavengers any more, S88)
 }
 function efcWardenEnsure() { if (efcRaidMode() && (!EFC.wd.posts.length || EFC.wd.map !== MAPL.id)) efcWardenAssign(); }
 

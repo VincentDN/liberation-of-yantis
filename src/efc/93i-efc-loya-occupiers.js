@@ -5,7 +5,7 @@
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
-   - runner (S87, 43): the Commando's sculpted body and helmet in field brown, with a despatch bag on the left hip;
+   - runner (S88, 43): the Commando's sculpted body and helmet in field brown, with a despatch bag on the left hip;
    - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
    - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
    - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak stays);

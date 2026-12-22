@@ -27,7 +27,7 @@ try {
     start: efcBenchmarkPoint(0), end: efcBenchmarkPoint(1),
     wardens: EFC_BENCH_CAPTURE.wardens.length, map: MAPL.id,
   }));
-  // Claudov's garrison is efcWardenNumber = 7 Wardens (no scavengers since S87)
+  // Claudov's garrison is efcWardenNumber = 7 Wardens (no scavengers since S88)
   assert.deepEqual(points, { start: [-51, 26], end: [69, 41], wardens: 7, map: 'claudov' });
   await page.evaluate(() => { EFC_BENCH_CAPTURE.start = performance.now() - 90001; });
   const download = page.waitForEvent('download');

@@ -31,7 +31,7 @@ const at = (id, kind, x = 10, voice = 'w', t = 0) => ({ id, kind, voice, line: '
 test('banks follow the voice group and every kind of the catalogue has a recorded bank', () => {
   const { ctx } = fixture();
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 'w')), 'bark_w_spot');
-  assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 's')), 'bark_w_spot', 'the scavengers have no voice of their own any more (S87)');
+  assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 's')), 'bark_w_spot', 'the scavengers have no voice of their own any more (S88)');
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, 'x')), 'bark_x_spot');
   assert.equal(ctx.efcBarkVoiceBank(at(1, 'spot', 0, undefined)), 'bark_w_spot');
   const meta = JSON.parse(readFileSync(new URL('../../../assets/sfx/barks/meta.json', import.meta.url), 'utf8'));

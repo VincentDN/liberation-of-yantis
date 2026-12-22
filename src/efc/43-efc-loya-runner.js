@@ -1,4 +1,4 @@
-/* S87 (LoYa, 22 Dec 2026): the Runner, an Imperial soldier. He replaces Claudov's two scavengers (Vincent, 22 Dec: "deprecated and turned
+/* S88 (LoYa, 22 Dec 2026): the Runner, an Imperial soldier. He replaces Claudov's two scavengers (Vincent, 22 Dec: "deprecated and turned
    into a regular Imperial enemy, with maybe some interesting behaviour at your choosing"): their two places in the garrison are ordinary
    Wardens again, and in every raid one man of the garrison (two from EFC_RUN.two men) is a Runner.
    A post's radio only reaches the men of that post (40). When the Runner's post is in a fight he calls out, leaves it and runs to the

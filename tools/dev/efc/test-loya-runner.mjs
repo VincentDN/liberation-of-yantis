@@ -1,4 +1,4 @@
-// S87 (43-efc-loya-runner.js): no scavengers any more. One man of the garrison is a Runner: when his post is in a fight he runs to the next
+// S88 (43-efc-loya-runner.js): no scavengers any more. One man of the garrison is a Runner: when his post is in a fight he runs to the next
 // quiet post and its men come to where he last saw the enemy. Killed on the way, nobody comes.
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
