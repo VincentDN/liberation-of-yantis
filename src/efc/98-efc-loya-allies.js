@@ -349,7 +349,7 @@ function efcAllyTick(dt) {
   if (now < S.next) return;
   const step = 0.25; S.next = now + step;
   efcAllyHeatTick(now); efcAllyNameTick();
-  if (!S.said && now > 12) { S.said = true; const L = S.on.map((b) => b.efcAlly.from).filter(Boolean); if (L.length && !efcAllyHot()) hudMsg(`With you: fighters from ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`, 'ally', 5); } // after the brief and the orders hint
+  if (!S.said && now > 12) { S.said = true; const L = [...new Set(S.on.map((b) => b.efcAlly.from).filter(Boolean))]; if (L.length && !efcAllyHot()) hudMsg(`With you: fighters from ${L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0]}`, 'ally', 5); } // after the brief and the orders hint
   const taken = [];
   for (const b of S.on) {
     if (!b.alive) continue;

@@ -19,6 +19,7 @@ import {
   ACTIONS,
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
+import {sentTo} from 'pp/shared/campaign/hunt.js';
 import {villageServices} from './village-services.js';
 import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {beamSection, squadMin} from 'pp/loya/fallen.js';
@@ -33,13 +34,16 @@ import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
+import {MOOD_WORDS, moodOf, moodSection, peopleLines} from 'pp/loya/moods.js';
+import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
+import {CITY, districtById} from 'pp/loya/districts.js';
+import {cityEncounter, cityState, cityLine, battleLine, districtFree} from 'pp/loya/yantov.js';
 import {campButton} from 'pp/loya/walk-camp.js';
-import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
 import {createCamp, NAMES} from 'pp/convoy/camp.js';
-import {SETTLEMENTS, byId, syncNames} from './island.js';
+import {trueName, SETTLEMENTS, byId, syncNames} from './island.js';
 import {groundAt} from 'pp/shared/campaign/nav.js';
 import {createKitScreen} from './kit-screen.js';
 import {rememberFocus, trapTab} from 'pp/shared/modal.js';
@@ -109,13 +113,22 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const quickLine = reportLine(said?.quick ? said : said?.then),
     older = report ? lines.slice(0, -1) : lines;
   if (quickLine || older.length) toast([quickLine, ...older].filter(Boolean).join(' '), quickLine ? 10000 : 7000);
+  /** LoYa (W15): a village that raised the flag by itself gets the song and the banner of a freed one. */
+  function greetRisen(step) {
+    const rose = (step.territory || []).filter(e => e.kind === 'rose').map(e => e.target);
+    if (rose.length) celebrate(campaign, new Set([...freedSet(campaign)].filter(id => !rose.includes(id))));
+  }
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     Object.assign(names, placeNames());
-    showOwners?.(s => ownerOf(campaign, s)); // LoYa: flags, bells, cloth and the land's colour
+    showOwners?.(s => (s.district ? (districtFree(campaign, s.district) ? 'resistance' : 'invader') : ownerOf(campaign, s))); // LoYa: flags, bells, cloth and the land's colour
     for (const l of townLabels) {
       l.el.querySelector('.tname').textContent = l.s.name;
-      const owner = ownerOf(campaign, l.s);
+      const owner = ownerOf(campaign, l.s),
+        mood = l.s.kind === 'camp' ? '' : moodOf(campaign, l.s); // LoYa (W15)
+      let said = l.el.querySelector('.tmood');
+      if (!said) l.el.append((said = el('small', {class: 'tmood'})));
+      said.textContent = mood && mood !== 'watching' ? MOOD_WORDS[mood] : '';
       l.el.classList.remove('invader', 'neutral', 'resistance');
       l.el.classList.add(owner);
       l.el.classList.toggle('burnt', !!campaign.world.burnt?.includes(l.s.id)); // an overrun camp (WP-W11)
@@ -181,6 +194,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
+      ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,
@@ -230,7 +244,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                   e.variant.settlement.intent = event.target.value;
                 },
               },
-              el('option', {value: 'capture'}, 'Liberate the settlement'),
+              // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
+              e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Liberate the settlement') : null,
               el('option', {value: 'raid'}, 'Raid supplies and leave'),
             ),
           )
@@ -262,7 +277,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
   }
-  /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the one nearest the band is offered first. */
+  /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the held one nearest the band is offered first. */
   function districtChoice(c, e) {
     if (c.id !== CITY || !e.variant.settlement) return null;
     const s = e.variant.settlement,
@@ -271,7 +286,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       s.district = id;
       text.textContent = ` ${districtById(id).text}`;
     };
-    pick((districtAt(travel.party, Infinity) || DISTRICTS[0]).id);
+    pick(cityEncounter(campaign, c.id, travel.party).district); // (the save's own party is where the last save left it)
     return el(
       'div',
       {class: 'enc-district'},
@@ -282,10 +297,11 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         el(
           'select',
           {id: 'enc-district', 'aria-describedby': 'enc-district-text', onchange: event => pick(event.target.value)},
-          DISTRICTS.map(d => el('option', {value: d.id, selected: d.id === s.district}, d.name)),
+          cityState(campaign).held.map(d => el('option', {value: d.id, selected: d.id === s.district}, d.name)),
         ),
       ),
       text,
+      el('p', {id: 'enc-city'}, cityLine(campaign)), // LoYa (W22): how much of the city is left, or why it cannot be freed yet
       el('p', {id: 'enc-volunteers'}, volunteersLine(campaign)), // LoYa (W23): who comes from the places you freed
     );
   }
@@ -485,6 +501,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       bandPanel,
       el('h2', {id: 'band-title', class: 'plate'}, 'Band & supplies'),
       el('p', {}, operation(campaign).text),
+      battleLine(campaign) ? el('p', {id: 'battle-for-yantov'}, battleLine(campaign)) : null, // LoYa (W22)
       el(
         'p',
         {id: 'campaign-response'},
@@ -510,7 +527,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good
+      ...moodSection(el, campaign), // LoYa (W15): how the towns feel
       ...endingSection(el, campaign), // LoYa (W24)
+      ...campSection(),
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
@@ -544,7 +563,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                   const r = world.skip(h);
                   told = news(r);
                   refreshWorld();
+                  greetRisen(r);
                   stepHunters(0);
+                  if (ignored && sentTo(campaign, ignored.id)) ignored = null; // LoYa (W31): they came for the camp: resting beside them does not make them go
                   return r.healed;
                 });
                 save();
@@ -612,6 +633,38 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('div', {class: 'enc-actions'}, el('button', {onclick: () => toggleBand(false)}, 'Close')),
     );
     organiseBand(bandPanel, campaign);
+  }
+  /** LoYa (W31): where the camp is, how close the occupier is to it, and moving it to the place the band is at (loya/camp-hunt.js). */
+  function campSection() {
+    const at = campOf(campaign, SETTLEMENTS),
+      hunt = campHuntStatus(campaign),
+      site = campSite(campaign);
+    const move = () => {
+      const before = structuredClone(campaign.world);
+      try {
+        moveCamp(campaign);
+        if (!save()) throw new Error('Campaign storage is unavailable. The camp stays where it is.');
+      } catch (err) {
+        campaign.world.camp = before.camp;
+        campaign.world.campHunt = before.campHunt;
+        toast(err.message);
+        return;
+      }
+      refreshWorld();
+      renderBand();
+      toast(`The camp is at ${trueName(site.id)} now. It is ready in ${HUNT.moveHours} hours.`);
+      bandPanel.querySelector('#camp-title')?.focus({preventScroll: true});
+    };
+    return [
+      el('h3', {id: 'camp-title', tabindex: '-1'}, `The camp · ${trueName(at.id)}`),
+      el('p', {id: 'camp-hunt', class: hunt.level > 2 ? 'hurt' : ''}, `${hunt.text} ${hunt.advice}`.trim()),
+      site
+        ? el('p', {class: 'note'}, `Nothing is lost by moving. The new camp needs ${HUNT.moveHours} hours: no trade, volunteers or kit changes until then.${site.faction === 'resistance' ? '' : ` If the occupier takes ${trueName(site.id)}, the camp falls with it.`}`)
+        : rebuildingFor(campaign)
+          ? null
+          : el('p', {class: 'note'}, 'To move the camp, take the band to another free or independent place.'),
+      site ? el('button', {id: 'camp-move', onclick: move}, `Move the camp to ${trueName(site.id)}`) : null,
+    ];
   }
   function toggleBand(on = bandPanel.hidden) {
     if (on && bandPanel.hidden) backFromBand = rememberFocus(() => partyButton);
@@ -714,7 +767,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       healed = step.healed;
     stepHunters(0);
     news(step);
-    if (step.territory.length) refreshWorld();
+    if (step.territory.length || step.camp.length) refreshWorld();
+    greetRisen(step);
     if (healed.length) {
       toast(`${healed.map(id => NAMES[id] || id).join(' and ')} ${healed.length > 1 ? 'are' : 'is'} fit again.`);
       save();

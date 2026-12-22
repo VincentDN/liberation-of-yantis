@@ -7,9 +7,10 @@ import {byId, provinceAt, trueName} from 'pp/map/island.js';
 import {SOURCES, isGone} from 'pp/shared/campaign/contacts.js';
 import {CONVOYS} from 'pp/shared/campaign/convoys.js';
 import {MANIFESTS, describeManifest} from 'pp/shared/campaign/cargo.js';
-import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
+import {COLUMNS, isOut, sentTo} from 'pp/shared/campaign/hunt.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {gearOf} from './spoils.js';
+import {toldOf} from './moods.js';
 
 export const KNOWN_HOURS = 24;
 const NEWS_MAX = 2; // calls about the island in one raid
@@ -25,7 +26,7 @@ function convoyOn(c, id) {
 /** Where a hunting party is searching now: {near: settlement id}, or null when it is not out. */
 function hunterOut(c, id) {
   const h = c.world.hunters?.[id];
-  return h && isOut(c, id) && !isGone(c, id) && Number.isFinite(h.x) && Number.isFinite(h.z) ? {near: provinceAt(h.x, h.z).id} : null;
+  return h && (isOut(c, id) || sentTo(c, id)) && !isGone(c, id) && Number.isFinite(h.x) && Number.isFinite(h.z) ? {near: provinceAt(h.x, h.z).id} : null;
 }
 
 /** What the Occupiers have to say to each other during this raid: [{id, text}], the hunters first, never about the enemy being fought. */
@@ -75,9 +76,11 @@ export function newsHome(c, r) {
   return lines;
 }
 
-/** Does the band know where this party is, from their radio, although it cannot see it? */
-export function isKnown(c, id) {
+/** Does the band know where this party is although it cannot see it: from their radio, or (W15) from the people of a place that is with it, near
+ * `at`, where the party is? */
+export function isKnown(c, id, at = null) {
   if (!id || !c) return false;
+  if (at && toldOf(c, at)) return true;
   const now = c.world.clock.day * 24 + c.world.clock.hour;
   return c.log.some(e => e.kind === 'intercept' && e.source === id && now - (e.day * 24 + (e.hour || 0)) < KNOWN_HOURS);
 }

@@ -6,6 +6,7 @@ import {ownerOf} from './contacts.js';
 import {provisions, sendsVolunteers} from './territory.js';
 import {rebuildingFor} from './defence.js';
 import {logEvent} from './state.js';
+import {discountOf, isShut, traded} from 'pp/loya/moods.js';
 import {recordIn} from './cargo.js';
 import {newcomerId, newcomerName, rememberPeople} from 'pp/loya/people.js';
 export const ROSTER_LIMIT = 18;
@@ -17,7 +18,7 @@ const bandAt = (c, s) =>
   !rebuildingFor(c) &&
   !!c.world.party &&
   Math.hypot(c.world.party.x - s.x, c.world.party.z - s.z) < 32;
-export const villageAvailable = (c, s) => bandAt(c, s) && s.kind === 'village' && ownerOf(c, s) !== 'invader';
+export const villageAvailable = (c, s) => bandAt(c, s) && s.kind === 'village' && ownerOf(c, s) !== 'invader' && !isShut(c, s);
 /** LoYa (W17): volunteers join at any free place, the towns and the fort too; barter stays with the villages. */
 export const volunteersAvailable = (c, s) => bandAt(c, s) && sendsVolunteers(c, s);
 function requireVillage(c, s) {
@@ -63,7 +64,7 @@ export function barterQuote(c, s, {offer = {}, goods = [], take = {}} = {}) {
     Object.entries(offer).reduce((v, [id, n]) => v + barterValue(id) * n, 0) + goods.reduce((v, i) => v + scripFor(c.goods[i]), 0);
   const decision = c.world.settlements[s.id]?.dialogue;
   const discount = decision?.week === Math.floor((c.world.clock.day - 1) / 7) && decision.barter?.success ? 0.1 : 0;
-  const rate = (ownerOf(c, s) === 'resistance' ? 0.85 : 1) - discount;
+  const rate = (ownerOf(c, s) === 'resistance' ? 0.85 : 1) - discount - discountOf(c, s);
   const cost = Math.ceil(Object.entries(take).reduce((v, [id, n]) => v + barterValue(id) * n, 0) * rate);
   return {value, cost, excess: Math.max(0, value - cost), affordable: value >= cost};
 }
@@ -87,6 +88,7 @@ export function barter(c, s, selection) {
     }
   }
   recordIn(c, gear, `${s.name} barter`);
+  traded(c, s); // LoYa (W15)
   logEvent(c, {kind: 'barter', settlement: s.id, offer, goods: goods.length, take, value: q.value, cost: q.cost});
   return q;
 }
