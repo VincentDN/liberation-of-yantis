@@ -15,6 +15,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 /** The maps a walk is built for (EFC_SCT_TOWNS: every place's map, and each district of Yantov), and what the shut way in is called there. */
 export const SCOUT_WAYS = {
   claudov: {x2: 'the rail tunnel'},
+  outpost: {x2: 'the south road'},
   simoun: {x2: 'the salt flat'},
   embruns: {x2: 'the landing quay'},
   meltem: {x2: 'the pier'},
@@ -24,8 +25,8 @@ export const SCOUT_WAYS = {
   tephra: {x2: 'the works square'},
   sable: {x2: 'the main street'},
 };
-/** The map of a place; of one district where the place is Yantov. */
-const mapAt = (id, district) => (id === CITY ? districtById(district)?.map : MAP_OF[id] || 'simoun');
+/** The map of a place; of one district where the place is Yantov. A base is fought on the outpost's own map (src/efc/94c). */
+const mapAt = (id, district) => (id === CITY ? districtById(district)?.map : byId(id)?.kind === 'base' ? 'outpost' : MAP_OF[id] || 'simoun');
 const waysAt = (id, district) => SCOUT_WAYS[mapAt(id, district)] || {};
 /** Can this place be walked into at all (the panel asks only where the Occupier holds it)? */
 export const canScout = id => !!byId(id) && byId(id).kind !== 'camp';

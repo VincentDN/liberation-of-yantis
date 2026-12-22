@@ -10,7 +10,7 @@
    The result gains scout: { seen: [post], radio, ways: [extract id], burnt, pistol }. Nothing is searched and nothing is taken.
    All numbers are here and not confirmed by Vincent. */
 const EFC_SCT = {
-  on: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
+  on: false, count: false, burnt: false, drawn: false, seen: new Set(), radio: false, ways: new Set(), look: {}, stare: 0, why: '', whyT: -9, asked: 0, el: null, log: null, pistol: 'w_m9',
   walk: 0.5,       // share of the engine's pace: an ordinary walk; Shift runs
   sight: { far: 32, near: 6, full: 0.6, none: 1.35 }, // m and radians: how a Warden sees somebody in the street
   rate: { run: 0.4, creep: 0.3, stare: 0.38, place: 0.42, armed: 2.6, close: 0.05 }, // suspicion a second, at arm's length
@@ -27,7 +27,7 @@ const EFC_SCT = {
    buildings they took (shut: x0, x1, z0, z1), and how close to any other post is too close (m). How fast you are recognised is EFC_SCT, the same everywhere. */
 const EFC_SCT_TOWNS = {
   claudov: { start: { x: 69, z: 66, towards: [50, 67] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Marezha: the housing yard's north end; the two warehouses
-  'fort-orion': { start: { x: 74, z: -30, towards: [40, -20] }, shut: [[-4, 26, -46, -16], [-2, 20, 24, 42]], post: 4.5 }, // Ghoravi: in with the people who work there, past the checkpoint
+  outpost: { start: { x: 47, z: 24, towards: [47, 6] }, shut: [[4, 20, 4, 16], [-22, -6, 6, 18]], post: 4 }, // Ghoravi (Fort Orion): the hamlet beside it, in with the people who work there; the HQ hall, the barracks
   simoun: { start: { x: 0, z: 45.5, towards: [0, 20] }, shut: [[-11, -5, 32, 38], [5, 11, 32, 38], [-22, -15, 10, 17]], post: 4.5 }, // Myrtia: the north road; the camp's sheds, the ruined house
   embruns: { start: { x: 10, z: 43, towards: [10, 20] }, shut: [[-12, 5, -14, 14], [16, 24, -8, 8]], post: 3.5 }, // Harbour: the south car park; the fish market, the ice works
   meltem: { start: { x: 6, z: 42, towards: [-3, 30] }, shut: [[-21.5, -16.5, 14.5, 23.5], [-21.5, -16.5, -23.5, -14.5]], post: 4 }, // Old Town: the south yard; the two taverns
@@ -50,7 +50,12 @@ function efcSctLog(k, o) { if (EFC_SCT.log) EFC_SCT.log.push(Object.assign({ k, 
 
 /* ---------- Its own kind of operation ---------- */
 const efcSctObj0 = efcObjOp, efcSctBrief0 = efcLoyaBrief, efcSctRecover0 = efcRecoverable, efcSctEsc0 = efcEscOn, efcSctRoll0 = efcWorldRollList, efcSctReach0 = efcCutReach, efcSctInsert0 = efcRaidInsert;
-efcObjOp = function () { const o = efcSctObj0(); return o && o.scout ? null : o; };
+efcObjOp = function () { const o = efcSctObj0(); return o && o.scout && !EFC_SCT.count ? null : o; };
+/* The garrison is as big as a raid would meet: without it a district of Yantov showed three men and two empty posts to whoever came to count them */
+function efcSctAsRaid(f, ...a) { EFC_SCT.count = true; try { return f(...a); } finally { EFC_SCT.count = false; } }
+const efcSctGarrison0 = EFC.services['raid:garrison'];
+efcProvide('raid:garrison', (n) => efcSctAsRaid(efcSctGarrison0, n));
+efcOn('loya:raidStart', () => { if (efcSctOp()) efcSctAsRaid(efcObjMakeBots); });
 efcLoyaBrief = function (op) { return op && op.scout ? 'Walk in, see what they have, walk out' : efcSctBrief0(op); };
 efcRecoverable = function () { return !EFC_SCT.on && efcSctRecover0(); }; // nothing of yours is left behind
 efcEscOn = function () { return !efcSctUnder() && efcSctEsc0(); }; // HQ has nothing to answer
@@ -106,6 +111,8 @@ efcDownedInput = function (e, I) {
 /* ---------- Being seen ---------- */
 const efcSctGrace0 = efcWardenGrace;
 efcWardenGrace = function (e) { return (e === PL.ent && efcSctUnder()) || efcSctGrace0(e); };
+const efcSctVehFoe0 = efcVehFoe;
+efcVehFoe = function (e) { return !(e === PL.ent && efcSctUnder()) && efcSctVehFoe0(e); }; // nor does the gunner of an armoured vehicle (97l) fire on the townspeople
 /* Where nobody may stand: a building they took, the middle of a post, beside their radio */
 function efcSctShut(p) {
   const T = efcSctTown(); if (!T) return false;

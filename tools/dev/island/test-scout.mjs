@@ -54,7 +54,7 @@ try {
   assert.match(out.night, /By day only/);
   assert.equal(Object.keys(out.maps).length, 11);
   for (const [k, m] of Object.entries(out.maps)) { assert.ok(m.scout && m.can && m.ways, k); assert.deepEqual(m.own, [m.map, {seen: [1], radio: false, ways: ['x2']}], k); assert.equal(m.other, null, 'one district says nothing of another'); assert.match(m.said, /saw 1 guard post and the /); }
-  assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.equal(out.day, null); assert.equal(out.noon, null);
+  assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.match(out.maps['fort-orion'].said, /the south road\./, 'fought on the outpost map (94c)'); assert.equal(out.day, null); assert.equal(out.noon, null);
 
   // the real panel: the band stands before the town by day
   const save = await pg.evaluate(async k => { const {byId} = await import('pp/map/island.js'), t = byId('agia-marina'), c = JSON.parse(localStorage.getItem(k)); c.world.openingSeen = true; c.world.clock = {...c.world.clock, day: 2, hour: 10}; c.world.party = {x: t.x, z: t.z}; return c; }, KEY);

@@ -32,11 +32,12 @@ efcProvide('raid:garrison', (n) => {
   return Math.min(N, op.men > 0 ? Math.max(3, op.men) : N);
 });
 /* The bots for it, made when the raid is ordered, so the loading screen builds them with everybody else */
-efcOn('loya:raidStart', () => {
+function efcObjMakeBots() {
   const op = efcObjOp(); if (!op || !(op.force > 1.6)) return;
   const need = efcObjBots() + efcObjExtra(efcObjBots() - efcObjKept());
   for (let k = efcWardenBots().length; k < need; k++) { const b = makeBot(1, k % 6); b.efcOff = true; }
-});
+}
+efcOn('loya:raidStart', () => efcObjMakeBots());
 /* Men a settlement can still send, beyond those on their feet (Infinity: not a settlement) */
 function efcObjReserve() {
   const op = efcObjOp(); if (!op || !(op.men > 0)) return Infinity;
