@@ -19,8 +19,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // Not the game's fault: software rendering here is slow enough for the browser itself to say so
 const BROWSER_NOISE = /GPU stall due to ReadPixels|Automatic fallback to software WebGL|GL Driver Message/;
 
+/* The build a page says it is, null when it says none (the island) */
+export const pageBuild = (html) => (/name="cod-build" content="([0-9a-f]{12})"/.exec(html) || [])[1] || null;
+
 export async function openSweep(o = {}) {
-  const root = resolve(o.dist || join(REPO, 'dist')), fetched = new Set(), found = [], pages = new Set();
+  const root = resolve(o.dist || join(REPO, 'dist')), fetched = new Set(), found = [], pages = new Set(), builds = new Set(); // builds: those of the pages served (09h-update.js)
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), p = resolve(root, '.' + path.replace(/\/$/, '/index.html'));
     try {
@@ -53,6 +56,7 @@ export async function openSweep(o = {}) {
     });
     page.on('pageerror', (e) => add('pageerror', e.message, (e.stack || '').split('\n').slice(1, 4).map((s) => s.trim()).join(' < ')));
     page.on('response', (r) => { if (o.url && r.ok() && r.url().startsWith(base)) fetched.add(r.url().slice(base.length).replace(/[?#].*/, '')); if (r.status() >= 400) add('http', `${r.status()} ${r.url().replace(base, '')}`); });
+    page.on('response', async (r) => { try { if (r.request().isNavigationRequest() && r.ok()) { const b = pageBuild(await r.text()); if (b) builds.add(b); } } catch { /* left before it was read */ } });
     page.on('requestfailed', (r) => { const e = r.failure()?.errorText || ''; if (e !== 'net::ERR_ABORTED') add('request', `${e} ${r.url().replace(base, '')}`); }); // aborted: a stream stopped or a page left
     await page.addInitScript(`try { if (!localStorage.getItem('${sk}')) localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(settings))}); } catch (e) {} window.MATCH_COUNTDOWN = 0;
       addEventListener('unhandledrejection', (e) => console.error('unhandled rejection: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));`);
@@ -62,7 +66,7 @@ export async function openSweep(o = {}) {
     await page.goto(base + url);
     return P;
   }
-  return { base, root, open, found, fetched, pages, close: async () => { await browser.close(); server.close(); } };
+  return { base, root, open, found, fetched, pages, builds, close: async () => { await browser.close(); server.close(); } };
 }
 
 /* The main menu, past the title */

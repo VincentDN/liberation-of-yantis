@@ -55,9 +55,13 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid (Station street is too short: always parked); not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  Each may also carry what you gave them on the kit screen (W100, W101, `island/loya/gear.js`): `gun` (gear id, `ak74m`), `model` (item id, `w_m4`), `parts`
+  (`scope`, `reddot`, `suppressor`, `bipod`), `wear` (`vest`, `plates`, `helmet`); each only when there is one. Without `gun` they carry the gun of
+  their class. The save has the same per fighter as `gear: { [id]: ... }`, for Quick raids (`src/efc/98r-efc-loya-ally-gear.js`).
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
+  W79: for a counter-attack (`defend` on a town, not the camp or a hilltop) they are 0 to 4 people of that town, by its mood (`MOOD.defenders`).
   `mood` (W15, `island/loya/moods.js`): how the people of the place fought over feel, `'shut' | 'afraid' | 'watching' | 'with' | 'ready'`, or null
   on the road or at the camp. The raid shows it in small things on the walls (`src/efc/99c-efc-loya-moods.js`). Kept in the save as
   `world.settlements[id].mood` (`{ v, at, why, day, owed, ... }`): read it only through `moodOf` / `isWarm` / `isShut`, change it with `warm`.

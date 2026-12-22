@@ -11,7 +11,7 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
-import {alliesOf, cityVolunteers, risers} from './allies.js';
+import {alliesOf, cityVolunteers, defenders, risers} from './allies.js';
 import {moodOf} from './moods.js';
 import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
@@ -75,7 +75,7 @@ export function opFor(c) {
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
     camp = campOp(c, d, allies.length), // the hunters have found the camp, or the band on the march: they come at you
-    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : []; // W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises (allies.js)
+    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : counterTarget(d.source) ? defenders(c, counterTarget(d.source)) : []; // allies.js. W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises; W79: a town you defend
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
