@@ -10,6 +10,7 @@
 // happens. Pure apart from the storage given (and `addEventListener` for watch).
 import {normalize, newCampaign, migrate, CAMPAIGN_KEY} from './state.js';
 import {allyCount} from 'pp/loya/allies.js';
+import {gearForSave} from 'pp/loya/gear.js';
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /** The revision stored under `raw` (null for none or for an unreadable one, which a save writes over; 0 for a save from before revisions). */
@@ -110,6 +111,7 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       }
       campaign.saved = now();
       campaign.allies = allyCount(campaign); // LoYa: how many go in with you, for the game page's Quick raids
+      campaign.gear = gearForSave(campaign); // LoYa (W100): and what each of them carries there
       campaign.rev = (campaign.rev || 0) + 1;
       const text = JSON.stringify(campaign);
       let ok = write(key, text);

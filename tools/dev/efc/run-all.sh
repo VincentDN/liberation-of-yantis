@@ -105,6 +105,7 @@ run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
+run node tools/dev/efc/test-loya-heavies.mjs
 run node tools/dev/efc/test-loya-leaves.mjs claudov simoun village floreal lotissement elatos
 run node tools/dev/efc/test-loya-captions.mjs
 run node tools/dev/efc/test-loya-night.mjs
@@ -117,6 +118,8 @@ run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
 run env MINES=1 node tools/dev/efc/test-loya-shader-warm.mjs
+run env MAP=roadblock node tools/dev/efc/test-loya-shader-warm.mjs
+run node tools/dev/efc/test-live-tries.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
@@ -313,6 +316,7 @@ run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-loya-ally-guns.mjs
+run node tools/dev/efc/test-loya-ally-gear.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
@@ -332,6 +336,7 @@ run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
 run node tools/dev/island/test-allies.mjs
+run node tools/dev/island/test-gear.mjs
 run node tools/dev/island/test-prepared.mjs dist
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
