@@ -303,6 +303,15 @@
    "preuve": "Freesound page links creativecommons.org/publicdomain/zero/1.0; high-quality preview file used",
    "attribution": "Sad Mandolin by cottager (freesound.org/people/cottager/sounds/90058/), CC0",
    "fetched": "2026-12-21"
+  },
+  "owner-abdulena": {
+   "nom": "Abdulena",
+   "auteur": "(supplied by owner)",
+   "licence": "Supplied by the project owner",
+   "url": "",
+   "preuve": "showcase/asset-credits.json (music-abdulena): owner to re-confirm recording rights before any public release",
+   "attribution": "",
+   "fetched": "2026-12-22"
   }
  },
  "sons": [
@@ -592,6 +601,13 @@
    "source": "fs-90058",
    "fichier": "90058_1454243-hq.mp3",
    "detail": "menu and range radio song (S48): silence trimmed, gain to -18 LUFS (peaks limited where needed), 1.5 s fade-out, mono 22.05 kHz Ogg Vorbis q1"
+  },
+  {
+   "id": "yantis-abdulena",
+   "pack": "music",
+   "source": "owner-abdulena",
+   "fichier": "abdulena.mp3",
+   "detail": "the song of the opening \"This is Yantis\": gain to -18 LUFS, mono 22.05 kHz Ogg Vorbis; supplied by the project owner, recording rights to be re-confirmed before a public release"
   }
  ]
 }

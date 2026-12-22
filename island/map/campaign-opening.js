@@ -23,6 +23,13 @@ export function openingBeat(seconds) {
 }
 export function mountOpening({campaign, cam, party, save, reduceMotion, onFinish}) {
   if (!campaign || campaign.world.openingSeen !== false) return null;
+  if (location.hash === '#intro') {
+    // straight from the playable "This is Yantis" (src/efc/97d-efc-loya-intro.js), which has just said these lines
+    history.replaceState(null, '', location.pathname + location.search);
+    campaign.world.openingSeen = true;
+    save();
+    return null;
+  }
   const restore = rememberFocus(() => document.querySelector('[data-speed="0"]'));
   const destination = {x: party.x, z: party.z, d: cam.d, yaw: cam.yaw};
   const dialog = document.createElement('dialog');
