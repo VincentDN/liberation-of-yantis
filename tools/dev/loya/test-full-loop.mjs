@@ -179,7 +179,7 @@ try {
   ok('op 2: back on the island', /island\.html#result/.test(pg.url()), `${pg.url().replace(U, '')}, level-up ${lv2.open}`);
   if (/island\.html/.test(pg.url())) {
     await islandReady();
-    const d2 = await save(), t2 = await pg.locator('body').innerText();
+    const d2 = await save(), t2 = await pg.locator('#toast').textContent(); // (read hidden too: it shows for 10 s, a slow machine gets here later)
     ok('op 2: deployment settled as lost', !d2.deployment && d2.settled.includes(d1.deployment.id) && d2.log.slice(d1.log.length).some((e) => e.outcome === 'lost'),
       d2.log.slice(d1.log.length).map((e) => e.kind + ':' + (e.outcome || '')).join(', '));
     ok('op 2: the lead is wounded, kill XP booked', d2.band.fighters[lead2].wounded && (d2.band.fighters[lead2].career || 0) - career2 === (died.res ? died.res.xp : -1),
