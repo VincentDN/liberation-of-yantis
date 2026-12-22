@@ -28,6 +28,7 @@ import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
+import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campStakes} from 'pp/loya/camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
@@ -82,7 +83,11 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const justFought = new Set(campaign.log.filter(e => e.kind === 'result' && e.seq > campaign.world.seen).map(e => e.source));
   // and the place itself after a defence: lost, it is the occupier's again, and its own panel must not open at once either
   for (const id of [...justFought]) if (counterTarget(id)) justFought.add(counterTarget(id));
+  const was = lookBefore(campaign); // LoYa (W33)
   const lines = readResults(campaign, names, {settlements: SETTLEMENTS});
+  // LoYa (W33): what the raid changed, on a card that stays (loya/raid-report.js); before the save, the field log keeps it too
+  const said = takeReport(),
+    report = raidReport(campaign, was, {lead: said?.quick ? null : said, line: lines.at(-1)});
   celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
@@ -93,9 +98,13 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  // LoYa: the raid's experience and a level up for the lead rebel, first (island/loya/bridge.js)
-  const raidLine = reportLine(takeReport());
-  if (raidLine || lines.length) toast([raidLine, ...lines].filter(Boolean).join(' '), raidLine ? 10000 : 7000);
+  let card = report && showReport(el, report); // LoYa (W33): closed by the player, or once the band has marched off
+  const cardAt = {x: travel.party.x, z: travel.party.z},
+    closeCard = () => (card?.close(), (card = null));
+  // LoYa: what the card does not say: quick raids (island/loya/bridge.js), and older results read at the same time
+  const quickLine = reportLine(said?.quick ? said : said?.then),
+    older = report ? lines.slice(0, -1) : lines;
+  if (quickLine || older.length) toast([quickLine, ...older].filter(Boolean).join(' '), quickLine ? 10000 : 7000);
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     Object.assign(names, placeNames());
@@ -124,6 +133,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     resumeSpeed = 1; // the contact the player chose to leave
   function showEncounter(c) {
     if (open) return;
+    closeCard();
     resumeSpeed = getSpeed();
     open = c;
     travel.party.route = null;
@@ -276,10 +286,12 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   function autoFight(e) {
     const before = structuredClone(campaign),
       next = structuredClone(campaign);
-    let lines, result;
+    let lines, result, changed;
     try {
+      const was = lookBefore(next); // LoYa (W33)
       ({result} = resolveAuto(next, {...e, at: open?.at || null}));
       lines = readResults(next, Object.fromEntries(SETTLEMENTS.map(s => [s.id, s.name])), {settlements: SETTLEMENTS});
+      changed = raidReport(next, was, {line: lines.at(-1)});
     } catch (err) {
       toast(err.message);
       return;
@@ -294,11 +306,12 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     renderCard();
     fill(
       panel,
-      el('h2', {id: 'enc-title'}, 'Combat result'),
+      el('div', {class: 'enc-changed'}, reportNodes(el, changed, 'enc-title')), // LoYa (W33): what it changed, then the recovery in detail
       lootReport(result),
       el('button', {id: 'enc-report-close', onclick: closeEncounter}, 'Return to the map'),
     );
-    panel.querySelector('#enc-report-close').focus();
+    panel.querySelector('#enc-report-close').focus({preventScroll: true});
+    panel.scrollTop = 0; // LoYa (W33): what it changed is read first
     toast(lines.join(' '), 7000);
   }
   /** Hunters caught the band: one fighter holds them while the rest get away (shared/campaign/stances.js). */
@@ -696,6 +709,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       sinceCard = 0;
       renderCard();
     }
+    if (card && !near(travel.party, cardAt, CLEAR)) closeCard();
     if (open || !panel.hidden || !bandPanel.hidden) return;
     const at = {x: travel.party.x, z: travel.party.z};
     if (ignored && !near(at, ignored.at, CLEAR)) ignored = null;
