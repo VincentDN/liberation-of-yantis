@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W107, W108 and W110 to W113 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W91, W96, W97, W103, W107, W110 to W113, W115 and W116 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -279,7 +279,7 @@ thread keeps that and ports only what is missing.
 | W99 | After W58, W86 and W91: the automatic player wins one more whole campaign from a new save, on tonight's rules (as W41 did) | Test and fix | Whatever breaks |
 | W100 | **Done, beta (22 Dec), not yet played by a person.** The kit screen could only swap the starting rifles; now it gives a fighter a gun, vest or helmet from the stash, and the raid (Quick raids too) uses it. One thing is on one fighter only, a promotion can still use it up, and the dead lose it unless their gun comes home. Not confirmed by Vincent: a helmet takes a fifth off head hits, as the padded vest does for the body | Wiring | island/loya/gear.js, 98, 98r-ally-gear |
 | W101 | **Done, beta (22 Dec), not yet played by a person.** Sight, suppressor and bipod are on the ally's gun and on its model. Scope, red dot and bipod have Partisan's numbers; a suppressed shot is heard within 9 m, as yours is. A Mosin and a PKM take no suppressor | Port | island/loya/gear.js, 98r-ally-gear |
-| W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
+| W102 | **Done, beta d7eae62 (22 Dec), not yet heard by a person.** One post a raid plays thin computed music from a small speaker. It stops when a soldier notices something, comes back after 40 s of quiet, and ends for good when nobody is left there or a bullet breaks the speaker. Three pieces made by our own tool, no credits. A switch in Settings, Audio | Content | 97n-post-music, tools/sfx/occupier_music.py |
 | W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 | W104 | **Done, beta 6b5c0d0 (22 Dec), not yet played by a person.** The 12 women among the volunteers have a woman's head and build in raids, at the camp, in plain clothes and on the operator screen. On the island map and in the last group shot they borrow the nearest founder's body. Vincent has not seen who has which hair | Wiring | 93n, island/loya/people.js |
 | W105 | **Done, beta 08ac1f6 (22 Dec), not yet played by a person.** The first time you meet one of nine systems (radio operator, Runner, supply cache, extras, thunder, leaves, dawn and dusk, the Orion patrol, minefields) the game names it and says which Handbook entry has the rest. Nine loading tips added, six corrected. A new system joins with a row in `EFC_MET_ROWS` and `efcMet(id)` | Text | 99i-met, shell.html, loading-screen.js |
@@ -294,6 +294,7 @@ thread keeps that and ports only what is missing.
 | W114 | After W102: how loud tonight's sounds are next to each other and next to what was there (the radio operator, the cache, engineers, minefields, thunder, the occupier's music), measured as for S83, and levelled. A step or a voice you need to hear is never covered. One listening page for Vincent, because nobody has heard any of it | Test and fix | 97m, 97n, 96c, the file of W102 |
 | W115 | A Quick raid has enough enemies. Counted 22 Dec with one player and no allies: Sable, Givre, Embruns, Floreal, Meltem, Tephra and Lotissement start with three men on four posts, so one post is empty and neither the grenadier nor the machine gunner (W93) can come; Claudov, Simoun and Elatos have seven. In Quick raids only, no post is empty and small maps field five or six. The campaign's garrisons stay as they are. Numbers for Vincent to confirm | Tuning | 40-efc-wardens.js, 91e |
 | W116 | A loading picture for the six maps that have none: Lykos pass, the forest road, the river bridge, the Oros crossroads, Kastri and the village. Taken in the game, the same way and size as the others, so W106's grading works on them | Assets | 90b, the loading pictures |
+| W117 | The public slice checked again with what came after W50: the grenadier and the machine gunner, the post music, first-time lines, extras, the cache, the women's look, and W115's bigger garrisons. Played to extraction on each district, nothing of the campaign showing in the menus, the Handbook or the changelog, and the size of `build.py --slice` compared with before. After W115 | Test and fix | 90d, whatever breaks |
 
 ### Waits for Vincent's yes
 
@@ -329,5 +330,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W116 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W117 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
