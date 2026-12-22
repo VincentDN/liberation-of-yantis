@@ -13,11 +13,12 @@ const EFC_RUN = { min: 5, two: 10, quiet: 15, close: 7, max: 60, stuck: 12, fres
 function efcRunLog(k, b, o) { if (EFC_RUN.log) EFC_RUN.log.push(Object.assign({ k, n: b.name, t: +MATCH.time.toFixed(2) }, o)); }
 
 /* ---------- Who is the Runner (the garrison is dealt, every specialist picked) ---------- */
-function efcRunWanted() {
+function efcRunRaid() { // a raid with specialists of this kind (the radio operator too: 96e)
   const op = EFC_LOYA_RAID.op;
-  if (EFC_RUN.off || !efcRaidMode() || !efcIsHost() || efcConvoyMap() || efcCall('intro:active')) return false;
+  if (!efcRaidMode() || !efcIsHost() || efcConvoyMap() || efcCall('intro:active')) return false;
   return !(op && (op.defend || op.prepared || (!op.quick && efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid')));
 }
+function efcRunWanted() { return !EFC_RUN.off && efcRunRaid(); }
 function efcRunMake(b) {
   b.efcRunner = { life: b.spawnAt, ph: 'post', home: -1 };
   b.efcNerve = 0; // (he does not break with the others: he has his own errand)
