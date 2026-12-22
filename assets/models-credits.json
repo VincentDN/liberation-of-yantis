@@ -413,6 +413,25 @@
    "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
   },
   {
+   "id": "pp-19-01",
+   "kind": "gun",
+   "title": "Animated PP-19-01",
+   "author": "JUST",
+   "author_url": "https://sketchfab.com/teenjust500",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/animated-pp-19-01-15c8e4a315da4683976ad67b35f7e965",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "pp19"
+   ],
+   "files": [
+    "assets/fppack-sealed.enc"
+   ],
+   "changes": "Arms, hands and every clip but the idle pose removed; the gun's meshes frozen at that pose for our own first-person arms. Committed only sealed, opened when the site is built (owner's decision, 7 Dec 2026)."
+  },
+  {
    "id": "muzzle-set",
    "kind": "part",
    "title": "low-poly Muzzle Device Set",

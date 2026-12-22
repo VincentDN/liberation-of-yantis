@@ -77,6 +77,7 @@ run node tools/dev/efc/test-warden-outfits.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
+run node tools/dev/efc/test-insert-start.mjs
 run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-city.mjs
@@ -187,6 +188,8 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-halftrack.mjs
+run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs
 run node tools/dev/efc/test-loya-gunship.mjs
@@ -195,6 +198,7 @@ run node tools/dev/efc/test-loya-levelup.mjs
 run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-operator.mjs
 run node tools/dev/efc/test-loya-field-sounds.mjs

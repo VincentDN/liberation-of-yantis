@@ -32,7 +32,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign · F7 invisible wall |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
 | **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
@@ -52,7 +52,6 @@ Khamsin becomes an outskirt of Yantov (S84, done).
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
-| S75 | Should the PP-19-01 be in LoYa? He would add the `EFC_FPPACK_KEY` secret to this repository | Left out today |
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
 | Release | When does `beta` go to `main`? | On his word |
 
@@ -87,11 +86,11 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S68 | **River checkpoint, new map (layout approved by Vincent 22 Dec; in progress).** Three ways over the river, a tunnel into the customs hall, eight buildings to enter, room for S70's allies and larger enemy groups. Name is a placeholder (`94e`) | raid (maps) | L |
 | S69 | **Slow motion as a bar (on beta 22 Dec, c6c6164).** It drains while used, refills by itself and can be used in bursts. Replaces the fixed time and cooldown of F2, so the perk ranks and the recharge ring (S15) change with it (`78-efc-slowmo.js`) | raid | M |
 | S70 | **Allied militia in raids (in progress).** 1 to 4 fighters go in with you, by campaign progress; they follow, fight and take orders from a radial menu on hold F; enemy groups grow to match; raids open with Partisan's banter. F already means hold to loot, takedown, revive and talk, so the menu must not get in their way | raid + campaign | L |
-| S71 | **Convoy ambush, full mission (in progress).** Vincent, 22 Dec: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you can take out with an RPG". The convoy drives in on the Lykos pass map; S66 owns the terrain, this card owns vehicles, RPG and script (`97-efc-loya-*.js`) | raid | L |
-| S72 | **"This is Yantis" intro mission (in progress, after S71),** built from the convoy ambush. Takes up the idea of S32 | raid + campaign | M |
+| S71 | **Convoy ambush, full mission (on beta 22 Dec).** Vincent, 22 Dec: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you can take out with an RPG". The convoy drives in on the Lykos pass map; S66 owns the terrain, this card owns vehicles, RPG and script: take an RPG from a crate, the column drives in, the charges or the first rocket stop it, the crews get out. MRAP with a 30 mm turret (360 health: two front hits, or one front and one side), APC with a machine gun; rifles do nothing to them (`97-efc-loya-vehicles.js`, `97b-efc-loya-rpg.js`, `97c-efc-loya-ambush.js`). Variant of the APC (22 Dec): Vincent's half-track with its own turret and camouflage and a 30 mm cannon, in about half the ambushes (`97h-efc-loya-halftrack.js`) | raid | L |
+| S72 | **"This is Yantis" intro mission (on beta 22 Dec),** built from the convoy ambush: nine steps from waking up to the title, played on the first Campaign press and from the main menu (`97d-efc-loya-intro.js`). Waits for Vincent: song rights (Abdulena), the friend's voice (captions only now). Takes up the idea of S32 | raid + campaign | M |
 | S73 | **Loading lines and summary in a Yantis voice (on beta 22 Dec).** Every place has its own line: Claudov and Khamsin use the approved ones from YANTIS.md section 6, the other nine are new and wait for Vincent's look. Simoun's tag is "Pine coast" everywhere. The summary says what was taken back for the band ("3 rifles and 1 pack taken back for the band."), without the kit the rebel went in with. A new map shows its description until it gets a line in `EFC_LOYA_PLACES` | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
 | S74 | **No lost raid results (on beta 22 Dec, b386c1f).** Quick raids now travel with a waiting campaign result, and the island removes a result only once the campaign is saved; a repeated result is not counted twice. Was: two small holes from the code review: a Quick raid's XP is dropped when a campaign result still waits for the island (`90-efc-loya-bridge.js`), and the island removes a result before it has saved the campaign (`island/loya/bridge.js`). Old saves must still load | core + campaign | S |
-| S75 | **Sights corrected 22 Dec, waits for the gun itself.** The PP-19-01 aimed below its rear notch, front post hidden; fixed in `18f`, 0 px off. The gun is **not in LoYa's builds**: its file is sealed and this repository has no `EFC_FPPACK_KEY` secret (Claudov's has), so the deploy skips it. Vincent adds the secret if he wants the gun in | workbench | XS |
+| S75 | **The PP-19-01 ships (Vincent, 22 Dec); waits for his key.** Sights corrected (`18f`), AK-style reload with a moving charging handle (`76i`), credit in NOTICE.md, on the Credits screen and on the range sign. The deploy opens its sealed file as soon as this repository has the `EFC_FPPACK_KEY` secret (Claudov's has it); then check it on the beta site | workbench | XS |
 | S76 | **Landed 22 Dec (dd74b1b). Harbour price slate, posters and tide table** fit their boards, checked by `test-yantov-harbour.mjs` | raid (maps) | XS |
 | S77 | **Go given 22 Dec, in progress. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen. Vincent, 22 Dec: "dedicate a lot of resources to stutter" | core | M |
 | S78 | **Landed 22 Dec. Check of the beta site after every push:** `beta-check.yml` waits for the deploy, then `tools/dev/loya/check-live.mjs` plays the menus, a Quick raid, the island and an operation on the real site. Its first try found that the game never saw a new version (wrong address), fixed: an open page now updates itself at the main menu | core | S |
@@ -212,7 +211,7 @@ already solved. So:
 | F4 | 8 Dec | **Art style: low-poly, minimal texture**, like the Zenitco AK from Claudov, for guns, parts, cosmetics and new assets | Rule for every lane (AGENTS.md) |
 | F5 | 8 Dec | Body recovery raid after a first solo death (Claudov BD-28 / C39): free SKS kit, farthest insert, killed Wardens stay dead, two squads around the body | Done by raid lane (`40d-efc-recovery.js`, 8583dbe) |
 | F6 | 8 Dec | Simoun as a coastal Mediterranean map | **Done 16 Dec on beta** (d9ea76a, e163bfc) |
-| F7 | 8 Dec | Invisible wall at a starting container | In progress. Vincent, 22 Dec: "claudov the shipping container you start in". A dev-only `[F7]` log prints the spot when movement is blocked (`10-efc-raid-prone.js`) |
+| F7 | 8 Dec | Invisible wall at a starting container | **Fixed 22 Dec.** Claudov: the open containers were drawn open at both ends but closed for the player; their back is now a drawn steel wall (`60-efc-claudov-kit.js`). Raid starts also faced backwards on every map (`10-efc-raid.js`). Checked by `test-insert-start.mjs` and the `thin` list of `audit-map.mjs` |
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 | F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
 | F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | **Done 9 Dec** (1d2dac1; grip and world wood fixed 20 Dec) |
@@ -306,7 +305,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card |
 | --- | --- |
-| S32 | *(being built as a playable intro, S72)* Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
+| S32 | *(built as a playable intro, S72)* Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
 | S33 | Trailer capture mode in Settings or a capture menu: helmet cam (Claudov bodycam lens `62`/`64`), super slow-mo and 120 fps capture, double-tap Alt free look (port `71-efc-free-look.js`), vertical capture for phones; record and play back movements; barrel camera pointing back at the operator during a breach |
 | S34 | Taglines: "Kill the invader. Take their weapons. Grow the Resistance. Free Yantis." Mobile site idea: "You are the Resistance. Destroy the invader, take his weapons, and grow the revolution." |
 | S35 | Update name ideas: The Hearts of the People; The Beauty of Our Struggle; The Strength of Our Arms; The Ghost in the Shell (last one is a film title: avoid) |
@@ -472,7 +471,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
-5. Also running since his answers on 22 Dec: S77 to S82, N2, N3, F7. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
+5. Also running since his answers on 22 Dec: S77 to S82, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at

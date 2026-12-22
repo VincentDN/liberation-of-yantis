@@ -12,7 +12,7 @@ try {
   const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && !['knife', 'grenade'].includes(WEAPONS[k].fam)));
   const S = await page.evaluate(() => {
     const g = handGeometry(1, null, null), lo = efcHandGeometryBase !== handGeometry;
-    return { tris: g.index.count / 3, uv: !!g.attributes.uv, skin: !!g.attributes.skinWeight, lo, hip: VM_HIP.rifle.join(), ak: EFC_HOLD.ak.hip.join(), table: Object.keys(EFC_GUNWORK).filter((k) => !GUN_MODELS[k] && (k !== 'mosin' || typeof EFC_MOSIN !== 'undefined')) }; // the Mosin's model comes with its own file (18i)
+    return { tris: g.index.count / 3, uv: !!g.attributes.uv, skin: !!g.attributes.skinWeight, lo, hip: VM_HIP.rifle.join(), ak: EFC_HOLD.ak.hip.join(), table: Object.keys(EFC_GUNWORK).filter((k) => !GUN_MODELS[k] && (k !== 'mosin' || typeof EFC_MOSIN !== 'undefined') && (k !== 'pp19' || efcPp19Url())) }; // the Mosin's model comes with its own file (18i)
   });
   check(S.tris > 1500 && S.tris < 4000 && S.uv && S.skin && S.lo, 'sculpted hand in use', '');
   check(S.hip === '0.13,-0.15,-0.28,0.07,0.12,-0.04' && S.ak !== S.hip, 'resting pose: shared one as before 10 Dec, AKs keep theirs');

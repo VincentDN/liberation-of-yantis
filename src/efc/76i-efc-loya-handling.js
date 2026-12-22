@@ -31,6 +31,7 @@ const EFC_GUNWORK = {
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpk: { fam: 'rock', ready: 'right', at: [0.044, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpkc: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
+  pp19: { fam: 'rock', ready: 'right', at: [0.035, 0.0565, -0.048], box: [0.016, 0.0055, 0.006], run: 0.06, auto: true },
   vz58a: { fam: 'rock', ready: 'right', at: [0.034, 0.046, -0.132], box: [0.026, 0.011, 0.009], run: 0.06, auto: true },
   vz58b: { fam: 'rock', ready: 'right', at: [0.028, 0.056, -0.098], box: [0.022, 0.01, 0.008], run: 0.06, auto: true },
   svd: { fam: 'rock', ready: 'right', at: [0.036, 0.041, -0.12], box: [0.022, 0.009, 0.009], run: 0.07, auto: true, scoped: true },
