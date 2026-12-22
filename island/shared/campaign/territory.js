@@ -7,6 +7,9 @@ const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
 const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 let fallbackNav;
 export const COUNTER_DELAY = 24;
+/** A freed place falls this many hours after the column reaches it, unless the band is within this many map units of it (loya/relief.js says so in advance). */
+export const SIEGE_HOURS = 6;
+export const HOLD_RANGE = 32;
 /** LoYa (W39): the Occupier has one column out at a time, and the next leaves at least this many hours after the last one set out, so days
  * between defences are the band's own. Every column he has sent makes the next one COUNTER_WEARS hours slower to raise: two towns that fall in
  * turn cannot go on for ever. Partisan sent one for every freed place at once. */
@@ -131,7 +134,7 @@ export function stepTerritory(c, {dt, nav = null, party = c.world.party} = {}) {
         events.push({kind: 'siege', target: s.id});
       }
     }
-    if (a.state === 'besieging' && now - (a.arrived ?? now) >= 6 && (!party || Math.hypot(party.x - s.x, party.z - s.z) > 32)) {
+    if (a.state === 'besieging' && now - (a.arrived ?? now) >= SIEGE_HOURS && (!party || Math.hypot(party.x - s.x, party.z - s.z) > HOLD_RANGE)) {
       state.owner = 'invader';
       state.garrison = a.strength;
       state.militia = 0;
