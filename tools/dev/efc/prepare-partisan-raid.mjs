@@ -23,7 +23,7 @@ const T = await import('three');
 const {GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js');
 const {MeshoptDecoder} = await import('three/addons/libs/meshopt_decoder.module.js');
 const {MODELS: SOURCE_MODELS} = await import(root + '/workbench/models.js');
-// owner, 5 Dec 2026: Claudov has one StG 44, its own in-engine model (src/efc/72-efc-stg44-native.js); skip every Partisan StG 44 body
+// owner, 5 Dec 2026: Claudov has one StG 44, its own model (src/efc/18k-efc-loya-stg44.js since 22 Dec); skip every Partisan StG 44 body
 const MODELS = Object.fromEntries(Object.entries(SOURCE_MODELS).filter(([id]) => !id.startsWith('stg44')));
 const {normalize, loadRifle, applySlotState} = await import(root + '/workbench/rifle-instance.js');
 async function decode(file) {
