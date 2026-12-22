@@ -184,7 +184,8 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 | W43 | The towns and the camp hunt meet: a town that is with you slows the search and warns you, a shut one talks | Wiring | W15, W31 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
 | W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
-| W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised. **Vincent said yes on 22 Dec** | New | W15 |
+| W21 | **Done for one town, Marezha, beta ded1155 (22 Dec), not yet played by a person.** You walk into an occupied town without a rifle, see everything, and must not be recognised. Vincent said yes on 22 Dec; numbers are not confirmed | New | W15 |
+| W44 | Scout the other occupied towns unarmed too, among townspeople who do not all share one face and body | Port of W21 | W21 |
 
 ### Phase 5: the battle for Yantov
 
@@ -224,5 +225,5 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W43 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W44 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
