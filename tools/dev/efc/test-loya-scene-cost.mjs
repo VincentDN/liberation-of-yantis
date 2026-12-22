@@ -23,7 +23,8 @@ try {
     const kids = () => { let n = 0; scene.traverse(() => n++); return n; };
     const old = picture(true), n0 = kids(), now = picture(false); S.off = false;
     out.calls = [old.calls, now.calls]; out.kids = [n0, kids() - (S.crates ? S.crates.screen.length : 0)]; out.auto = men.every((e) => e.model.root.matrixWorldAutoUpdate && e.model.root.children.length > 31);
-    const joined = new Set([...S.map.flatMap((G) => G.of), ...(S.crates ? S.crates.of : [])]);
+    const small = EFC_SMALL.parts.flatMap((E) => E.parts), cloth = TOILES.filter((T) => T.efcAt !== undefined);
+    const joined = new Set([...S.map.flatMap((G) => G.of), ...(S.crates ? S.crates.of : []), ...small, ...cloth.map((T) => T.mesh)]);
     // a far man's magazine is in his gun's one piece: drawn through its neighbour
     const covered = (o, set) => set.has(o) || joined.has(o) || (o.userData.gunWhole === null && o.parent.children.some((x) => x.userData.gunWhole && set.has(x)));
     out.lost = old.sh.map((s, i) => [...s].filter((o) => !covered(o, now.sh[i])).map((o) => o.name || o.type)); out.lostScreen = [...old.screen].filter((o) => !now.screen.has(o) && !joined.has(o)).map((o) => o.name || o.type);
@@ -32,18 +33,29 @@ try {
     // a man who moves is drawn where he is, at once; one who did not is not computed again
     let ups = 0; const up = THREE.Matrix4.prototype.toArray, e = men.find((x) => x.model.root.scale.x === 1 && !x.efcShield), x0 = e.model.lod.lo.skeleton.boneMatrices[12]; e.pos.x += 1; animSoldier(e, 1 / 60); picture(false); out.moved = e.model.lod.lo.skeleton.boneMatrices[12] - x0;
     THREE.Matrix4.prototype.toArray = function (a) { if (a === e.model.lod.lo.skeleton.boneMatrices) ups++; return up.apply(this, arguments); }; picture(false); out.still = ups; e.pos.x += 1; animSoldier(e, 1 / 60); picture(false); out.once = ups; THREE.Matrix4.prototype.toArray = up;
+    // small loose things and cloth (89j): the same triangles in the same places, also after one was hit; only its own points are sent again
+    const P = EFC_SMALL.geo.position, N = EFC_SMALL.geo.normal, casts = small.filter((m) => m.castShadow), all = (l) => sum(l.map((m) => tri(m.geometry) * m.count));
+    out.small = { parts: small.length, screen: EFC_SMALL.screen.length, cloth: cloth.length, tris: [all(small), sum(EFC_SMALL.screen.map((m) => tri(m.geometry)))], shade: [all(casts) + sum(cloth.map((T) => tri(T.mesh.geometry))), sum(EFC_SMALL.live.map((m) => tri(m.geometry)))],
+      live: now.sh.map((s) => EFC_SMALL.live.filter((m) => s.has(m)).length), shown: EFC_SMALL.screen.every((m) => now.screen.has(m) && !old.screen.has(m)) && small.every((m) => !now.screen.has(m)) };
+    const v = new V3(), n = new V3(), M4 = new THREE.Matrix4(), M3 = new THREE.Matrix3(), apart = () => { let d = 0; for (const E of EFC_SMALL.parts) for (const b of E.G.bodies) { let at = E.at + E.n * b.vi; for (const m of E.parts) { m.getMatrixAt(b.vi, M4); const g = m.geometry.attributes; M3.getNormalMatrix(M4); for (let i = 0; i < g.position.count; i++, at++) { v.fromBufferAttribute(g.position, i).applyMatrix4(M4); d = Math.max(d, Math.abs(v.x - P.getX(at)), Math.abs(v.y - P.getY(at)), Math.abs(v.z - P.getZ(at))); if (b.state) { n.fromBufferAttribute(g.normal, i).applyMatrix3(M3).normalize(); d = Math.max(d, Math.abs(n.x - N.getX(at)), Math.abs(n.y - N.getY(at)), Math.abs(n.z - N.getZ(at))); } } } } return d; };
+    out.apart = [apart()]; const E = EFC_SMALL.parts.find((x) => x.G.bodies.some((b) => b.state === 1 && !b.d.fixed)), hit = E.G.bodies.find((b) => b.state === 1), p0 = hit.p.clone(), ver = P.version; go(1); out.idle = P.version - ver;
+    propWake(hit, true); hit.vel.set(1, 4, 0); let sent = 0; const keep = efcSmallTouch; efcSmallTouch = (at, a, b) => { if (at === P) sent = Math.max(sent, b - a); keep(at, a, b); }; go(12); efcSmallTouch = keep;
+    out.apart.push(apart()); out.hit = [hit.p.distanceTo(p0), sent === E.n, P.version > ver, P.updateRange.count]; propHide(hit); picture(false); out.apart.push(apart());
+    const C1 = cloth[0], tp = C1.mesh.geometry.attributes.position; toilesBlast(C1.sph.center, 6); camera.updateMatrixWorld(); const tv = tp.version; go(6); let td = 0; for (let i = 0; i < C1.T.n * 3; i++) td = Math.max(td, Math.abs(C1.sim.p[i] - tp.array[C1.efcAt * 3 + i])); out.cloth = [td, tp.version > tv];
     // containers: one opens, one goes
     const C = () => ({ of: S.crates.of.length, tris: tri(S.crates.geometry), screen: sum(S.crates.screen.map((m) => tri(m.geometry))), all: EFC_WM.meshes.size, layers: S.crates.of.every((m) => m.layers.mask === 0) }); out.crates = [C()];
     const [a, b] = [...EFC_W.map.values()]; a.items.length = 0; efcWorldMeshSet(a); picture(false); out.crates.push({ ...C(), mats: S.crates.screen.length }); efcWorldMeshDel(b.id); picture(false); out.crates.push(C()); out.gone = S.crates.of.every((m) => m.name !== 'efc-container-' + b.id);
-    picture(true); out.apart = !S.crates && [...EFC_WM.meshes.values()].every((m) => m.layers.mask & 1) && !scene.children.some((m) => m.name === 'containers'); picture(false);
+    picture(true); out.whole = !S.crates && [...EFC_WM.meshes.values()].every((m) => m.layers.mask & 1) && !scene.children.some((m) => m.name === 'containers'); picture(false);
     markPrepass(scene); out.marked = S.crates.of.every((m) => m.layers.mask === 0);
-    S.off = false; mapUnload(); renderFrame(0); out.left = S.map.length;
+    S.off = false; mapUnload(); renderFrame(0); out.left = S.map.length + EFC_SMALL.live.length + EFC_SMALL.of.size + (EFC_SMALL.geo ? 1 : 0);
     return out;
   });
   console.log(JSON.stringify(r));
   assert.ok(r.groups > 0 && r.mapTris, 'the joined map pieces have the triangles of their parts'); assert.ok(r.calls[1] < r.calls[0] * 0.8, 'fewer draw calls');
   assert.equal(r.kids[0], r.kids[1]); assert.ok(r.auto, 'the scene is whole again'); assert.deepEqual(r.lost, [[], [], []]); assert.deepEqual(r.lostScreen, []);
   assert.ok(r.proxies.every((n) => n > 0) && !r.wrong); assert.ok(r.skins < 1e-6); assert.ok(Math.abs(r.moved) > 0.5); assert.equal(r.still, 0); assert.equal(r.once, 31);
-  const [c0, c1, c2] = r.crates; assert.ok(c0.of === c0.all && c0.layers && c0.screen === c0.tris && c1.of === c1.all && c1.mats === 2 && c2.of === c2.all && c2.all === c0.all - 1 && r.gone && r.apart && r.marked, 'containers');
+  const [c0, c1, c2] = r.crates; assert.ok(c0.of === c0.all && c0.layers && c0.screen === c0.tris && c1.of === c1.all && c1.mats === 2 && c2.of === c2.all && c2.all === c0.all - 1 && r.gone && r.whole && r.marked, 'containers');
+  const q = r.small; assert.ok(q.parts > 10 && q.screen < q.parts && q.cloth > 0 && q.shown && q.live.every((n) => n > 0), 'small things and cloth are joined'); assert.equal(q.tris[0], q.tris[1]); assert.equal(q.shade[0], q.shade[1]);
+  assert.ok(r.apart.length === 3 && r.apart.every((d) => d < 1e-4), 'small things are drawn where they are'); assert.equal(r.idle, 0); assert.ok(r.hit[0] > 0.1 && r.hit[1] && r.hit[2] && r.hit[3] === -1, 'one thing moves alone'); assert.ok(r.cloth[0] < 1e-6 && r.cloth[1], 'cloth');
   assert.equal(r.left, 0); assert.deepEqual(errors, []); console.log('scene cost: OK');
 } finally { await browser.close(); }
