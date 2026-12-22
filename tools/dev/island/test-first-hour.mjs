@@ -25,6 +25,11 @@ const steal = (c, kit) => { for (const [g, n] of Object.entries(kit)) c.stash[g]
 const at = (c) => firstHour(c)?.step.id ?? null;
 
 // ---------- the rules ----------
+{ // the rifles that pay for the first promotion: the occupier's modern ones, not the old AKs
+  const { gearOf } = await import(island + 'loya/spoils.js'), as = (id) => gearOf({ id, kind: 'weapon', cat: 'ar' });
+  for (const id of ['w_m4', 'w_m4a1lp', 'w_m16', 'w_bren805', 'w_ia2', 'w_qhb']) assert.equal(as(id), 'ak74m', id);
+  assert.equal(as('w_ak47'), 'ak74'); assert.equal(as('w_sks'), 'ak74');
+}
 { // without loot from operations (LOOT_COMES_HOME off) nobody is asked for a gun they cannot bring home
   const c = newCampaign(); LESSON.LOOT_COMES_HOME = false;
   assert.deepEqual(firstHour(c).steps.map((s) => s.id), ['raid', 'village']); fight(c, 'oros-roadblock'); assert.equal(at(c), 'village');
