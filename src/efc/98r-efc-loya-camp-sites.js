@@ -6,20 +6,20 @@
 const EFC_CAMP_SITES = {
   coast: {
     square: { x: -71.5, z: 23, r: 8.5, yaw: Math.PI / 2 }, flag: 0.3,
-    ways: [{ x: -56, z: 66, say: 'down the shore, north' }, { x: -24, z: 22, say: 'from the salt flat, east' }, { x: -62, z: -26, say: 'along the beach, south' }, { x: -36, z: -14, say: 'over the dunes, south-east' }],
+    ways: [{ x: -56, z: 66, say: 'down the shore, south' }, { x: -24, z: 22, say: 'from the salt flat, east' }, { x: -62, z: -26, say: 'along the beach, north' }, { x: -36, z: -14, say: 'over the dunes, north-east' }],
   },
   hills: {
     square: { x: -28.4, z: 34.6, r: 8.5, yaw: Math.PI / 2 },
-    ways: [{ x: 0, z: 62, say: 'down the goat track, north-east' }, { x: -62, z: 24, say: 'along the hillside, west' }, { x: -16, z: -16, say: 'up the terraces, south' }, { x: 16, z: 16, say: 'from the outpost, east' }],
+    ways: [{ x: 0, z: 62, say: 'down the goat track, south-east' }, { x: -62, z: 24, say: 'along the hillside, west' }, { x: -16, z: -16, say: 'up the terraces, north' }, { x: 16, z: 16, say: 'from the outpost, east' }],
   },
   farm: {
     square: { x: 39.5, z: 12.6, r: 8.5, yaw: Math.PI },
-    ways: [{ x: -12, z: 2, say: 'from the crossroads, west' }, { x: 67, z: 0, say: 'on the east road' }, { x: 40, z: 57, say: 'down the fields, north' }, { x: 26, z: -42, say: 'over the south fields' }],
+    ways: [{ x: -12, z: 2, say: 'from the crossroads, west' }, { x: 67, z: 0, say: 'on the east road' }, { x: 40, z: 57, say: 'down the fields, south' }, { x: 26, z: -42, say: 'over the fields, north' }],
     roads: [{ way: 1, axis: 'x', line: 0, from: 120, dir: -1, stop: 54 }], crate: { x: 46.5, z: 11 },
   },
   fort: {
     square: { x: -12, z: -3, r: 8.5, yaw: Math.PI / 2 },
-    ways: [{ x: -14, z: -60, say: 'up the south road' }, { x: 44, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 60, say: 'down the goat track, north' }],
+    ways: [{ x: -14, z: -60, say: 'up the fort road, north' }, { x: 44, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 60, say: 'down the goat track, south' }],
     roads: EFC_DEF_MAPS.outpost.roads, crate: { x: -5.4, z: 0.8 }, // the road is the one of the attack on the fort (98d); its crate would stand in the clothes line's pole
   },
 };

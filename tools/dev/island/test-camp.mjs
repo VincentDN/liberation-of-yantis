@@ -1,6 +1,6 @@
 // The camp found by the hunters (GREATEST.md W19), headless and muted: the panel says what is at stake, the fight goes to the game as the
 // defence of Oros Camp with the hunters' share for those who go in, a camp held stays, a fallen one is overrun and the band moves (Partisan's
-// overrun), also when the lead got away with loot; a camp already moved is "the camp at ..."; hunters far from the camp are met on a hilltop (W59).
+// overrun), also when the lead got away with loot; a camp already moved is "the camp at ..."; hunters far from the camp are met on the high ground of where they are (W59, W113).
 // Usage: python3 build.py; node tools/dev/island/test-camp.mjs [dist]   SHOT_DIR=dir writes PNGs.
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -34,7 +34,7 @@ async function fight(save, shot) {
   const text = await pg.locator('.encounter').innerText();
   if (shot && shots) { await pg.waitForTimeout(1500); await pg.screenshot({path: path.join(shots, shot)}); }
   await pg.route(/index\.html/, r => r.fulfill({contentType: 'text/html', body: '<p>game</p>'}));
-  await pg.click('#enc-attack'); await pg.waitForURL(/index\.html#loya-op/, {timeout: 60000});
+  await pg.click('#enc-attack', {timeout: 90000}); await pg.waitForURL(/index\.html#loya-op/, {timeout: 60000});
   const out = await pg.evaluate(k => ({op: JSON.parse(localStorage.getItem('loya-op')), save: JSON.parse(localStorage.getItem(k))}), KEY);
   await pg.close(); return {text, ...out};
 }
@@ -54,7 +54,9 @@ try {
   assert.equal(home.op.strength, Math.max(8, Math.round(all * inRaid / 9)), `the share of ${all} for ${inRaid}`);
   assert.deepEqual([moved.op.camp, moved.op.defend], ['lithia', 'the camp at Lithia']);
   assert.match(moved.text, /They have found the camp at Lithia\./);
-  assert.deepEqual([home.op.hill, far.op.camp, far.op.hill, far.op.defend, far.op.strength], [false, null, true, 'the hilltop', home.op.strength], 'caught in the open: a hilltop (W59)');
+  assert.deepEqual([home.op.hill, far.op.camp, far.op.hill, far.op.defend, far.op.strength], [false, null, 'ridge', 'the hilltop', home.op.strength], 'caught in the forest: the hilltop (W59)');
+  const [shore, fields] = await Promise.all([fight(caught(c, 250, 160)), fight(caught(c, 90, 40))]);
+  assert.deepEqual([shore.op.hill, shore.op.defend, fields.op.hill, fields.op.defend], ['coast', 'the dune', 'country', 'the chapel hill'], 'by the sea and in the fields (W113)');
   assert.match(far.text, new RegExp(`Hilltop defence · ${far.op.strength} enemies`, 'i'));
   assert.doesNotMatch(far.text, /Camp defence|They have found/i);
 

@@ -1,7 +1,7 @@
 // LoYa: the camp is defended in person (docs/loya/GREATEST.md W19). Partisan already has the whole rule: hunters who catch the band within
 // CAMP_RANGE of its camp fight it there, and a lost fight there overruns the camp (shared/campaign/defence.js). This only tells the raid
 // that a hunters fight is one, what the camp is called, and how many of them the player faces.
-import {SETTLEMENTS, trueName} from 'pp/map/island.js';
+import {SETTLEMENTS, heightAt, trueName} from 'pp/map/island.js';
 import {SOURCES, ownerOf} from 'pp/shared/campaign/contacts.js';
 import {campOf, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
 import {SQUAD_MAX} from 'pp/convoy/roster.js';
@@ -21,14 +21,23 @@ const CAMP_MEN_MOST = 24; // the raid's own limit (efcDefMen, src/efc/98d-efc-lo
 /** How many come at the player: all of the hunters when five defend the camp (the lead and four allies), a share of them for fewer. */
 export const campMen = (strength, inRaid) => Math.min(CAMP_MEN_MOST, Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(1 + ALLIES_MAX, inRaid)) / (1 + ALLIES_MAX))));
 
+/** The high ground the band makes for when hunters catch it at `at`: a dune by the sea, the lookout in the forest and the mountains, the hill with
+ * the chapel among the fields and on the roads. `ground` is the map's own word for it (shared/campaign/nav.js), null in an older save. */
+const SHORE = 25; // map units from the sea that are still the coast, as for the camps (98m2)
+export function hillAt({at, ground}) {
+  const sea = Number.isFinite(at?.x) && Number.isFinite(at?.z) && [0, 1, 2, 3, 4, 5, 6, 7].some(i => heightAt(at.x + SHORE * Math.cos((i * Math.PI) / 4), at.z + SHORE * Math.sin((i * Math.PI) / 4)) < 0);
+  if (sea) return {hill: 'coast', defend: 'the dune'};
+  return ['plain', 'road'].includes(ground) ? {hill: 'country', defend: 'the chapel hill'} : {hill: 'ridge', defend: 'the hilltop'};
+}
+
 /** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. Hunters who catch the band anywhere
- * else come at it on a hilltop (W59, src/efc/98q-efc-loya-hilltop.js): {hill, defend, strength}. A band that has dug in first is not caught:
+ * else come at it on the high ground nearby (W59, W113, src/efc/98q-efc-loya-hilltop.js): {hill, defend, strength}. A band that has dug in first is not caught:
  * it ambushes them (W10, src/efc/99-efc-loya-prepared.js). */
 export function campOp(c, d, allies) {
   const camp = campFight(c, d.source, d.at);
   if (!camp && (SOURCES[d.source]?.kind !== 'hunters' || d.variant?.prepared)) return null;
   const strength = campMen(d.enemy?.strength || SQUAD_MAX, 1 + allies);
-  return camp ? {camp: camp.id, defend: campName(camp), strength} : {hill: true, defend: 'the hilltop', strength};
+  return camp ? {camp: camp.id, defend: campName(camp), strength} : {...hillAt(d), strength};
 }
 
 /** What is at stake, for the encounter panel: what overrun() takes, and where the band would go (the same choice as overrun). */

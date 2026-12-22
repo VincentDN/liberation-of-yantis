@@ -82,9 +82,9 @@ export function opFor(c) {
     op: d.enemy?.patrol ? 'ambush' : opOf(d),
     patrol: !!d.enemy?.patrol, // W69: met on the move (src/efc/99g-efc-loya-patrol.js)
     level: d.level,
-    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, the camp, or the hilltop
+    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, the camp, or the high ground
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
-    hill: !!camp?.hill, // hunters have caught the band in the open: it holds a hilltop (W59, defend set too)
+    hill: camp?.hill || false, // hunters have caught the band in the open: the high ground it holds, 'ridge' | 'coast' | 'country' (W59, W113, defend set too)
     prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
     response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
     map: mapOf(d),
