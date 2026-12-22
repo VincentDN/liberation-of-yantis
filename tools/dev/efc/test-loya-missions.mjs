@@ -1,8 +1,8 @@
-// LoYa mission maps test (94a outpost, 94b convoy): the raid data sits on walkable ground inside the bounds, reachable on the nav grid
+// LoYa mission maps test (94a outpost, 94b convoy, 94f roadblock): the raid data sits on walkable ground inside the bounds, reachable on the nav grid
 // from insert 0; the hidden inserts obey the map's rule (efcInsertWhy with md.rule: distance to posts and extracts, out of sight of
 // every post area), sit at the edge inside a structure and cannot see each other; the elite post has the weapons crates. Then a bot-only
 // raid runs `seconds` of game logic: bots move, nobody is stuck more than 10 s, nobody leaves the map, no page error. Exits non-zero on failure.
-// node tools/dev/efc/test-loya-missions.mjs [map=outpost|convoy] [seconds=60]
+// node tools/dev/efc/test-loya-missions.mjs [map=outpost|convoy|roadblock] [seconds=60]
 import { openGame, startSolo } from './harness.mjs';
 const map = process.argv[2] || 'outpost', secs = +(process.argv[3] || 60);
 const { browser, page, errors } = await openGame({ settings: { map, mode: 'raid', difficulty: 2 } });
@@ -24,11 +24,11 @@ const data = await page.evaluate((map) => {
     if (Math.hypot(NAV.nx[n] - p.x, NAV.nz[n] - p.z) > 1.3 || Math.abs(NAV.ny[n] - g) > 0.6) return what + ' nearest nav node too far';
     return null;
   };
-  const i0 = D.inserts[0], s0 = navNode(i0.x, groundHeight(i0.x, i0.z, 0.5), i0.z);
+  const i0 = D.inserts[0], s0 = navNode(i0.x, groundHeight(i0.x, i0.z, (i0.y || 0) + 0.5), i0.z);
   const reach = (what, p) => {
     const g = groundHeight(p.x, p.z, (p.y || 0) + 0.5), n = navNode(p.x, g, p.z);
     if (n < 0 || NAV.comp[n] !== NAV.comp[s0]) return what + ' not connected to insert 0';
-    if (!findPath(new V3(i0.x, 0, i0.z), new V3(p.x, g, p.z), s0)) return what + ' no path from insert 0';
+    if (!findPath(new V3(i0.x, i0.y || 0, i0.z), new V3(p.x, g, p.z), s0)) return what + ' no path from insert 0';
     return null;
   };
   const all = [];
@@ -52,7 +52,7 @@ const data = await page.evaluate((map) => {
   for (let i = 0; i < D.inserts.length; i++) for (let j = i + 1; j < D.inserts.length; j++) {
     const a = D.inserts[i], b = D.inserts[j];
     if (d2(a, b) < 15) out.fails.push(`inserts ${i} and ${j} only ${d2(a, b).toFixed(1)} m apart`);
-    if (lineClear(efcEyeAt(a.x, a.z), efcEyeAt(b.x, b.z))) out.fails.push(`inserts ${i} and ${j} see each other`);
+    if (lineClear(efcEyeAt(a.x, a.z, a.y), efcEyeAt(b.x, b.z, b.y))) out.fails.push(`inserts ${i} and ${j} see each other`);
   }
   let minC = 1e9;
   for (let i = 0; i < D.containers.length; i++) for (let j = i + 1; j < D.containers.length; j++) {
@@ -61,7 +61,7 @@ const data = await page.evaluate((map) => {
   }
   const elite = D.guards.find((g) => g.elite), weap = D.containers.filter((c) => c.table === 'weapons');
   if (!weap.length || weap.some((c) => d2(c, elite) > 15)) out.fails.push('weapons crates are not at the elite post');
-  for (const t of [0, 1]) SPAWNS[t].forEach(([x, z], i) => { const e = check(`spawn ${t}.${i}`, { x, z }) || reach(`spawn ${t}.${i}`, { x, z }); if (e) out.fails.push(e); });
+  for (const t of [0, 1]) SPAWNS[t].forEach(([x, z], i) => { const e = check(`spawn ${t}.${i}`, { x, z, y: gy0(x, z) }) || reach(`spawn ${t}.${i}`, { x, z, y: gy0(x, z) }); if (e) out.fails.push(e); });
   out.info = { navNodes: NAV.count, mainComp: NAV.comp.filter((c) => c === NAV.mainComp).length, poi: POI.length, minContainerGap: +minC.toFixed(2), col: COL.length, wardens: efcWardenNumber(1) };
   return out;
 }, map);
@@ -82,13 +82,13 @@ const sim = await page.evaluate((secs) => {
   const st = new Map(bots.map((e) => [e, { trail: [], still: 0, maxStill: 0, w: [], cm: 0, lost: 0, bumpT: 0, maxBump: 0, dist: 0, prev: e.pos.clone() }]));
   let out = 0, steps = 0;
   for (; steps < secs * 30 && MATCH.state === 'playing'; steps++) {
-    PL.ent.health = 1e9; PL.ent.pos.set(B.x1 - 2, 0, B.z0 + 2);
+    PL.ent.health = 1e9; PL.ent.pos.set(B.x1 - 2, gy0(B.x1 - 2, B.z0 + 2), B.z0 + 2);
     const before = new Map(bots.map((e) => [e, [e.pos.x, e.pos.z, e.alive]]));
     matchTick(dt, false);
     for (const e of bots) {
       const s = st.get(e), [x0, z0, was] = before.get(e);
       if (!e.alive || !was) { s.trail.length = 0; s.still = 0; s.w.length = 0; s.cm = s.lost = 0; s.bumpT = 0; s.prev.copy(e.pos); continue; }
-      if (e.pos.x < B.x0 - 0.5 || e.pos.x > B.x1 + 0.5 || e.pos.z < B.z0 - 0.5 || e.pos.z > B.z1 + 0.5 || e.pos.y < -1) out++;
+      if (e.pos.x < B.x0 - 0.5 || e.pos.x > B.x1 + 0.5 || e.pos.z < B.z0 - 0.5 || e.pos.z > B.z1 + 0.5 || e.pos.y < gy0(e.pos.x, e.pos.z) - 1) out++;
       s.dist += Math.hypot(e.pos.x - s.prev.x, e.pos.z - s.prev.z); s.prev.copy(e.pos);
       // stuck against the decor: share of the wanted step taken back by collisions over 0.5 s
       const cx = e.vel.x * dt, cz = e.vel.z * dt, cm = Math.hypot(cx, cz), lost = cm > 1e-4 ? Math.max(0, cm - ((e.pos.x - x0) * cx + (e.pos.z - z0) * cz) / cm) : 0;

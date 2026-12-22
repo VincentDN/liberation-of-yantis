@@ -9,6 +9,7 @@ const page = await browser.newPage({ viewport: { width: S, height: S }, deviceSc
 const settings = { quality: process.env.Q || 'medium', sv: 2, dynres: false, eco: false, map: MAP, mode: 'raid', difficulty: 1 };
 await page.addInitScript(`localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(settings))}); window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;`);
 page.on('pageerror', (e) => console.log('pageerror', e.message));
+page.on('console', (m) => { if (m.type() === 'warning' && !/GPU stall|GL Driver|preload/.test(m.text())) console.log('warning', m.text().slice(0, 200)); });
 await page.goto(GAME);
 await page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu', null, { timeout: 300000, polling: 300 });
 await page.evaluate((m) => mapEnsure(m), MAP);
