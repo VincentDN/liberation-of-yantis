@@ -40,8 +40,9 @@ for (const f of files) {
 }
 // 19 MB since the S48 radio songs (21 Dec 2026); all of it is streamed on demand, none before the first frame
 check('(1) total under 19 MB', total < 19e6, { MB: +(total / 1e6).toFixed(2) });
-// a CC source needs its https url; our own songs (the Yantis radio songs) need no url
-const efcMusicSourceOk = (src) => (/^CC/.test(src.licence) && /^https:\/\//.test(src.url)) || /our own content/i.test(src.licence);
+// a CC source needs its https url; our own songs (the Yantis radio songs) need no url;
+// Abdulena is the owner's, its recording rights still to be confirmed by him before a public release (NOTICE.md 5): this one source only
+const efcMusicSourceOk = (src) => (/^CC/.test(src.licence) && /^https:\/\//.test(src.url)) || /our own content/i.test(src.licence) || (src === cred.sources['owner-abdulena'] && src.licence === 'Supplied by the project owner');
 const cred = JSON.parse(fs.readFileSync(path.join(DIR, 'credits.json'), 'utf8'));
 const ids = new Set(cred.sons.map((x) => x.id));
 check('(1) every file has a credits entry', files.every((f) => ids.has(f.slice(0, -4))), files.filter((f) => !ids.has(f.slice(0, -4))));

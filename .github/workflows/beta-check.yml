@@ -1,0 +1,38 @@
+name: Check the beta site
+# LoYa S78 (Vincent, 22 Dec: "yes"): after a push to beta, wait until https://vincentdn.github.io/liberation-of-yantis/beta/ serves it, then
+# play it headless (tools/dev/loya/check-live.mjs): menus, a Quick raid, the island, a campaign operation. A red run means the site Vincent
+# plays is broken: whoever pushed looks at it first. One run at a time; pushes made meanwhile collapse into one waiting run (the newest).
+on:
+  push:
+    branches: [beta]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+concurrency:
+  group: beta-check
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Wait for the deploy, then play the site
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/dev/loya/check-live.mjs --commit="$GITHUB_SHA" --out="$RUNNER_TEMP/beta-check"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: beta-check
+          path: ${{ runner.temp }}/beta-check
+          if-no-files-found: ignore

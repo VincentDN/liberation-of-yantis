@@ -25,7 +25,7 @@ try {
   assert.equal(gun.nodes, 19, 'base, rail and every part node');
   for (const [key, row] of Object.entries(gun.rows)) assert.ok(row.fits && row.meshes, key + ' ' + JSON.stringify(row));
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
-  assert.deepEqual(gun.others.sort(), ['m4', 'rpk', 'sks', 'spear'], 'the four guns of 18i and 18j (test-loya-guns.mjs); every other gun stays fixed');
+  assert.deepEqual(gun.others.sort(), ['m4', 'rpk', 'sks', 'spear', 'stg44'], 'the guns of 18i, 18j and 18k (test-loya-guns.mjs); every other gun stays fixed');
   assert.equal(gun.loot, Object.keys(gun.rows).length);
   ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once`);
 
@@ -70,12 +70,12 @@ try {
   assert.deepEqual(saved, [false, false, 'playing', ['red', 'ak_drum', 'ak_pt1'], 75, true]);
   ok('range workbench: F opens the workbench screen for the AK in hand, all ten slots, the saved build is in hand and on the bench');
   const slow = await page.evaluate(() => {
-    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
+    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.charge];
     for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
-    return r.concat([EFC_SLOWMO.perk.cool > 0]);
+    return r.concat([!EFC_SLOWMO.perk.on && EFC_SLOWMO.perk.charge < 4]);
   });
   assert.deepEqual(slow, [3, true, 0.5, 4, true], 'slow-mo at its top rank in the range');
-  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the cooldown');
+  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the bar refills');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally {

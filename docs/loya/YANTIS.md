@@ -135,9 +135,9 @@ means a new piece of an existing system or a new system: it needs your yes befor
 | 11 | **Taken back, not looted.** The extract summary counts what the Resistance took back (*"3 rifles taken back for the band"*) instead of only loot value | Raid summary, S30 | Tweak (text) | S |
 | 12 | **After the white.** When S55's execution white screen lands, one line in brush script holds for a breath: the rebel's name and *Yantis remembers.* | Execution death screen (S55, `45c`, `45e`) | Small proposal on S55 | S |
 | 13 | **Names on the beam.** The hideout (Tutorial & Firing Range) carries the names of the save's fallen, carved on a wooden beam; the valve radio there already plays the lament | Range rooms (`66-efc-range-rooms.js`), range radio, `loya-campaign-v1` | Proposal. **Vincent 16 Dec: waits for permadeath** (campaign fighters come home wounded, so nobody has fallen yet) | M |
-| 14 | **The song with a voice missing.** After a fighter falls, the camp and the range radio play the song without one voice for the next few raids | Range radio, island ambience | Proposal (needs stems or extra takes) | M |
-| 15 | **Liberation gives something back you can see**: green cloth on doors, a bell, one volunteer standing in a doorway on the island map | Liberation banner, island map props | Proposal | M |
-| 16 | **"This Is Yantis" opener** (S32 and the RPG ambush in the Partisan handbook): the single strongest belief moment, already on the roadmap | Bodycam combat, range or a raid map | Proposal (already S32) | L |
+| 14 | **The song with a voice missing.** After a fighter falls, the camp and the range radio play the song without one voice for the next few raids | Range radio, island ambience | **Built 22 Dec** (Vincent: yes): `46b-efc-loya-missing-voice.js`, 3 raids, menu and range radios and the song on coming home to the island | M |
+| 15 | **Liberation gives something back you can see**: green cloth on doors, a bell, one volunteer standing in a doorway on the island map | Liberation banner, island map props | Built 22 Dec: seahorse flags on every free place, cloth on doors, a swinging bell (rings at noon and dusk), a volunteer outside a house, the land turns green; all of it goes when a place is retaken (`island/loya/freedom-props.js`, `tools/dev/island/test-freedom.mjs`) | M |
+| 16 | **"This Is Yantis" opener** (S32 and the RPG ambush in the Partisan handbook): the single strongest belief moment, already on the roadmap | Bodycam combat, range or a raid map | **Built 22 Dec** (S72, `97d-efc-loya-intro.js`) | L |
 
 **If you only say yes to five:** 1, 2, 3, 4 and 6. Together they make the enemy foreign, death hurt, fighters people, the
 occupation sinister and the first minute of the campaign yours. All five are small.
@@ -152,7 +152,8 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 
 - Claudov: *The harbour where our fathers mended nets. They put a fence around it.*
 - Khamsin: *The dry country. Our grandparents walked it to the sea every spring.*
-- Simoun: *Sand and wind, and one of their posts on every dune.*
+- Simoun, a coast since 16 Dec: *We learned to swim here. Now their camps sit on our wells.*
+- The Yantov districts, Kastri and Lykos pass: `EFC_LOYA_PLACES` in `90b-efc-loya-loading.js` (S73, 22 Dec, waiting for Vincent's look)
 - Tutorial & Firing Range: keep yours (it is the developer's own room).
 
 **Death screen (with hook 3 and 12)**
@@ -192,7 +193,11 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 2. **Kastro and Yantov:** answered 16 Dec: **Yantov is the capital.** Kastro stays only as the occupier's name for it, as recommended ("Kastro is Yantov again" on liberation).
 3. **What does *khrapa* mean?** If it means *free*, then *Khrapa Yantis* is "Free Yantis", and it should be the one Yantesian phrase
    every player learns: shouted by the band on every liberation, written on walls in the Yantis script.
-4. **New names** for Agia Marina, Pelekas and Korfos: the approval covers replacing them; propose a short Yantesian list and Vincent picks before they ship.
+4. **New names** for Agia Marina, Pelekas and Korfos: **assumed 22 Dec** (Vincent: "assume an answer"; he has not picked them himself, so
+   they are easy to change). Marezha, Velekha and Khorava; Fort Orion is Ghoravi once free; while held, Marezha is Post Sirius and Myrtia is
+   Station Myrtia. They live in `island/map/island.js` (`name`, `held`; never change an `id`).
+5. **The band's homes and the volunteers' names:** assumed 22 Dec, kept as built, in `island/loya/people.js`.
+6. **The player's own rebel:** assumed 22 Dec, stays "Lead rebel" with no invented name or home.
 
 Sources read: `docs/loya/` (ROADMAP, LANES, BRIDGE, STATUS), `docs/barks.md` (C36 Imperial), the Partisan handbook
 (`partisan-project/docs/game-design-master-doc.html`, culture and intro sections), `island/` (map, campaign, banter, end screen),

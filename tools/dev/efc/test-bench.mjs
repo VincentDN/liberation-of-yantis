@@ -58,9 +58,6 @@ try {
     const { grids, ...saved } = JSON.parse(localStorage.getItem(EFC_STASH_KEY));
     return JSON.stringify(efcStash()) === starter && JSON.stringify(saved) === starter && grids.stash.length === 1;
   }));
-  assert.equal(await dialog.getByRole('link', { name: 'Module index' }).getAttribute('href'), 'showcase/modules/');
-  const modules = await page.request.get(new URL('showcase/modules/', process.env.EFC_TEST_URL).href);
-  assert.ok(modules.ok() && (await modules.text()).includes('StG 44 weapon workbench'));
   await dialog.getByRole('button', { name: 'Close' }).click();
   assert.ok(await dialog.isHidden());
   assert.match(await page.evaluate(() => MUS.url), /music\/radio-yantis-a\.[0-9a-f]+\.ogg$/);

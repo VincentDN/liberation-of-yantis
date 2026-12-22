@@ -22,7 +22,7 @@ Draft for the Mon 14 Dec tutorial card. Every control binding below was read dir
 - **Switch Weapons:** `1` (primary), `2` (secondary), `Z` (quick swap)
 
 ### Survival & Resistance Tools
-- **Slow-mo:** `T` — triggers your rebel's slow-mo perk burst in solo raids (every rebel starts at rank 1: 2 s at 80% speed, 35 s cooldown)
+- **Slow-mo:** `T` — slow-mo on, `T` again to stop, in solo raids. It drains a bar that refills by itself (every rebel starts at rank 1: 2 s at 80% speed, 35 s from empty to full)
 - **Heal:** Hold `H` to apply a carried medical item
 - **Interact / Search:** Hold `F` near containers or fallen bodies to search (`V` picks up a weapon on the ground; `F` outside search uses melee)
 - **Inventory:** `Tab` to open or close the raid inventory (`Esc` also closes it)
@@ -40,7 +40,7 @@ Draft for the Mon 14 Dec tutorial card. Every control binding below was read dir
 
 1. **Check your mag before a breach.** Hold `R` in cover to see what is left in the magazine instead of finding an empty chamber mid-fight.
 2. **Go flat when pinned.** Holding `C` drops you into prone for tighter recoil and a smaller silhouette against Occupier patrols; sprint forward or tap `C` to break cover.
-3. **Save `T` for contact, not travel.** Your slow-mo burst has a cooldown—pop it when rounding a corner into a guard post or lining up a critical shot, then extract before reinforcements box you in.
+3. **Save `T` for contact, not travel.** Slow-mo drains a bar that refills slowly, so use it in bursts: pop it when rounding a corner into a guard post or lining up a critical shot, then extract before reinforcements box you in.
 
 ---
 

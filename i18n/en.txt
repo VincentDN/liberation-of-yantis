@@ -675,7 +675,7 @@ Conditions d'utilisation ⇒ Terms of use
 Mentions légales ⇒ Legal notice
 Version du {0} ⇒ Version of {0}
 1. Objet ⇒ 1. Purpose
-Escape From Claudov est un jeu de tir en ligne gratuit, joué dans le navigateur. Ces conditions encadrent l'usage du jeu et du compte joueur. Jouer en Solo ne demande pas de compte ; le multijoueur et la progression, si. ⇒ Escape From Claudov is a free online shooter played in the browser. These terms govern the use of the game and of the player account. Playing Solo does not require an account; multiplayer and progression do.
+Liberation of Yantis est un jeu de tir en ligne gratuit, joué dans le navigateur. Ces conditions encadrent l'usage du jeu et du compte joueur. Jouer en Solo ne demande pas de compte ; le multijoueur et la progression, si. ⇒ Liberation of Yantis is a free online shooter played in the browser. These terms govern the use of the game and of the player account. Playing Solo does not require an account; multiplayer and progression do.
 2. Compte ⇒ 2. Account
 3. Comportement ⇒ 3. Conduct
 Sont interdits : tricher (modifier le jeu, falsifier des résultats ou de l'expérience, exploiter une faille), usurper une identité (y compris celle de l'équipe du jeu), choisir un nom d'utilisateur, un nom d'affichage ou une photo de profil injurieux, haineux, sexuels ou trompeurs, harceler d'autres joueurs, y compris dans la discussion d'un salon, et signaler un joueur à tort de façon répétée. Les mots grossiers ou haineux sont refusés dans les noms et masqués dans la discussion. Dans un salon, chacun peut masquer un joueur et l'hôte peut l'exclure ; tout joueur peut en signaler un autre depuis son profil. La modération peut retirer une photo, remettre un nom d'affichage à son nom d'utilisateur, retirer un joueur du classement, remettre une progression à zéro, suspendre ou supprimer un compte qui ne respecte pas ces règles. Dans Communauté, les messages suivent les mêmes règles, sans lien ni publicité. L'équipe peut masquer ou effacer un message qui ne les respecte pas. ⇒ The following are forbidden: cheating (modifying the game, faking results or experience, exploiting a flaw), impersonating someone (including the game team), choosing an offensive, hateful, sexual or misleading username, display name or profile picture, harassing other players, including in a room's chat, and repeatedly reporting players without reason. Offensive or hateful words are refused in names and masked in chat. In a room, anyone can mute a player and the host can remove them; any player can report another from their profile. The moderators may remove a picture, reset a display name to the username, remove a player from the leaderboard, reset progression, suspend or delete an account that breaks these rules. In Community, messages follow the same rules, with no links or advertising. The team may hide or delete a message that breaks them.
@@ -1105,7 +1105,7 @@ Partager ⇒ Share
 # Mobile : installation d'abord (src/09r-pwa.js, fenêtre d'installation de shell.html)
 C'est installé ! ⇒ Installed!
 Le jeu est déjà installé ⇒ The game is already installed
-Ouvrez Escape From Claudov depuis son icône sur votre écran d'accueil. ⇒ Open Escape From Claudov from its icon on your home screen.
+Ouvrez Liberation of Yantis depuis son icône sur votre écran d'accueil. ⇒ Open Liberation of Yantis from its icon on your home screen.
 Ouvrez-le depuis son icône. Plein écran, même progression. ⇒ Open it from its icon. Full screen, same progress.
 Jouer dans le navigateur quand même ⇒ Play in the browser anyway
 Plus tard ⇒ Later
@@ -1185,7 +1185,7 @@ Aucune partie enregistrée. ⇒ No match recorded.
 {0} vous a envoyé une demande d'ami. ⇒ {0} sent you a friend request.
 {0} a accepté votre demande d'ami. ⇒ {0} accepted your friend request.
 Vous avez atteint le niveau {0} ! ⇒ You reached level {0}!
-Bienvenue dans Escape From Claudov ! Retrouvez les autres joueurs dans le classement et ajoutez-les en ami. ⇒ Welcome to Escape From Claudov! Find the other players in the leaderboard and add them as friends.
+Bienvenue dans Liberation of Yantis ! Retrouvez les autres joueurs dans le classement et ajoutez-les en ami. ⇒ Welcome to Liberation of Yantis! Find the other players in the leaderboard and add them as friends.
 Connectez-vous pour voir vos notifications. ⇒ Sign in to see your notifications.
 Voir le profil ⇒ View profile
 Effacer les notifications lues ⇒ Clear read notifications
@@ -1725,7 +1725,7 @@ Se déplacer (analogique). L3 (appui sur le bâton) pour sprinter, en lunette po
 Aucun salon public pour le moment. Créez le vôtre, il apparaîtra ici. ⇒ No public lobby right now. Create yours and it will show up here.
 
 # Escape From Claudov (shell.html): new texts are written in English
-Escape From Claudov ⇒ =
+Liberation of Yantis ⇒ =
 Raid ⇒ =
 Solo raid against the Wardens ⇒ =
 Squad raid ⇒ =
@@ -1752,8 +1752,10 @@ French reference voice: Multilingual LibriSpeech excerpt 9804_9061_000826 (V. Pr
 Radio voices generated with Chatterbox by Resemble AI (MIT License). ⇒ =
 Impulse responses from Conner's Impulse Response Library (itsmusician), Copyright (c) 2022 Conner, MIT License. ⇒ =
 Wood pigeon song by Oona Räisänen (Mysid), public domain. ⇒ =
+Gun models ⇒ =
+These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game. ⇒ =
 Source code ⇒ =
-github.com/VincentDN/escape-from-claudov ⇒ =
+github.com/VincentDN/liberation-of-yantis ⇒ =
 Open the repository ⇒ =
 Inventory ⇒ =
 Tab or Esc to close ⇒ =
@@ -1778,7 +1780,6 @@ Developer menu ⇒ =
 Cheats apply to solo raids. ⇒ =
 Invulnerability ⇒ =
 Freeze raid timer ⇒ =
-Module index ⇒ =
 Build __BUILD_ID__ ⇒ =
 Close ⇒ =
 Drag or use arrows and Enter. R to rotate. Ctrl+click or Ctrl+Enter to split. ⇒ =
@@ -1792,7 +1793,7 @@ Press any button ⇒ =
 Slow-mo (T in a raid, slows everyone online) ⇒ =
 
 Not available on mobile ⇒ =
-Escape From Claudov is a desktop game. Open it on a computer with a keyboard and mouse. ⇒ =
+Liberation of Yantis is a desktop game. Open it on a computer with a keyboard and mouse. ⇒ =
 Go to the experience home page ⇒ =
 Liberation of Yantis | Insurgency Warfare Simulator ⇒ =
 ), by way of Escape From Claudov. ⇒ =
@@ -1803,14 +1804,14 @@ Grenade pin pull by CGEffex (freesound.org/s/93837), CC BY 4.0, cut and filtered
 Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds). ⇒ =
 Liberation of Yantis and the work it is built on ⇒ =
 Liberation of Yantis is a fork of Riposte: Frontline ( ⇒ =
-Made by Vincent De Nil. ⇒ =
+A Vincent De Nil game. ⇒ =
 Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0). ⇒ =
 No aggro ⇒ =
 Operator ⇒ =
 Yantis songs: Yantis Must Be Free and Lai-lo Yantis. Our own lyrics, made with ElevenLabs Music. ⇒ =
 Radio guitars: Wasteland Caravan, Desert Settlement and Lone Scavenger by vitalezzz, 3 Acoustic Guitars and Prelude For Classical Guitar by Aussens@iter (ccmixter.org), Down the river by Komiku. ⇒ =
 Radio folk: Serbian accordion Improvisation and Folk ballad guitar improv. by EKVelika, Sad Mandolin by cottager (freesound.org). ⇒ =
-Published by Kaiser Cat Collective. Built with Claude Code. ⇒ =
+Built with Claude Code. ⇒ =
 20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress ⇒ =
 Quick raid ⇒ =
 Raid music: Dark Ambient Drone, Machines and Wastelands by Tsorthan Grove. ⇒ =
@@ -1821,7 +1822,6 @@ Woodpecker by Benboncan (freesound.org/s/66955), CC BY 3.0, cut and filtered. �
 Yantis Resistance seahorse arms, on the site icon and the menu flag. Original art for Escape From Claudov. ⇒ =
 Your rebel, look and loadout ⇒ =
 source on GitHub ⇒ =
-Liberation of Yantis ⇒ =
 Insurgency warfare simulator ⇒ =
 Developer mode is on: Settings > Audio > Raid realism shows the blood tuning sliders. ⇒ =
 Leave developer mode ⇒ =

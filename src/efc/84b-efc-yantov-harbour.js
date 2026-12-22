@@ -6,7 +6,7 @@
    skyline, 84-efc-yantov.js, instead of the slate-roofed town and its steeple). window.EFC_KERVENEC_BRETON = true keeps the old port. */
 const EFC_YV_HARBOUR = {
   on: !(typeof window !== 'undefined' && window.EFC_KERVENEC_BRETON === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name assumed on 22 Dec (Vincent: "assume an answer"); easy to change here
   name: 'Yantov Harbour', tag: 'Harbour district', desc: 'The harbour of Yantov, the capital. Fishing boats, the fish market, and the Occupier on the quays.',
   // painted words: French or Breton on the left, what the sign says in Yantov on the right (drawn in the Yantis script)
   words: {
@@ -14,8 +14,8 @@ const EFC_YV_HARBOUR = {
     'MAREYAGE': 'FISH TRADE', 'EXPÉDITIONS': 'SHIPPING', 'COOPÉRATIVE': 'FISHERS', 'MARITIME': 'CO-OP', 'CAPITAINERIE': 'HARBOUR MASTER',
     'POISSONNERIE': 'FISHMONGER', 'SALLE DES VENTES': 'AUCTION HALL', 'ACHETEURS AGRÉÉS': 'BUYERS ONLY',
     'AR MOR': '', 'STEREDENN': '', 'BUGALE MOR': '', 'GWENOLA': '', 'GV 913425': 'YV 913425', 'CC 832107': 'YV 832107', 'GV 905118': 'YV 905118', 'AD 771304': 'YV 771304',
-    'LOT 0347  BAR': 'LOT 0347  BASS', 'ACHETEUR 112': 'BUYER 112', 'Bar de ligne': 'Sea bass', 'Lieu jaune': 'Pollack', 'Maquereau': 'Mackerel', 'Saint-Pierre': 'John Dory',
-    'FÊTE': 'FEAST', 'DE LA MER': 'OF THE SEA', 'Kervénec · 14 août': 'At the harbour · 14 August', 'PARDON': 'BLESSING', 'DES MARINS': 'OF THE BOATS', 'Bénédiction des bateaux': 'All welcome',
+    'LOT 0347  BAR': 'LOT 0347  BASS', 'ACHETEUR 112': 'BUYER 112', 'Bar de ligne': 'Sea bass', 'Lieu jaune': 'Pollack', 'Langoustines': 'Prawns', 'Maquereau': 'Mackerel', 'Saint-Pierre': 'John Dory',
+    'FÊTE': 'FEAST', 'DE LA MER': 'OF THE SEA', 'Kervénec · 14 août': '14 August', 'PARDON': 'BLESSING', 'DES MARINS': 'OF THE BOATS', 'Bénédiction des bateaux': 'All welcome',
     'ACCÈS': 'NO', 'INTERDIT': 'ENTRY', 'AU PUBLIC': 'HARBOUR', 'ZONE PORTUAIRE': 'STAFF ONLY',
     'HORAIRES DES MARÉES': 'TIDES', 'PM': 'HW', 'BM': 'LW', 'COEF. 98 · GRANDE MARÉE': 'SPRING TIDE', 'BZH': 'YANTIS',
   },
@@ -60,8 +60,8 @@ function efcYvHarbourBackdrop() {
   return true;
 }
 if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.embruns && EFC_YV_HARBOUR.on) {
-  const D = MAP_DEFS.embruns, H = EFC_YV_HARBOUR, Y = EFC_YANTOV, build0 = D.build, kit0 = D.kit;
-  D.kit = () => efcYvYantisText(() => kit0());
+  const D = MAP_DEFS.embruns, H = EFC_YV_HARBOUR, Y = EFC_YANTOV, build0 = D.build;
+  D.kit = () => efcYvPortKit(); // 84a-efc-yantov-signs.js: these words, each line fitted to its board
   D.build = function () {
     efcYvSwap([[PAL_BZH, 'wash', Y.wash], [PAL_BZH, 'granite', Y.stone], [PAL_BZH, 'shutter', Y.shutter], [PAL_BZH, 'door', Y.door],
       [PORT_ROOF, 'mat', H.roof.mat], [PORT_ROOF, 'tint', H.roof.tint], [PORT_ROOF, 'pitch', H.roof.pitch], [PORT_ROOF, 'dormers', H.roof.dormers]], () => build0.call(this));

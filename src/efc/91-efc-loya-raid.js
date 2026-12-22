@@ -162,31 +162,31 @@ efcProvide('loya:perkRank', (perk) => {
 
 /* ---------- The rebel's cheaper perks in the raid (rank 0 to 3; the island sells rank 1). Effects from C30's plan
    (docs/plans/2026-12-06-operator-progression.md: Steady Breath sway, Pack Mule carry) at core's LoYa sizes; C30 left recoil and health
-   perks out for player-versus-player balance, which a solo demo does not have, so Steady also cuts recoil and Tough cuts damage taken. */
-const EFC_LOYA_PERKS = { steady: 0.15, mule: 4, tough: 0.1 }; // per rank: share of recoil and sway removed, kg of carry, share of damage removed
-const EFC_LOYA_PERK_BASE = { recoil: null, sway: null, bag: null, on: { steady: 0, mule: 0, tough: 0 } };
+   perks out for player-versus-player balance, which a solo demo does not have, so Steady also cuts recoil and Tough adds health.
+   Steady's recoil is a third, as its text says (Vincent, 22 Dec 2026, S80); ranks multiply, so a rank above 1 can never reach zero recoil.
+   Pack mule's extra squares are EFC_CARRY.mule (25-efc-grid.js), since the hideout needs them before the raid too. */
+const EFC_LOYA_PERKS = { recoil: 1 / 3, steady: 0.15, health: 20, bleed: 15 }; // per rank: share of recoil removed, share of sway removed, health over 100, seconds more before a downed rebel bleeds out
+const EFC_LOYA_PERK_BASE = { recoil: null, sway: null, bleed: null, on: { steady: 0, mule: 0, tough: 0 } };
 function efcLoyaPerkBase() {
   const B = EFC_LOYA_PERK_BASE;
   if (!B.recoil && typeof RECOIL !== 'undefined') B.recoil = Object.fromEntries(Object.entries(RECOIL.cat).map(([k, v]) => [k, v.mul]));
   if (!B.sway && typeof EFC_VM_SWAY !== 'undefined') B.sway = { gain: EFC_VM_SWAY.look.gain, walk: { ...EFC_VM_SWAY.walk }, amp: EFC_VM_SWAY.idle.amp };
-  if (B.bag === null) B.bag = Number.isFinite(EFC.cfg.bagBase) ? EFC.cfg.bagBase : 8;
+  if (B.bleed === null) B.bleed = EFC.cfg.downedBleed;
   return B;
 }
 /* At every raid start: this raid's ranks (all 0 outside a LoYa operation), applied to the engine numbers from their saved bases */
 function efcLoyaPerksApply() {
   const B = efcLoyaPerkBase(), P = EFC_LOYA_PERKS, rk = (p) => Math.max(0, Math.min(3, efcCall('loya:perkRank', p) || 0));
   B.on = { steady: rk('steady'), mule: rk('mule'), tough: rk('tough') };
-  const steady = 1 - P.steady * B.on.steady;
-  if (B.recoil) for (const k in B.recoil) RECOIL.cat[k].mul = B.recoil[k] * steady;
+  const recoil = (1 - P.recoil) ** B.on.steady, steady = 1 - P.steady * B.on.steady;
+  if (B.recoil) for (const k in B.recoil) RECOIL.cat[k].mul = B.recoil[k] * recoil;
   if (B.sway) {
     const S = EFC_VM_SWAY; S.look.gain = B.sway.gain * steady; S.idle.amp = B.sway.amp * steady;
     for (const k of ['x', 'y', 'pitch', 'yaw', 'roll']) S.walk[k] = B.sway.walk[k] * steady;
   }
-  EFC.cfg.bagBase = B.bag + P.mule * B.on.mule;
+  EFC.cfg.downedBleed = B.bleed + P.bleed * B.on.tough;
+  PL.ent.maxHealth = EFC_HEALTH_MAX + P.health * B.on.tough;
+  if (PL.ent.alive) PL.ent.health = PL.ent.maxHealth; // the raid has just spawned him at 100
 }
 efcOn('raid:begin', efcLoyaPerksApply);
-efcOn('damage', (dmg, victim) => {
-  const r = EFC_LOYA_PERK_BASE.on.tough;
-  return r && typeof PL !== 'undefined' && victim === PL.ent && Number.isFinite(dmg) ? dmg * (1 - EFC_LOYA_PERKS.tough * r) : undefined;
-});
 efcProvide('loya:perks', () => ({ ...EFC_LOYA_PERK_BASE.on }));

@@ -1,7 +1,7 @@
 /* ==========================================================================
    APPLICATION INSTALLABLE (PWA) : sur téléphone, le jeu se joue installé. Il s'ajoute à l'écran d'accueil et s'ouvre ensuite en plein
    écran, sans barre d'adresse (manifeste généré par build.py, service worker assets/pwa/sw.js copié dans dist/).
-   - le service worker ne garde en cache que les fichiers à empreinte (/tex, /maps, /icons) : la page, l'API et version.json restent
+   - le service worker ne garde en cache que les fichiers à empreinte (tex/, sfx/, game/...) : la page, l'API et version.json restent
      toujours frais, la mise à jour automatique du jeu (09h-update.js) ne change pas ;
    - dans le navigateur d'un écran tactile, le jeu ne démarre pas : la fenêtre d'installation s'affiche d'abord, tout de suite (en portrait
      comme en paysage : « Tournez votre appareil » ne passe pas devant), et le jeu n'est lancé (99-start.js) qu'une fois l'application
@@ -54,7 +54,7 @@ function pwaRender() {
   box.classList.toggle('steps', L.length > 0); // gestes à la main : sur écran bas, ils prennent la place des raisons
   box.classList.toggle('plain', m === 'done' || m === 'installed'); // rien à installer : ni raisons ni bouton
   $('poTitle').textContent = m === 'done' ? _t('C\u0027est installé !') : m === 'installed' ? _t('Le jeu est déjà installé') : PWA.title0;
-  $('poLead').textContent = m === 'done' ? _t('Ouvrez Escape From Claudov depuis son icône sur votre écran d\u0027accueil.') : m === 'installed' ? _t('Ouvrez-le depuis son icône. Plein écran, même progression.') : PWA.lead0;
+  $('poLead').textContent = m === 'done' ? _t('Ouvrez Liberation of Yantis depuis son icône sur votre écran d\u0027accueil.') : m === 'installed' ? _t('Ouvrez-le depuis son icône. Plein écran, même progression.') : PWA.lead0;
   note.textContent = m === 'ios' ? _t('Sur iPhone et iPad, le jeu se joue en paysage. Désactivez le verrouillage de l\u0027orientation.') : '';
   note.classList.toggle('hidden', m !== 'ios');
   const go = $('poGo'); go.classList.toggle('hidden', m !== 'prompt' && m !== 'wait'); go.disabled = m === 'wait'; // en attente de l'annonce du navigateur : le bouton n'est pas encore actif
@@ -107,7 +107,7 @@ function pwaInit() {
   PWA.title0 = $('poTitle').textContent; PWA.lead0 = $('poLead').textContent; // textes ordinaires de la fenêtre (déjà traduits), rétablis après un cas particulier
   // service worker : après le chargement de la page, pour ne pas ralentir le démarrage
   if ('serviceWorker' in navigator) {
-    const reg = () => { if (!EFC_BETA_PAGES) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { /* hors HTTPS, ou refusé : le jeu fonctionne sans */ }); };
+    const reg = () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { /* hors HTTPS, ou refusé : le jeu fonctionne sans */ }); };
     if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true });
   }
   $('poGo').addEventListener('click', () => pwaInstall());

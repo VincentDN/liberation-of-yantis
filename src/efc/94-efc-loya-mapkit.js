@@ -23,12 +23,22 @@ function efcLmGround(paint) {
   M.restore(); WORLD.force = null;
 }
 const EFC_LM_TEXTURES = ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pavers', 'asphalt', 'wood', 'concrete', 'rock', 'boards', 'slate', 'crate', 'canvas', 'rust',
-  'rollshutter', 'steel', 'paintwood', 'timber', 'burlap', 'rooftiles', 'ashlar', 'dirt', 'lawn', 'pathgravel', 'cardboard'];
+  'rollshutter', 'steel', 'paintwood', 'timber', 'burlap', 'rooftiles', 'ashlar', 'dirt', 'lawn', 'pathgravel', 'cardboard', 'drystone', 'shutter', 'laine', 'linge'];
+/* Country materials (94d): the port's, plus Meltem's flora and dry stone, Simoun's plain far leaves, firewood, clear window panes */
+function efcLcMaterials(M) {
+  makePortMaterials(M);
+  M('drystone', { tex: 'drystone', grime: 0.4, dust: 0.4, macro: 0.3, pom: 0.04 });
+  M('cyfol', { tex: 'cyfol', cut: 0.42, rough: 0.8, env: 0.35, macro: 0.25, scale: 1, noNormal: true }); makeWind(MAT.cyfol, WIND_AMP.cyfol, { leaf: true, cards: true });
+  M('efcLeaf', { color: [1, 1, 1], rough: 0.92, env: 0.12, macro: 0.05 });
+  M('bark', { tex: 'barkw', macro: 0.2, grime: 0.6 }); M('logend', { tex: 'logend', macro: 0.15 });
+  const t = glassPaneTexture(), g = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 0.06, metalness: 0, envMapIntensity: 0.9, side: THREE.DoubleSide });
+  g.userData.noShadow = true; g.userData.noAO = true; g.userData.noReceive = true; g.userData.own = [t]; MAT.glassT = g;
+}
 
 /* Warm island afternoon: high sun from the south-west, dry haze, no lamps */
 const EFC_LM_ATMO = Object.assign({}, ATMO_DEFAULT, {
   sun: [-0.45, 0.7, 0.4], sunColor: 0xfff0d8, sunI: 2.2, vmSun: 0xfff0d8,
-  fog: [0.74, 0.76, 0.78], fogD: 0.003, fogH: [20, 0], fogSun: 0.35,
+  fog: [0.74, 0.76, 0.78], fogD: 0.0022, fogH: [20, 0], fogSun: 0.35,
   hemi: [0xbcd0e4, 0x6a5a46, 0.8], vmHemi: [0xbcd0e4, 0x6a5a46],
   sky: Object.assign({}, ATMO_DEFAULT.sky, { zen: [0.24, 0.42, 0.7], mid: [0.48, 0.62, 0.8], hor: [0.8, 0.82, 0.82], gnd: [0.44, 0.4, 0.34] }),
   envGround: 0x6a5e4e, hdri: null, lit: true, lamps: 0, winLit: 0,
@@ -210,9 +220,9 @@ function efcLmDef(o) {
     near: { x: 72, z: 72 },
     light: { d: 0.75 },
     textures: EFC_LM_TEXTURES,
-    surfaces: PORT_SURFACES,
-    kit: () => efcYvPortKit(),
-    materials: (M) => makePortMaterials(M),
+    surfaces: [...PORT_SURFACES, 'drystone', 'barkw', 'logend'],
+    kit: () => { efcYvPortKit(); TEX.cyfol = cyFloraAtlas(); },
+    materials: (M) => efcLcMaterials(M),
     sound: EFC_LM_SOUND,
     landmarks: [],
     splat: { x0: -80, z0: -80, w: 160, d: 160, ppm: 2 },
@@ -222,8 +232,9 @@ function efcLmDef(o) {
     coverZ: 60,
     heli: [60, 60],
     cam: 70,
-    surface: (p) => (p.y > 0.3 ? 'metal' : 'gravel'),
+    surface: (p) => (p.y > gy0(p.x, p.z) + 0.3 ? 'wood' : 'gravel'),
     skyPhoto: { key: 'kloofendal_48d', rot: 0.35, gain: 1.4 },
     atmo: EFC_LM_ATMO,
+    get grass() { return this.relief ? EFC_LC_GRASS : undefined; },
   }, o);
 }
