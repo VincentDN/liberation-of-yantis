@@ -5,14 +5,21 @@
      3 at the felled trees the planted charges take the lead truck, everything behind it stops, the crews get out and both turrets open up.
        Shooting, or being seen close by, springs it early: they stop where they are
      4 destroy the APC and the MRAP, take what the weapons truck carries, get out
+   A supply or fuel convoy (op.column.armour false, W39) is what the island's map shows: the MRAP and the trucks, no APC and no rear truck.
    Vehicles are in 97, the launcher in 97b. The map itself (road, slopes, buildings, loot, posts) stays 94b's; this file replaces its
    parked column and its opening. Host only (LoYa is solo). */
 const EFC_AMB = {
   on: false, phase: 'off', t0: 0, goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], el: null, mark: null, paid: 0,
   wait: 95, after: 9, speed: 9.5, from: -165, // s before it comes anyway, s after the RPG is taken, m/s, x of the lead truck at the start
-  slots: { lead: 26, apc: 14, guns: 2, mrap: -10, rear: -24 }, block: 33.6, spot: 16, xp: 60,
+  slots: { lead: 26, apc: 14, guns: 2, mrap: -10, rear: -24 }, block: 33.6, spot: 16, daze: 6, xp: 60, // daze: s the turrets stay silent after the charges
 };
 const EFC_AMB_ORDER = [['lead', 'truck'], ['apc', 'apc'], ['guns', 'truck'], ['mrap', 'mrap'], ['rear', 'truck']];
+/* The vehicles of this column, those with a turret, and whether they are all burning */
+function efcAmbOrder() { const op = EFC_LOYA_RAID.op || EFC.loya.op, light = op && !op.quick && op.column && op.column.armour === false; return light ? EFC_AMB_ORDER.filter(([k]) => k !== 'apc' && k !== 'rear') : EFC_AMB_ORDER; }
+function efcAmbTurrets() { const v = EFC_AMB.veh || {}; return [v.apc, v.mrap].filter(Boolean); }
+function efcAmbBeaten() { const T = efcAmbTurrets(); return T.length > 0 && T.every((V) => !V.alive); }
+function efcAmbNames(keys) { return keys.map((k) => (k === 'apc' ? 'the APC' : 'the MRAP')).join(' and '); }
+function efcAmbAim() { return `Hit ${efcAmbNames(efcAmbTurrets().map((V) => V.role))}.`; }
 
 /* ---------- Level: no parked column; felled trees across the road, and the road running on out of the map to the west ---------- */
 // eslint-disable-next-line no-global-assign
@@ -37,7 +44,7 @@ function efcAmbClear() {
 function efcAmbBegin() {
   efcAmbClear();
   if (!efcAmbHere() || efcCall('intro:active')) return;
-  const A = EFC_AMB, D = EFC_AMB_ORDER; Object.assign(A, { on: true, phase: 'arm', t0: MATCH.time, goAt: MATCH.time + A.wait, veh: {} });
+  const A = EFC_AMB, D = efcAmbOrder(); Object.assign(A, { on: true, phase: 'arm', t0: MATCH.time, goAt: MATCH.time + A.wait, veh: {} });
   for (const [k, name] of D) { const kind = name === 'apc' ? EFC_VEH_APCS[Math.floor(Math.random() * EFC_VEH_APCS.length)] : name, V = A.veh[k] = efcVehMake({ kind, x: A.from + A.slots[k] - A.slots.lead, z: 0, dir: 1, hold: true }); V.role = k; V.root.visible = false; }
   efcAmbHoldCrews(); efcAmbHoldLoot(); efcAmbCrates();
   for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p);
@@ -93,6 +100,7 @@ function efcAmbBlow() {
   const A = EFC_AMB, V = A.veh.lead, me = PL.ent, p = new V3(V.x, 0.6, V.z), prot = me.protT, force = me.lastForce; A.blown = true;
   me.protT = Math.max(prot || 0, 1); EFC_VEH_BLAST.skip = true;
   try { explode(p, me, 'Charges', 12, 260); efcVehHit(V, 9999, me, 'charge'); } finally { me.protT = prot; me.lastForce = force; EFC_VEH_BLAST.skip = false; }
+  for (const W of efcAmbTurrets()) W.dazed = MATCH.time + A.daze; // the first seconds are the ambushers'
   efcEmit('convoy:blown', { x: V.x, z: V.z }); efcAmbSpring();
 }
 /* The trap is sprung: every vehicle stops, crews out, gunners free */
@@ -100,7 +108,7 @@ function efcAmbSpring(mined) {
   const A = EFC_AMB; if (A.sprung || !A.on) return;
   A.sprung = true; A.phase = 'fight'; A.outAt = MATCH.time + 1.6;
   for (const V of Object.values(A.veh)) { V.want = A.blown ? A.speed : 0; if (!A.blown) V.stopAt = null; V.hold = false; }
-  hudMsg(A.blown ? 'Charges blown. Hit the APC and the MRAP.' : mined ? 'Your mine stopped the column. Hit the APC and the MRAP.' : 'They have seen you. Hit the APC and the MRAP.', A.blown || mined ? 'ally' : 'enemy', 4);
+  hudMsg(A.blown ? 'Charges blown. ' + efcAmbAim() : mined ? 'Your mine stopped the column. ' + efcAmbAim() : 'They have seen you. ' + efcAmbAim(), A.blown || mined ? 'ally' : 'enemy', 4);
   efcEmit('convoy:sprung', { blown: A.blown }); efcAmbObjectives();
 }
 function efcAmbFight() {
@@ -126,15 +134,14 @@ efcOn('vehicle:hit', (V, dmg, who, side) => { if (!EFC_AMB.on) return; if (who =
 efcOn('vehicle:dead', (V, who) => {
   const A = EFC_AMB; if (!A.on || V.role === 'lead') return;
   if (who === PL.ent) { A.paid++; hudMsg(V.K.name + ' destroyed', 'ally', 3); }
-  efcAmbObjectives(); if (!A.veh.apc.alive && !A.veh.mrap.alive && !A.done) { A.done = true; efcEmit('convoy:clear'); }
+  efcAmbObjectives(); if (efcAmbBeaten() && !A.done) { A.done = true; efcEmit('convoy:clear'); }
 });
 efcOn('convoy:inbound', () => { EFC_AMB.driveT = MATCH.time; EFC_AMB.done = false; });
 
 /* ---------- What to do: three short lines on the left, and a dot on the crate ---------- */
 function efcAmbList() {
   const A = EFC_AMB, v = A.veh; if (!A.on || !v) return [];
-  const armed = !!EFC_RPG.slot, down = (V) => !V.alive;
-  return [['Take the RPG', armed], ['Destroy the APC', down(v.apc)], ['Destroy the MRAP', down(v.mrap)], ...(down(v.apc) && down(v.mrap) ? [['Take the weapons and get out', false]] : [])];
+  return [['Take the RPG', !!EFC_RPG.slot], ...efcAmbTurrets().map((V) => ['Destroy ' + efcAmbNames([V.role]), !V.alive]), ...(efcAmbBeaten() ? [['Take the weapons and get out', false]] : [])];
 }
 function efcAmbObjectives() {
   const L = efcAmbList(); if (!EFC_AMB.el && (!L.length || !efcAmbHud())) return;
@@ -178,8 +185,9 @@ efcOn('raid:begin', efcAmbBegin);
 efcOn('tick', efcAmbTick);
 efcOn('match:left', efcAmbClear);
 efcOn('raid:over', () => { if (EFC_AMB.el) EFC_AMB.el.innerHTML = ''; if (EFC_AMB.mark) EFC_AMB.mark.style.display = 'none'; });
-efcProvide('convoy:state', () => { const A = EFC_AMB, v = A.veh; return { armed: A.on && !A.blown && !A.sprung, blown: A.blown, sprung: A.sprung, phase: A.phase, apc: v ? v.apc.alive : null, mrap: v ? v.mrap.alive : null }; });
+efcProvide('convoy:state', () => { const A = EFC_AMB, v = A.veh; return { armed: A.on && !A.blown && !A.sprung, blown: A.blown, sprung: A.sprung, phase: A.phase, apc: v && v.apc ? v.apc.alive : null, mrap: v ? v.mrap.alive : null }; });
 {
-  const O = EFC_LOYA_MISSION_OPS.convoy, brief = 'Take the RPG, stop the column, destroy the APC and the MRAP'; O.column.brief = brief; O.ambush.brief = brief;
+  const O = EFC_LOYA_MISSION_OPS.convoy, brief = () => `Take the RPG, stop the column, destroy ${efcAmbNames(efcAmbOrder().map(([k]) => k).filter((k) => k === 'apc' || k === 'mrap'))}`;
+  for (const k of ['column', 'ambush']) Object.defineProperty(O[k], 'brief', { get: brief, configurable: true, enumerable: true });
   const M = MAPS.find((m) => m.id === 'convoy'); if (M) M.desc = 'An Occupier column on the valley road, an APC and an MRAP guarding the weapons truck. Trees across the road, charges under it.';
 }

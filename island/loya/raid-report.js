@@ -7,7 +7,7 @@ import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js
 import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
 import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
 import {response} from 'pp/shared/campaign/response.js';
-import {counterTarget, defenceLine} from 'pp/shared/campaign/territory.js';
+import {counterTarget, counterDue, defenceLine} from 'pp/shared/campaign/territory.js';
 import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
@@ -105,8 +105,8 @@ export function nextMoves(c, was, e) {
     freed = SETTLEMENTS.filter(s => was.owner[s.id] !== 'resistance' && ownerOf(c, s) === 'resistance');
   const canMarch = SETTLEMENTS.some(s => ownerOf(c, s) === 'invader' && (c.world.settlements[s.id]?.garrison ?? s.garrison) >= 12);
   for (const s of freed) {
-    const at = c.world.settlements[s.id].counterAt;
-    if (canMarch && Number.isFinite(at)) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
+    const at = counterDue(c, s.id);
+    if (canMarch && at !== null) out.push(`They will march to take ${trueName(s.id)} back in about ${span(at - now(c))}.`);
   }
   for (const a of Object.values(c.world.counterattacks || {}))
     if (['marching', 'besieging'].includes(a.state)) out.push(`A column is ${a.state === 'marching' ? 'marching on' : 'at the gates of'} ${trueName(a.target)}.`);
