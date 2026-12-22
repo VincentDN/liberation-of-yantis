@@ -151,7 +151,7 @@ const raw = await page.evaluate(async ([clips, ending]) => {
 
   // the sculpted bodies and the wardrobe come from files of their own (93g, 93h, 93i): without them the game shows its older bodies
   if (!clips) {
-    const sets = {militia: EFC_LOYA_PART, wardrobe: EFC_LOYA_WARD, occupiers: EFC_LOYA_OCC};
+    const sets = {militia: EFC_LOYA_PART, wardrobe: EFC_LOYA_WARD, women: EFC_TWOMEN, occupiers: EFC_LOYA_OCC};
     for (let i = 0; i < 600 && Object.values(sets).some(s => !s.ready && s.state !== 'failed'); i++) await new Promise(ok => setTimeout(ok, 100));
     const missing = Object.keys(sets).filter(k => !sets[k].ready);
     if (missing.length) throw new Error(`not loaded: ${missing.join(', ')}`);
@@ -162,7 +162,17 @@ const raw = await page.evaluate(async ([clips, ending]) => {
   const R = soldierRest();
   const D = EFC_LOYA_COSMETICS.defaults, who = Object.keys(D).filter(id => !/^r[2-9]$/.test(id));
   const looks = Object.fromEntries(who.map(id => [id, D[id]])), rest = R.mats.map(m => Array.from(m.elements));
-  const rebel = {bodies: clips ? [] : who.map(id => ({name: id, ...body(efcLoyaSkinId(D[id]), 0)})), ...motion(efcLoyaSkinId(D.r1), 0, 'ak47', 0, ending)};
+  // the band's women (W80, 93n), shown when the switch is on: each in her own first clothes
+  const women = [];
+  if (!clips) {
+    efcBandOn = () => true;
+    for (const W of EFC_PEOPLE.filter(W => W?.face)) {
+      const look = efcLoyaLookFor({id: W.id});
+      looks[`${W.id}-w`] = efcLoyaLookClean(look, W.id);
+      women.push({name: `${W.id}-w`, ...body(efcLoyaSkinId(look), 0)});
+    }
+  }
+  const rebel = {bodies: clips ? [] : [...who.map(id => ({name: id, ...body(efcLoyaSkinId(D[id]), 0)})), ...women], ...motion(efcLoyaSkinId(D.r1), 0, 'ak47', 0, ending)};
   if (ending) return {rest, looks, rebel};
   const ARMY = ['grenadier', 'assault', 'sentry', 'smg']; // the line infantry of the raids: no specialists, no runner
   return {rest, looks, rebel, occupier: {bodies: clips ? [] : ARMY.map(s => ({name: s, ...body(s, 1)})), ...motion('sentry', 1, 'ak47', EFC_POSE.idle)}};

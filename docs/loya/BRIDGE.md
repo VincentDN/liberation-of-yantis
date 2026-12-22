@@ -29,12 +29,13 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square
-  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
-  for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
+  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, on the operation's own `map` (the ground
+  where the place was freed: `MAP_OF` in `bridge.js`, or the Yantov district) or, for Fort Orion, the outpost. A map needs a line in
+  `EFC_DEF_MAPS` (98d); one without falls back to Oros crossroads. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
@@ -79,7 +80,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
   and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
-  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
+  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back; W72: a new piece of kit also
+  needs a word in `island/loya/sources.js`, and `test-loya-class-reach.mjs` fails when a class asks for something found nowhere).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
   `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
@@ -132,13 +134,15 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
+- `loya-women` (W80): `'on'` when the four women of the band wear a woman's head and build (developer switch on the game page, `93n`; the island
+  reads it in `island/loya/rebel-looks.js`). Not set: off.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
 ## Pre-release builds (/beta/, /unstable/)
 
 `build.py` with `EFC_BETA_PAGES=1` puts `claudov-<channel>:` in front of the game page's storage keys, so a pre-release build keeps its own
 stash and settings on the address it shares with the live game. The island page is copied as it is and has no channel, so the keys above
-that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, `loya-volume`, `loya-missing-voice`, and `loya-music` in sessionStorage)
+that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, `loya-women`, `loya-volume`, `loya-missing-voice`, and `loya-music` in sessionStorage)
 are left without the prefix (`EFC_PAGES_SHARED`, `src/00-efc-slice-store.js`). **A new key shared by both pages must be added to that list**,
 or it works everywhere except on /beta/. Until 22 Dec 2026 the list did not exist: on /beta/ an operation launched on the island opened the
 main menu and the game never saw the campaign's rebels. `tools/dev/loya/test-pages-handoff.mjs` makes such a build and checks both pages.
@@ -146,6 +150,8 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 
 ## Navigation
 
+- Between the two pages use `efcGoTo(url)` (game, `90`) or `leaveFor(url)` (island, `island/loya/leave.js`), never `location.href = `: Chrome
+  keeps a page left that way for "Back", map and all, over 1 GB per raid (W52). Back works the same. Test: `tools/dev/loya/evening-pages.mjs`.
 - Title "Campaign" / "Continue" → `island.html`.
 - Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>` (no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
