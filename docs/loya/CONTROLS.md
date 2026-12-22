@@ -25,10 +25,15 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Listen: enemy radio and speech turn into English, enemies nearby show as outlines | 1 | Hold | Raid, range |
 | Secondary weapon | 2 | Tap | Raid, range |
 | Swap weapon | Z | Tap | Raid, range |
+| Save a friend who is down, or take a dead friend's gun | F | Hold | Raid, range |
+| Search a body or crate | F | Hold | Raid, range |
+| Cut the enemy radio set without a sound | F | Hold | Raid, range |
+| Open a rocket crate, take what is in it | F | Tap | Raid, range |
 | Knife stab | F | Tap | Raid, range |
 | Keep the knife in hand (with no ally beside you) | F | Hold | Raid, range |
 | Orders to your allies: point the mouse at one, then let go | F | Hold | Raid, range |
 | Silent takedown, from behind an enemy who has not noticed you | F | Tap | Raid, range |
+| On the range: take what you look at, talk to Kaiser Cat, use a board | F | Tap | Raid, range |
 | Throw a grenade | G | Tap | Raid, range |
 | Cook the grenade, release to throw | G | Hold | Raid, range |
 | Inspect the weapon | I | Tap | Raid, range |
@@ -38,14 +43,14 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Weapon safety on or off | U | Tap | Raid, range |
 | Next fire mode | B | Tap | Raid, range |
 | Open or close the inventory | Tab | Tap | Raid, range |
+| Rocket launcher, when you carry one | 3 | Tap | Raid, range |
 | Lay a mine from your pack | X | Hold | Raid, range |
 
-These are fixed. Searching and picking up stay on F even if the knife is moved to another key.
+These are fixed.
 
 | Action | Key | Tap or hold | Where |
 | --- | --- | --- | --- |
-| Search a body or crate | F | Hold | Raid, range |
-| Take what you look at, talk to Kaiser Cat, use a board | F | Tap | Range |
+| Pick an order while the order menu is open | 1 to 5 | Tap | Raid, range |
 | Slow-mo on or off; it drains a bar that refills by itself | T | Tap | Raid, range |
 | Look around without turning | Alt | Hold | Raid, range |
 | Fire | Left mouse | Tap or hold | Raid, range |
@@ -56,6 +61,11 @@ These are fixed. Searching and picking up stay on F even if the knife is moved t
 | Developer panel | F12 | Tap | Range |
 
 Lean and aim can be switched from hold to toggle in Settings.
+
+## When several things are in reach
+
+One press of F does one thing, and only that one shows on the screen. The first of these that is possible wins:
+a silent takedown, a stab at an enemy right in front of you, a friend who is down, a body or crate, what you look at on the range, the enemy radio set, a rocket crate, orders to your allies, and last the knife itself.
 
 ## Inventory and searching
 
@@ -99,7 +109,53 @@ Lean and aim can be switched from hold to toggle in Settings.
 | Pick an answer in a village | A to D | Tap |
 | Close a panel | Esc | Tap |
 
-## Listed in Settings, but unused in LoYa
+## How each system works
+
+The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handbook.js`: a new system adds one entry there).
+
+### In a raid
+
+- **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
+- **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
+- **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
+- **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.
+- **Wounds.** Hold H to use a medical item. You cannot shoot, search or lay a mine meanwhile. Let go and the item stays in your pack.
+- **Rounds left.** There is no counter. Hold R to check the magazine, tap it to reload.
+- **Slow-mo.** Tap T to slow time, tap again to stop. It drains a bar that refills by itself.
+
+### Fight like an insurgent
+
+- **Silent takedown.** Come up behind an enemy who has not noticed you and tap F. If none of his friends sees it, nobody calls it in.
+- **Listening.** Hold 1. Their radio and speech turn into English, enemies nearby show through walls, and you see where their radio set stands. A tap still takes your primary weapon.
+- **Cutting their radio.** Most places have one radio set. Destroy it and headquarters sends no more squads, mortars or drones for the rest of the raid. Shoot it or blow it up, or hold F beside it to cut it without a sound.
+- **Mines.** You find them in crates. Hold X to lay one an arm’s length ahead, and stand still while you do. It goes off under the enemy, on foot or in a vehicle, never under your own side. The blast can still hurt you.
+- **Night, fog and rain.** They see less far in the dark, in fog and in rain. Rain also covers your steps, unless you are both under a roof.
+- **Armoured vehicles.** Bullets do little. Three Molotovs burn one out, and smoke blinds its gunner. Or use rockets: take the launcher from a marked crate with F, then 3 brings it up.
+
+### Your people
+
+- **Orders.** Hold F, move the mouse to an order and let go: follow me, move there, attack, cover that way, hold here. The keys 1 to 5 work too. Point at one ally first to tell only that one. The right mouse button closes the menu.
+- **What they do by themselves.** They hold their fire until the fight starts. A medic treats you, a machine gunner pins the enemy down, a scout marks enemies and a rocket gunner goes for armed vehicles. Each does what their class can do. With an order other than follow, they help only within reach.
+- **A friend who is down.** Hold F beside them for five seconds, without moving. They fight on and come home wounded. A second fall in the same raid is final. You can then take their gun home, also with F.
+- **Who does not come home.** Leave with a friend still down and they die. If you fall and an ally still stands, everyone who is down is carried home wounded. If nobody stands, one of you dies. Their name goes on the beam at the firing range.
+- **Stolen guns.** Guns and kit you carry out of an operation go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.
+- **Volunteers.** Every place you freed has two volunteers a week. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
+
+### The Occupier
+
+- **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
+- **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
+- **He grows with you.** The more you free, the better the soldiers he sends. Late in the war, armour stands in some streets.
+
+### On the island
+
+- **Convoys.** A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
+- **News from their radio.** A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.
+- **Prepared ambushes.** Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.
+- **Holding a town.** He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.
+- **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.
+
+## Unused in LoYa, left out of Settings
 
 V, 4, 5, 6: picking up a dropped gun and the three kill streaks, from the original engine. Raids and the range have neither.
 
@@ -117,6 +173,12 @@ V, 4, 5, 6: picking up a dropped gun and the three kill streaks, from the origin
 | F takedown | `src/efc/10-efc-raid-takedown.js` |
 | F search, Tab inventory | `src/efc/50-efc-ui-raid.js` |
 | F on the range | `src/efc/66-efc-range.js` |
+| Which action F gives when several are in reach | `src/efc/10-efc-loya-use.js` |
+| F saves a friend | `src/efc/50-efc-ui-downed.js` |
+| F cuts the radio | `src/efc/96d-efc-loya-radio-cut.js` |
+| F at a rocket crate, 3 the launcher | `src/efc/97b-efc-loya-rpg.js` |
+| F orders | `src/efc/98b-efc-loya-ally-orders.js` |
+| How each system works | `src/efc/88d-efc-loya-handbook.js` |
 | Hold H medical item | `src/efc/23-efc-vitals.js` |
 | Hold X lay a mine | `src/efc/97i-efc-loya-mines.js` |
 | Q and E lean | `src/efc/42-efc-lean.js` |

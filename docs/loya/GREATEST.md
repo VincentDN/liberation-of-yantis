@@ -84,7 +84,7 @@ needs Vincent's yes before anyone starts.
 | W10 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid. Hunters set out after 30 seconds and walk onto the mines. In the Old Town and Suburbs only you get a wall | Wiring | W3, W9 |
 | W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
 | W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
-| W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea). **Vincent said yes on 22 Dec** | New | W2 |
+| W13 | **Done, beta eae09bc (22 Dec), not yet played by a person.** The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea). Eight of one kind make it standard; the free loadout and your allies then carry it. A player who skips convoys gets one in only about 1 campaign in 8. Vincent said yes to the system on 22 Dec; the numbers are not confirmed | New | W2 |
 | W34 | **Done, beta bcada13 (22 Dec).** Rain hides your steps: enemies hear them at 0.6 of the usual distance, unless you are both under a roof. Thunder rolls now and then. Numbers and loudness not confirmed by Vincent | Wiring | W5 |
 | W35 | **Done, beta cd930a3 (22 Dec), not yet played by a person.** Your allies scout ahead, mark enemies and fire rockets, if their class can. Rockets go to armed vehicles first and never at cargo trucks. Not confirmed by Vincent: no rocket limit beyond the cooldowns, and marks that show through walls for up to a minute | Port | W4 |
 
@@ -145,7 +145,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 **W13, the band's standard gun**
 
-1. Count each kind of gun the band has brought home. At a set number, say ten rifles of one kind, that kind becomes standard issue.
+1. Count each kind of gun the band has brought home. At eight of one kind (ten proved out of reach in simulation), that kind becomes standard issue.
 2. Standard means the kind is no longer spent: promotions that need it are free of it, and every fighter may carry it.
 3. It never reaches heavy things: rockets, night vision and armour stay scarce, so convoys keep their worth.
 4. The player sees the count grow ("6 of 10") and gets one moment when it is reached: the band lifts the gun, said in the field log.

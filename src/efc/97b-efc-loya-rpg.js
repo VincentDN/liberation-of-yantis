@@ -218,7 +218,7 @@ function efcRpgCratesTick(dt) {
     const d = hyp(me.pos.x - C.x, me.pos.z - C.z); if (!C.used && !C.locked && me.alive && d < bd && Math.abs(me.pos.y - C.y) < 1.5) { bd = d; near = C; }
   }
   EFC_RPG.near = near && !(typeof EFC_UIR !== 'undefined' && EFC_UIR.panel) ? near : null;
-  efcRpgPrompt(!EFC_RPG.near ? '' : !near.open ? 'Kick the crate open' : efcRpgIndex() >= 0 ? 'Take the rockets' : 'Take the RPG');
+  efcRpgPrompt(!EFC_RPG.near || !efcUseShow('rocket') ? '' : !near.open ? 'Kick the crate open' : efcRpgIndex() >= 0 ? 'Take the rockets' : 'Take the RPG');
 }
 function efcRpgPrompt(text) {
   let el = EFC_RPG.el;
@@ -233,9 +233,11 @@ function efcRpgPrompt(text) {
 function efcRpgKey(e) {
   if ((typeof CHAT !== 'undefined' && CHAT.open) || MATCH.state !== 'playing' || !pointerActive() || !PL.ent.alive || PL.ent.efcDowned) return;
   const c = keyCanon(e.code), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-  if (e.code === 'Digit3') { const i = efcRpgIndex(); if (i >= 0) { stop(); if (!e.repeat) switchWeapon(i); } return; }
-  if (c === 'KeyF' && EFC_RPG.near) { stop(); if (!e.repeat) efcRpgCrateUse(EFC_RPG.near); }
+  if (c === 'Digit3') { const i = efcRpgIndex(); if (i >= 0 && !EFC_ORD.open) { stop(); if (!e.repeat) switchWeapon(i); } return; }
+  if (c === 'KeyF' && EFC_RPG.near && efcUseIs('rocket')) { stop(); if (!e.repeat) efcRpgCrateUse(EFC_RPG.near); }
 }
+BIND_DEFS.push(['w3', 'Digit3', 'Rocket launcher, when you carry one']); bindRebuild(); // (with the order menu open, 3 is the third order)
+efcUseAdd('rocket', 60, () => !!EFC_RPG.near);
 addEventListener('keydown', efcRpgKey, true);
 efcOn('tick', (dt) => { if (EFC_RPG.rockets.length) efcRpgRocketsTick(dt); if (EFC_RPG.crates.length) efcRpgCratesTick(dt); });
 /* On the loading screen (89f): the launcher in the hands, the crate, the rocket in flight */

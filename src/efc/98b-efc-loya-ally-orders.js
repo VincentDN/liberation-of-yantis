@@ -1,7 +1,7 @@
 /* LoYa: the order menu for the allied militia (Vincent, 22 Dec 2026: "give them orders with a radial menu called by holding F"). Partisan's
    five orders (island/convoy/sim-orders.js) round a ring; the mouse picks one while F is held, letting go gives it.
-   - Only while an ally is on his feet. A tap of F is still the knife; the takedown, a container in reach and a revive keep F first (their
-     listeners run before this one). Holding F to draw the knife is not available then.
+   - Only while an ally is on his feet. A tap of F is still the knife; the takedown, a container in reach and a revive keep F first
+     (10-efc-loya-use.js). Holding F to draw the knife is not available then.
    - The orders are about what the crosshair rests on when the menu opens: the ground for Move, a hostile (or the ground) for Attack, the
      direction for Cover. With the crosshair on an ally close by, only he is told.
    - The left button gives the order too, the right one or Escape closes the menu, 1 to 5 pick from the keyboard. Walking goes on. */
@@ -86,7 +86,7 @@ function efcOrdKey(e) {
   if (c === 'KeyF') {
     if (down) {
       if (O.down) { stop(); return; }
-      if (e.repeat || !efcOrdCan()) return;
+      if (e.repeat || !efcUseIs('orders') || !efcOrdCan()) return;
       O.down = true; O.t = 0; stop(); return;
     }
     if (!O.down) return;
@@ -98,6 +98,7 @@ function efcOrdKey(e) {
   if (c === 'Escape') { stop(); efcOrdClose(); return; }
   const n = /^Digit([1-5])$/.exec(e.code); if (n) { stop(); efcOrdPick(+n[1] - 1); efcOrdGive(); }
 }
+efcUseAdd('orders', 90, efcOrdCan); // last: everything within reach goes before talking
 addEventListener('keydown', efcOrdKey, true);
 addEventListener('keyup', efcOrdKey, true);
 /* The mouse picks from the ring instead of turning the head */
