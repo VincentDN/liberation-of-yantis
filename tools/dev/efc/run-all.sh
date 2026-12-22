@@ -123,6 +123,7 @@ run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-campaign-soak.mjs
+run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs
