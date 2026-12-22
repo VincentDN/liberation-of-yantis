@@ -73,11 +73,14 @@ Lean and aim can be switched from hold to toggle in Settings.
 | Action | Key | Tap or hold | Where |
 | --- | --- | --- | --- |
 | Leave the title screen | Any key | Tap | Title |
-| Move between entries | Arrow keys | Tap | Menus, dialogue with Neuralfox |
+| Move between entries | Arrow keys or Tab | Tap | Menus, dialogue with Neuralfox |
 | Choose | Enter | Tap | Menus, dialogue with Neuralfox |
 | Back | Esc | Tap | Menus, dialogue with Neuralfox |
 | Pick an answer | 1 to 5 | Tap | Dialogue with Neuralfox |
 | Turn the rebel | Drag, or Left and Right arrows | Hold | Operator screen |
+| Turn the gun | Drag, or arrow keys | Hold | Workbench |
+| Zoom on the gun | Mouse wheel, or + and - | Scroll or tap | Workbench |
+| Show the whole gun | Home | Tap | Workbench |
 | Zoom on the rebel | Mouse wheel, or Up and Down arrows | Scroll or tap | Operator screen |
 
 ## Island map
@@ -119,6 +122,7 @@ V, 4, 5, 6: picking up a dropped gun and the three kill streaks, from the origin
 | Dialogue with Neuralfox | `src/efc/66-efc-range-fox-talk.js` |
 | F12 developer panel | `src/efc/66-efc-range-debug.js` |
 | Operator screen | `src/efc/92-efc-loya-operator.js` |
+| Workbench | `src/efc/50c-efc-loya-bench-cam.js` |
 | Island map keys | `island/map/map-runtime.js` |
 | Island: back to your band | `island/map/travel.js` |
 | Island: Party | `island/map/campaign-ui.js` |

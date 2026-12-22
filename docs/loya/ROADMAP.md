@@ -1,6 +1,6 @@
 # Liberation of Yantis (LoYa): roadmap
 
-8 December 2026, evening, updated 21 Dec (Sheepdog up to 21 Dec 20:09 UTC ingested; every done mark checked against `beta` eedca31) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
+8 December 2026, evening, updated 22 Dec (Sheepdog up to 21 Dec 20:09 UTC ingested; done marks checked against `beta` ff6e22b) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
 
 > 11 Dec: Vincent dropped the OpenGame Game Jam. The jam facts, day plan and date-driven cut list are gone; the old budgets stay
 > only as soft targets (section 1). Work goes by priority: P0s, owner fixes (F-rows), then section 4. Gemini agents also commit
@@ -25,17 +25,17 @@ do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME
 | N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
 | N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
 
-## Where the work stands (21 Dec, checked against `beta` eedca31)
+## Where the work stands (22 Dec, checked against `beta` ff6e22b)
 
 Everything that was marked "done on unstable" reached `beta` on 20 Dec (4e5dea4), so rows now say "on beta". Rows further down keep the
 full story of each card; this is the short view. Vincent, 21 Dec: burndown mode, `beta` is the working branch.
 
 | State | Cards |
 | --- | --- |
-| **In progress** | S56 districts: Old Town, Suburbs, Central Station, Classical Centre, Quarry; slice mode · YANTIS.md hooks 3, 5, 9 · Gemini's test branches · tests green on `beta` |
-| **Ready, nothing needed from Vincent** | S50 part 3 (check first that Gemini has not started) · Gemini cards G13, G15, G25, G34, G37 |
-| **Ready once something lands** | After slice and districts: district picker, one-city check, loading lines and wrecks · After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 final district names, Khamsin · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
+| **In progress** | Full test suite green on `beta` (G16) · code base review by a Fable model |
+| **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 · night raids · counter-attacks · every Gemini card but G16. Commits: [STATUS.md](STATUS.md) |
+| **Ready once something lands** | After Vincent's look at S63: the island map figure |
+| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 names for the Harbour and the Quarry, Khamsin, how Yantov falls (one won raid today, or district by district) · names in YANTIS.md hooks 3 and 5 · S64 his look at the workbench camera · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
 | **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
@@ -68,14 +68,14 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 | S63 | **Militia redesign: island partisan (Vincent, 21 Dec; built on beta eedca31, waits for his review).** Option 4 of six (`93g-efc-loya-partisan.js`, `loya-partisan.glb`). Wardrobe added 22 Dec at his yes (`93h-efc-loya-wardrobe.js`, `loya-wardrobe.glb`): every hat and scarf fitted, 3 new jacket cuts, 2 rigs, 3 packs, a chest rig slot. Left after his review: the island map figure (`rebel-militia.glb`) still shows the old body | operator | L |
 | S64 | **Workbench camera and part sliders (Vincent, 21 Dec; done on beta, waits for his look).** Partisan's snap-to-part camera on the 3D bench (`50c-efc-loya-bench-cam.js`) and its -10 / +10 mm rail slider for the optic, underbarrel and side part (`18h-efc-loya-rails.js`; positions saved on the weapon as `mods.pos`, shown in hand and in the world). A new moddable gun joins with its own line in `EFC_RAILS`. Tests `test-loya-bench3d.mjs`, `test-loya-rails.mjs` | workbench | M |
 
-## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; in progress)
+## Mid priority — S56 The Escape From Yantov update (Vincent, 12 Dec; built on beta)
 
 **Status 21 Dec:** all six districts are raidable on `beta`, with the shared skyline and palette: Yantov Harbour (Kervénec), Old Town
 (Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus) and Quarry (Tephra). Each has its loading
 screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
 Suburbs, Yantov Central Station, Yantov Classical Centre. Still placeholders: Yantov Quarry (he has not seen it yet) and Yantov
-Harbour. Left: the district picker (plan card 3D), the one-city check (3E), the rest of 4A. Simoun is done as a coast (F6); Khamsin
-stays an open question.
+Harbour. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
+the districts on the island map (ffd5aaf). Simoun is done as a coast (F6); Khamsin stays an open question.
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
 Yantis: a Mediterranean capital that mixes classical stone (colonnades, domes, arcades, terracotta roofs), post-war modern concrete
@@ -201,7 +201,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S50 | **Parts 1 and 2 done 16 Dec on beta** (485078e, 1ea4c86; report `PERF-S50.md`): hard freeze after a kill, shaders compiled mid-raid, deploy hitch, sound memory 510 to 154 MB. **Part 3 open, high priority (Vincent, 20 Dec):** one-off stutter on the first shot, first weapon pickup and first reload. Prompt handed to Gemini 20 Dec (`neon/s50-action-stutter`), nothing pushed by 21 Dec | core | M |
+| S50 | **Parts 1 and 2 done 16 Dec on beta** (485078e, 1ea4c86; report `PERF-S50.md`): hard freeze after a kill, shaders compiled mid-raid, deploy hitch, sound memory 510 to 154 MB. **Part 3 done 21 Dec on beta** (9fb36fb, `89d-efc-loya-gunwarm.js`): one-off stutter on the first shot, first weapon pickup and first loot panel; no reload hitch found in our code. Left: item pictures in panels, loading hitches | core | M |
 | S10 | **Done 16 Dec on beta** (fb3eda7). Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
 | S11 | **Done 16 Dec on beta** (a298e94). Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
@@ -421,16 +421,16 @@ overrun. Range and workbench from the title and from the camp.
 
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 
-1. Work already running: the Yantov districts and slice (S56), island belief hooks
-   (YANTIS.md 3, 5, 9), music (S48), Gemini merge, tests green on `beta`.
-2. S50 part 3, first-action stutter.
-3. The open Gemini cards (`gemini/ROADMAP.md`).
+1. **Done 21-22 Dec:** the Yantov districts and slice (S56), island belief hooks (YANTIS.md 3, 5, 9), music (S48), Gemini merge.
+   Still running: tests green on `beta` (G16).
+2. **Done 21 Dec:** S50 part 3, first-action stutter.
+3. **Done but G16:** the open Gemini cards (`gemini/ROADMAP.md`).
 4. Vincent's look at the hands (S62) and the sights (V3).
-5. After the districts and slice: district picker, one-city check, loading lines, full loop, resolution sweep.
+5. **Done 21-22 Dec:** district picker, one-city check, full loop, resolution sweep. Left: loading lines in a Yantis voice (hook 7).
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
-   structure, optimisation and bug fixing. Starts in its own thread once the cards above have landed.
+   structure, optimisation and bug fixing. **Running since 22 Dec** in its own thread; first fix 4875cd2.
 
 ## 4. Cut list
 
