@@ -109,7 +109,7 @@ function efcAllyPrepare() {
     b.squad = 0; b.efcOff = !a; b.efcStayDead = true;
     if (!a) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } return; }
     const level = clamp(a.level | 0 || 1, 1, 10);
-    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKind(a.class), gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, cosmetics: a.cosmetics })),
+    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKind(a.class), gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
       diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }),
       order: { type: 'follow', settled: true }, slot: null, stuck: 0, lostT: 0, rv: 0, failT: -99, saw: -99 };
     efcAllyDress(b);
