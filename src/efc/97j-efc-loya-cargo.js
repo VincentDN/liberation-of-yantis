@@ -92,8 +92,8 @@ const efcCargoLinesBase = efcAmbList;
 // eslint-disable-next-line no-global-assign
 efcAmbList = function () {
   const L = efcCargoLinesBase(), C = EFC_CARGO; if (!C.on || !C.down || !L.length) return L;
-  const n = efcCargoFound(), all = n === C.crates.length, won = !EFC_AMB.veh.apc.alive && !EFC_AMB.veh.mrap.alive;
-  return [...L.slice(0, 3), [`Open the weapons truck's crates (${n} of ${C.crates.length})`, all], ...(won ? [[n ? 'Get out. The band brings what you leave in open crates' : 'Get out', false]] : [])];
+  const n = efcCargoFound(), all = n === C.crates.length, won = efcAmbBeaten(), k = 1 + efcAmbTurrets().length;
+  return [...L.slice(0, k), [`Open the weapons truck's crates (${n} of ${C.crates.length})`, all], ...(won ? [[n ? 'Get out. The band brings what you leave in open crates' : 'Get out', false]] : [])];
 };
 const efcCargoMarkBase = efcAmbMark, _cargoP = new V3();
 // eslint-disable-next-line no-global-assign

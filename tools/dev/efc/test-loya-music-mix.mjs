@@ -17,13 +17,15 @@ try {
       missing: all.filter((id) => !efcMusicUrl(id)), unheard: all.filter((id) => !seq.includes(id)), sung: seq.filter(efcSongIsSung).length / seq.length,
       twoSung: seq.some((id, i) => i && efcSongIsSung(id) && efcSongIsSung(seq[i - 1])), repeat: seq.some((id, i) => i && id === seq[i - 1]),
       firstRound: new Set(plain.slice(0, n)).size === n, first: efcSongIsSung(seq[0]),
-      cycle: EFC_BRADIO_CYCLE.filter(efcSongIsSung).length / EFC_BRADIO_CYCLE.length, cycleAll: all.every((id) => EFC_BRADIO_CYCLE.includes(id)),
+      opens: efcMenuTrack(), whole: (() => { efcMissingSet(3); const u = efcSongUrl(efcMenuTrack()); efcMissingSet(0); return u; })(),
     };
   });
   console.log(JSON.stringify(mix));
   assert.deepEqual(mix.missing, [], 'every song is in the music table'); assert.deepEqual(mix.unheard, [], 'every song gets played');
-  assert.ok(Math.abs(mix.sung - 0.4) < 0.01, 'about 40 % sung: ' + mix.sung); assert.equal(mix.cycle, 0.4); assert.ok(mix.cycleAll);
+  assert.ok(Math.abs(mix.sung - 0.4) < 0.01, 'about 40 % sung: ' + mix.sung);
   assert.ok(!mix.twoSung && !mix.repeat && !mix.first && mix.firstRound);
+  assert.equal(mix.opens, 'radio-yantis-a', 'the main menu opens on the anthem, take A');
+  assert.match(mix.whole, /radio-yantis-a\./, 'with its singer, also after somebody fell');
   console.log('ok the mix: 40 % sung, never two sung in a row, no repeats');
 
   // the menu radio, with the real files: let the song run out, the next one is tuned in
@@ -32,9 +34,17 @@ try {
   const toEnd = () => page.evaluate(() => { const a = MUS.el.els[MUS.el.cur], from = efcMenuTrack(); a.currentTime = a.duration - 2.5; return from; });
   const from = await toEnd();
   await page.waitForFunction((f) => efcMenuTrack() !== f && MUS.el && MUS.el.els[0].currentTime > 0.2, from, { timeout: 30000 });
-  const next = await page.evaluate(() => ({ id: efcMenuTrack(), url: MUS.url, tab: sessionStorage.getItem('efcRadioSong'), sung: efcSongIsSung(efcMenuTrack()) }));
-  assert.ok(next.url.includes(next.id) && next.tab === next.id && !next.sung, JSON.stringify(next));
+  const next = await page.evaluate(() => ({ id: efcMenuTrack(), url: MUS.url, sung: efcSongIsSung(efcMenuTrack()) }));
+  assert.ok(next.url.includes(next.id) && !next.sung, JSON.stringify(next));
   console.log(`ok the menu radio went from ${from} to ${next.id}`);
+
+  // the page opened again: the anthem once more, not where the list was
+  await page.reload(); await page.waitForFunction(() => typeof MUS !== 'undefined' && MUS.url, null, { timeout: 90000 });
+  assert.match(await page.evaluate(() => MUS.url), /radio-yantis-a\./);
+  console.log('ok every visit opens on the anthem');
+  await page.waitForFunction(() => MATCH.state === 'menu' && document.getElementById('loading').classList.contains('hidden'), null, { timeout: 90000 });
+  await page.mouse.click(5, 5);
+  await page.waitForFunction(() => { initAudio(); return MUS.el && MUS.el.playing; }, null, { timeout: 30000 });
 
   // a track chosen in Options still loops
   await page.evaluate(() => { Settings.menuTrack = 'folk-mandolin'; efcMenuTrackChange(); });

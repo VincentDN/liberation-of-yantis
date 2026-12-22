@@ -6,7 +6,8 @@
 const EFC_MUSIC = {
   beds: ['bed-drone', 'bed-machines', 'bed-wastelands'],
   stings: { start: 'sting-extract-start', out: 'sting-extracted', dead: 'sting-killed', late: 'sting-late-extract' },
-  deathAnthem: 'radio-lailo-a', anthemGain: 0.65, anthemIn: 3, anthemOut: 1.2, // the lament Lai-lo Yantis faded in on death, out on leave (YANTIS.md X5; the anthem is for liberation)
+  deathAnthem: 'radio-lailo-a', anthemGain: 0.65, anthemIn: 3, anthemOut: 1.2, // the lament Lai-lo Yantis faded in on death, out on leave (YANTIS.md X5)
+  happyWait: 5, // seconds of the extraction sting before the happy song comes in
   firstAt: [20, 45], // game seconds after insertion before the first bed
   play: [150, 300], // seconds a bed plays before fading out
   gap: [90, 240], // seconds of plain ambience between two beds
@@ -15,7 +16,7 @@ const EFC_MUSIC = {
   harbour: { chain: [25, 60], rigging: [18, 40], bell: [30, 70] }, // seconds between two of each harbour sound on Claudov
 };
 const EFCM = { urls: null, live: false, t: 0, next: -1, bed: null, bedId: '', bedEnd: 0, order: [], idx: 0, out: null, duck: 1, duckT: 0,
-  hold: false, holdT: -99, open: {}, played: {}, stingEls: {}, calls: [], hb: null, anthem: null, anthemId: '', anthemTimer: 0 };
+  hold: false, holdT: -99, open: {}, played: {}, stingEls: {}, calls: [], hb: null, anthem: null, anthemId: '', anthemTimer: 0, after: null };
 
 /* The { name: address } table from the page; tests replace it with efcMusicSetUrls */
 function efcMusicUrls() {
@@ -29,39 +30,14 @@ function efcMusicUrl(id) { return efcMusicUrls()[id] || ''; }
 function efcMusicLevel() { return typeof Settings === 'undefined' ? 0 : clamp(Settings.music, 0, 1); }
 function efcMusicLog(what, id, extra) { EFCM.calls.push(Object.assign({ what, id, t: Math.round(EFCM.t * 10) / 10 }, extra || {})); if (EFCM.calls.length > 200) EFCM.calls.shift(); }
 
-/* ---------- The radios' songs (S48, Vincent 11 Dec 2026: "about forty percent of them have lyrics", the rest quiet guitar or gentle Balkan folk) ----------
-   Shared by the menu's bench radio (56) and the range radio (66-efc-range-radio.js). The pattern gives 2 sung songs in every 5 and never
-   two sung in a row; the sung ones change song each time, the instrumentals run through all of them before one comes back. */
-const EFC_SONGS = {
-  sung: [['radio-yantis-a', 'radio-yantis-b', 'radio-yantis-c'], ['radio-lailo-a', 'radio-lailo-b']], // takes of the anthem, the lament (the war song Groma Yantis is out: too aggressive, Vincent 21 Dec)
-  plain: ['folk-caravan', 'folk-settlement', 'folk-scavenger', 'folk-three-guitars', 'folk-prelude', 'folk-river', // guitar
-    'folk-accordion', 'folk-ballad', 'folk-mandolin'], // Balkan folk
-  pattern: [0, 0, 1, 0, 1], // 1: sung
-};
-const EFCSG = { at: -1, bag: [], song: -1 };
-function efcSongIsSung(id) { return EFC_SONGS.sung.some((takes) => takes.includes(id)); }
+/* ---------- The radios' songs (S48) ----------
+   Shared by the menu's bench radio (56), the range radio (66-efc-range-radio.js), the screens after a raid (below) and the island: the list, the
+   order and the sad and happy songs that follow a raid are in island/loya/songs.js (EFC_TUNES, by build.py). */
+const EFC_SONGS = EFC_TUNES.SONGS, EFCSG = EFC_TUNES.newMix();
+function efcSongHas(id) { return !!efcMusicUrl(id); }
+function efcSongIsSung(id) { return EFC_TUNES.isSung(id); }
 /* The song after `prev` ('' for none); '' when no song file is there */
-function efcSongNext(prev) {
-  const any = (a) => a[Math.floor(Math.random() * a.length)];
-  const S = EFC_SONGS, sung = S.sung.map((takes) => takes.filter((id) => efcMusicUrl(id))), plain = S.plain.filter((id) => efcMusicUrl(id));
-  const now = sung.findIndex((takes) => takes.includes(prev)); if (now >= 0) EFCSG.song = now;
-  if (EFCSG.at < 0) EFCSG.at = !prev || now >= 0 ? 0 : 1; // the first one follows on from the song the player came in on
-  let voice = S.pattern[EFCSG.at] === 1; EFCSG.at = (EFCSG.at + 1) % S.pattern.length;
-  if (voice && now >= 0) voice = false; // a sung song came in from outside the pattern (the visit's song)
-  const songs = sung.map((takes, i) => i).filter((i) => sung[i].length);
-  if (songs.length && (voice || !plain.length)) {
-    const other = songs.filter((i) => i !== EFCSG.song);
-    EFCSG.song = any(other.length ? other : songs);
-    const fresh = sung[EFCSG.song].filter((id) => id !== prev);
-    return any(fresh.length ? fresh : sung[EFCSG.song]);
-  }
-  if (!plain.length) return '';
-  EFCSG.bag = EFCSG.bag.filter((id) => plain.includes(id));
-  if (!EFCSG.bag.length) EFCSG.bag = plain.slice();
-  const pool = EFCSG.bag.filter((id) => id !== prev), id = any(pool.length ? pool : EFCSG.bag);
-  EFCSG.bag = EFCSG.bag.filter((x) => x !== id);
-  return id;
-}
+function efcSongNext(prev) { return EFC_TUNES.nextSong(EFCSG, prev, efcSongHas); }
 
 /* ---------- Streamed seamless loop ----------
    Two <audio> elements of the same file; shortly before the end of one, the other starts at 0 and they crossfade over EFC_MUSIC.xf s,
@@ -270,23 +246,45 @@ function efcHarbourOne(C, p, gain) {
   efcMusicLog('harbour', 'chain');
 }
 
-/* ---------- Death anthem: the lament Lai-lo Yantis (EFC_MUSIC.deathAnthem) faded in under death/summary, faded out on leave ---------- */
-function efcMusicAnthemStart() {
+/* ---------- After a raid: a sad song or a happy one (Vincent, 22 Dec 2026) ----------
+   Fades in under the death, the summary and the level-up screen and is followed by others of its kind while they stay open. Death: the lament
+   Lai-lo Yantis (EFC_MUSIC.deathAnthem). Out with your loot: another take of the anthem, once the extraction sting has had its say. When
+   the player leaves, the song goes on where it was: on the menu radio (efcBradioTakeBack, 56), or on the island (efcLoyaCarryMusic, 90). */
+function efcMusicAnthemStart(mood) {
   if (EFCM.anthem) return;
-  const id = EFC_MUSIC.deathAnthem, lvl = efcMusicLevel();
+  const sad = mood !== 'happy', first = EFC_TUNES.startMood(EFCSG, sad ? 'sad' : 'happy', efcSongHas), id = sad ? EFC_MUSIC.deathAnthem : first, lvl = efcMusicLevel();
   if (!id || lvl <= 0) { efcMusicLog('skip', id || 'anthem', { why: 'music volume 0' }); return; }
-  const url = efcMusicUrl(id); if (!url) { efcMusicLog('skip', id, { why: 'missing file' }); return; }
-  const A = EFCM.anthem = efcLoopNew(url, efcMusicOut()); EFCM.anthemId = id;
-  efcLoopPlay(A); efcMusicLog('anthem', id);
-  const t0 = performance.now(), dur = Math.max(1, EFC_MUSIC.anthemIn * 1000);
+  if (!efcMusicUrl(id)) { efcMusicLog('skip', id, { why: 'missing file' }); return; }
+  efcMusicAnthemPlay(id, sad ? efcMusicUrl(id) : efcSongUrl(id), sad ? 0 : EFC_MUSIC.happyWait, EFC_MUSIC.anthemIn); // the lament on the death itself keeps its singer (46b)
+}
+function efcMusicAnthemPlay(id, url, wait, fade) {
+  const A = EFCM.anthem = efcLoopNew(url, efcMusicOut()); EFCM.anthemId = id; A.once = true;
+  if (!wait) efcLoopPlay(A);
+  efcMusicLog('anthem', id);
+  const t0 = performance.now() + wait * 1000;
   const step = () => {
-    if (EFCM.anthem !== A || A.dead) return;
-    const k = Math.min(1, (performance.now() - t0) / dur);
-    A.vol = EFC_MUSIC.anthemGain * efcMusicLevel() * k * k;
-    efcLoopTick(A);
+    if (EFCM.anthem !== A) return;
+    if (A.done || A.dead) { // the next one; a page with no song that plays stays silent
+      const next = (EFCM.anthemBad = A.dead ? (EFCM.anthemBad || 0) + 1 : 0) < 4 && efcSongNext(id);
+      efcLoopStop(A); EFCM.anthem = null; EFCM.anthemId = '';
+      if (next) efcMusicAnthemPlay(next, efcSongUrl(next), 1, 1);
+      return;
+    }
+    const t = performance.now() - t0;
+    if (t >= 0) {
+      if (!A.playing) efcLoopPlay(A);
+      const k = Math.min(1, t / (fade * 1000));
+      A.vol = EFC_MUSIC.anthemGain * efcMusicLevel() * k * k;
+      efcLoopTick(A);
+    }
     EFCM.anthemTimer = setTimeout(step, 50);
   };
   step();
+}
+/* The song after the raid and the point it is at; null when none is on */
+function efcMusicAnthemAt() {
+  const A = EFCM.anthem; if (!A || A.dead) return null;
+  return { id: EFCM.anthemId, at: A.els[A.cur].currentTime, t: Date.now() };
 }
 function efcMusicAnthemStop(fade) {
   const A = EFCM.anthem; if (!A) return;
@@ -304,16 +302,30 @@ function efcMusicAnthemStop(fade) {
 }
 
 /* ---------- Wiring ---------- */
-efcOn('raid:begin', () => { efcMusicAnthemStop(0); efcMusicBegin(); });
-efcOn('raid:recover', () => efcMusicAnthemStop(EFC_MUSIC.anthemOut));
+/* Places that are no raid: the range, the walk through the camp, the opening */
+function efcMusicNoRaid() { return (typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active) || (typeof EFC_HOME !== 'undefined' && EFC_HOME.on) || !!efcCall('intro:active'); }
+function efcMusicMoodOver() { EFCM.after = null; EFC_TUNES.startMood(EFCSG, '', efcSongHas); }
+/* Sad: you died or never came out, somebody died for good (W14), or the place you defended fell */
+function efcMusicMoodOf(s) {
+  const r = typeof EFC_LOYA_RAID !== 'undefined' && EFC_LOYA_RAID.result;
+  return s.result !== 'extracted' || efcCall('loss:any', s) === true || (r && r.defence === 'fallen') ? 'sad' : 'happy';
+}
+efcOn('raid:begin', () => { efcMusicAnthemStop(0); if (!efcMusicNoRaid()) efcMusicMoodOver(); efcMusicBegin(); });
+efcOn('raid:recover', () => { efcMusicAnthemStop(EFC_MUSIC.anthemOut); efcMusicMoodOver(); });
 efcOn('tick', (dt) => efcMusicTick(dt));
-efcOn('died', (victim) => { if (EFCM.live && typeof PL !== 'undefined' && victim === PL.ent) { efcMusicSting('dead'); efcMusicEnd(false); efcMusicAnthemStart(); } });
+efcOn('died', (victim) => { if (EFCM.live && typeof PL !== 'undefined' && victim === PL.ent) { efcMusicSting('dead'); efcMusicEnd(false); efcMusicAnthemStart('sad'); } });
 efcOn('raid:over', (s) => {
   if (s && s.result === 'extracted') efcMusicSting('out');
-  else if (s && s.result === 'dead') { efcMusicSting('dead'); efcMusicAnthemStart(); }
+  else if (s && s.result === 'dead') efcMusicSting('dead');
   efcMusicEnd(false);
+  if (s && !efcMusicNoRaid()) Promise.resolve().then(() => { if (EFC_RAID.state !== 'idle') efcMusicAnthemStart(efcMusicMoodOf(s)); }); // after every listener: the campaign's result is known then
 });
-efcOn('match:left', () => { efcMusicEnd(true); efcMusicAnthemStop(EFC_MUSIC.anthemOut); });
+efcOn('match:left', () => {
+  efcMusicEnd(true);
+  const song = efcMusicAnthemAt(); efcMusicAnthemStop(EFC_MUSIC.anthemOut);
+  EFCM.after = song; // the island asks for it (90)
+  if (song && typeof efcBradioTakeBack === 'function') efcBradioTakeBack(song.id, song.at);
+});
 /* For the bench radio (src/efc/55-efc-bench*.js): what the menu theme is, and a switch for it (see src/09g-music.js) */
 efcProvide('music:nowPlaying', () => ({ id: efcMenuTrack(), ...EFC_MENU_TRACKS[efcMenuTrack()], on: typeof MUS === 'undefined' || !MUS.off }));
 efcProvide('music:menu', (on) => { if (typeof MUS !== 'undefined') MUS.off = !on; return !MUS.off; });

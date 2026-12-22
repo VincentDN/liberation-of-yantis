@@ -5,7 +5,7 @@
    the ElevenLabs soldier takes) was removed on 7 Dec 2026 (owner: "remove the background walla from the intro workbench").
    The theme element (MUS.el, src/09g-music.js, looped by 46-efc-music.js) is routed into the radio once the audio context exists; its
    volume stays Music x Volume. The bed and camp follow the same setting and fade out when a raid loads. */
-const EFC_BRADIO = { g: null, wired: null, playing: false, started: false, level: 0, space: '', carryStart: 0, carryEnd: 0, handover: '', handoverT: 0, takeBack: false };
+const EFC_BRADIO = { g: null, wired: null, playing: false, started: false, level: 0, space: '', carryStart: 0, carryEnd: 0, handover: '', handoverT: 0, takeBack: false, whole: '' }; // whole: the song that keeps its singer (46b), the anthem the menu opens on
 const efcBradioRand = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- Building blocks ---------- */
@@ -129,39 +129,20 @@ function efcBradioTune() {
   efcBradioVoice(ctx, G.noiseBus, { pitch: 140, pan: 0, level: 0.25, start: t + 0.55, stop: t + 1.6 })(t + 0.56); // another station passing by
 }
 
-/* ---------- Which song (owner, 7 Dec 2026) ----------
-   A new player's first visit always plays the Yantis anthem take A, from Press any key through the menu into the range. On each later
-   visit the radio starts on the next song of EFC_BRADIO_CYCLE. When a song has played to its end the radio tunes in to another one
-   (S48, efcBradioNext) instead of looping it. The pick
-   holds for the whole tab session (a page reload keeps the same song; coming back from the range carries its song, efcBradioTakeBack). Only while the Options radio
-   track is left on its default (the anthem A): a track the player chose there is kept. */
-const EFC_BRADIO_CYCLE = ['folk-caravan', 'folk-ballad', 'radio-lailo-a', 'folk-three-guitars', 'radio-yantis-b', // 2 sung in 5, like EFC_SONGS.pattern
-  'folk-settlement', 'folk-accordion', 'radio-yantis-a', 'folk-prelude', 'radio-lailo-b',
-  'folk-scavenger', 'folk-mandolin', 'radio-yantis-c', 'folk-river', 'radio-yantis-a'];
+/* ---------- Which song ----------
+   The main menu opens on the Yantis anthem take A, whole, every time the page is opened (Vincent, 22 Dec 2026: "the Yantesian A anthem should
+   play on the main menu as it did before"; between S48 and then it opened on another song of the list at each visit). When a song has
+   played to its end the radio tunes in to another one (efcBradioNext). Back from the range or a raid, the song that played there goes on
+   (efcBradioTakeBack). Only while the Options radio track is left on its default (the anthem A): a track the player chose there is kept. */
 let efcBradioVisit = '';
 function efcBradioVisitTrack() {
-  if (efcBradioVisit) return efcBradioVisit;
-  let id = '';
-  try {
-    id = sessionStorage.getItem('efcRadioSong') || '';
-    if (!id) {
-      const n = Math.max(0, parseInt(localStorage.getItem('efcRadioVisits') || '0', 10) || 0);
-      const ok = EFC_BRADIO_CYCLE.filter((x) => efcMusicUrl(x));
-      id = n === 0 || !ok.length ? 'radio-yantis-a' : ok[(n - 1) % ok.length];
-      localStorage.setItem('efcRadioVisits', String(n + 1)); sessionStorage.setItem('efcRadioSong', id);
-    }
-  } catch (e) { id = 'radio-yantis-a'; } // storage unavailable: always the anthem A
-  if (!efcMusicUrl(id)) id = 'radio-yantis-a';
-  return (efcBradioVisit = id);
+  if (!efcBradioVisit) efcBradioVisit = EFC_BRADIO.whole = 'radio-yantis-a';
+  return efcBradioVisit;
 }
+function efcBradioSetVisit(id) { efcBradioVisit = id; EFC_BRADIO.whole = ''; efcMenuTrackChange(); }
 
-/* The song is over: the next one becomes the tab's song and is tuned in (only on the default radio track; a chosen track loops) */
-function efcBradioNext() {
-  const id = efcSongNext(efcMenuTrack()); if (!id) return;
-  efcBradioVisit = id;
-  try { sessionStorage.setItem('efcRadioSong', id); } catch (e) { /* storage unavailable */ }
-  efcMenuTrackChange();
-}
+/* The song is over: the next one is tuned in (only on the default radio track; a chosen track loops) */
+function efcBradioNext() { const id = efcSongNext(efcMenuTrack()); if (id) efcBradioSetVisit(id); }
 
 /* ---------- Where the radio is (owner, 6 Dec: the song keeps playing between levels, with a radio effect and location shifting) ----------
    bench    the radio on the workbench, panned to where it sits in each menu camera shot;
@@ -226,9 +207,7 @@ function efcBradioTakeBack(id, at) {
   if (typeof MUS === 'undefined' || !id || !(at >= 0)) return false;
   if (id !== efcMenuTrack()) {
     if (Settings.menuTrack !== 'radio-yantis-a' || !efcMusicUrl(id)) return false;
-    efcBradioVisit = id;
-    try { sessionStorage.setItem('efcRadioSong', id); } catch (e) { /* storage unavailable */ }
-    efcMenuTrackChange();
+    efcBradioSetVisit(id);
   }
   if (!MUS.el && MUS.url) MUS.el = efcLoopNew(MUS.url, null);
   const L = MUS.el; if (!L || L.dead) return false;

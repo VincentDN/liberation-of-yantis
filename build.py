@@ -72,6 +72,10 @@ _perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
 # What the militia say (conversations and barks): Partisan's lines, the island's own copy, for the allies in a raid (98c-efc-loya-ally-banter.js)
 _lines=open("island/convoy/banter-lines.js",encoding="utf-8").read()
 js="const EFC_BANTER_LINES = (() => {\n"+re.sub(r"^export ","",_lines,flags=re.M)+"\nreturn { MILITIA, BARKS };\n})();\n"+js
+# The songs of the radios and their order (island/loya/songs.js), for both pages
+_tunes=open("island/loya/songs.js",encoding="utf-8").read()
+_tune_names=re.findall(r"^export (?:const|function) (\w+)",_tunes,re.M)
+js="const EFC_TUNES = (() => {\n"+re.sub(r"^export ","",_tunes,flags=re.M)+"\nreturn { "+", ".join(_tune_names)+" };\n})();\n"+js
 js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
 # The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
 js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
@@ -478,8 +482,8 @@ if slice_build: # the slice never opens the campaign, so its page does not ship 
     if os.path.exists("dist/island.html"): os.remove("dist/island.html")
     shutil.rmtree("dist/island", ignore_errors=True)
 elif os.path.exists("island.html"):
-    # the ending's songs come from the game's own dist/music/ (island/loya/ending.js), so the page needs their addresses
-    _isl=open("island.html",encoding="utf-8").read(); _songs={k:tracks[k] for k in ("radio-yantis-missing","intro-anthem-swell") if k in tracks}
+    # the island's songs come from the game's own dist/music/ (island/loya/music.js, ending.js), so the page needs their addresses
+    _isl=open("island.html",encoding="utf-8").read(); _songs={k:v for k,v in tracks.items() if k.startswith(("radio-","folk-","intro-anthem-swell"))}
     with open("dist/island.html","w",encoding="utf-8") as f: f.write(_isl.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="efc-music" content="'+_html.escape(json.dumps(_songs),quote=True)+'">',1))
     shutil.rmtree("dist/island", ignore_errors=True)
     if os.path.isdir("island"): shutil.copytree("island", "dist/island", ignore=shutil.ignore_patterns("PORT.md", "VENDORED.txt", "panel-ui.css", "tokens.css"))

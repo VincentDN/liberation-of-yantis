@@ -1,7 +1,7 @@
 // LoYa full loop, headless and muted, on the built dist/ (both pages served from one origin, as on Pages): a fresh island campaign,
 // the band meets an enemy party and attacks, the game page opens the operator screen, Ready up starts the real raid, the rebel picks up
 // loot and extracts, the summary and the level-up screen show, Continue goes back to the island, which books XP, journal and the
-// deployment; then a Quick raid from the title menu, twice, and back on the island. Prints a step-by-step report, exits 1 on a failure.
+// deployment; then a Quick raid from the title menu, "Raid again", and back on the island. Prints a step-by-step report, exits 1 on a failure.
 // Usage: python3 build.py && node tools/dev/loya/test-full-loop.mjs [dist] ; SHOT=dir writes a screenshot per step.
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -179,7 +179,7 @@ try {
   ok('op 2: back on the island', /island\.html#result/.test(pg.url()), `${pg.url().replace(U, '')}, level-up ${lv2.open}`);
   if (/island\.html/.test(pg.url())) {
     await islandReady();
-    const d2 = await save(), t2 = await pg.locator('#toast').textContent(); // (read hidden too: it shows for 10 s, a slow machine gets here later)
+    const d2 = await save(), t2 = await pg.evaluate(() => ['toast', 'raid-report'].map((i) => document.getElementById(i)?.textContent || '').join('\n')); // (read hidden too: it shows for 10 s, a slow machine gets here later)
     ok('op 2: deployment settled as lost', !d2.deployment && d2.settled.includes(d1.deployment.id) && d2.log.slice(d1.log.length).some((e) => e.outcome === 'lost'),
       d2.log.slice(d1.log.length).map((e) => e.kind + ':' + (e.outcome || '')).join(', '));
     ok('op 2: the lead is wounded, kill XP booked', d2.band.fighters[lead2].wounded && (d2.band.fighters[lead2].career || 0) - career2 === (died.res ? died.res.xp : -1),
@@ -192,31 +192,27 @@ try {
 
   // ---------- 7. Quick raid from the title menu, twice, then the island ----------
   await pg.goto(`${U}/index.html`); await gameMenu();
-  // a lost operation wounds everyone who went; when that was the whole band, heal one so the XP path below has a fit rebel
-  const fit = await pg.evaluate(() => {
-    const first = () => efcLoyaRoster().find((x) => x && !x.wounded);
-    if (first()) return first();
-    const K = 'loya-campaign-v1', c = JSON.parse(localStorage.getItem(K)), id = Object.keys(c.band.fighters).find((i) => i !== 'player');
-    c.band.fighters[id].wounded = false; c.band.fighters[id].healIn = 0;
-    localStorage.setItem(K, JSON.stringify(c));
-    return first();
-  });
+  // the Lead rebel plays it and earns the XP, wounded by the lost operation or not
+  const fit = await pg.evaluate(() => efcLoyaQuickRebel());
   const career1 = ((await save()).band.fighters[fit.id] || {}).career || 0;
   const quick = [];
   for (let i = 0; i < 2; i++) {
-    if (i) { await pg.goto(`${U}/index.html`); await gameMenu(); }
-    await pg.click('#efcMmRaid'); await pg.waitForFunction(() => UI.screen === 'raid');
-    await pg.click('#efcRaidGo'); await pg.waitForFunction(() => UI.screen === 'loyaop');
+    // the second one is "Raid again" on the first one's summary
+    if (!i) {
+      await pg.click('#efcMmRaid'); await pg.waitForFunction(() => UI.screen === 'raid');
+      await pg.click('#efcRaidGo'); await pg.waitForFunction(() => UI.screen === 'loyaop');
+      await shot('quick-operator');
+      await god(); await pg.click('#efcLoActs [data-lo="ready"]');
+    }
     const q = await pg.evaluate(() => EFC.loya.op);
-    if (!i) await shot('quick-operator');
-    await god(); await pg.click('#efcLoActs [data-lo="ready"]');
     const qx = await lootAndExtract(['loot_tobacco']);
     ok(`quick ${i + 1}: free loadout raid extracted`, q.quick && q.free && qx.state === 'out', `${q.rebel.id} on ${q.map}, ${JSON.stringify(qx.summary)}`);
     await pg.waitForTimeout(500);
     const res = await pg.evaluate(() => efcCall('loya:raidState').result);
-    await pg.click('#efcSumAgain');
+    await pg.click(i ? '#efcSumHide' : '#efcSumAgain');
     await pg.waitForTimeout(300);
     const lq = await pg.evaluate(() => efcCall('loya:levelup'));
+    ok(`quick ${i + 1}: the level-up screen shows`, lq && lq.open, JSON.stringify(lq && lq.plan));
     if (lq && lq.open) { await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); }
     await pg.waitForTimeout(500);
     const r = await pg.evaluate(() => ({ url: location.pathname, screen: UI.screen, r: JSON.parse(localStorage.getItem('loya-result') || 'null') }));
@@ -228,7 +224,7 @@ try {
   // a waiting operation result is never overwritten by a quick raid (unit-tested in test-loya-quick; here: the island takes the sum)
   await pg.goto(`${U}/island.html`); await islandReady();
   const c3 = await save(), t3 = await pg.locator('body').innerText();
-  ok('island: quick XP to the first fit fighter', ((c3.band.fighters[fit.id] || {}).career || 0) - career1 === qXp, `${fit.id} ${career1} -> ${(c3.band.fighters[fit.id] || {}).career}`);
+  ok('island: quick XP to the Lead rebel', ((c3.band.fighters[fit.id] || {}).career || 0) - career1 === qXp, `${fit.id} ${career1} -> ${(c3.band.fighters[fit.id] || {}).career}`);
   const qj = c3.log.filter((e) => e.kind === 'quick-raid').at(-1);
   ok('island: quick-raid journal entry', qj && qj.raids === 2 && qj.items === 2, JSON.stringify(qj));
   ok('island: quick line on the map', /2 quick raids: 2 items/.test(t3), (t3.match(/[^\n]*quick raids[^\n]*/) || ['no line'])[0]);
