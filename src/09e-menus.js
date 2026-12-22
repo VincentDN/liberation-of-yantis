@@ -471,6 +471,7 @@ function mountOptions(root) {
     cur = t; O.syncs = []; body.innerHTML = '';
     [...tabs.children].forEach((b, i) => b.setAttribute('aria-selected', String(i === t)));
     const rows = OPT_TABS[t][1];
+    if (typeof rows === 'function') { rows(body); body.scrollTop = 0; return; } // LoYa: a tab that draws itself (88d-efc-loya-handbook.js)
     if (!rows) {
       if (!TOUCH.on) addRows(CTRL_ROWS); // se pencher : maintenu ou en bascule (src/efc/42-efc-lean.js)
       if (!TOUCH.on) { const hb = document.createElement('h4'); hb.className = 'keys-h'; hb.textContent = _t('Touches du clavier'); body.appendChild(hb); bindEditor(body); } // touches du clavier modifiables (08a-binds.js)

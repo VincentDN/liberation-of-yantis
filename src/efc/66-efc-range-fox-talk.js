@@ -117,5 +117,5 @@ efcOn('ui:panel', (open) => { if (open) efcFoxTalkClose(true); }); // the invent
 efcOn('match:left', () => efcFoxTalkClose(true));
 /* The line under the crosshair for the range's people (efcRangeHoverSet): name and role; F talks to Kaiser Cat */
 function efcFoxPrompt(it) {
-  return (it.kind === 'npc' ? '<b>F</b><span>Talk to</span> ' : '') + `${esc(it.name)} <span>· ${esc(it.role)}</span>`;
+  return (it.kind === 'npc' ? `<b>${esc(efcUseLabel())}</b><span>Talk to</span> ` : '') + `${esc(it.name)} <span>· ${esc(it.role)}</span>`;
 }

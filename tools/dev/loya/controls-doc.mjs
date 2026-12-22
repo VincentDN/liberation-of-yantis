@@ -19,12 +19,13 @@ const BINDS = {
   w1: [['Primary weapon', 'Tap'], ['Listen: enemy radio and speech turn into English, enemies nearby show as outlines', 'Hold']],
   w2: [['Secondary weapon', 'Tap']],
   swap: [['Swap weapon', 'Tap']],
-  knife: [['Knife stab', 'Tap'], ['Keep the knife in hand (with no ally beside you)', 'Hold'], ['Orders to your allies: point the mouse at one, then let go', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap']],
+  knife: [['Save a friend who is down, or take a dead friend\'s gun', 'Hold'], ['Search a body or crate', 'Hold'], ['Cut the enemy radio set without a sound', 'Hold'], ['Open a rocket crate, take what is in it', 'Tap'], ['Knife stab', 'Tap'], ['Keep the knife in hand (with no ally beside you)', 'Hold'], ['Orders to your allies: point the mouse at one, then let go', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap'], ['On the range: take what you look at, talk to Kaiser Cat, use a board', 'Tap']],
   nade: [['Throw a grenade', 'Tap'], ['Cook the grenade, release to throw', 'Hold']],
   inspect: [['Inspect the weapon', 'Tap']],
   leanL: [['Lean left', 'Hold']], leanR: [['Lean right', 'Hold']],
   heal: [['Use a medical item', 'Hold']],
   mine: [['Lay a mine from your pack', 'Hold']],
+  w3: [['Rocket launcher, when you carry one', 'Tap']],
   raidSafety: [['Weapon safety on or off', 'Tap']], raidFireMode: [['Next fire mode', 'Tap']],
   use: null, ks1: null, ks2: null, ks3: null,
   board: [['Open or close the inventory', 'Tap']],
@@ -32,8 +33,7 @@ const BINDS = {
 
 /* Keys the game reads directly: they cannot be changed in Settings. [action, key, how, where] */
 const FIXED = [
-  ['Search a body or crate', 'F', 'Hold', RR],
-  ['Take what you look at, talk to Kaiser Cat, use a board', 'F', 'Tap', 'Range'],
+  ['Pick an order while the order menu is open', '1 to 5', 'Tap', RR],
   ['Slow-mo on or off; it drains a bar that refills by itself', 'T', 'Tap', RR],
   ['Look around without turning', 'Alt', 'Hold', RR],
   ['Fire', 'Left mouse', 'Tap or hold', RR],
@@ -43,6 +43,9 @@ const FIXED = [
   ['Pause', 'Esc or P', 'Tap', RR],
   ['Developer panel', 'F12', 'Tap', 'Range'],
 ];
+/* Owners of the use key (10-efc-loya-use.js), in words */
+const USES = { takedown: 'a silent takedown', stab: 'a stab at an enemy right in front of you', revive: 'a friend who is down', search: 'a body or crate', range: 'what you look at on the range',
+  radio: 'the enemy radio set', rocket: 'a rocket crate', orders: 'orders to your allies' };
 const INVENTORY = [
   ['Close', 'Tab or Esc', 'Tap'],
   ['Take the selected item', 'F', 'Tap, while searching'],
@@ -85,8 +88,14 @@ const SOURCES = [
   ['Shift steadies the aim', 'src/efc/76d-efc-steady-aim.js', 'KEYS.ShiftLeft'],
   ['T slow-mo', 'src/efc/78-efc-slowmo.js', "key: 'KeyT'"],
   ['F takedown', 'src/efc/10-efc-raid-takedown.js', "keyCanon(e.code) !== 'KeyF'"],
-  ['F search, Tab inventory', 'src/efc/50-efc-ui-raid.js', "c === 'KeyF' && (EFC_UIR.near || EFC_UIR.hold)"],
-  ['F on the range', 'src/efc/66-efc-range.js', "e.code !== 'KeyF'"],
+  ['F search, Tab inventory', 'src/efc/50-efc-ui-raid.js', "efcUseIs('search')"],
+  ['F on the range', 'src/efc/66-efc-range.js', "efcUseIs('range')"],
+  ['Which action F gives when several are in reach', 'src/efc/10-efc-loya-use.js', 'efcUseAdd(id, order, ready)'],
+  ['F saves a friend', 'src/efc/50-efc-ui-downed.js', "efcUseIs('revive')"],
+  ['F cuts the radio', 'src/efc/96d-efc-loya-radio-cut.js', "efcUseIs('radio')"],
+  ['F at a rocket crate, 3 the launcher', 'src/efc/97b-efc-loya-rpg.js', "efcUseIs('rocket')"],
+  ['F orders', 'src/efc/98b-efc-loya-ally-orders.js', "efcUseIs('orders')"],
+  ['How each system works', 'src/efc/88d-efc-loya-handbook.js', 'const EFC_HANDBOOK'],
   ['Hold H medical item', 'src/efc/23-efc-vitals.js', "keyCanon(e.code) !== 'KeyH'"],
   ['Hold X lay a mine', 'src/efc/97i-efc-loya-mines.js', "key: 'KeyX'"],
   ['Q and E lean', 'src/efc/42-efc-lean.js', 'KEYS.LeanL'],
@@ -105,20 +114,22 @@ const SOURCES = [
 /* Loading tips: a topic, and the key(s) a tip about it must name (bind ids, or a fixed key) */
 const TIP_TOPICS = [
   [/magazine/i, ['reload']], [/\bprone\b/i, ['crouchT']], [/slow-mo/i, ['=T']], [/patch wounds|\bheal/i, ['heal']], [/fire modes?/i, ['raidFireMode']],
-  [/^Search\b/, ['=F']], [/\blean\b/i, ['leanL', 'leanR']], [/\blisten/i, ['w1']], [/steady/i, ['sprint']], [/takedown/i, ['knife']], [/inventory/i, ['board']],
+  [/^Search\b/, ['knife']], [/orders/i, ['knife']], [/is down/i, ['knife']], [/lay a mine/i, ['mine']], [/radio set/i, ['knife']], [/\blean\b/i, ['leanL', 'leanR']], [/\blisten/i, ['w1']], [/steady/i, ['sprint']], [/takedown/i, ['knife']], [/inventory/i, ['board']],
 ];
 
 for (const [rule, file, text] of SOURCES)
   if (!readFileSync(path.join(REPO, file), 'utf8').includes(text)) throw new Error(`"${rule}": ${file} no longer has \`${text}\`; check the rule, then update the tables in controls-doc.mjs`);
 
 const { browser, page } = await openGame({ noMap: true });
-const game = await page.evaluate(() => ({ binds: BIND_DEFS.map(([id]) => ({ id, key: keyLabel(bindDefault(id)) })), tips: EFC_LOYA_TIPS }));
+const game = await page.evaluate(() => ({ binds: BIND_DEFS.map(([id]) => ({ id, key: keyLabel(bindDefault(id)) })), tips: EFC_LOYA_TIPS,
+  uses: EFC_USE.list.map((u) => u.id), book: EFC_HB_GROUPS.map((g) => [g, EFC_HANDBOOK.filter((h) => h.group === g).map((h) => [h.title, h.text.replace(/\{(=?)(\w+)\}/g, (m, fixed, id) => (fixed ? id : keyLabel(bindDefault(id))))])]) }));
 await browser.close();
 
 const key = Object.fromEntries(game.binds.map((b) => [b.id, b.key]));
 const missing = game.binds.filter((b) => !(b.id in BINDS)).map((b) => b.id), gone = Object.keys(BINDS).filter((id) => !(id in key));
 if (missing.length || gone.length) throw new Error(`BINDS table out of date: no line for [${missing}], no such bind [${gone}]`);
 
+const wordless = game.uses.filter((u) => !USES[u]); if (wordless.length) throw new Error(`USES has no words for ${wordless}`);
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${' --- |'.repeat(head.length)}`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const unused = game.binds.filter((b) => !BINDS[b.id]);
 const md = `# Controls
@@ -132,11 +143,16 @@ These can be changed in Settings, Controls${key.board === 'Tab' ? ' (except Tab,
 
 ${table(['Action', 'Key', 'Tap or hold', 'Where'], game.binds.flatMap((b) => (BINDS[b.id] || []).map(([a, how]) => [a, b.key, how, RR])))}
 
-These are fixed. Searching and picking up stay on F even if the knife is moved to another key.
+These are fixed.
 
 ${table(['Action', 'Key', 'Tap or hold', 'Where'], FIXED)}
 
 Lean and aim can be switched from hold to toggle in Settings.
+
+## When several things are in reach
+
+One press of ${key.knife} does one thing, and only that one shows on the screen. The first of these that is possible wins:
+${game.uses.map((u) => USES[u]).join(', ')}, and last the knife itself.
 
 ## Inventory and searching
 
@@ -150,7 +166,13 @@ ${table(['Action', 'Key', 'Tap or hold', 'Where'], MENUS)}
 
 ${table(['Action', 'Key', 'Tap or hold'], ISLAND)}
 
-## Listed in Settings, but unused in LoYa
+## How each system works
+
+The same text is in the game, in Settings, Handbook (\`src/efc/88d-efc-loya-handbook.js\`: a new system adds one entry there).
+
+${game.book.map(([g, l]) => `### ${g}\n\n${l.map(([t, x]) => `- **${t}.** ${x}`).join('\n')}`).join('\n\n')}
+
+## Unused in LoYa, left out of Settings
 
 ${unused.map((b) => b.key).join(', ')}: picking up a dropped gun and the three kill streaks, from the original engine. Raids and the range have neither.
 
