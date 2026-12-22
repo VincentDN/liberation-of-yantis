@@ -181,6 +181,7 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs
 run node tools/dev/efc/test-loya-gunship.mjs
