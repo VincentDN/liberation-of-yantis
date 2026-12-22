@@ -78,7 +78,15 @@ if (!process.env.RULES) {
     await page.reload(); await page.waitForFunction(() => document.getElementById('loading')?.hidden !== false, null, {timeout: 60000}); await page.waitForTimeout(3500);
     assert.equal(await page.$('.loya-end'), null, 'once'); await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('p');
     await page.waitForSelector('#see-ending', {timeout: 20000}); await page.$eval('#see-ending', e => e.click()); await at('names'); await page.keyboard.press('Escape'); await at('shot'); await page.keyboard.press('Escape');
-    await page.waitForSelector('.loya-end', {state: 'detached'}); assert.deepEqual(errs, []);
+    await page.waitForSelector('.loya-end', {state: 'detached'}); 
+    // a campaign from before W22 that freed the city first: its ending comes with the last town
+    const old = newCampaign({id: 'old', seed: 5}); old.world.openingSeen = true;
+    for (const id of ['kastro', 'agia-marina', 'fort-orion']) old.world.settlements[id] = {owner: 'resistance', garrison: 0, militia: 0};
+    const won = (seq) => ({day: 1, hour: 10, kind: 'result', encounter: 'myrtia-1', source: 'myrtia', intent: 'capture', outcome: 'won', level: 'village', at: {x: 0, z: 0}, kills: 5, wounded: [], loot: 0, seq});
+    const visit = async () => { await page.goto(`${U}/blank`); await page.evaluate(([k, c]) => localStorage.setItem(k, JSON.stringify(c)), [KEY, old]); await page.goto(`${U}/island.html`); await page.waitForFunction(() => window.PARP_MAP?.campaign, null, {timeout: 60000}); };
+    await visit(); assert.equal(await saved(), undefined, 'a town is still held');
+    old.log.push(won(Math.max(0, ...old.log.map(e => e.seq || 0)) + 1)); await visit(); await page.waitForSelector('.loya-end', {timeout: 60000}); assert.equal((await saved()).seen, false);
+    assert.deepEqual(errs, []);
     console.log('page ok');
   } finally { await b.close(); srv.close(); }
 }

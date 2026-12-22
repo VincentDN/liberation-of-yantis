@@ -65,7 +65,8 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
     const rounds = fighters.reduce((n, f) => n + kitRounds(f.kit), 0);
     const goal = travel.party.route?.points?.at(-1),
       speed = getSpeed();
-    lesson = firstHour(campaign);
+    const won = !!campaign.ending; // LoYa (W24, W41): nothing is left to take, so no lesson and no foothold to win
+    lesson = won ? null : firstHour(campaign);
     if (!led) {
       led = true;
       const t = lesson?.step.id === 'raid' && lesson.target,
@@ -78,7 +79,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       warning = hunt.level > 1 ? `${hunt.text} ${hunt.advice}`.trim() : '';
     danger.hidden = !warning;
     if (danger.textContent !== warning) danger.textContent = warning;
-    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), lesson, battleLine(campaign)]);
+    const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), won, lesson, battleLine(campaign)]);
     if (state === signature) return;
     signature = state;
     const steps = lesson ? lesson.steps.map(s => [s.done, s.title]) : [
@@ -87,7 +88,8 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       [op.fort, 'Liberate Fort Orion'],
     ];
     objective.querySelector('summary span').textContent = `${steps.filter(([done]) => done).length}/${steps.length}`;
-    objective.querySelector('h2').textContent = lesson ? lesson.step.title : 'Establish a foothold';
+    objective.querySelector('h2').textContent = won ? 'Yantis is free' : lesson ? lesson.step.title : 'Establish a foothold';
+    objective.querySelector('details').hidden = won;
     go.hidden = !(lesson?.band ? openPromotion : lesson?.target);
     go.textContent = lesson?.band ? 'Open the band' : 'Show on the map';
     if (lesson?.target) rings?.show('first-hour', lesson.target.x, lesson.target.z, 9, '#f6e7b0');
@@ -101,7 +103,9 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
         return li;
       }),
     );
-    objective.querySelector('.objective-next').textContent = lesson
+    objective.querySelector('.objective-next').textContent = won
+      ? 'No place on the island is theirs any more.'
+      : lesson
       ? lesson.text
       : op.complete
       ? battleLine(campaign) || 'Foothold secured. Keep building your resistance.' // LoYa (W22)

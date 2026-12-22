@@ -1,15 +1,18 @@
 // LoYa (card S7): when a raid liberates a settlement, the island greets it with an epic victory song and a banner over the map.
-// Freeing the capital (Yantov, the occupier's Kastro) is the moment Yantis is free: the ending (island/loya/ending.js) follows the banner.
+// The last place to fall (the capital, Yantov, under the rule of yantov.js) is the moment Yantis is free: the ending (island/loya/ending.js) follows.
+// A save from before 22 Dec 2026 may have a free capital and towns still held, or a free island that never saw its ending: both get it too.
 // Called by map/campaign-ui.js around Partisan's readResults: the settlements whose owner turned 'resistance' are the freed ones.
 // The song is an original Yantesian war-folk take (island/assets/audio/victory/); if the file is missing the banner shows alone.
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {cityState, leftLine} from './yantov.js';
-import {districtById} from './districts.js';
+import {districtById, districtIs} from './districts.js';
 import {fade, resumeEnding, showEnding, yantisIsFree} from './ending.js';
 
-const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the ending (W24) follows the banner
+const CAPITAL = 'kastro';
+/** No place on the island is the occupier's: the campaign is won (W24). */
+const islandFree = c => !SETTLEMENTS.some(s => (c.world.settlements[s.id]?.owner || s.faction) === 'invader');
 const SONGS = ['pp/assets/audio/victory/khrapa-yantis.mp3']; // Khrapa Yantis take B (Vincent chose 8 Dec)
 const VOLUME = 0.7;
 
@@ -42,13 +45,16 @@ export function freedLine(id) {
 export function celebrate(c, before, save = () => {}) {
   resumeEnding(c, {save});
   const freed = [...freedSet(c)].filter(id => !before.has(id));
-  if (!freed.length) return [];
+  if (!freed.length) {
+    if (islandFree(c)) yantisIsFree(c, {save});
+    return [];
+  }
   const banner = document.createElement('div');
   banner.className = 'loya-victory';
   banner.setAttribute('role', 'status');
   const h = document.createElement('h2');
   const part = freed.map(id => districtById(id.split('/')[1])).find(Boolean); // W22: one district of Yantov, the battle goes on
-  h.textContent = freed.map(id => (id.includes('/') ? `The ${part.name} is free.` : freedLine(id))).join('\n');
+  h.textContent = freed.map(id => (id.includes('/') ? `The ${part.name} ${districtIs(part)} free.` : freedLine(id))).join('\n');
   h.style.whiteSpace = 'pre-line'; // one place a line
   const p = document.createElement('p');
   p.textContent = part ? leftLine(cityState(c)) : 'The Resistance flag flies again. Yantis remembers.';
@@ -67,7 +73,7 @@ export function celebrate(c, before, save = () => {}) {
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
   play();
-  if (freed.includes(CAPITAL)) yantisIsFree(c, {save, hush: s => audio && fade(audio, s)});
+  if (islandFree(c)) yantisIsFree(c, {save, hush: s => audio && fade(audio, s)});
   return freed;
 }
 

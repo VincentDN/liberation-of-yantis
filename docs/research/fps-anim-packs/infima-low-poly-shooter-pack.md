@@ -8,8 +8,6 @@
 - **Fit for Claudov:** weak for the look (stylised, cartoon low poly), but useful as a reference for a complete weapon
   framework and a large clip library across 18 guns. Same seller as the Tactical AR pack.
 
-![Listing](img/infima-low-poly-shooter-pack.jpg)
-
 ## Features
 
 - 18 rigged weapons: assault rifles, pistols, shotguns, SMGs, snipers, rocket launchers. 50+ weapon presets, attachments.

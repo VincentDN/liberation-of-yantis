@@ -7,7 +7,7 @@
    Service 'thumb:get'(itemId, variant = 'row') -> url or null (null until ready; asking queues it). Event 'thumb:ready'(itemId, variant).
    Also the row helpers the hideout, raid and summary screens use: efcThumbRow, efcThumbInvHtml (a thumbnail at the left of each row). */
 const EFC_TH = {
-  url: {}, fail: {}, queue: [], enc: new Set(), busy: false, done: 0,
+  url: {}, fail: {}, queue: [], enc: new Set(), held: new Set(), busy: false, done: 0,
   rt: null, px: null, img: null, big: null, small: null, scene: null, cam: null, lights: null, gunMats: new Map(),
 };
 /* Size variants: output size for weapons (w) and other items (p), supersampling of the render */
@@ -182,11 +182,18 @@ function efcThumbRender(id, v, weaponKey, done) {
   if (o && o.own && o.obj) o.obj.traverse((m) => { if (m.isMesh) m.geometry.dispose(); });
   return EFC_TH.url[key] || '';
 }
-efcProvide('thumb:weaponVariant', (id, key) => EFC_TH.url[efcThumbKey(key, 'big')] || efcThumbRender(id, 'big', key));
+/* LoYa: a gun whose meshes are still on their way (00b-efc-lazy.js) would be drawn empty and kept so. It waits, the silhouette stands in */
+function efcThumbHeld(id, weaponKey) {
+  const d = !EFC_LAZY.ready && efcCall('item:def', id), k = weaponKey || (d && d.weapon && d.weapon.wkey);
+  return !!(d && d.kind === 'weapon' && k && efcLazyGunHit(k));
+}
+efcOn('lazy:ready', () => { const L = [...EFC_TH.held]; EFC_TH.held.clear(); for (const key of L) efcThumbWant(key); });
+efcProvide('thumb:weaponVariant', (id, key) => EFC_TH.url[efcThumbKey(key, 'big')] || (efcThumbHeld(id, key) ? '' : efcThumbRender(id, 'big', key)));
 
 /* ---------- Queue: one picture per animation frame (more if they are quick), never while a map loads ---------- */
 function efcThumbWant(key, first) {
   if (EFC_TH.url[key] || EFC_TH.enc.has(key) || (EFC_TH.fail[key] || 0) >= 2) return; // enc: drawn, being encoded
+  if (efcThumbHeld(key.split('|')[0])) { EFC_TH.held.add(key); return; }
   const at = EFC_TH.queue.indexOf(key);
   if (at >= 0 && !first) return;
   if (at >= 0) EFC_TH.queue.splice(at, 1);
