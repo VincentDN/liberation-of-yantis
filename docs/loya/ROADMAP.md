@@ -311,7 +311,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 | # | Card |
 | --- | --- |
 | S32 | *(built as a playable intro, S72)* Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
-| S33 | Trailer capture mode in Settings or a capture menu: helmet cam (Claudov bodycam lens `62`/`64`), super slow-mo and 120 fps capture, double-tap Alt free look (port `71-efc-free-look.js`), vertical capture for phones; record and play back movements; barrel camera pointing back at the operator during a breach |
+| S33 | Trailer capture mode in Settings or a capture menu: helmet cam (Claudov bodycam lens `62`/`64`), super slow-mo and 120 fps capture, double-tap Alt free look (port `71-efc-free-look.js`), vertical capture for phones; record and play back movements; barrel camera pointing back at the operator during a breach. **Proof 22 Dec:** 1080p and vertical picture with matching depth, clown and clay videos from one staged shot, as a developer tool ([CAPTURE.md](CAPTURE.md)); recording your own play is not built |
 | S34 | Taglines: "Kill the invader. Take their weapons. Grow the Resistance. Free Yantis." Mobile site idea: "You are the Resistance. Destroy the invader, take his weapons, and grow the revolution." |
 | S35 | Update name ideas: The Hearts of the People; The Beauty of Our Struggle; The Strength of Our Arms; The Ghost in the Shell (last one is a film title: avoid) |
 | S36 | Developer diary: art-directing a Blender MCP through review files back and forth (the FPS viewmodel redesign) |

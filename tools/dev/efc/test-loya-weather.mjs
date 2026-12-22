@@ -1,0 +1,68 @@
+// Fog and rain in raids (96c-efc-loya-weather.js). The Weather row of a Quick raid and an island operation's op.weather load the map in that
+// weather, day or night; eyes follow Partisan's rule (fog 0.6, rain 0.8, times the night's 0.6) and nobody sees through thick fog; the clear
+// map comes back untouched; rain is compiled and its sound loaded before the raid starts; then a rainy night raid runs with no page error.
+// node tools/dev/efc/test-loya-weather.mjs [seconds=20]
+import { openGame, startSolo, simRun } from './harness.mjs';
+const secs = +(process.argv[2] || 20);
+const { browser, page, errors } = await openGame({ noMap: true, settings: { map: 'simoun', mode: 'raid' } });
+const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
+await page.evaluate(() => {
+  EFC_LOYA_RAID.test = true; // no launch: the map is built here
+  window.wxSnap = () => { const D = MAP_DEFS.simoun; return JSON.stringify([D.atmo, D.skyPhoto, D.sound.spots.map((s) => s.id)]); };
+  window.wxOp = (o) => efcCall('loya:start', { op: Object.assign({ id: 'op-wx', region: 'oros', op: 'depot', map: 'simoun', night: false, seed: 3, rebel: { id: 'r1', name: 'Mira', perks: {} } }, o) });
+  window.wxClear = wxSnap();
+  // two soldiers at a distance on the x axis, and what the weather leaves of a look (the engine's haze included, as botSense has it)
+  window.wxLook = (d, mk) => {
+    const b = { squad: 'w', efcMarksman: !!mk, pos: new V3(0, 0, 0) }, e = { pos: new V3(d, 0, 0) };
+    return (efcAiSee(b, e) / efcNightSee0(b, e)) * efcWxHaze(scene.fog.density, d) / efcWxHaze(EFC_WX.worn ? EFC_WX.worn.clearD : scene.fog.density, d);
+  };
+});
+
+const ui = await page.evaluate(() => {
+  const row = () => EFC_RAID_PAGES.raid().rows.find((r) => r.key === 'weather'), out = { first: row().get(), dry: efcLoyaQuickOp('simoun', { free: true }).weather };
+  row().set('fog'); out.fog = efcLoyaQuickOp('simoun', { free: true }).weather; out.operator = efcLoyaQuickOp('simoun').weather;
+  row().set('nonsense'); out.bad = row().get();
+  return out;
+});
+ok(ui.first === 'clear' && ui.dry === 'clear' && ui.fog === 'fog' && ui.operator === 'clear' && ui.bad === 'clear', 'the Weather row ' + JSON.stringify(ui));
+
+const fog = await page.evaluate(async () => {
+  wxOp({ weather: 'fog' }); const other = efcWxWant('embruns'); await mapEnsure('simoun');
+  mapUpdate(1, 0.02); // Simoun's storm code must not bring the sun back
+  const a = new V3(0, 1.6, 0);
+  return { now: efcCall('raid:weather'), other, ready: mapReady('simoun'), sun: csm ? csm.lights[0].intensity : CURMAP.def.atmo.sunI, dens: scene.fog.density, near: wxLook(5), mid: wxLook(25), far: wxLook(50), mk: wxLook(5, true),
+    s40: smokeBlocks(a, new V3(40, 1.6, 0)), s70: smokeBlocks(a, new V3(70, 1.6, 0)), rain: !!EFC_WX.mesh, card: efcWxKind('fog') };
+});
+ok(fog.now === 'fog' && fog.ready && fog.other === 'clear' && !fog.rain, 'the fog map ' + JSON.stringify(fog));
+ok(fog.sun < 0.5 && fog.dens > 0.02, 'the sun shines in the fog ' + JSON.stringify(fog));
+ok(Math.abs(fog.near - 0.6) < 1e-3 && fog.mid <= 0.601 && fog.far < 0.5 && Math.abs(fog.mk - 0.6) < 1e-3, 'fog sight ' + JSON.stringify(fog));
+ok(!fog.s40 && fog.s70, 'sight in fog does not end between 40 and 70 m');
+
+const rain = await page.evaluate(async () => {
+  initAudio(); wxOp({ weather: 'rain', night: true }); const stale = mapReady('simoun'); await mapEnsure('simoun'); await sfxLoad('amb_rain');
+  mapUpdate(1, 0.02);
+  const b = { squad: 'w', pos: new V3(0, 0, 0) }, e = { pos: new V3(5, 0, 0) };
+  return { stale, now: efcCall('raid:weather'), night: efcCall('raid:night'), sun: csm ? csm.lights[0].intensity : 0, look: wxLook(5), both: efcAiSee(b, e) / efcNightSee0(b, e), snd: sfxHas('lx_rain'),
+    wet: 'EFC_WET' in MAT.ground.defines, mesh: !!EFC_WX.mesh && EFC_WX.mesh.parent === MAPL.root, birds: CURMAP.def.sound.spots.filter((s) => EFC_NIGHT.dayLife.test(s.id)).length };
+});
+ok(!rain.stale && rain.now === 'rain' && rain.night && rain.sun < 0.5 && rain.mesh && rain.wet && rain.snd && !rain.birds, 'the rainy night ' + JSON.stringify(rain));
+// efcNightSee0 is below the night's own rule: 0.8 x 0.6
+ok(Math.abs(rain.both - 0.48) < 1e-3, 'rain and night sight ' + rain.both);
+await startSolo(page);
+const progs = await page.evaluate(() => { renderFrame(0.016); const n = renderer.info.programs.length; for (let i = 0; i < 3; i++) { matchTick(1 / 30, false); mapUpdate(2 + i, 0.05); renderFrame(0.016); } return [n, renderer.info.programs.length, renderer.info.programs.filter((p) => p.diagnostics && !p.diagnostics.runnable).length, !!EFC_WX.voice]; });
+ok(progs[2] === 0, 'a program of the rainy map does not compile'); ok(progs[1] === progs[0], 'something is still compiled in the raid ' + progs);
+ok(progs[3], 'the rain is not heard');
+const ran = await simRun(page, secs, 'PL.ent.health = 100;');
+ok(ran >= Math.min(secs, 5), 'the rainy raid did not run: ' + ran);
+
+const back = await page.evaluate(async () => {
+  toMenu(); wxOp({}); const stale = mapReady('simoun'); await mapEnsure('simoun');
+  const e = { pos: new V3(50, 0, 0) }, b = { squad: 'w', pos: new V3(0, 0, 0) };
+  return { stale, same: wxSnap() === wxClear, now: efcCall('raid:weather'), see: efcAiSee(b, e) / efcNightSee0(b, e), s70: smokeBlocks(new V3(0, 90, 0), new V3(70, 90, 0)), wet: Object.values(MAT).some((m) => m.defines && 'EFC_WET' in m.defines), mesh: !!EFC_WX.mesh, voice: !!EFC_WX.voice, snd: sfxHas('lx_rain') };
+});
+ok(!back.stale && back.same && back.now === 'clear' && back.see === 1 && !back.s70 && !back.wet && !back.mesh && !back.voice && !back.snd, 'the clear map is not back ' + JSON.stringify(back));
+await browser.close();
+if (errors.length) fails.push(...errors.slice(0, 8));
+console.log(JSON.stringify({ ui, fog, rain, progs, ran, back }));
+if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
+console.log('test-loya-weather ok');
