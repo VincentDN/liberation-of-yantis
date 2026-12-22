@@ -3,7 +3,7 @@
    types at their own maps when the operation arrives; an assault on the island's roadblock level (op.level) is fought at Oros crossroads (94f), one on its checkpoint level at the river crossing (94e-efc-loya-river*), and
    a convoy on its forest road level on the forest road (94g), any other convoy on Lykos pass (94b), a patrol on the forest road too (99g), and
    hunters who catch the band on open ground (hilltop) are met on Elatos ridge
-   (94e*-elatos); the island's villages Myrtia and Vrisi are fought in the village (94h, MAP_OF in island/loya/bridge.js)
+   (94e*-elatos), by the sea at Simoun and in open country at Oros crossroads (98q); the island's villages Myrtia and Vrisi are fought in the village (94h, MAP_OF in island/loya/bridge.js)
    ('loya:op', 90-efc-loya-bridge.js), and adds their target post and insertion brief
    to the raid lane's table (EFC_LOYA_OPS, 91-efc-loya-raid.js: the hidden insert nearest the target post is used). */
 const EFC_LOYA_MISSION_MAP = { outpost: 'outpost', column: 'convoy' };

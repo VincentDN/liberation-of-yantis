@@ -11,7 +11,7 @@ EFC_DEF_MAPS.elatos = {
   square: { x: 8.6, z: 20.6, r: 8.5, yaw: -Math.PI / 2 }, // the yard by the fire, looking at the gate
   flag: 0.3,
   mines: [[-16.5, 17.8], [-16.5, 20], [-16.5, 22.2]], // across the track, before the gate; laid when the band prepared
-  ways: [{ x: -44, z: 9, say: 'up the track, west' }, { x: 3, z: -33, say: 'up from the sawmill, south' }, { x: 60, z: 14, say: 'through the trees, east' }, { x: 21, z: 66, say: 'over the ridge, north' }],
+  ways: [{ x: -44, z: 9, say: 'up the track, west' }, { x: 3, z: -33, say: 'up from the sawmill, north' }, { x: 60, z: 14, say: 'through the trees, east' }, { x: 21, z: 66, say: 'over the ridge, south' }],
 };
 EFC_DEF_WORDS.camp = { spot: 'camp', load: 'They have found us. Hold the fire until they give up.', held: 'Take what they left, then come back to the fire.', home: 'Come back to the fire' };
 function efcCampOp() { const op = EFC_LOYA_RAID.op; return efcDefWant() && op.camp ? op : null; }

@@ -39,8 +39,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   moved (fought in the camp itself, W71: the beach, the cottage, the farm or the fort, `src/efc/98r-efc-loya-camp-sites.js`). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
-  `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
-  hilltop defence on Elatos ridge (`src/efc/98q-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
+  `hill: 'ridge'|'coast'|'country'` (W59, W113; false otherwise, `true` in an older save is the ridge) comes with `defend` ('the hilltop', 'the dune',
+  'the chapel hill') when hunters have caught the band anywhere else and it had not dug in: Partisan's hilltop defence on Elatos ridge, at Simoun or
+  over Oros crossroads (`src/efc/98q-efc-loya-hilltop.js`; `hillAt` in `island/loya/camp.js` picks: within 25 units of the sea, on a plain or a road, else the ridge). `strength` is the same share as at the camp. Held is a won fight, fallen
   a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys, hunters and the Orion patrol): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
