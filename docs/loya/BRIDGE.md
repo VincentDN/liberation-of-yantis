@@ -76,6 +76,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
+  `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
+  (`src/efc/98p-efc-loya-war-talk.js`, lines in `98o`): the dead and the places freed or lost of the last week, a place that held in the last
+  four days, and per ally id whether their home is free. Only facts of the save; a Quick raid has none.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -92,7 +95,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
-    post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, something carried out. Out with `done: false` is a raid: loot and
+    post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the

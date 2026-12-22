@@ -22,7 +22,7 @@ const {campOf, CAMP_RANGE, FIRST_CAMP} = await import('pp/shared/campaign/defenc
 const {withdrawWithRearguard, scatter, stancesFor, caughtBy} = await import('pp/shared/campaign/stances.js');
 const {rest, safeHaven} = await import('pp/shared/campaign/operations.js');
 const {response} = await import('pp/shared/campaign/response.js');
-const {recruit, volunteersAvailable, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
+const {recruit, volunteersAvailable, villageAvailable, villageStock, barterQuote, barter, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
 const {promote} = await import('pp/convoy/progression.js');
 const {SQUAD_MIN, SQUAD_MAX} = await import('pp/convoy/roster.js');
 const {TROOPS} = await import('pp/band/troops.js');
@@ -33,6 +33,8 @@ const {moveCamp, campSite} = await import('pp/loya/camp-hunt.js');
 const {campFight} = await import('pp/loya/camp.js');
 const {sentTo} = await import('pp/shared/campaign/hunt.js');
 const CAMP = process.env.CAMP || 'defend';
+const {persuasion} = await import('pp/shared/campaign/dialogue.js');
+const TRADE = process.env.TRADE || ''; // 'villages' or 'all': the player also trades there for what a promotion needs, and asks for one more volunteer (W66)
 const {gearOf} = await import('pp/loya/spoils.js');
 const {standardKinds} = await import('pp/loya/standard.js');
 const {squadMin} = await import('pp/loya/fallen.js');
@@ -114,7 +116,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, trades: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -232,8 +234,22 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
         break;
       }
     const s = safeHaven(c, SETTLEMENTS);
+    if (s && TRADE && villageAvailable(c, s) && (TRADE === 'all' || s.kind === 'village')) trade(s);
     if (s && volunteersAvailable(c, s))
       while (provisions(c, s).recruits > 0 && provisions(c, s).food > 0 && Object.keys(c.band.fighters).length < ROSTER_LIMIT) recruit(c, s), m.recruits++;
+  }
+  function trade(s) {
+    const band = Object.keys(c.band.fighters).length;
+    try { persuasion(c, s, 'recruit'), (m.recruits += Object.keys(c.band.fighters).length - band); } catch { /* the band is full, or the place is independent */ }
+    try { persuasion(c, s, 'barter'); } catch { /* asked this week */ }
+    const wanted = new Set(Object.values(c.band.fighters).flatMap(f => TROOPS[f.class].to.flatMap(to => Object.keys(TROOPS[to].needs || {}))));
+    for (const id of Object.keys(villageStock(c, s))) {
+      if (!wanted.has(id) || c.stash[id] || !(villageStock(c, s)[id] > 0)) continue;
+      const deal = {offer: {}, goods: [], take: {[id]: 1}}, dear = () => !barterQuote(c, s, deal).affordable; // valuables first, then what lies there twice or helps nobody
+      for (let i = 0; i < c.goods.length && dear(); i++) deal.goods.push(i);
+      for (const [g, n] of Object.entries(c.stash)) for (let k = wanted.has(g) ? 1 : 0; k < n && dear(); k++) try { barterQuote(c, s, {...deal, offer: {[g]: 1}}), (deal.offer[g] = (deal.offer[g] || 0) + 1); } catch { /* not taken in trade */ }
+      if (!dear()) barter(c, s, deal), m.trades++;
+    }
   }
   let healing = false;
   function orders() {
@@ -347,7 +363,7 @@ export function summary(rows) {
     moods: Object.fromEntries(['shut', 'afraid', 'watching', 'with', 'ready'].map(k => [k, f(mean(rows.map(x => Object.values(x.moods).filter(w => w === k).length)))])),
     shutEver: f(mean(rows.map(x => x.shutEver))), risen: f(mean(rows.map(x => x.risen))), rose: f(mean(rows.map(x => x.rose))),
     standardIn: f((100 * rows.filter(x => x.firstStandard !== null).length) / rows.length), firstStandardDay: f(q(rows.map(x => x.firstStandard === null ? null : x.firstStandard / 24 + 1), 0.5)), standardAt: f(100 * mean(rows.filter(x => x.firstStandard !== null).map(x => x.firstStandard / Math.max(1, x.hours)))), standard: f(mean(rows.map(x => x.standard))),
-    recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
+    trades: f(mean(rows.map(x => x.trades))), recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }
 const runs = () => Object.keys(PLAYERS).flatMap(player => [0.5, 0.7, 0.9].map(skill => ({player, skill})));

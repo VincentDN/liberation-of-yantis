@@ -251,7 +251,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
               },
               // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
               e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Free the place') : null,
-              el('option', {value: 'raid'}, 'Raid supplies and leave'),
+              el('option', {value: 'raid'}, 'Take their supply cache and leave'),
             ),
           )
         : null,
@@ -541,7 +541,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         'p',
         {class: 'note'},
         safeHaven(campaign, SETTLEMENTS, travel.party)
-          ? 'Safe haven: rest here. Independent and free villages trade; every free place has volunteers.'
+          ? 'Safe haven: rest here. Every free or independent place trades, and the free ones have volunteers.'
           : 'Reach a free or independent place to rest and trade.',
       ),
       // LoYa (W17): which free places have people waiting to join
