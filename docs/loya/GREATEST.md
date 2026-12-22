@@ -67,6 +67,8 @@ needs Vincent's yes before anyone starts.
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
 | W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
+| W32 | Every new system played together, from a new campaign to a free Yantov, plus one worst-case raid. This checks the gate | Test and fix |
+| W33 | After a raid the island shows what it changed: ground, garrison, guns, wounded, and the occupier's next move | Wiring |
 
 ### Phase 2: fight like an insurgent
 
@@ -77,6 +79,8 @@ needs Vincent's yes before anyone starts.
 | W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
 | W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
+| W34 | Rain hides your steps, and there is thunder | Wiring | W5 |
+| W35 | Your allies scout ahead and fire rockets, if their class can | Port | W4 |
 
 ### Phase 3: the people
 
@@ -135,5 +139,5 @@ needs Vincent's yes before anyone starts.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W31 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W35 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
