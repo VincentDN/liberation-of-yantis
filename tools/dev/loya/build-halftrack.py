@@ -7,24 +7,30 @@ src/efc/97h-efc-loya-halftrack.js reads: assets/scenery/loya-halftrack.glb.
 SOURCE.glb is the November 2026 half-track with a 30 mm turret (57,000 triangles, three 2K texture sets; project files,
 liberation-of-yantis/halftrack/source/). What it does:
   - drops rivets, bolts and wire-thin bits, simplifies the wheels, rebuilds a track link from plain boxes
-  - bakes the textures into a palette number per face: no texture ships, and the old markings (cross, number, slogan) are gone
-  - adds the Occupier's red side plates with a black bar and the red turret band of the wheeled APC
+  - turns the textures into a palette number per face; the old markings (cross, number, slogan) are gone
+  - builds the turret anew after Vincent's concept painting (Puma-style: low angled cheeks, 30 mm in a perforated sleeve)
+  - paints one small camouflage texture after the same painting: red-brown, olive and sand, with sand and brown dots;
+    97h lays it on the painted faces, everything else stays a flat colour
+  - adds the Occupier's red side plates with a black bar of the wheeled APC
   - turns the model nose to +z (as efcLmApcParts) and leaves each moving part around its own pivot, x = its axle or hinge
 Vertex colour: r = palette number (PAL below, EFC_HT_PAL in 97h), g = shade (128 = 1).
-Needs numpy, scipy, pillow, fast_simplification."""
+Needs numpy, scipy, pillow, fast_simplification, mapbox_earcut."""
 import io
 import json
 import struct
 import sys
 
+import mapbox_earcut
 import numpy as np
 import fast_simplification
 from PIL import Image
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import ConvexHull
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 SRC, OUT = sys.argv[1:3]
-PAL = dict(hull=0, dark=1, tyre=2, red=3, glass=4, canvas=5, lamp=6, steel=7)
+PAL = dict(hull=0, dark=1, tyre=2, red=3, glass=4, canvas=5, lamp=6, steel=7, hub=8, gun=9)
 blob = open(SRC, 'rb').read()
 jl = struct.unpack_from('<I', blob, 12)[0]
 J = json.loads(blob[20:20 + jl])
@@ -156,9 +162,9 @@ def join(*parts):
 
 
 # the old number, cross and slogan are flat pieces laid on the plates
-mark = lambda s, m, p, flat: p == PAL['red'] or (flat and abs(m[2]) > .4 and p != PAL['glass'] and p != PAL['hull'])
-whip = lambda s, m: s[0] > 2.5 and s[1] > 2 and s[2] < 1  # the bent whip aerial over the bonnet
-hull = part('body', .15, lambda s, m, p, flat: whip(s, m) or (m[1] > 1.4 and m[0] < 1 and mark(s, m, p, flat)))
+mark = lambda s, m, p, flat: p == PAL['red'] or (flat and s[1] < .8 and abs(m[2]) > .4 and p != PAL['glass'] and p != PAL['hull'])
+roll = lambda s, m: 1.8 < s[0] < 2.1 and s[1] < .3 and abs(m[2]) > .9 and m[1] > 2.2  # canvas rolls on the roof: not in the painting
+hull = part('body', .15, lambda s, m, p, flat: roll(s, m) or (m[1] > 1.4 and m[0] < 1 and mark(s, m, p, flat)))
 hull[1][(hull[1] == PAL['red']) & (hull[0].mean(1)[:, 1] > 1.4)] = PAL['hull']  # last specks of the number
 # red side plates with a black bar, lying on the cabin's sloping side (where the old cross was)
 base = hull[0]
@@ -177,14 +183,123 @@ for sx in (-1, 1):
     at = np.array([0, 1.74, -.6])
     at[0] = (d - at @ n) / n[0]
     hull = join(hull, box((.03, .3, .8), at, 'red', R), box((.045, .3, .18), at, 'dark', R))
-turret = part('turret', .13, mark)
-c = turret[0].mean(1)
-turret[1][(c[:, 1] < .1) & (np.hypot(c[:, 0], c[:, 2]) > .72)] = PAL['red']  # the red band, on the turret ring
-sight = part('sight', .05)
-gun = part('gun', .06)
+
+
+# ---------- Turret, after the concept painting: about its ring, +z ahead, +x left ----------
+def solid(points, pal):
+    """Convex block round the points"""
+    P = np.array(points, float)
+    H = ConvexHull(P)
+    t = P[H.simplices]
+    flip = np.einsum('ij,ij->i', np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), H.equations[:, :3]) < 0
+    t[flip] = t[flip][:, ::-1]
+    return t, np.full(len(t), PAL[pal]), np.full(len(t), 128)
+
+
+def tube(r0, r1, a, b, pal, n=8):
+    """Closed cylinder or cone from a to b"""
+    a, b = np.array(a, float), np.array(b, float)
+    d = (b - a) / np.linalg.norm(b - a)
+    u = np.cross(d, [0, 1, 0] if abs(d[1]) < .9 else [1, 0, 0])
+    u /= np.linalg.norm(u)
+    w = np.cross(d, u)
+    ring = [np.cos(t) * u + np.sin(t) * w for t in (np.arange(n) + .5) * 2 * np.pi / n]
+    return solid([a + r * r0 for r in ring] + [b + r * r1 for r in ring], pal)
+
+
+def both(f):
+    """The part on both sides (s = 1 left, -1 right)"""
+    return join(f(1), f(-1))
+
+
+def plate(outline, holes, x, side, pal):
+    """Flat plate in the z-y plane at x, looking to side, with round holes (z, y, r) right through"""
+    rings = [np.array(outline, float)] + [np.array([(z + r * np.cos(t), y + r * np.sin(t)) for t in (np.arange(8) + .5) * np.pi / 4]) for z, y, r in holes]
+    P = np.concatenate(rings)
+    f = mapbox_earcut.triangulate_float64(P, np.cumsum([len(r) for r in rings])).reshape(-1, 3)
+    t = np.c_[np.full(len(P), x), P[:, 1], P[:, 0]][f]
+    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 0]
+    t[n * side < 0] = t[n * side < 0][:, ::-1]
+    return t, np.full(len(t), PAL[pal]), np.full(len(t), 128)
+
+
+def cheek(s):  # tucked in below, widest halfway, sloping in to the gun's slot; a fin rises behind
+    q = lambda *P: [(x * s, y, z) for x, y, z in P]
+    return join(
+        solid(q((.2, 0, .8), (.55, 0, .86), (.84, 0, .3), (.86, 0, -.5), (.6, 0, -.85), (.2, 0, -.85), (.22, .2, 1.08), (.64, .2, 1.02), (1.03, .22, .34), (1.05, .24, -.52), (.76, .22, -.95),
+                (.24, .44, .62), (.56, .46, .5), (.8, .46, .1), (.82, .46, -.55), (.24, .46, -.9)), 'hull'),
+        solid(q((.34, .44, .22), (.8, .45, .1), (.9, .38, -.5), (.76, .36, -.92), (.32, .44, -.9), (.62, .92, -.42), (.42, .95, -.36), (.42, .92, -.78), (.62, .88, -.74)), 'hull'),
+        *[tube(.075, .075, (s * (.5 + .1 * i), .53 + .035 * (i % 2), .2 - .06 * i), (s * (.6 + .15 * i), .72 + .035 * (i % 2), .5 - .1 * i), 'dark', 7) for i in range(3)],  # smoke launchers
+        *[tube(.07, .07, (s * (.72 + .05 * i), .62 - .06 * i, -.98 - .13 * i), (s * (.98 + .05 * i), .84 - .06 * i, -.86 - .13 * i), 'dark', 7) for i in range(3)],
+        box((.34, .32, .46), (s * .74, .42, -1.24), 'steel'), box((.36, .04, .48), (s * .74, .6, -1.24), 'dark'))
+
+
+turret = join(
+    tube(.9, .9, (0, -.04, 0), (0, .03, 0), 'dark', 14), both(cheek),
+    solid([(x, y, z) for x in (-.25, .25) for y, z in ((0, .8), (0, -.85), (.24, .95), (.3, -.85))], 'hull'),  # floor of the slot
+    solid([(x * w, y, z) for x in (-1, 1) for w, y, z in ((.5, .2, -.8), (.56, .24, -1.6), (.5, .74, -.8), (.56, .7, -1.6), (.44, .82, -1.0), (.46, .8, -1.5))], 'hull'),  # bustle
+    box((.8, .05, .06), (0, .86, -1.5), 'dark'), box((.3, .22, .1), (.2, .46, -1.65), 'dark'), box((.3, .22, .1), (-.2, .46, -1.65), 'dark'),
+    box((.17, .26, .2), (.36, .58, .52), 'hull'), box((.12, .15, .02), (.36, .6, .625), 'glass'),  # the small sight beside the gun
+    tube(.035, .03, (.46, .76, -1.3), (.46, 1.0, -1.3), 'dark', 6), tube(.012, .005, (.46, 1.0, -1.3), (.49, 2.75, -1.42), 'dark', 4),
+    tube(.022, .02, (-.46, .76, -1.3), (-.46, .9, -1.3), 'dark', 6), tube(.01, .005, (-.46, .9, -1.3), (-.48, 2.1, -1.38), 'dark', 4))
+# the commander's sight over the slot, about its own post
+sight = join(tube(.09, .08, (0, 0, 0), (0, .1, 0), 'dark'), solid([(x, y, z) for x in (-.15, .15) for y, z in ((.1, .16), (.1, -.14), (.17, -.22), (.38, -.2), (.43, -.1), (.43, .16))], 'hull'),
+             box((.24, .25, .03), (0, .27, .165), 'dark'), box((.15, .16, .02), (0, .27, .182), 'glass'))
+# mantlet: a rounded box on the trunnions; then the sleeve with its row of holes, the barrel and the brake, which recoil
+gun = join(solid([(x * w, y, z) for x in (-1, 1) for w, y, z in ((.19, -.2, -.5), (.19, .2, -.5), (.21, -.22, .1), (.21, .22, .1), (.17, -.19, .42), (.17, .19, .42), (.12, .27, -.4), (.12, .28, .1))], 'gun'),
+           box((.44, .1, .28), (0, .06, -.02), 'hull'))
+SL = (.36, 2.02)  # the sleeve's length; its height and width shrink ahead
+top, bot, wide = (lambda z: .19 - .1 * (z - SL[0]) / 1.66), (lambda z: -.21 + .13 * (z - SL[0]) / 1.66), .06
+holes = [(.62 + .19 * i - .006 * i * i, .004 + .003 * i, .078 - .0065 * i) for i in range(8)]
+side = [(SL[0], bot(SL[0])), (SL[1], bot(SL[1])), (SL[1], top(SL[1])), (SL[0], top(SL[0]))]
+shell = lambda s: join(plate(side, holes, s * wide, s, 'gun'), plate(side, holes, s * (wide - .02), -s, 'dark'))
+strip = lambda f, y: solid([(x, f(z) + d, z) for x in (-wide, wide) for z in SL for d in (0, y)], 'gun')
+barrel = join(both(shell), strip(top, .02), strip(bot, -.02), box((.12, .19, .03), (0, .005, SL[1]), 'gun'), box((.12, .42, .03), (0, -.01, SL[0]), 'gun'),
+              tube(.024, .024, (0, .01, .4), (0, .01, 2.0), 'dark', 6), tube(.07, .055, (0, .01, 2.0), (0, .01, 2.16), 'gun'), tube(.042, .038, (0, .01, 2.14), (0, .01, 2.62), 'dark'),
+              tube(.055, .055, (0, .01, 2.3), (0, .01, 2.36), 'dark'), tube(.06, .068, (0, .01, 2.58), (0, .01, 2.7), 'dark'), tube(.05, .05, (0, .01, 2.7), (0, .01, 2.76), 'dark'), tube(.068, .066, (0, .01, 2.76), (0, .01, 2.88), 'dark'))
+
+
+# ---------- Camouflage: 7.4 m by 3.7 m, runs on lengthwise; a white strip along v = 1 for unpainted faces ----------
+def camo(w=1536, h=768, metres=7.4, seed=11):
+    rnd = np.random.default_rng(seed)
+    k = w / metres
+
+    def field(size, stretch):
+        f = gaussian_filter(rnd.standard_normal((h, w)), (size * k, size * stretch * k), mode=('reflect', 'wrap'))
+        f += .35 * gaussian_filter(rnd.standard_normal((h, w)), (size * k * .3, size * k * .36), mode=('reflect', 'wrap')) * f.std() / .03 * .03
+        return f
+    brown, green, sand = (np.array(c, float) for c in ((0x3d, 0x22, 0x18), (0x2f, 0x31, 0x20), (0x5e, 0x4d, 0x33)))
+    fs, fg = field(.125, 1.6), field(.15, 1.5)
+    soft = lambda f, q: np.clip((f - np.quantile(f, q)) / (f.std() * .09) + .5, 0, 1)[..., None]
+    img = brown + (green - brown) * soft(fg, .66)
+    s = soft(fs, .78)
+    img = img + (sand - img) * s
+    on = s[..., 0] > .5
+    done = []
+    for _ in range(9000):  # dots: sand on the dark colours, brown on sand; loose, never touching
+        x, y, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.choice([.016, .022, .03, .038], p=[.2, .35, .3, .15]) * k
+        if len(done) and min((min(abs(x - a), w - abs(x - a)) ** 2 + (y - b) ** 2) ** .5 for a, b in done) < rnd.uniform(.11, .3) * k:
+            continue
+        done.append((x, y))
+        q = r * rnd.uniform(.75, 1)
+        gx, gy = np.arange(int(x - r) - 2, int(x + r) + 4), np.arange(max(0, int(y - r) - 2), min(h, int(y + r) + 4))
+        m = np.clip((1 - np.hypot((gx - x)[None] / r, (gy - y)[:, None] / q)) * r, 0, 1)[..., None]
+        spot = np.ix_(gy, gx % w)
+        img[spot] += ((brown if on[int(y), int(x)] else sand * 1.15) - img[spot]) * m
+        if len(done) > 620:
+            break
+    img *= 1 + .05 * gaussian_filter(rnd.standard_normal((h, w)), 9, mode='wrap')[..., None] * 9  # worn, uneven paint
+    img[int(h * .97):] = 255
+    out = io.BytesIO()
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, 'JPEG', quality=86, subsampling=0)
+    return out.getvalue()
+
+
 V = {n: np.array(NODE[n]['translation']) @ TURN.T for n in NODE if 'translation' in NODE[n]}
-wheel = disc('wheell', 0, lambda r, x: 'tyre' if r > .42 else 'steel' if r > .16 else 'dark', .16)
-road = disc('wheell1', 110, lambda r, x: 'tyre' if r > .24 else 'steel', .2)
+wheel = disc('wheell', 0, lambda r, x: 'tyre' if r > .42 else 'hub' if r > .16 else 'dark', .16)
+x0 = wheel[0][..., 0].max()
+wheel = join(wheel, tube(.36, .2, (x0 - .2, 0, 0), (x0 - .1, 0, 0), 'hub', 12), tube(.13, .1, (x0 - .1, 0, 0), (x0 - .03, 0, 0), 'steel', 8))  # the dished hub of the painting
+road = disc('wheell1', 110, lambda r, x: 'tyre' if r > .24 else 'hub', .2)
 sprocket = disc('sprocketl', 110, lambda r, x: 'dark' if r > .2 else 'steel', .3)
 idler = disc('idlerl', 100, lambda r, x: 'dark' if r > .2 else 'steel', .2)
 roller = disc('rollerl1', 44, lambda r, x: 'dark', .05)
@@ -192,14 +307,14 @@ link = join(box((.44, .03, .125), (0, 0, 0), 'dark'), box((.44, .025, .035), (0,
 
 # Track loops: link centres (y, z) in order and each link's slope, one side (the other is the same)
 loop = np.array([V[f'linkl{i:02d}'] for i in range(73)])[:, 1:]
-PARTS = dict(hull=hull, ramp=part('ramp', .15), hatch=part('hatch_driver', .1), turret=turret, sight=sight, gun=gun, barrel=part('gun_barrel', .1),
+PARTS = dict(hull=hull, ramp=part('ramp', .15), hatch=part('hatch_driver', .1), turret=turret, sight=sight, gun=gun, barrel=barrel,
              wheel=wheel, road=road, sprocket=sprocket, idler=idler, roller=roller, link=link)
 f3 = lambda v: [round(float(x), 4) for x in v]
 extras = dict(
-    ramp=f3(V['ramp']), hatches=[f3(V['hatch_driver']), f3(V['hatch_commander'])], turret=f3(V['turret']), sight=f3(V['sight']), gun=f3(V['gun']),
-    muzzle=0, wheel=f3(V['steerl'] + V['wheell'] * 1.0), axle=f3(V['steerl']), road=[f3(V[f'wheell{i}']) for i in range(1, 5)], sprocket=f3(V['sprocketl']),
+    ramp=f3(V['ramp']), hatches=[f3(V['hatch_driver']), f3(V['hatch_commander'])], turret=f3(V['turret']), sight=[.2, .74, -.1], gun=[0, .5, .3],
+    muzzle=2.88, wheel=f3(V['steerl'] + V['wheell'] * 1.0), axle=f3(V['steerl']), road=[f3(V[f'wheell{i}']) for i in range(1, 5)], sprocket=f3(V['sprocketl']),
     idler=f3(V['idlerl']), rollers=[f3(V['rollerl1']), f3(V['rollerl2'])], trackX=round(float(V['linkl00'][0]), 4), loop=[f3(p) for p in loop],
-    seats=[f3(V[f'seat{i}']) for i in range(1, 9)], exhaust=f3(V['fx_exhaust']), smoke=[f3(V['fx_smoke_l']), f3(V['fx_smoke_r'])],
+    seats=[f3(V[f'seat{i}']) for i in range(1, 9)], exhaust=f3(V['fx_exhaust']),
 )
 
 chunks, views, accs, nodes, meshes, off = [], [], [], [], [], 0
@@ -218,8 +333,6 @@ def put(a, kind, target, **kw):
 
 total = 0
 for name, (tri, pal, sh) in PARTS.items():
-    if name == 'barrel':  # rest rotation leaves the bore along the gun's own axis
-        extras['muzzle'] = round(float(tri[..., 2].max()), 4)
     v = np.c_[np.round(tri.reshape(-1, 3), 4), np.repeat(pal, 3), np.repeat(sh, 3)]
     u, ix = np.unique(v, axis=0, return_inverse=True)
     pos = u[:, :3].astype(np.float32)
@@ -232,8 +345,15 @@ for name, (tri, pal, sh) in PARTS.items():
     total += count * len(tri)
     print(f'{name:9} {len(tri):5} tris x{count:<4} {np.ptp(tri.reshape(-1, 3), 0).round(2)}')
 nodes[0]['extras'] = extras
+jpg = camo()
+views.append(dict(buffer=0, byteOffset=off, byteLength=len(jpg)))
+chunks.append(jpg + b'\0' * (-len(jpg) % 4))
+off += len(chunks[-1])
+for m in meshes:
+    m['primitives'][0]['material'] = 0
 js = json.dumps(dict(asset=dict(version='2.0', generator='LoYa build-halftrack'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes,
-                     meshes=meshes, accessors=accs, bufferViews=views, buffers=[dict(byteLength=off)]), separators=(',', ':')).encode()
+                     meshes=meshes, images=[dict(mimeType='image/jpeg', bufferView=len(views) - 1)], samplers=[dict(wrapS=10497, wrapT=33071)], textures=[dict(source=0, sampler=0)],
+                     materials=[dict(name='camo', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0)))], accessors=accs, bufferViews=views, buffers=[dict(byteLength=off)]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 b = b''.join(chunks)
 open(OUT, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(b)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(b), 0x4E4942) + b)

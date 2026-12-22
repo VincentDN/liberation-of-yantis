@@ -11,11 +11,13 @@ try {
     const G = efcHtGeo(), n = (k) => G.live[k].attributes.position.count / 3;
     let tris = 0; for (const k of Object.keys(G.live)) tris += n(k) * ({ ...EFC_HT_ROLLING, wheel: 2, hatch: 2 }[k] || 1);
     G.live.hull.computeBoundingBox(); const b = G.live.hull.boundingBox;
-    return { state: EFC_HT.state, apcs: EFC_VEH_APCS.slice(), tris, len: b.max.z - b.min.z, low: b.min.y, nose: b.max.z };
+    return { state: EFC_HT.state, apcs: EFC_VEH_APCS.slice(), tris, len: b.max.z - b.min.z, low: b.min.y, nose: b.max.z, camo: !!(EFC_HT.mat.map && EFC_HT.mat.map.image),
+      painted: G.live.turret.attributes.uv.array.some((v, i) => i % 2 && v < 0.9), burnt: G.burnt.turret.attributes.uv.array.every((v, i) => !(i % 2) || v > 0.97) };
   });
   console.log('load', JSON.stringify(load));
   ok(load.state === 'ready', 'model not loaded: ' + load.state);
   ok(load.apcs.filter((k) => k === 'halftrack').length === 1 && load.apcs.includes('apc'), 'not a variant of the APC: ' + load.apcs);
+  ok(load.camo && load.painted && load.burnt, 'camouflage on the live paint only: ' + JSON.stringify(load));
   ok(load.tris < 22000, 'too many triangles: ' + load.tris);
   ok(load.len > 7 && load.len < 7.6 && load.low > 0, 'hull size or height off: ' + JSON.stringify(load));
 

@@ -1,21 +1,30 @@
 /* The Occupier half-track (Vincent, 22 Dec 2026): a variant of the wheeled APC, steered front wheels, tracked rear, 30 mm turret. */
 
 /* Our own scripted model (November 2026), baked by tools/dev/loya/build-halftrack.py into assets/scenery/loya-halftrack.glb: parts around
-   their own pivot, a palette number per vertex, no texture. Nose to +z, wheels on y = 0, like efcLmApcParts. This file holds the model and
+   their own pivot, a palette number per vertex, and one small camouflage texture after Vincent's concept painting. Nose to +z, wheels on y = 0, like efcLmApcParts. This file holds the model and
    its moving parts; driving, turret aim, damage and wreck belong to the shared vehicle code (97-efc-loya-vehicles.js), which knows it as a kind. */
 const EFC_HT = {
-  file: 'loya-halftrack', state: '', data: null, geo: null, all: new Set(),
+  file: 'loya-halftrack', state: '', data: null, geo: null, mat: null, all: new Set(),
   wheelR: 0.62, roadR: 0.34, trackR: 0.3, steerMax: 0.5, rampOpen: -2.12, rampTime: 0.9, hatchOpen: -1.75, dipBow: 0.12, dipSide: 0.35,
 };
-/* Palette of the file (PAL in build-halftrack.py): [live, burnt out]; the APC's own colours */
+/* Palette of the file (PAL in build-halftrack.py): [live, burnt out]; the APC's colours. The first is painted: white under the camouflage */
 const EFC_HT_PAL = [
-  [EFC_LM_APC.hull, EFC_LM_APC.burnt], [EFC_LM_APC.dark, EFC_LM_APC.char], [EFC_LM_APC.tyre, EFC_LM_APC.char], [EFC_LM_APC.red, EFC_LM_APC.redBurnt],
+  [0xffffff, EFC_LM_APC.burnt], [EFC_LM_APC.dark, EFC_LM_APC.char], [EFC_LM_APC.tyre, EFC_LM_APC.char], [EFC_LM_APC.red, EFC_LM_APC.redBurnt],
   [EFC_LM_APC.glass, EFC_LM_APC.char], [0x5a5746, EFC_LM_APC.burnt], [0xb9b6a4, EFC_LM_APC.char], [0x3a3b37, 0x2a1a12],
+  [0x40322a, 0x2a1a12], [0x2f3322, EFC_LM_APC.char],
 ];
+const EFC_HT_CAMO = { metres: 7.4, high: 3.7, white: 0.985 }; // size of the painted sheet, and the v of its white strip
 const EFC_HT_ROLLING = { road: 8, sprocket: 2, idler: 2, roller: 4, link: 146 };
 
+/* Where a point of a painted face lies on the camouflage sheet: seen from the side, from above or from ahead, whichever the face looks
+   to most. at: the part's place on the vehicle, so the pattern runs on over ramp and hatches; the two sides are different stretches */
+function efcHtUv(p, n, at, uv, i) {
+  const C = EFC_HT_CAMO, ax = Math.abs(n[0]) * 1.15, ay = Math.abs(n[1]), az = Math.abs(n[2]), x = p[0] + at[0], y = p[1] + at[1], z = p[2] + at[2];
+  const s = ax >= ay && ax >= az ? [z + (n[0] > 0 ? 0 : 3.1), 0.35 + y] : ay >= az ? [z + 1.7, 1.85 + x] : [x + (n[2] > 0 ? 1.2 : 5.2), 0.5 + y];
+  uv[i * 2] = s[0] / C.metres; uv[i * 2 + 1] = clamp(s[1] / C.high, 0.01, 0.955);
+}
 /* One part as a flat-shaded, vertex-coloured geometry; burnt: the wreck's colours */
-function efcHtGeometry(src, burnt) {
+function efcHtGeometry(src, burnt, at) {
   const I = src.index, P = src.pos, K = src.pal, n = I.length, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new THREE.Color();
   for (let i = 0; i < n; i++) {
     const v = I[i];
@@ -28,6 +37,12 @@ function efcHtGeometry(src, burnt) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals(); g.computeBoundingSphere();
+  const uv = new Float32Array(n * 2), N = g.attributes.normal.array;
+  for (let i = 0; i < n; i++) {
+    if (K[I[i] * 4] === 0 && !burnt) efcHtUv(pos.subarray(i * 3, i * 3 + 3), N.subarray(i * 3, i * 3 + 3), at, uv, i);
+    else { uv[i * 2] = 0.5; uv[i * 2 + 1] = EFC_HT_CAMO.white; }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return g;
 }
 /* Both looks of every part, built once and shared by all half-tracks: { live: {part: geometry}, burnt: {...} }; null until the file is in */
@@ -35,8 +50,9 @@ function efcHtGeo() {
   const H = EFC_HT;
   if (H.geo || !H.data) return H.geo;
   H.geo = { live: {}, burnt: {} };
+  const E = H.data.at, at = { ramp: E.ramp, hatch: E.hatches[0], turret: E.turret, sight: [1.3, 2.9, -0.4], gun: [0.4, 2.6, 0.6] };
   for (const k of Object.keys(H.data.parts)) for (const l of ['live', 'burnt']) {
-    const g = (H.geo[l][k] = efcHtGeometry(H.data.parts[k], l === 'burnt'));
+    const g = (H.geo[l][k] = efcHtGeometry(H.data.parts[k], l === 'burnt', at[k] || [0, 0, 0]));
     g.userData.efcKeep = true;
     if (EFC_HT_ROLLING[k]) g.boundingSphere.set(new THREE.Vector3(0, 0.8, -1), 4); // instances spread along the whole running gear
   }
@@ -54,15 +70,16 @@ function efcHtTrackAt(s, o) {
 /* ---------- The kind, for the shared vehicle code (97-efc-loya-vehicles.js) ---------- */
 /* The APC's armour and speed; its cannon sits between the APC's machine gun and the MRAP's 30 mm: slow short bursts of light shells */
 EFC_VEH_KINDS.halftrack = {
-  name: 'Half-track', hp: 300, half: [3.7, 1.5], h: 2.4, wheelR: EFC_HT.wheelR, wheelX: 1.1, turretAt: [0, 2.3, -0.95], barrel: 2.88, gunY: 0.36,
+  name: 'Half-track', hp: 300, half: [3.7, 1.5], h: 2.4, wheelR: EFC_HT.wheelR, wheelX: 1.1, turretAt: [0, 2.3, -0.95], barrel: 2.88, gunY: 0.5,
   gun: { name: 'Half-track cannon', sound: 'sniper50', range: 130, slew: 0.9, see: 1.3, settle: 0.65, rpm: 130, burst: [3, 5], pause: [1.8, 2.8], speed: 190, spread: 0.014, dmg: 34, blast: 1.6, splash: 20 },
+  material: () => EFC_HT.mat,
   geo: () => { const G = efcHtGeo(); return { hull: G.live.hull, wreck: G.burnt.hull, base: G.live.turret, gun: G.live.barrel }; },
   onMake: efcHtMake, onTick: efcHtTick, onKill: efcHtKill,
 };
 /* Adds what the shared code does not know to a vehicle: tracks, wheels, ramp, hatches, sight and the gun's cradle. V.ht holds them.
    The suspension carries the hull's own parts (V.body); wheels and tracks stay on the ground (V.root). */
 function efcHtMake(V) {
-  const G = efcHtGeo(), E = EFC_HT.data.at, mat = efcLmMaterial(), M = {};
+  const G = efcHtGeo(), E = EFC_HT.data.at, mat = EFC_HT.mat, M = {};
   for (const T of EFC_HT.all) if (!EFC_VEH.list.includes(T)) efcHtDispose(T); // instance buffers of earlier raids
   const add = (part, at, parent, key = part) => {
     const m = new THREE.Mesh(G.live[part], mat);
@@ -141,19 +158,23 @@ function efcHtRoll(V, dl, dr) {
 /* The column's APC can be a half-track as soon as the model is in; without it (offline, failed) it is always the wheeled one */
 function efcHtRead(f) {
   const parts = {};
-  let at = null;
+  let at = null, map = null;
   f.scene.traverse((o) => {
     if (!o.isMesh) return;
     const A = o.geometry.attributes;
     parts[o.name] = { pos: A.position.array, pal: A.color.array, index: o.geometry.index.array };
     if (o.userData.loop) at = o.userData;
+    if (o.material.map) map = o.material.map;
   });
-  if (!at) throw new Error('no pivots');
+  if (!at || !map) throw new Error(at ? 'no camouflage' : 'no pivots');
+  map.anisotropy = 4; map.userData.efcKeep = true;
   for (const k of ['hull', 'ramp', 'hatch', 'turret', 'sight', 'gun', 'barrel', 'wheel', ...Object.keys(EFC_HT_ROLLING)]) if (!parts[k]) throw new Error('no ' + k);
   const pts = at.loop, n = pts.length;
   let len = 0;
   for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); }
   const ang = pts.map((_, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n]; return -Math.atan2(b[0] - a[0], b[1] - a[1]); });
+  EFC_HT.mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, map, roughness: 0.85, metalness: 0.08 });
+  EFC_HT.mat.userData.efcKeep = true;
   return { parts, at, loop: { pts, ang, pitch: len / n } };
 }
 function efcHtLoad() {
