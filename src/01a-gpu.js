@@ -292,8 +292,9 @@ function gpuApplyFallbacks(root) {
 
 /* Compile les programmes d'une scène par petits groupes, en rendant la main au navigateur entre deux (page vivante, progression visible, pilote
    non saturé) ; renderer.compile(scene) d'un bloc occupait le fil principal pendant toute la compilation, des dizaines de secondes sur un
-   téléphone, et c'est là que le pilote reprenait le contexte. three.js r147 attend la liaison de chaque programme (getUniforms) : la
-   compilation parallèle du navigateur n'y change rien. Un objet par matière et par jeu d'attributs suffit (le programme est partagé) ;
+   téléphone, et c'est là que le pilote reprenait le contexte. three.js r147 attend la liaison de chaque programme (getUniforms) : gpuDefer
+   repousse cette lecture sur ordinateur, sinon la compilation parallèle du navigateur n'y changerait rien.
+   Un objet par matière et par jeu d'attributs suffit (le programme est partagé) ;
    les compilations lentes sont relevées pour le rapport. onProg(faits, total). */
 async function gpuCompileScene(sc, cam, onProg) {
   // compilation en parallèle (ordinateur, KHR_parallel_shader_compile) : three.js ne lit plus l'état de chaque programme juste après son édition
@@ -317,7 +318,7 @@ async function gpuCompileScene(sc, cam, onProg) {
       sc.traverse = (f) => f(o); // renderer.compile ne visite que cet objet (les lumières, elles, viennent de traverseVisible)
       const mt = Array.isArray(o.material) ? o.material[0] : o.material, key = gpuProgKey(o, mt);
       GPUX.cur = `${key} ${mt.name || o.name || o.type} ${n + 1}/${total}`; // dernier programme demandé : celui qui a fait perdre le contexte, le cas échéant
-      const t1 = performance.now(); renderer.compile(sc, cam); const ms = performance.now() - t1;
+      const t1 = performance.now(); if (par) gpuDefer(() => renderer.compile(sc, cam)); else renderer.compile(sc, cam); const ms = performance.now() - t1;
       if (gpuLostNow()) {
         // le pilote a repris le contexte pendant ce programme : on le note (page et stockage), on attend la reprise et on continue, pour dresser en un seul
         // chargement la liste complète des programmes refusés ; le chargement échouera quand même (les textures générées sur le GPU sont perdues)
@@ -338,16 +339,74 @@ async function gpuCompileScene(sc, cam, onProg) {
   if (GPUX.culprits.length || gpuLostNow()) { gpuShowOverlay(); throw gpuError(); }
   if (onProg) onProg(total, total);
 }
+/* Compilation réellement en arrière-plan (ordinateur). Dès qu'il a créé un programme, three.js r147 lit la liste de ses uniformes (getUniforms),
+   puis de ses attributs au premier dessin : ces lectures attendent la fin de la compilation, un programme après l'autre, même avec
+   KHR_parallel_shader_compile. Pendant f (synchrone), un programme neuf annonce donc des listes vides ; il est gardé dans GPUD.late jusqu'à ce que
+   le pilote ait fini (gpuProgramsReady). Les matières servies ainsi (GPUD.mats) oublient leur programme courant en attendant : dessinées entre-temps,
+   three.js le retrouve dans son cache et lit les vraies listes. gpuProgramsReady le leur rend, le même : une matière de profondeur garde son premier
+   programme quel que soit le nombre de lumières, la laisser choisir de nouveau en compilerait d'autres. keep : une matière qui avait déjà un programme
+   garde celui-là (la passe à blanc ne doit rien changer à la suite : three.js ne rechoisit pas le programme pour les teintes d'instances). */
+const GPUD = { on: false, late: new Map(), mats: new Map(), noU: { seq: [], map: {}, setValue() {}, setOptional() {} }, noA: {} };
+function gpuDefer(f, keep) {
+  const P = renderer.info.programs, K = renderer.properties, get = K.get, seen = new Map(), chk = renderer.debug.checkShaderErrors;
+  P.push = function (p) {
+    const u = p.getUniforms, a = p.getAttributes;
+    GPUD.late.set(p, [u, a]);
+    p.getUniforms = () => (GPUD.on ? GPUD.noU : u()); p.getAttributes = () => (GPUD.on ? GPUD.noA : a());
+    return Array.prototype.push.call(this, p);
+  };
+  K.get = (o) => { const r = get(o); if (r.programs && !seen.has(r)) seen.set(r, keep && r.currentProgram && !GPUD.late.has(r.currentProgram) ? { ...r } : null); return r; };
+  GPUD.on = true; renderer.debug.checkShaderErrors = false;
+  try { return f(); } finally {
+    GPUD.on = false; renderer.debug.checkShaderErrors = chk; delete P.push; K.get = get;
+    for (const [r, was] of seen) if (was) { delete was.uniforms; Object.assign(r, was); } else if (GPUD.late.has(r.currentProgram)) { GPUD.mats.set(r, [r.currentProgram, r.__version]); r.currentProgram = undefined; r.__version = -1; }
+  }
+}
+/* Passe à blanc (ordinateur) : f, un vrai rendu d'échauffement synchrone, est exécutée sans rien dessiner, pour lancer d'un coup en arrière-plan tous les
+   programmes que ce rendu demande (post-traitement, profondeur, ombres), avec exactement son état (cible, lumières, calques, matière de remplacement) ;
+   renderer.compile ne les voit pas. Le rendu lui-même, fait ensuite, les trouve prêts. Un programme pas encore prêt n'est pas activé (useProgram
+   attendrait aussi) ; les autres le sont, leurs uniformes sont donc bien envoyés. Les caméras d'ombre reprennent ensuite leur place : le relevé
+   satellite dépend de leur orientation de départ (voir buildSatelliteMap). */
+async function gpuDryWarm(f) {
+  const gl = renderer.getContext(), own = {}, n0 = new Set(renderer.info.programs), nop = () => { /* rien n'est dessiné */ };
+  const mute = { drawElements: nop, drawArrays: nop, drawElementsInstanced: nop, drawArraysInstanced: nop, blitFramebuffer: nop, readPixels: nop };
+  const use = gl.useProgram, S = SHADOW_STAGGER, f0 = S.frame, L = csm && csm.lights.every((l) => l.shadow.map) ? csm.lights : []; // cartes pas encore allouées : l'orientation prise ici remplace le rendu préalable du relevé
+  const cams = L.map((l, i) => [l.shadow.camera.position.clone(), l.shadow.camera.quaternion.clone(), l.position.clone(), l.target.position.clone(), S.q[i] && S.q[i].clone(), S.p[i] && S.p[i].clone()]);
+  mute.useProgram = (p) => { let wait = false; for (const q of GPUD.late.keys()) if (q.program === p) { wait = true; break; } use.call(gl, wait ? null : p); };
+  for (const k in mute) { own[k] = Object.prototype.hasOwnProperty.call(gl, k) ? gl[k] : null; gl[k] = mute[k]; }
+  try { gpuDefer(f, true); } finally {
+    for (const k in mute) if (own[k]) gl[k] = own[k]; else delete gl[k];
+    renderer.state.useProgram(null); // le programme que three.js croit actif ne l'est peut-être pas
+    S.frame = f0;
+    L.forEach((l, i) => { const [p, q, lp, tp, sq, sp] = cams[i]; l.shadow.camera.position.copy(p); l.shadow.camera.quaternion.copy(q); l.shadow.camera.updateMatrixWorld(true); l.position.copy(lp); l.target.position.copy(tp); S.q[i] = sq; S.p[i] = sp; });
+    if (csm) for (const l of csm.lights) l.shadow.needsUpdate = true; // cartes d'ombre effacées, rien n'y a été dessiné
+    renderer.shadowMap.needsUpdate = true;
+  }
+  await gpuProgramsReady();
+  if (gpuLostNow()) { gpuShowOverlay(); throw gpuError(); }
+  // erreurs d'édition de liens, que three.js n'a pas lues
+  for (const p of renderer.info.programs) if (!n0.has(p) && !gl.getProgramParameter(p.program, gl.LINK_STATUS)) console.error('shader refusé', p.name, gl.getProgramInfoLog(p.program));
+}
 /* Attend que le pilote ait fini de compiler tous les programmes lancés en parallèle (COMPLETION_STATUS_KHR), la main rendue au navigateur entre
-   deux relevés ; au plus 60 s (au-delà, le premier usage d'un programme attendra de lui-même) */
+   deux relevés ; au plus 60 s (au-delà, le premier usage d'un programme attendra de lui-même). Les listes repoussées par gpuDefer sont lues ensuite */
 async function gpuProgramsReady() {
-  const gl = renderer.getContext(), ext = renderer.extensions.get('KHR_parallel_shader_compile'), t0 = performance.now();
-  if (!ext) return;
+  const gl = renderer.getContext(), ext = renderer.extensions.has('KHR_parallel_shader_compile') && renderer.extensions.get('KHR_parallel_shader_compile'), t0 = performance.now();
+  const open = ext ? new Set(renderer.info.programs || []) : new Set(), late = [...GPUD.late], mats = [...GPUD.mats];
   for (;;) {
-    let wait = false;
-    for (const p of renderer.info.programs || []) if (!gl.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR)) { wait = true; break; }
-    if (!wait || gpuLostNow() || performance.now() - t0 > 60000) return;
+    for (const p of open) { if (p.program && !gl.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR)) break; open.delete(p); }
+    if (!open.size || gpuLostNow() || performance.now() - t0 > 60000) break;
     await new Promise((r) => setTimeout(r, 8));
+  }
+  let t = performance.now();
+  for (const [p, [u, a]] of late) {
+    p.getUniforms = u; p.getAttributes = a; GPUD.late.delete(p);
+    if (open.size || !p.program || gpuLostNow()) continue;
+    u(); a();
+    if (performance.now() - t > 30) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); }
+  }
+  for (const [r, [p, v]] of mats) {
+    GPUD.mats.delete(r); if (r.currentProgram || !p.program || gpuLostNow()) continue; // dessinée entre-temps, ou programme libéré
+    const l = p.getUniforms(); r.uniformsList = l.constructor.seqWithValue(l.seq, r.uniforms); r.currentProgram = p; r.__version = v;
   }
 }
 /* Balayage des dessins : un rendu minuscule par famille de programme, de ses objets seuls (ombres comprises), avec une barrière après chacun. Le rapport d'un Pixel

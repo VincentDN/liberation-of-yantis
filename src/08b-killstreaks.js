@@ -101,6 +101,7 @@ function satVoidClear() {
 /* Le relevé est rendu par tuiles sur téléphone (GPUX.lean.sat : 0 définition entière, 1 au quart de la définition sans anticrénelage, 2 pas de rendu GPU) : chaque tuile est
    un rendu court, suivi d'une barrière (gpuBarrier) qui date une perte du contexte à la tuile près. Il vient après la compilation des programmes (mapCompile) : c'est le
    premier rendu d'ensemble de la scène, il ne doit pas aussi les compiler d'un bloc. */
+const SAT_QUAD = { q: null }; // finale du relevé, gardée d'une carte à l'autre
 async function buildSatelliteMap(tiles, scan) { // tiles : nombre de tuiles par côté, scan : balayage des dessins (vrai, faux), imposés par les tests (tools/dev/visual/gpu.js)
   const W = Math.round((MAP.x1 - MAP.x0) * TAC_S), H = Math.round((MAP.z1 - MAP.z0) * TAC_S);
   if (GPUX.lean.sat >= 2) { KS.sat = satelliteFlat(W, H); gpuLog('satellite drawn without the GPU'); return; }
@@ -115,12 +116,13 @@ async function buildSatelliteMap(tiles, scan) { // tiles : nombre de tuiles par 
   const weather = MAPL.root ? MAPL.root.children.filter((o) => o.userData.weather && o.visible) : []; for (const o of weather) o.visible = false;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const quad = new THREE.FullScreenQuad(new THREE.ShaderMaterial({
+  const quad = SAT_QUAD.q || (SAT_QUAD.q = new THREE.FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: { t: { value: null }, uExp: { value: CURMAP.def.atmo.satExp } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: 'uniform sampler2D t; uniform float uExp; varying vec2 vUv; vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); } void main(){ vec3 c = aces(texture2D(t, vUv).rgb*uExp); gl_FragColor = vec4(pow(c, vec3(1.0/2.2)), 1.0); }',
     depthTest: false, depthWrite: false,
-  }));
+  })));
+  quad.material.uniforms.uExp.value = CURMAP.def.atmo.satExp;
   try {
     // sur téléphone, un rendu minuscule par famille de programme avant le relevé : une famille que le pilote ne supporte pas est relevée ici (gpuDrawScan, 01a-gpu.js)
     if (scan === undefined ? (COARSE || GFX_SAFE) && !gpuScanDone(MAPL.id) : scan) {
@@ -157,9 +159,7 @@ async function buildSatelliteMap(tiles, scan) { // tiles : nombre de tuiles par 
     }
   } finally {
     renderer.setRenderTarget(null); renderer.setClearColor(saved.cc, saved.ca);
-    // la géométrie d'un FullScreenQuad est partagée par toutes les passes de post-traitement : on ne libère que la matière
-    // (quad.dispose() la libérerait, et pendant le chargement, sans nouvelle image, three.js ne la renverrait pas au GPU)
-    quad.material.dispose(); cam.clearViewOffset();
+    quad.material.uniforms.t.value = null; cam.clearViewOffset(); // matière gardée (SAT_QUAD) : son programme, compilé en arrière-plan, sert au relevé suivant
     scene.fog.density = saved.fog; FX.dust.visible = saved.dust; sky.visible = true;
     for (const o of weather) o.visible = true;
     camera.position.copy(saved.p); camera.rotation.copy(saved.r); updateShadows();
