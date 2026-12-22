@@ -1,5 +1,5 @@
 /* LoYa: the camp by the fire (GREATEST.md W16; Vincent's yes 22 Dec 2026): a place you walk through between raids. "Home is worth it. The
-   camp is gentle so that the fighting is terrible." It is the camp the hunters would find (98f): the log lodge on Elatos ridge, at dusk,
+   camp is gentle so that the fighting is terrible." It is the camp the hunters would find (98f): the log lodge on Elatos ridge (moved: 98m), at dusk,
    green cloth instead of the Occupier's banners. This file is the place and the way in and out; who is in it is 98j, the guitar and the
    fire 98k, the guns, green cloth and bread 98l.
    - index.html#camp (the island's "Walk the camp", island/loya/walk-camp.js) opens it; M goes back to the island map at once.
@@ -7,11 +7,11 @@
      intro (97d): the stash never hears about it, and the campaign save is only read. Nothing here costs time on the island.
    - No menus, no score, no tasks, no marks. The screen is empty but for what people say and the two keys. */
 const EFC_HOME = {
-  on: false, opening: false, built: false, jobFor: false, t: 0, prev: null, ui: null, css: null, worn: null, went: '',
+  on: false, opening: false, built: false, jobFor: false, t: 0, prev: null, ui: null, css: null, worn: null, went: '', at: '',
   map: 'elatos', title: 'Oros Camp', line: 'Whoever came back is by the fire.',
   start: { x: -5.4, z: 19.8, yaw: Math.PI / 2 }, // just inside the gate, the fire and the lodge ahead (yaw: sin, cos)
 };
-const EFC_HOME_ROUTE = /^#camp(?:=(.*))?$/;
+const EFC_HOME_ROUTE = /^#camp(?:=([^&]*))?(?:&at=([\w-]+))?$/; // its name, and the settlement it is at
 /* The evening: the sun low behind the gate, warm on the logs; the shade blue, the lamps lit. After the engine's own dusk (ATMO_SABLE, 02s-sable.js), with the sky photo that came with it */
 function efcHomeAtmo(A) {
   const D = ATMO_SABLE;
@@ -22,7 +22,7 @@ function efcHomeAtmo(A) {
   });
 }
 const EFC_HOME_SKY = { key: 'qwantani_dusk_2', rot: 0.72, gain: 1.2 }; // as Claudov's Sable had it, turned from its sun to this one
-function efcHomeSky(at) { const S = EFC_HOME_SKY, a = (s) => Math.atan2(s[2], s[0]) / TAU; return { key: S.key, gain: S.gain, rot: S.rot + a(at.sun) - a(ATMO_SABLE.sun) }; }
+function efcHomeSky(at) { const S = EFC_HOME_SKY, a = (s) => Math.atan2(s[2], s[0]) / TAU; return { key: S.key, gain: S.gain, rot: S.rot - a(at.sun) + a(ATMO_SABLE.sun) }; }
 
 /* ---------- The same map in the evening is another map (as the night, 96b, and the town defence, 98d) ---------- */
 function efcHomeFor(id) { return EFC_HOME.on && mapById(id).id === EFC_HOME.map; }
@@ -39,7 +39,7 @@ mapBuild = function (id) {
   H.built = efcHomeFor(id);
   if (H.built) {
     H.worn = { atmo: D.atmo, skyPhoto: D.skyPhoto, efc: D.efc };
-    D.atmo = efcHomeAtmo(D.atmo); D.skyPhoto = efcHomeSky(D.atmo); D.efc = { inserts: [{ ...H.start, line: [-1, 0] }], extracts: [], containers: [], guards: [] };
+    D.atmo = efcHomeAtmo(D.atmo); D.skyPhoto = efcHomeSky(D.atmo); D.efc = { inserts: [{ ...H.start, line: [-Math.sin(H.start.yaw), -Math.cos(H.start.yaw)] }], extracts: [], containers: [], guards: [] };
   }
   return efcHomeBuild0(id);
 };
@@ -83,7 +83,7 @@ efcOn('raid:begin', () => { if (EFC_HOME.on) { EFC_GUNSHIP.at = -1; efcMusicEnd(
 /* ---------- Coming in and going out ---------- */
 async function efcHomeOpen() {
   const H = EFC_HOME; if (H.on || H.opening || MATCH.state !== 'menu' || UI.busy) return false;
-  H.opening = true; H.on = true; const F = { map: H.map, raid: true };
+  efcHomeSite(efcHomeSiteFor(H.at)); H.opening = true; H.on = true; const F = { map: H.map, raid: true };
   H.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, night: EFC_NIGHT.on, wx: EFC_WX.kind, minutes: EFC.cfg.raidMinutes };
   EFC_LOYA_RAID.op = null; EFC_NIGHT.on = false; EFC_WX.kind = 'clear';
   UI.busy = true; UI.flow = F; uiHide();
@@ -154,5 +154,6 @@ function efcHomeUi() {
 
 if (EFC_HOME_ROUTE.test(location.hash) && !EFC_SLICE) {
   try { const n = decodeURIComponent(EFC_HOME_ROUTE.exec(location.hash)[1] || ''); if (n) EFC_HOME.title = n.slice(0, 60); } catch (e) { /* keeps Oros Camp */ }
+  EFC_HOME.at = EFC_HOME_ROUTE.exec(location.hash)[2] || '';
   const t = setInterval(() => { if (typeof GPUX === 'undefined' || !GPUX.booted || MATCH.state !== 'menu' || UI.busy) return; clearInterval(t); efcHomeOpen(); }, 100);
 }

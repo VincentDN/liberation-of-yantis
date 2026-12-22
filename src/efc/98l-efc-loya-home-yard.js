@@ -19,17 +19,22 @@ const EFC_YARD = {
 const efcYardBuild0 = efcElYard;
 efcElYard = function () {
   efcYardBuild0(); if (!EFC_HOME.built) return;
-  const M = DECOR, y = 3.6, K = EFC_YARD.rack, T = EFC_YARD.table, B = EFC_YARD.line.b, w = K.w / 2 + 0.12;
+  const K = EFC_YARD.rack; efcYardBuild(3.6);
+  DECOR.place(PF.hangLamp(false, 0.2), K.x, 3.6 + 2.42, K.z + 0.75, 0); // under the gallery's edge, over the guns
+};
+/* The rack, the table and the line's poles on a yard at height y, and the light over the guns (every site, 98m) */
+function efcYardBuild(y) {
+  const M = DECOR, K = EFC_YARD.rack, T = EFC_YARD.table, L = EFC_YARD.line, w = K.w / 2 + 0.12;
   efcElAt(K.x, y, K.z, 0, (M) => {
     M.color([0.56, 0.43, 0.31]);
     for (const s of [-1, 1]) { M.boxB('wood', s * w - 0.05, s * w + 0.05, 0, 1.06, -0.05, 0.05, { bevel: 0.01 }); M.boxB('wood', s * w - 0.05, s * w + 0.05, 0, 0.09, -0.4, 0.4, { bevel: 0.01 }); }
     M.boxB('wood', -w, w, 0.8, 0.88, -0.03, 0.03, { bevel: 0.01 }); M.boxB('wood', -w, w, 0.09, 0.13, -0.32, -0.08, { bevel: 0.01 }); M.boxB('wood', -w, w, 0.13, 0.17, -0.34, -0.31);
     M.col(-w, w, 0, 1.1, -0.36, 0.1, 'wood');
   });
-  M.place(PF.hangLamp(false, 0.2), K.x, y + 2.42, K.z + 0.75, 0); M.lamp(K.x, y + 2.0, K.z - 0.3, [1, 0.72, 0.42], 0.9, 4); // under the gallery's edge, over the guns
+  M.lamp(K.x, y + 2.0, K.z - 0.3, [1, 0.72, 0.42], 0.9, 4);
   M.place(PF.table(), T.x, y, T.z, T.yaw);
-  efcElPost(B[0], B[1], y - 0.3, y + B[2] + 0.12, 0.07);
-};
+  for (const P of L.own ? [L.a, L.b] : [L.b]) efcElPost(P[0], P[1], y - 0.3, y + P[2] + 0.12, 0.07);
+}
 
 /* ---------- What the save says ---------- */
 /* The guns to show, as game items: every kind the band holds at least once, then by number */
