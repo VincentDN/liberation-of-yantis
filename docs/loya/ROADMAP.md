@@ -50,7 +50,7 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 | S77 | Loading stutter plan: build steps 1 to 4? | Yes; step 5 after the slice, step 6 download ahead only |
 | S78 | Automatic check of the beta site after every deploy? | Yes |
 | S79 | Remove 20.6 MB of unused files, and move the game script out of the page? | Yes to both; leave splitting off the hidden features for later |
-| S80 | Steady hands perk: the text says a third less recoil, the raid gives 15 %. Which is right? | None |
+| S80 | Pack mule changes nothing in a raid, and Tough gives neither more health nor slower bleeding. Make the raid match the text? | Yes to both |
 | S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | Khamsin as it is; "Escape From Yantov" |
 | Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | Proposals only |
 | F7 | Which map has the invisible wall at a starting container? | None |
@@ -99,7 +99,7 @@ S80 collect what the overnight threads and the code base review left open, so no
 | S77 | **Waits for Vincent. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen | core | M |
 | S78 | **Waits for Vincent. Check the beta site after every deploy:** about five minutes, with the real animations and gun pack that no test build has | core | S |
 | S79 | **Waits for Vincent. Lighter build:** 20.6 MB of files nothing loads ([report](qa/2026-12-21-unused-files.md)), and the game script as its own file so an update does not send it again. Do S78 first | core | M |
-| S80 | **Waits for Vincent. Steady hands perk:** text and effect disagree, a third against 15 % | campaign + raid | XS |
+| S80 | **Steady hands gives a third less recoil (on beta 22 Dec),** as its text says; sway stays at 15 % less. **Two other perks wait for Vincent:** Pack mule adds 4 kg to the kg limit, but since B3 the limit is at least the 45 to 70 carry squares, so nothing changes (45 with and without it). Tough takes 10 % off damage; health stays 100 and nothing slows the 30 s bleed-out. Slow-mo matches its text | campaign + raid | XS |
 
 ## New cards, 17-21 Dec (Sheepdog and Vincent's messages, ingested 21 Dec 22:11 UTC)
 
