@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W99, W103, W109, W111 to W114, W116 and W117 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W99, W103, W109, W111 to W113, W116 and W117 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -291,10 +291,11 @@ thread keeps that and ports only what is missing.
 | W111 | The camp by the fire is a place to do things, not only to look: F at the gun rack opens the loadout and the workbench, at the beam it reads the names, at the map table it takes you back to the island. Today F only starts a talk. The screens that exist, nothing new in them, and no campaign time passes | Wiring | 98l, 98i, island/loya/walk-camp.js |
 | W112 | The camp opens quickly. It is a full raid map behind a button you press for a minute of peace, and it has never been timed. Measure from the button to the first step, for all its sites, then leave out what a camp does not need (enemies, their guns, raid sounds) | Performance | 98i, loading (W111) |
 | W113 | Hunters who catch you in the open are met on the ground where they catch you. Today it is always the hilltop on Elatos ridge, on the beach and before Yantov too. Two more places on maps we have, one by the coast and one in the open country, with W59's rules | Port | 98q, 94c, island/loya/camp.js |
-| W114 | After W102: how loud tonight's sounds are next to each other and next to what was there (the radio operator, the cache, engineers, minefields, thunder, the occupier's music), measured as for S83, and levelled. A step or a voice you need to hear is never covered. One listening page for Vincent, because nobody has heard any of it | Test and fix | 97m, 97n, 96c, the file of W102 |
+| W114 | **Done, beta be401ab (22 Dec), not yet heard by a person.** All of tonight's sounds were measured through the game's own audio graph. The supply cache is 8 to 9 dB softer, the radio operator 3 to 10 dB louder, the occupier's music 5 dB softer beside its speaker, with small fixes to medics, sandbags, patrol and jammer. A listening page for Vincent is in the project files, sounds/2026-12-22_tonights-sounds.html | Test and fix | 97m, tools/dev/loya/sound-levels.mjs |
 | W115 | **Done, on beta (22 Dec), waits for a play.** A Quick raid has enough enemies. The seven small maps (Sable, Givre, Embruns, Floreal, Meltem, Tephra, Lotissement) start with six men on their four posts and a Marksman, with the one ally every Quick raid brings; it was four men and a Marksman, with one post empty. No post is empty on any Quick raid map; Claudov, Simoun and Elatos keep their nine. The campaign's garrisons are unchanged. Numbers for Vincent to confirm: `EFC_QUICK` in 91e | Tuning | `91e-efc-loya-objective.js`, `test-loya-quick-men.mjs` |
 | W116 | A loading picture for the six maps that have none: Lykos pass, the forest road, the river bridge, the Oros crossroads, Kastri and the village. Taken in the game, the same way and size as the others, so W106's grading works on them | Assets | 90b, the loading pictures |
 | W117 | The public slice checked again with what came after W50: the grenadier and the machine gunner, the post music, first-time lines, extras, the cache, the women's look, and W115's bigger garrisons. Played to extraction on each district, nothing of the campaign showing in the menus, the Handbook or the changelog, and the size of `build.py --slice` compared with before. After W115 | Test and fix | 90d, whatever breaks |
+| W118 | You hear a Warden walking 8 m away in the wind. Measured in W114: Claudov's older wind recording covers his step during gusts, and rain adds to it. Lower the gusts, not the steps, until the step can be heard at 8 m in dry wind; rain may still cover more. Checked with `sound-levels.mjs` on every map, and added to the listening page | Fix | The wind's gain, 96c |
 
 ### Waits for Vincent's yes
 
@@ -331,5 +332,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W117 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W118 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
