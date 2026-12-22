@@ -33,7 +33,7 @@ function efcAllyRoster(leadId) {
   if (!F || typeof F !== 'object') return [Object.assign({ level: 1, cosmetics: null }, EFC_ALLY_FALLBACK[0])];
   const n = clamp(c.allies | 0, 1, 4);
   const list = Object.entries(F).filter(([id, f]) => f && !f.wounded && id !== leadId).slice(0, n)
-    .map(([id, f]) => ({ id, name: f.name || efcLoyaFighter(id, f).name, level: efcLoyaFighter(id, f).level, class: f.class, cosmetics: f.cosmetics || null }));
+    .map(([id, f]) => ({ id, name: f.name || efcLoyaFighter(id, f).name, level: efcLoyaFighter(id, f).level, class: f.class, cosmetics: f.cosmetics || null, ...(c.gear && c.gear[id]) }));
   return list.length ? list : [{ id: 'volunteer', name: 'Volunteer', level: 1, class: 'insurgent', cosmetics: null }];
 }
 const efcAllyQuickOp0 = efcLoyaQuickOp;
@@ -75,7 +75,16 @@ const EFC_ALLY_KINDS = {
    7.62 rifles stand in for the first (as in island/loya/standard.js), the heavy custom RPK for the second */
 const EFC_ALLY_GUNS = { ak74: ['ak47', 'vz58a'], ak74m: ['ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], pkm: ['rpkc'], smg: ['mp5', 'ppsh41'], shotgun: ['rem870', 'm1014'], hunting: ['mosin'], svd: ['svd'], mk14: ['mk14'] };
 function efcAllyKind(cls) { return Object.keys(EFC_ALLY_KINDS).find((k) => EFC_ALLY_KINDS[k].split(' ').includes(cls)) || 'ak74'; }
-function efcAllyGun(a, k) { const G = EFC_ALLY_GUNS[efcAllyKind(a.class)]; return G[(efcStrHash(a.id) + k) % G.length]; }
+/* W100: a gun you gave them (a.gun: its kind, a.model: the item, a.parts: what is on it; island/loya/gear.js) comes before the class's. Of two
+   models, one that takes the parts. */
+const EFC_ALLY_ATT = { reddot: 'red', scope: 'acog', suppressor: 'sil', bipod: 'bipod' };
+function efcAllyKindOf(a) { return Object.hasOwn(EFC_ALLY_GUNS, a.gun || '') ? a.gun : efcAllyKind(a.class); }
+function efcAllyAtt(a) { return (Array.isArray(a.parts) ? a.parts : []).map((p) => EFC_ALLY_ATT[p]).filter(Boolean); }
+function efcAllyGun(a, k) {
+  const it = a.gun && a.model && efcItemDef(a.model); if (it && it.weapon && WEAPONS[it.weapon.wkey]) return it.weapon.wkey;
+  const all = EFC_ALLY_GUNS[efcAllyKindOf(a)], att = efcAllyAtt(a), fit = all.filter((w) => att.every((p) => attFits(WEAPONS[w], p))), G = fit.length ? fit : all;
+  return G[(efcStrHash(a.id) + k) % G.length];
+}
 function efcAllyMg(b) { return !!b && !!b.efcAlly && /^(rpk|pkm)$/.test(b.efcAlly.kind); } // a machine gun, whichever model
 /* W23: a volunteer's name with the place he comes from. Over his head it shows for the one you look at only, or nine long names would lie
    across each other (09m-marqueurs.js writes b.name) */
@@ -90,7 +99,7 @@ function efcAllyNameTick() {
 }
 function efcAllyDress(b) {
   const A = b.efcAlly; if (!A || !A.id) return;
-  const def = WEAPONS[A.gun];
+  const def = weaponDef(A.gun, A.att);
   b.name = A.name; b.skin = A.skin;
   if (b.weapon !== def) { b.weapon = def; b.mag = def.mag; }
   if (b.model.gunKey !== def.key) setSoldierGun(b.model, def.key);
@@ -109,7 +118,7 @@ function efcAllyPrepare() {
     b.squad = 0; b.efcOff = !a; b.efcStayDead = true;
     if (!a) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } return; }
     const level = clamp(a.level | 0 || 1, 1, 10);
-    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKind(a.class), gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
+    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKindOf(a), gun: efcAllyGun(a, k), att: efcAllyAtt(a), parts: a.parts || [], wear: a.wear || [], skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
       diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }),
       order: { type: 'follow', settled: true }, slot: null, stuck: 0, lostT: 0, rv: 0, failT: -99, saw: -99 };
     efcAllyDress(b);
