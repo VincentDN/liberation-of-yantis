@@ -3,6 +3,7 @@
 // spent; only walking, talking and leaving have keys; M goes home at once; the save and the stash are as they were, and the map is itself again.
 // Headless, muted. python3 build.py; node tools/dev/efc/test-loya-home.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { openGame, launchEfcBrowser } from './harness.mjs';
 import { homeSave } from './loya-home-save.mjs';
 const save = homeSave(), browser = await launchEfcBrowser(['--mute-audio']);
@@ -30,6 +31,23 @@ try {
   assert.deepEqual(a.beam, ['Yannis', 'Vera']); assert.ok(a.green > 3, 'green cloth'); assert.equal(a.packs, 0, 'no rucksacks at home');
   assert.equal(a.sky, 'qwantani_dusk_2'); assert.ok(a.gun > 0.97, 'empty hands'); assert.equal(a.hud, 'hidden'); assert.match(a.song, /^folk-/); assert.deepEqual(a.settings, ['simoun', 'raid'], 'your own map stays in the settings');
 
+
+  // what you did shows (98l): the guns in the stash by kind and model, a cloth for each place freed, a loaf for two meals; and other saves
+  const y = await page.evaluate(() => {
+    const c = EFC_FOLK.c, w = (o) => ({ world: { clock: { day: 12 }, settlements: {} }, ...o });
+    return {
+      guns: EFC_YARD.guns.map((g) => g.id), cloth: EFC_YARD.cloths.map((o) => o.userData.name), loaves: EFC_YARD.loaves, free: efcYardFreed(c), meals: efcYardMeals(c), noModel: Object.values(EFC_YARD.kinds).filter((id) => (efcItemDef(id) || {}).kind !== 'weapon'),
+      up: EFC_YARD.guns.map((q) => { const b = new THREE.Box3().setFromObject(q.g, true); return [b.min.y - gy0(EFC_YARD.rack.x, 24), b.max.y - b.min.y, b.max.x - b.min.x]; }), places: Object.fromEntries(Object.entries(EFC_YARD.places)),
+      none: [efcYardGuns(null), efcYardFreed(null), efcYardMeals(null)], many: efcYardGuns(w({ stash: { ak74: 400, svd: 1, pkm: 9, medkit: 50 } })), lost: efcYardFreed(w({ world: { clock: { day: 3 }, settlements: { korfos: { owner: 'invader' }, vrisi: { owner: 'invader' } } } })), stale: efcYardMeals(w({ world: { clock: { day: 20 }, settlements: { vrisi: { provisions: { week: 1, food: 0 } } } } })),
+    };
+  });
+  assert.equal(y.guns.length, 12); for (const id of ['w_ak47', 'w_ak74m', 'w_mp5', 'w_svd', 'w_mosin']) assert.ok(y.guns.includes(id), `${id} stands in the rack: ${y.guns}`);
+  for (const [lo, h, w] of y.up) assert.ok(lo > 0.05 && lo < 0.3 && h > 0.35 && h < 1.5 && w < 0.45, `upright on the plank: ${lo}, ${h}, ${w}`);
+  assert.deepEqual(y.cloth.sort(), ['Khorava', 'Marezha', 'Myrtia']); assert.deepEqual([y.meals, y.loaves], [15, 8]); assert.deepEqual(y.noModel, []);
+  assert.deepEqual(y.none, [[], [], 8], 'no campaign: Lithia and Vrisi feed the founders'); assert.equal(y.many.length, 12); assert.ok(y.many.includes('w_svd'), 'every kind is there'); assert.deepEqual(y.lost, []); assert.equal(y.stale, 8, 'a new week');
+  const isle = [...readFileSync(new URL('../../../island/map/island.js', import.meta.url), 'utf8').split('export const SETTLEMENTS')[1].split('];')[0].matchAll(/id: '([\w-]+)',\s*name: '(\w[\w ]*)'[^}]*?kind: '(\w+)',\s*faction: '(\w+)'/g)].filter((m) => m[3] !== 'camp');
+  assert.deepEqual(y.places, Object.fromEntries(isle.map((m) => [m[1], [m[2], m[4]]])), 'the island has the same places');
+
   // walking works, the gun keys do nothing
   await key('KeyW'); await step(2); await key('KeyW', 'keyup');
   for (const k of ['KeyG', 'Digit1', 'Digit2', 'Tab', 'KeyR', 'KeyV', 'KeyT', 'KeyQ', 'KeyI', 'KeyB', 'KeyY', 'KeyX', 'KeyN']) { await key(k); await step(0.1); await key(k, 'keyup'); }
@@ -48,6 +66,7 @@ try {
   });
   assert.equal(c.prompt, 'FLena from Vrisi'); assert.deepEqual(c.said.map((s) => [s.who, s.text]), [['Lena from Vrisi', 'Two more days on my back.']]);
   assert.ok(c.lines.some(([, t]) => /Vera/.test(t)) && !c.lines.some(([, t]) => /Yannis|undefined|NaN/.test(t)), JSON.stringify(c.lines));
+  assert.ok(c.lines.some(([, t]) => t === 'Patrols in the hills again. Closer.'), 'the watch at the gate has heard it');
   assert.ok(c.chat.length >= 2 && new Set(c.chat.map((x) => x.who)).size === 2, `two people talk by the fire: ${JSON.stringify(c.chat)}`);
 
   // M: home at once, nothing changed, and the ridge is itself again for a raid

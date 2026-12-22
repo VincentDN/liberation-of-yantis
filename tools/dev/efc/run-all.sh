@@ -112,6 +112,7 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
@@ -258,6 +259,7 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-response.mjs
@@ -271,6 +273,7 @@ run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
 run node tools/dev/efc/test-range-tune.mjs
 run node tools/dev/efc/test-range.mjs
+run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-quick-operator.mjs

@@ -96,7 +96,9 @@ async function menu() {
   assert.notEqual(await page.evaluate(() => Settings.skin), skin, 'Enter on a slot changes it');
   await page.keyboard.press('Escape');
   assert.ok(await active(page, '[data-lo="rebel"]'), 'Escape returns to the Edit rebel line');
-  await page.keyboard.press('Escape'); await screen('main');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => UI.screen), 'loyaop', 'a campaign operation has no main menu behind it (90e-efc-loya-return.js)');
+  await page.evaluate(() => uiOpen('main'));
   await page.evaluate(() => efcEmit('loya:op', { id: 'q', op: 'raid', map: 'claudov', quick: true, free: true, rebel: { id: 'r1', name: 'Rebel', level: 1 } }));
   await screen('loyaop'); await focus(page, '#efcLoActs [data-lo="ready"]');
   assert.ok(!(await walk(page, '#scr-loyaop', 6, { open: true })).some((n) => /rifle/i.test(n)), 'the free kit is read only: no dead stops');
