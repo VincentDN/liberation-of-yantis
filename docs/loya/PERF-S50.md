@@ -429,7 +429,9 @@ Headless, software graphics; not yet measured in Chrome on a PC.
 | Each map's sky light on the graphics card | 6 MB a map load | freed with its render target (`setEnvMap`, 01-core) |
 
 Ten raids and two camp visits in one page, before the sky light fix: memory after each raid levels off from the sixth on (script heap 77 MB, arrays
-460 to 470 MB, 172 shader programs), no page errors. Map build 28 s for the first raid, 16 to 24 s later: the tenth starts no slower than the first.
+460 to 470 MB, 172 shader programs), no page errors. Loading time showed no
+steady climb, but the machine was shared and the times are noisy: the same five raids took 28, 20, 19, 26, 34 s the first time and 26, 25, 22, 33, 30 s
+the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then 21, 21, 20 s, and textures the same after Old Town both times (197 MB).
 
 Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
 `dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
