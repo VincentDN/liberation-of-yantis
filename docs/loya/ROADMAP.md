@@ -36,7 +36,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S82 seahorse flags · N2, N3 licence check and gun credits sign|
 | **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
@@ -85,7 +85,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S65 | **Modern STG44, rebuilt (done 22 Dec on beta, waits for Vincent's look).** New low-poly model from Vincent's concept sheets (`tools/dev/loya/build-stg44.py` makes `assets/guns/stg44.glb`; `18k-efc-loya-stg44.js` puts it in the game) with a bolt, trigger, selector, magazine catch and chambered round that move; its own tactical reload, empty reload and inspection (`76k`). The black sheet is the factory gun; the green sheet's stock, grip, magazine and olive colour are workbench parts, so the StG 44 is the sixth moddable gun. Tests `test-stg44.mjs`, `test-loya-guns.mjs` | workbench | L |
-| S66 | **LoYa's own maps at Riposte quality (in progress).** A shared country kit (hills, furnished houses you can enter, trees, set dressing), a raid map of its own for the roadblock, then Lykos pass and Kastri rebuilt (`94`, `94a` to `94d`, `94f`) | raid (maps) | L |
+| S66 | **On beta 22 Dec, waits for Vincent's look. LoYa's own maps at Riposte quality.** A shared country kit (hills, furnished houses you can enter, trees, set dressing), a raid map of its own for the roadblock, then Lykos pass and Kastri rebuilt (`94`, `94a` to `94d`, `94f`). Open: lamps in houses above 9 m on Lykos wait for `light.lampTop` (S68) | raid (maps) | L |
 | S67 | **Mountain woodland outpost, new map (in progress)** | raid (maps) | L |
 | S68 | **River checkpoint, new map (layout approved by Vincent 22 Dec; in progress).** Three ways over the river, a tunnel into the customs hall, eight buildings to enter, room for S70's allies and larger enemy groups. Name is a placeholder (`94e`) | raid (maps) | L |
 | S69 | **Slow motion as a bar (on beta 22 Dec, c6c6164).** It drains while used, refills by itself and can be used in bursts. Replaces the fixed time and cooldown of F2, so the perk ranks and the recharge ring (S15) change with it (`78-efc-slowmo.js`) | raid | M |
