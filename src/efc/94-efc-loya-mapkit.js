@@ -5,7 +5,7 @@
 const EFC_LM = { R: null, splat: null, parts: [], far: [], mat: null };
 const EFC_LM_TINT = {
   stone: [0.74, 0.7, 0.62], stoneDark: [0.58, 0.55, 0.5], plaster: [0.86, 0.82, 0.74], conc: [0.62, 0.62, 0.6],
-  occ: [0.36, 0.38, 0.34], occDark: [0.24, 0.25, 0.23], hesco: [0.5, 0.47, 0.4],
+  occ: [0.36, 0.38, 0.34], occDark: [0.24, 0.25, 0.23], hesco: [0.66, 0.63, 0.55],
 };
 /* Occupier vehicle colours: dark grey-olive with Claudov's red accents (owner, F3: Occupiers keep their red) */
 const EFC_LM_APC = { hull: 0x4b4f47, dark: 0x262823, tyre: 0x1b1b1a, red: 0xa3221b, glass: 0x1a2328, burnt: 0x1d1b19, char: 0x0d0c0b, rust: 0x4f2e1b, redBurnt: 0x2e1712 };
@@ -27,6 +27,7 @@ const EFC_LM_TEXTURES = ['plaster', 'plaster2', 'stone', 'brick', 'cobble', 'pav
 /* Country materials (94d): the port's, plus Meltem's flora and dry stone, Simoun's plain far leaves, firewood, clear window panes */
 function efcLcMaterials(M) {
   makePortMaterials(M);
+  if (MAT.canvas && MAT.canvas.color) MAT.canvas.color.setRGB(0.42, 0.44, 0.36); // the Occupier's tarpaulins: olive drab, not the port's bleached cloth
   M('drystone', { tex: 'drystone', grime: 0.4, dust: 0.4, macro: 0.3, pom: 0.04 });
   M('cyfol', { tex: 'cyfol', cut: 0.42, rough: 0.8, env: 0.35, macro: 0.25, scale: 1, noNormal: true }); makeWind(MAT.cyfol, WIND_AMP.cyfol, { leaf: true, cards: true });
   M('efcLeaf', { color: [1, 1, 1], rough: 0.92, env: 0.12, macro: 0.05 });
@@ -147,6 +148,13 @@ function efcLmBarrier(x0, x1, z0, z1, h = 2.2) {
   M.save().color([0.55, 0.56, 0.54]).local(1); M.cls = 1;
   for (let i = 0; i <= n; i++) { const s = (alongX ? x0 : z0) + (L * i) / n; if (alongX) M.boxB('steel', s - 0.03, s + 0.03, 0, h + 0.02, z0 - 0.02, z1 + 0.02); else M.boxB('steel', x0 - 0.02, x1 + 0.02, 0, h + 0.02, s - 0.03, s + 0.03); }
   M.restore();
+  // earth heaped on top of every basket, wire mesh lines, a coil of razor wire along the crown
+  const R = rngOf(Math.round(x0 * 7 + z0 * 13) + 900), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, wd = (alongX ? z1 - z0 : x1 - x0) / 2;
+  M.save().move(cx, 0, cz); if (!alongX) M.rotY(Math.PI / 2); M.cls = 1; M.color([0.72, 0.6, 0.44]).world(1);
+  for (let i = 0; i < n; i++) { const u0 = -L / 2 + (L * i) / n + 0.05, u1 = u0 + L / n - 0.1, k = h + R.range(0.1, 0.24), um = (u0 + u1) / 2, v = wd - 0.06; for (const [p, q] of [[[u0, h, -v], [u1, h, -v]], [[u1, h, -v], [u1, h, v]], [[u1, h, v], [u0, h, v]], [[u0, h, v], [u0, h, -v]]]) { const nx = (p[0] + q[0]) / 2 - um, nz = (p[2] + q[2]) / 2, l = hyp(nx, nz) || 1; M.tri3('dirt', p, q, [um + R.range(-0.1, 0.1), k, 0], [nx / l * 0.35, 0.93, nz / l * 0.35]); } }
+  M.color([0.5, 0.51, 0.5]).local(1); for (const y of [0.55, 1.1, 1.65]) for (const v of [-wd - 0.015, wd + 0.015]) M.boxB('steel', -L / 2, L / 2, y - 0.012, y + 0.012, v - 0.008, v + 0.008);
+  if (L > 3) { const P = [], turns = Math.round(L / 0.42); for (let i = 0; i <= turns * 6; i++) { const a = (i / 6) * TAU; P.push([-L / 2 + (L * i) / (turns * 6), h + 0.42 + Math.sin(a) * 0.27, Math.cos(a) * 0.27]); } M.color([0.62, 0.63, 0.62]); M.tube('steel', 0.011, P, 3); }
+  M.restore();
 }
 /* Watchtower: steel deck at y on four legs, sandbag parapet, stair ramp along +x or -x side; deck w x w centred on (cx, cz) */
 function efcLmTower(cx, cz, y = 3.6, w = 3.6, side = 1) {
@@ -155,6 +163,10 @@ function efcLmTower(cx, cz, y = 3.6, w = 3.6, side = 1) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('steel', cx + sx * (h - 0.15) - 0.12, cx + sx * (h - 0.15) + 0.12, 0, y - 0.22, cz + sz * (h - 0.15) - 0.12, cz + sz * (h - 0.15) + 0.12, { tint: CLV_TINT.steel, m: 'metal' });
   box('steel', cx - h, cx + h, y + 2.3, y + 2.45, cz - h, cz + h, { tint: EFC_LM_TINT.occDark, m: 'metal' }); // roof
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('steel', cx + sx * (h - 0.1) - 0.05, cx + sx * (h - 0.1) + 0.05, y, y + 2.3, cz + sz * (h - 0.1) - 0.05, cz + sz * (h - 0.1) + 0.05, { tint: CLV_TINT.steel, m: 'metal', collide: false });
+  // cross braces, a searchlight on the roof's edge, a pitched tin cover
+  const M = DECOR; M.save().color(CLV_TINT.steel).local(1); M.cls = 1;
+  for (const s of [-1, 1]) for (const d of [-1, 1]) { const a = h - 0.15; M.tube('steel', 0.03, [[cx + s * a, 0.3, cz - d * a], [cx + s * a, y - 0.4, cz + d * a]], 4); M.tube('steel', 0.03, [[cx - d * a, 0.3, cz + s * a], [cx + d * a, y - 0.4, cz + s * a]], 4); }
+  M.color([0.24, 0.26, 0.24]); M.save().move(cx + (side > 0 ? -1 : 1) * (h - 0.25), y + 2.62, cz - h + 0.3).rotX(0.35); M.cyl('steel', 0.2, 0.34, 12); M.restore(); M.boxB('steel', cx - h - 0.15, cx + h + 0.15, y + 2.45, y + 2.5, cz - h - 0.15, cz + h + 0.15); M.restore();
   // parapet on three sides (the stair side open), waist high
   const p = 0.3, ph = 1.0;
   box('burlap', cx - h, cx + h, y, y + ph, cz - h, cz - h + p, { tint: EFC_LM_TINT.hesco, m: 'dirt' });
