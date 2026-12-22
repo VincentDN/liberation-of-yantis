@@ -1,5 +1,21 @@
 # Playing the campaign to the end (W8), 22 December 2026
 
+## Do promotions come too fast? (W25), 22 December
+
+No. Five more rifles count as the band's modern rifle (`island/loya/spoils.js`) and the first Warden down at the Oros roadblock wears a vest. 100
+campaigns per row at 70 % skill, old gun table and new; both have the vest. The simulator now draws guns from what Wardens really carry (275 counted in the game), so its
+promotions are lower than in the tables further down.
+
+| Player | Takes | First promotion, day | In the first 3 days | In the first 7 days | Whole campaign |
+| --- | --- | --- | --- | --- | --- |
+| Town by town | any gun | 4.0, 3.9 | 0.9, 1.1 | 3.0, 3.2 | 6.4, 6.9 |
+| Town by town | the rifle that promotes | 3.6, 3.0 | 1.5, 1.5 | 4.6, 4.5 | 9.4, 8.5 |
+| Convoys and posts first | any gun | 1.3, 1.3 | 4.2, 4.4 | 12.6, 13.1 | 36.5, 36.9 |
+| Convoys and posts first | the rifle that promotes | 1.3, 1.1 | 4.5, 3.8 | 14.8, 13.6 | 36.4, 36.2 |
+
+These differences are small, and some go the other way, so they are within luck. Anyone who hunts every convoy gets about 36 promotions with
+either table, over some 43 raids.
+
 ## After "Big garrisons fight harder" (W30), 22 December
 
 Garrison size now counts past a village. `BIG_GARRISON` in `island/shared/campaign/contacts.js` runs from 45 men (1.6, as before) to Fort Orion's
@@ -189,5 +205,6 @@ The rules are the game's own: map, clock, convoys, hunters, counter-attacks, hea
 - `node tools/dev/island/campaign-sim.mjs 200 120` prints every row in about three minutes on four cores.
 - `LOYA_WHATIF='{"shared/campaign/territory.js":[["COUNTER_DELAY = 24","COUNTER_DELAY = 72"]]}'` in front of it tries another number
   without touching the game (`tools/dev/island/pp.mjs`).
-- `CLEAR=0.5` in front of it changes the chance to clear the target, `LOOT=0` brings nothing home.
+- `CLEAR=0.5` in front of it changes the chance to clear the target, `LOOT=0` brings nothing home, `LOOT=best` always the rifle that
+  promotes.
 - `node tools/dev/island/test-campaign-soak.mjs` is Partisan's soak test, now in the suite: 90 encounters in a row, then 20 campaigns.

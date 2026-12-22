@@ -22,6 +22,9 @@ export function journalEntry(e, names = {}) {
   else if (e.kind === 'rumour') {
     text = e.text;
     source = 'Rumour · unconfirmed';
+  } else if (e.kind === 'intercept') {
+    text = e.text; // LoYa (W12): decoded in a raid (loya/homecoming.js)
+    source = 'Heard on their radio';
   } else if (e.kind === 'counterattack-out') {
     text = `An occupation column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
     source = 'Intercepted orders';
