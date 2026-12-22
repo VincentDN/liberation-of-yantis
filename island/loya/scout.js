@@ -27,7 +27,7 @@ export const SCOUT_WAYS = {
 /** The map of a place; of one district where the place is Yantov. */
 const mapAt = (id, district) => (id === CITY ? districtById(district)?.map : MAP_OF[id] || 'simoun');
 const waysAt = (id, district) => SCOUT_WAYS[mapAt(id, district)] || {};
-/** Can this place be walked into at all (the panel asks only where the occupier holds it)? */
+/** Can this place be walked into at all (the panel asks only where the Occupier holds it)? */
 export const canScout = id => !!byId(id) && byId(id).kind !== 'camp';
 const districtIn = d => (d.source === CITY ? districtOf(d)?.id : undefined);
 const placeName = (id, district) => (district ? DISTRICT_MAPS[districtById(district)?.map] : null) || trueName(id);

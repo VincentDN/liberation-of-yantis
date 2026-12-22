@@ -9,8 +9,8 @@ export function safeHaven(c, settlements, at = c.world.party) {
 /** Rest `hours` at a safe haven; `pass(hours)` lets the time go by (the map runs the world through it, WP-W5). */
 export function rest(c, settlements, hours = 24, pass = h => passTime(c, h)) {
   const haven = safeHaven(c, settlements);
-  if (!haven) throw new Error('Reach a friendly or independent settlement to rest.');
-  if (c.deployment) throw new Error('Finish the active mission first.');
+  if (!haven) throw new Error('Reach a free or independent place to rest.');
+  if (c.deployment) throw new Error('Finish the raid you are on first.');
   if (![12, 24, 48].includes(hours)) throw new Error('Rest for 12, 24 or 48 hours.');
   const recovered = pass(hours);
   const healed = [...new Set([...recovered, ...heal(c, mealBonus(c, haven, hours))])];
@@ -31,6 +31,6 @@ export function operation(c) {
     convoy,
     fort,
     complete: convoy && fort && victories >= 3,
-    text: `Operation Foothold: ${convoy ? '✓' : '○'} intercept a convoy · ${Math.min(victories, 3)}/3 victories · ${fort ? '✓' : '○'} liberate Fort Orion`,
+    text: `Operation Foothold: ${convoy ? '✓' : '○'} intercept a convoy · ${Math.min(victories, 3)}/3 victories · ${fort ? '✓' : '○'} free Fort Orion`,
   };
 }

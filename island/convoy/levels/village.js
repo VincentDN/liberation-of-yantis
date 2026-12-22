@@ -49,7 +49,7 @@ export default {
   title: 'Village raid',
   summary: 'Raid an occupied village: take the depot in the school and get out.',
   brief:
-    'The Invader garrisons the village and keeps its supplies in the school on the square. Come in over the vineyards from the south-west, take the supplies from the school (hold E inside it) and bring them back to the vines. Most of the garrison is off duty by the houses; the square has a sandbagged machine gun and a sentry on the church steps. Gunfire wakes the whole village.',
+    'The Occupier garrisons the village and keeps supplies in the school on the square. Come in over the vineyards from the south-west, take the supplies from the school (hold E inside it) and bring them back to the vines. Most of the garrison is off duty by the houses; the square has a sandbagged machine gun and a sentry on the church steps. Gunfire wakes the whole village.',
   bounds: BOUNDS,
   ground: {
     color: 0x6a6a44,

@@ -257,13 +257,13 @@ export function campHuntNews(e) {
   return {
     asking: cap(`Patrols are asking in the villages where ${camp} is.`),
     searching: cap(`Patrols are in the hills near ${camp}. They are getting close.`),
-    found: `The occupier has found ${camp}. ${upper(the(by || 'raiders'))} will march on it in a day.`,
+    found: `The Occupier has found ${camp}. ${upper(the(by || 'raiders'))} will march on it in a day.`,
     drawn: `Your raid far away draws them off: ${the(by || 'raiders')} will need another day before marching on ${camp}.`,
     marching: `${upper(the(by || 'raiders'))} is marching on ${camp}.`,
     siege: `${upper(camp)} is under attack. Its guard can hold for ${HUNT.guardHours} hours.`,
     led: `You led ${the(by || 'raiders')} away from ${camp}. They will have to look for it again.`,
     empty: `${upper(the(by || 'raiders'))} found only cold ashes at ${trueName(e.camp)}. The camp was gone.`,
-    broken: `The men who knew where ${camp} is are dead. The occupier has to start again.`,
+    broken: `The men who knew where ${camp} is are dead. The Occupier has to start again.`,
     fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash${e.troops ? ` and ${e.troops} troops` : ''} lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
   }[String(e.kind).replace(/^camp-/, '')];
 }
@@ -274,17 +274,17 @@ export function campHuntStatus(c) {
     camp = campOf(c, SETTLEMENTS),
     name = campName(camp);
   if (h.state === 'looking') {
-    if (h.told < 1) return {level: 0, text: `The occupier has no idea where ${name} is.`, advice: ['Heat and fights nearby put them on its track.', peopleLine(c)].filter(Boolean).join(' ')};
+    if (h.told < 1) return {level: 0, text: `The Occupier has no idea where ${name} is.`, advice: ['Heat and fights nearby put them on its track.', peopleLine(c)].filter(Boolean).join(' ')};
     const text = campHuntNews({kind: h.told === 2 ? 'searching' : 'asking', camp: camp.id}),
       left = (100 - h.clues) / (24 * perHour(c)) + Math.max(0, h.quiet - now(c)) / 24;
     return {level: h.told, text: `${text} ${left < 1.5 ? 'They could find it within a day.' : `At this rate they find it in about ${Math.round(left)} days.`}`, advice: [peopleLine(c), 'Keep the heat down, fight further away, or move the camp.'].filter(Boolean).join(' ')};
   }
   const by = the(h.by),
     old = campName(byId(h.target));
-  if (camp.id !== h.target) return {level: 1, text: `The occupier still thinks the camp is at ${trueName(h.target)}. ${upper(by)} ${h.state === 'marching' ? 'is on the way there' : 'will march there'} for nothing.`, advice: ''};
+  if (camp.id !== h.target) return {level: 1, text: `The Occupier still thinks the camp is at ${trueName(h.target)}. ${upper(by)} ${h.state === 'marching' ? 'is on the way there' : 'will march there'} for nothing.`, advice: ''};
   if (h.state === 'gathering') {
     const left = h.at - now(c);
-    return {level: 3, text: `The occupier has found ${old}. ${upper(by)} ${left > 0 ? `marches in ${span(left)}` : 'can march at any moment'}.`, advice: `Move the camp, be there to defend it, or win a raid far away to draw them off${h.drawn ? ' (they will not fall for it again)' : ''}.`};
+    return {level: 3, text: `The Occupier has found ${old}. ${upper(by)} ${left > 0 ? `marches in ${span(left)}` : 'can march at any moment'}.`, advice: `Move the camp, be there to defend it, or win a raid far away to draw them off${h.drawn ? ' (they will not fall for it again)' : ''}.`};
   }
   const col = c.world.hunters?.[h.by];
   if (h.arrived !== undefined && !col?.hunting) return {level: 3, text: `${upper(old)} is under attack. Its guard holds for ${span(Math.max(0, h.arrived + HUNT.guardHours - now(c)))} more.`, advice: 'Get there and fight, or it falls.'};

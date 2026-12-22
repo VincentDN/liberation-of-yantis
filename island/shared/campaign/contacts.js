@@ -46,11 +46,11 @@ export function sourceFor(c, id) {
 /** What each kind of contact is called on the encounter panel, and what the band does there. */
 export const ACTIONS = {
   roadblock: {mission: 'Roadblock', verb: 'Raid the roadblock'},
-  counterattack: {mission: 'Settlement defence', verb: 'Defend against the counterattack'},
+  counterattack: {mission: 'Town defence', verb: 'Defend against the counterattack'},
   convoy: {mission: 'Convoy ambush', verb: 'Ambush the convoy'},
   post: {mission: 'Checkpoint assault', verb: 'Attack the post'},
   hunters: {mission: 'Defence', verb: 'Stand and fight'},
-  settlement: {mission: 'Raid', verb: 'Raid the settlement'},
+  settlement: {mission: 'Raid', verb: 'Raid the place'},
 };
 /** The mission's own name, for the encounter panel. */
 export const missionName = level => LEVELS[level]?.title || level;
@@ -252,7 +252,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
       lines.push(
         `${name} overran ${o.from.name}: ${lost} item${lost === 1 ? '' : 's'} of the stash${o.troops ? ` and ${o.troops} troops` : ''} lost. ` +
           (o.to ? `The band fell back to ${o.to.name}; the new camp needs three days. ` : 'There is nowhere left to fall back to. ') +
-          'The Invader thinks it has won: the heat halves.',
+          'The Occupier thinks they have won: the heat halves.',
       );
       continue;
     }

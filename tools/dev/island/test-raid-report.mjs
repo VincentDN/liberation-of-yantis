@@ -61,7 +61,7 @@ try {
   assert.equal(out.post.title, 'Checkpoint Khorava is gone. Khorava is free.'); assert.match(out.post.next, /take Khorava back in about three days/); assert.equal(out.postLeft.their, '3 down. They will be replaced.'); assert.equal(out.postLeft.next, 'No hunters are out yet.');
   assert.equal(out.convoy.title, 'The supply convoy is broken.'); assert.equal(out.convoy.taken, "From the convoy's crates: 1 AK-74."); assert.match(out.convoy.next, /another convoy in two days/); assert.equal(out.convoyLeft.title, 'The supply convoy got away.');
   assert.equal(out.camp.title, 'Oros Camp held. The raiding party is broken.'); assert.equal(out.campLost.title, 'Oros Camp has fallen.'); assert.match(out.campLost.note, /3 items of the stash/);
-  assert.equal(out.held.title, "Marezha held. The occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the occupier.');
+  assert.equal(out.held.title, "Marezha held. The Occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the Occupier.');
   assert.match(out.marched.next, /A column is at the gates of Marezha\./);
   for (const r of Object.values(told)) assert.doesNotMatch(JSON.stringify(r), /undefined|NaN|\[object/);
 

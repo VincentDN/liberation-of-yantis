@@ -7,7 +7,7 @@ const owner = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
 const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 let fallbackNav;
 export const COUNTER_DELAY = 24;
-/** LoYa (W39): the occupier has one column out at a time, and the next leaves at least this many hours after the last one set out, so days
+/** LoYa (W39): the Occupier has one column out at a time, and the next leaves at least this many hours after the last one set out, so days
  * between defences are the band's own. Every column he has sent makes the next one COUNTER_WEARS hours slower to raise: two towns that fall in
  * turn cannot go on for ever. Partisan sent one for every freed place at once. */
 export const COUNTER_EVERY = 72;
@@ -41,7 +41,7 @@ export function counterDue(c, id) {
 /** LoYa: the settlement a counterattack's id ('retake-myrtia') is about, or null. */
 export const counterTarget = id => (/^retake-/.test(id || '') && byId(id.slice(7)) ? id.slice(7) : null);
 /** LoYa: how a defence ended, in the band's own words (the map's report and the field log). */
-export const defenceLine = (id, won) => (won ? `${trueName(id)} held. The occupier's column is broken.` : `${trueName(id)} has fallen to the occupier.`);
+export const defenceLine = (id, won) => (won ? `${trueName(id)} held. The Occupier's column is broken.` : `${trueName(id)} has fallen to the Occupier.`);
 
 export function counterSource(c, id) {
   const a = Object.values(c.world.counterattacks || {}).find(a => a.id === id && ['marching', 'besieging'].includes(a.state));

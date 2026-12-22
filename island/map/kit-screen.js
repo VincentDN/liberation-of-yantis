@@ -93,7 +93,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
           f.wounded = false;
           logEvent(campaign, {kind: 'healed', fighters: [id]});
         }
-        return r.healed ? `${r.why} ${f.wounded ? `${Math.ceil(f.healIn)}h to heal.` : `${name} is fit.`}` : r.why;
+        return r.healed ? `${r.why} ${f.wounded ? `${Math.ceil(f.healIn)} h to heal.` : `${name} is fit.`}` : r.why;
       },
       onChange: why => {
         save();

@@ -32,7 +32,7 @@ export function settlementAssault(L, {garrison, militia, name, kind, intent = 'c
       at: 0,
       reserve: true,
       activeLimit: ACTIVE_DEFENDERS,
-      text: 'Settlement reserves are joining the defence!',
+      text: 'Reserves are joining the defence!',
       squads: ['settlement-garrison', 'settlement-militia']
         .map(group => ({group: `${group}-${i}`, goal: {x: 0, z: 0}, units: batch.filter(u => u.group === group)}))
         .filter(s => s.units.length),
@@ -54,7 +54,7 @@ export function settlementAssault(L, {garrison, militia, name, kind, intent = 'c
   L.brief =
     `${name} (${kind}): ${regular} garrison and ${local} militia. Up to ${ACTIVE_DEFENDERS} defenders fight at once; reserves respond to the alarm or replace defeated guards. ` +
     (intent === 'capture'
-      ? 'Break the entire defence and complete the mission objectives to liberate the settlement. '
+      ? 'Break the entire defence and do what you came for to free the place. '
       : 'Take supplies and extract; ownership will not change. ') +
     L.brief;
   return L;

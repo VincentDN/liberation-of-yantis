@@ -1,19 +1,35 @@
 // Resolution sweep (card G13): every LoYa screen at the five window sizes AGENTS.md lists, as contact sheets plus a layout audit
 // (text outside the window, text cut off by its box, lines printed over each other, text under 12 px at 1440 high).
 // node tools/dev/efc/loya-screens-sheet.mjs out-dir [label]   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json
-// The groups do not depend on each other: run them as separate processes at the same time. GROUPS=menu,slice,result,raid,range (default all) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
+// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
 // muted. The menu, stash and island in the campaign's own look are in loya-layout-sheet.mjs, every Settings tab in loya-settings-shots.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { launchEfcBrowser, openGame, startSolo } from './harness.mjs';
+import { homeSave } from './loya-home-save.mjs';
+import { SIZES, audit, contactSheet } from './loya-screens-lib.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'screens-shots'), LABEL = process.argv[3] || '';
-const SIZES = [[1024, 640], [1280, 720], [1920, 1080], [2560, 1440], [3440, 1440]];
-const GROUPS = (process.env.GROUPS || 'menu,slice,result,raid,range').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const SEED = `if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result'); }`;
+
+/* A raid from the island, started and stopped in the page: its own map, three allies, nobody can be hurt */
+const RAID = async (p, over, hold) => {
+  await p.evaluate(async ([over, hold]) => {
+    EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; efcOn('damage', (d, v) => (v === PL.ent || v.efcAlly ? 0 : undefined));
+    window.look = (x, y, z) => { const q = PL.ent.pos; PL.yaw = PL.ent.yaw = Math.atan2(-(x - q.x), -(z - q.z)); PL.pitch = Math.atan2(y - q.y - 1.6, Math.hypot(x - q.x, z - q.z)); };
+    window.put = (x, z) => { PL.ent.pos.copy(efcDefFloor(x, z)); PL.ent.pos.x = x; PL.ent.pos.z = z; PL.ent.vel.set(0, 0, 0); };
+    window.step = (s, draw) => { for (let i = 0; i < 30 * s; i++) matchTick(1 / 30, !!draw); };
+    if (!over) return;
+    const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 }));
+    const op = Object.assign({ id: 's', op: 'ambush', seed: 5, night: false, rebel: { id: 'player', name: 'Ana', level: 1, perks: {} }, allies }, over);
+    EFC.loya.op = op; efcEmit('loya:op', op); if (hold) return;
+    efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); step(2);
+  }, [over, hold]);
+};
+const SUMMARY = (p) => p.evaluate(() => { EFC_LOYA_RAID.test = false; EFC_LVL.force = true; efcRaidExtract({ name: 'Checkpoint gate, south-west' }); step(3); });
 
 /* ---------- The screens: [group, name, set-up in the page] ---------- */
 const mapLoad = (id) => { // the map loading screen as menuLoading fills it (09e-menus.js), held open
@@ -30,6 +46,10 @@ const SCREENS = {
       $('scr-raid').classList.add('hidden'); uiOpen('options');
       for (const b of document.querySelectorAll('#optMenu .tabs button')) if (/video|graphics|display/i.test(b.textContent)) b.click();
       const h = [...document.querySelectorAll('#optMenu .orows > *')].find((e) => e.textContent.trim() === 'Bodycam'); if (h) h.scrollIntoView({ block: 'start' });
+    }),
+    'handbook': (p) => p.evaluate(() => {
+      uiOpen('options'); for (const b of document.querySelectorAll('#optMenu .tabs button')) if (b.textContent === 'Handbook') b.click();
+      const L = [...document.querySelectorAll('.efc-hb')].sort((a, b) => b.nextElementSibling.textContent.length - a.nextElementSibling.textContent.length); L[0].click(); // the longest entry
     }),
     'credits': (p) => p.evaluate(() => $('efcCreditsBtn').click()),
     'changelog': async (p) => { await p.evaluate(() => uiOpen('main')); await p.evaluate(() => efcLoyaChangelogOpen()); },
@@ -51,6 +71,14 @@ const SCREENS = {
       efcEmit('raid:over', { result: 'extracted', kills: 3, time: 600, extract: 'North gate', value: 14000, items: ['pack_s', 'ammo_545', 'pack_s', 'ammo_545', 'pack_s', 'ammo_545', 'pack_s', 'ammo_545'].map((id) => ({ id })) });
     }),
     'level-up': async (p) => { await p.evaluate(() => { efcSumLeave('hideout'); efcLvlSkip(); }); },
+    'level-up-quick': async (p) => {
+      await p.evaluate(() => {
+        $('efcLvlGo')?.click();
+        const op = { id: 'quick-b', op: 'raid', map: 'claudov', quick: true, free: true, seed: 1, rebel: { id: 'mila', name: 'Mila', level: 1, perks: {} } };
+        EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
+        efcEmit('raid:over', { result: 'extracted', kills: 6, time: 400, extract: 'North gate', value: 4000, items: [{ id: 'pack_s' }] }); efcSumLeave('hideout'); efcLvlSkip();
+      });
+    },
   },
   raid: {
     'mag-check': (p) => p.evaluate(() => {
@@ -75,50 +103,43 @@ const SCREENS = {
     }),
     'tuning-board': (p) => p.evaluate(() => { efcFoxTalkClose(true); LOCK.fallback = true; efcTuneOpen(); for (let k = 0; k < 10; k++) matchTick(1 / 30, false); }),
   },
-};
-
-/* ---------- Layout audit, in the page ---------- */
-const audit = () => {
-  const vw = innerWidth, vh = innerHeight, out = { outside: [], cut: [], over: [], small: [] }, T = [];
-  const clip = (el, r) => { // the part of r that its scrolling and clipping parents let through
-    let q = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-    for (let p = el; p && p !== document.body; p = p.parentElement) {
-      const st = getComputedStyle(p); if (st.overflowX === 'visible' && st.overflowY === 'visible') continue;
-      const c = p.getBoundingClientRect(); q = { l: Math.max(q.l, c.left), t: Math.max(q.t, c.top), r: Math.min(q.r, c.right), b: Math.min(q.b, c.bottom) };
-    }
-    return q;
-  };
-  const scrolls = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return true; return false; };
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) {
-    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
-    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
-    if (el.closest('.mbtn span')?.getBoundingClientRect().width <= 2) continue; // the menu lines' tooltip, for screen readers only until hovered
-    const q = clip(el, r), w = q.r - q.l, h = q.b - q.t, name = txt.replace(/\s+/g, ' ').slice(0, 46);
-    if (w < 1 || h < 1) { if (!scrolls(el)) out.cut.push(name + ' (hidden)'); continue; }
-    const cx = (q.l + q.r) / 2, cy = (q.t + q.b) / 2, top = document.elementsFromPoint(cx, cy); // under another screen: not seen
-    const cover = top.findIndex((e) => { const b = getComputedStyle(e).backgroundColor, m = /rgba?\((.*)\)/.exec(b), a = m ? +(m[1].split(',')[3] ?? 1) : 0; return a > 0.75 && !e.contains(el); });
-    if (cover >= 0 && getComputedStyle(el).pointerEvents !== 'none' && (top.indexOf(el) < 0 || cover < top.indexOf(el))) continue;
-    if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) { if (!scrolls(el)) out.outside.push(`${name} [${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}]`); }
-    else if ((r.width - w > 2 || r.height - h > 4) && !scrolls(el)) out.cut.push(`${name} (${Math.round(r.width - w)} x ${Math.round(r.height - h)} px)`);
-    const px = parseFloat(getComputedStyle(el).fontSize) * (el.currentCSSZoom || 1);
-    if (vh >= 1200 && px < 12) out.small.push(`${name} ${px.toFixed(1)} px`);
-    T.push({ el, name, q });
-  }
-  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
-    const a = T[i], b = T[j]; if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-    const w = Math.min(a.q.r, b.q.r) - Math.max(a.q.l, b.q.l), h = Math.min(a.q.b, b.q.b) - Math.max(a.q.t, b.q.t);
-    if (w > 3 && h > 5) out.over.push(`${a.name} / ${b.name} (${Math.round(w)} x ${Math.round(h)})`);
-  }
-  for (const k in out) out[k] = [...new Set(out[k])].slice(0, 12);
-  return out;
+  scout: {
+    'scout-operator': async (p) => { await RAID(p, { scout: true, free: true, cover: 1, known: 0, region: 'agia-marina', place: 'Marezha', map: 'claudov', allies: [] }, true); await p.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 60000 }); await p.waitForTimeout(2000); },
+    'scout-street': (p) => p.evaluate(() => { efcCall('loya:start', { op: EFC.loya.op, rebel: EFC.loya.op.rebel }); startMatch({}); step(1); put(61, 50.6); step(1.5); look(60.8, 1.35, 54.2); step(0.2, true); }),
+    'scout-asked': (p) => p.evaluate(() => {
+      const b = efcWardenBots().find((q) => q.alive && !q.off); b.pos.copy(efcDefFloor(60, 14)); b.path = b.goal = null; put(61, 21);
+      for (let i = 0; i < 40; i++) { b.efcSus = Math.max(b.efcSus, Math.min(0.62, i / 50)); b.lookYaw = Math.PI; look(b.pos.x + 1.5, 1.5, b.pos.z); step(1 / 30, true); }
+      b.efcSus = 0.62; EFC_SCT.why = 'Walk, do not run'; EFC_SCT.whyT = MATCH.time; matchTick(1 / 30, true);
+    }),
+    'scout-summary': SUMMARY,
+  },
+  town: {
+    'town-ready': async (p) => { await RAID(p, { region: 'agia-marina', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 14 }); await p.evaluate(() => { put(-13, 14); step(3); look(-3, 1.6, 6); step(0.2, true); }); },
+    'town-losing': (p) => p.evaluate(() => {
+      const S = EFC_DEF; S.t0 = MATCH.time - S.waves[0].at + 0.5; S.endAt = S.t0 + S.hold; step(6); for (const a of EFC_ALLY.on) { a.off = true; a.alive = false; a.model.root.visible = false; }
+      S.waves[0].men.filter((q) => q.alive).slice(0, 3).forEach((q, i) => q.pos.copy(efcDefFloor(S.at0.x + i * 1.6 - 1.5, S.at0.z - i))); S.sq.v = 0.45; put(-13, 14); look(-3, 1.6, 6); step(0.2, true);
+    }),
+    'town-summary': SUMMARY,
+  },
+  ambush: {
+    'ambush-ready': async (p) => { await RAID(p, { region: 'vrisi', map: 'elatos', prepared: true }); await p.evaluate(() => { const K = EFC_PREP.plan.K; look(K.x, K.y + 0.6, K.z); step(0.2, true); }); },
+    'orders': (p) => p.evaluate(() => { efcOrdOpen(); EFC_ORD.down = true; efcOrdPick(1); }),
+  },
+  camp: {
+    'camp-walk': (p) => p.evaluate(() => { for (let i = 0; i < 40; i++) { put(8.3, 15.3); look(10.4, 4.5, 18.6); matchTick(1 / 30, i > 34); } }),
+    'camp-talk': (p) => p.evaluate(() => {
+      const e = EFC_FOLK.list.find((q) => q.name === 'Lena'); put(28.6, 20.2); for (let i = 0; i < 10; i++) { const c = e.model.J[J_CHE]; look(c.x, c.y, c.z); matchTick(1 / 30, true); }
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true })); matchTick(1 / 30, true);
+    }),
+  },
 };
 
 const browser = await launchEfcBrowser(['--mute-audio']);
 const shots = {}, found = {}, errors = [];
 const OPEN = {
   menu: { noMap: true }, slice: { noMap: true, hash: '?slice=1' }, result: { noMap: true, reducedMotion: 'reduce' }, raid: { settings: { map: 'claudov' } },
+  scout: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, town: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, ambush: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } },
+  camp: { noMap: true, hash: '#camp=The%20camp', settings: { map: 'simoun', quality: 'low', mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(homeSave()))});` },
   range: { hash: '#range', noMap: true, settings: { map: 'claudov', mode: 'raid', quality: 'low' } },
 };
 try {
@@ -126,9 +147,10 @@ try {
     const names = Object.keys(SCREENS[g]).filter((n) => !ONLY || ONLY.includes(n)); if (!names.length) continue;
     const { page, errors: errs } = await openGame({ browser, w: 1280, h: 720, init: SEED, ...OPEN[g] });
     page.setDefaultTimeout(120000);
-    const live = g === 'raid' || g === 'range';
+    const live = !['menu', 'slice', 'result'].includes(g);
     if (g === 'range') await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
-    if (live) await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+    if (g === 'camp') { await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 400000, polling: 500 }); await RAID(page, null); }
+    if (live && g !== 'scout') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
     if (g === 'raid') await startSolo(page);
     for (const name of names) {
       await SCREENS[g][name](page);
@@ -151,31 +173,4 @@ try {
 fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify(found, null, 1));
 if (errors.length) console.log('page errors:\n' + errors.join('\n'));
 
-// one contact sheet per group: a row per screen, a column per size, each shot 360 px high
-const py = `
-import sys, json
-from PIL import Image, ImageDraw, ImageFont
-rows = json.loads(sys.argv[1]); out = sys.argv[2]; title = sys.argv[3]
-H, G, L = 360, 12, 190
-cols = [int(w * H / h) for w, h in json.loads(sys.argv[4])]
-sheet = Image.new('RGB', (L + sum(cols) + G * (len(cols) + 1), 40 + len(rows) * (H + G + 22) + G), (20, 22, 18))
-d = ImageDraw.Draw(sheet)
-try: font = ImageFont.truetype('DejaVuSans-Bold.ttf', 17)
-except Exception: font = ImageFont.load_default()
-d.text((G, 10), title, fill=(230, 230, 220), font=font)
-y = 40
-for name, fs in rows:
-    d.text((G, y + H // 2), name, fill=(230, 230, 220), font=font)
-    x = L
-    for f, cw in zip(fs, cols):
-        im = Image.open(f).convert('RGB')
-        sheet.paste(im.resize((cw, H), Image.LANCZOS), (x, y + 22)); d.text((x, y), f.rsplit('-', 1)[1][:-4], fill=(170, 170, 160), font=font)
-        x += cw + G
-    y += H + G + 22
-sheet.save(out)
-`;
-for (const [g, rows] of Object.entries(shots)) {
-  const sheet = path.join(OUT, `sheet${LABEL ? '-' + LABEL : ''}-${g}.png`);
-  execFileSync('python3', ['-c', py, JSON.stringify(Object.entries(rows)), sheet, `LoYa screens, ${g} ${LABEL}`.trim(), JSON.stringify(SIZES)], { stdio: 'inherit' });
-  console.log('sheet', sheet);
-}
+for (const [g, rows] of Object.entries(shots)) contactSheet(rows, path.join(OUT, `sheet${LABEL ? '-' + LABEL : ''}-${g}.png`), `LoYa screens, ${g} ${LABEL}`.trim());

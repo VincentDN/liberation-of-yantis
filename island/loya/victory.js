@@ -11,7 +11,7 @@ import {districtById, districtIs} from './districts.js';
 import {fade, resumeEnding, showEnding, yantisIsFree} from './ending.js';
 
 const CAPITAL = 'kastro';
-/** No place on the island is the occupier's: the campaign is won (W24). */
+/** No place on the island is the Occupier's: the campaign is won (W24). */
 const islandFree = c => !SETTLEMENTS.some(s => (c.world.settlements[s.id]?.owner || s.faction) === 'invader');
 const SONGS = ['pp/assets/audio/victory/khrapa-yantis.mp3']; // Khrapa Yantis take B (Vincent chose 8 Dec)
 const VOLUME = 0.7;
@@ -36,7 +36,7 @@ function play() {
   audio.addEventListener('error', () => {}); // no take shipped: the banner alone
 }
 
-/** What the banner says of a freed place: "Kastro is Yantov again." where the occupier had renamed it (YANTIS.md hook 5). */
+/** What the banner says of a freed place: "Kastro is Yantov again." where the Occupier had renamed it (YANTIS.md hook 5). */
 export function freedLine(id) {
   const held = SETTLEMENTS.find(s => s.id === id)?.held;
   return held ? `${held} is ${trueName(id)} again.` : `${trueName(id)} is free.`;

@@ -19,7 +19,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
   if (s && s.kind !== 'camp' && isShut(c, s))
     return el('p', {class: 'note', id: 'village-shut'}, `${s.name} has shut its doors to you: no trade and nobody joins. You may still rest here. Fear fades in time, sooner if you win fights away from its gates.`); // LoYa (W15)
   const trades = villageAvailable(c, s);
-  if (!trades && !volunteersAvailable(c, s)) return el('p', {class: 'note'}, 'Barter at neutral or liberated villages. There is no trader at camp.');
+  if (!trades && !volunteersAvailable(c, s)) return el('p', {class: 'note'}, 'Trade at independent or free villages. There is no trader at camp.');
   const stock = trades ? villageStock(c, s) : {},
     supplies = provisions(c, s),
     friendly = ownerOf(c, s) === 'resistance';
@@ -90,7 +90,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
             disabled: supplies.recruits < 1 || supplies.food < 1 || Object.keys(c.band.fighters).length >= ROSTER_LIMIT,
             onclick: () => transact(next => recruit(next, s), id => `${id}, of ${s.name}, joined the band.`),
           },
-          'Recruit volunteer · 1 meal',
+          'Take a volunteer · 1 meal',
         )
       : null,
   ];
@@ -99,16 +99,16 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
   return el(
     'section',
     {id: 'village-services'},
-    el('h3', {}, `${s.name}: village services`),
+    el('h3', {}, `${s.name}: the village`),
     el(
       'button',
       {id: 'village-talk', onclick: () => villageDialogue({el, campaign: c, settlement: s, save, refresh})},
-      'Talk to village representative',
+      'Talk to the village representative',
     ),
     el(
       'p',
       {},
-      `${MOOD_WORDS[moodOf(c, s)]}. Stock refreshes weekly. ${friendly ? 'Liberated villages offer 15% better rates and larger weekly stocks.' : 'Neutral village rates.'} Meals add six recovery hours per 12 hours of rest.`,
+      `${MOOD_WORDS[moodOf(c, s)]}. Stock refreshes weekly. ${friendly ? 'Free villages offer 15% better rates and larger weekly stocks.' : 'Independent villages trade at ordinary rates.'} Meals add six recovery hours per 12 hours of rest.`,
     ),
     ...volunteers,
     el('fieldset', {}, el('legend', {}, 'Supplies to receive'), ...quantities(stock, 'take')),

@@ -2637,7 +2637,7 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-sum .efc-box { width: min(820px, calc(100vw - 32px)); }
 .efc-sum .title { font-size: clamp(40px, 7vh, 72px); }
 .efc-sum[data-res="extracted"] .title { color: var(--ally); }
-.efc-sum[data-res="dead"] .title { color: var(--danger); }
+.efc-sum:is([data-res="dead"], [data-res="lost"]) .title { color: var(--danger); }
 .efc-sum[data-res="mia"] .title { color: var(--acc); }
 .efc-stats { display: flex; flex-wrap: wrap; gap: 10px; }
 .efc-stats .st { display: flex; flex-direction: column; gap: 2px; padding: 8px 16px; background: rgba(242,238,227,.05); border: 1px solid var(--line); min-width: 120px; }
@@ -2647,8 +2647,9 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 #efcSumKick { display: none; } /* LoYa: no eyebrow text above the title (AGENTS.md UI look) */
 .efc-sum .efc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
 .efc-sum .efc-stats .st { min-width: 0; padding: 8px 12px; }
-.efc-sum .efc-stats .st span, .efc-sum .efc-stats .st b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.efc-sum .efc-stats .st b { font-size: 24px; }
+.efc-sum .efc-stats .st { justify-content: space-between; }
+.efc-sum .efc-stats .st span, .efc-sum .efc-stats .st b { overflow-wrap: anywhere; line-height: 1.15; } /* long names wrap, nothing is cut */
+.efc-sum .efc-stats .st b { font-size: 22px; }
 /* LoYa level-up (91b-efc-loya-levelup.js): the Riposte end-of-match XP badge and bar, driven frame by frame */
 .efc-lvl .efc-box { width: min(640px, calc(100vw - 32px)); gap: 18px; }
 .efc-lvl-head { display: flex; align-items: center; gap: 18px; }
@@ -2657,7 +2658,7 @@ body.touch #perf { top: auto; right: auto; left: var(--sl); bottom: var(--sb); }
 .efc-lvl .ex-badge.pop { animation: efcLvlPop .45s var(--ease) both; }
 @keyframes efcLvlPop { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
 .efc-lvl .title { margin: 0; font-size: clamp(34px, 6vh, 60px); }
-.efc-lvl-up { margin: 4px 0 0; min-height: 1.3em; font: 700 var(--fs-s)/1.3 var(--hud); letter-spacing: var(--track); text-transform: uppercase; color: var(--acc); }
+.efc-lvl-up { margin: 10px 0 0; min-height: 1.3em; font: 700 var(--fs-s)/1.3 var(--hud); letter-spacing: var(--track); text-transform: uppercase; color: var(--acc); }
 .efc-lvl-rows { display: flex; flex-direction: column; gap: 8px; }
 .efc-lvl-row { display: grid; grid-template-columns: minmax(0, 11em) 5em minmax(0, 1fr) 4em; align-items: center; gap: 12px; opacity: .25; transition: opacity .2s; }
 .efc-lvl-row.on { opacity: 1; }

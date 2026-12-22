@@ -56,7 +56,7 @@ try {
     const m = await page.evaluate(([vw, vh]) => {
       const fs = (sel) => {
         const el = document.querySelector(sel);
-        return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+        return el ? parseFloat(getComputedStyle(el).fontSize) * (el.currentCSSZoom || 1) : null; // the size on the screen, zoom included
       };
       const rect = (sel) => {
         const el = document.querySelector(sel);
@@ -119,6 +119,7 @@ try {
     for (const k of ['bar', 'title', 'nav', 'objTitle', 'objNext', 'date', 'plateParty']) {
       assert.ok(f[k] !== null && f[k] >= 12, `${key} ${k} >= 12px (got ${f[k]})`);
       assert.ok(f[k] > base[k], `${key} ${k} (${f[k]}) > 1920x1080 (${base[k]})`);
+      assert.ok(f[k] < base[k] * 1.45, `${key} ${k} (${f[k]}) is scaled once, not twice (${base[k]} at 1920x1080)`);
     }
     if (f.plateTown !== null && base.plateTown !== null) {
       assert.ok(f.plateTown >= 12 && f.plateTown > base.plateTown, `${key} plateTown (${f.plateTown}) > 1920x1080 (${base.plateTown})`);

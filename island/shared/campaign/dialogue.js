@@ -5,14 +5,14 @@ import {villageAvailable, recruit, ROSTER_LIMIT} from './village.js';
 import {logEvent} from './state.js';
 export const dialogueWeek = c => Math.floor((c.world.clock.day - 1) / 7);
 export function persuasion(c, s, topic) {
-  if (!villageAvailable(c, s)) throw Error('Reach a neutral or liberated village first.');
+  if (!villageAvailable(c, s)) throw Error('Reach an independent or free village first.');
   if (!['barter', 'recruit'].includes(topic)) throw Error('Unknown conversation.');
   const state = (c.world.settlements[s.id] ||= {}),
     week = dialogueWeek(c);
   if (state.dialogue?.week === week && state.dialogue[topic]) return state.dialogue[topic];
   const friendly = ownerOf(c, s) === 'resistance';
   if (topic === 'recruit') {
-    if (!friendly) throw Error('Liberate this village before asking someone to join.');
+    if (!friendly) throw Error('Free this village before asking someone to join.');
     if (Object.keys(c.band.fighters).length >= ROSTER_LIMIT) throw Error('Your band is full.');
     if (provisions(c, s).food < 1) throw Error('Keep one village meal to welcome a recruit.');
   }

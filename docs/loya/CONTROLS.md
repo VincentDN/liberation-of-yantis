@@ -125,7 +125,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 
 ### Fight like an insurgent
 
-- **Silent takedown.** Come up behind an enemy who has not noticed you and tap F. If none of his friends sees it, nobody calls it in.
+- **Silent takedown.** Come up behind an enemy who has not noticed you and tap F. If none of their friends sees it, nobody calls it in.
 - **Listening.** Hold 1. Their radio and speech turn into English, enemies nearby show through walls, and you see where their radio set stands. A tap still takes your primary weapon.
 - **Cutting their radio.** Most places have one radio set. Destroy it and headquarters sends no more squads, mortars or drones for the rest of the raid. Shoot it or blow it up, or hold F beside it to cut it without a sound.
 - **Mines.** You find them in crates. Hold X to lay one an arm’s length ahead, and stand still while you do. It goes off under the enemy, on foot or in a vehicle, never under your own side. The blast can still hurt you.
@@ -139,7 +139,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **A friend who is down.** Hold F beside them for five seconds, without moving. They fight on and come home wounded. A second fall in the same raid is final. You can then take their gun home, also with F.
 - **Who does not come home.** Leave with a friend still down and they die. If you fall and an ally still stands, everyone who is down is carried home wounded. If nobody stands, one of you dies. Their name goes on the beam at the firing range.
 - **The camp by the fire.** Walk the camp from the map, whenever you like, wherever the band has made it. Everyone in the band is there, the wounded in bed, with the guns you hold in the rack and a green cloth for every place you freed. Look at somebody and press F to talk. No time passes, and M brings you back to the map.
-- **Stolen guns.** Guns and kit you carry out of an operation go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.
+- **Stolen guns.** Guns and kit you carry out of a raid go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.
 - **Standard issue.** Bring home eight guns of one kind and that kind becomes standard. Promotions no longer use one up, your free loadout carries it, and allies who use that kind carry it too.
 - **Volunteers.** A place that is free sends up to three volunteers a week, more when its people are with you and none when its doors are shut. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
 
@@ -148,7 +148,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison carries a brown despatch bag on a strap. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
-- **He grows with you.** The more you free, the better the soldiers he sends. Late in the war, armour stands in some streets.
+- **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
 
 ### On the island
 
@@ -157,10 +157,10 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **News from their radio.** A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.
 - **Scouting a town unarmed.** By day, one fighter can walk into a place they hold, in plain clothes; in Yantov, into one district. Look at the guard posts and the radio set, find the closed way out, then leave by any edge of town. What you saw is marked on your raids there for three days. Do not run, stare or go where they stand guard: a question mark over a soldier turns red as he gets suspicious. Stay near townspeople: they cover for you, unless the town has shut its doors to you. Known, you have about two seconds to run or fight. A hidden pistol is your choice: 1 draws it and puts it away.
 - **Prepared ambushes.** Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.
-- **Holding a town.** He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.
+- **Holding a town.** They come back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.
 - **The battle for Yantov.** You can raid the city for supplies at any time. To free it, every other place must be free first. Then take it one district at a time, each a raid of its own. Win four of the seven and they give up the rest. If they take a town back meanwhile, free it again before you go on. The districts you won stay yours.
 - **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.
-- **He looks for your camp.** Heat, fights near the camp and places that shut their doors to you put the Occupier on its track. A place near the camp that is with you slows him down, and any place that is with you warns you sooner. You hear of it long before he knows. Once he does, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.
+- **They look for your camp.** Heat, fights near the camp and places that shut their doors to you put the Occupier on its track. A place near the camp that is with you slows them down, and any place that is with you warns you sooner. You hear of it long before they know. Once they do, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.
 
 ## Unused in LoYa, left out of Settings
 

@@ -135,8 +135,8 @@ try {
   assert.match(await p2.locator('.objective-camp').innerText(), /is marching on Oros Camp, there in about \d+ hours/);
   await p2.evaluate(() => window.PARP_MAP.travel.look?.(-140, 0)); await shot(p2, 'camp-hunt-march.png');
   await p2.keyboard.press('p'); assert.equal(await p2.locator('#camp-move').count(), 1, 'at Vrisi the camp can move too');
-  await p2.click('text=Rest 12h'); // they arrive; then the guard's twelve hours run out
-  await p2.waitForFunction(() => /under attack/.test(document.querySelector('#camp-hunt').textContent), null, {timeout: 10000}); await p2.click('text=Rest 12h');
+  await p2.click('text=Rest 12 h'); // they arrive; then the guard's twelve hours run out
+  await p2.waitForFunction(() => /under attack/.test(document.querySelector('#camp-hunt').textContent), null, {timeout: 10000}); await p2.click('text=Rest 12 h');
   await p2.waitForFunction(() => /has fallen while the band was away/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
   const s = await saved(p2); assert.notEqual(s.world.camp.id, 'oros-camp'); assert.deepEqual(s.stash, {ak74: 4, medkit: 1});
   assert.deepEqual(errs, []);

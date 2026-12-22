@@ -99,7 +99,7 @@ const wounded = (c, e) =>
     .map(id => `${NAMES[id] || id} (fit in ${span(c.band.fighters[id].healIn || 0)})`)
     .join(', ');
 
-/** What the occupier does next, the most pressing first: only what the campaign's own rules will do, unless the player stops it. */
+/** What the Occupier does next, the most pressing first: only what the campaign's own rules will do, unless the player stops it. */
 export function nextMoves(c, was, e) {
   const out = [],
     freed = SETTLEMENTS.filter(s => was.owner[s.id] !== 'resistance' && ownerOf(c, s) === 'resistance');

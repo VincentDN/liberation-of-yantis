@@ -147,7 +147,7 @@ export function createCamp({get, set}) {
     const squad = get();
     const wanted = new Set(Object.values(squad.classes).flatMap(c => TROOPS[c].to.flatMap(to => Object.keys(TROOPS[to].needs))));
     const ids = Object.keys(squad.stash).filter(g => squad.stash[g] > 0);
-    if (!ids.length) return el('p', {class: 'note'}, 'The stash is empty. Missions bring loot home.');
+    if (!ids.length) return el('p', {class: 'note'}, 'The stash is empty. Raids bring loot home.');
     return el(
       'div',
       {class: 'stash'},

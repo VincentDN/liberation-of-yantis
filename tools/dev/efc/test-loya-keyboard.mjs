@@ -102,7 +102,14 @@ async function menu() {
   await page.evaluate(() => efcEmit('loya:op', { id: 'q', op: 'raid', map: 'claudov', quick: true, free: true, rebel: { id: 'r1', name: 'Rebel', level: 1 } }));
   await screen('loyaop'); await focus(page, '#efcLoActs [data-lo="ready"]');
   assert.ok(!(await walk(page, '#scr-loyaop', 6, { open: true })).some((n) => /rifle/i.test(n)), 'the free kit is read only: no dead stops');
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape'); await page.evaluate(() => uiOpen('main'));
+  // scouting unarmed: walk in, the hidden pistol, back; nothing on you to stop at
+  await page.evaluate(() => efcEmit('loya:op', { id: 's', op: 'ambush', map: 'claudov', scout: true, free: true, region: 'agia-marina', place: 'Marezha', seed: 5, allies: [], rebel: { id: 'player', name: 'Ana', level: 1, perks: {} } }));
+  await screen('loyaop'); await focus(page, '#efcLoActs [data-lo="ready"]');
+  const sc = await walk(page, '#scr-loyaop', 4, { open: true }); assert.match(sc[0], /^Hidden pistol/); assert.ok(!sc.some((n) => /rifle/i.test(n)), sc.join(' > '));
+  await focus(page, '#efcLoActs [data-lo="pistol"]'); await page.keyboard.press('Enter');
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /Hidden pistol: yes/i, 'the focus stays on the pistol'); assert.match(await page.locator('#scr-loyaop dl').textContent(), /A pistol under the coat/);
+  await page.evaluate(() => uiOpen('main'));
   ok('operator screen: actions, rebel, loadout, Edit rebel, Escape one step at a time');
 
   await page.evaluate(() => uiOpen('hideout', ['main'])); await screen('hideout');
@@ -135,6 +142,17 @@ async function menu() {
   const a2 = await ai(); assert.equal(a2[0], 'custom'); assert.ok(a2[1] > a1[1]);
   await page.keyboard.press('Escape'); await screen('main');
   ok('Settings: AI preset and sliders');
+
+  await page.evaluate(() => uiOpen('options', ['main'])); await screen('options');
+  await page.evaluate(() => [...document.querySelectorAll('#optMenu .tabs button')].find((b) => b.textContent === 'Handbook').focus()); await page.keyboard.press('Enter');
+  const hb = await walk(page, '#scr-options', 40, { open: true }), entries = await page.locator('.efc-hb').count();
+  assert.ok(entries > 20 && hb.includes('Scouting a town unarmed'), hb.join(' > '));
+  await page.evaluate(() => [...document.querySelectorAll('.efc-hb')].at(-1).focus()); await page.keyboard.press('Enter');
+  const hbOpen = await page.evaluate(() => { const a = document.activeElement, p = a.nextElementSibling, r = p.getBoundingClientRect(), b = p.closest('.orows, #optMenu').getBoundingClientRect(); return [a.getAttribute('aria-expanded'), p.hidden, r.top < Math.min(innerHeight, b.bottom)]; });
+  assert.deepEqual(hbOpen, ['true', false, true], 'Enter opens the entry and its text is in view'); await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.efc-hb[aria-expanded="true"]').count(), 0, 'Enter again closes it');
+  await page.keyboard.press('Escape'); await screen('main');
+  ok('Handbook: every entry from the keyboard');
 
   await page.evaluate(() => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; EFC_LVL.force = true;
