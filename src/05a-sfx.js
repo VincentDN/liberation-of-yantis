@@ -137,8 +137,7 @@ function sfxBoot() {
 function sfxBootGame() {
   if (SFX.game) return;
   if (!AU.ctx) { SFX.wantGame = true; return; } // le son n'a pas démarré (premier geste du joueur) : sfxBoot s'en chargera
-  SFX.game = true;
-  (async () => {
+  SFX.game = (async () => { // promesse : la chaîne finie (attendue à l'écran de chargement, 89e-efc-loya-soundwarm.js)
     for (const k of SFX_GAME.concat(['voix_' + (LANG === 'fr' ? 'fr' : 'en')])) {
       const ok = await sfxLoad(k);
       if (k === 'armes') { if (ok) sfxVerbSetup(); else gunBuffersBuild(false); }
