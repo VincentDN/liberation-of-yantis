@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W77, W91 to W98, W100 and W103 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W71, W77, W79, W91, W93, W95 to W98 and W100 to W106 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -257,7 +257,7 @@ thread keeps that and ports only what is missing.
 | W77 | Every raid map looked at by night, dawn, dusk, fog and rain, and what cannot be seen or read is fixed. Also check the day skies: the sun in the photo seems about 25 degrees away from the light | Test and fix | The maps' light data |
 | W78 | **Done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md), top section.** The evening's systems did not change the length. Town by town at 70 % survival a win takes 13.3 days (was 13.1), 20 raids and 4.8 deaths; with trading 12.6 days. No simulated player goes on supply raids, so W60 is not in it | Report | None |
 | W79 | After W46: the people of a town that is with you help defend it, more of them the better its mood (W15, W23) | Wiring | 98d, island/loya/allies.js |
-| W80 | **Built, beta 967f02c; Vincent chose the look on 22 Dec (evening): the women's look, with their faces showing.** Mila, Ivana, Lena and Sara have a woman's head and build in raids, at the camp, on the island map and in the last group shot. The switch goes on by default with that choice. The women among the volunteers are W104 | Wiring | 93n |
+| W80 | **Done, beta 5ec0c34 (22 Dec), on for everyone; the look is Vincent's choice, faces showing.** Mila, Ivana, Lena and Sara have a woman's head and build in raids, at the camp, on the island map and in the last group shot. The women among the volunteers are W104 | Wiring | 93n |
 | W81 | **Done, beta 4915941 (22 Dec), not yet played by a person.** The daily rumour in the field log comes from what is really going on: a column forming, the search for the camp, hunters out, a beaten convoy loading again, convoys on the road, a town's mood. Only a mood names its town | Text | island/loya/rumours.js |
 | W82 | **Done, beta 6d98ce9 (22 Dec), not yet played by a person.** In a loud raid the captions of soldiers, allies and the radio covered each other at every window size; now they keep clear of each other and of the HUD. Settings has one switch and one text size (85 to 150 percent) for all captions. Not confirmed by Vincent | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c |
 | W83 | **Done, beta 36b371c (22 Dec), tried on the live beta site with a damaged save.** Every save is kept twice. When it cannot be read, the player is told before the map opens and carries on from the last good copy or starts anew. Not covered: a save that reads well but holds values that break the map later | Wiring | island/shared/campaign/store.js, island/map/travel.js |
@@ -269,7 +269,7 @@ thread keeps that and ports only what is missing.
 | W89 | **Done, on beta (22 Dec).** The evening's new screens at every window size, by keyboard and with reduced motion. Fixed: the after-raid summary's list of the supply cache, the attack panel's choices, the cut edges of the villagers' pictures. Overlapping soldiers' calls are left to W82 | Test and fix | Styles only |
 | W90 | **Done, beta 4331ba1 (22 Dec).** A save that opens but holds broken values is repaired part by part on loading; healthy and older saves load as before. Whoever adds a field to the campaign save adds its check in save-check.js | Wiring | island/shared/campaign/save-check.js |
 | W91 | After W46, W63 and W72: the evening's systems played together, island to raid and back, on saves of the early, middle and late war, and what breaks is fixed | Test and fix | Whatever breaks |
-| W92 | An ally can take the supply cache (W60): on your order, or when you go down with it, so one bad fall does not lose the raid. Partisan lets any of the squad carry it | Port | 91f, 98o-ally-works |
+| W92 | **Done, beta 777df0b (22 Dec), not yet played by a person.** An ally carries the supply cache when told to move to it, or when you go down with it. The raid counts as won wherever he stands, as long as he is on his feet when you get out; if he falls, he drops it. Not confirmed by Vincent | Port | 98s-ally-cache |
 | W93 | Two more soldiers you learn to look for, as W61 did for the radio operator: a grenadier who drives you out of cover with a launcher, and a machine gunner who pins you down (Partisan's grenadier and mg). Check first what the Wardens' own guns and grenades already do. None in the first campaign raid | Port | New file, 96e as the example, 93i |
 | W94 | **Done, on beta (22 Dec).** Nothing new freezes a raid: every map and kind of raid played with the evening's systems; five things still built in mid-raid moved to the loading screen (list in PERF-S50.md) | Performance | 89f, 96e, 98d, 98o, 99c |
 | W95 | **The occupier lays mines.** Vincent, 22 Dec 21:14 UTC: "Occupier Lays mines, yes, but telegraph them well". You can always see one coming if you look, so a mine never kills without a warning you could have read. Built on the player's own mines (W9); a sapper in your band should be able to lift them (W48) | New, approved | 97i |
@@ -284,6 +284,9 @@ thread keeps that and ports only what is missing.
 | W104 | After W80 is on by default: the women among the volunteers (Ana, Vesna and the others) look like women too, with their faces showing, in raids, at the camp and on the island map | Wiring | 93n, island/loya/people.js |
 | W105 | The player hears about tonight's systems at the right moment: loading tips for the radio operator, the cache, extras, thunder, trees, dawn and dusk, and the patrol; and the first time you meet one, a short line that says the Handbook has it. Never twice, never during a fight. The 25 tips are read again against the game as it is now | Text | shell.html, island/shared/loading-screen.js, 88d |
 | W106 | The loading screen shows the hour and the weather you are going into. Today a night raid in the rain loads behind a sunny picture of the place. The same pictures, graded for dawn, dusk, night, fog and rain, so nothing extra to download | Wiring | 90b |
+| W107 | What you do in a raid is felt on the island, beyond who won. Today every raid adds the same heat, however it went. A place whose radio you silenced cannot call for men or send a column for a day; armour you burnt is missing from the next fight there; a raid that never raised the alarm draws less heat. The raid report says each. Numbers in one place, for Vincent to confirm | Wiring | island/loya/bridge.js, contacts.js, territory.js, convoys.js (reads `extras`, W86) |
+| W108 | "Check the beta site" no longer goes red because a new deploy reloads its page halfway (seen on b3f3ffe, 22 Dec). With this many pushes a false red hides a real one | Test and fix | tools/dev/loya/check-live.mjs |
+| W109 | After W107: the campaign simulator learns supply raids and quiet raids, so W60 and W107 are measured as well | Report | tools/dev/island/campaign-sim.mjs |
 
 ### Waits for Vincent's yes
 
@@ -319,5 +322,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W106 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W109 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
