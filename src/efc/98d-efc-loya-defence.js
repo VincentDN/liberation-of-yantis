@@ -106,7 +106,7 @@ efcOn('raid:placed', () => {
   W.posts = [S.post]; W.used = [];
   const bots = efcDefBots(); S.men = bots.length;
   for (const b of bots) { b.efcOff = false; b.efcTeam0 = b.team; b.team = 1; } // in a raid only squads count, but the point goes by team: they are all the other side
-  efcWardenDress(); efcLoyaOccDeal();
+  efcWardenDress();
   for (const b of bots) { b.efcOff = true; b.off = true; b.alive = false; b.respawnT = Infinity; }
   efcDefPlan(bots);
 });
