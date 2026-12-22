@@ -38,8 +38,8 @@ for (const f of files) {
   const dur = frames / RATE;
   if (f.startsWith('menu-theme')) check('(1) menu theme is 2 to 4 minutes', dur >= 120 && dur <= 240, { seconds: +dur.toFixed(1) });
 }
-// 19 MB since the S48 radio songs (21 Dec 2026); all of it is streamed on demand, none before the first frame
-check('(1) total under 19 MB', total < 19e6, { MB: +(total / 1e6).toFixed(2) });
+// 20 MB since the Occupier's music (W102, 22 Dec 2026; 19 since the S48 radio songs); all of it is streamed on demand, none before the first frame
+check('(1) total under 20 MB', total < 20e6, { MB: +(total / 1e6).toFixed(2) });
 // a CC source needs its https url; our own songs (the Yantis radio songs) need no url
 const efcMusicSourceOk = (src) => (/^CC/.test(src.licence) && /^https:\/\//.test(src.url)) || /our own content/i.test(src.licence);
 const cred = JSON.parse(fs.readFileSync(path.join(DIR, 'credits.json'), 'utf8'));

@@ -320,6 +320,7 @@ run node tools/dev/efc/test-loya-ally-guns.mjs
 run node tools/dev/efc/test-loya-ally-gear.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
+run node tools/dev/efc/test-loya-post-music.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
