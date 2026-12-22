@@ -22,8 +22,8 @@ workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`;
 
 **Shared, ask core before you edit** (two lanes both made commits):
 
-- raid, then core: `50b-efc-radio-chatter.js`, `56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `96b-efc-loya-night.js`, and their
-  tests (`test-loya-escalation.mjs`, `test-loya-night.mjs`, `loya-night-shots.mjs`).
+- raid, then core: `50b-efc-radio-chatter.js`, `56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `96b-efc-loya-night.js`,
+  `97-efc-loya-sounds.js` (with `tools/sfx/loya_field.py`), and their tests (`test-loya-escalation.mjs`, `test-loya-field-sounds.mjs`, `test-loya-night.mjs`, `loya-night-shots.mjs`).
 - core, then campaign: `90d-efc-loya-slice.js`, `91b-efc-loya-levelup.js`, and their tests (`test-slice.mjs`, `test-loya-levelup.mjs`,
   `test-loya-quick.mjs`, `tools/dev/island/test-quick.mjs`).
 - workbench, then raid or core: `66-efc-range-down.js`, `66-efc-range-fox-talk.js`, `66-efc-range-signs.js`, `66-efc-range-tune.js`,

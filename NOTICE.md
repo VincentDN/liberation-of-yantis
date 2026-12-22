@@ -25,6 +25,10 @@ What remains under its own terms:
    - Headshot kill crunch (`assets/sfx/realism_body/loya_hs-1.mp3`, S42): Vincent De Nil's own ElevenLabs Sound Effects v3
      generation for Liberation of Yantis (11 December 2026, his pick), under ElevenLabs' generated-output terms; layered in game with our
      own bone snap `c21_c3`. Source `elevenlabs-loya-headshot` in the ledger.
+   - Field sounds (`assets/sfx/loya_field/`, S83, 22 December 2026): ElevenLabs Sound Effects v3 generations made on the owner's account for
+     Liberation of Yantis, under ElevenLabs' generated-output terms (source `elevenlabs-loya-field`, every generation ID in the ledger); and our
+     own suppressed AK, middle-distance blast and distant gunfire, built by `tools/sfx/loya_field.py` from recordings already credited in
+     the ledger (source `loya-field-own`). The quarry and harbour echoes are synthesized by `tools/sfx/ir_synth.py`.
 2. **Textures, skies and HDRI** (`assets/tex/`, `assets/sky/`, `assets/vendor/hdri/`): Poly Haven and ambientCG, CC0 (`assets/tex/credits.json`).
 3. **Libraries**: three.js r147 (MIT, notice at the top of `assets/vendor/three-r147.js`); PeerJS 1.5.5 (MIT), from
    https://registry.npmjs.org/peerjs/-/peerjs-1.5.5.tgz for online lobbies. Its distribution and license are in `assets/vendor/`.

@@ -190,6 +190,7 @@ run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-operator.mjs
+run node tools/dev/efc/test-loya-field-sounds.mjs
 run node tools/dev/efc/test-loya-quick.mjs
 run node tools/dev/efc/test-loya-radio-chatter.mjs
 run node tools/dev/efc/test-loya-radio-mix.mjs
