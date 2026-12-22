@@ -24,6 +24,7 @@ import {createDaylight} from './daylight.js';
 import {createSightRings} from './sight-rings.js';
 import {ownerOf} from 'pp/shared/campaign/contacts.js';
 import {sightRange} from 'pp/shared/campaign/daylight.js';
+import {rescueSave} from 'pp/loya/save-rescue.js';
 import {isKnown} from 'pp/loya/homecoming.js';
 import {MOOD_WORDS, moodOf} from 'pp/loya/moods.js';
 
@@ -33,6 +34,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const $ = s => document.querySelector(s);
   const stageEl = $('#stage'),
     labels = $('#labels');
+  await rescueSave(); // LoYa (W83): a damaged save is dealt with before anything reads it
 
   // ---------- renderer, scene, light ----------
   const renderer = new T.WebGLRenderer({antialias: true});

@@ -2,7 +2,7 @@
 // Usage: python3 build.py; node tools/dev/efc/test-loya-cache-maps.mjs [map ...] ; SHOT=dir writes the first map's crate and its mark.
 import path from 'node:path';
 import { openGame } from './harness.mjs';
-const maps = process.argv.slice(2).filter((a) => a !== 'dist'); if (!maps.length) maps.push('claudov', 'simoun', 'outpost', 'embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra', 'sable');
+const maps = process.argv.slice(2).filter((a) => a !== 'dist'); if (!maps.length) maps.push('claudov', 'simoun', 'outpost', 'embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra', 'sable', 'village');
 const { browser, page, errors } = await openGame({ settings: { map: maps[0] }, ...(process.env.SHOT ? { w: 1280, h: 720 } : {}) });
 let bad = 0;
 await page.evaluate(() => { EFC.loya.test = true; EFC_LOYA_RAID.test = true; efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined)); });
