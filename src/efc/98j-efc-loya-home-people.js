@@ -133,8 +133,8 @@ function efcFolkPick() {
     p.copy(e.model.J[J_CHE]).lerp(e.model.J[J_HEAD], 0.4).sub(eye); const d = p.length(); if (d > F.reach) continue;
     const a = p.angleTo(f) * Math.min(1, d / 1.6); if (a < bd) { bd = a; best = e; }
   }
-  F.hover = best; if (!U || U.who === best) return; U.who = best;
-  U.p.classList.toggle('show', !!best); if (best) U.p.innerHTML = `<b>F</b><span>${esc(efcAllyFull(best))}</span>`;
+  F.hover = best; const spot = efcDoSpot(), on = best || spot; if (!U || U.who === on) return; U.who = on; // nobody: the thing you stand in front of (98m5)
+  U.p.classList.toggle('show', !!on); if (on) U.p.innerHTML = `<b>F</b><span>${esc(best ? efcAllyFull(best) : EFC_DO.say[spot])}</span>`;
 }
 
 /* ---------- What they say ---------- */
@@ -158,7 +158,7 @@ function efcFolkLines(e) {
   return out.slice(0, 2);
 }
 function efcHomeTalk() {
-  const e = EFC_FOLK.hover; if (!e) return;
+  const e = EFC_FOLK.hover; if (!e) return void efcDoUse(); // the rack, the beam or the map table (98m5)
   const L = efcFolkLines(e), text = L[e.said++ % L.length], dur = efcBanterRead(text); if (EFC_FOLK.convo && EFC_FOLK.convo.who.includes(e)) { EFC_FOLK.convo = null; EFC_FOLK.nextChat = MATCH.time + 20; }
   e.talkT = MATCH.time + dur; efcBanterSay(e, text, 'camp', 0, dur);
 }

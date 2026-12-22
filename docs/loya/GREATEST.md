@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W99, W103, W109, W111 to W113, W117 and W118 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W77, W99, W103, W109, W111 to W113, W117 and W118 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -242,7 +242,7 @@ thread keeps that and ports only what is missing.
 | W67 | **Done, beta 0950899 (22 Dec), not yet played by a person.** Raids start at dawn (5:00 to 7:00), by day, at dusk (18:00 to 21:00) or by night, from the island's clock, and a Quick raid has the same four choices. Enemies see 0.8 as far at dawn and dusk. Numbers not confirmed by Vincent | Port | 96b, island/loya/bridge.js |
 | W68 | **Done, beta 85b31ec (22 Dec), live and checked, not yet played by a person.** For 3.5 seconds after a clap of thunder, shots and steps carry half as far; the caption lasts as long as the cover. Rain leaves beads on the bodycam lens, never over the middle, and they dry under a roof. No lightning, on purpose. Numbers not confirmed by Vincent | Wiring | 96c, 62 |
 | W69 | **Done, beta e3ff15e (22 Dec), not yet played by a person.** The Orion patrol is ambushed on the forest road, without a convoy. Six men, up to ten when you bring allies, walk the road in file and turn back at its end. They fight where you spring it, and walk on if they lose you. Numbers not confirmed by Vincent | Wiring | 94c, 91 |
-| W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
+| W70 | **Done, beta f1980b3 (22 Dec), not yet played by a person.** With the band in a freed place and the column at least two hours off, the island offers "Prepare the defence (2 h)". The raid then has sandbags towards the ways in and two rows of up to three mines, off the vehicle's road, on all 12 defence maps and at the camps. Not confirmed by Vincent: it costs only the two hours, once per attack | Wiring | 99i-dug-in, stances.js |
 | W71 | **Done, beta beebfdd (22 Dec), not yet played by a person.** A camp that has moved is defended where it stands: the beach, the shepherd's cottage, the farm or the fort, with its own fire, cots and gun rack. A vehicle comes only at the farm and the fort, which lie on a road. Not confirmed by Vincent | Wiring | 98r-camp-sites |
 
 **Third batch (22 Dec, 20:40 UTC).**
@@ -296,6 +296,7 @@ thread keeps that and ports only what is missing.
 | W116 | **Done, beta 348265c (22 Dec), live.** The six country maps (Lykos pass, the forest road, the river bridge, the Oros crossroads, Kastri and the village) have a loading picture taken in the game, and W106's grading works on them. The loading test fails if a map has no picture | Assets | assets/maps, test-loya-loading.mjs |
 | W117 | The public slice checked again with what came after W50: the grenadier and the machine gunner, the post music, first-time lines, extras, the cache, the women's look, and W115's bigger garrisons. Played to extraction on each district, nothing of the campaign showing in the menus, the Handbook or the changelog, and the size of `build.py --slice` compared with before. After W115 | Test and fix | 90d, whatever breaks |
 | W118 | You hear a Warden walking 8 m away in the wind. Measured in W114: Claudov's older wind recording covers his step during gusts, and rain adds to it. Lower the gusts, not the steps, until the step can be heard at 8 m in dry wind; rain may still cover more. Checked with `sound-levels.mjs` on every map, and added to the listening page | Fix | The wind's gain, 96c |
+| W119 | A mine does not say where you are. Today it tells the men it hurts where its owner stands, as the engine does for a grenade, so a mine far away still gives you away. They look for whoever laid it round the mine instead, and only learn your place by seeing or hearing you. Your mines, your allies' and the prepared ones; grenades stay as they are | Fix | 97i |
 
 ### Waits for Vincent's yes
 
@@ -332,5 +333,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W118 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W119 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
