@@ -29,12 +29,13 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square
-  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
-  for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
+  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, on the operation's own `map` (the ground
+  where the place was freed: `MAP_OF` in `bridge.js`, or the Yantov district) or, for Fort Orion, the outpost. A map needs a line in
+  `EFC_DEF_MAPS` (98d); one without falls back to Oros crossroads. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
