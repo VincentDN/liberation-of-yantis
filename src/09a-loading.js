@@ -115,6 +115,8 @@ async function mapCompile(prog) {
     // programme de la matière du décor refusé par le pilote : le monde serait noir ou absent, mieux vaut le dire (rapport graphique)
     const bad = gpuCheckPrograms().filter((b) => b.name === 'MeshStandardMaterial');
     if (bad.length) throw new Error(_t('le pilote graphique a refusé {0} programmes de rendu', bad.length));
+    // programmes des rendus qui suivent (relevé, post-traitement, ombres), que renderer.compile ne voit pas : lancés en arrière-plan par une passe à blanc
+    if (!COARSE && !GFX_SAFE) await gpuDryWarm(() => { if (GPUX.lean.sat < 2) buildSatelliteMap(); ripplePrime(); gpuRefPrep(); if (!GPUX.lean.warm) warmupRender(); shadowWarm(); });
     // relevé satellite (premier rendu d'ensemble, par tuiles) : sans les soldats ni les objets réveillés pour la compilation
     propsWarm(false); if (dw) dw.visible = false; entities.forEach((e, i) => { e.model.root.visible = vis[i]; });
     gpuLog('map ' + MAPL.id + ': ' + _t('Relevé satellite de la carte')); mapProg(_t('Relevé satellite de la carte'), 0.95);
