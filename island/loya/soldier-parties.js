@@ -6,7 +6,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {bodyFor, lookBase, savedLooks} from './rebel-looks.js';
+import {bodyFor, common, lookBase, savedLooks} from './rebel-looks.js';
 
 const PERSON = 8; // map units: a person's height on the map (token scale; Partisan's sprite cards were 9 high)
 const SCALE = PERSON / 1.8; // the baked body is in metres
@@ -103,7 +103,8 @@ export async function createSpriteLayer({ground = null, reducedMotion = matchMed
     for (let i = 0; i < crowd; i++) {
       const id = n++;
       const body = clone(k.scene);
-      let look = k.bodies[(side === 'partisan' ? i : army++) % k.bodies.length].name; // a patrol's men differ
+      const men = common(k.bodies);
+      let look = men[(side === 'partisan' ? i : army++) % men.length].name; // a patrol's men differ
       if (from) look = bodyFor(k.bodies, {base: k.bodies.some(o => o.name === `from-${from}`) ? `from-${from}` : lookBase(from)});
       body.traverse(o => o.isSkinnedMesh && (o.visible = o.name === look));
       body.scale.setScalar(SCALE);
@@ -162,7 +163,7 @@ export async function createSpriteLayer({ground = null, reducedMotion = matchMed
     f.members.forEach((m, i) => {
       const p = people[i];
       if (!p) return;
-      const look = bodyFor(K.partisan.bodies, {base: lookBase(String(p.id)), look: looks[p.id] || p.look});
+      const look = bodyFor(K.partisan.bodies, {id: String(p.id), base: lookBase(String(p.id)), look: looks[p.id] || p.look});
       m.holder.traverse(o => o.isSkinnedMesh && (o.visible = o.name === look));
     });
   }

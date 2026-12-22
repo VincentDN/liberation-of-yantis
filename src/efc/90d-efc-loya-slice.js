@@ -10,6 +10,11 @@ const EFC_SLICE_TEXT = {
   range: 'Learn the ropes, try out all guns in the firing range, and talk to the developer, Kaiser Cat!',
 };
 
+/* Words of the campaign: a changelog entry with one of them is left out, whatever area it was filed under */
+const EFC_SLICE_HIDE = new RegExp('campaign|island|\\bband\\b|\\bcamps?\\b|convoy|village|region|\\btowns?\\b|garrison|promot|recruit|volunteer|settlement|counter-attack|operation|roadblock'
+  + '|\\boutpost|checkpoint|\\bscout|\\bwar\\b|\\bending\\b|\\bopening\\b|\\bintro\\b|this is yantis|\\ballies|allied|\\bally\\b|fallen|die for good|defen[cs]e|standard issue|\\bmood'
+  + '|\\bfighters?\\b|Oros|Khorava|Marezha|Myrtia|Vrisi|Lykos|Elatos|Kastri|Fort Orion|river', 'i');
+
 /* Maps of the slice: the Yantov districts (yantov: true on the MAPS entry, or a name that starts with Yantov) and Simoun */
 function efcSliceMap(m) { return !!m && (m.id === 'simoun' || m.yantov === true || /^Yantov\b/.test(m.name || '')); }
 
@@ -70,9 +75,11 @@ if (EFC_SLICE) {
   EFC_LOYA_PLACES.range.line = EFC_SLICE_TEXT.range;
   for (const t of EFC_FOX_TALK.topics) t.a = t.a.map((l) => l.replace(/\bLoYa\b/g, EFC_SLICE.title)); // Kaiser Cat names the game the player sees
   // the changelog's campaign entries would give the campaign away
-  for (const d of EFC_LOYA_CHANGELOG) d.items = d.items.filter((it) => it.area !== 'Campaign' && !/campaign|island/i.test(it.title + ' ' + (it.detail || '')));
+  for (const d of EFC_LOYA_CHANGELOG) d.items = d.items.filter((it) => it.area !== 'Campaign' && !EFC_SLICE_HIDE.test(it.title + ' ' + (it.detail || '')));
+  for (let i = EFC_LOYA_CHANGELOG.length - 1; i >= 0; i--) if (!EFC_LOYA_CHANGELOG[i].items.length) EFC_LOYA_CHANGELOG.splice(i, 1); // no empty days
   const st = document.createElement('style');
-  st.textContent = '.efc-slice .efc-lo-perk { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 3px 14px; }'
+  st.textContent = '#efcRdbgChip { display: none; }' // the range's animation debug button is ours, not the player's
+    + '.efc-slice .efc-lo-perk { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 3px 14px; }'
     + '.efc-lo-perk span, .efc-lo-perk small { font: 500 clamp(13px, 1.65vh, 17px)/1.35 var(--display); color: rgba(242,238,227,.6); } .efc-lo-perk small { grid-column: 1 / -1; }'
     + '.efc-lo-perk[aria-disabled="true"] { cursor: default; } .efc-lo-perk[aria-disabled="true"] b { color: rgba(242,238,227,.32); }';
   document.head.appendChild(st);

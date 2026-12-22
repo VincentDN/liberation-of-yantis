@@ -14,8 +14,14 @@ const EFC_PEOPLE = [ // size: the whole figure; tint: hair. Women: head, body = 
   { id: 'young-man', size: 0.97, torso: 0.84, arm: 0.84, leg: 0.88, jaw: 0.9, nose: 0.85, beard: null, tint: '#3b2413' },
   { id: 'bun-woman', size: 0.915, head: 'wbun', body: 'wskirt', tint: '#15100d', skin: 0.86 },
   { id: 'bob-woman', size: 0.93, head: 'wbob', body: 'wskirt', tint: '#2b1b12', skin: 0.92 },
+  // the band's women (93n): the militia's own clothes, cut to a woman's build; face: the head of 93m, bare: the one worn without a hat; wear: what she puts on until the player dresses her
+  { id: 'mila', torso: 0.8, arm: 0.75, leg: 0.86, face: 'wbun', tint: '#2a1a10' },
+  { id: 'ivana', torso: 0.82, arm: 0.78, leg: 0.87, face: 'wbob', tint: '#1b120d', skin: 0.95 },
+  { id: 'lena', torso: 0.78, arm: 0.73, leg: 0.84, face: 'wbob', bare: 'wscarf', wear: { hat: 'none' }, tint: '#3a1e11' },
+  { id: 'sara', torso: 0.8, arm: 0.76, leg: 0.86, face: 'wbun', tint: '#15100d', skin: 0.84 },
 ];
-const efcPersonOf = (skin) => { const m = /^loya~\d+p(\d+)$/.exec(skin); return (m && EFC_PEOPLE[+m[1]]) || null; };
+/* p: plain clothes (93k); w: a woman of the band in her kit (93n), with an h behind it at home (98j) */
+const efcPersonOf = (skin) => { const m = /^loya~\d+[pw](\d+)h?$/.exec(skin); return (m && EFC_PEOPLE[+m[1]]) || null; };
 function efcPersonSkin(look, n) { const id = efcPlainSkin(look, 'r1') + (n || ''); efcLoyaRegister(id); return id; }
 
 const EFC_PEOPLE_ARM = new Set([SB.UAL, SB.ELL, SB.FAL, SB.TWL, SB.HAL, SB.UAR, SB.ELR, SB.FAR, SB.TWR, SB.HAR]), EFC_PEOPLE_LEG = new Set([SB.THL, SB.KNL, SB.SHL, SB.THR, SB.KNR, SB.SHR, SB.SHHL, SB.SHHR]);
