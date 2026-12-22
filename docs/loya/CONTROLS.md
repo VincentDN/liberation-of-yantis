@@ -26,7 +26,8 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Secondary weapon | 2 | Tap | Raid, range |
 | Swap weapon | Z | Tap | Raid, range |
 | Knife stab | F | Tap | Raid, range |
-| Keep the knife in hand | F | Hold | Raid, range |
+| Keep the knife in hand (with no ally beside you) | F | Hold | Raid, range |
+| Orders to your allies: point the mouse at one, then let go | F | Hold | Raid, range |
 | Silent takedown, from behind an enemy who has not noticed you | F | Tap | Raid, range |
 | Throw a grenade | G | Tap | Raid, range |
 | Cook the grenade, release to throw | G | Hold | Raid, range |
@@ -37,6 +38,7 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Weapon safety on or off | U | Tap | Raid, range |
 | Next fire mode | B | Tap | Raid, range |
 | Open or close the inventory | Tab | Tap | Raid, range |
+| Lay a mine from your pack | X | Hold | Raid, range |
 
 These are fixed. Searching and picking up stay on F even if the knife is moved to another key.
 
@@ -116,6 +118,7 @@ V, 4, 5, 6: picking up a dropped gun and the three kill streaks, from the origin
 | F search, Tab inventory | `src/efc/50-efc-ui-raid.js` |
 | F on the range | `src/efc/66-efc-range.js` |
 | Hold H medical item | `src/efc/23-efc-vitals.js` |
+| Hold X lay a mine | `src/efc/97i-efc-loya-mines.js` |
 | Q and E lean | `src/efc/42-efc-lean.js` |
 | Alt free look | `src/efc/71-efc-free-look.js` |
 | Inventory keys | `src/efc/55-efc-operator.js` |
