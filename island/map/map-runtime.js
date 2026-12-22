@@ -3,7 +3,7 @@ import 'pp/shared/three-loading.js';
 import {setLoader, loaderProgress} from 'pp/shared/loader.js';
 import * as T from 'three';
 import {pickGround} from './picking.js';
-import {createRenderBudget} from './render-budget.js';
+import {createRenderBudget, restHidden} from './render-budget.js';
 import {mountTopBar} from 'pp/shared/topbar.js';
 import {bakeHeights, sample, SETTLEMENTS, FACTIONS, provinceAt} from './island.js';
 import {buildTerrain} from './terrain.js';
@@ -410,6 +410,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
       $('#date').textContent = dateText;
       lastDate = dateText;
     }
+    restHidden(scene); // (W75) parties, people and wrecks that are not shown cost nothing this frame
     sprites?.update(camera, reduceMotion ? 0 : worldT);
     if (frameStart - shadowAt >= 100) {
       placeShadow();
