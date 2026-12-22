@@ -156,10 +156,11 @@ function efcIntroPalWave(b, dt) {
 { const base = EFC.services['scav:update']; efcProvide('scav:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
 
 /* ---------- Words in the sky: brushed in Yantis script, turning to English as they are read (the range's wall text) ---------- */
+function efcIntroTextMat(map) { return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); }
 /* at: a point it hangs over; else in front of the player, `d` metres towards `to` */
 function efcIntroText(lines, o) {
   const me = PL.ent.pos, w = o.w || 40, T = efcWallText({ lines, s: 9, style: 'painted', color: o.color || '#f7f2e4', w, pos: [0, 0, 0], rotY: 0 }), m = T.mesh; m.name = 'intro words';
-  m.material.dispose(); m.material = new THREE.MeshBasicMaterial({ map: T.tex, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); m.renderOrder = 4; m.castShadow = false; m.userData.noPrepass = true;
+  m.material.dispose(); m.material = efcIntroTextMat(T.tex); m.renderOrder = 4; m.castShadow = false; m.userData.noPrepass = true;
   if (o.at) m.position.set(o.at[0], gy0(o.at[0], o.at[1]) + o.up, o.at[1]);
   else { const a = Math.atan2(o.to[0] - me.x, o.to[1] - me.z) + (o.side || 0), d = o.d || 60; m.position.set(me.x + Math.sin(a) * d, me.y + o.up, me.z + Math.cos(a) * d); }
   m.lookAt(me.x, m.position.y - (o.at ? 0 : 4), me.z); scene.add(m);
@@ -361,8 +362,9 @@ efcOn('ui:init', () => {
   if (!after || $('efcMmIntro')) return;
   const b = document.createElement('button'); b.className = 'mbtn m2'; b.type = 'button'; b.id = 'efcMmIntro'; b.innerHTML = '<b>This is Yantis</b><span>Play the opening</span>'; b.addEventListener('click', () => efcIntroOpen('menu')); after.after(b);
 });
-/* On the loading screen (89f): the fleet's helicopter, the engine's own geometry and materials */
+/* On the loading screen (89f): the fleet's helicopter, the engine's own geometry and materials, and the words in the sky */
 if (typeof efcRaidWarm === 'function') efcRaidWarm((W) => {
   if (W.map !== 'convoy' || !(EFC_INTRO.opening || EFC_INTRO.on)) return;
   const G = heliGeometry(); for (const [g, m] of [[G.gBody, G.body], [G.gDark, G.dark], [G.gGlass, G.glass], [G.gRotor, G.dark], [G.disc, G.blur], [G.gTail, G.dark]]) W.mesh(g, m);
+  const T = new THREE.CanvasTexture(document.createElement('canvas')); T.colorSpace = THREE.SRGBColorSpace; W.mesh(new THREE.PlaneGeometry(1, 1), efcIntroTextMat(T));
 });
