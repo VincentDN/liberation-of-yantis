@@ -1,12 +1,12 @@
 /* The band's women (GREATEST.md W80): Mila, Ivana, Lena and Sara with a woman's head and build in raids, at the camp and in the operator
-   screen. OFF until Vincent has seen it: Settings > Game > "Women's bodies in the band (developer)", or localStorage 'loya-women' = 'on',
-   which the island page reads too (island/loya/rebel-looks.js, bodies baked by tools/dev/island/bake-soldiers.mjs).
+   screen. On for everyone, faces showing (Vincent, 22 Dec 2026). Settings > Game > "Women's bodies in the band (developer)" turns it off:
+   localStorage 'loya-women' = 'off', which the island page reads too (island/loya/rebel-looks.js, bodies baked by tools/dev/island/bake-soldiers.mjs).
    They wear the militia's own wardrobe (93g, 93h), so whatever the player dresses them in is what they wear, and hold the rifle with the
    engine's hands. Jacket, trousers, rig and pack are cut to their build while the soldier is put together (EFC_PEOPLE, 93l); the head is one of
    the townswomen's (93m), under the same hats. A cover over nose and mouth is worn down round the neck, or nobody would see it is them.
    The skin id is the look's own with 'w' and the person's number behind it, 'p' and that number in plain clothes (93k). */
 const EFC_BAND_KEY = 'loya-women', EFC_BAND_HEAD = { size: 0.94, y: 1.5, z: -0.02, hat: 0.014 }; // the townswomen's heads were made for a shorter figure
-let efcBandOn = () => { try { return localStorage.getItem(EFC_BAND_KEY) === 'on'; } catch { return false; } };
+let efcBandOn = () => { try { return localStorage.getItem(EFC_BAND_KEY) !== 'off'; } catch { return true; } };
 const efcBandNo = (id) => EFC_PEOPLE.findIndex((W) => W && W.face && W.id === id);
 Settings.efcWomen = efcBandOn() ? 'on' : 'off';
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // with the other developer rows (56c, 97l)
@@ -16,7 +16,7 @@ for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // wit
 }
 /* Seen from the next raid, visit to the camp or island page on; the operator screen at once */
 function efcBandSet(on) {
-  try { if (on) localStorage.setItem(EFC_BAND_KEY, 'on'); else localStorage.removeItem(EFC_BAND_KEY); } catch { /* private mode: off */ }
+  try { if (on) localStorage.removeItem(EFC_BAND_KEY); else localStorage.setItem(EFC_BAND_KEY, 'off'); } catch { /* private mode: on */ }
   const S = EFC_LOYA_OP; if (S.rebel && S.look) { S.look = efcLoyaLookFor(S.rebel); efcLoyaOpWear(); }
 }
 

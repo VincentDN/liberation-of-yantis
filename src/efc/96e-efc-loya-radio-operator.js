@@ -132,13 +132,19 @@ function efcRtoNoise(b) {
 }
 
 /* ---------- On one knee, the handset at his ear ---------- */
+function efcRtoSet() {
+  const O = EFC_RTO;
+  if (!O.set) { const g = new THREE.BoxGeometry(0.045, 0.2, 0.055); g.userData.efcKeep = true; O.set = new THREE.Mesh(g, csmMaterial(volumeLit(new THREE.MeshStandardMaterial({ color: 0x202120, roughness: 0.8 })))); O.set.name = 'handset'; }
+  return O.set;
+}
+efcRaidWarm((W) => W.object(efcRtoSet())); // its shader is built on the loading screen
 function efcRtoHands(b) {
   const O = EFC_RTO, k = smoothstep(0, 0.35, MATCH.time - O.job.t0), J = b.model.J, S = SIDE_B(-1);
   const f = new V3(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)), l = new V3(-Math.cos(b.yaw), 0, Math.sin(b.yaw));
   const ear = b.model.bones[SB.HEA].getWorldPosition(new V3()).addScaledVector(l, 0.15).addScaledVector(f, 0.05); ear.y -= 0.07;
   const H = J[S.jHa].clone().lerp(ear, k), pole = J[S.jSh].clone().addScaledVector(l, 0.25).addScaledVector(f, 0.3).add(new V3(0, -1.2, 0));
   ik2(J[S.jSh], H, SD.ua, SD.fa, pole, J[S.jEl], J[S.jHa]); layoutSoldier(b.model, true);
-  if (!O.set) { const g = new THREE.BoxGeometry(0.045, 0.2, 0.055); g.userData.efcKeep = true; O.set = new THREE.Mesh(g, csmMaterial(volumeLit(new THREE.MeshStandardMaterial({ color: 0x202120, roughness: 0.8 })))); O.set.name = 'handset'; }
+  efcRtoSet();
   if (O.set.parent !== scene) scene.add(O.set);
   O.set.visible = true; O.set.position.copy(J[S.jHa]).addScaledVector(l, -0.03); O.set.rotation.set(0.25, b.yaw, 0, 'YXZ');
 }

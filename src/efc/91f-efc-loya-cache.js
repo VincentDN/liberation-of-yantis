@@ -3,11 +3,11 @@
    - the cache lies in a crate at the operation's post, which is manned like any target (91e). It is an ordinary item to take, and a big one:
      a full pack has to make room for it;
    - the raid is won by getting out with it. Anything else carried out is loot from a raid that missed its target;
-   - go down and it falls beside you. Put it down, or die with it, and the mark shows where it lies.
+   - go down and it falls beside you. Put it down, or die with it, and the mark shows where it lies. An ally can carry it too (98s).
    The band unpacks it at home: `spoils` carries its contents in place of the cache, and it never lands in the hideout's stash. A map with no crate
    or post for it keeps the old rule (come out with anything). Host only (LoYa is solo). */
 const EFC_CACHE = { on: false, had: false, item: 'cache_supplies', name: 'Supply cache', near: 40, load: [] };
-EFC_ITEMS[EFC_CACHE.item] = { id: EFC_CACHE.item, name: EFC_CACHE.name, kind: 'loot', w: 12, value: 6000, size: [4, 3] };
+EFC_ITEMS[EFC_CACHE.item] = { id: EFC_CACHE.item, name: EFC_CACHE.name, kind: 'loot', w: 12, value: 6000, size: [4, 3], desc: 'Carry it out. The band unpacks it at home.' };
 
 /* What is in it, by the operation's seed: always the helmet a Heavy Fighter needs (no other raid loot has one), and one thing that varies */
 const EFC_CACHE_LOAD = ['cargo_helmet', 'med_kit', 'cargo_grenades'], EFC_CACHE_EXTRA = ['pack_s', 'armor_t2', 'loot_wrench', 'cargo_charge', 'cargo_smoke'];
@@ -79,17 +79,18 @@ efcObjMark = function () {
 };
 
 /* ---------- Home ---------- */
+function efcCacheSpoils() { return EFC_CACHE.load.map((id) => { const d = efcItemDef(id); return { id, name: d.name, kind: d.kind, cat: null, value: d.value }; }); }
 const efcCacheResult0 = efcLoyaResultOf;
 // eslint-disable-next-line no-global-assign
 efcLoyaResultOf = function (S) {
   const r = efcCacheResult0(S), C = EFC_CACHE; if (!C.on || !r.spoils || !efcCacheIn(r.items)) return r;
-  r.spoils = r.spoils.filter((s) => s.id !== C.item).concat(C.load.map((id) => { const d = efcItemDef(id); return { id, name: d.name, kind: d.kind, cat: null, value: d.value }; }));
+  r.spoils = r.spoils.filter((s) => s.id !== C.item).concat(efcCacheSpoils());
   return r;
 };
 efcOn('raid:over', () => {
   const C = EFC_CACHE, r = EFC_LOYA_RAID.result, box = typeof $ === 'function' && $('efcSumStats'); if (!C.on || !r || !box) return;
   const has = efcCacheIn(r.items);
-  box.insertAdjacentHTML('beforeend', `<div class="st"><span>Supply cache</span><b>${has ? C.load.map((id) => esc(efcItemDef(id).name)).join(', ') : 'Left behind'}</b></div>`);
+  box.insertAdjacentHTML('beforeend', `<div class="st${has ? ' wide' : ''}"><span>Supply cache</span><b>${has ? C.load.map((id) => esc(efcItemDef(id).name)).join(', ') : 'Left behind'}</b></div>`);
 });
 /* The band unpacks it: the hideout's stash gets everything he carried but the cache */
 const efcCacheCommit0 = EFC.services['raid:commit'];

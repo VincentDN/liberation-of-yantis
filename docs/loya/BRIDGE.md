@@ -12,7 +12,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 ## Keys (JSON in localStorage)
 
 - `loya-campaign-v1-good` (island page only): the last good copy of the save below, written with every save; `loya-campaign-v1-corrupt`: a damaged
-  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`).
+  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`). A save that opens but holds broken values is repaired
+  part by part on loading (W90, `island/shared/campaign/save-check.js`): a new field in the save gets its check there.
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
@@ -106,6 +107,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
     post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
+  - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
+    optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
@@ -134,8 +137,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
-- `loya-women` (W80): `'on'` when the four women of the band wear a woman's head and build (developer switch on the game page, `93n`; the island
-  reads it in `island/loya/rebel-looks.js`). Not set: off.
+- `loya-women` (W80): `'off'` when the four women of the band do not wear a woman's head and build (developer switch on the game page, `93n`; the island
+  reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
 ## Pre-release builds (/beta/, /unstable/)

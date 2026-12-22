@@ -403,5 +403,49 @@ A freeze of 0.12 to 0.2 s showed up now and then: `getProgramInfoLog`, a shader 
 radio set (every raid map, once unlit and once under a flash light), the half-track's rolling pieces in the depth pre-pass, armour parked in towns, the "!"
 over a guard's head. All are now built on the loading screen; 12 maps list nothing new in 60 to 70 s. `test-loya-shader-warm.mjs` now also draws everything in the
 raid at once, lit and unlit.
+W94 (22 Dec, late): the evening's systems, on every map and in every kind of raid (`OP=` in `late-shaders.mjs`: convoy, patrol, prepared, defence, camp, scouting, Quick
+raid). Found and moved to the loading screen: the radio operator's handset, the lit rag of a molotov in the hand (the engine built the whole throwing hand on the
+raid's first picture), the picture on a defended square's flag, the cloths and notices of a town's mood, an engineer's sandbags on maps without any.
 Rule: a new thing in a raid registers with `efcRaidWarm(fn)` (or `efcOn('raid:warm', fn)` in a file before 89f) and keeps its materials from raid to raid.
 A new InstancedMesh that casts sets `userData.noPrepass`.
+
+### The map's painted textures (W51, 22 Dec, evening)
+
+Every map paints about 85 to 93 textures on the graphics card while it loads. Their programs were built one by one, each used at once (so the page waited for it) and
+then thrown away: every photo with relief built the same six again: 104 to 124 builds inside `buildTextures` on the three maps counted.
+Now `texLabWarm` (`02b-texlab.js`) makes each program once, in the background, while the photos download: 60 to 78 a map, and none left in `buildTextures`.
+`buildTextures` itself, on this machine without a graphics card: 4.8 to 5.6 s before, 2.3 to 2.7 s after on those maps (`TLAB.off = true` switches the preparation off; the
+sharing stays). All 265 textures of the Suburbs, Simoun and the station have the same pixels as in the build before; three more maps match with and without the preparation. Checked by `test-loya-shader-warm.mjs`.
+Four programs are still built on the spot: the sky's reflection cube, Simoun's water simulation and two for the item pictures.
+
+On Rocinante (RTX 4070, 1080p High, a fresh profile for every load, `tools/dev/loya/real-load.mjs`), 11 loads:
+
+| Map | Loads, old / new | Loading | Longest standstill | Standing still in all |
+|---|---|---|---|---|
+| Suburbs | 3 / 2 | 15.5 s, now 11.1 s | 4.5 to 6.7 s, now 0.8 to 0.9 s | 10.2 s, now 5.7 s |
+| Yantov harbour | 3 / 3 | 16.2 s, now 11.5 s | 5.6 to 6.1 s, now 0.8 to 0.9 s | 11.3 s, now 5.9 s |
+
+"Old" is the same build with the sharing and the preparation switched off. Five more loads broke off, most likely because the game's own update check reopens the main menu's page when beta
+changes; the tool now switches that check off. What is left: about 4 s of "Compiling shaders", then several standstills of 0.3 to 0.9 s.
+Seen on the side, not explained: 4 of the 11 waited 39 to 203 s for the main menu (the others 6.5 to 9.4 s), while beta was being redeployed every few minutes.
+
+## Memory over an evening (W52, 22 Dec)
+
+Two ways to play an evening, two tools. `evening-pages.mjs`: island and raid pages in turn in one tab (the campaign), in full Chromium with the
+back/forward cache on, as in a player's Chrome. `evening.mjs`: raids and camp visits one after another in one page (Quick raids, the camp).
+Headless, software graphics; not yet measured in Chrome on a PC.
+
+| What stayed | Cost | Now |
+|---|---|---|
+| Every page left for the island or a raid, kept whole by Chrome for its Back button | 1.2 to 1.4 GB a raid (2.1, 3.5, 4.7, 6.1 GB) | `efcGoTo` (game) and `leaveFor` (island) leave no copy: 2.2, 2.0, 2.1 GB |
+| Every gun ever built | about 250 MB for all 44, more with attachments | 24 latest guns stay, and those in somebody's hands (89l) |
+| Sounds decoded during a raid | 0.1 to 3 MB each | back to MP3 one map later (`sfxSleep`) |
+| Each map's sky light on the graphics card | 6 MB a map load | freed with its render target (`setEnvMap`, 01-core) |
+
+Ten raids and two camp visits in one page, before the sky light fix: memory after each raid levels off from the sixth on (script heap 77 MB, arrays
+460 to 470 MB, 172 shader programs), no page errors. Loading time showed no
+steady climb, but the machine was shared and the times are noisy: the same five raids took 28, 20, 19, 26, 34 s the first time and 26, 25, 22, 33, 30 s
+the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then 21, 21, 20 s, and textures the same after Old Town both times (197 MB).
+
+Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
+`dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.

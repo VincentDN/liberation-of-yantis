@@ -116,7 +116,8 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### In a raid
 
 - **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
-- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you, and an ally takes it. Order an ally to move to it and they carry it for you. Get out with it, or with them, and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Extras.** Some goals on the screen are optional: silence their radio, knock out their armour, bring everyone home. They do not decide the fight. Each one you do pays experience, and the raid report says which.
 - **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
 - **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
 - **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.
@@ -131,6 +132,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Cutting their radio.** Most places have one radio set. Destroy it and headquarters sends no more squads, mortars or drones for the rest of the raid. Shoot it or blow it up, or hold F beside it to cut it without a sound.
 - **Mines.** You find them in crates. Hold X to lay one an arm’s length ahead, and stand still while you do. It goes off under the enemy, on foot or in a vehicle, never under your own side. The blast can still hurt you.
 - **Night, fog and rain.** They see less far in the dark, in fog and in rain. Rain also covers your steps, unless you are both under a roof. A clap of thunder covers a shot or a run for about three seconds: wait for it.
+- **Trees and leaves.** If you cannot see through the leaves, neither can they. Shots still go through.
 - **Armoured vehicles.** Bullets do little. Three Molotovs burn one out, and smoke blinds its gunner. Or use rockets: take the launcher from a marked crate with F, then 3 brings it up.
 
 ### Your people
@@ -159,7 +161,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Trade.** Every place that is free or independent trades: villages, towns and the fort. Open the rebel band there and offer guns, kit or valuables for supplies. There is no money. Stocks refill each week, and free places give better rates. Your camp has no trader.
 - **How the towns feel.** Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town they hold that is ready to rise, two of its people fight beside you.
 - **Convoys.** Convoys use two roads, the Lykos pass and the forest road. Ambush one and the next you meet is on the other. A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
-- **The Orion patrol.** The patrol from Fort Orion walks the forest road, up one way and down the other. Watch it pass, pick your spot and strike first. Once it has seen you it stands and fights. If it loses you for long enough, it walks on.
+- **The Orion patrol.** The patrol from Fort Orion walks the forest road, up one way and down the other. Watch it pass, pick your spot and strike first, or prepare an ambush on the map and let it walk onto your mines. Once it has seen you it stands and fights. If it loses you for long enough, it walks on.
 - **Quick raids.** A Quick raid from the main menu gives your lead rebel experience, even when it goes wrong. What you carry out goes to the Resistance stash. No place changes hands.
 - **News from their radio.** A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.
 - **Rumours.** Once a day local contacts pass on what they heard, in the field log. It is vague and nobody can confirm it, but there is something behind it.

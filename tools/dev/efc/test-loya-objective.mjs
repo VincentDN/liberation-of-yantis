@@ -79,7 +79,7 @@ const raid = (id, o = {}) => start({ id, op: 'depot', intent: 'raid', target: 'M
 a = await raid('op-5a');
 let c = await page.evaluate(() => ({ ...efcCall('cache:state'), P: (({ x, z, members }) => ({ x, z, men: members.length }))(EFC_OBJ.post), here: efcCall('world:list').find((w) => w.name === 'Supply cache').items.map((i) => i.id) }));
 ok('and that is what the briefing says, not that you free the place', /supplies and get out/.test(await page.evaluate(() => efcLoyaBrief(EFC_LOYA_RAID.op))));
-ok('supply raid: the cache lies at the guarded post', a.rule === 'supplies' && !a.done && a.post === 0 && c.on && c.at.kind === 'crate' && c.here[0] === 'cache_supplies' && Math.hypot(c.at.x - c.P.x, c.at.z - c.P.z) <= 40 && c.P.men >= 2 && /^Take their supply cache$/.test(a.hud), { a, c });
+ok('supply raid: the cache lies at the guarded post', a.rule === 'supplies' && !a.done && a.post === 0 && c.on && c.at.kind === 'crate' && c.here[0] === 'cache_supplies' && Math.hypot(c.at.x - c.P.x, c.at.z - c.P.z) <= 40 && c.P.men >= 2 && /^Take their supply cache(?!Carry)/.test(a.hud), { a, c });
 e = await page.evaluate(() => T.out(['loot_ledger']));
 ok('out with other loot only: a raid', e.r.objective.done === false && e.r.spoils.length === 1 && /Left behind/.test(e.stats) && /Raid only/.test(e.stats), e);
 
@@ -88,7 +88,7 @@ const take = () => page.evaluate(() => { const at = efcCall('cache:state').at; P
 b = await take();
 ok('taken from its crate: carry it out', b.had && b.done && /Carry it out alive/.test(b.hud), b);
 b = await page.evaluate(() => { const bag = () => EFC.inv.bag.filter((i) => i.id === 'cache_supplies').length; efcDownedStart(PL.ent, null); T.ticks(0.1); const o = { ...T.see(), bag: bag(), at: efcCall('cache:state').at, p: PL.ent.pos }; PL.ent.efcDowned = null; efcCall('inv:changed'); return { ...o, d: Math.hypot(o.at.x - o.p.x, o.at.z - o.p.z) }; });
-ok('he goes down: it falls beside him, and the raid is open again', b.bag === 0 && !b.done && b.at.kind === 'drop' && b.d < 1.5 && /^Take their supply cache$/.test(b.hud), b);
+ok('he goes down: it falls beside him, and the raid is open again', b.bag === 0 && !b.done && b.at.kind === 'drop' && b.d < 1.5 && /^Take their supply cache(?!Carry)/.test(b.hud), b);
 b = await take();
 const before = await page.evaluate(() => JSON.stringify(efcCall('stash:get').items).split('cache_supplies').length);
 e = await page.evaluate(() => T.out());
