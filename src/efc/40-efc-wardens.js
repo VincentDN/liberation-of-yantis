@@ -34,7 +34,7 @@ efcOn('raid:placed', () => efcWardenAssign()); // RAID fixed the inserts in use:
    EFC.cfg.wardenElite3 Wardens, the others one each, then a second each, the posts farthest from the inserts in use first; more go round robin. */
 function efcWardenAssign() {
   const W = EFC.wd, md = efcCall('map:data'), G = (md && md.guards) || [], C = EFC.cfg;
-  const ri = efcCall('raid:inserts'), used = (ri && ri.used) || [], N = efcWardenNumber(ri && ri.squads ? ri.squads : 1);
+  const ri = efcCall('raid:inserts'), used = (ri && ri.used) || [], N = efcWardenNumber(ri && ri.squads ? ri.squads : 1) + (efcCall('ally:foes') || 0); // more of them when allies come along (98-efc-loya-allies.js)
   W.map = typeof MAPL !== 'undefined' ? MAPL.id : null; W.legs = 0; W.n = N; W.used = used.map((p) => ({ x: p.x, z: p.z, y: gy0(p.x, p.z) }));
   W.posts = G.map((g, i) => ({ i, x: g.x, z: g.z, r: g.r || 10, n: 0, elite: !!g.elite, y: gy0(g.x, g.z), nodes: null, members: [],
     patrolT: MATCH.time + rand(8, 30), alertT: -99 }));

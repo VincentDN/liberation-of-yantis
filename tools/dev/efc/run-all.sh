@@ -207,6 +207,7 @@ run env QUICK_MAPS=2/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
+run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
@@ -219,6 +220,7 @@ run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist
 run node tools/dev/island/test-opening.mjs dist
 run node tools/dev/island/test-quick.mjs dist
+run node tools/dev/island/test-allies.mjs
 run node tools/dev/island/test-victory.mjs dist
 # The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
 run node tools/dev/loya/test-pages-handoff.mjs
