@@ -8,8 +8,8 @@
      come to him, up to 12 or 14 m out. Only while it is quiet.
    - 'Clear mines': told to follow again, he first lifts what he and his friends laid, while it is quiet. Sent to a mine with Move, he lifts every
      mine of ours within 6 m; yours go back into your pack. The occupier lays no mines, so there are none of his to find.
-   A hostile in sight or a hit ends the work; a half-built wall stays and is finished later. Not carried over: the charge and the wreck of
-   'Kill zone', 'Improvised charge'. Tests: EFC_ALLY.log has 'works', EFC_AW the settings. */
+   A hostile in sight or a hit ends the work; a half-built wall stays and is finished later. 'Improvised charge': where an armed vehicle's road passes
+   within 12 m of a sapper's post he puts one more on it, which only a vehicle sets off. Not carried over: the charge and the wreck of 'Kill zone'. Tests: EFC_ALLY.log has 'works', EFC_AW the settings. */
 const EFC_AW = {
   ahead: 1.3, side: 2.2, // m from him to his wall (Partisan's fieldworks), length of a bunker's side walls
   near: 8, mate: 1.1,    // m from his post at which he builds for others; how far beside them he kneels
@@ -115,6 +115,17 @@ function efcAwLay(b, p, yaw, name) {
   const L = efcAwRow(p, yaw, S.range, S.mines); if (!L) return null;
   return { name, jobs: L.map((q) => ({ mine: q, at: q, stand: efcAwBeside(q, p, EFC_MINE.ahead), dur: (S.works * (S.len ? 0.7 : 1)) / S.mines })) };
 }
+/* One charge on the road of an armed vehicle that is still to come past, on the nearest metre of it he can see */
+function efcAwRoad(b, p) {
+  const S = EFC_AC.act['Improvised charge']; if (!efcAcReady(b, 'Improvised charge') || efcAllyHot()) return null;
+  for (const V of efcArVehicles()) {
+    const c = V.axis === 'z' ? new V3(V.x, 0, p.z) : new V3(p.x, 0, V.z), d = hyp(c.x - p.x, c.z - p.z); if (d > S.range || d < 4 || efcVehGap(V, c) < 8) continue;
+    c.y = groundHeight(c.x, c.z, p.y + 1.5, 0.1);
+    if (EFC_MINE.list.some((m) => m.road && hyp(m.p.x - c.x, m.p.z - c.z) < 15) || !efcMineSpot(c.x, c.z, c.y) || !lineClear(_awA.set(p.x, p.y + 1.5, p.z), _awB.set(c.x, c.y + 0.4, c.z))) continue;
+    return { name: 'Improvised charge', jobs: [{ mine: c, road: true, at: c, stand: efcAwBeside(c, p, EFC_MINE.ahead), dur: S.works }] };
+  }
+  return null;
+}
 /* own: only what his side's fighters laid; else yours too */
 function efcAwLift(b, c, r, own) {
   if (!efcAcReady(b, 'Clear mines') || efcAllyHot()) return null;
@@ -130,7 +141,7 @@ function efcAwPlan(b, K, now) {
   if (now - O.t < 1 || hyp(b.pos.x - O.at.x, b.pos.z - O.at.z) > 2) return null; // on his way there
   const yaw = efcAwYaw(b, now), kill = efcAwLay(b, O.at, yaw, 'Kill zone');
   if (kill) { const w = efcAwDig(b, O.at, yaw, ['Kill zone'], O.at); if (w) kill.jobs.push(...w.jobs.map((j) => ({ ...j, dur: EFC_AC.act['Kill zone'].works * 0.3 }))); return kill; }
-  const own = efcAwDig(b, O.at, yaw, ['Bunker', 'Dig in'], O.at) || efcAwLay(b, O.at, yaw, 'Lay mines'); if (own) return own;
+  const own = efcAwDig(b, O.at, yaw, ['Bunker', 'Dig in'], O.at) || efcAwLay(b, O.at, yaw, 'Lay mines') || efcAwRoad(b, O.at); if (own) return own;
   const others = EFC_ALLY.on.filter((o) => o !== b && o.alive && !o.off && efcAwPost(o) && !efcAwEngineer(o) && hyp(o.pos.x - o.efcAlly.order.at.x, o.pos.z - o.efcAlly.order.at.z) < 2).map((o) => [o.efcAlly.order.at, o.efcAlly.order.type === 'cover' ? o.efcAlly.order.yaw : yaw]);
   if (me.alive && !me.efcDowned && now - W.me.t > W.still) others.unshift([me.pos, PL.yaw]);
   for (const [p, y] of others) {
@@ -150,7 +161,8 @@ function efcAwStop(b, again) {
   const O = A.order; efcAwGo(b, O.type !== 'follow' && O.at ? O.at : b.pos, undefined); b.forceDecide = true;
 }
 function efcAwDone(b, j) {
-  if (j.mine && efcCall('mines:lay', { x: j.mine.x, y: j.mine.y, z: j.mine.z, yaw: Math.random() * TAU, owner: b })) sfxClick(j.mine, 500, 0.35);
+  if (j.set) { j.set(b); return; } // a charge (98p)
+  if (j.mine && efcCall('mines:lay', { x: j.mine.x, y: j.mine.y, z: j.mine.z, yaw: Math.random() * TAU, owner: b, road: j.road })) sfxClick(j.mine, 500, 0.35);
 }
 /* One mine out of the ground; yours goes into your pack, or stays where it is when that is full */
 function efcAwTake(b, m, Q) {
@@ -160,7 +172,7 @@ function efcAwTake(b, m, Q) {
 }
 function efcAwWork(b, K, dt, now) {
   const Q = K.task, j = Q.jobs[0], foe = b.visible && b.target && b.target.alive;
-  if (foe || now - b.lastHitT < 0.5 || (!j.wall && efcAllyHot()) || EFC_ALLY.rescuer === b || PL.ent.efcDowned) { efcAwStop(b, EFC_AW.retry); return; }
+  if (foe || now - b.lastHitT < 0.5 || (!j.wall && !j.set && efcAllyHot()) || EFC_ALLY.rescuer === b || PL.ent.efcDowned) { efcAwStop(b, EFC_AW.retry); return; }
   const d = hyp(b.pos.x - j.stand.x, b.pos.z - j.stand.z);
   if (!Q.work) {
     if (now - Q.t > EFC_AW.late) { efcAwStop(b, EFC_AW.late); return; }
@@ -174,7 +186,7 @@ function efcAwWork(b, K, dt, now) {
   }
   if (d > 1.8) { Q.work = 0; return; }
   const was = Q.work / j.dur; Q.work += dt; const p = Math.min(1, Q.work / j.dur);
-  if (now >= (Q.dig || 0)) { Q.dig = now + rand(0.7, 1); sfxAt('i_dirt', j.at, 0.3); }
+  if (now >= (Q.dig || 0)) { Q.dig = now + rand(0.7, 1); if (j.set) sfxClick(j.at, 900, 0.12); else sfxAt('i_dirt', j.at, 0.3); }
   if (j.wall && (p >= 1 || Math.floor(p * 12) > Math.floor(was * 12)) && !entities.some((e) => e.alive && !e.off && e !== b && efcAwIn(e.pos, j.wall))) efcPrepWallGrow(j.wall, Math.max(j.wall.up, p >= 1 ? 1 : Math.floor(p * 12) / 12));
   if (j.lift) j.lift.forEach((m, i) => { const k = (i + 1) / j.lift.length; if (was < k && p >= k) efcAwTake(b, m, Q); });
   if (p < 1 || (j.wall && j.wall.up < 1 && Q.work < j.dur + 4)) return;
