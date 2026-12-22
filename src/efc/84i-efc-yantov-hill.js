@@ -165,7 +165,7 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.sable && EFC_YV_HILL.on) {
   D.surfaces = D.surfaces.filter((t) => t !== 'palmbark');
   D.far = 900;
   D.atmo = Object.assign({}, ATMO_DEFAULT, EFC_YV_HARBOUR.atmo, S.atmo, { grade: Object.assign({}, EFC_YV_HARBOUR.atmo.grade, { hi: [1.08, 1.02, 0.91], exp: 0.92 }), sky: Object.assign({}, MAP_DEFS.embruns.atmo.sky) });
-  D.skyPhoto = { key: 'kloofendal_48d', rot: 0.087, gain: 1.6 }; // the harbour's sky, on the same sun
+  D.skyPhoto = { key: 'kloofendal_48d', gain: 1.6 }; // the harbour's sky, on the same sun
   const at = (p, y) => [p[0] - S.origin[0], y - S.level, p[1] - S.origin[1]];
   D.landmarks = [[-8, 23, 53, 'bell tower of the village'], [-8, 22, -53, 'water tower'], [...at(Y.citadel, 58), 'citadel'], [...at(Y.towers, 104), 'glass towers']];
   D.zones = D.zones.map(([n, ...r]) => [S.zones[n] || S.zones[Object.keys(S.zones).find((k) => _t(k) === n)] || n, ...r]);
