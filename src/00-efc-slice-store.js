@@ -20,7 +20,7 @@ const EFC_SLICE_STORE = typeof document !== 'undefined' && document.documentElem
    knows no channel, so the keys the two pages hand to each other (docs/loya/BRIDGE.md) keep their own names. With a prefix on this side only,
    an operation launched on the island never reached the game on /beta/, and the game never saw the campaign's rebels (found 22 Dec 2026).
    The slice has no island: its 'slice:' keys are not in the list, so they stay apart as before. */
-const EFC_PAGES_SHARED = ['loya-campaign-v1', 'loya-op', 'loya-result', 'loya-rebel-look', 'loya-music', 'loya-volume', 'loya-missing-voice'];
+const EFC_PAGES_SHARED = ['loya-campaign-v1', 'loya-op', 'loya-result', 'loya-rebel-look', 'loya-women', 'loya-music', 'loya-volume', 'loya-missing-voice'];
 function efcPagesKey(k) { return EFC_BETA_PAGES && !EFC_PAGES_SHARED.includes(k) ? 'claudov-' + EFC_PAGES_CHANNEL + ':' + k : k; }
 function efcPagesStore(S) {
   return { getItem: (k) => S.getItem(efcPagesKey(k)), setItem: (k, v) => S.setItem(efcPagesKey(k), v), removeItem: (k) => S.removeItem(efcPagesKey(k)) };

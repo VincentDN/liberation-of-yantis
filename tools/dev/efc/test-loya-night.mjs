@@ -1,4 +1,4 @@
-// Night raids (96b-efc-loya-night.js). A Quick raid with Time: Night loads the map moonlit with its street lamps on, and the same map by day
+// Raids at night, dusk and dawn (96b-efc-loya-night.js). A Quick raid with Time: Night loads the map moonlit with its street lamps on, and the same map by day
 // afterwards is exactly the day again; an island operation's op.night does the same; hostiles' eyes are 0.6 as good, the Marksman's are not;
 // day birds are silent; other maps and the range stay by day. Then a night raid runs with no page error.
 // node tools/dev/efc/test-loya-night.mjs [seconds=30]
@@ -24,7 +24,7 @@ ok(ui.operator === false, 'the Operator screen (no raid) is at night');
 const night = await page.evaluate(async () => {
   EFC_LOYA_RAID.test = true; // no launch: the map is built here
   efcCall('loya:start', { op: Object.assign(efcLoyaQuickOp('embruns', { free: true })) });
-  const other = efcNightWant('simoun') || efcNightWant('range');
+  const other = efcNightWant('simoun') !== 'day' || efcNightWant('range') !== 'day';
   await mapEnsure('embruns');
   const A = CURMAP.def.atmo, w = { efcMarksman: false, squad: 'w' }, m = { efcMarksman: true, squad: 'w' }, n = [efcAiSee(w, PL.ent), efcAiSee(m, PL.ent)];
   return { on: efcCall('raid:night'), other, lit: litOn(), sunI: A.sunI, dayI: EFC_NIGHT.worn.atmo.sunI, sky: SKYP.P && SKYP.P.key, lamps: LAMPS.length,
@@ -42,20 +42,34 @@ ok(ran >= Math.min(secs, 5), 'the night raid did not run: ' + ran);
 
 // the same map by day, from an island operation, is a new load and the untouched day
 const back = await page.evaluate(async (snapSrc) => {
+  const D0 = (EFC_NIGHT.worn.sound.spots || []).length;
   toMenu(); efcCall('loya:start', { op: { id: 'op-day', region: 'oros', op: 'depot', map: 'embruns', night: false, seed: 3, rebel: { id: 'r1', name: 'Mira', perks: {} } } });
   const stale = mapReady('embruns'); await mapEnsure('embruns');
   const s = eval('(' + snapSrc + ')')(), out = { ...s, stale, on: efcCall('raid:night'), win: !!MAT.efcNightWin, see: efcAiSee({ squad: 'w' }, PL.ent) / efcNightSee0({ squad: 'w' }, PL.ent) };
   // and an island operation at night
   efcCall('loya:start', { op: { id: 'op-night', region: 'oros', op: 'depot', map: 'embruns', night: true, seed: 3, rebel: { id: 'r1', name: 'Mira', perks: {} } } });
   out.island = efcNightWant('embruns');
+  // dusk and dawn, as the island sends them: the sun low, on the other side in the evening, lamps on, eyes at 0.8
+  const op = (time) => ({ id: 'op-' + time, region: 'oros', op: 'depot', map: 'embruns', time, night: time === 'night', seed: 3, rebel: { id: 'r1', name: 'Mira', perks: {} } });
+  for (const time of ['dusk', 'dawn']) {
+    efcCall('loya:start', { op: op(time) }); const old = mapReady('embruns'); await mapEnsure('embruns'); const A = CURMAP.def.atmo, D = EFC_NIGHT.worn.atmo;
+    out[time] = { old, now: efcCall('raid:time'), night: efcCall('raid:night'), lit: litOn(), low: SUN_DIR.y < 0.3, side: Math.sign(A.sun[0] * D.sun[0]), sky: SKYP.P && SKYP.P.key, birds: (A && CURMAP.def.sound.spots || []).length === D0,
+      see: efcAiSee({ squad: 'w' }, PL.ent) / efcNightSee0({ squad: 'w' }, PL.ent), storm: csm.lights[0].intensity };
+  }
+  efcCall('loya:start', { op: op('noon') }); out.odd = efcNightWant('embruns');
   return out;
 }, snap.toString());
 ok(!back.stale, 'the night map passes for the day map');
 ok(back.atmo === day.atmo && back.sky === day.sky && back.sound === day.sound, 'the day is not put back');
 ok(!back.on && !back.win && back.see === 1, 'something of the night stays by day ' + JSON.stringify({ on: back.on, win: back.win, see: back.see }));
-ok(back.island, 'an island operation at night is not at night');
+for (const [time, side] of [['dusk', -1], ['dawn', 1]]) {
+  const q = back[time];
+  ok(!q.old && q.now === time && !q.night && q.lit && q.low && q.side === side && q.birds && Math.abs(q.see - 0.8) < 1e-6 && q.sky === (time === 'dusk' ? 'qwantani_dusk_2' : 'qwantani_dawn'), time + ' ' + JSON.stringify(q));
+}
+ok(back.odd === 'day', 'an unknown time of day is not the day');
+ok(back.island === 'night', 'an island operation at night is not at night');
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 8));
-console.log(JSON.stringify({ ui, night, ran }));
+console.log(JSON.stringify({ ui, night, ran, dusk: back.dusk, dawn: back.dawn }));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
 console.log('test-loya-night ok');

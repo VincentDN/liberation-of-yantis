@@ -49,6 +49,7 @@ export const ACTIONS = {
   counterattack: {mission: 'Town defence', verb: 'Defend against the counterattack'},
   convoy: {mission: 'Convoy ambush', verb: 'Ambush the convoy'},
   post: {mission: 'Checkpoint assault', verb: 'Attack the post'},
+  patrol: {mission: 'Patrol ambush', verb: 'Ambush the patrol'}, // LoYa (W69): a post that walks (SOURCES.patrol)
   hunters: {mission: 'Defence', verb: 'Stand and fight'},
   settlement: {mission: 'Raid', verb: 'Raid the place'},
 };

@@ -30,9 +30,7 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
       store = createStore(null);
     }
     if (location.hash === '#new') {
-      try {
-        localStorage.removeItem(store.key);
-      } catch {}
+      store.clear();
       history.replaceState(null, '', location.pathname);
     }
     campaign = store.load().campaign;
