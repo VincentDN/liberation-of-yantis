@@ -455,7 +455,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     dressBand?.(
       Object.entries(campaign.band.fighters)
         .slice(0, 3)
-        .map(([id, f]) => ({id, cls: f.class, wear: wornLook(f.kit)})),
+        .map(([id, f]) => ({id, cls: f.class, wear: wornLook(f.kit), look: f.cosmetics || null})),
     );
   }
   dress();
