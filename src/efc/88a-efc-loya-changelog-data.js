@@ -1404,7 +1404,7 @@ const EFC_LOYA_CHANGELOG = [
     "kind": "New",
     "area": "Campaign",
     "title": "End screen, rebels posed on and around a captured vehicle",
-    "detail": "Own scene over the map, loosely after 's Kaiser Six Antistasi group shot: eight militia rebels on a dry hillside, low wide camera with a slow push-in, core's thank-you/OpenGame line, Back to the island / Main menu in the menu look. The vehicle is Claudov's baked army truck until the mission maps lane's APC can be baked."
+    "detail": "Own scene over the map: eight militia rebels on a dry hillside, low wide camera with a slow push-in, core's thank-you/OpenGame line, Back to the island / Main menu in the menu look. The vehicle is Claudov's baked army truck until the mission maps lane's APC can be baked."
    },
    {
     "sha": "fba373d",

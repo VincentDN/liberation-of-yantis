@@ -21,7 +21,7 @@ do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME
 
 | # | Item | Lane |
 | --- | --- | --- |
-| N1 | **Credits and branding:** new top line (proposal "A game by Vincent De Nil. Built with Claude Code.", **exact wording waits for Vincent**), every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `beta` for Vincent to look at, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
+| N1 | **Credits and branding:** **on `beta` 22 Dec** (live waits for Vincent). New top line "A Vincent De Nil game. Built with Claude Code.", every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `beta` for Vincent to look at, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
 | N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
 | N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
 
@@ -309,8 +309,8 @@ in the project on 16 Dec 12:17 UTC (screenshot: downed in the arena, executioner
 | S5 | Build number tall, no box | core | **done** |
 | S6 | Music pauses when the tab loses focus | core | **done** (`89-efc-loya-focus.js`) |
 | S7 | Epic victory song when a town is liberated (ElevenLabs, credits approved) | campaign | done: banner, and Khrapa Yantis take B (his pick, 8 Dec) in `island/loya/victory.js` |
-| S8 | Credits top line: made by Vincent De Nil, published by Kaiser Cat Collective, built with Claude Code | core | **done** (credits screen); OpenGame support line removed 16 Dec |
-| S9 | End screen: the soldiers pose with Kaiser Six, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); OpenGame line removed 16 Dec |
+| S8 | Credits top line: "A Vincent De Nil game. Built with Claude Code." (22 Dec, N1; was a longer line) | core | **done** (credits screen); OpenGame support line removed 16 Dec |
+| S9 | End screen: the soldiers pose for a group shot, plus a "support us on OpenGame" line | campaign (scene) + core (text) | **done** (`island/loya/endscreen.js`); OpenGame line removed 16 Dec |
 
 Left out on purpose: radio listening mode on hold-T (T is slow-mo; the 9 Dec card brings it back as S20 on Y), canted aiming, gun tuning room, helmet-cam capture mode, squad
 emblems, the sound redesign, the Partisan pivot notes.

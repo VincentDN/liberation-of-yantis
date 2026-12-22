@@ -11,6 +11,7 @@ const tidy = (s) => s
   .replace(/`[^`]+`/g, '')
   .replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, (m) => (/(?:\.(?:js|mjs|json|glb|yml|sh|html|css|py|md|ogg|png)|\b(?:core|lane|owner|Vincent|Sheepdog|deploy|verified|beta|main|merge|commit|card|weight|G\d+|S\d+|F\d+|P\d+-\d+|BD-\d+|C\d+)\b|\/|_[a-zA-Z]|[a-z][A-Z]|\*)/i.test(m) ? '' : m))
   .replace(/\b(?:src|tools|island|dist|assets|docs|showcase)\/[\w./-]+/g, '')
+  .replace(/,?\s*loosely after [^:.]*\bKaiser\b[^:.]*(?=:)/i, '') // the old alias is never shown (test-no-alias.mjs)
   .replace(/\b[\w-]+(?:\/[\w.-]+){2,}\b/g, '')
   .replace(/\b[\w-]+\.(?:js|mjs|json|glb|yml|sh|html|css|py|md|ogg|png)\b/gi, '')
   .replace(/\b(?=[0-9a-f]{7,12}\b)(?=.*\d)(?=.*[a-f])[0-9a-f]+\b/gi, '')
