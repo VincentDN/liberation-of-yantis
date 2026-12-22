@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W91, W96, W97, W103, W107, W110 to W113, W115 and W116 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W96, W97, W99, W103, W107 and W110 to W116 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -307,6 +307,7 @@ New systems and choices that are his. None of these is in the queue.
 - Torches or night vision for the player.
 - ElevenLabs credits for the voices of the allies and the soldiers' new lines.
 - Small fights settled from the map ([AUTO-RESOLVE-2026-12-22.md](AUTO-RESOLVE-2026-12-22.md)): offered more often, paid in the guns Wardens carry, and a fighter can die in one. The parts belong together: offered more often without the risk, settling would be the safest way to win.
+- From W91: whether defending Myrtia by night is too hard (it fell in all three tries of the automatic player; to be tried by hand first), a sapper's mines further out than 12 m in a defence, and two elite teams one after the other instead of a second apart.
 - The seven larger rewrites of the code review. The speed trade-offs in [PERF-S50.md](PERF-S50.md) are no longer needed: heavy raids run at about 100 frames a second on his PC (22 Dec).
 
 ## What we do not do
