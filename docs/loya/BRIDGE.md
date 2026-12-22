@@ -58,6 +58,13 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
   a roadblock, a hunter party; W37), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `scout: true` (22 Dec, W21) with `free: true`, no allies and no volunteers: one fighter walks into an occupied town by day in plain clothes, without a
+  rifle (`src/efc/99d-efc-loya-scout.js`, clothes 93k, townspeople 99e; `island/loya/scout.js`). `cover` (1; lower when the town hides you, higher when
+  it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Only
+  towns with a line in both `EFC_SCT_TOWNS` (raid) and `SCOUT_TOWNS` (island) offer it; Marezha is the first.
+  Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
+  `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
+  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the

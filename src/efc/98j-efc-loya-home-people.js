@@ -80,6 +80,7 @@ function efcHomeFolkBuild() {
   for (const [p, s] of seats.pairs) efcFolkAdd(p, s.pose, s.x, s.z, s.at === 'fire' ? Math.atan2(-(F.fire.x - s.x), -(F.fire.z - s.z)) : s.yaw, { by: !!s.by || !!s.stump });
   hurt.slice(0, F.beds.length).forEach((p, i) => { const [x, z, head] = F.beds[i]; efcFolkAdd(p, 'lie', x - head * 0.02, z, head * Math.PI / 2, { bed: true }); efcFolkBlanket(x, z, head); });
   const B = F.beamAt; F.beam = efcBeamMake(F.group, efcBeamNames(), B.w, B.h, B.deep, B.x, B.y, B.z, 1); F.beam[1].material.color.setHex(0xd2b8a2); // in the last sun: darker than the range's lamps need it
+  efcYardPlace(c, F.group); // guns, cloth and bread (98l)
   F.nextChat = 0; F.convo = null;
 }
 /* A blanket over the legs, low-poly: a bent sheet */
@@ -94,7 +95,7 @@ function efcHomeFolkClear() {
   const F = EFC_FOLK;
   for (const e of F.list) { scene.remove(e.model.root); EFC_LOYA_HEAD.soldiers.delete(e.model); }
   efcBeamDrop(F.beam); F.beam = []; F.list = []; F.hover = null; F.convo = null;
-  if (F.group) { scene.remove(F.group); F.group.traverse((m) => { if (m.isMesh && !m.userData.efcShared) { m.geometry.dispose(); [].concat(m.material).forEach((k) => k.dispose()); } }); F.group = null; }
+  if (F.group) { scene.remove(F.group); F.group.traverse((m) => { if (m.isMesh && !m.userData.efcShared) { m.geometry.dispose(); [].concat(m.material).forEach((k) => { if (k.map) k.map.dispose(); k.dispose(); }); } }); F.group = null; }
   efcHomeFireClear();
 }
 
@@ -136,10 +137,16 @@ function efcFolkPick() {
 
 /* ---------- What they say ---------- */
 function efcFolkDays(h) { const d = Math.max(1, Math.round(h / 24)), n = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][d] || d; return h < 20 ? 'Up again tonight, they tell me.' : `${n} more day${d === 1 ? '' : 's'} on my back.`; }
+/* Whoever keeps watch at the gate knows how near the occupier is to finding the camp (W31, island/loya/camp-hunt.js: told, state) */
+function efcFolkWatch(c) {
+  const h = c && c.world && c.world.campHunt; if (!h || typeof h !== 'object') return '';
+  return h.state === 'marching' ? 'They are coming here. Sleep in your boots.' : h.state === 'gathering' ? 'They know where we are.' : ['', 'They ask about us in the villages.', 'Patrols in the hills again. Closer.'][h.told] || '';
+}
 /* Two lines at most, all from the save: the wound, who is missing, the last raid, home */
 function efcFolkLines(e) {
   const F = EFC_FOLK, p = e.p, i = F.list.indexOf(e), out = [], gone = F.missed || [];
   if (p.wounded) out.push(efcFolkDays(p.healIn));
+  if (e.pose === 'watch') { const w = efcFolkWatch(F.c); if (w) out.push(w); }
   if (gone.length) { const g = gone[i % gone.length].name; out.push([`${g} is on the beam now.`, `I keep a place for ${g}.`, `${g} should be here.`][i % 3]); }
   const last = F.c && Array.isArray(F.c.log) ? F.c.log.filter((x) => x && x.kind === 'result').at(-1) : null;
   if (last && typeof last.changed === 'string' && i % 2 === 0) { const s = /^[^.]+\./.exec(last.changed); if (s) out.push(`${s[0]} I heard.`.replace('. I heard.', ', I heard.')); }

@@ -70,7 +70,7 @@ async function toMenu(P) {
   const { page } = P;
   await P.at('title', async () => {
     await page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu' && typeof GPUX !== 'undefined' && GPUX.booted, null, { timeout: 300000, polling: 300 });
-    await page.waitForFunction(() => !efcPartisanOpeningEnabled() || EFC_OPENING.ready, null, { timeout: 120000, polling: 300 });
+    await page.waitForFunction(() => typeof efcPartisanOpeningEnabled === 'function' && (!efcPartisanOpeningEnabled() || EFC_OPENING.ready), null, { timeout: 120000, polling: 300 });
     await page.waitForTimeout(1500);
     if (await page.evaluate(() => $('ui').classList.contains('efc-title'))) await page.keyboard.press('Enter');
     await page.waitForFunction(() => UI.screen === 'main' && !$('ui').classList.contains('efc-title'));
