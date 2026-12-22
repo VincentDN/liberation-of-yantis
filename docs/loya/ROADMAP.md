@@ -13,6 +13,9 @@
 > 13 Dec: what Yantis and the Invader are, what breaks belief in the build today and the ranked hooks to fix it:
 > [YANTIS.md](YANTIS.md) (**approved by Vincent 16 Dec**; Yantov is the capital).
 
+> 22 Dec: the vision, the five pillars, the six phases and the W cards (W1 to W27) are in [GREATEST.md](GREATEST.md). This file keeps
+> the S, F and N cards, bugs and owner fixes.
+
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
 Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
