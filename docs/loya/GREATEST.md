@@ -207,7 +207,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 ### The queue (22 Dec, evening)
 
 Vincent, 22 Dec: "burndown continues, launch runners as soon as one finishes". These extend, port or check what exists, so none needs a
-new yes. Best first; none has started.
+new yes. Best first.
 
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
@@ -222,7 +222,7 @@ new yes. Best first; none has started.
 | W53 | The Handbook catches up with the evening: the Runner's bag is no longer brown, there are two convoy roads, a freed district is held for a day | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, the Runner's "they know the place he knew" | Tests | Tests only |
 | W55 | When a column marches on a town, the map says whether the band can be there in time. Two towns fell in W41 because the band was too far away. Check first what the map already says | Wiring | island/map/parties.js, campaign-world.js |
-| W56 | A one-page sheet for the first play sessions (W27): what to ask, what to watch, how to send back what happened | Document | None |
+| W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
