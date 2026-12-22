@@ -94,7 +94,7 @@ needs Vincent's yes before anyone starts.
 |---|---|---|---|
 | W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
 | W15 | **Done, beta 052a43e (22 Dec), not yet played by a person.** **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. A neutral village that is ready frees itself; Yantov never rises by itself. Rules in island/loya/moods.js. Vincent said yes on 22 Dec; numbers and wording are not confirmed | New | W14 |
-| W16 | **Built, beta 6407daa (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. The rack shows the stolen guns, a named green cloth hangs for each freed place, and the guard says how near the occupier is. It follows the band when it moves: a walled farm for every town, the fort's compound at Ghoravi. Vincent said yes on 22 Dec | New | W14 |
+| W16 | **Built, beta 6407daa (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. The rack shows the stolen guns, a named green cloth hangs for each freed place, and the guard says how near the occupier is. It follows the band when it moves (beta 860eb99): a beach near Marezha and Myrtia, a shepherd's cottage near Lithia and Vrisi, a walled farm near Yantov, Velekha and Khorava, the fort's compound at Ghoravi. Which place gets which camp is not confirmed by Vincent. Vincent said yes on 22 Dec | New | W14 |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 **Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
@@ -215,7 +215,7 @@ new yes. Best first.
 | W46 | You defend a town on the ground where you freed it. Today every town except Yantov is defended at Oros crossroads; Yantov's districts get a square worked out from the guard posts, without vehicles | Wiring | 98d (W58) |
 | W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
 | W48 | Allied engineers dig in, lay mines and clear them (Partisan's Dig in, Bunker, Lay mines, Kill zone, Clear mines), on the mines of W9 and the sandbags of W10 | Port | 98e (W57), services of 97i and 99 |
-| W49 | Late in the war armour stands in more places than three: the Harbour, the Classical Centre, Central Station and Claudov, where a street is wide enough | Wiring | 97l (W58) |
+| W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
@@ -224,9 +224,9 @@ new yes. Best first.
 | W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
 | W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
-| W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
+| W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W59 to W63 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W48, W50, W52 and W59 to W65 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -243,6 +243,7 @@ thread keeps that and ports only what is missing.
 | W68 | Thunder covers a shot or a run if you time it, and rain leaves drops on the bodycam lens | Wiring | 96c, 62 |
 | W69 | The Orion patrol is met on the move. Today it stands at the river checkpoint like a garrison | Wiring | 94c (W47, W59), 91 |
 | W70 | After W46: with a warning in time you prepare a town's defence, with sandbags and mines (W10) | Wiring | 98d, stances.js |
+| W71 | After W46 and W59: an attacked camp is defended where it stands. Today a camp on the beach or in the hills is still defended at Oros crossroads | Wiring | 98f, 98m, 98d |
 
 ## What we do not do
 
@@ -265,5 +266,5 @@ thread keeps that and ports only what is missing.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W70 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W71 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
