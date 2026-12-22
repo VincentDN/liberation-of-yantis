@@ -3,11 +3,14 @@
 // does not show from the map's height. Over it: the provinces' colours with a bright line on each border (Bannerlord's
 // political view, faint up close) and the shadows of the clouds drifting across.
 import * as T from 'three';
-import {SNOWLINE, FACTIONS, provinceAt} from './island.js';
+import {SNOWLINE, FACTIONS, SETTLEMENTS, provinceAt} from './island.js';
 
 const TEX = name => new URL(import.meta.resolve(`pp/assets/textures/terrain/${name}.jpg`)).href;
 
-/** The territory texture: rgb = owner's colour on land (black at sea), a = border (1 on a province edge). */
+/**
+ * The territory texture: rgb = owner's colour on land (black at sea), a = border (1 on a province edge).
+ * LoYa: `paint(ownerOf)` draws it again when a place changes hands, so freed land turns the Resistance's green.
+ */
 function territoryTexture(field) {
   const W = 480,
     H = Math.round((W * field.d) / field.w);
@@ -20,34 +23,37 @@ function territoryTexture(field) {
     }
   const colours = Object.fromEntries(Object.entries(FACTIONS).map(([id, f]) => [id, new T.Color(f.color)]));
   const data = new Uint8Array(W * H * 4);
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      const k = j * W + i,
-        p = owner[k];
-      const c = colours[p.faction];
-      data.set([c.r * 255, c.g * 255, c.b * 255, 0], k * 4);
-      // a border wherever a neighbour within 2 texels belongs to another province (thicker between factions)
-      let edge = 0;
-      for (const [di, dj] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-        [2, 0],
-        [0, 2],
-        [-2, 0],
-        [0, -2],
-      ]) {
-        const q = owner[Math.min(H - 1, Math.max(0, j + dj)) * W + Math.min(W - 1, Math.max(0, i + di))];
-        if (q !== p) edge = Math.max(edge, q.faction !== p.faction ? 1 : Math.abs(di) + Math.abs(dj) === 1 ? 0.55 : 0);
-      }
-      data[k * 4 + 3] = edge * 255;
-    }
   const tex = new T.DataTexture(data, W, H, T.RGBAFormat);
+  const paint = (ownerOf = s => s.faction) => {
+    const held = new Map(SETTLEMENTS.map(s => [s, ownerOf(s)]));
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const k = j * W + i,
+          p = owner[k];
+        const c = colours[held.get(p)];
+        data.set([c.r * 255, c.g * 255, c.b * 255, 0], k * 4);
+        // a border wherever a neighbour within 2 texels belongs to another province (thicker between factions)
+        let edge = 0;
+        for (const [di, dj] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+          [2, 0],
+          [0, 2],
+          [-2, 0],
+          [0, -2],
+        ]) {
+          const q = owner[Math.min(H - 1, Math.max(0, j + dj)) * W + Math.min(W - 1, Math.max(0, i + di))];
+          if (q !== p) edge = Math.max(edge, held.get(q) !== held.get(p) ? 1 : Math.abs(di) + Math.abs(dj) === 1 ? 0.55 : 0);
+        }
+        data[k * 4 + 3] = edge * 255;
+      }
+    tex.needsUpdate = true;
+  }; // first called when the campaign's owners are known (map-runtime.js showOwners)
   tex.colorSpace = T.SRGBColorSpace;
   tex.magFilter = tex.minFilter = T.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return {tex, paint};
 }
 
 export function buildTerrain(field, {anisotropy = 4} = {}) {
@@ -57,6 +63,7 @@ export function buildTerrain(field, {anisotropy = 4} = {}) {
   for (let k = 0; k < pos.count; k++) pos.setY(k, field.h[k]);
   geo.computeVertexNormals();
 
+  const territory = territoryTexture(field);
   const loader = new T.TextureLoader();
   const load = name => {
     const t = loader.load(TEX(name));
@@ -71,7 +78,7 @@ export function buildTerrain(field, {anisotropy = 4} = {}) {
     tDry: {value: load('dry_ground_rocks')},
     tRock: {value: load('aerial_rocks_02')},
     tSnow: {value: load('snow_field_aerial')},
-    tTerritory: {value: territoryTexture(field)},
+    tTerritory: {value: territory.tex},
     uSize: {value: new T.Vector2(field.w, field.d)},
     uSnow: {value: SNOWLINE},
     uTime: {value: 0},
@@ -139,5 +146,5 @@ vec3 tex2(sampler2D t, vec2 p) { return mix(texture2D(t, p / 26.0).rgb, texture2
   mesh.receiveShadow = true;
   mesh.castShadow = true;
   mesh.name = 'terrain';
-  return {mesh, uniforms};
+  return {mesh, uniforms, paintTerritory: territory.paint};
 }

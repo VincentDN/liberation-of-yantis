@@ -133,22 +133,25 @@ function efcGridPin(grid, item, index) {
 /* B3 (Vincent 16 Dec): the backpack carries a number of squares set by the rebel's level, 45 at level 1 rising to the full 70
    squares at level 10; the counter over the backpack reads used/limit. The rebel is the running operation's, else the campaign's
    first fit fighter (as Quick raid picks), else level 1. The level is read at most twice a second (it lives in the campaign save). */
-const EFC_CARRY = { base: 45, top: 70, maxLevel: 10, at: -1e9, level: 1, off: false }; // off: Claudov's rule (full grid, kg limit only)
+const EFC_CARRY = { base: 45, top: 70, maxLevel: 10, mule: 10, at: -1e9, level: 1, muleRank: 0, off: false }; // mule: extra squares of the Pack mule perk, past the top too. off: Claudov's rule (full grid, kg limit only)
 function efcCarryLevel() {
   const C = EFC_CARRY, now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   if (now - C.at < 500) return C.level;
   C.at = now;
-  let lv = 1;
+  let lv = 1, reb = null;
   const op = typeof EFC !== 'undefined' && EFC.loya && EFC.loya.op;
-  if (op && op.rebel) lv = +op.rebel.level || 1;
-  else if (typeof efcLoyaRoster === 'function') { const r = efcLoyaRoster().find(x => x && !x.wounded); if (r) lv = +r.level || 1; }
+  if (op && op.rebel) reb = op.rebel;
+  else if (typeof efcLoyaRoster === 'function') reb = efcLoyaRoster().find(x => x && !x.wounded);
+  if (reb) lv = +reb.level || 1;
+  C.muleRank = reb && reb.perks && +reb.perks.mule > 0 ? 1 : 0;
   return (C.level = Math.max(1, Math.min(C.maxLevel, Math.floor(lv))));
 }
 function efcCarrySquares(level) {
   const C = EFC_CARRY;
   if (C.off) return null;
-  if (level === undefined) level = efcCarryLevel();
-  return Math.round(C.base + (C.top - C.base) * (Math.max(1, Math.min(C.maxLevel, level)) - 1) / (C.maxLevel - 1));
+  const own = level === undefined; // a level given: what that level alone carries
+  if (own) level = efcCarryLevel();
+  return (own ? C.mule * C.muleRank : 0) + Math.round(C.base + (C.top - C.base) * (Math.max(1, Math.min(C.maxLevel, level)) - 1) / (C.maxLevel - 1));
 }
 function efcGridUsed(grid) {
   return (grid?.entries || []).reduce((sum, entry) => { const s = efcGridSize(entry.item, entry.rotated); return sum + (s ? s[0] * s[1] : 0); }, 0);
@@ -156,7 +159,8 @@ function efcGridUsed(grid) {
 
 /* The list UI keeps bag indexes; the grid view carries those indexes through placement. */
 function efcGridLoadout(inv) {
-  const grids = { pack: efcGridContainer('backpack') };
+  const grids = { pack: efcGridContainer('backpack') }, limit = efcCarrySquares();
+  if (limit > grids.pack.cols * grids.pack.rows) grids.pack.rows = Math.ceil(limit / grids.pack.cols); // Pack mule at a high level: one more row
   const order = inv.bag.map((item, index) => {
     const size = efcGridSize(item);
     return { item, index, area: size ? size[0] * size[1] : 0 };
@@ -183,7 +187,6 @@ function efcGridLoadout(inv) {
     }
     if (!placed) return null;
   }
-  const limit = efcCarrySquares();
   if (limit != null && efcGridUsed(grids.pack) > limit) return null;
   if (limit != null) grids.pack.limit = limit;
   return grids;

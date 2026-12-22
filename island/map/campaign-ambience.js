@@ -5,6 +5,7 @@ const FILES = {
   feet: 'pp/assets/audio/shooter/footstep-gravel/footstep-gravel-1.mp3',
   radio: 'pp/assets/audio/warehouse/radio-chatter/radio-chatter-1.mp3',
   walla: 'pp/assets/audio/warehouse/voices/voices-1.mp3',
+  bell: 'pp/assets/audio/church-bell.mp3', // LoYa: a free town rings its bell at noon and at dusk
 };
 export function campaignAmbience() {
   let ctx,
@@ -15,12 +16,13 @@ export function campaignAmbience() {
     volume = 0.8,
     allowed = false,
     disposed = false;
-  let radioAt = 20,
+  let lastHour = null,
+    radioAt = 20,
     ackAt = -Infinity;
   const buffers = {},
     loops = new Map(),
     voices = new Set();
-  const stats = {feet: 0, radio: 0, walla: 0};
+  const stats = {feet: 0, radio: 0, walla: 0, bell: 0};
   const button = document.createElement('button');
   button.id = 'campaign-sfx';
   button.type = 'button';
@@ -152,7 +154,9 @@ export function campaignAmbience() {
   addEventListener('pagehide', leaving);
   return {
     acknowledge,
-    update(dt, {moving = false, active = true} = {}) {
+    update(dt, {moving = false, active = true, hour = null, bell = false} = {}) {
+      const struck = lastHour !== null && hour !== null && [12, 18].some(h => lastHour < h && hour >= h);
+      lastHour = hour;
       allowed = active && !document.hidden && !disposed;
       if (!allowed || !enabled || volume <= 0) {
         stop();
@@ -160,6 +164,7 @@ export function campaignAmbience() {
       }
       loop('country', true, 0.1);
       loop('feet', moving, 0.22);
+      if (struck && bell) play('bell', 0.3);
       radioAt -= dt;
       if (radioAt <= 0 && buffers.radio) {
         play('radio', 0.1, false, 4);
