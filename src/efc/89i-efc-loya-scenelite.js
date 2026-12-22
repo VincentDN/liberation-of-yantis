@@ -30,7 +30,7 @@ function efcSceneShadow(far, put) {
     if (g !== undefined && whole.has(m.parent)) { if (!g) continue; put(m, g); } // the magazine is in it
     list.push(m);
   }
-  if (MAPL.root && MAPL.root.visible) for (const G of S.map) list.push(far ? G.far : G.near);
+  if (MAPL.root && MAPL.root.visible) { for (const G of S.map) list.push(far ? G.far : G.near); if (EFC_SMALL.root === MAPL.root) for (const m of EFC_SMALL.live) list.push(m); } // (89j: small things, cloth)
   if (S.crates) list.push(S.crates);
   return bag;
 }

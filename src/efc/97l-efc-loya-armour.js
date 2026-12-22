@@ -71,7 +71,7 @@ function efcArmBegin() {
   Object.assign(A.V, { town: true, range: A.range, drive });
   A.i = 0; A.waitTo = MATCH.time + (R.from !== undefined ? 0 : rand(A.wait[0], A.wait[1]));
   efcArmRoad(A.V, R, drive);
-  A.crate = efcRpgCrate({ x: R.crate.x, z: R.crate.z, yaw: R.crate.yaw, n: A.rockets, onTake: efcObjDraw });
+  if (!efcArmScout()) A.crate = efcRpgCrate({ x: R.crate.x, z: R.crate.z, yaw: R.crate.yaw, n: A.rockets, onTake: efcObjDraw });
   for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p); // as the ambush does
   efcAmbHud(); efcArmLog('begin', { how, kind: A.V.kind });
 }
@@ -121,14 +121,17 @@ function efcArmMet(V) {
   if (hyp(V.x - me.pos.x, V.z - me.pos.z) > EFC_ARM.near) return false;
   entEye(me, _armA); return efcVehThrough(V, () => lineClear(_armA, _armB.set(V.x, V.y + 1.6, V.z)));
 }
+/* Somebody walking through unarmed (99d) is not told to fight it, and gets no launcher */
+function efcArmScout() { const op = EFC_LOYA_RAID.op; return !!(op && op.scout); }
 function efcArmTell() {
   const A = EFC_ARM, V = A.V; A.told = true; efcArmLog('told');
-  hudMsg(`${V.K.name} on ${A.R.name}. Rifles do nothing to it. Stay behind walls or fetch the RPG ${A.R.crate.say}.`, 'enemy', 7);
+  hudMsg(efcArmScout() ? `${V.K.name} on ${A.R.name}. It leaves the townspeople alone.` : `${V.K.name} on ${A.R.name}. Rifles do nothing to it. Stay behind walls or fetch the RPG ${A.R.crate.say}.`, 'enemy', 7);
   efcEmit('armour:met', V); efcObjDraw();
 }
 /* One line under the operation's own (91e), which does not count it */
 function efcArmLines() {
   const A = EFC_ARM, V = A.V; if (!V || (!A.told && V.alive)) return [];
+  if (efcArmScout()) return [];
   return [[!V.alive ? `${V.K.name} destroyed` : A.crate.used ? `${V.K.name} on ${A.R.name}: hit its side or rear, or keep clear` : `${V.K.name} on ${A.R.name}: keep clear, or take the RPG ${A.R.crate.say}`, !V.alive]];
 }
 const efcArmLines0 = efcObjLines;
@@ -138,7 +141,7 @@ function efcArmTick(dt) {
   const A = EFC_ARM, V = A.V; if (!V || !efcRaidLive()) return;
   if (V.alive) { if (V.drive) efcArmDrive(V, dt); if (!A.told && efcArmMet(V)) efcArmTell(); }
   const C = A.crate, me = PL.ent, el = EFC_AMB.mark; if (!el) return;
-  if (A.told && V.alive && !C.used && EFC_RPG.near !== C && me.alive) efcAmbMarkAt(_armA.set(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
+  if (A.told && V.alive && !efcArmScout() && !C.used && EFC_RPG.near !== C && me.alive) efcAmbMarkAt(_armA.set(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
   else el.style.display = 'none';
 }
 efcOn('tick', efcArmTick);

@@ -48,7 +48,7 @@ function efcLvlStats(S) {
 
 /* Who went (docs/loya/YANTIS.md hook 3): "Ana, of Vrisi. Two seasons with the band." The operation carries home and days (docs/loya/BRIDGE.md);
    a Quick raid never saw the island, so its rebel is looked up in the campaign save. No campaign rebel: no line. */
-const EFC_LVL_SEASON = 90; // days (SEASON, island/loya/people.js)
+const EFC_LVL_SEASON = 30; // days, as the island's calendar has them (SEASON, island/loya/people.js)
 const EFC_LVL_NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 function efcLvlSince(days) {
   if (!Number.isFinite(days) || days < 0) return '';

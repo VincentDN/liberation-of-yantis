@@ -22,7 +22,7 @@ const open = async save => {
   return pg;
 };
 const look = async (pg, x, z, d, yaw = 0.2) => { // the camera there, and two frames drawn since: software frames can take seconds
-  const n = await pg.evaluate(a => { const m = PARP_MAP; for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, {key: 'd', bubbles: true})); /* a pan key: the camera stops following the band */ Object.assign(m.cam, {tx: a.x, tz: a.z, td: a.d, tyaw: a.yaw, x: a.x, z: a.z, d: a.d, yaw: a.yaw}); m.setSpeed(1); return m.performance.frames; }, {x, z, d, yaw});
+  const n = await pg.evaluate(a => { const m = PARP_MAP; m.travel.look(a.x, a.z); /* the camera stops following the band */ Object.assign(m.cam, {tx: a.x, tz: a.z, td: a.d, tyaw: a.yaw, x: a.x, z: a.z, d: a.d, yaw: a.yaw}); m.setSpeed(1); return m.performance.frames; }, {x, z, d, yaw});
   await pg.waitForFunction(n => PARP_MAP.performance.frames >= n + 2, n, {timeout: 60000});
 };
 const named = pg => pg.evaluate(() => [...document.querySelectorAll('.plate-district')].filter(e => e.style.display !== 'none').map(e => e.textContent));
@@ -30,6 +30,7 @@ const saved = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('loya-camp
 const MAPS = {harbour: 'embruns', oldtown: 'meltem', centre: 'floreal', station: 'givre', suburbs: 'lotissement', quarry: 'tephra', outskirts: 'sable'};
 try {
   const p = await open();
+  await p.waitForFunction(() => !PARP_MAP.travel.following, null, {timeout: 60000}); // a new campaign shows its first target once (campaign-hud.js); look away after that
   await look(p, 222, 156, 180, 0);
   assert.deepEqual((await named(p)).sort(), ['Central Station', 'Classical Centre', 'Harbour', 'Old Town', 'Outskirts', 'Quarry', 'Suburbs']);
   if (shots) {
@@ -96,6 +97,13 @@ try {
   assert.equal(await meet(p, 208, 178), 'kastro');
   assert.equal(await p.locator('#enc-district option').count(), 6);
   assert.match(await p.textContent('#enc-city'), /^Free so far: Quarry\./);
+  // it must be held for a day before the next one can be freed (CITY_RULE.hours)
+  assert.match(await p.textContent('#enc-city'), /Hold what you have for 24 hours/);
+  assert.deepEqual(await p.locator('#enc-intent option').evaluateAll(o => o.map(x => x.value)), ['raid']);
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { PARP_MAP.travel.campaign.world.clock.day++; });
+  assert.equal(await meet(p, 208, 178), 'kastro');
+  assert.equal(await p.inputValue('#enc-intent'), 'capture');
   if (shots) await p.screenshot({path: path.join(shots, 'districts-panel-second.png')});
 
   // the last one: the city is Yantov again

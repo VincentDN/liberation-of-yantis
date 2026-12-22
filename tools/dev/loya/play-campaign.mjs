@@ -102,6 +102,11 @@ try {
     s = await heal(await see());
     const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < (i === 'kastro' ? 16 : 4)); // (Yantov falls district by district, W22)
     if (!next) { log('nothing left on the plan'); break; }
+    // a freed district of Yantov is held for a while before the next (CITY_RULE.hours): the world runs on until then, or until he strikes
+    if (next === 'kastro' && !siege) {
+      const waited = await pg.evaluate(async () => { const { cityState } = await import(new URL('island/loya/yantov.js', location.href).href), M = PARP_MAP, c = M.travel.campaign; let h = 0; while (cityState(c).hold > 0 && h < 48 && !Object.values(c.world.counterattacks).some((a) => ['marching', 'besieging'].includes(a.state))) { M.campaign.world.skip(1); h++; } return h; });
+      if (waited) { log('held the district', { hours: waited }); s = await see(); if (s.counter.some((a) => ['marching', 'besieging'].includes(a[1]))) continue; }
+    }
     let p = await march(next); if (siege) for (let i = 0; i < 40 && !p; i++) { await pg.evaluate(() => PARP_MAP.campaign.world.skip(1)); await pg.waitForTimeout(250); p = await panel(); }
     if (!p) { tries[next] = (tries[next] || 0) + 1; s = await see(); log('no panel', { next, said: s.said }); continue; }
     const r = await meet(p, next); if (!r.rep || r.rep.result.opId.includes(next)) tries[next] = (tries[next] || 0) + 1; s = r.s; // (a party met on the way is no try at the place)

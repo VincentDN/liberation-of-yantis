@@ -103,7 +103,7 @@ export function countGuns(c, {loot, cargo, guns} = {}) {
 }
 /** "The band lifts the M4: ..." */
 const standardLine = (c, k) =>
-  `The band lifts the ${modelOf(c, k)[1]}. ${NEED} of its kind taken from the Occupier: ${KINDS[k].name} are standard issue now. Promotions no longer use one up.`;
+  `The band lifts the ${modelOf(c, k)[1]}. ${c.arms.taken[k]} of its kind taken from the Occupier: ${KINDS[k].name} are standard issue now. Promotions no longer use one up.`;
 
 /** What the raid report says after the last raid: a kind that has just become standard, else how far the kinds it brought are. */
 export function standardNews(c, resultSeq) {

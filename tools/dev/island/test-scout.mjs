@@ -54,14 +54,15 @@ try {
   assert.match(out.night, /By day only/);
   assert.equal(Object.keys(out.maps).length, 11);
   for (const [k, m] of Object.entries(out.maps)) { assert.ok(m.scout && m.can && m.ways, k); assert.deepEqual(m.own, [m.map, {seen: [1], radio: false, ways: ['x2']}], k); assert.equal(m.other, null, 'one district says nothing of another'); assert.match(m.said, /saw 1 guard post and the /); }
-  assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.equal(out.day, null); assert.equal(out.noon, null);
+  assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.match(out.maps['fort-orion'].said, /the south road\./, 'fought on the outpost map (94c)'); assert.equal(out.day, null); assert.equal(out.noon, null);
 
   // the real panel: the band stands before the town by day
   const save = await pg.evaluate(async k => { const {byId} = await import('pp/map/island.js'), t = byId('agia-marina'), c = JSON.parse(localStorage.getItem(k)); c.world.openingSeen = true; c.world.clock = {...c.world.clock, day: 2, hour: 10}; c.world.party = {x: t.x, z: t.z}; return c; }, KEY);
   const p2 = await (await b.newContext()).newPage(); await p2.setViewportSize({width: 1280, height: 720}); p2.on('pageerror', e => errs.push(e.message));
   await p2.addInitScript(([k, c]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(c)); }, [KEY, save]);
   await p2.goto(`${U}/island.html`, {timeout: 90000}); await ready(p2);
-  await p2.waitForSelector('#enc-scout', {timeout: 60000}); const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
+  await p2.waitForSelector('#enc-scout', {timeout: 60000}).catch(async e => { console.error('no scout button:', await p2.evaluate(k => JSON.stringify({clock: JSON.parse(localStorage.getItem(k)).world.clock, page: document.body.innerText.slice(0, 1500)}), KEY)); throw e; });
+  const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
   await p2.$eval('#enc-scout', e => e.scrollIntoView({block: 'center'})); if (pic) await p2.screenshot({path: pic, timeout: 120000});
   await p2.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: '<p>game'})); await p2.click('#enc-scout'); await p2.waitForURL(/index\.html#loya-op/, {timeout: 30000});
   const real = await p2.evaluate(() => JSON.parse(localStorage.getItem('loya-op'))); assert.ok(real.scout && real.free && real.region === 'agia-marina' && real.squad === 1 && !real.allies.length);

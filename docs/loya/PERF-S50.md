@@ -359,3 +359,29 @@ between runs swing by a third. Pictures: 12 views on three maps, old and new dif
 `EFC_SCENE.off = true` puts the old way back. A new thing that hides or moves a map piece or a container after loading: `efcSceneMapCheck` takes the
 map group apart; for containers go through `efcWorldMeshSet`. Test: `test-loya-scene-cost.mjs`.
 Left: about 200 objects on screen (map materials and props), posing (about 1 ms), and thinking, which was not touched because it could change play.
+
+### Third part: the map itself, Suburbs first (22 Dec, night)
+
+Most of what the Suburbs handed over were small loose things (50 pieces of 2 to 8 objects, one per kind and material, again in every shadow map) and
+14 cloths, each on its own in every shadow map. `89j-efc-loya-smallthings.js` puts them in one shared set of points: one piece per material on
+screen, one per layer in the shadow maps. A thing that is hit still moves (its own points are written again), cloth still swings.
+Kinds over 6,000 triangles in all (fruit, fish) and cut-out or two-sided parts stay as the engine makes them.
+
+Worst raid of each map, this part alone, switched every 24 frames:
+
+| | Before | After |
+|---|---|---|
+| Suburbs with a patrolling APC: mean / 95th percentile, draw calls | 8.66 / 11.7 ms, 578 | 7.87 / 11.4 ms, 442 |
+| Outskirts: same | 9.21 / 18.0 ms, 628 | 8.38 / 16.1 ms, 490 |
+| Yantov harbour: same (few loose things) | 8.65 / 14.5 ms, 383 | 8.51 / 14.5 ms, 330 |
+
+Pictures: 20 views on three maps, eight of them close to the things themselves: old and new differ no more than two old ones do.
+`EFC_SCENE.off = true` shows the loose things the old way. Test: `test-loya-scene-cost.mjs`.
+
+What is left would show, or change play, so it waits for Vincent:
+
+- Lawn: about 34 small tiles on screen. Larger tiles or a shorter reach: fewer pieces, but more blades to work out, or a visible edge.
+- Cloth (0.4 ms) and grass bending underfoot (0.3 ms): could run at half the rate; close up the movement would be less smooth.
+- Shadows of the far maps drawn every other picture: moving men's shadows beyond about 20 m would stutter slightly.
+- Far soldiers on screen posed at half rate (about 0.5 ms): legs less smooth at distance.
+- Soldiers thinking less often: they would react a little later.
