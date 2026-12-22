@@ -405,3 +405,12 @@ over a guard's head. All are now built on the loading screen; 12 maps list nothi
 raid at once, lit and unlit.
 Rule: a new thing in a raid registers with `efcRaidWarm(fn)` (or `efcOn('raid:warm', fn)` in a file before 89f) and keeps its materials from raid to raid.
 A new InstancedMesh that casts sets `userData.noPrepass`.
+
+### The map's painted textures (W51, 22 Dec, evening)
+
+Every map paints about 85 to 93 textures on the graphics card while it loads. Their programs were built one by one, each used at once (so the page waited for it) and
+then thrown away: every photo with relief built the same six again: 104 to 124 builds inside `buildTextures` on the three maps counted.
+Now `texLabWarm` (`02b-texlab.js`) makes each program once, in the background, while the photos download: 60 to 78 a map, and none left in `buildTextures`.
+`buildTextures` itself, on this machine without a graphics card: 4.8 to 5.6 s before, 2.3 to 2.7 s after on those maps (`TLAB.off = true` switches the preparation off; the
+sharing stays). All 265 textures of the Suburbs, Simoun and the station have the same pixels as in the build before; three more maps match with and without the preparation. Checked by `test-loya-shader-warm.mjs`.
+Four programs are still built on the spot: the sky's reflection cube, Simoun's water simulation and two for the item pictures.
