@@ -90,7 +90,7 @@ function efcRadioTune(id, from) {
     EFCR.el = new Audio(); EFCR.el.preload = 'auto';
     EFCR.el.addEventListener('ended', () => { EFCR.gap = rand(2, 4); }); // a few seconds of static between two songs
   }
-  EFCR.el.src = efcMusicUrl(id);
+  EFCR.el.src = efcSongUrl(id); // with a voice missing after a fall (46b)
   efcRadioGraph();
   if (from) efcRadioPickUp(from); else efcRadioPlay();
 }
