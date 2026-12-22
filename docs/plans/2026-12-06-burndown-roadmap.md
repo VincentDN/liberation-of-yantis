@@ -175,7 +175,7 @@ Build: `src/efc/58-efc-intro-animatic.js` (shot list as data: camera keys, actor
 outside the raid maps, actors posed with the existing soldier rig (hands-behind-back pose as data). Test: a headless run that steps
 the timeline and writes a contact sheet (one frame per shot) to `outbound/wip-images/`; no audio playback.
 Related, not in this card: the owner's 3 Dec "RPG ambush, this is Yantis" playable tutorial (Sheepdog, `inbound/discord/sheepdog.md`
-in vdn-internal) uses the same title lines in the world; card it after this one.
+in the private repository) uses the same title lines in the world; card it after this one.
 Lane: Menu UI (title hand-off) plus a new set; not with BD-00.
 
 ### BD-01 Withdrawn: weapon packs deprecated
@@ -446,7 +446,7 @@ Note: the AK-15K and RPK meshes are Partisan-derived and the split plan moves Pa
 6. Each rebuilt gun replaces the old body directly (the anchors match); a Video setting "Classic gun models" keeps the old ones
    during the roll-out.
 **Required FPS quality render** (owner, 7 Dec 2026). Every rebuilt gun, and the pilot, is judged on one fixed render from the
-player's view: [`docs/weapons/2026-12-07-fps-quality-render-reference.jpg`](../weapons/2026-12-07-fps-quality-render-reference.jpg)
+player's view: `2026-12-07-fps-quality-render-reference.jpg` (kept in the project files, not in this public repository)
 (the owner's screenshot: rifle at the hip, the view tilted up so more of the gun shows). Render only, not gameplay:
 - head (camera) pitched up slightly, about 25 to 35 degrees as in the reference, so the top, side and receiver read;
 - **flat background**: one plain neutral colour behind the gun, no sky, range or map; arms and gun lit the same for every gun;

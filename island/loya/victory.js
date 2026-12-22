@@ -33,6 +33,9 @@ function play() {
   audio.addEventListener('error', () => {}); // no take shipped: the banner alone
 }
 
+/** Nothing on the island is theirs any more. A campaign from before 22 Dec 2026 could free the city first, or everything before there was an ending. */
+const allFree = c => cityState(c).fallen && !SETTLEMENTS.some(s => (c.world.settlements[s.id]?.owner || s.faction) === 'invader');
+
 /** What the banner says of a freed place: "Kastro is Yantov again." where the occupier had renamed it (YANTIS.md hook 5). */
 export function freedLine(id) {
   const held = SETTLEMENTS.find(s => s.id === id)?.held;
@@ -42,7 +45,10 @@ export function freedLine(id) {
 export function celebrate(c, before, save = () => {}) {
   resumeEnding(c, {save});
   const freed = [...freedSet(c)].filter(id => !before.has(id));
-  if (!freed.length) return [];
+  if (!freed.length) {
+    if (allFree(c)) yantisIsFree(c, {save});
+    return [];
+  }
   const banner = document.createElement('div');
   banner.className = 'loya-victory';
   banner.setAttribute('role', 'status');
@@ -67,7 +73,7 @@ export function celebrate(c, before, save = () => {}) {
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
   play();
-  if (freed.includes(CAPITAL)) yantisIsFree(c, {save, hush: s => audio && fade(audio, s)});
+  if (freed.includes(CAPITAL) || allFree(c)) yantisIsFree(c, {save, hush: s => audio && fade(audio, s)});
   return freed;
 }
 

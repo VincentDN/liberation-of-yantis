@@ -1,6 +1,6 @@
 // FPS quality render (BD-24, owner 7 Dec 2026): the fixed review render of a gun from the player's view, plus a plain side view.
 // Flat neutral background, the game's own viewmodel camera and lights, hip and aimed pose, lens, grain, HUD and compass off (only the
-// viewmodel scene is drawn), headless and without audio. Reference: docs/weapons/2026-12-07-fps-quality-render-reference.jpg.
+// viewmodel scene is drawn), headless and without audio. Reference: 2026-12-07-fps-quality-render-reference.jpg (project files).
 // A gun may carry parts: m4+red+m4_quad.
 // Usage: node tools/dev/efc/gun-fps-render.mjs <gun ids comma-separated> [out dir] [--side] [--size=1920x1080]
 //   Writes <out>/<id>-hip.png and <id>-aim.png (and <id>-side.png with --side). Default out dir: outbound/wip-images/.
