@@ -27,6 +27,7 @@ const EFC_CUT_AT = {
   tephra: [30.97, 0, 9.5, 4.712], // behind the water tank
   sable: [13.5, 0, 14.33, 0], // the shop
   outpost: [11.5, 0, 15.37, 3.142], // HQ hall, beside the radio desks
+  village: [-0.2, 0, -18.6, 4.712], // the school's classroom, beside the teacher's desk
   roadblock: [9.3, 0.16, -12.75, 1.571], // command post, between the map table and the hearth
   elatos: [8.63, 3.65, 33.5, 1.571], // headquarters, ground floor
   river: [-37.62, 8.8, 14.2, 1.571], // customs hall, operations room upstairs (place given by the map's builder)

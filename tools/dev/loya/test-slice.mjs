@@ -50,7 +50,7 @@ try {
   // only the districts and Simoun, whatever was chosen before; the free kit without the campaign's words
   const maps = await cards(page);
   assert.ok(maps.includes('embruns') && maps.includes('simoun'));
-  assert.deepEqual(maps.filter((id) => ['claudov', 'outpost', 'convoy', 'roadblock', 'elatos', 'river', 'forest', 'range'].includes(id)), []);
+  assert.deepEqual(maps.filter((id) => ['claudov', 'outpost', 'convoy', 'roadblock', 'elatos', 'river', 'forest', 'village', 'range'].includes(id)), []);
   assert.ok(await page.evaluate(() => EFC_RAID_PAGES.map().rows.every((r) => r.key === 'simoun' || /^Yantov\b/.test(r.label) || mapById(r.key).yantov)));
   assert.ok(await page.evaluate(() => { EFC_UI.map = 'claudov'; const id = efcUiRaidMap().id, op = efcLoyaQuickOp(); EFC_UI.map = null; return id !== 'claudov' && op.map === id; }));
   await page.click('#efcMmRaid');
