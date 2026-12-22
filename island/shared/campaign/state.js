@@ -218,6 +218,7 @@ export function normalize(raw) {
     for (const [id, fighter] of Object.entries(additions)) c.band.fighters[id] ??= fighter;
   }
   c.band.fallen = cleanFallen(b.fallen);
+  if (isObj(o.ending) && Number.isFinite(o.ending.day)) c.ending = {day: o.ending.day, hour: num(o.ending.hour, 0, 0), seen: !!o.ending.seen}; // LoYa (W24): Yantis is free, and whether the ending was seen
   if (isObj(b.troops)) c.band.troops = cleanTroops(b.troops);
   if (isObj(o.stash)) c.stash = cleanStash(o.stash);
   if (isGrid(o.armoury))
