@@ -177,5 +177,8 @@ Every outside gun model is listed here with its author, licence and source page 
 **Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
 in it.
 
+**Draco** (`src/efc/18l-efc-loya-draco.js`, 22 Dec 2026): its own pieces are built in code for this game; receiver and AK-15K parts are the Partisan AK-15K model
+already listed here. No new outside asset.
+
 **Workbench parts of the M4A1, SIG Spear, SKS and RPK** (`src/efc/18i-efc-loya-guns.js`, `18j-efc-loya-spear-rpk.js`, 21 Dec 2026): built in code for this
 game, or taken from meshes already listed here (the Partisan attachment geometry and the RPK Custom's own furniture). No new outside asset.

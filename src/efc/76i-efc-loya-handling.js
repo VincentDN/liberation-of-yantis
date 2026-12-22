@@ -29,6 +29,7 @@ const EFC_GUNWORK = {
   ak47: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak74m: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
+  draco: { fam: 'rock', ready: 'right', at: [0.0431, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true }, // the AK-15K's receiver, on its centre line (18l)
   rpk: { fam: 'rock', ready: 'right', at: [0.044, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpkc: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   pp19: { fam: 'rock', ready: 'right', at: [0.035, 0.0565, -0.048], box: [0.016, 0.0055, 0.006], run: 0.06, auto: true },

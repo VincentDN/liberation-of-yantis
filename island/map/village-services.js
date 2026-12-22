@@ -6,6 +6,7 @@ import {ownerOf} from 'pp/shared/campaign/contacts.js';
 import {provisions} from 'pp/shared/campaign/territory.js';
 import {
   villageAvailable,
+  volunteersAvailable,
   villageStock,
   barterQuote,
   barter,
@@ -14,8 +15,9 @@ import {
   ROSTER_LIMIT,
 } from 'pp/shared/campaign/village.js';
 export function villageServices({el, campaign: c, settlement: s, save, refresh, toast}) {
-  if (!villageAvailable(c, s)) return el('p', {class: 'note'}, 'Barter at neutral or liberated villages. There is no trader at camp.');
-  const stock = villageStock(c, s),
+  const trades = villageAvailable(c, s);
+  if (!trades && !volunteersAvailable(c, s)) return el('p', {class: 'note'}, 'Barter at neutral or liberated villages. There is no trader at camp.');
+  const stock = trades ? villageStock(c, s) : {},
     supplies = provisions(c, s),
     friendly = ownerOf(c, s) === 'resistance';
   const selection = {offer: {}, goods: [], take: {}};
@@ -69,6 +71,28 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
           }),
         ),
       );
+  const volunteers = [
+    friendly
+      ? el(
+          'p',
+          {},
+          `${supplies.recruits} volunteer${supplies.recruits === 1 ? '' : 's'} from ${s.name} and ${supplies.food} meals remain this week. Band capacity: ${Object.keys(c.band.fighters).length}/${ROSTER_LIMIT}.`,
+        )
+      : null,
+    friendly
+      ? el(
+          'button',
+          {
+            id: 'village-recruit',
+            disabled: supplies.recruits < 1 || supplies.food < 1 || Object.keys(c.band.fighters).length >= ROSTER_LIMIT,
+            onclick: () => transact(next => recruit(next, s), id => `${id}, of ${s.name}, joined the band.`),
+          },
+          'Recruit volunteer · 1 meal',
+        )
+      : null,
+  ];
+  // LoYa (W17): a freed town or fort has no trader, but its people join the band as the villagers do
+  if (!trades) return el('section', {id: 'village-services'}, el('h3', {}, `${s.name}: volunteers`), ...volunteers);
   return el(
     'section',
     {id: 'village-services'},
@@ -83,24 +107,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
       {},
       `Stock refreshes weekly. ${friendly ? 'Liberated villages offer 15% better rates and larger weekly stocks.' : 'Neutral village rates.'} Meals add six recovery hours per 12 hours of rest.`,
     ),
-    friendly
-      ? el(
-          'p',
-          {},
-          `${supplies.recruits} volunteers and ${supplies.food} meals remain this week. Band capacity: ${Object.keys(c.band.fighters).length}/${ROSTER_LIMIT}.`,
-        )
-      : null,
-    friendly
-      ? el(
-          'button',
-          {
-            id: 'village-recruit',
-            disabled: supplies.recruits < 1 || supplies.food < 1 || Object.keys(c.band.fighters).length >= ROSTER_LIMIT,
-            onclick: () => transact(next => recruit(next, s), id => `${id}, of ${s.name}, joined the band.`),
-          },
-          'Recruit volunteer · 1 meal',
-        )
-      : null,
+    ...volunteers,
     el('fieldset', {}, el('legend', {}, 'Supplies to receive'), ...quantities(stock, 'take')),
     el('fieldset', {}, el('legend', {}, 'Equipment to offer'), ...quantities(c.stash, 'offer')),
     el(
