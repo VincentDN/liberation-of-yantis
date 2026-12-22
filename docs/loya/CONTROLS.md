@@ -153,6 +153,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 
 ### On the island
 
+- **Trade.** Every place that is free or independent trades: villages, towns and the fort. Open the rebel band there and offer guns, kit or valuables for supplies. There is no money. Stocks refill each week, and free places give better rates. Your camp has no trader.
 - **How the towns feel.** Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town they hold that is ready to rise, two of its people fight beside you.
 - **Convoys.** Convoys use two roads, the Lykos pass and the forest road. Ambush one and the next you meet is on the other. A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
 - **Quick raids.** A Quick raid from the main menu gives your lead rebel experience, even when it goes wrong. What you carry out goes to the Resistance stash. No place changes hands.
