@@ -151,7 +151,7 @@ MAP_DEFS.forest = efcLmDef({
   sniper: [10, 7, 34],
   zones: [
     ['Road', -70, 70, -8, 8], ['Lookout', 0, 22, 28, 46], ['Forester’s house', -50, -34, 30, 46], ['Woodcutters’ yard', -44, -12, -50, -29], ['Clearing', -17, 43, -38, -8],
-    ['North woods', -70, 70, 8, 70], ['South woods', -70, 70, -70, -8],
+    ['South woods', -70, 70, 8, 70], ['North woods', -70, 70, -70, -8],
   ],
   efc: EFC_FR_RAID,
 });

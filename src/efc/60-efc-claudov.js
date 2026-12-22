@@ -179,7 +179,7 @@ MAP_DEFS.claudov = {
     ['Warehouse A', -4, 26, -46, -16], ['Warehouse B', -2, 20, 24, 42], ['Container yard', -41, -8, -6, 58],
     ['Loading dock', 28, 34, -28, 18], ['Rail tunnel', 30, 44, 66, 80], ['Rail spur', 34, 41, -80, 80],
     ['Housing', 44, 78, 18, 68], ['Checkpoint', 54, 80, -66, -36], ['Customs office', 40, 54, -38, -24],
-    ['Fuel depot', -40, 0, -80, -62], ['North road', -44, 34, 56, 80], ['Yard road', -8, 34, -80, 56], ['Landward', 41, 80, -80, 80],
+    ['Fuel depot', -40, 0, -80, -62], ['South road', -44, 34, 56, 80], ['Yard road', -8, 34, -80, 56], ['Landward', 41, 80, -80, 80],
   ],
   skyPhoto: { key: 'kloofendal_misty_morning', gain: 0.95 },
   atmo: ATMO_CLAUDOV,
