@@ -41,7 +41,7 @@ const EFC_LM_ATMO = Object.assign({}, ATMO_DEFAULT, {
   fog: [0.74, 0.76, 0.78], fogD: 0.0022, fogH: [20, 0], fogSun: 0.35,
   hemi: [0xbcd0e4, 0x6a5a46, 0.8], vmHemi: [0xbcd0e4, 0x6a5a46],
   sky: Object.assign({}, ATMO_DEFAULT.sky, { zen: [0.24, 0.42, 0.7], mid: [0.48, 0.62, 0.8], hor: [0.8, 0.82, 0.82], gnd: [0.44, 0.4, 0.34] }),
-  envGround: 0x6a5e4e, hdri: null, lit: true, lamps: 0, winLit: 0,
+  envGround: 0x6a5e4e, hdri: null, lit: true, lamps: 0.75, winLit: 0,
   bounce: [1.0, 0.9, 0.75], dust: [0.62, 0.56, 0.46], motes: [1, 0.95, 0.85],
   grade: { lo: [1.0, 1.0, 1.04], hi: [1.04, 1.0, 0.94], exp: 1.0, sat: 0.92, con: 1.06 }, rays: [1.0, 0.9, 0.75],
   impact: [0.62, 0.55, 0.45], wind: [300, 0.1],

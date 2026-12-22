@@ -12,7 +12,7 @@ function efcCvHeight(x, z) {
   const a = Math.abs(z), n = efcLcNz(x, z, 24, 5) - 0.5, open = 1 - 0.35 * smoothstep(30, 70, Math.abs(x)), bed = 1 - smoothstep(1.5, 5.5, Math.abs(x - efcCvStream(z)));
   const step = (h) => { const k = 1.9, f = h / k, i = Math.floor(f); return lerp(h, (i + smoothstep(0.45, 0.95, f - i)) * k, 0.55); }; // old terraces
   const h = step((z > 0 ? 10.5 : 8.5) * open * smoothstep(9.5, 56, a)) + n * 2.6 * smoothstep(12, 30, a);
-  return h - bed * 1.7 * smoothstep(5, 10, a) * (1 + 0.5 * smoothstep(20, 50, a)) + efcLcRim(x, z, 52) * (0.1 + 0.9 * smoothstep(14, 80, a));
+  return h - bed * 1.7 * smoothstep(5, 10, a) * (1 + 0.5 * smoothstep(20, 50, a)) + efcLcRim(x, z, 52) * smoothstep(8, 80, a);
 }
 function efcCvLevel() {
   efcLcBegin(9411);
@@ -83,14 +83,14 @@ function efcCvFarm() {
 function efcCvCountry() {
   const T = EFC_LC_TINT;
   for (const P of [[[-66, 19], [-46, 18]], [[-41, 18.4], [-27, 19]], [[-21, 19], [-6, 18.4]], [[1, 18.6], [16, 18]], [[21, 18.4], [34, 19]], [[47, 19], [66, 18]], [[-66, 29], [-52, 28.6]], [[-34, 28.4], [-22, 28.8]], [[24, 28], [34, 28.4]], [[47, 29], [58, 28.6]],
-    [[-66, -20], [-48, -19]], [[-42, -19.4], [-31, -19]], [[-20, -19], [-4, -19.4]], [[33, -20], [36, -20]], [[46, -19.6], [66, -20]], [[2, -30], [15, -29.6]], [[20, -29.8], [34, -30]], [[47, -31], [62, -30.4]], [[-66, 41], [-50, 41]], [[-38, 53], [-20, 53]], [[2, -44], [22, -44]]]) efcLcStoneWall(P, 0.95);
+    [[-66, -20], [-48, -19]], [[-42, -19.4], [-31, -19]], [[-20, -19], [-4, -19.4]], [[33, -20], [36, -20]], [[46, -19.6], [66, -20]], [[2, -30], [15, -29.6]], [[20, -29.8], [34, -30]], [[47, -31], [62, -30.4]], [[-46, 41], [-36, 41]], [[-38, 53], [-20, 53]], [[2, -44], [22, -44]]]) efcLcStoneWall(P, 0.95);
   efcLcCottage(51, 41, 2, { tint: T.lime[3], shutter: T.shutter[4], flat: true, seed: 65 });
-  efcLcCottage(-45, 35, 2, { key: 'stone', seed: 66, kit: 'store' });
+  efcLcCottage(-54, 37.5, 2, { key: 'stone', seed: 66, kit: 'store' });
   efcLcRuin(21, -36, 0, 5); efcLcRuin(-52, -30, 1, 3);
   // boulders between the slopes and the road (cover for the ambush): low ones on the south side
   for (const [x, z, s] of [[-44, 11, 1.8], [-14, 11.4, 1.9], [18, 11.4, 1.8], [52, 11, 2], [-57, 12, 1.8]]) efcLcRock(x, z, s);
   for (const [x, z, s] of [[3, -12.6, 1.35], [10, -13.2, 1.4], [16.5, -12.4, 1.35], [23.5, -13, 1.4], [29.5, -12.2, 1.35], [-31, -11.4, 1.5], [-9, -12.4, 1.5], [55, -11, 1.6], [-52, -11, 1.6]]) efcLcRock(x, z, s, 0.62);
-  for (const [x, z, s] of [[-34, 23.5, 2.6], [-9, 24.6, 2.4], [34, 24, 2.8], [56, 23, 2.6], [-60, 34, 3], [-28, 60, 3], [24, 58, 2.8], [36, 50, 2.8], [62, 46, 2.6], [-41, -26, 2.8], [-58, -44, 3], [8, -24, 2.2], [30, -25, 2.6], [54, -26, 2.8], [34, -56, 3], [-38, -60, 2.8], [6, -58, 2.6], [62, -42, 2.8]]) efcLcOutcrop(x, z, s);
+  for (const [x, z, s] of [[-34, 23.5, 2.6], [-9, 24.6, 2.4], [34, 24, 2.8], [56, 23, 2.6], [-64, 34, 2.6], [-28, 60, 3], [24, 58, 2.8], [36, 50, 2.8], [62, 46, 2.6], [-41, -26, 2.8], [-58, -44, 3], [8, -24, 2.2], [30, -25, 2.6], [54, -26, 2.8], [34, -56, 3], [-38, -60, 2.8], [6, -58, 2.6], [62, -42, 2.8]]) efcLcOutcrop(x, z, s);
   for (let z = -66; z <= 66; z += 2.4) if (Math.abs(z) > 7.5) for (let k = 0; k < 3; k++) { const R = EFC_LC.R, x = efcCvStream(z) + R.range(-2.3, 2.3); DECOR.place(PF.efcLcRock(R.pick([0.3, 0.45, 0.6, 0.75]), 1 + ((k + Math.round(z + 70)) % 6)), x, gy0(x, z) - 0.04, z, R() * TAU, { nocol: true, cls: 2 }); } // stream stones
 }
 function efcCvPlants() {
@@ -106,7 +106,7 @@ function efcCvGround() {
     const bed = []; for (let z = -80; z <= 80; z += 5) bed.push([efcCvStream(z), z]); sp.path(1, bed, 1.9, 1.2, 0.9, 1.2);
     sp.path(1, [[-25, -4], [-24.5, -16], [-24.7, -30], [-26, -38]], 1.7, 0.6, 0.9, 1); sp.rect(1, -31, -6, -37, -30, 1.6, 0.7, 1.6);
     sp.path(1, [[-3, 5], [-1, 14], [-3, 24], [3, 28.5], [10, 33]], 1.4, 0.6, 0.9, 0.9); sp.path(1, [[-3, 24], [-13, 33], [-13, 38]], 1.2, 0.6, 0.8, 0.8); sp.rect(1, 3, 17, 31.8, 38, 1.2, 0.8, 1.2);
-    sp.path(1, [[43, 6], [44.5, 24], [50, 36]], 1.1, 0.5, 0.8, 0.8); sp.path(1, [[-43.5, 5], [-43.6, 18], [-45, 31]], 1.1, 0.5, 0.8, 0.8); sp.path(1, [[18, -8], [18, -30], [20, -33]], 1.0, 0.5, 0.7, 0.8);
+    sp.path(1, [[43, 6], [44.5, 24], [50, 36]], 1.1, 0.5, 0.8, 0.8); sp.path(1, [[-43.5, 5], [-43.6, 18], [-48, 28], [-54, 33]], 1.1, 0.5, 0.8, 0.8); sp.path(1, [[18, -8], [18, -30], [20, -33]], 1.0, 0.5, 0.7, 0.8);
   });
 }
 
@@ -169,13 +169,13 @@ const EFC_CV_RAID = {
     // the weapons trucks: crates thrown off by the road (the elite post)
     ['crate', 'weapons', 2, -4.5], ['crate', 'weapons', 7, 4.5], ['crate', 'weapons', -3, -4.8], ['locker', 'locker', 11, -4.5], ['crate', 'medical', -6, 4.8],
     // the lead group and the wreck
-    ['crate', 'crate', 21, -5], ['bag', 'bag', 30, 3.8], ['crate', 'crate', 34, -4.5],
+    ['crate', 'crate', 21, -5], ['bag', 'bag', 30, 3.8], ['crate', 'crate', 29, -5.6],
     // the rear group
     ['crate', 'crate', -18, 5], ['bag', 'bag', -30, -4.5], ['crate', 'medical', -14, -4.8],
     // the chapel lookout, the keeper's cottage
     ['crate', 'crate', 5, 34], ['bag', 'bag', 15.4, 34], ['locker', 'locker', 10.2, 40.6], ['crate', 'medical', -13, 41],
     // the country: shepherds' houses, ruins, slopes, the stream
-    ['bag', 'bag', -45, 34.6], ['crate', 'crate', 50, 41], ['crate', 'medical', 40, -46], ['bag', 'bag', 42, 26], ['crate', 'crate', -52, -25], ['bag', 'bag', 24.6, -32], ['crate', 'crate', 28, 33],
+    ['bag', 'bag', -54, 37], ['crate', 'crate', 50, 41], ['crate', 'medical', 40, -46], ['bag', 'bag', 42, 26], ['crate', 'crate', -52, -25], ['bag', 'bag', 24.6, -32], ['crate', 'crate', 28, 33],
   ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: (i * 2.39996) % 6.283 })),
   guards: [
     { x: 4, z: -6, r: 10, n: 3, elite: true }, // the weapons trucks
