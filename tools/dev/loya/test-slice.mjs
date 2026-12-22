@@ -112,6 +112,9 @@ try {
   const states = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-perk]')].map((b) => [b.dataset.perk, b.getAttribute('aria-disabled') !== 'true'])));
   assert.deepEqual(await states(), { slowmo: false, steady: true, mule: true, tough: true });
   assert.match(await page.locator('[data-perk="slowmo"]').textContent(), /Rank 1 of 3, 2 points/);
+  // what each rank does, in the raid's own numbers
+  const says = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-perk]')].map((b) => [b.dataset.perk, b.querySelector('small').textContent])));
+  for (const [p, re] of [['steady', /^33% less recoil, 15% less sway\.$/], ['mule', /^10 more squares/], ['tough', /^120 health .* 15 seconds more/]]) assert.match(says[p], re);
   await page.click('[data-perk="slowmo"]', { force: true }); // too dear: nothing happens
   assert.deepEqual((await save(page)).band.fighters.rebel.perks, []);
   await page.waitForTimeout(1500); await shot(page, 'perks');
