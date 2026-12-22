@@ -77,7 +77,7 @@ const raw = await page.evaluate(clips => {
     group.updateMatrixWorld(true);
     const inv = group.matrixWorld.clone().invert();
     for (const m of group.children) {
-      if (!m.isMesh || m.userData.gunLod === 'hi') continue;
+      if (!m.isMesh || m.userData.gunLod === 'hi' || m.userData.gunLod === 'sh') continue;
       const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, mat = inv.clone().multiply(m.matrixWorld), nm = new THREE.Matrix3().getNormalMatrix(mat);
       const c = m.material.color || new THREE.Color(0.1, 0.1, 0.1), base = P.length / 3, p = new THREE.Vector3();
       for (let i = 0; i < g.attributes.position.count; i++) {
