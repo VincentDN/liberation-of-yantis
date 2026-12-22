@@ -122,6 +122,7 @@ run node tools/dev/efc/test-loya-extras.mjs
 run node tools/dev/efc/test-loya-patrol.mjs
 run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
+run node tools/dev/efc/test-loya-class-reach.mjs
 run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
@@ -226,6 +227,7 @@ run node tools/dev/efc/test-loya-takedown.mjs
 run node tools/dev/efc/test-loya-warden-dodge.mjs
 run node tools/dev/efc/test-loya-warden-prone.mjs
 run node tools/dev/efc/test-loya-warden-break.mjs
+run node tools/dev/efc/test-loya-warden-bound.mjs
 run node tools/dev/efc/test-self-legs.mjs
 run node tools/dev/efc/test-shield-exec.mjs
 run node tools/dev/efc/test-shield-fit.mjs
@@ -280,6 +282,8 @@ run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
+run node tools/dev/efc/test-loya-defence-maps.mjs claudov village simoun outpost embruns meltem
+run node tools/dev/efc/test-loya-defence-maps.mjs floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-hilltop.mjs
 run node tools/dev/efc/test-loya-home.mjs
@@ -293,11 +297,13 @@ run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
 run node tools/dev/efc/test-loya-soldier-drop.mjs
+run node tools/dev/efc/test-loya-letgo.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
+run node tools/dev/efc/test-loya-ally-blasts.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

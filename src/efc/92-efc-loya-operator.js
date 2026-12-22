@@ -172,7 +172,7 @@ function efcLoyaOpClick(e) {
   else if (act === 'rebel' || act === 'perks' || act === 'done') { const was = S.mode; S.mode = act === 'done' ? 'menu' : act; efcLoyaOpRender(); efcLoyaOpModeFocus(was); }
   else if (act === 'prev' || act === 'next') efcLoyaOpStep(b.dataset.slot, act === 'prev' ? -1 : 1);
   else if (act === 'island' && S.op.quick) uiGo('main');
-  else if (act === 'island') { if (EFC.loya?.toIsland) EFC.loya.toIsland('#map'); else location.href = 'island.html'; }
+  else if (act === 'island') { if (EFC.loya?.toIsland) EFC.loya.toIsland('#map'); else efcGoTo('island.html'); }
 }
 function efcLoyaOpKey(e) {
   const S = EFC_LOYA_OP, b = document.activeElement;

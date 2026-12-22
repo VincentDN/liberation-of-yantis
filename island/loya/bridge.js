@@ -2,6 +2,7 @@
 // tactical mission (convoy/), and the raid's result comes back into Partisan's mission bridge (shared/campaign/encounter.js:
 // writeResult, then the map's usual settle). The deployment stays Partisan's: the squad picked and its kit reserved as Partisan
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
+import {leaveFor} from './leave.js';
 import {timeOf} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
@@ -118,7 +119,7 @@ export function openLoadout(c, id) {
   const looks = read(LOOK_KEY) || {};
   const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
   if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
@@ -128,7 +129,7 @@ export function launch(c, save) {
   c.deployment.entered = true;
   save();
   if (!write(OP_KEY, {...opFor(c), ...takenAlong(c)})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
