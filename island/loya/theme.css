@@ -45,7 +45,8 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active dt, .campaign-active .note, .campaign-active .empty-stash, .campaign-active .fighter-readiness,
 .campaign-active .objective-next, .campaign-active small, .campaign-route strong, .campaign-active .campaign-route p { color: var(--muted) !important; }
 .campaign-active dd, .campaign-active p, .campaign-active li { color: var(--paper); }
-.campaign-active .objective-camp { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
+.campaign-active .objective-camp, .campaign-active .objective-relief { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
+.campaign-active .objective-relief-go { border-bottom: 0; }
 .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* Buttons: menu lines. Grey capitals, white with the flat green dot on hover, focus or selection; no box. */
