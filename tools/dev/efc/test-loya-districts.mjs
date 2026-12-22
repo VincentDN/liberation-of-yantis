@@ -1,8 +1,8 @@
 // LoYa S56: an island operation in Yantov (loya-op with a district's map, island/loya/districts.js) starts a raid on that district, at the
 // insert nearest the operation's target post, with its own brief; the result goes back as loya-result.
-// node tools/dev/efc/test-loya-districts.mjs [map ids, default all six]
+// node tools/dev/efc/test-loya-districts.mjs [map ids, default all seven]
 import { openGame } from './harness.mjs';
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra'];
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['embruns', 'meltem', 'floreal', 'givre', 'lotissement', 'tephra', 'sable'];
 const fails = [];
 for (const map of ids) {
   const { browser, page, errors } = await openGame({ settings: { map } });

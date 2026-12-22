@@ -1,4 +1,4 @@
-// LoYa (S56): Yantov's six districts as low-poly landmarks round the capital, and their names on the map (data: districts.js).
+// LoYa (S56): Yantov's seven districts as low-poly landmarks round the capital, and their names on the map (data: districts.js).
 // Every piece is merged into one mesh in the map's flat vertex-coloured material, so the whole city costs one more draw call.
 import * as T from 'three';
 import {tint, merge, flat} from 'pp/map/props.js';
@@ -98,9 +98,32 @@ const BUILD = {
     }
     add(tint(new T.BoxGeometry(0.6, 0.3, 7).rotateX(0.45).translate(1.2, base + 2.4, 1.6), C.dark));
   },
+  // tiled hill houses either side of a street, the bell tower at one end and the water tower at the other, olive terraces above
+  outskirts(add, g) {
+    for (let i = 0; i < 14; i++) {
+      const x = (i % 2 ? 1 : -1) * (2.1 + (i % 3 === 0 ? 2.9 : 0)),
+        z = -5.4 + (i >> 1) * 1.9,
+        h = 1.4 + ((i * 5) % 4) * 0.3,
+        y = g(x, z);
+      add(box(2, h + FOOT, 1.6, x, y - FOOT, z, i % 4 === 1 ? C.stone : C.lime), roof(2.5, 0.8, 2.1, x, y + h, z));
+    }
+    const b = g(0, 8.4);
+    add(box(1.1, 4.6 + FOOT, 1.1, 0, b - FOOT, 8.4, C.stone), roof(1.5, 1, 1.5, 0, b + 4.6, 8.4));
+    const w = g(0, -8);
+    for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) add(box(0.25, 3.4 + FOOT, 0.25, x, w - FOOT, -8 + z, C.concrete));
+    add(tint(new T.CylinderGeometry(1.3, 1, 1.7, 10).translate(0, w + 4.2, -8), C.lime), tint(new T.ConeGeometry(1.4, 0.6, 10).translate(0, w + 5.35, -8), C.roof));
+    for (let k = 0; k < 3; k++) {
+      const x = -7.6 - k * 2.1;
+      for (let z = -6; z <= 6; z += 3) {
+        const y = g(x, z);
+        add(box(0.3, 0.6 + FOOT, 3, x + 0.8, y - FOOT, z, C.stone));
+        add(tint(new T.IcosahedronGeometry(0.7, 0).translate(x, y + 1.3, z + (k % 2)), '#7d8a5c'), box(0.2, 1, 0.2, x, y, z + (k % 2), C.wood));
+      }
+    }
+  },
 };
 /** Which way each district is turned (radians): the quays face the sea, the rest follow the slope. */
-const TURN = {harbour: 0.35, oldtown: 0.3, centre: 0.25, station: 0.5, suburbs: -0.25, quarry: -0.5};
+const TURN = {harbour: 0.35, oldtown: 0.3, centre: 0.25, station: 0.5, suburbs: -0.25, quarry: -0.5, outskirts: 0.3};
 
 export function buildDistricts(field) {
   const parts = [];
