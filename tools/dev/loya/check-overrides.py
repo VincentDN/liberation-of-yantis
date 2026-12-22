@@ -14,6 +14,7 @@ import glob, os, re, sys
 REPLACES = {
     "76h-efc-loya-hands.js": {"armGeometry", "vmGearMats", "placeWatch"},  # S62: new first-person hands, sleeves and no wristwatch
     "76i-efc-loya-handling.js": {"vmGunModel"},  # S62: the gun model is rebuilt with its moving parts kept apart
+    "97c-efc-loya-ambush.js": {"efcCvColumn"},  # the parked convoy of the Lykos pass is now one that drives in
 }
 
 def main():

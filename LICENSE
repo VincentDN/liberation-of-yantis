@@ -1,6 +1,8 @@
-The source code of Riposte: Frontline is released under the MIT License below.
-Some files are not covered by it (game name and logo, music, character animations, some sounds):
-see NOTICE.md for the list and the terms that apply to them.
+Liberation of Yantis, by Vincent De Nil, is released under the MIT License below. It is built on Escape From Claudov (also by
+Vincent De Nil) and on the source code of Riposte: Frontline 5.6.0 by BenDBSS, released under the same license; both copyright
+notices are kept below. Some files are not covered by it (third-party models, sounds and fonts under their own licences, the sealed
+character animations, generated assets): see NOTICE.md for the list and the terms that apply to them. The Partisan Project code
+in island/ and showcase/ (also Vincent De Nil's) is under this MIT License too (showcase/LICENSE.Partisan).
 
 Le code source de Riposte: Frontline est publié sous la licence MIT ci-dessous.
 Certains fichiers n'en relèvent pas (nom et logo du jeu, musiques, animations des soldats, certains sons) :
@@ -10,6 +12,7 @@ voir NOTICE.md pour la liste et les conditions qui s'y appliquent.
 
 MIT License
 
+Copyright (c) 2026 Vincent De Nil
 Copyright (c) 2026 BenDBSS
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

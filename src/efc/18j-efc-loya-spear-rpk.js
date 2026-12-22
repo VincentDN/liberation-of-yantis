@@ -208,8 +208,11 @@ defineGun('rpk', 'rifle', (c) => {
   if (A.stock) fix.drop.push('stock');
   if (A.grip) fix.drop.push('grip');
   if (A.muzzle) fix.drop.push('muzzle');
-  const body = efcGunsCentred(efcRpkModel(short), c, R.x, 'ak47');
-  if (A.furniture && !spec.camo) efcGunsKhaki(body); // before our own parts go on: only the factory wood
+  const model = efcRpkModel(short), body = efcGunsCentred(model, c, R.x, 'ak47');
+  if (A.furniture) { // before our own parts go on: only the factory wood
+    const wood = new Set(efcPartisanGeometry(model).meshes.filter((p) => efcGunsWood(p.material)).map((p) => p.geometry));
+    efcPaintMeshes(body, efcPaintOf(A), (o) => wood.has(o.geometry));
+  }
   const ours = body.children[0]?.isGroup ? body.children[0].children[0] : body; // inside the model's tilt, so the parts line up with it
   const at = new THREE.Group(); at.position.x = R.x; ours.add(at);
   const put = (slot, build) => { if (custom && custom[slot].length) for (const [role, geo] of custom[slot]) at.add(new THREE.Mesh(geo, K[role] || K.tan)); else build(at, K); };

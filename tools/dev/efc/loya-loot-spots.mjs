@@ -10,6 +10,7 @@ console.log((await page.evaluate((map) => {
     for (let r = 0.2; r < 4 && !best; r += 0.2) for (let a = 0; a < 6.28; a += 0.3) { const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (ok(x, z, c.y || 0) && lineClear(new V3(x, c.y + 1.9, z), new V3(c.x, c.y + 1.9, c.z))) { best = [+x.toFixed(1), +z.toFixed(1)]; break; } }
     out.push(`${i} ${c.kind}/${c.table} ${c.x},${c.z} y ${(c.y || 0).toFixed(2)} -> ${best}`);
   });
+  for (const t of [0, 1]) SPAWNS[t].forEach(([x, z], i) => { if (!ok(x, z, gy0(x, z))) out.push(`spawn ${t}.${i} ${x},${z} blocked`); });
   return out.join('\n') || 'all free';
 }, map)));
 await browser.close();

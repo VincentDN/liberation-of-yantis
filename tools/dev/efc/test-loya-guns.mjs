@@ -26,7 +26,7 @@ try {
   })));
   for (const [gun, r] of Object.entries(guns)) {
     assert.deepEqual(r.bad, [], gun + ': every part fits, shows and counts');
-    assert.deepEqual(r.slots, [...SLOTS, ...(['sks', 'rpk', 'stg44'].includes(gun) ? ['furniture'] : [])].sort(), gun);
+    assert.deepEqual(r.slots, [...SLOTS, ...(gun === 'stg44' ? ['furniture'] : [])].sort(), gun);
     assert.equal(r.free, 0, 'a free kit gun stays as it is');
     for (const s of SLOTS) assert.ok(r.per[s] >= 1, gun + ' ' + s);
   }

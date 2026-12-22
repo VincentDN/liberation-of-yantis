@@ -6,7 +6,7 @@
    coloured edge stripes. Opens on the bridge's loya:op event (90-efc-loya-bridge.js, core); Ready up calls the loya:start service
    (raid lane) and emits loya:ready, or falls back to Claudov's raid launch. */
 const EFC_LOYA_OP = { op: null, rebel: null, look: null, skin: '', mode: 'menu', angle: 0.35, angleT: 0.35, zoom: 0, zoomT: 0, eased: 0, t0: 0, frame: 0, drawn: '', canvas: null };
-const EFC_LOYA_MAPS = { claudov: 'Claudov', sable: 'Khamsin', simoun: 'Simoun' };
+const EFC_LOYA_MAPS = { claudov: 'Claudov', simoun: 'Simoun' };
 const efcLoyaWords = (s) => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 function efcLoyaOpOpen(op) {
@@ -43,7 +43,7 @@ function efcLoyaActiveSkin() {
 function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;
   const rows = [['Region', op.place || efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || (typeof MAPS !== 'undefined' && (MAPS.find((m) => m.id === op.map) || {}).name) || efcLoyaWords(op.map)], ['Time', op.map ? (op.night ? 'Night' : 'Day') : ''],
-    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['Loadout', op.free ? 'Free: Mosin-Nagant and 30 rounds' : ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
+    ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['With', Array.isArray(op.allies) ? op.allies.map((a) => a.name).join(', ') : ''], ['Loadout', op.free ? 'Free: Mosin-Nagant and 30 rounds' : ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
   return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : op.defend ? 'Defend ' + op.defend : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {

@@ -47,7 +47,7 @@ const data = await page.evaluate((map) => {
   for (const [i, a] of D.inserts.entries()) {
     const why = efcInsertWhy(a, D, D.rule || {}); if (why) out.fails.push(`insert ${i}: ${why}`);
     if (Math.min(a.x - E.x0, E.x1 - a.x, a.z - E.z0, E.z1 - a.z) > 12) out.fails.push(`insert ${i} not at the map edge`);
-    if (!queryBoxes(a.x - 3, a.z - 3, a.x + 3, a.z + 3).some((b) => !b.ray && !b.noRay && b.y1 > 1.8 && b.x0 < a.x + 3 && b.x1 > a.x - 3 && b.z0 < a.z + 3 && b.z1 > a.z - 3)) out.fails.push(`insert ${i} has no structure around it`);
+    if (!queryBoxes(a.x - 3, a.z - 3, a.x + 3, a.z + 3).some((b) => !b.ray && !b.noRay && b.y1 > (a.y || 0) + 1.8 && b.x0 < a.x + 3 && b.x1 > a.x - 3 && b.z0 < a.z + 3 && b.z1 > a.z - 3)) out.fails.push(`insert ${i} has no structure around it`);
   }
   for (let i = 0; i < D.inserts.length; i++) for (let j = i + 1; j < D.inserts.length; j++) {
     const a = D.inserts[i], b = D.inserts[j];
@@ -110,14 +110,16 @@ const sim = await page.evaluate((secs) => {
     }
   }
   const v = [...st.values()];
-  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: v.map((s) => Math.round(s.dist)), maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
+  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: bots.filter((e) => e.alive).map((e) => Math.round(st.get(e).dist)), dead: bots.filter((e) => !e.alive).length, // (Lykos pass opens with a blast that kills guards)
+     maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
 }, secs);
 console.log('bot match', JSON.stringify(sim));
 if (sim.ran < secs - 1) fails.push('match stopped at ' + sim.ran + ' s');
 if (sim.out) fails.push(sim.out + ' bot steps out of the map');
 if (sim.maxBump > 10) fails.push('a bot pushed against the decor for ' + sim.maxBump + ' s');
 if (sim.maxStill > 0) fails.push('a bot stood stuck for ' + (10 + sim.maxStill).toFixed(1) + ' s');
-if (sim.metres.filter((m) => m > 30).length < sim.metres.length * 0.75) fails.push('bots barely move: ' + sim.metres.join(','));
+if (sim.metres.filter((m) => m > 30).length < Math.min(sim.metres.length * 0.75, sim.metres.length - 1)) // one may stand watch: the Marksman holds its perch
+  fails.push('bots barely move: ' + sim.metres.join(','));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

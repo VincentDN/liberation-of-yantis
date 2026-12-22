@@ -294,7 +294,7 @@ function efcLcChapel(x, z, turn, o = {}) {
     for (const a of [-0.55, -0.4, 0.5]) { M.save().move(a, 0.97, Z0 + t + 0.6).color([0.95, 0.92, 0.82]); M.cyl('plastic', 0.03, 0.2, 7); M.color([1, 1, 1]); M.move(0, 0.2, 0); M.cyl('lamp', 0.012, 0.04, 5); M.restore(); }
     M.lamp(0, 1.4, Z0 + t + 0.7, [1.0, 0.7, 0.4], 1.2, 5, 0); efcLcLamp(0, H - 0.7, 0.6, 1.6, 8);
     wallLamp(M.save().move(0, 0, Z1), 1.35, 2.6, true); M.restore();
-  });
+  }, { y: o.y });
 }
 /* Occupier post hut, 6.4 x 5 m: painted concrete, flat roof with sandbags, radio, bunk; door in front, one at the side */
 function efcLcPostHut(x, z, turn, o = {}) {
@@ -592,14 +592,16 @@ const efcLcGrass = (x, z) => smoothstep(0.27, 0.55, efcLcNz(x, z, 17, 21) * 0.65
 /* The ground: splat (paint: roads and tracks), then the relief mesh. Call last, once every plot is levelled */
 function efcLcGround(paint) {
   const sp = new Splat(), S = SPLAT;
-  for (let x = S.x0 + 2; x < S.x0 + S.w; x += 4) for (let z = S.z0 + 2; z < S.z0 + S.d; z += 4) { const g = efcLcGrass(x, z) * (1 - smoothstep(71, 76, Math.max(Math.abs(x), Math.abs(z)))); if (g > 0.15) sp.disc(2, x, z, 2.6, 2.4, g * 0.8, 1.2); }
+  // grassy patches, painted pixel by pixel; faded at the rim, because the splat's edge pixels stretch to the horizon
+  for (let j = 0; j < sp.H; j++) for (let i = 0; i < sp.W; i++) { const x = S.x0 + (i + 0.5) / S.ppm, z = S.z0 + (j + 0.5) / S.ppm; sp.px[(j * sp.W + i) * 4 + 2] = 0.85 * efcLcGrass(x, z) * (1 - smoothstep(71, 77, Math.max(Math.abs(x), Math.abs(z)))); }
   paint(sp);
   EFC_LM.splat = sp;
   MAT.ground = groundMat(sp.finish(0.2), [S.x0, S.z0, S.w, S.d], EFC_LM_GROUND);
+  const U = MAT.ground.userData.wmU; if (U.tN2) U.tN2.value = U.tN3.value; // the gravel's own normals carry a gloss that turns slopes seen against the sun to white glare
   WORLD.force = 'g';
   const scrub = [0.1, 0.135, 0.045], dirt = [0.3, 0.28, 0.225], dry = [0.27, 0.265, 0.135], rock = [0.3, 0.28, 0.25];
   reliefMesh(100, 500, { ring: 30, seg: 176, tintAt: (x, z, y) => {
-    const r = hyp(x, z), g = efcLcGrass(x, z), n = efcLcNz(x, z, 42, 5), s = smoothstep(76, 110, r) * smoothstep(0.12, 0.48, n * 0.6 + efcLcNz(x, z, 13, 9) * 0.4), c = [0, 1, 2].map((i) => lerp(dirt[i], dry[i], g) * (0.9 + 0.2 * n));
+    const r = hyp(x, z), g = efcLcGrass(x, z), n = efcLcNz(x, z, 42, 5), s = smoothstep(76, 110, r) * smoothstep(0.12, 0.48, n * 0.6 + efcLcNz(x, z, 13, 9) * 0.4), c = [0, 1, 2].map((i) => lerp(dirt[i], dry[i], g) * (0.9 + 0.2 * n) * (1 - 0.42 * Math.min(1, sp.at(1, clamp(x, S.x0 + 1, S.x0 + S.w - 1), clamp(z, S.z0 + 1, S.z0 + S.d - 1))))); // pale gravel burns out in this sun
     const hi = smoothstep(24, 44, y) * 0.6; return c.map((v, i) => lerp(lerp(v, scrub[i], s * 0.95), rock[i] * 0.8, hi));
   } });
   WORLD.force = null;

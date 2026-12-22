@@ -186,7 +186,6 @@ export const TRACKS = [
     label: 'The Duce Puts On His Uniform',
     src: new URL('../assets/audio/duce-uniform.mp3', import.meta.url).href,
   },
-  {id: 'abdulena', label: 'Abdulena', src: new URL('../assets/audio/abdulena.mp3', import.meta.url).href},
   {id: 'ambient', label: 'Ambient loop'},
   {
     id: 'campaign',

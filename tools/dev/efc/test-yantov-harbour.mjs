@@ -74,11 +74,11 @@ const painted = await page.evaluate(async () => {
     return max === undefined ? fill0.call(this, t, x, y) : fill0.call(this, t, x, y, max);
   };
   try { portSignAtlas = ((f) => () => { lines.signs = lines.length; const r = f(); lines.signsEnd = lines.length; return r; })(portSignAtlas); MAP_DEFS.embruns.kit(); } finally { C.fillText = fill0; }
-  const out = [], slate = {}, frames = { 5: [25, 231], 6: [48, 216], 7: [48, 216], 12: [26, 230], 14: [21, 235] }; // clear width in each 256 px decal cell
+  const out = [], slate = {}, frames = { 5: [25, 231], 6: [48, 216], 7: [48, 216], 12: [26, 230], 14: [21, 235] }; // clear width in each 256 px decal cell; 2 px of play, letters measure a little wider on CI
   lines.forEach((q, i) => {
     const sign = i >= lines.signs && i < lines.signsEnd, T = sign ? 512 : 256, col = Math.floor((q.x0 + q.x1) / 2 / T), cell = sign ? -1 : Math.floor(q.y / 256) * 4 + col;
     const [a, b] = sign ? [18, 494] : frames[cell] || [0, 256], x0 = q.x0 - col * T, x1 = q.x1 - col * T;
-    if (x0 < a || x1 > b) out.push(`"${q.t}" runs ${x0.toFixed(0)}..${x1.toFixed(0)} on a board clear from ${a} to ${b}`);
+    if (x0 < a - 2 || x1 > b + 2) out.push(`"${q.t}" runs ${x0.toFixed(0)}..${x1.toFixed(0)} on a board clear from ${a} to ${b}`);
     if (!/EFC Yantis/.test(q.font)) out.push(`"${q.t}" is not in the Yantis script`);
     if (cell === 5) (slate[q.y] = slate[q.y] || []).push(q);
   });

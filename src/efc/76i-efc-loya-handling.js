@@ -29,8 +29,10 @@ const EFC_GUNWORK = {
   ak47: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak74m: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
+  draco: { fam: 'rock', ready: 'right', at: [0.0431, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true }, // the AK-15K's receiver, on its centre line (18l)
   rpk: { fam: 'rock', ready: 'right', at: [0.044, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpkc: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
+  pp19: { fam: 'rock', ready: 'right', at: [0.035, 0.0565, -0.048], box: [0.016, 0.0055, 0.006], run: 0.06, auto: true },
   vz58a: { fam: 'rock', ready: 'right', at: [0.034, 0.046, -0.132], box: [0.026, 0.011, 0.009], run: 0.06, auto: true },
   vz58b: { fam: 'rock', ready: 'right', at: [0.028, 0.056, -0.098], box: [0.022, 0.01, 0.008], run: 0.06, auto: true },
   svd: { fam: 'rock', ready: 'right', at: [0.036, 0.041, -0.12], box: [0.022, 0.009, 0.009], run: 0.07, auto: true, scoped: true },
@@ -209,7 +211,8 @@ handApply = function (u) {
   if (!A || !F.on || !u.gName) return; // only while it holds something
   if (u === A.R.hand.userData) {
     const f = u.fingers[0], k = u.gName === 'trigger' || u.gName === 'ptrig' ? F.idx * (1 - u.cur.trig) : 0;
-    f.base.rotation.x = lerp(f.base.rotation.x, 0.02, k); f.base.rotation.y += 0.1 * k; f.mid.rotation.x = lerp(f.mid.rotation.x, -0.12, k); f.tip.rotation.x = lerp(f.tip.rotation.x, -0.1, k);
+    const r = u.G?.rest; // laid on the side of the receiver, gun by gun (76k)
+    f.base.rotation.x = lerp(f.base.rotation.x, r ? -r.a[0] : 0.02, k); f.base.rotation.y += lerp(u.G?.up || 0, r ? r.y : 0.1, k); f.mid.rotation.x = lerp(f.mid.rotation.x, r ? -r.a[1] : -0.12, k); f.tip.rotation.x = lerp(f.tip.rotation.x, r ? -r.a[2] : -0.1, k);
   } else if (u === A.L.hand.userData) {
     for (let i = 0; i < 4; i++) {
       const f = u.fingers[i], w = F.wave < 0 ? 0 : Math.sin(Math.PI * clamp((F.wave - (3 - i) * 0.12) / 0.45, 0, 1));

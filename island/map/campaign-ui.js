@@ -20,7 +20,7 @@ import {
 } from 'pp/shared/campaign/contacts.js';
 import {response} from 'pp/shared/campaign/response.js';
 import {villageServices} from './village-services.js';
-import {counterSource, counterTarget, provisions} from 'pp/shared/campaign/territory.js';
+import {counterSource, counterTarget, provisions, waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {SQUAD_MIN} from 'pp/convoy/roster.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
@@ -40,7 +40,7 @@ import {rememberFocus, trapTab} from 'pp/shared/modal.js';
 import {describeManifest, describeProvenance, provenance, recordIn, FIRST_CACHE} from 'pp/shared/campaign/cargo.js';
 import {AMBUSHES} from 'pp/convoy/levels/columns.js';
 import {campOf, rebuildingFor, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
-import {prepare, withdrawWithRearguard, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
+import {prepare, withdrawWithRearguard, scatter, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
 import {lootReport} from 'pp/shared/campaign/loot-report.js';
 import {resolveAuto} from 'pp/shared/campaign/auto-resolve.js';
 import {autoChoice} from './encounter-auto.js';
@@ -234,6 +234,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           attack(e);
         },
         onRearguard: id => rearguard(c, id),
+        onScatter: () => scatterBand(c),
         onLeave: leave,
       }),
     );
@@ -309,6 +310,22 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stepHunters(0);
     save();
     toast(`${NAMES[id] || id} holds the rear while the band gets away. ${c.source.name} fall back to their post.`);
+    closeEncounter();
+  }
+  /** LoYa: caught with nobody fit, the band gets away and leaves part of the stash behind (shared/campaign/stances.js). */
+  function scatterBand(c) {
+    const home = parties.parties.find(p => p.id === c.id)?.home || [c.at.x, c.at.z];
+    let items;
+    try {
+      ({items} = scatter(campaign, c.id, home));
+    } catch (err) {
+      toast(err.message);
+      return;
+    }
+    stepHunters(0);
+    save();
+    renderCard();
+    toast(`The band scatters into the hills.${items ? ` ${items} item${items === 1 ? '' : 's'} of the stash stayed behind.` : ''} Reach a friendly settlement and rest.`, 7000);
     closeEncounter();
   }
   function leave() {
@@ -436,6 +453,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const rebuilding = rebuildingFor(campaign);
     const haven = safeHaven(campaign, SETTLEMENTS, travel.party);
     const food = haven && haven.kind !== 'camp' ? provisions(campaign, haven).food : 0;
+    const waiting = waitingVolunteers(campaign);
     const hurt = Object.entries(campaign.band.fighters).filter(([, f]) => f.wounded);
     const gear = Object.entries(campaign.stash).filter(([g]) => GEAR[g]);
     fill(
@@ -471,9 +489,13 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         'p',
         {class: 'note'},
         safeHaven(campaign, SETTLEMENTS, travel.party)
-          ? 'Safe haven: rest here. Neutral and liberated villages offer barter; liberated villages also offer volunteers.'
+          ? 'Safe haven: rest here. Neutral and liberated villages offer barter; every liberated place offers volunteers.'
           : 'Reach a friendly or independent settlement to rest and trade.',
       ),
+      // LoYa (W17): which free places have people waiting to join
+      waiting.length
+        ? el('p', {id: 'volunteers-waiting'}, `Volunteers waiting this week: ${waiting.map(p => `${p.name} ${p.recruits}`).join(' · ')}. Go there to welcome them.`)
+        : null,
       food
         ? el(
             'p',

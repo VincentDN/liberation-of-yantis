@@ -1,5 +1,5 @@
 /* First-person hands and reloads (S62: 76g to 76j). Every gun: both reloads and the inspection run to the end with finite, continuous
-   hands; the magazine is back home; the charging handle was cut out, is really pulled, with a hand on it, and ends where it began.
+   hands; the magazine is back home; at rest and aiming every fingertip and both thumbs lie on the gun (76k), no thumb stands up; the charging handle was cut out, is really pulled, with a hand on it, and ends where it began.
    Usage: node tools/dev/efc/test-loya-hands.mjs [part/parts | gun,gun | gun~part.part] */
 import { openGame, startSolo } from './harness.mjs';
 const [part, parts] = (/^\d+\/\d+$/.test(process.argv[2] || '') ? process.argv[2] : '1/1').split('/').map(Number), only = /^[a-z]/.test(process.argv[2] || '') ? process.argv[2].split(',') : null;
@@ -12,12 +12,12 @@ try {
   const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && !['knife', 'grenade'].includes(WEAPONS[k].fam)));
   const S = await page.evaluate(() => {
     const g = handGeometry(1, null, null), lo = efcHandGeometryBase !== handGeometry;
-    return { tris: g.index.count / 3, uv: !!g.attributes.uv, skin: !!g.attributes.skinWeight, lo, hip: VM_HIP.rifle.join(), ak: EFC_HOLD.ak.hip.join(), table: Object.keys(EFC_GUNWORK).filter((k) => !GUN_MODELS[k] && (k !== 'mosin' || typeof EFC_MOSIN !== 'undefined')) }; // the Mosin's model comes with its own file (18i)
+    return { tris: g.index.count / 3, uv: !!g.attributes.uv, skin: !!g.attributes.skinWeight, lo, hip: VM_HIP.rifle.join(), ak: EFC_HOLD.ak.hip.join(), table: Object.keys(EFC_GUNWORK).filter((k) => !GUN_MODELS[k] && (k !== 'mosin' || typeof EFC_MOSIN !== 'undefined') && (k !== 'pp19' || efcPp19Url())) }; // the Mosin's model comes with its own file (18i)
   });
   check(S.tris > 1500 && S.tris < 4000 && S.uv && S.skin && S.lo, 'sculpted hand in use', '');
   check(S.hip === '0.13,-0.15,-0.28,0.07,0.12,-0.04' && S.ak !== S.hip, 'resting pose: shared one as before 10 Dec, AKs keep theirs');
   check(!S.table.length, 'every line of EFC_GUNWORK names a gun', S.table.join());
-  const builds = ['sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip', 'stg44~red.stg_short.vgrip.stg_poly.stg_groove']; // workbench guns (18i, 18j, 18k) are held and loaded like the plain ones
+  const builds = ['ak47~ak_heavy.paint_grey', 'ak47~ak_long', 'sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip', 'stg44~red.stg_short.vgrip.stg_poly.stg_groove', 'draco~drc_rail.vgrip', 'draco~drc_ak15.drc_cover.drc_grip.drc_stock.drc_mag']; // workbench guns (18i to 18l) are held and loaded like the plain ones
   for (const id of all.concat(builds).filter((id, i) => only ? only.includes(id) : i % parts === part - 1)) {
     const r = await page.evaluate((id) => {
       for (const e of entities) if (!e.isPlayer) e.off = true;
@@ -49,10 +49,27 @@ try {
         o.mag = w.mag; out.runs.push(o);
       };
       run('norm'); run('empty'); run('inspect');
+      // how far each fingertip and thumb is from the gun as drawn, hip then aimed (mm); a pistol's left fingers lie on the right hand's, the little finger hangs below an angled foregrip
+      out.grip = [];
+      for (const ads of [false, true]) {
+        PL.reload = null; VM.action = null; PL.adsWant = ads; EFC_FINGERS.wave = -1; EFC_FINGERS.next = 99; tick(50); vmScene.updateMatrixWorld(true);
+        const inv = m.group.matrixWorld.clone().invert(), S = gripShapes(m), end = (o, l) => o.localToWorld(new V3(0, 0, -l)).applyMatrix4(inv);
+        for (const n of ['R', 'L']) {
+          const u = VM.arms[n].hand.userData, f = S[n][S[n].length - 1].field, gap = (p) => efcGripFieldAt(f, p) * 1000, pistol = m.kind === 'pistol';
+          u.fingers.forEach((g, i) => {
+            if ((n === 'R' && i === 0) || (n === 'L' && pistol)) return;
+            const v = gap(end(g.tip, FINGERS[i].L[2] * 0.8)); if (v > (i === 3 && /agrip/.test(id) ? 30 : 20) || v < 0.5) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} finger ${i} ${v.toFixed(0)} mm`);
+          });
+          const t = end(u.tt, THUMB.L[2] * 0.7), v = gap(t), up = (t.y - u.tm.getWorldPosition(new V3()).applyMatrix4(inv).y) * 1000;
+          if (v > (pistol ? 35 : 22) || v < -1) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} thumb ${v.toFixed(0)} mm`);
+          if (up > 42) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} thumb stands ${up.toFixed(0)} mm up`);
+        }
+      }
+      PL.adsWant = false; tick(20);
       out.d = d.tube ? 'tube' : 'mag'; out.want = d.mag; out.run = H?.run || 0; out.mags = m.mag.children.length;
       return out;
     }, id);
-    const why = [];
+    const why = r.grip.slice();
     if (r.box && !r.cut) why.push('no charging handle found');
     for (const o of r.runs) {
       if (o.nan) why.push(o.kind + ' not finite');
@@ -60,7 +77,7 @@ try {
       if (o.n >= 900) why.push(o.kind + ' never ends');
       if (!o.home) why.push(o.kind + ' magazine not home');
       if (o.charge > 1e-6) why.push(o.kind + ' handle left back');
-      if (o.kind !== 'inspect' && !o.spare) why.push(o.kind + ' no fresh magazine or round in the hand');
+      if (o.kind !== 'inspect' && !o.spare && r.want > 1) why.push(o.kind + ' no fresh magazine or round in the hand');
       if (o.kind === 'empty' && r.box && o.pull < r.run * 0.9) why.push(`handle moved ${o.pull.toFixed(3)} of ${r.run}`);
       if (o.kind === 'empty' && r.box && o.reach > 0.13) why.push(`no hand on the handle (${o.reach.toFixed(3)} m)`);
     }

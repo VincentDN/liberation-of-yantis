@@ -1,5 +1,5 @@
 // English only (card G22): walks the menus, every Settings tab, Hideout and Operator, a raid (inventory, mag check, pause, downed, death, summary,
-// level-up), the range (Neuralfox, tuning board) and the island page, and paints every map's signs. All text put in the page and the final
+// level-up), the range (Kaiser Cat, tuning board) and the island page, and paints every map's signs. All text put in the page and the final
 // words drawn on canvases are checked: no French key of i18n/en.txt left as it is, no common French word, no French accent. The credits
 // screen is left out (names of authors and recordings). Needs a build. Headless and muted: node tools/dev/efc/test-loya-english.mjs
 import assert from 'node:assert/strict';
@@ -69,10 +69,10 @@ async function game() {
   judge('map names', [...new Set(maps.text)]);
   for (const [k, list] of Object.entries(maps.kits)) {
     judge('signs ' + k, list.map((d) => d[0]));
-    if (['shared', 'claudov', 'outpost', 'convoy', 'roadblock'].includes(k)) for (const [t, font] of list) if (t.trim()) assert.match(font, /EFC Yantis/, `${k} sign not in the Yantis script: ${t}`);
+    if (['shared', 'claudov', 'outpost', 'convoy', 'roadblock', 'river'].includes(k)) for (const [t, font] of list) if (t.trim()) assert.match(font, /EFC Yantis/, `${k} sign not in the Yantis script: ${t}`);
   }
   for (const w of ['GROCER', 'BAKERY', 'PHARMACY', 'NO BILLS', 'PARKING']) assert.ok(maps.kits.shared.some((d) => d[0] === w), 'shared sign ' + w);
-  for (const k of ['claudov', 'outpost', 'convoy', 'roadblock']) assert.ok(maps.kits[k].some((d) => d[0] === 'HARBOUR MASTER'), k + ' port signs');
+  for (const k of ['claudov', 'outpost', 'convoy', 'roadblock', 'river']) assert.ok(maps.kits[k].some((d) => d[0] === 'HARBOUR MASTER'), k + ' port signs');
   // ---------- a raid ----------
   await page.evaluate(async () => { await mapEnsure('claudov'); GPUX.halt = true; LOCK.fallback = true; startMatch({}); });
   await simRun(page, 0.5);
@@ -112,7 +112,7 @@ async function range() {
     efcTuneOpen(); __walk();
     return [talk, EFC_TUNE.open];
   });
-  assert.deepEqual(open, [true, true], 'Neuralfox and the tuning board open');
+  assert.deepEqual(open, [true, true], 'Kaiser Cat and the tuning board open');
   judge('range page', await page.evaluate(() => Object.keys(__seen)));
   errors.push(...g.errors); await page.close();
 }

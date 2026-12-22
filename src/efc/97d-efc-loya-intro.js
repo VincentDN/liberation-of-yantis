@@ -1,0 +1,326 @@
+/* "This is Yantis" (ROADMAP S32, YANTIS.md 16; Vincent's Sheepdog card): the playable opening, built on the convoy ambush. The camera
+   comes on, a friend whispers, the two walk down to the road past the words in the sky, duck under a helicopter fleet, check the
+   magazine, kick a crate open, load the rocket, and take the APC on the road; the fight runs into the title.
+   It is a raid on Lykos pass with its own kit and no way to lose: nothing is taken from or banked in the stash, and the player cannot
+   die. It plays the first time Campaign is pressed on a browser without a campaign, then goes on to the island; "This is Yantis" in the
+   main menu plays it again. Enter skips it. Other systems ask efcCall('intro:active').
+   The steps are EFC_INTRO_BEATS below, in order: start() once, step(dt) until it returns true. */
+const EFC_INTRO = {
+  on: false, opening: false, from: '', beat: -1, t: 0, prev: null, pal: null, helis: [], texts: [], song: null, veh: [], crew: [], crate: null, ui: null, bird: 2, key: 'loya-intro-seen',
+  // where it happens (x, z): the friend's way down from the olive grove to the gap in the ridge above the road
+  start: [-45, 37], walk: [[-31, 30], [-20, 25], [1.5, 25]], crateAt: [3.4, 24.4], fire: [3.2, 13.6], palFire: [-0.4, 14.2], stop: -3, floor: 25,
+};
+efcProvide('intro:active', () => EFC_INTRO.on);
+function efcIntroSeen() { try { return !!localStorage.getItem(EFC_INTRO.key); } catch (e) { return true; } }
+function efcIntroStill() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+/* ---------- Coming in and going out ---------- */
+function efcIntroSong() { const L = efcLoopNew(efcMusicUrl('radio-yantis-a'), AU.ctx ? AU.duckG || AU.bus : null); L.once = true; return L; }
+async function efcIntroOpen(from) {
+  const I = EFC_INTRO; if (I.on || I.opening || MATCH.state !== 'menu' || UI.busy) return false;
+  I.opening = true; I.from = from || '';
+  enterGameFullscreen(); LOCK.inputT = performance.now(); requestLock(true); // asked inside the click, as the range does
+  const F = { map: 'convoy', raid: true }; UI.busy = true; UI.flow = F; uiHide();
+  try {
+    initAudio(); const voice = sfxLoad('loya_intro').then(() => sfxWakeAll('loya_intro')).catch(() => 0), load = menuLoading(F); efcLoopStop(I.song); I.song = efcIntroSong(); // the song loads with the map
+    $('mlName').textContent = 'This is Yantis'; $('mlDesc').textContent = '';
+    if (!await load) { efcLoopStop(I.song); I.song = null; return false; } // the loading screen shows the error and its Back button
+    await voice; $('matchload').classList.add('hidden'); UI.busy = false; UI.flow = null;
+    efcIntroStart(); return true;
+  } catch (e) { console.error('[efc] the intro could not start', e); efcLoopStop(I.song); I.song = null; UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
+}
+function efcIntroStart() {
+  const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = false; I.voiced = [];
+  try { localStorage.setItem(I.key, '1'); } catch (e) { /* storage unavailable */ } // seen once it starts: leaving half-way never traps the player in it
+  I.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, perk: null };
+  EFC_LOYA_RAID.op = null; Settings.map = 'convoy'; Settings.mode = 'raid';
+  if (window.EFC_TEST) LOCK.fallback = true;
+  startMatch();
+  Settings.map = I.prev.map; Settings.mode = I.prev.mode; try { saveSettings(); } catch (e) { /* storage unavailable */ }
+  document.body.classList.add('efc-intro'); efcIntroUi(); efcIntroNext();
+}
+/* Over (or skipped): the menu, or the island when Campaign brought the player here */
+function efcIntroFinish() {
+  const I = EFC_INTRO; if (!I.on || I.done) return; I.done = true;
+  const island = I.from === 'campaign'; efcCall('raid:leave'); // 'match:left' takes everything down
+  if (island) { if (EFC.loya.test) I.went = 'intro'; else efcLoyaToIsland('intro'); }
+}
+function efcIntroClear() {
+  const I = EFC_INTRO; if (!I.on) return; I.on = false; I.beat = -1;
+  document.body.classList.remove('efc-intro'); if (I.ui) { I.ui.root.remove(); I.ui = null; }
+  for (const T of I.texts) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); } I.texts.length = 0;
+  for (const h of I.helis) { heliSoundStop(h); scene.remove(h.mesh); } I.helis.length = 0;
+  for (const m of I.brush || []) scene.remove(m); I.brush = null;
+  efcLoopStop(I.song); I.song = null; efcVehClear(); I.veh = []; I.crew = [];
+  const p = I.pal; I.pal = null; if (p) { scene.remove(p.b.model.root); Object.assign(p.b, p.was); p.b.efcIntroPal = false; }
+  if (I.prev) EFC_LOYA_RAID.op = I.prev.op; I.prev = null;
+}
+efcOn('match:left', efcIntroClear);
+
+/* ---------- The raid it runs in ---------- */
+for (const [name, own] of [
+  ['raid:kit', () => { const kit = efcInvNew(), w = efcItemNorm({ id: 'w_ak47', n: 1 }); if (w) { w.res = 120; w.free = true; kit.slots.primary = w; } return kit; }],
+  ['raid:commit', () => true], // the stash never hears about it
+  ['raid:insertPick', () => 0],
+]) { const base = EFC.services[name]; efcProvide(name, (...a) => (EFC_INTRO.on ? own(...a) : base ? base(...a) : undefined)); }
+/* Nobody is on the map but the friend; the column's crew is kept aside for the truck */
+efcOn('raid:placed', () => {
+  const I = EFC_INTRO; if (!I.on) return;
+  const bots = entities.filter((e) => !e.isPlayer && !e.isRemote);
+  for (const b of bots) { b.efcOff = true; b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; b.model.rag = null; b.model.root.visible = false; }
+  EFC_GUNSHIP.at = -1; // no chance fly-over in the middle of the fleet
+  efcIntroPal(bots[0]); I.crew = bots.filter((b) => b.squad === 'w' && b !== bots[0]).slice(0, 5);
+});
+efcOn('raid:begin', () => {
+  const I = EFC_INTRO, me = PL.ent; if (!I.on) return;
+  for (const c of (efcCall('world:list') || []).slice()) if (Math.abs(c.z) < 5.6) efcNetToAll('w:del', { id: c.id }); // no crates on the road yet
+  EFC_GUNSHIP.at = -1;
+  const p = efcIntroSpot(I.start), b = I.pal.b, q = efcIntroSpot([I.start[0] + 1.7, I.start[1] - 1.5]);
+  me.pos.copy(p); PL.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); PL.pitch = -0.04;
+  b.pos.copy(q); b.yaw = b.lookYaw = Math.atan2(-(p.x - q.x), -(p.z - q.z)); poseSoldier(b, 0); layoutSoldier(b.model, true);
+  I.crate = efcRpgCrate({ x: I.crateAt[0], z: I.crateAt[1], yaw: 0.5, empty: true, n: 4, locked: true });
+  I.brush = efcIntroBrush(I.walk[1]);
+});
+function efcIntroSpot([x, z]) { const y = gy0(x, z), id = navNode(x, y, z); return id >= 0 && hyp(NAV.nx[id] - x, NAV.nz[id] - z) < 5 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, y, z); }
+/* Brush to duck into, thick enough to hide two people from above */
+function efcIntroBrush([x, z]) {
+  const out = [], R = rngOf(77);
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * TAU, r = R.range(2.6, 4), s = R.range(0.9, 1.5), m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 0), efcLmMaterial()), c = new THREE.Color([0x3d4a28, 0x46522e, 0x354226][i % 3]).convertSRGBToLinear(), n = m.geometry.attributes.position.count, col = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) c.toArray(col, k * 3); m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r; if (Math.abs(Math.sin(a)) < 0.35) continue; // a way in and a way out
+    m.position.set(bx, gy0(bx, bz) + 0.5 * s, bz); m.scale.set(s, s * 1.05, s); m.rotation.set(R.range(-0.4, 0.4), R.range(0, 3), 0); m.castShadow = m.receiveShadow = true; scene.add(m); out.push(m);
+  }
+  return out;
+}
+/* Nothing here can kill the player or touch the friend. First in the chain, before the rule that puts a player down (23a), and last again,
+   after the filters that raise a hit */
+function efcIntroDamage(dmg, victim) {
+  const I = EFC_INTRO; if (!I.on) return undefined;
+  if (I.pal && victim === I.pal.b) return 0;
+  return victim === PL.ent ? Math.max(0, Math.min(dmg, PL.ent.health - I.floor)) : undefined;
+}
+{ const L = EFC.hooks.damage || (EFC.hooks.damage = []); L.unshift((dmg, victim) => efcIntroDamage(dmg * 0.6, victim)); L.push(efcIntroDamage); }
+
+/* ---------- The friend: a rebel walked by the script, who shoots once the APC is dead ---------- */
+function efcIntroPal(b) {
+  const look = efcLoyaLookClean({ bandana: 'none', shirt: 'work-olive', pants: 'khaki', hat: 'beanie', neck: 'scarf-charcoal', face: 'tripo-remodel', backpack: 'rucksack-olive' }, 'r2'), skin = efcLoyaSkinId(look);
+  const was = { model: b.model, team: b.team, squad: b.squad, weapon: b.weapon, skin: b.skin, name: b.name, efcPost: b.efcPost };
+  Object.assign(b, { team: PL.ent.team, squad: 0, efcPost: -1, efcOff: false, off: false, alive: true, health: 100, name: '', weapon: WEAPONS.ak47, skin, efcIntroPal: true, efcStarted: false });
+  b.model = makeSoldier(skin, 0, WEAPONS.ak47.key); b.arms = makeArms(['ak47'], 60); b.input = makeInput(); b.onGround = true; b.path = null; b.goal = null; b.vel.set(0, 0, 0); b.crouch = false; b.crouchAmt = 0;
+  EFC_INTRO.pal = { b, was, to: null, run: false, duck: false, wave: 0, look: null, shot: 0, tgt: null };
+}
+function efcIntroPalGo(at, run) { const P = EFC_INTRO.pal, to = efcIntroSpot(at); P.to = to; P.run = !!run; P.duck = false; setPath(P.b, to); }
+function efcIntroPalThere() { const P = EFC_INTRO.pal; return !P.to || hyp(P.b.pos.x - P.to.x, P.b.pos.z - P.to.z) < 1.1 || !P.b.path; }
+function efcIntroPalFar() { return EFC_INTRO.pal.b.pos.distanceTo(PL.ent.pos); }
+function efcIntroPalStep(dt, now) {
+  const P = EFC_INTRO.pal, b = P.b, I = b.input, me = PL.ent; let dir = null;
+  // waits for a player who hangs back, unless he has got there
+  if (P.to && !efcIntroPalThere() && !(efcIntroPalFar() > 11 && b.pos.distanceTo(P.to) < me.pos.distanceTo(P.to))) dir = pathDir(b);
+  let yaw, pitch = 0; I.fire = false; I.firePressed = false; I.ads = false; I.jump = false;
+  if (dir) yaw = Math.atan2(-dir[0], -dir[1]);
+  else { const L = P.tgt && P.tgt.alive ? P.tgt.pos : P.look || me.pos; yaw = Math.atan2(-(L.x - b.pos.x), -(L.z - b.pos.z)); }
+  if (P.fight && !dir) {
+    if (!P.tgt || !P.tgt.alive || now > P.seek) { P.seek = now + 1.5; P.tgt = null; let bd = 1e9; for (const w of EFC_INTRO.crew) { if (!w.alive || w.off) continue; const d = w.pos.distanceTo(b.pos); if (d < bd && lineClear(entEye(b, new V3()), entChest(w, new V3()))) { bd = d; P.tgt = w; } } }
+    if (P.tgt) {
+      const a = entChest(P.tgt, new V3()).sub(entEye(b, new V3())); yaw = Math.atan2(-a.x, -a.z); pitch = Math.atan2(a.y, hyp(a.x, a.z)); I.ads = true;
+      if (now > P.shot && b.arms.fireCd <= 0) { I.firePressed = true; if (++P.n % 4 === 0) P.shot = now + rand(0.8, 1.6); else P.shot = now + 0.14; }
+    }
+  }
+  b.yaw += clamp(angDiff(b.yaw, yaw), -5 * dt, 5 * dt); b.pitch = damp(b.pitch, pitch, 10, dt); b.lookYaw = b.yaw; b.dmgMul = 0.3;
+  I.mx = 0; I.mz = dir ? (P.run ? 1 : 0.72) : 0; I.sprint = !!dir && P.run; I.crouch = P.duck && !dir;
+  b.arms.slots[0].reserve = 90; I.reload = b.arms.slots[0].mag === 0;
+  ctlMove(b, dt); ctlWeapon(b, dt, now); b.weapon = armsW(b).def; b.mag = armsW(b).mag; animSoldier(b, dt); efcIntroPalWave(b, dt);
+}
+/* The hand sign: left arm up beside the head, then swept forward, twice */
+function efcIntroPalWave(b, dt) {
+  const P = EFC_INTRO.pal; if (P.wave <= 0) return; P.wave -= dt;
+  const J = b.model.J, S = SIDE_B(-1), t = 2 - P.wave, k = smoothstep(0, 0.3, t) * (1 - smoothstep(1.7, 2, t)), s = 0.5 - 0.5 * Math.cos(Math.max(0, t - 0.3) * 4.5);
+  const f = new V3(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)), l = new V3(-Math.cos(b.yaw), 0, Math.sin(b.yaw)), at = J[S.jSh].clone().addScaledVector(l, 0.16 - 0.08 * s).addScaledVector(f, 0.1 + 0.4 * s); at.y += 0.36 - 0.2 * s;
+  const H = J[S.jHa].clone().lerp(at, k), pole = J[S.jSh].clone().addScaledVector(l, 0.6).add(new V3(0, -0.3, 0));
+  ik2(J[S.jSh], H, SD.ua, SD.fa, pole, J[S.jEl], J[S.jHa]); layoutSoldier(b.model, true);
+}
+{ const base = EFC.services['scav:update']; efcProvide('scav:update', (b, dt, now) => { if (b.efcIntroPal && EFC_INTRO.pal) { efcIntroPalStep(dt, now); return true; } return base ? base(b, dt, now) : false; }); }
+
+/* ---------- Words in the sky: brushed in Yantis script, turning to English as they are read (the range's wall text) ---------- */
+/* at: a point it hangs over; else in front of the player, `d` metres towards `to` */
+function efcIntroText(lines, o) {
+  const me = PL.ent.pos, w = o.w || 40, T = efcWallText({ lines, s: 9, style: 'painted', color: o.color || '#f7f2e4', w, pos: [0, 0, 0], rotY: 0 }), m = T.mesh; m.name = 'intro words';
+  m.material.dispose(); m.material = new THREE.MeshBasicMaterial({ map: T.tex, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); m.renderOrder = 4; m.castShadow = false; m.userData.noPrepass = true;
+  if (o.at) m.position.set(o.at[0], gy0(o.at[0], o.at[1]) + o.up, o.at[1]);
+  else { const a = Math.atan2(o.to[0] - me.x, o.to[1] - me.z) + (o.side || 0), d = o.d || 60; m.position.set(me.x + Math.sin(a) * d, me.y + o.up, me.z + Math.cos(a) * d); }
+  m.lookAt(me.x, m.position.y - (o.at ? 0 : 4), me.z); scene.add(m);
+  Object.assign(T, { t: -(o.wait || 0), hold: o.hold || 9, turn: !!o.at }); EFC_INTRO.texts.push(T); return T;
+}
+/* A soft dark edge behind the strokes (drawn small, then stretched), so pale words hold against pale clouds */
+function efcIntroShade(T) {
+  const { cv, g } = T, k = 0.25, c = T.shade || (T.shade = document.createElement('canvas')); c.width = Math.ceil(cv.width * k); c.height = Math.ceil(cv.height * k);
+  const q = c.getContext('2d'); q.filter = 'blur(2.5px) brightness(0)'; q.drawImage(cv, 0, 0, c.width, c.height);
+  g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 3; i++) g.drawImage(c, 0, 0, cv.width, cv.height); g.restore(); T.tex.needsUpdate = true;
+}
+function efcIntroTextsTick(dt) {
+  const L = EFC_INTRO.texts, still = efcIntroStill();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const T = L[i]; T.t += dt; if (T.t < 0) continue;
+    T.p = still ? 1.06 : clamp((T.t - 0.5) / 1.9, 0, 1) * 1.06; { const was = T.sig; efcWallTextDraw(T); if (T.sig !== was || !T.shade) efcIntroShade(T); }
+    T.mesh.material.opacity = smoothstep(0, 0.7, T.t) * (1 - smoothstep(T.hold, T.hold + 1.2, T.t));
+    if (T.turn) T.mesh.lookAt(PL.ent.pos.x, T.mesh.position.y, PL.ent.pos.z);
+    if (T.t > T.hold + 1.3) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); L.splice(i, 1); }
+  }
+}
+/* The words on screen now, for screen readers and the test */
+function efcIntroSay(text) { const U = EFC_INTRO.ui; if (U) U.live.textContent = text; }
+
+/* ---------- The fleet: the engine's helicopter, six of them, low and fast from behind ---------- */
+function efcIntroFleet() {
+  const me = PL.ent.pos, a = Math.atan2(EFC_INTRO.walk[2][0] - me.x, 0 - me.z), dx = Math.sin(a), dz = Math.cos(a);
+  for (const [side, back, up] of [[2, 0, 0], [-16, 24, 5], [19, 30, 4], [-6, 58, 9], [30, 66, 8], [-30, 72, 11]]) {
+    const h = { team: PL.ent.team ^ 1, state: 'fly', t: 0, len: 9, mesh: makeHeliMesh(), dir: new V3(dx, 0, dz), pos: new V3(), yaw: Math.atan2(-dx, -dz), sway: side };
+    h.from = new V3(me.x - dx * (170 + back) - dz * side, me.y + 19 + up, me.z - dz * (170 + back) + dx * side); h.mesh.name = 'intro fleet';
+    efcGunshipPose(h, 0); scene.add(h.mesh); h.snd = Math.abs(side) < 20 ? heliSoundStart(h) : null; EFC_INTRO.helis.push(h);
+  }
+}
+function efcIntroFleetTick(dt) {
+  const L = EFC_INTRO.helis, me = PL.ent.pos;
+  for (let i = L.length - 1; i >= 0; i--) {
+    const h = L[i]; efcGunshipPose(h, dt); if (h.snd) heliSoundUpdate(h);
+    const d = h.pos.distanceTo(me); PL.shake = Math.max(PL.shake, clamp(1 - d / 45, 0, 1) * 0.3);
+    if (d < 40 && Math.random() < dt * 14) FX.smoke.spawn(me.x + rand(-6, 6), me.y + 0.2, me.z + rand(-6, 6), rand(-3, 3), rand(0.4, 1.4), rand(-3, 3), rand(0.6, 1.2), 0.5, rand(1.4, 2.4), 0.6, 0.53, 0.42, 0.22, 0, -0.05, 1, rand(-1, 1));
+    if (h.t >= h.len) { heliSoundStop(h); scene.remove(h.mesh); L.splice(i, 1); }
+  }
+}
+
+/* ---------- On screen: eyelids, what the friend whispers, the key to press, skip, the title ---------- */
+function efcIntroUi() {
+  const U = EFC_INTRO.ui = { root: document.createElement('div') }, r = U.root; r.id = 'efcIntro';
+  r.innerHTML = `<i class="lid a"></i><i class="lid b"></i><p class="say" aria-live="polite"></p><p class="key" aria-live="polite"></p><p class="live" aria-live="polite"></p><p class="skip"><b>Enter</b> Skip</p>
+<section class="ttl" role="dialog" aria-label="Liberation of Yantis" hidden><div class="logo" role="img" aria-label="Liberation of Yantis"></div><p>A Vincent De Nil game</p><button type="button">Continue</button></section>
+<style>#efcIntro { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
+#efcIntro p { margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+#efcIntro .lid { position: absolute; left: 0; right: 0; height: 51%; background: #000; } #efcIntro .lid.a { top: 0; } #efcIntro .lid.b { bottom: 0; }
+#efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: 1.25em; font-weight: 500; font-style: italic; white-space: nowrap; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
+#efcIntro .key { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: .35em .8em; background: rgba(10,12,12,.62); white-space: nowrap; } #efcIntro .key:empty { display: none; }
+#efcIntro .key b, #efcIntro .skip b { margin-right: .5em; }
+#efcIntro .skip { position: absolute; right: 7%; bottom: 7%; font-size: .85em; color: rgba(242,238,227,.7); }
+#efcIntro .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#efcIntro .ttl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1em; background: rgba(4,5,5,.55); opacity: 0; transition: opacity 1.6s ease; pointer-events: auto; } #efcIntro .ttl[hidden] { display: none; } #efcIntro .ttl.on { opacity: 1; }
+#efcIntro .ttl .logo { width: min(64vw, 900px); }
+#efcIntro .ttl button { margin-top: 1.4em; padding: .5em 1.4em; border: 0; background: none; color: #f2eee3; font: inherit; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; } #efcIntro .ttl button::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .7em; border-radius: 50%; background: #8fd06b; }
+#efcIntro .ttl button:focus-visible { outline: 2px solid #f2eee3; outline-offset: 4px; }
+body.efc-intro #hud, body.efc-intro #msg { visibility: hidden !important; } body.efc-intro #hud * { visibility: hidden !important; }
+@media (prefers-reduced-motion: reduce) { #efcIntro .ttl { transition: none; } }</style>`;
+  document.body.appendChild(r);
+  for (const k of ['say', 'key', 'live', 'skip', 'ttl']) U[k] = r.querySelector('.' + k); U.lids = [...r.querySelectorAll('.lid')];
+  U.ttl.querySelector('button').addEventListener('click', efcIntroFinish);
+}
+/* How far the eyes are open, 0 to 1: dark, two blinks, then open */
+function efcIntroLids(t) {
+  const U = EFC_INTRO.ui; let k = t < 1 ? 0 : t < 3.4 ? clamp([0.0, 0.34, 0.05, 0.62, 0.12, 1, 1][Math.floor((t - 1) / 0.4)] * (1 - ((t - 1) / 0.4) % 1) + [0.34, 0.05, 0.62, 0.12, 1, 1, 1][Math.floor((t - 1) / 0.4)] * (((t - 1) / 0.4) % 1), 0, 1) : 1;
+  if (efcIntroStill()) { for (const l of U.lids) { l.style.opacity = String(1 - clamp(t / 1.5, 0, 1)); } return; }
+  U.lids[0].style.transform = `translateY(${-100 * k}%)`; U.lids[1].style.transform = `translateY(${100 * k}%)`;
+}
+/* The caption, and the friend's voice from his mouth (pack loya_intro, tools/sfx/loya_intro.py) */
+function efcIntroWhisper(text, bank) {
+  const I = EFC_INTRO; I.ui.say.textContent = text; I.sayT = 3.4;
+  if (AU.ready && sfxHas(bank) && sfxPlay(bank, auOut(entHead(I.pal.b, new V3()), 0.02, 1.6), AU.ctx.currentTime + 0.02)) I.voiced.push(bank);
+}
+function efcIntroKey(bind, text) { const U = EFC_INTRO.ui; if (!U) return; const h = text ? `<b>${esc(bind)}</b>${esc(text)}` : ''; if (U.keyH !== h) { U.keyH = h; U.key.innerHTML = h; } }
+const efcIntroPromptBase = efcRpgPrompt;
+// eslint-disable-next-line no-global-assign
+efcRpgPrompt = function (text) { // the HUD is hidden here: the crate's prompt moves into the intro's own line
+  if (!EFC_INTRO.on) { efcIntroPromptBase(text); return; }
+  if (text || EFC_INTRO.crateKey) efcIntroKey(keyLabel(bindOf('knife')), text); EFC_INTRO.crateKey = !!text;
+};
+
+/* ---------- The steps ---------- */
+const EFC_INTRO_BEATS = [
+  { id: 'wake', // the camera comes on; a breath, a sigh; the friend
+    start(I) { efcSteadyBreath('in'); I.n = 0; },
+    step(dt, I) {
+      efcIntroLids(I.t);
+      if (I.n === 0 && I.t > 1.6) { I.n = 1; efcSteadyBreath('out'); }
+      if (I.n === 1 && I.t > 3.8) { I.n = 2; efcIntroWhisper('Ghuro, semta Ballarat.', 'li_ghuro'); }
+      if (I.n === 2 && I.t > 7.2) { I.n = 3; efcIntroWhisper('Yalla, yalla.', 'li_yalla'); I.pal.wave = 2; }
+      return I.t > 8.8;
+    } },
+  { id: 'home',
+    start(I) { efcIntroPalGo(I.walk[0]); efcIntroText(['THIS IS YANTIS.'], { to: I.walk[1], up: 19, d: 62, wait: 0.6, hold: 13 }); efcIntroText(['THIS IS YOUR HOME.'], { to: I.walk[1], up: 11.5, d: 62, wait: 4, hold: 9.6 }); efcIntroSay('This is Yantis. This is your home.'); },
+    step(dt, I) { if (!I.n2 && efcIntroPalThere()) { I.n2 = true; efcIntroPalGo(I.walk[1], true); } return I.n2 && efcIntroPalThere() && I.t > 9 && efcIntroPalFar() < 14; } },
+  { id: 'fleet',
+    start(I) { I.pal.duck = true; I.pal.look = new V3(0, 0, 0); efcIntroFleet(); efcIntroKey(keyLabel(bindOf('crouch')), 'Get down');
+      efcIntroText(['THEY HAVE TAKEN IT FROM YOU.'], { to: [0, 0], up: 21, d: 62, wait: 4.6, hold: 9.5, w: 52 }); efcIntroText(['THEY HAVE TAKEN YOUR LAND.'], { to: [0, 0], up: 13, d: 62, wait: 7.6, hold: 6.5, w: 50 }); efcIntroSay('They have taken it from you. They have taken your land.'); },
+    step(dt, I) { if (PL.ent.crouch || I.t > 6) efcIntroKey('', ''); return I.t > 13; } },
+  { id: 'magazine', // the quiet: birds, and the AK
+    start(I) { I.magOk = false; I.quiet = true; },
+    step(dt, I) { if (!I.magOk) efcIntroKey('Hold ' + keyLabel(bindOf('reload')), 'Check your magazine'); else { efcIntroKey('', ''); I.magT = (I.magT || 0) + dt; } return I.magOk ? I.magT > 2.2 : I.t > 16; } },
+  { id: 'crate',
+    start(I) { I.quiet = false; efcIntroKey('', ''); I.pal.wave = 2; efcIntroPalGo(I.walk[2]); I.crate.locked = false; efcIntroText(['YOUR MISSION IS SIMPLE.'], { at: I.crateAt, up: 3.1, w: 7.5, wait: 3, hold: 600 }); efcIntroSay('Your mission is simple.'); },
+    step(dt, I) {
+      if (I.crate.open && !I.opened) { I.opened = true; for (const T of I.texts) T.hold = Math.min(T.hold, T.t); efcIntroText(['DESTROY THE INVADER.', 'TAKE HIS WEAPONS.'], { at: I.crateAt, up: 1.9, w: 3.6, wait: 0.3, hold: 600 }); efcIntroSay('Destroy the invader. Take his weapons.'); }
+      return I.crate.used;
+    } },
+  { id: 'load',
+    start(I) { for (const T of I.texts) T.hold = Math.min(T.hold, T.t + 2); I.quiet = true; },
+    step(dt, I) { const w = curW(); if (w.def.id !== 'rpg') return I.t > 3 && (EFC_RPG.slot || {}).mag > 0; if (w.mag > 0) return true; if (I.t > 0.9 && !PL.ent.arms.reload && PL.ent.arms.switching <= 0) startReload(); return false; } },
+  { id: 'apc', // it comes up the road; the song comes with it
+    start(I) {
+      I.quiet = false; I.pal.wave = 2; efcIntroPalGo(I.palFire, true); I.pal.look = new V3(I.stop, 0, 0);
+      const V = efcVehMake({ kind: 'apc', x: -96, z: 0, dir: 1, hold: true }), W = efcVehMake({ kind: 'truck', x: -110, z: 0, dir: 1, hold: true }); V.hp = 150; V.role = 'apc'; W.role = 'truck';
+      V.want = V.v = W.want = W.v = 8.5; V.stopAt = I.stop; W.stopAt = I.stop - 13; I.veh = [V, W];
+      I.song = I.song || efcIntroSong(); I.songVol = 0.25; efcLoopPlay(I.song);
+    },
+    step(dt, I) {
+      const V = I.veh[0]; EFC_RPG.slot && (EFC_RPG.slot.reserve = Math.max(2, EFC_RPG.slot.reserve));
+      if (V.alive && V.v === 0) { I.halt = (I.halt || 0) + dt; V.hold = I.halt < 9; } // it finds them if they wait too long
+      if (!V.alive) return true;
+      if (V.x > -40) efcIntroKey('LMB', 'Fire'); if (curW().def.id !== 'rpg' && V.x > -40) efcIntroKey('3', 'Take the RPG');
+      return false;
+    } },
+  { id: 'free',
+    start(I) {
+      efcIntroKey('', ''); I.songVol = 1; I.pal.fight = true; I.pal.seek = 0; I.pal.n = 0;
+      efcIntroText(['FREE YANTIS!'], { to: [I.stop, -20], up: 17, d: 58, wait: 0.5, hold: 60, w: 46 }); efcIntroSay('Free Yantis!');
+      const W = I.veh[1]; W.want = 0; I.outAt = I.t + 1.2;
+    },
+    step(dt, I) {
+      if (I.outAt && I.t > I.outAt && I.veh[1].v < 0.2) { I.outAt = 0; efcAmbOut(I.crew, [I.veh[1]]); I.crewN = I.crew.length; }
+      return !I.outAt && (I.t > 30 || (I.t > 12 && I.crew.every((b) => !b.alive)));
+    } },
+  { id: 'title', // over the fight; it goes on behind
+    start(I) { const U = I.ui; U.skip.hidden = true; U.skip.textContent = ''; U.ttl.hidden = false; void U.ttl.offsetWidth; U.ttl.classList.add('on'); if (document.exitPointerLock) document.exitPointerLock(); U.ttl.querySelector('button').focus({ preventScroll: true }); },
+    step(dt, I) { return I.t > 16; } },
+];
+function efcIntroNext() {
+  const I = EFC_INTRO, B = EFC_INTRO_BEATS[++I.beat]; I.t = 0; if (!B) { efcIntroFinish(); return; }
+  B.start(I); efcEmit('intro:beat', B.id);
+}
+efcOn('mag:readout', (w) => { if (EFC_INTRO.on && w) EFC_INTRO.magOk = true; });
+efcOn('tick', (dt) => {
+  const I = EFC_INTRO; if (!I.on || I.done || I.beat < 0) return;
+  EFC_RAID.hold = 0; I.t += dt; // standing on an extract never ends it
+  if (I.sayT > 0 && (I.sayT -= dt) <= 0) I.ui.say.textContent = '';
+  if ((I.bird -= dt) <= 0) { const p = PL.ent.pos, a = rand(0, TAU), near = I.quiet; I.bird = near ? rand(0.7, 1.8) : rand(2.5, 6); if (I.beat < 6 && !I.helis.length) sfxBird(new V3(p.x + Math.cos(a) * rand(8, 18), p.y + rand(3, 7), p.z + Math.sin(a) * rand(8, 18))); }
+  if (I.song && I.song.playing) { I.song.vol = damp(I.song.vol, efcMusicLevel() * I.songVol, 1.2, dt); efcLoopTick(I.song); }
+  efcIntroTextsTick(dt); efcIntroFleetTick(dt);
+  if (EFC_INTRO_BEATS[I.beat].step(dt, I)) efcIntroNext();
+});
+addEventListener('keydown', (e) => {
+  const I = EFC_INTRO; if (!I.on || I.done || e.repeat || MATCH.state !== 'playing' || e.code !== 'Enter') return;
+  if (EFC_INTRO_BEATS[I.beat] && EFC_INTRO_BEATS[I.beat].id === 'title' && e.target.closest && e.target.closest('#efcIntro')) return; // the button takes it
+  e.preventDefault(); e.stopImmediatePropagation(); efcIntroFinish();
+}, true);
+
+/* ---------- The menu: Campaign goes through it once; its own entry plays it again ---------- */
+function efcIntroNewPlayer() { try { return !localStorage.getItem('loya-campaign-v1'); } catch (e) { return false; } }
+efcOn('ui:init', () => {
+  if (EFC_SLICE) return; // the public slice has no campaign to open
+  const c = $('efcMmCampaign'), after = $('efcMmRange') || $('efcMmSettings');
+  if (c) c.addEventListener('click', (e) => { if (EFC.loya.test || efcIntroSeen() || !efcIntroNewPlayer()) return; e.stopImmediatePropagation(); efcIntroOpen('campaign'); }, true);
+  if (!after || $('efcMmIntro')) return;
+  const b = document.createElement('button'); b.className = 'mbtn m2'; b.type = 'button'; b.id = 'efcMmIntro'; b.innerHTML = '<b>This is Yantis</b><span>Play the opening</span>'; b.addEventListener('click', () => efcIntroOpen('menu')); after.after(b);
+});
+/* On the loading screen (89f): the fleet's helicopter, the engine's own geometry and materials */
+if (typeof efcRaidWarm === 'function') efcRaidWarm((W) => {
+  if (W.map !== 'convoy' || !(EFC_INTRO.opening || EFC_INTRO.on)) return;
+  const G = heliGeometry(); for (const [g, m] of [[G.gBody, G.body], [G.gDark, G.dark], [G.gGlass, G.glass], [G.gRotor, G.dark], [G.disc, G.blur], [G.gTail, G.dark]]) W.mesh(g, m);
+});

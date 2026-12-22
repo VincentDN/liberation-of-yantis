@@ -1113,6 +1113,13 @@
    "licence": "Own work on recordings credited in this ledger",
    "url": "tools/sfx/loya_field.py",
    "preuve": "Vincent asked for self-made synths and some ElevenLabs work instead of bought libraries on 22 December 2026 (roadmap S83). Assembled and synthesized by tools/sfx/loya_field.py from files named per sound; their own ledger entries give their terms"
+  },
+  "elevenlabs-loya-intro": {
+   "nom": "This is Yantis, whispers",
+   "auteur": "ElevenLabs for Liberation of Yantis",
+   "licence": "ElevenLabs generated-output terms",
+   "url": "https://elevenlabs.io/app/flows/KTj4r2LaamH2NpX88Bnx",
+   "preuve": "Vincent asked for the whispers from ElevenLabs on 22 December 2026. Voice \"Panagiotis\" (library), eleven_v4, tags [whispers] [urgently]"
   }
  },
  "sons": [
@@ -20876,6 +20883,20 @@
    "source": "loya-field-own",
    "fichier": "realism_fire/g_vfar_rifle-1, 2, 3, 11.mp3",
    "detail": "very-far recordings sequenced as bursts, with a synthesized open-air roll"
+  },
+  {
+   "id": "li_ghuro-1",
+   "pack": "loya_intro",
+   "source": "elevenlabs-loya-intro",
+   "fichier": "ghuro.mp3",
+   "detail": "\"Ghuro, semta Ballarat.\", generation esM2jdjmPU8859Q1P7cU; trimmed, levelled, faded"
+  },
+  {
+   "id": "li_yalla-1",
+   "pack": "loya_intro",
+   "source": "elevenlabs-loya-intro",
+   "fichier": "yalla.mp3",
+   "detail": "\"Yalla, yalla.\", generation iKBs95f61SREtv2mmlyf; trimmed, levelled, faded"
   }
  ]
 }

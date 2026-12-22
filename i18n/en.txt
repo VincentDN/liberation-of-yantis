@@ -1752,8 +1752,10 @@ French reference voice: Multilingual LibriSpeech excerpt 9804_9061_000826 (V. Pr
 Radio voices generated with Chatterbox by Resemble AI (MIT License). ⇒ =
 Impulse responses from Conner's Impulse Response Library (itsmusician), Copyright (c) 2022 Conner, MIT License. ⇒ =
 Wood pigeon song by Oona Räisänen (Mysid), public domain. ⇒ =
+Gun models ⇒ =
+These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game. ⇒ =
 Source code ⇒ =
-github.com/VincentDN/escape-from-claudov ⇒ =
+github.com/VincentDN/liberation-of-yantis ⇒ =
 Open the repository ⇒ =
 Inventory ⇒ =
 Tab or Esc to close ⇒ =
@@ -1802,7 +1804,7 @@ Grenade pin pull by CGEffex (freesound.org/s/93837), CC BY 4.0, cut and filtered
 Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds). ⇒ =
 Liberation of Yantis and the work it is built on ⇒ =
 Liberation of Yantis is a fork of Riposte: Frontline ( ⇒ =
-A Vincent De Nil game. ⇒ =
+Made by Vincent 'Kaiser Cat' De Nil. ⇒ =
 Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0). ⇒ =
 No aggro ⇒ =
 Operator ⇒ =

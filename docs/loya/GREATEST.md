@@ -1,0 +1,136 @@
+# The road to the greatest insurgency game
+
+22 December 2026 · asked by Vincent De Nil: "Lay out a full new roadmap that takes this game to becoming the greatest insurgency
+warfare simulator meets extraction shooter to ever release." This file is the vision and the order. Day-to-day cards, bugs and owner
+fixes stay in [ROADMAP.md](ROADMAP.md); what Yantis is and why it hurts stays in [YANTIS.md](YANTIS.md).
+
+## The game in five lines
+
+You are at home, and someone has taken it. You go out with a few friends and a bad rifle, and you come back with a better one, or
+you come back without a friend. The rifle arms the next fighter. The fighter frees the next village. The village sings its song
+again, and one voice is missing from it.
+
+## Five pillars
+
+Every card must serve one of these. If it serves none, it waits.
+
+1. **Home is worth it.** Bread, green cloth, names, the song. The camp is gentle so that the fighting is terrible.
+2. **Every raid changes the war, and the war changes every raid.** No raid is filler: guns, losses and ground all carry over.
+3. **Every fighter matters.** People with names, faces and a place by the fire, never a squad size.
+4. **You win as an insurgent.** Outgunned and outnumbered, you win by ambush, darkness, weather, stolen guns and leaving in time.
+5. **The occupier answers.** He reinforces, hunts, counter-attacks and brings armour. When he is beaten he breaks and runs.
+
+## What is broken today
+
+Found by reading the code on `beta` bf2f176, not by playing. Until these are fixed the first two pillars are not true in the game.
+
+- **Leaving counts as winning.** Any extraction is reported as a won operation (`toPartisan` in `island/loya/bridge.js`). You can walk
+  in, walk out and free a place, and that includes Yantov, which ends the campaign.
+- **Stolen guns do not arm the band.** Operation loot goes to your own stash and never to the campaign stash that promotions spend.
+- **Garrisons are only a number on the map.** Their size never reaches the raid, and the soldiers you kill never leave the garrison.
+- **The island's weather never reaches the raid**, and a fighter's class only decides the gun they carry.
+
+## The order
+
+Six phases. A phase is finished when its gate is true in play, not when its cards are merged. Later cards may start early when
+their files are free, but nothing takes people or time from an open gate before it.
+
+| Phase | What it does | Gate |
+|---|---|---|
+| 1. The raid decides the war | Victories, guns and losses carry between raid and island | A campaign is won from start to end with nothing given for free, and a gun stolen in a raid promotes a fighter |
+| 2. Fight like an insurgent | Mines, prepared ambushes, stolen cargo, their radio | A planned ambush beats a force that beats you head on |
+| 3. The people | Lasting loss, the camp, the towns | A player tells you about a fighter they lost, by name |
+| 4. The occupier answers | He grows heavier where you grow stronger, and comes for your home | Holding ground is harder than taking it, and losing it hurts without ending the game |
+| 5. The battle for Yantov | The whole island comes to the capital | The last fight uses everything you built, and the ending earns its silence |
+| 6. Release | First hour, smoothness, real players | A stranger plays the first hour without help and wants the second |
+
+Smooth frames (S50, S77) run through all six phases.
+
+## Cards
+
+**Port** = Claudov or Partisan already has it. **Wiring** = both ends exist and are not connected. **New** = a new system, which
+needs Vincent's yes before anyone starts.
+
+### Phase 1: the raid decides the war (running since 22 Dec)
+
+| Card | What changes for the player | Kind |
+|---|---|---|
+| W1 | A place is freed only when its objective is done. Leaving early is a raid: you keep loot and experience, the place stays occupied | Wiring |
+| W2 | Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once | Wiring |
+| W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
+| W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
+| W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
+| W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
+| W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
+| W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
+| W28 | A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8, asked of the W1 to W3 thread) | Wiring |
+| W29 | A way out when hunters catch a band with nobody fit, for example it scatters and loses some stash. Today every button is off, for good | New rule, needs yes |
+
+### Phase 2: fight like an insurgent
+
+| Card | What changes for the player | Kind | Starts after |
+|---|---|---|---|
+| W9 | Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov) | Port | nothing |
+| W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
+| W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
+| W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
+| W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
+
+### Phase 3: the people
+
+| Card | What changes for the player | Kind | Starts after |
+|---|---|---|---|
+| W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home | New | W2, yes |
+| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors | New | W3, yes |
+| W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
+| W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
+
+### Phase 4: the occupier answers
+
+| Card | What changes for the player | Kind | Starts after |
+|---|---|---|---|
+| W18 | His response level on the island sets how hard the raid starts: patrols first, elite squads and armour late | Wiring | W3, W7 |
+| W19 | He finds the camp, and you defend it in person or lose it and move (Partisan's camp defence) | Port | town defence |
+| W20 | The APC and halftrack leave the convoy road and turn up in town raids late in the war | Wiring | W18 |
+| W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised | New | W15, yes |
+
+### Phase 5: the battle for Yantov
+
+| Card | What changes for the player | Kind | Starts after |
+|---|---|---|---|
+| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
+| W23 | Freed towns send their fighters. What you built decides who stands beside you in the last raid | Wiring | W17, W22 |
+| W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
+
+### Phase 6: release
+
+| Card | What changes for the player | Kind | Starts after |
+|---|---|---|---|
+| W25 | A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village | Port (Operation Foothold) | gate 1 |
+| W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
+| W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
+| N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
+
+## What we do not do
+
+- No player against player and no seasons.
+- No loot for its own sake. An item nobody in the war needs does not go in.
+- No rewrite of what Claudov or Partisan already solves.
+- No cheap deaths. When a fighter dies, the player must be able to say why.
+
+## What other games teach
+
+- **Antistasi** (Arma): stolen weapons unlock for everyone, towns choose sides, and enemy strength rises with the ground you hold.
+  It proves the insurgency half. [Beginner guide](https://official-antistasi-community.github.io/A3-Antistasi-Docs/beginners_guide/raw_beginners_guide.html),
+  [war level](https://official-antistasi-community.github.io/A3-Antistasi-Docs/reference_guide/concepts_info/concepts/war_level.html)
+- **ARC Raiders**: reported to have fallen on Steam from about 466,000 players at once in January 2026 to about 90,000 in April
+  ([SVG](https://www.svg.com/2187723/arc-raiders-lost-playerbase-explained/)). One critic blames thin late-game content
+  ([Insider Gaming](https://insider-gaming.com/arc-raiders-review-six-months-later/)). Our reading: loot needs a purpose, and ours is the war.
+- **Freeman: Guerrilla Warfare**: the nearest match in form, a campaign map with shooter battles. One reviewer liked the fights but
+  found the factions nearly identical, supplies tedious and the enemy easy to beat once learned
+  ([GrogHeads](https://grogheads.com/review/first-impressions/21283)). Our answer is pillars 1, 3 and 5.
+
+## Rules for this file
+
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W29 belong to this file, S and F
+numbers to ROADMAP.md. Vincent's word moves any card.

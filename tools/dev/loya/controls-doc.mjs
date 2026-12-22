@@ -19,7 +19,7 @@ const BINDS = {
   w1: [['Primary weapon', 'Tap'], ['Listen: enemy radio and speech turn into English, enemies nearby show as outlines', 'Hold']],
   w2: [['Secondary weapon', 'Tap']],
   swap: [['Swap weapon', 'Tap']],
-  knife: [['Knife stab', 'Tap'], ['Keep the knife in hand', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap']],
+  knife: [['Knife stab', 'Tap'], ['Keep the knife in hand (with no ally beside you)', 'Hold'], ['Orders to your allies: point the mouse at one, then let go', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap']],
   nade: [['Throw a grenade', 'Tap'], ['Cook the grenade, release to throw', 'Hold']],
   inspect: [['Inspect the weapon', 'Tap']],
   leanL: [['Lean left', 'Hold']], leanR: [['Lean right', 'Hold']],
@@ -32,7 +32,7 @@ const BINDS = {
 /* Keys the game reads directly: they cannot be changed in Settings. [action, key, how, where] */
 const FIXED = [
   ['Search a body or crate', 'F', 'Hold', RR],
-  ['Take what you look at, talk to Neuralfox, use a board', 'F', 'Tap', 'Range'],
+  ['Take what you look at, talk to Kaiser Cat, use a board', 'F', 'Tap', 'Range'],
   ['Slow-mo on or off; it drains a bar that refills by itself', 'T', 'Tap', RR],
   ['Look around without turning', 'Alt', 'Hold', RR],
   ['Fire', 'Left mouse', 'Tap or hold', RR],
@@ -54,10 +54,10 @@ const INVENTORY = [
 ];
 const MENUS = [
   ['Leave the title screen', 'Any key', 'Tap', 'Title'],
-  ['Move between entries', 'Arrow keys or Tab', 'Tap', 'Menus, dialogue with Neuralfox'],
-  ['Choose', 'Enter', 'Tap', 'Menus, dialogue with Neuralfox'],
-  ['Back', 'Esc', 'Tap', 'Menus, dialogue with Neuralfox'],
-  ['Pick an answer', '1 to 5', 'Tap', 'Dialogue with Neuralfox'],
+  ['Move between entries', 'Arrow keys or Tab', 'Tap', 'Menus, dialogue with Kaiser Cat'],
+  ['Choose', 'Enter', 'Tap', 'Menus, dialogue with Kaiser Cat'],
+  ['Back', 'Esc', 'Tap', 'Menus, dialogue with Kaiser Cat'],
+  ['Pick an answer', '1 to 5', 'Tap', 'Dialogue with Kaiser Cat'],
   ['Turn the rebel', 'Drag, or Left and Right arrows', 'Hold', 'Operator screen'],
   ['Turn the gun', 'Drag, or arrow keys', 'Hold', 'Workbench'],
   ['Zoom on the gun', 'Mouse wheel, or + and -', 'Scroll or tap', 'Workbench'],
@@ -90,7 +90,7 @@ const SOURCES = [
   ['Q and E lean', 'src/efc/42-efc-lean.js', 'KEYS.LeanL'],
   ['Alt free look', 'src/efc/71-efc-free-look.js', "event.code !== 'AltLeft'"],
   ['Inventory keys', 'src/efc/55-efc-operator.js', "event.code !== 'KeyR' || !pick?.started"],
-  ['Dialogue with Neuralfox', 'src/efc/66-efc-range-fox-talk.js', '1-5 pick, arrows and Tab move'],
+  ['Dialogue with Kaiser Cat', 'src/efc/66-efc-range-fox-talk.js', '1-5 pick, arrows and Tab move'],
   ['F12 developer panel', 'src/efc/66-efc-range-debug.js', "e.code === 'F12'"],
   ['Operator screen', 'src/efc/92-efc-loya-operator.js', 'ArrowLeft: 0.3'],
   ['Workbench', 'src/efc/50c-efc-loya-bench-cam.js', 'arrows turn, + and - zoom, Home for the whole gun'],

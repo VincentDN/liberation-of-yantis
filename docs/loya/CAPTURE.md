@@ -21,9 +21,19 @@ node tools/dev/loya/capture-plates.mjs /tmp/shot --stills 3      # look first
 node tools/dev/loya/capture-plates.mjs /tmp/shot --seconds 5
 ```
 
-Known limits: headless software drawing takes about 24 s per moment for both formats. The same seed gives nearly the same take, not
+Known limits: headless software drawing takes about 24 to 30 s per moment for both formats (an hour for 5 s at 24 fps); not timed on a real graphics card. The same seed gives nearly the same take, not
 exactly the same, so all formats and passes of a take must come from one run. Sparks, smoke, blood and glass are in the picture only.
 The set is coloured per material, not per object (map meshes are merged). The cameraman is a script.
 
 Not built: playing the shot yourself and capturing it afterwards (S33), separate plates (environment without soldiers, effects alone),
 sound, a menu.
+
+## First photoreal test (22 Dec, Magnific, same 5 s shot at 1080p)
+
+| Model, "edit this clip" mode | Input | Action, camera, objects | Look |
+| --- | --- | --- | --- |
+| Kling 4.0 (1,650 credits) | game picture | held in the 6 frames compared | almost unchanged, still a game |
+| Seedance 2.6 (10,050 credits) | game picture + guide | held, but one muzzle flash went missing | the rifle became worn metal, the rest almost unchanged |
+
+Editing the game picture keeps the action and the game look with it. Untested next step: generate instead of edit, with the guide clip as
+the only motion reference and one photoreal still of the first frame as the look.

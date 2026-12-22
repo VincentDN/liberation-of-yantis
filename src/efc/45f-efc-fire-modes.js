@@ -13,7 +13,7 @@ const EFC_FIRE_MODES = {
   famas: ['semi', 'burst', 'auto'], // FAMAS F1: semi or auto on the trigger guard, plus the 3-round burst selector behind the magazine
   stg44: ['semi', 'auto'], // push-through selector, E (semi) and D (auto)
   sks: ['semi'],
-  ak74m: ['auto', 'semi'], ak15k: ['auto', 'semi'], rpk: ['auto', 'semi'], rpkc: ['auto', 'semi'],
+  ak74m: ['auto', 'semi'], ak15k: ['auto', 'semi'], draco: ['auto', 'semi'], rpk: ['auto', 'semi'], rpkc: ['auto', 'semi'],
   // low-poly test rifles (18d-efc-glbguns.js)
   vz58a: ['semi', 'auto'], vz58b: ['semi', 'auto'], ia2: ['semi', 'auto'], m4a1lp: ['semi', 'auto'], g3m: ['semi', 'auto'], bren805: ['semi', 'auto'], qhb: ['semi', 'auto'],
   g3: ['semi', 'auto'], // G3A3: S, E, F
@@ -30,6 +30,7 @@ const EFC_FIRE_MODES = {
   l96: ['bolt'], mosin: ['bolt'], svd: ['semi'], m82: ['semi'],
   // shotguns
   m1014: ['semi'], rem870: ['pump'], spas12: ['pump'], aa12: ['auto'], // the AA-12 fires full auto only
+  rpg: ['semi'], // one rocket per pull (97b-efc-loya-rpg.js)
   // pistols
   m9: ['semi'], usp: ['semi'], deagle: ['semi'], glock18: ['semi', 'auto'],
 };
