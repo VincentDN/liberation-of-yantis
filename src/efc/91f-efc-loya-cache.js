@@ -3,7 +3,7 @@
    - the cache lies in a crate at the operation's post, which is manned like any target (91e). It is an ordinary item to take, and a big one:
      a full pack has to make room for it;
    - the raid is won by getting out with it. Anything else carried out is loot from a raid that missed its target;
-   - go down and it falls beside you. Put it down, or die with it, and the mark shows where it lies.
+   - go down and it falls beside you. Put it down, or die with it, and the mark shows where it lies. An ally can carry it too (98s).
    The band unpacks it at home: `spoils` carries its contents in place of the cache, and it never lands in the hideout's stash. A map with no crate
    or post for it keeps the old rule (come out with anything). Host only (LoYa is solo). */
 const EFC_CACHE = { on: false, had: false, item: 'cache_supplies', name: 'Supply cache', near: 40, load: [] };
@@ -76,11 +76,12 @@ efcObjMark = function () {
 };
 
 /* ---------- Home ---------- */
+function efcCacheSpoils() { return EFC_CACHE.load.map((id) => { const d = efcItemDef(id); return { id, name: d.name, kind: d.kind, cat: null, value: d.value }; }); }
 const efcCacheResult0 = efcLoyaResultOf;
 // eslint-disable-next-line no-global-assign
 efcLoyaResultOf = function (S) {
   const r = efcCacheResult0(S), C = EFC_CACHE; if (!C.on || !r.spoils || !efcCacheIn(r.items)) return r;
-  r.spoils = r.spoils.filter((s) => s.id !== C.item).concat(C.load.map((id) => { const d = efcItemDef(id); return { id, name: d.name, kind: d.kind, cat: null, value: d.value }; }));
+  r.spoils = r.spoils.filter((s) => s.id !== C.item).concat(efcCacheSpoils());
   return r;
 };
 efcOn('raid:over', () => {

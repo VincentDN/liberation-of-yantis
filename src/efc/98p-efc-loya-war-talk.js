@@ -7,7 +7,7 @@
      that a shot cuts off was not said: it may come back later. */
 const EFC_WAR = {
   often: 0.6, keep: 24, key: 'loya-war-said',
-  weight: { fallen: 6, home: 4, freed: 4, lost: 4, held: 3, gun: 2, rain: 2, fog: 2, night: 1 },
+  weight: { fallen: 6, home: 4, freed: 4, lost: 4, held: 3, gun: 2, rain: 2, fog: 2, night: 1, convoy: 6, patrol: 6, hilltop: 6, shut: 5 },
   old: ['mosin', 'stg44', 'ppsh41', 'bren', 'chauchat'],
   topics: new Set(), first: true,
 };
@@ -34,21 +34,24 @@ function efcWarFill(text, f) { return text.replace(/\{(\w+)\}/g, (_, k) => f[k] 
 function efcWarWho(F, pairs, near) {
   const flip = (p) => (Math.random() < 0.5 ? p : [p[1], p[0]]);
   if (F.on === 'gun') { const L = near.filter((b) => b.pos.distanceTo(PL.ent.pos) < EFC_BANTER.pair); return L.length ? [pick(L), PL.ent] : null; }
-  const P = F.who ? pairs.filter((p) => p.includes(F.who)) : F.on === 'fallen' ? pairs.filter((p) => !p.some((e) => e.efcAlly && e.efcAlly.from)) : pairs; // (a volunteer never knew them) if (!P.length) return null;
+  const P = F.who ? pairs.filter((p) => p.includes(F.who)) : F.on === 'fallen' ? pairs.filter((p) => !p.some((e) => e.efcAlly && e.efcAlly.from)) : pairs; // (a volunteer never knew them)
+  if (!P.length) return null;
   const p = pick(P); return F.who ? [F.who, p[0] === F.who ? p[1] : p[0]] : flip(p);
 }
-efcProvide('ally:warTalk', (pairs, near) => {
+/* One conversation out of what there is to say, or null; whoOf(F, line): who says it. Also for the camp by the fire (98p2) */
+function efcWarChoose(facts, all, whoOf) {
   const S = EFC_WAR; if (!S.first && Math.random() > S.often) return null;
   const said = efcWarSaid(), can = [];
-  for (const F of efcWarFacts(near)) {
+  for (const F of facts) {
     if (S.topics.has(F.on)) continue;
-    const lines = EFC_WAR_LINES.filter((l) => l.on === F.on && !said.includes(l.id) && (!l.if || l.if(F.fact))), who = lines.length ? efcWarWho(F, pairs, near) : null;
-    if (who) can.push({ F, who, line: pick(lines), w: S.weight[F.on] });
+    const L = all.filter((l) => l.on === F.on && !said.includes(l.id) && (!l.if || l.if(F.fact))).map((line) => ({ line, who: whoOf(F, line) })).filter((x) => x.who);
+    if (L.length) can.push({ F, ...pick(L), w: S.weight[F.on] });
   }
   if (!can.length) return null;
   let r = Math.random() * can.reduce((n, c) => n + c.w, 0); const c = can.find((x) => (r -= x.w) < 0) || can[0];
   return { who: c.who, lines: c.line.talk.map(([i, t]) => [i, efcWarFill(t, c.F.fact)]), war: c.line.id, done: () => {
     S.first = false; S.topics.add(c.F.on); efcLoyaWrite(S.key, efcWarSaid().filter((x) => x !== c.line.id).concat(c.line.id).slice(-S.keep));
   } };
-});
+}
+efcProvide('ally:warTalk', (pairs, near) => efcWarChoose(efcWarFacts(near), EFC_WAR_LINES, (F) => efcWarWho(F, pairs, near)));
 efcOn('raid:begin', () => { EFC_WAR.topics.clear(); EFC_WAR.first = true; });
