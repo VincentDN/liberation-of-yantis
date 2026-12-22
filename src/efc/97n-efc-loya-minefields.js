@@ -12,17 +12,23 @@
    - Nobody else walks in: soldiers, allies and townspeople go round (EFC_NAV_ZONES, 03-nav.js), and neither they nor vehicles set one off.
    Event 'mine:lifted'(mine, who); service 'mines:fields'. Test: tools/dev/efc/test-loya-minefields.mjs. */
 const EFC_MF = {
-  count: [0, 1, 2, 3], sizes: [[2, 3], [1, 3], [1, 2]], gap: 2.2, margin: 1.5, strip: 1, // fields by response tier; m between mines, from a mine to the tape, free ground outside the tape
+  count: [0, 1, 2, 3], dry: new Set(['embruns', 'meltem', 'givre', 'lotissement', 'sable']), // (dry: no room on these maps; island/loya/minefields.js has the same list)
+   sizes: [[2, 3], [1, 3], [1, 2]], gap: 2.2, margin: 1.5, strip: 1, // fields by response tier; m between mines, from a mine to the tape, free ground outside the tape
   slow: 0.5, dmg: 100, blast: 1.8, lift: 3, reach: 1.9, // m that sets it off crouched; damage at its centre; m from another blast; s and m to lift
   hear: 7, near: 3, see: 18, alarm: 45, // m: the tick, the last warning, the first line; m within which posts react
   fields: [], cache: new Map(), geo: null, mats: null, tickT: 0, warnT: -99, ms: 0,
 };
 
 /* ---------- Where ---------- */
-function efcMfWant() {
-  const op = EFC_LOYA_RAID.op, t = efcRaidMode() ? efcRespTier() : null;
-  return t === null || !op || op.defend || op.prepared || op.patrol || op.camp || op.hill || efcConvoyMap() || !efcIsHost() ? 0 : EFC_MF.count[t];
+/* How many an operation meets; the island says the same before you go (minesAhead, island/loya/minefields.js) */
+function efcMfFor(op) {
+  return !op || op.quick || op.loadout || !Number.isInteger(op.response) || op.defend || op.prepared || op.patrol || op.camp || op.hill || op.op === 'column' || EFC_MF.dry.has(op.map) ? 0 : EFC_MF.count[clamp(op.response, 0, 3)];
 }
+function efcMfWant() { return efcRaidMode() && efcRespTier() !== null && !efcConvoyMap() && efcIsHost() && !EFC_MF.dry.has(MAPL.id) ? efcMfFor(EFC_LOYA_RAID.op) : 0; }
+const efcMfCard0 = efcLoyaOpCardHtml;
+efcLoyaOpCardHtml = function () {
+  const h = efcMfCard0(); return efcMfFor(EFC_LOYA_OP.op) ? h.replace(/<dt>Map<\/dt><dd>[^<]*<\/dd>/, (q) => `${q}<dt>Mines</dt><dd>Mines are reported. Look for tape and red signs.</dd>`) : h;
+};
 /* Level, dry, open ground under the sky on the walkable net, everywhere inside the tape and on the strip round it */
 function efcMfRoom(F) {
   const hw = F.hw + EFC_MF.strip, hd = F.hd + EFC_MF.strip, nu = Math.ceil(2 * hw / 0.8), nv = Math.ceil(2 * hd / 0.8); let last = null;
@@ -36,9 +42,9 @@ function efcMfRoom(F) {
   return !roofAbove(F.x, F.y + 1.5, F.z, 30);
 }
 function efcMfXZ(F, u, v) { return [F.x + u * F.c + v * F.s, F.z - u * F.s + v * F.c]; }
-/* Up to three fields for this map and place, the same ones every time */
-function efcMfFind(n) {
-  const op = EFC_LOYA_RAID.op, S = EFC_MF, key = MAPL.id + '|' + (op.region || ''), have = S.cache.get(key); if (have) return have.slice(0, n);
+/* The fields of this map and place, the same ones every time: up to three are laid, two more stand by for one whose ground is taken */
+function efcMfFind() {
+  const op = EFC_LOYA_RAID.op, S = EFC_MF, key = MAPL.id + '|' + (op.region || ''), have = S.cache.get(key); if (have) return have;
   const md = efcCall('map:data') || {}, G = (md.guards || []).slice(), I = (md.inserts || []).slice(), rng = efcRng(efcStrHash(key)), out = [], R = EFC_ARM_MAPS[MAPL.id];
   const mix = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } }; mix(G); mix(I);
   const keep = (md.extracts || []).map((q) => [q.x, q.z, q.r + 5]).concat(I.map((q) => [q.x, q.z, 14]), G.map((q) => [q.x, q.z, 6]), (md.containers || []).map((q) => [q.x, q.z, 2]), R ? [[R.crate.x, R.crate.z, 3]] : [],
@@ -46,7 +52,7 @@ function efcMfFind(n) {
   const free = (F) => { const r = F.hw + 1; // from the tape's farthest corner, near enough
     return keep.every((k) => hyp(k[0] - F.x, k[1] - F.z) > k[2] + r) && out.every((o) => hyp(o.x - F.x, o.z - F.z) > 26) && !(R && Math.abs((R.axis === 'x' ? F.z : F.x) - R.line) < r + 3); };
   const V = (q) => new V3(q.x, q.y === undefined ? gy0(q.x, q.z) : q.y, q.z);
-  for (let k = 0; k < Math.min(12, G.length * 2) && out.length < 3 && I.length; k++) {
+  for (let k = 0; k < Math.min(16, G.length * 3) && out.length < 5 && I.length; k++) {
     const g = V(G[k % G.length]), road = findPath(V(I[k % I.length]), g); if (!road) continue; const at = [];
     for (let i = 1; i < road.length; i++) { const a = road[i - 1], b = road[i], l = hyp(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / (l || 1), dz = (b.z - a.z) / (l || 1);
       for (let s = 0; s < l; s += 1.5) { const q = { x: a.x + dx * s, y: lerp(a.y, b.y, s / (l || 1)), z: a.z + dz * s, dx, dz }, d = hyp(q.x - g.x, q.z - g.z); if (d > 10 && d < 45) at.push(q); } }
@@ -58,7 +64,7 @@ function efcMfFind(n) {
     }
     if (best) out.push(best);
   }
-  S.cache.set(key, out); return out.slice(0, n);
+  S.cache.set(key, out); return out;
 }
 function efcMfZones() { efcNavZonesSet(EFC_MF.fields.filter((F) => !F.placed || F.mines.length)); }
 function efcMfClear() { for (const F of EFC_MF.fields) { if (F.group) scene.remove(F.group); if (F.tape) F.tape.dispose(); } EFC_MF.fields = []; efcMfZones(); }
@@ -66,7 +72,7 @@ function efcMfClear() { for (const F of EFC_MF.fields) { if (F.group) scene.remo
 const efcMfStart0 = efcRaidModeStart;
 efcRaidModeStart = function () {
   efcMfClear(); const n = efcMfWant(), t = performance.now();
-  if (n) { EFC_MF.fields = efcMfFind(n).map((F) => ({ ...F, mines: [], placed: false, told: false })); efcMfZones(); EFC_MF.ms = performance.now() - t; }
+  if (n) { EFC_MF.fields = efcMfFind().map((F, i) => ({ ...F, i, mines: [], placed: false, told: false })); efcMfZones(); EFC_MF.ms = performance.now() - t; }
   efcMfStart0();
 };
 
@@ -120,7 +126,7 @@ function efcMfTaken(F) {
 }
 efcOn('raid:begin', () => {
   const S = EFC_MF, own = efcWardenBots()[0]; S.tickT = 0; S.warnT = -99;
-  S.fields = own ? S.fields.filter((F) => !efcMfTaken(F)) : [];
+  S.fields = own ? S.fields.filter((F) => !efcMfTaken(F)).slice(0, efcMfWant()) : [];
   for (const F of S.fields) {
     efcMfBuild(F); F.placed = true;
     for (let r = 0; r < F.rows; r++) for (let i = 0; i < F.n - r; i++) { // three, and two behind the gaps; two in a narrow place
@@ -156,6 +162,7 @@ explode = function (p, ...a) { // eslint-disable-line no-func-assign
 
 /* ---------- Lifting one: the mine key, in front of it ---------- */
 function efcMfReach(me) {
+  if (EFC_SCT.on) return null; // a walk unarmed takes nothing
   let best = null, bd = EFC_MF.reach; const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw);
   for (const F of EFC_MF.fields) for (const m of F.mines) { const dx = m.p.x - me.pos.x, dz = m.p.z - me.pos.z, d = hyp(dx, dz); if (d < bd && Math.abs(m.p.y - me.pos.y) < 1 && (d < 0.4 || (dx * fx + dz * fz) / d > 0.5)) { bd = d; best = m; } }
   return best;
@@ -177,7 +184,8 @@ function efcMfAt(p) {
 function efcMfIn(F, x, z, pad) { const dx = x - F.x, dz = z - F.z; return Math.abs(dx * F.c - dz * F.s) < F.hw + pad && Math.abs(dx * F.s + dz * F.c) < F.hd + pad; }
 function efcMfEdge(q, from) {
   const l = hyp(from.x - q.x, from.z - q.z) || 1, dx = (from.x - q.x) / l, dz = (from.z - q.z) / l; let d = 0.4; while (d < 9 && efcNavZoneAt(q.x + dx * d, q.y, q.z + dz * d, 0.3)) d += 0.2;
-  const x = q.x + dx * d, z = q.z + dz * d; return new V3(x, groundHeight(x, z, q.y + 0.7, 0.1), z);
+  const x = q.x + dx * d, z = q.z + dz * d, id = navNode(x, groundHeight(x, z, q.y + 0.7, 0.1), z); // a place his path can really end
+  return id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, groundHeight(x, z, q.y + 0.7, 0.1), z);
 }
 
 /* ---------- What tells you ---------- */
@@ -202,7 +210,7 @@ function efcMfTick(dt) {
     }
     if (F.told || !F.mines.length || !me.alive || hyp(F.x - me.pos.x, F.z - me.pos.z) > S.see || !lineClear(_mfV.set(me.pos.x, me.pos.y + 1.5, me.pos.z), _mineB.set(F.x, F.y + 1, F.z))) continue;
     if (hyp(F.x - me.pos.x, F.z - me.pos.z) > 9 && Math.abs(angDiff(PL.yaw, Math.atan2(-(F.x - me.pos.x), -(F.z - me.pos.z)))) > 0.9) continue; // when you look that way, or are close
-    F.told = true; hudMsg(`Minefield. Go round it, or crouch and hold ${keyLabel(bindOf('mine'))} to lift a mine`, 'enemy', 5);
+    F.told = true; hudMsg(EFC_SCT.on ? 'Minefield. Walk round it' : `Minefield. Go round it, or crouch and hold ${keyLabel(bindOf('mine'))} to lift a mine`, 'enemy', 5);
     const b = EFC_ALLY.on.filter((o) => o.alive && !o.off && o.pos.distanceTo(me.pos) < 25)[0]; if (b) efcBanterSay(b, efcAwEngineer(b) ? 'Mines. Send me in and I will lift them.' : 'Mines! Stay outside the tape.', 'minefield', 20, 3.5);
   }
   if (!near || !me.alive || nd > S.hear || EFC_MINE.cur) return;
@@ -211,4 +219,4 @@ function efcMfTick(dt) {
 }
 efcOn('tick', efcMfTick);
 efcProvide('mines:fields', () => EFC_MF.fields.map((F) => ({ x: F.x, y: F.y, z: F.z, yaw: F.yaw, hw: F.hw, hd: F.hd, n: F.mines.length })));
-EFC_HANDBOOK.push({ group: 'The Occupier', title: 'Minefields', campaign: true, text: 'Once they are looking for you, they mine the ways to their posts. Red and white tape and red signs stand round every field, each mine has a blinking light, and it ticks when you are close. Go round, or crouch, move slowly, face a mine and hold {mine} to lift it. It is yours then. Order a sapper into the field and they lift them all. A grenade clears them too, but everyone hears it.' });
+EFC_HANDBOOK.push({ group: 'The Occupier', title: 'Minefields', campaign: true, text: 'Once they are looking for you, they mine the ways to their posts. Red and white tape and red signs stand round every field, each mine has a blinking light, and it ticks when you are close. Go round, or crouch, move slowly, face a mine and hold {mine} to lift it. It is yours then. The island tells you before a raid that mines are reported, and a field you saw on a walk unarmed is marked on your next raids there. Order a sapper into the field and they lift them all. A grenade clears them too, but everyone hears it.' });

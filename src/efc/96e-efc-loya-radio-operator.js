@@ -127,8 +127,8 @@ efcOn('tick', (dt) => {
 });
 function efcRtoNoise(b) {
   if (!AU.ready || b.pos.distanceTo(PL.ent.pos) > EFC_RTO.hear) return;
-  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, 1, 1.2, 4), t = AU.ctx.currentTime;
-  efcRadioSquelch(o, t, 0.4); nz(o, t + 0.1, rand(0.3, 0.55), 'bandpass', 1900, 1400, 1.4, 0.16, 0.04);
+  const o = auOut(b.pos.clone().setY(b.pos.y + 1.2), 0.2, EFC_HEAR.radio, 1.2, 4), t = AU.ctx.currentTime;
+  efcRadioSquelch(o, t, 0.4); nz(o, t + 0.1, rand(0.3, 0.55), 'bandpass', 1900, 1400, 1.4, 0.55, 0.04);
 }
 
 /* ---------- On one knee, the handset at his ear ---------- */

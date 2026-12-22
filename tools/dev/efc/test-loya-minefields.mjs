@@ -55,10 +55,10 @@ try {
         // a grenade beside one clears that one; the posts hear it
         m = fresh(); me.pos.set(m.p.x + 25, gy0(m.p.x + 25, m.p.z), m.p.z); const k = m.field.mines.length; explode(m.p.clone(), me, 'Grenade', 6, 100, me.spawnAt); TM.run(0.5); out.grenade = [k - m.field.mines.length, blown.length];
         // an ally sent into the field: no sapper, he stops at the tape; a sapper lifts them all from there
-        for (const c of ['insurgent', 'sapper']) {
-          m = fresh({ allies: [{ id: 'a', name: 'Petros', class: c, level: 3 }] }); TM.ghost = true; const b = EFC_ALLY.on[0], G = m.field, n = G.mines.length; put(m, 9); b.pos.copy(me.pos); b.pos.x += 1; EFC_ALLY.hotUntil = -99; let in_ = 0;
+        for (const [c, turn] of [['insurgent', 0], ['sapper', 0], ['sapper1', 1], ['sapper2', 2], ['sapper3', 3], ['sapper4', 4], ['sapper5', 5]]) { // (a sapper from every side)
+          m = fresh({ allies: [{ id: 'a', name: 'Petros', class: c.replace(/\d/, ''), level: 3 }] }); TM.ghost = true; const b = EFC_ALLY.on[0], G = m.field, n = G.mines.length; put(m, 9); me.pos.x = G.x + Math.sin(turn) * 9; me.pos.z = G.z + Math.cos(turn) * 9; me.pos.y = groundHeight(me.pos.x, me.pos.z, G.y + 1.5, 0.1); b.pos.copy(me.pos); b.pos.x += 1; EFC_ALLY.hotUntil = -99; let in_ = 0;
           efcAllyOrder({ type: 'move', at: new V3(G.x, G.y, G.z) }, [b]); const t = TM.run(40, () => { if (G.mines.length && efcNavZoneAt(b.pos.x, b.pos.y, b.pos.z, -0.3)) in_++; return !G.mines.length; });
-          out[c] = { t: +t.toFixed(0), left: G.mines.length, of: n, in_, d: +hyp(b.pos.x - G.x, b.pos.z - G.z).toFixed(1), zones: EFC_NAV_ZONES.length, bag: efcMineCount(), msg: msgs.find((q) => /lifted/.test(q)) };
+          out[c] = { st: MATCH.state, raid: EFC_RAID.state, task: b.efcAlly.ac && b.efcAlly.ac.task && b.efcAlly.ac.task.name, o: b.efcAlly.order.type, alive: b.alive, off: !!b.off, inS: EFC_ALLY.on.includes(b), n: EFC_ALLY.on.length, tm: +MATCH.time.toFixed(1), t: +t.toFixed(0), left: G.mines.length, of: n, in_, d: +hyp(b.pos.x - G.x, b.pos.z - G.z).toFixed(1), zones: EFC_NAV_ZONES.length, bag: efcMineCount(), msg: msgs.find((q) => /lifted/.test(q)) };
         }
         efcEmit('match:left'); let left = 0; scene.traverse((o) => { if (o.name === 'minefield' || (o.name === 'mine' && o.visible)) left++; }); out.after = [EFC_NAV_ZONES.length, left];
         return out;
@@ -68,6 +68,7 @@ try {
       assert.ok(s.alive && s.hp < 50, 'badly wounded, not dead: ' + s.hp); assert.equal(s.crouch, 0); assert.ok(s.hold && s.hold.lift);
       assert.deepEqual(s.early, [0, 0, true]); assert.deepEqual(s.lift, [-1, 1, 0]); assert.deepEqual(s.grenade, [1, 1]);
       assert.equal(s.insurgent.left, s.insurgent.of); assert.equal(s.insurgent.in_, 0); assert.ok(s.insurgent.d < 9);
+      for (const k in s) if (/^sapper/.test(k)) assert.equal(s[k].left, 0, k + ' ' + JSON.stringify(s[k]));
       assert.equal(s.sapper.left, 0); assert.equal(s.sapper.zones, 0); assert.ok(s.sapper.bag > 0 && s.sapper.msg); assert.deepEqual(s.after, [0, 0]);
     }
     assert.deepEqual(errors, []); await page.close();

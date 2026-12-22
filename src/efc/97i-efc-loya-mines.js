@@ -97,7 +97,7 @@ function efcMineStart() {
     if (EFC_MINE.cur.stood) PL.crouchToggle = true;
     sfxMech('ads'); return true;
   }
-  if (efcMfAt(me.pos)) { hudMsg('Move up to a mine and face it', 'none', 1.6); return false; } // at the tape, or inside it
+  if (!EFC_SCT.on && efcMfAt(me.pos)) { hudMsg('Move up to a mine and face it', 'none', 1.6); return false; } // at the tape, or inside it
   if (efcMineBag() < 0) { hudMsg('No mines in your pack', 'none', 1.6); return false; }
   const x = me.pos.x - Math.sin(PL.yaw) * EFC_MINE.ahead, z = me.pos.z - Math.cos(PL.yaw) * EFC_MINE.ahead, p = PL.onGround ? efcMineSpot(x, z, me.pos.y) : null;
   if (!p || !lineClear(_mineA.set(me.pos.x, me.pos.y + 0.6, me.pos.z), _mineB.set(x, p.y + 0.25, z))) { hudMsg('No room for a mine here', 'none', 1.6); return false; }
