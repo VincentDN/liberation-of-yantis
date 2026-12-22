@@ -199,7 +199,7 @@ export const cleanLedger = list => only(list, e => isObj(e) && GEAR[e.gear] && i
 const place = v => !!byId(v);
 const FIELDS = {
   source: orNull(isStr), encounter: isStr, level: isStr, text: isStr, fighter: isStr, target: isStr, from: isStr, to: orNull(isStr), settlement: isStr, camp: isStr, by: isStr, about: isStr,
-  gear: isStr, outcome: isStr, resolution: isStr, changed: isStr, rebel: isStr, rebelName: isStr, map: isStr, place: orNull(isStr), intent: orNull(isStr), at: orNull(isSpot),
+  gear: isStr, outcome: isStr, weather: isStr, resolution: isStr, changed: isStr, rebel: isStr, rebelName: isStr, map: isStr, place: orNull(isStr), intent: orNull(isStr), at: orNull(isSpot),
   defenders: orNull(isObj), enemyLosses: v => isObj(v) && Object.values(v).every(isCount), fighters: listOf(isStr), squad: listOf(isStr), wounded: listOf(isStr),
   fallen: listOf(f => isObj(f) && isStr(f.id) && isStr(f.name)), moods: listOf(m => isObj(m) && isStr(m.id)), district: v => isStr(v) || (isObj(v) && isStr(v.id)),
   ...Object.fromEntries(['hours', 'kills', 'down', 'loot', 'added', 'strength', 'xp', 'raids', 'value'].map(k => [k, isNum])), men: orNull(isNum),
