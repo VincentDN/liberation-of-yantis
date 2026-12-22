@@ -22,7 +22,7 @@ function efcSceneCasters(o, out) {
 /* The stand-in scene of one shadow pass. put(mesh, geometry) lends a mesh another geometry until the pass is over (89g) */
 function efcSceneShadow(far, put) {
   const S = EFC_SCENE, bag = S.bag, list = bag.children; list.length = 0;
-  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneMapCheck(); efcSceneCratesJoin(); efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
+  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneMapCheck(); efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
   const whole = new Set();
   for (const e of entities) { const M = e.model; if (M && M.gun && M.root.visible && (far || (M.lod && M.lod.far))) whole.add(M.gun); }
   for (const m of S.casters) {
@@ -39,8 +39,8 @@ function efcSceneProxy(geo, layers) {
   const m = new THREE.Mesh(geo, S.mat); m.customDepthMaterial = depthOwn(S.mat); m.castShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.layers.mask = layers;
   return m;
 }
-/* One geometry (points only) from several; at[i] is the place of the i-th, or nothing when its points are in the world already */
-function efcSceneMerge(geos, at) {
+/* One geometry (points; with `all` their sides and colours too) from several; at[i] is the place of the i-th, or nothing when its points are in the world already */
+function efcSceneMerge(geos, at, all) {
   let nv = 0, ni = 0; for (const g of geos) { nv += g.attributes.position.count; ni += (g.index || g.attributes.position).count; }
   const P = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, k = 0;
   geos.forEach((g, j) => {
@@ -51,6 +51,11 @@ function efcSceneMerge(geos, at) {
     v += n;
   });
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setIndex(new THREE.BufferAttribute(I, 1));
+  if (all) {
+    const N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), n = new V3(), r = new THREE.Matrix3(); v = 0;
+    geos.forEach((g, j) => { const a = g.attributes.normal, c = g.attributes.color; r.getNormalMatrix(at[j]); for (let i = 0; i < a.count; i++, v++) { n.fromBufferAttribute(a, i).applyMatrix3(r).normalize().toArray(N, v * 3); C[v * 3] = c.getX(i); C[v * 3 + 1] = c.getY(i); C[v * 3 + 2] = c.getZ(i); } });
+    out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  }
   return out;
 }
 
@@ -87,18 +92,28 @@ function efcSceneMapCheck() {
 }
 
 /* ---------- The loot containers ---------- */
-/* About forty small boxes that stand still. Joined again when one opens, comes or goes */
+/* About forty small boxes that stand still, in two materials (full, emptied): one piece each on screen, one for both in the shadow maps. Joined
+   again when one opens, comes or goes. Their own meshes stay where they are, on no layer */
 const efcSceneMeshSet = efcWorldMeshSet, efcSceneMeshDel = efcWorldMeshDel;
 efcWorldMeshSet = function (c) { EFC_SCENE.cratesOld = true; return efcSceneMeshSet(c); }; // eslint-disable-line no-func-assign
 efcWorldMeshDel = function (id) { EFC_SCENE.cratesOld = true; return efcSceneMeshDel(id); }; // eslint-disable-line no-func-assign
 function efcSceneCratesJoin() {
   const S = EFC_SCENE; if (!S.cratesOld) return;
-  S.cratesOld = false; if (S.crates) { S.crates.geometry.dispose(); S.crates = null; }
-  const all = Array.from(EFC_WM.meshes.values()), l = all.filter((m) => m.visible && m.castShadow && !m.matrixAutoUpdate && !m.children.length && m.geometry.attributes.position.array);
-  for (const m of all) m.userData.efcJoined = false;
+  S.cratesOld = false; efcSceneCratesApart();
+  const l = Array.from(EFC_WM.meshes.values()).filter((m) => m.visible && m.castShadow && !m.matrixAutoUpdate && !m.children.length && m.geometry.attributes.position.array);
   if (l.length < 2) return;
-  S.crates = efcSceneProxy(efcSceneMerge(l.map((m) => m.geometry), l.map((m) => m.matrixWorld)), l[0].layers.mask);
-  for (const m of l) m.userData.efcJoined = true;
+  S.crates = efcSceneProxy(efcSceneMerge(l.map((m) => m.geometry), l.map((m) => m.matrixWorld)), l[0].layers.mask); S.crates.of = l; S.crates.screen = [];
+  for (const mat of new Set(l.map((m) => m.material))) {
+    const of = l.filter((m) => m.material === mat), g = efcSceneMerge(of.map((m) => m.geometry), of.map((m) => m.matrixWorld), true); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.layers.mask = of[0].layers.mask; m.name = 'containers'; scene.add(m); S.crates.screen.push(m);
+  }
+  for (const m of l) { m.userData.efcJoined = true; m.userData.layers = m.layers.mask; m.layers.mask = 0; }
+}
+function efcSceneCratesApart() {
+  const S = EFC_SCENE, C = S.crates; if (!C) return;
+  for (const m of C.of) { m.userData.efcJoined = false; m.layers.mask = m.userData.layers; }
+  for (const m of C.screen) { scene.remove(m); m.geometry.dispose(); }
+  C.geometry.dispose(); S.crates = null;
 }
 
 /* ---------- Soldiers: bones ---------- */
@@ -118,6 +133,11 @@ function efcSceneBones(M) {
   if (moved) for (const m of [M.lod && M.lod.hi, M.lod && M.lod.lo]) if (m) m.skeleton.efcStale = true;
   return true;
 }
+/* three.js keeps a turn twice, as a quaternion and as angles, and works out the angles at every write: nobody reads a bone's angles */
+const efcSceneSoldier = makeSoldier;
+makeSoldier = function (skin, rel, weaponKey, opts = {}) { // eslint-disable-line no-func-assign
+  const M = efcSceneSoldier(skin, rel, weaponKey, opts); for (const b of M.bones) b.quaternion._onChange(() => {}); return M;
+};
 /* The skin's matrices: once a picture, and only for a man who moved. Outside renderFrame, or for any other skeleton, as three.js does it */
 {
   const P = THREE.Skeleton.prototype, base = P.update;
@@ -130,8 +150,9 @@ function efcSceneBones(M) {
 }
 const efcSceneRenderFrame = renderFrame;
 renderFrame = function (dt) { // eslint-disable-line no-func-assign
-  const S = EFC_SCENE, R = S.roots; if (S.off) return efcSceneRenderFrame(dt);
-  R.length = 0; S.frame = ++S.tick;
+  const S = EFC_SCENE, R = S.roots; 
+  if (S.off) { if (S.crates) { efcSceneCratesApart(); S.cratesOld = true; } return efcSceneRenderFrame(dt); }
+  efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
   const one = (M) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
   for (const e of entities) one(e.model);
   one(KC.body);
