@@ -1,6 +1,7 @@
 // LoYa mission maps: a 'column' operation is fought on the convoy map and an 'outpost' one on the outpost map ('loya:op' points op.map
-// at them, 94c); the column operation inserts at the hut nearest the lead group; the charges under the lead APC go off after
-// EFC_CV_BLOW.delay s (or as soon as the player leaves the hut), the APC shows its wreck, the column's Wardens are warned. Headless, muted.
+// at them, 94c); the column operation inserts at the hut nearest the lead group. The ambush (97, 97b, 97c): the column drives in, the
+// charges take the lead truck, crews and loot appear where it stops; the crate gives the RPG; rockets kill by side, rifles do nothing;
+// objectives and XP; the 30 mm warns, then hits. Headless, muted.
 // node tools/dev/efc/test-loya-convoy.mjs
 import { openGame } from './harness.mjs';
 
@@ -23,15 +24,15 @@ const r = await page.evaluate(async (op) => {
   out.insert = md.inserts.map((q, i) => [i, Math.hypot(q.x - p.x, q.z - p.z)]).sort((a, b) => a[1] - b[1])[0];
   out.want = md.inserts.map((q, i) => [i, Math.hypot(q.x - g.x, q.z - g.z)]).sort((a, b) => a[1] - b[1])[0][0];
   out.armed = efcCall('convoy:state');
-  // stand still: the charges go off on the timer
-  const t0 = MATCH.time; let tBlow = -1;
-  for (let i = 0; i < 30 * 15 && MATCH.state === 'playing'; i++) { PL.ent.pos.set(p.x, p.y, p.z); matchTick(1 / 30, false); if (tBlow < 0 && efcCall('convoy:state').blown) tBlow = MATCH.time - t0; }
-  out.tBlow = +tBlow.toFixed(2);
-  out.wreck = EFC_CV.apc.wreck.visible && !EFC_CV.apc.intact.visible;
-  const now = MATCH.time, col = entities.filter((e) => e.alive && e.squad === 'w' && e.efcPost >= 0 && e.efcPost <= 2);
-  out.column = col.length; out.warned = col.filter((e) => e.warnT > now).length;
-  out.dead = entities.filter((e) => e.squad === 'w' && !e.alive && !e.efcOff).length;
-  out.kills = PL.ent.kills;
+  // nobody takes the RPG: the column comes by itself, the lead truck dies at the trees, the crews get out behind it
+  EFC_AMB.goAt = MATCH.time + 1; EFC_VEH_APCS.length = 1; const box = p.clone();
+  out.held = EFC_AMB.held.length; out.left = EFC_AMB.left.length;
+  const kills0 = PL.ent.kills, hp0 = PL.ent.health; let hpBlow = -1;
+  for (let i = 0; i < 30 * 45 && !EFC_AMB.blown; i++) { PL.ent.pos.copy(box); matchTick(1 / 30, false); if (EFC_AMB.blown) hpBlow = PL.ent.health; }
+  out.blown = efcCall('convoy:state'); out.hurt = hp0 - hpBlow; out.leadAlive = EFC_AMB.veh.lead.alive;
+  for (let i = 0; i < 30 * 8 && EFC_AMB.left.length; i++) { PL.ent.pos.copy(box); PL.ent.health = 100; matchTick(1 / 30, false); }
+  out.heldAfter = EFC_AMB.held.length; out.leftAfter = EFC_AMB.left.length;
+  out.stops = ['apc', 'guns', 'mrap', 'rear'].map((k) => [k, +EFC_AMB.veh[k].x.toFixed(1), EFC_AMB.slots[k], EFC_AMB.veh[k].v]);
   return out;
 }, op);
 console.log('timer', JSON.stringify(r));
@@ -41,83 +42,66 @@ if (r.columnMap !== 'convoy' || r.map !== 'convoy') fails.push("'column' op not 
 if (!r.started) fails.push('loya:start did not start');
 if (r.insert[0] !== r.want || r.insert[1] > 4) fails.push(`not at the lead group's insert (${r.insert}, want ${r.want})`);
 if (!r.armed || !r.armed.armed || r.armed.blown) fails.push('charges not armed at raid start: ' + JSON.stringify(r.armed));
-if (!(r.tBlow >= 11 && r.tBlow <= 13.5)) fails.push('charges did not go off on the timer: ' + r.tBlow);
-if (!r.wreck) fails.push('the lead APC does not show its wreck');
-if (r.column && r.warned < r.column) fails.push(`column Wardens not warned: ${r.warned}/${r.column}`);
+if (!r.held || !r.left) fails.push(`the column's crews and loot are not kept back: ${r.held}, ${r.left}`);
+if (!r.blown.blown || !r.blown.sprung || r.leadAlive) fails.push('the charges did not take the lead truck: ' + JSON.stringify(r.blown));
+if (r.hurt > 0) fails.push('the charges hurt the player: ' + r.hurt);
+if (r.heldAfter || r.leftAfter) fails.push(`crews or loot still held after the halt: ${r.heldAfter}, ${r.leftAfter}`);
+for (const [k, x, want, v] of r.stops) if (v !== 0 || Math.abs(x - want) > 0.5) fails.push(`${k} did not stop at its place: ${x}, want ${want}`);
 
-// second raid: leaving the hut sets them off at once
+// second raid: the crate, the rocket, the vehicles' health, the 30 mm, the objectives, and everything gone with the raid
 const m = await page.evaluate(async (op) => {
-  efcRaidExtract(efcCall('map:data').extracts[0]);
+  const out = {}; efcRaidExtract(efcCall('map:data').extracts[0]);
   for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
   efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
+  out.after = [EFC_VEH.list.length, EFC_RPG.crates.length];
   LOCK.fallback = true; startMatch({});
-  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
-  const before = { ...efcCall('convoy:state'), intact: EFC_CV.apc.intact.visible };
-  const p = PL.ent.pos.clone(), ins = efcCall('map:data').inserts.reduce((a, q) => (Math.hypot(q.x - p.x, q.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? q : a));
-  PL.ent.pos.set(p.x - ins.line[0] * 6, p.y, p.z - ins.line[1] * 6); // out of the door
-  matchTick(1 / 30, false); matchTick(1 / 30, false);
-  return { before, after: efcCall('convoy:state'), t: +(MATCH.time).toFixed(2) };
+  const step = (n, f) => { for (let i = 0; i < n && MATCH.state === 'playing'; i++) { if (f) f(); PL.ent.health = 100; matchTick(1 / 30, false); } };
+  step(5); out.again = efcCall('convoy:state');
+  const C = EFC_AMB.crates[0], near = () => PL.ent.pos.set(C.x + 1.1, gy0(C.x + 1.1, C.z + 1), C.z + 1), F = () => dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true }));
+  step(3, near); out.near = !!EFC_RPG.near; F(); out.open = C.open; step(20, near); F(); step(40, near);
+  out.gun = curW().def.id; out.ammo = [curW().mag, curW().reserve]; out.obj = efcAmbList().map((x) => x[1]);
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true })); step(30, near); out.key1 = curW().def.id;
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3', bubbles: true })); step(30, near); out.key3 = curW().def.id;
+  EFC_VEH_APCS.length = 1;
+  // the column on its stops, crews still aboard: rockets on known sides
+  const A = EFC_AMB, me = PL.ent; for (const V of Object.values(A.veh)) { V.root.visible = true; V.x = A.slots[V.role]; V.v = V.want = 0; efcVehPlace(V, true); }
+  EFC_RPG.log = []; EFC_VEH.log = [];
+  const from = (V, dx, dz) => { me.pos.set(V.x + dx, 0, V.z + dz); const o = new V3(V.x + dx, 1.6, V.z + dz), d = new V3(V.x, 1.4, V.z).sub(o).normalize(); fireRay(me, o, d, WEAPONS.rpg, o.clone()); step(25, () => me.pos.set(V.x + dx, 0, V.z + dz)); };
+  const M = A.veh.mrap, P = A.veh.apc; for (const V of [M, P]) V.hold = true;
+  const mh = M.hp; efcRpgFireBase(me, new V3(M.x, 1.6, 7), new V3(0, -0.05, -1).normalize(), WEAPONS.ak47, new V3(M.x, 1.6, 7)); out.rifle = mh - M.hp;
+  from(M, 5.2, 0); out.front = [M.hp, M.alive]; from(M, 0, 9); out.side = [M.hp, M.alive];
+  out.sprung = A.sprung;
+  from(P, 0, 9); out.apc = P.hp; from(P, 0, 9); out.apcDead = !P.alive; out.objEnd = efcAmbList().map((x) => x[0] + ':' + x[1]); out.paid = A.paid; out.xp = efcLoyaResultOf({ result: 'dead', kills: 0 }).xp;
+  return out;
 }, op);
-console.log('move', JSON.stringify(m));
-if (!m.before.armed || m.before.blown || !m.before.intact) fails.push('second raid did not re-arm the charges with the APC whole: ' + JSON.stringify(m.before));
-if (!m.after.blown) fails.push('leaving the hut did not set the charges off');
+console.log('rpg', JSON.stringify(m));
+if (m.after[0] || m.after[1]) fails.push('vehicles or crates left behind after the raid: ' + m.after);
+if (!m.again.armed || m.again.blown) fails.push('second raid did not re-arm: ' + JSON.stringify(m.again));
+if (!m.near || !m.open || m.gun !== 'rpg' || m.ammo[0] !== 1 || m.ammo[1] < 3) fails.push('F did not open the crate and hand over the RPG: ' + JSON.stringify(m));
+if (m.key1 === 'rpg' || m.key3 !== 'rpg') fails.push(`keys 1 and 3 do not change guns: ${m.key1}, ${m.key3}`);
+if (m.rifle !== 0) fails.push('a rifle hurts the MRAP: ' + m.rifle);
+if (!m.front[1] || !(m.front[0] < 360) || m.side[1]) fails.push('MRAP: a front hit must hurt, the next side hit kill: ' + JSON.stringify([m.front, m.side]));
+if (!m.sprung || !m.apcDead) fails.push('the APC did not die to side hits, or the trap was not sprung');
+if (!m.objEnd.includes('Destroy the APC:true') || !m.objEnd.includes('Destroy the MRAP:true')) fails.push('objectives not ticked: ' + m.objEnd);
+if (m.paid !== 2 || m.xp < 120) fails.push(`destroyed vehicles not paid: ${m.paid}, ${m.xp}`);
 
-// third raid: player right inside blast radius (5 m from lead APC) stays unhurt, nearby Warden dies and counts as player's kill
-const b = await page.evaluate(async (op) => {
-  efcRaidExtract(efcCall('map:data').extracts[0]);
-  for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
-  efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
-  LOCK.fallback = true; startMatch({});
-  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
-  const [ax, az] = EFC_CV.lead;
-  const px = ax + 5, pz = az;
-  PL.ent.pos.set(px, gy0(px, pz), pz); PL.ent.health = 100; PL.ent.protT = 0;
-  FinalShader.uniforms.uDamage.value = 0;
-  const w = entities.find((e) => e.alive && !e.isPlayer && !e.isRemote && e.squad === 'w' && !e.efcOff);
-  if (w) {
-    const wx = ax - 4, wz = az + 4;
-    w.pos.set(wx, gy0(wx, wz), wz); w.health = 100;
-    const arm = EFC_CV_BLOW.armed; EFC_CV_BLOW.armed = false;
-    matchTick(1 / 30, false); // sync w.model.J (entChest/entHead read skeleton joints for bots)
-    w.pos.set(wx, gy0(wx, wz), wz); w.health = 100;
-    PL.ent.pos.set(px, gy0(px, pz), pz); PL.ent.health = 100; PL.ent.protT = 0;
-    FinalShader.uniforms.uDamage.value = 0;
-    EFC_CV_BLOW.armed = arm;
-  }
-  const hp0 = PL.ent.health, kills0 = PL.ent.kills, dmg0 = FinalShader.uniforms.uDamage.value;
-  const clearW = w ? (lineClear(new V3(ax, 1.25, az), entChest(w, new V3())) || lineClear(new V3(ax, 1.25, az), entHead(w, new V3()))) : false;
-  efcCvBlow();
-  return {
-    dist: +Math.hypot(PL.ent.pos.x - ax, PL.ent.pos.z - az).toFixed(1),
-    alive: PL.ent.alive, hp0, hp1: PL.ent.health, protAfter: PL.ent.protT,
-    dmg0, dmg1: FinalShader.uniforms.uDamage.value,
-    hasWarden: !!w, clearW, wardenAlive: w ? w.alive : null,
-    kills0, kills1: PL.ent.kills,
-  };
-}, op);
-console.log('blast', JSON.stringify(b));
-if (!b.alive || b.hp1 !== b.hp0) fails.push('player hurt by charges near APC: ' + JSON.stringify(b));
-if (b.protAfter !== 0) fails.push('protT not restored after charges: ' + b.protAfter);
-if (b.dmg1 !== b.dmg0) fails.push('damage flash triggered by charges near APC: ' + b.dmg1);
-if (!b.hasWarden || b.wardenAlive !== false || !(b.kills1 > b.kills0)) fails.push('Warden killed by charges not credited to player: ' + JSON.stringify(b));
-
-// fourth raid: player standing at the Culvert extract (inside 42 m radius) is safe when charges blow
+// third raid: the 30 mm finds a player in the open and hits hard; a wall between them stops it
 const c = await page.evaluate(async (op) => {
   efcRaidExtract(efcCall('map:data').extracts[0]);
   for (let i = 0; i < 90; i++) matchTick(1 / 30, false);
   efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
   LOCK.fallback = true; startMatch({});
-  for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
-  const cul = efcCall('map:data').extracts.find((e) => e.id === 'x1');
-  const [ax, az] = EFC_CV.lead;
-  PL.ent.pos.set(cul.x, gy0(cul.x, cul.z), cul.z); PL.ent.health = 100; PL.ent.protT = 0;
-  FinalShader.uniforms.uDamage.value = 0;
-  const hp0 = PL.ent.health, dmg0 = FinalShader.uniforms.uDamage.value;
-  efcCvBlow();
-  return { culDist: +Math.hypot(cul.x - ax, cul.z - az).toFixed(1), radius: EFC_CV_BLOW.radius, alive: PL.ent.alive, hp0, hp1: PL.ent.health, dmg0, dmg1: FinalShader.uniforms.uDamage.value };
+  for (let i = 0; i < 5; i++) matchTick(1 / 30, false);
+  for (const e of entities) if (!e.isPlayer) { e.off = true; e.alive = false; }
+  const V = efcVehMake({ kind: 'mrap', x: -6, z: 0, dir: 1 }), me = PL.ent, out = {}; let hits = 0, first = -1; EFC_AMB.on = false;
+  for (const W of EFC_VEH.list) if (W !== V) { W.x = -200; efcVehPlace(W, true); }
+  EFC_VEH.log = []; const t0 = MATCH.time;
+  for (let i = 0; i < 30 * 9; i++) { me.pos.set(20, 0, 3); me.alive = true; const h = me.health = 100; matchTick(1 / 30, false); if (me.health < h || !me.alive) { hits++; if (first < 0) first = MATCH.time - t0; } if (MATCH.state !== 'playing') break; if (hits > 2) break; }
+  out.hits = hits; out.first = +first.toFixed(2); out.state = MATCH.state;
+  return out;
 }, op);
-console.log('culvert', JSON.stringify(c));
-if (!c.alive || c.hp1 !== c.hp0 || c.dmg1 !== c.dmg0) fails.push('player hurt by charges at Culvert extract: ' + JSON.stringify(c));
+console.log('30 mm', JSON.stringify(c));
+if (!c.hits || !(c.first > 1.2 && c.first < 8)) fails.push('the 30 mm gives no warning, or never hits a player in the open: ' + JSON.stringify(c));
 
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));

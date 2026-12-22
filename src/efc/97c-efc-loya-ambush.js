@@ -106,15 +106,18 @@ function efcAmbSpring() {
 function efcAmbFight() {
   const A = EFC_AMB; if (A.outAt && MATCH.time >= A.outAt && Object.values(A.veh).every((V) => V.v < 0.2)) { A.outAt = 0; efcAmbDismount(); }
 }
-function efcAmbDismount() {
-  const A = EFC_AMB, me = PL.ent, now = MATCH.time, away = me.pos.z > 0 ? -1 : 1, cars = Object.values(A.veh).filter((V) => V.x > -66 && V.alive);
-  A.held.forEach((b, k) => {
-    const V = cars.length ? cars[k % cars.length] : null, x = V ? V.x - 2.6 + 1.7 * (k % 4) : A.slots.guns + k * 2, z = (V ? V.z : 0) + away * (3 + (k % 2) * 0.8), id = navNode(x, 0, z);
+/* Soldiers kept out of play get out beside these vehicles, on the side away from the player, and know where he is */
+function efcAmbOut(list, cars) {
+  const me = PL.ent, now = MATCH.time, away = me.pos.z > 0 ? -1 : 1;
+  list.forEach((b, k) => {
+    const V = cars.length ? cars[k % cars.length] : null, x = V ? V.x - 2.6 + 1.7 * (k % 4) : k * 2, z = (V ? V.z : 0) + away * (3 + (k % 2) * 0.8), id = navNode(x, 0, z);
     const s = id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, gy0(x, z), z); s.yaw = away > 0 ? 0 : Math.PI;
     b.efcHeld = false; b.efcOff = false; b.off = false; b.efcStayDead = true; b.efcStarted = true; b.efcSpot = s; spawnEntity(b); initTactics(b); b.warnT = now + 60;
     if (me.alive) { b.lastKnown.copy(botGuess(b.pos, me.pos, 10, 0.12)); b.lastSeenT = now - 1; b.chaseE = me; b.contactT = now; b.contactD = 40; b.aw.set(me, 0.5); botLookAt(b, b.lastKnown, now, 1.5); }
   });
-  A.held.length = 0;
+}
+function efcAmbDismount() {
+  const A = EFC_AMB; efcAmbOut(A.held, Object.values(A.veh).filter((V) => V.x > -66 && V.alive)); A.held.length = 0;
   const gx = A.veh.guns.x - A.slots.guns; // the loot lies where the trucks really stopped
   for (const c of A.left) { const x = clamp(c.x + gx, -66, 66); if (EFC_VEH.list.some((V) => Math.abs(x - V.x) < V.K.half[0] + 0.7 && Math.abs(c.z - V.z) < V.K.half[1] + 0.5)) c.z += Math.sign(c.z || 1) * 1.2; efcCall('world:spawn', c.kind, { x, y: gy0(x, c.z), z: c.z, yaw: c.yaw }, c.items, ''); }
   A.left.length = 0; efcAmbObjectives();
