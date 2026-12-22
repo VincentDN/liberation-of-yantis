@@ -9,6 +9,7 @@ and pduffel (Tripo P2, made in Magnific from our own concept sheets; kept in the
 liberation-of-yantis/militia-redesign/source/). Regions, weights, pose and packing are those of build-partisan.py. On top of that:
   - the bare head sits where the first sculpted head sits; every hat and cover is pushed clear of its measured hull
   - a head piece 'scalp' holds the crown on its own, so a hat replaces it instead of fighting it
+  - the recon hood and its mantle are built from measurements alone (wardrobe_hood.py)
   - every chest rig is wrapped onto each jacket's measured torso; one mesh carries the other jackets' shapes as offsets (_J1, _J2...)"""
 import importlib.util
 import os
@@ -19,6 +20,8 @@ from scipy.spatial import cKDTree
 
 spec = importlib.util.spec_from_file_location('partisan', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build-partisan.py'))
 bp = importlib.util.module_from_spec(spec); spec.loader.exec_module(bp)
+spec = importlib.util.spec_from_file_location('wardrobe_hood', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wardrobe_hood.py'))
+wh = importlib.util.module_from_spec(spec); spec.loader.exec_module(wh)
 B, REG, S3, NB = bp.B, bp.REG, bp.S3, bp.NB
 SKIN = np.array([.30, .165, .105])
 Q0 = dict(bp.Q)
@@ -216,7 +219,7 @@ def wrap_on(p, W, lab, hull, gap, rigid):
 
 
 def build_rigs(parts, J, hulls):
-    src = {}
+    src, worn = {}, {j: [] for j in JACKETS}
     P, W, lab, col, mid = bp.load('rband'); reg = np.full(len(W), REG['leather']); g = np.asarray(mid); size = np.bincount(lab)
     reg[np.isin(lab, [25, 29])] = REG['metal']
     small = (size[lab] < 150) & (P[W].mean(1)[:, 1] > -.12); reg[small & (g[:, 1] > g[:, 0] * .45) & (g.sum(1) > .16)] = REG['metal']  # brass in leather loops
@@ -236,8 +239,9 @@ def build_rigs(parts, J, hulls):
             if j == JACKETS[0]:
                 w = bp.weights(q, 'leg')
                 for i in np.intersect1d(rigid, lab): u = np.unique(W[lab == i]); w[u] = bp.weights(q[u].mean(0)[None], 'leg')[0]
-            shapes.append(bp.pose(q, w))
+            shapes.append(bp.pose(q, w)); worn[j].append((q, W))
         parts['rig-' + name] = (shapes[0], W, bp.encode(col, reg), reg, w, np.stack([s - shapes[0] for s in shapes[1:]]))
+    return worn
 
 
 # ---------- packs: against the back of the plain jacket (the engine adds each jacket's own thickness) ----------
@@ -261,7 +265,8 @@ def main():
     J = {}
     for n in JACKETS: J[n], parts['jacket-' + n] = build_jacket(n)
     hulls = {n: torso_hull(J[n], n) for n in JACKETS}
-    build_rigs(parts, J, hulls); build_packs(parts)
+    worn = build_rigs(parts, J, hulls); build_packs(parts)
+    hood = wh.build(sys.modules[__name__], bp, J, worn, parts, whole.p); parts['hood-hi'], parts['hood-lo'] = hood['hi'], hood['lo']  # (made in both levels of detail)
     for n in JACKETS:  # where each jacket's back is: the engine moves the packs by the difference (EFC_LOYA_WARDROBE.back)
         q = parts['jacket-' + n][0]; m = (np.abs(q[:, 0]) < .13) & (q[:, 1] > 1.0) & (q[:, 1] < 1.52); print(f'  back of {n}: {np.percentile(q[m, 2], 97):.3f}')
     return parts
@@ -278,5 +283,6 @@ def level(p, keep, deg):
 if __name__ == '__main__':
     out = {}
     for k, p in main().items():
+        if k.startswith('hood'): out[k] = level(p, 1, 9); continue
         out[k + '-hi'] = level(p, 1, 38); out[k + '-lo'] = level(p, 1 if k in ('gaiter', 'scalp') else .2 if k.startswith(('face', 'rig', 'pack')) else .27, 60)
     bp.write(out)

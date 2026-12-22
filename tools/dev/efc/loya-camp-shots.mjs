@@ -12,7 +12,7 @@ try {
   await page.evaluate(async (night) => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; efcOn('damage', (d, v) => (v === PL.ent || v.efcAlly ? 0 : undefined));
     const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 }));
-    const op = { id: 's', region: 'lithia', op: 'ambush', level: 'cave', map: 'simoun', camp: 'oros-camp', defend: 'Oros Camp', strength: 14, night, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies };
+    const op = { id: 's', region: 'lithia', op: 'ambush', level: 'cave', map: 'simoun', camp: 'oros-camp', defend: 'Oros Camp', strength: 14, night, prepared: true, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies };
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({});
     window.look = (x, y, z) => { const p = PL.ent.pos; PL.yaw = PL.ent.yaw = Math.atan2(-(x - p.x), -(z - p.z)); PL.pitch = Math.atan2(y - p.y - 1.6, Math.hypot(x - p.x, z - p.z)); };
     window.put = (x, z) => { PL.ent.pos.copy(efcDefFloor(x, z)); PL.ent.vel.set(0, 0, 0); };

@@ -56,6 +56,7 @@ const EFC_LOYA_COSMETICS = {
     { id: 'none', name: 'Bare head' },
     { id: 'beanie', name: 'Knit beanie', origin: 'For the cold hours on watch.', shape: 'beanie', colour: '#4b5560' },
     { id: 'boonie', name: 'Boonie hat', origin: 'Shade for the hill paths.', shape: 'boonie', flat: true, colour: '#6a6648' },
+    { id: 'hood-olive', name: 'Netted recon hood', origin: 'Netting from the harbour. It hides more than fish now.', shape: 'hood', colour: '#5f6444' },
   ],
   // the backpack entry colours the rig (one kit)
   rig: [

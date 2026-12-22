@@ -21,7 +21,8 @@ function efcLoyaPartClassic(skin) {
 const efcLoyaPartHead = (skin) => efcLoyaPartClassic(skin) || efcLoyaWardHead(skin);
 
 /* Adds piece 'name' in the wanted level of detail to B, coloured for the outfit. o (wardrobe, 93h): hat = colour key worn by the hat
-   region, fit = 1.. for a rig drawn onto another jacket, dz = how much further back it sits */
+   region, fit = 1.. for a rig drawn onto another jacket, dz = how much further back it sits,
+   skip = what is left out: triangles whose corners all pass it */
 function efcLoyaPartAdd(B, skin, hi, name, o = {}) {
   const g = EFC_LOYA_PART.g[name + (hi ? '-hi' : '-lo')], G = skinGear(skin), A = g.attributes, v0 = B.count, n = A.position.count;
   const P = A.position, N = A.normal, C = A.color, J = A.skinIndex, W = A.skinWeight, col = new THREE.Color(), F = o.fit ? g.userData.fits[o.fit - 1] : null, dz = o.dz || 0;
@@ -33,8 +34,8 @@ function efcLoyaPartAdd(B, skin, hi, name, o = {}) {
     B.uv.push(uv[0], uv[1]); B.c.push(col.r, col.g, col.b);
     for (let q = 0; q < 4; q++) { B.si.push(J[i * 4 + q]); B.sw.push(W[i * 4 + q]); }
   }
-  const I = g.index.array;
-  for (let i = 0; i < I.length; i++) B.idx.push(I[i] + v0);
+  const I = g.index.array, gone = o.skip ? (v) => o.skip(P.getX(v), P.getY(v), P.getZ(v)) : null;
+  for (let i = 0; i < I.length; i += 3) if (!gone || !gone(I[i]) || !gone(I[i + 1]) || !gone(I[i + 2])) B.idx.push(I[i] + v0, I[i + 1] + v0, I[i + 2] + v0);
   EFC_LOYA_PART.ranges.push([v0, B.count]);
 }
 /* Copies the triangles of builder T from index i0 on whose first vertex passes 'keep' into B */
@@ -63,7 +64,7 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   const T = new SkinBuilder(), at = {};
   efcLoyaPartBaseBase(T, skin, hi, (n) => { at[n] = T.idx.length; });
   efcLoyaPartAdd(B, skin, hi, 'legs'); mark('jambes', true);
-  if (!efcLoyaWardBody(B, skin, hi)) efcLoyaPartAdd(B, skin, hi, 'body');
+  if (!efcLoyaWardBody(B, skin, hi)) efcLoyaPartAdd(B, skin, hi, 'body', { skip: efcLoyaWardUnder(skin) });
   mark('torse');
   const hand = new Set([SB.HAR, SB.HLS, SB.HLG]);
   efcLoyaPartCopy(B, T, at.torse, at['bras-mains'], (v) => T.sw[v * 4] === 1 && hand.has(T.si[v * 4])); mark('bras-mains');

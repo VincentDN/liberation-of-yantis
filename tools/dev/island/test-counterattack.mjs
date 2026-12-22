@@ -18,7 +18,7 @@ async function open(save, result = null) {
   pg.on('pageerror', e => errs.push(e.message));
   pg.said = []; await pg.exposeFunction('loyaSaid', t => pg.said.push(t));
   await pg.addInitScript(([k, c, r]) => {
-    addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const t = document.querySelector('#toast')?.textContent; if (t && t !== window.lastSaid) window.loyaSaid(window.lastSaid = t); }).observe(document, {subtree: true, childList: true, characterData: true}));
+    addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const t = ['#toast', '#raid-report'].map(q => document.querySelector(q)?.textContent || '').join(' ').trim(); if (t && t !== window.lastSaid) window.loyaSaid(window.lastSaid = t); }).observe(document, {subtree: true, childList: true, characterData: true}));
     if (!c || sessionStorage.getItem('in')) return;
     sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); if (r) localStorage.setItem('loya-result', JSON.stringify(r));
   }, [KEY, save, result]);

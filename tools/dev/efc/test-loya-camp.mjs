@@ -4,6 +4,7 @@
 // Headless, muted. node tools/dev/efc/test-loya-camp.mjs [held|fallen|after]   one part only, so the three can run side by side
 import { openGame } from './harness.mjs';
 
+const walls = 'a prepared camp has its walls and mines, and the fire is still reached';
 const part = process.argv[2] || '', run = (p) => !part || part === p;
 const fails = [], want = (ok, what, got) => { if (!ok) fails.push(`${what}: ${JSON.stringify(got)}`); };
 const { browser, page, errors } = await openGame({ noMap: true, settings: { map: 'elatos', mode: 'raid', difficulty: 1 } });
@@ -58,8 +59,12 @@ const b = await page.evaluate(async () => {
     o.sides.push({ seed, phase: S.phase, t: Math.round(MATCH.time - S.t0), sides: S.waves.map((w) => w.sides), far: foes().map((e) => Math.round(e.pos.distanceTo(S.at0))) });
     if (seed === 2) { const x = efcRaidExtracts(); o.out = x.map((q) => q.open); efcRaidExtract(x[0]); step(0.5); o.res = EFC_LOYA_RAID.result; o.title = $('efcSumTitle').textContent; }
   }
+  // prepared: a wall towards each way in, mines on the track, every way still open
+  await begin({ prepared: true, id: 'op-dug' }); { const S = EFC_DEF; o.dug = [EFC_PREP.walls.length, EFC_MINE.list.length, S.sides.every((w) => { const p = efcDefEntry(w)[0]; return !!findPath(p, S.at0, navNode(p.x, p.y, p.z)); }), PL.ent.pos.distanceTo(S.at0) < 2, EFC_PREP.on]; }
+  await begin({ id: 'op-bare' }); o.bare = [EFC_PREP.walls.length, EFC_MINE.list.length];
   return o;
 });
+want(b.dug.join() === '4,3,true,true,false' && b.bare.join() === '0,0', walls, [b.dug, b.bare]);
 console.log('fallen', JSON.stringify(b));
 want(b.night, 'night', b.night);
 want(b.sides.every((s) => s.phase === 'fallen'), 'left alone they take it', b.sides);
