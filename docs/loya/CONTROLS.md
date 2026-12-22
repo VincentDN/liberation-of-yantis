@@ -116,6 +116,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### In a raid
 
 - **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
+- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
 - **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
 - **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
 - **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.
@@ -149,7 +150,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Headquarters answers.** Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
-- **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and a orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
+- **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
 
 ### On the island
