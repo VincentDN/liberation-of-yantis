@@ -1,4 +1,4 @@
-/* LoYa: what you saw on foot helps the next raid (W21). The operation carries scouted: { seen: [post], radio, ways: [extract id] } when somebody
+/* LoYa: what you saw on foot helps the next raid (W21). The operation carries scouted: { seen: [post], radio, ways: [extract id], mines: [field] } when somebody
    walked through that town in the last days (island/loya/scout.js). Their guard posts and their radio set are marked from the first second,
    an open red diamond as for a hostile a scout calls out (98g), and a way out that is shut at the start is open. */
 const EFC_SCD = { on: null, list: [], el: null, rows: [], say: 0.16 }; // say: how near the middle of the view a mark says what it is
@@ -10,6 +10,7 @@ efcOn('raid:begin', () => {
   const at = R && s.radio ? S.list.find((m) => hyp(m.x - R.x, m.z - R.z) < m.r + 4) : null;
   if (at) at.text += ', radio set'; // one mark for both
   else if (s.radio && R) S.list.push({ x: R.x, y: R.y + 1.6, z: R.z, r: 3, text: 'Radio set', radio: true });
+  for (const i of Array.isArray(s.mines) ? s.mines : []) { const F = EFC_MF.fields.find((f) => f.i === i); if (F) S.list.push({ x: F.x, y: F.y + 1.7, z: F.z, r: F.hw + 3, text: 'Minefield', field: F }); } // (97n, W110)
   if (S.list.length) setTimeout(() => { if (efcRaidLive() && EFC_SCD.on) hudMsg('Marked: what you saw when you walked through', 'ally', 5); }, 5500);
 });
 const efcScdExtracts0 = efcRaidExtracts;
@@ -18,7 +19,7 @@ const _scdP = new V3();
 function efcScdDraw() {
   const S = EFC_SCD, me = PL.ent; if (!S.el) return; let k = 0;
   if (S.on && efcRaidLive() && me.alive && !me.efcDowned && !$('scope').classList.contains('on')) for (const m of S.list) {
-    if (m.men ? !m.men.some((b) => b.alive) : EFC_CUT.down) continue; // nobody left there
+    if (m.field ? !m.field.mines.length : m.men ? !m.men.some((b) => b.alive) : EFC_CUT.down) continue; // nobody left there
     const d = hyp(m.x - me.pos.x, m.z - me.pos.z); if (d < m.r) continue;
     _scdP.set(m.x, m.y, m.z).project(camera); if (_scdP.z >= 1 || Math.abs(_scdP.x) > 0.97 || Math.abs(_scdP.y) > 0.95) continue;
     const el = S.rows[k] || (S.rows[k] = S.el.appendChild(document.createElement('div'))); k++;
