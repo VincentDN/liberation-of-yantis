@@ -15,7 +15,8 @@ const EFC_GUNWARM = { seed: null, last: null, busy: false }; // busy: the menu's
 function efcGunWarmDefs(containers, lootOnly) {
   const out = new Map(), add = (d) => { if (d && d.key && !out.has(d.key)) out.set(d.key, d); };
   if (!lootOnly) {
-    for (const e of entities) if (!e.isPlayer && !e.isRemote && !e.efcOff) add(e.weapon);
+    const later = efcDefWant(); // a town defence: its men are off until their wave comes (98d)
+    for (const e of entities) if (!e.isPlayer && !e.isRemote && (later || !e.efcOff)) add(e.weapon);
     for (const k of ['m9', 'revolver', EFC.cfg.mkWeapon]) add(WEAPONS[k]); // Scavengers, Shield Warden, Marksman: armed after loading
   }
   for (const c of containers || []) for (const en of (c.grid && c.grid.entries) || []) {

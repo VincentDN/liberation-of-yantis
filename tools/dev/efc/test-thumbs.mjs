@@ -16,6 +16,7 @@ const { browser, page, errors } = await openGame({ w: 1280, h: 720 });
 try {
   // ---------- render every item in every size ----------
   const pre = await page.evaluate((VARS) => {
+    for (const k of Object.keys(EFC_TH.url)) delete EFC_TH.url[k]; // the raid map behind the menu had some drawn on its loading screen (89d)
     const s = efcThumbRState(); window.T0 = { s, n: efcCall('item:all').length };
     window.T1 = []; efcOn('thumb:ready', (id, v) => T1.push(id + '|' + v));
     const first = [];

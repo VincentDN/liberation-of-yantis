@@ -187,9 +187,9 @@ function efcHtLoad() {
   }, undefined, (e) => { H.state = 'failed'; console.warn('[efc] halftrack: ' + (e && e.message)); });
 }
 efcHtLoad();
-/* Its own parts and rolling pieces, prepared on the convoy's loading screen like the shared ones (efcRaidWarm, 89f) */
+/* Its own parts and rolling pieces, prepared on the loading screen like the shared ones (efcRaidWarm, 89f) */
 efcRaidWarm((W) => {
-  if (W.map !== 'convoy' || EFC_HT.state !== 'ready') return;
+  if (!W.vehicles || EFC_HT.state !== 'ready') return;
   const G = efcHtGeo();
   for (const L of [G.live, G.burnt]) for (const [part, g] of Object.entries(L)) if (g) EFC_HT_ROLLING[part] ? W.object(Object.assign(new THREE.InstancedMesh(g, EFC_HT.mat, 1), { castShadow: true, receiveShadow: true })) : W.mesh(g, EFC_HT.mat);
 });

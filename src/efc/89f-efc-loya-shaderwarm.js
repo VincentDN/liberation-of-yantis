@@ -5,13 +5,15 @@
    shadowWarm (09-game.js) takes their shadow programs from them. The late warm-up (89b) then finds everything ready. */
 const EFC_SHADERWARM = { last: null, more: [] };
 /* For files that bring something of their own into a raid after deploy (a vehicle, a rocket, a gun out of a crate): fn(W) runs on the loading
-   screen of every raid map, before the shaders compile. W.map: the map's id. W.mesh(geometry, material): a stand-in, hidden, with the thing's own
+   screen of every raid map, before the shaders compile. W.map: the map's id. W.vehicles: this raid brings vehicles and the RPG. W.mesh(geometry, material): a stand-in, hidden, with the thing's own
    geometry and material. W.object(object): an object already built and not in the scene yet (it is put back as it was). W.gun(key): a gun to hold,
    built and measured (89d). Building the geometry and materials inside fn is the point: they must be the ones the raid then uses. */
+/* The convoy ambush, its intro, and a town defence (98d-efc-loya-defence.js) */
+function efcRaidVehicles(id) { return id === 'convoy' || efcDefWant(); }
 function efcRaidWarm(fn) { EFC_SHADERWARM.more.push(fn); }
 function efcRaidWarmRun(g) {
   const guns = [], W = {
-    map: MAPL.id,
+    map: MAPL.id, vehicles: efcRaidVehicles(MAPL.id),
     mesh: (geo, mat) => { const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; g.add(o); },
     object: (o) => { if (o && !o.parent) g.add(o); },
     gun: (key) => guns.push(key),

@@ -7,29 +7,32 @@
    What is decoded does not change: the first take of each bank, enemy voices only once their speaker is there (45d-efc-bark-voice.js). */
 const EFC_SOUNDWARM = {
   packs: ['realism_space', 'realism_fire', 'realism_body', 'pain', 'inventory_foley', 'barks_shield', 'barks'], // most needed first, the 14 MB of voices last
+  vehicles: ['mecha', 'series'], // a raid with vehicles too (efcRaidVehicles, 89f)
   cap: 6000, // longest wait after the map is ready
   step: 3000, // a pack slower than this no longer holds the next one back
-  job: null, last: null,
+  job: null, more: null, last: null,
 };
 function efcSoundWarmSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-/* Loads the raid's packs, once per page; null while there is no audio context */
-function efcSoundWarm() {
+async function efcSoundWarmPacks(packs) {
+  const asked = [];
+  for (const k of packs) {
+    if (!SFX_PACKS[k]) continue; // not in this build
+    const p = sfxLoad(k); asked.push(p);
+    await Promise.race([p, efcSoundWarmSleep(EFC_SOUNDWARM.step)]);
+  }
+  await Promise.all(asked);
+}
+/* Loads the raid's packs, and the vehicles' if it has any, once per page; null while there is no audio context */
+function efcSoundWarm(id) {
   const S = EFC_SOUNDWARM;
-  if (S.job || !AU.ctx) return S.job;
-  S.job = (async () => {
-    const asked = [];
-    for (const k of S.packs) {
-      if (!SFX_PACKS[k]) continue; // not in this build
-      const p = sfxLoad(k); asked.push(p);
-      await Promise.race([p, efcSoundWarmSleep(S.step)]);
-    }
-    await Promise.all(asked);
-  })();
-  return S.job;
+  if (!AU.ctx) return null;
+  S.job ||= efcSoundWarmPacks(S.packs);
+  if (id && efcRaidVehicles(id)) S.more ||= efcSoundWarmPacks(S.vehicles);
+  return S.more ? Promise.all([S.job, S.more]) : S.job;
 }
 /* Waits for every pack of the raid, engine chain included, at most `cap` ms */
-async function efcSoundWarmWait(cap = EFC_SOUNDWARM.cap) {
-  const t0 = performance.now(), job = efcSoundWarm(); let late = false;
+async function efcSoundWarmWait(id, cap = EFC_SOUNDWARM.cap) {
+  const t0 = performance.now(), job = efcSoundWarm(id); let late = false;
   if (job) {
     const all = Promise.all([job, SFX.game]).then(() => true), quick = await Promise.race([all, efcSoundWarmSleep(50)]);
     if (!quick) {
@@ -46,7 +49,7 @@ const efcSoundWarmMapBuild = mapBuild;
 mapBuild = async function (id) {
   const raid = id !== 'range' && efcCall('map:raidable', id);
   const built = efcSoundWarmMapBuild(id); // first: it asks for the map's ambience and the guns before the raid's packs
-  if (raid) try { efcSoundWarm(); } catch (e) { console.warn('efcSoundWarm', e); }
+  if (raid) try { efcSoundWarm(id); } catch (e) { console.warn('efcSoundWarm', e); }
   await built;
-  if (raid) try { await efcSoundWarmWait(); } catch (e) { console.warn('efcSoundWarm', e); }
+  if (raid) try { await efcSoundWarmWait(id); } catch (e) { console.warn('efcSoundWarm', e); }
 };

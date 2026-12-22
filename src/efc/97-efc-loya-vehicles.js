@@ -387,10 +387,10 @@ function efcVehTick(dt) {
 efcOn('tick', efcVehTick);
 for (const ev of ['match:left', 'raid:over']) efcOn(ev, () => { for (const V of EFC_VEH.list) efcVehSound(V, false); });
 
-/* Everything the convoy map brings in after the raid has begun, prepared on the loading screen (efcRaidWarm, 89f): both looks of every
+/* Everything a raid with vehicles brings in after the raid has begun, prepared on the loading screen (efcRaidWarm, 89f): both looks of every
    vehicle, the shell. The raid uses these same cached geometries and materials. */
 if (typeof efcRaidWarm === 'function') efcRaidWarm((W) => {
-  if (W.map !== 'convoy') return;
+  if (!W.vehicles) return;
   for (const kind of ['mrap', 'truck', ...EFC_VEH_APCS]) { const K = EFC_VEH_KINDS[kind], mat = K.material ? K.material() : efcLmMaterial(); if (mat) for (const g of Object.values(efcVehGeo(kind))) if (g) W.mesh(g, mat); }
   W.mesh(...efcVehShellKit());
 });
