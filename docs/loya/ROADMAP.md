@@ -1,6 +1,6 @@
 # Liberation of Yantis (LoYa): roadmap
 
-8 December 2026, evening, updated 22 Dec (Sheepdog up to 21 Dec 20:09 UTC ingested; done marks checked against `beta` 5ae0994) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
+8 December 2026, evening, updated 22 Dec (Sheepdog checked 22 Dec 07:39 UTC, nothing newer than 21 Dec 20:09 UTC; done marks checked against `beta` 5ae0994) · owner: Vincent De Nil · **stealth build**: no jam, no fixed deadline, public release decided later
 
 > 11 Dec: Vincent dropped the OpenGame Game Jam. The jam facts, day plan and date-driven cut list are gone; the old budgets stay
 > only as soft targets (section 1). Work goes by priority: P0s, owner fixes (F-rows), then section 4. Gemini agents also commit
@@ -21,7 +21,7 @@ do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME
 
 | # | Item | Lane |
 | --- | --- | --- |
-| N1 | **Credits and branding:** new top line (proposal "A game by Vincent De Nil. Built with Claude Code.", **exact wording waits for Vincent**), every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `beta` for Vincent to look at, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
+| N1 | **Credits and branding (22 Dec: the credits line is being changed on `beta` to "A Vincent De Nil game", assumed wording):** new top line (first proposal "A game by Vincent De Nil. Built with Claude Code.", **exact wording waits for Vincent**), every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `beta` for Vincent to look at, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
 | N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
 | N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
 
@@ -32,15 +32,36 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress** | Nothing. G16 is done: full test suite green on 5ae0994 (22 Dec) |
-| **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 · night raids · counter-attacks · every Gemini card. Commits: [STATUS.md](STATUS.md) |
-| **Ready once something lands** | After Vincent's look at S63: the island map figure |
-| **Waits for Vincent** | V4 bodycam feel (built, his play test) · N1 to N3 own-name release (credit wording, his go) · S62 his look at the new hands, resting poses and reloads · V3 his look at the iron sights · S56 names for the Harbour and the Quarry, Khamsin, the five decisions at the end of the code base review · how Yantov falls (one won raid today, or district by district) · names in YANTIS.md hooks 3 and 5 · S64 his look at the workbench camera · S19 voice takes · F7 which map · SND1 buy list · S63 his look at the new militia |
-| **Low** | S57b Imperial re-recordings · S27 barrel types and paint · F11 Draco to AK-15K · S32 to S37 presentation ideas |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S69 slow-mo bar · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · N1 credits line |
+| **Ready, nothing needed from Vincent** | S73 loading lines and "taken back" summary · S74 no lost raid results · S75 PP-19 sights · S76 Harbour signs. Low: S27 barrel types and paint, F11 Draco (both after S62) |
+| **Waits for Vincent's answer** | See "Questions for Vincent" below |
+| **Waits for his look** | V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
+| **Landed 21-22 Dec** | S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
+| **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
+
+### Questions for Vincent (22 Dec)
+
+**Assumed on 22 Dec** ("assume an answer", easy to change later): one won raid frees Yantov; Yantov Harbour and Yantov Quarry keep their
+names; so do the island places, homes and volunteers; the player's rebel stays "Lead rebel"; the credits say "A Vincent De Nil game".
+
+| Card | Question | Recommended or used today |
+| --- | --- | --- |
+| N2, N3 | Go for the rest of the own-name release (licence check, gun credits sign on the range)? | The 17 Dec "do not execute yet" still stands |
+| S77 | Loading stutter plan: build steps 1 to 4? | Yes; step 5 after the slice, step 6 download ahead only |
+| S78 | Automatic check of the beta site after every deploy? | Yes |
+| S79 | Remove 20.6 MB of unused files, and move the game script out of the page? | Yes to both; leave splitting off the hidden features for later |
+| S80 | Steady hands perk: the text says a third less recoil, the raid gives 15 %. Which is right? | None |
+| S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | Khamsin as it is; "Escape From Yantov" |
+| Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | Proposals only |
+| F7 | Which map has the invisible wall at a starting container? | None |
+| S19 | His recorded pain sounds and spot gasps | Waits for his takes |
+| SND1 | Which sound library list to buy, if any? | $243.70 budget list or about $1,140 to $1,300 |
+| Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
+| Release | When does `beta` go to `main`? | On his word |
 
 ## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
 
-**Status 21 Dec:** V1 and V2 are built with S62 (`EFC_HOLD` in `76i-efc-loya-handling.js`) and wait for Vincent's look. Neither A/B
+**Status 21 Dec:** V1 and V2 are built with S62 (`EFC_HOLD` in `76i-efc-loya-handling.js`); S62 has a second pass running on the grips. Neither A/B
 branch was merged ([ab/v1v2.md](ab/v1v2.md)). Every gun but the AKs rests as before 10 Dec; the AKs (AK-47, AKMS, AK-74M, AK-15K, RPK)
 keep the 10 Dec angles at rest and while shooting, and blend to the older, lower pose for reload, inspection and magazine check.
 
@@ -56,6 +77,30 @@ untouched) and `fovHip` 58 -> 52 in `src/06-weapons.js`, and the arm IK targets 
 
 Post-mortem of the 10 Dec change and the Gemini vs Opus A/B protocol (V1 + V2 is the first candidate round): [AB-TESTS.md](AB-TESTS.md).
 
+## New cards, 22 Dec (Vincent's messages, and work left over from the night)
+
+Sheepdog has no card newer than 21 Dec 20:09 UTC. S65 to S72 come from Vincent's messages on 22 Dec, most with their own thread. S73 to
+S80 collect what the overnight threads and the code base review left open, so nothing sits only in a thread.
+
+| # | Card | Lane | Size |
+| --- | --- | --- | --- |
+| S65 | **Modern STG44, rebuilt (in progress).** New low-poly model from Vincent's concept sheets with separate moving parts, plus its hands, reload, fire and inspect animations | workbench | L |
+| S66 | **LoYa's own maps at Riposte quality (in progress).** A shared country kit (hills, furnished houses you can enter, trees, set dressing), a raid map of its own for the roadblock, then Lykos pass and Kastri rebuilt (`94`, `94a` to `94d`, `94f`) | raid (maps) | L |
+| S67 | **Mountain woodland outpost, new map (in progress)** | raid (maps) | L |
+| S68 | **River checkpoint, new map (layout approved by Vincent 22 Dec; in progress).** Three ways over the river, a tunnel into the customs hall, eight buildings to enter, room for S70's allies and larger enemy groups. Name is a placeholder (`94e`) | raid (maps) | L |
+| S69 | **Slow motion as a bar (in progress).** It drains while used, refills by itself and can be used in bursts. Replaces the fixed time and cooldown of F2, so the perk ranks and the recharge ring (S15) change with it (`78-efc-slowmo.js`) | raid | M |
+| S70 | **Allied militia in raids (in progress).** 1 to 4 fighters go in with you, by campaign progress; they follow, fight and take orders from a radial menu on hold F; enemy groups grow to match; raids open with Partisan's banter. F already means hold to loot, takedown, revive and talk, so the menu must not get in their way | raid + campaign | L |
+| S71 | **Convoy ambush, full mission (in progress).** Vincent, 22 Dec: "an APC and an MRAP vehicle with a very dangerous 30mm turret that you can take out with an RPG". The convoy drives in on the Lykos pass map; S66 owns the terrain, this card owns vehicles, RPG and script (`97-efc-loya-*.js`) | raid | L |
+| S72 | **"This is Yantis" intro mission (in progress, after S71),** built from the convoy ambush. Takes up the idea of S32 | raid + campaign | M |
+| S73 | **Ready. Loading lines and summary in a Yantis voice** (YANTIS.md hooks 7 and 11, approved 16 Dec). Claudov still loads with "The original map."; use the lines in YANTIS.md section 6 for Claudov and Khamsin. Simoun needs a new line and menu tag ("Dune sea"), since it is a coast now. The raid summary says what was taken back for the band | core (`90b`, `91b`, `50-efc-ui-summary.js`) | S |
+| S74 | **Ready. No lost raid results.** Two small holes from the code review: a Quick raid's XP is dropped when a campaign result still waits for the island (`90-efc-loya-bridge.js`), and the island removes a result before it has saved the campaign (`island/loya/bridge.js`). Old saves must still load | core + campaign | S |
+| S75 | **Ready. PP-19-01 iron sights.** The one gun V3 could not check, because its sealed file only opens on the deployed site. Run the sight check against the beta address and correct it | workbench | XS |
+| S76 | **Ready. Harbour price slate and posters** overflow their boards a little; use `efcYvPortKit()` as Claudov does (`84b`) | raid (maps) | XS |
+| S77 | **Waits for Vincent. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen | core | M |
+| S78 | **Waits for Vincent. Check the beta site after every deploy:** about five minutes, with the real animations and gun pack that no test build has | core | S |
+| S79 | **Waits for Vincent. Lighter build:** 20.6 MB of files nothing loads ([report](qa/2026-12-21-unused-files.md)), and the game script as its own file so an update does not send it again. Do S78 first | core | M |
+| S80 | **Waits for Vincent. Steady hands perk:** text and effect disagree, a third against 15 % | campaign + raid | XS |
+
 ## New cards, 17-21 Dec (Sheepdog and Vincent's messages, ingested 21 Dec 22:11 UTC)
 
 Sheepdog cards after 16 Dec 11:45 UTC, up to 21 Dec 20:09 UTC: **one is about LoYa** (S61). The others are episode, character and
@@ -64,7 +109,7 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
 | S61 | **Kill skull, second pass (Sheepdog, 17 Dec; done on beta 21 Dec, `75b-efc-loya-kill-skull.js`, test `test-loya-kill-skull.mjs`; the red kill X opens up around the skull).** Changes S18: the skull gets a slash animation, as if split in two; sits directly over the crosshair (today just above it); retro pixel style instead of the smooth shape; about 20 % smaller. Read as centred on the crosshair, so check that it stays readable with the red kill X (`75-efc-hitmarker.js`). Reduced motion: no slash, fade only. `75b-efc-loya-kill-skull.js`; Gemini's unmerged `neon/t1-kill-skull-test` tests the old look | raid | S |
-| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; built on beta, waits for his look).** Sculpted low-poly glove, gauntlet and sleeve (`76g`, `76h`), one line per gun for how it is worked (`EFC_GUNWORK` in `76i`), reloads built from it with charging handles, bolts and the revolver's drum that really move (`76j`). Test `test-loya-hands.mjs`. Settles V1 and V2. The Ravenfield mods were a visual reference only | workbench + core | L |
+| S62 | **FPS hands and gun animations, full rework (Vincent, 21 Dec; first pass on beta, second pass in progress).** Vincent, 22 Dec: "I am still seeing weird grips and thumbs sticking out on many guns and animations". The second pass goes through every gun and every animation; the STG44 belongs to S65. First pass: Sculpted low-poly glove, gauntlet and sleeve (`76g`, `76h`), one line per gun for how it is worked (`EFC_GUNWORK` in `76i`), reloads built from it with charging handles, bolts and the revolver's drum that really move (`76j`). Test `test-loya-hands.mjs`. Settles V1 and V2. The Ravenfield mods were a visual reference only | workbench + core | L |
 | S63 | **Militia redesign: island partisan (Vincent, 21 Dec; built on beta eedca31, waits for his review).** Option 4 of six (`93g-efc-loya-partisan.js`, `loya-partisan.glb`). Wardrobe added 22 Dec at his yes (`93h-efc-loya-wardrobe.js`, `loya-wardrobe.glb`): every hat and scarf fitted, 3 new jacket cuts, 2 rigs, 3 packs, a chest rig slot. Left after his review: the island map figure (`rebel-militia.glb`) still shows the old body | operator | L |
 | S64 | **Workbench camera and part sliders (Vincent, 21 Dec; done on beta, waits for his look).** Partisan's snap-to-part camera on the 3D bench (`50c-efc-loya-bench-cam.js`) and its -10 / +10 mm rail slider for the optic, underbarrel and side part (`18h-efc-loya-rails.js`; positions saved on the weapon as `mods.pos`, shown in hand and in the world). A new moddable gun joins with its own line in `EFC_RAILS`. Tests `test-loya-bench3d.mjs`, `test-loya-rails.mjs` | workbench | M |
 
@@ -202,7 +247,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S50 | **Parts 1 and 2 done 16 Dec on beta** (485078e, 1ea4c86; report `PERF-S50.md`): hard freeze after a kill, shaders compiled mid-raid, deploy hitch, sound memory 510 to 154 MB. **Part 3 done 21 Dec on beta** (9fb36fb, `89d-efc-loya-gunwarm.js`): one-off stutter on the first shot, first weapon pickup and first loot panel; no reload hitch found in our code. Left: item pictures in panels, loading hitches | core | M |
+| S50 | **Parts 1 and 2 done 16 Dec on beta** (485078e, 1ea4c86; report `PERF-S50.md`): hard freeze after a kill, shaders compiled mid-raid, deploy hitch, sound memory 510 to 154 MB. **Part 3 done 21 Dec on beta** (9fb36fb, `89d-efc-loya-gunwarm.js`): one-off stutter on the first shot, first weapon pickup and first loot panel; no reload hitch found in our code. Left: item pictures in panels, loading hitches (now S77) | core | M |
 | S10 | **Done 16 Dec on beta** (fb3eda7). Marksman (sniper) on the Claudov map seems to lose aggro on the player | raid | S |
 | S11 | **Done 16 Dec on beta** (a298e94). Shield Wardens clip through building walls with their shields when they move along walls | raid | M |
 | S12 | AK sounded wrong when fired after slow-mo. No repro yet: **log only, do not try to reproduce** | raid | - |
@@ -260,7 +305,7 @@ card (drop the left weapon-slot list and the quick-slot bar, rummaging foley on 
 
 | # | Card |
 | --- | --- |
-| S32 | Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
+| S32 | *(being built as a playable intro, S72)* Intro cinematic "This is Yantis": a slow opener with credits ("Studio Yantis proudly presents", "a game by ...", testers Ryoshi Grey and the lads from the Arma 3 server, voice actors, writers) |
 | S33 | Trailer capture mode in Settings or a capture menu: helmet cam (Claudov bodycam lens `62`/`64`), super slow-mo and 120 fps capture, double-tap Alt free look (port `71-efc-free-look.js`), vertical capture for phones; record and play back movements; barrel camera pointing back at the operator during a breach |
 | S34 | Taglines: "Kill the invader. Take their weapons. Grow the Resistance. Free Yantis." Mobile site idea: "You are the Resistance. Destroy the invader, take his weapons, and grow the revolution." |
 | S35 | Update name ideas: The Hearts of the People; The Beauty of Our Struggle; The Strength of Our Arms; The Ghost in the Shell (last one is a film title: avoid) |
@@ -425,8 +470,8 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 1. **Done 21-22 Dec:** the Yantov districts and slice (S56), island belief hooks (YANTIS.md 3, 5, 9), music (S48), Gemini merge.
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
-4. Vincent's look at the hands (S62) and the sights (V3).
-5. **Done 21-22 Dec:** district picker, one-city check, full loop, resolution sweep. Left: loading lines in a Yantis voice (hook 7).
+4. **Running 22 Dec:** S62 second pass, S65 to S72, N1 credits line.
+5. Next: S73 to S76, then S77 to S80 as Vincent answers. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 to N3) on Vincent's go; then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
