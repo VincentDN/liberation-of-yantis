@@ -51,7 +51,6 @@ Khamsin becomes an outskirt of Yantov (S84).
 
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
-| S80 | Pack mule changes nothing in a raid, and Tough gives neither more health nor slower bleeding. Make the raid match the text? | Yes to both |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
 | S75 | Should the PP-19-01 be in LoYa? He would add the `EFC_FPPACK_KEY` secret to this repository | Left out today |
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
@@ -97,7 +96,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S77 | **Go given 22 Dec, in progress. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen. Vincent, 22 Dec: "dedicate a lot of resources to stutter" | core | M |
 | S78 | **Go given 22 Dec, in progress. Check the beta site after every deploy:** about five minutes, with the real animations and gun pack that no test build has | core | S |
 | S79 | **Go given 22 Dec, in progress. Lighter build:** 20.6 MB of files nothing loads ([report](qa/2026-12-21-unused-files.md)), and the game script as its own file so an update does not send it again. Do S78 first | core | M |
-| S80 | **Steady hands gives a third less recoil (on beta 22 Dec),** as its text says; sway stays at 15 % less. **Two other perks wait for Vincent:** Pack mule adds 4 kg to the kg limit, but since B3 the limit is at least the 45 to 70 carry squares, so nothing changes (45 with and without it). Tough takes 10 % off damage; health stays 100 and nothing slows the 30 s bleed-out. Slow-mo matches its text | campaign + raid | XS |
+| S80 | **Perks do what their texts say (on beta 22 Dec).** Steady hands: a third less recoil (Vincent), sway 15 % less. Core's starting numbers, easy to change: Pack mule 10 more backpack squares (`EFC_CARRY.mule`, `25-efc-grid.js`), 55 at level 1 and 80 at level 10; Tough 120 health instead of 100 and 45 s of bleed-out instead of 30 (`EFC_LOYA_PERKS`, `91-efc-loya-raid.js`), in place of 10 % less damage. Slow-mo already matched | campaign + raid | XS |
 | S81 | **Go given 22 Dec, in progress. The song with a voice missing** (YANTIS.md hook 14): after a fighter falls, camp and range radio play the song without one voice for the next few raids | campaign + raid | M |
 | S82 | **Go given 22 Dec, in progress. Liberation you can see** (YANTIS.md hook 15): visible changes on the island map once a place is free. Vincent, 22 Dec: "Green Yantis seahorse flags everywhere" | campaign | M |
 | S83 | **Ready. Self-made sounds instead of bought libraries:** fill the gaps SND1 was meant for with our own synths and some ElevenLabs work. S19's pain sounds still start from Vincent's voice | raid (audio) | M |
