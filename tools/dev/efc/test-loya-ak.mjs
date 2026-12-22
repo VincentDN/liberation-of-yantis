@@ -13,21 +13,21 @@ try {
   const gun = await page.evaluate(() => {
     const count = (key) => { const ids = []; buildGunModel(key).group.traverse((o) => { if (o.isMesh) ids.push(o.geometry.uuid + o.material.uuid); }); return ids.sort().join(); };
     const factory = count('ak47'), rows = {};
-    for (const key of efcCall('weaponmods:parts').map((d) => d.part.key)) {
+    for (const key of efcCall('weaponmods:parts').filter((d) => d.part.weapons.includes('ak47')).map((d) => d.part.key)) {
       const def = weaponDef('ak47', [key]);
       rows[key] = { fits: def.att.includes(key), meshes: count(def.key) !== factory || (key === 'xmag' && buildGunModel(def.key).magExt > 1) };
     }
     const full = weaponDef('ak47', ['ak_hex', 'acog', 'ak_railhg', 'ak_rk1', 'laser', 'ak_rk3', 'ak_pt1', 'ak_drum']);
     return { state: EFC_LOYA_AK.state, nodes: Object.keys(EFC_LOYA_AK.parts || {}).length, rows, full: [full.att.length, full.mag, !!full.silent, full.laser === true],
-      others: Object.keys(WEAPONS).filter((k) => k !== 'ak47' && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 })?.length), loot: efcCall('weaponmods:parts').length };
+      others: Object.keys(WEAPONS).filter((k) => k !== 'ak47' && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 })?.length), loot: efcCall('weaponmods:parts').filter((d) => efcCall('weaponmods:fit', { id: 'w_ak47', n: 1 }, d.id)).length };
   });
   assert.equal(gun.state, 'ready', 'the AK file loaded');
   assert.equal(gun.nodes, 19, 'base, rail and every part node');
   for (const [key, row] of Object.entries(gun.rows)) assert.ok(row.fits && row.meshes, key + ' ' + JSON.stringify(row));
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
-  assert.deepEqual(gun.others, [], 'every other gun stays fixed');
+  assert.deepEqual(gun.others.sort(), ['m4', 'rpk', 'sks', 'spear'], 'the four guns of 18i and 18j (test-loya-guns.mjs); every other gun stays fixed');
   assert.equal(gun.loot, Object.keys(gun.rows).length);
-  ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once, no other gun moddable`);
+  ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once`);
 
   // S26 and S25: handguard and barrel are one "Barrel" slot; the short and long ones move sight and muzzle, not the hands; khaki paints the wood
   const barrel = await page.evaluate(() => {
@@ -70,12 +70,12 @@ try {
   assert.deepEqual(saved, [false, false, 'playing', ['red', 'ak_drum', 'ak_pt1'], 75, true]);
   ok('range workbench: F opens the workbench screen for the AK in hand, all ten slots, the saved build is in hand and on the bench');
   const slow = await page.evaluate(() => {
-    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.left];
+    const rank = EFC_SLOWMO.perk.rank, used = efcSlowmoPress(), r = [rank, used, EFC_SLOWMO.factor, EFC_SLOWMO.perk.charge];
     for (let k = 0; k < 150; k++) matchTick(1 / 30, false);
-    return r.concat([EFC_SLOWMO.perk.cool > 0]);
+    return r.concat([!EFC_SLOWMO.perk.on && EFC_SLOWMO.perk.charge < 4]);
   });
   assert.deepEqual(slow, [3, true, 0.5, 4, true], 'slow-mo at its top rank in the range');
-  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the cooldown');
+  ok('slow-mo at rank 3 in the range: half speed for 4 s, then the bar refills');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally {

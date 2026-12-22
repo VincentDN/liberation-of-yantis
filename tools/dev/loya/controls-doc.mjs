@@ -33,7 +33,7 @@ const BINDS = {
 const FIXED = [
   ['Search a body or crate', 'F', 'Hold', RR],
   ['Take what you look at, talk to Neuralfox, use a board', 'F', 'Tap', 'Range'],
-  ['Slow-mo', 'T', 'Tap', RR],
+  ['Slow-mo on or off; it drains a bar that refills by itself', 'T', 'Tap', RR],
   ['Look around without turning', 'Alt', 'Hold', RR],
   ['Fire', 'Left mouse', 'Tap or hold', RR],
   ['Aim down sights', 'Right mouse', 'Hold', RR],
@@ -54,11 +54,14 @@ const INVENTORY = [
 ];
 const MENUS = [
   ['Leave the title screen', 'Any key', 'Tap', 'Title'],
-  ['Move between entries', 'Arrow keys', 'Tap', 'Menus, dialogue with Neuralfox'],
+  ['Move between entries', 'Arrow keys or Tab', 'Tap', 'Menus, dialogue with Neuralfox'],
   ['Choose', 'Enter', 'Tap', 'Menus, dialogue with Neuralfox'],
   ['Back', 'Esc', 'Tap', 'Menus, dialogue with Neuralfox'],
   ['Pick an answer', '1 to 5', 'Tap', 'Dialogue with Neuralfox'],
   ['Turn the rebel', 'Drag, or Left and Right arrows', 'Hold', 'Operator screen'],
+  ['Turn the gun', 'Drag, or arrow keys', 'Hold', 'Workbench'],
+  ['Zoom on the gun', 'Mouse wheel, or + and -', 'Scroll or tap', 'Workbench'],
+  ['Show the whole gun', 'Home', 'Tap', 'Workbench'],
   ['Zoom on the rebel', 'Mouse wheel, or Up and Down arrows', 'Scroll or tap', 'Operator screen'],
 ];
 const ISLAND = [
@@ -87,9 +90,10 @@ const SOURCES = [
   ['Q and E lean', 'src/efc/42-efc-lean.js', 'KEYS.LeanL'],
   ['Alt free look', 'src/efc/71-efc-free-look.js', "event.code !== 'AltLeft'"],
   ['Inventory keys', 'src/efc/55-efc-operator.js', "event.code !== 'KeyR' || !pick?.started"],
-  ['Dialogue with Neuralfox', 'src/efc/66-efc-range-fox-talk.js', '1-5 pick, arrows move'],
+  ['Dialogue with Neuralfox', 'src/efc/66-efc-range-fox-talk.js', '1-5 pick, arrows and Tab move'],
   ['F12 developer panel', 'src/efc/66-efc-range-debug.js', "e.code === 'F12'"],
   ['Operator screen', 'src/efc/92-efc-loya-operator.js', 'ArrowLeft: 0.3'],
+  ['Workbench', 'src/efc/50c-efc-loya-bench-cam.js', 'arrows turn, + and - zoom, Home for the whole gun'],
   ['Island map keys', 'island/map/map-runtime.js', "keys.has('q')"],
   ['Island: back to your band', 'island/map/travel.js', "k === 'f'"],
   ['Island: Party', 'island/map/campaign-ui.js', "e.key.toLowerCase() === 'p'"],

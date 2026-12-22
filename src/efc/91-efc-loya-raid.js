@@ -44,7 +44,8 @@ function efcLoyaRaidMap(op) {
 function efcLoyaInsertFor(map, type, data) {
   const spec = EFC_LOYA_OPS[map] && EFC_LOYA_OPS[map][type];
   if (!spec || !data || !data.inserts || !data.inserts.length || !data.guards || !data.guards.length) return null;
-  const pi = spec.post === 'elite' ? Math.max(0, data.guards.findIndex((q) => q.elite)) : spec.post, g = data.guards[pi]; // 'elite': the hardest post
+  // 'elite': the hardest post. A map whose posts are derived (Khamsin, efcMapFallback) may field fewer than the table counts on: its last one
+  const pi = spec.post === 'elite' ? Math.max(0, data.guards.findIndex((q) => q.elite)) : Math.min(spec.post, data.guards.length - 1), g = data.guards[pi];
   if (!g) return null;
   let best = 0, bd = Infinity;
   data.inserts.forEach((p, i) => { const d = Math.hypot(p.x - g.x, p.z - g.z); if (d < bd) { bd = d; best = i; } });
@@ -123,6 +124,7 @@ function efcLoyaRecoveryLabel() {
   const b = $('efcSumAgain'), on = efcHas('raid:recoverable') && efcCall('raid:recoverable');
   b.title = on ? EFC_RECOVERY_TIP : '';
   if (on) b.textContent = 'Recovery raid';
+  $('efcSumHide').classList.toggle('hidden', b.textContent === $('efcSumHide').textContent); // an island operation: both lead back to the island, one button is enough
 }
 function efcLoyaRecoveryClick(e) {
   if (e.target !== $('efcSumAgain') || !efcHas('raid:recoverable') || !efcCall('raid:recoverable')) return;

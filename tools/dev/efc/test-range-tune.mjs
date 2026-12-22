@@ -35,7 +35,7 @@ try {
     efcGraceCheck(PL.ent); PL.ent.efcGrace.on = false; // the insertion grace may still run on a fast page load, and hides him at any distance
     const run = () => { for (let k = 0; k < 90; k++) { PL.ent.pos.set(0, 0, -6.5); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100; matchTick(1 / 30, false); } return +aw().toFixed(2); };
     out.awNear = run();
-    EFC_TUNE.spotM = 100; out.awOff = run();
+    EFC_TUNE.spotM = 100; out.awOff = run(); for (let k = 0; k < 6 && !out.awOff; k++) out.awOff = run(); // they may all be looking away for a few seconds
     // copy to Settings
     key('KeyF'); out.reopen = EFC_TUNE.open;
     EFC_TUNE.el.querySelector('[data-act="copy"]').click();

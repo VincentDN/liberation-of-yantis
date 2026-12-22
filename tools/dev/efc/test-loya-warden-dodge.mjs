@@ -17,14 +17,14 @@ const r = await page.evaluate(async () => {
     if (Math.abs(y - me.pos.y) < 1 && lineClear(new V3(x0.x, me.pos.y + 1, x0.z), new V3(x, y + 1, z)) && botRoom({ pos: new V3(x, y, z) }, dz, -dx, 3.2) > 2.5 && botRoom({ pos: new V3(x, y, z) }, -dz, dx, 3.2) > 2.5) { fx = dx; fz = dz; break; } }
   const place = () => { b.pos.set(x0.x + fx * 18, gy0(x0.x + fx * 18, x0.z + fz * 18), x0.z + fz * 18); b.vel.set(0, 0, 0); b.target = me; b.visible = true; b.health = 100; b.efcDodge = null; b.efcDodgeAt = -99; b.efcStg = null; b.crouch = false; b.wantCrouch = false; b.suppr = 0; b.efcDgS = 0; };
   me.health = 1e6; EFC_DEV.health = true; me.efcGrace = { on: false }; EFC.cfg.graceTime = 0;
-  const warm = () => { b.lookYaw = b.yaw = b.efcFace = Math.atan2(-(me.pos.x - b.pos.x), -(me.pos.z - b.pos.z)); b.lastKnown.copy(me.pos); b.lastSeenT = MATCH.time; for (let i = 0; i < 60 || (i < 300 && (!b.visible || b.efcSpotHold || b.tactic !== 'fight')); i++) { b.target = me; me.health = 1e6; matchTick(1 / 30, false); } };
+  const warm = () => { b.lookYaw = b.yaw = b.efcFace = Math.atan2(-(me.pos.x - b.pos.x), -(me.pos.z - b.pos.z)); b.lastKnown.copy(me.pos); b.lastSeenT = MATCH.time; for (let i = 0; i < 60 || (i < 300 && (!b.visible || b.efcSpotHold || b.tactic !== 'fight')); i++) { b.target = me; me.health = 1e6; EFC_RAID.hold = 0; matchTick(1 / 30, false); } };
   // a burst that passes 0.5 m beside his chest
   const shoot = () => { const c = entChest(b, new V3()), o = new V3(me.pos.x, me.pos.y + 1.5, me.pos.z), t = new V3(c.x - fz * 0.5, c.y, c.z + fx * 0.5), d = t.clone().sub(o), L = d.length(); d.normalize(); suppressAlongRay(me, o, d, L + 20, null); };
   const run = (n) => {
     const p0 = b.pos.clone(), d0 = Math.hypot(b.pos.x - me.pos.x, b.pos.z - me.pos.z), shot0 = b.lastShotT; let shotInDash = false, crouched = false, faceErr = 0, side = 0;
     const pre = { s: +(b.suppr || 0).toFixed(2), g: b.onGround, ok: efcWardenDodgeOk(b), t: b.tactic, v: b.visible }; shoot(); pre.s1 = +(b.suppr || 0).toFixed(2);
     for (let i = 0; i < n; i++) {
-      b.target = me; me.health = 1e6; matchTick(1 / 30, false);
+      b.target = me; me.health = 1e6; EFC_RAID.hold = 0; matchTick(1 / 30, false);
       const G = b.efcDodge;
       if (G && MATCH.time < G.dash && b.lastShotT !== shot0) shotInDash = true;
       if (G && MATCH.time >= G.dash && b.crouch) crouched = true;
@@ -33,6 +33,7 @@ const r = await page.evaluate(async () => {
     side = Math.abs((b.pos.x - p0.x) * fz - (b.pos.z - p0.z) * fx);
     return { pre, side: +side.toFixed(2), back: +(Math.hypot(b.pos.x - me.pos.x, b.pos.z - me.pos.z) - d0).toFixed(2), shotInDash, crouched, face: +faceErr.toFixed(2) };
   };
+  // (EFC_RAID.hold = 0 above: he stands on an extract, and once extracted he is gone and the Warden goes back to roaming)
   EFC_WDODGE.log = [];
   // 1) elite at Casual
   Settings.difficulty = 1; Settings.efcAiPreset = '1'; efcAiResolve();

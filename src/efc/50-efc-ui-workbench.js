@@ -27,7 +27,7 @@ function efcBenchPreview(slot) {
   if (frame && location.protocol !== 'file:') {
     frame.contentWindow?.postMessage({ type: 'efc:bench-preview', parts, finish: session.finish }, location.origin);
   } else if (def && EFC_BENCH.live) efcCall('bench3d:show', def.key, slot); // the 3D bench (50b-efc-loya-bench3d.js)
-  else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || def.id === 'ak47')) {
+  else if (def && (EFC_EXT_WEAPON_MODELS.has(def.id) || def.id === 'stg44' || EFC_LOYA_MOD_GUNS.includes(def.id))) {
     const image = dialog.querySelector('.efc-bench-stage img');
     const url = efcCall('thumb:weaponVariant', session.item.id, def.key);
     if (image && url) image.src = url;
@@ -247,7 +247,7 @@ function efcBenchShow(dialog, item) {
   finish.value = session.finish;
   const stage = dialog.querySelector('.efc-bench-stage');
   EFC_BENCH.live = false;
-  const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || def.weapon.wkey === 'ak47' || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
+  const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || EFC_LOYA_MOD_GUNS.includes(def.weapon.wkey) || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
   if (location.protocol !== 'file:' && !useRaidPreview) {
     const frame = document.createElement('iframe');
     frame.title = def.name + ' workbench preview';
@@ -265,12 +265,16 @@ function efcBenchShow(dialog, item) {
 }
 efcProvide('weaponmods:open', efcBenchOpen);
 
-/* The range workbench (66-efc-range-workbench.js, owner 8 Dec 2026): the same screen for the AK in hand (a fresh one off the table if
-   the primary is something else), every AK part to hand, saved straight onto the weapon with a full magazine. The match keeps running
+/* The range workbench (66-efc-range-workbench.js, owner 8 Dec 2026): the same screen for the moddable gun in hand (a fresh AK off the
+   table if the primary is something else), every part that fits it to hand, saved straight onto the weapon with a full magazine. The match keeps running
    behind it: the cursor is freed without a pause, and movement keys are held off while it is open. */
+function efcBenchRangeGun(item) { // LoYa: the workbench guns (18i); wkey or null
+  const wkey = item ? item.id.replace(/^w_/, '') : null;
+  return EFC_LOYA_MOD_GUNS.includes(wkey) && !item.free ? wkey : null;
+}
 function efcBenchOpenRange() {
   if (typeof EFC_RANGE === 'undefined' || !EFC_RANGE.active || !EFC.inv || MATCH.state !== 'playing') return false;
-  if (EFC.inv.slots.primary?.id !== 'w_ak47' && !efcRangeTake('ak47')) return false;
+  if (!efcBenchRangeGun(EFC.inv.slots.primary) && !efcRangeTake('ak47')) return false;
   const dialog = efcBenchDialog();
   if (dialog.open) return false;
   const item = EFC.inv.slots.primary, mods = item.mods || { parts: [], finish: 'stock' };
@@ -287,13 +291,14 @@ function efcBenchOpenRange() {
 }
 function efcBenchRangeSave(parts, finish, pos) {
   const inv = EFC.inv, weapon = inv?.slots.primary;
-  if (!weapon || weapon.id !== 'w_ak47') return false;
+  const wkey = efcBenchRangeGun(weapon);
+  if (!wkey) return false;
   const changed = efcModApply(weapon, parts, finish, pos);
   if (!changed) return false;
   changed.mag = efcModDef(changed).mag;
   inv.slots.primary = changed;
   efcEmit('inv:changed');
-  const i = PL.ent.arms.slots.findIndex((s) => s.def.id === 'ak47');
+  const i = PL.ent.arms.slots.findIndex((s) => s.def.id === wkey);
   if (i >= 0 && PL.ent.arms.cur !== i) switchWeapon(i);
   efcRangeAmmo();
   efcRBenchShow(efcModDef(changed).key);

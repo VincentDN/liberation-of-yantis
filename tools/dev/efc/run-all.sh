@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the game and runs every Escape From Claudov check. Run from the repo root: bash tools/dev/efc/run-all.sh
-# Needs Python 3, Node and Playwright with Chromium. About 20 minutes with software rendering.
+# Needs Python 3, Node and Playwright with Chromium. Over two hours in one go with software rendering: CI splits it (EFC_SHARD below).
 export NODE_PATH="${NODE_PATH:-/opt/node22/lib/node_modules}"
 fail=0
 test_number=0
@@ -27,6 +27,7 @@ if [ -z "${EFC_TEST_URL:-}" ]; then
   sleep 1
 fi
 run python3 tools/dev/check_decl.py
+run python3 tools/dev/loya/check-overrides.py
 run python3 tools/dev/check_i18n.py
 run node tools/dev/loya/check-dist.mjs dist
 run node tools/dev/efc/smoke.mjs
@@ -89,10 +90,14 @@ run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
+run node tools/dev/efc/test-loya-guns.mjs
 run node tools/dev/efc/test-loya-hands.mjs
+run node tools/dev/efc/test-loya-reload-angle.mjs
+run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
+run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs
@@ -125,6 +130,7 @@ run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
+run node tools/dev/loya/test-no-alias.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs
@@ -148,5 +154,79 @@ run node tools/dev/efc/test-shield-warden-net.mjs
 run node tools/dev/efc/test-net.mjs
 run node tools/dev/efc/test-e2e-net.mjs
 run node tools/dev/efc/test-weapon-check-net.mjs
+# Raid and AI (G18)
+run node tools/dev/efc/test-bark-ai.mjs
+run node tools/dev/efc/test-bark-captions.mjs
+run node tools/dev/efc/test-barks.mjs
+run node tools/dev/efc/test-downed.mjs
+run node tools/dev/efc/test-gore-swap.mjs
+run node tools/dev/efc/test-hitmarker.mjs
+run node tools/dev/efc/test-lost-contact.mjs
+run node tools/dev/efc/test-loya-bodycam.mjs
+run node tools/dev/efc/test-loya-exec-far.mjs
+run node tools/dev/efc/test-loya-gore.mjs
+run node tools/dev/efc/test-loya-headshot.mjs
+run node tools/dev/efc/test-loya-prone.mjs
+run node tools/dev/efc/test-loya-spot.mjs
+run node tools/dev/efc/test-loya-takedown.mjs
+run node tools/dev/efc/test-loya-warden-dodge.mjs
+run node tools/dev/efc/test-loya-warden-prone.mjs
+run node tools/dev/efc/test-self-legs.mjs
+run node tools/dev/efc/test-shield-exec.mjs
+run node tools/dev/efc/test-shield-fit.mjs
+run node tools/dev/efc/test-simoun-walls.mjs
+# LoYa loop and screens (G19)
+run node tools/dev/efc/test-bandage.mjs
+run node tools/dev/efc/test-inv-foley.mjs
+run node tools/dev/efc/test-inventory-carry.mjs
+run node tools/dev/efc/test-loya-body-loot.mjs
+run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-difficulty.mjs
+run node tools/dev/efc/test-loya-gunship-range.mjs
+run node tools/dev/efc/test-loya-gunship.mjs
+run node tools/dev/efc/test-loya-inventory.mjs
+run node tools/dev/efc/test-loya-levelup.mjs
+run node tools/dev/efc/test-loya-listen.mjs
+run node tools/dev/efc/test-loya-loading.mjs
+run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-operator.mjs
+run node tools/dev/efc/test-loya-quick.mjs
+run node tools/dev/efc/test-loya-radio-chatter.mjs
+run node tools/dev/efc/test-loya-radio-mix.mjs
+run node tools/dev/efc/test-loya-raid.mjs
+run node tools/dev/efc/test-loya-recovery.mjs
+run node tools/dev/efc/test-loya-slowmo.mjs
+run node tools/dev/efc/test-magcheck.mjs
+run node tools/dev/efc/test-minimal-hud.mjs
+run node tools/dev/efc/test-search-foley.mjs
+run node tools/dev/efc/test-steady-aim.mjs
+# the Quick raid on every map, in four parts (one map takes up to a minute and a half)
+run env QUICK_MAPS=0/4 node tools/dev/efc/test-loya-quick-maps.mjs
+run env QUICK_MAPS=1/4 node tools/dev/efc/test-loya-quick-maps.mjs
+run env QUICK_MAPS=2/4 node tools/dev/efc/test-loya-quick-maps.mjs
+run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
+# Range, operator flow and island (G20)
+run node tools/dev/efc/test-range-fox.mjs
+run node tools/dev/efc/test-range-kit.mjs
+run node tools/dev/efc/test-range-leave.mjs
+run node tools/dev/efc/test-range-steel.mjs
+run node tools/dev/efc/test-range-tune.mjs
+run node tools/dev/efc/test-range.mjs
+run node tools/dev/loya/test-changelog.mjs
+run node tools/dev/loya/test-op-flow.mjs
+run node tools/dev/loya/test-quick-operator.mjs
+run node tools/dev/island/test-flow.mjs dist
+run node tools/dev/island/test-island-sizes.mjs dist
+run node tools/dev/island/test-opening.mjs dist
+run node tools/dev/island/test-quick.mjs dist
+run node tools/dev/island/test-victory.mjs dist
+# The two pages on a build made the way /beta/ is (EFC_BETA_PAGES=1): makes its own build in a scratch folder
+run node tools/dev/loya/test-pages-handoff.mjs
+# Multiplayer, hidden in the demo but kept
+run node tools/dev/efc/test-bark-voice-net.mjs
+run node tools/dev/efc/test-magcheck-net.mjs
+# Left out: loya/test-full-loop.mjs (10 minutes, run by hand before a promotion), loya/test-ab-review.mjs (needs an A/B build),
+# efc/test-downed-net.mjs and efc/test-warden-cover.mjs (flaky, docs/loya/flaky-tests.md), efc/test-pp19.mjs (needs the opened weapon pack, which CI does not have),
+# efc/test-menu-render.mjs (compares with the live Partisan site)
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail

@@ -4,7 +4,7 @@
 // a rank, 3 ranks (the raid holds its numbers, docs/loya/ROADMAP.md F2); the passives cost 1 point and have one rank.
 // `free`: ranks every rebel has unpaid (slow-mo's first, EFC_SLOWMO_BASE in src/efc/78-efc-slowmo.js; keep them in step).
 export const PERKS = {
-  slowmo: {name: 'Slow-mo', text: 'Press T in a raid for a short slow-motion burst. Each rank slows time more, lasts longer and recharges faster.', cost: 2, ranks: 3, free: 1},
+  slowmo: {name: 'Slow-mo', text: 'Press T in a raid to slow time, and T again to stop. It drains a bar that refills by itself, so use it in bursts. Each rank slows time more, holds a longer bar and refills faster.', cost: 2, ranks: 3, free: 1},
   steady: {name: 'Steady hands', text: 'A third less recoil.', cost: 1, ranks: 1},
   mule: {name: 'Pack mule', text: 'Carries more.', cost: 1, ranks: 1},
   tough: {name: 'Tough', text: 'More health, bleeds slower.', cost: 1, ranks: 1},

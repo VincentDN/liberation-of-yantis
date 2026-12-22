@@ -7,37 +7,45 @@
    The engine calls the service 'time:scale' from matchTick (src/09-game.js) and exposes its master limiter as AU.lim (src/05-audio.js). */
 const EFC_SLOWMO = {
   allowed: false, on: false, by: '', scale: 1, factor: 0.4, devFactor: 0.4, ramp: 0.35, rate: 0.8, key: 'KeyT',
-  perk: { rank: 0, left: 0, cool: 0 },
-  beat: 0, beatGap: 0.95, resend: 0, nodes: null, el: null, tag: null,
+  perk: { rank: 0, charge: 0, on: false }, // charge: real seconds of slow-mo left in the bar
+  beat: 0, beatGap: 0.95, resend: 0, nodes: null, el: null, tag: null, bar: null,
 };
 
-/* LoYa perk (owner fix F2, 8 Dec 2026): slow-mo moved from Caps Lock to T and became a ranked rebel perk. Each press gives one burst of
-   `dur` seconds at `factor` speed, then `cool` seconds before the next. Every rebel starts at rank 1 for the demo (core, 9 Dec: Vincent
-   saw no slow-mo with a fresh rebel); the perk raises it to 2 and 3. Set EFC_SLOWMO_BASE = 0 to make rank 1 a bought perk again. */
+/* LoYa perk (owner fix F2, 8 Dec 2026): slow-mo moved from Caps Lock to T and became a ranked rebel perk. Since 22 Dec (Vincent: "a bar you
+   deplete that regenerates, you can use it in bursts") it runs on a charge bar: T starts it, T again stops it and keeps the rest. A full
+   bar holds `dur` real seconds at `factor` speed and refills whenever slow-mo is off, from empty to full in `refill` seconds.
+   Every rebel starts at rank 1 for the demo (core, 9 Dec: Vincent saw no slow-mo with a fresh rebel); the perk raises it to 2 and 3.
+   Set EFC_SLOWMO_BASE = 0 to make rank 1 a bought perk again. */
 const EFC_SLOWMO_BASE = 1;
-const EFC_SLOWMO_RANKS = [null, { factor: 0.8, dur: 2, cool: 35 }, { factor: 0.65, dur: 3, cool: 28 }, { factor: 0.5, dur: 4, cool: 22 }];
+const EFC_SLOWMO_RANKS = [null, { factor: 0.8, dur: 2, refill: 35 }, { factor: 0.65, dur: 3, refill: 28 }, { factor: 0.5, dur: 4, refill: 22 }];
+const EFC_SLOWMO_MIN = 0.3; // seconds of charge needed to start, so an empty bar cannot stutter on and off
 function efcSlowmoRank() {
   const r = efcHas('loya:perkRank') ? Number(efcCall('loya:perkRank', 'slowmo')) : 0;
   return Math.max(EFC_SLOWMO_BASE, Number.isFinite(r) ? Math.min(3, Math.floor(r)) : 0);
 }
 function efcSlowmoPerkTick(dt) {
-  const S = EFC_SLOWMO, P = S.perk, R = EFC_SLOWMO_RANKS[P.rank];
+  const P = EFC_SLOWMO.perk, R = EFC_SLOWMO_RANKS[P.rank];
   if (!R) return;
-  if (P.left > 0) {
-    P.left -= dt;
-    if (P.left <= 0) { P.left = 0; P.cool = R.cool; efcSlowmoAsk(false); }
-  } else if (P.cool > 0) {
-    P.cool -= dt;
-    if (P.cool <= 0) P.cool = 0; // S15: no "ready" message; the mag check shows a recharge circle (64b-efc-loya-check-osd.js)
-  }
+  if (P.on) {
+    P.charge = Math.max(0, P.charge - dt);
+    if (P.charge <= 0) { P.on = false; efcSlowmoAsk(false); }
+  } else P.charge = Math.min(R.dur, P.charge + dt * R.dur / R.refill);
 }
-/* T in a raid: the developer toggle when allowed, else the perk's burst when it is ready. Returns true when T was used. */
+/* The bar: f 0 to 1, on while it drains, low while there is too little to start; null without the perk or in developer toggle mode */
+function efcSlowmoBar() {
+  const P = EFC_SLOWMO.perk, R = EFC_SLOWMO_RANKS[P.rank];
+  if (!R || EFC_SLOWMO.allowed) return null;
+  return { f: P.charge / R.dur, on: P.on, low: !P.on && P.charge < EFC_SLOWMO_MIN };
+}
+/* T in a raid: the developer toggle when allowed, else the perk's bar on or off. Returns true when T was used. */
 function efcSlowmoPress() {
   const S = EFC_SLOWMO, P = S.perk, R = EFC_SLOWMO_RANKS[P.rank];
-  if (S.allowed) { S.factor = S.devFactor; efcSlowmoAsk(!S.on); return true; }
-  if (!R || P.left > 0 || S.on) return !!R;
-  if (P.cool > 0) { if (typeof hudMsg === 'function') hudMsg(`Slow-mo in ${Math.ceil(P.cool)} s`, 'enemy', 1.2); return true; }
-  S.factor = R.factor; P.left = R.dur;
+  if (S.allowed) { P.on = false; S.factor = S.devFactor; efcSlowmoAsk(!S.on); return true; }
+  if (!R) return false;
+  if (P.on) { P.on = false; efcSlowmoAsk(false); return true; }
+  if (S.on) return true;
+  if (P.charge < EFC_SLOWMO_MIN) { if (typeof hudMsg === 'function') hudMsg('Slow-mo recharging', 'enemy', 1.2); return true; }
+  S.factor = R.factor; P.on = true;
   efcSlowmoAsk(true);
   return true;
 }
@@ -53,7 +61,7 @@ function efcSlowmoScale(dt) {
     if ((S.beat -= dt) <= 0) { S.beat = S.beatGap; efcSlowmoHeart(); }
     if (MATCH.online && efcIsHost() && (S.resend -= dt) <= 0) { S.resend = 2; efcNetToAll('slowmo', { on: true, by: S.by }); } // late joiners, lost packets
   }
-  efcSlowmoView();
+  efcSlowmoView(); efcSlowmoBarView();
   return S.scale * (typeof efcTakedownTimeScale === 'function' ? efcTakedownTimeScale(dt) : 1); // a takedown's own slow (10-efc-raid-takedown.js)
 }
 efcProvide('time:scale', efcSlowmoScale);
@@ -77,15 +85,20 @@ function efcSlowmoApply(on, by) {
   efcSlowmoMix(on);
 }
 function efcSlowmoReset() {
-  EFC_SLOWMO.scale = 1;
+  EFC_SLOWMO.scale = 1; EFC_SLOWMO.perk.on = false;
   efcSlowmoApply(false, '');
   efcSlowmoView();
+  if (EFC_SLOWMO.bar) EFC_SLOWMO.bar.hidden = true;
 }
-efcOn('raid:begin', () => { efcSlowmoReset(); Object.assign(EFC_SLOWMO.perk, { rank: efcSlowmoRank(), left: 0, cool: 0 }); });
+efcOn('raid:begin', () => {
+  efcSlowmoReset();
+  const rank = efcSlowmoRank(), R = EFC_SLOWMO_RANKS[rank];
+  Object.assign(EFC_SLOWMO.perk, { rank, charge: R ? R.dur : 0, on: false });
+});
 efcOn('raid:over', () => { if (efcIsHost() && EFC_SLOWMO.on) efcSlowmoSend(false, ''); efcSlowmoReset(); });
 efcOn('match:left', efcSlowmoReset);
 
-/* T in a live raid (owner fix F2): the rebel's slow-mo perk, or the developer toggle once the developer menu turned it on */
+/* T in a live raid (owner fix F2): the rebel's slow-mo bar on or off, or the developer toggle once the developer menu turned it on */
 addEventListener('keydown', (e) => {
   if (e.code !== EFC_SLOWMO.key || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!efcRaidLive() || MATCH.state !== 'playing' || MATCH.online || (typeof CHAT !== 'undefined' && CHAT.open)) return;
@@ -94,7 +107,7 @@ addEventListener('keydown', (e) => {
 }, true);
 /* Kept for the tab's session: the shooting range and leaving a match reload the page (owner, 6 Dec: "does not work on the range") */
 function efcSlowmoAllow(on) {
-  EFC_SLOWMO.allowed = !!on;
+  EFC_SLOWMO.allowed = !!on; EFC_SLOWMO.perk.on = false;
   try { sessionStorage.setItem('efcDevSlowmo', on ? '1' : '0'); } catch (e) { /* storage unavailable */ }
   if (!on && EFC_SLOWMO.on && efcRaidLive()) efcSlowmoAsk(false);
 }
@@ -188,14 +201,41 @@ const EFC_SLOWMO_CSS = `
 #efcSlowmo .t::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .6em; border-radius: 50%;
   background: #ff3348; vertical-align: .08em; animation: efcSlowmoDot 1.9s steps(2, jump-none) infinite; }
 #efcSlowmo .t[data-by]:not([data-by=""])::after { content: "  " attr(data-by); opacity: .6; }
+/* The charge bar, under the tag: shown while it drains or refills, gone when full. Same segments as the bodycam HUD's bars (64). */
+#efcSlowBar { --p: calc(var(--app-h, 100vh) / 540); position: fixed; left: 50%; top: calc(17% + 12 * var(--p)); transform: translateX(-50%); z-index: 4; pointer-events: none;
+  width: calc(120 * var(--p)); height: calc(4 * var(--p)); opacity: .75; filter: drop-shadow(0 0 calc(1 * var(--p)) rgba(0,0,0,.8)); }
+#efcSlowBar[hidden] { display: none; }
+#efcSlowBar.on { opacity: 1; }
+#efcSlowBar.low { opacity: .4; }
+#efcSlowBar b { display: block; height: 100%; background: rgba(10,14,16,.55);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(3 * var(--p)), transparent calc(3 * var(--p)) calc(4 * var(--p)));
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(3 * var(--p)), transparent calc(3 * var(--p)) calc(4 * var(--p))); }
+#efcSlowBar i { display: block; height: 100%; background: #f6f4ec; transform-origin: left; }
 @keyframes efcSlowmoScan { to { transform: translateY(60px); } } /* C7: moved by the compositor, not repainted every frame */
 @keyframes efcSlowmoDot { 50% { opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { #efcSlowmo .s, #efcSlowmo .t::before { animation: none; } }
 `;
+function efcSlowmoCss() {
+  if ($('efcSlowmoCss')) return;
+  const style = document.createElement('style'); style.id = 'efcSlowmoCss'; style.textContent = EFC_SLOWMO_CSS; document.head.append(style);
+}
+function efcSlowmoBarView() {
+  const S = EFC_SLOWMO, B = efcSlowmoBar(), show = !!B && B.f < 1 && !(typeof EFC_BHUD !== 'undefined' && EFC_BHUD.check && Settings.efcHudBodycam !== false); // the mag check has its own copy (64b)
+  if (!S.bar) {
+    if (!show) return;
+    efcSlowmoCss();
+    S.bar = document.createElement('div'); S.bar.id = 'efcSlowBar'; S.bar.setAttribute('aria-hidden', 'true'); S.bar.innerHTML = '<b><i></i></b>';
+    document.body.append(S.bar);
+  }
+  if (S.bar.hidden === show) S.bar.hidden = !show;
+  if (!show) return;
+  hudCls(S.bar, 'on', B.on); hudCls(S.bar, 'low', B.low);
+  hudStyle(S.bar.firstChild.firstChild, 'transform', `scaleX(${B.f.toFixed(3)})`);
+}
 function efcSlowmoEl() {
   const S = EFC_SLOWMO;
   if (S.el) return S.el;
-  const style = document.createElement('style'); style.textContent = EFC_SLOWMO_CSS; document.head.append(style);
+  efcSlowmoCss();
   const el = document.createElement('div'); el.id = 'efcSlowmo'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="g"></div><div class="v"></div><div class="s"></div><div class="c"></div><div class="t">SLOW-MO 40%</div>';
   document.body.append(el);
@@ -207,6 +247,8 @@ function efcSlowmoView() {
   if (!S.el && k <= 0) return;
   const el = efcSlowmoEl();
   el.hidden = k <= 0;
+  const pct = `SLOW-MO ${Math.round(S.factor * 100)}%`;
+  if (S.tag.textContent !== pct) S.tag.textContent = pct;
   el.style.opacity = k.toFixed(3);
 }
 

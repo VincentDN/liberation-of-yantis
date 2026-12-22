@@ -33,12 +33,13 @@ try {
       const id = Math.floor(Math.random() * NAV.nx.length); if (NAV.comp[id] !== NAV.mainComp) continue;
       const x = NAV.nx[id], ny = NAV.ny[id], z = NAV.nz[id];
       if (Math.abs(ny - gy0(x, z)) > 0.3) continue;
-      if ([0, 1, 2, 3, 4, 5, 6, 7].some((k) => { const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a); return Math.abs(groundHeight(x + dx * 8, z + dz * 8, ny + 1, 0.3) - ny) < 0.3 && lineClear(new V3(x, ny + 1.2, z), new V3(x + dx * 10, ny + 1.2, z + dz * 10)); })) { e.pos.set(x, ny, z); e.vel.set(0, 0, 0); break; }
+      if ([0, 1, 2, 3, 4, 5, 6, 7].some((k) => { const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a); return Math.abs(groundHeight(x + dx * 8, z + dz * 8, ny + 1, 0.3) - ny) < 0.3 && [1.2, 0.4].every((h) => lineClear(new V3(x, ny + h, z), new V3(x + dx * 10, ny + h, z + dz * 10))); })) { e.pos.set(x, ny, z); e.vel.set(0, 0, 0); break; }
     }
     const y = e.pos.y;
     for (let k = 0; k < 16 && !lane; k++) {
       const a = k / 16 * TAU, dx = Math.sin(a), dz = Math.cos(a), far = new V3(e.pos.x + dx * 10, y + 1.2, e.pos.z + dz * 10);
-      if (lineClear(new V3(e.pos.x, y + 1.2, e.pos.z), far) && Math.abs(groundHeight(e.pos.x + dx * 8, e.pos.z + dz * 8, y + 1, 0.3) - y) < 0.3) lane = { dx, dz };
+      if (lineClear(new V3(e.pos.x, y + 1.2, e.pos.z), far) && lineClear(new V3(e.pos.x, y + 0.4, e.pos.z), new V3(far.x, y + 0.4, far.z)) && // (knee height too: sandbags would stop his charge)
+        Math.abs(groundHeight(e.pos.x + dx * 8, e.pos.z + dz * 8, y + 1, 0.3) - y) < 0.3) lane = { dx, dz };
     }
     out.lane = !!lane;
     const ex = e.pos.x, ez = e.pos.z;

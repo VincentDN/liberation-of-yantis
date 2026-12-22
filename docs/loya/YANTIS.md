@@ -192,7 +192,11 @@ Short, plain, no lore. A line should sound like something a person from Yantis w
 2. **Kastro and Yantov:** answered 16 Dec: **Yantov is the capital.** Kastro stays only as the occupier's name for it, as recommended ("Kastro is Yantov again" on liberation).
 3. **What does *khrapa* mean?** If it means *free*, then *Khrapa Yantis* is "Free Yantis", and it should be the one Yantesian phrase
    every player learns: shouted by the band on every liberation, written on walls in the Yantis script.
-4. **New names** for Agia Marina, Pelekas and Korfos: the approval covers replacing them; propose a short Yantesian list and Vincent picks before they ship.
+4. **New names** for Agia Marina, Pelekas and Korfos: **assumed 22 Dec** (Vincent: "assume an answer"; he has not picked them himself, so
+   they are easy to change). Marezha, Velekha and Khorava; Fort Orion is Ghoravi once free; while held, Marezha is Post Sirius and Myrtia is
+   Station Myrtia. They live in `island/map/island.js` (`name`, `held`; never change an `id`).
+5. **The band's homes and the volunteers' names:** assumed 22 Dec, kept as built, in `island/loya/people.js`.
+6. **The player's own rebel:** assumed 22 Dec, stays "Lead rebel" with no invented name or home.
 
 Sources read: `docs/loya/` (ROADMAP, LANES, BRIDGE, STATUS), `docs/barks.md` (C36 Imperial), the Partisan handbook
 (`partisan-project/docs/game-design-master-doc.html`, culture and intro sections), `island/` (map, campaign, banter, end screen),

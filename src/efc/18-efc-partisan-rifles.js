@@ -196,6 +196,11 @@ function efcPartisanViewGrip(info, template) {
    hand: the support hand point (gripL, under mount), in place of the model's foregrip mount. */
 const EFC_PARTISAN_SIGHTS = {
   'm16a1': { own: { y: 0.112 } },
+  // V3: these two have good sights of their own, no added ring and blade (exact points: EFC_SIGHT_READ, 18f)
+  'hk g3a3': { own: { y: 0.1052, rear: 0.189 } },
+  'chauchat': { own: { y: 0.1023, rear: 0.126 } },
+  'sig spear': { window: [-0.00435, 0.1268, 0.0614] }, // the holo sight's ring and dot, where its shots go
+  'mcx retro textures': { window: [-0.00435, 0.1268, 0.0614] },
   'ak-15k': {
     own: { y: 0.1332, rear: 0.145, front: [-0.294, 0.1279] }, recolor: { 5: 0x1b1b1b },
     grip: { R: { c: [-0.0091, -0.045, 0.118], h: [0.012, 0.045, 0.016], r: 0.01, rx: -0.36 },
@@ -230,6 +235,7 @@ function efcPartisanIrons({ g, M, info, A }, model, muzzle, max, meshes) {
   if (own) { // aim through the model's own optic: the window sits in the upper part of its housing
     info.sightX = (own.min.x + own.max.x) / 2;
     info.sightY = own.min.y + (own.max.y - own.min.y) * 0.62;
+    if (fix.window) { [info.sightX, info.sightY] = fix.window; info.efcReticle = fix.window; } // on the drawn reticle, not a share of the housing
     info.adsZ = own.max.z + eyeRelief;
     info.efcIron = { own: true, y: info.sightY };
     return;

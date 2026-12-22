@@ -10,6 +10,8 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 | `tools/dev/efc/test-hit-react.mjs` | **5 / 5** on `unstable` | Fixed (N20 / `2b48327`) | Old test + LoYa `2da4614` / Marksman | Already landed in `2b48327` (`efcRng` + `insertSeed`, `!e.efcMarksman`, clear `efcProne`/`efcPlate`, `efcStgWall` fall dir, wider wait); `5 / 5` on `origin/unstable` (pre-N20 revert `2b48327^` also passed `5 / 5`). |
 | `tools/dev/efc/test-warden.mjs` | **3 / 3** (was 0 / 3 in N8) | Passing on `beta` | Old (fixed in `baba759`/`98792cb`/`8469a5e` + G10) | Fixed on `beta`; G10 added explicit Marksman rooftop perch and non-Marksman guard-post checks (20 Dec 2026). |
 | `tools/dev/efc/test-range.mjs` | **5 / 5** HTTP (post-fix) | Fixed (N-T4, pick race) | Old / LoYa `#range` race | Pauses `requestAnimationFrame` after `#range` boot (restored for `shot`), zeroes `PL.ent.vel` in `extra`, and guards `ui:busy`/dialogs before scripted picks; baseline (`4458b01b`) also passed `5 / 5` (`485078e` fixed the body-fall NaN). |
+| `tools/dev/efc/test-downed-net.mjs` | **2 / 3** (22 Dec, four tests side by side) | Flaky, left out of `run-all.sh` | Old (multiplayer, hidden in the demo) | See section 5. |
+| `tools/dev/efc/test-warden-cover.mjs` | **4 / 6** (22 Dec, after two fixes) | Flaky, left out of `run-all.sh` | Old unseeded test, made worse by S23 | See section 6. |
 
 ---
 
@@ -87,3 +89,22 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   - **Ragdoll body-fall NaN root cause (read-only finding; `src/` untouched)**:
     - Primary root cause already fixed on `origin/unstable` by commit `485078e` (`fix(LOYA-core): S50 post-kill freeze, first-explosion shader stall, bark memory, bench Minimum label`): previously `killEnt` (`src/09-game.js:94`) created a fallback `v.lastForce` without `lift` (hit on scripted kills such as `test-range.mjs` arena cleanup `killEnt(e, ...)`), so `ragKnock` (`src/06h-ragdoll.js:86,89`) computed `undefined * 0.1 * hi = NaN`, poisoning ragdoll joint positions (`R.p`) which then reached `ragThud` (`src/06h-ragdoll.js:240`) -> `sfxBodyFall(p, k)` (`src/05-audio.js:762-764`) -> `auOut(pos, ...)` (`src/05-audio.js:110-113`). Commit `485078e` added `lift: 0.5` at `src/09-game.js:94` and `Number.isFinite` defaults for `mag`/`lift` at `src/06h-ragdoll.js:79`.
     - Residual defensive gap left untouched in `src/`: `sfxBodyFall` (`src/05-audio.js:763`) uses `const d = pos.distanceTo(camera.position); if (d > 40) return;` — if `pos` ever contains `NaN`, `d` is `NaN` and `NaN > 40` evaluates to `false`, letting `NaN` pass into `Math.min(d / 343, 0.12)` (`src/05-audio.js:764`) and `auOut` (`src/05-audio.js:110-113`), which assigns non-finite `NaN` values to `lp.frequency.value`, `p.positionX/Y/Z.value`, and `s.gain.value` (`AudioParam` non-finite `TypeError`). Guarding `if (!(d <= 40)) return;` (plus finite checks on `pos`/`k`) in `sfxBodyFall` and `auOut` would close that residual path.
+
+## 5. `tools/dev/efc/test-downed-net.mjs`
+
+- **Results (22 Dec 2026, cards G18 to G20)**: 1 failure in 3 on `beta` 6b2bab4; it also passed on 7bfa72a.
+- **What fails**: the last part, where a host Warden executes a downed guest. In the failing run no execution started in 12 s (the host's
+  execution log stayed empty), so `the guest sees the executioner draw the pistol` failed.
+- **Likely cause (not proven)**: positions are drawn at random and the host stands 40 m away in the open, so the placed Warden may pick the host
+  as its target instead of the downed guest.
+- **Suggested fix**: seed `Math.random` on both pages, put the host out of the Warden's sight, and print the Warden's target when it fails.
+
+## 6. `tools/dev/efc/test-warden-cover.mjs`
+
+- **Fixed on 22 Dec 2026**: the elite Warden's dash (S23, `a53883c`) counted as a step out of cover (13 of 24 seeded tries; 0 of 24 with the
+  dash off), and some runs placed every Warden where `findCover` has nothing within reach, so nobody took cover (now 12 of 12 seeds do).
+- **Still fails, 2 of 6 runs**: once `maxOff` 1.25 m instead of under 0.9 m, once a single step (1 of about 2,400) with the move `strafe`.
+- **Likely causes (not proven)**: the second part starts while the Warden is still running, so he slides past the half step; a Warden that has
+  just entered the `fight` tactic may keep the engine's starting move `strafe` for one step before `efcWcFightMove` picks another.
+- **Suggested fix**: stop the Warden (`vel`, `path`, `goal`) before the second part, and look at where `b.move` is first set in
+  `src/07b-tactics.js`. The strafe check should stay as strict as it is.

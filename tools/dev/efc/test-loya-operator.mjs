@@ -33,21 +33,35 @@ try {
   await page.keyboard.press('ArrowLeft');
   assert.equal(await page.evaluate(() => Settings.skin), 'loya~0112701');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('loya-rebel-look')).r2),
-    { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie', backpack: 'rucksack-olive' });
+    { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'boonie', rig: 'rig-field', backpack: 'rucksack-olive' });
   assert.match(await page.locator('#efcLoActs').textContent(), /Boonie hat/);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#efcLoActs .efc-lo-btn').count(), 4);
   assert.deepEqual(await page.evaluate(() => __snd.splice(0).filter((k) => k !== 'hover')), ['click', 'tick', 'click', 'tick', 'back']);
-  // every look is registered (one per combination of the seven slots); building all of them is too slow since the 11 Dec look pass,
-  // so build every bandana/shirt/trousers/hat combination plus every neck, face and rucksack on one base, and share one fabric atlas
+  // looks are entered when first used (93); every entry of every slot builds in both levels of detail on the default look, every jacket
+  // with every chest rig and every hat or band with every neck piece too; one fabric atlas for all
+  await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready);
   const built = await page.evaluate(() => {
-    const C = EFC_LOYA_COSMETICS, want = C.slots.reduce((m, s) => m * C[s].length, 1), all = Object.keys(SKINS).filter(efcLoyaIsMil);
-    let n = 0;
-    for (const s of all.filter((id) => id.length === 9)) { soldierGeometry(s, 'lo'); n++; }
-    for (const s of all.filter((id) => id.startsWith('loya~0000'))) { soldierGeometry(s, 'lo'); n++; }
-    return { all: all.length === want, n: n > 100, shared: gearTextures('loya~0000', false) === gearTextures('loya~2222951', false) };
+    const C = EFC_LOYA_COSMETICS, D = C.defaults.r1, looks = [], bad = [];
+    const shape = (s) => C[s].filter((e, i, a) => a.findIndex((x) => x.shape === e.shape && !x.face === !e.face) === i).map((e) => e.id);
+    for (const s of C.slots) for (const e of C[s]) looks.push({ ...D, [s]: e.id });
+    for (const shirt of shape('shirt')) for (const rig of shape('rig')) looks.push({ ...D, shirt, rig });
+    for (const neck of shape('neck')) for (const o of [...shape('hat').map((hat) => ({ hat, bandana: 'none' })), ...shape('bandana').map((bandana) => ({ hat: 'none', bandana }))]) looks.push({ ...D, neck, ...o });
+    for (const L of looks) {
+      const id = efcLoyaSkinId(L);
+      for (const q of ['hi', 'lo']) { const g = soldierGeometry(id, q), P = g.attributes.position.array; if (!hasKey(SKINS, id) || !P.length || P.some((v) => !Number.isFinite(v))) bad.push(id + q); }
+      if (JSON.stringify(Object.fromEntries(C.slots.map((s) => [s, SKINS[id].loya[s].id]))) !== JSON.stringify(Object.fromEntries(C.slots.map((s) => [s, L[s]])))) bad.push('round trip ' + id);
+    }
+    return { bad, n: looks.length > 70, shared: gearTextures(efcLoyaSkinId(D), false) === gearTextures((efcLoyaRegister('loya~2222951'), 'loya~2222951'), false) };
   });
-  assert.deepEqual(built, { all: true, n: true, shared: true });
+  assert.deepEqual(built, { bad: [], n: true, shared: true });
+  // looks saved before the chest rig slot (and ids of every earlier length) stay what they were, with the field rig
+  const old = await page.evaluate(() => ['loya~1111', 'loya~111170', 'loya~1111701'].map((id) => {
+    const keep = Settings.skin; Settings.skin = id; delete SKINS[id]; const worn = skinMine(); Settings.skin = keep;
+    const L = SKINS[worn].loya; return [worn === id, L.shirt.id, L.hat.id, L.rig.id, L.backpack.id].join(' ');
+  }));
+  assert.deepEqual(old, ['true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-olive']);
+  assert.equal(await page.evaluate(() => efcLoyaLookClean({ neck: 'mask-black', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-tan', face: 'tripo-remodel' }, 'r1').rig), 'rig-field');
   // reduced motion: the pose holds still (two frames, same pixels)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const still = await page.evaluate(async () => {
@@ -71,6 +85,10 @@ try {
       .filter((el) => { const r = el.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || !r.width; }).map((el) => el.id || el.className));
     assert.deepEqual(out, [], `${w}x${h}: off screen`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/loya-operator-${w}x${h}.png` });
+    await page.evaluate(() => { EFC_LOYA_OP.mode = 'rebel'; efcLoyaOpRender(); });
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#efcLoCard, #efcLoActs .efc-lo-row, #efcLoActs .efc-lo-btn')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || !r.width; }).map((el) => el.textContent)), [], `${w}x${h}: Edit rebel off screen`);
+    await page.evaluate(() => { EFC_LOYA_OP.mode = 'menu'; efcLoyaOpRender(); });
   }
   // Ready up: loya:ready with the op and the look (the raid lane's loya:start takes it from there)
   const ready = await page.evaluate(() => new Promise((r) => { efcProvide('loya:start', (p) => r({ op: p.op.id, skin: p.skin, hat: p.look.hat })); document.querySelector('#efcLoActs [data-lo="ready"]').click(); }));

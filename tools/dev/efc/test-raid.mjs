@@ -44,6 +44,8 @@ check('(b) body spawned through world:body', r.bodies === 1, r.bodies);
 
 // (c) extraction: hold 7 s in an open extract; leaving midway resets the hold
 await fresh();
+// the Wardens may shoot at the extract, and a burst inside one tick kills whatever KEEP does: no damage until he is out (the hold is under test)
+await ev(() => { window.__safe = true; efcOn('damage', (d, v) => (window.__safe && v === PL.ent ? 0 : d)); });
 const ex = await ev(() => efcCall('raid:state').extracts.find((x) => x.open));
 check('(c) an open extract exists', !!ex, ex);
 const at = (x, z) => `${KEEP} PL.ent.pos.set(${x}, gy0(${x}, ${z}), ${z}); PL.ent.vel.set(0, 0, 0);`;
@@ -59,6 +61,7 @@ check('(c) not out after 5 s back inside', r.state === 'live', { hold: r.hold })
 await simRun(page, 3, at(ex.x, ex.z));
 r = await ev(() => ({ s: efcCall('raid:state'), over: window.__over, out: PL.ent.out, alive: PL.ent.alive, vis: PL.ent.model ? PL.ent.model.root.visible : false, bodies: window.__bodies.length }));
 check('(c) extracted: state out, e.out, not alive, no body', r.s.state === 'out' && r.out === true && r.alive === false && r.bodies === 0, r);
+await ev(() => { window.__safe = false; });
 check('(c) raid:over extracted with extract name', r.over.length === 1 && r.over[0].result === 'extracted' && r.over[0].extract === ex.name, r.over);
 await simRun(page, 10);
 r = await ev(() => ({ alive: PL.ent.alive, hit: (() => { const b = entities.find((e) => !e.isPlayer && e.alive); const h = PL.ent.health; applyDamage(PL.ent, 50, b, 't', false); return PL.ent.health === h; })() }));

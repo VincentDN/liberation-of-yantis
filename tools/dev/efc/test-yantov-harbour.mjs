@@ -64,6 +64,31 @@ const data = await page.evaluate(() => {
   return out;
 });
 fails.push(...data.fails);
+// painted text stays inside its board (S76): the kit's canvases are painted again and every line's ends compared with the frame of its cell
+const painted = await page.evaluate(async () => {
+  await document.fonts.load('bold 20px "EFC Yantis"');
+  const C = CanvasRenderingContext2D.prototype, fill0 = C.fillText, lines = [];
+  C.fillText = function (t, x, y, max) {
+    const m = this.getTransform(), w = Math.min(this.measureText(t).width, max || Infinity), a = this.textAlign, l = a === 'center' ? x - w / 2 : a === 'right' ? x - w : x;
+    if (String(t).trim()) lines.push({ t, font: this.font, x0: m.e + l, x1: m.e + l + w, y: m.f + y });
+    return max === undefined ? fill0.call(this, t, x, y) : fill0.call(this, t, x, y, max);
+  };
+  try { portSignAtlas = ((f) => () => { lines.signs = lines.length; const r = f(); lines.signsEnd = lines.length; return r; })(portSignAtlas); MAP_DEFS.embruns.kit(); } finally { C.fillText = fill0; }
+  const out = [], slate = {}, frames = { 5: [25, 231], 6: [48, 216], 7: [48, 216], 12: [26, 230], 14: [21, 235] }; // clear width in each 256 px decal cell
+  lines.forEach((q, i) => {
+    const sign = i >= lines.signs && i < lines.signsEnd, T = sign ? 512 : 256, col = Math.floor((q.x0 + q.x1) / 2 / T), cell = sign ? -1 : Math.floor(q.y / 256) * 4 + col;
+    const [a, b] = sign ? [18, 494] : frames[cell] || [0, 256], x0 = q.x0 - col * T, x1 = q.x1 - col * T;
+    if (x0 < a || x1 > b) out.push(`"${q.t}" runs ${x0.toFixed(0)}..${x1.toFixed(0)} on a board clear from ${a} to ${b}`);
+    if (!/EFC Yantis/.test(q.font)) out.push(`"${q.t}" is not in the Yantis script`);
+    if (cell === 5) (slate[q.y] = slate[q.y] || []).push(q);
+  });
+  const rows = Object.values(slate);
+  for (const [n, p] of rows) if (n.x1 > p.x0) out.push(`slate: "${n.t}" runs into its price`);
+  if (rows.length !== 6 || rows.some((r) => r.length !== 2)) out.push('slate rows ' + rows.length);
+  return { out, lines: lines.length };
+});
+fails.push(...painted.out);
+console.log('painted lines', painted.lines);
 console.log('static checks', JSON.stringify(data.info));
 
 await page.evaluate((seed) => {

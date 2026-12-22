@@ -14,10 +14,12 @@ const p2 = await b.newPage({viewport: {width: 1280, height: 720}}); await pg.clo
 await p2.addInitScript(raw => { if (sessionStorage.getItem('done')) return; sessionStorage.setItem('done', 1); const c = JSON.parse(raw); const seq = Math.max(0, ...c.log.map(e => e.seq || 0)) + 1;
   c.log.push({day: 1, hour: 10, kind: 'result', encounter: 'agia-marina-1', source: 'agia-marina', intent: 'capture', outcome: 'won', level: 'compound', at: {x: -290, z: 0}, kills: 5, wounded: [], loot: 0, seq});
   localStorage.setItem('loya-campaign-v1', JSON.stringify(c)); }, snap);
-const pgx = p2; p2.on('pageerror', e => errs.push(e.message)); await p2.goto(`${U}/island.html`); await p2.waitForSelector('.loya-victory', {timeout: 60000}).catch(() => {});
-const banner = await p2.locator('.loya-victory').innerText({timeout: 2000}).catch(() => 'no banner'); // read at once: it leaves after 10 s
-await p2.screenshot({path: '/tmp/vic.png'});
+// the banner takes itself down after 10.5 s, sooner than a slow machine finishes loading the island: keep its text the moment it is added
+await p2.addInitScript(() => new MutationObserver(() => { const b = document.querySelector('.loya-victory'); if (b) window.__banner = b.innerText; }).observe(document, {childList: true, subtree: true}));
+const pgx = p2; p2.on('pageerror', e => errs.push(e.message)); await p2.goto(`${U}/island.html`);
+await p2.waitForFunction(() => window.__banner, null, {timeout: 60000}).catch(() => {}); if (process.env.SHOT) await p2.screenshot({path: process.env.SHOT});
 console.log(await p2.evaluate(() => { const c = JSON.parse(localStorage.getItem('loya-campaign-v1')); return JSON.stringify([c.world.seen, c.log.slice(-2), c.world.settlements['agia-marina']]); }));
+const banner = await p2.evaluate(() => window.__banner || 'no banner');
 console.log(banner, errs);
 if (!/Post Sirius is Marezha again\./i.test(banner) || errs.length) process.exitCode = 1;
 await b.close(); srv.close();

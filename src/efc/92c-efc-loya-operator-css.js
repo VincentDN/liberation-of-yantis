@@ -53,6 +53,13 @@
 @media (max-width: 1440px) { .efc-lo-right .efc-it.efc-thr:not(.noslot) { grid-template-columns: 120px minmax(0, 1fr) auto; } .efc-lo-right .efc-th.slot { width: 120px; height: 46px; } }
 /* resolution sweep (16 Dec): the loadout list's rows are fixed-pixel Claudov rows, tiny at 1440 high: scale the whole column there */
 @media (min-height: 1200px) and (min-width: 1800px) { .efc-lo-right { zoom: 1.3; } .efc-lo-right .efc-list { max-height: calc(72vh / 1.3); } }
+/* the eight look rows on one line each where the window is low or narrow */
+@media (max-height: 860px), (max-width: 1500px) {
+  .efc-lo-row { width: max(100%, 292px); grid-template-columns: 82px 20px minmax(0, 1fr) 20px; }
+  .efc-lo-row > span { font: 500 14px/1 'Barlow Condensed', var(--display); letter-spacing: .05em; white-space: nowrap; }
+  .efc-lo-row .efc-lo-val { padding: 6px 4px 6px 16px; }
+  .efc-lo-row .efc-lo-val b { display: block; font: 600 15px/1.2 'Barlow Condensed', var(--display); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 @media (prefers-reduced-motion: reduce) { .efc-lo-btn b, .efc-lo-btn::after { transition: none; } }`;
   document.head.appendChild(st);
 })();

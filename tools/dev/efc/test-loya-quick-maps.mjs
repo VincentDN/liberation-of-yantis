@@ -1,7 +1,7 @@
 // LoYa Quick raid walkthrough on every Quick-raid map (Card G32, F21):
 // Reads the raidable map list dynamically from efcUiRaidable and verifies the Quick raid menu Map picker lists the exact same IDs.
 // For each Quick-raid map (fresh page per map, --mute-audio):
-// (a) launches a real Quick raid with the free loadout via #efcMmRaid -> map card -> #efcRaidGo -> Ready up -> #depGo,
+// (a) launches a real Quick raid with the free loadout via #efcMmRaid -> map card -> #efcRaidGo -> Ready up -> the raid by itself,
 // (b) verifies spawn is on walkable ground (PL.onGround, groundHeight delta < 0.4, navClear, no NaN),
 // (c) verifies >= 1 alive Warden, >= 1 non-empty loot container, and an open extract reachable on the nav mesh,
 // (d) kills 1 Warden through the real fire path (aiming PL.yaw/PL.pitch and firing via PL.held/PL.queued + matchTick),
@@ -60,7 +60,11 @@ try {
     `Map picker UI matches efcUiRaidable: ${JSON.stringify(discovery)}`);
   console.log('quick-raid maps discovered', JSON.stringify(discovery.uiIds));
 
-  for (const mapId of discovery.uiIds) {
+  // QUICK_MAPS=i/n plays every n-th map from the i-th (0-based), so that the suite can split a long list; all of them without it
+  const [partI, partN] = (process.env.QUICK_MAPS || '0/1').split('/').map(Number);
+  const mapIds = discovery.uiIds.filter((id, k) => k % partN === partI);
+  assert.ok(mapIds.length, `no map in part ${partI}/${partN}`);
+  for (const mapId of mapIds) {
     const t0 = Date.now();
     const errors = [];
     const page = await openMenuPage(browser, errors);
@@ -78,15 +82,8 @@ try {
 
       await page.evaluate(() => { LOCK.fallback = true; });
       await page.click('#efcLoActs [data-lo="ready"]');
-      await page.waitForFunction(() => MATCH.state === 'playing' || (UI.screen === 'deploy' && (() => {
-        const b = document.getElementById('depGo');
-        return !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden';
-      })()), null, { timeout: 240000, polling: 300 });
-      if (await page.evaluate(() => UI.screen === 'deploy' && MATCH.state !== 'playing')) {
-        await page.evaluate(() => { GPUX.halt = true; });
-        await page.click('#depGo');
-      }
-      await page.waitForFunction(() => MATCH.state === 'playing' && EFC_UIR.on && PL.ent && PL.ent.alive, null, { timeout: 120000, polling: 200 });
+      // the game passes through the deploy screen by itself (efcLoyaAutoDeploy, 90-efc-loya-bridge.js); a click from here would race it
+      await page.waitForFunction(() => MATCH.state === 'playing' && EFC_UIR.on && PL.ent && PL.ent.alive, null, { timeout: 240000, polling: 200 });
 
       const result = await page.evaluate((id) => {
         GPUX.halt = true;

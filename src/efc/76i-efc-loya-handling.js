@@ -6,7 +6,8 @@
    - Resting poses: the 10 Dec angles belong to the AKs only (V1); every other gun has its earlier pose back. While an AK is
      reloaded, inspected or its magazine checked, it eases back to that shared framing, which covers less of the screen (V2). */
 
-/* fam: mag (straight up), rock (front lug first, then rolled back into place), top (magazine above the gun), grip (magazine in the pistol grip)
+/* fam: mag (straight up), rock (front lug first, then rolled back into place), top (magazine above the gun), grip (magazine in the pistol grip),
+   tube, clip (SKS), stripper (bolt action fed from a clip above the receiver), drum (revolver)
    ready: catch (palm on the bolt catch), right (right hand on a handle on the right), left (left hand on a handle on the left), slap (HK:
    handle pulled back first, slapped down last), over (left hand on a handle on top)
    mag: the box a magazine is cut from, where the model has none; scoped: a long optic or a tall magazine in the way; heavy: slower hands
@@ -28,7 +29,7 @@ const EFC_GUNWORK = {
   ak47: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak74m: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
-  rpk: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
+  rpk: { fam: 'rock', ready: 'right', at: [0.044, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpkc: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   vz58a: { fam: 'rock', ready: 'right', at: [0.034, 0.046, -0.132], box: [0.026, 0.011, 0.009], run: 0.06, auto: true },
   vz58b: { fam: 'rock', ready: 'right', at: [0.028, 0.056, -0.098], box: [0.022, 0.01, 0.008], run: 0.06, auto: true },
@@ -41,12 +42,14 @@ const EFC_GUNWORK = {
   m1014: { fam: 'tube', ready: 'right', at: [0.03, 0.033, -0.13], run: 0.06 },
   sks: { fam: 'clip', ready: 'right', at: [0.038, 0.05, -0.06], run: 0.036 }, // its handle is the model's own (info.efcCheckHandle)
   revolver: { fam: 'drum', ready: 'none' },
+  mosin: { fam: 'stripper', ready: 'none' }, // turning bolt, five rounds from a clip or one at a time (info.boltHome, boltKnob, magHome)
 };
+const EFC_GUNWORK_SKS_BOX = { ...EFC_GUNWORK.sks, fam: 'rock' }; // the SKS with its detachable magazine (18i)
 const EFC_GUNWORK_BY_KIND = { rifle: { fam: 'mag', ready: 'catch' }, smg: { fam: 'mag', ready: 'catch' } };
 const EFC_GUNWORK_STATE = { shot: 0, T: null };
 
 /* The line for a mounted gun. Null: the engine's own table is right for it (pistols, the L96, the pump shotguns) */
-function efcHandlingOf(m) { return m ? EFC_GUNWORK[m.model] || (m.tubeFed ? null : EFC_GUNWORK_BY_KIND[m.kind]) || null : null; }
+function efcHandlingOf(m) { return m ? (m.model === 'sks' && !m.tubeFed && EFC_GUNWORK_SKS_BOX) || EFC_GUNWORK[m.model] || (m.tubeFed ? null : EFC_GUNWORK_BY_KIND[m.kind]) || null : null; }
 
 /* ---------- Moving parts ---------- */
 /* Takes the triangles that lie inside a box (gun space) out of the gun's meshes and gives them back as one group that can slide.

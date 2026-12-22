@@ -95,8 +95,9 @@ def chain(d, n, joints, w):
         n = b
 
 
-def weights(p, kind):
-    """engine bone weights of body points in the source pose; kind: body, leg, boot, arm band"""
+def weights(p, kind, fore=None):
+    """engine bone weights of body points in the source pose; kind: body, leg, boot, arm band; fore: a forearm's reach from its axis
+    (wide coats, whose hem comes as far out as the elbow)"""
     w = np.zeros((len(p), NB)); y = p[:, 1] + .9
     a, b = S3(1.035 - .06, 1.035 + .06, y), S3(1.2 - .075, 1.2 + .075, y)
     w[:, B['PEL']] = 1 - a; w[:, B['SPI']] = a * (1 - b); w[:, B['CHE']] = a * b
@@ -109,7 +110,8 @@ def weights(p, kind):
             d1 = (p - j['sh']) @ ax; d2 = (p - j['el']) @ fx
             r = np.linalg.norm(p - j['sh'] - np.clip(d1, -1, L1)[:, None] * ax, axis=1)
             # on the arm: outside a line from the armpit up over the shoulder, and near the arm's axis (the flank under it is not)
-            on = S3(-.06, .09, d1) * np.where(d2 > .02, (x > .24) * 1., S3(.155, .08, r) if kind == 'body' else 1.)
+            ax = np.linalg.norm(p - j['el'] - d2[:, None] * fx, axis=1); low = ((x > .24) if fore is None else ((x > .2) & (ax < fore)) | ((x > .285) & (ax < fore + .06))) * 1.
+            on = S3(-.06, .09, d1) * np.where(d2 > .02, low, S3(.155, .08, r) if kind == 'body' else 1.)
             if kind == 'arm': on = (x > 0) * 1.
             v = np.zeros((len(p), NB)); up = np.clip(1.6 * on - .6, 0, 1)
             hs = on - up
@@ -187,7 +189,7 @@ def pack_mesh(P, F, col, reg, w, deg=38):
     top = np.argsort(-w, axis=1)[:, :4]; tw = np.take_along_axis(w, top, 1); tw /= tw.sum(1, keepdims=True)
     q = np.round(tw * 255).astype(int); q[:, 0] += 255 - q.sum(1); top[q == 0] = 0
     return dict(P=P[vi[ks]].astype('<f4'), N=np.c_[n8[ks], np.zeros(len(ks), int)].astype('i1'), C=np.c_[np.round(C), r[ks]].astype('u1'),
-                J=top[vi[ks]].astype('u1'), W=q[vi[ks]].astype('u1'), I=idx.reshape(-1, 3))
+                J=top[vi[ks]].astype('u1'), W=q[vi[ks]].astype('u1'), I=idx.reshape(-1, 3), K=vi[ks])
 
 
 def encode(col, reg):
@@ -216,6 +218,25 @@ def simplify(P, F, col, reg, w, keep):
         Ps.append(q); Fs.append(g + n); Cs.append(np.repeat(fc[near].mean(1)[:, None], 3, 1)); Rs.append(np.full(len(g), r)); n += len(q)
     q = np.concatenate(Ps); near = cKDTree(P).query(q)[1]
     return q, np.concatenate(Fs), np.concatenate(Cs), np.concatenate(Rs), w[near]
+
+
+
+def armband(P, W, D0=.112, D1=.176, out=.007):
+    """clean recognition band: a straight ring around his left upper arm, just outside the sleeve's widest point per direction. It rides on
+    the upper arm alone (the sleeve's own weights fan out to the armpit and would tear its edges). P, W: the sleeve in the source pose"""
+    ax = np.array(side(Q, -1)['el']) - side(Q, -1)['sh']; ax /= np.linalg.norm(ax); o = side(Q, -1)['sh']
+    u = np.cross(ax, [0, 0, 1.]); u /= np.linalg.norm(u); v = np.cross(ax, u); NS = 16
+    f = P[W]; f = np.concatenate([f[:, 0] * i + f[:, 1] * k + f[:, 2] * (1 - i - k) for i in np.linspace(0, 1, 9) for k in np.linspace(0, 1 - i, 9)]) - o
+    dd = f @ ax; f = f[(dd > D0 - .01) & (dd < D1 + .01)]; f = f - (f @ ax)[:, None] * ax; f = f[np.linalg.norm(f, axis=1) < .105]
+    ctr = (f.min(0) + f.max(0)) / 2; f = f - ctr; th, r = np.arctan2(f @ v, f @ u), np.linalg.norm(f, axis=1); t = np.arange(NS) / NS * 2 * np.pi
+    off = [np.abs((th - x + np.pi) % (2 * np.pi) - np.pi) for x in t]; R = np.array([np.max(r[o < max(np.pi / NS, o.min() + .05)]) for o in off])
+    R = np.maximum(R, (np.roll(R, 1) + 2 * R + np.roll(R, -1)) / 4) + out; e = np.cos(t)[:, None] * u + np.sin(t)[:, None] * v
+    bP = np.concatenate([o + ctr + ax * d + e * (R - q)[:, None] for d, q in ((D0, .014), (D0, 0), (D1, 0), (D1, .014))])
+    bF = np.array([x for k in range(3) for i in range(NS) for a, b, c1, d1 in [(k * NS + i, k * NS + (i + 1) % NS, (k + 1) * NS + i, (k + 1) * NS + (i + 1) % NS)] for x in ((a, c1, b), (b, c1, d1))])
+    g = np.cross(bP[bF[:, 1]] - bP[bF[:, 0]], bP[bF[:, 2]] - bP[bF[:, 0]])[2 * NS]
+    if g @ e[0] < 0: bF = bF[:, ::-1]
+    bw = np.zeros((len(bP), NB)); bw[:, B['UAL']] = 1; bP = pose(bP, bw); print('  armband radius', R.min().round(3), R.max().round(3))
+    return bP, bF, bw
 
 
 # ---------- body ----------
@@ -252,20 +273,7 @@ def build_body():
     for i in np.unique(lab):  # pouches, buckles and small fittings move as one rigid piece
         v = np.unique(W[lab == i])
         if i not in (1, 4, 34, 3, 42, 2, 17, 36, 6, 10, 29, 28, 11, 5, 37, 21): w[v] = weights(P[v].mean(0)[None] * [1, 1, 1], 'leg')[0]
-    # clean armband: a straight ring around the upper arm, just outside the sleeve's widest point per direction. It rides on the upper arm
-    # alone (the sleeve's own weights fan out to the armpit and would tear its edges)
-    o, p0 = side(Q, -1)['sh'], pose(P, w)
-    u = np.cross(ax, [0, 0, 1.]); u /= np.linalg.norm(u); v = np.cross(ax, u); D0, D1, NS = .112, .176, 16
-    f = P[W[j]]; f = np.concatenate([f[:, 0] * i + f[:, 1] * k + f[:, 2] * (1 - i - k) for i in np.linspace(0, 1, 9) for k in np.linspace(0, 1 - i, 9)]) - o
-    dd = f @ ax; f = f[(dd > D0 - .01) & (dd < D1 + .01)]; f = f - (f @ ax)[:, None] * ax; f = f[np.linalg.norm(f, axis=1) < .105]
-    ctr = (f.min(0) + f.max(0)) / 2; f = f - ctr; th, r = np.arctan2(f @ v, f @ u), np.linalg.norm(f, axis=1); t = np.arange(NS) / NS * 2 * np.pi
-    R = np.array([np.max(r[np.abs((th - x + np.pi) % (2 * np.pi) - np.pi) < np.pi / NS]) for x in t])
-    R = np.maximum(R, (np.roll(R, 1) + 2 * R + np.roll(R, -1)) / 4) + .007; e = np.cos(t)[:, None] * u + np.sin(t)[:, None] * v
-    bP = np.concatenate([o + ctr + ax * d + e * (R - q)[:, None] for d, q in ((D0, .014), (D0, 0), (D1, 0), (D1, .014))])
-    bF = np.array([x for k in range(3) for i in range(NS) for a, b, c1, d1 in [(k * NS + i, k * NS + (i + 1) % NS, (k + 1) * NS + i, (k + 1) * NS + (i + 1) % NS)] for x in ((a, c1, b), (b, c1, d1))])
-    g = np.cross(bP[bF[:, 1]] - bP[bF[:, 0]], bP[bF[:, 2]] - bP[bF[:, 0]])[2 * NS]
-    if g @ e[0] < 0: bF = bF[:, ::-1]
-    bw = np.zeros((len(bP), NB)); bw[:, B['UAL']] = 1; bP = pose(bP, bw); print('  armband radius', R.min().round(3), R.max().round(3))
+    p0 = pose(P, w); bP, bF, bw = armband(P, W[j])
     n = len(P); P = np.r_[p0, bP]; w = np.r_[w, bw]; W = np.r_[W, bF + n]; reg = np.r_[reg, np.full(len(bF), REG['tag'])]; col = np.r_[col, np.ones((len(bF), 3, 3))]
     kd = np.r_[kd, np.full(len(bF), 'body', object)]
     return P, W, encode(col, reg), reg, w, np.isin(kd, ['leg', 'boot'])
@@ -283,7 +291,12 @@ def build_head():
     # the face cover ends at its modelled rim (measured height around the head: highest over the nose)
     az = np.degrees(np.abs(np.arctan2(c[:, 0], -c[:, 2])))
     cover = m & (P[W][:, :, 1].max(1) < np.interp(az, [0, 25, 45, 65, 85, 110, 140], [.090, .083, .071, .064, .059, .054, .051]))
-    reg[m] = np.where(lum[m] < .30, REG['hair'], REG['skin']); reg[m] = smooth_labels(W, lab, reg)[m]; reg[cover] = REG['neck']
+    reg[m] = np.where(lum[m] < .30, REG['hair'], REG['skin']); reg[m] = smooth_labels(W, lab, reg)[m]
+    # cheek facets just under the rim, behind the cloth, are skin: patches of 'cover' that never reach below it
+    f = np.flatnonzero(cover); e = np.r_[W[f][:, :2], W[f][:, 1:]]; g = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P),) * 2), False)[1][W[f][:, 0]]
+    for i in np.unique(g):
+        if P[W[f[g == i]]][:, :, 1].min() > 0: cover[f[g == i]] = False
+    reg[m & ~cover & (reg != REG['hair']) & (c[:, 1] < .10) & (c[:, 2] < 0)] = REG['skin']; reg[cover] = REG['neck']
     # the painted skin sits in the hat's baked shadow: back to daylight, its modelling kept
     k = reg == REG['skin']; q = col[k]; lm = q.mean(2, keepdims=True); col[k] = np.array([.27, .145, .090]) * np.clip(lm / np.median(lm), .35, 1.7) ** .8
     k = reg == REG['eye']; col[k] = np.clip(col[k] * 4, 0, .5)
@@ -322,6 +335,7 @@ def write(meshes):
     for name, m in meshes.items():
         at = dict(POSITION=add(m['P'], 5126, 'VEC3', 34962, mm=True), NORMAL=add(m['N'], 5120, 'VEC3', 34962, 4, True), COLOR_0=add(m['C'], 5121, 'VEC4', 34962, 4, True),
                   JOINTS_0=add(m['J'], 5121, 'VEC4', 34962, 4), WEIGHTS_0=add(m['W'], 5121, 'VEC4', 34962, 4, True))
+        for k, d in enumerate(m.get('D', [])): at[f'_FIT{k + 1}'] = add(np.c_[np.round(d * 1e4), np.zeros(len(d))].astype('<i2'), 5122, 'VEC3', 34962, 8)  # moves to other fits, 0.1 mm
         big = len(m['P']) > 65535; ix = add(m['I'].ravel().astype('<u4' if big else '<u2'), 5125 if big else 5123, 'SCALAR', 34963)
         js.append(dict(name=name, primitives=[dict(attributes=at, indices=ix)]))
         print(f"{name:10} {len(m['I']):6} triangles {len(m['P']):6} vertices")
@@ -332,11 +346,17 @@ def write(meshes):
         f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(blob)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
 
 
-out = {}
-P, F, C, R, W, legs = build_body(); parts = {'legs': (P, F[legs], C[legs], R[legs], W), 'body': (P, F[~legs], C[~legs], R[~legs], W)}
-P, F, C, R, W, hat = build_head(); parts['head'] = (P, F[~hat], C[~hat], R[~hat], W); parts['hat'] = (P, F[hat], C[hat], R[hat], W)
-parts['pack'] = build_pack()
-LO = {'legs': .45, 'body': .27, 'head': .16, 'hat': .2, 'pack': .22}
-for k, p in parts.items():
-    out[k + '-hi'] = pack_mesh(*p); out[k + '-lo'] = pack_mesh(*simplify(*p, LO[k]), deg=60)
-write(out)
+
+def main():
+    out = {}
+    P, F, C, R, W, legs = build_body(); parts = {'legs': (P, F[legs], C[legs], R[legs], W), 'body': (P, F[~legs], C[~legs], R[~legs], W)}
+    P, F, C, R, W, hat = build_head(); parts['head'] = (P, F[~hat], C[~hat], R[~hat], W); parts['hat'] = (P, F[hat], C[hat], R[hat], W)
+    parts['pack'] = build_pack()
+    LO = {'legs': .45, 'body': .27, 'head': .16, 'hat': .2, 'pack': .22}
+    for k, p in parts.items():
+        out[k + '-hi'] = pack_mesh(*p); out[k + '-lo'] = pack_mesh(*simplify(*p, LO[k]), deg=60)
+    write(out)
+
+
+if __name__ == '__main__':
+    main()

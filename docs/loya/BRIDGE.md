@@ -23,6 +23,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
+  `night` (the island's clock past half dark) loads the raid map moonlit (`src/efc/96b-efc-loya-night.js`); a Quick raid takes
+  `Settings.efcRaidNight`, the Day / Night row of the Quick raid screen. `efcCall('raid:night')` says whether the loaded map is at night.
 - `loya-result` (game writes, island consumes and deletes):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,
@@ -34,6 +36,16 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
+
+## Pre-release builds (/beta/, /unstable/)
+
+`build.py` with `EFC_BETA_PAGES=1` puts `claudov-<channel>:` in front of the game page's storage keys, so a pre-release build keeps its own
+stash and settings on the address it shares with the live game. The island page is copied as it is and has no channel, so the keys above
+that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, and `loya-music` in sessionStorage)
+are left without the prefix (`EFC_PAGES_SHARED`, `src/00-efc-slice-store.js`). **A new key shared by both pages must be added to that list**,
+or it works everywhere except on /beta/. Until 22 Dec 2026 the list did not exist: on /beta/ an operation launched on the island opened the
+main menu and the game never saw the campaign's rebels. `tools/dev/loya/test-pages-handoff.mjs` makes such a build and checks both pages.
+The campaign save is therefore one and the same on the live site, /beta/ and /unstable/ in one browser (it always was on the island's side).
 
 ## Navigation
 

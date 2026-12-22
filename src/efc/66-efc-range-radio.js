@@ -106,10 +106,11 @@ function efcRadioPickUp(from) {
   }, { once: true });
   el.addEventListener('playing', () => {
     const n = EFCR.nodes;
-    if (n && EFCR.on) { const t = AU.ctx.currentTime; n.out.gain.cancelScheduledValues(t); n.out.gain.setValueAtTime(0, t); n.out.gain.linearRampToValueAtTime(EFC_RADIO.gain, t + 0.8); }
+    if (n && EFCR.on && EFC_RANGE.active) { const t = AU.ctx.currentTime; n.out.gain.cancelScheduledValues(t); n.out.gain.setValueAtTime(0, t); n.out.gain.linearRampToValueAtTime(EFC_RADIO.gain, t + 0.8); }
     done('done');
   }, { once: true });
-  setTimeout(() => { if (EFCR.nodes && EFCR.on && EFCR.nodes.out.gain.value < 0.01) EFCR.nodes.out.gain.value = EFC_RADIO.gain; done('done'); }, 6000);
+  // (only while still on the range: left within these 6 s, the set's static came back on in the main menu and stayed)
+  setTimeout(() => { if (EFCR.nodes && EFCR.on && EFC_RANGE.active && EFCR.nodes.out.gain.value < 0.01) EFCR.nodes.out.gain.value = EFC_RADIO.gain; done('done'); }, 6000);
 }
 function efcRadioPlay() {
   if (!EFCR.el || !EFCR.on) return;

@@ -170,15 +170,8 @@ try {
   // 6. Raid inventory (real Quick raid launch + Tab)
   await page.evaluate(() => { LOCK.fallback = true; });
   await page.click('#efcLoActs [data-lo="ready"]');
-  await page.waitForFunction(() => MATCH.state === 'playing' || (UI.screen === 'deploy' && (() => {
-    const b = document.getElementById('depGo');
-    return !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== 'hidden';
-  })()), null, { timeout: 180000, polling: 300 });
-  if (await page.evaluate(() => UI.screen === 'deploy' && MATCH.state !== 'playing')) {
-    await page.evaluate(() => { GPUX.halt = true; });
-    await page.click('#depGo');
-  }
-  await page.waitForFunction(() => MATCH.state === 'playing' && EFC_UIR.on && PL.ent && PL.ent.alive && !CHAT.open, null, { timeout: 60000, polling: 200 });
+  // the game passes through the deploy screen by itself (efcLoyaAutoDeploy); a click from here would race it
+  await page.waitForFunction(() => MATCH.state === 'playing' && EFC_UIR.on && PL.ent && PL.ent.alive && !CHAT.open, null, { timeout: 240000, polling: 200 });
   await page.evaluate(() => { GPUX.halt = true; PL.ent.protT = 999; });
   await page.keyboard.press('Tab');
   const invState = await page.evaluate(() => ({

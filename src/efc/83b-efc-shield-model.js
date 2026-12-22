@@ -16,8 +16,9 @@ defineGun('revolver', 'pistol', (c) => {
   for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; cz(g, M.metal, Math.cos(a) * 0.012, by - 0.003 + Math.sin(a) * 0.012, -0.0005, 0.004, 0.002); }
   cz(g, M.blued, 0, by + 0.004, -0.145, 0.0085, 0.16);                // barrel
   bx(g, M.blued, 0, by - 0.008, -0.12, 0.009, 0.012, 0.09);           // ejector rod housing
-  bx(g, M.blued, 0, by + 0.02, -0.218, 0.003, 0.008, 0.008);          // front sight
-  bx(g, M.blued, 0, by + 0.022, 0.012, 0.006, 0.018, 0.012, 0.5);     // hammer
+  bx(g, M.blued, 0, by + 0.0155, -0.2165, 0.0032, 0.009, 0.011);      // front sight, standing on the barrel
+  for (const s of [-1, 1]) bx(g, M.blued, s * 0.0059, by + 0.0185, 0.009, 0.0072, 0.003, 0.008); // rear notch on the strap (V3: the hammer stood in the sight line)
+  bx(g, M.blued, 0, by + 0.006, 0.021, 0.006, 0.014, 0.01, 0.5);      // hammer, below the sight line
   info.muzzle.position.set(0, by + 0.004, -0.226);
   if (info.mount && info.mount.muzzle) info.mount.muzzle.z = -0.225;
 });

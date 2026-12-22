@@ -1,15 +1,22 @@
-// Operator screen outside the campaign, headless and muted: title Operator entry and Quick raid's Go both open it, Ready up starts a raid.
-// Serve dist/ first: python3 -m http.server 8191 -d dist.
-import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
-const b = await chromium.launch({ args: ['--mute-audio'] }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
-const errs = []; p.on('pageerror', e => errs.push(e.message));
-for (const entry of ['#efcMmOperator', 'quick']) {
-  await p.goto('about:blank'); await p.goto('http://localhost:8191/index.html'); await p.waitForTimeout(8000); await p.mouse.click(600, 400); await p.waitForTimeout(1500);
-  if (entry === 'quick') { await p.click('#efcMmRaid'); await p.waitForTimeout(1500); await p.click('#efcRaidGo'); } else await p.click(entry);
-  await p.waitForTimeout(1500);
-  console.log(entry, 'screen', await p.evaluate(() => UI.screen), 'title', await p.title());
-  await p.getByText('Ready up', { exact: true }).click();
-  let st = ''; for (let i = 0; i < 25; i++) { await p.waitForTimeout(1500); st = await p.evaluate(() => MATCH.state + ' ' + MATCH.mode); if (st.startsWith('playing')) break; }
-  console.log(entry, 'after ready', st);
-}
-console.log('errors', errs.slice(0, 3)); await b.close();
+// Operator screen outside the campaign, headless and muted: the title's Operator entry and Quick raid's Go both open it, and Ready up
+// starts a raid from each. Usage: python3 build.py && node tools/dev/loya/test-quick-operator.mjs
+import assert from 'node:assert/strict';
+import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
+
+const browser = await launchEfcBrowser(['--mute-audio']);
+try {
+  for (const entry of ['operator', 'quick']) {
+    const { page, errors } = await openGame({ browser, w: 1280, h: 720, noMap: true });
+    page.setDefaultTimeout(180000);
+    const screen = (name) => page.waitForFunction((name) => UI.screen === name, name, { polling: 100 });
+    if (await page.evaluate(() => document.getElementById('ui')?.classList.contains('efc-title'))) await page.keyboard.press('Enter');
+    if (entry === 'quick') { await page.click('#efcMmRaid'); await screen('raid'); await page.click('#efcRaidGo'); } else await page.click('#efcMmOperator');
+    await screen('loyaop');
+    await page.click('#scr-loyaop [data-lo=ready]');
+    await page.waitForFunction(() => MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { polling: 300 });
+    assert.equal(await page.evaluate(() => MATCH.mode), 'raid', entry + ': Ready up starts a raid');
+    assert.deepEqual(errors, [], entry);
+    console.log(entry, 'ok');
+    await page.close();
+  }
+} finally { await browser.close(); }

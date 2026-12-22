@@ -142,33 +142,45 @@ ok(cads[0] < cads[1] * 0.92 && cads[1] < cads[2] * 1.02, '(5) step cadence rises
 ok([sIdle, sAlert, sCombat].every((s) => s.foot < s.v * 0.3), '(5) feet do not slide: median stance-foot speed under 30 % of the body speed', [sIdle, sAlert, sCombat].map((s) => [s.v, s.foot]));
 
 // (6) idle to combat on sight: the raise, no shot during it, then it fires
-const r0 = await page.evaluate(() => {
+await page.evaluate(() => { window.SEEN6 = new Set(); });
+const pick6 = () => page.evaluate(() => {
   EFC.cfg.wardenPace = true;
   EFC.cfg.spotOn = false; // LoYa S40's spot hold comes before the raise (test-loya-spot.mjs); here the raise itself is measured
   PL.ent.lastShotT = MATCH.time; // and the quiet phase is over (a shot ends it), so the sighting is the engine's
   const eye = new V3(), at = new V3();
   for (const w of idleW()) {
-    if (w === W || w === TW || w.efcShwMade || w.efcMarksman) continue; // the Shield Warden and the Marksman run their own AI
+    if (w === W || w === TW || SEEN6.has(w) || w.efcShwMade || w.efcMarksman) continue; // the Shield Warden and the Marksman run their own AI
     for (let id = 0; id < NAV.count; id++) {
       if (NAV.comp[id] !== NAV.mainComp) continue;
       const d = hyp(NAV.nx[id] - w.pos.x, NAV.nz[id] - w.pos.z); if (d < 9 || d > 13) continue;
       eye.set(NAV.nx[id], NAV.ny[id] + 1.6, NAV.nz[id]); if (!lineClear(eye, entChest(w, at))) continue;
       const fwd = angDiff(w.yaw, Math.atan2(-(NAV.nx[id] - w.pos.x), -(NAV.nz[id] - w.pos.z))); if (Math.abs(fwd) > 0.6) continue;
-      window.PRW = w; window.HOLD = [NAV.nx[id], NAV.ny[id], NAV.nz[id]];
+      window.PRW = w; SEEN6.add(w); window.HOLD = [NAV.nx[id], NAV.ny[id], NAV.nz[id]];
       window.PRS = { n: 0, trans: -1, raiseT: -1, shot: -1, s0: w.arms.shots, mid: null };
       return { name: w.name, d: +d.toFixed(1), state: w.efcState };
     }
   }
   return null;
 });
-ok(!!r0, '(6) an idle Warden with the player put 9 to 13 m in front of it, in view', r0);
-if (r0) {
+// A Warden may go for a flank or cover first and lose sight of the player before he fires (about 1 in 15): then the next one is tried, up to three
+const run6 = async () => {
   // 10 s: LoYa adds the S40 spot hold (40f-efc-warden-spot.js, about 1.6 s at Casual) and the quiet phase slows the first sighting
   await simRun(page, 10, each + ` PRS.n++; const t = PRS.n / 30;
     if (PRS.trans < 0 && PRW.efcState !== 'idle') { PRS.trans = t; PRS.raiseT = PRW.efcRaiseT - MATCH.time + t; PRS.st = PRW.efcState; }
     if (PRS.trans >= 0 && PRS.mid === null && t >= PRS.trans + 0.2) PRS.mid = PRW.model.efcRaise;
     if (PRS.shot < 0 && PRW.arms.shots > PRS.s0) PRS.shot = t;`);
-  const r = await page.evaluate(() => ({ ...PRS, raiseFire: PM.raiseFire }));
+  return page.evaluate(() => ({ ...PRS, raiseFire: PM.raiseFire }));
+};
+let r0 = await pick6();
+ok(!!r0, '(6) an idle Warden with the player put 9 to 13 m in front of it, in view', r0);
+if (r0) {
+  let r = await run6();
+  for (let k = 0; k < 2 && !(r.shot > 0); k++) {
+    console.log('     (6) no shot from ' + r0.name + ', next Warden ' + JSON.stringify(r));
+    await page.evaluate(() => { window.HOLD = PARK; }); await simRun(page, 1, each);
+    const n = await pick6(); if (!n) break;
+    r0 = n; r = await run6();
+  }
   ok(r.trans >= 0 && r.shot > 0, '(6) the Warden leaves idle and fires within 10 s', r);
   ok(r.shot >= r.raiseT - 1e-6 && r.shot - r.trans >= cfg.raise - 1e-6, `(6) its first shot comes after the ${cfg.raise} s raise`, { trans: r.trans, raiseEnds: r.raiseT, shot: r.shot });
   ok(r.mid > 0.2 && r.mid < 0.8, '(6) the weapon is half way up 0.2 s into the raise (visible raise)', r.mid);

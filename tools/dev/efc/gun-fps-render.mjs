@@ -1,6 +1,7 @@
 // FPS quality render (BD-24, owner 7 Dec 2026): the fixed review render of a gun from the player's view, plus a plain side view.
 // Flat neutral background, the game's own viewmodel camera and lights, hip and aimed pose, lens, grain, HUD and compass off (only the
 // viewmodel scene is drawn), headless and without audio. Reference: docs/weapons/2026-12-07-fps-quality-render-reference.jpg.
+// A gun may carry parts: m4+red+m4_quad.
 // Usage: node tools/dev/efc/gun-fps-render.mjs <gun ids comma-separated> [out dir] [--side] [--size=1920x1080]
 //   Writes <out>/<id>-hip.png and <id>-aim.png (and <id>-side.png with --side). Default out dir: outbound/wip-images/.
 import fs from 'node:fs';
@@ -27,7 +28,7 @@ try {
         for (const e of entities) if (!e.isPlayer) e.off = true;
         Settings.efcLens = false;
         PL.pitch = 0.52; // head pitched up about 30 degrees, as in the reference
-        vmEquip(WEAPONS[id]); VM.lower = 0; VM.lowerTarget = 0;
+        vmEquip(weaponDef(id.split('+')[0], id.split('+').slice(1))); VM.lower = 0; VM.lowerTarget = 0;
         const s = { ads: !!ads, sprint: false, speed: 0, grounded: true, crouch: false, empty: false, lat: 0, fwd: 0, fire: false, wall: 0, slide: 0 };
         for (let i = 0; i < 120; i++) { VM.ads = ads; updateViewmodel(1 / 60, s); }
         // flat background: the world is hidden for this frame, only the arms and gun are drawn through the normal render chain
@@ -42,7 +43,7 @@ try {
     }
     if (side || only) {
       const url = await page.evaluate(([id]) => { // the gun alone from its right side, muzzle to the right, the same light for every gun
-        const info = buildGunModel(id), sc = new THREE.Scene(), g = info.group;
+        const info = buildGunModel(weaponDef(id.split('+')[0], id.split('+').slice(1)).key), sc = new THREE.Scene(), g = info.group;
         sc.add(new THREE.HemisphereLight(0xdfe6ee, 0x4a4640, 1.1));
         const sun = new THREE.DirectionalLight(0xfff4e6, 2.2); sun.position.set(2, 3, 1.2); sc.add(sun);
         const fill = new THREE.DirectionalLight(0xcfd8ff, 0.7); fill.position.set(1, -0.5, -2); sc.add(fill);

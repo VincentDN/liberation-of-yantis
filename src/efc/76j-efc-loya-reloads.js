@@ -152,23 +152,93 @@ function efcRlClip(name, empty) {
   }
   return efcRlSorted(T);
 }
+/* Bolt action fed from above (Mosin). The right hand opens the bolt and goes back to the grip, so the receiver is in view while the left
+   hand brings the clip or a single round; at the end it runs the bolt home. T.item [from, to]: what is in the left hand between those times (EFC_STRIPPER draws it) */
+const EFC_RL_STRIP = [-0.06, -0.015, -0.01, -0.1, 0.16, 0.26], EFC_RL_STRIP_L = [-0.1, 0.0, -0.05, 1, 0.9, 3, 0, 3];
+function efcRlStripper(name, empty) {
+  const P = EFC_RL_STRIP, W = EFC_RL_STRIP_L, T = { efc: true, engineRb: true, lh: [], ev: [], bolt: [[0, 1.2, 0.092], [2, 1.2, 0.092]], rh: [[0, 0, 0, 0, 6, 0, 6, 0], [2, 0, 0, 0, 6, 0, 6, 0]] };
+  if (name === 'shellStart') {
+    T.dur = 0.32; T.gun = [[0, 0, 0, 0, 0, 0, 0], efcRlGun(0.14, P, [0.02, -0.03, 0, -0.02, -0.04, 0.04]), efcRlGun(0.24, P, [0.02, -0.03, 0.012, 0, -0.04, 0]), efcRlGun(0.32, P)];
+    T.rh = [[0, 0, 0, 0, 6, 0, 6, 0], [0.04, 0.03, 0.02, 0, 6, 0.6, 5, 0], [0.08, 0, 0, 0, 5, 1, 5, 0], [0.24, 0, 0, 0, 5, 1, 5, 0], [0.28, 0.02, 0.01, 0.01, 5, 0.5, 3, 0], [0.32, 0, 0, 0, 6, 0, 6, 0]];
+    T.bolt = [[0, 0, 0], [0.08, 0, 0], [0.14, 1.2, 0], [0.16, 1.2, 0.004], [0.23, 1.2, 0.092], [0.32, 1.2, 0.092]];
+    T.lh = [[0, 0, 0, 0, 3, 0, 0, 0], [0.12, 0, 0, 0, 3, 0.05, 0, 0], [0.32, ...W]];
+    T.ev = [[0.02, 'leve'], [0.09, 'boltsnd']]; if (empty) T.ev.push([0.22, 'eject']);
+  } else if (name === 'clip') {
+    T.dur = 1.55; T.item = [0.3, 0.86];
+    T.gun = [efcRlGun(0, P), efcRlGun(0.35, P, [-0.003, 0.004, 0, 0.02, 0.01, -0.02]), efcRlGun(0.78, P), efcRlGun(0.86, P, [0, -0.006, 0, -0.02, 0, 0]), efcRlGun(0.96, P), efcRlGun(1.12, P, [0, -0.016, 0.002, -0.05, 0, 0.02]), efcRlGun(1.24, P), efcRlGun(1.36, P, [0.004, 0.003, 0, 0.01, 0, -0.03]), efcRlGun(1.55, P)];
+    T.lh = [[0, ...W], [0.22, -0.17, -0.3, -0.18, 2, 0.8, 3, 0], [0.32, -0.18, -0.32, -0.17, 2, 1, 5, 2, 3], [0.54, -0.1, 0.075, -0.07, 1, 1, 5, 2, 3], [0.72, -0.039, 0.045, -0.05, 1, 1, 5, 2, 3], [0.84, -0.035, 0, -0.05, 1, 1, 5, 2, 3],
+      [0.9, 0, 0.006, 0, 1, 1, 3, 0, 3], [0.98, 0, 0.022, 0, 1, 1, 4, 0, 3], [1.12, 0, -0.026, 0, 1, 1, 4, 0, 3], [1.2, 0.0, 0.0, 0, 1, 1, 3, 0, 3], [1.28, -0.024, 0.004, 0, 1, 1, 3, 0, 3], [1.36, 0.028, 0.02, -0.01, 1, 1, 3, 0, 3], [1.55, ...W]];
+    T.push = [1.0, 1.12]; T.flick = 1.31;
+    T.ev = [[0.3, 'draw'], [0.84, 'draw'], [1.02, 'shellin'], [1.31, 'catch']];
+  } else if (name === 'shell') {
+    T.dur = 0.62; T.item = [0.16, 0.5];
+    T.gun = [efcRlGun(0, P), efcRlGun(0.36, P, [0, 0.003, 0, 0.012, 0, 0]), efcRlGun(0.5, P, [0, -0.01, 0, -0.035, 0, 0.015]), efcRlGun(0.62, P)];
+    T.lh = [[0, ...W], [0.14, -0.16, -0.27, -0.18, 2, 0.9, 3, 0], [0.18, -0.17, -0.29, -0.17, 2, 1, 5, 2, 3], [0.34, -0.04, 0.05, -0.05, 1, 1, 5, 2, 3], [0.42, -0.035, 0.004, -0.05, 1, 1, 5, 2, 3], [0.5, -0.032, -0.03, -0.048, 1, 1, 5, 2, 3], [0.55, 0, -0.01, 0, 1, 1, 3, 0, 3], [0.62, ...W]];
+    T.ev = [[0.44, 'shellin']];
+  } else {
+    T.dur = 0.3; T.gun = [efcRlGun(0, P), efcRlGun(0.09, P, [0.02, -0.03, -0.01, -0.02, -0.04, 0.02]), efcRlGun(0.18, P, [0.015, -0.025, 0, 0, -0.03, 0.05], 0.7), [0.3, 0, 0, 0, 0, 0, 0]];
+    T.bolt = [[0, 1.2, 0.092], [0.07, 1.2, 0.092], [0.14, 1.2, 0], [0.15, 1.2, 0], [0.2, 0, 0], [0.3, 0, 0]];
+    T.rh = [[0, 0, 0, 0, 6, 0, 6, 0], [0.03, 0.02, 0.01, 0.01, 5, 0.7, 5, 0], [0.06, 0, 0, 0, 5, 1, 5, 0], [0.2, 0, 0, 0, 5, 1, 5, 0], [0.24, 0.02, 0, 0.02, 5, 0.6, 3, 0], [0.3, 0, 0, 0, 6, 0, 6, 0]];
+    T.lh = [[0, ...W], [0.18, -0.01, -0.008, 0.01, 3, 0.3, 3, 0], [0.27, 0, 0, 0, 3, 0, 0, 0], [0.3, 0, 0, 0, 3, 0, 0, 0]];
+    T.ev = [[0.13, 'boltfwd']];
+  }
+  return efcRlSorted(T);
+}
+/* The bolt after each shot: the engine's own cycle, with the hand leaving from this gun's grip */
+function efcRlBoltCycle() {
+  const B = RELOAD.boltAction, T = Object.assign({}, B, { efc: true, engineRb: true });
+  T.rh = B.rh.map((r) => r[4] === 0 ? (r[5] ? [r[0], 0.03, 0.03, 0, 6, r[5], r[6], 0] : [r[0], 0, 0, 0, 6, 0, 6, 0]) : r.slice());
+  return T;
+}
+/* The clip, the emptied clip and the single round, drawn in gun space so they stay with the hand and stand straight in the receiver */
+const EFC_STRIPPER = { hand: new V3(), grip: new V3(-0.035, 0.02, -0.03) }; // grip: the fingers take it by its left front corner, so it is seen
+function efcStripperRound(g) {
+  const add = (geo, mat, z) => { const o = new THREE.Mesh(geo, mat); o.rotation.x = -Math.PI / 2; o.position.z = z; g.add(o); };
+  add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.052, 8), GM.brass, 0); add(new THREE.CylinderGeometry(0.0018, 0.0042, 0.024, 8), GM.brass, -0.038);
+}
+function efcStripperStep(m, T) {
+  let S = m.efcStrip;
+  if (!S) {
+    if (!T?.item) return;
+    S = m.efcStrip = { full: new THREE.Group(), empty: new THREE.Group(), one: new THREE.Group() };
+    m.buildMag(S.full); efcStripperRound(S.one);
+    const E = typeof EFC_MOSIN !== 'undefined' && EFC_MOSIN.parts?.empty, K = efcGlbGunMats();
+    if (E) for (const p of E) S.empty.add(new THREE.Mesh(p.geo, K[p.role] || K.black));
+    for (const k in S) m.group.add(S[k]);
+  }
+  S.full.visible = S.empty.visible = S.one.visible = false;
+  if (!T?.item) return;
+  const ts = VM.rlS, o = T.push ? S.full : S.one, held = ts >= T.item[0] && ts < T.item[1];
+  if (held) {
+    o.visible = true; o.position.copy(EFC_STRIPPER.hand).sub(EFC_STRIPPER.grip); o.rotation.set(0.7 * clamp((o.position.distanceTo(m.magHome) - 0.05) / 0.25, 0, 1), 0, 0);
+  } else if (T.push && ts >= T.item[1]) {
+    const u = clamp((ts - T.push[0]) / (T.push[1] - T.push[0]), 0, 1), f = ts - T.flick;
+    if (u < 1) { o.visible = true; o.position.copy(m.magHome); o.position.y -= 0.075 * u; o.rotation.set(0, 0, 0); }
+    if (f < 0.24) { // the emptied clip stays in its guide until it is flicked out to the right
+      S.empty.visible = true; S.empty.position.copy(m.magHome); S.empty.rotation.set(0, 0, 0);
+      if (f > 0) { S.empty.position.x += 1.3 * f; S.empty.position.y += 0.7 * f - 4.9 * f * f; S.empty.rotation.set(6 * f, 3 * f, -14 * f); }
+    }
+  }
+}
+VM_FAR_ACTIONS.add('clip'); if (typeof EFC_RELOAD_ACTIONS !== 'undefined') EFC_RELOAD_ACTIONS.add('clip');
 /* The short rack that ends a tube reload (0.3 s of game time): only the handle's own seconds */
-function efcRlTubeRack(T, t0, from) {
+function efcRlTubeRack(T, t0, from, P = EFC_RL_RIGHT_POSE) {
   T.rh = [[0, 0, 0, 0, 6, 0, 6, 0], [t0 + 0.12, 0.01, 0.006, 0, 7, 1, 3, 0], [t0 + 0.16, 0, 0, 0, 7, 1, 1, 0], [t0 + 0.27, 0, 0, 0, 7, 1, 1, 0], [t0 + 0.31, 0.014, 0.006, 0.04, 7, 1, 3, 0], [t0 + 0.46, 0, 0, 0, 6, 0, 6, 0], [T.dur, 0, 0, 0, 6, 0, 6, 0]];
   T.charge = [[0, from], [t0 + 0.16, from], [t0 + 0.26, 1], [t0 + 0.27, 1], [t0 + 0.31, 0], [T.dur, 0]];
-  T.gun.push(efcRlGun(t0 + 0.12, EFC_RL_RIGHT_POSE), efcRlGun(t0 + 0.28, EFC_RL_RIGHT_POSE, [0, 0, 0.015, 0.03, 0, 0.03]), [t0 + 0.48, 0.004, -0.006, 0, -0.03, 0, 0.03]);
+  T.gun.push(efcRlGun(t0 + 0.12, P), efcRlGun(t0 + 0.28, P, [0, 0, 0.015, 0.03, 0, 0.03]), [t0 + 0.48, 0.004, -0.006, 0, -0.03, 0, 0.03]);
   T.ev.push([t0 + 0.17, 'boltsnd'], [t0 + 0.3, 'catch']);
 }
 /* A self-loading shotgun has no pump to work: its bolt handle is pulled */
 function efcRlAutoShotgunEnd() {
   const S = RELOAD.shotgun.shellEnd, T = { efc: true, dur: 0.62, ev: [], gun: [S.gun[0].slice()], lh: [S.lh[0].slice(), [0.12, 0, 0, 0.01, 3, 0.1, 3, 0], [0.2, 0, 0, 0, 3, 0, 0, 0], [0.62, 0, 0, 0, 3, 0, 0, 0]] };
-  efcRlTubeRack(T, 0.04, 0); T.gun.push([0.62, 0, 0, 0, 0, 0, 0]);
+  // on its way from the loading pose to rest, not over to the other side and back: it is all done in 0.3 s
+  efcRlTubeRack(T, 0.04, 0, S.gun[0].slice(1).map((v) => v * 0.6)); T.gun.push([0.62, 0, 0, 0, 0, 0, 0]);
   return efcRlSorted(T);
 }
 
 /* Inspection (I): the left side, a look at the magazine or the action, the right side. The support hand moves with it */
 function efcRlInspect(m, H) {
-  const mag = H && !['tube', 'clip', 'drum'].includes(H.fam), top = H?.fam === 'top';
+  const mag = H && !['tube', 'clip', 'drum', 'stripper'].includes(H.fam), top = H?.fam === 'top';
   const T = { efc: true, dur: INSPECT_LONG.dur, ev: [[0.02, 'draw'], [1.62, 'draw']],
     gun: [[0, 0, 0, 0, 0, 0, 0], [0.36, -0.07, 0.014, 0.03, 0.16, 0.5, 0.52], [0.52, -0.076, 0.016, 0.032, 0.18, 0.55, 0.6], [1.3, -0.072, 0.02, 0.034, 0.15, 0.5, 0.55],
       [1.75, -0.03, 0.022, 0.02, 0.14, -0.1, -0.5], [1.92, -0.03, 0.02, 0.02, 0.15, -0.13, -0.56], [2.55, -0.028, 0.022, 0.022, 0.12, -0.1, -0.48], [2.98, 0.005, -0.007, 0, -0.03, 0.01, 0.04], [3.3, 0, 0, 0, 0, 0, 0]],
@@ -190,9 +260,11 @@ RELOAD.pistol.empty.gun = RELOAD.pistol.empty.gun.map((r) => r[0] > 1 && r[0] < 
 function efcReloadTable(name, D, def, m) {
   const H = efcHandlingOf(m), long = m.kind !== 'pistol';
   let k = null, make = null;
-  if (name === 'reload' && H && H.fam !== 'tube' && H.fam !== 'clip') { k = D.empty ? 'e' : 'n'; make = () => H.fam === 'drum' ? efcRlRevolver() : efcRlTable(H, !!D.empty); if (H.fam === 'drum') k = 'n'; }
+  if (name === 'reload' && H && H.fam !== 'tube' && H.fam !== 'clip' && H.fam !== 'stripper') { k = D.empty ? 'e' : 'n'; make = () => H.fam === 'drum' ? efcRlRevolver() : efcRlTable(H, !!D.empty); if (H.fam === 'drum') k = 'n'; }
   else if (name === 'inspect' && long) { k = 'i'; make = () => efcRlInspect(m, H); }
   else if (H?.fam === 'clip' && /^shell/.test(name)) { const e = !!(D.empty || PL.reload?.empty); k = name + e; make = () => efcRlClip(name, e); }
+  else if (H?.fam === 'stripper' && m.boltHome && /^(shell|clip)/.test(name)) { const e = !!(D.empty || PL.reload?.empty); k = name + e; make = () => efcRlStripper(name, e); }
+  else if (H?.fam === 'stripper' && m.boltHome && name === 'bolt') { k = 'bolt'; make = efcRlBoltCycle; }
   else if (H?.fam === 'tube' && name === 'shellEnd' && D.empty) { k = 'end'; make = efcRlAutoShotgunEnd; }
   if (!make) return null;
   const key = m.model + ':' + k; let T = EFC_RELOADS.cache.get(key);
@@ -204,8 +276,9 @@ const efcReloadChoreoBase = vmChoreo;
 vmChoreo = function (name, tFrac, D, def, m) {
   const T = efcReloadTable(name, D, def, m), X = EFC_GUNWORK_STATE; X.T = T;
   if (!T) return efcReloadChoreoBase(name, tFrac, D, def, m);
+  if (name === 'clip') name = 'shell'; // the engine knows no clip: its table slot for a round is used
   // the engine picks its table by name: ours stands in for the inspection's, for this call
-  const fam = def.rig || def.fam, keepR = RELOAD[fam], keepS = RELOAD.shotgun;
+  const fam = def.rig || def.fam, keepR = RELOAD[fam], keepS = RELOAD.shotgun, keepB = RELOAD.boltAction;
   let go;
   if (name === 'inspect') {
     const keep = Object.assign({}, INSPECT_LONG); Object.assign(INSPECT_LONG, T);
@@ -213,13 +286,16 @@ vmChoreo = function (name, tFrac, D, def, m) {
   } else if (name === 'reload') {
     RELOAD[fam] = { norm: T, empty: T };
     try { go = efcReloadChoreoBase(name, tFrac, D, def, m); } finally { RELOAD[fam] = keepR; }
+  } else if (name === 'bolt') {
+    RELOAD.boltAction = T;
+    try { go = efcReloadChoreoBase(name, tFrac, D, def, m); } finally { RELOAD.boltAction = keepB; }
   } else {
     RELOAD.shotgun = { [name]: T, shellEndQuick: T };
     try { go = efcReloadChoreoBase(name, tFrac, D, def, m); } finally { RELOAD.shotgun = keepS; }
   }
   VM.rlT = T; // the hands read it later this frame
   const ts = VM.rlS, H = EFC_GUNWORK[m.model], run = H?.run || 0, c = T.charge ? keyM(T.charge, ts)[0] * run : 0;
-  if (T.charge) { if (m.efcCharge) m.efcCharge.position.z = c; if (H.fam === 'clip' && m.efcCheckHandle) m.efcCheckHandle.position.z = c; }
+  if (T.charge) { if (m.efcCharge) m.efcCharge.position.z = c; if (m.efcCheckHandle) m.efcCheckHandle.position.z = c; }
   if (T.drum && m.efcDrum) { const u = keyM(T.drum, ts)[0]; m.efcDrum.position.set(-0.03 * u, -0.004 * u, 0); }
   if (H?.at) for (const [r, x, y, z] of T.hook) { r[1] = x + H.at[0]; r[2] = y + H.at[1]; r[3] = z + H.at[2] + c; }
   return go;
@@ -231,6 +307,7 @@ const _efcHandQ = new THREE.Quaternion(), _efcHandX = new V3(1, 0, 0);
 vmLeftHand = function (m, toGun) {
   const h = efcReloadLeftBase(m, toGun), T = VM.rlT; HAND_FRAMES.Lr = EFC_RELOADS.Lr;
   if (!h || !T?.efc) return h;
+  if (T.item) { EFC_STRIPPER.hand.copy(h.G); h.carry = 0; }
   if (h.frame > 1) { HAND_FRAMES.Lr = EFC_HAND_FRAMES[h.frame]; h.frame = 1; return h; }
   const a = !h.frame && T.tilt ? keyM(T.tilt, VM.rlS)[0] : 0;
   if (Math.abs(a) > 1e-3) {
@@ -240,4 +317,7 @@ vmLeftHand = function (m, toGun) {
   return h;
 };
 // eslint-disable-next-line no-global-assign
-vmRightHand = function (m) { const h = efcReloadRightBase(m); HAND_FRAMES.Rb = VM.rlT?.efc ? EFC_RIGHT_HOOK : EFC_RELOADS.Rb; return h; };
+vmRightHand = function (m) { const h = efcReloadRightBase(m); HAND_FRAMES.Rb = VM.rlT?.efc && !VM.rlT.engineRb ? EFC_RIGHT_HOOK : EFC_RELOADS.Rb; return h; };
+const efcReloadMagsBase = vmAttachMags;
+// eslint-disable-next-line no-global-assign
+vmAttachMags = function (m, carry) { efcReloadMagsBase(m, carry); efcStripperStep(m, m.boltHome ? VM.rlT : null); };

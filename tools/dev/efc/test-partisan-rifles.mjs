@@ -29,8 +29,8 @@ try {
           gun.sightY === eye.line && gun.sightX === eye.center),
       };
     });
-    // LoYa P0-2: the AK-47 is the only moddable gun, so the Partisan rifles' parts no longer fit anything (their models stay)
-    const parts = EFC_PARTISAN_ITEM_PARTS.filter(([, item]) => ATT[item.part.key].extPart).map(([id, item]) => {
+    // LoYa: of the Partisan rifles only the SIG Spear and the RPK are moddable, with the spare parts EFC_GUNS_PARTISAN keeps (18j); the rest fits nothing (the models stay)
+    const parts = EFC_PARTISAN_ITEM_PARTS.filter(([, item]) => ATT[item.part.key].extPart && !item.part.weapons.some(k => EFC_LOYA_MOD_GUNS.includes(k)) && item.part.weapons.length).map(([id, item]) => {
       const base = { id: 'w_' + item.part.weapons[0], n: 1 };
       return { id, fixed: !efcCall('weaponmods:fit', base, id) && !efcCall('weaponmods:slots', base).length,
         notLoot: !efcCall('weaponmods:parts').some(d => d.id === id), mesh: !!efcPartisanPartMesh(ATT[item.part.key].extPart) };
@@ -49,7 +49,7 @@ try {
     const { id, ...fields } = checks;
     assert.ok(Object.values(fields).every(Boolean), JSON.stringify({ id, ...fields }));
   }
-  assert.equal(report.parts.length, 37);
+  assert.equal(report.parts.length, 29);
   for (const { id, ...checks } of report.parts) assert.ok(Object.values(checks).every(Boolean), JSON.stringify({ id, ...checks }));
 
   assert.deepEqual(errors, []);

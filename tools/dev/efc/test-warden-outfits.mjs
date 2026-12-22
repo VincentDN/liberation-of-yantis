@@ -11,11 +11,12 @@ await simRun(page, 3);
 const r = await page.evaluate(() => entities.filter((e) => !e.isPlayer && e.squad === 'w' && !e.efcOff).map((e) => [e.name, e.skin, !!e.efcMarksman, e.model && e.model.lod && e.model.lod.skin]));
 console.log(JSON.stringify(r));
 const normal = r.filter((x) => !x[2] && x[1] !== 'sniper'), seen = new Set(normal.map((x) => x[1]));
-// (Claudov fields 4 Wardens plus the Marksman since LoYa; one may keep the Ghillie, so fewer than five can be in the rotation: they
+// (Claudov fields 4 Wardens plus the Marksman since LoYa; those rolled as snipers keep the Ghillie, two of them now and then, so only
+// one to four are in the rotation, and variety is judged from three up: they
 // still take consecutive outfits; the Marksman is picked after the outfits are dealt and so can swallow one of them)
 const four = await page.evaluate(() => EFC_WARDEN_OUTFITS.slice());
 ok(four.join() === 'assault,sentry,smg,harbour,imperial', 'the rotation has five outfits', four);
-ok(normal.length >= 3 && normal.every((x) => four.includes(x[1])) && seen.size >= 2, 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
+ok(normal.length >= 1 && normal.every((x) => four.includes(x[1])) && (normal.length < 3 || seen.size >= 2), 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
 ok(normal.every((x) => four.includes(x[1])), 'normal Wardens only wear rotation outfits');
 ok(r.every((x) => x[1] === x[3]), 'models show the outfit they were given');
 const sc = await page.evaluate(() => entities.filter((e) => e.squad === 's').map((e) => e.skin));

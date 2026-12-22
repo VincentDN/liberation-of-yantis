@@ -96,7 +96,8 @@ try {
     out.walls = EFC_WALL.texts.map((T) => {
       T.mesh.updateMatrixWorld(true);
       const c = T.mesh.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(T.mesh.getWorldQuaternion(new THREE.Quaternion()));
-      camera.position.copy(c).addScaledVector(n, 6); camera.position.y = 1.7; camera.lookAt(c); camera.updateMatrixWorld();
+      camera.position.copy(c).addScaledVector(n, 6); camera.position.y = 1.7;
+      camera.lookAt(c.x, c.y + 0.02, c.z); camera.updateMatrixWorld(); // not the exact middle: a ray along the seam of the plane's two triangles can miss both
       const p0 = T.p; let mid = '';
       for (let k = 0; k < 40; k++) { efcWallFrame(1 / 30); mid += T.sig + ';'; }
       const decoded = T.sig.split(',').every((x) => x === 'l'), scramble = /x/.test(mid);
@@ -124,9 +125,9 @@ try {
     const click = () => dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, pointerType: 'mouse' }));
     let minHp = 100, downed = false, execT = 0, deadT = 0, lockSeen = false, clickedThrough = false, flash = 0; const held = { n: 0, stood: 0, aimed: 0, screen: 0 };
     PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100;
-    // a stray headshot on the standing player is a plain death, not an execution (intermittent, 16 Dec): try again, up to 4 times
+    // a stray headshot on the standing player is a plain death, not an execution (intermittent, 16 Dec): try again, up to 10 times (four in a row did happen in CI)
     let tries = 0;
-    for (; tries < 4 && !execT; tries++) {
+    for (; tries < 10 && !execT; tries++) {
     if (tries) { downed = false; deadT = 0; lockSeen = false; clickedThrough = false; flash = 0; Object.assign(held, { n: 0, stood: 0, aimed: 0, screen: 0 }); PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100; }
     for (let k = 0; k < 30 * 90; k++) {
       matchTick(1 / 30, false);

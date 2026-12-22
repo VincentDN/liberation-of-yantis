@@ -18,11 +18,12 @@ try {
     return result;
   });
   assert.ok(models.length >= 20 && models.every(row => row.slice(2).every(Boolean)), JSON.stringify(models));
-  // LoYa P0-2: the AK-47 is the only moddable gun (ten slots incl. the furniture one and the B-33 top rail (30e048a), the v1 parts as items); every other gun stays fixed, loot is AK parts only
+  // LoYa P0-2: the AK-47 (ten slots incl. the furniture one and the B-33 top rail (30e048a), the v1 parts as items) and, since 21 Dec, the M4, SIG Spear, SKS and RPK (test-loya-guns.mjs) are moddable; every other gun
+  // stays fixed, and only parts that fit one of the five are loot
   assert.deepEqual(await page.evaluate(() => [
     efcCall('weaponmods:slots', { id: 'w_ak47', n: 1 }).map(s => s.slot),
-    ['stg44', 'm4', 'ak74m', 'rpk'].filter(k => WEAPONS[k] && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 }).length),
-    efcCall('weaponmods:parts').every(d => efcCall('weaponmods:fit', { id: 'w_ak47', n: 1 }, d.id)),
+    ['stg44', 'scarh', 'ak74m', 'm16'].filter(k => WEAPONS[k] && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 }).length),
+    efcCall('weaponmods:parts').every(d => EFC_LOYA_MOD_GUNS.some(k => efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, d.id))),
     ['part_ak_dtk1', 'part_ak_hex', 'part_ak_railhg', 'part_ak_rk1', 'part_ak_rk3', 'part_ak_pt1', 'part_ak_drum', 'part_red', 'part_xmag']
       .every(id => efcCall('weaponmods:parts').some(d => d.id === id)),
   ]), [['optic', 'muzzle', 'under', 'side', 'mag', 'rail', 'handguard', 'grip', 'stock', 'furniture'], [], true, true]);

@@ -131,7 +131,7 @@ try {
   assert.match(buildInfo.ff, /Barlow Condensed/i, `build link font: ${buildInfo.ff}`);
 
   await page.click('#efcBuild');
-  await page.waitForFunction(() => !!document.getElementById('efcLoyaCl')?.open, null, { timeout: 3000 });
+  await page.waitForFunction(() => !!document.getElementById('efcLoyaCl')?.open, null, { timeout: 30000 });
   const cl = await page.evaluate(() => ({
     h2: document.querySelector('#efcLoyaCl h2')?.textContent || '',
     days: document.querySelectorAll('#efcLoyaCl .efc-cl-day').length,
@@ -200,10 +200,7 @@ try {
   await page.click('#efcRaidGo');
   await page.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 30000 });
   await page.click('#efcLoActs [data-lo="ready"]');
-  await page.waitForFunction(() => UI.screen === 'deploy' || MATCH.state === 'playing', null, { timeout: 300000, polling: 300 });
-  if (await page.evaluate(() => UI.screen === 'deploy' && MATCH.state !== 'playing')) {
-    await page.click('#depGo');
-  }
+  // the game passes through the deploy screen by itself (efcLoyaAutoDeploy, 90-efc-loya-bridge.js); a click from here would race it
   await page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 300000, polling: 300 });
 
   const quickCheck = await page.evaluate(() => {

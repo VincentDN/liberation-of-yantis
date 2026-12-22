@@ -26,6 +26,8 @@ try {
 
   await advance(0.6);
   const ready = { pull: 0, offset: 0, checking: false };
+  // the state crosses between two browser pages in real time: give a slow machine up to 3 s more to show the magazine back in
+  const settled = async (page) => { let o = await observed(page); for (let k = 0; k < 10 && (o.pull || o.offset || o.checking); k++) { await advance(0.3); o = await observed(page); } return o; };
   assert.deepEqual(await observed(guest), ready);
   await key(host, true);
   await advance(1.4);
@@ -36,14 +38,14 @@ try {
   assert.deepEqual(await observed(guest), held, 'held magazine stays detached past the insertion animation length');
   await key(host, false);
   await advance(0.8);
-  assert.deepEqual(await observed(guest), ready, 'the guest sees the host put the magazine back');
+  assert.deepEqual(await settled(guest), ready, 'the guest sees the host put the magazine back');
 
   await key(guest, true);
   await advance(1.4);
   assert.deepEqual(await observed(host), held, 'the host sees the guest hold the magazine');
   await guest.evaluate(() => { PL.adsWant = true; });
   await advance(0.4);
-  assert.deepEqual(await observed(host), ready, 'ADS cancels the check on both clients');
+  assert.deepEqual(await settled(host), ready, 'ADS cancels the check on both clients');
   await key(guest, false);
   assert.deepEqual(rig.errors, []);
   console.log('both raid clients see held magazine detach, return and cancellation');

@@ -24,7 +24,7 @@ try {
       inBots: BOT_WEAPONS.includes('sks'), item: efcCall('item:def', 'w_sks') };
   });
   check('29 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb, mosin; the Shield Warden revolver not counted) and 12 Partisan', r.n === 29 && r.partisan === 12, { n: r.n, partisan: r.partisan });
-  check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, no attachments, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 0 && r.d.sound === 'ak', r.d);
+  check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, workbench slots, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 9 && r.d.sound === 'ak', r.d);
   check('damage a little under the AK', r.ak > 0 && r.ak <= 8, r.ak);
   check('first-person model builds', r.fpMesh > 30 && r.fam === 'rifle' && r.tubeFed && r.grips, { mesh: r.fpMesh, fam: r.fam });
   check('world model builds', r.wMesh >= 3, r.wMesh);
@@ -67,7 +67,7 @@ try {
   // ---------- 3. time to kill at 25 m against a still target ----------
   const ttk = await ev(() => {
     const rifles = Object.keys(WEAPONS).filter((k) => ['ar', 'sniper'].includes(WEAPONS[k].cat)), out = {};
-    for (const k of rifles) { const d = WEAPONS[k], dm = propDamage(d, 25), n = Math.ceil(100 / dm); out[k] = { dmg: +dm.toFixed(1), shots: n, engine: +(((n - 1) * 60) / d.rpm).toFixed(3), auto: !!d.auto }; }
+    for (const k of rifles) { const d = WEAPONS[k], dm = propDamage(d, 25), n = Math.ceil(100 / dm); out[k] = { dmg: +dm.toFixed(1), shots: n, engine: +(((n - 1) * 60) / d.rpm).toFixed(3), auto: !!d.auto, bolt: !!d.bolt }; }
     return out;
   });
   // stepped measurement: the player re-aimed at the chest of a frozen Warden 25 m away every step, firing as fast as the weapon allows
@@ -153,7 +153,8 @@ try {
     check('stepped TTK: the SKS kills', meas.sks && meas.sks.dead, meas.sks);
     // K9: the stepped duel compares the SKS with the other semi-automatic rifles only; automatic rifles sometimes miss their
     // scripted kill (RPK, retro SPEAR on GitHub, 6 Dec 2026). The engine-number check above still covers every rifle.
-    const semi = others.filter((k) => !ttk[k].auto);
+    // Bolt-actions (the L96) are left out: one missed shot costs them a whole bolt cycle.
+    const semi = others.filter((k) => !ttk[k].auto && !ttk[k].bolt);
     check('stepped TTK: the SKS is the longest of the semi-automatic rifles', semi.every((k) => meas[k].ttk !== null && meas[k].ttk < meas.sks.ttk), Object.fromEntries(semi.concat('sks').map((k) => [k, meas[k]])));
   }
 

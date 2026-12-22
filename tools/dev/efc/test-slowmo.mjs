@@ -14,7 +14,7 @@ try {
   await caps();
   const perk = await rate(1);
   assert.ok(perk > 0.6 && perk < 1, 'T before the developer menu is the rank-1 perk burst, got ' + perk);
-  await page.evaluate(() => { EFC_SLOWMO.perk.left = 0; efcSlowmoAsk(false); }); // end the burst (it runs on the frame clock)
+  await page.evaluate(() => { EFC_SLOWMO.perk.on = false; efcSlowmoAsk(false); }); // end the burst (it runs on the frame clock)
   await simRun(page, 0.5);
   assert.ok(Math.abs(await rate(1) - 1) < 1e-6, 'full speed after the burst');
   await page.evaluate(() => { const i = $('efcDevSlowmo'); i.checked = true; i.dispatchEvent(new Event('change')); });

@@ -49,7 +49,7 @@ EFC_WEAPON_CHECK_TIMELINES.magHeld = {
 /* The automatic opening check at raid start was removed (owner, 6 Dec 2026): the check only plays when the player holds R, and
    jump, sprint, fire, aim, reload or a switch cancel it (10-efc-raid-magcheck.js). */
 function efcWeaponCheckKind(def) {
-  if (def.id === 'sks') return 'sks';
+  if (def.id === 'sks' && def.tube) return 'sks'; // with the detachable magazine (18i) it is checked like any box magazine
   if (def.bolt) return 'bolt';
   if (def.pump) return 'pump';
   return !def.tube ? 'mag' : 'pump';
@@ -57,7 +57,7 @@ function efcWeaponCheckKind(def) {
 function efcWeaponCheckResetPose() {
   VM.action = null;
   vmResetHandling(VM.cur);
-  if (VM.cur?.bolt) { VM.cur.bolt.position.set(0.02, 0.045, 0.07); VM.cur.bolt.rotation.set(0, 0, 0); }
+  if (VM.cur?.bolt) { vmBoltHome(VM.cur, VM.cur.bolt.position); VM.cur.bolt.rotation.set(0, 0, 0); }
   if (VM.cur?.pump) VM.cur.pump.position.z = 0;
 }
 function efcWeaponCheckCancel() {

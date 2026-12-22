@@ -1,6 +1,6 @@
-// LoYa mag-check OSD extras (64b-efc-loya-check-osd.js, S14 radar and S15 slow-mo ring): at rest both rows are hidden;
+// LoYa mag-check OSD extras (64b-efc-loya-check-osd.js, S14 radar and S15 slow-mo bar): at rest both rows are hidden;
 // during a held magazine check (hold R) both show; the radar draws one mark per extract with open and closed extracts drawn
-// differently; efcCkoSlowFrac is 1 when ready and < 1 during and right after a slow-mo burst; after release both hide again.
+// differently; efcSlowmoBar is 1 when ready and < 1 during and right after a slow-mo burst; after release both hide again.
 import assert from 'node:assert/strict';
 import { openGame, startSolo } from './harness.mjs';
 
@@ -50,7 +50,7 @@ try {
       return ops;
     };
 
-    // (a) At rest: both radar row and slow-mo ring are hidden
+    // (a) At rest: both radar row and slow-mo bar are hidden
     step(10);
     const rest = {
       radarInBr: !!$('efcOsdBR').querySelector('.efcb-radar') && $('efcOsdBR').contains(EFC_CKO.radar),
@@ -61,7 +61,7 @@ try {
       slowVis: vis(EFC_CKO.slow),
     };
 
-    // (b) Hold R to open slow magazine check: both radar and slow-mo ring show
+    // (b) Hold R to open slow magazine check: both radar and slow-mo bar show
     key(true, 'KeyR');
     step(170); // past EFC_MAG_CHECK_HOLD + EFC_MAG_SLOW.readout (2.1 s)
     const held = {
@@ -93,23 +93,23 @@ try {
     const slowReady = {
       allowed: EFC_SLOWMO.allowed,
       rank: EFC_SLOWMO.perk.rank,
-      frac: efcCkoSlowFrac(),
-      waitCls: EFC_CKO.slow.classList.contains('wait'),
-      offset: parseFloat(EFC_CKO.ring.getAttribute('stroke-dashoffset')),
+      frac: efcSlowmoBar(),
+      lowCls: EFC_CKO.slow.classList.contains('low'),
+      shown: parseFloat(EFC_CKO.bar.style.transform.slice(7)),
     };
     const slowUsed = efcSlowmoPress();
     step(30); // 0.5 s into burst
     const slowBurst = {
-      frac: efcCkoSlowFrac(),
-      waitCls: EFC_CKO.slow.classList.contains('wait'),
-      offset: parseFloat(EFC_CKO.ring.getAttribute('stroke-dashoffset')),
+      frac: efcSlowmoBar(),
+      lowCls: EFC_CKO.slow.classList.contains('low'),
+      shown: parseFloat(EFC_CKO.bar.style.transform.slice(7)),
     };
     const burstDur = EFC_SLOWMO_RANKS[EFC_SLOWMO.perk.rank].dur;
     step(Math.ceil(burstDur * 60) + 10); // right after burst ends, recharging
     const slowAfter = {
-      frac: efcCkoSlowFrac(),
-      waitCls: EFC_CKO.slow.classList.contains('wait'),
-      offset: parseFloat(EFC_CKO.ring.getAttribute('stroke-dashoffset')),
+      frac: efcSlowmoBar(),
+      lowCls: EFC_CKO.slow.classList.contains('low'),
+      shown: parseFloat(EFC_CKO.bar.style.transform.slice(7)),
     };
 
     // (e) Release R to end magazine check: both hide again
@@ -160,15 +160,15 @@ try {
 
   assert.equal(r.slow.slowReady.allowed, false);
   assert.ok(r.slow.slowReady.rank >= 1);
-  assert.deepEqual(r.slow.slowReady.frac, { f: 1, wait: false }, 'slow-mo fraction is 1 when ready');
-  assert.equal(r.slow.slowReady.waitCls, false);
-  assert.equal(r.slow.slowReady.offset, 0);
+  assert.deepEqual(r.slow.slowReady.frac, { f: 1, on: false, low: false }, 'slow-mo fraction is 1 when ready');
+  assert.equal(r.slow.slowReady.lowCls, false);
+  assert.equal(r.slow.slowReady.shown, 1);
   assert.equal(r.slow.slowUsed, true);
-  assert.ok(r.slow.slowBurst.frac.f > 0 && r.slow.slowBurst.frac.f < 1 && !r.slow.slowBurst.frac.wait, 'fraction drains during slow-mo burst');
-  assert.ok(r.slow.slowBurst.offset > 0, 'ring stroke-dashoffset reflects drain during burst');
-  assert.ok(r.slow.slowAfter.frac.f >= 0 && r.slow.slowAfter.frac.f < 1 && r.slow.slowAfter.frac.wait === true, 'fraction < 1 and wait=true right after burst');
-  assert.equal(r.slow.slowAfter.waitCls, true, 'wait class applied while recharging');
-  assert.ok(r.slow.slowAfter.offset > 20, 'ring stroke-dashoffset reflects empty recharge start');
+  assert.ok(r.slow.slowBurst.frac.f > 0 && r.slow.slowBurst.frac.f < 1 && r.slow.slowBurst.frac.on, 'fraction drains during slow-mo burst');
+  assert.ok(Math.abs(r.slow.slowBurst.shown - r.slow.slowBurst.frac.f) < 0.02, 'the bar on screen reflects drain during burst');
+  assert.ok(r.slow.slowAfter.frac.f >= 0 && r.slow.slowAfter.frac.f < 1 && !r.slow.slowAfter.frac.on && r.slow.slowAfter.frac.low, 'nearly empty and too low to start right after burst');
+  assert.equal(r.slow.slowAfter.lowCls, true, 'low class applied while nearly empty');
+  assert.ok(r.slow.slowAfter.shown < 0.1, 'the bar on screen is nearly empty');
 
   assert.deepEqual(r.afterEnd, { activeCheck: false, radarOff: true, slowOff: true, radarVis: false, slowVis: false }, 'both rows hide again after check ends');
   assert.deepEqual(errors, []);
