@@ -12,7 +12,8 @@
      What HQ should have heard arrives when it is over (EFC_AB.held), so a jammer buys time; only the radio set ends it (96d). */
 const EFC_AB = {
   // Partisan's rounds (island/convoy/weapons.js) in proportion to its RPG round: radius, damage, damage to a vehicle
-  load: { gp: { name: 'Grenade launcher', r: 3 / 3.6, dmg: 90 / 120, veh: 30 / 230 }, fpv: { name: 'FPV drone', r: 3.2 / 3.6, dmg: 110 / 120, veh: 260 / 230 }, charge: { name: 'Charge', r: 3 / 3.6, dmg: 60 / 120, veh: 1 / 230 } },
+  load: { gp: { name: 'Grenade launcher', r: 3 / 3.6, dmg: 90 / 120, veh: 30 / 230 }, gpw: { name: 'Grenade launcher', r: 3 / 3.6, dmg: 78 / 150, veh: 30 / 230 }, // (gpw: the occupier's, 96f: Partisan's own 90 at the centre, the engine adds 12)
+    fpv: { name: 'FPV drone', r: 3.2 / 3.6, dmg: 110 / 120, veh: 260 / 230 }, charge: { name: 'Charge', r: 3 / 3.6, dmg: 60 / 120, veh: 1 / 230 } },
   min: 10, raise: 0.7, g: 9.8, speeds: [38, 30, 24, 19], flush: 4, // m, s to aim, m/s2, muzzle speeds to try (the slower, the higher the arc), m within which a blast drives them out
   fresh: 6, wall: 1.3, seek: 18, lead: 30, clear: 7, fuse: 1.5, stun: 2, // s a sighting counts, m of wall a breach goes through, m he goes for a target, from you, room round a charge, s
   hold: 2.2, up: 7, dive: 13, gap: 0.6, // s before the first drone is up, m it flies above its target, m from which it dives, s between drones
@@ -42,7 +43,7 @@ function efcAbShellMesh() {
 }
 /* The tube under the barrel of a grenadier's rifle, in the gun's own space (barrel along -z) */
 function efcAbTube(b) {
-  const g = b.model && b.model.gun; if (!g || g.userData.efcGp || b.model.gunKey === 'rpg' || b.efcAlly.kind === 'shotgun') return; g.userData.efcGp = true;
+  const g = b.model && b.model.gun; if (!g || g.userData.efcGp || b.model.gunKey === 'rpg' || (b.efcAlly && b.efcAlly.kind === 'shotgun')) return; g.userData.efcGp = true;
   if (!EFC_AB.tube) EFC_AB.tube = efcWmMerge([[efcWmCyl(0.021, 0.15, 10), 0x23241f, efcWmM(0, 0, 0, Math.PI / 2)], [efcWmCyl(0.025, 0.03, 10), 0x2e2f29, efcWmM(0, 0, 0.07, Math.PI / 2)], [efcWmBox(0.014, 0.04, 0.02), 0x23241f, efcWmM(0, -0.03, 0.09)], [efcWmBox(0.012, 0.03, 0.09), 0x2e2f29, efcWmM(0, 0.025, 0.01)]]);
   const m = new THREE.Mesh(EFC_AB.tube, efcLmMaterial()), q = b.model.muzzleLocal; m.position.set(q.x, q.y - 0.048, q.z + 0.24); m.castShadow = true; g.add(m);
 }
@@ -75,6 +76,13 @@ function efcAbLobPick(b, now) {
   }
   return best;
 }
+/* The round leaves the tube along the arc a (efcAbArc); load: a row of EFC_AB.load. Also the occupier's grenadier (96f) */
+function efcAbFire(b, a, load) {
+  const now = MATCH.time, mesh = efcAbShellMesh(), p = a.o.addScaledVector(a.v.clone().normalize(), 0.5); scene.add(mesh); mesh.position.copy(p);
+  EFC_AB.shells.push({ who: b, load, p, v: a.v, t: 0, mesh }); b.lastShotT = now; soundEvents.push({ pos: p.clone(), team: b.team, squad: b.squad, who: b, t: now, loud: true });
+  if (AU.ready) { const o = auOut(p, 0.3, 1), t = AU.ctx.currentTime; tn(o, t, 0.16, 190, 70, 'sine', 0.8); nz(o, t, 0.12, 'bandpass', 700, 300, 1, 0.7); } // the hollow thump
+  for (let i = 0; i < 4; i++) FX.smoke.spawn(p.x, p.y, p.z, a.v.x * 0.05 + rand(-0.3, 0.3), rand(0.1, 0.5), a.v.z * 0.05 + rand(-0.3, 0.3), rand(0.5, 1), 0.1, rand(0.4, 0.7), 0.75, 0.74, 0.7, 0.35, 0, -0.05, 1.2, rand(-1, 1));
+}
 function efcAbLobTick(b, K, now) {
   efcAbTube(b);
   const Q = K.lob;
@@ -86,10 +94,7 @@ function efcAbLobTick(b, K, now) {
   if (Q.fired) { if (now - Q.fired > 0.4) { K.lob = null; b.forceDecide = true; } return; }
   if (now - Q.t < EFC_AB.raise || Math.abs(angDiff(b.yaw, Math.atan2(-(Q.p.x - b.pos.x), -(Q.p.z - b.pos.z)))) > 0.15) return;
   const a = efcAbArc(b, Q.p); if (!a || !efcArClearOf(b, Q.p, efcAbLoad('gp').blast, a.t)) return; // looked at again: he waits, then gives up
-  Q.fired = now; efcAcUse(b, 'Lob'); const mesh = efcAbShellMesh(), p = a.o.addScaledVector(a.v.clone().normalize(), 0.5); scene.add(mesh); mesh.position.copy(p);
-  EFC_AB.shells.push({ who: b, p, v: a.v, t: 0, mesh }); b.lastShotT = now; soundEvents.push({ pos: p.clone(), team: b.team, squad: b.squad, who: b, t: now, loud: true });
-  if (AU.ready) { const o = auOut(p, 0.3, 1), t = AU.ctx.currentTime; tn(o, t, 0.16, 190, 70, 'sine', 0.8); nz(o, t, 0.12, 'bandpass', 700, 300, 1, 0.7); } // the hollow thump
-  for (let i = 0; i < 4; i++) FX.smoke.spawn(p.x, p.y, p.z, a.v.x * 0.05 + rand(-0.3, 0.3), rand(0.1, 0.5), a.v.z * 0.05 + rand(-0.3, 0.3), rand(0.5, 1), 0.1, rand(0.4, 0.7), 0.75, 0.74, 0.7, 0.35, 0, -0.05, 1.2, rand(-1, 1));
+  Q.fired = now; efcAcUse(b, 'Lob'); efcAbFire(b, a, 'gp');
   efcAllyLog('blast', { who: b.name, name: 'Lob', p: Q.p.toArray() });
 }
 function efcAbShellsTick(dt) {
@@ -98,7 +103,7 @@ function efcAbShellsTick(dt) {
     const s = L[i]; s.t += dt; s.v.y -= EFC_AB.g * dt / 2; const d = s.v.clone(), l = d.length() * dt; d.normalize(); s.v.y -= EFC_AB.g * dt / 2;
     const h = efcVehRay(null, s.p, d, l, s.who); s.p.copy(h.p); s.mesh.position.copy(s.p); s.mesh.lookAt(_abA.copy(s.p).add(d));
     if (!h.e && !h.w && s.t < 8 && s.p.y > -20) continue;
-    scene.remove(s.mesh); L.splice(i, 1); efcAbBurst(s.who, s.p.clone().addScaledVector(d, -0.15), 'gp', h.w ? efcVehAt(h.p) : null, d);
+    scene.remove(s.mesh); L.splice(i, 1); efcAbBurst(s.who, s.p.clone().addScaledVector(d, -0.15), s.load, h.w ? efcVehAt(h.p) : null, d);
   }
 }
 

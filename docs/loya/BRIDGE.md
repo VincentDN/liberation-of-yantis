@@ -36,7 +36,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought in the camp itself, W71: the beach, the cottage, the farm or the fort, `src/efc/98r-efc-loya-camp-sites.js`). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
@@ -140,7 +140,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
-- `loya-women` (W80): `'off'` when the four women of the band do not wear a woman's head and build (developer switch on the game page, `93n`; the island
+- `loya-women` (W80): `'off'` when the women of the band (the four founders, and volunteers with a woman's name) do not wear a woman's head and build (developer switch on the game page, `93n`; the island
   reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
