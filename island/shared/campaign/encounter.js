@@ -158,7 +158,8 @@ export function cleanResult(d, raw) {
     time: Number.isFinite(r.time) ? r.time : 0,
     destroyed: count(r.destroyed),
     vehicles: count(r.vehicles),
-    cargo: cargoTaken(d.cargo, {
+    // LoYa (W11): a raid that says what the band brings of the load decides it (loya/homecoming.js); any other goes by the vehicles
+    cargo: isObj(r.cargo) && d.cargo ? (outcome === 'won' ? {...r.cargo} : {}) : cargoTaken(d.cargo, {
       outcome,
       vehicles: count(r.vehicles),
       destroyed: count(r.destroyed),

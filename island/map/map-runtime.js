@@ -23,6 +23,7 @@ import {createDaylight} from './daylight.js';
 import {createSightRings} from './sight-rings.js';
 import {ownerOf} from 'pp/shared/campaign/contacts.js';
 import {sightRange} from 'pp/shared/campaign/daylight.js';
+import {isKnown} from 'pp/loya/homecoming.js';
 
 export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   mountTopBar({title: HD2D ? 'Campaign map' : '3-D overworld demo', scene: 'viewer', overlay: true});
@@ -376,7 +377,8 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
       camera,
       w,
       h,
-      p => Math.hypot(p.root.position.x - travel.party.x, p.root.position.z - travel.party.z) <= sight,
+      p =>
+        Math.hypot(p.root.position.x - travel.party.x, p.root.position.z - travel.party.z) <= sight || isKnown(travel.campaign, p.id), // LoYa (W12)
     );
     if (frameStart - labelAt >= 80) {
       labelAt = frameStart;
