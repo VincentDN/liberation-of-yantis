@@ -19,7 +19,7 @@ const BINDS = {
   w1: [['Primary weapon', 'Tap'], ['Listen: enemy radio and speech turn into English, enemies nearby show as outlines', 'Hold']],
   w2: [['Secondary weapon', 'Tap']],
   swap: [['Swap weapon', 'Tap']],
-  knife: [['Knife stab', 'Tap'], ['Keep the knife in hand', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap']],
+  knife: [['Knife stab', 'Tap'], ['Keep the knife in hand (with no ally beside you)', 'Hold'], ['Orders to your allies: point the mouse at one, then let go', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap']],
   nade: [['Throw a grenade', 'Tap'], ['Cook the grenade, release to throw', 'Hold']],
   inspect: [['Inspect the weapon', 'Tap']],
   leanL: [['Lean left', 'Hold']], leanR: [['Lean right', 'Hold']],

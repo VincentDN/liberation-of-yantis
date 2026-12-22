@@ -210,7 +210,8 @@ handApply = function (u) {
   if (!A || !F.on || !u.gName) return; // only while it holds something
   if (u === A.R.hand.userData) {
     const f = u.fingers[0], k = u.gName === 'trigger' || u.gName === 'ptrig' ? F.idx * (1 - u.cur.trig) : 0;
-    f.base.rotation.x = lerp(f.base.rotation.x, 0.02, k); f.base.rotation.y += 0.1 * k; f.mid.rotation.x = lerp(f.mid.rotation.x, -0.12, k); f.tip.rotation.x = lerp(f.tip.rotation.x, -0.1, k);
+    const r = u.G?.rest; // laid on the side of the receiver, gun by gun (76k)
+    f.base.rotation.x = lerp(f.base.rotation.x, r ? -r.a[0] : 0.02, k); f.base.rotation.y += lerp(u.G?.up || 0, r ? r.y : 0.1, k); f.mid.rotation.x = lerp(f.mid.rotation.x, r ? -r.a[1] : -0.12, k); f.tip.rotation.x = lerp(f.tip.rotation.x, r ? -r.a[2] : -0.1, k);
   } else if (u === A.L.hand.userData) {
     for (let i = 0; i < 4; i++) {
       const f = u.fingers[i], w = F.wave < 0 ? 0 : Math.sin(Math.PI * clamp((F.wave - (3 - i) * 0.12) / 0.45, 0, 1));

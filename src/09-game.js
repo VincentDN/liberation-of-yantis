@@ -902,16 +902,19 @@ function shadowWarm() {
   scene.traverse((o) => {
     if (!o.castShadow || !o.material || !o.isMesh || o.isSkinnedMesh || Array.isArray(o.material)) return;
     if (!o.customDepthMaterial) o.customDepthMaterial = depthOwn(o.material);
-    const m = o.material, k = m.uuid + (o.isInstancedMesh ? '|i' : '');
-    if (!seen.has(k)) seen.set(k, [m, o.isInstancedMesh, o.customDepthMaterial]);
+    const m = o.material, ic = !!(o.isInstancedMesh && o.instanceColor), k = m.uuid + (ic ? '|ic' : o.isInstancedMesh ? '|i' : '');
+    if (!seen.has(k)) seen.set(k, [m, o.isInstancedMesh, o.customDepthMaterial, ic]);
   });
   const geo = new THREE.BufferGeometry(), tmp = new THREE.Group();
   geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.001, 0, 0, 0, 0.001, 0], 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
-  for (const [m, inst, cd] of seen.values()) {
+  for (const [m, inst, cd, ic] of seen.values()) {
     const d = inst ? new THREE.InstancedMesh(geo, m, 1) : new THREE.Mesh(geo, m);
     if (inst) d.setMatrixAt(0, new THREE.Matrix4());
+    // same instance colour as the real object: three.js keeps the program of the last kind drawn, so a triangle without one turned every tinted
+    // physics prop (barrels, jerrycans, crates, chairs) white for the whole raid
+    if (ic) d.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3);
     d.castShadow = true; d.frustumCulled = false; if (cd) d.customDepthMaterial = cd;
     d.position.copy(camera.position); tmp.add(d);
   }
