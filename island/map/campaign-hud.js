@@ -67,7 +67,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       speed = getSpeed();
     const won = !!campaign.ending; // LoYa (W24, W41): nothing is left to take, so no lesson and no foothold to win
     lesson = won ? null : firstHour(campaign);
-    if (!led && !document.body.classList.contains('opening-active')) { // (the introduction ends with the camera on the band)
+    if (!led && campaign.world.openingSeen !== false) { // (the introduction ends with the camera on the band)
       led = true;
       const t = lesson?.step.id === 'raid' && lesson.target,
         at = travel.party;

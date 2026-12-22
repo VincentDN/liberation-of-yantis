@@ -51,7 +51,7 @@ try {
   assert.match(await log(p2), /orders to retake Marezha/);
   await p2.evaluate(() => { const m = window.PARP_MAP; m.campaign.world.skip(40); });
   await p2.waitForSelector('#enc-attack', {timeout: 60000});
-  assert.match(await p2.locator('.encounter').innerText(), /Marezha counterattack[\s\S]*Settlement defence/i);
+  assert.match(await p2.locator('.encounter').innerText(), /Marezha counterattack[\s\S]*Town defence/i);
   if (shots) await p2.screenshot({path: path.join(shots, 'defence-panel.png')});
   await p2.click('#enc-attack');
   await p2.waitForURL(/index\.html#loya-op/, {timeout: 60000});

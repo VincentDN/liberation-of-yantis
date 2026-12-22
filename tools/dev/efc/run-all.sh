@@ -155,6 +155,10 @@ run node tools/dev/island/test-walk-camp.mjs dist
 run node tools/dev/island/test-music.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
+# every island panel, card and banner at the five window sizes, then with Tab (layout audit, no pictures)
+run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs

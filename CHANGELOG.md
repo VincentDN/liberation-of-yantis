@@ -10,7 +10,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
 - **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
 - **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire.
-- **The occupier acts.** He counter-attacks towns, looks for your camp and answers a strong band with more men. Towns and the camp are defended in person.
+- **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person.
 - **A start that teaches.** The opening mission, This is Yantis, then a first hour with one short line at a time, and a handbook in the game.
 
 **Raids**
