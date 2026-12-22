@@ -45,18 +45,22 @@ function efcWardenSpotTick() {
 }
 /* The "!" over his head: a small camera-facing sprite, white with a dark edge (no colour stripe), pops in and holds */
 function efcWardenSpotMark(b, age) {
+  let m = b.efcSpotMark;
+  if (!m) { m = b.efcSpotMark = new THREE.Sprite(efcWardenSpotMat()); m.renderOrder = 999; scene.add(m); }
+  const h = entHead(b, new V3()), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s = still ? 1 : Math.min(1, 0.4 + age * 4);
+  m.position.set(h.x, h.y + 0.55, h.z); m.scale.set(0.22 * s, 0.44 * s, 1); m.visible = true;
+}
+function efcWardenSpotMat() {
   if (!EFC_SPOT.tex) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
     g.font = 'bold 104px "Barlow Condensed", Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = 10; g.strokeStyle = 'rgba(20,20,20,0.85)'; g.strokeText('!', 32, 68); g.fillStyle = '#f2f2ee'; g.fillText('!', 32, 68);
     EFC_SPOT.tex = new THREE.CanvasTexture(c);
   }
-  let m = b.efcSpotMark;
-  if (!m) { m = b.efcSpotMark = new THREE.Sprite(new THREE.SpriteMaterial({ map: EFC_SPOT.tex, depthTest: false, transparent: true })); m.renderOrder = 999; scene.add(m); }
-  const h = entHead(b, new V3()), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const s = still ? 1 : Math.min(1, 0.4 + age * 4);
-  m.position.set(h.x, h.y + 0.55, h.z); m.scale.set(0.22 * s, 0.44 * s, 1); m.visible = true;
+  return new THREE.SpriteMaterial({ map: EFC_SPOT.tex, depthTest: false, transparent: true });
 }
+efcOn('raid:warm', (W) => W.object(new THREE.Sprite(EFC_SPOT.warm ??= efcWardenSpotMat()))); // its shader is built on the loading screen (89f)
 efcOn('tick', () => { if (efcIsHost()) efcWardenSpotTick(); });
 function efcWardenSpotReset() {
   EFC_SPOT.lastMsg = -99; EFC_SPOT.n = 0;

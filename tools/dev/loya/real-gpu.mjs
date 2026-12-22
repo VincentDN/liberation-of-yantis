@@ -1,0 +1,60 @@
+// LoYa: real frame times of the heaviest raids on a real graphics card. Opens the beta site in a hidden, muted Chrome with a throwaway profile.
+// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT. Needs Node 22+, nothing to install.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || here, URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', W = +(E.W || 1920), H = +(E.H || 1080), SECS = +(E.SECS || 40), WARM = +(E.WARM || 45);
+const CHROME = E.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', (E.LOCALAPPDATA || '') + '/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), bot = fs.readFileSync(path.join(here, 'play-bot.js'), 'utf8'), results = [];
+async function one(map, quiet, q) {
+  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'loya-perf-')), port = +(E.PORT || 9377);
+  const ch = spawn(CHROME, ['--headless=new', '--mute-audio', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', '--no-default-browser-check', '--disable-gpu-vsync', '--disable-frame-rate-limit', `--window-size=${W},${H}`, ...(E.ARGS || '').split(' ').filter(Boolean), 'about:blank'], { stdio: 'ignore' });
+  try {
+    let t = null; for (let i = 0; i < 60 && !t; i++) { await wait(500); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch { /* not up yet */ } }
+    const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+    let id = 0; const wq = new Map(), errors = [];
+    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { const p = wq.get(d.id); wq.delete(d.id); d.error ? p[1](new Error(d.error.message)) : p[0](d.result); } else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.slice(0, 200)); };
+    const send = (method, params = {}) => new Promise((a, b) => { wq.set(++id, [a, b]); ws.send(JSON.stringify({ id, method, params })); });
+    const ev = async (f, ...a) => { const r = await send('Runtime.evaluate', { expression: typeof f === 'string' ? f : `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+    await send('Page.enable'); await send('Runtime.enable'); await send('Page.setBypassCSP', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    const chan = (/\/(beta|unstable)\//.exec(URL0) || [])[1], sk = (chan ? 'claudov-' + chan + ':' : '') + 'dc_settings', set = { quality: q, sv: 7, dynres: false, eco: false, map, mode: 'raid', difficulty: 1, fpsMax: '0', perf: true };
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(set))}); window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;` });
+    const t0 = Date.now(); await send('Page.navigate', { url: URL0 });
+    for (let i = 0; ; i++) { await wait(500); if (await ev(`typeof MATCH !== 'undefined' && MATCH.state === 'menu'`).catch(() => false)) break; if (i > 600) throw new Error('the menu never came'); }
+    const menu = Date.now() - t0; await ev(bot + ';0');
+    const ally = (n, c) => ({ id: n, name: n, class: c, level: 5 }), all = [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('ivana', 'medic'), ally('petar', 'grenadier')];
+    const op = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead', level: 5, perks: { slowmo: 1 } }, news: [], response: quiet ? 0 : 3, op: 'depot', level: 'compound', map,
+      volunteers: quiet ? [] : ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from, from, class: 'volunteer', level: 1 })), strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29 };
+    const info = await ev(async (op, warm) => {
+      let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0;
+      efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); const load = Math.round(performance.now() - t0);
+      const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; const gl = renderer.getContext(), names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']; for (const n of names) gl[n] = () => {};
+      startMatch({}); BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; BOT.objective(); BOT.live = live;
+      for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
+      const d = gl.getExtension('WEBGL_debug_renderer_info'); requestAnimationFrame(frame);
+      return { gpu: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), map: MAPL.id, load, men: entities.filter((e) => e.alive && !e.off).length, t: MATCH.time, night: efcCall('raid:night'), weather: efcCall('raid:weather'), size: [renderer.domElement.width, renderer.domElement.height], small: typeof EFC_SMALL !== 'undefined', state: MATCH.state };
+    }, op, WARM);
+    const shot = async (n) => fs.writeFileSync(path.join(OUT, `${map}-${quiet ? 'quiet' : 'worst'}-${q}-${n}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
+    // the game's own loop, turning on the spot and shooting; every 2 s the joined pieces (89g, 89i, 89j) go off and on again
+    const r = await ev(async (secs) => {
+      const A = { now: [], old: [] }, js = { now: [], old: [] }, base = frame, bones = (old) => { for (const e of entities) if (e.model) for (const b of e.model.bones) b.quaternion._onChange(old ? () => b.rotation.setFromQuaternion(b.quaternion, undefined, false) : () => {}); };
+      const calls = { now: 0, old: 0 }; let old = false, last = 0, t0 = 0, sw = 0, end;
+      const done = new Promise((r) => { end = r; });
+      frame = function (t) { // eslint-disable-line no-global-assign
+        const n = performance.now(); if (!t0) { t0 = n + 5000; sw = t0; }
+        const k = old ? 'old' : 'now'; if (n > t0 && last && n - sw > 250) { A[k].push(n - last); }
+        last = n; BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.apply(this, arguments);
+        if (n > t0 && n - sw > 250) { js[k].push(performance.now() - n); calls[k] += renderer.info.render.calls; }
+        if (n > t0 && n - sw > 2000) { sw = n; old = !old; EFC_SCENE.off = EFC_LITE.off = old; bones(old); }
+        if (n > t0 + secs * 1000) { frame = base; EFC_SCENE.off = EFC_LITE.off = false; bones(false); end(); } return x;
+      };
+      await Promise.race([done, new Promise((r) => setTimeout(r, secs * 1000 + 120000))]);
+      const f = (l) => { const s = l.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(2); return { frames: n, mean: +(l.reduce((a, b) => a + b, 0) / n).toFixed(2), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over16: +(100 * s.filter((v) => v > 16.7).length / n).toFixed(1), over22: +(100 * s.filter((v) => v > 22.2).length / n).toFixed(1) }; };
+      return { now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
+    }, SECS);
+    await shot('view');
+    const x = { map, quiet, q, menu, ...info, menEnd: r.men, ...r, errors: errors.slice(0, 3) }; results.push(x); console.log(JSON.stringify(x)); ws.close();
+  } catch (e) { console.log(map, quiet, q, 'FAILED', e.message); results.push({ map, quiet, q, failed: e.message }); }
+  ch.kill(); await wait(1500); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch { console.log('left behind:', prof); }
+}
+for (const q of (E.QS || 'high').split(',')) for (const map of (E.MAPS || 'claudov,lotissement').split(',')) for (const quiet of (E.CASES || 'worst,quiet').split(',')) await one(map, quiet === 'quiet', q);
+fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ at: new Date().toISOString(), cpu: os.cpus()[0].model, results }, null, 1));

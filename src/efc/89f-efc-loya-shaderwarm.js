@@ -8,8 +8,8 @@ const EFC_SHADERWARM = { last: null, more: [] };
    screen of every raid map, before the shaders compile. W.map: the map's id. W.vehicles: this raid brings vehicles and the RPG. W.mesh(geometry, material): a stand-in, hidden, with the thing's own
    geometry and material. W.object(object): an object already built and not in the scene yet (it is put back as it was). W.gun(key): a gun to hold,
    built and measured (89d). Building the geometry and materials inside fn is the point: they must be the ones the raid then uses. */
-/* The convoy ambush, its intro, and a town defence (98d-efc-loya-defence.js) */
-function efcRaidVehicles(id) { return efcConvoyMap(id) || efcDefWant(); }
+/* The convoy ambush, its intro, a town defence (98d-efc-loya-defence.js), armour in a town (97l-efc-loya-armour.js) */
+function efcRaidVehicles(id) { return efcConvoyMap(id) || efcDefWant() || !!efcArmWant(id); }
 function efcRaidWarm(fn) { EFC_SHADERWARM.more.push(fn); }
 function efcRaidWarmRun(g) {
   const guns = [], W = {
@@ -19,6 +19,7 @@ function efcRaidWarmRun(g) {
     gun: (key) => guns.push(key),
   };
   for (const fn of EFC_SHADERWARM.more) try { fn(W); } catch (e) { console.warn('efcRaidWarm', e); }
+  efcEmit('raid:warm', W); // the same, for files that come before this one
   EFC_SHADERWARM.guns = guns.filter((k) => WEAPONS[k]);
 }
 
