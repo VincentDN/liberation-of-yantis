@@ -59,9 +59,9 @@ needs Vincent's yes before anyone starts.
 | W2 | Guns and kit you carry out go into the band's stash and pay for promotions. Each gun counts once | Wiring |
 | W3 | A strong garrison is a harder raid, and every soldier you kill is gone from it next time | Wiring |
 | W4 | **Done, beta 9fc12bc (22 Dec).** Your medic revives, your machine gunner pins them down, your marksman holds the long view. The founders are only a marksman and a machine gunner, so healing and smoke arrive with promotions, which need W2 | Port |
-| W5 | Fog and rain on the island are fog and rain in the raid, and hide you | Port |
+| W5 | **On beta 32200e3 (22 Dec), waits for W3.** Fog and rain on the island are fog and rain in the raid, and hide you. Every map works in fog and rain and Quick raids can choose it; the island does not send its weather until W3 lands. Look, numbers and rain loudness not confirmed by Vincent | Port |
 | W6 | **Done, beta bb71323 (22 Dec).** Enemy squads get pinned, fall back when they are losing, and break. They break when 40 % or less of the men in that fight still stand, and fight on from the next post (50 % on Easy, 34 % on Gamer Dad, never on Skynet; these three not confirmed by Vincent) | Port |
-| W7 | Destroy a post's radio and its reinforcements, mortars and drones stop or slow | Port |
+| W7 | **Done, beta 97d2dc8 (22 Dec).** Destroy the radio set on a raid map and headquarters sends no more squads, mortars or drones for the whole raid. Shoot it, blow it up, or hold F to do it silently. Lykos pass has no set | Port |
 | W8 | **First measurement done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md).** Many automatic campaigns played to the end, to show how long a win takes and where bands get stuck. Measured again once W1 to W3 are on beta | Port, report only |
 | W28 | A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8, asked of the W1 to W3 thread) | Wiring |
 | W29 | A way out when hunters catch a band with nobody fit, for example it scatters and loses some stash. Today every button is off, for good | New rule, needs yes |
@@ -70,7 +70,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W9 | Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov) | Port | nothing |
+| W9 | **Done, beta ca05127 (22 Dec).** Lay your own mines on a road or doorway, then wait (Partisan's mines, built like the Molotov). Hold X to lay one; a mine under the lead truck stops the column. Not confirmed by Vincent: the key, the 2.2 s, the blast hurting you, three mines in the convoy crate, none in the free Quick raid kit | Port | nothing |
 | W10 | "Prepare an ambush" on the island means something in the raid: your people start in position, with sandbags and mines laid | Wiring | W3, W9 |
 | W11 | A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band | Wiring | W2 |
 | W12 | A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position | Wiring | W3 |
@@ -106,7 +106,7 @@ needs Vincent's yes before anyone starts.
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W25 | A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village | Port (Operation Foothold) | gate 1 |
+| W25 | **Partly on beta 5314a82 (22 Dec).** A first hour that teaches by doing: first raid, first stolen gun, first promotion, first village. On: the first raid and freeing Khorava. Built but switched off until W2 is on beta: the stolen gun and the first promotion | Port (Operation Foothold) | gate 1 |
 | W26 | Difficulty and pace set from W8's numbers and from people playing | Wiring | W8 |
 | W27 | Play sessions with people who have never seen the game | People needed | gate 2 |
 | N1 to N3 | Release under Vincent's own name, see ROADMAP.md | Running | |
