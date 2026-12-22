@@ -53,6 +53,9 @@ Crisp and even, like a short radio report.
 
 ## Scavengers
 
+Retired on 22 December 2026 (S88): there are no scavengers in the game any more. Their recordings stay in `assets/sfx/`, but `build.py` leaves them
+out (`UNUSED["take"]`). Everything below about them is history.
+
 Clipped and hurried, with a short tail.
 
 | Cue | Meaning | Take 1 | Take 2 | Take 3 | Take 4 |

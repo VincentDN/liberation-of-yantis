@@ -178,7 +178,7 @@ run node tools/dev/efc/test-stg44.mjs
 run node tools/dev/efc/test-preview-close.mjs
 run node tools/dev/efc/test-simoun-sun.mjs
 run node tools/dev/efc/test-reticle-lag.mjs
-run node tools/dev/efc/test-scavengers.mjs
+run node tools/dev/efc/test-loya-runner.mjs
 run node tools/dev/efc/test-marksman.mjs
 run node tools/dev/efc/test-migration.mjs
 run node tools/dev/efc/test-container-collision.mjs
@@ -261,6 +261,7 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
+run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy

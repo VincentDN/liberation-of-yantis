@@ -5,6 +5,7 @@
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
+   - runner (S88, 43): the Commando's sculpted body and helmet in field brown, with a despatch bag on the left hip;
    - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
    - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
    - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak, a pea-dot shelter half, is in 82c);
@@ -17,8 +18,9 @@
    bare: the older pieces an outfit loses; light: how much brighter its painted colours are shown than its older tone; neon: lamps. */
 const EFC_LOYA_OCC = {
   state: '', ready: false, parts: ['legs', 'body', 'head'], bare: { carrier: false, glasses: false, patch: false },
-  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper'],
-  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6 },
+  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner'], same: { runner: 'smg' }, // (same: wears another one's pieces)
+  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: 2.2 },
+  tint: { runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
   neon: { assault: 0.5, harbour: 0.6 },
 };
 EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // lamps and night goggle lenses: lit a little (SKINS neon)
@@ -26,9 +28,10 @@ const EFC_LOYA_OCC_HEAD = ['riot']; // these keep their older body, whole, and o
 const efcLoyaOccOn = (skin) => EFC_LOYA_OCC.ready && EFC_LOYA_OCC.ids.includes(skin);
 
 function efcLoyaOccAdd(B, skin, hi, part) {
-  const v0 = B.count, R = EFC_LOYA_PART.g[`${skin}-${part}${hi ? '-hi' : '-lo'}`].userData.region, k = EFC_LOYA_OCC.light[skin] || 1;
+  const v0 = B.count, R = EFC_LOYA_PART.g[`${skin}-${part}${hi ? '-hi' : '-lo'}`].userData.region, k = EFC_LOYA_OCC.light[skin] || 1, T = EFC_LOYA_OCC.tint[skin] || [1, 1, 1];
   efcLoyaPartAdd(B, skin, hi, skin + '-' + part);
-  if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k;
+  if (skin === 'runner' && part === 'body') efcRunBag(B, skin, hi);
+  if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k * T[q];
 }
 /* Draws with 'draw' and leaves out all that hangs on the head bone; the sections stay in their order */
 function efcLoyaOccHeadless(B, draw, mark) {
@@ -81,6 +84,14 @@ Object.assign(SKINS, {
     parts: { carrier: false, glasses: false, patch: false, pouches: 'ar' },
     tone: [[1.6, 1.6, 1.55], [1.3, 1.3, 1.25]], bulk: EFC_BULK_HEAVY, plates: 4,
   },
+  runner: {
+    name: 'Runner', role: 'Carries the alarm from post to post', seed: 1613, sym: 'L', efcBot: true,
+    camo: { style: 'poly', base: '#5a5140', soft: ['#5f5644', '#544b3b', '#5c5342'], mid: ['#4a4234', '#686050', '#443d30'], n: [30, 24, 14], branch: ['#3b352a'], hi: '#857a63' },
+    gear: { vest: '#4b4334', pouch: '#7d7158', helm: '#5b5342', glove: '#2c2a26', boot: '#3a3229', sole: '#1b1917', belt: '#6e654e', poly: '#24221e', cup: '#2c2a26', knee: '#574e3e',
+      knit: '#38342c', lens: '#0c0e10', patch: '#443d30', symc: '#a79c82', bag: '#6e654e', flap: '#5e553f', badge: '#a3231c' },
+    parts: { carrier: false, glasses: false, patch: false, pouches: 'smg' },
+    tone: [[1.5, 1.45, 1.35], [1.1, 1.06, 0.98]], bulk: EFC_BULK_HEAVY, plates: 2,
+  },
   jumper: {
     name: 'Night Jumper', role: 'Night raider, four-lens goggles and a folded drone', seed: 1567, sym: 'X', efcBot: true,
     camo: { style: 'poly', base: '#3e4145', soft: ['#424549', '#3a3d41', '#404347'], mid: ['#34373a', '#4a4d52', '#2f3235'], n: [30, 24, 14], branch: ['#2c2f32'], hi: '#6b6f75' },
@@ -104,7 +115,7 @@ function efcLoyaOccReady() {
     }
     K.parts = { ...EFC_LOYA_OCC.bare, pouches: K.parts.pouches }; delete K.model; delete K.tagHead;
     // head and neck are modelled at their real size; the Commando is the narrowest and gets broader shoulders
-    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'smg' ? { torso: [1.32, 1.22] } : {}) };
+    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'smg' || id === 'runner' ? { torso: [1.32, 1.22] } : {}) };
     if (EFC_LOYA_OCC.neon[id]) {
       K.neon = EFC_LOYA_OCC.neon[id];
       for (const r of [0, 1]) { const m = SOLDIER_MATS[id + r]; if (m) m.userData.skU.neon.value = K.neon; }
@@ -124,6 +135,7 @@ function efcLoyaOccLoad() {
     try {
       const g = {};
       f.scene.traverse((o) => { if (o.isMesh) g[o.name] = efcLoyaPartRead(o.geometry); });
+      for (const [id, of] of Object.entries(S.same)) for (const p of S.parts) for (const l of ['-hi', '-lo']) g[`${id}-${p}${l}`] = g[`${of}-${p}${l}`];
       for (const id of S.ids) for (const p of EFC_LOYA_OCC_HEAD.includes(id) ? ['head'] : S.parts) for (const l of ['-hi', '-lo']) if (!g[`${id}-${p}${l}`]) throw new Error(`no ${id}-${p}${l}`);
       Object.assign(EFC_LOYA_PART.g, g);
       S.ready = true; S.state = 'ready';

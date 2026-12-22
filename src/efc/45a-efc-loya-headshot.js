@@ -9,7 +9,7 @@
 EFC.cfg.headshotKill ??= true;
 const EFC_HS = { log: null }; // log: array of { name, dmg, out } (tests)
 
-/* OPFOR: any soldier that is not a human player (Wardens 'w', scavengers 's', range targets) */
+/* OPFOR: any soldier that is not a human player (Wardens 'w', range targets) */
 function efcHeadshotKill(dmg, victim, attacker, weapon, head) {
   if (!head || !EFC.cfg.headshotKill || !efcRaidMode() || !victim || !attacker || attacker === victim || !(dmg > 0)) return undefined;
   if (!attacker.isPlayer || efcIsHumanEnt(victim) || !(victim.health > 0)) return undefined;
