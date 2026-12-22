@@ -78,7 +78,14 @@ try {
   await freeze(false);
 
   // a downed guest, alone: a host Warden executes them, the kill reaches both
-  await put(host, hp.x + 40, hp.z); await step(0.8);
+  // the host well out of the way: a Warden executes nobody with a friend standing within EFC.cfg.execGuard (15 m), and a wall can push him back
+  let apart = 0;
+  for (const [dx, dz] of [[40, 0], [-40, 0], [0, 40], [0, -40], [28, 28], [-28, -28], [28, -28], [-28, 28]]) {
+    await put(host, hp.x + dx, hp.z + dz); await step(0.8);
+    apart = await host.evaluate(() => { const p = [...NET.remotes.values()].find((e) => !e.remoteBot && !e.netBot); return PL.ent.alive ? PL.ent.pos.distanceTo(p.pos) : 0; });
+    if (apart > 25) break;
+  }
+  assert.ok(apart > 25, 'the host stands far from the guest ' + apart);
   const gp = await host.evaluate(() => { const p = [...NET.remotes.values()].find((e) => !e.remoteBot && !e.netBot); return { x: p.pos.x, z: p.pos.z }; });
   assert.ok(gp, 'the host sees the guest');
   const w2 = await placeWarden('peer');
@@ -86,6 +93,8 @@ try {
   await host.evaluate(() => { EFC_EXEC.log = []; Object.assign(EFC.cfg, { aiSee: 1, aiQuietSee: 1, aiQuietHear: 1, aiDmg: 1 }); }); // engine eyes: the placed Warden notices the guest it walks up to (the raid tuning of 7 Dec is not under test here)
   await guest.evaluate(() => { window.efcBarkSeen = []; const me = PL.ent, w = [...NET.remotes.values()].find((e) => e.remoteBot || e.netBot); me.health = 90; me.protT = 0; applyDamage(me, 150, w || me, 'test', false, new V3(0, 0, -1)); });
   await guest.evaluate((n) => { window.efcSawPistol = false; window.efcGunLog = []; efcOn('tick', () => { const w = [...NET.remotes.values()].find((e) => e.name === n); const k = w ? w.weapon.key : 'none'; if (window.efcGunLog.at(-1)?.[0] !== k) window.efcGunLog.push([k, +MATCH.time.toFixed(2)]); if (k === 'm9') window.efcSawPistol = true; }); }, w2);
+  // he has not seen the guest and may stroll off before the host hears that the guest is down: back to an open spot until he starts
+  for (let i = 0; i < 6 && !(await host.evaluate(() => EFC_EXEC.log.length)); i++) { await placeWarden('peer'); await step(0.4); }
   for (let i = 0; i < 24; i++) { await step(0.5); if (!(await guest.evaluate(() => PL.ent.alive))) break; }
   const pistol = await guest.evaluate(() => window.efcSawPistol);
   assert.ok(pistol || w2.startsWith('Scav'), 'the guest sees the executioner draw the pistol ' + w2 + JSON.stringify(await guest.evaluate(() => window.efcGunLog)) + JSON.stringify(await host.evaluate(() => EFC_EXEC.log.map((r) => [r.k, r.bot, +r.t.toFixed(2)]))));

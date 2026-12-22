@@ -450,6 +450,15 @@ the second. With the sky light fix, three raids played twice: 33, 22, 47 s, then
 Rules: change page with `efcGoTo(url)` or `leaveFor(url)`, never `location.href =` (BRIDGE.md). A `WebGLRenderTarget`'s texture is not freed by its own
 `dispose()`: dispose the target. A new cache kept between maps needs a limit in 89l.
 
+## The camp by the fire opens quickly (W112, 22 Dec)
+
+The camp loaded everything a raid loads. `98m4-efc-loya-home-quick.js` leaves out, only while the camp is being loaded: the enemies' guns, looks and item pictures (89d),
+the raid's sound packs (89e), the shaders of containers, gunship, tracers, vehicles and mines (89f, 89b), the satellite picture, and every surface's shader without the
+flash lights (the camp fire is one of those lights and never goes out). People, fire and beam are placed before the shaders compile, so theirs are not built in the first picture.
+On the test machine without a graphics card, Oros Camp: 85 shaders instead of 159, the fifth picture after 53 s instead of 73 s (two runs side by side). Same pictures at Oros and on the beach.
+Rocinante not timed yet: `tools/dev/loya/camp-time.mjs` (WAYS=new,old; `EFC_HOME_QUICK.off` loads it all again). Test: `test-loya-home-quick.mjs`.
+A new thing at the camp must be placed in `efcHomeFolkBuild` or by the map, or its shader is built in the first picture. The stash and the workbench opened from the rack load on demand.
+
 ## A weaker computer: Low and Medium (W97, 22 Dec)
 
 `tools/dev/loya/low-cost.mjs` counts what a heavy raid (night, rain, four allies, five volunteers, the highest response) asks for per picture at each setting. Counted

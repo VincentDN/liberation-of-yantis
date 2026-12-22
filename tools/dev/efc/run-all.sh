@@ -154,6 +154,7 @@ run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
+run node tools/dev/loya/test-glb-pack.mjs
 run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-scout.mjs dist
 run node tools/dev/island/test-standard.mjs dist
@@ -305,6 +306,8 @@ run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-defence-maps.mjs claudov village simoun outpost embruns meltem
 run node tools/dev/efc/test-loya-defence-maps.mjs floreal givre lotissement tephra sable
+run node tools/dev/efc/test-loya-dug-in.mjs roadblock claudov village simoun outpost embruns
+run node tools/dev/efc/test-loya-dug-in.mjs meltem floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-camp-sites.mjs
 run node tools/dev/efc/test-loya-hilltop.mjs
@@ -312,6 +315,8 @@ run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-home-day.mjs
+run node tools/dev/efc/test-loya-home-do.mjs
+run node tools/dev/efc/test-loya-home-quick.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-prepared.mjs forest
@@ -320,6 +325,8 @@ run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
 run node tools/dev/efc/test-loya-soldier-drop.mjs
+run node tools/dev/efc/test-loya-band-women.mjs
+run node tools/dev/efc/test-loya-letgo-rest.mjs
 run node tools/dev/efc/test-loya-letgo.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
