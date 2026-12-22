@@ -24,6 +24,7 @@ efcGunsParts([
 ]);
 for (const id of ['gun_comp', 'gun_brake', 'gun_prong']) if (!ATT[id].models.includes('draco')) ATT[id].models.push('draco'); // the stash item shares this list
 EFC_LOYA_MOD_GUNS.push('draco');
+EFC_PAINT_GUNS.push('draco'); // the wood takes the furniture paints (18gb)
 
 /* ---------- The weapon ---------- */
 (() => {
@@ -32,7 +33,7 @@ EFC_LOYA_MOD_GUNS.push('draco');
   const def = { ...ak, id: 'draco', key: 'draco', model: 'draco', name: 'Draco', mass: 2.5, range: ak.range.map((v) => v / k.rng), spread: [ak.spread[0] / k.hip, ak.spread[1] / k.adsAcc],
     recoil: { ...ak.recoil, v: ak.recoil.v / k.vrec, h: ak.recoil.h / k.hrec }, adsTime: ak.adsTime / k.ads, move: ak.move / k.mob, feel: { ...ak.feel, flash: ak.feel.flash / k.flash },
     stats: { ...ak.stats, acc: ak.stats.acc * 0.72, rng: ak.stats.rng / k.rng, mob: Math.min(1, ak.stats.mob / k.mob) },
-    slots: ['optic', 'rail', 'muzzle', 'handguard', 'under', 'side', 'grip', 'stock', 'mag'], noAtt: ['comp', 'brake', 'fmag', 'xmag', 'hstock', 'nostock', 'long', 'short', 'hp'],
+    slots: ['optic', 'rail', 'muzzle', 'handguard', 'under', 'side', 'grip', 'stock', 'mag', 'furniture'], noAtt: ['comp', 'brake', 'fmag', 'xmag', 'hstock', 'nostock', 'long', 'short', 'hp'],
     desc: 'Cut-down AK in 7.62×39 mm with no stock and a scooped wooden handguard. Wild on its own; the workbench turns it into an AK-15K, one part at a time.' };
   def.base = def;
   WEAPONS.draco = def; WEAPON_ID_BY_NAME[def.name] = 'draco';
@@ -121,10 +122,11 @@ function efcDrcMag(p, M, ext) {
   }
 }
 function efcDrcWoodMat(c) {
-  if (c.spec.camo) return c.M.metal;
-  if (EFC_DRC.world) return GM.fde;
+  const paint = efcPaintOf(c.A);
+  if (EFC_DRC.world) return paint ? GM.woodB : c.spec.camo ? c.M.metal : GM.fde; // painted world wood: see efcPaintWorld
+  if (c.spec.camo) return paint ? efcPaintMat(paint, c.M.metal) : c.M.metal;
   if (!EFC_DRC.wood) { EFC_DRC.wood = new THREE.MeshStandardMaterial({ roughness: 0.52, metalness: 0 }); EFC_DRC.wood.color.setRGB(0.29, 0.195, 0.08); }
-  return EFC_DRC.wood;
+  return paint ? efcPaintMat(paint, EFC_DRC.wood) : EFC_DRC.wood;
 }
 
 /* ---------- The gun ---------- */
