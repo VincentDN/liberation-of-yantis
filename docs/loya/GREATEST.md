@@ -215,7 +215,7 @@ new yes. Best first.
 | W46 | You defend a town on the ground where you freed it. Today every town except Yantov is defended at Oros crossroads; Yantov's districts get a square worked out from the guard posts, without vehicles | Wiring | 98d (W58) |
 | W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
 | W48 | Allied engineers dig in, lay mines and clear them (Partisan's Dig in, Bunker, Lay mines, Kill zone, Clear mines), on the mines of W9 and the sandbags of W10 | Port | 98e (W57), services of 97i and 99 |
-| W49 | Late in the war armour stands in more places than three: the Harbour, the Classical Centre, Central Station and Claudov, where a street is wide enough | Wiring | 97l (W58) |
+| W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
@@ -224,9 +224,9 @@ new yes. Best first.
 | W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
 | W56 | **Done 22 Dec.** [A one-page sheet for the first play sessions](https://claude.ai/artifact/WCnVx27VhfHTQ6ABMrLdGu) (W27): what to ask, what to watch, and one message per player with the results in the project chat. A printable page is in the project files under liberation-of-yantis/play-sessions/ | Document | None |
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
-| W58 | After W46 and W49: the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
+| W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W50, W52 and W59 to W63 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W48, W50, W52 and W59 to W65 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -234,7 +234,7 @@ thread keeps that and ports only what is missing.
 | W59 | Hunters who catch you on open ground come at you. You have 30 seconds to take the hilltop, then three waves come up the slopes (Partisan's hilltop defence). Today that fight is an ordinary raid: you are sent to attack their men at the sawmill | Port | New file, 94c; uses the waves of 98d and 98f |
 | W60 | A supply raid has a real target: a marked cache to take, carry and bring out, dropped where its carrier falls (Partisan's steal, carry and extract). Today coming out with anything at all wins it | Port | 91e, 91 |
 | W61 | Squads have a radio operator. He needs four seconds to call the reaction force; kill him first and nobody comes (Partisan's rto). W7 covers only the fixed set | Port | 96, 96d |
-| W62 | The people on the island map look like the people in the raids. Their bodies were baked on 8 December, before the new militia and the new Occupiers | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
+| W62 | **Done (22 Dec).** The people on the island map look like the people in the raids. Their bodies were baked on 8 December, before the new militia and the new Occupiers | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
 | W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
 | W64 | Your allies talk about this war: the friend who fell, the town you freed, the gun you carry, the rain. Captions only | Text | 98c, new lines file |
 | W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |

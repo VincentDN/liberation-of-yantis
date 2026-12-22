@@ -6,13 +6,13 @@
 // from the dark straight to the picture. Enter, Space or Escape goes on; it can be looked at again from Rebel band (endingSection).
 // Saved as campaign.ending = {day, hour, seen}: a page closed halfway plays it again at the next visit. island.html#end shows it at any time.
 import {rememberFocus} from 'pp/shared/modal.js';
-import {DEFAULT_SQUAD, NAMES} from 'pp/convoy/roster.js';
+import {NAMES} from 'pp/convoy/roster.js';
 import {byId, trueName} from 'pp/map/island.js';
 import {cityVolunteers} from './allies.js';
 import {cleanFallen} from './fallen.js';
 import {groupShot, SHOT_PLACES} from './endscreen.js';
+import {FOUNDERS, lookBase, savedLooks} from './rebel-looks.js';
 
-const FOUNDERS = Object.keys(DEFAULT_SQUAD); // the Lead rebel first
 const VOLUME = 0.7; // the victory song's (loya/victory.js)
 /** Seconds. The names take `name` each, less when there are many: the singer is missing for the anthem's first 50 s only. */
 const TIME = {banner: 6, dark: 2.6, name: 2.8, names: 36, last: 4, silence: 1.6, title: 4.5, labels: 6.5, menu: 8};
@@ -26,13 +26,6 @@ const node = (tag, cls, text) => {
 };
 
 // ---------- who is in the picture ----------
-/** The look the game gives a rebel nobody has edited (efcLoyaLookBase, src/efc/93-efc-loya-cosmetics.js): the baked body's name. */
-export function lookBase(id) {
-  if (FOUNDERS.includes(id) || /^from-/.test(id)) return id === 'player' ? 'r1' : id;
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return FOUNDERS.slice(1)[(h >>> 0) % 7];
-}
 /**
  * Everybody who has a place in the last picture, in the order the places are given out: the Lead rebel and the founders, then all who joined,
  * living and dead together by the day they came, then who came from the freed places for Yantov, as far as there is room. The living always
@@ -107,14 +100,8 @@ export function showEnding(c, {names = true, onSeen = () => {}, onClose = () => 
   root.setAttribute('aria-label', 'Yantis is free');
   root.tabIndex = -1;
   document.body.append(root);
-  let looks = {};
-  try {
-    looks = JSON.parse(localStorage.getItem('loya-rebel-look') || '{}') || {};
-  } catch {
-    /* no looks saved: everybody in their own first clothes */
-  }
   const fallen = cleanFallen(c.band.fallen),
-    people = peopleOf(c, looks);
+    people = peopleOf(c, savedLooks());
   let shot = null,
     music = null,
     closed = false,
