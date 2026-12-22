@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W105 to W108 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W54, W70, W77, W79, W91, W93, W96, W97, W100 to W103 and W105 to W108 and W110 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -288,6 +288,9 @@ thread keeps that and ports only what is missing.
 | W108 | "Check the beta site" no longer goes red because a new deploy reloads its page halfway (seen on b3f3ffe, 22 Dec). With this many pushes a false red hides a real one | Test and fix | tools/dev/loya/check-live.mjs |
 | W109 | After W107: the campaign simulator learns supply raids and quiet raids, so W60 and W107 are measured as well | Report | tools/dev/island/campaign-sim.mjs |
 | W110 | The island tells you about minefields before you go: the operation panel says that mines are reported there, and a place you scouted unarmed (W21) has its fields marked in the next raid | Wiring | island/map/campaign-ui.js, 99f, 97i |
+| W111 | The camp by the fire is a place to do things, not only to look: F at the gun rack opens the loadout and the workbench, at the beam it reads the names, at the map table it takes you back to the island. Today F only starts a talk. The screens that exist, nothing new in them, and no campaign time passes | Wiring | 98l, 98i, island/loya/walk-camp.js |
+| W112 | The camp opens quickly. It is a full raid map behind a button you press for a minute of peace, and it has never been timed. Measure from the button to the first step, for all its sites, then leave out what a camp does not need (enemies, their guns, raid sounds) | Performance | 98i, loading (W111) |
+| W113 | Hunters who catch you in the open are met on the ground where they catch you. Today it is always the hilltop on Elatos ridge, on the beach and before Yantov too. Two more places on maps we have, one by the coast and one in the open country, with W59's rules | Port | 98q, 94c, island/loya/camp.js |
 
 ### Waits for Vincent's yes
 
@@ -323,5 +326,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W110 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W113 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
