@@ -68,11 +68,14 @@ const ALLY_DOWN = Number(process.env.DOWN ?? 0.14); // chance that an ally besid
  * DEATHS=0: nobody dies, as before 22 Dec 2026. */
 const ALLY_LOST = Number(process.env.LOST ?? 1), SAVE = Number(process.env.SAVE ?? 0.7), WIPE = Number(process.env.WIPE ?? 1), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
 export const CLEARS = Number(process.env.CLEAR ?? 0.8); // assumed: chance that the target is cleared in a raid you come home from
+/** A place worn down below a village's 16 men fields fewer of them, and never more than it has left (efcObjWardens there): easier to survive. EASE=0: not, as before W109. */
+const EASE = process.env.EASE !== '0';
 /** Wardens on the map, as src/efc/91e-efc-loya-objective.js counts them, by allies and the island's force. Assumed: every man more than a small
  * place fields is as dangerous as the others, so twice the men is surviving the same raid twice over. */
-function wardens(allies, force) {
+function wardens(allies, force, men = Infinity) {
   const n = Math.min(4, Math.max(0, allies)), bots = 11 + [0, 2, 5, 7, 10][n], kept = 2 + [0, 0, 1, 1, 2][n], most = bots - kept;
-  return most + Math.round(Math.min(1, Math.max(0, (force - 1.6) / 0.8)) * Math.min(most / 2, Math.max(0, 24 - kept - most)));
+  if (EASE && force < 1.6) return Math.min(Math.max(3, men), Math.max(3, Math.round((most * Math.max(0.6, force)) / 1.6)));
+  return Math.min(EASE ? Math.max(3, men) : Infinity, most + Math.round(Math.min(1, Math.max(0, (force - 1.6) / 0.8)) * Math.min(most / 2, Math.max(0, 24 - kept - most))));
 }
 const LOOT = process.env.LOOT !== '0';
 /** Assumed: what a player carries out: one gun in each of the two weapon slots, off the bodies of eight Wardens, and sometimes armour, a trauma
@@ -233,7 +236,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
     if (e.variant.settlement?.risen) m.risen++; // W15: its people beside the band; that they make the raid easier is not counted
-    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), hill = !!campOp(c, c.deployment, allied)?.hill, defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at) || hill, supplies = e.variant.settlement?.intent === 'raid', won = home && (defence || rand() < (supplies ? CACHE : clear)), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** (k.source.kind === 'settlement' ? wardens(allied, force, k.source.strength) / wardens(allied, 1.6) : Math.max(1, wardens(allied, Math.max(1.6, force)) / wardens(allied, 1.6))), hill = !!campOp(c, c.deployment, allied)?.hill, defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at) || hill, supplies = e.variant.settlement?.intent === 'raid', won = home && (defence || rand() < (supplies ? CACHE : clear)), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
     // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
     const downs = DEATHS ? Object.keys(allies).filter(id => allies[id].down) : [], wiped = DEATHS && !home && Object.keys(allies).length === downs.length && die() >= RECOVER;

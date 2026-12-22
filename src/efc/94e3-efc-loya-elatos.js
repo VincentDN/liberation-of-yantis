@@ -1,4 +1,4 @@
-/* Elatos ridge, the plan (LoYa raid map). North is +z, uphill. The forest track climbs from the valley (south-east), past the Occupier
+/* Elatos ridge, the plan (LoYa raid map). South is +z, uphill. The forest track climbs from the valley (north-east), past the Occupier
    roadblock and the sawmill, turns at the shrine and reaches the outpost gate from the west. The outpost: a two-storey log headquarters
    with a gallery over the yard, a bunkhouse, a radio hut, an open garage and a watchtower. Around it: the sawmill and its pond, the
    forester's house, the hunter's cabin, the shepherd's hut and a lookout on the knoll, each one enterable. Land: 94e; kit: 94e2. */
