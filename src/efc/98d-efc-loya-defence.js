@@ -26,82 +26,82 @@ const EFC_DEF = {
   log: null, built: false, jobFor: false, prev: null,
 };
 /* Per map: the square { x, z, r, yaw (sin, cos out of the start) }, what it is called there (`spot`, else "square"), the ways in and how a call
-   names them (compass words as the compass of the HUD shows them: +z is north), the roads vehicles use ({ way, axis 'x' or 'z', line: where the
+   names them (compass words as the compass of the HUD shows them: north is -z, efcBhudHeading in 64), the roads vehicles use ({ way, axis 'x' or 'z', line: where the
    road lies on the other one, from: out of the square's sight or off the map, dir as in 97, stop, say: how its call names it }) and the rocket crate; `flag` darkens the point's flag where the map's light washes it
    out. `start` { x, z, yaw } when you begin outside the square, `free` when nobody holds it yet, `all` when the last wave comes from every
    side, `pace` for times of its own (98q). No roads, no vehicle: the last wave is on foot. A map not listed gets its hardest guard post as the square and its ways out as the ways in. */
 const EFC_DEF_MAPS = {
   roadblock: {
     square: { x: -4, z: 7.6, r: 8.5, yaw: -Math.PI / 2 },
-    ways: [{ x: -63, z: 3, say: 'on the west road' }, { x: 64, z: 2, say: 'on the east road' }, { x: 13, z: 62, say: 'down the goat track, north' }, { x: -10, z: -60, say: 'over the south fields' }],
+    ways: [{ x: -63, z: 3, say: 'on the west road' }, { x: 64, z: 2, say: 'on the east road' }, { x: 13, z: 62, say: 'down the goat track, south' }, { x: -10, z: -60, say: 'over the fields, north' }],
     roads: [{ way: 0, axis: 'x', line: 0, from: -120, dir: 1, stop: -23 }, { way: 1, axis: 'x', line: 0, from: 120, dir: -1, stop: 33 }],
     crate: { x: -12.5, z: 5.2 },
   },
   // Marezha
   claudov: {
     square: { x: -4, z: 9, r: 8.5, yaw: -Math.PI / 2 },
-    ways: [{ x: -57, z: 50, say: 'from the pilot boat, north-west' }, { x: 71, z: -52, say: 'from the checkpoint gate, south-east' }, { x: 37, z: 68, say: 'out of the rail tunnel, north-east' }, { x: -50, z: -67, say: 'along the quay, south-west' }],
-    roads: [{ way: 2, axis: 'z', line: 25, from: 72, dir: -1, stop: 9, say: 'on the yard road, north-east' }],
+    ways: [{ x: -57, z: 50, say: 'from the pilot boat, south-west' }, { x: 71, z: -52, say: 'from the checkpoint gate, north-east' }, { x: 37, z: 68, say: 'out of the rail tunnel, south-east' }, { x: -50, z: -67, say: 'along the quay, north-west' }],
+    roads: [{ way: 2, axis: 'z', line: 25, from: 72, dir: -1, stop: 9, say: 'on the yard road, south-east' }],
     crate: { x: -8.8, z: 10.9 },
   },
   // Myrtia and Vrisi (94h): beside the well; the Occupier's concrete blocks are off the street
   village: {
     square: { x: 6, z: 6.5, r: 8.5, yaw: -Math.PI / 2 },
-    ways: [{ x: -63, z: 2, say: 'up the street, west' }, { x: 64, z: 2, say: 'up the street, east' }, { x: 8, z: 62, say: 'down the lane, north' }, { x: -62, z: -36, say: 'through the vineyards, south-west' }],
+    ways: [{ x: -63, z: 2, say: 'up the street, west' }, { x: 64, z: 2, say: 'up the street, east' }, { x: 8, z: 62, say: 'down the lane, south' }, { x: -62, z: -36, say: 'through the vineyards, north-west' }],
     roads: [{ way: 0, axis: 'x', line: 2, from: -118, dir: 1, stop: -19 }, { way: 1, axis: 'x', line: 2, from: 118, dir: -1, stop: 28 }],
     crate: { x: 0.9, z: 9.8 },
   },
   // the salt works on the coast, for a place in no seat of its own
   simoun: {
     square: { x: 0.5, z: 30.5, r: 8, yaw: Math.PI },
-    ways: [{ x: 2, z: -55, say: 'across the valley, south' }, { x: -61, z: 10, say: 'from the salt flat, west' }, { x: 53, z: 32, say: 'from the east' }, { x: -36, z: 45, say: 'from the north-west' }],
-    roads: [{ way: 0, axis: 'x', line: 0, from: 42, dir: -1, stop: -1, say: 'across the valley, south' }],
+    ways: [{ x: 2, z: -55, say: 'across the valley, north' }, { x: -61, z: 10, say: 'from the salt flat, west' }, { x: 53, z: 32, say: 'from the east' }, { x: -36, z: 45, say: 'from the south-west' }],
+    roads: [{ way: 0, axis: 'x', line: 0, from: 42, dir: -1, stop: -1, say: 'across the valley, north' }],
     crate: { x: -4.5, z: 33.5 },
   },
   // Fort Orion
   outpost: {
     square: { x: -1, z: 0.5, r: 8.5, yaw: Math.PI }, spot: 'yard',
-    ways: [{ x: -14, z: -63, say: 'up the south road' }, { x: 64, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 63, say: 'down the goat track, north' }],
-    roads: [{ way: 0, axis: 'z', line: -1.5, from: -110, dir: 1, stop: -36, say: 'up the south road' }],
+    ways: [{ x: -14, z: -63, say: 'up the fort road, north' }, { x: 64, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 63, say: 'down the goat track, south' }],
+    roads: [{ way: 0, axis: 'z', line: -1.5, from: -110, dir: 1, stop: -36, say: 'up the fort road, north' }],
     crate: { x: -6.5, z: 3.5 },
   },
   // Yantov
   embruns: {
     square: { x: -8, z: 4, r: 8, yaw: -Math.PI / 2 }, spot: 'fish market',
-    ways: [{ x: -36, z: 43, say: 'along the quay, north' }, { x: -36, z: -43, say: 'along the quay, south' }, { x: 23, z: 39, say: 'down the back streets, north-east' }, { x: 23, z: -41, say: 'down the back streets, south-east' }],
-    roads: [{ way: 2, axis: 'x', line: 18, from: 9, dir: -1, stop: -8, say: 'off Harbour street, north' }, { way: 3, axis: 'x', line: -17, from: 9, dir: -1, stop: -8, say: 'off Harbour street, south' }],
+    ways: [{ x: -36, z: 43, say: 'along the quay, south' }, { x: -36, z: -43, say: 'along the quay, north' }, { x: 23, z: 39, say: 'down the back streets, south-east' }, { x: 23, z: -41, say: 'down the back streets, north-east' }],
+    roads: [{ way: 2, axis: 'x', line: 18, from: 9, dir: -1, stop: -8, say: 'off Harbour street, south' }, { way: 3, axis: 'x', line: -17, from: 9, dir: -1, stop: -8, say: 'off Harbour street, north' }],
     crate: { x: -14.7, z: 6.4 },
   },
   meltem: { // no road: the lanes are too narrow
     square: { x: -9, z: 6, r: 8, yaw: -Math.PI / 2 },
-    ways: [{ x: -26, z: 38, say: 'from the boatyard, north' }, { x: -26, z: -38, say: 'from the boatyard, south' }, { x: 27, z: 33, say: 'through the lanes, north-east' }, { x: 27, z: -33, say: 'through the lanes, south-east' }],
+    ways: [{ x: -26, z: 38, say: 'from the boatyard, south' }, { x: -26, z: -38, say: 'from the boatyard, north' }, { x: 27, z: 33, say: 'through the lanes, south-east' }, { x: 27, z: -33, say: 'through the lanes, north-east' }],
   },
   floreal: {
     square: { x: 1, z: 1, r: 7, yaw: -Math.PI / 2 }, spot: 'glasshouse',
-    ways: [{ x: -34, z: 21, say: 'by the west gate, north side' }, { x: -34, z: -21, say: 'by the west gate, south side' }, { x: 12, z: 43, say: 'through the north gardens' }, { x: 12, z: -43, say: 'through the south gardens' }],
-    roads: [{ way: 2, axis: 'x', line: 41.5, from: -32, dir: 1, stop: -11, say: 'on the garden drive, north' }],
+    ways: [{ x: -34, z: 21, say: 'by the west gate, south side' }, { x: -34, z: -21, say: 'by the west gate, north side' }, { x: 12, z: 43, say: 'through the south gardens' }, { x: 12, z: -43, say: 'through the north gardens' }],
+    roads: [{ way: 2, axis: 'x', line: 41.5, from: -32, dir: 1, stop: -11, say: 'on the garden drive, south' }],
     crate: { x: -3.5, z: 3.5 },
   },
   givre: { // no road: benches, kiosks and carts all along Station street
     square: { x: -6, z: 0, r: 8, yaw: Math.PI / 2 }, spot: 'station hall',
-    ways: [{ x: -21, z: 45, say: 'along the tracks, north' }, { x: -22, z: -41, say: 'along the tracks, south' }, { x: 14, z: 37, say: 'through the yards, north-east' }, { x: 17, z: -43, say: 'through the yards, south-east' }],
+    ways: [{ x: -21, z: 45, say: 'along the tracks, south' }, { x: -22, z: -41, say: 'along the tracks, north' }, { x: 14, z: 37, say: 'through the yards, south-east' }, { x: 17, z: -43, say: 'through the yards, north-east' }],
   },
   lotissement: {
     square: { x: -12, z: 0, r: 8.5, yaw: -Math.PI / 2 }, spot: 'street',
-    ways: [{ x: -34, z: 32, say: 'round the villas, north-west' }, { x: 34, z: 38, say: 'round the villas, north-east' }, { x: 33, z: -38, say: 'over the common, south-east' }, { x: -33, z: -38, say: 'over the common, south-west' }],
+    ways: [{ x: -34, z: 32, say: 'round the villas, south-west' }, { x: 34, z: 38, say: 'round the villas, south-east' }, { x: 33, z: -38, say: 'over the common, north-east' }, { x: -33, z: -38, say: 'over the common, north-west' }],
     roads: [{ way: 0, axis: 'x', line: -1.25, from: -110, dir: 1, stop: -26, say: 'on Hill street, west' }],
     crate: { x: -18.7, z: 2.4 },
   },
   tephra: {
     square: { x: -14, z: 1, r: 8.5, yaw: 0 }, spot: 'works yard',
-    ways: [{ x: 0, z: 50, say: 'down the works road, north' }, { x: 0, z: -50, say: 'up the works road, south' }, { x: 26, z: 27, say: 'from the mill yard, north-east' }, { x: 26, z: -27, say: 'from the mill yard, south-east' }],
-    roads: [{ way: 0, axis: 'z', line: 0, from: 42, dir: -1, stop: 31, say: 'on the works road, north' }, { way: 1, axis: 'z', line: 1, from: -42, dir: 1, stop: -31, say: 'on the works road, south' }],
+    ways: [{ x: 0, z: 50, say: 'down the works road, south' }, { x: 0, z: -50, say: 'up the works road, north' }, { x: 26, z: 27, say: 'from the mill yard, south-east' }, { x: 26, z: -27, say: 'from the mill yard, north-east' }],
+    roads: [{ way: 0, axis: 'z', line: 0, from: 42, dir: -1, stop: 31, say: 'on the works road, south' }, { way: 1, axis: 'z', line: 1, from: -42, dir: 1, stop: -31, say: 'on the works road, north' }],
     crate: { x: -18.5, z: 4.5 },
   },
   sable: {
     square: { x: 13, z: 3, r: 8, yaw: -Math.PI / 2 }, spot: 'covered market',
-    ways: [{ x: 0, z: 42, say: 'down Main street, north' }, { x: 0, z: -42, say: 'up Main street, south' }, { x: -33, z: -20, say: 'from the olive terraces, west' }, { x: 31, z: 38, say: 'from the greenhouses, north-east' }],
-    roads: [{ way: 0, axis: 'z', line: 1.25, from: 39, dir: -1, stop: 8, say: 'on Main street, north' }, { way: 1, axis: 'z', line: 1.25, from: -39, dir: 1, stop: -8, say: 'on Main street, south' }],
+    ways: [{ x: 0, z: 42, say: 'down Main street, south' }, { x: 0, z: -42, say: 'up Main street, north' }, { x: -33, z: -20, say: 'from the olive terraces, west' }, { x: 31, z: 38, say: 'from the greenhouses, south-east' }],
+    roads: [{ way: 0, axis: 'z', line: 1.25, from: 39, dir: -1, stop: 8, say: 'on Main street, south' }, { way: 1, axis: 'z', line: 1.25, from: -39, dir: 1, stop: -8, say: 'on Main street, north' }],
     crate: { x: 18, z: 3.5 },
   },
 };

@@ -1,5 +1,52 @@
 # Playing the campaign to the end (W8), 22 December 2026
 
+## Supply raids and quiet raids (W109), 22 December
+
+**In short:** neither changes the pace of the war for a normal player. A quiet player is hunted less and that is all. A supply raid costs more than it
+brings, except while you wait for Yantov. 300 campaigns a row; no number in the game was changed.
+
+Town by town, 70 % of raids survived:
+
+| How they play | Days to win | Raids | Caught by hunters | Counter-attacks | Deaths | Promotions |
+| --- | --- | --- | --- | --- | --- | --- |
+| As before: loud, no supply raids | 13.3 | 20 | 3.4 | 3.1 | 4.8 | 8.9 |
+| Half of the raids quiet where that is possible | 12.8 | 19 | 3.2 | 3.0 | 4.7 | 8.7 |
+| Every raid quiet where that is possible | 12.9 | 19 | 2.5 | 2.9 | 4.5 | 8.4 |
+| Loud, but the radio always silenced | 13.1 | 20 | 3.4 | 3.0 | 4.8 | 8.8 |
+| One supply raid at every place before freeing it | 16.1 | 24 | 4.0 | 3.4 | 5.4 | 10.4 |
+| The same, all quiet | 14.6 | 23 | 2.8 | 3.2 | 5.3 | 9.7 |
+| Supply raids until half the men are gone | 21.2 | 32 | 5.4 | 3.8 | 7.6 | 13.3 |
+| A supply raid a day in Yantov while a district is held | 13.8 | 23 | 3.8 | 3.1 | 5.6 | 10.1 |
+
+**Quiet raids (W107)**
+- The average heat halves, from 48 to 22, and the camp is found less often (0.3 to 0.1 times). The band is caught once less in a campaign.
+- It helps a weak player most: at 50 % the band is caught 2.7 times instead of 5.5, and wins on day 24.6 instead of 27.3.
+- Someone who hunts every convoy hardly notices (caught 4.9 times instead of 5.1, day 21.5 instead of 21.3). Ambushes always count as loud, and they fill the heat again.
+- With no heat at all for a quiet raid, 0 instead of 4, the band would be caught 0.4 times in a campaign: hunters would all but vanish. So 4 is about right, or could be a little higher.
+- Clearing a post raises the alarm unless its radio goes first. So a quiet player silences 8.7 radios in 19 raids.
+
+**A silenced radio** barely shows in the length of a campaign: one day without men or a column is short beside the three days between columns. Its worth is in the
+next raid there on the same day (5 of 15 raids for someone who always cuts it), where headquarters sends nobody. The simulator counts that and does not make the raid easier.
+
+**Burnt armour** is rarely felt when places are freed one by one: 1.5 vehicles burnt in a campaign, and only 0.3 fights with one missing, because the place
+is usually freed in the same raid. Hunting every convoy: 2.7 burnt, 1.5 missing.
+
+**Supply raids (W60)**
+- One at each place before freeing it costs three days, four raids and 0.6 dead, for 1.5 more promotions. A raid that frees the place brings the same loot, only without the cache.
+- They do not make the place easier. A raid takes about seven men, and a town of up to 16 fights at full strength all the same or gets its men back by convoy.
+- They cost the people's trust: a fight at the gates while the Occupier stays. A town that rises on its own beside you happens in 0.4 campaigns, and in none with a supply raid first.
+- **A trap for weaker players:** at 50 %, wearing every place down to half first leaves only half of the campaigns won within 120 days (49 %, otherwise 99 %).
+- While a district of Yantov is held they fill the wait: three more raids for 1.2 more promotions and 0.8 dead, half a day later.
+
+**Worth thinking about, for Vincent:** a supply raid needs a reason of its own. Two that fit the rules there are: no loss of trust when it stayed quiet, or a cache that
+holds what a promotion is waiting for. Neither is built.
+
+Assumed, not measured: the cache is carried out in 80 % of the raids survived, as likely as clearing a target; a quiet raid is as survivable as a loud one; and the
+stand-in for skill is the same throughout. Which maps have a radio or a street for armour is read from the game's own tables.
+
+Run it again: `SUPPLY=first|soften|wait`, `CACHE`, `QUIET`, `RADIO`, `ARMOUR` (explained in `tools/dev/island/campaign-sim.mjs`), for example
+`SUPPLY=first QUIET=1 node tools/dev/island/campaign-sim.mjs 300 120 '' 'steady 0.7'`.
+
 ## After the evening of 22 December (W78)
 
 The campaign kept its length. "Before" is beta 0ad99965 with the simulator of that hour, "now" is beta c94c7dbc with hunters who come up a hilltop
@@ -21,7 +68,7 @@ The campaign kept its length. "Before" is beta 0ad99965 with the simulator of th
 - **Trade (W66):** a player who trades wherever they can wins on day 12.6 instead of 13.3 (town by town, 70 %), with 12.2 promotions instead of 8.9;
   at 50 % on day 25.0 instead of 27.3. It helps, and it does not decide a campaign.
 - **Rare kit (W72):** about one promotion more town by town, three to four more for a player who hunts convoys.
-- **Supply caches (W60) do not show.** They only change raids for supplies, and no player in the simulator makes one.
+- **Supply caches (W60) do not show.** They only change raids for supplies, and no player in this measurement makes one (the section above does).
 
 Still assumed, not measured: how often a raid is survived, and that a hilltop fight is as survivable as any other. A raid counts for 20 minutes, so
 70 % town by town is about 7 hours. The containers opened per raid (two weapons crates, one medical crate, two lockers) are a guess as well.

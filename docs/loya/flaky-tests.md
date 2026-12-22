@@ -126,3 +126,11 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 - **Fixed on 22 Dec 2026 (W54)**, 7 of 7 runs, 6 of them three at a time. On a busy machine the bandage had no picture yet: pictures are drawn in the
   order of the loadout, ammunition before the bandage, and the test read the order after the ammunition had gone into the guns. The time budgets
   now grow with the slowest idle frame, and the middle first use is held to 60 ms, with 150 ms as the limit for any single one.
+
+## 9. `tools/dev/efc/test-loya-radio-operator.mjs` and the sapper part of `test-loya-minefields.mjs`
+
+- **Symptom** (22 Dec 2026): the first failed once in two runs (`efcPost` of undefined while the men are picked, so probably a raid without a
+  Runner), the second twice and then passed five times.
+- **Not found again**: 45 raids on 45 seeds and 9 first raids of a fresh page all had one Runner and one operator; the minefields passed 8 of 8,
+  6 of them two at a time.
+- **Next time**: both print what was there when they fail. Read that first.
