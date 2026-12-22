@@ -19,7 +19,7 @@ const EFC_GUNWORK = {
   ia2: { fam: 'mag', ready: 'left', at: [-0.026, 0.031, -0.066], box: [0.012, 0.013, 0.013], run: 0.06, auto: true },
   scarh: { fam: 'mag', ready: 'left', at: [-0.036, 0.047, -0.29], run: 0.07 },
   vector: { fam: 'mag', ready: 'left', at: [-0.028, 0.026, -0.262], box: [0.006, 0.006, 0.04], run: 0.05 },
-  stg44: { fam: 'mag', ready: 'left', at: [-0.04, 0.078, -0.14], box: [0.026, 0.008, 0.009], run: 0.06, auto: true },
+  stg44: { fam: 'mag', ready: 'left', at: [-0.034, 0.0666, -0.089], run: 0.07, auto: true }, // its bolt is a piece of the file (18k); reloads of its own: 76k
   mp5: { fam: 'mag', ready: 'slap', at: [-0.028, 0.07, -0.3], box: [0.008, 0.009, 0.009], run: 0.06 },
   ump45: { fam: 'mag', ready: 'slap', at: [-0.03, 0.058, -0.265], run: 0.06 },
   g3: { fam: 'rock', ready: 'slap', at: [-0.022, 0.07, -0.245], run: 0.07 },

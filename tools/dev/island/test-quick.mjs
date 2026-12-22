@@ -50,6 +50,42 @@ try {
   assert.match(toast2, /Mila earned 30 XP/);
   assert.match(toast2, /Lead rebel earned 50 XP/);
   await pg2.close();
+
+  // S74: the result is only removed once the campaign holding it is saved, and never counted twice. An operation's result carries
+  // quick raids; campaign writes fail at first (storage full), then work after a reload.
+  const lead = 'mila', c3 = structuredClone(after2);
+  c3.deployment = {id: 'enc-s74', kits: {mila: null}, level: 'checkpoint', seed: 1, fighters: [lead], kit: {}, enemy: null, ground: null, time: null,
+    source: null, variant: null, cargo: null, at: null, spent: {}, entered: true, result: null};
+  const Q3 = {opId: 'enc-s74', outcome: 'extracted', kills: 2, xp: 90, carriedValue: 0, items: [],
+    quickRaids: {opId: 'quick-three', quick: true, raids: 1, extracted: 1, map: 'claudov', rebel: 'player', outcome: 'extracted', kills: 0, xp: 50, xpBy: {player: 50}, carriedValue: 10, items: []}};
+  const ctx = await b.newContext({viewport: {width: 1280, height: 720}}), pg3 = await ctx.newPage(); pg3.on('pageerror', e => errs.push(e.message));
+  await pg3.addInitScript(([c, r]) => {
+    if (!sessionStorage.getItem('s74')) { sessionStorage.setItem('s74', 'full'); localStorage.setItem('loya-campaign-v1', c); localStorage.setItem('loya-result', r); }
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'loya-campaign-v1' && sessionStorage.getItem('s74') === 'full') throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, k, v);
+    };
+  }, [JSON.stringify(c3), JSON.stringify(Q3)]);
+  const said = () => document.body.innerText.includes('Mila earned 90 XP') && document.body.innerText.includes('Lead rebel earned 50 XP');
+  const stored = () => pg3.evaluate(() => ({c: JSON.parse(localStorage.getItem('loya-campaign-v1')), r: localStorage.getItem('loya-result')}));
+  const gains = s => [lead, 'player'].map(id => (s.c.band.fighters[id].career || 0) - (c3.band.fighters[id].career || 0));
+  await pg3.goto(`${U}/island.html`, {timeout: 90000}); await pg3.waitForFunction(said, null, {timeout: 60000});
+  let s = await stored();
+  assert.equal(s.r, JSON.stringify(Q3), 'an unsaved result stays'); assert.deepEqual(gains(s), [0, 0]);
+  await pg3.goto(`${U}/404.html`); await pg3.evaluate(() => sessionStorage.setItem('s74', 'ok')); // left without a save; storage works again
+  await pg3.goto(`${U}/island.html`, {timeout: 90000});
+  await pg3.waitForFunction(() => localStorage.getItem('loya-result') === null && !!window.document.querySelector('.campaign-active'), null, {timeout: 60000});
+  s = await stored();
+  assert.deepEqual(gains(s), [90, 50], 'operation and quick raid XP both booked, once'); assert.equal(s.c.deployment, null, 'the operation is settled');
+  // the same result found again (the save went through, the removal did not) changes nothing
+  await pg3.goto(`${U}/404.html`);
+  await pg3.evaluate(r => localStorage.setItem('loya-result', r), JSON.stringify(Q3));
+  await pg3.goto(`${U}/island.html`, {timeout: 90000}); await pg3.waitForFunction(() => localStorage.getItem('loya-result') === null, null, {timeout: 60000});
+  s = await stored();
+  assert.deepEqual(gains(s), [90, 50], 'a result already saved is not counted twice');
+  assert.equal(s.c.log.filter(x => x.kind === 'quick-raid' && x.raid === 'quick-three').length, 1);
+  await ctx.close();
   assert.deepEqual(errs, []);
   console.log('island quick raid: ok');
 } finally { await b.close(); srv.close(); }

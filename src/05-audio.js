@@ -334,7 +334,8 @@ function sfxGun(kind, pos, who) {
   const S = gunSndOf(kind) || GUNSND.rifle, d = pos ? pos.distanceTo(camera.position) : 0;
   const B = pos && typeof efcGunBank === 'function' ? efcGunBank(S, d) : null; // C21-1: recorded mid, far and very-far bands in raids (src/efc/58-efc-gunfire-bands.js)
   if (d > S.maxD && !B) return;
-  const id = B ? B.id : S.sup ? (pos ? (d < GUN_NEAR ? 'g_sup_near' : 'g_sup_far') : (S.cls === 'pistol' || S.cls === 'smg' ? 'g_sup_pistol_pov' : 'g_sup_rifle_pov'))
+  const Q = !pos && typeof efcSupBank === 'function' ? efcSupBank(S) : null; // S83: suppressed AK (src/efc/97-efc-loya-sounds.js)
+  const id = B ? B.id : Q ? Q.id : S.sup ? (pos ? (d < GUN_NEAR ? 'g_sup_near' : 'g_sup_far') : (S.cls === 'pistol' || S.cls === 'smg' ? 'g_sup_pistol_pov' : 'g_sup_rifle_pov'))
     : pos ? (d < GUN_NEAR ? 'g_' + S.bank + '_near' : 'g_far_' + S.cls) : 'g_' + S.bank + '_pov';
   const enhanced = !pos && !S.sup && typeof EFC_SND !== 'undefined' && EFC_SND.on;
   const platform = enhanced && sfxHas('g_c19_' + S.bank + '_pov') ? 'g_c19_' + S.bank + '_pov' : null;
@@ -347,7 +348,7 @@ function sfxGun(kind, pos, who) {
   const inside = 1 - clamp(VM.sky === undefined ? 1 : VM.sky, 0, 1);
   const H = (!pos || d < GUN_NEAR) && !S.sup ? S.heavy : null; // poids des armes lourdes (GUN_HEAVY)
   const g0 = ctx.createGain(); g0.gain.value = (pos ? S.world * (d < GUN_NEAR ? GUN_SMP.near : GUN_SMP.far) : S.fp * GUN_SMP.pov * EFC_POV_SHOT_TRIM) * (S.smp || 1) * (GUN_CLS_GAIN[S.cls] || 1) * (H ? H.drive : 1) * (B ? B.gain : 1) * (typeof efcGunLoud === 'function' ? efcGunLoud(pos) : 1) * efcGunVolume() * rand(0.93, 1.0); // gunshot volume (src/efc/59b-efc-gun-volume.js)
-  const sampleGain = own ? own.gain : alt ? S.pov2Gain : 1;
+  const sampleGain = Q ? Q.gain : own ? own.gain : alt ? S.pov2Gain : 1;
   const v = sfxPlay(own ? own.id : platform || alt || id, g0, t, { rate: rand(0.97, 1.03) * (own ? own.rate : S.rate || 1), gain: sampleGain }); if (!v) return;
   let out = g0;
   if (H) {
@@ -709,11 +710,12 @@ const IMPACT_SND = { metal: 'i_metal', wood: 'i_wood', paintwood: 'i_wood', glas
 function sfxImpact(pos, m) {
   if (!AU.ready) return; const d = pos.distanceTo(camera.position); if (d > 60) return;
   if (m === 'flesh') return sfxFlesh(pos, false, false);
-  const id = IMPACT_SND[m] || 'i_concrete';
+  const X = typeof efcImpactBank === 'function' ? efcImpactBank(pos, m) : null; // S83: cars and sandbags (src/efc/97-efc-loya-sounds.js)
+  const id = X ? X.id : IMPACT_SND[m] || 'i_concrete';
   if (sfxHas(id)) {
     if (!auAfford(5, d)) return;
     const t = AU.ctx.currentTime + Math.min(d / 343, 0.4), o = auOut(pos, 0.12, 0.75, 0.9, 5);
-    sfxPlay(id, o, t, { rate: rand(0.93, 1.07) });
+    sfxPlay(id, o, t, { rate: rand(0.93, 1.07), gain: X ? X.gain : 1 });
     // de temps en temps, la balle ricoche sur une matière dure
     if ((id === 'i_concrete' || id === 'i_metal') && d < 30 && Math.random() < 0.1) sfxPlay(sfxRicId(), o, t + rand(0.005, 0.02), { gain: 0.45, rate: rand(0.9, 1.1) });
     return;
@@ -792,8 +794,9 @@ function sfxExplosion(pos, k = 1) {
   if (sfxHas('x_near')) {
     // enregistrements : proche (claquement, souffle, grondement) ou lointain (grondement arrondi), gravats qui retombent ; de près, un
     // coup de sub-grave synthétisé dans la poitrine et, à moins de 8 m, un acouphène pendant que le monde s'étouffe
-    if (d < 35) { sfxPlay('x_near', o, t, { gain: 0.95, rate: rand(0.95, 1.04) }); if (d < 28) sfxPlay('x_debris', o, t + rand(0.3, 0.45), { gain: 0.35 + 0.3 * near }); }
-    else sfxPlay('x_far', o, t, { gain: 1.1, rate: rand(0.92, 1.04) });
+    const X = typeof efcBlastBank === 'function' ? efcBlastBank(pos, d) : null; // S83: under a roof, middle distance (src/efc/97-efc-loya-sounds.js)
+    if (d < 35) { sfxPlay(X || 'x_near', o, t, { gain: 0.95, rate: rand(0.95, 1.04) }); if (d < 28) sfxPlay('x_debris', o, t + rand(0.3, 0.45), { gain: 0.35 + 0.3 * near }); }
+    else sfxPlay(X || 'x_far', o, t, { gain: 1.1, rate: rand(0.92, 1.04) });
     if (near > 0) tn(o, t, 0.8, 62, 24, 'sine', 0.9 * near, 0.004);
     if (d < 8) {
       const a = 1 - d / 8, f = AU.duck.frequency;

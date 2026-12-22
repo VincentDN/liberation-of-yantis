@@ -33,9 +33,7 @@ ATT_BUILD.scout = ({ g, M, info }) => {
   cz(g, M.dark, s.x - 0.014, s.y, s.z, 0.012, 0.09);
   cz(g, M.metal, s.x - 0.014, s.y, s.z - 0.042, 0.017, 0.023);
 };
-WEAPONS.stg44.slots = [...new Set([...WEAPONS.stg44.slots, ...Object.keys(EFC_MOD_SLOTS)])];
-WEAPONS.stg44.noAtt = ['comp', 'brake', 'fmag', 'xmag'];
-ATT_BUILD.stg40 = (c) => { c.info.magExt = 1.6; };
+WEAPONS.stg44.noAtt = ['comp', 'brake', 'fmag', 'xmag', 'hstock', 'nostock', 'long', 'short', 'hp']; // slots and its own magazine meshes: 18k
 
 function efcModBase(item) {
   const wkey = typeof item?.id === 'string' && item.id.startsWith('w_') && item.id.slice(2);

@@ -13,7 +13,7 @@ for (const f of ['shell.html', 'island.html']) ok(/rel="preload" href="assets\/f
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov' }, w: 1280, h: 720, noMap: true });
 const boot = await page.evaluate(() => ({ tip: document.getElementById('loadTip').textContent, title: document.querySelector('#loading .ld-title').textContent }));
 ok(boot.title === 'Liberation of Yantis' && shell.includes(boot.tip), `start screen: "${boot.title}", tip "${boot.tip}"`);
-for (const [map, title, line] of [['claudov', 'Claudov', 'The original map.'], ['range', 'Tutorial & Firing Range', 'Neuralfox']]) {
+for (const [map, title, line] of [['claudov', 'Claudov', 'The harbour where our fathers mended nets. They put a fence around it.'], ['simoun', 'Simoun', 'We learned to swim here.'], ['range', 'Tutorial & Firing Range', 'Neuralfox']]) {
   const r = await page.evaluate(async ([map]) => {
     if (map === 'range') efcRangeRegister();
     let seen = null;
@@ -35,6 +35,11 @@ for (const [map, title, line] of [['claudov', 'Claudov', 'The original map.'], [
   ok(r.eyebrow === 'none' && r.upper === 'uppercase' && /Barlow Condensed/.test(r.family), `${map}: no eyebrow, tall capitals in ${r.family}`);
   ok(r.fontReady === true, `${map}: the title font was loaded when the screen showed`);
 }
+// every place of ours has a line of its own, short enough for the screen, and Simoun is a coast on the map lists
+const places = await page.evaluate(() => ({ simoun: MAPS.find((m) => m.id === 'simoun').tag, fallback: efcLoyaPlace({ id: 'new-map', name: 'New', desc: 'Its description' }).line,
+  lines: Object.entries(EFC_LOYA_PLACES).map(([id, p]) => ({ id, line: p.line, known: MAPS.some((m) => m.id === id) })) }));
+for (const p of places.lines) ok(p.known && p.line && (p.id === 'range' || p.line.length <= 90), `${p.id}: "${p.line}"`);
+ok(places.simoun === 'Pine coast' && places.fallback === 'Its description', `Simoun's tag "${places.simoun}"; a map without a line shows its description`);
 await browser.close();
 if (errors.length) { console.error(errors.slice(0, 10).join('\n')); failed++; }
 console.log(failed ? `${failed} failed` : 'loading screens ok');
