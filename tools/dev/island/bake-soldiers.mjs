@@ -1,7 +1,8 @@
 // Bakes the island's soldiers from Claudov's own soldier body: builds the game (python3 build.py), opens dist/ headless and muted, builds a
-// LoYa militia rebel (93-efc-loya-cosmetics.js looks) and a Warden (Sentry outfit, enemy red bands) with the engine's functions, poses them
-// with the engine's own poseSoldier and writes skinned, vertex-coloured, texture-free, low-poly GLBs with 'idle' and 'walk' clips to
-// island/assets/models/ (rebel-militia.glb, occupier.glb).
+// LoYa militia rebel in every default look (EFC_LOYA_COSMETICS.defaults: the lead, the founders, who comes from each freed place) and four
+// occupiers (ARMY below, enemy red bands) with the engine's functions, in their far-away version, poses them with the engine's own
+// poseSoldier and writes skinned, vertex-coloured, texture-free, low-poly GLBs with 'idle' and 'walk' clips to island/assets/models/
+// (rebel-militia.glb, occupier.glb). Run it again when a body, a default look or an outfit changes in the game.
 //   node tools/dev/island/bake-soldiers.mjs [--no-build]
 //     From a build WITHOUT the sealed clips (local): the motion is the engine's procedural fallback, Claudov's own code. Committed.
 //   node tools/dev/island/bake-soldiers.mjs --clips
@@ -148,29 +149,30 @@ const raw = await page.evaluate(async ([clips, ending]) => {
     return {idle, walk, poses, rifle: rifleParts};
   }
 
+  // the sculpted bodies and the wardrobe come from files of their own (93g, 93h, 93i): without them the game shows its older bodies
+  if (!clips) {
+    const sets = {militia: EFC_LOYA_PART, wardrobe: EFC_LOYA_WARD, occupiers: EFC_LOYA_OCC};
+    for (let i = 0; i < 600 && Object.values(sets).some(s => !s.ready && s.state !== 'failed'); i++) await new Promise(ok => setTimeout(ok, 100));
+    const missing = Object.keys(sets).filter(k => !sets[k].ready);
+    if (missing.length) throw new Error(`not loaded: ${missing.join(', ')}`);
+  }
+
   // end-screen poses (S9): rifle low, aiming level, aiming up at the sky, kneeling, kneeling and aiming
   const POSES = {stand: {}, aim: {aim: 1, pitch: 0.05}, sky: {aim: 1, pitch: 0.55}, kneel: {crouch: 1}, kneelAim: {crouch: 1, aim: 1, pitch: 0.02}};
   const R = soldierRest();
-  if (ending) {
-    const D = EFC_LOYA_COSMETICS.defaults, who = Object.keys(D).filter(id => !/^r[2-9]$/.test(id));
-    const bodies = [];
-    for (const id of who) bodies.push({look: id, ...body(efcLoyaSkinId(D[id]), 0)});
-    return {rest: R.mats.map(m => Array.from(m.elements)), looks: Object.fromEntries(who.map(id => [id, D[id]])), rebel: {bodies: bodies.map(({look, ...b}) => ({name: look, ...b})), ...motion(efcLoyaSkinId(D.r1), 0, 'ak47', 0, true)}};
-  }
-  const rebelLooks = ['r1', 'r2', 'r3'].map(id => efcLoyaSkinId(EFC_LOYA_COSMETICS.defaults[id]));
-  const warden = 'sentry';
-  return {
-    rest: R.mats.map(m => Array.from(m.elements)),
-    rebel: {bodies: clips ? [] : rebelLooks.map(s => ({name: s, ...body(s, 0)})), ...motion(rebelLooks[0], 0, 'ak47', 0, !clips)},
-    occupier: {bodies: clips ? [] : [{name: warden, ...body(warden, 1)}], ...motion(warden, 1, 'ak47', EFC_POSE.idle)},
-  };
+  const D = EFC_LOYA_COSMETICS.defaults, who = Object.keys(D).filter(id => !/^r[2-9]$/.test(id));
+  const looks = Object.fromEntries(who.map(id => [id, D[id]])), rest = R.mats.map(m => Array.from(m.elements));
+  const rebel = {bodies: clips ? [] : who.map(id => ({name: id, ...body(efcLoyaSkinId(D[id]), 0)})), ...motion(efcLoyaSkinId(D.r1), 0, 'ak47', 0, ending)};
+  if (ending) return {rest, looks, rebel};
+  const ARMY = ['grenadier', 'assault', 'sentry', 'smg']; // the line infantry of the raids: no specialists, no runner
+  return {rest, looks, rebel, occupier: {bodies: clips ? [] : ARMY.map(s => ({name: s, ...body(s, 1)})), ...motion('sentry', 1, 'ak47', EFC_POSE.idle)}};
 }, [CLIPS, ENDING]);
 await browser.close();
 if (errors.length) console.error(errors.slice(0, 5).join('\n'));
 return raw;
 }
 
-// ---------- GLB writer (glTF 2.0, one skin of 31 body bones + the rifle bone, idle and walk clips, and for the rebel the end-screen pose-* clips) ----------
+// ---------- GLB writer (glTF 2.0, one skin of 31 body bones + the rifle bone, with the idle and walk clips, or the end screen's pose-* clips) ----------
 // (dec, cluster and the GLB buffer are shared with bake-trucks.mjs: bake-lib.mjs)
 const NB = raw.rest.length; // 31: every bone sits directly under the root, as in the engine (makeSoldier)
 function writeGlb(file, kind, d) {
@@ -191,7 +193,7 @@ function writeGlb(file, kind, d) {
     const idx = new Uint16Array([...dec(b.idx, Uint32Array), ...[...dec(d.rifle.idx, Uint32Array)].map(i => i + b.n)]);
     const attributes = {
       POSITION: acc(pos, 'VEC3', 5126, 34962, minmax(pos, 3)),
-      NORMAL: acc(nrm, 'VEC3', 5126, 34962),
+      ...(ENDING ? {NORMAL: acc(nrm, 'VEC3', 5126, 34962)} : {}), // (without normals the loader shades every facet flat: the map's figures)
       COLOR_0: acc(col, 'VEC4', 5121, 34962, {normalized: true}),
       JOINTS_0: acc(jo, 'VEC4', 5121, 34962),
       WEIGHTS_0: acc(we, 'VEC4', 5121, 34962, {normalized: true}),
@@ -212,7 +214,7 @@ function writeGlb(file, kind, d) {
   // clips: translation, rotation and (for the hand bones that swap) scale of every bone and the rifle
   const animations = [];
   for (const [name, frames, fps] of [
-    ...(d.looks ? [] : [['idle', d.idle, 15], ['walk', d.walk, 30]]),
+    ...(ENDING ? [] : [['idle', d.idle, 15], ['walk', d.walk, 30]]),
     ...Object.entries(d.poses || {}).map(([p, f]) => [`pose-${p}`, f, 15]),
   ]) {
     const loops = name === 'idle' || name.startsWith('pose-'); // eased back to the first frame over the last second
@@ -271,7 +273,7 @@ function writeGlb(file, kind, d) {
     scenes: [{nodes: [nodes.length - 1]}],
     nodes,
     meshes: meshes.map(({name, primitives}) => ({name, primitives})),
-    materials: [{name: kind, pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9}}],
+    materials: [{name: kind, pbrMetallicRoughness: {baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9}, ...(ENDING ? {} : {doubleSided: true})}],
     skins: [{joints: nodes.slice(0, NB + 1).map((_, i) => i), inverseBindMatrices: aIbm}],
     animations,
   };
@@ -293,6 +295,7 @@ function idleJson(d) {
   const frames = [...d.idle, d.idle[0]].map(f => [...f.b.map(b => b.map(r)), [...f.g.map(r), 1]]);
   return {fps: 15, end: d.idle.length / 15, frames};
 }
+raw.rebel.looks = raw.looks; // (each body carries the look it wears, island/loya/rebel-looks.js picks by it)
 if (CLIPS) {
   const file = path.join(REPO, 'dist/island/assets/models/soldier-motion.json');
   fs.mkdirSync(path.dirname(file), {recursive: true});
@@ -304,19 +307,23 @@ fs.mkdirSync(OUT, {recursive: true});
 if (ENDING) {
   const d = raw.rebel, cell = Number(process.env.BAKE_CELL || 0.018);
   console.log(`bodies ${d.bodies.map(b => b.tris).join(', ')}, rifle ${d.rifle.tris}`);
-  d.looks = raw.looks;
   d.rifle = cluster(d.rifle, 0.012);
   d.bodies = d.bodies.map(b => cluster(b, cell));
   writeGlb(path.join(OUT, 'ending-band.glb'), 'band', d);
   process.exit(0);
 }
 fs.writeFileSync(path.join(OUT, 'soldier-motion.json'), JSON.stringify({source: 'procedural'}) + '\n'); // (the deploy replaces it in dist/)
-const CELL = Number(process.env.BAKE_CELL || 0.045),
+// the recognition bands keep their edge: their red or green never mixes into the sleeve or the helmet
+const band = (v, nrm, col) => {
+  const [r, g, b] = col.subarray(v * 4, v * 4 + 3);
+  return r > 150 && r > g * 2.2 && r > b * 2.2 ? 1 : g > 150 && g > r * 1.5 && g > b * 1.5 ? 2 : 0;
+};
+const CELL = Number(process.env.BAKE_CELL || 0.02),
   RIFLE_CELL = Number(process.env.BAKE_RIFLE_CELL || 0.02);
 for (const d of [raw.rebel, raw.occupier]) {
   console.log(`rifle ${d.rifle.tris} tris, bodies ${d.bodies.map(b => b.tris).join(', ')}`);
   d.rifle = cluster(d.rifle, RIFLE_CELL);
-  d.bodies = d.bodies.map(b => cluster(b, CELL));
+  d.bodies = d.bodies.map(b => cluster(b, CELL, (v, nrm, col, lead) => lead * 4 + band(v, nrm, col)));
 }
 writeGlb(path.join(OUT, 'rebel-militia.glb'), 'rebel', raw.rebel);
 writeGlb(path.join(OUT, 'occupier.glb'), 'occupier', raw.occupier);

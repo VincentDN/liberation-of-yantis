@@ -1,7 +1,7 @@
 /* LoYa: where the camp is once the band has moved (98i, GREATEST.md W16, W31). The same fire, people, beam, guns, cloth and bread in another
    place, on the map where that camp would be defended (efcDefMap, 98d):
    - the lodge on Elatos ridge: Oros Camp, the band's first. Its numbers are the ones written in 98i, 98j and 98l;
-   - the farm at the crossroads: any town or village. Its walled yard outside the place, the wounded under a tarpaulin by the wall;
+   - the farm at the crossroads: any town or village without a site of its own kind (the coast and the hills: 98m2). Its walled yard outside the place, the wounded under a tarpaulin by the wall;
    - the fort: Ghoravi, in the compound the Occupier left, the wounded in his barracks.
    A site gives the numbers those files read; what stands on the ground is built with the map (efcHomeFarm, efcHomeFort). */
 const EFC_HOME_RING = (x, z) => [ // the seats round a fire at (x, z), as round the lodge's
@@ -33,7 +33,7 @@ function efcHomeSiteFor(at) { return !at || at === EFC_CAMP.first || !EFC_YARD.p
 function efcHomeSite(id) {
   const S = EFC_HOME_SITES[id], H = EFC_HOME, F = EFC_FOLK, Y = EFC_YARD; H.site = id; H.map = S.map; H.start = S.start;
   F.fire = S.fire; F.seats = S.seats; F.beds = S.beds; F.beamAt = S.beam;
-  Object.assign(Y.rack, S.rack); Object.assign(Y.table, S.table); Object.assign(Y.line, S.line);
+  Object.assign(Y.rack, { lit: 0.9 }, S.rack); Object.assign(Y.table, S.table); Object.assign(Y.line, S.line);
 }
 Object.assign(EFC_HOME_SITES.lodge.rack, EFC_YARD.rack); Object.assign(EFC_HOME_SITES.lodge.table, EFC_YARD.table);
 
@@ -41,9 +41,10 @@ Object.assign(EFC_HOME_SITES.lodge.rack, EFC_YARD.rack); Object.assign(EFC_HOME_
 /* The fire with its benches, the rack, the table and the poles, on a yard at height y */
 function efcHomeCamp(y) {
   const M = DECOR, { x, z } = EFC_FOLK.fire, K = EFC_YARD.rack;
-  M.place(PF.smFire(), x, y - 0.02, z, 0); M.lamp(x, y + 0.6, z, [1, 0.48, 0.18], 0.7, 3.6);
+  M.place(PF.smFire(), x, y - 0.02, z, 0); M.lamp(x, y + 0.6, z, [1, 0.48, 0.18], EFC_HOME_SITES[EFC_HOME.site].glow || 0.7, 3.6);
   efcElBench(x, y, z - 1.7, 0, 1.9); efcElBench(x - 1.8, y, z + 0.3, Math.PI / 2 + 0.2, 1.8); efcElBench(x + 1.7, y, z + 0.8, Math.PI / 2 - 0.3, 1.8);
   efcYardBuild(y);
+  const hang = EFC_HOME_SITES[EFC_HOME.site].hang; if (hang) return void M.place(PF.hangLamp(false, 0.2), hang[0], y + hang[1], hang[2], 0); // from a beam or an eave that is there
   const px = K.x + K.w / 2 + 0.45; efcElPost(px, K.z + 0.3, y - 0.3, y + 2.8, 0.07); // the lamp over the guns hangs from an arm
   M.save().move(px, y + 2.65, K.z + 0.3).color([0.42, 0.31, 0.21]).local(1); M.boxB('wood', -1.5, 0.1, 0, 0.07, -0.035, 0.035); M.restore(); M.place(PF.hangLamp(false, 0.2), px - 1.4, y + 2.67, K.z + 0.3, 0);
 }
@@ -58,5 +59,5 @@ function efcHomeFarm(build) {
 function efcHomeFort() { efcHomeCamp(0); DECOR.place(PF.efcLcCot(), -10.6, 0, 11.8, 0); }
 const efcHomeFarm0 = efcRbFarm, efcHomeFort0 = efcOpMotorPool, efcHomeFlag0 = efcLcFlag;
 efcRbFarm = function () { if (EFC_HOME.built) efcHomeFarm(efcHomeFarm0); else efcHomeFarm0(); };
-efcOpMotorPool = function () { efcHomeFort0(); if (EFC_HOME.built) efcHomeFort(); };
+efcOpMotorPool = function () { efcHomeFort0(); if (EFC_HOME.built && EFC_HOME.site === 'fort') efcHomeFort(); };
 efcLcFlag = function (...a) { if (EFC_HOME.built) EFC_LC_FLAG.color = EFC_LC_FLAG.ours; return efcHomeFlag0(...a); };
