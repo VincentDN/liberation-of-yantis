@@ -112,6 +112,14 @@ async function menu() {
   await page.evaluate(() => uiOpen('main'));
   ok('operator screen: actions, rebel, loadout, Edit rebel, Escape one step at a time');
 
+  // Quick raid: the arrows go through every time of day (W67)
+  await page.evaluate(() => { Settings.efcRaidTime = 'day'; uiOpen('raid', ['main']); }); await screen('raid');
+  for (let i = 0; i < 12 && !(await page.evaluate(() => /^Time/i.test((document.activeElement.closest('.lm-row, .mrow, button') || document.activeElement).textContent.trim()))); i++) await page.keyboard.press('ArrowDown');
+  const times = [];
+  for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) { await page.keyboard.press(k); times.push(await page.evaluate(() => Settings.efcRaidTime)); }
+  assert.deepEqual(times, ['dusk', 'night', 'dusk', 'day', 'dawn'], 'left and right change the time of day');
+  await page.evaluate(() => uiOpen('main')); ok('Quick raid: the time of day with the arrow keys');
+
   await page.evaluate(() => uiOpen('hideout', ['main'])); await screen('hideout');
   await focus(page, '#scr-hideout [data-back]');
   const ho = await walk(page, '#scr-hideout', 24, { open: true });
@@ -145,7 +153,7 @@ async function menu() {
 
   await page.evaluate(() => uiOpen('options', ['main'])); await screen('options');
   await page.evaluate(() => [...document.querySelectorAll('#optMenu .tabs button')].find((b) => b.textContent === 'Handbook').focus()); await page.keyboard.press('Enter');
-  const hb = await walk(page, '#scr-options', 40, { open: true }), entries = await page.locator('.efc-hb').count();
+  const entries = await page.locator('.efc-hb').count(), hb = await walk(page, '#scr-options', entries + 8, { open: true }); // every entry, however many there are
   assert.ok(entries > 20 && hb.includes('Scouting a town unarmed'), hb.join(' > '));
   await page.evaluate(() => [...document.querySelectorAll('.efc-hb')].at(-1).focus()); await page.keyboard.press('Enter');
   const hbOpen = await page.evaluate(() => { const a = document.activeElement, p = a.nextElementSibling, r = p.getBoundingClientRect(), b = p.closest('.orows, #optMenu').getBoundingClientRect(); return [a.getAttribute('aria-expanded'), p.hidden, r.top < Math.min(innerHeight, b.bottom)]; });
