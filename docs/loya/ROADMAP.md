@@ -32,7 +32,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S78 beta site check · S79 lighter build · S80 Steady hands · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S78 beta site check · S79 lighter build · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
 | **Ready, nothing needed from Vincent** | S83 self-made sounds. Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
@@ -51,6 +51,7 @@ Khamsin becomes an outskirt of Yantov (S84).
 
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
+| S80 | Pack mule changes nothing in a raid, and Tough gives neither more health nor slower bleeding. Make the raid match the text? | Yes to both |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
 | S75 | Should the PP-19-01 be in LoYa? He would add the `EFC_FPPACK_KEY` secret to this repository | Left out today |
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
@@ -96,7 +97,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 | S77 | **Go given 22 Dec, in progress. Loading stutter plan,** the rest of S50: [plan](https://claude.ai/artifact/4AXKp8iuDmYwy8oTnztHbk). Steps 1 to 4: sounds, soldiers, item pictures and shaders prepared on the loading screen. Vincent, 22 Dec: "dedicate a lot of resources to stutter" | core | M |
 | S78 | **Go given 22 Dec, in progress. Check the beta site after every deploy:** about five minutes, with the real animations and gun pack that no test build has | core | S |
 | S79 | **Go given 22 Dec, in progress. Lighter build:** 20.6 MB of files nothing loads ([report](qa/2026-12-21-unused-files.md)), and the game script as its own file so an update does not send it again. Do S78 first | core | M |
-| S80 | **Go given 22 Dec, in progress. Steady hands perk:** a third less recoil, as the text says; the raid gives 15 % today | campaign + raid | XS |
+| S80 | **Steady hands gives a third less recoil (on beta 22 Dec),** as its text says; sway stays at 15 % less. **Two other perks wait for Vincent:** Pack mule adds 4 kg to the kg limit, but since B3 the limit is at least the 45 to 70 carry squares, so nothing changes (45 with and without it). Tough takes 10 % off damage; health stays 100 and nothing slows the 30 s bleed-out. Slow-mo matches its text | campaign + raid | XS |
 | S81 | **Go given 22 Dec, in progress. The song with a voice missing** (YANTIS.md hook 14): after a fighter falls, camp and range radio play the song without one voice for the next few raids | campaign + raid | M |
 | S82 | **Go given 22 Dec, in progress. Liberation you can see** (YANTIS.md hook 15): visible changes on the island map once a place is free. Vincent, 22 Dec: "Green Yantis seahorse flags everywhere" | campaign | M |
 | S83 | **Ready. Self-made sounds instead of bought libraries:** fill the gaps SND1 was meant for with our own synths and some ElevenLabs work. S19's pain sounds still start from Vincent's voice | raid (audio) | M |
