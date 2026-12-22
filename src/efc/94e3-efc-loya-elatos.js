@@ -85,7 +85,7 @@ function efcElGarage() {
   efcElPost(-3.6, z0 + 0.1, y - 0.1, y + h, 0.15); for (const x of [x0 + 0.1, x1 - 0.1]) efcElPost(x, z0, y - 0.1, y + h, 0.15);
   M.save().color(EFC_EL_TINT.beam).local(1); M.boxB('wood', x0 - 0.2, x1 + 0.2, y + h - 0.3, y + h, z0 - 0.12, z0 + 0.12); for (const x of [-7, -3.6, -0.5]) M.boxB('wood', x - 0.1, x + 0.1, y + h - 0.22, y + h, z0, z1); M.restore();
   efcElRoof(x0, x1, z0, z1, y + h - 0.05, { alongX: true, pitch: 0.4, open: true });
-  vehicle(PF.truck('army', { load: 'tarp' }), -6.4, y - 0.02, 33.3, Math.PI, {});
+  vehicle(PF.truck('army', { load: 'tarp' }), -6.4, y - 0.02, 33.3, Math.PI, { tint: [0.42, 0.45, 0.34] });
   efcElDesk(0.2, y, 36.7, Math.PI, 'none', 2.6); efcElShelf(1.6, y, 31.6, -Math.PI / 2, 1.8, 21); for (let k = 0; k < 4; k++) M.dyn('tire', -2.7, y + k * 0.2, 31.5, k); for (const [x, z] of [[-2.6, 36.6], [-0.9 - 0.3, 35.6]]) M.dyn('barrel', x === -2.6 ? 1.3 : x, y, z, x, { tint: x < -2 ? [0.5, 0.14, 0.1] : [0.3, 0.34, 0.26] });
   M.dyn('jerrycan', -0.5, y, 36.0, 0.4, { tint: [0.34, 0.37, 0.27] }); M.dyn('jerrycan', -0.2, y, 35.9, 1.1, { tint: [0.34, 0.37, 0.27] });
   efcElLamp(-0.8, y, 33.4, 3.2, 0.6, true);

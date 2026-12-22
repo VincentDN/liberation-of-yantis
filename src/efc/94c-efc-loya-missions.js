@@ -1,6 +1,7 @@
 /* LoYa mission maps: which operation is fought on which new map. The island sends 'outpost' for an attack on a base and 'column' for a
    convoy ambush (campaign lane, Partisan's 'compound' and 'convoy' levels); op.map stays the region's map, so this file points those two
-   types at their own maps when the operation arrives; an assault on the island's roadblock level (op.level) is fought at Oros crossroads (94f)
+   types at their own maps when the operation arrives; an assault on the island's roadblock level (op.level) is fought at Oros crossroads (94f), and
+   hunters who catch the band on open ground (hilltop) are met on Elatos ridge (94e*)
    ('loya:op', 90-efc-loya-bridge.js), and adds their target post and insertion brief
    to the raid lane's table (EFC_LOYA_OPS, 91-efc-loya-raid.js: the hidden insert nearest the target post is used). */
 const EFC_LOYA_MISSION_MAP = { outpost: 'outpost', column: 'convoy' };
@@ -24,7 +25,7 @@ const EFC_LOYA_MISSION_OPS = {
   },
 };
 if (typeof EFC_LOYA_OPS !== 'undefined') Object.assign(EFC_LOYA_OPS, EFC_LOYA_MISSION_OPS);
-const EFC_LOYA_LEVEL_MAP = { roadblock: 'roadblock' }; // Partisan's level (op.level) with a map of its own
+const EFC_LOYA_LEVEL_MAP = { roadblock: 'roadblock', hilltop: 'elatos' }; // Partisan's level (op.level) with a map of its own
 /* The map of an operation of one of these types or levels (null: the operation keeps its own map). A fight inside Yantov stays in its district */
 function efcLoyaMissionMap(op) {
   if (!op) return null; const city = typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map];
