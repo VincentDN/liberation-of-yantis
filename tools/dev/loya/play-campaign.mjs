@@ -104,7 +104,7 @@ try {
     if (!next) { log('nothing left on the plan'); break; }
     let p = await march(next); if (siege) for (let i = 0; i < 40 && !p; i++) { await pg.evaluate(() => PARP_MAP.campaign.world.skip(1)); await pg.waitForTimeout(250); p = await panel(); }
     if (!p) { tries[next] = (tries[next] || 0) + 1; s = await see(); log('no panel', { next, said: s.said }); continue; }
-    const r = await meet(p, next); tries[next] = (tries[next] || 0) + 1; s = r.s;
+    const r = await meet(p, next); if (!r.rep || r.rep.result.opId.includes(next)) tries[next] = (tries[next] || 0) + 1; s = r.s; // (a party met on the way is no try at the place)
   }
   if (s.own.kastro === 'resistance') { await pg.waitForTimeout(9000); await shot('yantov-free'); log('YANTOV IS FREE', await pg.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 900))); await pg.waitForTimeout(6000); await shot('the-end'); }
 } catch (e) { log('CRASH', `${stage}: ${e.message.split('\n')[0]} at ${pg.url()}`); await shot('crash'); process.exitCode = 1; } finally { log('raids', raids.map((r) => [r.note, r.map, r.result?.outcome, r.result?.objective?.done ?? r.result?.defence, r.secs])); log('page errors', errs.length ? errs : 'none'); await b.close(); srv.close(); }
