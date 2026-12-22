@@ -1,15 +1,16 @@
 // LoYa (W62): which of the baked rebels stands for a fighter, on the map (soldier-parties.js, freedom-props.js) and in the last group shot
 // (endscreen.js). The bodies carry the default look they were baked in (tools/dev/island/bake-soldiers.mjs) under that look's name.
-import {DEFAULT_SQUAD} from 'pp/convoy/roster.js';
+import {DEFAULT_SQUAD, NAMES} from 'pp/convoy/roster.js';
+import {isWoman} from './people.js';
 
 export const FOUNDERS = Object.keys(DEFAULT_SQUAD); // the Lead rebel first
-/** The band's women (W80), who have bodies of their own ("mila-w") when the game page's switch is on (src/efc/93n-efc-loya-band-women.js). */
+/** The band's women (W80), who have bodies of their own ("mila-w") unless the game page's switch is off (src/efc/93n-efc-loya-band-women.js). */
 export const WOMEN = ['mila', 'ivana', 'lena', 'sara'];
 export const womenOn = () => {
   try {
-    return localStorage.getItem('loya-women') === 'on';
+    return localStorage.getItem('loya-women') !== 'off';
   } catch {
-    return false; // no storage: as the game page then
+    return true; // no storage: as the game page then
   }
 };
 /** The bodies anybody may be given. */
@@ -32,11 +33,15 @@ export function savedLooks() {
   }
 }
 /** The name of the body nearest to what somebody wears. bodies: [{name, userData: {look}}]; look may be null: the body called `base`.
- * id: whose it is, for one of the women; hers is always her own first clothes. */
-export function bodyFor(all, {base, look = null, id = null}, women = womenOn()) {
+ * id, name: whose it is, for the women: a founder has a body of her own, in her first clothes; a volunteer gets the one of those four whose
+ * clothes are nearest to hers. */
+export function bodyFor(all, {base, look = null, id = null, name = NAMES[id] || id}, women = womenOn()) {
   const bodies = common(all),
     own = women && WOMEN.includes(id) && all.find(o => o.name === `${id}-w`);
   if (own) return own.name;
+  const hers = women && isWoman(name) ? all.filter(o => o.name.endsWith('-w')) : [];
+  if (hers.length) look ||= bodies.find(o => o.name === base)?.userData.look;
   const like = o => Object.keys(WEIGHT).reduce((n, k) => n + (look && o.userData.look?.[k] === look[k] ? WEIGHT[k] : 0), 0);
-  return bodies.reduce((best, o) => (like(o) > like(best) ? o : best), bodies.find(o => o.name === base) || bodies[0]).name;
+  const from = hers.length ? hers : bodies;
+  return from.reduce((best, o) => (like(o) > like(best) ? o : best), from.find(o => o.name === base) || from[0]).name;
 }

@@ -47,6 +47,7 @@ mapCompile = async function (prog) {
       world = efcShaderWarmGroup(); efcRaidWarmRun(world); scene.add(world);
       guns = new THREE.Group(); guns.name = 'efc shader warm guns'; guns.visible = false;
       for (const key of efcStartWarm().keys) { const m = VM.models[key].group; if (!m.parent) guns.add(m); }
+      if (!NADE_RIG.g) initNadeRig(); // the hand with a grenade or a lit bottle: the engine builds it on the raid's first picture
       vmScene.add(guns);
     } catch (e) { console.warn('efcShaderWarm', e); }
   }

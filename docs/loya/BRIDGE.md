@@ -12,7 +12,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 ## Keys (JSON in localStorage)
 
 - `loya-campaign-v1-good` (island page only): the last good copy of the save below, written with every save; `loya-campaign-v1-corrupt`: a damaged
-  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`).
+  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`). A save that opens but holds broken values is repaired
+  part by part on loading (W90, `island/shared/campaign/save-check.js`): a new field in the save gets its check there.
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
@@ -35,7 +36,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought in the camp itself, W71: the beach, the cottage, the farm or the fort, `src/efc/98r-efc-loya-camp-sites.js`). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
@@ -54,6 +55,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid (Station street is too short: always parked); not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  Each may also carry what you gave them on the kit screen (W100, W101, `island/loya/gear.js`): `gun` (gear id, `ak74m`), `model` (item id, `w_m4`), `parts`
+  (`scope`, `reddot`, `suppressor`, `bipod`), `wear` (`vest`, `plates`, `helmet`); each only when there is one. Without `gun` they carry the gun of
+  their class. The save has the same per fighter as `gear: { [id]: ... }`, for Quick raids (`src/efc/98r-efc-loya-ally-gear.js`).
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
   W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
@@ -87,6 +91,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
   (`src/efc/98p-efc-loya-war-talk.js`, lines in `98o`): the dead and the places freed or lost of the last week, a place that held in the last
   four days, and per ally id whether their home is free. Only facts of the save; a Quick raid has none.
+  The camp by the fire (W98) gets the same and more in the key `loya-camp-war`, written by "Walk the camp" (`island/loya/walk-camp.js`):
+  `{ day, ...war, done: [{ on: 'convoy'|'patrol'|'hilltop', source, went: [ids], days }], shut: [{ name, id }] }`, used on that campaign day only
+  (`src/efc/98p2-efc-loya-camp-talk.js`).
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -106,6 +113,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
     post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
+  - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
+    optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
@@ -134,15 +143,15 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
-- `loya-women` (W80): `'on'` when the four women of the band wear a woman's head and build (developer switch on the game page, `93n`; the island
-  reads it in `island/loya/rebel-looks.js`). Not set: off.
+- `loya-women` (W80): `'off'` when the women of the band (the four founders, and volunteers with a woman's name) do not wear a woman's head and build (developer switch on the game page, `93n`; the island
+  reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**
 
 ## Pre-release builds (/beta/, /unstable/)
 
 `build.py` with `EFC_BETA_PAGES=1` puts `claudov-<channel>:` in front of the game page's storage keys, so a pre-release build keeps its own
 stash and settings on the address it shares with the live game. The island page is copied as it is and has no channel, so the keys above
-that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, `loya-women`, `loya-volume`, `loya-missing-voice`, and `loya-music` in sessionStorage)
+that the two pages hand to each other (`loya-campaign-v1`, `loya-op`, `loya-result`, `loya-rebel-look`, `loya-camp-war`, `loya-women`, `loya-volume`, `loya-missing-voice`, and `loya-music` in sessionStorage)
 are left without the prefix (`EFC_PAGES_SHARED`, `src/00-efc-slice-store.js`). **A new key shared by both pages must be added to that list**,
 or it works everywhere except on /beta/. Until 22 Dec 2026 the list did not exist: on /beta/ an operation launched on the island opened the
 main menu and the game never saw the campaign's rebels. `tools/dev/loya/test-pages-handoff.mjs` makes such a build and checks both pages.

@@ -34,7 +34,14 @@ for (const [region, map, on, spot] of list) {
       for (const b of EFC_ALLY.on.concat(me)) b.off = false;
       S.sq.v = 1; S.sq.owner = 0; for (const b of foes()) applyDamage(b, 999, me, WEAPONS.ak74m); step(0.2); if (S.phase === 'fallen') break;
     }
-    if (S.car) { o.car = S.car.kind; step(25, () => S.car.v === 0 && Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5); o.stop = Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5; efcVehKill(S.car, me); }
+    if (S.car) {
+      const V = S.car, R = S.waves[2].road, C = S.crate; o.car = V.kind;
+      o.crate = [+hyp(S.layout.crate.x - S.at0.x, S.layout.crate.z - S.at0.z).toFixed(1), NAV.comp[navNode(S.layout.crate.x, S.at0.y, S.layout.crate.z)] === NAV.mainComp, COL.filter((c) => c.x1 > S.layout.crate.x - 0.5 && c.x0 < S.layout.crate.x + 0.5 && c.z1 > S.layout.crate.z - 0.4 && c.z0 < S.layout.crate.z + 0.4 && c.y1 > S.at0.y + 0.15 && c.y0 < S.at0.y + 1).length];
+      // the whole road, clear of walls; and where it ends up it looks into the square
+      o.walls = 0; for (let p = R.from; (R.stop - p) * R.dir >= 0; p += R.dir * 0.5) { if (Math.abs(p) > 60) continue; const x = R.axis === 'x' ? p : R.line, z = R.axis === 'x' ? R.line : p, g = gy0(x, z), h = R.axis === 'x' ? V.K.half : [V.K.half[1], V.K.half[0]]; o.walls += COL.some((c) => c.x1 > x - h[0] && c.x0 < x + h[0] && c.z1 > z - h[1] && c.z0 < z + h[1] && c.y1 > g + 0.4 && c.y0 < g + V.K.h && !(c.x0 < MAP.x0 + 0.7)); }
+      step(25, () => S.car.v === 0 && Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5); o.stop = Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5; const eye = new V3(V.x, V.y + 2.9, V.z), at = new V3(); o.sees = 0; for (let k = 0; k < 24; k++) { const a = k * 2.4, q = Math.sqrt(k / 24) * S.post.r, p = efcDefFloor(S.at0.x + Math.sin(a) * q, S.at0.z + Math.cos(a) * q); at.set(p.x, p.y + 1.5, p.z); if (efcVehThrough(V, () => lineClear(eye, at))) o.sees++; }
+      efcVehKill(S.car, me);
+    }
     step(0.3); o.phase = S.phase; me.pos.copy(S.at0); me.vel.set(0, 0, 0); step(30, () => { me.pos.copy(S.at0); return EFC_RAID.state !== 'live'; }); o.state = EFC_RAID.state; o.res = EFC_LOYA_RAID.result && EFC_LOYA_RAID.result.defence; o.calls = calls; hudMsg = h0; return o;
   }, [region, map]);
   console.log(on, JSON.stringify(r));
@@ -44,6 +51,8 @@ for (const [region, map, on, spot] of list) {
   want(r.ways.length >= 3 && r.ways.every(([d, n]) => d >= 28 && n >= 6), on + ' ways in', r.ways);
   want(r.waves.reduce((a, b) => a + b, 0) === 14 && r.seen.every(([n, d], i) => n === r.waves[i] && d > 20), on + ' waves whole, from outside', r.seen);
   want(r.reach.every(([n, of]) => n >= of - 1), on + ' they reach it', [r.reach, r.stuck]);
+  want(!!r.car === !['meltem', 'givre'].includes(on), on + ' its vehicle', r.car);
+  if (r.car) want(r.crate[0] < 9 && r.crate[1] && !r.crate[2] && !r.walls && r.sees >= 3, on + ' the crate in the square, a clear road, a view of the square', [r.crate, r.walls, r.sees]);
   want(!r.car || r.stop, on + ' the vehicle gets to its place', r.stop);
   want(r.phase === 'held' && r.state === 'out' && r.res === 'held', on + ' held', [r.phase, r.state, r.res]);
   want(!r.calls.some((t) => /[{}]|undefined/.test(t)), on + ' calls', r.calls);
