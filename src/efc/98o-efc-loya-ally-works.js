@@ -244,13 +244,12 @@ efcOrdPick = function (i) {
 /* An ally's trap has sprung: your people may shoot (97i says so for yours) */
 efcOn('mine:blown', (m) => { if (m.owner && m.owner.efcAlly) efcAllyHeat('mine'); });
 
-/* ---------- Shaders: a wall of bags is ready to draw before the first one is built (89b) ---------- */
-const efcAwLate0 = efcLateWarmTargets;
-efcLateWarmTargets = function () {
-  const L = efcAwLate0(); if (!EFC_ALLY.on.some((b) => efcAwEngineer(b))) return L;
-  if (!EFC_AW.warm || EFC_AW.warm.parent !== scene) {
-    const m = EFC_AW.warm = new THREE.Mesh(efcPrepBags([[false, 0, 0, 0, 0, 0, 1, sandbagTint(SANDBAG_TINT.kaki, efcRng(1))]]), MAT.burlap || efcLmMaterial(true));
-    m.name = 'sandbags warm'; m.position.set(0, -100, 0); m.scale.setScalar(0.001); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m);
+/* ---------- Shaders: on the loading screen (89f), when somebody brings an engineer or the fight is prepared (99) ---------- */
+efcRaidWarm((W) => {
+  const op = EFC_LOYA_RAID.op, mat = MAT.burlap || efcLmMaterial(true), dug = op && op.prepared && !op.quick;
+  if (!dug && !efcAllyPlan().some((a) => efcAcKit(a.class).has.has('Dig in'))) return;
+  if (!EFC_AW.warm || EFC_AW.warm.material !== mat) {
+    EFC_AW.warm = new THREE.Mesh(efcPrepBags([[false, 0, 0, 0, 0, 0, 1, sandbagTint(SANDBAG_TINT.kaki, efcRng(1))]]), mat); EFC_AW.warm.name = 'sandbags warm'; EFC_AW.warm.castShadow = EFC_AW.warm.receiveShadow = true;
   }
-  return L.concat(EFC_AW.warm);
-};
+  W.object(EFC_AW.warm);
+});

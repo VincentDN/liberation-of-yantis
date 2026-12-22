@@ -48,21 +48,34 @@ function efcMoodPaperTex() {
 }
 function efcMoodClear() {
   const S = EFC_MOOD, m = S.mesh; S.mesh = null; S.at = []; if (!m) return;
-  scene.remove(m); m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose();
+  scene.remove(m); m.geometry.dispose(); m.dispose(); // the materials stay from raid to raid, with their shaders
 }
+function efcMoodMat(cloth) {
+  const M = EFC_MOOD.mats ??= {};
+  return cloth ? M.cloth ??= new THREE.MeshStandardMaterial({ color: 0x1b4d30, roughness: 0.95, side: THREE.DoubleSide }) : M.paper ??= new THREE.MeshStandardMaterial({ map: efcMoodPaperTex(), color: 0xa8a59c, roughness: 1 });
+}
+function efcMoodMesh(geo, cloth, n) {
+  const M = new THREE.InstancedMesh(geo, efcMoodMat(cloth), n); M.name = 'town mood'; M.receiveShadow = true; M.frustumCulled = false;
+  M.userData.noPrepass = true; // repeated pieces need a depth shader of their own there
+  if (cloth) M.setColorAt(0, new THREE.Color(1, 1, 1));
+  return M;
+}
+efcRaidWarm((W) => { // built on the loading screen
+  const S = EFC_MOOD, op = EFC_LOYA_RAID.op, k = op && !op.quick && (S.cloth[op.mood] ? 'cloth' : S.paper[op.mood] ? 'paper' : ''); if (!k) return;
+  S.warm ??= {}; W.object(S.warm[k] ??= efcMoodMesh(new THREE.PlaneGeometry(0.4, 0.56), k === 'cloth', 1));
+});
 function efcMoodShow(mood, seed) {
   const S = EFC_MOOD; efcMoodClear();
   const cloth = S.cloth[mood] | 0, paper = S.paper[mood] | 0; if (!cloth && !paper) return;
   const top = (EFC_MOOD_MAP[CURMAP.id] || {}).top || 2.75, drop = top - 1.55; // the cloth's top edge, and how far it hangs
   const at = cloth ? efcMoodWalls(cloth, 0.6, Math.min(1.5, top - 0.9), top, seed) : efcMoodWalls(paper, 0.42, 1.25, 1.85, seed); if (!at.length) return;
   const geo = cloth ? efcMoodClothGeo(0.56, Math.max(0.8, drop)) : new THREE.PlaneGeometry(0.4, 0.56).translate(0, 0, 0.012);
-  const mat = new THREE.MeshStandardMaterial(cloth ? { color: 0x1b4d30, roughness: 0.95, side: THREE.DoubleSide } : { map: efcMoodPaperTex(), color: 0xa8a59c, roughness: 1 });
-  const M = new THREE.InstancedMesh(geo, mat, at.length), o = new THREE.Object3D(), rng = efcRng(seed + 1);
+  const M = efcMoodMesh(geo, !!cloth, at.length), o = new THREE.Object3D(), rng = efcRng(seed + 1);
   at.forEach((p, i) => {
     o.position.set(p.x, p.y + (cloth ? top - 0.03 : 1.55), p.z); o.rotation.set(0, Math.atan2(p.nx, p.nz), cloth ? 0 : (rng() - 0.5) * 0.09, 'YXZ'); o.scale.set(1, cloth ? 0.85 + rng() * 0.15 : 1, 1); o.updateMatrix(); M.setMatrixAt(i, o.matrix);
     if (cloth) M.setColorAt(i, new THREE.Color().setHSL(0, 0, 0.75 + rng() * 0.25));
   });
-  M.name = 'town mood'; M.receiveShadow = true; M.frustumCulled = false; scene.add(M); S.mesh = M; S.at = at;
+  scene.add(M); S.mesh = M; S.at = at;
 }
 efcOn('raid:begin', () => {
   const L = EFC_LOYA_RAID, op = L.op;

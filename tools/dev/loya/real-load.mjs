@@ -22,6 +22,7 @@ async function one(map, old) {
     for (let i = 0; ; i++) { await wait(500); if (await ev(`typeof MATCH !== 'undefined' && MATCH.state === 'menu'`).catch(() => false)) break; if (i > 600) throw new Error('the menu never came'); }
     const menu = Date.now() - t0;
     const r = await ev(async (map, old) => {
+      UPD.busy = true; // a new build on the site must not reload the page in the middle of a load (09h-update.js)
       // the old way: nothing prepared, every material thrown away at once
       if (old) { TLAB.off = true; Object.defineProperty(TLAB, 'hold', { get: () => null, set() {} }); }
       let tex = 0, last = performance.now(), on = true; const gaps = [], bt = buildTextures, ch = new MessageChannel();

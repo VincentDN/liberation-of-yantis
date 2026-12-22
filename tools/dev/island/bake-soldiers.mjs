@@ -162,7 +162,7 @@ const raw = await page.evaluate(async ([clips, ending]) => {
   const R = soldierRest();
   const D = EFC_LOYA_COSMETICS.defaults, who = Object.keys(D).filter(id => !/^r[2-9]$/.test(id));
   const looks = Object.fromEntries(who.map(id => [id, D[id]])), rest = R.mats.map(m => Array.from(m.elements));
-  // the band's women (W80, 93n), shown when the switch is on: each in her own first clothes
+  // the band's women (W80, 93n), shown unless the switch is off: each in her own first clothes
   const women = [];
   if (!clips) {
     efcBandOn = () => true;
