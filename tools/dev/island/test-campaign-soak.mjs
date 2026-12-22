@@ -43,11 +43,29 @@ for (let n = 0; n < 90; n++) {
 passTime(c, HEAL_DOWN);
 assert.ok(Object.values(c.band.fighters).every(f => !f.wounded), 'nobody stays wounded');
 
+// Caught by hunters with nobody fit: the band can always get away, and the stash is never emptied by it
+const {scatter, stancesFor, resting} = await import('pp/shared/campaign/stances.js');
+for (const caught of [true, false])
+  for (const fit of [0, 1, 5, 8]) {
+    const can = stancesFor('hunters', {caught, fit});
+    assert.ok(can.leave || can.scatter || (can.rearguard && fit > 0), `hunters, caught ${caught}, ${fit} fit: a way out`);
+  }
+c = newCampaign({id: 'caught', seed: 3});
+c.stash = {ak74: 7, medkit: 1};
+assert.throws(() => scatter(c, 'raiders', [-80, 24]), /still fit/);
+for (const f of Object.values(c.band.fighters)) Object.assign(f, {wounded: true, healIn: 24});
+assert.equal(scatter(c, 'raiders', [-80, 24]).items, 2);
+assert.deepEqual(c.stash, {ak74: 5, medkit: 1});
+c = normalize(JSON.parse(JSON.stringify(c)));
+assert.ok(resting(c, 'raiders'), 'the hunters rest, also after a reload');
+passTime(c, 24);
+assert.ok(!resting(c, 'raiders') && fitFighters(c).length === 8);
+
 let campaigns = 0;
 for (const player of Object.keys(PLAYERS))
   for (let seed = 1; seed <= 5; seed++) {
     const one = simulate({seed, player, days: 60}); // throws when the clock stands still
-    assert.ok(one.yantov !== null || one.deadEnd || one.hours >= 60 * 24, `${player} ${seed} ends`);
+    assert.ok(one.yantov !== null || one.hours >= 60 * 24, `${player} ${seed} ends`);
     assert.equal(one.state.settled.length, one.raids);
     if (seed === 1) assert.deepEqual(simulate({seed, player, days: 60}), one, `${player}: the same seed gives the same campaign`);
     campaigns++;

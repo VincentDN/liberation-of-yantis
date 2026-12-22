@@ -11,6 +11,13 @@ kinds of player, three levels of skill, 200 seeds each, up to 120 campaign days.
 - **Taken town by town, a win is about 14 raids and 15 days** (some 5 hours), and nearly a third of the days go to resting.
 - **Nobody gets promoted that way.** Towns give no gear, so only a player who hits convoys sees a promotion.
 
+## Fixed the same day
+
+The panel now has a way out when nobody is fit: **Scatter into the hills**. The wounded get away, a third of each stash stack stays behind, and
+those hunters go home for 24 hours (`scatter` in `island/shared/campaign/stances.js`). A save that was already stuck opens with that button. On
+600 campaigns (two players, three skills, with W17) none locked up. The third and the 24 hours are Claude's pick, not yet Vincent's. Wounding
+only those who went in comes with W1 to W3. The figures below are from before the fix.
+
 ## Results
 
 "Skill" is the chance to come home from a raid. Days and raids are medians of the campaigns that were won.

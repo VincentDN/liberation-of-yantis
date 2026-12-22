@@ -2,7 +2,7 @@
 // digging in, then the attack), Withdraw leaving a rearguard (hunters only: they have caught the band) and Leave (not
 // from hunters). The rules are in shared/campaign/stances.js; this only draws the buttons. Keyboard: they are plain
 // buttons and a select, in reading order.
-import {stancesFor, PREPARE_HOURS, HUNTER_REST_HOURS} from 'pp/shared/campaign/stances.js';
+import {stancesFor, PREPARE_HOURS, HUNTER_REST_HOURS, SCATTER_REST_HOURS} from 'pp/shared/campaign/stances.js';
 
 const GROUND = {road: 'on the road', plain: 'open country', forest: 'forest', mountain: 'mountains', steep: 'steep ground', snow: 'snow'};
 
@@ -14,10 +14,10 @@ export function sidesLine(el, {campaign, fit, ground}) {
 
 /**
  * The action row. opts: {el, kind, caught (hunters on the hunt), verb, canAttack, fit: [ids], names: {id: name}, onAttack, onPrepare,
- * onRearguard(id), onLeave}.
+ * onRearguard(id), onScatter, onLeave}.
  */
-export function actionRow({el, kind, caught, verb, canAttack, fit, names, onAttack, onPrepare, onRearguard, onLeave}) {
-  const can = stancesFor(kind, {caught});
+export function actionRow({el, kind, caught, verb, canAttack, fit, names, onAttack, onPrepare, onRearguard, onScatter, onLeave}) {
+  const can = stancesFor(kind, {caught, fit: fit.length});
   const pick = can.rearguard
     ? el(
         'select',
@@ -58,12 +58,25 @@ export function actionRow({el, kind, caught, verb, canAttack, fit, names, onAtta
           ),
         )
       : null,
+    // LoYa: nobody is fit to fight or to hold the rear; there is always a way out
+    can.scatter
+      ? el(
+          'button',
+          {
+            class: 'primary',
+            id: 'enc-scatter',
+            title: `The wounded get away; a third of the stash stays behind; the hunters go home for ${SCATTER_REST_HOURS} hours`,
+            onclick: onScatter,
+          },
+          'Scatter into the hills',
+        )
+      : null,
     el(
       'button',
       {
         id: 'enc-leave',
         disabled: !can.leave,
-        title: can.leave ? null : 'They have caught you: fight, or leave a rearguard',
+        title: can.leave ? null : can.scatter ? 'They have caught you: scatter' : 'They have caught you: fight, or leave a rearguard',
         onclick: onLeave,
       },
       'Leave',

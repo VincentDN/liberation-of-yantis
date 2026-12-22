@@ -40,7 +40,7 @@ import {rememberFocus, trapTab} from 'pp/shared/modal.js';
 import {describeManifest, describeProvenance, provenance, recordIn, FIRST_CACHE} from 'pp/shared/campaign/cargo.js';
 import {AMBUSHES} from 'pp/convoy/levels/columns.js';
 import {campOf, rebuildingFor, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
-import {prepare, withdrawWithRearguard, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
+import {prepare, withdrawWithRearguard, scatter, stancesFor, caughtBy} from 'pp/shared/campaign/stances.js';
 import {lootReport} from 'pp/shared/campaign/loot-report.js';
 import {resolveAuto} from 'pp/shared/campaign/auto-resolve.js';
 import {autoChoice} from './encounter-auto.js';
@@ -234,6 +234,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           attack(e);
         },
         onRearguard: id => rearguard(c, id),
+        onScatter: () => scatterBand(c),
         onLeave: leave,
       }),
     );
@@ -309,6 +310,22 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stepHunters(0);
     save();
     toast(`${NAMES[id] || id} holds the rear while the band gets away. ${c.source.name} fall back to their post.`);
+    closeEncounter();
+  }
+  /** LoYa: caught with nobody fit, the band gets away and leaves part of the stash behind (shared/campaign/stances.js). */
+  function scatterBand(c) {
+    const home = parties.parties.find(p => p.id === c.id)?.home || [c.at.x, c.at.z];
+    let items;
+    try {
+      ({items} = scatter(campaign, c.id, home));
+    } catch (err) {
+      toast(err.message);
+      return;
+    }
+    stepHunters(0);
+    save();
+    renderCard();
+    toast(`The band scatters into the hills.${items ? ` ${items} item${items === 1 ? '' : 's'} of the stash stayed behind.` : ''} Reach a friendly settlement and rest.`, 7000);
     closeEncounter();
   }
   function leave() {
