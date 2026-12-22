@@ -32,10 +32,10 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 
 | State | Cards |
 | --- | --- |
-| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S65 modern STG44 · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S78 beta site check · S79 lighter build · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
+| **In progress (22 Dec)** | S62 second pass on grips and thumbs · S66 LoYa maps at Riposte quality · S67 mountain woodland outpost · S68 river checkpoint · S70 allied militia · S71 convoy ambush · S72 "This is Yantis" intro mission · S77 stutter (priority) · S78 beta site check · S79 lighter build · S81 missing voice · S82 seahorse flags · S84 Khamsin as an outskirt · N2, N3 licence check and gun credits sign · F7 invisible wall |
 | **Ready, nothing needed from Vincent** | Low: S27 barrel types and paint, F11 Draco (both after S62) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
-| **Waits for his look** | V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
+| **Waits for his look** | S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (then the island map figure) · S64 workbench camera · night raids · counter-attacks |
 | **Landed 21-22 Dec** | S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
 | **Low, or ideas only** | S57b Imperial re-recordings (ElevenLabs credits) · S12 log only · S33 to S37 presentation ideas, no code until he asks |
 
@@ -82,7 +82,7 @@ S84 collect what the overnight threads and the code base review left open, so no
 
 | # | Card | Lane | Size |
 | --- | --- | --- | --- |
-| S65 | **Modern STG44, rebuilt (in progress).** New low-poly model from Vincent's concept sheets with separate moving parts, plus its hands, reload, fire and inspect animations | workbench | L |
+| S65 | **Modern STG44, rebuilt (done 22 Dec on beta, waits for Vincent's look).** New low-poly model from Vincent's concept sheets (`tools/dev/loya/build-stg44.py` makes `assets/guns/stg44.glb`; `18k-efc-loya-stg44.js` puts it in the game) with a bolt, trigger, selector, magazine catch and chambered round that move; its own tactical reload, empty reload and inspection (`76k`). The black sheet is the factory gun; the green sheet's stock, grip, magazine and olive colour are workbench parts, so the StG 44 is the sixth moddable gun. Tests `test-stg44.mjs`, `test-loya-guns.mjs` | workbench | L |
 | S66 | **LoYa's own maps at Riposte quality (in progress).** A shared country kit (hills, furnished houses you can enter, trees, set dressing), a raid map of its own for the roadblock, then Lykos pass and Kastri rebuilt (`94`, `94a` to `94d`, `94f`) | raid (maps) | L |
 | S67 | **Mountain woodland outpost, new map (in progress)** | raid (maps) | L |
 | S68 | **River checkpoint, new map (layout approved by Vincent 22 Dec; in progress).** Three ways over the river, a tunnel into the customs hall, eight buildings to enter, room for S70's allies and larger enemy groups. Name is a placeholder (`94e`) | raid (maps) | L |
@@ -472,7 +472,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 1. **Done 21-22 Dec:** the Yantov districts and slice (S56), island belief hooks (YANTIS.md 3, 5, 9), music (S48), Gemini merge.
 2. **Done 21 Dec:** S50 part 3, first-action stutter.
 3. **Done:** the open Gemini cards (`gemini/ROADMAP.md`).
-4. **Running 22 Dec:** S62 second pass, S65 to S72 (S69 has landed).
+4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
 5. Also running since his answers on 22 Dec: S77 to S82, S84, N2, N3, F7. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
 7. Low: S57b, S27, F11.
@@ -483,7 +483,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 ## 4. Cut list
 
 Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
-modding beyond the AK-47, M4A1, SIG Spear, SKS and RPK (P0-2b); Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
+modding beyond the AK-47, M4A1, SIG Spear, SKS, RPK (P0-2b) and StG 44 (S65); Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
 Deferred (no date pressure, Vincent decides when): (1) ~~night variant~~ **done 21 Dec on beta** (`96b-efc-loya-night.js`, `test-loya-night.mjs`): every raid map has a moonlit night, ported from the engine's own (Val-Blanc) and Partisan's night sight rule (hostiles see 0.6 as well, the Marksman's night vision excepted); the island's clock decides it for operations, a Day / Night row for Quick raids, (2) Occupier counter-attacks on the island: **done 22 Dec on beta**, Partisan's system (`island/shared/campaign/territory.js`), one column 24 h after each liberation; the wait is `COUNTER_DELAY`, (3) perks beyond
 slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
 
