@@ -116,7 +116,8 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### In a raid
 
 - **Winning a place.** The screen names the post you came for. Clear it, then get out alive, and the place is free. Leave early and you keep your loot and experience, but the place stays theirs. Every soldier you kill is missing from its garrison next time.
-- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you. Get out with it and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Supply raids.** Take their supply cache. It lies in a crate at a guarded post, and the screen marks it. It is big, so make room in your pack. Go down and it falls beside you, and an ally takes it. Order an ally to move to it and they carry it for you. Get out with it, or with them, and the band unpacks it: a helmet, a trauma kit, grenades and one thing more. The place stays theirs.
+- **Extras.** Some goals on the screen are optional: silence their radio, knock out their armour, bring everyone home. They do not decide the fight. Each one you do pays experience, and the raid report says which.
 - **Getting out.** Go to a way out and stay there until the count ends. What you carry comes home with you. Die and it stays there.
 - **One key for what is in front of you.** F does one thing at a time, and the screen says which. First a silent takedown, then a stab at an enemy in front of you, then a friend who is down, a body or crate, their radio, a rocket crate. With nothing in reach, hold it for orders. With no ally beside you, hold it to keep the knife in hand. To get another action, step away from the first.
 - **Searching.** Hold F at a body or a crate. Inside, tap F to take the selected item. Tab opens your own pack.
@@ -131,6 +132,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Cutting their radio.** Most places have one radio set. Destroy it and headquarters sends no more squads, mortars or drones for the rest of the raid. Shoot it or blow it up, or hold F beside it to cut it without a sound.
 - **Mines.** You find them in crates. Hold X to lay one an arm’s length ahead, and stand still while you do. It goes off under the enemy, on foot or in a vehicle, never under your own side. The blast can still hurt you.
 - **Night, fog and rain.** They see less far in the dark, in fog and in rain. Rain also covers your steps, unless you are both under a roof. A clap of thunder covers a shot or a run for about three seconds: wait for it.
+- **Trees and leaves.** If you cannot see through the leaves, neither can they. Shots still go through.
 - **Armoured vehicles.** Bullets do little. Three Molotovs burn one out, and smoke blinds its gunner. Or use rockets: take the launcher from a marked crate with F, then 3 brings it up.
 
 ### Your people
@@ -153,8 +155,9 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
 - **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
 - **The machine gunner.** He wears a dark brown greatcoat with two brass ammunition belts and a large box on his back. When he loses sight of you, he keeps firing at your cover while the others come. Leave by the other side, or shoot when he reloads.
-- **The grenadier.** He wears olive with a row of orange-tipped grenades across his chest. He has a launcher under his rifle and fires over your cover at the place he last saw you. When you hear the shout or the dull thump, move.
+- **The grenadier.** He has a row of big red-tipped grenades across his chest. He has a launcher under his rifle and fires over your cover at the place he last saw you. When you hear the shout or the dull thump, move.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
+- **Minefields.** Once they are looking for you, they mine the ways to their posts. Red and white tape and red signs stand round every field, each mine has a blinking light, and it ticks when you are close. Go round, or crouch, move slowly, face a mine and hold X to lift it. It is yours then. Order a sapper into the field and they lift them all. A grenade clears them too, but everyone hears it.
 
 ### On the island
 

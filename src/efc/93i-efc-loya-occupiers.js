@@ -6,7 +6,7 @@
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
    - operator (W61, 96e): the sentry's body, and on his manpack radio a whip antenna a metre taller than he is, with an orange tag;
    - gunner (W93, 96f): the greatcoat and steel helmet of the Imperial in dark brown, a big ammunition box on his back and two brass belts;
-   - launcher (W93, 96f): the Assault's body in olive with a band of fat orange-tipped rounds across chest and back;
+   - launcher (W93, 96f): the Assault's body in olive with a band of fat red-tipped rounds across chest and back;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
    - runner (S88, 43): a pale helmet with a white band and despatch rider goggles pushed up, a hooded pale smock without any vest, gaiters,
      an olive messenger bag with a white stripe: the lightest and palest of them all, to be picked out from afar;
