@@ -116,6 +116,7 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run env MINES=1 node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
