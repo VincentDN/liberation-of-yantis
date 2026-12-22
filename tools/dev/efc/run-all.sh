@@ -122,6 +122,8 @@ run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
+run node tools/dev/island/test-first-hour.mjs dist
+run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
@@ -194,6 +196,7 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs

@@ -122,7 +122,7 @@ const ex2 = await ev(() => efcCall('raid:state').extracts.find((x) => x.open));
 await simRun(page, 10, at(ex2.x, ex2.z));
 c = await calls();
 check('(f) music volume 0: nothing plays', !c.some((x) => x.what === 'bed' || x.what === 'sting') && c.some((x) => x.what === 'skip'), c.map((x) => x.what + ':' + x.id));
-r = await ev(() => { efcCall('raid:leave'); MATCH.state = 'menu'; for (let i = 0; i < 40; i++) musicTick(0.1); return { vol: MUS.vol, playing: MUS.el.playing }; });
+r = await ev(() => { efcCall('raid:leave'); MATCH.state = 'menu'; for (let i = 0; i < 40; i++) musicTick(0.1); return { vol: MUS.vol, playing: !!(MUS.el && MUS.el.playing) }; }); // no element at all at volume 0 is silent too
 check('(f) music volume 0: menu theme silent and paused', r.vol < 0.01 && !r.playing, r);
 
 // (g) missing music files: the raid runs, nothing breaks
