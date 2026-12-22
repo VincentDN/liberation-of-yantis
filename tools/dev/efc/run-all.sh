@@ -300,6 +300,7 @@ run node tools/dev/efc/test-loya-letgo.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
+run node tools/dev/efc/test-loya-ally-guns.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
