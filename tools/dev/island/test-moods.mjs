@@ -106,7 +106,7 @@ assert.equal(provisions(c, V).recruits, 3); assert.deepEqual(stepTerritory(c, {d
 
 // an occupied place that is ready: its militia stands aside, two of its people come along, and left without them it is worse than before
 c = newCampaign({id: 'w15', seed: 5}); set(c, 'myrtia', 80); assert.ok(willRise(c, S('myrtia')));
-assert.match(peopleLines(c, 'myrtia', S('myrtia'))[0], /ready to rise.*2 of its people will fight beside you/);
+assert.match(peopleLines(c, 'myrtia', S('myrtia'))[0], /ready to rise.*two of its people will fight beside you/);
 assert.equal(settlementSource(S('myrtia'), c).militia, 0);
 const militia = S('myrtia').militia, k = reload(c);
 f = fight(c, 'myrtia', {...left, losses: 2, fallen: [{id: 'from-myrtia-2', name: 'Goran', how: 'left'}]});

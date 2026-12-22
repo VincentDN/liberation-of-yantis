@@ -215,7 +215,7 @@ export function peopleLines(c, id, at) {
   const own = people.find(s => s.id === id),
     s = wouldPay(c, id, at),
     out = [];
-  if (own) out.push(willRise(c, own) ? `${trueName(id)} is ready to rise. Its militia will stand aside, and ${MOOD.risers} of its people will fight beside you.` : moodLine(c, own));
+  if (own) out.push(willRise(c, own) ? `${trueName(id)} is ready to rise. Its militia will stand aside, and two of its people will fight beside you.` : moodLine(c, own));
   if (s) out.push(own ? 'If you leave it to the occupier, its people pay for the fight.' : `This is at the gates of ${trueName(s.id)}. The occupier will make its people pay for a fight here.`);
   return out;
 }

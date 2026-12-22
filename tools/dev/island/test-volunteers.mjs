@@ -50,13 +50,13 @@ try {
 
   if (shots) { await p1.locator('#village-recruit').scrollIntoViewIfNeeded(); await p1.evaluate(() => document.querySelector('.loya-victory').remove()); await p1.waitForTimeout(1000); await p1.screenshot({path: path.join(shots, 'volunteers-panel.png')}); }
 
-  // both join; the place is empty for the week, and each fighter carries it
+  // all three join (a place just freed is with you, W15); the place is empty for the week, and each fighter carries it
   await p1.click('#village-recruit'); await heard(p1, /^[A-Z][a-z]+, of Marezha, joined the band\.$/);
-  await p1.click('#village-recruit');
+  await p1.click('#village-recruit'); await p1.click('#village-recruit');
   await p1.waitForFunction(() => document.querySelector('#village-recruit').disabled);
   assert.doesNotMatch(await text(p1, '#volunteers-waiting'), /Marezha/);
   const s1 = await saved(p1), joined = Object.entries(s1.band.fighters).filter(([, f]) => f.home === 'agia-marina' && f.joined > 0); // Lena, a founder, is from there too
-  assert.equal(joined.length, 2); assert.equal(s1.world.settlements['agia-marina'].provisions.food, 2);
+  assert.equal(joined.length, 3); assert.equal(s1.world.settlements['agia-marina'].provisions.food, 2);
   for (const [id, f] of joined) {
     assert.equal(f.homeName, 'Marezha');
     assert.match(await text(p1, `[data-squad="${id}"] .fighter-home`), /^From Marezha · joined on day 1$/);
