@@ -126,6 +126,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
       root: men[0].root,
       update: (dt, t) => men.forEach((m, i) => m.update(dt, t + i * 1.3)),
       hide: () => men.forEach(m => (m.root.visible = false)),
+      show: () => men.forEach(m => (m.root.visible = true)), // LoYa (W31): raised again
       /** Stand the group at (x, z), facing `heading` (radians, as the map's figures turn). */
       place(x, z, heading = null) {
         men.forEach((m, i) => {

@@ -9,6 +9,7 @@ import {advance, groundAt} from './nav.js';
 import {bandSight, spotRange} from './hunt.js';
 import {pursue} from './defence.js';
 import {hiding} from 'pp/loya/moods.js';
+import {stepCampHunt} from 'pp/loya/camp-hunt.js';
 import {passTime, isGone} from './contacts.js';
 import {CONVOY_ROADS, convoyRoad, freshMotion, driveConvoy, vehicleAt, arrive, respawn} from './convoys.js';
 
@@ -33,7 +34,8 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
     return e.motion;
   }
   for (const id of Object.keys(CONVOY_ROADS)) motion(id);
-  let acc = 0;
+  let acc = 0,
+    resting = null; // LoYa (W31): the campaign hour the rest going on began
   /** One fixed step. Returns {healed: [ids], arrived, resupplied: [{id, settlement, added, garrison}], respawned: [ids]}. */
   function tick(dt) {
     rumour(c);
@@ -61,6 +63,7 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
     }
     return {
       healed: passTime(c, dt * HOURS_PER_SECOND),
+      camp: stepCampHunt(c, dt * HOURS_PER_SECOND, {homes: hunters, hunts, resting, band}), // LoYa (W31): he looks for the camp
       arrived,
       resupplied,
       respawned,
@@ -70,7 +73,7 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
   }
   /** Run the world for dt map seconds (any frame rate: it moves in whole STEPs). Returns what happened. */
   function step(dt) {
-    const out = {healed: [], arrived: false, resupplied: [], respawned: [], hunts: [], territory: [], ticks: 0};
+    const out = {healed: [], arrived: false, resupplied: [], respawned: [], hunts: [], territory: [], camp: [], ticks: 0};
     acc += Math.max(0, dt);
     while (acc >= STEP - 1e-9) {
       acc -= STEP;
@@ -80,13 +83,21 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
       out.respawned.push(...r.respawned);
       out.hunts.push(...r.hunts);
       out.territory.push(...r.territory);
+      out.camp.push(...r.camp);
       out.arrived ||= r.arrived;
       out.ticks++;
     }
     return out;
   }
   /** Let `hours` of campaign time pass in the world (a rest): everything moves, nothing is skipped. */
-  const skip = hours => step(hours / HOURS_PER_SECOND);
+  const skip = hours => {
+    resting = c.world.clock.day * 24 + c.world.clock.hour;
+    try {
+      return step(hours / HOURS_PER_SECOND);
+    } finally {
+      resting = null;
+    }
+  };
   /** The ground under the band, and how many fighters are fit (a big band is seen further off). */
   const groundOf = () => (nav ? groundAt(nav, band.x, band.z) : 'plain');
   const fitCount = () => Object.values(c.band?.fighters || {}).filter(f => !f.wounded).length || 8;

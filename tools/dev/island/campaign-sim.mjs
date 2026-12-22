@@ -5,6 +5,7 @@
 // bridge (toPartisan). The meeting rules are those of map/campaign-ui.js.
 // Bigger garrisons make coming home less likely (W30). It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
 // CLEAR=0.6 (chance that the target is cleared before going home, 0.8 without it) and LOOT=0 (nothing carried out) or best (always a rifle that promotes) try other players;
+// CAMP=ignore (nobody answers the hunt for the camp, W31) or move (the camp moves to where the band is as soon as it is found) instead of going there to fight;
 // LOYA_WHATIF (pp.mjs) tries other numbers
 import './pp.mjs';
 import {writeFileSync} from 'node:fs';
@@ -28,6 +29,10 @@ const {TROOPS} = await import('pp/band/troops.js');
 const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
 const {toPartisan} = await import('pp/loya/bridge.js');
 const {alliesOf} = await import('pp/loya/allies.js');
+const {moveCamp, campSite} = await import('pp/loya/camp-hunt.js');
+const {campFight} = await import('pp/loya/camp.js');
+const {sentTo} = await import('pp/shared/campaign/hunt.js');
+const CAMP = process.env.CAMP || 'defend';
 const {gearOf} = await import('pp/loya/spoils.js');
 const {standardKinds} = await import('pp/loya/standard.js');
 const {squadMin} = await import('pp/loya/fallen.js');
@@ -108,7 +113,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -119,6 +124,12 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
       if (e.kind === 'out') m.counters++;
       if (e.kind === 'retaken') m.fallen++;
       if (e.kind === 'rose') m.rose++; // W15
+    }
+    for (const e of s.camp || []) {
+      if (e.kind === 'found') m.campFound++, m.foundAt.push(elapsed(c));
+      if (e.kind === 'broken') m.campHeld++;
+      if (e.kind === 'fallen') m.campLost++;
+      if (e.kind === 'led') m.campLed++;
     }
     return s;
   };
@@ -148,7 +159,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
     if (e.variant.settlement?.risen) m.risen++; // W15: its people beside the band; that they make the raid easier is not counted
-    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack', won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at), won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
     // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
     const downs = DEATHS ? Object.keys(allies).filter(id => allies[id].down) : [], wiped = DEATHS && !home && Object.keys(allies).length === downs.length && die() >= RECOVER;
@@ -229,11 +240,14 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (fit < squadMin(c)) healing = true;
     if (fit >= Math.min(P.healTo, all)) healing = false;
     const threat = P.defend && Object.values(c.world.counterattacks).find(a => counterSource(c, a.id));
+    const hunt = P.defend && c.world.campHunt?.target === campOf(c, SETTLEMENTS).id ? c.world.campHunt : null;
+    if (hunt && CAMP === 'move' && campSite(c)) return moveCamp(c), void m.campMoved++;
     if (healing && !(threat && fit >= squadMin(c))) {
       if (safeHaven(c, SETTLEMENTS)) {
         at.route = null;
         m.restHours += 12;
         rest(c, SETTLEMENTS, 12, h => news(world.skip(h)).healed);
+        if (ignored && sentTo(c, ignored.id)) ignored = null;
         return;
       }
       if (at.route && elapsed(c) < nextPlan) return;
@@ -243,6 +257,18 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     const away = () => march(SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader' && dist(s, ignored.at) >= CLEAR));
     // the map shows one contact at a time: one that was left hides a siege standing on the same spot, so walk off and come back
     if (threat) return ignored && ignored.id !== threat.id && dist(at, threat) < CONTACT ? away() : march([threat]);
+    // the camp has been found (W31): be there and wait, resting
+    if (hunt && CAMP !== 'ignore') {
+      const goal = CAMP === 'move' ? SETTLEMENTS.filter(s => ownerOf(c, s) !== 'invader' && s.id !== hunt.target) : [byId(hunt.target)];
+      if (CAMP !== 'move' && dist(at, hunt) < 20) {
+        at.route = null;
+        m.restHours += 12;
+        rest(c, SETTLEMENTS, 12, h => news(world.skip(h)).healed);
+        if (ignored && sentTo(c, ignored.id)) ignored = null; // as the map does after a rest
+        return;
+      }
+      return march(goal);
+    }
     const others = SETTLEMENTS.filter(s => ownerOf(c, s) === 'invader' && s.id !== CAPITAL); // also a village they took back
     if (P.order === 'all') {
       const extra = contacts().filter(k => !beaten.has(k.id) && ['convoy', 'post', 'roadblock'].includes(k.source.kind)); // each once: convoys come back
@@ -305,7 +331,7 @@ export function summary(rows) {
     dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), finaleRaids: q(won.map(x => x.atYantov.finaleRaids), 0.5), finaleRaidsP90: q(won.map(x => x.atYantov.finaleRaids), 0.9), finaleDays: f(q(won.map(x => x.atYantov.finaleDays), 0.5)), cityRaids: q(won.map(x => x.cityRaids), 0.5), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),
-    counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), promotions: f(mean(rows.map(x => x.promotions))),
+    counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), campFound: f(mean(rows.map(x => x.campFound))), campFoundDay: f(q(rows.map(x => x.foundAt.length ? x.foundAt[0] / 24 + 1 : null), 0.5)), campHeld: f(mean(rows.map(x => x.campHeld))), campLost: f(mean(rows.map(x => x.campLost))), campMoved: f(mean(rows.map(x => x.campMoved))), promotions: f(mean(rows.map(x => x.promotions))),
     promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),
     stood: f(mean(rows.map(x => x.stood))), firstPromotionDay: f(q(rows.map(x => x.firstPromotion === null ? null : x.firstPromotion / 24 + 1), 0.5)),
     moods: Object.fromEntries(['shut', 'afraid', 'watching', 'with', 'ready'].map(k => [k, f(mean(rows.map(x => Object.values(x.moods).filter(w => w === k).length)))])),

@@ -26,10 +26,14 @@ export const bandSight = (c, {ground = 'plain'} = {}) => sightRange(c.world.cloc
 /** Is this column out (the heat is high enough for it)? */
 export const isOut = (c, id) => c.world.heat >= Math.max(5, (COLUMNS[id]?.heat ?? 20) - response(c).heatDiscount);
 
+/** LoYa (W31): the column marching on the camp: {x, z} of the camp it knows, or null (loya/camp-hunt.js). */
+export const sentTo = (c, id) => (c.world.campHunt?.state === 'marching' && c.world.campHunt.by === id ? c.world.campHunt : null);
+
 /** A won fight at `at`: every column now knows where the band was (it hunts there once the heat turns it out). */
 export function alert(c, at) {
   if (!Number.isFinite(at?.x) || !Number.isFinite(at?.z)) return;
   for (const id of Object.keys(COLUMNS)) {
+    if (sentTo(c, id)) continue; // LoYa (W31): it has its orders; only the band itself draws it off
     const h = c.world.hunters?.[id];
     if (h) h.seen = {x: at.x, z: at.z};
     else (c.world.hunters ||= {})[id] = {seen: {x: at.x, z: at.z}};

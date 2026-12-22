@@ -11,6 +11,7 @@ import {counterTarget, defenceLine} from 'pp/shared/campaign/territory.js';
 import {GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
+import {campHuntNext} from './camp-hunt.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
 import {moodNews} from './moods.js';
@@ -114,6 +115,8 @@ export function nextMoves(c, was, e) {
   const hunters = Object.keys(COLUMNS).filter(id => !isGone(c, id)),
     hunting = hunters.filter(id => isOut(c, id) && !resting(c.world.hunters?.[id]) && c.world.hunters?.[id]?.seen);
   if (hunting.length) out.push(`${upper(hunting.map(the).join(' and '))} ${hunting.length > 1 ? 'know' : 'knows'} where you fought and ${hunting.length > 1 ? 'are' : 'is'} coming.`);
+  const camp = campHuntNext(c); // LoYa (W31)
+  if (camp) out.unshift(camp);
   const place = byId(e.source);
   if (place && ownerOf(c, place) === 'invader' && men(c, place) < was.men[place.id]) {
     const garrison = c.world.settlements[place.id]?.garrison ?? place.garrison,

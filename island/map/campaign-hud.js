@@ -1,6 +1,7 @@
 // Campaign overview: durable objectives, current travel state and concise next-step guidance without demo statistics.
 import {operation} from 'pp/shared/campaign/operations.js';
 import {firstHour} from 'pp/loya/first-hour.js';
+import {campHuntStatus} from 'pp/loya/camp-hunt.js';
 import {battleLine} from 'pp/loya/yantov.js';
 import {provinceAt} from './island.js';
 import {squadMin} from 'pp/loya/fallen.js';
@@ -17,7 +18,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
   objective.className = 'campaign-objective hud';
   objective.setAttribute('aria-label', 'Campaign objective');
   objective.innerHTML =
-    '<h2>Establish a foothold</h2><p class="objective-next"></p><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
+    '<h2>Establish a foothold</h2><p class="objective-next"></p><p class="objective-camp" hidden></p><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
   document.querySelector('main').append(objective);
   // LoYa (W25): the first hour's steps lead to a place on the map or to the band panel
   let lesson = null,
@@ -71,6 +72,12 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
         at = travel.party;
       if (t && !at.route && Math.hypot(t.x - at.x, t.z - at.z) < 60) travel.look((t.x + at.x) / 2 + (t.x - at.x) * 0.25, (t.z + at.z) / 2 + (t.z - at.z) * 0.25);
     }
+    // LoYa (W31): the camp in danger stays in view until it is dealt with
+    const hunt = campHuntStatus(campaign),
+      danger = objective.querySelector('.objective-camp'),
+      warning = hunt.level > 1 ? `${hunt.text} ${hunt.advice}`.trim() : '';
+    danger.hidden = !warning;
+    if (danger.textContent !== warning) danger.textContent = warning;
     const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), lesson, battleLine(campaign)]);
     if (state === signature) return;
     signature = state;
@@ -167,6 +174,7 @@ export function organiseBand(panel, campaign) {
   jumps.setAttribute('aria-label', 'Band sections');
   for (const [label, target] of [
     ['Fighters', roster],
+    ['The camp', panel.querySelector('#camp-title')], // LoYa (W31)
     ['Recovery & trade', recovery],
     ['Reserve stash', reserve],
   ]) {
