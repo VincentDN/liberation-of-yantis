@@ -16,17 +16,17 @@ html { background: #070806; }
 <style>
 @media (min-height: 1200px) and (min-width: 1800px) {
   .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
-  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 1.333; }
+  .toast, .loya-victory, #raid-report { zoom: 1.333; }
   .campaign-active .campaign-reports { max-height: calc(100dvh / 1.333 - 180px); }
   .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 1.333 - 76px); }
-  .campaign-active .campaign-help > div { max-height: calc(65vh / 1.333); }
+  #raid-report { max-height: calc(100dvh / 1.333 - 200px); }
 }
 @media (min-height: 2000px) and (min-width: 3000px) {
   .loya-bar, .campaign-active .command-panel, .campaign-active .campaign-reports, .campaign-active .timebar, .campaign-active .band-panel, .campaign-active .encounter,
-  .campaign-active .campaign-help > div, .toast, .loya-victory { zoom: 2; }
+  .toast, .loya-victory, #raid-report { zoom: 2; }
   .campaign-active .campaign-reports { max-height: calc(100dvh / 2 - 180px); }
   .campaign-active .band-panel, .campaign-active .encounter { max-height: calc(100dvh / 2 - 76px); }
-  .campaign-active .campaign-help > div { max-height: calc(65vh / 2); }
+  #raid-report { max-height: calc(100dvh / 2 - 200px); }
 }
 </style>
 <script type="importmap">{"imports":{"three":"./island/vendor/three.module.min.js","three/addons/":"./island/vendor/addons/","pp/":"./island/"}}</script><script type="module" src="island/shared/loading-screen.js"></script><script type="module" src="island/loya/music.js"></script></head>
@@ -44,7 +44,7 @@ html { background: #070806; }
 
   <details class="legend hud" aria-label="Factions">
     <summary>Map key</summary>
-    <ul><li><i style="--c:#4f9a4a"></i>The Resistance</li><li><i style="--c:#c2402f"></i>The Invader</li><li><i style="--c:#c9a64a"></i>Independent</li></ul>
+    <ul><li><i style="--c:#4f9a4a"></i>The Resistance</li><li><i style="--c:#c2402f"></i>The Occupier</li><li><i style="--c:#c9a64a"></i>Independent</li></ul>
   </details>
 
   <section class="party-card hud" aria-label="Your party">

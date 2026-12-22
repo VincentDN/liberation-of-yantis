@@ -93,10 +93,10 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
       said.set(
         e.target,
         e.text || (e.kind === 'out'
-          ? `An occupation column is marching to retake ${name}. Intercept it or defend the settlement.`
+          ? `An Occupier column is marching to retake ${name}. Stop it on the way or defend the place.`
           : e.kind === 'siege'
             ? `${name} is under siege. Without the band, it will fall in six hours.`
-            : `${name} has fallen to the occupier.`),
+            : `${name} has fallen to the Occupier.`),
       );
     }
     // LoYa (W31): the hunt for the camp, the last word of it first

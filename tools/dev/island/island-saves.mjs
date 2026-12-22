@@ -107,3 +107,14 @@ export function free(n) {
   c.ending = {day: 40, hour: 9, seen: true};
   return c;
 }
+/** `late` with a loaded gun for everybody, so that a fight can be resolved without playing it. */
+export function armed() {
+  const c = late(),
+    kit = Object.values(c.band.fighters).map(f => f.kit).find(k => k?.primary?.mag?.rounds?.length);
+  if (!kit) throw new Error('no fighter with a loaded gun');
+  for (const f of Object.values(c.band.fighters)) {
+    f.kit = structuredClone(kit);
+    f.kit.primary.mag.rounds[0][1] = 60;
+  }
+  return c;
+}

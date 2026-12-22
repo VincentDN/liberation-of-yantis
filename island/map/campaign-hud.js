@@ -47,10 +47,10 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
   const help = document.createElement('details');
   help.className = 'campaign-help';
   help.innerHTML =
-    '<summary>Controls</summary><div><strong>Move your band</strong><p>Click land to travel. Drag to move the map. Scroll to zoom.</p><p><kbd>F</kbd> find band · <kbd>P</kbd> band and supplies<br><kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>3</kbd> speed<br><kbd>WASD</kbd> pan · <kbd>Q</kbd> / <kbd>E</kbd> rotate</p><p>Map key: green is Resistance, red is Invader, gold is Independent.</p><p>Reach a friendly or independent settlement to rest. Loot bodies after combat to find ammunition and better equipment.</p></div>';
+    '<summary>Controls</summary><div><strong>Move your band</strong><p>Click land to travel. Drag to move the map. Scroll to zoom.</p><p><kbd>F</kbd> find band · <kbd>P</kbd> rebel band<br><kbd>Space</kbd> pause · <kbd>1</kbd>–<kbd>3</kbd> speed<br><kbd>WASD</kbd> pan · <kbd>Q</kbd> / <kbd>E</kbd> rotate</p><p>Map key: green is the Resistance, red is the Occupier, gold is independent.</p><p>Reach a free or independent place to rest. Search bodies after a fight for rounds and better kit.</p></div>';
   menu.append(help);
   const partyButton = menu.querySelector('[data-label="Party"]');
-  if (partyButton) partyButton.textContent = 'Band & supplies · P';
+  if (partyButton) partyButton.textContent = 'Rebel band · P';
   const title = document.querySelector('.party-card h2');
   if (title) title.textContent = 'Your band';
   let signature = '',
@@ -67,7 +67,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       speed = getSpeed();
     const won = !!campaign.ending; // LoYa (W24, W41): nothing is left to take, so no lesson and no foothold to win
     lesson = won ? null : firstHour(campaign);
-    if (!led) {
+    if (!led && !document.body.classList.contains('opening-active')) { // (the introduction ends with the camera on the band)
       led = true;
       const t = lesson?.step.id === 'raid' && lesson.target,
         at = travel.party;
@@ -85,13 +85,13 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
     const steps = lesson ? lesson.steps.map(s => [s.done, s.title]) : [
       [op.convoy, 'Intercept a convoy'],
       [op.victories >= 3, `Win three battles (${Math.min(3, op.victories)}/3)`],
-      [op.fort, 'Liberate Fort Orion'],
+      [op.fort, 'Free Fort Orion'],
     ];
     objective.querySelector('summary span').textContent = `${steps.filter(([done]) => done).length}/${steps.length}`;
     objective.querySelector('h2').textContent = won ? 'Yantis is free' : lesson ? lesson.step.title : 'Establish a foothold';
     objective.querySelector('details').hidden = won;
     go.hidden = !(lesson?.band ? openPromotion : lesson?.target);
-    go.textContent = lesson?.band ? 'Open the band' : 'Show on the map';
+    go.textContent = lesson?.band ? 'Open the rebel band' : 'Show on the map';
     if (lesson?.target) rings?.show('first-hour', lesson.target.x, lesson.target.z, 9, '#f6e7b0');
     else rings?.hide('first-hour');
     const list = objective.querySelector('ul');
@@ -110,7 +110,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       : op.complete
       ? battleLine(campaign) || 'Foothold secured. Keep building your resistance.' // LoYa (W22)
       : fit < squadMin(campaign)
-        ? 'Recover at a safe settlement. Roadblocks need 2–4 fit fighters; larger battles need ' + (squadMin(campaign) < 6 ? 'everyone you have.' : 'six.')
+        ? 'Recover at a safe place. Roadblocks need 2–4 fit fighters; larger battles need ' + (squadMin(campaign) < 6 ? 'everyone you have.' : 'six.')
         : rounds === 0
           ? 'Check your kits: no carried ammunition. Equip recovered supplies before fighting.'
           : !op.convoy
@@ -119,7 +119,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
               : 'Start with the Oros roadblock: four guards, 2–4 rebels. Loot supplies before intercepting a convoy.'
             : op.victories < 3
               ? 'Next: win more battles, recover supplies and prepare your band.'
-              : 'Next: liberate Fort Orion to secure your foothold.';
+              : 'Next: free Fort Orion to secure your foothold.';
     route.querySelector('strong').textContent = goal
       ? `${speed ? 'Travelling' : 'Travel paused'} · ${provinceAt(goal.x, goal.z).name}`
       : 'No travel order';
@@ -139,7 +139,7 @@ export function organiseBand(panel, campaign) {
       f = campaign.band.fighters[id];
     const ready = document.createElement('p');
     ready.className = 'fighter-readiness';
-    ready.textContent = `${f.wounded ? `Recovering · ${Math.ceil(f.healIn)}h` : 'Fit for deployment'} · ${kitRounds(f.kit)} carried rounds`;
+    ready.textContent = `${f.wounded ? `Recovering · ${Math.ceil(f.healIn)} h` : 'Fit for deployment'} · ${kitRounds(f.kit)} carried rounds`;
     card.prepend(ready);
     if (f.homeName) {
       const from = document.createElement('small'); // LoYa (W17): the place each fighter comes from

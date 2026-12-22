@@ -21,7 +21,7 @@ export const MOOD = {
   home: 1, // somebody from there came home from a won fight
   trade: 5, // once a week
   told: 12, // the band came to say who died
-  reprisal: -12, // a fight at their gates, and they are still in the occupier's reach
+  reprisal: -12, // a fight at their gates, and they are still in the Occupier's reach
   crushed: -25, // they rose with the band, and the band left without freeing them
   lost: -15, // the band fought for it and lost it
   abandoned: -25, // it fell and nobody came
@@ -33,7 +33,7 @@ export const MOOD = {
   fade: 2, // a day: fear fades up to `calm`, slowly enough to be felt
   calm: 30,
   risers: 2, // how many fight beside you in an occupied place that is ready
-  respite: 72, // hours before the occupier marches on a village that rose by itself
+  respite: 72, // hours before the Occupier marches on a village that rose by itself
 };
 const CAPITAL = 'kastro';
 const RANK = Object.fromEntries(MOOD.levels.map(([id], i) => [id, i]));
@@ -76,7 +76,7 @@ export const discountOf = (c, s) => (isWarm(c, s) ? 0.05 : 0);
 
 /** How much less far the hunters see the band here: people who are with it hide it. */
 export const hiding = (c, at) => (at && people.some(s => near(at, s) < MOOD.among && isWarm(c, s)) ? MOOD.hides : 1);
-/** Do the people of a place tell the band about whoever is at `at`? Only where the occupier does not stand over them. */
+/** Do the people of a place tell the band about whoever is at `at`? Only where the Occupier does not stand over them. */
 export const toldOf = (c, at) => people.some(s => near(at, s) < MOOD.tells && owner(c, s) !== 'invader' && isWarm(c, s));
 
 /** Move a place's mood. `why` stands in the band panel until something else happens. Returns {id, by, from, to} (the words before and after). */
@@ -89,7 +89,7 @@ export function warm(c, s, by, why = '') {
   return {id: s.id, by, from, to: moodOf(c, s)};
 }
 
-/** What the occupier does to a place for a fight at its gates. */
+/** What the Occupier does to a place for a fight at its gates. */
 const DEEDS = ['took the grain', 'sealed the wells', 'shut the market', 'closed the road'];
 const deedOf = e => {
   let n = e.seq | 0;
@@ -97,7 +97,7 @@ const deedOf = e => {
   return DEEDS[n % DEEDS.length];
 };
 
-/** The place still in the occupier's reach that would pay for a fight at `at`, or null. */
+/** The place still in the Occupier's reach that would pay for a fight at `at`, or null. */
 export function wouldPay(c, id, at) {
   const own = people.find(s => s.id === id);
   if (own) return owner(c, own) === 'resistance' ? null : own;
@@ -121,17 +121,17 @@ export function moodAfter(c, e, {target = null, before = {}} = {}) {
     if (!again) for (const o of people) if (o !== s) move(o, MOOD.news, 'news', '');
   }
   const held = people.find(s => s.id === target);
-  if (held) move(held, won ? MOOD.held : MOOD.lost, won ? 'held' : 'lost', won ? 'You held it against the occupier.' : 'You fought for it, and it fell.');
+  if (held) move(held, won ? MOOD.held : MOOD.lost, won ? 'held' : 'lost', won ? 'You held it against the Occupier.' : 'You fought for it, and it fell.');
   else if (e.district) move(people.find(s => s.id === e.source), MOOD.district, 'away', 'You freed one of its districts.');
   else if (!freed.length) {
     const s = wouldPay(c, e.source, e.at);
     if (s) {
       const rose = e.defenders?.risen,
         deed = deedOf(e);
-      move(s, rose ? MOOD.crushed : MOOD.reprisal, rose ? 'crushed' : 'reprisal', rose ? 'Its people rose with you, and you left without them.' : `After your fight there the occupier ${deed}.`, {deed});
+      move(s, rose ? MOOD.crushed : MOOD.reprisal, rose ? 'crushed' : 'reprisal', rose ? 'Its people rose with you, and you left without them.' : `After your fight there the Occupier ${deed}.`, {deed});
     } else if (won && e.at) {
       const o = nearest(people.filter(p => owner(c, p) !== 'resistance'), e.at);
-      if (o) move(o, MOOD.away, 'away', 'You beat the occupier away from its doors.');
+      if (o) move(o, MOOD.away, 'away', 'You beat the Occupier away from its doors.');
     }
   }
   if (won) for (const s of people) if ((e.squad || []).some(id => c.band.fighters[id]?.home === s.id)) move(s, MOOD.home, 'home', '');
@@ -189,7 +189,7 @@ export function stepMoods(c, party) {
   return out;
 }
 
-/** The raid report's lines about the people, the heaviest first: what the occupier did, whom nobody has told, whose mood turned. */
+/** The raid report's lines about the people, the heaviest first: what the Occupier did, whom nobody has told, whose mood turned. */
 export function moodNews(c, e, most = 3) {
   const M = e.moods || [],
     said = new Set(),
@@ -197,7 +197,7 @@ export function moodNews(c, e, most = 3) {
     at = id => people.find(s => s.id === id);
   const mood = id => (said.has(id) ? '' : (said.add(id), ` ${moodLine(c, at(id))}`));
   for (const m of M.filter(m => m.kind === 'crushed')) out.push(`${trueName(m.id)} rose with you, and you left without freeing it.${mood(m.id)}`);
-  for (const m of M.filter(m => m.kind === 'reprisal')) out.push(`For this fight the occupier ${m.deed} ${/^(shut|sealed|took)/.test(m.deed) ? 'in' : 'to'} ${trueName(m.id)}.${mood(m.id)}`);
+  for (const m of M.filter(m => m.kind === 'reprisal')) out.push(`For this fight the Occupier ${m.deed} ${/^(shut|sealed|took)/.test(m.deed) ? 'in' : 'to'} ${trueName(m.id)}.${mood(m.id)}`);
   const dead = M.filter(m => m.kind === 'dead');
   for (const id of new Set(dead.map(m => m.id))) {
     said.add(id);
@@ -218,7 +218,7 @@ export function peopleLines(c, id, at) {
     s = wouldPay(c, id, at),
     out = [];
   if (own) out.push(willRise(c, own) ? `${trueName(id)} is ready to rise. Its militia will stand aside, and two of its people will fight beside you.` : moodLine(c, own));
-  if (s) out.push(own ? 'If you leave it to the occupier, its people pay for the fight.' : `This is at the gates of ${trueName(s.id)}. The occupier will make its people pay for a fight here.`);
+  if (s) out.push(own ? 'If you leave it to the Occupier, its people pay for the fight.' : `This is at the gates of ${trueName(s.id)}. The Occupier will make its people pay for a fight here.`);
   return out;
 }
 

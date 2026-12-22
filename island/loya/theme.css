@@ -46,7 +46,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .objective-next, .campaign-active small, .campaign-route strong, .campaign-active .campaign-route p { color: var(--muted) !important; }
 .campaign-active dd, .campaign-active p, .campaign-active li { color: var(--paper); }
 .campaign-active .objective-camp { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
-.campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; }
+.campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* Buttons: menu lines. Grey capitals, white with the flat green dot on hover, focus or selection; no box. */
 .campaign-active button, .campaign-active a.band-screen, .campaign-active a.gun-open, .map-theme .hud button {
@@ -98,6 +98,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .timebar { background: var(--shade); }
 .campaign-active #campaign-play { border: 1px solid rgba(242, 238, 227, 0.4) !important; border-radius: 50%; background: rgba(8, 10, 9, 0.9) !important; color: var(--paper) !important; }
 .campaign-active #campaign-play::after { display: none; }
+#campaign-play { margin: -30px 6px 2px !important; } /* the ring stays clear of the date under it */
 #campaign-play > span:first-child { background: var(--paper); }
 #campaign-play span:last-child, .campaign-active .timebar .date { font-family: var(--font) !important; }
 .campaign-active .clock-state { color: #8fd18f; }
@@ -116,6 +117,13 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active select, .campaign-active .enc-rearguard select { color: var(--paper); background: #111412; border: 1px solid var(--line); }
 .campaign-active .toast { color: var(--paper); background: var(--shade); border-color: var(--line); }
 .campaign-active kbd { color: var(--paper); background: rgba(242, 238, 227, 0.1); }
+/* Title and jump row stay at the top of a panel, its buttons at the bottom: Tab must not stop on a control behind them. */
+.campaign-active .band-panel { scroll-padding: 116px 0 76px; }
+.campaign-active .encounter { width: min(680px, calc(100vw - 32px)); scroll-padding: 64px 0 124px; } /* wide enough for three choices on one line; hunters bring a second one */
+/* Every panel's title and headings in the menu's lettering */
+.campaign-active .band-panel > h2, .campaign-active .encounter > h2 { font-size: 26px; line-height: 1.15; letter-spacing: 0.08em; text-transform: uppercase; }
+.campaign-active .band-panel h3, .campaign-active .encounter h3 { margin: 22px 0 8px; font-size: 17px; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; }
+.campaign-active .band-jumps { top: 30px; }
 .loya-perks-who { margin: 10px 0 2px; color: var(--paper); font-weight: 600; }
 
 /* Map labels keep Partisan's banners (they read on the terrain); the loader in the menu colours. */
@@ -140,12 +148,13 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 
 /* S7: the liberation banner, centred high over the map, Barlow Condensed, no box. */
 .loya-victory { position: fixed; left: 50%; top: 16vh; transform: translateX(-50%); z-index: 30; text-align: center; pointer-events: none;
-  padding: 18px 60px; background: radial-gradient(ellipse at center, rgba(3, 4, 4, 0.7), rgba(3, 4, 4, 0) 70%); transition: opacity 1.4s ease; }
+  box-sizing: border-box; width: max-content; max-width: calc(100vw - 2 * var(--sidebar, 284px)); padding: 18px clamp(16px, 3vw, 60px); text-wrap: balance; background: radial-gradient(ellipse at center, rgba(3, 4, 4, 0.7), rgba(3, 4, 4, 0) 70%); transition: opacity 1.4s ease; }
 .loya-victory h2 { margin: 0; font: 600 clamp(34px, 6vh, 72px)/1.05 var(--cond, 'Barlow Condensed'), sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #f2eee3;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8); }
 .loya-victory p { margin: 10px 0 0; font: 400 clamp(14px, 1.8vh, 20px)/1.3 var(--font, 'Inter'), sans-serif; color: rgba(242, 238, 227, 0.75); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
 .loya-victory img { display: block; width: clamp(120px, 17vh, 210px); margin: 0 auto 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); }
 .loya-victory.out { opacity: 0; }
+body:has(.loya-victory:not(.out)) #labels { opacity: 0.2; } /* the names on the map do not run through the banner's lines */
 @media (prefers-reduced-motion: reduce) {
   .loya-victory, .campaign-active button, .campaign-active a.band-screen, .campaign-active a.gun-open, .map-theme .hud button,
   .campaign-active button::after, .campaign-active a.gun-open::after { transition: none; }
@@ -210,8 +219,9 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
    shared/loader.js still drives the text and the bar; its Nokia card styling is undone here. */
 .loya-load.nk-cover { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 0 clamp(28px, 8vh, 90px) clamp(22px, 6vw, 96px); background: radial-gradient(ellipse at 70% 40%, #1a1c16 0, #070806 70%), #070806; }
 .loya-load.nk-cover[hidden] { display: none; }
-.party-card .loya-loadout { margin: 12px 0 0; }
-.party-card .loya-loadout + .loya-loadout { display: flex; margin-top: 2px; }
+.campaign-active .party-card .loya-loadout { display: flex; justify-content: flex-start; width: 100%; margin: 12px 0 0; padding: 6px 0 6px 22px; border: 0; text-align: left; white-space: nowrap; }
+.campaign-active .party-card .loya-loadout + .loya-loadout { margin-top: 2px; }
+.campaign-active .loya-loadout::before { display: none; } /* the menu dot is the ::after every campaign button has */
 .loya-load-copy, .loya-load .nk-loader { position: static; width: min(720px, 88vw); }
 .loya-load-copy { margin-bottom: 40px; }
 body:has(#loading:not([hidden])) .loya-bar, body:has(#loading:not([hidden])) .hud { visibility: hidden; }
@@ -264,39 +274,9 @@ html { color-scheme: dark; }
 }
 @media (max-height: 1000px) { .campaign-active:has(.loya-victory) #raid-report { visibility: hidden; } }
 
-/* G12: scale HUD, panels, top bar, timebar and map nameplates at 2560x1440 and 3440x1440 (same breakpoint as game page; no CSS zoom so 3D projected labels stay aligned; map-runtime.js keeps its intentional 1.2 Mpx canvas pixel budget) */
+/* 1440 high and up: the panels scale with `zoom` in island.html, so nothing is sized twice. Only the names on the map get their own sizes
+   here: a zoom would move them off their places (map-runtime.js projects them in window pixels). */
 @media (min-height: 1200px) and (min-width: 1800px) {
-  .loya-bar { height: 44px; padding: 0 24px; gap: 28px; font-size: 16px; }
-  .campaign-active { --sidebar: 360px; }
-  .campaign-active .command-panel { top: 44px; padding: 20px 24px; font-size: 16px; }
-  .campaign-active .command-panel .party-card { padding: 12px 0; }
-  .campaign-active .command-panel .campaign-route { padding: 10px 0; }
-  .command-panel header h2 { font-size: 44px !important; }
-  .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font-size: 28px !important; }
-  .campaign-active .command-nav button { font-size: 21px !important; padding: 10px 14px 10px 30px; min-height: 44px; }
-  .campaign-active button, .campaign-active a.band-screen, .campaign-active a.gun-open { font-size: 18px; min-height: 48px; }
-  .campaign-route strong { font-size: 17px; }
-  .campaign-active .campaign-route p, .campaign-active .note, .campaign-active .objective-next { font-size: 16px; }
-  .campaign-active .command-panel .campaign-help > div { font-size: 15px; }
-  .loya-loadout { font-size: 16px; }
-  .campaign-active .campaign-reports { top: 64px; right: 24px; width: 400px; max-height: calc(100dvh - 200px); gap: 18px; font-size: 16px; }
-  .campaign-active .field-reports h2 { font-size: 23px !important; }
-  .campaign-active .journal-latest, .journal-recent, #campaign-journal ol { font-size: 15px; }
-  .campaign-active .timebar { bottom: 24px; width: 700px; padding: 10px 16px; gap: 8px 20px; }
-  .campaign-active .command-controls > button, .campaign-active .speeds button { min-height: 62px; min-width: 58px; font-size: 17px; }
-  .campaign-active #campaign-play { width: 106px; height: 106px; margin: -26px 8px -6px; }
-  #campaign-play span:last-child { font-size: 14px; }
-  .campaign-active .timebar .date, .campaign-active .clock-state { font-size: 15px; }
-  .campaign-active .band-panel { width: min(1240px, calc(100vw - 48px)); font-size: 17px; padding: 26px; }
-  .campaign-active .encounter { width: min(760px, calc(100vw - 48px)); font-size: 17px; padding: 26px; }
-  .campaign-active .band-panel > h2, .campaign-active .encounter > h2 { font-size: 28px !important; }
-  .campaign-active .band-panel h3, .campaign-active .encounter h3 { font-size: 20px !important; }
-  .campaign-active .fighter-readiness, .campaign-active .enc-cargo, .campaign-active .enc-count, .campaign-active .enc-sides,
-  .campaign-active .enc-ambush, .campaign-active .stash-list, .campaign-active .band-panel .path button { font-size: 15px; }
-  #raid-report { left: calc(var(--sidebar) + (100% - var(--sidebar) - 424px) / 2); bottom: 234px; width: 740px; padding: 24px 28px 14px; }
-  #raid-report h2, .enc-changed h2 { font-size: 34px; }
-  #raid-report dl, #raid-report p, .enc-changed dl, .enc-changed p { font-size: 18px; }
-  #raid-report dl, .enc-changed dl { grid-template-columns: 170px minmax(0, 1fr); gap: 9px 20px; }
   .plate-party, .plate-town { font-size: 15px; padding: 3px 9px 3px 4px; gap: 7px; }
   .plate-town.town .tname { font-size: 18px; }
   .plate-district { font-size: 15px; padding: 4px 9px; }
@@ -308,6 +288,16 @@ html { color-scheme: dark; }
 .plate-town .tmood:empty { display: none; }
 #town-moods { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 #town-moods small { display: block; color: #a9ada6; }
+
+/* the talk with a village's representative (map/village-dialogue.js) in the menu's look, sized for a high window too */
+.village-dialogue { background: #0b0d0c; color: var(--paper); }
+.village-dialogue .village-portrait svg { background: none; }
+.village-dialogue .dialogue-copy { font: 400 16px/1.5 var(--font); }
+.village-dialogue .dialogue-copy button { padding: 12px 12px 12px 26px; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--line); font: 600 16px/1.3 var(--font); letter-spacing: 0.02em; text-transform: none; }
+.village-dialogue .dialogue-copy button:focus-visible { outline: none; color: var(--paper); }
+.village-dialogue .dialogue-result { padding: 14px 0; background: none; border-block: 1px solid var(--line); min-height: 100px; }
+@media (min-height: 1200px) and (min-width: 1800px) { .village-dialogue .dialogue-copy { zoom: 1.333; } }
+@media (min-height: 2000px) and (min-width: 3000px) { .village-dialogue .dialogue-copy { zoom: 2; } }
 
 /* the ambience and music switches share one line at the foot of the command panel (loya/music.js) */
 .campaign-active .command-utilities > button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; white-space: nowrap; letter-spacing: 0.02em; }

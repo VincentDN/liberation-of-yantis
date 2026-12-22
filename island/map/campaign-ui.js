@@ -235,18 +235,18 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         ? el(
             'label',
             {},
-            'Operation ',
+            'Aim ',
             el(
               'select',
               {
                 id: 'enc-intent',
-                'aria-label': 'Settlement operation',
+                'aria-label': 'What the raid is for',
                 onchange: event => {
                   e.variant.settlement.intent = event.target.value;
                 },
               },
               // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
-              e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Liberate the settlement') : null,
+              e.variant.settlement.intent === 'capture' ? el('option', {value: 'capture'}, c.id === CITY ? 'Free the district' : 'Free the place') : null,
               el('option', {value: 'raid'}, 'Raid supplies and leave'),
             ),
           )
@@ -334,7 +334,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       panel,
       el('div', {class: 'enc-changed'}, reportNodes(el, changed, 'enc-title')), // LoYa (W33): what it changed, then the recovery in detail
       lootReport(result),
-      el('button', {id: 'enc-report-close', onclick: closeEncounter}, 'Return to the map'),
+      el('div', {class: 'enc-actions'}, el('button', {id: 'enc-report-close', onclick: closeEncounter}, 'Return to the map')),
     );
     panel.querySelector('#enc-report-close').focus({preventScroll: true});
     panel.scrollTop = 0; // LoYa (W33): what it changed is read first
@@ -367,7 +367,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stepHunters(0);
     save();
     renderCard();
-    toast(`The band scatters into the hills.${items ? ` ${items} item${items === 1 ? '' : 's'} of the stash stayed behind.` : ''} Reach a friendly settlement and rest.`, 7000);
+    toast(`The band scatters into the hills.${items ? ` ${items} item${items === 1 ? '' : 's'} of the stash stayed behind.` : ''} Reach a free or independent place and rest.`, 7000);
     closeEncounter();
   }
   function leave() {
@@ -501,19 +501,19 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const gear = Object.entries(campaign.stash).filter(([g]) => GEAR[g]);
     fill(
       bandPanel,
-      el('h2', {id: 'band-title', class: 'plate'}, 'Band & supplies'),
+      el('h2', {id: 'band-title', class: 'plate'}, 'Rebel band'),
       el('p', {}, operation(campaign).text),
       battleLine(campaign) ? el('p', {id: 'battle-for-yantov'}, battleLine(campaign)) : null, // LoYa (W22)
       el(
         'p',
         {id: 'campaign-response'},
-        `Occupation response: ${occupation.label} (tier ${occupation.tier}). Strength ${occupation.score}: ${occupation.fighters} from fighters + ${occupation.seats * 12} from liberated seats. ${occupation.next ? `Next tier at ${occupation.next}.` : 'Highest tier.'} Heat ${Math.round(campaign.world.heat)} controls hunter deployment.`,
+        `Occupation response: ${occupation.label} (tier ${occupation.tier}). Strength ${occupation.score}: ${occupation.fighters} from fighters + ${occupation.seats * 12} from places you freed. ${occupation.next ? `Next tier at ${occupation.next}.` : 'Highest tier.'} Heat ${Math.round(campaign.world.heat)} decides how many hunters come.`,
       ),
       operation(campaign).complete
         ? el(
             'p',
             {class: 'note'},
-            'Foothold secured. Your band has broken the local supply route and liberated Ghoravi. Continue the campaign with your survivors and equipment.',
+            'Foothold secured. Your band has broken the local supply route and freed Ghoravi. Continue the campaign with your survivors and equipment.',
           )
         : null,
       el(
@@ -523,7 +523,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       ),
       // LoYa: Partisan's separate band screen (band/) is not ported; perks follow the squad cards
       hurt.length
-        ? el('p', {class: 'hurt'}, hurt.map(([id, f]) => `${NAMES[id] || id} is wounded (${Math.ceil(f.healIn)}h)`).join(' · '))
+        ? el('p', {class: 'hurt'}, hurt.map(([id, f]) => `${NAMES[id] || id} is wounded (${Math.ceil(f.healIn)} h)`).join(' · '))
         : null,
       camp.squadCards({}),
       // LoYa: perks (slow-mo ranked, 2 points a rank)
@@ -537,8 +537,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         'p',
         {class: 'note'},
         safeHaven(campaign, SETTLEMENTS, travel.party)
-          ? 'Safe haven: rest here. Neutral and liberated villages offer barter; every liberated place offers volunteers.'
-          : 'Reach a friendly or independent settlement to rest and trade.',
+          ? 'Safe haven: rest here. Independent and free villages trade; every free place has volunteers.'
+          : 'Reach a free or independent place to rest and trade.',
       ),
       // LoYa (W17): which free places have people waiting to join
       waiting.length
@@ -579,7 +579,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
               }
             },
           },
-          `Rest ${hours}h`,
+          `Rest ${hours} h`,
         ),
       ),
       // a camp the band fell back to is rebuilding for three days: no trade, no kit changes (TAC-K-03, WP-W11)
@@ -636,7 +636,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     );
     organiseBand(bandPanel, campaign);
   }
-  /** LoYa (W31): where the camp is, how close the occupier is to it, and moving it to the place the band is at (loya/camp-hunt.js). */
+  /** LoYa (W31): where the camp is, how close the Occupier is to it, and moving it to the place the band is at (loya/camp-hunt.js). */
   function campSection() {
     const at = campOf(campaign, SETTLEMENTS),
       hunt = campHuntStatus(campaign),
@@ -661,7 +661,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('h3', {id: 'camp-title', tabindex: '-1'}, `The camp · ${trueName(at.id)}`),
       el('p', {id: 'camp-hunt', class: hunt.level > 2 ? 'hurt' : ''}, `${hunt.text} ${hunt.advice}`.trim()),
       site
-        ? el('p', {class: 'note'}, `Nothing is lost by moving. The new camp needs ${HUNT.moveHours} hours: no trade, volunteers or kit changes until then.${site.faction === 'resistance' ? '' : ` If the occupier takes ${trueName(site.id)}, the camp falls with it.`}`)
+        ? el('p', {class: 'note'}, `Nothing is lost by moving. The new camp needs ${HUNT.moveHours} hours: no trade, volunteers or kit changes until then.${site.faction === 'resistance' ? '' : ` If the Occupier takes ${trueName(site.id)}, the camp falls with it.`}`)
         : rebuildingFor(campaign)
           ? null
           : el('p', {class: 'note'}, 'To move the camp, take the band to another free or independent place.'),

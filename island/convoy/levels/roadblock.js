@@ -2,7 +2,7 @@
 export default {
   id: 'roadblock',
   title: 'Roadblock',
-  summary: 'Four occupiers at a makeshift barrier. Raid with two to four rebels and recover their equipment.',
+  summary: 'Four Occupiers at a makeshift barrier. Raid with two to four rebels and recover their equipment.',
   brief:
     'Four ordinary soldiers hold this roadblock. There is no radio team or reinforcement wave. Bring two to four rebels, approach through cover and eliminate or rout the guards. Search their bodies for weapons and ammunition then use Finish raid to return with your loot (or regroup at the southwest exit).',
   bounds: {minX: -45, maxX: 45, minZ: -32, maxZ: 32},

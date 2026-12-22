@@ -7,7 +7,7 @@
 import {SETTLEMENTS} from 'pp/map/island.js';
 import {CITY, DISTRICTS, districtById} from './districts.js';
 
-/** after: 'towns' (every other place must be free first) or 'any' (whenever the player likes; then the best the occupier has stands in the
+/** after: 'towns' (every other place must be free first) or 'any' (whenever the player likes; then the best the Occupier has stands in the
  * city for as long as another place is held). raids: districts to win before the city falls; 1 is the rule until 22 Dec 2026 (the handbook says the number too: src/efc/88d-efc-loya-handbook.js). men: the
  * share of the city's first garrison that holds on in the rest, after the first district and before the last. */
 export const CITY_RULE = {after: 'towns', raids: 4, men: [0.9, 0.5]};

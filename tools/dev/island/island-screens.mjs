@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, yantov, caught, report, walked, free} from './island-saves.mjs';
+import {KEY, first, late, hunted, yantov, caught, report, walked, free, armed} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
@@ -48,6 +48,7 @@ const SCREENS = {
   map: {
     'first-morning': [first, null, FIGHTERS],
     'late-war': [late, null, FIGHTERS],
+    'after-intro': [() => { const c = first(); c.world.openingSeen = false; return c; }, async p => { await p.click('.opening-skip'); await p.waitForTimeout(4000); await p.waitForFunction(() => { const q = [...document.querySelectorAll('.plate-party')].find(e => /roadblock/.test(e.textContent)).getBoundingClientRect(), r = document.querySelector('.campaign-reports').getBoundingClientRect(); return q.right < r.left; }, null, {timeout: 20000}); }],
     'camp-hunted': [hunted, null, FIGHTERS],
     'journal-open': [late, p => p.evaluate(() => { document.querySelector('#command-journal').click(); for (const d of document.querySelectorAll('.campaign-help, .legend')) d.open = true; }), FIGHTERS],
     'yantov-districts': [yantov, async p => { await meet(p); await p.keyboard.press('Escape'); await at(212, 158, 95)(p); await p.waitForTimeout(3000); }, FIGHTERS],
@@ -65,6 +66,7 @@ const SCREENS = {
     'band-camp': [hunted, band('#camp-title')],
     'band-standard': [late, band('#standard-kinds')],
     'band-village': [late, band('#village-services')],
+    'village-talk': [late, async p => { await band('#village-services')(p); await p.evaluate(() => { window.__each = null; document.querySelector('#village-talk').click(); }); }, '.village-dialogue'],
   },
   fight: {
     'enc-town': [() => late('agia-marina', 3), meet, '.encounter'],
@@ -73,7 +75,7 @@ const SCREENS = {
     'enc-convoy': [late, meetAt('supply-convoy'), '.encounter'],
     'enc-camp': [caught, meetAt('raiders'), '.encounter'],
     'enc-scatter': [() => caught(true), meetAt('raiders'), '.encounter'],
-    'enc-resolved': [late, async p => { await meetAt('fuel-convoy')(p); await p.evaluate(() => document.querySelector('#enc-auto').click()); await p.waitForSelector('#enc-report-close'); }, '.encounter'],
+    'enc-resolved': [armed, async p => { await meetAt('orion-patrol')(p); await p.evaluate(() => document.querySelector('#enc-auto').click()); await p.waitForSelector('#enc-report-close'); }, '.encounter'],
   },
   end: {
     'names-6': [() => ({...free(6), ending: {day: 40, hour: 9, seen: false}}), ending('names'), '.loya-end'],
@@ -101,7 +103,7 @@ async function tabRound(page, root, max = 90) {
       const r = a.getBoundingClientRect(), on = look();
       a.blur(); const off = look(); a.focus({preventScroll: true});
       const y = Math.min(r.bottom - 3, Math.max(r.top + 3, (r.top + r.bottom) / 2)), x = r.left + Math.min(r.width / 2, 40), hit = document.elementFromPoint(x, y);
-      return {id: a.dataset.sweep, name, inside: !!a.closest(root) || a.id === 'stage', shown: on !== off, stage: a.id === 'stage',
+      return {id: a.dataset.sweep, name, inside: !!a.closest(root) || a.id === 'stage', shown: on !== off || a.matches(root), stage: a.id === 'stage',
         seen: r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1 && !!hit && (a.contains(hit) || hit.contains(a) || !!hit.closest('label')?.contains(a)), box: [r.left, r.top, r.right, r.bottom].map(Math.round)};
     }, root);
     if (f.end) continue;

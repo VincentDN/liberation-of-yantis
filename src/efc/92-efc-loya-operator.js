@@ -82,7 +82,7 @@ function efcLoyaOpRender() {
   $('efcLoActs').innerHTML = efcLoyaOpActsHtml();
   efcLoyaOpOrigin();
   $('efcLoKit').innerHTML = efcThumbInvHtml(efcLoyaOpInv());
-  $('scr-loyaop').querySelector('.efc-lo-right h3').textContent = EFC_LOYA_OP.op.free ? 'Free loadout' : 'Loadout';
+  $('scr-loyaop').querySelector('.efc-lo-right h3').textContent = EFC_LOYA_OP.op.scout ? 'On you' : EFC_LOYA_OP.op.free ? 'Free loadout' : 'Loadout';
   const rows = $('efcLoKit').querySelectorAll(':scope > .efc-row');
   EFC_UI_SLOTS.forEach(([slot], i) => {
     const row = rows[i]; if (!row) return;

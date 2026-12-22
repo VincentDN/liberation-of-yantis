@@ -19,7 +19,8 @@ export const audit = () => {
     return q;
   };
   const scrolls = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return true; return false; };
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const modal = [...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].filter((e) => e.checkVisibility()).pop(); // what lies behind an open dialog is not looked at
+  const walk = document.createTreeWalker(modal || document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd, #labels, .sr-only') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -38,6 +39,7 @@ export const audit = () => {
   }
   for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
     const a = T[i], b = T[j]; if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const line = a.el.closest('label, p, li'); if (line && line.contains(b.el)) continue; // two pieces of one running text, wrapped
     const w = Math.min(a.q.r, b.q.r) - Math.max(a.q.l, b.q.l), h = Math.min(a.q.b, b.q.b) - Math.max(a.q.t, b.q.t);
     if (w > 3 && h > 5) out.over.push(`${a.name} / ${b.name} (${Math.round(w)} x ${Math.round(h)})`);
   }

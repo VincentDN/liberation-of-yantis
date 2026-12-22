@@ -25,7 +25,7 @@ function efcOrdBuild() {
     #efcOrders > .efc-ord-i::before { content: ''; width: calc(.95 * var(--u)); height: calc(.95 * var(--u)); border-radius: 50%; background: rgba(232,228,218,.35); }
     #efcOrders > .efc-ord-i.left { flex-direction: row-reverse; }
     #efcOrders > .efc-ord-i.on { color: #fff; }
-    #efcOrders > .efc-ord-i.on::before { background: #6fbf4b; }
+    #efcOrders > .efc-ord-i.on::before { background: #1a6b5e; }
     #efcOrders > .efc-ord-i small { font: inherit; font-size: .72em; opacity: .6; }
     #efcOrdersTo { position: absolute; z-index: 1; left: 50%; top: 50%; width: calc(15 * var(--u)); transform: translate(-50%, -50%); text-align: center; font-size: calc(2.2 * var(--u)); line-height: 1.2; text-transform: none; letter-spacing: .02em; }
     #efcOrdersTo b { display: block; color: #fff; }

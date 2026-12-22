@@ -148,7 +148,7 @@ export function vary(
     L.waves = [
       {
         at: 30,
-        text: 'The occupation column is attacking!',
+        text: 'The Occupier is attacking!',
         squads: [
           {
             group: 'retake',
@@ -163,8 +163,8 @@ export function vary(
         ],
       },
     ];
-    L.title = 'Defend liberated territory';
-    L.brief = `The occupation column has ${count} soldiers. Hold the hilltop approaches for three minutes or break the attack to keep the settlement free.`;
+    L.title = 'Hold what you freed';
+    L.brief = `The Occupier's column has ${count} soldiers. Hold the hilltop approaches for three minutes or break the attack to keep the place free.`;
   }
   if (response) applyResponse(L, response);
   return L;

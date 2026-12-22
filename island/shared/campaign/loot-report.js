@@ -68,13 +68,13 @@ export function lootReport(result, {catalogue = null, title = 'Combat recovery r
       'p',
       result.outcome === 'withdrawn'
         ? 'Withdrawn: no new loot recovered.'
-        : `${result.outcome === 'won' ? 'Victory' : 'Defeat'} — recovered supplies are listed below.`,
+        : `${result.outcome === 'won' ? 'Victory' : 'Defeat'}. What you recovered is listed below.`,
     ),
   );
   group(
-    'Mission loot → stash',
+    'Raid loot → stash',
     Object.entries(result.loot || {}).map(([id, n]) => [gearName(id), n]),
-    'No mission loot recovered.',
+    'No raid loot recovered.',
   );
   group(
     'Convoy cargo → stash',
@@ -94,7 +94,7 @@ export function lootReport(result, {catalogue = null, title = 'Combat recovery r
   root.append(
     el(
       'p',
-      'Carried-kit additions compare the whole squad at insertion and return. Transfers between fighters are not new loot; ammunition spent is deducted.',
+      'Carried-kit additions compare the whole squad going in and coming back. Transfers between fighters are not new loot; ammunition spent is deducted.',
     ),
   );
   for (const [id, kit] of Object.entries(result.kits || {})) {

@@ -48,7 +48,7 @@ assert.equal(moodOf(c, S('myrtia')), 'with', 'an older save: a place freed then 
 c = newCampaign({id: 'w15', seed: 5});
 let f = fight(c, 'myrtia', left);
 assert.equal(f.op.mood, 'watching'); assert.deepEqual(f.op.volunteers, []);
-assert.match(f.people, /^For this fight the occupier (took|sealed|shut|closed) .+ (in|to) Myrtia\. Myrtia is afraid\.$/);
+assert.match(f.people, /^For this fight the Occupier (took|sealed|shut|closed) .+ (in|to) Myrtia\. Myrtia is afraid\.$/);
 assert.ok(journalEntry(f.log).text.includes(f.people), 'the field log says it too');
 fight(c, 'myrtia', {...left, outcome: 'killed'}); f = fight(c, 'myrtia', done, {intent: 'raid'});
 assert.equal(moodOf(c, S('myrtia')), 'shut'); assert.match(f.people, /Myrtia has shut its doors to you\.$/);

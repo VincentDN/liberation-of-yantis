@@ -39,7 +39,7 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
     takeResult(campaign); // LoYa: the Claudov raid's loya-result into Partisan's deployment (island/loya/bridge.js)
     store.watch(campaign); // another tab saving this campaign makes this one stale (WP-W24)
     const left = settleAbandoned(campaign);
-    if (left) note = left.outcome === 'withdrawn' ? 'The band fell back from an unfinished mission. The fighters are wounded.' : '';
+    if (left) note = left.outcome === 'withdrawn' ? 'The band fell back from an unfinished raid. The fighters are wounded.' : '';
   }
   const [sx, sz] = campaign?.world.party ? [campaign.world.party.x, campaign.world.party.z] : PARTY_SPOTS.player;
   // the band and its march; a route in the save carries on after a reload (WP-W5)
