@@ -11,9 +11,10 @@ import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
 
-/** The enemies on the map: id -> what they are, and the mission meeting them starts. */
+/** The enemies on the map: id -> what they are, and the mission meeting them starts. LoYa (W37): `strength` is the men a raid there can meet, all
+ * told; Partisan's roadblock had 4, its hunters 31 and 26, for a squad of nine. */
 export const SOURCES = {
-  'oros-roadblock': {name: 'Oros roadblock', kind: 'roadblock', level: 'roadblock', strength: 4, at: [-138, 60]},
+  'oros-roadblock': {name: 'Oros roadblock', kind: 'roadblock', level: 'roadblock', strength: 10, at: [-138, 60]},
   // a convoy's vehicles (map models, in column order) are the ones the ambush fields (convoy/levels/columns.js, WP-W9)
   'supply-convoy': {name: 'Supply convoy', kind: 'convoy', level: 'convoy', strength: 14, vehicles: ['matv', 'truck', 'truck']},
   'armoured-column': {
@@ -26,9 +27,9 @@ export const SOURCES = {
   'fuel-convoy': {name: 'Fuel convoy', kind: 'convoy', level: 'convoy', strength: 9, vehicles: ['matv', 'truck']},
   'orion-patrol': {name: 'Orion garrison patrol', kind: 'post', patrol: true, level: 'checkpoint', strength: 24},
   'korfos-checkpoint': {name: 'Checkpoint Khorava', kind: 'post', level: 'checkpoint', strength: 12},
-  raiders: {name: 'Raiding party', kind: 'hunters', level: 'cave', strength: 31},
+  raiders: {name: 'Raiding party', kind: 'hunters', level: 'cave', strength: 16},
   // turned out by heat 50 (hunt.js, WP-W7)
-  'orion-hunters': {name: 'Orion hunter column', kind: 'hunters', level: 'hilltop', strength: 26},
+  'orion-hunters': {name: 'Orion hunter column', kind: 'hunters', level: 'hilltop', strength: 14},
 };
 /** Current strategic strength for a named party; fixed garrisons and convoy manifests remain authoritative. */
 export function sourceFor(c, id) {
@@ -92,14 +93,15 @@ export const fitFighters = c =>
  * The deployment for meeting `sourceId` (an id of SOURCES, or a settlement id with its source given): pass it to
  * encounter.deploy(). The id is unique per meeting, the seed varies with it, and the enemy and ground travel along.
  */
-/** LoYa (W30): how hard a place fights, from the men it has: Partisan's scale (0.6 to 1.6 of the level's usual force) up to a village of
- * 45, then slowly on to 2.4 at Fort Orion's 340, so that the city and the fort are more than a village and wearing them down shows. */
-export const BIG_GARRISON = {from: 45, to: 340, most: 2.4};
+/** LoYa (W30, W37): how hard a place or party fights, from the men it has, on the raid's own scale: a tenth of them, from 0.6 up to Partisan's
+ * 1.6 at a village of 16, then on to 2.4 at the fort's 40, so that the city and the fort are more than a village and every raid that wears
+ * them down shows. Posts keep Partisan's measure, the men against the usual number there. */
+export const BIG_GARRISON = {from: 16, to: 40, most: 2.4};
 function forceOf(source, base) {
-  const usual = Math.min(1.6, Math.max(0.6, source.strength / base)),
-    G = BIG_GARRISON;
-  if (source.kind !== 'settlement' || usual < 1.6 || source.strength <= G.from) return usual;
-  return Math.min(G.most, 1.6 + ((G.most - 1.6) * Math.log(source.strength / G.from)) / Math.log(G.to / G.from));
+  const G = BIG_GARRISON;
+  if (source.kind === 'roadblock') return 1;
+  if (source.kind === 'settlement' && source.strength > G.from) return Math.min(G.most, 1.6 + ((G.most - 1.6) * (source.strength - G.from)) / (G.to - G.from));
+  return Math.min(1.6, Math.max(0.6, source.strength / (source.kind === 'settlement' || source.kind === 'hunters' ? 10 : base)));
 }
 
 export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {ground = null, nearCamp = false} = {}) {

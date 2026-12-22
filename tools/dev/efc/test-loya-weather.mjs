@@ -43,9 +43,9 @@ const rain = await page.evaluate(async () => {
   mapUpdate(1, 0.02);
   const b = { squad: 'w', pos: new V3(0, 0, 0) }, e = { pos: new V3(5, 0, 0) };
   return { stale, now: efcCall('raid:weather'), night: efcCall('raid:night'), sun: csm ? csm.lights[0].intensity : 0, look: wxLook(5), both: efcAiSee(b, e) / efcNightSee0(b, e), snd: sfxHas('lx_rain'),
-    wet: 'EFC_WET' in MAT.ground.defines, mesh: !!EFC_WX.mesh && EFC_WX.mesh.parent === MAPL.root, birds: CURMAP.def.sound.spots.filter((s) => EFC_NIGHT.dayLife.test(s.id)).length };
+    wet: MAT.ground.defines.EFC_WET === 'vec4(0.0, 0.0, 0.0, 0.0)', lawn: (() => { const t = TEX.lawn, map = {}; TEX.lawn = { map }; const r = efcWxSoft({ map: 1, userData: { wmU: { tL3: { value: map } } } }); if (t) TEX.lawn = t; else delete TEX.lawn; return r; })(), mesh: !!EFC_WX.mesh && EFC_WX.mesh.parent === MAPL.root, birds: CURMAP.def.sound.spots.filter((s) => EFC_NIGHT.dayLife.test(s.id)).length };
 });
-ok(!rain.stale && rain.now === 'rain' && rain.night && rain.sun < 0.5 && rain.mesh && rain.wet && rain.snd && !rain.birds, 'the rainy night ' + JSON.stringify(rain));
+ok(!rain.stale && rain.now === 'rain' && rain.night && rain.sun < 0.5 && rain.mesh && rain.wet && rain.lawn === 'vec4(0.0, 0.0, 0.0, 1.0)' && rain.snd && !rain.birds, 'the rainy night ' + JSON.stringify(rain));
 const hear = await page.evaluate(() => {
   // out in the open (as in the wild around the map) and under the first roof found; quiet = before the player's first shot
   const mk = (x, z, y = 40) => ({ squad: 'w', pos: new V3(x, y, z) }), b = mk(0, 0), run = (d) => { const e = mk(d, 0); e.vel = new V3(5, 0, 0); return botEars(Object.assign(b, { stepHeardT: 1e9 }), e, d, 0, 0.1, 1, { see: 1 }) > 0; };

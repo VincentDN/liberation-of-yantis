@@ -115,8 +115,10 @@ export const FACTIONS = {
 // Settlements: towns (walled), villages, an army base, a rebel camp. Each is the seat of a province.
 // LoYa (docs/loya/YANTIS.md hooks 5 and 9): `name` is the true name, `held` what the occupier calls it. While the occupier holds
 // a place the map shows `held`; freed, it has its own name back (syncNames below). Ids are in every save: never rename them.
+// LoYa (W37): an occupied place's garrison and militia are the men a raid there can meet, all told: those standing guard and those who come
+// to help. The raid never fields more (op.men, src/efc/91e-efc-loya-objective.js), and its dead are taken off this number.
 export const SETTLEMENTS = [
-  {id: 'kastro', name: 'Yantov', held: 'Kastro', kind: 'town', faction: 'invader', x: 220, z: 160, prosperity: 'Thriving', garrison: 220, militia: 40},
+  {id: 'kastro', name: 'Yantov', held: 'Kastro', kind: 'town', faction: 'invader', x: 220, z: 160, prosperity: 'Thriving', garrison: 26, militia: 6},
   {
     id: 'agia-marina',
     name: 'Marezha',
@@ -126,8 +128,8 @@ export const SETTLEMENTS = [
     x: -290,
     z: 0,
     prosperity: 'Average',
-    garrison: 160,
-    militia: 30,
+    garrison: 20,
+    militia: 4,
   },
   {
     id: 'fort-orion',
@@ -138,10 +140,10 @@ export const SETTLEMENTS = [
     x: 120,
     z: 40,
     prosperity: 'Garrison',
-    garrison: 340,
+    garrison: 40,
     militia: 0,
   },
-  {id: 'myrtia', name: 'Myrtia', held: 'Station Myrtia', kind: 'village', faction: 'invader', x: 320, z: -30, prosperity: 'Poor', garrison: 25, militia: 18},
+  {id: 'myrtia', name: 'Myrtia', held: 'Station Myrtia', kind: 'village', faction: 'invader', x: 320, z: -30, prosperity: 'Poor', garrison: 10, militia: 6},
   {id: 'pelekas', name: 'Velekha', kind: 'village', faction: 'neutral', x: -150, z: 200, prosperity: 'Average', garrison: 0, militia: 35},
   {id: 'korfos', name: 'Khorava', kind: 'village', faction: 'neutral', x: -60, z: 110, prosperity: 'Thriving', garrison: 0, militia: 42},
   {id: 'lithia', name: 'Lithia', kind: 'village', faction: 'resistance', x: -240, z: -190, prosperity: 'Poor', garrison: 0, militia: 26},

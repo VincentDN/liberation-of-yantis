@@ -80,11 +80,11 @@ export function opFor(c) {
     prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
     response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
     map: mapOf(d),
-    // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 1.6, contacts.js). `men`: a
-    // settlement's own garrison and militia, which the raid cannot outnumber and whose losses come back (enemyLosses)
+    // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 2.4, contacts.js). `men`: all there are
+    // at a place, a post or in a party, which the raid cannot outnumber (W37); a settlement's losses come back (enemyLosses)
     strength: camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
     force: d.variant?.strength ?? 1,
-    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : null,
+    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters'].includes(d.enemy?.kind) ? d.enemy.strength : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
     target: byId(d.source) ? trueName(d.source) : null, // the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'

@@ -242,6 +242,9 @@ export function settle(c, encounterId = c.deployment?.id) {
     outcome: r.outcome,
     resolution: d.resolution || 'played',
     kills: r.kills,
+    // LoYa (W37): how many of them there were, and how many the band put down between them
+    men: d.enemy?.strength ?? null,
+    down: Math.max(r.kills, Object.values(r.fighters).reduce((n, f) => n + f.kills, 0)),
     wounded: Object.keys(r.fighters).filter(f => r.fighters[f].state !== 'fit' && c.band.fighters[f]),
     ...(fallen.length ? {fallen} : {}),
     loot: [r.loot, cargo].flatMap(Object.values).reduce((a, b) => a + b, 0) + r.goods.length,
