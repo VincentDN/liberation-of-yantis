@@ -1,6 +1,6 @@
 // Contact sheet of rebel and Warden looks in the Outfits studio (S29 heads, S49 Empire set): head close-ups and full bodies, one row per look.
 // LOOKS=r1,r2,face,assault,... VIEWS=face,head,... node tools/dev/efc/loya-look-sheet.mjs out.png  (rN = rebel default look, face = bare head,
-// r1+hat=hood-olive+shirt=denim = that look with those pieces changed, else a SKINS id)
+// townN = townsperson N of EFC_TOWN.looks (99e), r1+hat=hood-olive+shirt=denim = that look with those pieces changed, else a SKINS id)
 // Headless and muted. Needs a built dist/ and Pillow for the sheet.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,7 +22,7 @@ page.setDefaultTimeout(240000);
 try {
   // the engine's Outfits studio predates the reload pose (06b reads model.magParts): give its preview soldiers an empty list
   await page.evaluate(() => { const f = skinPvBuild; skinPvBuild = (s) => Object.assign(f(s), { magParts: [] }); uiOpen('skins', ['main']); });
-  await page.waitForFunction(() => SKV.W > 0 && !SKV.dirty && !SKV.fail && EFC_LOYA_HEAD.ready, null, { polling: 500 });
+  await page.waitForFunction(() => SKV.W > 0 && !SKV.dirty && !SKV.fail && EFC_LOYA_HEAD.ready && EFC_TWOMEN.ready, null, { polling: 500 });
   const box = await page.evaluate(() => {
     GPUX.halt = true;
     const f = skinLivePose;
@@ -34,6 +34,7 @@ try {
     const sk = await page.evaluate((L) => {
       const D = EFC_LOYA_COSMETICS.defaults;
       if (L === 'face') return efcLoyaSkinId(Object.assign({}, D.r1, { neck: 'gaiter-olive', hat: 'none', bandana: 'none' }));
+      if (/^town\d+$/.test(L)) { const W = EFC_TOWN.looks[+L.slice(4)]; return efcPersonSkin(W, W.who); }
       if (D[L]) return efcLoyaSkinId(D[L]);
       if (L.includes('+')) { const [r, ...e] = L.split('+'); return efcLoyaSkinId(Object.assign({}, D[r], Object.fromEntries(e.map((x) => x.split('='))))); }
       return L;
