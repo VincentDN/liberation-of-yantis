@@ -303,3 +303,8 @@ html { color-scheme: dark; }
   .shield { width: 22px; height: 26px; font-size: 13px; }
   .pcargo { font-size: 13px; }
 }
+/* W15: how the towns feel (loya/moods.js): on the map, in the band panel and before a fight */
+.plate-town .tmood { font-size: 0.82em; font-weight: 500; font-style: normal; color: #b9bdb6; }
+.plate-town .tmood:empty { display: none; }
+#town-moods { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+#town-moods small { display: block; color: #a9ada6; }

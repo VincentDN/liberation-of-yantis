@@ -35,6 +35,7 @@ import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
 import {asScout, scoutNodes, scoutReport} from 'pp/loya/scout.js'; // LoYa (W21)
+import {MOOD_WORDS, moodOf, moodSection, peopleLines} from 'pp/loya/moods.js';
 import {campHuntStatus, campSite, moveCamp, HUNT} from 'pp/loya/camp-hunt.js';
 import {CITY, districtById} from 'pp/loya/districts.js';
 import {cityEncounter, cityState, cityLine, battleLine, districtFree} from 'pp/loya/yantov.js';
@@ -113,13 +114,22 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const quickLine = reportLine(said?.quick ? said : said?.then),
     older = report ? lines.slice(0, -1) : lines;
   if (quickLine || older.length) toast([quickLine, ...older].filter(Boolean).join(' '), quickLine ? 10000 : 7000);
+  /** LoYa (W15): a village that raised the flag by itself gets the song and the banner of a freed one. */
+  function greetRisen(step) {
+    const rose = (step.territory || []).filter(e => e.kind === 'rose').map(e => e.target);
+    if (rose.length) celebrate(campaign, new Set([...freedSet(campaign)].filter(id => !rose.includes(id))));
+  }
   function refreshWorld() {
     for (const p of parties.parties) if (p.id && isGone(campaign, p.id)) p.hide();
     Object.assign(names, placeNames());
     showOwners?.(s => (s.district ? (districtFree(campaign, s.district) ? 'resistance' : 'invader') : ownerOf(campaign, s))); // LoYa: flags, bells, cloth and the land's colour
     for (const l of townLabels) {
       l.el.querySelector('.tname').textContent = l.s.name;
-      const owner = ownerOf(campaign, l.s);
+      const owner = ownerOf(campaign, l.s),
+        mood = l.s.kind === 'camp' ? '' : moodOf(campaign, l.s); // LoYa (W15)
+      let said = l.el.querySelector('.tmood');
+      if (!said) l.el.append((said = el('small', {class: 'tmood'})));
+      said.textContent = mood && mood !== 'watching' ? MOOD_WORDS[mood] : '';
       l.el.classList.remove('invader', 'neutral', 'resistance');
       l.el.classList.add(owner);
       l.el.classList.toggle('burnt', !!campaign.world.burnt?.includes(l.s.id)); // an overrun camp (WP-W11)
@@ -185,6 +195,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
+      ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,
@@ -518,6 +529,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good
+      ...moodSection(el, campaign), // LoYa (W15): how the towns feel
       ...endingSection(el, campaign), // LoYa (W24)
       ...campSection(),
       el('h3', {}, 'Recovery and resupply'),
@@ -553,6 +565,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                   const r = world.skip(h);
                   told = news(r);
                   refreshWorld();
+                  greetRisen(r);
                   stepHunters(0);
                   if (ignored && sentTo(campaign, ignored.id)) ignored = null; // LoYa (W31): they came for the camp: resting beside them does not make them go
                   return r.healed;
@@ -757,6 +770,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stepHunters(0);
     news(step);
     if (step.territory.length || step.camp.length) refreshWorld();
+    greetRisen(step);
     if (healed.length) {
       toast(`${healed.map(id => NAMES[id] || id).join(' and ')} ${healed.length > 1 ? 'are' : 'is'} fit again.`);
       save();

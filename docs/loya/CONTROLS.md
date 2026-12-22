@@ -141,7 +141,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **The camp by the fire.** Walk the camp from the map, whenever you like. Everyone in the band is there, the wounded in bed. Look at somebody and press F to talk. No time passes, and M brings you back to the map.
 - **Stolen guns.** Guns and kit you carry out of an operation go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.
 - **Standard issue.** Bring home eight guns of one kind and that kind becomes standard. Promotions no longer use one up, your free loadout carries it, and allies who use that kind carry it too.
-- **Volunteers.** Every place you freed has two volunteers a week. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
+- **Volunteers.** A place that is free sends up to three volunteers a week, more when its people are with you and none when its doors are shut. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
 
 ### The Occupier
 
@@ -151,6 +151,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 
 ### On the island
 
+- **How the towns feel.** Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town he holds that is ready to rise, two of its people fight beside you.
 - **Convoys.** A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
 - **News from their radio.** A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.
 - **Scouting a town unarmed.** By day, one fighter can walk into Marezha in plain clothes. Look at the guard posts and the radio set, find the closed way out, then leave by any edge of town. What you saw is marked on your raids there for three days. Do not run, stare or go where they stand guard: a question mark over a soldier turns red as he gets suspicious. Known, you have about two seconds to run or fight. A hidden pistol is your choice: 1 draws it and puts it away.
