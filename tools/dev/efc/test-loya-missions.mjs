@@ -110,7 +110,8 @@ const sim = await page.evaluate((secs) => {
     }
   }
   const v = [...st.values()];
-  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: v.map((s) => Math.round(s.dist)), maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
+  return { ran: steps / 30, out, kills: bots.reduce((a, e) => a + e.kills, 0), metres: bots.filter((e) => e.alive).map((e) => Math.round(st.get(e).dist)), dead: bots.filter((e) => !e.alive).length, // (Lykos pass opens with a blast that kills guards)
+     maxBump: +Math.max(...v.map((s) => s.maxBump)).toFixed(2), maxStill: +Math.max(...v.map((s) => s.maxStill)).toFixed(2), stuckAt: v.filter((s) => s.maxStill > 0).map((s) => [+s.maxStill.toFixed(1), s.where]) };
 }, secs);
 console.log('bot match', JSON.stringify(sim));
 if (sim.ran < secs - 1) fails.push('match stopped at ' + sim.ran + ' s');
