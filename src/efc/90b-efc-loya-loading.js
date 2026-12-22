@@ -10,7 +10,7 @@ const EFC_LOYA_TIPS = (() => {
 })();
 
 /* One screen per place: its title and line. The line is something a person from Yantis would tell a friend: what the place was to us, then
-   what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and Khamsin's lines are from there). A map not
+   what the Occupier made of it, no names or lore (docs/loya/YANTIS.md section 6; Claudov's and the Outskirts' (Khamsin's) lines are from there). A map not
    listed keeps its own name and description, so a new map works before it has a line. */
 const EFC_LOYA_PLACES = {
   range: { title: 'Tutorial & Firing Range', line: 'Learn LoYa’s mechanics, try out all guns in the firing range, and talk to the developer, Neuralfox!' },

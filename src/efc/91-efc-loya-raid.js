@@ -1,25 +1,18 @@
 /* Liberation of Yantis raid lane: starts Claudov's solo raid from the island's operation (docs/loya/BRIDGE.md) and writes the result
    back. The operator screen's Ready up calls the service 'loya:start'({ op, rebel, look, skin }) (92-efc-loya-operator.js); the raid runs
-   with Claudov's own rules on op.map ('claudov', 'sable' = Khamsin, 'simoun') with op.seed fixing the insert plan; each operation type
+   with Claudov's own rules on op.map ('claudov', 'simoun', a Yantov district) with op.seed fixing the insert plan; each operation type
    picks the hidden insert nearest its target guard post and names the target on the HUD. When the raid summary is left (any button,
    Escape), EFC.loya.finish({ opId, outcome, kills, xp, carriedValue, items }) writes 'loya-result' and goes back to the island. */
 const EFC_LOYA_RAID = { op: null, rebel: null, result: null, finished: false, test: false, kit: null };
 
 /* Operation types per map ('column': an ambush on a truck column, 'outpost': the attack on Fort Orion at the map's elite post; island lane 8 Dec): the target guard post (index into the map's guards) and the brief shown at insertion. Maps without
-   hand-made raid data (Khamsin) derive their posts (efcMapFallback, post 0 is the elite one). Unknown types: a seeded insert. */
+   hand-made raid data derive their posts (efcMapFallback, post 0 is the elite one). Unknown types: a seeded insert. */
 const EFC_LOYA_OPS = {
   claudov: {
     ambush: { post: 2, brief: 'Ambush the patrol on the yard road by the loading dock' },
     checkpoint: { post: 4, brief: 'Hit the Occupier checkpoint at the east gate' },
     depot: { post: 0, brief: 'Raid the depot in Warehouse A' },
     column: { post: 2, brief: 'Ambush the Occupier truck column on the yard road' },
-    outpost: { post: 'elite', brief: 'Storm the Occupier outpost, their strongest post' },
-  },
-  sable: {
-    ambush: { post: 1, brief: 'Ambush the Occupier patrol in the alleys' },
-    checkpoint: { post: 2, brief: 'Hit the checkpoint in the old town' },
-    depot: { post: 0, brief: 'Raid the Occupier depot in the souk' },
-    column: { post: 1, brief: 'Ambush the Occupier truck column in the alleys' },
     outpost: { post: 'elite', brief: 'Storm the Occupier outpost, their strongest post' },
   },
   simoun: {
@@ -44,7 +37,7 @@ function efcLoyaRaidMap(op) {
 function efcLoyaInsertFor(map, type, data) {
   const spec = EFC_LOYA_OPS[map] && EFC_LOYA_OPS[map][type];
   if (!spec || !data || !data.inserts || !data.inserts.length || !data.guards || !data.guards.length) return null;
-  // 'elite': the hardest post. A map whose posts are derived (Khamsin, efcMapFallback) may field fewer than the table counts on: its last one
+  // 'elite': the hardest post. A map whose posts are derived (efcMapFallback) may field fewer than the table counts on: its last one
   const pi = spec.post === 'elite' ? Math.max(0, data.guards.findIndex((q) => q.elite)) : Math.min(spec.post, data.guards.length - 1), g = data.guards[pi];
   if (!g) return null;
   let best = 0, bd = Infinity;

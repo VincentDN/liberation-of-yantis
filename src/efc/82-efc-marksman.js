@@ -4,7 +4,7 @@
    Perches come from the nav grid of any map (efcMkRoofs): connected nav nodes at least EFC.cfg.mkRoofH above the terrain, open to the sky,
    away from the map edge; perches are their edge nodes with the widest view of the ground. Seams: spawnEntity (07-bots.js) -> 'mk:spawn',
    updateBot (07b-tactics.js) -> 'mk:update' (and no respawn), executioner choice (45c) skips him. He comes out of the Warden number. */
-EFC.cfg.mkMinWardens = 3;   // raids with fewer Wardens get no Marksman (Khamsin fields 3)
+EFC.cfg.mkMinWardens = 3;   // raids with fewer Wardens get no Marksman (a derived map may field 3)
 EFC.cfg.mkRoofH = 3.5;      // m above the terrain for a nav node to count as roof (the 3 m crane platform and its railing stay out)
 EFC.cfg.mkRange = 120;      // m he engages at
 EFC.cfg.mkQuietRange = 0.5; // share of mkRange, and

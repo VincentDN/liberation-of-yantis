@@ -1,4 +1,4 @@
-// C4 Marksman Warden: one per raid on Claudov and Khamsin, on a roof, Tempest outfit, out of the Warden number; a bark and a glint at
+// C4 Marksman Warden: one per raid on Claudov and Yantov's Outskirts (Khamsin's map), on a roof, Tempest outfit, out of the Warden number; a bark and a glint at
 // least 0.6 s before every engagement's first shot; relocates after two shots without leaving the roof; falls off when killed and does
 // not respawn; host authority (a guest's copy only mirrors p.mks). Run: EFC_TEST_URL=http://127.0.0.1:8231/ node tools/dev/efc/test-marksman.mjs
 // S10 (16 Dec 2026): after a relocation he remembers you and reacquires quickly.
@@ -116,14 +116,14 @@ try {
   await browser.close();
 }
 
-// Khamsin: he is there too, on a roof
+// Yantov's Outskirts: he is there too, on a roof
 {
   const { browser, page, errors } = await openGame({ settings: { map: 'sable' } });
   try {
     await startSolo(page);
     const r = await page.evaluate(() => { const m = entities.find((e) => e.efcMarksman && !e.off); return m ? { h: m.pos.y - gy0(m.pos.x, m.pos.z), skin: m.skin } : null; });
-    assert.ok(r && r.h >= 3.5 && r.skin === 'marksman', 'Marksman on a Khamsin roof ' + JSON.stringify(r));
+    assert.ok(r && r.h >= 3.5 && r.skin === 'marksman', 'Marksman on a roof of the Outskirts ' + JSON.stringify(r));
     assert.deepEqual(errors, []);
-    console.log('Marksman on Khamsin passed', r);
+    console.log('Marksman on the Outskirts passed', r);
   } finally { await browser.close(); }
 }
