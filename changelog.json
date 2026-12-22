@@ -1,4 +1,22 @@
 [
+  {
+    "version": "0.3.0",
+    "date": "2026-12-22",
+    "changes": [
+      {"t": "new", "x": "The island campaign. Lead your band over Yantis, free its towns, then take the capital Yantov district by district, to an ending of its own.", "x_en": "The island campaign. Lead your band over Yantis, free its towns, then take the capital Yantov district by district, to an ending of its own."},
+      {"t": "new", "x": "Raids decide the war. The guns you carry out arm your band, garrisons shrink, and fighters can die for good.", "x_en": "Raids decide the war. The guns you carry out arm your band, garrisons shrink, and fighters can die for good."},
+      {"t": "new", "x": "Allies fight beside you by class. Hold F for orders.", "x_en": "Allies fight beside you by class. Hold F for orders."},
+      {"t": "new", "x": "New raid maps, among them the seven districts of Yantov, Elatos ridge, Lykos pass, the river checkpoint, Kastri and the Oros crossroads.", "x_en": "New raid maps, among them the seven districts of Yantov, Elatos ridge, Lykos pass, the river checkpoint, Kastri and the Oros crossroads."},
+      {"t": "new", "x": "Night raids, fog and rain.", "x_en": "Night raids, fog and rain."},
+      {"t": "new", "x": "Defend a town or your own camp, prepare an ambush, lay mines, cut the enemy's radio, or scout a town unarmed.", "x_en": "Defend a town or your own camp, prepare an ambush, lay mines, cut the enemy's radio, or scout a town unarmed."},
+      {"t": "new", "x": "The opening mission This is Yantis, and a first hour that teaches by playing.", "x_en": "The opening mission This is Yantis, and a first hour that teaches by playing."},
+      {"t": "new", "x": "The Draco, the Mosin, the PP-19-01 and a new StG 44. The M4, SIG Spear, SKS and RPK can be modded like the AK.", "x_en": "The Draco, the Mosin, the PP-19-01 and a new StG 44. The M4, SIG Spear, SKS and RPK can be modded like the AK."},
+      {"t": "improved", "x": "New first-person hands, reloads and iron sights on every gun.", "x_en": "New first-person hands, reloads and iron sights on every gun."},
+      {"t": "improved", "x": "New looks for the militia and for all ten Occupier outfits.", "x_en": "New looks for the militia and for all ten Occupier outfits."},
+      {"t": "improved", "x": "Shorter loading and less stutter when a raid starts.", "x_en": "Shorter loading and less stutter when a raid starts."},
+      {"t": "fixed", "x": "An operation's result and experience are never lost between the raid and the island.", "x_en": "An operation's result and experience are never lost between the raid and the island."}
+    ]
+  },
   {"version":"0.2.1","date":"2026-12-04","changes":[{"t":"improved","x":"Retour aux déplacements Riposte. Le développement omnidirectionnel est suspendu.","x_en":"Omnimovement removed for the realism pivot. Development paused on branch omnimovement-development-paused."}]},
   {
     "version": "0.2.0",

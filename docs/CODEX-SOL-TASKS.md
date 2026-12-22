@@ -1054,7 +1054,7 @@ Every card: behind `efcRaidMode()`, numbers before and after in `docs/ai.md`, P1
 ## Low-priority bug reports (owner, 5 Dec 2026, Sheepdog log "CLAUDOV bug reports 05-12-2026" and "weapon sights and grips")
 
 Filed below the V4R and realism work on the owner's instruction: take these only after the open C25, C26, C28 and C21 cards.
-Screenshots stay in the vdn-internal Sheepdog log (`inbound/discord/sheepdog-images/2026-12-05_0859_*`, `2026-12-05_0915_*`).
+Screenshots stay in the private Sheepdog log (`inbound/discord/sheepdog-images/2026-12-05_0859_*`, `2026-12-05_0915_*`).
 
 | Card | Bug | Pointer | Priority |
 | --- | --- | --- | --- |

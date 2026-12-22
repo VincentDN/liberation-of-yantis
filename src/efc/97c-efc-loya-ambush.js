@@ -141,7 +141,7 @@ efcOn('convoy:inbound', () => { EFC_AMB.driveT = MATCH.time; EFC_AMB.done = fals
 /* ---------- What to do: three short lines on the left, and a dot on the crate ---------- */
 function efcAmbList() {
   const A = EFC_AMB, v = A.veh; if (!A.on || !v) return [];
-  return [['Take the RPG', !!EFC_RPG.slot], ...efcAmbTurrets().map((V) => ['Destroy ' + efcAmbNames([V.role]), !V.alive]), ...(efcAmbBeaten() ? [['Take the weapons and get out', false]] : [])];
+  return [...(EFC_RPG.slot || !efcAmbBeaten() ? [['Take the RPG', !!EFC_RPG.slot]] : []), ...efcAmbTurrets().map((V) => ['Destroy ' + efcAmbNames([V.role]), !V.alive]), ...(efcAmbBeaten() ? [['Take the weapons and get out', false]] : [])];
 }
 function efcAmbObjectives() {
   const L = efcAmbList(); if (!EFC_AMB.el && (!L.length || !efcAmbHud())) return;

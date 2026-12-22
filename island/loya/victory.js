@@ -7,7 +7,7 @@
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {cityState, leftLine} from './yantov.js';
-import {districtById} from './districts.js';
+import {districtById, districtIs} from './districts.js';
 import {fade, resumeEnding, showEnding, yantisIsFree} from './ending.js';
 
 const CAPITAL = 'kastro';
@@ -54,7 +54,7 @@ export function celebrate(c, before, save = () => {}) {
   banner.setAttribute('role', 'status');
   const h = document.createElement('h2');
   const part = freed.map(id => districtById(id.split('/')[1])).find(Boolean); // W22: one district of Yantov, the battle goes on
-  h.textContent = freed.map(id => (id.includes('/') ? `The ${part.name} is free.` : freedLine(id))).join('\n');
+  h.textContent = freed.map(id => (id.includes('/') ? `The ${part.name} ${districtIs(part)} free.` : freedLine(id))).join('\n');
   h.style.whiteSpace = 'pre-line'; // one place a line
   const p = document.createElement('p');
   p.textContent = part ? leftLine(cityState(c)) : 'The Resistance flag flies again. Yantis remembers.';

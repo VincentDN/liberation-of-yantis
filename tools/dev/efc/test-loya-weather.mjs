@@ -9,6 +9,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 await page.evaluate(() => {
   EFC_LOYA_RAID.test = true; // no launch: the map is built here
   window.wxSnap = () => { const D = MAP_DEFS.simoun; return JSON.stringify([D.atmo, D.skyPhoto, D.sound.spots.map((s) => s.id)]); };
+  EFC.loya.test = true; // leaving the operation stays on this page
   window.wxOp = (o) => efcCall('loya:start', { op: Object.assign({ id: 'op-wx', region: 'oros', op: 'depot', map: 'simoun', night: false, seed: 3, rebel: { id: 'r1', name: 'Mira', perks: {} } }, o) });
   window.wxClear = wxSnap();
   // two soldiers at a distance on the x axis, and what the weather leaves of a look (the engine's haze included, as botSense has it)
@@ -72,6 +73,11 @@ const boom = await page.evaluate(() => {
 ok(boom.first >= 1 && boom.first <= 2 && boom.all >= 5 && boom.all <= 16, 'the thunder ' + JSON.stringify(boom));
 const ran = await simRun(page, secs, 'PL.ent.health = 100;');
 ok(ran >= Math.min(secs, 5), 'the rainy raid did not run: ' + ran);
+
+// the Classical Centre's glasshouse: its glass lets the baked sky through, so the rain is kept out by hand (EFC_WX_GLASS)
+const glass = await page.evaluate(() => { const c = CURMAP.id; try { CURMAP.id = 'floreal'; const b = efcWxGlass()[0], x = (b[0] + b[1]) / 2, z = (b[2] + b[3]) / 2;
+  return { in: efcWxUnderGlass(x, 2, z), beside: efcWxUnderGlass(b[1] + 1, 2, z), above: efcWxUnderGlass(x, b[4] + 1, z), glsl: efcWxOpenGlsl('p') !== '1.0' }; } finally { CURMAP.id = c; } });
+ok(glass.in && !glass.beside && !glass.above && glass.glsl, 'rain in the glasshouse ' + JSON.stringify(glass));
 
 const back = await page.evaluate(async () => {
   toMenu(); wxOp({}); const stale = mapReady('simoun'); await mapEnsure('simoun');

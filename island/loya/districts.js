@@ -29,5 +29,7 @@ export function districtAt(at, reach = REACH) {
 }
 /** Where a deployment is fought when it is in the capital: the district picked on the encounter panel, else the nearest one. */
 export const districtOf = d => districtById(d?.variant?.settlement?.district) || (d?.at ? districtAt(d.at) : null);
+/** "is", or "are" for the Suburbs and the Outskirts. */
+export const districtIs = d => (/(burbs|skirts)$/.test(d.name) ? 'are' : 'is');
 /** The raid maps' full names, by map id. */
 export const DISTRICT_MAPS = Object.fromEntries(DISTRICTS.map(d => [d.map, `Yantov ${d.name}`]));

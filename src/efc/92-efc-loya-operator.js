@@ -46,7 +46,7 @@ function efcLoyaOpCardHtml() {
   const rows = [['Region', op.place || efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || (typeof MAPS !== 'undefined' && (MAPS.find((m) => m.id === op.map) || {}).name) || efcLoyaWords(op.map)], ['Time', op.map ? (op.night ? 'Night' : 'Day') : ''],
     ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['With', Array.isArray(op.allies) ? op.allies.map((a) => a.name).join(', ') : ''],
     ['Volunteers', Array.isArray(op.volunteers) ? op.volunteers.map((a) => `${a.name} from ${a.from}`).join(', ') : ''], ['People', EFC_MOOD.words[op.mood] || ''], ['Loadout', op.free ? 'Free: ' + efcFreeKitWords() : ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
-  return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : op.defend ? 'Defend ' + op.defend : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : op.defend ? 'Defend ' + op.defend : op.target && op.intent ? `${op.intent === 'capture' ? 'Free' : 'Raid'} ${op.target}` : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {
   const S = EFC_LOYA_OP, btn = (act, label, extra = '') => `<button type="button" class="efc-lo-btn" data-lo="${act}"${extra}><b>${label}</b></button>`;

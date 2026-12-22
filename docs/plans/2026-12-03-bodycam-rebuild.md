@@ -4,8 +4,8 @@ The owner's full Discord brief "Claudov BODYCAM rebuild" of 3 December 2026, add
 owner's request, with the tasks it adds. The V4R drill that followed on 4 December is [C25](2026-12-05-v4r-shooting-drill.md);
 the "Bodycam FPS kit" demo named below is the same V4R demo.
 
-**Screenshots.** The five screenshots from the brief are in [`docs/bodycam-rebuild/`](../bodycam-rebuild/) (copied in on the
-owner's decision of 5 December 2026). They are third-party or AI images kept as reference only: nothing in them ships in the game.
+**Screenshots.** The five screenshots from the brief are kept in the project files, not in this public repository
+(moved out on 22 December 2026). They are third-party or AI images kept as reference only: nothing in them ships in the game.
 
 ## The brief, in full
 
@@ -19,7 +19,7 @@ owner's decision of 5 December 2026). They are third-party or AI images kept as 
 >
 > Screenshot 1, the strict visual target:
 >
-> ![Screenshot 1](../bodycam-rebuild/1-target-art-style-2026-12-03.webp)
+> Screenshot 1: `1-target-art-style-2026-12-03.webp`
 >
 >
 > (sun-bleached desert alley, flat low-poly shapes, warm sand and cool shade, wide lens with dark vignette and edge fringing,
@@ -27,7 +27,7 @@ owner's decision of 5 December 2026). They are third-party or AI images kept as 
 >
 > **11:49** Screenshot 2:
 >
-> ![Screenshot 2](../bodycam-rebuild/2-camera-overlay-idea-2026-12-03.webp)
+> Screenshot 2: `2-camera-overlay-idea-2026-12-03.webp`
 >
 >
 > (washed-out, overexposed courtyard through a very wide camera with chromatic fringing; a drone-style overlay in a thin
@@ -35,7 +35,7 @@ owner's decision of 5 December 2026). They are third-party or AI images kept as 
 >
 > **12:04** Screenshot 3:
 >
-> ![Screenshot 3](../bodycam-rebuild/3-operator-screen-idea-2026-12-03.webp)
+> Screenshot 3: `3-operator-screen-idea-2026-12-03.webp`
 >
 >
 > (an operator selection screen titled "Bodycam": dark panel, thin red accents, helmeted operator with camera, skin cards).
@@ -47,7 +47,7 @@ owner's decision of 5 December 2026). They are third-party or AI images kept as 
 >
 > **15:20** Screenshot 4:
 >
-> ![Screenshot 4](../bodycam-rebuild/4-balance-running-gamev-2026-12-03.webp)
+> Screenshot 4: `4-balance-running-gamev-2026-12-03.webp`
 >
 >
 > (three characters running and keeping their balance, from a GAMEV write-up).
@@ -55,7 +55,7 @@ owner's decision of 5 December 2026). They are third-party or AI images kept as 
 > **15:21** Grab the ragdoll physics examples and tipping features from this writeup and put them in roadmap.
 > Screenshot 5:
 >
-> ![Screenshot 5](../bodycam-rebuild/5-ragdoll-writeup-gamev-2026-12-03.webp)
+> Screenshot 5: `5-ragdoll-writeup-gamev-2026-12-03.webp`
 >
 >
 > (the write-up: characters driven by physics rather than pre-made animations; on damage that affects balance but does not
