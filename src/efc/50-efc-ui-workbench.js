@@ -155,7 +155,7 @@ function efcBenchDialog() {
   const style = document.createElement('style');
   style.textContent = `
 .efc-bench { position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
-  color:var(--paper);background:var(--panel-2);border:0;padding:clamp(12px,1.8vw,36px); }
+  color:var(--paper);background:linear-gradient(var(--panel-2),var(--panel-2)) #0d0f0a;border:0;padding:clamp(12px,1.8vw,36px); }
 .efc-bench[open] { display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,1.2vw,24px); }
 .efc-bench::backdrop { background:rgba(5,7,5,.88); }
 .efc-bench header { display:flex;align-items:center;justify-content:space-between;gap:12px; }

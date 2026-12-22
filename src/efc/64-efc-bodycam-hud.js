@@ -31,6 +31,7 @@ body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility:
   text-shadow: calc(-.5 * var(--ca) * var(--p)) 0 0 rgba(235,52,40,.8), calc(.5 * var(--ca) * var(--p)) 0 0 rgba(70,140,255,.8),
     0 0 calc(1.3 * var(--p)) rgba(0,0,0,.75), 0 0 calc(2.5 * var(--p)) rgba(246,244,236,.16); }
 #hud.efc-raid.efc-hud-bodycam :is(#efcRaidMsg, #msg) { text-transform: uppercase; }
+#hud.efc-raid.efc-hud-bodycam #msg { white-space: pre-line; text-wrap: balance; } /* a long one takes a second row instead of leaving the window */
 #hud.efc-raid.efc-hud-bodycam #msg * { font: inherit; color: inherit; text-shadow: inherit; background: none; }
 .efc-osd { display: none; position: absolute; pointer-events: none; }
 #hud.efc-raid.efc-hud-bodycam .efc-osd.show { display: block; }
