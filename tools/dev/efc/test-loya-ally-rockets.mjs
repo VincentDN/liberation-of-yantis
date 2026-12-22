@@ -22,6 +22,7 @@ try {
     for (const [n, p] of Object.entries(PASSIVES)) assert.equal(R.pass[n]?.veh, p.vehicleDamage, n);
     const rpg = munition('rpg'); let rockets = 0, scouts = 0;
     for (const [n, a] of Object.entries(R.act)) {
+      if (a.works) continue; // test-loya-ally-works.mjs
       const shots = [], u = { side: 'partisan', x: 0, z: 0, alive: true, belief: new Map(), beliefs: [], id: 'u' }, cx = a.range ? 50 : 0;
       const army = [-0.1, 0.1].map((k) => ({ side: 'army', x: cx + (a.spot || 0) + k, z: 0, alive: true, supp: 0 }));
       const sim = { units: [...army], reveals: [], smokes: [], time: 0, explode() {}, launch: (_, w) => shots.push(w) }; ACTIVES[n].run(sim, u, { x: 50, z: 0 });

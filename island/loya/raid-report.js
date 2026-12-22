@@ -69,7 +69,7 @@ function theirLosses(c, was, e) {
   const place = byId(e.source);
   if (!place) {
     const down = e.down ?? e.kills,
-      party = ['roadblock', 'post', 'hunters'].includes(SOURCES[e.source]?.kind) && !campFight(c, e.source, e.at);
+      party = ['roadblock', 'post'].includes(SOURCES[e.source]?.kind);
     if (!down) return null;
     if (e.outcome !== 'won' && !counterTarget(e.source)) return `${down} down. They will be replaced.`;
     return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;

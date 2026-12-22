@@ -49,7 +49,7 @@ for (const id of maps) {
     const o = md && md.rule ? { post: md.rule.post, extract: md.rule.extract } : {}, bad = [];
     if (md) md.inserts.forEach((p, i) => { const w = efcInsertWhy(p, md, o); if (w) bad.push(i + ': ' + w); });
     if (md) for (let i = 0; i < md.inserts.length; i++) for (let j = i + 1; j < md.inserts.length; j++) {
-      const a = md.inserts[i], b = md.inserts[j]; if (lineClear(efcEyeAt(a.x, a.z), efcEyeAt(b.x, b.z))) bad.push(`inserts ${i} and ${j} see each other`);
+      const a = md.inserts[i], b = md.inserts[j]; if (lineClear(efcEyeAt(a.x, a.z, a.y), efcEyeAt(b.x, b.z, b.y))) bad.push(`inserts ${i} and ${j} see each other`);
     }
     return { id, loaded: MAPL.id, n: efcWardenNumber(1), n4: efcWardenNumber(4), inserts: md ? md.inserts.length : 0, posts: md ? md.guards.length : 0,
       raidable, table: def.efc ? true : !!EFC.raidable[id], hand: !!def.efc, offered: efcCall('map:raidable', id), why: md ? md.why || 'hand-made raid data' : 'no map data', bad, rule: md && md.rule };

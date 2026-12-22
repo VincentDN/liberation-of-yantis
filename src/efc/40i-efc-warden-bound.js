@@ -7,13 +7,14 @@
    this. The goal is where the squad last saw the enemy; in a town attack it is the square.
    It ends, and every man fights on as usual, when one of them is within EFC_BND.near m of the goal, sees an enemy within EFC_BND.close m, when
    one man is left, or when the trail is EFC_BND.keep s old. Out of it alone: a man who is badly hurt or runs with a broken squad (40h).
-   Pinned men (40h) are not waited for. Never: Shield Wardens with their shield, sniper rifles, the Marksman, a Runner.
+   Pinned men (40h) are not waited for. Never: Shield Wardens with their shield, sniper rifles, the Marksman, a Runner, a radio operator while
+   he calls (96e).
    AI presets (efcAiBase): the pause between two bounds and between two blind bursts (EFC_BND.pause, burstGap), longer on Easy.
    A spot is a cover of the engine (setCover), or a plain place on the way in the same shape, so the engine's own 'cover' runs, kneels, leans and
    shoots. State: b.efcBound { g, side, c }. Event 'warden:bound' { men, side } when a half sets off. */
 const EFC_BND = {
   hop: 12, near: 10, close: 12, stale: 15, keep: 40, max: 90, rest: 8, // s, m, m; s: trail to start on, to keep on, longest advance, before the same man joins the next
-  reach: [16, 55], group: 25,       // m from the goal to start; m between men of one squad
+  reach: [16, 55], cold: 32, group: 25, // m from the goal to start, m at most while nobody sees him or is shot at; m between men of one squad
   step: [3, 16], gain: 3, open: 10, // m of a hop to a cover, m it must bring him nearer, m of a hop without cover
   pause: [2.4, 1.4, 0.8, 0.3], burstGap: [2.6, 1.8, 1.2, 0.8], burst: 0.6, spread: 0.03, // s, s, s, rad
   far: 70,    // m of way to the goal beyond which they just run
@@ -26,7 +27,7 @@ function efcBndDefends(b) { return EFC_DEF.on && b.efcDefWay !== undefined; }
 /* May he take part at all? */
 function efcBndFit(b) {
   return b.alive && !b.off && efcBrkMan(b) && !b.efcFall && !b.efcExec && !b.efcTip && !b.efcRout && !b.weapon.ai.sniper && !efcBrkShield(b) && b.health >= 40
-    && !(b.efcRunner && b.efcRunner.ph !== 'done');
+    && !(b.efcRunner && b.efcRunner.ph !== 'done') && !(EFC_RTO.job && EFC_RTO.job.b === b); // (96e: he is on the handset)
 }
 /* Is he coming for the enemy? */
 function efcBndComing(b, now) {
@@ -57,7 +58,8 @@ function efcBndForm(now) {
     const g = { key: k, men: [], moving: 0, since: now, go: 0, t0: now, seenT: -99, known: new V3(), goal: new V3(), def: efcBndDefends(men[0]) };
     efcBndKnow(g, men, now); if (g.def) g.goal.copy(EFC_DEF.at0);
     const d = men.map((b) => hyp(b.pos.x - g.goal.x, b.pos.z - g.goal.z));
-    if (Math.min(...d) < EFC_BND.reach[0] || Math.min(...d) > EFC_BND.reach[1] || efcBndClose(men)) continue;
+    const hot = g.def || men.some((b) => b.visible || now - b.lastHitT < 8 || (b.efcSupp || 0) > 0.1); // on a mere report they walk most of the way
+    if (Math.min(...d) < EFC_BND.reach[0] || Math.min(...d) > (hot ? EFC_BND.reach[1] : EFC_BND.cold) || efcBndClose(men)) continue;
     const way = findPath(men[0].pos, g.goal, botNearNode(men[0]));
     if (!way || efcBndLen(men[0], way) > EFC_BND.far) { for (const b of men) b.efcBndT = now + 5; continue; } // a long way round: they hurry
     men.forEach((b, i) => efcBndJoin(g, b, i % 2));
@@ -138,7 +140,7 @@ function efcBndRun(g, now) {
   if (g.men.length < 2) { efcBndEnd(g, now, 'alone'); return; }
   efcBndKnow(g, g.men, now);
   if (efcBndClose(g.men) || g.men.some((b) => hyp(b.pos.x - g.goal.x, b.pos.z - g.goal.z) < EFC_BND.near)) { efcBndEnd(g, now, 'there'); return; }
-  if (now - g.seenT > EFC_BND.keep || now - g.t0 > EFC_BND.max || !entities.some(efcBrkFoeUp)) { efcBndEnd(g, now, 'lost'); return; }
+  if (now - Math.max(g.seenT, g.t0) > EFC_BND.keep || now - g.t0 > EFC_BND.max || !entities.some(efcBrkFoeUp)) { efcBndEnd(g, now, 'lost'); return; }
   for (const s of [0, 1]) if (!efcBndHalf(g, s).length) { g.men[g.men.length - 1].efcBound.side = s; if (g.moving === s) g.moving = 1 - s; } // a whole half fell: split again
   const movers = efcBndHalf(g, g.moving);
   if (!g.gone) {

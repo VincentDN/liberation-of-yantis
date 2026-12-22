@@ -385,3 +385,23 @@ What is left would show, or change play, so it waits for Vincent:
 - Shadows of the far maps drawn every other picture: moving men's shadows beyond about 20 m would stutter slightly.
 - Far soldiers on screen posed at half rate (about 0.5 ms): legs less smooth at distance.
 - Soldiers thinking less often: they would react a little later.
+
+### On a real PC (22 Dec, evening)
+
+`tools/dev/loya/real-gpu.mjs` plays the beta site in a hidden, muted Chrome on a real graphics card. Rocinante (RTX 4070, Ryzen 7 5700X), High, no frame limit:
+
+| Raid | 1920x1080 | 4K screen, 175 % scaling (3D drawn at 3291x1851) |
+|---|---|---|
+| Yantov harbour, heavy | 99 fps (88 with the joined pieces off) | 114 fps |
+| Suburbs, heavy | 102 fps (94) | 108 fps |
+| Yantov harbour, quiet | 138 fps (122) | not measured |
+| Suburbs, quiet | 133 fps (116) | not measured |
+
+In the heavy raids 5 to 13 % of frames took over 16.7 ms. Scripted fights, 7 to 20 men alive; 1080p and 4K were separate runs. None of the trade-offs above is needed.
+
+A freeze of 0.12 to 0.2 s showed up now and then: `getProgramInfoLog`, a shader built in the middle of a raid. Found with `late-shaders.mjs`: the enemy
+radio set (every raid map, once unlit and once under a flash light), the half-track's rolling pieces in the depth pre-pass, armour parked in towns, the "!"
+over a guard's head. All are now built on the loading screen; 12 maps list nothing new in 60 to 70 s. `test-loya-shader-warm.mjs` now also draws everything in the
+raid at once, lit and unlit.
+Rule: a new thing in a raid registers with `efcRaidWarm(fn)` (or `efcOn('raid:warm', fn)` in a file before 89f) and keeps its materials from raid to raid.
+A new InstancedMesh that casts sets `userData.noPrepass`.

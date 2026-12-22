@@ -11,13 +11,15 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 ## Keys (JSON in localStorage)
 
+- `loya-campaign-v1-good` (island page only): the last good copy of the save below, written with every save; `loya-campaign-v1-corrupt`: a damaged
+  save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`).
 - `loya-campaign-v1` (island lane owns the schema): regions, control, turn, band, roster (rebels with id, name, level, xp, perks,
   wound turns, cosmetics), camp, win/lose. The game page reads it only through `EFC.loya.rebel(id)`; it never writes it.
   W13 (22 Dec): `arms: { taken: { [gear]: n }, models: { [item id]: { kind, name, n } }, carry, issue }`, the guns taken by kind
   (`island/loya/standard.js`, `NEED` of one kind = standard issue). The game reads only `arms.issue`, `{ gun: item id | null (Mosin), guns: { [gear]:
   item id } }` or null: the free loadout, an operation's empty rifle slot and the allies' guns (`src/efc/99c-efc-loya-standard.js`).
 - `loya-op` (island writes, game consumes and deletes; the tab keeps its own copy, see Navigation):
-  `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
+  `{ id, region, op, map: 'claudov'|'simoun'|'village' (Myrtia and Vrisi, 94h)|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
   picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
   Freeing Yantov (W22): the whole rule is `CITY_RULE` in `island/loya/yantov.js`. `intent` is `'raid'` while any other place is occupied; then each
@@ -35,6 +37,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
+  `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
+  hilltop defence on Elatos ridge (`src/efc/98q-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
+  a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys and hunters): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
   them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
@@ -59,6 +64,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
   a roadblock, a hunter party, a convoy's escort; W37, W39), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `patrol: true` (W69): the Orion patrol, `op: 'ambush'` on the forest road, without vehicles; it walks the road until contact (99g).
   `level: 'convoy' | 'forest-road'` on a convoy picks its road: Lykos pass or the forest road (map `forest`, 94g). `contacts.js` sends them in
   turn, never the same twice running; the first goes by its ground (`test-convoy-road.mjs`).
   `column: { vehicles, armour } | null`: an ambushed convoy. `armour` false (W39; the supply and fuel convoys, no jeeps on the island's map) is
@@ -75,6 +81,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
+  `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
+  (`src/efc/98p-efc-loya-war-talk.js`, lines in `98o`): the dead and the places freed or lost of the last week, a place that held in the last
+  four days, and per ally id whether their home is free. Only facts of the save; a Quick raid has none.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -91,7 +100,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
-    post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, something carried out. Out with `done: false` is a raid: loot and
+    post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the

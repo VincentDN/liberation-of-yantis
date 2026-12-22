@@ -8,7 +8,7 @@ const only = process.argv[2], fails = [], ok = (c, m, got) => { if (!c) fails.pu
 async function raid() {
   const { browser, page, errors } = await openGame({ settings: { map: 'simoun' } });
   const r = await page.evaluate(async () => {
-    EFC_RUN.off = true; LOCK.fallback = true; Math.random = efcRng(7); startMatch({});
+    EFC_RUN.off = EFC_RTO.off = true; LOCK.fallback = true; Math.random = efcRng(7); startMatch({});
     const me = PL.ent, out = {}, step = (n, each) => { for (let i = 0; i < n; i++) { me.health = 1e6; me.efcDowned = null; EFC_RAID.hold = 0; if (each && each(i) === false) return; matchTick(1 / 30, false); } };
     step(40); Object.assign(EFC.cfg, { wDodge: false, wardenRespawn: 1e6, graceTime: 0 }); EFC_ESC.off = true; EFC_DEV.health = true;
     const posts = efcCall('warden:posts'), all = efcWardenBots().filter((b) => b.squad === 'w' && !b.efcMarksman), home = posts.find((q) => efcPostNodes(q).length);
@@ -37,7 +37,8 @@ async function raid() {
       return { sides: cnt('bound').map((l) => l.side).join(''), n: cnt('bound').map((l) => l.n), d: cnt('bound').map((l) => l.d), end: cnt('end').map((l) => l.why), secs: (cnt('end')[0] || {}).secs, moving, both, cover, own, left: men.filter((b) => b.efcBound).length };
     };
     out.casual = go(1, 3); out.sky = go(3, 3); out.easy = go(0, 3);
-    // who takes part
+    // who takes part (from where they are put, 38 m away)
+    EFC_BND.cold = 60;
     { const { men } = scene(1, 4, 3); step(20); out.in = men.filter((b) => b.efcBound).length; men[0].health = 30; men[1].efcShw = { hp: 100 }; step(10); out.out = [!!men[0].efcBound, !!men[1].efcBound, men.filter((b) => b.efcBound).length]; men[1].efcShw = null;
       applyDamage(men[2], 9999, me, 'test', false, new V3(0, 0, -1)); step(10); out.alone = [men[3].efcBound, cnt('end').map((l) => l.why).join()]; }
     { const { men } = scene(1, 4, 3); step(20); efcBrkGo([men[0]], me, MATCH.time, {}); step(40); out.fall = [!!men[0].efcFall, !!men[0].efcBound, men.filter((b) => b.efcBound).length, men[0].tactic]; }
