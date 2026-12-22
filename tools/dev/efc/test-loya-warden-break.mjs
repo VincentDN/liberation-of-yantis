@@ -5,7 +5,7 @@ import { openGame } from './harness.mjs';
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov' } });
 const r = await page.evaluate(async () => {
-  EFC_RUN.off = EFC_RTO.off = true; /* the Runner never breaks: 43 */ LOCK.fallback = true; Math.random = efcRng(7); startMatch({});
+  EFC_RUN.off = EFC_RTO.off = true; /* the Runner never breaks: 43 */ EFC_BND.off = true; /* no advance in halves: 40i has its own test */ LOCK.fallback = true; Math.random = efcRng(7); startMatch({});
   const out = {}, me = PL.ent, step = (n, each) => { for (let i = 0; i < n; i++) { me.health = 1e6; me.efcDowned = null; EFC_RAID.hold = 0; if (each) each(i); matchTick(1 / 30, false); } };
   step(40);
   Object.assign(EFC.cfg, { wDodge: false, wProneChance: 0, wardenRespawn: 1e6 }); EFC_ESC.off = true; EFC_DEV.health = true;
@@ -37,7 +37,9 @@ const r = await page.evaluate(async () => {
   preset(1);
   // the run itself: five men, three down, two run to another post and rally there
   const barks = [], evs = []; efcOn('bark', (b) => barks.push(b.kind)); efcOn('warden:broke', (e) => evs.push(['broke', e.men.length, e.from, e.to])); efcOn('warden:rallied', () => evs.push(['rallied']));
-  const s = scene(5, 3), run = s.left, d0 = run.map((b) => hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z)); let vmax = 0, shots = run.map((b) => b.lastShotT), shot = 0, sprint = 0; const far = d0.slice(); let out0 = efcCall('break:out', run[0]);
+  const s = scene(5, 3), run = s.left; // (within EFC_BRK.close m of the player nobody turns his back: he stands clear of them)
+  for (let i = 0; i < NAV.count; i++) { const d = run.map((b) => hyp(b.pos.x - NAV.nx[i], b.pos.z - NAV.nz[i])); if (NAV.comp[i] === NAV.mainComp && Math.min(...d) > 9 && Math.max(...d) < 18 && Math.abs(NAV.ny[i] - me.pos.y) < 1) { me.pos.set(NAV.nx[i], NAV.ny[i], NAV.nz[i]); break; } }
+  const d0 = run.map((b) => hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z)); let vmax = 0, shots = run.map((b) => b.lastShotT), shot = 0, sprint = 0; const far = d0.slice(); let out0 = efcCall('break:out', run[0]);
   out.homeInfo = efcCall('warden:info').posts[home.i];
   step(30 * 50, () => { if (run.every((b) => !b.efcFall)) return; for (const [i, b] of run.entries()) if (b.efcFall) { far[i] = hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z); /* where he stops: rallied, he may come back to attack */ vmax = Math.max(vmax, hyp(b.vel.x, b.vel.z)); if (b.sprinting) sprint++; if (b.lastShotT !== shots[i]) { shots[i] = b.lastShotT; shot++; } } });
   out.run = { broke: s.broke, out0, barks: barks.includes('fall_back'), evs, vmax: +vmax.toFixed(1), sprint, shot, log: EFC_BRK.log, d0: d0.map(Math.round),

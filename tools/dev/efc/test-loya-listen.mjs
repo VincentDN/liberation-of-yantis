@@ -89,7 +89,7 @@ try {
   assert.ok(r.half.on && r.half.dim && r.half.english > 0 && r.half.english < r.half.of, 'half a hold decodes part of the line ' + JSON.stringify(r.half));
   assert.equal(r.held, r.half.english, 'releasing 1 keeps the decoded letters');
   assert.ok(r.after.done && r.after.all && r.after.keyShown && r.after.log.includes('decoded'), JSON.stringify(r.after));
-  assert.ok(r.bark.imperial && r.bark.bg !== 'none' && r.bark.size === 7, 'bark captions: C16 size and box, Imperial text ' + JSON.stringify(r.bark));
+  assert.ok(r.bark.imperial && r.bark.bg !== 'none' && Math.abs(r.bark.size - 11) < 0.1, 'bark captions: C16 box, 11 px at least (its own size from 850 px high: W82), Imperial text ' + JSON.stringify(r.bark));
   assert.ok(r.bark.decoded && r.bark.live, 'listening decodes bark captions, old and new ' + JSON.stringify(r.bark));
   assert.ok(r.tap.from === 1 && r.tap.to === 0 && !r.tap.listened, 'a tap on 1 switches to the primary and does not listen ' + JSON.stringify(r.tap));
   assert.ok(r.tap.holdOn && r.tap.holdWi === 1, 'a hold on 1 listens and keeps the weapon ' + JSON.stringify(r.tap));

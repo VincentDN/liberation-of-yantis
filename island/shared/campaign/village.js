@@ -41,6 +41,7 @@ export function villageStock(c, s) {
   const gear = ['rig', 'vest', 'binoculars', 'bipod'];
   stock[gear[Math.floor(rand() * gear.length)]] = 1 + bonus;
   if (rand() < 0.2) stock.ak74 = 1;
+  if (s.kind === 'village' && rand() < 0.4) stock.ghillie = 1; // LoYa (W72): a hooded cloak, sewn by villagers; nothing else in the game gives one
   state.market = {week, stock};
   return stock;
 }

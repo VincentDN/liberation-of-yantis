@@ -57,13 +57,26 @@ function efcAllyAll() { return efcAllyPlan().concat(efcAllyVolunteers()); } // i
 efcProvide('ally:foes', () => EFC_ALLY.foes[efcAllyPlan().length]);
 efcProvide('ally:list', () => EFC_ALLY.on);
 
-/* The gun follows the class: marksmen a self-loading rifle, gunners a machine gun, the rest an AK */
-function efcAllyGun(a, k) {
-  const c = String(a.class || '');
-  if (/marksman|sharpshooter|sniper/.test(c)) return 'sks';
-  if (/gunner|gunteam|heavy/.test(c)) return 'rpk';
-  return ['ak74m', 'ak47', 'vz58a'][(efcStrHash(a.id) + k) % 3];
-}
+/* W76: the gun follows the class, as on the band's soldier cards (`gun` in island/band/troops.js; test-loya-ally-guns.mjs compares them). The
+   kinds are the band's own names for its guns (GEAR there); a class not named here, and nobody's class, carries the old AK of the village.
+   A rocket class carries its launcher for the shot only (98g), and the old AK besides: the AK-74 of its kit (kitFor in island/convoy/abilities.js). */
+const EFC_ALLY_KINDS = {
+  hunting: 'volunteer marksman',
+  ak74m: 'guerrilla grenadier rifleman combatdoctor signaller radioman ewspecialist recon pathfinder ghost',
+  ak15k: 'veteran squadleader shocktrooper',
+  rpk: 'heavy machinegunner',
+  pkm: 'heavygunner gunteamleader',
+  smg: 'skirmisher medic surgeon droneop fpvpilot swarmcommander overwatchop scout saboteur infiltrator shadow',
+  shotgun: 'breacher demolitionist',
+  svd: 'sharpshooter countersniper',
+  mk14: 'sniper',
+};
+/* The game's guns of each kind; with two, half the band has the one and half the other. There is no AK-74 and no PKM in the game: the older
+   7.62 rifles stand in for the first (as in island/loya/standard.js), the heavy custom RPK for the second */
+const EFC_ALLY_GUNS = { ak74: ['ak47', 'vz58a'], ak74m: ['ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], pkm: ['rpkc'], smg: ['mp5', 'ppsh41'], shotgun: ['rem870', 'm1014'], hunting: ['mosin'], svd: ['svd'], mk14: ['mk14'] };
+function efcAllyKind(cls) { return Object.keys(EFC_ALLY_KINDS).find((k) => EFC_ALLY_KINDS[k].split(' ').includes(cls)) || 'ak74'; }
+function efcAllyGun(a, k) { const G = EFC_ALLY_GUNS[efcAllyKind(a.class)]; return G[(efcStrHash(a.id) + k) % G.length]; }
+function efcAllyMg(b) { return !!b && !!b.efcAlly && /^(rpk|pkm)$/.test(b.efcAlly.kind); } // a machine gun, whichever model
 /* W23: a volunteer's name with the place he comes from. Over his head it shows for the one you look at only, or nine long names would lie
    across each other (09m-marqueurs.js writes b.name) */
 function efcAllyFull(b) { const A = b.efcAlly; return A && A.from ? `${A.name} from ${A.from}` : b.name; }
@@ -96,7 +109,7 @@ function efcAllyPrepare() {
     b.squad = 0; b.efcOff = !a; b.efcStayDead = true;
     if (!a) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } return; }
     const level = clamp(a.level | 0 || 1, 1, 10);
-    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, cosmetics: a.cosmetics })),
+    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKind(a.class), gun: efcAllyGun(a, k), skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, cosmetics: a.cosmetics })),
       diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }),
       order: { type: 'follow', settled: true }, slot: null, stuck: 0, lostT: 0, rv: 0, failT: -99, saw: -99 };
     efcAllyDress(b);
