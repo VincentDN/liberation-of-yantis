@@ -105,6 +105,7 @@ run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
+run node tools/dev/efc/test-loya-captions.mjs
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
@@ -289,6 +290,7 @@ run node tools/dev/efc/test-loya-hilltop.mjs
 run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
+run node tools/dev/efc/test-loya-home-day.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-prepared.mjs forest
@@ -297,11 +299,15 @@ run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
 run node tools/dev/efc/test-loya-soldier-drop.mjs
+run node tools/dev/efc/test-loya-letgo.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
+run node tools/dev/efc/test-loya-ally-guns.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
+run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
+run node tools/dev/efc/test-loya-ally-blasts.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

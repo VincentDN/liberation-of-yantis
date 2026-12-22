@@ -35,7 +35,7 @@ try {
   assert.equal(S[1].foes - S[0].foes, 2, 'one ally: two more Wardens'); assert.equal(S[2].foes - S[0].foes, 6, 'four allies: six more');
   for (const a of S[2].allies) assert.ok(a.up && a.mine && a.d < 7.5 && a.floor < 1.2, 'beside you and on your side: ' + JSON.stringify(a));
   assert.deepEqual(S[2].allies.map((a) => a.name), ['Mila', 'Dragan', 'Ivana', 'Petar']);
-  assert.deepEqual(S[2].allies.slice(0, 2).map((a) => a.gun), ['sks', 'rpk']);
+  assert.deepEqual(S[2].allies.slice(0, 2).map((a) => a.gun), ['mosin', 'rpk']);
   assert.equal(new Set(S[2].allies.map((a) => a.skin)).size, 4, 'four different looks');
 
   // banter: two of them talk within the first ten seconds and a half, one line after the other
