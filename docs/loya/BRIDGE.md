@@ -44,8 +44,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned, HQ taking a minute from
   each level to the next (W42); 2 and 3: the target post is elite, machine
   gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
-  On Oros crossroads, the Suburbs and the Outskirts it also brings armour (W20, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
-  in the street in every other raid (even `seed`), at 3 one that patrols it in every raid; not with `defend` or `prepared`.
+  On the maps of EFC_ARM_MAPS (Oros crossroads, Claudov and Yantov's Suburbs, Outskirts, Harbour, Classical Centre and Central Station) it also brings armour (W20, W49, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
+  in the street in every other raid (even `seed`), at 3 one that patrols it in every raid (Station street is too short: always parked); not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,

@@ -115,6 +115,14 @@ function efcTownMove(F, dt) {
   }
   F.k = damp(F.k, v > 0.1 ? 1 : 0, 8, dt); F.ph += (v * dt) / 1.16;
 }
+/* Out of the way of an armoured vehicle (97l), to the nearer side of its street: beside its hull, or in the metres it is about to drive */
+function efcTownAside(F, dt) {
+  for (const V of EFC_VEH.list) {
+    const dx = F.x - V.x, dz = F.z - V.z, f = (dx * V.ux + dz * V.uz) * V.gear, s = dx * V.uz - dz * V.ux, L = V.K.half[0] + 0.5, w = V.K.half[1] + 0.5;
+    if (f < -L || f > L + (V.v > 0.1 ? 5 : 0) || Math.abs(s) >= w) continue;
+    const m = Math.min(EFC_TOWN.run * dt, w - Math.abs(s)) * (s < 0 ? -1 : 1); F.x += V.uz * m; F.z -= V.ux * m;
+  }
+}
 /* An old back: the chest forward over the hips, the head forward of it */
 function efcTownBent(F, D) {
   if (!F.stoop) return D;
@@ -137,7 +145,7 @@ efcOn('tick', (dt) => {
   T.t += dt;
   for (const F of T.on) {
     if (F.gone) continue;
-    efcTownMove(F, dt); efcTownDraw(F, dt);
+    efcTownMove(F, dt); efcTownAside(F, dt); efcTownDraw(F, dt);
     if (F.flee && (F.hideT = (F.hideT || 0) - dt) <= 0) { // out of sight: indoors
       F.hideT = 0.5; const p = _town.v.set(F.x, F.y + 1.2, F.z), far = p.distanceTo(camera.position) > 8, seen = p.clone().sub(camera.position).normalize().dot(camFwd(new V3())) > 0.4 && lineClear(camera.position, p);
       if (far && !seen) { F.gone = true; F.M.root.visible = false; }
