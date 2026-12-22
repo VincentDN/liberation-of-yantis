@@ -30,7 +30,7 @@ import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
-import {alliesOf, allyCount, volunteersLine} from 'pp/loya/allies.js';
+import {alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
@@ -200,6 +200,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
+      counterTarget(c.id) ? el('p', {class: 'enc-people'}, defendersLine(campaign, counterTarget(c.id))) : null, // LoYa (W79): who of the place stands with you
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,

@@ -313,6 +313,7 @@ const OPT_TABS = [
     ['check', 'efcGore', 'Heavy blood'],
     ['check', 'efcSpaces', 'Room acoustics (reverb follows the room)'],
     ['check', 'efcFarWar', 'Distant fighting (far-off gunfire and artillery)'],
+    ['check', 'efcPostMusic', 'The Occupier\u2019s music at one of their posts'],
     ['check', 'efcBodyMic', 'Body-mic colour on your own shots', () => efcMixSettings()],
     ['check', 'efcEarRing', 'Ear ringing near explosions'],
     ['check', 'efcHdr', 'Loud shots mask quiet sounds'],
