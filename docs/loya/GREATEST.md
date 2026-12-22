@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | After W48: allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W48, W50, W52 and W59 to W65 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W48, W50, W52, W59 to W61 and W63 to W68 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -234,7 +234,7 @@ thread keeps that and ports only what is missing.
 | W59 | Hunters who catch you on open ground come at you. You have 30 seconds to take the hilltop, then three waves come up the slopes (Partisan's hilltop defence). Today that fight is an ordinary raid: you are sent to attack their men at the sawmill | Port | New file, 94c; uses the waves of 98d and 98f |
 | W60 | A supply raid has a real target: a marked cache to take, carry and bring out, dropped where its carrier falls (Partisan's steal, carry and extract). Today coming out with anything at all wins it | Port | 91e, 91 |
 | W61 | Squads have a radio operator. He needs four seconds to call the reaction force; kill him first and nobody comes (Partisan's rto). W7 covers only the fixed set | Port | 96, 96d |
-| W62 | **Done (22 Dec).** The people on the island map look like the people in the raids. Their bodies were baked on 8 December, before the new militia and the new Occupiers | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
+| W62 | **Done, beta 7bd95be (22 Dec), waits for Vincent's look.** The people on the island map wear the militia and Occupier bodies of the raids. Each fighter gets the body nearest to how you dressed them | Wiring | tools/dev/island/bake-soldiers.mjs, island/loya/soldier-parties.js |
 | W63 | Enemy squads advance in two halves: one moves from cover to cover while the other fires (Partisan's bounding assault). Check first what 07b and 40c do | Port | New file, 40h |
 | W64 | Your allies talk about this war: the friend who fell, the town you freed, the gun you carry, the rain. Captions only | Text | 98c, new lines file |
 | W65 | A promotion makes a fighter better in the small things too: steadier, tougher, quieter, faster to reload (Partisan's class passives, most of them not carried over by W4) | Port | New file; reads 98e |
