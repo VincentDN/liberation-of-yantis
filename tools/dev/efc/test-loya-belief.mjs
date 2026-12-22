@@ -80,7 +80,7 @@ try {
     const poll = () => {
       const A = window.__diedAnthem;
       samples.push(+A.vol.toFixed(4));
-      if (!A.playing || A.dead || A.vol <= 0.001 || Date.now() >= deadline) {
+      if (!A.playing || A.dead || Date.now() >= deadline) { // (not on a near-zero volume: the stop comes a step after it)
         resolve({ dead: !!A.dead, playing: !!A.playing, vol: A.vol, elapsedMs: Math.round(performance.now() - t0), samples });
         return;
       }
