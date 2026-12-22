@@ -32,7 +32,7 @@ for (const at of list) {
   want(/^Defend the camp at Home: hold the camp/.test(r.brief) && r.boxes === 0, 'brief, nothing to search', [r.brief, r.boxes]);
   want(r.start[0] === 0 && r.start[1] < 2 && r.start[2] === 1 && r.start[3] < 6 && r.camp.every(Boolean), 'you start by the fire, the camp round you', [r.start, r.camp]);
   want(r.ways.length === 4 && r.ways.every((w) => w && !w.seen && w.d > 25 && w.path), 'ways in', r.ways);
-  want(r.walls >= 3, 'walls of a prepared camp', r.walls); want(at === 'pelekas' ? r.car[0] && r.car[1] : !r.car[0], 'a vehicle only where a road is', r.car);
+  want(r.walls >= 3, 'walls of a prepared camp', r.walls); want(['pelekas', 'fort-orion'].includes(at) ? r.car[0] && r.car[1] : !r.car[0], 'a vehicle only where a road is', r.car);
   want(r.safe === 'live', 'safe by the fire', r.safe); want(r.phase[0] === 'fallen' && r.far.filter((d) => d < 25).length >= 8, 'left alone they take it', [r.phase, r.far]);
   want(r.out.length > 0 && r.out.every(Boolean) && r.res === 'fallen' && r.title === 'The camp at Home has fallen', 'result and ways out', [r.out, r.res, r.title]);
   want(!r.after[0] && r.after[1], 'the map is the Occupier’s again', r.after);
