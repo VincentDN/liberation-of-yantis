@@ -61,6 +61,9 @@ ok(air.other.time === 'day' && air.other.weather === 'clear' && !air.other.says 
 ok(air.old.time === 'night', 'an operation with only night: true is at night');
 ok(air.camp.time === 'dusk' && air.camp.weather === 'rain' && !air.camp.says, 'the camp by the fire is in the evening, in its own weather');
 ok(air.ms < 30 && !asked.length, `shown in ${air.ms.toFixed(1)} ms, nothing fetched but the usual picture ${asked}`);
+// W116: every map has its picture, at the size of the others
+const art = await page.evaluate(async () => { const o = {}; for (const m of MAPS.filter((q) => q.ok && q.id !== 'range')) { const i = new Image(); i.src = MAP_ART[m.id] || ''; o[m.id] = await i.decode().then(() => `${i.naturalWidth}x${i.naturalHeight}`, () => 'none'); } return o; });
+ok(Object.values(art).every((v) => v === '1920x1080'), 'every map has a loading picture: ' + JSON.stringify(art));
 await browser.close();
 if (errors.length) { console.error(errors.slice(0, 10).join('\n')); failed++; }
 console.log(failed ? `${failed} failed` : 'loading screens ok');

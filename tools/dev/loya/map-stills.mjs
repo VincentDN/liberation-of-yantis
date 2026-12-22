@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import { REPO, launchEfcBrowser } from '../efc/harness.mjs';
 
-const W = 800, H = 450, MAX = 60 * 1024, RETIRED = ['stratus']; // retired maps are not offered: no still
+const W = 800, H = 450, MAX = 60 * 1024, RETIRED = ['stratus', 'convoy', 'forest', 'river', 'roadblock', 'outpost', 'village']; // retired and campaign maps are not in the picker: no still
 const SRC = path.join(REPO, 'assets/maps'), OUT = path.join(REPO, 'assets/loya/maps'), LIST = path.join(OUT, 'stills.json');
 mkdirSync(OUT, { recursive: true });
 const made = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {}, asked = process.argv.slice(2);
