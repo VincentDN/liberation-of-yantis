@@ -56,18 +56,6 @@
       "notes": "Owner to re-confirm recording rights before the Pages site is promoted."
     },
     {
-      "id": "music-abdulena",
-      "label": "Abdulena",
-      "path": "assets/audio/abdulena.mp3",
-      "kind": "music",
-      "status": "real",
-      "license": "Supplied by the project owner",
-      "author": "(supplied by owner)",
-      "source": "Owner",
-      "attribution_required": false,
-      "notes": "Owner to re-confirm recording rights before the Pages site is promoted."
-    },
-    {
       "id": "foley-manifest",
       "label": "Handling foley manifest",
       "path": "assets/audio/foley/manifest.json",
