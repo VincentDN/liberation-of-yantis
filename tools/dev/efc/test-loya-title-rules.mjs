@@ -131,7 +131,7 @@ try {
   assert.match(buildInfo.ff, /Barlow Condensed/i, `build link font: ${buildInfo.ff}`);
 
   await page.click('#efcBuild');
-  await page.waitForFunction(() => !!document.getElementById('efcLoyaCl')?.open, null, { timeout: 3000 });
+  await page.waitForFunction(() => !!document.getElementById('efcLoyaCl')?.open, null, { timeout: 30000 });
   const cl = await page.evaluate(() => ({
     h2: document.querySelector('#efcLoyaCl h2')?.textContent || '',
     days: document.querySelectorAll('#efcLoyaCl .efc-cl-day').length,

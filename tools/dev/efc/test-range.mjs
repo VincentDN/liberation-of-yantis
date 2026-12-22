@@ -125,9 +125,9 @@ try {
     const click = () => dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true, pointerType: 'mouse' }));
     let minHp = 100, downed = false, execT = 0, deadT = 0, lockSeen = false, clickedThrough = false, flash = 0; const held = { n: 0, stood: 0, aimed: 0, screen: 0 };
     PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100;
-    // a stray headshot on the standing player is a plain death, not an execution (intermittent, 16 Dec): try again, up to 4 times
+    // a stray headshot on the standing player is a plain death, not an execution (intermittent, 16 Dec): try again, up to 10 times (four in a row did happen in CI)
     let tries = 0;
-    for (; tries < 4 && !execT; tries++) {
+    for (; tries < 10 && !execT; tries++) {
     if (tries) { downed = false; deadT = 0; lockSeen = false; clickedThrough = false; flash = 0; Object.assign(held, { n: 0, stood: 0, aimed: 0, screen: 0 }); PL.ent.pos.set(-7, 0, -8); PL.ent.vel.set(0, 0, 0); PL.ent.health = 100; }
     for (let k = 0; k < 30 * 90; k++) {
       matchTick(1 / 30, false);
