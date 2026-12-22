@@ -292,7 +292,7 @@ function efcWardenIsElite(a) {
 function efcOneShotCap(dmg, v, a, weapon, head) {
   if (!efcRaidMode() || !a || head || a.squad !== 'w' || !efcIsHumanEnt(v) || efcWardenIsElite(a)) return undefined;
   const S = v.efcShot, same = S && S.a === a && S.t === MATCH.time;
-  if (!same) { if (v.health < 100) { v.efcShot = null; return undefined; } v.efcShot = { a, t: MATCH.time }; }
+  if (!same) { if (v.health < efcHealthMax(v)) { v.efcShot = null; return undefined; } v.efcShot = { a, t: MATCH.time }; }
   return Math.max(0, Math.min(dmg, v.health - EFC.cfg.oneShotLeft));
 }
 efcOn('damage', efcOneShotCap);
