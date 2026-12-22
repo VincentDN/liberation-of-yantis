@@ -25,6 +25,7 @@ const EFC_HANDBOOK = [
   { group: 'Your people', title: 'A friend who is down', campaign: true, text: 'Hold {knife} beside them for five seconds, without moving. They fight on and come home wounded. A second fall in the same raid is final. You can then take their gun home, also with {knife}.' },
   { group: 'Your people', title: 'Who does not come home', campaign: true, text: 'Leave with a friend still down and they die. If you fall and an ally still stands, everyone who is down is carried home wounded. If nobody stands, one of you dies. Their name goes on the beam at the firing range.' },
   { group: 'Your people', title: 'Stolen guns', campaign: true, text: 'Guns and kit you carry out of an operation go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.' },
+  { group: 'Your people', title: 'Standard issue', campaign: true, text: 'Bring home eight guns of one kind and that kind becomes standard. Promotions no longer use one up, your free loadout carries it, and allies who use that kind carry it too.' },
   { group: 'Your people', title: 'Volunteers', campaign: true, text: 'Every place you freed has two volunteers a week. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.' },
 
   { group: 'The Occupier', title: 'Headquarters answers', text: 'Posts that see you, or fall silent, are reported. Headquarters then sends squads, mortars and drones. Work quietly, leave in time, or cut their radio.' },
