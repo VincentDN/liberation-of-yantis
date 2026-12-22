@@ -40,7 +40,7 @@ function efcMedUse(bagIdx, hold = false) {
 function efcMedHoldAllowed() {
   return MATCH.state === 'playing' && pointerActive() && !CHAT.open && !efcCall('ui:busy') &&
     !efcUiOverlayOpen() && !playHold() && !KS.map.open && !busy() &&
-    !PL.reload && !PL.knifeBtn && !PL.held && !PL.queued && !PL.runShot;
+    !PL.reload && !PL.knifeBtn && !PL.held && !PL.queued && !PL.runShot && !efcUseBusy();
 }
 
 function efcMedHolding() { return !!efcMedCur?.stack; }

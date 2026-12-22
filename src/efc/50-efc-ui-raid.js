@@ -158,9 +158,9 @@ function efcUirTick(dt) {
   const H = EFC_UIR.hold;
   if (H && (!near || near.id !== H.id)) EFC_UIR.hold = null; // moved away: cancelled
   else if (H) { H.t += dt || 0; if (H.t >= H.need) { EFC_UIR.hold = null; efcUirOpen('loot', H.id); } }
-  if (EFC_UIR.panel || !near) efcUirPrompt('');
-  else if (EFC_UIR.hold) efcUirPrompt(`<b>F</b>Searching ${esc(efcUirName(near))}`, EFC_UIR.hold.t / EFC_UIR.hold.need);
-  else efcUirPrompt(`<b>F</b>Search ${esc(efcUirName(near))}`);
+  if (EFC_UIR.panel || !near || !efcUseShow('search')) efcUirPrompt('');
+  else if (EFC_UIR.hold) efcUirPrompt(`<b>${esc(efcUseLabel())}</b>Searching ${esc(efcUirName(near))}`, EFC_UIR.hold.t / EFC_UIR.hold.need);
+  else efcUirPrompt(`<b>${esc(efcUseLabel())}</b>Search ${esc(efcUirName(near))}`);
   efcUirHeal();
 }
 /* Heal progress from med:state: null when idle, else { name, t (seconds used), time (seconds needed) } or { p } (0 to 1) */
@@ -188,7 +188,7 @@ function efcUirKey(e) {
       if (e.target.matches?.('.efc-op-model canvas') && (c === 'ArrowLeft' || c === 'ArrowRight')) return;
       stop(); if (down) efcUiNav(root, c); return;
     }
-    if (c === 'KeyF') {
+    if (c === 'KeyF' || keyCanon(c) === 'KeyF') {
       stop(); if (!down || e.repeat || EFC_UIR.panel !== 'loot') return;
       const a = document.activeElement, t = a && a.dataset && a.dataset.take !== undefined ? +a.dataset.take : EFC_UIR.sel;
       efcUirTake(t); return;
@@ -200,8 +200,11 @@ function efcUirKey(e) {
   if (MATCH.state !== 'playing' || !PL.ent.alive) return;
   if (c === 'Tab' && efcUiOverlayOpen()) return; // a dialog over the game (range talk, tuning board, summary) keeps Tab for itself
   if (c === 'Tab') { stop(); if (down && !e.repeat) efcUirOpen('inv'); return; }
-  if (c === 'KeyF' && (EFC_UIR.near || EFC_UIR.hold)) { stop(); if (down && !e.repeat) efcUirHoldStart(); else if (!down) EFC_UIR.hold = null; }
+  if (keyCanon(c) !== 'KeyF') return;
+  if (down) { if (efcUseIs('search')) { stop(); if (!e.repeat) efcUirHoldStart(); } }
+  else if (EFC_UIR.hold) { stop(); EFC_UIR.hold = null; }
 }
+efcUseAdd('search', 40, () => EFC_UIR.on && !EFC_UIR.panel && !!EFC_UIR.near);
 addEventListener('keydown', efcUirKey, true);
 addEventListener('keyup', efcUirKey, true);
 // mouse: no look, fire, aim or weapon change while a panel or the summary is open (clicks on the panel still work)

@@ -49,10 +49,10 @@ function efcDnUiUpdate() {
   }
   if (D.sayT && MATCH.time > D.sayT) { D.say.classList.remove('show'); D.sayT = 0; }
   const rv = s && !down ? (s.rv || (s.near ? { name: s.near, p: null } : null)) : null;
-  D.prompt.classList.toggle('show', !!rv);
+  D.prompt.classList.toggle('show', !!rv && efcUseShow('revive'));
   if (rv) {
     const gun = s.gun && esc(s.gun) + "'s gun"; // LoYa: a dead friend's gun to bring home (98h-efc-loya-loss.js)
-    D.ptext.innerHTML = rv.p == null ? `<b>F</b>Hold to ${gun ? 'take ' + gun : 'revive ' + esc(rv.name)}` : gun ? `Taking ${gun}` : `Reviving ${esc(rv.name)}`;
+    D.ptext.innerHTML = rv.p == null ? `<b>${esc(efcUseLabel())}</b>Hold to ${gun ? 'take ' + gun : 'revive ' + esc(rv.name)}` : gun ? `Taking ${gun}` : `Reviving ${esc(rv.name)}`;
     D.pbar.style.transform = `scaleX(${rv.p || 0})`;
   }
   if (D.held && !(s && s.rv)) D.held = false;
@@ -78,10 +78,11 @@ function efcDnUiKey(e) {
     return;
   }
   if (c !== 'KeyF') return;
-  if (down && !e.repeat && efcCall('downed:reviveHold', true)) { EFC_DNUI.held = true; e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (down && !e.repeat && efcUseIs('revive') && efcCall('downed:reviveHold', true)) { EFC_DNUI.held = true; e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (down && EFC_DNUI.held) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (!down && EFC_DNUI.held) { efcCall('downed:reviveHold', false); EFC_DNUI.held = false; e.stopImmediatePropagation(); }
 }
+efcUseAdd('revive', 30, () => efcHas('downed:reviveHold') && !!efcReviveTarget());
 addEventListener('keydown', efcDnUiKey, true);
 addEventListener('keyup', efcDnUiKey, true);
 for (const ev of ['mousedown', 'wheel']) addEventListener(ev, (e) => { if (efcRaidLive() && PL.ent.alive && PL.ent.efcDowned && pointerActive()) e.stopImmediatePropagation(); }, { capture: true, passive: true });

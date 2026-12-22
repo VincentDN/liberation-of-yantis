@@ -75,7 +75,9 @@ function bindEditor(root) {
   const h = document.createElement('dl'); h.className = 'keys binds'; const note = document.createElement('p');
   const draw = () => {
     h.innerHTML = '';
-    for (const [a, , label] of BIND_DEFS) {
+    for (const d of BIND_DEFS) {
+      if (d.hide) continue; // LoYa: a key of the original engine with nothing to do here (88d-efc-loya-handbook.js)
+      const [a, , label] = d;
       const kp = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), b = document.createElement('button'); kp.className = 'kp'; // une paire action-touche (deux colonnes sur écran large)
       dt.textContent = label; b.type = 'button'; b.className = 'kb' + (bindOf(a) !== bindDefault(a) ? ' changed' : '');
       b.textContent = BIND.capture === a ? _t('Appuyez sur une touche...') : keyLabel(bindOf(a));

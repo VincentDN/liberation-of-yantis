@@ -273,5 +273,5 @@ if (typeof efcRangeTakeItem === 'function') {
 if (typeof efcRangeHoverSet === 'function') {
   const base = efcRangeHoverSet;
   // eslint-disable-next-line no-global-assign
-  efcRangeHoverSet = function (gun) { base(gun); if (gun && gun.kind === 'gunship' && EFC_RANGE.prompt) EFC_RANGE.prompt.innerHTML = `<b>F</b><span>Press</span> ${esc(gun.name)}`; };
+  efcRangeHoverSet = function (gun) { base(gun); if (gun && gun.kind === 'gunship' && EFC_RANGE.prompt) EFC_RANGE.prompt.innerHTML = `<b>${esc(efcUseLabel())}</b><span>Press</span> ${esc(gun.name)}`; };
 }
