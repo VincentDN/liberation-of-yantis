@@ -79,7 +79,7 @@ needs Vincent's yes before anyone starts.
 | W11 | **Done, beta f4cb572 (22 Dec).** A convoy carries what the island said it carries. Stop the truck, take the crates, arm the band. After a won ambush the band also brings what is left in the crates you opened; burn the truck and half of the rest is lost. Not confirmed by Vincent: both rules and eight new carry-only items | Wiring | W2 |
 | W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
-| W34 | Rain hides your steps, and there is thunder | Wiring | W5 |
+| W34 | **Done, beta bcada13 (22 Dec).** Rain hides your steps: enemies hear them at 0.6 of the usual distance, unless you are both under a roof. Thunder rolls now and then. Numbers and loudness not confirmed by Vincent | Wiring | W5 |
 | W35 | Your allies scout ahead and fire rockets, if their class can | Port | W4 |
 
 ### Phase 3: the people
