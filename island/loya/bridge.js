@@ -10,6 +10,7 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
+import {alliesOf} from './allies.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
@@ -73,6 +74,7 @@ export function opFor(c) {
     seed: d.seed >>> 0 || 1,
     column: d.cargo ? {vehicles: d.vehicles || 3} : null,
     squad: d.fighters.length,
+    allies: alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
     rebel: {id: lead, name: NAMES[lead] || lead, level: levelOf(f), perks: perkMap(f), cosmetics: looks[lead] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)},
   };
 }
@@ -106,9 +108,10 @@ export function toPartisan(d, r) {
   const fighters = {};
   for (const f of d.fighters)
     fighters[f] = {
-      state: outcome === 'won' ? 'fit' : outcome === 'lost' ? (f === lead ? 'down' : 'wounded') : 'wounded',
+      // an ally who went down in a raid you won comes home wounded, as in Partisan's own missions
+      state: outcome === 'won' ? (r.allies?.[f]?.down ? 'wounded' : 'fit') : outcome === 'lost' ? (f === lead ? 'down' : 'wounded') : 'wounded',
       xp: f === lead ? Math.max(0, Math.round(r.xp || 0)) : outcome === 'won' ? 40 : 0, // Partisan's XP_PAY.won for the others
-      kills: f === lead ? r.kills | 0 : 0,
+      kills: f === lead ? r.kills | 0 : r.allies?.[f]?.kills | 0,
     };
   return {outcome, fighters, kills: r.kills | 0, vehicles: d.cargo ? 3 : 0, destroyed: 0, captured: outcome === 'won' && d.level !== 'convoy'};
 }
