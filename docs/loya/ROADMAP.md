@@ -73,8 +73,8 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 **Status 21 Dec:** all six districts are raidable on `beta`, with the shared skyline and palette: Yantov Harbour (Kervénec), Old Town
 (Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus) and Quarry (Tephra). Each has its loading
 screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
-Suburbs, Yantov Central Station, Yantov Classical Centre. Still placeholders: Yantov Quarry (he has not seen it yet) and Yantov
-Harbour. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
+Suburbs, Yantov Central Station, Yantov Classical Centre. **Names assumed (22 Dec, Vincent told us to
+assume an answer):** Yantov Harbour and Yantov Quarry; to change one, edit `name` in `84b` or `84h`. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
 the districts on the island map (ffd5aaf). Simoun is done as a coast (F6); Khamsin stays an open question.
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
@@ -111,7 +111,8 @@ line (`90b-efc-loya-loading.js`). Rename everything to original Yantov district 
 map (Kervénec as the harbour is the closest fit) taken all the way to raidable. 3) The rest, one sub-card each. 4) Yantov and its districts
 on the island campaign map: **built 22 Dec** (`island/loya/districts.js`). The six districts stand round the city, named when the camera
 is near. An operation on the capital picks its district (the nearest to the band is offered first) and is fought on that map; one won
-raid still frees Yantov, as before. Open for Vincent: should the city fall district by district?
+raid still frees Yantov, as before. Assumed 22 Dec, easy to change: the city does not
+fall district by district.
 
 ## Mid priority — Bodycam feel tuning pass (Vincent, 14 Dec; built 21 Dec, waits for his play test)
 

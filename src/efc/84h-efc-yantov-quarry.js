@@ -6,7 +6,7 @@
    (84-efc-yantov.js). The small hooks in 02yh ask efcYqOn(). window.EFC_TEPHRA_VOLCANO = true keeps the old volcano (hidden again). */
 const EFC_YQ = {
   on: !(typeof window !== 'undefined' && window.EFC_TEPHRA_VOLCANO === true),
-  // descriptive labels only: the district's own name waits for Vincent (YANTIS.md: new names go to him first)
+  // name assumed on 22 Dec (Vincent: "assume an answer"); easy to change here
   name: 'Yantov Quarry', tag: 'Quarry outskirts', desc: 'The limestone quarry on the hills south of Yantov. The capital was cut out of this rock, and the Occupier holds the works.',
   // where the yard stands in the city's coordinates (84-efc-yantov.js), and how far above the city's sea level
   origin: [240, 400], lift: 24, far: 1100, reach: 900,
