@@ -138,6 +138,7 @@ run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
+run node tools/dev/island/test-yantov.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/island/test-walk-camp.mjs dist

@@ -5,13 +5,17 @@
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {waitingVolunteers} from 'pp/shared/campaign/territory.js';
+import {cityState, leftLine} from './yantov.js';
+import {districtById} from './districts.js';
 import {fade, resumeEnding, showEnding, yantisIsFree} from './ending.js';
 
 const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the ending (W24) follows the banner
 const SONGS = ['pp/assets/audio/victory/khrapa-yantis.mp3']; // Khrapa Yantis take B (Vincent chose 8 Dec)
 const VOLUME = 0.7;
 
-export const freedSet = c => new Set(Object.entries(c.world.settlements || {}).filter(([, s]) => s?.owner === 'resistance').map(([id]) => id));
+/** The free districts of a city that is still held (W22), as entries of a freedSet. */
+const districtsOf = c => (cityState(c).fallen ? [] : cityState(c).free.map(d => `${CAPITAL}/${d.id}`));
+export const freedSet = c => new Set([...Object.entries(c.world.settlements || {}).filter(([, s]) => s?.owner === 'resistance').map(([id]) => id), ...districtsOf(c)]);
 
 let audio = null;
 function play() {
@@ -42,10 +46,11 @@ export function celebrate(c, before, save = () => {}) {
   banner.className = 'loya-victory';
   banner.setAttribute('role', 'status');
   const h = document.createElement('h2');
-  h.textContent = freed.map(freedLine).join('\n');
+  const part = freed.map(id => districtById(id.split('/')[1])).find(Boolean); // W22: one district of Yantov, the battle goes on
+  h.textContent = freed.map(id => (id.includes('/') ? `The ${part.name} is free.` : freedLine(id))).join('\n');
   h.style.whiteSpace = 'pre-line'; // one place a line
   const p = document.createElement('p');
-  p.textContent = 'The Resistance flag flies again. Yantis remembers.';
+  p.textContent = part ? leftLine(cityState(c)) : 'The Resistance flag flies again. Yantis remembers.';
   const flag = new Image(); // the seahorse flag (YANTIS.md hook 15)
   flag.src = new URL(import.meta.resolve('pp/assets/textures/yantis-flag.png')).href;
   flag.alt = '';

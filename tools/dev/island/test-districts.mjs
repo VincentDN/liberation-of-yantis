@@ -63,6 +63,14 @@ try {
   const meet = (pg, x, z) => pg.evaluate(a => { PARP_MAP.setSpeed(0); Object.assign(PARP_MAP.travel.party, {...a, route: null}); PARP_MAP.travel.place(); const c = PARP_MAP.campaign.contactAt(a); PARP_MAP.campaign.showEncounter(c); return c.id; }, {x, z});
   assert.equal(await meet(p, 208, 178), 'kastro');
   assert.equal(await p.inputValue('#enc-district'), 'oldtown');
+  // W22: with other places still occupied it can only be raided for supplies, and the panel says why
+  assert.deepEqual(await p.locator('#enc-intent option').evaluateAll(o => o.map(x => x.value)), ['raid']);
+  assert.match(await p.textContent('#enc-city'), /cannot be freed while they hold/);
+  if (shots) { await look(p, 215, 165, 100, 0.4); await p.screenshot({path: path.join(shots, 'districts-locked.png')}); }
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { for (const id of ['agia-marina', 'fort-orion', 'myrtia']) PARP_MAP.travel.campaign.world.settlements[id] = {owner: 'resistance', garrison: 0, militia: 0}; });
+  assert.equal(await meet(p, 208, 178), 'kastro');
+  assert.equal(await p.inputValue('#enc-intent'), 'capture');
   assert.equal(await p.locator('#enc-district option').count(), 7);
   await p.selectOption('#enc-district', 'quarry');
   assert.match(await p.textContent('#enc-district-text'), /limestone/);
@@ -72,17 +80,34 @@ try {
   const op = await p.evaluate(() => JSON.parse(localStorage.getItem('loya-op')));
   assert.deepEqual([op.region, op.op, op.map], ['kastro', 'depot', 'tephra']);
 
-  // won: Yantov is free, as before the districts
+  // won: the Quarry is free, the city is not (W22): its name turns green, its flag flies, and it is not offered again
   const c = await saved(p);
   assert.equal(c.deployment.variant.settlement.district, 'quarry');
-  await p.evaluate(id => localStorage.setItem('loya-result', JSON.stringify({opId: id, outcome: 'extracted', kills: 4, xp: 120, carriedValue: 0, items: []})), op.id);
-  await p.goto(`${U}/island.html#result`); await p.waitForSelector('.loya-victory', {timeout: 90000});
+  const win = async id => { await p.evaluate(id => localStorage.setItem('loya-result', JSON.stringify({opId: id, outcome: 'extracted', kills: 4, losses: 4, xp: 120, carriedValue: 0, items: [], objective: {done: true}})), id); await p.goto(`${U}/island.html#result`); await p.waitForSelector('.loya-victory', {timeout: 90000}); };
+  await win(op.id);
+  assert.equal(await p.locator('.loya-victory h2').textContent(), 'The Quarry is free.');
+  assert.match(await p.textContent('#raid-report'), /The Quarry of Yantov is free/);
+  assert.equal((await saved(p)).world.settlements.kastro.owner, undefined);
+  assert.equal(await p.locator('.end-screen, .loya-end').count(), 0);
+  if (shots) await p.screenshot({path: path.join(shots, 'districts-one-free.png')});
+  await look(p, 222, 156, 170, 0.25);
+  assert.deepEqual(await p.locator('.plate-district.free').allTextContents(), ['Quarry']);
+  if (shots) { await p.evaluate(() => { document.querySelector('.loya-victory')?.remove(); document.querySelector('#raid-report-close')?.click(); }); await p.screenshot({path: path.join(shots, 'districts-map-one-free.png')}); }
+  assert.equal(await meet(p, 208, 178), 'kastro');
+  assert.equal(await p.locator('#enc-district option').count(), 6);
+  assert.match(await p.textContent('#enc-city'), /^Free so far: Quarry\./);
+  if (shots) await p.screenshot({path: path.join(shots, 'districts-panel-second.png')});
+
+  // the last one: the city is Yantov again
+  await p.evaluate(async () => { const {CITY_RULE, cityState} = await import('pp/loya/yantov.js'), c = PARP_MAP.travel.campaign, k = c.world.settlements.kastro; for (const d of cityState(c).held) if (k.districts.length < CITY_RULE.raids - 1) k.districts.push(d.id); });
+  await p.click('.enc-actions .primary'); await p.waitForURL(/index\.html/);
+  await win(await p.evaluate(() => JSON.parse(localStorage.getItem('loya-op')).id));
   assert.equal(await p.locator('.loya-victory h2').textContent(), 'Kastro is Yantov again.');
   assert.equal((await saved(p)).world.settlements.kastro.owner, 'resistance');
   await p.context().close();
 
   // a save from before the districts, its raid on the capital under way: it settles, and other places offer no district
-  delete c.deployment.variant.settlement.district; c.world.openingSeen = true;
+  delete c.deployment.variant.settlement.district; delete c.world.settlements['agia-marina']; c.world.openingSeen = true;
   const q = await open(c);
   assert.equal((await saved(q)).deployment, null);
   assert.equal(await meet(q, -285, 5), 'agia-marina');

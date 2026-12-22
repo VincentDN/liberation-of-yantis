@@ -87,7 +87,7 @@ export function opFor(c) {
     force: d.variant?.strength ?? 1,
     men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters'].includes(d.enemy?.kind) ? d.enemy.strength : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
-    target: byId(d.source) ? trueName(d.source) : null, // the settlement attacked, by its true name
+    target: byId(d.source) ? (d.source === CITY && districtOf(d) ? DISTRICT_MAPS[districtOf(d).map] : trueName(d.source)) : null, // (in Yantov the district) the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
     night: daylight(c.world.clock.hour) < 0.5,
     seed: d.seed >>> 0 || 1,
