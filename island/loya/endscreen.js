@@ -123,6 +123,25 @@ export async function showEnd({onBack = () => {}} = {}) {
   const ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0);
   const standOn = p => (ray.set(p.clone().setY(20), down), ray.intersectObject(hold, true)[0]?.point.y ?? 0);
 
+  // the seahorse flag, planted on the vehicle (YANTIS.md hook 15)
+  const cloth = new T.PlaneGeometry(2.5, 1.54, 14, 4).translate(1.25, 0, 0),
+    still = cloth.attributes.position.array.slice(),
+    clothMap = new T.TextureLoader().load(new URL(import.meta.resolve('pp/assets/textures/yantis-flag.png')).href);
+  clothMap.colorSpace = T.SRGBColorSpace;
+  const flag = new T.Mesh(cloth, new T.MeshStandardMaterial({map: clothMap, side: T.DoubleSide, flatShading: true, roughness: 0.85}));
+  const pole = new T.Mesh(new T.CylinderGeometry(0.035, 0.045, 3.6, 6), new T.MeshStandardMaterial({color: '#3a3a36'}));
+  const foot = hold.localToWorld(new T.Vector3(-3.1, 0, -0.8));
+  foot.y = standOn(foot);
+  pole.position.copy(foot).setY(foot.y + 1.7);
+  flag.position.copy(foot).setY(foot.y + 2.7);
+  flag.castShadow = pole.castShadow = true;
+  scene.add(pole, flag);
+  const wave = t => {
+    const p = cloth.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(still[i * 3] * 2.4 - t * 4) * 0.09 * still[i * 3]);
+    p.needsUpdate = true;
+  };
+
   const bandTint = new T.Color('#245b51'); // dyed-cloth green in the #1a6b5e flag-green family
   kit.scene.traverse(o => {
     if (!o.isMesh) return;
@@ -182,6 +201,7 @@ export async function showEnd({onBack = () => {}} = {}) {
     const dt = Math.min(clock.getDelta(), 0.1);
     t += reduce ? 0 : dt;
     for (const m of mixers) m.update(reduce ? 0 : dt);
+    wave(t);
     const k = reduce ? 1 : Math.min(1, t / 6); // a slow push-in over six seconds
     const e = 1 - (1 - k) ** 3;
     camera.position.set(-1.2 + e * 0.6, 1.1, 15.5 - e * 3.2);
