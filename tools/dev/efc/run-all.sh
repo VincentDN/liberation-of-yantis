@@ -140,6 +140,7 @@ run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-convoy-road.mjs
+run node tools/dev/island/test-map-rest.mjs
 run node tools/dev/island/test-counter-pace.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-war.mjs dist
