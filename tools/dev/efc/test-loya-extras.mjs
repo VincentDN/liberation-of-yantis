@@ -13,7 +13,7 @@ try {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined)); window.TA = {};
     TA.run = (s) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { for (const e of entities) if (!e.off && e.alive && !allied(e, PL.ent)) { e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; } matchTick(1 / 30, false); } };
     TA.start = async (more = {}, armour = 'off', n = 2) => {
-      efcSumHide(); if (MATCH.state !== 'menu') toMenu(); EFC_LOYA_RAID.result = null; EFC_DEV.on = true; Settings.efcArmour = armour;
+      efcSumHide(); if (MATCH.state !== 'menu') toMenu(); EFC_LOYA_RAID.result = null; EFC_DEV.on = true; Settings.efcArmour = armour; EFC_ARM.kind = 'apc'; // (a coin toss otherwise)
       const op = { id: 'x1', region: 'oros', op: 'checkpoint', map: 'claudov', night: false, seed: 42, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: ['Mila', 'Petar'].slice(0, n).map((name) => ({ id: name.toLowerCase(), name, class: 'insurgent', level: 2 })), ...more };
       Settings.map = op.map; await mapEnsure(op.map); efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({}); TA.run(0.4); return TA.lines();
     };
