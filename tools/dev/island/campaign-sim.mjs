@@ -34,12 +34,12 @@ const {squadMin} = await import('pp/loya/fallen.js');
 export const CAPITAL = 'kastro';
 const CONTACT = 12, RAID = 22, CLEAR = 34; // map/campaign-ui.js
 export const RAID_MINUTES = 20; // assumed: a raid with its loading and summary, for the hours of play
-const ALLY_DOWN = 0.3; // assumed: chance that one ally beside you goes down in a raid you come home from
-/** W14, assumed: ALLY_LOST: the same in a raid that kills you; SAVE: chance that one who is down is reached in time and does not go down again.
+const ALLY_DOWN = Number(process.env.DOWN ?? 0.14); // chance that an ally beside you is down at the end of a raid you come home from: 5 of 35 in 18 raids of the campaign run of 22 Dec 2026 (a stand-in player who revives nobody)
+/** W14. ALLY_LOST: the same in a raid that kills you (12 of 12 in that run); assumed: SAVE: chance that one who is down is reached in time and does not go down again.
  * Then the game's own rules (98h-efc-loya-loss.js): killed with an ally on their feet, everybody is carried home; with nobody standing they all die.
  * RECOVER: chance that the recovery raid the game then offers once (40d) brings them home after all.
  * DEATHS=0: nobody dies, as before 22 Dec 2026. */
-const ALLY_LOST = 0.6, SAVE = Number(process.env.SAVE ?? 0.7), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
+const ALLY_LOST = Number(process.env.LOST ?? 1), SAVE = Number(process.env.SAVE ?? 0.7), RECOVER = Number(process.env.RECOVER ?? 0.5), DEATHS = process.env.DEATHS !== '0';
 export const CLEARS = Number(process.env.CLEAR ?? 0.8); // assumed: chance that the target is cleared in a raid you come home from
 /** Wardens on the map, as src/efc/91e-efc-loya-objective.js counts them, by allies and the island's force. Assumed: every man more than a small
  * place fields is as dangerous as the others, so twice the men is surviving the same raid twice over. */
