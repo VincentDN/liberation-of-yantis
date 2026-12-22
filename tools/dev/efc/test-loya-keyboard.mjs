@@ -112,6 +112,14 @@ async function menu() {
   await page.evaluate(() => uiOpen('main'));
   ok('operator screen: actions, rebel, loadout, Edit rebel, Escape one step at a time');
 
+  // Quick raid: the arrows go through every time of day (W67)
+  await page.evaluate(() => { Settings.efcRaidTime = 'day'; uiOpen('raid', ['main']); }); await screen('raid');
+  for (let i = 0; i < 12 && !(await page.evaluate(() => /^Time/i.test((document.activeElement.closest('.lm-row, .mrow, button') || document.activeElement).textContent.trim()))); i++) await page.keyboard.press('ArrowDown');
+  const times = [];
+  for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) { await page.keyboard.press(k); times.push(await page.evaluate(() => Settings.efcRaidTime)); }
+  assert.deepEqual(times, ['dusk', 'night', 'dusk', 'day', 'dawn'], 'left and right change the time of day');
+  await page.evaluate(() => uiOpen('main')); ok('Quick raid: the time of day with the arrow keys');
+
   await page.evaluate(() => uiOpen('hideout', ['main'])); await screen('hideout');
   await focus(page, '#scr-hideout [data-back]');
   const ho = await walk(page, '#scr-hideout', 24, { open: true });
