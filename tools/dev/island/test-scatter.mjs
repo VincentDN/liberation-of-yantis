@@ -32,6 +32,7 @@ try {
   const s = await saved();
   assert.deepEqual(s.stash, {ak74: 5, medkit: 1});
   assert.equal(s.world.hunters.raiders.hunting, false);
+  await pg.waitForFunction(() => /band scattered/.test(document.querySelector('#campaign-journal')?.textContent || ''), null, {timeout: 10000}).catch(() => {}); // the log is drawn a moment after the save
   assert.match(await pg.locator('#campaign-journal').textContent(), /band scattered before the Raiding party; 2 items/);
   const h = () => pg.evaluate(() => { const k = window.PARP_MAP.travel.campaign.world.clock; return k.day * 24 + k.hour; }), before = await h();
   await pg.evaluate(() => window.PARP_MAP.setSpeed(1));
