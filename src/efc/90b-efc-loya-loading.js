@@ -24,6 +24,7 @@ const EFC_LOYA_PLACES = {
   floreal: { line: 'Sundays were for the glasshouse and the flowers. They walk on the flower beds.' },
   tephra: { line: 'Our grandfathers cut Yantov out of this hill, stone by stone. It is not theirs to dig.' },
   outpost: { line: 'There was a hamlet here. They put a wall around it and sleep in the houses.' },
+  roadblock: { line: 'You could drive to the chapel once without showing papers.' },
   convoy: { line: 'We took this road to market. Now only their columns pass.' },
 };
 

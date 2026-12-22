@@ -1,0 +1,585 @@
+{
+ "about": "Gun and gun-part models from outside the game: one row per source model. Feeds NOTICE.md (tools/dev/loya/models-credits.py), the Credits screen and the firing range credit signs (src/efc/66-efc-range-credits.js). Licences as each source states them; check: page = the source page states it, file = only the downloaded file states it (page gone).",
+ "checked": "2026-12-22",
+ "in_code": {
+  "line": "Every other gun is built in code: Riposte: Frontline engine (MIT) and Liberation of Yantis (MIT).",
+  "weapons": [
+   "deagle",
+   "glock18",
+   "m9",
+   "revolver",
+   "usp",
+   "mp5",
+   "mp7",
+   "ump45",
+   "vector",
+   "famas",
+   "m4",
+   "scarh",
+   "sks",
+   "stg44",
+   "aa12",
+   "m1014",
+   "rem870",
+   "spas12",
+   "m82",
+   "svd",
+   "l96"
+  ]
+ },
+ "models": [
+  {
+   "id": "ak74m-zenitco",
+   "kind": "gun",
+   "title": "low-poly AK-74M Zenitco",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ak-74m-zenitco-35ad8e37a513453cbbbd04064fa5fb79",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ak74m"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#ak74m",
+    "assets/guns/akm.glb (DTK-1, RK-1)"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "ak-15k",
+   "kind": "gun",
+   "title": "low-poly AK-15 K",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ak-15-k-68725380dd654391bb6b751e888e2c44",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ak15k"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#ak15k"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "akmn",
+   "kind": "gun",
+   "title": "AKMN",
+   "author": "suspensy",
+   "author_url": "https://sketchfab.com/suspensy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/akmn-8a32337fe2eb4d528f82021d44e13bc8",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ak47"
+   ],
+   "files": [
+    "assets/guns/akm.glb"
+   ],
+   "changes": "Wood furniture only, reduced to low-poly flat colours; the AKMS receiver, barrel and magazine are built in code."
+  },
+  {
+   "id": "akmn-zenitco",
+   "kind": "gun",
+   "title": "AKMN ZENITCO",
+   "author": "suspensy",
+   "author_url": "https://sketchfab.com/suspensy",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/akmn-zenitco-da587952abc9430fb2a2ae731c28daac",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ak47"
+   ],
+   "files": [
+    "assets/guns/akm.glb"
+   ],
+   "changes": "Merged with the AKMN file in Blender, decimated, textures downscaled."
+  },
+  {
+   "id": "hk-g3",
+   "kind": "gun",
+   "title": "low-poly HK G3",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-hk-g3-86ff01824c394e349cda876a827fa69c",
+   "stated_by": "The downloaded file's own metadata (CC-BY-4.0). The recorded Sketchfab page is gone (404 on 22 Dec 2026); the same author lists a \"low-poly HK G3\" under CC BY 4.0 at https://sketchfab.com/3d-models/low-poly-hk-g3-0ee5f98c934c4659ad62584b883b0471 (published 8 Nov 2026), not yet compared mesh for mesh",
+   "check": "file",
+   "weapons": [
+    "g3"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#g3"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "m16",
+   "kind": "gun",
+   "title": "Low-Poly M16",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-m16-f7eddeb852f84094a7ba26e293223d10",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "m16"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#m16"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "mk14",
+   "kind": "gun",
+   "title": "Low-Poly Mk14 EBR",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-mk14-ebr-0dc89b4028ef4a1bbc1ed2ec077f3d21",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "mk14"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#mk14"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "mcx-spear",
+   "kind": "gun",
+   "title": "low-poly SIG MCX Spear",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-sig-mcx-spear-36ac159795ae465e8a4d44068bbaf434",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "spear",
+    "spearretro"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#spear",
+    "assets/raid-models/partisan.json#spear-retro"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out. The retro variant only repaints it."
+  },
+  {
+   "id": "ppsh41",
+   "kind": "gun",
+   "title": "low-poly PPSH-41",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ppsh-41-d610bf73066d4bb7a96834858772384a",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ppsh41"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#ppsh41"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "bren-gun",
+   "kind": "gun",
+   "title": "Low-Poly Bren Gun",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-bren-gun-035555d607c142528e2eaf4c02af8c5b",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "bren"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#bren"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "chauchat",
+   "kind": "gun",
+   "title": "Low-Poly Chauchat",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-chauchat-ae9d3c2b5c3542e0829aac8d0cb7d6e5",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "chauchat"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#chauchat"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out."
+  },
+  {
+   "id": "rpk-762",
+   "kind": "gun",
+   "title": "low-poly RPK 7.62",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-rpk-762-628d823c021f4bfa814a66674ac658dc",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "rpk",
+    "rpkc"
+   ],
+   "files": [
+    "assets/raid-models/partisan.json#rpk"
+   ],
+   "changes": "Geometry baked, reoriented and quantized for the game (Partisan Project import); loose rounds and spare magazines left out. The RPK Custom keeps its receiver, barrel, sights and trigger; all its furniture is our own (assets/guns/rpkc.glb, Blender)."
+  },
+  {
+   "id": "mosin",
+   "kind": "gun",
+   "title": "low-poly Mosin Nagant 1891/30",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-mosin-nagant-189130-2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "mosin"
+   ],
+   "files": [
+    "assets/guns/mosin.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "cz805",
+   "kind": "gun",
+   "title": "Low-Poly CZ 805 Bren",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-cz-805-bren-ffc93e9963ab4566b8908f57209f98a1",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "bren805"
+   ],
+   "files": [
+    "assets/guns/bren.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "g3-modernized",
+   "kind": "gun",
+   "title": "Low-Poly Modernized G3",
+   "author": "notcplkerry",
+   "author_url": "https://sketchfab.com/notcplkerry",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-modernized-g3-e2eb7378fd7a41c5bdeace2764bd1a8b",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "g3m"
+   ],
+   "files": [
+    "assets/guns/g3.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "honey-badger",
+   "kind": "gun",
+   "title": "low-poly Q Honey Badger",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-q-honey-badger-72e54e4bdf894b87bfa7297761902296",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "qhb"
+   ],
+   "files": [
+    "assets/guns/badger.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "imbel-ia2",
+   "kind": "gun",
+   "title": "Low Poly IMBEL IA2 (2010)",
+   "author": "BixFeo",
+   "author_url": "https://sketchfab.com/BixFeo",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-imbel-ia2-2010-3ada7d5bf09145148e2589355e78cfb1",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "ia2"
+   ],
+   "files": [
+    "assets/guns/ia2.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "colt-m4a1",
+   "kind": "gun",
+   "title": "Low Poly Colt M4A1",
+   "author": "puresaltt",
+   "author_url": "https://sketchfab.com/PureSaltt",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-colt-m4a1-de142447b4d047bbb0311c2974520f1e",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "m4a1lp"
+   ],
+   "files": [
+    "assets/guns/m4a1.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "vz58",
+   "kind": "gun",
+   "title": "Low-Poly vz.58",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-vz58-ae3ef83660ea4616aedb179f5a774038",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "vz58a"
+   ],
+   "files": [
+    "assets/guns/vz58.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "sa-vz58",
+   "kind": "gun",
+   "title": "low-poly Sa vz.58",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-sa-vz58-6c93b39c293b4930833df7635ca01c99",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "vz58b"
+   ],
+   "files": [
+    "assets/guns/vz58b.glb"
+   ],
+   "changes": "Shrunk (prune, weld, quantize), baked at rest into our gun frame, recoloured in our palette; no animation or arms used."
+  },
+  {
+   "id": "muzzle-set",
+   "kind": "part",
+   "title": "low-poly Muzzle Device Set",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "collimator-set",
+   "kind": "part",
+   "title": "low-poly Collimator Set",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-collimator-set-288373d26dd84db2898920222ac3e430",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "eotech",
+   "kind": "part",
+   "title": "EOTech HWS XPS2 Sight (Low-Poly)",
+   "author": "GoldbergR",
+   "author_url": "https://sketchfab.com/GoldbergR",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/eotech-hws-xps2-sight-low-poly-5c8f29d9895e48e183a085fefabf0e14",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "iron-sight-set",
+   "kind": "part",
+   "title": "low-poly Iron Sight Set",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-iron-sight-set-dd89d27a54474b2aa3bf1cadc699c556",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "grip-rvg",
+   "kind": "part",
+   "title": "Low-Poly Magpul RVG",
+   "author": "notcplkerry",
+   "author_url": "https://sketchfab.com/notcplkerry",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-magpul-rvg-86b3580a65c441db9d3401712c5c9b6d",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "grip-afg",
+   "kind": "part",
+   "title": "Low-Poly Magpul AFG",
+   "author": "notcplkerry",
+   "author_url": "https://sketchfab.com/notcplkerry",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-magpul-afg-a92a52cbb5854f7c8e33507f579073f7",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "peq15",
+   "kind": "part",
+   "title": "low-poly AN/PEQ 15",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-anpeq-15-522f6a04c34946dbb168022187645c1a",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "peq2",
+   "kind": "part",
+   "title": "low-poly AN/PEQ 2",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-anpeq-2-820ee672677a4f8daab617f1723820a2",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "light-surefire",
+   "kind": "part",
+   "title": "SureFire 660 Weapon Light with Pressure Switch",
+   "author": "8sianDude",
+   "author_url": "https://sketchfab.com/haoliu95",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/surefire-660-weapon-light-with-pressure-switch-09bba490e5e44ac6a412cc363eb2b41e",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "note": "Sketchfab user haoliu95."
+  },
+  {
+   "id": "ak-grips",
+   "kind": "part",
+   "title": "Low-Poly AK grips",
+   "author": "notcplkerry",
+   "author_url": "https://sketchfab.com/notcplkerry",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ak-grips-044c2b403fc341738b5af9f3b90fefc9",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "ak-hex-suppressor",
+   "kind": "part",
+   "title": "Low-poly AK hexagon suppressor",
+   "author": "notcplkerry",
+   "author_url": "https://sketchfab.com/notcplkerry",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ak-hexagon-suppressor-67d899ced2614887850c9af820786a89",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "ak74-drum",
+   "kind": "part",
+   "title": "Low poly Ak74 fbx + drum mag + gl",
+   "author": "aayushsahaywork",
+   "author_url": "https://sketchfab.com/aayushsahaywork",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-ak74-fbx-drum-mag-gl-8ae00f51dc1649b8b5b592d153f3a3f4",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "gp25",
+   "kind": "part",
+   "title": "low-poly GP-25",
+   "author": "D_U",
+   "author_url": "https://sketchfab.com/DU1701",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-gp-25-8dbdec74bad944a9b7eca73b2a6269fa",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  },
+  {
+   "id": "g3-bipod",
+   "kind": "part",
+   "title": "HK G3 Steel Bipod (Low-Poly)",
+   "author": "GoldbergR",
+   "author_url": "https://sketchfab.com/GoldbergR",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/hk-g3-steel-bipod-low-poly-b525a696d09d48a484db53c2002d02fb",
+   "stated_by": "Sketchfab page read 22 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page"
+  }
+ ]
+}

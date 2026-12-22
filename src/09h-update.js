@@ -2,9 +2,9 @@
    MISE À JOUR AUTOMATIQUE
    Un onglet resté ouvert, une page restaurée par le navigateur (retour arrière, onglets rouverts au démarrage, mobile)
    ou un cache trop zélé peuvent faire tourner une ancienne version du jeu. build.py donne à chaque version un
-   identifiant (meta cod-build) et publie dist/version.json, que Vercel sert sans cache (vercel.json). Le jeu compare
+   identifiant (meta cod-build) et publie version.json à côté de la page (adresse relative : le site n'est pas à la racine). Le jeu compare
    les deux au lancement, au retour sur l'onglet, puis toutes les 3 minutes :
-   - hors partie et hors salon en ligne (chargement, menus), il recharge aussitôt la page, l'identifiant de la nouvelle
+   - au menu principal, il recharge aussitôt la page, l'identifiant de la nouvelle
      version dans l'adresse pour passer outre tout cache ;
    - en partie ou dans un salon, un bandeau prévient et le rechargement attend le retour au menu : on ne coupe jamais
      une partie.
@@ -15,14 +15,16 @@ const BUILD_ID = (document.querySelector('meta[name="cod-build"]') || {}).conten
 const UPD = { latest: '', pending: false, lastCheck: -1e9, busy: false, el: null, closed: false, playT: 0 };
 const updOn = () => /^https?:$/.test(location.protocol) && /^[0-9a-f]{12}$/.test(BUILD_ID);
 /* rechargement sans risque : ni en partie (y compris pause, killcam, tableau de fin), ni dans un salon en ligne */
-const updSafe = () => !['playing', 'paused', 'killcam', 'ended'].includes(MATCH.state) && !netInLobby() && !UI.flow && !ACCT.code && !ACCT.busy; // pas pendant un lancement, ni pendant que le code de secours est affiché (il ne vit qu'en mémoire) ou qu'une demande du compte est en route
+// LoYa (S78): only from the main menu with nothing open over it, so a new build never closes the stash, the workbench or the operator screen under
+// the player's hands; and never on a page opened for a campaign operation (its order is read once, 90-efc-loya-bridge.js). Elsewhere the banner waits.
+const updSafe = () => MATCH.state === 'menu' && UI.screen === 'main' && !document.querySelector('dialog[open]') && location.hash !== '#loya-op' && !netInLobby() && !UI.flow && !ACCT.code && !ACCT.busy; // pas pendant un lancement, ni pendant que le code de secours est affiché (il ne vit qu'en mémoire) ou qu'une demande du compte est en route
 async function updCheck(force = false) {
   if (!updOn() || UPD.busy) return;
   const now = performance.now();
   if (!force && now - UPD.lastCheck < 20000) return;
   UPD.lastCheck = now; UPD.busy = true;
   try {
-    const r = await fetch(new URL('/version.json?t=' + Date.now(), location.href), { cache: 'no-store' });
+    const r = await fetch(new URL('version.json?t=' + Date.now(), location.href), { cache: 'no-store' });
     const j = r.ok ? await r.json() : null;
     if (j && /^[0-9a-f]{12}$/.test(j.build) && j.build !== BUILD_ID) { UPD.latest = j.build; UPD.pending = true; updApply(); }
   } catch (e) { /* hors ligne ou fichier absent : nouvel essai au prochain contrôle */ } finally { UPD.busy = false; }
@@ -58,6 +60,7 @@ function updBanner() {
 function updMsgSet() {
   if (!UPD.el) return;
   const msg = updSafe() ? _t('Nouvelle version du jeu disponible.')
+    : MATCH.state === 'menu' && !netInLobby() ? _t('Nouvelle version du jeu disponible.')
     : netInLobby() && !['playing', 'paused', 'killcam', 'ended'].includes(MATCH.state) ? _t('Nouvelle version du jeu disponible. Elle se chargera en quittant le salon.') : _t('Nouvelle version du jeu disponible. Elle se chargera à la fin de la partie.');
   const m = UPD.el.querySelector('#updMsg'); if (m.textContent !== msg) m.textContent = msg;
   const play = MATCH.state === 'playing' || MATCH.state === 'killcam';

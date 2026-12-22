@@ -1,6 +1,6 @@
 // S56 Yantov Outskirts (Khamsin) screenshots, after yantov-suburbs-shots.mjs: free-camera views (no HUD, no viewmodel), one PNG per view, named
 // <out-prefix>_<view>.png. node tools/dev/efc/yantov-hill-shots.mjs <out-prefix> [view,...]   Real frames, slow with software GL. Muted.
-// SHOT_INIT='window.EFC_KHAMSIN_DESERT = true' shoots the old Khamsin for a before/after. W, H, DPR for the size.
+// SHOT_INIT='window.EFC_KHAMSIN_DESERT = true' shoots the old Khamsin for a before/after. W, H for the size.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, startSolo, launchEfcBrowser } from './harness.mjs';
