@@ -92,11 +92,14 @@ needs Vincent's yes before anyone starts.
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 **Rules of W14, built** (Claude's, not confirmed by Vincent). Added while building: the Lead rebel never dies, a second fall in one raid is final,
-and the last fighter is never lost. In simulation a town by town player loses 3 to 5 in a campaign; one who also hits every convoy loses 8 to 24:
+and the last fighter is never lost. Softened the same day (beta e537d2c): a lost raid with nobody standing takes one fighter, the first who went
+down, not the whole team (`EFC_LOSS.wipe`: 1, or 99 for the hard version). In simulation at 70 % raid survival a town by town player
+loses about 4 in a campaign, one who also hits every convoy about 11:
 
 1. An ally who goes down can still be saved: reach them and hold to pick them up, or a surgeon does it. Saved means home wounded.
    Left behind means dead.
-2. When you go down for good and an ally still stands, they carry you home wounded, as now. If nobody stands, the fighter you played dies.
+2. When you go down for good and an ally still stands, they carry you home wounded, as now. If nobody stands, the first
+   who went down dies.
 3. No deaths in auto-resolve, Quick raids, "Scatter into the hills" or older results. The player must have seen why.
 4. Bring their gun out and it is kept. Otherwise it is lost.
 5. The raid report and the field log say who died, where and how. The hideout's beam carries the name, home and day (YANTIS.md hook 13),
