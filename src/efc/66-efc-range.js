@@ -291,7 +291,7 @@ function efcRangeHoverSet(gun) {
   for (const g of [EFC_RANGE.hover, gun]) if (g) for (const m of g.meshes) m.material.emissive?.setRGB(g === gun ? 0.22 : 0, g === gun ? 0.18 : 0, g === gun ? 0.08 : 0);
   EFC_RANGE.hover = gun;
   const p = EFC_RANGE.prompt;
-  if (p) { p.classList.toggle('show', !!gun); if (gun && (gun.kind === 'npc' || gun.kind === 'tag')) p.innerHTML = efcFoxPrompt(gun); else if (gun) p.innerHTML = `<b>F</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' || gun.kind === 'tune' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
+  if (p) { p.classList.toggle('show', !!gun); if (gun && (gun.kind === 'npc' || gun.kind === 'tag')) p.innerHTML = efcFoxPrompt(gun); else if (gun) p.innerHTML = `<b>${esc(efcUseLabel())}</b><span>${gun.kind === 'button' ? 'Press' : gun.kind === 'radio' ? 'Switch' : gun.kind === 'bench' || gun.kind === 'tune' ? 'Use' : 'Take'}</span> ${esc(gun.name)}${gun.kind === 'nade' ? ' <span>(G throws)</span>' : ''}`; }
 }
 /* The weapon under the crosshair within reach (2.6 m; Kaiser Cat and Grey 4.5 m), every frame */
 function efcRangePick() {
@@ -337,11 +337,12 @@ function efcRangeAmmo() {
   if (EFC_RANGE.nade && PL.nadeType === EFC_RANGE.nade && PL.nades < 3 && !PL.nadeState) PL.nades = 3;
 }
 function efcRangeKey(e) {
-  if (!EFC_RANGE.active || e.code !== 'KeyF' || CHAT.open || MATCH.state !== 'playing') return;
-  const gun = EFC_RANGE.hover; if (!gun) return;
+  if (!EFC_RANGE.active || keyCanon(e.code) !== 'KeyF' || CHAT.open || MATCH.state !== 'playing') return;
+  const gun = EFC_RANGE.hover; if (!gun || (e.type === 'keydown' && !efcUseIs('range'))) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (e.type === 'keydown' && !e.repeat) efcRangeTakeItem(gun);
 }
+efcUseAdd('range', 45, () => EFC_RANGE.active && !!EFC_RANGE.hover);
 addEventListener('keydown', efcRangeKey, true);
 addEventListener('keyup', efcRangeKey, true);
 function efcRangeLoop(now) {

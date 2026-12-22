@@ -19,6 +19,7 @@ import {mountOpening} from './campaign-opening.js';
 import {mountCampaign} from './campaign-ui.js';
 import {createAftermath} from './aftermath.js';
 import {modalOpen} from 'pp/shared/modal.js';
+import {endingOpen} from 'pp/loya/ending.js';
 import {createDaylight} from './daylight.js';
 import {createSightRings} from './sight-rings.js';
 import {ownerOf} from 'pp/shared/campaign/contacts.js';
@@ -339,7 +340,8 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const v = new T.Vector3();
   renderer.setAnimationLoop(() => {
     const elapsed = clock.getDelta();
-    if (document.hidden) {
+    if (document.hidden || endingOpen()) {
+      // (LoYa W24: the war and the map stand still, and silent, behind the ending)
       ambience?.update(0, {active: false});
       return;
     }

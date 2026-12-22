@@ -7,6 +7,7 @@ import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js
 import {missingFor, progress} from 'pp/convoy/progression.js';
 import {DEFAULT_SQUAD} from 'pp/convoy/roster.js';
 import {squadMin} from './fallen.js';
+import {standardKinds} from './standard.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {SETTLEMENTS, PARTY_SPOTS, byId, trueName} from 'pp/map/island.js';
@@ -38,6 +39,7 @@ export function nextPromotion(c) {
       classes: Object.fromEntries(fighters.map(([id, f]) => [id, f.class])),
       xp: Object.fromEntries(fighters.map(([id, f]) => [id, f.xp])),
       stash: c.stash,
+      standard: standardKinds(c),
     };
   const all = fighters.flatMap(([id, f]) =>
     (TROOPS[f.class]?.to || []).map(to => {

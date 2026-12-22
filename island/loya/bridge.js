@@ -14,6 +14,7 @@ import {alliesOf, cityVolunteers, risers} from './allies.js';
 import {moodOf} from './moods.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
+import {gunsIn} from './standard.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
@@ -170,6 +171,7 @@ export function toPartisan(d, r) {
     enemyLosses: lossesOf(d, r.losses),
     loot, // what was carried out, as the band's equipment: it pays for promotions (spoils.js)
     goods,
+    guns: out ? gunsIn(r.spoils, outcome === 'won' ? r.cargo : null) : {}, // their models, for standard issue (standard.js)
     cargo: out ? cargoHome(d, r) : null, // a convoy's load, what the band brings of it (homecoming.js)
   };
 }

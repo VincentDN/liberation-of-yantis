@@ -25,7 +25,8 @@ export function journalEntry(e, names = {}) {
   } else if (e.kind === 'intercept') {
     text = e.text; // LoYa (W12): decoded in a raid (loya/homecoming.js)
     source = 'Heard on their radio';
-  } else if (e.kind === 'counterattack-out') {
+  } else if (e.kind === 'standard') text = e.text; // LoYa (W13): loya/standard.js
+  else if (e.kind === 'counterattack-out') {
     text = `An occupation column has orders to retake ${trueName(e.target)}. Its current position is unknown.`;
     source = 'Intercepted orders';
   } else if (e.kind === 'retaken') text = `${trueName(e.target)} has fallen to the occupier.`;
