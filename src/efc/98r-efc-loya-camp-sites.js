@@ -20,7 +20,7 @@ const EFC_CAMP_SITES = {
   fort: {
     square: { x: -12, z: -3, r: 8.5, yaw: Math.PI / 2 },
     ways: [{ x: -14, z: -60, say: 'up the south road' }, { x: 44, z: -12, say: 'up the riverbed, east' }, { x: -60, z: 2, say: 'along the west track' }, { x: 0, z: 60, say: 'down the goat track, north' }],
-    roads: EFC_DEF_MAPS.outpost.roads, crate: EFC_DEF_MAPS.outpost.crate, // the attack on the fort's own (98d)
+    roads: EFC_DEF_MAPS.outpost.roads, crate: { x: -5.4, z: 0.8 }, // the road is the one of the attack on the fort (98d); its crate would stand in the clothes line's pole
   },
 };
 /* The site of the camp an operation is about: null for the band's first camp, which has its own (98f), and for no camp at all */
