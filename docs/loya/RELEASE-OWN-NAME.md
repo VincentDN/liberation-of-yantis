@@ -1,6 +1,6 @@
 # Release Yantis under Vincent's own name: plan
 
-17 Dec 2026, from `origin/unstable` e2b01bc · owner: Vincent De Nil · **status: plan only. Nothing below is started.** Vincent
+17 Dec 2026, from `origin/unstable` e2b01bc · owner: Vincent De Nil · **status: the credit line and the alias sweep (section 0, Q1, Q2) are on `beta` since 22 Dec; the rest is still a plan.** Vincent
 (17 Dec, 09:14 UTC): "Dont execute yet, plan and roadmap only." Work starts on his go.
 
 **Decision (Vincent, 17 Dec):** Yantis is released as "a Vincent De Nil game", open source, with no alias. Kaiser Cat is not linked

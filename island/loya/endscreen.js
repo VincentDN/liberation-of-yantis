@@ -1,5 +1,5 @@
 // LoYa (card S9): the campaign's end screen. Victorious rebels stand on and around a captured Occupier vehicle on a dry hillside,
-// loosely after Vincent's Kaiser Six group shot (Antistasi finale): a low, wide camera, some aiming, some kneeling, one scanning the sky,
+// loosely after Vincent's Antistasi finale group shot: a low, wide camera, some aiming, some kneeling, one scanning the sky,
 // two up on the vehicle. Own three.js scene over the map (the map renderer pauses behind it). Bodies are Claudov's militia rebel baked
 // with the end-screen pose clips (tools/dev/island/bake-soldiers.mjs, pose-*); the vehicle is the APC when the mission maps lane ships
 // one (APC_FILE), else Claudov's army truck. The thank-you text is core's (S8 credits line); the buttons go to the menu or back to the map.
