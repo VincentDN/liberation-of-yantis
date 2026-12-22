@@ -76,6 +76,17 @@ try {
   await open();
   const again = await page.evaluate(() => ({ mark: window.efcNoReloadMark, hud: document.querySelectorAll('.efc-range-p').length, guns: EFC_RANGE.guns.length, maps: MAPS.filter((m) => m.id === 'range').length, map: MAPL.id }));
   assert.equal(again.mark, 1); assert.equal(again.hud, 1); assert.ok(again.guns > 10); assert.equal(again.maps, 1); assert.equal(again.map, 'range');
+
+  // leaving within the hand-over's 6 s fallback: the fallback must not turn the static back on in the menu
+  const early = await page.evaluate(async () => {
+    if (!efcRadioGraph()) return null; // no audio here
+    efcRadioPickUp({ id: EFCR.track, at: () => 0 });
+    efcCall('raid:leave');
+    await new Promise((r) => setTimeout(r, 7000));
+    return { active: EFC_RANGE.active, gain: EFCR.nodes.out.gain.value };
+  });
+  console.log('early leave ' + JSON.stringify(early));
+  if (early) { assert.equal(early.active, false); assert.ok(early.gain < 0.01, 'left during the hand-over, the static stays off in the menu: ' + early.gain); ok('leaving during the radio hand-over keeps the set silent'); }
   ok(`the range opens again in the same tab (${again.guns} items on the tables)`);
   await page.evaluate(async () => { toMenu('main'); await new Promise((r) => setTimeout(r, 300)); });
   assert.equal(await page.evaluate(() => window.efcNoReloadMark === 1 && MATCH.state === 'menu' && !EFC_RANGE.active), true);
