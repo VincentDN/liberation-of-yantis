@@ -3,16 +3,14 @@ import {trueName} from 'pp/map/island.js';
 import {logEvent} from './state.js';
 import {counterTarget, defenceLine} from './territory.js';
 import {campHuntNews} from 'pp/loya/camp-hunt.js';
+import {rumourOf} from 'pp/loya/rumours.js';
 export function rumour(c) {
   const {day, hour} = c.world.clock;
   if (hour < 8 || c.world.rumourDay >= day) return false;
   c.world.rumourDay = day;
-  const reports = [
-    'Travellers report military trucks on the main roads. Their destination is unknown.',
-    'A local contact heard engines after dark. This may be a supply convoy; the report is unconfirmed.',
-    'Villagers say Occupier patrols have been asking about the resistance. No route has been confirmed.',
-  ];
-  logEvent(c, {kind: 'rumour', text: reports[((c.seed >>> 0) + day) % reports.length], source: 'Local contacts'});
+  const heard = rumourOf(c); // LoYa (W81): from what is really going on
+  if (!heard) return false;
+  logEvent(c, {kind: 'rumour', ...heard, source: 'Local contacts'});
   return true;
 }
 export function journalEntry(e, names = {}) {
