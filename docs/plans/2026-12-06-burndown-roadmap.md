@@ -45,7 +45,7 @@ Partisan is parked; nothing here touches it. Engine: three.js (owner, 6 Dec 2026
 
 11. **Reference images that cannot go in this public repo** (third-party photos, renders, stock, frames from other games): never commit
     them. Put them in the private project files and, when the session can reach the owner's PC, also deliver them to
-    `D:\SynologyDrive\Dropbox\KCC 25-26\KCC PROJECT 25-26\PARTISAN PROJECT\1. PROJECT\Roadmap Images Unsorted` (owner, 7 Dec 2026).
+    the owner's local folder `Roadmap Images Unsorted` (owner, 7 Dec 2026).
     The card or doc names the files and says where they are; it never links them as repo paths. Our own screenshots still follow rule 8.
 
 **Running cards in parallel.** Cards in the same lane touch the same files; run at most one per lane at a time.
