@@ -332,7 +332,7 @@ gripShapes = function (m) {
   if (at) out.R.trig = { at: new V3(m.gripR.x + 0.004, at[0], at[1]), xTip: m.gripR.x - 0.006, shapes: out.R };
   else if (T) out.R.trig = { at: new V3(...T.at), xTip: T.xTip, shapes: out.R };
   E.fields.set(m, out);
-  if (VM.arms && m.kind !== 'pistol') { efcGripMag(m); if (m.bolt || m.boltHome) efcGripKnob(EFC_RELOADS.Rb, 'R'); efcGripKnob(EFC_RIGHT_HOOK, 'R'); } // now, with the gun, and not in the middle of its first reload
+  if (VM.arms) { efcGripMag(m); if (m.bolt || m.boltHome) efcGripKnob(EFC_RELOADS.Rb, 'R'); efcGripKnob(EFC_RIGHT_HOOK, 'R'); } // now, with the gun, and not in the middle of its first reload
   return out;
 };
 /* The right hand's frame on this gun: leaning with the grip, the palm resting on it */
@@ -388,7 +388,7 @@ placeHands = function (m, gR, gL) {
   const E = EFC_GRIPS, n = m.kind === 'pistol' ? 'Rp' : 'R', keepR = HAND_FRAMES[n], keepL = HAND_FRAMES.Lp;
   if (!E.on) return efcGripPlaceBase(m, gR, gL);
   HAND_FRAMES[n] = efcGripRight(m);
-  const X = VM.rlT && n === 'R' ? efcGripMag(m) : null; if (X?.F) { HAND_FRAMES.Lp = X.F; HAND_POSES.efcMag = X.pose; } else HAND_POSES.efcMag = HAND_POSES.mag;
+  const X = VM.rlT ? efcGripMag(m) : null; if (X?.F) { HAND_FRAMES.Lp = X.F; HAND_POSES.efcMag = X.pose; } else HAND_POSES.efcMag = HAND_POSES.mag;
   try { return efcGripPlaceBase(m, gR, gL); } finally { HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
 };
 /* A bolt knob or charging handle, taken as a ball where the hand's frame F holds things: the fingers' angles, worked out once per frame */
@@ -404,16 +404,19 @@ const efcGripRightBase = vmRightHand;
 // eslint-disable-next-line no-global-assign
 vmRightHand = function (m) {
   const h = efcGripRightBase(m);
-  if (h && EFC_GRIPS.on && (h.pose === 'pinch' || h.pose === 'mag') && h.fb > 0.7) { HAND_POSES.efcKnobR = efcGripKnob(HAND_FRAMES.Rb, 'R'); h.pose = 'efcKnobR'; }
+  if (h && EFC_GRIPS.on && ['pinch', 'mag', 'grip'].includes(h.pose) && h.fb > 0.7) { HAND_POSES.efcKnobR = efcGripKnob(HAND_FRAMES.Rb, 'R'); h.pose = 'efcKnobR'; }
   return h;
 };
 const efcGripLeftBase = vmLeftHand;
 // eslint-disable-next-line no-global-assign
 vmLeftHand = function (m, toGun) {
   const h = efcGripLeftBase(m, toGun);
-  if (h && EFC_GRIPS.on && VM.rlT?.efc && !VM.rlT.item && m.kind !== 'pistol' && (h.pose === 'grip' || h.pose === 'mag') && h.fb > 0.8) h.pose = 'efcMag';
+  if (h && VM.action === 'raidCheck' && VM.actionData?.kind === 'pump' && !m.pump) h.G.copy(m.gripL); // a self-loading shotgun's forend does not slide
+  const check = VM.action === 'raidCheck' && /^mag/.test(VM.actionData?.kind || ''); // the magazine check's own tables (10-efc-weapon-check.js)
+  if (h && EFC_GRIPS.on && (check || (VM.rlT?.efc && !VM.rlT.item)) && (h.pose === 'grip' || h.pose === 'mag') && h.fb > 0.8) h.pose = 'efcMag';
   return h;
 };
+for (const r of EFC_WEAPON_CHECK_TIMELINES.pump.lh) r[5] = 0; // checking a pump gun, the hand keeps its hold on the pump instead of turning to a fist beside it
 /* A gun's grip point is put right as it is built, after its resting place in view has been worked out from the old one */
 const efcGripModelBase = vmGunModel;
 // eslint-disable-next-line no-global-assign
