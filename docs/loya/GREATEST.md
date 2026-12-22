@@ -52,7 +52,7 @@ Smooth frames (S50, S77) run through all six phases.
 **Port** = Claudov or Partisan already has it. **Wiring** = both ends exist and are not connected. **New** = a new system, which
 needs Vincent's yes before anyone starts.
 
-### Phase 1: the raid decides the war (all built 22 Dec; gate not yet checked)
+### Phase 1: the raid decides the war (all built 22 Dec; the gate holds for an automatic player, not yet for a person)
 
 | Card | What changes for the player | Kind |
 |---|---|---|
@@ -67,7 +67,10 @@ needs Vincent's yes before anyone starts.
 | W28 | **Done, beta e8177b9 (22 Dec).** A lost raid wounds only those who went in, so a bad day no longer locks the campaign for good (from W8) | Wiring |
 | W29 | **Done, on beta (22 Dec).** "Scatter into the hills": when hunters catch a band with nobody fit, the wounded get away, a third of each kind of item stays behind and the hunters go home for 24 hours. The coordinator's pick, to fix a stuck campaign; rule and numbers not confirmed by Vincent | New rule |
 | W30 | **Done, beta e0126ae (22 Dec).** Places with more than 45 men field more enemies, up to half as many again at Fort Orion, never more than 24 at once. In simulation Yantov can still fall on day 2, so W22 stays open. Numbers not confirmed by Vincent | Tuning |
-| W32 | Every new system played together, from a new campaign to a free Yantov, plus one worst-case raid. This checks the gate | Test and fix |
+| W32 | **Done 22 Dec.** An automatic player won a whole campaign from a new save: day 15, about 25 raids, no page errors, the first stolen-gun promotions on day 2. It took almost no damage, so the flow is proven and the difficulty is not. Tools: tools/dev/loya/play-campaign.mjs, play-worst.mjs | Test and fix |
+| W37 | Honest numbers: what the island says about a garrison matches what you meet, and the panel says how many go in with you. Today a fort of "436" falls after 14 dead, and garrisons grow all campaign | Wiring |
+| W38 | The first raid stays small. At Oros the enemy reached its third level 10 to 13 seconds after the first silent post, because a post is one or two men. W18 now lets one post pass; check that it is enough | Tuning |
+| W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
 | W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
 ### Phase 2: fight like an insurgent (built 22 Dec except W13; gate not yet checked)
@@ -136,7 +139,7 @@ loses about 4 in a campaign, one who also hits every convoy about 11:
 
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
-| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
+| W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied | Vincent's choice | W1 |
 | W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
@@ -170,5 +173,5 @@ loses about 4 in a campaign, one who also hits every convoy about 11:
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W36 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W39 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
