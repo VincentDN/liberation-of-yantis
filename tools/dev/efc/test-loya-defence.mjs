@@ -33,7 +33,11 @@ const a = await page.evaluate(async () => {
     o.seen.push([foes().length, Math.round(Math.min(...foes().map((b) => b.pos.distanceTo(S.at0))))]);
     step(4); for (const b of foes()) applyDamage(b, 999, PL.ent, WEAPONS.ak74m); step(0.2);
   }
-  o.carOn = S.car.root.visible; o.before = S.phase; efcVehKill(S.car, PL.ent); step(0.2); o.after = S.phase;
+  o.carOn = S.car.root.visible; o.before = S.phase; { // W36: its gunner is as blind in smoke and under a Molotov as any other
+    const C = S.car, me = PL.ent, was = me.pos.clone(), n = 12; me.pos.set(C.x + C.ux * n, 0, C.z + C.uz * n); me.pos.y = groundHeight(me.pos.x, me.pos.z, 2); o.look = [efcVehLook(C, me)];
+    const real = smokeBlocks; smokeBlocks = () => true; o.look.push(efcVehLook(C, me)); smokeBlocks = real; me.pos.copy(was);
+    const hp = C.hp, shots = C.shots; efcMolotovBurst(new V3(C.x, C.y + C.K.h, C.z), me, me.spawnAt); step(3); o.fire = [C.shots - shots, C.tgt, Math.round((hp - C.hp) / C.K.hp * 100)]; }
+  efcVehKill(S.car, PL.ent); step(0.2); o.after = S.phase;
   o.shut = efcRaidExtracts().map((x) => [x.id, x.open]); step(30, () => EFC_RAID.state !== 'live');
   hudMsg = h0; o.state = EFC_RAID.state; o.res = EFC_LOYA_RAID.result; o.title = $('efcSumTitle').textContent; return o;
 });
@@ -45,6 +49,7 @@ want(a.waves.join() === '4,5,3' && a.car && a.car.join() === 'mrap,false', 'wave
 want(a.seen.every(([n, d], i) => n === a.waves[i] && d > 25), 'each wave comes whole, from outside', a.seen);
 want(a.calls.length >= 4 && !a.calls.some((t) => /[{}]|undefined/.test(t)), 'the calls', a.calls);
 want(a.carOn && a.before === 'fight' && a.after === 'held', 'men and vehicle gone = held', [a.carOn, a.before, a.after]);
+want(a.look.join() === 'true,false' && a.fire[0] === 0 && a.fire[1] === null && a.fire[2] > 8 && a.fire[2] < 16, 'smoke and fire on its vehicle', [a.look, a.fire]);
 want(JSON.stringify(a.shut) === '[["square",false]]' && a.state === 'out', 'home from the square', [a.shut, a.state]);
 want(a.res && a.res.defence === 'held' && a.res.outcome === 'extracted' && a.title === 'Marezha held', 'result', [a.res, a.title]);
 

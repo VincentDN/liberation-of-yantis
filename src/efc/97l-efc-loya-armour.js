@@ -6,16 +6,14 @@
    - The vehicle, its gun, the rocket and the mine are the convoy's (97, 97b, 97i). This file knows the streets, drives it and says so.
    - It keeps to its street: it stops to shoot at whoever its gunner sees, waits EFC_ARM.calm s once he has lost him, and drives on.
    - Without a rocket or a mine you are not lost. Its engine is heard first; walls stop its rounds; it never leaves the street and at least
-     one way out is far from it; smoke (Partisan's rule, convoy/sim.js, and the engine's for its own machines) and thick fog hide you from
-     it; a Molotov on the hull blinds the gunner while it burns, and three of them burn it out. And a rocket launcher lies in a crate out of its sight,
+     one way out is far from it; smoke, thick fog and Molotovs work on it as on every vehicle (97). And a rocket launcher lies in a crate out of its sight,
      named and marked on the HUD from the moment you meet the vehicle. Destroying it is never part of the operation's target.
 */
 const EFC_ARM = {
-  V: null, R: null, crate: null, i: 0, waitTo: 0, calmAt: 0, jam: 0, fires: [], fireT: 0, told: false, line: '', paid: 0, kind: null, log: null, // kind: tests, one kind only
+  V: null, R: null, crate: null, i: 0, waitTo: 0, calmAt: 0, jam: 0, told: false, line: '', paid: 0, kind: null, log: null, // kind: tests, one kind only
   speed: 3.6, wait: [12, 22], calm: 6, // m/s in the street, s at each end, s after the last sight of you
   way: 5, jamMax: 4, // m it keeps to its own men ahead, s before it creeps on regardless
   near: 32, // m at which you are told of it, if you can see it
-  fire: 0.6, fireAt: 0.4, // share of the Molotov's damage that reaches the crew (EFC_MOLOTOV.dps), m from the hull a pool still counts
   range: 60, // m its gunner looks in a town: the far end of a long road, and the way out there, is yours
   rockets: 1, xp: 60, // rockets on top of the one in the tube; the convoy's XP
 };
@@ -63,14 +61,14 @@ efcGunshipFindSpot = function () { const R = efcArmWant(MAPL.id) && EFC_ARM_MAPS
 function efcArmLog(k, o) { if (EFC_ARM.log) EFC_ARM.log.push(Object.assign({ k, t: +MATCH.time.toFixed(1) }, o)); }
 function efcArmClear() {
   const A = EFC_ARM; if (A.V && EFC_VEH.list.includes(A.V)) efcVehRemove(A.V);
-  Object.assign(A, { V: null, R: null, crate: null, i: 0, waitTo: 0, calmAt: 0, jam: 0, fires: [], fireT: 0, told: false, line: '', paid: 0 });
+  Object.assign(A, { V: null, R: null, crate: null, i: 0, waitTo: 0, calmAt: 0, jam: 0, told: false, line: '', paid: 0 });
 }
 function efcArmBegin() {
   efcArmClear();
   const how = efcRaidMode() && efcIsHost() ? efcArmWant(MAPL.id) : null; if (!how) return;
   const A = EFC_ARM, R = EFC_ARM_MAPS[MAPL.id], drive = how === 'drive', at = !drive ? R.stand : R.from !== undefined ? R.from : R.stops[0], across = R.axis === 'x' ? 'z' : 'x';
   A.R = R; A.V = efcVehMake({ kind: A.kind || pick(EFC_VEH_APCS), [R.axis]: at, [across]: R.line, axis: R.axis, dir: R.dir });
-  Object.assign(A.V, { town: true, smoke: true, range: A.range, drive });
+  Object.assign(A.V, { town: true, range: A.range, drive });
   A.i = 0; A.waitTo = MATCH.time + (R.from !== undefined ? 0 : rand(A.wait[0], A.wait[1]));
   efcArmRoad(A.V, R, drive);
   A.crate = efcRpgCrate({ x: R.crate.x, z: R.crate.z, yaw: R.crate.yaw, n: A.rockets, onTake: efcObjDraw });
@@ -115,19 +113,6 @@ function efcArmDrive(V, dt) {
   V.want = A.jam > 0 && A.jam < A.jamMax ? 0 : A.jam > 0 ? 0.8 : A.R.from !== undefined && left > 14 && V.gear > 0 && Math.abs(V[V.axis]) > Math.abs(A.R.stops[0]) ? EFC_AMB.speed : A.speed;
 }
 
-/* ---------- A Molotov on the hull ---------- */
-efcOn('molotov:burst', (p, who) => {
-  const V = EFC_ARM.V; if (!V || !V.alive || efcVehGap(V, p) > EFC_ARM.fireAt || p.y > V.y + V.K.h + 1) return;
-  const f = EFC_MOLOTOV.fires.at(-1); EFC_ARM.fires.push({ f, who, x: V.x, z: V.z }); efcArmLog('fire');
-  if (who === PL.ent) hudMsg('Its gunner is blind while it burns', 'ally', 2.5);
-});
-function efcArmFire(V, dt) {
-  const A = EFC_ARM; A.fires = A.fires.filter((q) => EFC_MOLOTOV.fires.includes(q.f)); if (!A.fires.length) return;
-  for (const q of A.fires) { const dx = V.x - q.x, dz = V.z - q.z; if (dx || dz) { q.f.p.x += dx; q.f.p.z += dz; if (q.f.g) q.f.g.position.copy(q.f.p); q.x = V.x; q.z = V.z; } } // the flames ride along
-  if ((A.fireT -= dt) <= 0) { A.fireT = 0.5; efcVehHit(V, EFC_MOLOTOV.dps * A.fire * 0.5, A.fires[0].who, 'fire'); }
-  V.tgt = null; V.seen = 0; V.lost = 99; V.burst = 0; V.lookT = 0;
-}
-
 /* ---------- Telling the player ---------- */
 const _armA = new V3(), _armB = new V3();
 function efcArmMet(V) {
@@ -151,7 +136,7 @@ const efcArmLines0 = efcObjLines;
 efcObjLines = function () { return efcArmLines0().concat(efcArmLines()); };
 function efcArmTick(dt) {
   const A = EFC_ARM, V = A.V; if (!V || !efcRaidLive()) return;
-  if (V.alive) { if (V.drive) efcArmDrive(V, dt); efcArmFire(V, dt); if (!A.told && efcArmMet(V)) efcArmTell(); }
+  if (V.alive) { if (V.drive) efcArmDrive(V, dt); if (!A.told && efcArmMet(V)) efcArmTell(); }
   const C = A.crate, me = PL.ent, el = EFC_AMB.mark; if (!el) return;
   if (A.told && V.alive && !C.used && EFC_RPG.near !== C && me.alive) efcAmbMarkAt(_armA.set(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
   else el.style.display = 'none';
