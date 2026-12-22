@@ -28,7 +28,7 @@ const r = await page.evaluate(async () => {
   const C = EFC_INTRO.crate; let n = 0; while (EFC_INTRO.pal.b.pos.distanceTo(PL.ent.pos) > 3 && n++ < 900) { follow(); sim(1, note); }
   const at = () => PL.ent.pos.set(C.x - 1.2, gy0(C.x - 1.2, C.z + 1.4), C.z + 1.4); sim(120, () => { at(); note(); });
   key('KeyF'); out.opened = C.open; sim(60, () => { at(); note(); }); key('KeyF'); out.apc = until('apc', 600, note); out.gun = [curW().def.id, curW().mag];
-  out.song = !!EFC_INTRO.song; const V = EFC_INTRO.veh[0]; if (!V) { out.beats = [...beats]; out.stuck = [EFC_INTRO.t, !!EFC_RPG.near, C.open, C.used, PL.ent.pos.toArray()]; return out; } const spot = efcIntroSpot(EFC_INTRO.fire); n = 0;
+  out.song = EFC_INTRO.song && efcMusicUrl('radio-yantis-a'); out.voiced = [...EFC_INTRO.voiced]; const V = EFC_INTRO.veh[0]; if (!V) { out.beats = [...beats]; out.stuck = [EFC_INTRO.t, !!EFC_RPG.near, C.open, C.used, PL.ent.pos.toArray()]; return out; } const spot = efcIntroSpot(EFC_INTRO.fire); n = 0;
   while (V.v > 0 && n++ < 900) { PL.ent.pos.lerp(spot, 0.05); look(V.x, 1.4, V.z); sim(1, note); }
   look(V.x, 2.0, V.z); sim(20, note); dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true })); sim(2, note); dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true }));
   sim(40, note); out.killed = !V.alive; out.rockets = curW().mag; out.free = until('free', 5, note); sim(150, note); out.out = EFC_INTRO.crew.filter((b) => !b.off).length; out.crew = EFC_INTRO.crew.length;
@@ -43,7 +43,7 @@ assert.ok(!r.stuck, 'reached the APC');
 assert.ok(r.open && r.on && r.active, 'the opening starts');
 assert.deepEqual(r.beats, ['wake', 'home', 'fleet', 'magazine', 'crate', 'load', 'apc', 'free', 'title']);
 assert.equal(r.helis, 6, 'six helicopters');
-assert.ok(r.magOk, 'holding R checks the magazine');
+assert.deepEqual(r.voiced, ['li_ghuro', 'li_yalla'], 'the friend whispers both lines'); assert.ok(r.magOk, 'holding R checks the magazine');
 assert.ok(r.opened, 'F opens the crate'); assert.deepEqual(r.gun, ['rpg', 1], 'the rebel loads the RPG');
 assert.ok(r.song && r.killed, 'one rocket fired with the mouse destroys the APC');
 assert.ok(r.crew > 0 && r.out === r.crew, 'the crew gets out'); assert.ok(r.hp > 0);

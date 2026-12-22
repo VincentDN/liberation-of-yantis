@@ -47,7 +47,7 @@ const data = await page.evaluate((map) => {
   for (const [i, a] of D.inserts.entries()) {
     const why = efcInsertWhy(a, D, D.rule || {}); if (why) out.fails.push(`insert ${i}: ${why}`);
     if (Math.min(a.x - E.x0, E.x1 - a.x, a.z - E.z0, E.z1 - a.z) > 12) out.fails.push(`insert ${i} not at the map edge`);
-    if (!queryBoxes(a.x - 3, a.z - 3, a.x + 3, a.z + 3).some((b) => !b.ray && !b.noRay && b.y1 > 1.8 && b.x0 < a.x + 3 && b.x1 > a.x - 3 && b.z0 < a.z + 3 && b.z1 > a.z - 3)) out.fails.push(`insert ${i} has no structure around it`);
+    if (!queryBoxes(a.x - 3, a.z - 3, a.x + 3, a.z + 3).some((b) => !b.ray && !b.noRay && b.y1 > (a.y || 0) + 1.8 && b.x0 < a.x + 3 && b.x1 > a.x - 3 && b.z0 < a.z + 3 && b.z1 > a.z - 3)) out.fails.push(`insert ${i} has no structure around it`);
   }
   for (let i = 0; i < D.inserts.length; i++) for (let j = i + 1; j < D.inserts.length; j++) {
     const a = D.inserts[i], b = D.inserts[j];

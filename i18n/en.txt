@@ -1804,7 +1804,7 @@ Grenade pin pull by CGEffex (freesound.org/s/93837), CC BY 4.0, cut and filtered
 Harbour chains: Chain winch sounds by bart (opengameart.org/content/chain-winch-sounds). ⇒ =
 Liberation of Yantis and the work it is built on ⇒ =
 Liberation of Yantis is a fork of Riposte: Frontline ( ⇒ =
-A Vincent De Nil game. ⇒ =
+Made by Vincent 'Kaiser Cat' De Nil. ⇒ =
 Menu theme: Tension by Tsorthan Grove (opengameart.org/content/tension-0). ⇒ =
 No aggro ⇒ =
 Operator ⇒ =
