@@ -159,7 +159,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     travel.drawRoute();
     setSpeed(0);
     const src = c.source,
-      act = ACTIONS[src.kind],
+      act = ACTIONS[src.patrol ? 'patrol' : src.kind],
       fit = Object.keys(campaign.band.fighters).filter(id => !campaign.band.fighters[id].wounded); // every fit fighter
     // where it happens sets the map and the conditions: the ground under the band, and whether its camp is near
     // the cave is Oros Camp's own defence; a camp the band fell back to is defended in the open (WP-W11)
@@ -195,7 +195,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)

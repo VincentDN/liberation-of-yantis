@@ -78,7 +78,8 @@ export function opFor(c) {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
-    op: opOf(d),
+    op: d.enemy?.patrol ? 'ambush' : opOf(d),
+    patrol: !!d.enemy?.patrol, // W69: met on the move (src/efc/99g-efc-loya-patrol.js)
     level: d.level,
     defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, or the camp
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
