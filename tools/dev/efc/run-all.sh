@@ -105,6 +105,7 @@ run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
+run node tools/dev/efc/test-loya-heavies.mjs
 run node tools/dev/efc/test-loya-captions.mjs
 run node tools/dev/efc/test-loya-night.mjs
 run node tools/dev/efc/test-loya-weather.mjs

@@ -7,7 +7,7 @@
    this. The goal is where the squad last saw the enemy; in a town attack it is the square.
    It ends, and every man fights on as usual, when one of them is within EFC_BND.near m of the goal, sees an enemy within EFC_BND.close m, when
    one man is left, or when the trail is EFC_BND.keep s old. Out of it alone: a man who is badly hurt or runs with a broken squad (40h).
-   Pinned men (40h) are not waited for. Never: Shield Wardens with their shield, sniper rifles, the Marksman, a Runner, a radio operator while
+   Pinned men (40h) are not waited for. Never: Shield Wardens with their shield, sniper rifles, the Marksman, a machine gunner (96f: he fires from where he is), a Runner, a radio operator while
    he calls (96e).
    AI presets (efcAiBase): the pause between two bounds and between two blind bursts (EFC_BND.pause, burstGap), longer on Easy.
    A spot is a cover of the engine (setCover), or a plain place on the way in the same shape, so the engine's own 'cover' runs, kneels, leans and
@@ -26,7 +26,7 @@ function efcBndBy(list) { return list[clamp(efcAiBase(), 0, list.length - 1)]; }
 function efcBndDefends(b) { return EFC_DEF.on && b.efcDefWay !== undefined; }
 /* May he take part at all? */
 function efcBndFit(b) {
-  return b.alive && !b.off && efcBrkMan(b) && !b.efcFall && !b.efcExec && !b.efcTip && !b.efcRout && !b.weapon.ai.sniper && !efcBrkShield(b) && b.health >= 40
+  return b.alive && !b.off && efcBrkMan(b) && !b.efcFall && !b.efcExec && !b.efcTip && !b.efcRout && !b.weapon.ai.sniper && !b.efcGunner && !efcBrkShield(b) && b.health >= 40
     && !(b.efcRunner && b.efcRunner.ph !== 'done') && !(EFC_RTO.job && EFC_RTO.job.b === b); // (96e: he is on the handset)
 }
 /* Is he coming for the enemy? */

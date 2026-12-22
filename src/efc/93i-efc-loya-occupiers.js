@@ -5,6 +5,8 @@
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
    - operator (W61, 96e): the sentry's body, and on his manpack radio a whip antenna a metre taller than he is, with an orange tag;
+   - gunner (W93, 96f): the greatcoat and steel helmet of the Imperial in dark brown, a big ammunition box on his back and two brass belts;
+   - launcher (W93, 96f): the Assault's body in olive with a band of fat orange-tipped rounds across chest and back;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
    - runner (S88, 43): a pale helmet with a white band and despatch rider goggles pushed up, a hooded pale smock without any vest, gaiters,
      an olive messenger bag with a white stripe: the lightest and palest of them all, to be picked out from afar;
@@ -19,12 +21,13 @@
    the outfits' own (81, 81d, 82c, 83c). Until the file is loaded, or if it fails, the older outfits are worn as before.
    bare: the older pieces an outfit loses; light: how much brighter its painted colours are shown than its older tone; neon: lamps. */
 const EFC_LOYA_RUNNER = 'own'; // 'commando': the Runner's first look (S88), the Commando's body and helmet in field brown
+const EFC_HVY_TINT = { gunner: [1.12, 0.88, 0.66], launcher: [0.86, 1.02, 0.7] }; // dark brown, olive
 const EFC_LOYA_OCC = {
   state: '', ready: false, parts: ['legs', 'body', 'head'], bare: { carrier: false, glasses: false, patch: false },
-  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner', 'operator'], same: EFC_LOYA_RUNNER === 'own' ? { operator: 'sentry' } : { runner: 'smg', operator: 'sentry' }, // (same: wears another one's pieces)
-  light: { assault: 2.8, sentry: 2.8, operator: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: EFC_LOYA_RUNNER === 'own' ? 1 : 2.2 },
-  tint: EFC_LOYA_RUNNER === 'own' ? {} : { runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
-  neon: { assault: 0.5, harbour: 0.6 },
+  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner', 'operator', 'gunner', 'launcher'], same: EFC_LOYA_RUNNER === 'own' ? { operator: 'sentry', gunner: 'imperial', launcher: 'assault' } : { runner: 'smg', operator: 'sentry', gunner: 'imperial', launcher: 'assault' }, // (same: wears another one's pieces)
+  light: { gunner: 2.5, launcher: 2.8, assault: 2.8, sentry: 2.8, operator: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: EFC_LOYA_RUNNER === 'own' ? 1 : 2.2 },
+  tint: EFC_LOYA_RUNNER === 'own' ? { ...EFC_HVY_TINT } : { ...EFC_HVY_TINT, runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
+  neon: { assault: 0.5, launcher: 0.5, harbour: 0.6 },
 };
 EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // lamps and night goggle lenses: lit a little (SKINS neon)
 const EFC_LOYA_OCC_HEAD = ['riot']; // these keep their older body, whole, and only wear the new head
@@ -36,6 +39,8 @@ function efcLoyaOccAdd(B, skin, hi, part) {
   if (skin === 'runner' && part === 'body') efcRunBag(B, skin, hi);
   if (k !== 1) for (let i = v0; i < B.count; i++) if (R[i - v0] !== 14) for (let q = 0; q < 3; q++) B.c[i * 3 + q] *= k * T[q];
   if (skin === 'operator' && part === 'body') efcRtoAntenna(B, skin, hi);
+  if (skin === 'gunner' && part === 'body') efcHvyBox(B, skin, hi);
+  if (skin === 'launcher' && part === 'body') efcHvyRounds(B, skin, hi);
 }
 /* Draws with 'draw' and leaves out all that hangs on the head bone; the sections stay in their order */
 function efcLoyaOccHeadless(B, draw, mark) {
@@ -100,6 +105,14 @@ Object.assign(SKINS, {
   operator: {
     ...SKINS.sentry, name: 'Radio operator', role: 'Calls headquarters for more men', seed: 1657,
     gear: { ...SKINS.sentry.gear, badge: '#ffd21f' },
+  },
+  gunner: {
+    ...SKINS.imperial, name: 'Machine gunner', role: 'Keeps your head down while the others come', seed: 1663,
+    gear: { ...SKINS.imperial.gear, box: '#4d5138', lid: '#3f432e', brass: '#b98a35' },
+  },
+  launcher: {
+    ...SKINS.assault, name: 'Grenadier', role: 'Drives you out of cover with a grenade launcher', seed: 1669,
+    gear: { ...SKINS.assault.gear, strap: '#3b3a2c', shell: '#b9b08a', tip: '#ff7a1c' },
   },
   jumper: {
     name: 'Night Jumper', role: 'Night raider, four-lens goggles and a folded drone', seed: 1567, sym: 'X', efcBot: true,
