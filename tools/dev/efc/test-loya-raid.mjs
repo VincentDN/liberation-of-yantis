@@ -33,14 +33,21 @@ if (!a.result || a.result.opId !== 'op-test' || a.result.outcome !== 'extracted'
 const b = await run('killed');
 console.log('killed', JSON.stringify(b));
 if (!b.result || b.result.outcome !== 'killed' || b.result.items.length || b.result.carriedValue) fails.push('no killed loya-result: ' + JSON.stringify(b.result));
-// rebel perks steady, mule, tough (rank 1): recoil and sway down 15 %, carry +4 kg, damage taken down 10 %; a raid without an operation resets them
+// rebel perks steady, mule, tough (rank 1): recoil down a third (as the perk's text says), sway down 15 %, carry +4 kg, damage taken down 10 %; a raid without an operation resets them
 const c = await page.evaluate(async (op) => {
+  // what one shot really climbs, hip fire, over every gun category (random spread fixed at its middle)
+  const climb = () => Object.fromEntries(Object.keys(RECOIL.cat).map((cat) => {
+    const rnd = Math.random; Math.random = () => 0.5;
+    try { return [cat, recoilShot({ crouch: false, onGround: true }, { cat, recoil: { v: 0.02, h: 0.01 }, pattern: 'climb' }, 3, 0, 0)]; } finally { Math.random = rnd; }
+  }));
+  const ratio = (a, b) => Object.keys(b).flatMap((k) => [a[k].kv / b[k].kv, a[k].kh / b[k].kh]);
+  const climb0 = climb();
   const base = { rec: RECOIL.cat.ar.mul, gain: EFC_VM_SWAY.look.gain, bag: EFC.cfg.bagBase };
   localStorage.removeItem('loya-result');
   efcCall('loya:start', { op: { ...op, id: 'op-perks', rebel: { ...op.rebel, perks: { slowmo: 0, steady: 1, mule: 1, tough: 1 } } }, rebel: { ...op.rebel, perks: { slowmo: 0, steady: 1, mule: 1, tough: 1 } } });
   LOCK.fallback = true; startMatch({});
   for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
-  const on = { perks: efcCall('loya:perks'), rec: RECOIL.cat.ar.mul / base.rec, gain: EFC_VM_SWAY.look.gain / base.gain, bag: EFC.cfg.bagBase - base.bag,
+  const on = { perks: efcCall('loya:perks'), climb: ratio(climb(), climb0), rec: RECOIL.cat.ar.mul / base.rec, gain: EFC_VM_SWAY.look.gain / base.gain, bag: EFC.cfg.bagBase - base.bag,
     dmg: efcFilter('damage', 50, PL.ent, null, null, false) };
   EFC_LOYA_PERK_BASE.on.tough = 0; on.dmg /= efcFilter('damage', 50, PL.ent, null, null, false); EFC_LOYA_PERK_BASE.on.tough = 1;
   efcRaidExtract(efcCall('map:data').extracts[0]);
@@ -48,15 +55,16 @@ const c = await page.evaluate(async (op) => {
   efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50));
   LOCK.fallback = true; startMatch({}); // a plain raid, no operation
   for (let i = 0; i < 10; i++) matchTick(1 / 30, false);
-  const off = { rec: RECOIL.cat.ar.mul / base.rec, bag: EFC.cfg.bagBase - base.bag, perks: efcCall('loya:perks') };
+  const off = { climb: ratio(climb(), climb0), rec: RECOIL.cat.ar.mul / base.rec, bag: EFC.cfg.bagBase - base.bag, perks: efcCall('loya:perks') };
   return { on, off };
 }, op);
 console.log('perks', JSON.stringify(c));
 const near = (a, b) => Math.abs(a - b) < 0.01;
-if (!near(c.on.rec, 0.85) || !near(c.on.gain, 0.85)) fails.push('steady: recoil/sway not cut 15 %');
+if (!near(c.on.rec, 2 / 3) || c.on.climb.length !== 10 || !c.on.climb.every((r) => near(r, 2 / 3))) fails.push('steady: recoil not cut by a third: ' + JSON.stringify(c.on));
+if (!near(c.on.gain, 0.85)) fails.push('steady: sway not cut 15 %');
 if (!near(c.on.bag, 4)) fails.push('mule: carry not +4 kg');
 if (!(c.on.dmg > 0.85 && c.on.dmg < 0.95)) fails.push('tough: damage ratio ' + c.on.dmg);
-if (!near(c.off.rec, 1) || !near(c.off.bag, 0) || c.off.perks.steady) fails.push('perks not reset in a plain raid: ' + JSON.stringify(c.off));
+if (!near(c.off.rec, 1) || !c.off.climb.every((r) => near(r, 1)) || !near(c.off.bag, 0) || c.off.perks.steady) fails.push('perks not reset in a plain raid: ' + JSON.stringify(c.off));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 5));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }
