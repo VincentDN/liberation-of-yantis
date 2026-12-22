@@ -136,7 +136,7 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 ## Navigation
 
 - Title "Campaign" / "Continue" → `island.html`.
-- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>` (no `at`: Oros Camp; `98m` picks the lodge, a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
+- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>` (no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.
