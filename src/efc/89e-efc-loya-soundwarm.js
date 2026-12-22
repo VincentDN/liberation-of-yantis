@@ -6,11 +6,13 @@
    for a pack that is late, and for a page where sound has not started yet (no press so far: no AudioContext, so nothing to decode with).
    What is decoded does not change: the first take of each bank, enemy voices only once their speaker is there (45d-efc-bark-voice.js). */
 const EFC_SOUNDWARM = {
-  packs: ['realism_space', 'realism_fire', 'realism_body', 'pain', 'inventory_foley', 'barks_shield', 'barks'], // most needed first, the 14 MB of voices last
+  packs: ['realism_space', 'realism_fire', 'realism_body', 'pain', 'inventory_foley', 'barks_shield', 'barks'], // most needed first, the voices last
   vehicles: ['mecha', 'series'], // a raid with vehicles too (efcRaidVehicles, 89f)
   cap: 6000, // longest wait after the map is ready
   step: 3000, // a pack slower than this no longer holds the next one back
   job: null, more: null, last: null,
+  // W96: the takes the build keeps for later (build.py SFX_FIRST: pain_more1, barks_more1...): one pack at a time, seconds into the raid and apart
+  later: { from: 10000, gap: 5000, job: null },
 };
 function efcSoundWarmSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 async function efcSoundWarmPacks(packs) {
@@ -30,6 +32,21 @@ function efcSoundWarm(id) {
   if (id && efcRaidVehicles(id)) S.more ||= efcSoundWarmPacks(S.vehicles);
   return S.more ? Promise.all([S.job, S.more]) : S.job;
 }
+/* The other takes of the raid's voices, fetched while it is played: a bank just gets longer (05a-sfx.js), nothing is decoded before its turn.
+   Once per page; a pack that does not arrive is asked for again at the next raid */
+function efcSoundLater() {
+  const L = EFC_SOUNDWARM.later, want = Object.keys(SFX_PACKS).filter((k) => /_more\d+$/.test(k) && !sfxReady(k)).sort((a, b) => b.startsWith('pain') - a.startsWith('pain') || (a < b ? -1 : 1));
+  if (!AU.ctx || L.job || !want.length) return L.job;
+  return (L.job = (async () => {
+    await efcSoundWarmSleep(L.from);
+    for (const k of want) {
+      if (!await sfxLoad(k)) SFX.state.delete(k);
+      await efcSoundWarmSleep(L.gap);
+    }
+    L.job = null;
+  })());
+}
+efcOn('raid:begin', efcSoundLater);
 /* Waits for every pack of the raid, engine chain included, at most `cap` ms */
 async function efcSoundWarmWait(id, cap = EFC_SOUNDWARM.cap) {
   const t0 = performance.now(), job = efcSoundWarm(id); let late = false;
