@@ -13,6 +13,7 @@ const r = await page.evaluate(() => {
   me.health = 1e6; me.efcGrace = { on: false, shot: -1e9 }; // past the quiet phase (he has fired): normal eyes EFC.cfg.graceTime = 0; EFC.cfg.wProne = false;
   const b = efcWardenBots().find((x) => x.alive && x.squad === 'w' && !x.efcShwMade && !x.efcMarksman);
   for (const o of efcWardenBots()) if (o !== b) { o.alive = false; o.off = true; o.respawnT = Infinity; }
+  EFC_BRK.off = true; // alone and hit he may fall back instead of firing (40h, tested in its own file)
   // an open 20 m lane on flat ground (no extract nearby)
   const x0 = efcCall('map:data').extracts[0];
   let lane = null;
@@ -28,13 +29,14 @@ const r = await page.evaluate(() => {
     Settings.efcAiPreset = String(preset); efcAiPresetPick();
     const px = near ? lane.x + (lane.mx - lane.x) * 0.25 : lane.mx, pz = near ? lane.z + (lane.mz - lane.z) * 0.25 : lane.mz;
     initTactics(b); b.alive = true; b.off = false; b.health = 100; b.pos.set(lane.x, lane.y, lane.z); b.vel.set(0, 0, 0);
-    b.target = null; b.visible = false; b.lastSeenT = -99; b.warnT = 0; b.aw.clear(); b.efcSpotHold = null; b.reactT = 0; b.tactic = 'roam'; b.lastHitT = -9;
+    b.target = null; b.visible = false; b.lastSeenT = -99; b.warnT = 0; b.aw.clear(); b.efcSpotHold = null; b.reactT = 0; b.tactic = 'roam'; b.lastHitT = -9; armsW(b).mag = b.weapon.mag; b.arms.reload = null;
     b.yaw = b.lookYaw = b.efcFace = Math.atan2(-(px - b.pos.x), -(pz - b.pos.z));
     EFC_SPOT.log = []; EFC_SPOT.lastMsg = -99; radio.length = 0;
     let seenAt = null, shotAt = null, mark = false, shots0 = b.arms.shots;
     for (let i = 0; i < 30 * 15 && shotAt === null; i++) {
       me.pos.set(px, lane.my, pz); me.vel.set(0, 0, 0); me.health = 1e6; me.lastShotT = -50;
       b.pos.set(lane.x, b.pos.y, lane.z); // he may step, not wander off
+      if (b.tactic === 'cover') { b.tactic = 'fight'; b.cover = null; } // held in the lane he never reaches a cover, and would run for it without firing
       if (seenAt === null) { b.yaw = b.lookYaw = b.efcFace = Math.atan2(-(px - b.pos.x), -(pz - b.pos.z)); b.yawV = 0; b.pitch = 0; b.holdT = 9; } // he looks our way until he has seen us
       matchTick(1 / 30, false);
       if (seenAt === null && b.target === me && b.visible) { seenAt = MATCH.time; if (hit) applyDamage(b, 5, me, 'test', false, new V3(0, 0, 1)); }

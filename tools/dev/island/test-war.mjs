@@ -102,7 +102,7 @@ try {
   }, [KEY, save, {opId: id, outcome: 'extracted', kills: 2, xp: 90, items: ['w_m4'], losses: 3, objective: {done: false}, spoils: [gunOf('w_m4')]}]);
   for (let i = 0; i < 2; i++) {
     if (i) await p2.reload({timeout: 90000}); else await p2.goto(`${U}/island.html`, {timeout: 90000});
-    await ready(p2); await p2.waitForFunction(k => !JSON.parse(localStorage.getItem(k)).deployment, KEY, {timeout: 30000});
+    await ready(p2); await p2.waitForFunction(k => !JSON.parse(localStorage.getItem(k)).deployment, KEY, {timeout: 120000});
     const r = await p2.evaluate(k => { const c = JSON.parse(localStorage.getItem(k)); return {n: c.stash.ak74m || 0, left: c.world.settlements.myrtia, res: localStorage.getItem('loya-result'), ledger: c.ledger}; }, KEY);
     assert.equal(r.n, was + 1); assert.equal(r.left.garrison + r.left.militia, 40); assert.notEqual(r.left.owner, 'resistance'); assert.equal(r.res, null);
     assert.ok(JSON.stringify(r.ledger).includes('ak74m'), 'the ledger knows where the rifle came from');

@@ -9,7 +9,7 @@ for (const [s, hi, lo, bulk, id] of built) ok(hi > 5000 && lo > 500 && lo < hi &
 const occ = await page.evaluate(() => {
   const tris = (s, l) => soldierGeometry(s, l).index.count / 3, out = { state: EFC_LOYA_OCC.state, tris: {} };
   for (const s of EFC_LOYA_OCC.ids) out.tris[s] = [tris(s, 'hi'), tris(s, 'lo')];
-  out.plain = EFC_LOYA_OCC.ids.every((id) => { const K = SKINS[id], P = K.parts; return !K.model && !K.tagHead && !P.helmet && !P.mask && !P.hood && !P.nvg && !P.ghillie; });
+  out.plain = EFC_LOYA_OCC.ids.every((id) => { const K = SKINS[id], P = K.parts; return (EFC_LOYA_OCC_HEAD.includes(id) || !K.model) && !K.tagHead && !P.helmet && !P.mask && !P.hood && !P.nvg && !P.ghillie; }); // (the Shield Warden keeps his older body, not its helmet)
   // without the file the ids still build (a guest's stand-in), nothing throws
   EFC_LOYA_OCC.ready = false; const keep = { ...SOLDIER_GEOS };
   out.bare = EFC_LOYA_OCC.ids.every((id) => { delete SOLDIER_GEOS[id + 'lo']; const n = soldierGeometry(id, 'lo').attributes.position.count; return n > 300; });
@@ -19,7 +19,7 @@ const occ = await page.evaluate(() => {
 ok(occ.state === 'ready' && occ.bare, 'the ten sculpted occupiers are loaded, and build without their file too', occ);
 // (the older, built Sentry had 24,846 triangles near and 7,402 far away)
 ok(Object.keys(occ.tris).length === 10 && Object.values(occ.tris).every(([hi, lo]) => hi <= 24846 && lo <= 7402), 'all ten are no heavier than the older Sentry, near and far');
-ok(occ.plain, 'none of them wears the older helmets, vests or gear on top');
+ok(occ.plain, 'none of them wears the older helmets, vests or gear on top (the Shield Warden: no older helmet)');
 await startSolo(page);
 await simRun(page, 3);
 const r = await page.evaluate(() => entities.filter((e) => !e.isPlayer && e.squad === 'w' && !e.efcOff).map((e) => [e.name, e.skin, !!e.efcMarksman, e.model && e.model.lod && e.model.lod.skin]));
