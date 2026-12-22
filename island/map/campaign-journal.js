@@ -52,7 +52,7 @@ export function mountJournal(campaign, names) {
     if (fresh.some(e => e.kind === 'healed')) recoverySound();
     last = seq;
     const entries = campaign.log
-      .filter(e => !filter || ['rumour', 'counterattack-out'].includes(e.kind))
+      .filter(e => !filter || ['rumour', 'counterattack-out', 'intercept'].includes(e.kind))
       .map(e => journalEntry(e, names))
       .filter(Boolean)
       .reverse();

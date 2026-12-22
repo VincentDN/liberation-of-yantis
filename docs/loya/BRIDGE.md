@@ -28,6 +28,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; `men` is a settlement's garrison and militia, after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
+  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
+  `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
+  enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
   `rebel` also carries `home` (the true name of the place they come from, or null) and `days` (whole days with the band, or null); the raid
   summary says them ("Ana, of Vrisi. Two seasons with the band."). The save's fighters keep `home` (settlement id), `homeName`, `joined`
   (campaign day) and, for volunteers of older saves, `name` (`island/loya/people.js`); a Quick raid reads them there.
@@ -45,6 +49,11 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
+  - `cargo: [{ id, name, kind, cat }]` (W11, only when the operation had one): what is left in the convoy crates the player opened, on a won
+    ambush; the band brings it, never more than the manifest. What the player carried is in `spoils`. A result without `cargo` keeps
+    Partisan's rule (the whole manifest on a win).
+  - `heard: [id]` (W12): the calls the player decoded and got out with. Each is an `intercept` entry in the field log, and its party keeps its
+    nameplate on the map for a day.
   - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
   A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
   In the raid `efcCall('loya:objective')` is `{ done, ... }`, or null when it has none.

@@ -35,6 +35,15 @@ const THINGS = {
   med_kit: 'medkit',
   loot_wrench: 'tools',
   loot_valves: 'radio',
+  // a convoy's load (W11, src/efc/97j-efc-loya-cargo.js)
+  cargo_pkm: 'pkm',
+  cargo_rpg: 'rpg',
+  cargo_rockets: 'rockets',
+  cargo_grenades: 'grenades',
+  cargo_smoke: 'smoke',
+  cargo_charge: 'explosives',
+  cargo_helmet: 'helmet',
+  cargo_nvg: 'nvg',
 };
 /** Weapon parts, by name; first match wins, a part that matches none is worth nothing to the band. */
 const PARTS = [
