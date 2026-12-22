@@ -165,7 +165,7 @@ const EFC_RANGE_ATMO = Object.assign({}, ATMO_DEFAULT, {
   grade: { lo: [1, 1, 1.04], hi: [1.02, 1, 0.98], exp: 1.0, sat: 0.9, con: 1.05 },
   wind: [380, 0], // no synthesised wind indoors: the hideout bed is the only ambience
 });
-const EFC_RANGE_INSERT = { x: EFC_RANGE_SPAWN.x, z: EFC_RANGE_SPAWN.z, yaw: -Math.PI / 2, line: [-1, 0] }; // facing +x (the engine faces -sin, -cos of the yaw): the table
+const EFC_RANGE_INSERT = { x: EFC_RANGE_SPAWN.x, z: EFC_RANGE_SPAWN.z, yaw: Math.PI / 2, line: [-1, 0] }; // facing +x (insert yaw: direction sin, cos): the table
 MAP_DEFS.range = {
   type: 'mid',
   bounds: { x0: -16, x1: 16, z0: -31, z1: 48 },
@@ -272,6 +272,7 @@ function efcRangeGunsBuild() {
   try { const it = efcRadioBuild(); grp.add(it.obj); it.hit.userData.gun = it; EFC_RANGE.guns.push(it); } catch (e) { console.error('[efc] range: no radio', e); } // 66-efc-range-radio.js
   efcFoxBuild(grp); // Neuralfox and Grey (66-efc-range-fox.js)
   efcTuneBuild(grp); // the enemy tuning board (66-efc-range-tune.js)
+  efcRangeCreditsBuild(grp); // the gun credit signs over both tables (66-efc-range-credits.js)
   scene.add(grp); EFC_RANGE.group = grp;
 }
 function efcRangeGunsClear() {

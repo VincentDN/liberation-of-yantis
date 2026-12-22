@@ -172,8 +172,8 @@ function efcWallProjector(lens, T) {
 function efcRangeWallTexts() {
   const root = new THREE.Group(); root.name = 'range wall texts';
   EFC_WALL.texts = [];
-  const W = EFC_RANGE_W, C = EFC_RANGE.cab, zMid = C.z0 + 6.5;
-  // projected rules above the table, on the left wall (faces -x)
+  const W = EFC_RANGE_W, C = EFC_RANGE.cab, zMid = C.z0 + 10;
+  // projected rules above the table, on the left wall (faces -x); downrange of the gun credits sign over the table's spawn end (66-efc-range-credits.js)
   const rules = efcWallText({ lines: ['RANGE 1 / LIVE FIRE', 'MUZZLE DOWNRANGE. FINGER OFF THE TRIGGER.', 'CLEAR YOUR WEAPON BEFORE YOU LEAVE THE LINE.'],
     s: 9, style: 'projected', color: 'rgb(255,238,206)', w: 11.5, pos: [W - 0.03, 2.75, zMid], rotY: -Math.PI / 2 });
   // painted, huge: the right long wall (faces +x) and the far wall (faces -z)
