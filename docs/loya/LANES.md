@@ -25,7 +25,7 @@ workbench FPS pose and cant were changed in `06-weapons.js` and `06c-models.js`;
 - raid: `97-efc-loya-vehicles.js` (vehicles and their contract), `97b-efc-loya-rpg.js`, `97c-efc-loya-ambush.js`, `97d-efc-loya-intro.js`,
   `97e-efc-loya-firstraid.js` (the first raid's prompts; the island half is `island/loya/first-hour.js`, campaign),
   and their tests (`test-loya-convoy.mjs`, `test-loya-intro.mjs`, `test-loya-first-raid.mjs`); `97l-efc-loya-armour.js` (armour in towns, W20, behind a test switch) with `test-loya-armour.mjs`, `loya-armour-shots.mjs`; `97i-efc-loya-mines.js` (W9) with `test-loya-mines.mjs`, `loya-mine-shots.mjs`; `97j-efc-loya-cargo.js` and `97k-efc-loya-news.js`
-  (W11, W12) with `test-loya-cargo-news.mjs`, and on the island `island/loya/homecoming.js` with `tools/dev/island/test-homecoming.mjs`.
+  (W11, W12) with `test-loya-cargo-news.mjs`, and on the island `island/loya/homecoming.js` with `tools/dev/island/test-homecoming.mjs`; `island/loya/sources.js` (W72, where rare kit is found) with `test-loya-class-reach.mjs`.
 - raid, then core: `50b-efc-radio-chatter.js`, `56c-efc-loya-gore.js`, `96-efc-loya-escalation.js`, `96b-efc-loya-night.js`, `96d-efc-loya-radio-cut.js`,
   `97-efc-loya-sounds.js` (with `tools/sfx/loya_field.py`),
   `93k-efc-loya-plain.js`, `93l-efc-loya-people.js` (W44), `93m-efc-loya-townswomen.js` (with `tools/dev/loya/build-townswomen.py`, `loya-people-shots.mjs`), `99d-efc-loya-scout.js`, `99e-efc-loya-townspeople.js`, `99f-efc-loya-scouted.js` (W21, with `island/loya/scout.js`; `test-loya-scout.mjs`, `test-loya-scout-towns.mjs`, `tools/dev/island/test-scout.mjs`),

@@ -16,7 +16,7 @@ try {
   await pg.goto(`${U}/island.html#new`, {timeout: 90000}); await ready(pg);
   const out = await pg.evaluate(async ([ITEMS, CAT]) => {
     const [B, E, C, S, M, H, J] = await Promise.all(['loya/bridge.js', 'shared/campaign/encounter.js', 'shared/campaign/contacts.js', 'loya/spoils.js', 'shared/campaign/cargo.js', 'loya/homecoming.js', 'shared/campaign/journal.js'].map(m => import('pp/' + m)));
-    const base = JSON.parse(localStorage.getItem('loya-campaign-v1')), R = {}, item = g => ({id: ITEMS[g], name: g, kind: CAT[ITEMS[g]] ? 'weapon' : 'loot', cat: CAT[ITEMS[g]] || null, value: 100});
+    const base = JSON.parse(localStorage.getItem('loya-campaign-v1')), R = {}, item = g => ({id: ITEMS[g], name: g, kind: CAT[ITEMS[g]] ? 'weapon' : ITEMS[g].startsWith('part_') ? 'attachment' : 'loot', cat: CAT[ITEMS[g]] || null, value: 100});
     const gears = [...new Set(Object.values(M.MANIFESTS).flatMap(Object.keys))];
     R.round = gears.filter(g => S.gearOf(item(g)) !== g);
     function fight(result, {source = 'supply-convoy', edit = null} = {}) {
@@ -42,7 +42,7 @@ try {
   }, [ITEMS, CAT]);
   if (process.env.VERBOSE) console.log(JSON.stringify(out, null, 1));
   assert.deepEqual(out.round, [], 'every piece of every manifest has its item, and back');
-  assert.deepEqual(out.some.along.cargo, {ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2}); assert.equal(out.some.along.news.length, 2); assert.ok(out.some.along.news.every(n => n.id !== 'supply-convoy' && /^Actual: .* on the road to /.test(n.text)));
+  assert.deepEqual(out.some.along.cargo, {ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2, surgical: 1, gp25: 1, scope: 1}); assert.equal(out.some.along.news.length, 2); assert.ok(out.some.along.news.every(n => n.id !== 'supply-convoy' && /^Actual: .* on the road to /.test(n.text)));
   assert.deepEqual(out.some.loot, {ak74: 1}); assert.deepEqual(out.some.cargo, {ak74: 3, helmet: 2}); assert.ok(out.some.from.includes('helmet:Supply convoy’s cargo'));
   assert.match(out.some.said, /From the convoy's crates: 3 AK-74, 2 Helmet\./); assert.match(out.some.said, /Heard on their radio: The fuel convoy is on the road to /); assert.equal(out.some.log.length, 1); assert.equal(out.some.log[0].source, 'Heard on their radio');
   assert.deepEqual(out.many.cargo, {ak74: 4}); assert.deepEqual(out.none.cargo, {}); assert.equal(out.old.cargo.ak74, 4); assert.deepEqual(out.raid.cargo, {}); assert.deepEqual(out.raid.loot, {ak74m: 1}); assert.deepEqual([out.dead.cargo, out.dead.loot], [{}, {}]);
