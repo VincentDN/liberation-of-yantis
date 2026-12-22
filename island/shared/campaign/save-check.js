@@ -63,7 +63,7 @@ export const cleanParties = (list, c) =>
     return isObj(m) && [m.s, m.wait, m.speed].every(isNum) && [1, -1].includes(m.dir) && Math.abs(m.s) <= far + 100 && m.wait <= 100 && m.speed > 0 && m.speed <= 100;
   });
 
-const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways);
+const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways) && (s.mines === undefined || listOf(isNum)(s.mines));
 /** What the war changed in each place. */
 export function cleanSettlements(all, c) {
   const out = {},

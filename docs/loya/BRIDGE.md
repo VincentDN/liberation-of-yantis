@@ -81,9 +81,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Every
   occupied place offers it, Yantov one district at a time (W44): its map, or its own id where two places share one, needs a line in `EFC_SCT_TOWNS` (99d: start, shut
   buildings), `EFC_TOWN.places` (99e: the townspeople) and `SCOUT_WAYS` (island). The recognition numbers are in `EFC_SCT` alone, the same for all.
-  Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
-  `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
-  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
+  Its result carries `scout: { seen: [post], radio, ways: [extract id], mines: [field], burnt, pistol }`. It never settles as a won or lost operation.
+  `scouted: { seen, radio, ways, mines? } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
+  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`). `mines` (W110) are indices into the map's minefields, marked too.
+  Whether a raid has minefields at all is one rule in two places: `minesAhead` (`island/loya/minefields.js`) and `efcMfFor` (97n); `test-loya-mines-ahead.mjs` compares them.
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back; W72: a new piece of kit also
   needs a word in `island/loya/sources.js`, and `test-loya-class-reach.mjs` fails when a class asks for something found nowhere).

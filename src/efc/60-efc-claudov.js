@@ -181,7 +181,7 @@ MAP_DEFS.claudov = {
     ['Housing', 44, 78, 18, 68], ['Checkpoint', 54, 80, -66, -36], ['Customs office', 40, 54, -38, -24],
     ['Fuel depot', -40, 0, -80, -62], ['North road', -44, 34, 56, 80], ['Yard road', -8, 34, -80, 56], ['Landward', 41, 80, -80, 80],
   ],
-  skyPhoto: { key: 'kloofendal_misty_morning', rot: 0.2, gain: 0.95 },
+  skyPhoto: { key: 'kloofendal_misty_morning', gain: 0.95 },
   atmo: ATMO_CLAUDOV,
   efc: CLV_RAID,
 };

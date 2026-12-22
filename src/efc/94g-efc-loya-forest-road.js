@@ -21,6 +21,7 @@ function efcForestLevel() {
   efcFrLookout(); efcFrYard(); efcFrClearing(); efcFrSlope();
   EFC_FR_RAID.inserts = EFC_FR_INSERTS.map(([x, z, dx, dz]) => efcLcHut(x, z, dx, dz));
   efcFrTrees(); efcFrUndergrowth();
+  efcLcRock(33.9, 21.3, 2.8, 1); // beside the rocket crate (97c): from there the APC lies open and the MRAP is hidden, one turret at a time, as on Lykos
   efcElBackdrop((x, z) => Math.abs(z) < 9);
   efcFrGround();
   efcLcSettle(EFC_FR_RAID, EFC_FR_POI);

@@ -360,7 +360,7 @@ MAP_DEFS.elatos = {
   heli: [55, 55],
   cam: 80,
   surface: () => 'dirt',
-  skyPhoto: { key: 'kloofendal_misty_morning', rot: 0.35, gain: 1.05 },
+  skyPhoto: { key: 'kloofendal_misty_morning', gain: 1.05 },
   atmo: EFC_EL_ATMO,
   zones: [
     ['Headquarters', 8, 20, 26, 36], ['Bunkhouse', 25, 31.6, 12.6, 24], ['Radio hut', 26, 34, 30, 37], ['Garage', -9, 2, 30, 38], ['Outpost', -13, 35, 8, 39],

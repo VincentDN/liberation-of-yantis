@@ -156,6 +156,7 @@ function rockPile(xa, za, xb, zb, y, n, seed, sc = 1, tint) {
 
 /* ---------- Cascades ---------- */
 const WFALLS = [];
+let efcFallLit = 1; // LoYa W77: the light on the falls and their mist, which the map's light does not reach (96c-efc-loya-weather.js)
 const WF_VERT = `varying vec2 vUv; uniform float uT;
 void main() { vUv = uv; vec3 p = position;
   float k = 1.0 - uv.y; p.x *= 1.0 + 0.22 * k; p.z += sin(uv.y * 15.0 - uT * 6.5 + p.x * 3.0) * 0.035 + k * k * 0.1;
@@ -191,7 +192,7 @@ function waterfallsUpdate(t, dt) {
     const n = (w.w * 9 * dt); let k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
     while (k-- > 0) {
       const z = w.z + (Math.random() - 0.5) * w.w, px = w.x + (Math.random() - 0.5) * 0.8;
-      FX.smoke.spawn(px, w.y + 0.05, z, rand(-0.5, 0.5), rand(0.5, 1.4), rand(-0.5, 0.5), rand(0.9, 1.6), 0.15, rand(0.5, 0.9), 0.9, 0.95, 0.97, 0.15, 0, 0.8, 1.0, rand(-1, 1));
+      FX.smoke.spawn(px, w.y + 0.05, z, rand(-0.5, 0.5), rand(0.5, 1.4), rand(-0.5, 0.5), rand(0.9, 1.6), 0.15, rand(0.5, 0.9), 0.9 * efcFallLit, 0.95 * efcFallLit, 0.97 * efcFallLit, 0.15, 0, 0.8, 1.0, rand(-1, 1));
     }
   }
 }

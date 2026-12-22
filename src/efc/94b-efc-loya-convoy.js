@@ -204,7 +204,7 @@ const EFC_CV_POI = [
 MAP_DEFS.convoy = efcLmDef({
   bounds: { x0: -70, x1: 70, z0: -70, z1: 70 },
   relief: { fn: efcCvHeight, pad: 32 },
-  art: { cam: [44, 5.5, 9.5], look: [8, 1.5, -1], fov: 58 },
+  art: { cam: [20, 12, 24], look: [-14, 1, -4], fov: 58 },
   build() { efcCvLevel(); },
   unload() { EFC_LM.splat = null; EFC_LM.R = null; EFC_LM.parts.length = 0; EFC_LM.far.length = 0; EFC_CV.apc = null; EFC_CV.rearApc = null; EFC_CV_BLOW.armed = false; EFC_CV_BLOW.cookAt = -1; },
   spawns: [[-12, 62], [-9, 62], [-6, 62], [-3, 62], [3, 62], [6, 62], [9, 62], [12, 62], [-12, 58], [-2, 58], [0, 62], [12, 58]],
