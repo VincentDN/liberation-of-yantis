@@ -13,7 +13,7 @@ await page.evaluate(() => {
   window.step = (s, until) => { for (let i = 0; i < 30 * s && !(until && until()); i++) matchTick(1 / 30, false); };
   window.begin = async (more) => {
     efcSumHide(); if (MATCH.state !== 'menu') toMenu(); // as a player does between two raids: the map is rebuilt with nobody on it
-    const op = Object.assign({ id: 'op-def', region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 12, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} },
+    const op = Object.assign({ id: 'op-def', region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'roadblock', defend: 'Marezha', strength: 12, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} },
       allies: [{ id: 'mila', name: 'Mila', class: 'marksman', level: 2 }, { id: 'dragan', name: 'Dragan', class: 'machinegunner', level: 2 }] }, more);
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); step(0.1); return op;
   };

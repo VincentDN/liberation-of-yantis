@@ -62,7 +62,7 @@ try {
   const away = await saved(p2), d = away.deployment;
   // the game got the column man for man, and fights it as the town defence (98d)
   const got = await p2.evaluate(() => { const o = EFC.loya.op; return {defend: o.defend, strength: o.strength, map: o.map, brief: efcLoyaBrief(o)}; });
-  assert.deepEqual([got.defend, got.strength, got.map], ['Marezha', away.world.counterattacks['agia-marina'].strength, 'roadblock']);
+  assert.deepEqual([got.defend, got.strength, got.map], ['Marezha', away.world.counterattacks['agia-marina'].strength, 'claudov']);
   assert.match(got.brief, /hold the square/);
   assert.equal(d.source, 'retake-agia-marina');
   await p2.close();

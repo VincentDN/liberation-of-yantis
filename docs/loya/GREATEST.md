@@ -212,7 +212,7 @@ new yes. Best first; none has started.
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
 | W45 | Every kind of raid is played by a stand-in who takes full damage, by night and day, with 1 and 4 allies: how often does he win, and what kills him? A report with proposed numbers, nothing changed | Report | None: tools/dev/loya/play-*.js |
-| W46 | You defend a town on the ground where you freed it. Today every town except Yantov is defended at Oros crossroads; Yantov's districts get a square worked out from the guard posts, without vehicles | Wiring | 98d (W58) |
+| W46 | **Done, on beta (22 Dec), not yet played by a person.** You defend a town on the ground where you freed it: ten maps have a square and ways in of their own (Marezha at the container yard, Fort Orion in its yard, each Yantov district at its market, station, glasshouse or square). Myrtia and Vrisi are on Simoun until their village map (W47) is in. Only Oros has a road for the attack's vehicle until W58 | Wiring | 98d (W58) |
 | W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
 | W48 | Allied engineers dig in, lay mines and clear them (Partisan's Dig in, Bunker, Lay mines, Kill zone, Clear mines), on the mines of W9 and the sandbags of W10 | Port | 98e (W57), services of 97i and 99 |
 | W49 | Late in the war armour stands in more places than three: the Harbour, the Classical Centre, Central Station and Claudov, where a street is wide enough | Wiring | 97l (W58) |
