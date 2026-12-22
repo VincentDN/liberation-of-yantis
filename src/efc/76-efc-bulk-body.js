@@ -8,7 +8,7 @@
    and stays on the neck (owner ask: 15% bigger to match the frame). The head hit sphere is unchanged.
    bulk: { torso: [x, z], pelvis: [x, z], head, neck, upperArm, foreArm, thigh, shin } (radial scale factors; 1 = unchanged). */
 const EFC_BULK_HEAVY = { torso: [1.22, 1.17], pelvis: [1.1, 1.08], head: 1.15, neck: 1.35, upperArm: 1.48, foreArm: 1.36, thigh: 1.28, shin: 1.18 };
-// Owner sign-off 5 Dec 2026: every outfit the slice can show (base outfits worn by bots and scavengers, challenge outfits the player can wear)
+// Owner sign-off 5 Dec 2026: every outfit the slice can show (base outfits worn by bots, challenge outfits the player can wear)
 for (const id of SKIN_IDS.concat(SKIN_DEFI, SKIN_UNIQUE.map((u) => u.id || u))) if (SKINS[id]) SKINS[id].bulk = EFC_BULK_HEAVY;
 
 const efcSoldierGeometryBase = soldierGeometry;

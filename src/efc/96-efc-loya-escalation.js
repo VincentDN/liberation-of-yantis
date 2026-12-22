@@ -144,7 +144,7 @@ function efcEscMortarCall() {
   efcEscLog({ k: 'mortar', rounds: D.rounds, aim: [+aim.x.toFixed(1), +aim.z.toFixed(1)] });
   return true;
 }
-/* A Warden owns the shells (explode skips his allies: Wardens and scavengers are not hurt) */
+/* A Warden owns the shells (explode skips his allies: Wardens are not hurt) */
 function efcEscOwner() { return entities.find((b) => !b.isPlayer && !b.isRemote && b.squad === 'w' && b.alive) || entities.find((b) => !b.isPlayer && b.squad === 'w'); }
 function efcEscShell(job) {
   const owner = efcEscOwner(); if (!owner) return;

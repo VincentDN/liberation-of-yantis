@@ -81,6 +81,7 @@ function efcHomeFolkBuild() {
   hurt.slice(0, F.beds.length).forEach((p, i) => { const [x, z, head, up = F.mattress] = F.beds[i]; efcFolkAdd(p, 'lie', x - head * 0.02, z, head * Math.PI / 2, { bed: true, up }); efcFolkBlanket(x, z, head, up); });
   const B = F.beamAt; F.beam = efcBeamMake(F.group, efcBeamNames(), B.w, B.h, B.deep, B.x, gy0(F.fire.x, F.fire.z) + B.y, B.z, 1); F.beam[1].material.color.setHex(0xd2b8a2); // in the last sun: darker than the range's lamps need it
   efcYardPlace(c, F.group); // guns, cloth and bread (98l)
+  efcHomeRadioBuild(); // when nobody is there to play (98k)
   F.nextChat = 0; F.convo = null;
 }
 /* A blanket over the legs, low-poly: a bent sheet */

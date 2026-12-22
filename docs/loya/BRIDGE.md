@@ -62,8 +62,9 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   a lead truck, the weapons truck and the MRAP; true or missing: the APC and a rear truck as well.
   `scout: true` (22 Dec, W21) with `free: true`, no allies and no volunteers: one fighter walks into an occupied town by day in plain clothes, without a
   rifle (`src/efc/99d-efc-loya-scout.js`, clothes 93k, townspeople 99e; `island/loya/scout.js`). `cover` (1; lower when the town hides you, higher when
-  it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Only
-  towns with a line in both `EFC_SCT_TOWNS` (raid) and `SCOUT_TOWNS` (island) offer it; Marezha is the first.
+  it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Every
+  occupied place offers it, Yantov one district at a time (W44): its map, or its own id where two places share one, needs a line in `EFC_SCT_TOWNS` (99d: start, shut
+  buildings), `EFC_TOWN.places` (99e: the townspeople) and `SCOUT_WAYS` (island). The recognition numbers are in `EFC_SCT` alone, the same for all.
   Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
   `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
   and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).

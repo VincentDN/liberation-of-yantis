@@ -35,7 +35,7 @@ function efcRecoveryInsert(body) {
 function efcRecoverySquads(body) {
   const W = EFC.wd, C = EFC.cfg, out = [];
   if (!W || !Array.isArray(W.posts)) return out;
-  const spare = efcWardenBots().filter((b) => b.efcOff && !b.alive && !b.efcScav && !b.efcMarksman && !b.efcShield);
+  const spare = efcWardenBots().filter((b) => b.efcOff && !b.alive && !b.efcMarksman && !b.efcShield);
   const need = C.recoverSquads * C.recoverSquadN, team = (efcWardenBots().find((b) => b.squad === 'w') || { team: 1 }).team;
   // the engine roster has 11 bots: add the missing ones (they stay in the roster and are the spares of later raids)
   for (let k = 0; spare.length < need && k < need; k++) { const b = makeBot(team, k % 6); b.efcOff = true; spare.push(b); }

@@ -117,7 +117,7 @@ function efcTakedownSnap(v) {
   }
   return out;
 }
-/* Silent kill: no one turns, no one calls it in (the Warden and Scavenger death listeners read efcTakedownSilent) */
+/* Silent kill: no one turns, no one calls it in (the Warden death listener reads efcTakedownSilent) */
 function efcTakedownSilent(v) { return !!(v && v.efcSilentT !== undefined && v.efcSilentT === MATCH.time); }
 efcProvide('takedown:silent', efcTakedownSilent);
 efcOn('died', (v, a) => {
