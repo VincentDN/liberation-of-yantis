@@ -26,8 +26,11 @@ window.BOT = {
   /* one step of the way to p: false when there is no path */
   walk(p, dt, v = 4.6) {
     const me = PL.ent; if (!me.alive || me.efcDowned) return true;
-    if (!this.goal || hyp(this.goal.x - p.x, this.goal.z - p.z) > 1.5 || !this.path) { this.goal = { x: p.x, z: p.z }; this.path = findPath(me.pos, new V3(p.x, p.y ?? gy0(p.x, p.z), p.z)); this.k = 1; if (!this.path) return false; }
+    if (!this.goal || hyp(this.goal.x - p.x, this.goal.z - p.z) > 1.5 || !this.path || this.k >= this.path.length) { this.goal = { x: p.x, z: p.z }; this.path = findPath(me.pos, new V3(p.x, p.y ?? gy0(p.x, p.z), p.z)); this.k = 1; if (!this.path) return false; }
     let go = v * dt; me.vel.set(0, 0, 0); me.vy = 0;
+    // a jump link in the nav mesh (a low wall a player vaults): held in place for half a second, he is over it
+    const still = this.last && hyp(this.last.x - me.pos.x, this.last.z - me.pos.z) < 0.02; this.last = { x: me.pos.x, z: me.pos.z }; this.held = still ? (this.held || 0) + 1 : 0;
+    if (this.held > 15 && this.k < this.path.length) { me.pos.copy(this.path[this.k++]); this.held = 0; return true; }
     while (go > 0 && this.k < this.path.length) {
       const q = this.path[this.k], dx = q.x - me.pos.x, dy = q.y - me.pos.y, dz = q.z - me.pos.z, d = Math.hypot(dx, dz);
       if (d <= go) { me.pos.copy(q); go -= Math.max(d, 1e-3); this.k++; } else { const f = go / d; me.pos.x += dx * f; me.pos.z += dz * f; me.pos.y += dy * f; me.yaw = PL.yaw = Math.atan2(-dx, -dz); go = 0; }
@@ -83,10 +86,11 @@ window.BOT = {
   },
   out() {
     if (!this.live()) return; const on = () => efcRaidExtracts();
-    let xs = on(); if (!xs.length) { this.say('no way out'); return; }
+    let xs = on(); if (!xs.length) { this.say('no way out'); return; } this.path = null;
     const reach = xs.map((x) => ({ x, p: findPath(PL.ent.pos, new V3(x.x, gy0(x.x, x.z), x.z)) })).filter((q) => q.p).map((q) => ({ ...q, t: Math.max(q.x.openAt - efcRaidTime(), q.p.reduce((n, v, i) => n + (i ? v.distanceTo(q.p[i - 1]) : 0), 0) / 4.6) })).sort((a, b) => a.t - b.t); if (reach.length < xs.length) this.say('exits without a path', { ids: xs.filter((x) => !reach.some((q) => q.x.id === x.id)).map((x) => x.id) });
     const x = (reach[0] || { x: xs[0] }).x; if (!x.open) { const wait = Math.max(0, x.openAt - efcRaidTime()); this.say('waits for the exit', { s: Math.round(wait) }); }
-    const go = { x: x.x, z: x.z }; this.step(700, (dt) => { if (!this.at(go, Math.min(1.5, x.r * 0.5))) this.walk(go, dt); return false; });
+    const go = { x: x.x, z: x.z }; this.step(700, (dt) => { if (!this.at(go, x.r * 0.6)) this.walk(go, dt); return false; });
+    if (this.live()) this.say('never got out', { exit: x.id, at: PL.ent.pos.toArray().map((v) => +v.toFixed(1)), hold: EFC_RAID.hold });
   },
   report() {
     const me = PL.ent, m = this.ms.slice().sort((a, b) => a - b), q = (p) => +(m[Math.floor(m.length * p)] || 0).toFixed(1);
