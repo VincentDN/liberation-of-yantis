@@ -101,9 +101,11 @@ try {
   // sneaking: a Warden who has not noticed them, in plain sight, is not shot at; an attack order or a loud shot frees their fire
   const quiet = await ev(() => {
     TA.start(4); TA.safe = true; TA.run(0.5); const me = PL.ent, F = TA.foes(), foe = F[0]; for (const e of F.slice(1)) { e.off = true; e.alive = false; e.respawnT = Infinity; }
-    const spot = findPath(me.pos, foe.pos).find((q) => hyp(q.x - me.pos.x, q.z - me.pos.z) > 7), hold = () => { foe.pos.set(spot.x, spot.y, spot.z); foe.vel.set(0, 0, 0); foe.visible = false; foe.target = null; foe.aw.clear(); foe.input.fire = false; foe.health = 100; };
+    const sees = (q) => EFC_ALLY.on.filter((b) => lineClear(entEye(b, new V3()), new V3(q.x, q.y + 1.2, q.z))).length;
+    const spots = []; for (let r = 6; r < 16; r += 2) for (let k = 0; k < 24; k++) { const x = me.pos.x + Math.sin(k / 24 * TAU) * r, z = me.pos.z + Math.cos(k / 24 * TAU) * r, id = navNode(x, me.pos.y, z); if (id >= 0) spots.push({ x: NAV.nx[id], y: NAV.ny[id], z: NAV.nz[id] }); }
+    const spot = spots.sort((a, b) => sees(b) - sees(a))[0], hold = () => { foe.pos.set(spot.x, spot.y, spot.z); foe.vel.set(0, 0, 0); foe.visible = false; foe.target = null; foe.aw.clear(); foe.input.fire = false; foe.health = 100; };
     const shots = () => EFC_ALLY.on.reduce((n, b) => n + b.arms.shots, 0), out = {}; let vis = 0;
-    TA.run(6, () => { hold(); vis = Math.max(vis, ...EFC_ALLY.on.map((b) => +b.visible)); }); out.seen = vis; out.sneak = shots();
+    TA.run(10, () => { hold(); vis = Math.max(vis, ...EFC_ALLY.on.map((b) => +b.visible)); }); out.seen = vis; out.sneak = shots();
     me.lastShotT = MATCH.time; TA.run(5, hold); out.after = shots(); TA.safe = false; return out;
   });
   console.log('quiet', JSON.stringify(quiet));
