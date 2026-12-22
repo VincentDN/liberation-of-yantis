@@ -477,7 +477,9 @@ if slice_build: # the slice never opens the campaign, so its page does not ship 
     if os.path.exists("dist/island.html"): os.remove("dist/island.html")
     shutil.rmtree("dist/island", ignore_errors=True)
 elif os.path.exists("island.html"):
-    shutil.copy("island.html", "dist/island.html")
+    # the ending's songs come from the game's own dist/music/ (island/loya/ending.js), so the page needs their addresses
+    _isl=open("island.html",encoding="utf-8").read(); _songs={k:tracks[k] for k in ("radio-yantis-missing","intro-anthem-swell") if k in tracks}
+    with open("dist/island.html","w",encoding="utf-8") as f: f.write(_isl.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="efc-music" content="'+_html.escape(json.dumps(_songs),quote=True)+'">',1))
     shutil.rmtree("dist/island", ignore_errors=True)
     if os.path.isdir("island"): shutil.copytree("island", "dist/island", ignore=shutil.ignore_patterns("PORT.md", "VENDORED.txt", "panel-ui.css", "tokens.css"))
     print("île : island.html copiée dans dist/")

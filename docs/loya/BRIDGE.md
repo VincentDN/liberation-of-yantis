@@ -83,6 +83,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
     raid with nobody left standing takes the one who went down first, `EFC_LOSS.wipe`), `lead` (the fighter you played, when no ally was there). `gun`: you brought their gun out, it goes to the armoury. An ally who
     was saved has `down: true` in `allies` and comes home wounded. Never the Lead rebel (`player`), never in a Quick raid; a result without it
     (auto-resolve, a raid that was left, an older one) only wounds. The dead stand in the save as `band.fallen` (name, home, day, place, how).
+    The save's `ending: { day, hour, seen }` (W24): Yantis is free, set once by `yantisIsFree()` (`island/loya/ending.js`).
   A lost or timed-out raid wounds the lead and the `allies` it lists; the rest of the band stays fit.
   In the raid `efcCall('loya:objective')` is `{ done, ... }`, or null when it has none.
   Quick raids (title menu, 11 Dec) write it too, with no trip to the island: `{ opId: 'quick-…', quick: true, raids, extracted, map,

@@ -211,7 +211,8 @@ async function island() {
     await walk(page, '.kit-screen', 5);
     await page.keyboard.press('Escape'); assert.ok(await active(page, '.kit-open'), 'back on the kit button');
     await page.keyboard.press('Escape'); assert.ok(await active(page, '[data-label="Party"]'), 'back on Rebel band');
-    await page.evaluate(async () => { await (await import(new URL('island/loya/endscreen.js', location.href).href)).showEnd(); });
+    await page.evaluate(async () => { const { showEnding } = await import(new URL('island/loya/ending.js', location.href).href); showEnding(JSON.parse(localStorage.getItem('loya-campaign-v1'))); });
+    await page.waitForSelector('.loya-end[data-ready]', { timeout: 60000 });
     assert.equal(new Set(await walk(page, '.loya-end', 3)).size, 2);
     await page.keyboard.press('Escape'); await page.waitForSelector('.loya-end', { state: 'detached' });
     assert.ok(await active(page, '[data-label="Party"]'), 'the end screen gives the focus back');

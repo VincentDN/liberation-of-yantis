@@ -72,7 +72,7 @@ needs Vincent's yes before anyone starts.
 | W38 | **Done, beta 853c979 (22 Dec), not yet played by a person.** The first raid stays small: until the campaign has won one, headquarters sends a single squad. At the lowest response level it sends two at most, and mortars wait at least a minute. Numbers not confirmed by Vincent | Tuning |
 | W42 | **Done, beta 16e97c5 (22 Dec), not yet played by a person.** A post counts as silent once per raid, and at response 1 mortars, elites and drones each wait 60 seconds after the step before. Responses 2 and 3 have no wait. Numbers not confirmed by Vincent | Fix |
 | W39 | The pace of the middle: counter-attacks from day 8 come so often that the player only chases them, and the first convoys are too hard with one ally | Tuning |
-| W40 | Keys and handbook: no two actions fight over one key, and the help, controls list and loading tips explain every system added on 22 Dec | Check and text |
+| W40 | **Done, beta 9f9d59b (22 Dec), not yet played by a person.** One press of F gives one action, and only that one shows its prompt. Settings has a Handbook tab. Every new system adds an entry to EFC_HANDBOOK (88d), and a new action on F registers with efcUseAdd. Not confirmed by Vincent: the order of the F actions and the wording | Check and text |
 | W41 | Saves from before 22 Dec open with every new system, then a full automatic campaign runs again | Test and fix, once the systems have landed |
 | W33 | **Done, beta de22a7d (22 Dec).** After a raid the island shows a card with what it changed: whose the place is, garrison losses, what was taken, who is wounded, and the occupier's next move. Wording not confirmed by Vincent. New occupier behaviour needs a line in `nextMoves` in island/loya/raid-report.js | Wiring |
 
@@ -191,7 +191,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 |---|---|---|---|
 | W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free. It must also settle the ending, which plays today even when another town is still occupied. **Being built on the coordinator's pick, not confirmed by Vincent:** Yantov opens only after the other towns, then falls district by district. His card is still open | Vincent's choice | W1 |
 | W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
-| W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
+| W24 | **Done, beta dfda0f9 (22 Dec), not yet played by a person.** The names of the dead come up to the anthem without its singer, then the last group shot, where the dead keep their places, empty. `island.html#end` shows it any time. When it plays stays with W22. Not confirmed by Vincent: the wording, the timings, the guns in the empty places | Wiring | W14, W22 |
 
 ### Phase 6: release
 
