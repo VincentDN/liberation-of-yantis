@@ -3,9 +3,8 @@ const EFC_SELF_LEGS = { back: 0.14, crouchedBack: 0.10, downBack: 0.08, maxDown:
 const EFC_SELF_LEGS_PELVIS = new V3();
 let efcSelfLegsMesh = null;
 
-function efcSelfLegsBuild(model, skin) {
-  if (efcSelfLegsMesh) return efcSelfLegsMesh;
-  const source = soldierGeometry(skin, 'lo');
+function efcSelfLegsGeometry(source) {
+  if (source.userData.selfLegsGeo) return source.userData.selfLegsGeo;
   const index = source.index.array, legs = [];
   // Reuse the original trousers and boots, including their pelvis weights.
   for (const [start, end] of source.userData.selfLegs) {
@@ -15,6 +14,17 @@ function efcSelfLegsBuild(model, skin) {
   const geometry = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
   geometry.setIndex(legs);
+  source.userData.selfLegsGeo = geometry; // kept with the outfit: its buffers are shared, so it is never disposed on its own
+  return geometry;
+}
+
+function efcSelfLegsBuild(model, skin) {
+  const geometry = efcSelfLegsGeometry(model.lod.lo.geometry);
+  if (efcSelfLegsMesh) { // another outfit or another body since the last raid: the same mesh wears it
+    if (efcSelfLegsMesh.geometry !== geometry) { efcSelfLegsMesh.geometry = geometry; efcSelfLegsMesh.material = soldierMaterial(skin, model.lod.rel); }
+    if (efcSelfLegsMesh.skeleton !== model.lod.lo.skeleton) { efcSelfLegsMesh.bind(model.lod.lo.skeleton, model.lod.lo.bindMatrix); efcSelfLegsMesh.bindMode = 'detached'; }
+    return efcSelfLegsMesh;
+  }
   const mesh = new THREE.SkinnedMesh(geometry, soldierMaterial(skin, model.lod.rel));
   mesh.bind(model.lod.lo.skeleton, model.lod.lo.bindMatrix);
   mesh.bindMode = 'detached'; // The shared bones stay in world space while this mesh is shifted.

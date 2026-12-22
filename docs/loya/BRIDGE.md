@@ -23,6 +23,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
   for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
+  `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
+  mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
+  moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  them for a squad of nine. `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);

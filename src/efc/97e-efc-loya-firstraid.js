@@ -2,8 +2,10 @@
    yet, one short line at a time under the crosshair: stay low, search him, take his gun, the way out. Each goes when it is done, or by
    itself. Until the band has a stolen gun, the lines about the gun and the way out come back in the next raids too.
    While the operation's own objective is open ('loya:objective', { done }) the way out is not shown: leaving early wins nothing.
+   And one certainty: until the band has promoted somebody, the first Warden to fall at the Oros roadblock wears a vest, which the first
+   promotion needs (EFC_FR.VEST_AT = '' turns it off).
    Never in Quick raids, a defence, the opening or a campaign that is well under way. */
-const EFC_FR = { on: false, first: false, step: '', t: 0, el: null, guns: null };
+const EFC_FR = { on: false, first: false, step: '', t: 0, el: null, guns: null, vest: false, VEST_AT: 'oros-roadblock' };
 /* Partisan's weapon ids (island/band/troops.js GEAR), to know a gun in the campaign's ledger */
 const EFC_FR_GUNS = new Set(['ak74', 'ak74m', 'ak15k', 'rpk', 'pkm', 'hunting', 'svd', 'mk14', 'smg', 'shotgun', 'rpg', 'atgm']);
 
@@ -15,6 +17,20 @@ function efcFirstRaidNeed(c) {
   const gun = (Array.isArray(c.ledger) ? c.ledger : []).some((e) => e && EFC_FR_GUNS.has(e.gear) && !/barter$|^the trader$/.test(e.from || ''));
   return won < 3 && !gun ? 'gun' : '';
 }
+/* Whether this operation owes the band its first vest: at the roadblock, with none in the stash and everyone still what they started as */
+function efcFirstRaidVest(c) {
+  if (!c || !c.deployment || c.deployment.source !== EFC_FR.VEST_AT || (c.stash && c.stash.vest > 0)) return false;
+  const start = { mila: 'marksman', dragan: 'machinegunner' }; // as in island/convoy/roster.js DEFAULT_SQUAD; the others start as insurgents
+  return Object.entries((c.band && c.band.fighters) || {}).every(([id, f]) => !f || !f.class || f.class === (start[id] || 'insurgent') || f.class === 'volunteer');
+}
+const EFC_FR_ROLL = EFC.services['loot:roll'];
+efcProvide('loot:roll', (table, ...a) => {
+  const out = EFC_FR_ROLL(table, ...a);
+  if (!EFC_FR.vest || !Array.isArray(out) || (table !== 'warden' && table !== 'warden_elite')) return out;
+  EFC_FR.vest = false;
+  if (!out.some((i) => i && i.id === 'armor_t1')) out.splice(1, 0, efcItemNorm({ id: 'armor_t1', n: 1 })); // beside his gun
+  return out;
+});
 function efcFirstRaidGuns() {
   const n = {};
   for (const it of (EFC.inv && efcCall('inv:all', EFC.inv)) || []) { const d = it && efcItemDef(it.id); if (d && d.kind === 'weapon') n[it.id] = (n[it.id] || 0) + 1; }
@@ -43,13 +59,13 @@ function efcFirstRaidExit() {
 }
 
 efcOn('raid:begin', () => {
-  const F = EFC_FR, op = EFC_LOYA_RAID.op; F.on = false; efcFirstRaidSay('', '');
+  const F = EFC_FR, op = EFC_LOYA_RAID.op; F.on = F.vest = false; efcFirstRaidSay('', '');
   if (!op || op.quick || op.defend || EFC_SLICE || efcCall('intro:active') || MATCH.online) return;
-  const need = efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)); if (!need) return;
+  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), need = efcFirstRaidNeed(c); F.vest = efcFirstRaidVest(c); if (!need) return;
   F.on = true; F.first = need === 'raid'; F.guns = efcFirstRaidGuns(); F.killed = false; efcFirstRaidStep(F.first ? 'brief' : 'fight');
 });
-efcOn('match:left', () => { EFC_FR.on = false; efcFirstRaidSay('', ''); });
-efcOn('raid:over', () => { EFC_FR.on = false; efcFirstRaidSay('', ''); });
+efcOn('match:left', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
+efcOn('raid:over', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
 efcOn('died', (v) => { if (EFC_FR.on && v && !v.isPlayer && PL.ent && v.team !== PL.ent.team) EFC_FR.killed = true; });
 efcOn('ui:panel', (on, kind, id) => {
   if (!EFC_FR.on || !on || kind !== 'loot') return;
