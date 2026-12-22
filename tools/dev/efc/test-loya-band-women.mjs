@@ -1,4 +1,4 @@
-// W80 The band's women (93n): off by default, nobody's body changes; on, Mila, Ivana, Lena and Sara have a woman's head and build in raids,
+// W80 The band's women (93n): off, nobody's body changes; on, as it is by default, Mila, Ivana, Lena and Sara have a woman's head and build in raids,
 // plain clothes and at the camp, in whatever the player dresses them, and nobody else does.
 // Usage: python3 build.py; node tools/dev/efc/test-loya-band-women.mjs     (SHOTS=<prefix>: a picture of the four beside you in a raid; OFF=1: with the switch off)
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ try {
   const r = await page.evaluate(() => {
     const ids = ['mila', 'ivana', 'lena', 'sara'], all = [...ids, 'dragan', 'petar', 'niko', 'Ana', 'player'], skin = (id) => efcLoyaSkinId(efcLoyaLookFor({ id })), o = { row: OPT_TABS.some(([, rows]) => rows && rows.some((x) => x[1] === 'efcWomen' && x[5] === 'dev')) };
     const size = (s) => { const g = soldierGeometry(s, 'hi'), P = g.attributes.position.array; return { n: P.length, bad: P.some((v) => !Number.isFinite(v)), tris: g.index.count / 3 }; };
-    o.off = all.map(skin); o.offPlain = efcPlainSkin(efcLoyaLookFor({ id: 'mila' }), 'mila');
+    o.first = all.map(skin); efcBandSet(false); o.off = all.map(skin); o.offPlain = efcPlainSkin(efcLoyaLookFor({ id: 'mila' }), 'mila');
     efcBandSet(true); o.on = all.map(skin); o.plain = efcPlainSkin(efcLoyaLookFor({ id: 'mila' }), 'mila'); o.home = efcFolkSkin({ id: 'sara' });
     o.size = Object.fromEntries([...o.on.slice(0, 4), o.plain, o.home, o.off[0]].map((s) => [s, size(s)]));
     // every hat, head band and neck piece, and what the player picks stays hers
@@ -19,7 +19,7 @@ try {
     const L = efcLoyaLookSave('lena', { ...efcLoyaLookFor({ id: 'lena' }), hat: 'boonie' }); o.kept = [efcLoyaSkinId(L), skin('lena'), efcLoyaLookFor({ id: 'lena' }).hat, JSON.parse(localStorage.getItem('loya-rebel-look')).lena.who];
     localStorage.removeItem('loya-rebel-look'); efcBandSet(false); o.again = all.map(skin); return o;
   });
-  assert.ok(r.row, 'the switch is a developer row'); assert.ok(r.off.every((s) => !/[wp]/.test(s.slice(5))) && !/p\d/.test(r.offPlain), 'off by default');
+  assert.ok(r.row, 'the switch is a developer row'); assert.ok(r.off.every((s) => !/[wp]/.test(s.slice(5))) && !/p\d/.test(r.offPlain), 'off'); assert.deepEqual(r.first, r.on, 'on by default');
   assert.deepEqual(r.on.map((s) => (/w(\d+)$/.exec(s) || [])[1] || ''), ['10', '11', '12', '13', '', '', '', '', '']); assert.deepEqual(r.on.slice(4), r.off.slice(4)); assert.deepEqual(r.again, r.off);
   assert.match(r.plain, /p10$/); assert.match(r.home, /w13h$/);
   for (const [s, z] of Object.entries(r.size)) assert.ok(!z.bad && z.tris > 5000 && z.tris < 40000, s + ' ' + JSON.stringify(z));
