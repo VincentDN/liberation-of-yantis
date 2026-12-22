@@ -1,6 +1,7 @@
 /* LoYa mission maps: which operation is fought on which new map. The island sends 'outpost' for an attack on a base and 'column' for a
    convoy ambush (campaign lane, Partisan's 'compound' and 'convoy' levels); op.map stays the region's map, so this file points those two
-   types at their own maps when the operation arrives ('loya:op', 90-efc-loya-bridge.js), and adds their target post and insertion brief
+   types at their own maps when the operation arrives; an assault on the island's roadblock level (op.level) is fought at Oros crossroads (94f)
+   ('loya:op', 90-efc-loya-bridge.js), and adds their target post and insertion brief
    to the raid lane's table (EFC_LOYA_OPS, 91-efc-loya-raid.js: the hidden insert nearest the target post is used). */
 const EFC_LOYA_MISSION_MAP = { outpost: 'outpost', column: 'convoy' };
 const EFC_LOYA_MISSION_OPS = {
@@ -16,8 +17,17 @@ const EFC_LOYA_MISSION_OPS = {
     depot: { post: 0, brief: 'Take the weapons trucks on the Lykos pass road' },
     checkpoint: { post: 3, brief: 'Take the chapel lookout above the road' },
   },
+  roadblock: {
+    checkpoint: { post: 1, brief: 'Break the roadblock at Oros crossroads. Their weapons are in the road keeper’s house' },
+    depot: { post: 0, brief: 'Raid the command post in the road keeper’s house' },
+    ambush: { post: 2, brief: 'Hit the Occupier squad outside the tavern' },
+  },
 };
 if (typeof EFC_LOYA_OPS !== 'undefined') Object.assign(EFC_LOYA_OPS, EFC_LOYA_MISSION_OPS);
-/* The map of an operation of one of these types (null: the operation keeps its own map) */
-function efcLoyaMissionMap(op) { return (op && EFC_LOYA_MISSION_MAP[op.op]) || null; }
+const EFC_LOYA_LEVEL_MAP = { roadblock: 'roadblock' }; // Partisan's level (op.level) with a map of its own
+/* The map of an operation of one of these types or levels (null: the operation keeps its own map). A fight inside Yantov stays in its district */
+function efcLoyaMissionMap(op) {
+  if (!op) return null; const city = typeof EFC_LOYA_DISTRICT_OPS !== 'undefined' && EFC_LOYA_DISTRICT_OPS[op.map];
+  return EFC_LOYA_MISSION_MAP[op.op] || (!city && EFC_LOYA_LEVEL_MAP[op.level]) || null;
+}
 efcOn('loya:op', (op) => { const m = efcLoyaMissionMap(op); if (m && op) op.map = m; });

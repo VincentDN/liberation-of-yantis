@@ -69,7 +69,7 @@ function efcSpaceSwap(slot, id) {
 
 function efcSpaceApply(id) {
   const s = efcSpaceSlots(); if (!s) return;
-  const indoor = id !== 'urban' && id !== 'open';
+  const indoor = !['urban', 'open', 'quarry', 'harbour'].includes(id); // quarry, harbour: efcSpacePlace (97-efc-loya-sounds.js)
   if (indoor && s.in) efcSpaceSwap(s.in, id);
   if (!indoor) efcSpaceSwap(s.out, id);
   else if (!s.out.id) efcSpaceSwap(s.out, 'urban'); // first room of the raid: the street IR still waits outside
@@ -90,7 +90,7 @@ efcOn('tick', (dt) => {
   EFC_SPACE.cur = sp.id;
   EFC_SPACE.log.push({ id: sp.id, roof: sp.roof === null ? null : +sp.roof.toFixed(1), near: +sp.near.toFixed(1), far: +sp.far.toFixed(1) });
   if (EFC_SPACE.log.length > 50) EFC_SPACE.log.shift();
-  if (sfxReady('realism_space') && AU.ctx.sampleRate === (SFX.bank.get('ir_open') || [{ b: {} }])[0].b.sampleRate) efcSpaceApply(sp.id);
+  if (sfxReady('realism_space') && AU.ctx.sampleRate === (SFX.bank.get('ir_open') || [{ b: {} }])[0].b.sampleRate) efcSpaceApply(efcSpacePlace(sp.id));
 });
 
 /* Occlusion (plan section 3.3): walls between the listener and a shot, counted along one map ray each time a shot plays,
