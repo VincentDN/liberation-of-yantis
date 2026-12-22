@@ -93,6 +93,19 @@ function taken(lead) {
   return [own && `${own}.`, crates && `From the convoy's crates: ${crates}.`].filter(Boolean).join(' ') || 'Nothing.';
 }
 
+/** The optional objectives (W86): what was done and what it paid, then what was not. */
+const EXTRAS = {
+  radio: ['their radio silenced', 'silence their radio'],
+  armour: ['the KIND knocked out', 'knock out the KIND'],
+  home: ['everyone brought home', 'bring everyone home'],
+};
+function extrasLine(list) {
+  const say = done => (list || []).filter(x => x.done === done).map(x => EXTRAS[x.id][done ? 0 : 1].replace('KIND', x.kind)),
+    [did, not] = [say(true), say(false)],
+    xp = (list || []).reduce((n, x) => n + x.xp, 0);
+  return [did.length && `${upper(did.join(', '))} (${xp} XP).`, not.length && `Not done: ${not.join(', ')}.`].filter(Boolean).join(' ');
+}
+
 const wounded = (c, e) =>
   (e.wounded || [])
     .filter(id => c.band.fighters[id])
@@ -159,6 +172,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
       ['Fallen', dead],
       ['Their losses', losses],
       ['Taken', lead ? got : null],
+      ['Extras', extrasLine(lead?.extras)], // W86
       ['Standard issue', standardNews(c, e.seq)], // W13
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
       ['The people', people],
@@ -192,8 +206,7 @@ export function showReport(el, r, extra = null) {
     'section',
     {id: 'raid-report', class: 'hud', 'aria-labelledby': 'raid-report-title'},
     reportNodes(el, r, 'raid-report-title'),
-    extra,
-    el('button', {id: 'raid-report-close', onclick: close}, 'Close'),
+    el('div', {class: 'report-actions'}, extra, el('button', {id: 'raid-report-close', onclick: close}, 'Close')),
   );
   document.querySelector('main').append(card);
   addEventListener('keydown', key);

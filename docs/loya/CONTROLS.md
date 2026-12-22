@@ -131,6 +131,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Cutting their radio.** Most places have one radio set. Destroy it and headquarters sends no more squads, mortars or drones for the rest of the raid. Shoot it or blow it up, or hold F beside it to cut it without a sound.
 - **Mines.** You find them in crates. Hold X to lay one an arm’s length ahead, and stand still while you do. It goes off under the enemy, on foot or in a vehicle, never under your own side. The blast can still hurt you.
 - **Night, fog and rain.** They see less far in the dark, in fog and in rain. Rain also covers your steps, unless you are both under a roof. A clap of thunder covers a shot or a run for about three seconds: wait for it.
+- **Trees and leaves.** If you cannot see through the leaves, neither can they. Shots still go through.
 - **Armoured vehicles.** Bullets do little. Three Molotovs burn one out, and smoke blinds its gunner. Or use rockets: take the launcher from a marked crate with F, then 3 brings it up.
 
 ### Your people
