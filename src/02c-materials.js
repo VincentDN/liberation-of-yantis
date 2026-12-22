@@ -504,7 +504,7 @@ const MAT = {};
 function buildTextures(T) {
   // qualité Basse : textures deux fois plus petites (quatre fois moins de mémoire graphique)
   const small = (RQ.q.lean ? (GFX_SAFE || RQ.tier === 'ultra' ? 0.35 : 0.5) : 1) * GPUX.lean.tex; // GPUX.lean : adaptation apprise sur cet appareil (01a-gpu.js)
-  POM.on = !RQ.q.lean;
+  POM.on = !RQ.q.lean; TLAB.hold ??= [];
   // surfaces photo à relief marqué : hauteur reconstruite depuis les normales (pour la parallaxe)
   if (POM.on) for (const k of ['cobble', 'brick', 'stone', 'rooftiles', 'flagstone', 'drystone', 'ashlar', 'rock', 'galets', 'adobe', ...((CURMAP.def && CURMAP.def.texRelief) || [])]) if (T[k]) T[k].relief = true; // texRelief : relief demandé par la carte
   // photos d'une matière à masque de métal (ma) : map.a porte le masque (canal bleu de leur rugosité, build_assets.py), pas le relief
@@ -512,14 +512,13 @@ function buildTextures(T) {
   for (const k of Object.keys(T)) if (T[k] && T[k].asset) TEX[k] = texLabPack(T[k], 1024 * small);
   // surfaces du socle (grain des armes) : reprises telles quelles, jamais libérées avec la carte
   for (const k in GUNTEX.surf) if (!TEX[k]) TEX[k] = GUNTEX.surf[k];
-  // surfaces d'hiver (02i-hiver.js) : seulement pour une carte enneigée ; surfaces facultatives (kit portuaire, eau) :
-  // seulement pour une carte qui les demande (surfaces de sa définition)
-  const winter = !!(CURMAP.def && CURMAP.def.winter), want = new Set((CURMAP.def && CURMAP.def.surfaces) || []);
-  for (const k of Object.keys(TEXLAB)) if (!TEX[k] && ((winter && !OPT_TEX.has(k)) || want.has(k) || (!WINTER_TEX.has(k) && !OPT_TEX.has(k)))) TEX[k] = texLabSurface(k, TEXLAB[k], small);
+  const winter = !!(CURMAP.def && CURMAP.def.winter);
+  for (const k of texLabWanted((x) => !!TEX[x])) TEX[k] = texLabSurface(k, TEXLAB[k], small); // (02b-texlab.js)
   // repli : une surface photo absente est remplacée par une surface procédurale proche
   const alias = { plaster: 'concrete', plaster2: 'concrete', stone: 'ashlar', brick: 'ashlar', cobble: 'ashlar', pavers: 'concrete', asphalt: 'concrete', rooftiles: 'crate', wood: 'crate', shutter: 'paintwood' };
   for (const [k, a] of Object.entries(alias)) if (!TEX[k]) TEX[k] = TEX[a];
   WMU.tMacro.value = texLabMacro(T.usure); if (T.usure) T.usure.dispose(); // couche d'usure scannée (02b-texlab.js)
+  texLabRelease();
   TEX.foliage = foliageAtlas(); TEX.signs = signAtlas(); TEX.decals = decalAtlas();
   if (winter) { TEX.conifer = coniferAtlas(); TEX.signs2 = winterSignAtlas(); TEX.decals2 = winterDecalAtlas(); } // 02i-hiver.js
   if (CURMAP.def && CURMAP.def.kit) CURMAP.def.kit(); // atlas propres à la carte

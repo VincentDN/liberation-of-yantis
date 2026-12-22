@@ -2,6 +2,7 @@
 // tactical mission (convoy/), and the raid's result comes back into Partisan's mission bridge (shared/campaign/encounter.js:
 // writeResult, then the map's usual settle). The deployment stays Partisan's: the squad picked and its kit reserved as Partisan
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
+import {leaveFor} from './leave.js';
 import {timeOf} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
@@ -118,7 +119,7 @@ export function openLoadout(c, id) {
   const looks = read(LOOK_KEY) || {};
   const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
   if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
@@ -128,7 +129,7 @@ export function launch(c, save) {
   c.deployment.entered = true;
   save();
   if (!write(OP_KEY, {...opFor(c), ...takenAlong(c)})) return false;
-  location.href = 'index.html#loya-op';
+  leaveFor('index.html#loya-op');
   return true;
 }
 
@@ -274,11 +275,17 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo)};
+  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;
 }
+
+/** The raid's optional objectives as the game sent them (W86, src/efc/99h-efc-loya-extras.js), checked: [{id, kind, done, xp}]. */
+const extrasIn = list =>
+  (Array.isArray(list) ? list : [])
+    .filter(x => ['radio', 'armour', 'home'].includes(x?.id))
+    .map(x => ({id: x.id, kind: x.kind === 'halftrack' ? 'half-track' : 'APC', done: x.done === true, xp: Math.max(0, x.xp | 0)}));
 
 /** What the last raid did for the lead rebel, said once on the map (map/campaign-ui.js): experience, a new level, perk points. */
 let report = null;

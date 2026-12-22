@@ -264,6 +264,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       actionRow({
         el,
         kind: src.kind,
+        patrol: !!src.patrol,
         caught: caughtBy(campaign, c.id),
         verb: verb(),
         canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),

@@ -97,7 +97,7 @@ export function report() {
   return {
     save: c,
     result: {
-      opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, items: [],
+      opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, extras: [{id: 'radio', done: true, xp: 40}, {id: 'home', done: false, xp: 0}, {id: 'armour', kind: 'halftrack', done: true, xp: 40}], items: [],
       spoils: [gun('w_ak47', 'AK-47', 'ar'), gun('w_mp5', 'MP5', 'smg'), {id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}],
       allies: {mila: {down: true, kills: 1}, dragan: {down: true, kills: 2}}, fallen: [{id: 'dragan', how: 'left', gun: true}], heard: ['supply-convoy', 'fuel-convoy'],
     },
@@ -131,5 +131,22 @@ export function armed() {
     f.kit = structuredClone(kit);
     f.kit.primary.mag.rounds[0][1] = 60;
   }
+  return c;
+}
+/** A save that cannot be read, with the last good copy beside it or without. {raw}: the storage as it is found. */
+export function damaged(copy) {
+  const c = late(),
+    text = JSON.stringify(c);
+  c.saved = Date.UTC(2026, 11, 22, 18, 45);
+  return {raw: {[KEY]: text.slice(0, 900), ...(copy ? {[`${KEY}-good`]: JSON.stringify(c)} : {})}};
+}
+/** The band stands in a place that has something to say. what: 'died' (one of theirs, this week), 'freed' (this week), 'with' or 'afraid'. */
+export function voice(id, what) {
+  const c = late(id, 0);
+  if (byId(id).faction !== 'neutral' || what === 'freed') hold(c, [id]);
+  const s = (c.world.settlements[id] ||= {});
+  if (what === 'freed') s.taken = 11;
+  if (what === 'died') dead(c, 'Konstantinos', id, {day: 11});
+  mood(c, id, what === 'afraid' ? 25 : 80, '');
   return c;
 }
