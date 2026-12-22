@@ -8,7 +8,7 @@ import {buildNav, findPath, advance, groundAt} from 'pp/shared/campaign/nav.js';
 import {createStore} from 'pp/shared/campaign/state.js';
 import {showStale} from 'pp/shared/campaign/stale-notice.js';
 import {settleAbandoned} from 'pp/shared/campaign/encounter.js';
-import {takeResult} from 'pp/loya/bridge.js';
+import {takeResult, resultSaved} from 'pp/loya/bridge.js';
 import {sample, PARTY_SPOTS, provinceAt} from './island.js';
 import {modalOpen} from 'pp/shared/modal.js';
 
@@ -50,6 +50,7 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
     if (!campaign) return;
     campaign.world.party = {x: party.x, z: party.z, route: party.route ? structuredClone(party.route) : null};
     const ok = store.save(campaign);
+    if (ok) resultSaved(); // LoYa: the raid result taken above is in the save now, so loya-result can go
     if (!ok && !unsaved && !store.stale)
       toast('The campaign cannot be saved: browser storage is full or blocked. Progress lasts until the tab closes.');
     unsaved = !ok;
