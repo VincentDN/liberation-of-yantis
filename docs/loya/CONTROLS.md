@@ -141,7 +141,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **The camp by the fire.** Walk the camp from the map, whenever you like. Everyone in the band is there, the wounded in bed. Look at somebody and press F to talk. No time passes, and M brings you back to the map.
 - **Stolen guns.** Guns and kit you carry out of an operation go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons.
 - **Standard issue.** Bring home eight guns of one kind and that kind becomes standard. Promotions no longer use one up, your free loadout carries it, and allies who use that kind carry it too.
-- **Volunteers.** Every place you freed has two volunteers a week. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
+- **Volunteers.** A place that is free sends up to three volunteers a week, more when its people are with you and none when its doors are shut. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
 
 ### The Occupier
 
@@ -151,11 +151,14 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 
 ### On the island
 
+- **How the towns feel.** Each place has a mood, in words on the map: doors shut, afraid, watching, with you, ready to rise. Freeing it, holding it, trading and bringing its fighters home warm it. Losing it, leaving it to be punished for your raids and not coming home with news of its dead cool it. A place that is with you hides you, warns you and trades for less. One with its doors shut gives you a place to rest and nothing else. In a town he holds that is ready to rise, two of its people fight beside you.
 - **Convoys.** A convoy carries what the map says it carries. Stop it and open the crates. The band also brings home what is left in the crates you opened. Burn the truck and half of what is in the closed ones is lost.
 - **News from their radio.** A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.
 - **Prepared ambushes.** Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.
 - **Holding a town.** He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.
+- **The battle for Yantov.** You can raid the city for supplies at any time. To free it, every other place must be free first. Then take it one district at a time, each a raid of its own. Win four of the seven and they give up the rest. If they take a town back meanwhile, free it again before you go on. The districts you won stay yours.
 - **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.
+- **He looks for your camp.** Heat and fights near the camp put the Occupier on its track. You hear of it long before he knows. Once he does, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.
 
 ## Unused in LoYa, left out of Settings
 

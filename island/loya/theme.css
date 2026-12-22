@@ -45,6 +45,7 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active dt, .campaign-active .note, .campaign-active .empty-stash, .campaign-active .fighter-readiness,
 .campaign-active .objective-next, .campaign-active small, .campaign-route strong, .campaign-active .campaign-route p { color: var(--muted) !important; }
 .campaign-active dd, .campaign-active p, .campaign-active li { color: var(--paper); }
+.campaign-active .objective-camp { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #f0b8a4; }
 .campaign-active .party-card h2, .campaign-active .campaign-objective h2 { font: 600 22px/1.2 var(--cond) !important; }
 
 /* Buttons: menu lines. Grey capitals, white with the flat green dot on hover, focus or selection; no box. */
@@ -241,6 +242,8 @@ html { color-scheme: dark; }
 .plate-district { position: absolute; left: 0; top: 0; padding: 3px 7px; white-space: nowrap; background: rgba(8, 10, 9, 0.62); color: rgba(242, 238, 227, 0.86);
   font: 600 12px/1.1 'Barlow Condensed', 'Inter', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; will-change: transform; }
 .campaign-active .enc-fighters li, .campaign-active .enc-fighters li.hurt { border-left: 0; } /* never coloured stripes on edges */
+/* W22: a free district: the flag's green, as on the towns' banners */
+.plate-district.free { background: #0e6a5c; color: #f2eee3; }
 .campaign-active .enc-district { margin: 6px 0; }
 .campaign-active .enc-district select { font: inherit; min-height: 28px; }
 
@@ -300,3 +303,8 @@ html { color-scheme: dark; }
   .shield { width: 22px; height: 26px; font-size: 13px; }
   .pcargo { font-size: 13px; }
 }
+/* W15: how the towns feel (loya/moods.js): on the map, in the band panel and before a fight */
+.plate-town .tmood { font-size: 0.82em; font-weight: 500; font-style: normal; color: #b9bdb6; }
+.plate-town .tmood:empty { display: none; }
+#town-moods { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+#town-moods small { display: block; color: #a9ada6; }

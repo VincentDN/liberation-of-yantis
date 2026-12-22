@@ -150,11 +150,15 @@ export function mountDistrictLabels(root, field) {
     el.textContent = d.name;
     el.style.display = 'none';
     root.prepend(el); // under the towns' and parties' banners
-    return {el, p: new T.Vector3(d.x, Math.max(0.5, sample(field, d.x, d.z)) + 7, d.z)};
+    return {el, d, p: new T.Vector3(d.x, Math.max(0.5, sample(field, d.x, d.z)) + 7, d.z)};
   });
   const v = new T.Vector3(),
     city = districtById('centre');
   return {
+    /** W22: a free district's name is green. owner: as for freedom-props.js, asked with {district: id}. */
+    sync(owner) {
+      for (const l of list) l.el.classList.toggle('free', owner({district: l.d.id}) === 'resistance');
+    },
     place(camera, cam, w, h) {
       const near = cam.d < NEAR && Math.hypot(cam.x - city.x, cam.z - city.z) < 170;
       for (const l of list) {

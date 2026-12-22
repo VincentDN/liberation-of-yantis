@@ -19,7 +19,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 - `loya-op` (island writes, game consumes and deletes):
   `{ id, region, op, map: 'claudov'|'simoun'|a Yantov district's map ('sable' = the Outskirts), night: bool, seed, rebel: { id, name, level, perks: { slowmo: 1-3, ... }, cosmetics: { bandana, shirt, pants, hat } } }`
   An operation in the capital (`region: 'kastro'`) goes to a district's raid map (`island/loya/districts.js`; briefs in `91d`): the one
-  picked on the encounter panel, else the nearest to the fight. The save only gains `deployment.variant.settlement.district`.
+  picked on the encounter panel, else the nearest to the fight. The save gains `deployment.variant.settlement.district`.
+  Freeing Yantov (W22): the whole rule is `CITY_RULE` in `island/loya/yantov.js`. `intent` is `'raid'` while any other place is occupied; then each
+  won `'capture'` frees one district (`world.settlements.kastro.districts` in the save, a log entry's `district: {id, left}`) and the settlement's
+  owner turns `'resistance'` with the last one needed. `target` is then the district ("Yantov Harbour").
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square
@@ -46,6 +49,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
+  W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
+  `mood` (W15, `island/loya/moods.js`): how the people of the place fought over feel, `'shut' | 'afraid' | 'watching' | 'with' | 'ready'`, or null
+  on the road or at the camp. The raid shows it in small things on the walls (`src/efc/99c-efc-loya-moods.js`). Kept in the save as
+  `world.settlements[id].mood` (`{ v, at, why, day, owed, ... }`): read it only through `moodOf` / `isWarm` / `isShut`, change it with `warm`.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 16 men goes on to 2.4 (W30,
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,

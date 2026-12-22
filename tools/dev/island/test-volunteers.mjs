@@ -44,19 +44,19 @@ try {
   assert.equal(await text(p1, '.loya-victory-volunteers'), 'Volunteers are waiting in Marezha.');
   if (shots) await p1.screenshot({path: path.join(shots, 'volunteers-banner.png')});
   await p1.keyboard.press('p'); await p1.waitForSelector('#village-recruit');
-  assert.equal(await text(p1, '#volunteers-waiting'), 'Volunteers waiting this week: Marezha 2 · Lithia 2 · Vrisi 2. Go there to welcome them.');
-  assert.match(await text(p1, '#village-services'), /Marezha: volunteers.*2 volunteers from Marezha and 4 meals remain/);
+  assert.equal(await text(p1, '#volunteers-waiting'), 'Volunteers waiting this week: Marezha 3 · Lithia 2 · Vrisi 2. Go there to welcome them.');
+  assert.match(await text(p1, '#village-services'), /Marezha: volunteers.*3 volunteers from Marezha and 5 meals remain/);
   assert.equal(await p1.locator('#village-talk, #village-barter').count(), 0, 'a freed town has no trader');
 
   if (shots) { await p1.locator('#village-recruit').scrollIntoViewIfNeeded(); await p1.evaluate(() => document.querySelector('.loya-victory').remove()); await p1.waitForTimeout(1000); await p1.screenshot({path: path.join(shots, 'volunteers-panel.png')}); }
 
-  // both join; the place is empty for the week, and each fighter carries it
+  // all three join (a place just freed is with you, W15); the place is empty for the week, and each fighter carries it
   await p1.click('#village-recruit'); await heard(p1, /^[A-Z][a-z]+, of Marezha, joined the band\.$/);
-  await p1.click('#village-recruit');
+  await p1.click('#village-recruit'); await p1.click('#village-recruit');
   await p1.waitForFunction(() => document.querySelector('#village-recruit').disabled);
   assert.doesNotMatch(await text(p1, '#volunteers-waiting'), /Marezha/);
   const s1 = await saved(p1), joined = Object.entries(s1.band.fighters).filter(([, f]) => f.home === 'agia-marina' && f.joined > 0); // Lena, a founder, is from there too
-  assert.equal(joined.length, 2); assert.equal(s1.world.settlements['agia-marina'].provisions.food, 2);
+  assert.equal(joined.length, 3); assert.equal(s1.world.settlements['agia-marina'].provisions.food, 2);
   for (const [id, f] of joined) {
     assert.equal(f.homeName, 'Marezha');
     assert.match(await text(p1, `[data-squad="${id}"] .fighter-home`), /^From Marezha · joined on day 1$/);
@@ -95,7 +95,7 @@ try {
     T.provisions(c, fort).recruits = 1; out.full = fails(() => V.recruit(c, fort));
     return out;
   }, c);
-  assert.deepEqual(rules.old, {week: 0, food: 3, recruits: 2}); assert.equal(rules.oldHome, 'Ghoravi');
+  assert.deepEqual(rules.old, {week: 0, food: 3, recruits: 3}); /* a place you freed is with you: three (W15) */ assert.equal(rules.oldHome, 'Ghoravi');
   for (const id of ['kastro', 'korfos', 'oros-camp']) assert.deepEqual(rules[id], [0, 'Reach a liberated place to welcome its volunteers.'], id);
   assert.deepEqual(rules.retaken, [['lithia', 'vrisi'], true]);
   assert.match(rules.vrisi, /No volunteers remain/); assert.equal(rules.vrisiNext, 2); assert.match(rules.full, /18 fighters/);

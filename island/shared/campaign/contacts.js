@@ -10,6 +10,8 @@ import {manifestFor} from './cargo.js';
 import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
+import {moodAfter, owners, willRise} from 'pp/loya/moods.js';
+import {cityEncounter, cityTier, takeDistrict} from 'pp/loya/yantov.js';
 
 /** The enemies on the map: id -> what they are, and the mission meeting them starts. LoYa (W37): `strength` is the men a raid there can meet, all
  * told; Partisan's roadblock had 4, its hunters 31 and 26, for a squad of nine. */
@@ -65,16 +67,19 @@ const GROUND_LOOK = {plain: 'plain', road: 'plain', forest: 'forest', mountain: 
 import {SQUAD_MAX} from 'pp/convoy/roster.js';
 export {SQUAD_MAX};
 
+/** LoYa (W15): where the people are ready to rise the militia stands aside. */
+const militiaOf = (c, s) => (c && willRise(c, s) ? 0 : (c?.world.settlements[s.id]?.militia ?? s.militia));
 /** A settlement as a contact: Invader settlements can be raided; their garrison is the enemy's strength. */
 export const settlementSource = (s, c = null) => ({
   name: s.name,
   kind: 'settlement',
   level: 'compound',
-  strength: (c?.world.settlements[s.id]?.garrison ?? s.garrison) + (c?.world.settlements[s.id]?.militia ?? s.militia), // as resupplied by convoys (WP-W6)
+  strength: (c?.world.settlements[s.id]?.garrison ?? s.garrison) + militiaOf(c, s), // as resupplied by convoys (WP-W6)
   settlement: s.id,
   settlementKind: s.kind,
   garrison: c?.world.settlements[s.id]?.garrison ?? s.garrison,
-  militia: c?.world.settlements[s.id]?.militia ?? s.militia,
+  militia: militiaOf(c, s),
+  risen: !!c && willRise(c, s),
 });
 
 /** Is this enemy gone from the map (destroyed, or its settlement taken)? */
@@ -143,7 +148,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
       ground: GROUND_LOOK[ground] || 'plain',
       strength,
       ...convoyVariant,
-      response: {tier: occupation.tier, ...(source.kind === 'hunters' ? {hunters: source.strength} : {})},
+      response: {tier: cityTier(c, sourceId, occupation.tier), ...(source.kind === 'hunters' ? {hunters: source.strength} : {})},
       ...(source.kind === 'counterattack' ? {counterattack: source.strength} : {}),
       ...(source.kind === 'settlement'
         ? {
@@ -152,7 +157,8 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
               militia: source.militia || 0,
               name: source.name,
               kind: source.settlementKind,
-              intent: 'capture',
+              ...(source.risen ? {risen: true} : {}), // LoYa (W15)
+              ...cityEncounter(c, source.settlement), // intent, and Yantov's district (LoYa W22)
             },
           }
         : {}),
@@ -186,9 +192,10 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     if (e.kind !== 'result') continue;
     const src = SOURCES[e.source] || counterSource(c, e.source);
     const name = src?.name || names[e.source] || e.source || 'the enemy';
+    const before = owners(c); // LoYa (W15)
     if (e.defenders && e.source) {
       const state = (c.world.settlements[e.source] ||= {});
-      for (const kind of ['garrison', 'militia'])
+      for (const kind of e.defenders.risen ? ['garrison'] : ['garrison', 'militia'])
         state[kind] = Math.max(0, (state[kind] ?? e.defenders[kind] ?? 0) - (e.enemyLosses?.[kind] || 0));
     }
     if (src?.kind === 'counterattack') {
@@ -208,16 +215,19 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     alert(c, e.at); // every fight tells the hunter columns where the band was (hunt.js, WP-W7)
     if (e.outcome === 'won' && e.source) {
       c.world.heat = Math.min(100, c.world.heat + 10);
-      if ((src || e.intent !== 'raid') && !isGone(c, e.source)) {
+      // LoYa (W22): a district of Yantov won, the city still held: nothing else changes hands (loya/yantov.js)
+      const part = !src && e.intent !== 'raid' ? takeDistrict(c, e) : null;
+      if (part) e.district = {id: part.district.id, left: part.left};
+      if (!part && (src || e.intent !== 'raid') && !isGone(c, e.source)) {
         c.world.parties.push({id: e.source, state: 'destroyed', day: e.day, hour: e.hour ?? 0});
         freeVillageOf(c, e);
       }
       // what the fight left on the map: wrecks and smoke where a convoy died, smoke over a taken place (WP-W13)
       if (Number.isFinite(e.at?.x) && Number.isFinite(e.at?.z)) {
         const kind = src?.kind === 'convoy' ? 'wreck' : src ? 'fight' : 'raid';
-        (c.world.aftermath ||= []).push({id: e.source, kind, x: e.at.x, z: e.at.z, day: e.day, hour: e.hour ?? 0});
+        (c.world.aftermath ||= []).push({id: e.source, kind, x: part?.district.x ?? e.at.x, z: part?.district.z ?? e.at.z, day: e.day, hour: e.hour ?? 0});
       }
-      if (!src && e.intent !== 'raid') {
+      if (!src && !part && e.intent !== 'raid') {
         delete c.world.counterattacks[e.source];
         c.world.settlements[e.source] = {
           ...c.world.settlements[e.source],
@@ -229,6 +239,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
         };
       }
     }
+    moodAfter(c, e, {target: src?.target, before}); // LoYa (W15): what it did to the people
     // a lost defence of the camp: TAC-K-03 (shared/campaign/defence.js, WP-W11)
     if (settlements && isOverrun(c, e, settlements)) {
       const o = overrun(c, settlements);
@@ -248,7 +259,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     }
     lines.push(
       e.outcome === 'won'
-        ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : 'taken for the Resistance'}${loot}${hurt}.`
+        ? `${name}: ${src ? 'destroyed' : e.intent === 'raid' ? 'raided for supplies' : e.district ? 'a district taken for the Resistance' : 'taken for the Resistance'}${loot}${hurt}.`
         : e.outcome === 'raid'
           ? `${name}: raided, and it still stands${loot}${hurt}. ${src ? 'They have to be beaten to be rid of them' : 'Clear the target to free it'}.` // LoYa
           : e.outcome === 'withdrawn'

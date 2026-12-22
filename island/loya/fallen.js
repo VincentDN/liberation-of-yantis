@@ -15,8 +15,11 @@ const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /** Fighters a fight asks for: Partisan's six (two at the roadblock), or the whole band once it is smaller, so losses never lock a campaign. */
 export const squadMin = (c, roadblock = false) => Math.min(roadblock ? 2 : SQUAD_MIN, Math.max(1, Object.keys(c.band.fighters).length));
 
-/** A volunteer who came to fight for the capital (allies.js, W23): the place he is from, or null. */
-const volunteerHome = (d, id) => (d.source === CITY && /^from-/.test(id) && byId(id.slice(5)) ? id.slice(5) : null);
+/** A volunteer who came to fight for the capital (allies.js, W23), or one of a town that rose (W15): the place they are from, or null. */
+const volunteerHome = (d, id) => {
+  const from = /^from-(.+?)(-\d)?$/.exec(id)?.[1];
+  return from && byId(from) && (d.source === CITY || (d.variant?.settlement?.risen && d.source === from)) ? from : null;
+};
 
 /** A result's `fallen`, kept to the people who were in that raid. */
 export function cleanFallenOf(d, list) {

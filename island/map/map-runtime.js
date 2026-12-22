@@ -25,6 +25,7 @@ import {createSightRings} from './sight-rings.js';
 import {ownerOf} from 'pp/shared/campaign/contacts.js';
 import {sightRange} from 'pp/shared/campaign/daylight.js';
 import {isKnown} from 'pp/loya/homecoming.js';
+import {MOOD_WORDS, moodOf} from 'pp/loya/moods.js';
 
 export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   mountTopBar({title: HD2D ? 'Campaign map' : '3-D overworld demo', scene: 'viewer', overlay: true});
@@ -200,6 +201,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
     $('#prov-rows').innerHTML = [
       ['Seat', `${s.name} (${s.kind})`],
       ...(districtAt(hit.point, 14) ? [['District', districtAt(hit.point, 14).name]] : []), // LoYa (S56)
+      ...(travel?.campaign && s.kind !== 'camp' ? [['People', MOOD_WORDS[moodOf(travel.campaign, s)]]] : []), // LoYa (W15)
       ['Prosperity', s.prosperity],
       ['Garrison', travel?.campaign?.world.settlements[s.id]?.garrison ?? s.garrison],
       ['Militia', travel?.campaign?.world.settlements[s.id]?.militia ?? s.militia],
@@ -258,6 +260,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   const freedom = mountFreedom({field, props, districts, figure: sprites?.makers.figure || null});
   const showOwners = owner => {
     if (!freedom.sync(owner)) return;
+    districtLabels.sync(owner);
     terrain.paintTerritory(owner);
     renderDirty = true;
   };
@@ -380,7 +383,7 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
       w,
       h,
       p =>
-        Math.hypot(p.root.position.x - travel.party.x, p.root.position.z - travel.party.z) <= sight || isKnown(travel.campaign, p.id), // LoYa (W12)
+        Math.hypot(p.root.position.x - travel.party.x, p.root.position.z - travel.party.z) <= sight || isKnown(travel.campaign, p.id, p.root.position), // LoYa (W12, W15)
     );
     if (frameStart - labelAt >= 80) {
       labelAt = frameStart;
