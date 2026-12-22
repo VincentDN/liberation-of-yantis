@@ -4,13 +4,15 @@
      Saved, they fight on and come home wounded. The second time they go down is final. Their gun can then be taken from them (hold F) and
      comes home if you do.
    - You get out: whoever still lies there is left behind and dies. Held at an exit with somebody down, the HUD says so.
-   - You are killed or run out of time: an ally still on their feet carries everybody home wounded, you too. With nobody left standing, those
-     who are down die, and so does the fighter you played, except EFC_LOSS.never.
+   - You are killed or run out of time: an ally still on their feet carries everybody home wounded, you too. With nobody left standing the
+     raid takes EFC_LOSS.wipe of you for good, whoever went down first (the fighter you played went down last); the others get away wounded.
+     Somebody who already died in that raid counts. The hard version is wipe: 99: everybody who is down, and the one you played, except never.
    - A town or camp that held (98d, 98f) looks after its own: only the second time down is final there.
    A recovery raid (40d) goes on with the same raid, so the end is worked out again. The result gains fallen: [{ id, name, from, how, gun }],
    how: 'left' | 'twice' | 'all' | 'lead'; island/loya/fallen.js does the rest. All the numbers are here. */
 const EFC_LOSS = {
   downs: 2,          // going down this many times is death, whoever comes
+  wipe: 1,           // how many a lost raid with nobody left standing takes
   health: 25,        // what a saved ally gets up with
   gunTime: 1.5,      // seconds to take a dead friend's gun
   never: ['player'], // fighters who are always carried home: the Lead rebel is the player's own
@@ -18,7 +20,7 @@ const EFC_LOSS = {
   marks: [], held: '',
 };
 function efcLossOn() { const o = EFC_LOYA_RAID.op; return !!o && !o.quick && !o.loadout && !EFC_SLICE && !MATCH.online && !efcCall('intro:active'); }
-function efcLossOf(b) { return b.efcAlly.loss || (b.efcAlly.loss = { n: 0, gone: false, gun: false }); } // (efcAlly is new every raid)
+function efcLossOf(b) { return b.efcAlly.loss || (b.efcAlly.loss = { n: 0, t: 0, gone: false, gun: false }); } // (efcAlly is new every raid)
 const efcLossFallen0 = efcAcFallen;
 function efcLossDown(b) { return !!b.efcAlly.id && efcLossFallen0(b) && !efcLossOf(b).gone; }
 function efcLossGun(b) { return !!b.efcAlly.id && !b.efcAlly.from && efcLossOf(b).gone && !efcLossOf(b).gun; } // (a volunteer's gun is his town's)
@@ -27,7 +29,7 @@ function efcLossNames(L) { return L.length > 1 ? `${L.slice(0, -1).join(', ')} a
 
 efcOn('died', (v) => {
   if (!v || !v.efcAlly || !v.efcAlly.id || !efcRaidLive() || !efcLossOn()) return;
-  const L = efcLossOf(v), name = v.efcAlly.name; L.n++;
+  const L = efcLossOf(v), name = v.efcAlly.name; if (!L.n++) L.t = MATCH.time;
   if (L.n >= EFC_LOSS.downs) { L.gone = true; hudMsg(`${name} is gone`, 'enemy', 6); } else hudMsg(`${name} is down. Get to them before you leave`, 'enemy', 5);
   efcAllyLog(L.gone ? 'gone' : 'down', { who: name });
 });
@@ -98,12 +100,12 @@ function efcLossFallenAt(S) {
   if (!efcLossOn()) return [];
   const res = S && S.result, out = res === 'extracted' || res === 'out', dead = !out && res !== 'mia', L = EFC_ALLY.on.filter((b) => b.efcAlly.id);
   const carried = efcLossHeld() || (!out && L.some((b) => b.alive && !b.off)), list = [];
-  for (const b of L) {
-    const A = b.efcAlly, how = efcLossOf(b).gone ? 'twice' : carried || !efcLossDown(b) ? '' : dead ? 'all' : 'left';
-    if (how) list.push({ id: A.id, name: A.name, from: A.from || null, how, gun: out && efcLossOf(b).gun });
-  }
+  const add = (b, how) => list.push({ id: b.efcAlly.id, name: b.efcAlly.name, from: b.efcAlly.from || null, how, gun: out && efcLossOf(b).gun });
+  for (const b of L) if (efcLossOf(b).gone) add(b, 'twice');
+  if (carried) return list;
+  for (const b of L.filter(efcLossDown).sort((a, b) => efcLossOf(a).t - efcLossOf(b).t)) if (out || list.length < EFC_LOSS.wipe) add(b, out ? 'left' : 'all');
   const r = EFC_LOYA_RAID.op.rebel;
-  if (dead && !carried && r && r.id && !EFC_LOSS.never.includes(r.id)) list.unshift({ id: r.id, name: r.name || 'Rebel', from: null, how: 'lead', gun: false });
+  if (dead && list.length < EFC_LOSS.wipe && r && r.id && !EFC_LOSS.never.includes(r.id)) list.push({ id: r.id, name: r.name || 'Rebel', from: null, how: 'lead', gun: false });
   return list;
 }
 /* The songs lose a voice when somebody did not come home (46b-efc-loya-missing-voice.js); null: not a raid that can cost a life */
@@ -120,7 +122,8 @@ function efcLossLine(F) {
   if (!F.length) return '';
   if (efcHas('raid:recoverable') && efcCall('raid:recoverable')) return `${efcLossNames(F.map((f) => f.name))} ${F.length > 1 ? 'are' : 'is'} still out there. A recovery raid is the last chance to bring them home.`;
   const guns = F.filter((f) => f.gun).map((f) => `${f.name}'s gun`);
-  return `${efcLossNames(F.map((f) => f.name))} did not come home.${guns.length ? ` You brought back ${efcLossNames(guns)}.` : ''}`;
+  const away = F.length === 1 && F[0].how === 'all' ? ' The others got away wounded.' : '';
+  return `${efcLossNames(F.map((f) => f.name))} did not come home.${away}${guns.length ? ` You brought back ${efcLossNames(guns)}.` : ''}`;
 }
 efcOn('raid:over', () => {
   const r = EFC_LOYA_RAID.result, F = (r && r.fallen) || [], box = typeof $ === 'function' && $('efcSumStats'); if (!box) return;

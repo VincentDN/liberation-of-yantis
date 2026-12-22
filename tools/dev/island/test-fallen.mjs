@@ -54,6 +54,10 @@ f = fight(c, 'orion-patrol', ['niko', 'petar', 'lena', 'sara', 'player'].filter(
 assert.deepEqual(ids(c), ['player', 'ivana', 'lena', 'sara']); assert.equal(row('Experience'), undefined); assert.match(row('Fallen'), /^Niko, of Lithia, died leading the raid near .+\. Petar, of Yantov, died with nobody left standing near /);
 assert.equal(squadMin(c), 4, 'the whole band is enough'); assert.equal(squadMin(c, true), 2);
 
+// a lost raid takes one of them, and says the others got away
+{ const w = newCampaign({id: 'w14w', seed: 5}), {report} = fight(w, 'myrtia', six, {outcome: 'killed', objective: {done: false}, allies: {mila: {down: true, kills: 0}, dragan: {down: true, kills: 0}}, fallen: [{id: 'mila', name: 'Mila', how: 'all'}]});
+  assert.equal(report.rows[0][1], 'Mila, of Vrisi, died with nobody left standing at Myrtia. The others got away wounded.'); assert.ok(w.band.fighters.dragan.wounded && w.band.fighters.player.wounded); }
+
 // results that never name the dead: an older one, a raid that was left, time that ran out; and one that does with time run out
 let d = newCampaign({id: 'w14b', seed: 5}); fight(d, 'myrtia', six, {outcome: 'killed', allies: {mila: {down: true, kills: 0}}}); assert.equal(ids(d).length, 8);
 d = newCampaign({id: 'w14c', seed: 5}); deploy(d, {...encounterFor(d, 'orion-patrol', sourceFor(d, 'orion-patrol')), fighters: six}); d.deployment.entered = true; settleAbandoned(d); assert.equal(ids(d).length, 8);
