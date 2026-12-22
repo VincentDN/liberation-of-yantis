@@ -51,7 +51,8 @@ function efcDnUiUpdate() {
   const rv = s && !down ? (s.rv || (s.near ? { name: s.near, p: null } : null)) : null;
   D.prompt.classList.toggle('show', !!rv);
   if (rv) {
-    D.ptext.innerHTML = rv.p == null ? `<b>F</b>Hold to revive ${esc(rv.name)}` : `Reviving ${esc(rv.name)}`;
+    const gun = s.gun && esc(s.gun) + "'s gun"; // LoYa: a dead friend's gun to bring home (98h-efc-loya-loss.js)
+    D.ptext.innerHTML = rv.p == null ? `<b>F</b>Hold to ${gun ? 'take ' + gun : 'revive ' + esc(rv.name)}` : gun ? `Taking ${gun}` : `Reviving ${esc(rv.name)}`;
     D.pbar.style.transform = `scaleX(${rv.p || 0})`;
   }
   if (D.held && !(s && s.rv)) D.held = false;

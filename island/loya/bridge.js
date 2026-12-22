@@ -160,6 +160,7 @@ export function toPartisan(d, r) {
   return {
     outcome,
     fighters,
+    fallen: r.fallen, // who died for good (W14, fallen.js)
     kills: r.kills | 0,
     vehicles: d.cargo ? 3 : 0,
     destroyed: 0,

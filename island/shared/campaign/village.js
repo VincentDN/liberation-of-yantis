@@ -7,7 +7,7 @@ import {provisions, sendsVolunteers} from './territory.js';
 import {rebuildingFor} from './defence.js';
 import {logEvent} from './state.js';
 import {recordIn} from './cargo.js';
-import {newcomerName, rememberPeople} from 'pp/loya/people.js';
+import {newcomerId, newcomerName, rememberPeople} from 'pp/loya/people.js';
 export const ROSTER_LIMIT = 18;
 export const barterValue = id => (id === 'food' ? 6 : GEAR[id] ? priceOf(id) : 0);
 
@@ -97,8 +97,9 @@ export function recruit(c, s) {
   if (stock.recruits < 1) throw new Error('No volunteers remain this week.');
   if (stock.food < 1) throw new Error('One meal is needed to welcome a volunteer.');
   const state = c.world.settlements[s.id];
-  const id = newcomerName(c); // LoYa: a person with a name and a home, never "Vrisi volunteer 3" (YANTIS.md hook 3)
-  c.band.fighters[id] = {class: 'volunteer', xp: 0, wounded: false, healIn: 0, kit: null, home: s.id, joined: c.world.clock.day};
+  const name = newcomerName(c),
+    id = newcomerId(c, name); // LoYa: a person with a name and a home, never "Vrisi volunteer 3" (YANTIS.md hook 3)
+  c.band.fighters[id] = {class: 'volunteer', xp: 0, wounded: false, healIn: 0, kit: null, home: s.id, joined: c.world.clock.day, ...(id === name ? {} : {name})};
   rememberPeople(c);
   state.recruited = (state.recruited || 0) + 1;
   stock.recruits--;

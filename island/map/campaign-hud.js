@@ -2,6 +2,7 @@
 import {operation} from 'pp/shared/campaign/operations.js';
 import {firstHour} from 'pp/loya/first-hour.js';
 import {provinceAt} from './island.js';
+import {squadMin} from 'pp/loya/fallen.js';
 import {ARMS} from 'pp/shared/inventory/arms.js';
 import {kitCounts} from 'pp/shared/campaign/loot-report.js';
 
@@ -96,8 +97,8 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       ? lesson.text
       : op.complete
       ? 'Foothold secured. Keep building your resistance.'
-      : fit < 6
-        ? 'Recover at a safe settlement. Roadblocks need 2–4 fit fighters; larger battles need six.'
+      : fit < squadMin(campaign)
+        ? 'Recover at a safe settlement. Roadblocks need 2–4 fit fighters; larger battles need ' + (squadMin(campaign) < 6 ? 'everyone you have.' : 'six.')
         : rounds === 0
           ? 'Check your kits: no carried ammunition. Equip recovered supplies before fighting.'
           : !op.convoy

@@ -273,6 +273,7 @@ function efcRangeGunsBuild() {
   efcFoxBuild(grp); // Kaiser Cat and Grey (66-efc-range-fox.js)
   efcTuneBuild(grp); // the enemy tuning board (66-efc-range-tune.js)
   efcRangeCreditsBuild(grp); // the gun credit signs over both tables (66-efc-range-credits.js)
+  efcRangeBeamBuild(grp); // the names of the fallen (66-efc-range-beam.js)
   scene.add(grp); EFC_RANGE.group = grp;
 }
 function efcRangeGunsClear() {

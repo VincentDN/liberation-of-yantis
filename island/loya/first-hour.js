@@ -5,7 +5,8 @@
 import {operation} from 'pp/shared/campaign/operations.js';
 import {SOURCES, FREED_BY, isGone, ownerOf} from 'pp/shared/campaign/contacts.js';
 import {missingFor, progress} from 'pp/convoy/progression.js';
-import {DEFAULT_SQUAD, SQUAD_MIN} from 'pp/convoy/roster.js';
+import {DEFAULT_SQUAD} from 'pp/convoy/roster.js';
+import {squadMin} from './fallen.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {SETTLEMENTS, PARTY_SPOTS, byId, trueName} from 'pp/map/island.js';
@@ -27,7 +28,7 @@ const place = id => ({x: byId(id).x, z: byId(id).z, name: byId(id).name});
 /** A gun taken from the enemy came into the band's stash (the ledger keeps it after it is spent); bought ones do not count. */
 const stoleGun = c => c.ledger.some(e => GEAR[e.gear]?.kind === 'weapon' && !/barter$|^the trader$/.test(e.from));
 /** Somebody stands higher than they started: the first eight have their own class, everyone since joined as a volunteer. */
-const promoted = c => Object.entries(c.band.fighters).some(([id, f]) => f.class !== (DEFAULT_SQUAD[id] || 'volunteer'));
+const promoted = c => [...Object.entries(c.band.fighters), ...(c.band.fallen || []).map(f => [f.id, f])].some(([id, f]) => f.class !== (DEFAULT_SQUAD[id] || 'volunteer'));
 const freed = c => SETTLEMENTS.some(s => s.faction !== 'resistance' && ownerOf(c, s) === 'resistance');
 
 /** The promotion closest to being paid: {id, to, xp: still to earn, kit: [[gear, short by]]}, or null with everyone at the top. */
@@ -74,7 +75,7 @@ function next(c, id) {
   // everything else is won in a raid: the roadblock first, then the checkpoint, each while it stands
   const fit = Object.values(c.band.fighters).filter(f => !f.wounded).length,
     foe = (id === 'village' ? [FIRST_POST] : [FIRST_RAID, FIRST_POST]).find(s => !isGone(c, s));
-  if (fit < (foe === FIRST_RAID ? 2 : SQUAD_MIN))
+  if (fit < squadMin(c, foe === FIRST_RAID))
     return {text: 'Too many of you are hurt to fight. Walk to Oros Camp and rest: open Rebel band (P), then Rest.', target: place('oros-camp')};
   const where = foe && spot(foe);
   if (id === 'raid')
