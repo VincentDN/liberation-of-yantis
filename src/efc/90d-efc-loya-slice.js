@@ -1,4 +1,4 @@
-/* The public slice (placeholder title in shell.html's efc-slice meta): Quick raids on the Yantov districts and Simoun as a game of their own,
+/* The public slice (title in shell.html's efc-slice meta): Quick raids on the Yantov districts and Simoun as a game of their own,
    with the island campaign hidden. A mode of the same build, never a fork: EFC_SLICE (90-efc-loya-bridge.js) is the switch, null in the
    normal game, and every difference is here or reads it. The slice keeps one rebel in 'loya-slice-v1', in the campaign save's shape
    (band.fighters), so the level-up screen, the carry squares and the operator screen work as they do on the campaign's band; a raid's XP
@@ -65,15 +65,6 @@ function efcSlicePerkTake(rebel, p) {
   return true;
 }
 
-/* The logo as text, in the picture logo's layout: the last word large, the words before it small above it */
-function efcSliceLogo(el) {
-  const words = EFC_SLICE.title.toUpperCase().split(' '), big = words.pop(), small = words.join(' ');
-  const font = 'font-family="Inter, sans-serif" font-weight="800"', size = Math.min(172, Math.floor(1000 / (big.length * 0.72)));
-  el.setAttribute('aria-label', EFC_SLICE.title);
-  el.innerHTML = `<svg viewBox="0 0 1000 230" width="100%" height="100%" aria-hidden="true"><text x="4" y="64" ${font} font-size="68" fill="#e9e4d6">${esc(small)}</text>`
-    + `<text x="0" y="228" ${font} font-size="${size}" fill="#fff">${esc(big)}</text></svg>`;
-}
-
 if (EFC_SLICE) {
   efcSliceSave();
   EFC.cfg.raidMap = (MAPS.find((m) => m.ok && efcSliceMap(m)) || { id: 'simoun' }).id; // the first one offered
@@ -83,8 +74,7 @@ if (EFC_SLICE) {
   // the changelog's campaign entries would give the campaign away
   for (const d of EFC_LOYA_CHANGELOG) d.items = d.items.filter((it) => it.area !== 'Campaign' && !/campaign|island/i.test(it.title + ' ' + (it.detail || '')));
   const st = document.createElement('style');
-  st.textContent = '.efc-slice .logo { background: none; } .efc-slice .logo svg { display: block; }'
-    + '.efc-slice .efc-lo-perk { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 3px 14px; }'
+  st.textContent = '.efc-slice .efc-lo-perk { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 3px 14px; }'
     + '.efc-lo-perk span, .efc-lo-perk small { font: 500 clamp(13px, 1.65vh, 17px)/1.35 var(--display); color: rgba(242,238,227,.6); } .efc-lo-perk small { grid-column: 1 / -1; }'
     + '.efc-lo-perk[aria-disabled="true"] { cursor: default; } .efc-lo-perk[aria-disabled="true"] b { color: rgba(242,238,227,.32); }';
   document.head.appendChild(st);
@@ -93,6 +83,5 @@ if (EFC_SLICE) {
     const c = $('efcMmCampaign'); c.classList.add('hidden'); c.tabIndex = -1;
     $('efcMmRaid').querySelector('span').lastChild.textContent = ' 20min) ' + EFC_SLICE_TEXT.raid;
     const g = document.querySelector('#efcMmRange span'); if (g) g.textContent = EFC_SLICE_TEXT.range;
-    for (const el of document.querySelectorAll('.logo')) efcSliceLogo(el);
   });
 }

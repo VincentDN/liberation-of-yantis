@@ -51,7 +51,7 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 | S78 | Automatic check of the beta site after every deploy? | Yes |
 | S79 | Remove 20.6 MB of unused files, and move the game script out of the page? | Yes to both; leave splitting off the hidden features for later |
 | S80 | Steady hands perk: the text says a third less recoil, the raid gives 15 %. Which is right? | None |
-| S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | Khamsin as it is; "Escape From Yantov" |
+| S56 | Does Khamsin become a Yantov outskirt; title of the public slice? | **Answered 22 Dec:** Khamsin becomes an outskirt; the title is "Liberation of Yantis" |
 | Hooks 14, 15 | Build "the song with a voice missing" and "liberation you can see on the map"? | Proposals only |
 | F7 | Which map has the invisible wall at a starting container? | None |
 | S19 | His recorded pain sounds and spot gasps | Waits for his takes |
