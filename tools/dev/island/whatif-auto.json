@@ -1,0 +1,38 @@
+{
+ "shared/campaign/auto-resolve.js": [
+  [
+   "import {rng} from 'pp/convoy/sim-base.js';",
+   "import {rng} from 'pp/convoy/sim-base.js';\nimport {TROOPS} from 'pp/band/troops.js';"
+  ],
+  [
+   "equipment.length > 0 && equipment.every(p => p.ready)",
+   "equipment.length > 0"
+  ],
+  [
+   "equipment.reduce((n, p) => n + p.strength, 0)",
+   "ids.reduce((n, id) => n + (TROOPS[c.band.fighters[id]?.class]?.tier || 0), 0)"
+  ],
+  [
+   "(ratio >= 2.5 || e.enemy?.patrol === true)",
+   "ratio >= 2"
+  ],
+  [
+   "const kits = spentKits(c, p.equipment);",
+   "const kits = {};\n  const kinds = [['ak74', 0.23], ['ak74m', 0.13], ['hunting', 0.21], ['svd', 0.05], ['shotgun', 0.15], ['smg', 0.23]], taken = {};"
+  ],
+  [
+   "  // Calculate before mutating;",
+   "  const mortal = e.fighters.filter(id => id !== 'player' && fighters[id].state === 'wounded'),\n    dead = random() < (won ? 0.1 : 0.6) && mortal.length ? mortal[Math.floor(random() * mortal.length)] : null;\n  for (let n = Math.min(2, Math.max(1, Math.round(p.enemy / 12))); n > 0; n--) {\n    let r = random();\n    const g = (kinds.find(([, share]) => (r -= share) < 0) || kinds[0])[0];\n    taken[g] = (taken[g] || 0) + 1;\n  }\n  // Calculate before mutating;"
+  ],
+  [
+   "loot: won ? {ak74: Math.floor((p.enemy / 4) * 0.75)} : {},",
+   "loot: won ? taken : {},\n    fallen: dead ? [{id: dead, name: dead, how: 'left', gun: false}] : [],"
+  ]
+ ],
+ "loya/fallen.js": [
+  [
+   "if (!Array.isArray(list) || d.resolution === 'auto') return [];",
+   "if (!Array.isArray(list)) return [];"
+  ]
+ ]
+}

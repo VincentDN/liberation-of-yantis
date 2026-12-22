@@ -6,7 +6,7 @@
 // Bigger garrisons make coming home less likely (W30). It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
 // CLEAR=0.6 (chance that the target is cleared before going home, 0.8 without it) and LOOT=0 (nothing carried out) or best (always a rifle that promotes) try other players;
 // CAMP=ignore (nobody answers the hunt for the camp, W31) or move (the camp moves to where the band is as soon as it is found) instead of going there to fight;
-// LOYA_WHATIF (pp.mjs) tries other numbers
+// LOYA_WHATIF (pp.mjs) tries other numbers; the numbers proposed for settling a fight from the map (W84): LOYA_WHATIF="$(cat tools/dev/island/whatif-auto.json)"
 import './pp.mjs';
 import {writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -22,7 +22,7 @@ const {campOf, CAMP_RANGE, FIRST_CAMP} = await import('pp/shared/campaign/defenc
 const {withdrawWithRearguard, scatter, stancesFor, caughtBy} = await import('pp/shared/campaign/stances.js');
 const {rest, safeHaven} = await import('pp/shared/campaign/operations.js');
 const {response} = await import('pp/shared/campaign/response.js');
-const {recruit, volunteersAvailable, villageAvailable, villageStock, barterQuote, barter, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
+const {recruit, volunteersAvailable, villageAvailable, villageStock, barterValue, barterQuote, barter, ROSTER_LIMIT} = await import('pp/shared/campaign/village.js');
 const {promote} = await import('pp/convoy/progression.js');
 const {SQUAD_MIN, SQUAD_MAX} = await import('pp/convoy/roster.js');
 const {TROOPS} = await import('pp/band/troops.js');
@@ -30,9 +30,15 @@ const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
 const {toPartisan} = await import('pp/loya/bridge.js');
 const {alliesOf} = await import('pp/loya/allies.js');
 const {moveCamp, campSite} = await import('pp/loya/camp-hunt.js');
-const {campFight} = await import('pp/loya/camp.js');
+const {campFight, campOp} = await import('pp/loya/camp.js');
 const {sentTo} = await import('pp/shared/campaign/hunt.js');
 const CAMP = process.env.CAMP || 'defend';
+/** W84. AUTO=0.5: posts and convoys the map offers to settle at that chance or better are settled there (shared/campaign/auto-resolve.js), not played.
+ * AUTO_AMMO=1: everybody has a gun and rounds enough each time; without it the band has what the game gives it. */
+const RIFLES = new Set(['ak74', 'ak74m', 'ak15k', 'smg', 'shotgun', 'rpk', 'hunting', 'svd', 'mk14', 'pkm']);
+const AUTO = Number(process.env.AUTO || 0), AUTO_AMMO = process.env.AUTO_AMMO === '1';
+const {autoPreview, resolveAuto} = await import('pp/shared/campaign/auto-resolve.js');
+const {starterKit} = await import('pp/shared/campaign/starter-kit.js');
 const {persuasion} = await import('pp/shared/campaign/dialogue.js');
 const TRADE = process.env.TRADE || ''; // 'villages' or 'all': the player also trades there for what a promotion needs, and asks for one more volunteer (W66)
 const {gearOf} = await import('pp/loya/spoils.js');
@@ -70,17 +76,20 @@ const GUNS = {
 const VEST = {id: 'armor_t1', kind: 'armor', name: 'Vest', value: 3000};
 const EXTRAS = [[0.5, VEST], [0.25, {id: 'armor_t2', kind: 'armor', name: 'Plate carrier', value: 9000}],
   [0.5, {id: 'med_kit', kind: 'med', name: 'Trauma kit', value: 2400}], [0.25, {id: 'part_dot', kind: 'attachment', name: 'Red dot', value: 1500}], [0.1, {id: 'part_can', kind: 'attachment', name: 'Suppressor', value: 2500}]];
+/** W72: the band's rare kit, for two weapons crates, a medical crate and two lockers opened in a raid; the odds are the tables' own. */
+const RARE = [[0.17, 'mine_at', 'mine', 'Land mine'], [0.12, 'cargo_surgical', 'cargo', 'Surgical kit'], [0.09, 'part_acog', 'attachment', 'Scope'], [0.05, 'cargo_gp25', 'cargo', 'GP-25'], [0.05, 'cargo_fpv', 'cargo', 'Strike drone'],
+  [0.04, 'cargo_jammer', 'cargo', 'Jammer'], [0.04, 'cargo_quad', 'cargo', 'Quadcopter'], [0.04, 'cargo_finder', 'cargo', 'Rangefinder']].map(([p, id, kind, name]) => [p, {id, kind, name, value: 2500}]);
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 function gun(rand) {
   let r = rand();
   const cat = Object.keys(KINDS).find(k => (r -= KINDS[k]) < 0) || 'ar', id = `w_${pick(GUNS[cat], rand)}`;
   return {id, name: id, kind: 'weapon', cat, value: 4900};
 }
-function spoils(rand, firstVest) {
+function spoils(rand, firstVest, luck) {
   const bodies = Array.from({length: 8}, () => gun(rand)), long = bodies.filter(g => g.cat === 'ar' || g.cat === 'sniper'), short = bodies.filter(g => !long.includes(g));
   const wanted = process.env.LOOT === 'best' && long.find(g => gearOf(g) === 'ak74m');
   const extras = EXTRAS.filter(([p, item]) => rand() < p || (firstVest && item === VEST)).map(([, item]) => item); // the roadblock's vest (97e, W25)
-  return [wanted || pick(long, rand), pick(short, rand), ...extras].filter(Boolean);
+  return [wanted || pick(long, rand), pick(short, rand), ...extras, ...RARE.filter(([p]) => luck() < p).map(([, item]) => item)].filter(Boolean);
 }
 const HOMES = {raiders: PARTY_SPOTS.raiders, 'orion-hunters': PARTY_SPOTS.column};
 const POSTS = {'oros-roadblock': SOURCES['oros-roadblock'].at, 'orion-patrol': PARTY_SPOTS.orion, 'korfos-checkpoint': PARTY_SPOTS.korfos};
@@ -110,13 +119,15 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   const rand = () => (r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296;
   let r2 = (seed * 40503 + 7) >>> 0;
   const die = () => (r2 = (Math.imul(r2, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let r3 = (seed * 69069 + 11) >>> 0;
+  const luck = () => (r3 = (Math.imul(r3, 1664525) + 1013904223) >>> 0) / 4294967296;
   let c = from ? normalize(from) : newCampaign({id: `soak-${seed}`, seed});
   c.world.party ||= {x: PARTY_SPOTS.player[0], z: PARTY_SPOTS.player[1], route: null};
   let world, ignored = null, nextPlan = 0;
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, trades: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, autos: 0, autosWon: 0, autoHurt: 0, offers: [], fights: [], hills: 0, hillsHeld: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, trades: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -155,14 +166,47 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   const contactAt = () => contacts().find(p => dist(c.world.party, p.at) < p.r);
   const need = src => squadMin(c, src.kind === 'roadblock');
 
+  /** The best squad to settle this fight from the map with, or null when the map does not offer it (W84). */
+  function offer(e, fit) {
+    for (const [id, f] of Object.entries(c.band.fighters)) {
+      f.kit ||= starterKit(id); // as opening the kit screen does (map/kit-screen.js)
+      if (AUTO_AMMO) f.kit.primary.mag.rounds = [[f.kit.primary.mag.rounds[0]?.[0] || starterKit(id).primary.mag.rounds[0][0], 60]];
+    }
+    let best = null, supplied = false, strong = false;
+    for (let n = SQUAD_MIN; n <= Math.min(SQUAD_MAX, fit.length); n++) {
+      const plan = autoPreview(c, {...e, fighters: fit}).equipment.sort((a, b) => b.strength - a.strength), need = w => Math.max(2, Math.ceil((e.enemy.strength * (w.weapon === 'tt' ? 4 : w.weapon === 'hunting' ? 2 : 3)) / n));
+      const fighters = plan.filter(w => w.weapon && w.rounds >= need(w)).slice(0, n).map(w => w.id), p = fighters.length === n && autoPreview(c, {...e, fighters});
+      if (p) (supplied ||= p.supplied), (strong ||= p.ratio >= 2.5 || !!e.enemy.patrol);
+      if (p && p.eligible && (!best || p.odds > best.p.odds)) best = {fighters, p};
+    }
+    m.offers.push({at: elapsed(c), id: e.source, odds: best?.p.odds ?? null, supplied, strong});
+    return best && best.p.odds >= AUTO ? best : null;
+  }
+  /** What a fight with a post or a convoy cost and paid, played or settled from the map: {id, auto, won, xp, guns, gear, worth, goods, hurt, hours, dead}. */
+  function fought(k, auto, before, r) {
+    const gain = Object.entries(c.stash).map(([g, n]) => [g, n - (before.stash[g] || 0)]).filter(([, n]) => n > 0);
+    m.fights.push({id: k.id, auto, won: r.outcome === 'won', xp: Object.values(r.fighters).reduce((n, f) => n + f.xp, 0), guns: gain.filter(([g]) => RIFLES.has(g)).reduce((n, [, k]) => n + k, 0), ak74: gain.find(([g]) => g === 'ak74')?.[1] || 0,
+      gear: gain.reduce((n, [, k]) => n + k, 0), worth: gain.reduce((n, [g, k]) => n + k * barterValue(g), 0), goods: c.goods.length - before.goods, sent: Object.keys(r.fighters).length,
+      hurt: Object.values(r.fighters).filter(f => f.state !== 'fit').length, hours: Object.values(r.fighters).reduce((n, f) => n + ({wounded: 24, down: 48}[f.state] || 0), 0), dead: c.band.fallen.length - before.fallen});
+  }
+  const counted = () => ({stash: {...c.stash}, goods: c.goods.length, fallen: c.band.fallen.length});
   function raid(k) {
     const at = c.world.party, camp = campOf(c, SETTLEMENTS), fit = fitOf(c);
     const e = encounterFor(c, k.id, k.source, {ground: groundAt(nav, at.x, at.z), nearCamp: camp.id === FIRST_CAMP && dist(at, camp) < CAMP_RANGE});
     e.fighters = fit.slice(0, k.source.kind === 'roadblock' ? 3 : P.squad);
+    const from = AUTO && ['post', 'convoy'].includes(k.source.kind) ? offer(e, fit) : null;
+    if (from) {
+      const was = counted(), {result} = resolveAuto(c, {...e, fighters: from.fighters, at: k.at});
+      fought(k, true, was, result);
+      m.deaths += c.band.fallen.length - was.fallen, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
+      m.autos++, (m.autosWon += result.outcome === 'won' ? 1 : 0), (m.autoHurt += Object.values(result.fighters).filter(f => f.state !== 'fit').length);
+      if (result.outcome === 'won') beaten.add(k.id);
+      return back(k);
+    }
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
     if (e.variant.settlement?.risen) m.risen++; // W15: its people beside the band; that they make the raid easier is not counted
-    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at), won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
+    const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** Math.max(1, wardens(allied, force) / wardens(allied, 1.6)), hill = !!campOp(c, c.deployment, allied)?.hill, defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at) || hill, won = home && (defence || rand() < clear), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
     // who died: the dice of its own (die), so a campaign without deaths rolls as it always did
     const downs = DEATHS ? Object.keys(allies).filter(id => allies[id].down) : [], wiped = DEATHS && !home && Object.keys(allies).length === downs.length && die() >= RECOVER;
@@ -173,19 +217,22 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (k.id === CAPITAL) m.cityRaids++, (m.cityFrom ??= {hours: elapsed(c), raids: m.raids}), m.cityForces.push(force);
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
-      losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions) : [], ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
-    const before = c.band.fallen.length;
-    settle(c, e.id);
-    m.deaths += c.band.fallen.length - before, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
+      losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions, luck) : [], ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
+    const before = counted(), result = settle(c, e.id);
+    if (['post', 'convoy'].includes(k.source.kind)) fought(k, false, before, result);
+    m.deaths += c.band.fallen.length - before.fallen, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
     m.raids++;
     if (m.firstStandard === null && standardKinds(c).length) m.firstStandard = elapsed(c); // W13
     if (!home) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
     if (home && !won) m.stood++;
     if (!home) m.lost++, (m.lostTo[k.source.kind] = (m.lostTo[k.source.kind] || 0) + 1);
     if (won) beaten.add(k.id);
-    if (won && defence) m.held++;
-    if (!won && defence) m.fallen++;
-    // back on the map: a fresh page
+    if (hill) m.hills++, (m.hillsHeld += won ? 1 : 0); // W59: caught in the open, hunters come up a hill; nothing but the band is lost there
+    else if (defence) won ? m.held++ : m.fallen++;
+    back(k);
+  }
+  /** Back on the map: a fresh page. */
+  function back(k) {
     const overruns = c.log.filter(x => x.kind === 'overrun').length;
     readResults(c, {}, {settlements: SETTLEMENTS});
     m.overruns += c.log.filter(x => x.kind === 'overrun').length - overruns;
@@ -357,7 +404,7 @@ export function summary(rows) {
     dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), finaleRaids: q(won.map(x => x.atYantov.finaleRaids), 0.5), finaleRaidsP90: q(won.map(x => x.atYantov.finaleRaids), 0.9), finaleDays: f(q(won.map(x => x.atYantov.finaleDays), 0.5)), cityRaids: q(won.map(x => x.cityRaids), 0.5), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),
-    counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), campFound: f(mean(rows.map(x => x.campFound))), campFoundDay: f(q(rows.map(x => x.foundAt.length ? x.foundAt[0] / 24 + 1 : null), 0.5)), campHeld: f(mean(rows.map(x => x.campHeld))), campLost: f(mean(rows.map(x => x.campLost))), campMoved: f(mean(rows.map(x => x.campMoved))), promotions: f(mean(rows.map(x => x.promotions))),
+    counters: f(mean(rows.map(x => x.counters))), fallen: f(mean(rows.map(x => x.fallen))), overruns: f(mean(rows.map(x => x.overruns))), campFound: f(mean(rows.map(x => x.campFound))), autos: f(mean(rows.map(x => x.autos))), autosWon: f(mean(rows.map(x => x.autosWon))), autoHurt: f(mean(rows.map(x => x.autoHurt))), hills: f(mean(rows.map(x => x.hills))), hillsHeld: f(mean(rows.map(x => x.hillsHeld))), campFoundDay: f(q(rows.map(x => x.foundAt.length ? x.foundAt[0] / 24 + 1 : null), 0.5)), campHeld: f(mean(rows.map(x => x.campHeld))), campLost: f(mean(rows.map(x => x.campLost))), campMoved: f(mean(rows.map(x => x.campMoved))), promotions: f(mean(rows.map(x => x.promotions))),
     promotedByDay3: f(mean(rows.map(x => x.promotedAt.filter(h => h < 72).length))), promotedByDay7: f(mean(rows.map(x => x.promotedAt.filter(h => h < 168).length))),
     stood: f(mean(rows.map(x => x.stood))), firstPromotionDay: f(q(rows.map(x => x.firstPromotion === null ? null : x.firstPromotion / 24 + 1), 0.5)),
     moods: Object.fromEntries(['shut', 'afraid', 'watching', 'with', 'ready'].map(k => [k, f(mean(rows.map(x => Object.values(x.moods).filter(w => w === k).length)))])),
