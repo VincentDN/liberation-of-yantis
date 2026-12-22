@@ -105,6 +105,7 @@ run node tools/dev/efc/test-loya-escalation.mjs
 run node tools/dev/efc/test-loya-radio-cut.mjs
 for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock village elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-radio-operator.mjs
+run node tools/dev/efc/test-loya-heavies.mjs
 run node tools/dev/efc/test-loya-leaves.mjs claudov simoun village floreal lotissement elatos
 run node tools/dev/efc/test-loya-captions.mjs
 run node tools/dev/efc/test-loya-night.mjs
@@ -116,6 +117,7 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run env MINES=1 node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
@@ -246,6 +248,7 @@ run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
+run node tools/dev/efc/test-loya-minefields.mjs roadblock claudov elatos
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
@@ -283,6 +286,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-war-talk.mjs
+run node tools/dev/efc/test-loya-camp-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
@@ -290,6 +294,7 @@ run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-defence-maps.mjs claudov village simoun outpost embruns meltem
 run node tools/dev/efc/test-loya-defence-maps.mjs floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-camp-sites.mjs
 run node tools/dev/efc/test-loya-hilltop.mjs
 run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
@@ -311,6 +316,7 @@ run node tools/dev/efc/test-loya-ally-guns.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-post-music.mjs
+run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
 run node tools/dev/efc/test-range-kit.mjs

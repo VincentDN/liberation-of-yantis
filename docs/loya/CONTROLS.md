@@ -154,6 +154,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Squads that break.** Under heavy fire they keep their heads down. When too many of them fall, the rest run for the next post and fight on from there.
 - **The runner.** One man in the garrison wears a pale hooded smock without a vest, a white band around his helmet and an olive bag with a white stripe. When his post is attacked he runs to the next one for help. Stop him on the way and nobody comes. If he gets there, they go to where he last saw you, so move.
 - **The radio operator.** One man in the garrison, two in a large one, carries a radio with a tall antenna and an orange tag. When his post is attacked he kneels and calls headquarters, which takes four seconds. Kill him before he is done and nobody comes. With no operator left, headquarters sends no more squads, only mortars and drones. Hold 1 to find him.
+- **Their music.** One post plays thin machine music from a small speaker. Follow it and you find that post. When it stops, somebody noticed something, or nobody is left to put the next piece on.
 - **They grow with you.** The more you free, the better the soldiers they send. Late in the war, armour stands in some streets.
 
 ### On the island

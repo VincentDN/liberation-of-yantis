@@ -7,7 +7,8 @@
    - A sapper also lays a row of mines ('Lay mines', three; a master sapper's 'Kill zone', five) on the way the nearest post out there would
      come to him, up to 12 or 14 m out. Only while it is quiet.
    - 'Clear mines': told to follow again, he first lifts what he and his friends laid, while it is quiet. Sent to a mine with Move, he lifts every
-     mine of ours within 6 m; yours go back into your pack. The occupier lays no mines, so there are none of his to find.
+     mine within 6 m; yours go back into your pack. Sent into one of the Occupier's minefields (97n) he kneels at its tape and lifts those too: they are
+     yours as long as your pack has room, and out of the ground either way.
    A hostile in sight or a hit ends the work; a half-built wall stays and is finished later. 'Improvised charge': where an armed vehicle's road passes
    within 12 m of a sapper's post he puts one more on it, which only a vehicle sets off. Not carried over: the charge and the wreck of 'Kill zone'. Tests: EFC_ALLY.log has 'works', EFC_AW the settings. */
 const EFC_AW = {
@@ -129,10 +130,10 @@ function efcAwRoad(b, p) {
 /* own: only what his side's fighters laid; else yours too */
 function efcAwLift(b, c, r, own) {
   if (!efcAcReady(b, 'Clear mines') || efcAllyHot()) return null;
-  const M = EFC_MINE.list.filter((m) => allied(m.owner, PL.ent) && (!own || m.owner.efcAlly) && hyp(m.p.x - c.x, m.p.z - c.z) <= r && Math.abs(m.p.y - c.y) < 4 && !EFC_ALLY.on.some((o) => { const j = efcAwJob(o); return j && j.lift && j.lift.includes(m); }));
+  const M = EFC_MINE.list.filter((m) => (m.foe ? !own : allied(m.owner, PL.ent)) && (!own || m.owner.efcAlly) && hyp(m.p.x - c.x, m.p.z - c.z) <= r && Math.abs(m.p.y - c.y) < 4 && !EFC_ALLY.on.some((o) => { const j = efcAwJob(o); return j && j.lift && j.lift.includes(m); }));
   if (!M.length) return null;
   M.sort((x, y) => x.p.distanceTo(b.pos) - y.p.distanceTo(b.pos)); const q = M[0].p, S = EFC_AC.act['Clear mines'];
-  return { name: 'Clear mines', jobs: [{ lift: M.filter((m) => m.p.distanceTo(q) <= S.lift), at: q, stand: efcAwBeside(q, b.pos, EFC_MINE.ahead), dur: S.works }] };
+  return { name: 'Clear mines', jobs: [{ lift: M.filter((m) => m.p.distanceTo(q) <= S.lift), at: q, stand: M[0].foe ? efcMfEdge(q, b.pos) : efcAwBeside(q, b.pos, EFC_MINE.ahead), dur: S.works }] };
 }
 function efcAwPlan(b, K, now) {
   const O = efcAwPost(b), W = EFC_AW, me = PL.ent;
@@ -167,7 +168,7 @@ function efcAwDone(b, j) {
 /* One mine out of the ground; yours goes into your pack, or stays where it is when that is full */
 function efcAwTake(b, m, Q) {
   if (!EFC_MINE.list.includes(m)) return;
-  if (m.owner === PL.ent) { if (!efcInvAdd(EFC.inv, { id: EFC_MINE.item, n: 1 })) { Q.full = true; return; } Q.yours = (Q.yours || 0) + 1; efcEmit('inv:changed'); }
+  if (m.foe) { if (efcInvAdd(EFC.inv, { id: EFC_MINE.item, n: 1 })) { Q.kept = (Q.kept || 0) + 1; efcEmit('inv:changed'); } Q.theirs = (Q.theirs || 0) + 1; } else if (m.owner === PL.ent) { if (!efcInvAdd(EFC.inv, { id: EFC_MINE.item, n: 1 })) { Q.full = true; return; } Q.yours = (Q.yours || 0) + 1; efcEmit('inv:changed'); }
   efcMineDrop(m); Q.took = (Q.took || 0) + 1; sfxClick(m.p, 600, 0.3);
 }
 function efcAwWork(b, K, dt, now) {
@@ -196,6 +197,7 @@ function efcAwIn(p, W) { const fx = -Math.sin(W.yaw), fz = -Math.cos(W.yaw), x =
 function efcAwNext(b, Q, now) {
   Q.jobs.shift(); Q.work = 0; Q.t = now;
   if (Q.jobs.length) { efcAwGo(b, Q.jobs[0].stand, 0.45); return; }
+  if (Q.theirs) hudMsg(`${b.name} lifted ${Q.theirs === 1 ? 'a mine' : Q.theirs + ' mines'}. ${Q.kept ? `${Q.kept} in your pack` : 'No room in your pack for them'}`, 'ally', 3.5);
   if (Q.yours) hudMsg(`${b.name} lifted ${Q.yours === 1 ? 'your mine' : Q.yours + ' of your mines'}`, 'ally', 2.5);
   if (Q.full) { hudMsg('No room in your pack for the mines', 'none', 2.5); b.efcAlly.order.lift = null; }
   efcAwStop(b);
@@ -223,7 +225,7 @@ function efcAwTick(dt) {
 efcOn('tick', efcAwTick);
 
 /* ---------- Orders ---------- */
-function efcAwMineAt(p) { return p ? EFC_MINE.list.find((m) => allied(m.owner, PL.ent) && hyp(m.p.x - p.x, m.p.z - p.z) < 2.5 && Math.abs(m.p.y - p.y) < 2) : null; }
+function efcAwMineAt(p) { return p ? efcMfAt(p) || EFC_MINE.list.find((m) => allied(m.owner, PL.ent) && hyp(m.p.x - p.x, m.p.z - p.z) < 2.5 && Math.abs(m.p.y - p.y) < 2) : null; }
 const efcAwOrder0 = efcAllyOrder;
 efcAllyOrder = function (o, list) {
   for (const b of list || EFC_ALLY.on) { const K = b.efcAlly && b.efcAlly.ac; if (K && K.task && K.task.jobs) { K.task = null; b.efcAlly.near = undefined; } if (K) K.lookW = 0; } // the new order comes first
@@ -242,13 +244,12 @@ efcOrdPick = function (i) {
 /* An ally's trap has sprung: your people may shoot (97i says so for yours) */
 efcOn('mine:blown', (m) => { if (m.owner && m.owner.efcAlly) efcAllyHeat('mine'); });
 
-/* ---------- Shaders: a wall of bags is ready to draw before the first one is built (89b) ---------- */
-const efcAwLate0 = efcLateWarmTargets;
-efcLateWarmTargets = function () {
-  const L = efcAwLate0(); if (!EFC_ALLY.on.some((b) => efcAwEngineer(b))) return L;
-  if (!EFC_AW.warm || EFC_AW.warm.parent !== scene) {
-    const m = EFC_AW.warm = new THREE.Mesh(efcPrepBags([[false, 0, 0, 0, 0, 0, 1, sandbagTint(SANDBAG_TINT.kaki, efcRng(1))]]), MAT.burlap || efcLmMaterial(true));
-    m.name = 'sandbags warm'; m.position.set(0, -100, 0); m.scale.setScalar(0.001); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; scene.add(m);
+/* ---------- Shaders: on the loading screen (89f), when somebody brings an engineer or the fight is prepared (99) ---------- */
+efcRaidWarm((W) => {
+  const op = EFC_LOYA_RAID.op, mat = MAT.burlap || efcLmMaterial(true), dug = op && op.prepared && !op.quick;
+  if (!dug && !efcAllyPlan().some((a) => efcAcKit(a.class).has.has('Dig in'))) return;
+  if (!EFC_AW.warm || EFC_AW.warm.material !== mat) {
+    EFC_AW.warm = new THREE.Mesh(efcPrepBags([[false, 0, 0, 0, 0, 0, 1, sandbagTint(SANDBAG_TINT.kaki, efcRng(1))]]), mat); EFC_AW.warm.name = 'sandbags warm'; EFC_AW.warm.castShadow = EFC_AW.warm.receiveShadow = true;
   }
-  return L.concat(EFC_AW.warm);
-};
+  W.object(EFC_AW.warm);
+});
