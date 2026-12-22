@@ -7,11 +7,11 @@
      intro (97d): the stash never hears about it, and the campaign save is only read. Nothing here costs time on the island.
    - No menus, no score, no tasks, no marks. The screen is empty but for what people say and the two keys. */
 const EFC_HOME = {
-  on: false, opening: false, built: false, jobFor: false, t: 0, prev: null, ui: null, css: null, worn: null, went: '', at: '',
+  on: false, opening: false, built: false, jobFor: false, t: 0, prev: null, ui: null, css: null, worn: null, went: '', at: '', wx: 'clear',
   map: 'elatos', title: 'Oros Camp', line: 'Whoever came back is by the fire.',
   start: { x: -5.4, z: 19.8, yaw: Math.PI / 2 }, // just inside the gate, the fire and the lodge ahead (yaw: sin, cos)
 };
-const EFC_HOME_ROUTE = /^#camp(?:=([^&]*))?(?:&at=([\w-]+))?$/; // its name, and the settlement it is at
+const EFC_HOME_ROUTE = /^#camp(?:=([^&]*))?(?:&at=([\w-]+))?(?:&wx=(fog|rain))?$/; // its name, the settlement it is at, the day's weather (98m3)
 /* The evening: the sun low behind the gate, warm on the logs; the shade blue, the lamps lit. After the engine's own dusk (ATMO_SABLE, 02s-sable.js), with the sky photo that came with it */
 function efcHomeAtmo(A) {
   const D = ATMO_SABLE;
@@ -84,8 +84,8 @@ efcOn('raid:begin', () => { if (EFC_HOME.on) { EFC_GUNSHIP.at = -1; efcMusicEnd(
 async function efcHomeOpen() {
   const H = EFC_HOME; if (H.on || H.opening || MATCH.state !== 'menu' || UI.busy) return false;
   efcHomeSite(efcHomeSiteFor(H.at)); H.opening = true; H.on = true; const F = { map: H.map, raid: true };
-  H.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, time: EFC_NIGHT.time, wx: EFC_WX.kind, minutes: EFC.cfg.raidMinutes };
-  EFC_LOYA_RAID.op = null; EFC_NIGHT.time = 'day'; EFC_WX.kind = 'clear';
+  H.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, time: EFC_NIGHT.time, wx: EFC_WX.kind, wxMap: EFC_WX.map, minutes: EFC.cfg.raidMinutes };
+  EFC_LOYA_RAID.op = null; EFC_NIGHT.time = 'day'; EFC_WX.kind = H.wx; EFC_WX.map = mapById(H.map).id;
   UI.busy = true; UI.flow = F; uiHide();
   try {
     if (!await menuLoading(F)) { efcHomeRestore(); H.on = false; return false; } // the loading screen shows the error and its Back button
@@ -104,7 +104,7 @@ function efcHomeStart() {
 }
 function efcHomeRestore() {
   const p = EFC_HOME.prev; if (!p) return; EFC_HOME.prev = null;
-  Settings.map = p.map; Settings.mode = p.mode; EFC_LOYA_RAID.op = p.op; EFC_NIGHT.time = p.time; EFC_WX.kind = p.wx; EFC.cfg.raidMinutes = p.minutes;
+  Settings.map = p.map; Settings.mode = p.mode; EFC_LOYA_RAID.op = p.op; EFC_NIGHT.time = p.time; EFC_WX.kind = p.wx; EFC_WX.map = p.wxMap; EFC.cfg.raidMinutes = p.minutes;
   try { saveSettings(); } catch (e) { /* storage unavailable */ }
 }
 function efcHomeClear() {
@@ -154,6 +154,6 @@ function efcHomeUi() {
 
 if (EFC_HOME_ROUTE.test(location.hash) && !EFC_SLICE) {
   try { const n = decodeURIComponent(EFC_HOME_ROUTE.exec(location.hash)[1] || ''); if (n) EFC_HOME.title = n.slice(0, 60); } catch (e) { /* keeps Oros Camp */ }
-  EFC_HOME.at = EFC_HOME_ROUTE.exec(location.hash)[2] || '';
+  EFC_HOME.at = EFC_HOME_ROUTE.exec(location.hash)[2] || ''; EFC_HOME.wx = efcWxKind(EFC_HOME_ROUTE.exec(location.hash)[3]);
   const t = setInterval(() => { if (typeof GPUX === 'undefined' || !GPUX.booted || MATCH.state !== 'menu' || UI.busy) return; clearInterval(t); efcHomeOpen(); }, 100);
 }

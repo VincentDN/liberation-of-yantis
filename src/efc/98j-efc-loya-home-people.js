@@ -58,7 +58,7 @@ function efcFolkSeats(fit, missed) {
 const efcFolkPack0 = efcLoyaWardPack;
 efcLoyaWardPack = function (B, skin, hi) { if (SKINS[skin].loya.backpack.shape !== 'none') efcFolkPack0(B, skin, hi); };
 function efcFolkSkin(p) {
-  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya;
+  const id = efcLoyaSkinId(efcLoyaLookFor({ id: p.id, cosmetics: p.cosmetics })), own = id + 'h', L = SKINS[id].loya; if (p.fresh || p.bandage) return efcDaySkin(id, p); // just arrived, or just hurt (98m3)
   if (!SKINS[own]) SKINS[own] = Object.assign({}, SKINS[id], { loya: Object.assign({}, L, { backpack: Object.assign({}, L.backpack, { shape: 'none' }) }) });
   return own;
 }
@@ -76,9 +76,10 @@ function efcHomeFolkBuild() {
   const F = EFC_FOLK; efcHomeFolkClear(); efcHomeFireBuild();
   F.group = new THREE.Group(); F.group.name = 'camp'; scene.add(F.group);
   const { c, folk, dead } = efcFolkBand(), missed = efcFolkMissed(c, dead), fit = folk.filter((p) => !p.wounded), hurt = folk.filter((p) => p.wounded);
-  F.c = c; F.missed = missed; const seats = efcFolkSeats(fit, missed); F.empty = seats.empty;
+  F.c = c; F.missed = missed; const day = efcDayRead(c, fit, hurt), seats = efcFolkSeats(day.fit, missed); F.empty = seats.empty; // day: the newcomers by the fire, a friend by a bed (98m3)
   for (const [p, s] of seats.pairs) efcFolkAdd(p, s.pose, s.x, s.z, s.at === 'fire' ? Math.atan2(-(F.fire.x - s.x), -(F.fire.z - s.z)) : s.yaw, { by: !!s.by || !!s.stump });
   hurt.slice(0, F.beds.length).forEach((p, i) => { const [x, z, head, up = F.mattress] = F.beds[i]; efcFolkAdd(p, 'lie', x - head * 0.02, z, head * Math.PI / 2, { bed: true, up }); efcFolkBlanket(x, z, head, up); });
+  efcDayPlace(day);
   const B = F.beamAt; F.beam = efcBeamMake(F.group, efcBeamNames(), B.w, B.h, B.deep, B.x, gy0(F.fire.x, F.fire.z) + B.y, B.z, 1); F.beam[1].material.color.setHex(0xd2b8a2); // in the last sun: darker than the range's lamps need it
   efcYardPlace(c, F.group); // guns, cloth and bread (98l)
   efcHomeRadioBuild(); // when nobody is there to play (98k)
@@ -146,7 +147,7 @@ function efcFolkWatch(c) {
 /* Two lines at most, all from the save: the wound, who is missing, the last raid, home */
 function efcFolkLines(e) {
   const F = EFC_FOLK, p = e.p, i = F.list.indexOf(e), out = [], gone = F.missed || [];
-  if (p.wounded) out.push(efcFolkDays(p.healIn));
+  out.push(...efcDayLines(e)); if (p.wounded) out.push(efcFolkDays(p.healIn));
   if (e.pose === 'watch') { const w = efcFolkWatch(F.c); if (w) out.push(w); }
   if (gone.length) { const g = gone[i % gone.length].name; out.push([`${g} is on the beam now.`, `I keep a place for ${g}.`, `${g} should be here.`][i % 3]); }
   const last = F.c && Array.isArray(F.c.log) ? F.c.log.filter((x) => x && x.kind === 'result').at(-1) : null;
