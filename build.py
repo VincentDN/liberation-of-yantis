@@ -241,15 +241,24 @@ if shell.count("<!--SOCLE_UI-->")!=1: raise SystemExit("marqueur <!--SOCLE_UI-->
 # The game script is a file of its own beside the page, dist/game/game.<hash>.js (S79): the same classic script at the same place, so the
 # globals and the run order do not change, but an update that leaves it alone does not send its 4 MB again (assets/pwa/sw.js keeps it).
 # A page kept by the browser from before an update can name a script that is no longer on the site: the line after it then opens the page
-# again past that cache, once (the v parameter, which src/09h-update.js takes off the address), and says so if that did not help either.
+# again past that cache, once (the v parameter, which src/09h-update.js takes off the address). GitHub Pages can hand out the old page for
+# some minutes after an update, whatever the address: if so the page says it and looks every 10 s, for 15 minutes, whether the site now has
+# a page whose script is there, and only then opens it.
 js="window.EFC_GAME_FILE = 1;\n"+js
 game_name="game/game."+hashlib.sha1(js.encode("utf-8")).hexdigest()[:8]+".js"
 os.makedirs("dist/game",exist_ok=True)
 for f in glob.glob("dist/game/*.js"): os.remove(f)
 open("dist/"+game_name,"w",encoding="utf-8").write(js)
-GAME_TAG=('<script src="'+game_name+'"></script>\n<script>if(!window.EFC_GAME_FILE){var u=new URL(location.href);if(u.searchParams.has("v"))'
-    'document.getElementById("loadMsg").textContent="The game did not load. Check your connection and reload the page.";'
-    'else{u.searchParams.set("v",Date.now());location.replace(u.href)}}</script>')
+GAME_TAG=('<script src="'+game_name+'"></script>\n<script>if(!window.EFC_GAME_FILE){(function(){'
+    'var u=new URL(location.href),m=document.getElementById("loadMsg"),end=Date.now()+9e5;'
+    'function open(){u.searchParams.set("v",Date.now());location.replace(u.href)}'
+    'if(!u.searchParams.has("v"))return open();'
+    'm.textContent="The game did not load yet. An update may be on its way: the game opens by itself when it is ready.";'
+    'function look(){var p=new URL(u.href);p.searchParams.set("v",Date.now());p.hash="";'
+    'fetch(p.href,{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var g=/src="(game\\/game\\.[0-9a-f]{8}\\.js)"/.exec(t);'
+    'return g&&fetch(g[1],{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok})}).catch(function(){}).then(function(ok){if(ok)open();'
+    'else if(Date.now()<end)setTimeout(look,1e4);else m.textContent="The game did not load. Check your connection and reload the page."})}'
+    'setTimeout(look,1e4)})()}</script>')
 m_slice=re.search(r'<meta name="efc-slice" content="([^"]+)" data-on=""',shell)
 if not m_slice: raise SystemExit("shell.html: the efc-slice meta is missing")
 if slice_build:
