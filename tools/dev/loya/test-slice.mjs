@@ -43,8 +43,12 @@ try {
   assert.doesNotMatch(await page.locator('#scr-main').innerText(), /campaign|loya|claudov/i);
   assert.doesNotMatch(await page.locator('#efcMmRaid').textContent(), /campaign/i);
   const left = await page.evaluate(() => EFC_LOYA_TIPS); assert.ok(left.length >= 9 && left.length < tips, 'some tips, without the campaign ones');
-  assert.deepEqual(left.filter((t) => /convoy|region by region|villages|allies|friend is down|next fighter|stays theirs/i.test(t)), []);
-  assert.doesNotMatch(await page.evaluate(() => efcLoyaClHtml()), /campaign|island/i);
+  assert.deepEqual(left.filter((t) => /convoy|region by region|villages|friend is down|next fighter|stays theirs/i.test(t)), []);
+  assert.doesNotMatch(await page.evaluate(() => efcLoyaClHtml()), /campaign|island|convoy|volunteer|garrison|counter-attack|Marezha|Oros|Lykos|Kastri|Elatos/i);
+  assert.ok(await page.evaluate(() => EFC_LOYA_CHANGELOG.flatMap((d) => d.items).length > 50), 'the game\'s own changes are still listed');
+  // the handbook and the tips say how the one ally of a slice raid takes orders, and nothing of the campaign
+  const book = await page.evaluate(() => efcHbList().flatMap(([g, l]) => l.map((h) => g + ' ' + h.title + ' ' + h.text)).join('\n'));
+  assert.match(book, /Orders/); assert.doesNotMatch(book, /campaign|island|\bband\b|convoy|volunteer/i); assert.ok(left.some((t) => /orders/.test(t)));
   await page.waitForTimeout(1500); await shot(page, 'menu');
 
   // only the districts and Simoun, whatever was chosen before; the free kit without the campaign's words

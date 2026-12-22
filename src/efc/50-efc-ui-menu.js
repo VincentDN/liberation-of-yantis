@@ -127,7 +127,7 @@ const EFC_RAID_PAGES = {
       title: 'Quick raid', sub: `${EFC.cfg.raidMinutes} min solo raid with a free loadout`,
       rows: [
         { k: 'link', key: 'map', label: 'Map', value: m.name, page: 'map' },
-        { k: 'link', key: 'hideout', label: 'Stash', value: 'Your faction stash', open: () => uiGo('hideout') },
+        { k: 'link', key: 'hideout', label: 'Stash', value: EFC_SLICE ? 'Your stash' : 'Your faction stash', open: () => uiGo('hideout') },
       ],
       stage: efcUiKitNode, preview: efcUiRaidPreview(m),
     };

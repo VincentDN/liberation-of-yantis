@@ -29,9 +29,10 @@ try {
     let walked = 0, secs = 0; const start = [+me.pos.x.toFixed(1), +me.pos.z.toFixed(1)];
     const step = () => { me.vel.set(0, 0, 0); matchTick(dt, false); secs += dt; };
     const walk = (path) => { // 5 m/s along the path, a tick of the raid per step
-      for (const w of path) for (;;) {
+      for (const w of path) for (let last = 1e9;;) {
         if (w.jump && Math.hypot(w.x - me.pos.x, w.z - me.pos.z) < 4) { walked += Math.hypot(w.x - me.pos.x, w.z - me.pos.z); me.pos.copy(w); step(); break; } // a low wall or sill the player hops over
-        const dx = w.x - me.pos.x, dz = w.z - me.pos.z, d = Math.hypot(dx, dz); if (d < 0.4) break; // as close as a wall beside the waypoint may allow
+        const dx = w.x - me.pos.x, dz = w.z - me.pos.z, d = Math.hypot(dx, dz); if (d < 0.05 || (d < 0.4 && d > last - 0.02)) break; // on the waypoint, or as close as a wall beside it allows
+        last = d;
         const s = Math.min(d, 5 * dt), x = me.pos.x + dx / d * s, z = me.pos.z + dz / d * s;
         me.pos.set(x, groundHeight(x, z, Math.max(me.pos.y, w.y) + 0.6), z); walked += s; step();
         if (Math.hypot(me.pos.x - x, me.pos.z - z) > 0.5 || EFC_RAID.state !== 'live') return false;

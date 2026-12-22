@@ -216,7 +216,7 @@ new yes. Best first; none has started.
 | W47 | Myrtia and Vrisi get a village map of their own, from Partisan's village raid (island/convoy/levels/village.js), as the forest road was made. Today both are fought on Simoun | Port | New 94h files; 94c, `MAP_OF` in island/loya/bridge.js, one line each in 96d, 99d and 99e |
 | W48 | Allied engineers dig in, lay mines and clear them (Partisan's Dig in, Bunker, Lay mines, Kill zone, Clear mines), on the mines of W9 and the sandbags of W10 | Port | 98e (W57), services of 97i and 99 |
 | W49 | Late in the war armour stands in more places than three: the Harbour, the Classical Centre, Central Station and Claudov, where a street is wide enough | Wiring | 97l (W58) |
-| W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | Test and fix | 90d |
+| W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | **Done 22 Dec:** all eight maps play to extraction; paths no longer cut through thin walls; no campaign words in the changelog, tips or handbook | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
 | W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
 | W53 | The Handbook catches up with the evening: the Runner's bag is no longer brown, there are two convoy roads, a freed district is held for a day | Text | 88d |
