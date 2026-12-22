@@ -218,7 +218,7 @@ new yes. Best first.
 | W49 | **Done, beta 93eaefd (22 Dec), not yet played by a person.** Late-war armour also comes to Claudov, the Harbour, the Classical Centre and Central Station, where it only stands. A moving vehicle stops for an unarmed scout. Same rules as W20 | Wiring | 97l (W58) |
 | W50 | The public slice is checked with everything of 22 Dec: played to extraction in each district, no campaign words or systems leaking in | **Done 22 Dec:** all eight maps play to extraction; paths no longer cut through thin walls; no campaign words in the changelog, tips or handbook | 90d |
 | W51 | A map loads with fewer hitches: the generated textures' shader programs, about 115 a map, no longer compile one by one (next step of S77) | Performance | Engine material files, 89f |
-| W52 | An evening in one tab: ten raids and the camp in a row. Memory must not climb and the tenth raid must start as fast as the first | Test and fix | Whatever leaks |
+| W52 | **On beta 91323b3 (22 Dec).** Memory no longer climbs: the game page stays near 2 GB raid after raid, where it grew by about 1.2 GB each time | Test and fix | 89l, 90, island/loya/leave.js |
 | W53 | **Done, beta 968cfa6 (22 Dec).** The Handbook, the controls page and the convoy loading tip match the evening's game: the Runner's real outfit, both convoy roads, the one-day hold in Yantov, three days between counter-attacks, and a new entry on Quick raids. Wording not confirmed by Vincent | Text | 88d |
 | W54 | Tests that fail by chance are fixed: warden-cover, downed-net, action-stutter, loya-runner (1 of 2 runs, on beta too) and warden-break (1 of 4 runs since W61's branch, also with the operator off). Also ally-classes, 1 of 4 runs, on its smoke line | Tests | Tests only |
 | W55 | **Done, beta 8fd62ba (22 Dec), not yet played by a person.** When a column marches on a town, the map says when it arrives, when the place falls and how long the band needs, with a button that shows the place. No rule changed | Wiring | island/map/parties.js, campaign-world.js |
@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W52, W54, W58, W71, W73, W75, W76, W78, W85 to W91 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W73, W75, W76, W78, W85 to W91 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -270,6 +270,8 @@ thread keeps that and ports only what is missing.
 | W90 | A save that opens but holds broken values no longer breaks the map (what W83 leaves open): each part is checked on loading, and only the broken part starts again | Wiring | island/shared/campaign/state.js |
 | W91 | After W46, W63 and W72: the evening's systems played together, island to raid and back, on saves of the early, middle and late war, and what breaks is fixed | Test and fix | Whatever breaks |
 | W92 | An ally can take the supply cache (W60): on your order, or when you go down with it, so one bad fall does not lose the raid. Partisan lets any of the squad carry it | Port | 91f, 98o-ally-works |
+| W93 | Two more soldiers you learn to look for, as W61 did for the radio operator: a grenadier who drives you out of cover with a launcher, and a machine gunner who pins you down (Partisan's grenadier and mg). Check first what the Wardens' own guns and grenades already do. None in the first campaign raid | Port | New file, 96e as the example, 93i |
+| W94 | Nothing new freezes a raid: `tools/dev/loya/late-shaders.mjs` run on every map with the evening's systems in play, and every shader built in mid-raid is moved to the loading screen | Performance | Whatever it lists (W51) |
 
 ### Waits for Vincent's yes
 
@@ -278,12 +280,12 @@ New systems and choices that are his. None of these is in the queue.
 - When Yantov can be freed (W22).
 - Enemy mines.
 - A map of its own for Marezha, today fought on Claudov.
-- Oros crossroads, Potami bridge and Kastri as Quick raids.
+- Oros crossroads, Potami bridge, Kastri and the new village as Quick raids.
 - Raids that cost campaign time.
 - Torches or night vision for the player.
 - Whether the women of the band get their new bodies (W80), and then the women among the volunteers too.
 - ElevenLabs credits for the voices of the allies and the soldiers' new lines.
-- The speed trade-offs at the end of [PERF-S50.md](PERF-S50.md), and the seven larger rewrites of the code review.
+- The seven larger rewrites of the code review. The speed trade-offs in [PERF-S50.md](PERF-S50.md) are no longer needed: heavy raids run at about 100 frames a second on his PC (22 Dec).
 
 ## What we do not do
 
@@ -306,5 +308,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W92 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W94 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
