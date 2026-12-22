@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W75, W77, W90 to W96 and W98 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W75, W77, W90 to W98 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -277,6 +277,10 @@ thread keeps that and ports only what is missing.
 | W97 | The game on a weaker computer: what tonight's systems cost at Low and Medium, counted on every map (triangles, draw calls, memory), and the settings turn the new costs down too. Only High on a fast PC has been measured | Performance | QUALITY in 01-core, the new files (W51) |
 | W98 | The people at the camp talk about this war as the allies do in a raid: the convoy you took, the patrol, the hilltop you held, the town that shut its doors, rain on the tarpaulin. Today they know the wound, the dead, the last raid and home | Text | 98j, island/loya/war-talk.js |
 | W99 | After W58, W86 and W91: the automatic player wins one more whole campaign from a new save, on tonight's rules (as W41 did) | Test and fix | Whatever breaks |
+| W100 | The gun and armour you give a fighter on the kit screen are what they carry in the raid. Today the raid never reads that screen: an ally always gets the gun of their class (W76), whatever you put in their hands. Somebody whose kit you never changed keeps the class gun | Wiring | island/loya/allies.js, `efcAllyGun` in 98 |
+| W101 | After W100: the suppressor, sight or bipod you fit for a friend works in their hands. A suppressed ally is heard from less far, a scope steadies, a bipod pins harder (Partisan's `builds.js`, with its numbers). A part is on one gun only | Port | New file, 98, kit-screen.js |
+| W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
+| W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 
 ### Waits for Vincent's yes
 
@@ -313,5 +317,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W99 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W103 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
