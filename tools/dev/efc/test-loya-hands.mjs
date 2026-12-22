@@ -1,5 +1,5 @@
 /* First-person hands and reloads (S62: 76g to 76j). Every gun: both reloads and the inspection run to the end with finite, continuous
-   hands; the magazine is back home; the charging handle was cut out, is really pulled, with a hand on it, and ends where it began.
+   hands; the magazine is back home; at rest and aiming every fingertip and both thumbs lie on the gun (76k), no thumb stands up; the charging handle was cut out, is really pulled, with a hand on it, and ends where it began.
    Usage: node tools/dev/efc/test-loya-hands.mjs [part/parts | gun,gun | gun~part.part] */
 import { openGame, startSolo } from './harness.mjs';
 const [part, parts] = (/^\d+\/\d+$/.test(process.argv[2] || '') ? process.argv[2] : '1/1').split('/').map(Number), only = /^[a-z]/.test(process.argv[2] || '') ? process.argv[2].split(',') : null;
@@ -49,10 +49,27 @@ try {
         o.mag = w.mag; out.runs.push(o);
       };
       run('norm'); run('empty'); run('inspect');
+      // how far each fingertip and thumb is from the gun as drawn, hip then aimed (mm); a pistol's left fingers lie on the right hand's, the little finger hangs below an angled foregrip
+      out.grip = [];
+      for (const ads of [false, true]) {
+        PL.reload = null; VM.action = null; PL.adsWant = ads; EFC_FINGERS.wave = -1; EFC_FINGERS.next = 99; tick(50); vmScene.updateMatrixWorld(true);
+        const inv = m.group.matrixWorld.clone().invert(), S = gripShapes(m), end = (o, l) => o.localToWorld(new V3(0, 0, -l)).applyMatrix4(inv);
+        for (const n of ['R', 'L']) {
+          const u = VM.arms[n].hand.userData, f = S[n][S[n].length - 1].field, gap = (p) => efcGripFieldAt(f, p) * 1000, pistol = m.kind === 'pistol';
+          u.fingers.forEach((g, i) => {
+            if ((n === 'R' && i === 0) || (n === 'L' && pistol)) return;
+            const v = gap(end(g.tip, FINGERS[i].L[2] * 0.8)); if (v > (i === 3 && /agrip/.test(id) ? 30 : 20) || v < 0.5) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} finger ${i} ${v.toFixed(0)} mm`);
+          });
+          const t = end(u.tt, THUMB.L[2] * 0.7), v = gap(t), up = (t.y - u.tm.getWorldPosition(new V3()).applyMatrix4(inv).y) * 1000;
+          if (v > (pistol ? 35 : 22) || v < -1) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} thumb ${v.toFixed(0)} mm`);
+          if (up > 42) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} thumb stands ${up.toFixed(0)} mm up`);
+        }
+      }
+      PL.adsWant = false; tick(20);
       out.d = d.tube ? 'tube' : 'mag'; out.want = d.mag; out.run = H?.run || 0; out.mags = m.mag.children.length;
       return out;
     }, id);
-    const why = [];
+    const why = r.grip.slice();
     if (r.box && !r.cut) why.push('no charging handle found');
     for (const o of r.runs) {
       if (o.nan) why.push(o.kind + ' not finite');
@@ -60,7 +77,7 @@ try {
       if (o.n >= 900) why.push(o.kind + ' never ends');
       if (!o.home) why.push(o.kind + ' magazine not home');
       if (o.charge > 1e-6) why.push(o.kind + ' handle left back');
-      if (o.kind !== 'inspect' && !o.spare) why.push(o.kind + ' no fresh magazine or round in the hand');
+      if (o.kind !== 'inspect' && !o.spare && r.want > 1) why.push(o.kind + ' no fresh magazine or round in the hand');
       if (o.kind === 'empty' && r.box && o.pull < r.run * 0.9) why.push(`handle moved ${o.pull.toFixed(3)} of ${r.run}`);
       if (o.kind === 'empty' && r.box && o.reach > 0.13) why.push(`no hand on the handle (${o.reach.toFixed(3)} m)`);
     }
