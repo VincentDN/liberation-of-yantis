@@ -4,11 +4,11 @@
      'eliminate' with 'routs', island/convoy/objectives.js). On the convoy map it is the APC and the MRAP ('convoy:clear', 97c). A supply
      raid on a settlement (op.intent 'raid') is won by coming out with something taken.
    - Leaving before that is a raid: loot and XP are kept, the place still stands. The HUD and the exits say so.
-   - The garrison is the one met on the island: op.force (Partisan's 0.6 to 1.6) scales the raid's Wardens within the bots already made,
+   - The garrison is the one met on the island: op.force (Partisan's 0.6 to 1.6) scales the raid's Wardens within the bots already made, on to 2.4 with more bots for a big garrison (W30),
      and a settlement never fields more men than it has left (op.men). The fallen go back in the result as `losses`.
    The result gains { objective: { done, left, of }, losses, spoils: [{ id, name, kind, cat, value }] }; island/loya/bridge.js reads them.
    Quick raids have none of this; a defence (op.defend) has its own rules and only sends its spoils. */
-const EFC_OBJ = { on: false, rule: '', post: null, foes: [], down: null, half: 0, held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0, el: null, mark: null, hold: 10 };
+const EFC_OBJ = { on: false, rule: '', post: null, foes: [], down: null, half: 0, held: 0, done: false, losses: 0, warned: false, next: 0, gone: 0, el: null, mark: null, hold: 10, maxBots: 24 }; // maxBots: enemy bots of one raid, reserves included (a town defence fields as many, 98d)
 
 function efcObjOp() { const L = EFC_LOYA_RAID, o = L.op; return o && !L.result && !o.quick && !o.defend && !o.loadout && !MATCH.online && !efcCall('intro:active') ? o : null; }
 /* The post to clear; a map without one for this type of operation: its hardest */
@@ -19,11 +19,23 @@ function efcObjPost() {
 efcProvide('raid:target', efcObjPost);
 
 /* ---------- The garrison ---------- */
+/* The enemy bots a raid with these allies makes (98-efc-loya-allies.js), and how many of them always wait as a reinforcement squad. Counted, not
+   read off the roster: bots stay there from one raid to the next. */
+function efcObjBots() { const n = efcAllyPlan().length, A = EFC_ALLY; return 11 + (n ? A.foes[n] + A.esc[n] * 2 : 0); }
+function efcObjKept() { return EFC_ESC_DIFF[1].squad + (EFC_ALLY.esc[efcAllyPlan().length] || 0); }
+/* Wardens a big garrison (force 1.6 to 2.4: the city, the fort) adds to the most a small place fields: up to half as many again, within maxBots */
+function efcObjExtra(most) { const f = efcObjOp().force; return Math.round(clamp((f - 1.6) / 0.8, 0, 1) * clamp(EFC_OBJ.maxBots - efcObjKept() - most, 0, most / 2)); }
 /* The raid's Warden number n for the enemy met: a reinforcement squad's worth of bots is always kept back */
 efcProvide('raid:garrison', (n) => {
   const op = efcObjOp(); if (!op || !(op.force > 0)) return n;
-  const most = Math.max(n, efcWardenBots().length - EFC_ESC_DIFF[1].squad - (EFC_ALLY.esc[EFC_ALLY.on.length] || 0)), k = clamp(op.force, 0.6, 1.6);
-  return Math.min(clamp(Math.round(n * k), 3, most), op.men > 0 ? Math.max(3, op.men) : most);
+  const most = Math.max(n, efcObjBots() - efcObjKept()), N = clamp(Math.round(n * clamp(op.force, 0.6, 1.6)), 3, most) + efcObjExtra(most);
+  return Math.min(N, op.men > 0 ? Math.max(3, op.men) : N);
+});
+/* The bots for it, made when the raid is ordered, so the loading screen builds them with everybody else */
+efcOn('loya:raidStart', () => {
+  const op = efcObjOp(); if (!op || !(op.force > 1.6)) return;
+  const need = efcObjBots() + efcObjExtra(efcObjBots() - efcObjKept());
+  for (let k = efcWardenBots().length; k < need; k++) { const b = makeBot(1, k % 6); b.efcOff = true; }
 });
 /* Men a settlement can still send, beyond those on their feet (Infinity: not a settlement) */
 function efcObjReserve() {
