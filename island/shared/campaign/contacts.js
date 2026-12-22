@@ -149,6 +149,19 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
   };
 }
 
+/** LoYa (GREATEST.md W25, the first hour): an enemy post that holds a neutral village down; beating it frees the village as a won raid
+ * frees a held one. Empty this table to switch the rule off. */
+export const FREED_BY = {'korfos-checkpoint': 'korfos'};
+/** The occupier leaves a village freed this way alone for three days, not one: it is the first place a new player has to look after. */
+const FIRST_RESPITE = 72;
+function freeVillageOf(c, e) {
+  const id = FREED_BY[e.source];
+  if (!id || (c.world.settlements[id]?.owner || 'neutral') !== 'neutral') return;
+  // this week's supplies are counted again: as a free village it has food and volunteers (territory.js provisions)
+  const {provisions, ...state} = c.world.settlements[id] || {};
+  c.world.settlements[id] = {...state, owner: 'resistance', garrison: 0, militia: 0, taken: e.day, counterAt: e.day * 24 + (e.hour || 0) + FIRST_RESPITE};
+}
+
 /**
  * Apply what the log says happened since the map last looked (mission results settled by the mission page): a won
  * fight destroys the enemy party; a won raid takes the settlement for the Resistance. Returns one line per result
@@ -181,8 +194,10 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     alert(c, e.at); // every fight tells the hunter columns where the band was (hunt.js, WP-W7)
     if (e.outcome === 'won' && e.source) {
       c.world.heat = Math.min(100, c.world.heat + 10);
-      if ((src || e.intent !== 'raid') && !isGone(c, e.source))
+      if ((src || e.intent !== 'raid') && !isGone(c, e.source)) {
         c.world.parties.push({id: e.source, state: 'destroyed', day: e.day, hour: e.hour ?? 0});
+        freeVillageOf(c, e);
+      }
       // what the fight left on the map: wrecks and smoke where a convoy died, smoke over a taken place (WP-W13)
       if (Number.isFinite(e.at?.x) && Number.isFinite(e.at?.z)) {
         const kind = src?.kind === 'convoy' ? 'wreck' : src ? 'fight' : 'raid';

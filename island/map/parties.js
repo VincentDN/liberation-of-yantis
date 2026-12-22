@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {vehicle3d} from './vehicles.js';
 import {FACTIONS, PARTY_SPOTS, SETTLEMENTS, sample, trueName} from './island.js';
-import {SOURCES} from 'pp/shared/campaign/contacts.js';
+import {SOURCES, FREED_BY} from 'pp/shared/campaign/contacts.js';
 import {MANIFESTS, describeManifest} from 'pp/shared/campaign/cargo.js';
 import {CONVOY_ROADS, convoyRoad, freshMotion, driveConvoy, vehicleAt} from 'pp/shared/campaign/world.js';
 const FIGURE_SCALE = 3.2;
@@ -143,7 +143,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
   }
 
   // Saved occupation counterattacks are hidden until the campaign world sends them out.
-  for (const s of SETTLEMENTS.filter(s => s.faction === 'invader')) {
+  for (const s of SETTLEMENTS.filter(s => s.faction === 'invader' || Object.values(FREED_BY).includes(s.id))) {
     const f = await figure({pose: 'ready', idle: 'alert', rifle: 'ak74m', side: 'army'});
     f.root.visible = false;
     group.add(f.root);
