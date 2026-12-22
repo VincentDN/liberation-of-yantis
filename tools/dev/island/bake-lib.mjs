@@ -11,7 +11,7 @@ export const dec = (s, T) => {
 export const enc = ta => Buffer.from(ta.buffer, ta.byteOffset, ta.byteLength).toString('base64');
 
 /**
- * Vertex clustering (low poly for map scale): vertices that fall in the same `cell` (m) and share the same `split(v)` key merge into one
+ * Vertex clustering (low poly for map scale): vertices that fall in the same `cell` (m) and share the same `split(v, normals, colours, bone)` key merge into one
  * (mean position, colour and normal; the first one's joints and weights); triangles that collapse are dropped. By default the key is the
  * bone that leads the vertex (a skinned body); a hard-surface model splits on the normal instead, so its sharp edges stay sharp.
  * m: {n, pos, nrm, col, idx[, joints, weights]} (base64), returned in the same form.
@@ -24,7 +24,7 @@ export function cluster(m, cell, split) {
     for (let j = 1; j < 4; j++) if (we[v * 4 + j] > we[v * 4 + b]) b = j;
     return jo[v * 4 + b];
   };
-  const key = split ? v => split(v, nrm) : lead;
+  const key = split ? v => split(v, nrm, col, lead(v)) : lead;
   const keys = new Map(), map = new Int32Array(m.n), sums = [];
   for (let v = 0; v < m.n; v++) {
     const k = `${Math.round(pos[v * 3] / cell)},${Math.round(pos[v * 3 + 1] / cell)},${Math.round(pos[v * 3 + 2] / cell)},${key(v)}`;

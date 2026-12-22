@@ -2,8 +2,9 @@
 import {operation} from 'pp/shared/campaign/operations.js';
 import {firstHour} from 'pp/loya/first-hour.js';
 import {campHuntStatus} from 'pp/loya/camp-hunt.js';
+import {relief, reliefText} from 'pp/loya/relief.js';
 import {goalLine} from 'pp/loya/yantov.js';
-import {provinceAt} from './island.js';
+import {byId, provinceAt} from './island.js';
 import {squadMin} from 'pp/loya/fallen.js';
 import {ARMS} from 'pp/shared/inventory/arms.js';
 import {kitCounts} from 'pp/shared/campaign/loot-report.js';
@@ -18,13 +19,22 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
   objective.className = 'campaign-objective hud';
   objective.setAttribute('aria-label', 'Campaign objective');
   objective.innerHTML =
-    '<h2>Establish a foothold</h2><p class="objective-next"></p><p class="objective-camp" hidden></p><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
+    '<h2>Establish a foothold</h2><p class="objective-next"></p><p class="objective-camp" hidden></p><p class="objective-relief" hidden></p><button type="button" class="objective-relief-go" hidden></button><button type="button" class="objective-go" hidden></button><details><summary>Operation progress <span></span></summary><ul></ul></details>';
   document.querySelector('main').append(objective);
   // LoYa (W25): the first hour's steps lead to a place on the map or to the band panel
   let lesson = null,
     led = false; // the map has opened with the first raid in view, not under this panel
   const go = objective.querySelector('.objective-go');
   go.onclick = () => (lesson?.band ? openPromotion?.() : lesson?.target && travel.look(lesson.target.x, lesson.target.z));
+  // LoYa (W55): a column on its way to a freed place, and whether the band can be there in time
+  const relieve = objective.querySelector('.objective-relief'),
+    relieveGo = objective.querySelector('.objective-relief-go');
+  let due = null,
+    dueAt = 0; // (a path across the island is looked for: once a second is enough)
+  relieveGo.onclick = () => {
+    const s = due && byId(due.target);
+    if (s) travel.look(s.x, s.z);
+  };
   const route = document.createElement('section');
   route.className = 'campaign-route hud';
   route.setAttribute('aria-label', 'Travel status');
@@ -79,6 +89,14 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       warning = hunt.level > 1 ? `${hunt.text} ${hunt.advice}`.trim() : '';
     danger.hidden = !warning;
     if (danger.textContent !== warning) danger.textContent = warning;
+    if (performance.now() >= dueAt) {
+      dueAt = performance.now() + 1000;
+      due = relief(campaign, travel.nav, travel.party);
+      const text = reliefText(due);
+      relieve.hidden = relieveGo.hidden = !text;
+      if (relieve.textContent !== text) relieve.textContent = text;
+      if (due) relieveGo.textContent = `Show ${due.name}`;
+    }
     const state = JSON.stringify([op, fit, rounds, goal, speed, blocked(), won, lesson, goalLine(campaign)]);
     if (state === signature) return;
     signature = state;

@@ -3,12 +3,12 @@
 /* Port, never reinvent: the model is the engine's own (makeHeliMesh, heliGeometry: low-poly Cobra-like hull, five draw calls), and the
    rotor sound its own (heliSoundStart). This file only adds a straight pass across the map and a wreck built from the same parts.
    chance: share of raids that get a fly-over; window: earliest raid second and latest share of the raid length; alt: height above
-   the ground under the pass; speed m/s; far: half the path length; pass: most lateral offset from the player (it should be seen);
+   the ground under the pass; clearY: least height over any hill on the way; speed m/s; far: half the path length; pass: most lateral offset from the player (it should be seen);
    force: tests and the dev menu ('now' flies at once, a number of raid seconds fixes the time, false never flies). Wreck: a fixed spot
    per map (EFC_GUNSHIP_WRECKS, chosen by eye), else the first clear, flat, out-of-the-way spot of a seeded search (clear: the open
    half-side round its middle; keep: metres from inserts and extracts, less on a small map). */
 const EFC_GUNSHIP = {
-  chance: 0.2, window: [90, 0.6], alt: 36, speed: 46, far: 260, pass: 40, force: null,
+  chance: 0.2, window: [90, 0.6], alt: 36, clearY: 15, speed: 46, far: 260, pass: 40, force: null,
   wreck: true, clear: 3.2, keep: 24,
   at: -1, fly: null, wreckObj: null, mats: null, props: null,
 };
@@ -46,13 +46,24 @@ function efcGunshipStart() {
   G.fly = h;
   return h;
 }
+/* Metres to climb at each quarter second of the pass, so the hills below stay EFC_GUNSHIP.clearY m under it: the highest need within 1.5 s
+   either way, smoothed over 1 s, which starts the climb early and never cuts a crest (the hills round a country map stand over the pass) */
+function efcGunshipClimb(h) {
+  const G = EFC_GUNSHIP, n = Math.ceil(h.len * 4) + 2, need = [], out = [];
+  const ground = (x, z) => (RELIEF.on ? (RELIEF.fn && hyp(x, z) > 90 ? RELIEF.fn(x, z) : reliefAt(x, z)) : 0);
+  for (let i = -10; i < n + 10; i++) { const d = (i / 4) * G.speed; need.push(Math.max(0, ground(h.from.x + h.dir.x * d, h.from.z + h.dir.z * d) + G.clearY - h.from.y)); }
+  const top = need.map((_, i) => Math.max(...need.slice(Math.max(0, i - 6), i + 7)));
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = -4; k <= 4; k++) s += top[i + 10 + k]; out.push(s / 9); }
+  return out;
+}
 function efcGunshipPose(h, dt) {
   h.t += dt;
   h.pos.copy(h.from).addScaledVector(h.dir, h.t * EFC_GUNSHIP.speed);
-  h.pos.y += Math.sin(h.t * 0.7 + h.sway) * 0.6;
+  const C = h.climb || (h.climb = efcGunshipClimb(h)), q = clamp(h.t * 4, 0, C.length - 1.001), i = Math.floor(q);
+  h.pos.y += Math.sin(h.t * 0.7 + h.sway) * 0.6 + lerp(C[i], C[i + 1], q - i);
   // nose down in fast forward flight, a slow lazy roll
   h.mesh.position.copy(h.pos);
-  h.mesh.rotation.set(-0.14, h.yaw, Math.sin(h.t * 0.45 + h.sway) * 0.06, 'YXZ');
+  h.mesh.rotation.set(-0.14 + Math.atan((C[i + 1] - C[i]) * 4 / EFC_GUNSHIP.speed) * 0.6, h.yaw, Math.sin(h.t * 0.45 + h.sway) * 0.06, 'YXZ');
   const U = h.mesh.userData;
   if (U.rotor) U.rotor.rotation.y += dt * 32;
   if (U.trot) U.trot.rotation.x += dt * 70;
@@ -201,6 +212,7 @@ function efcGunshipWreckClear() {
   const G = EFC_GUNSHIP, w = G.wreckObj; G.wreckObj = null;
   if (!w) return;
   scene.remove(w.group);
+  w.group.traverse((o) => { if (o.name === 'joined shadow') o.geometry.dispose(); }); // its one-piece shadow is this wreck's own (89g); the hull's shapes are shared
   w.boxes.forEach((_, i) => efcRuntimeBoxRemove('gunship-wreck:' + i));
 }
 function efcGunshipPlace() {
