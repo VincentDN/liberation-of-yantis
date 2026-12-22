@@ -223,7 +223,7 @@ function efcIntroUi() {
 <style>#efcIntro { position: fixed; inset: 0; z-index: 29; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
 #efcIntro p { margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 #efcIntro .lid { position: absolute; left: 0; right: 0; height: 51%; background: #000; } #efcIntro .lid.a { top: 0; } #efcIntro .lid.b { bottom: 0; }
-#efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: 1.25em; font-weight: 500; font-style: italic; white-space: nowrap; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
+#efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: calc(1.25em * var(--cap, 1)); font-weight: 500; font-style: italic; width: max-content; max-width: 90vw; text-align: center; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
 #efcIntro .key { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: .35em .8em; background: rgba(10,12,12,.62); white-space: nowrap; } #efcIntro .key:empty { display: none; }
 #efcIntro .key b, #efcIntro .skip b { margin-right: .5em; }
 #efcIntro .skip { position: absolute; right: 7%; bottom: 7%; font-size: .85em; color: rgba(242,238,227,.7); }
@@ -247,7 +247,7 @@ function efcIntroLids(t) {
 }
 /* The caption, and the friend's voice from his mouth (pack loya_intro, tools/sfx/loya_intro.py) */
 function efcIntroWhisper(text, bank) {
-  const I = EFC_INTRO; I.ui.say.textContent = text; I.sayT = 3.4;
+  const I = EFC_INTRO; I.ui.say.textContent = Settings.efcBarkCaptions ? text : ''; I.sayT = 3.4;
   if (AU.ready && sfxHas(bank) && sfxPlay(bank, auOut(entHead(I.pal.b, new V3()), 0.02, 1.6), AU.ctx.currentTime + 0.02)) I.voiced.push(bank);
 }
 function efcIntroKey(bind, text) { const U = EFC_INTRO.ui; if (!U) return; const h = text ? `<b>${esc(bind)}</b>${esc(text)}` : ''; if (U.keyH !== h) { U.keyH = h; U.key.innerHTML = h; } }

@@ -29,18 +29,19 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `place` is the region's true name, for the player (`region` is an id and may be an old name).
   `defend` (a place's true name, or null) marks an occupier counter-attack on a freed settlement: op `ambush`, but the operator card and the
   brief say "Defend Marezha", and the raid is the town defence (`src/efc/98d-efc-loya-defence.js`): you and your allies hold the square
-  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, fought on Oros crossroads, a Yantov district or,
-  for Fort Orion, the outpost. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
+  against `strength` men (the column's own number, 3 to 24; 12 without it) in three waves, on the operation's own `map` (the ground
+  where the place was freed: `MAP_OF` in `bridge.js`, or the Yantov district) or, for Fort Orion, the outpost. A map needs a line in
+  `EFC_DEF_MAPS` (98d); one without falls back to Oros crossroads. The result carries `defence: 'held' | 'fallen'`, and that alone says whose the place is: after it has fallen
   you can still extract with your loot (`outcome: 'extracted'`, `defence: 'fallen'`). Dying or leaving is always `fallen`.
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
-  moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
+  moved (fought on Oros crossroads, for Fort Orion on the outpost). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
   hilltop defence on Elatos ridge (`src/efc/98q-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
   a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
-  `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys and hunters): you and the allies start in a firing
+  `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys, hunters and the Orion patrol): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
   them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
   wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
@@ -64,7 +65,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
   a roadblock, a hunter party, a convoy's escort; W37, W39), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
-  `patrol: true` (W69): the Orion patrol, `op: 'ambush'` on the forest road, without vehicles; it walks the road until contact (99g).
+  `patrol: true` (W69): the Orion patrol, `op: 'ambush'` on the forest road, without vehicles; it walks the road until contact (99g). With `prepared` (W87) the mines
+  lie across that road and the patrol walks onto them.
   `level: 'convoy' | 'forest-road'` on a convoy picks its road: Lykos pass or the forest road (map `forest`, 94g). `contacts.js` sends them in
   turn, never the same twice running; the first goes by its ground (`test-convoy-road.mjs`).
   `column: { vehicles, armour } | null`: an ambushed convoy. `armour` false (W39; the supply and fuel convoys, no jeeps on the island's map) is
@@ -78,7 +80,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
   and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
-  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
+  of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back; W72: a new piece of kit also
+  needs a word in `island/loya/sources.js`, and `test-loya-class-reach.mjs` fails when a class asks for something found nowhere).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.
   `war: { fallen, freed, lost, held, homes, more }` (W64, `island/loya/war-talk.js`): what the allies talk about before the shooting
@@ -103,6 +106,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
     post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and
     XP are kept, the place still stands. No `objective` at all (a result from before the change) counts as won.
+  - `extras: [{ id: 'radio'|'armour'|'home', kind?, done, xp }]` (W86, `src/efc/99h-efc-loya-extras.js`; the row "Extras" of the island's raid report): the
+    optional objectives this raid had. They never decide it; `xp` is already in the result's own `xp`. No `extras`: none, or an older result.
   - `losses`: Occupiers killed by anyone; a settlement's garrison and militia shrink by them, however the raid ended.
   - `spoils: [{ id, name, kind, cat, value }]`: what was carried out beyond the rebel's own kit. `island/loya/spoils.js` turns it into the
     band's equipment (`c.stash`, through the ledger) and trade goods, each thing once.
@@ -147,8 +152,10 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
 
 ## Navigation
 
+- Between the two pages use `efcGoTo(url)` (game, `90`) or `leaveFor(url)` (island, `island/loya/leave.js`), never `location.href = `: Chrome
+  keeps a page left that way for "Back", map and all, over 1 GB per raid (W52). Back works the same. Test: `tools/dev/loya/evening-pages.mjs`.
 - Title "Campaign" / "Continue" → `island.html`.
-- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>` (no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
+- Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>[&wx=rain|fog]` (`wx`: the day's weather, W73, `island/loya/day.js`; no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.

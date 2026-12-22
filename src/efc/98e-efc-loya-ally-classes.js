@@ -9,22 +9,23 @@
    - Steady shot ('Hold breath'): a marksman's next shot has almost no spread.
    Partisan's suppression runs 0 to 1 and the engine's (b.suppr) 0 to 1.5: SUPP converts. In Partisan the player presses the button; here the ally
    picks the moment. An ally with an order other than Follow keeps its post and helps only within reach. Rockets and scouting are in 98g, on the
-   same tables; sandbags and mines are in 98o. Not carried over: strike drones, grenade launchers, charges, jamming and the blast of 'Fire mission'. */
+   same tables; sandbags and mines are in 98o, grenade launchers, charges, strike
+   drones and jamming in 98p. Not carried over: the blast of 'Fire mission'. */
 const EFC_AC = {
   SUPP: 1.5,
   // class: [the class it comes from, its abilities used here]
   tree: {
     volunteer: [null], fighter: ['volunteer'], insurgent: ['fighter'], heavy: ['insurgent'], guerrilla: ['insurgent', 'Covering fire'], skirmisher: ['insurgent'],
     machinegunner: ['heavy', 'Deploy bipod', 'Beaten zone'], heavygunner: ['machinegunner', 'Hose down'], gunteamleader: ['heavygunner', 'Fire mission', 'Interlocking fire'],
-    grenadier: ['heavy', 'Flush out'], breacher: ['grenadier'], demolitionist: ['breacher', 'Chain reaction'], antiarmour: ['heavy', 'Rocket'], tankhunter: ['antiarmour', 'Weak spots', 'Tandem round'], atgmteam: ['tankhunter', 'Guided missile'],
+    grenadier: ['heavy', 'Lob', 'Flush out'], breacher: ['grenadier', 'Breach'], demolitionist: ['breacher', 'Shaped charge', 'Chain reaction'], antiarmour: ['heavy', 'Rocket'], tankhunter: ['antiarmour', 'Weak spots', 'Tandem round'], atgmteam: ['tankhunter', 'Guided missile'],
     rifleman: ['guerrilla'], veteran: ['rifleman'], squadleader: ['veteran'], shocktrooper: ['veteran'],
-    engineer: ['guerrilla', 'Dig in', 'Clear mines'], sapper: ['engineer', 'Lay mines'], mastersapper: ['sapper', 'Kill zone', 'Remote detonation'], fortifier: ['engineer', 'Bunker', 'Repair'],
+    engineer: ['guerrilla', 'Dig in', 'Clear mines'], sapper: ['engineer', 'Lay mines', 'Improvised charge'], mastersapper: ['sapper', 'Kill zone', 'Remote detonation'], fortifier: ['engineer', 'Bunker', 'Repair'],
     medic: ['guerrilla', 'Patch up'], surgeon: ['medic', 'Revive'], combatdoctor: ['surgeon', 'Nobody left behind', 'Adrenaline'],
-    droneop: ['guerrilla', 'Recon drone', 'Spotter'], fpvpilot: ['droneop', 'Fast hands'], swarmcommander: ['fpvpilot', 'Hardened link'], overwatchop: ['droneop', 'Overwatch', 'Laser mark'],
-    signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman'],
+    droneop: ['guerrilla', 'Recon drone', 'Spotter'], fpvpilot: ['droneop', 'FPV strike', 'Fast hands'], swarmcommander: ['fpvpilot', 'Swarm', 'Hardened link'], overwatchop: ['droneop', 'Overwatch', 'Laser mark'],
+    signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman', 'Jam'],
     scout: ['skirmisher', 'Scout ahead'], recon: ['scout', 'Mark route'], pathfinder: ['recon', 'Forward observer'], ghost: ['recon'],
     marksman: ['skirmisher', 'Hold breath'], sharpshooter: ['marksman', 'Suppressing marksman'], sniper: ['sharpshooter'], countersniper: ['sharpshooter'],
-    saboteur: ['skirmisher'], infiltrator: ['saboteur', 'Smoke out'], shadow: ['infiltrator'],
+    saboteur: ['skirmisher', 'Sabotage'], infiltrator: ['saboteur', 'Smoke out'], shadow: ['infiltrator'],
   },
   // cd: seconds; range: metres to the point aimed at; r: radius; amount: health, or suppression 0 to 1; dur: seconds of fire or treatment
   act: {
@@ -40,6 +41,10 @@ const EFC_AC = {
     // sandbags and mines (98o): works = seconds of work, len = metres of wall, mines = how many in the row, lift = metres round him
     'Dig in': { cd: 30, range: 4, works: 6, len: 3 }, Bunker: { cd: 50, range: 4, works: 15, len: 4 }, 'Lay mines': { cd: 30, range: 12, works: 6.6, mines: 3 },
     'Kill zone': { cd: 60, range: 14, works: 30, mines: 5, len: 4 }, 'Clear mines': { cd: 20, range: 0, works: 3, lift: 6 },
+    'Improvised charge': { cd: 35, range: 12, works: 4, mines: 1 },
+    // blasts and jamming (98p): works = seconds to set a charge, charge = what it does to a vehicle (Partisan's points), drones = how many, jam = seconds
+    Lob: { cd: 10, range: 55, lob: 'gp' }, Breach: { cd: 16, range: 10, works: 3, r: 4, amount: 1, blast: [3, 60] }, 'Shaped charge': { cd: 30, range: 6, works: 3, charge: 420 },
+    Sabotage: { cd: 30, range: 5, works: 6, charge: 300 }, 'FPV strike': { cd: 20, range: 150, drones: 1 }, Swarm: { cd: 45, range: 150, drones: 3 }, Jam: { cd: 45, range: 0, jam: 30 },
     'Smoke out': { cd: 20, range: 30 }, 'Hold breath': { cd: 8, range: 0 }, 'Deploy bipod': { cd: 1, range: 0 },
   },
   // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress, veh = damage to vehicles, work = how fast he builds (98o)
@@ -103,7 +108,7 @@ function efcAcPinTick(now) {
 const efcAcRay0 = suppressAlongRay;
 suppressAlongRay = function (shooter, origin, dir, endT, hitEnt) {
   const K = shooter && shooter.efcAlly && shooter.efcAlly.id ? efcAcOf(shooter) : null;
-  const m = K ? K.supp * (shooter.efcAlly.gun === 'rpk' ? EFC_AC.gunSupp : 1) * (K.bipod ? EFC_AC.bipodSupp : 1) : 1;
+  const m = K ? K.supp * (efcAllyMg(shooter) ? EFC_AC.gunSupp : 1) * (K.bipod ? EFC_AC.bipodSupp : 1) : 1;
   if (m <= 1) return efcAcRay0(shooter, origin, dir, endT, hitEnt);
   const was = entities.map((e) => e.suppr || 0);
   efcAcRay0(shooter, origin, dir, endT, hitEnt);
@@ -177,7 +182,7 @@ function efcAcSuppressTick(b, K, now) {
     const p = efcAcMark(b, now, EFC_AC.act[name].range); if (!p || !efcAcLine(b, p)) continue;
     efcAcUse(b, name); efcAcBurst(b, name, p);
     if (name === 'Fire mission') for (const o of EFC_ALLY.on) // every machine gun within 30 m on the same point
-      if (o !== b && o.alive && o.efcAlly.gun === 'rpk' && o.pos.distanceTo(b.pos) < 30 && efcAcCanBurst(o) && efcAcLine(o, p)) efcAcBurst(o, name, p);
+      if (o !== b && o.alive && efcAllyMg(o) && o.pos.distanceTo(b.pos) < 30 && efcAcCanBurst(o) && efcAcLine(o, p)) efcAcBurst(o, name, p);
     return;
   }
 }

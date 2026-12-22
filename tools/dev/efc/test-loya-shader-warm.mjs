@@ -2,7 +2,8 @@
 // Headless Chromium has no KHR_parallel_shader_compile: the extension is faked here (a program counts as ready 300 ms after its link), so the
 // real desktop path runs, and any read that would make a PC wait for an unfinished program is caught. Counted, with who asked (call stack):
 // programs linked by the satellite picture, water probes, warm-up picture, shadow warm-up, startMatch, the first 10 s of the raid and a picture with everything in it: none.
-// Not covered, still compiled on the spot: the generated textures (mapBuild) and the loot panel's operator (efcGunWarmOperator, 89d).
+// The generated textures' programs (02b-texlab.js) are made once each, in the background while the photos download.
+// Not covered, still compiled on the spot: the sky's reflection cube (buildEnvCubes, 1 program), Simoun's water simulation (waterReady, 1), the item pictures (efcThumbRender, 2), the loot panel's operator (efcGunWarmOperator, 89d).
 // MAP and QUALITY choose another map or preset.
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -15,9 +16,9 @@ try {
   const r = await page.evaluate(async () => {
     Error.stackTraceLimit = 60;
     const gl = renderer.getContext(), DONE = 0x91B1, born = new Map(), links = {}, waits = {};
-    const NAMES = ['gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
+    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
     let raid = false;
-    const who = () => { const s = new Error().stack; return NAMES.find((n) => new RegExp('\\b' + n + '\\b').test(s)) || (raid ? 'raid' : 'other'); };
+    Error.stackTraceLimit = 30; const who = () => { const s = new Error().stack; return NAMES.find((n) => new RegExp('\\b' + n + '\\b').test(s)) || (raid ? 'raid' : 'other'); };
     for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};
     const link = gl.linkProgram.bind(gl); gl.linkProgram = (p) => { born.set(p, performance.now()); const w = who(); links[w] = (links[w] || 0) + 1; link(p); };
     const has = renderer.extensions.has, get = renderer.extensions.get, K = 'KHR_parallel_shader_compile';
@@ -46,8 +47,10 @@ try {
   assert.equal(r.state, 'playing'); assert.ok(r.frames > 30, 'the raid was drawn');
   assert.ok(r.warm && r.kit > 0 && r.containers > 0 && r.lens && r.tracers && r.radio, 'the raid has the things warmed at loading');
   assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm > 10, 'the background compiles did the work');
-  for (const n of ['buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
-  for (const n of ['gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
+  assert.ok(r.loaded.texLabWarm > 40 && r.loaded.texLabWarm < 90, 'the textures\' programs are made once each, ahead');
+  for (const n of ['buildTextures', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
+  assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 2, 'no more programs than the known four are made on the spot');
+  for (const n of ['texLabWarm', 'buildTextures', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
   assert.deepEqual(r.bad, []); assert.equal(r.late, 0); assert.equal(r.blank, 0);
   assert.deepEqual(errors, []);
   console.log('shader warm-up: OK');
