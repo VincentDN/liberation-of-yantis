@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W75, W77, W90 to W96 and W98 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45, W51, W54, W58, W71, W75, W77, W90 to W98 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -252,7 +252,7 @@ thread keeps that and ports only what is missing.
 | W72 | **Done, beta b5c91d8 (22 Dec), not yet played by a person.** All 44 classes can be reached; 21 could not. The nine missing pieces come from raid loot, convoy loads and, for the hooded cloak, village trade. Weapons crates hold scopes and suppressors more often, and the band panel says where to look | Wiring | spoils.js, 24-efc-loot-tables, 97j, village.js |
 | W73 | **Done, beta 70b9a38 (22 Dec), not yet played by a person.** The camp has the day's weather, with a tarpaulin over the fire in rain. Whoever was hurt in the last day has a bandage and a friend by the bed, and whoever just joined has a rucksack. Not confirmed by Vincent | Wiring | 98m3, island/loya/day.js |
 | W74 | **Done, beta b57755c (22 Dec), not yet played by a person.** Eight people speak for their own place, one each: teacher, net mender, grandmother, baker, shepherd, carter, dyer and bell ringer. Each has a portrait of their own and six lines, chosen by what happened there. Roles, faces and lines not confirmed by Vincent | Text | island/loya/voices.js |
-| W75 | The island map stays smooth late in the war. Only raids have been measured so far; measure first | Performance | island/map/map.js, render-budget.js |
+| W75 | **Done (22 Dec), measured headless only.** The island map was measured on the first morning, on days 9, 12 and 14 and after a hard war of 26 days and 55 raids (`tools/dev/island/map-perf.mjs`). Its own code costs 2.5 to 2.9 ms a frame at every point, saves take 2 to 3 ms, nothing grows in memory. The one cost that grew with the war is gone: parties that are destroyed or out of sight no longer have their bones worked out every frame (2.7 to 2.3 ms on day 26). What a frame costs the graphics card (about 800,000 triangles, 100 to 230 draw calls) is the same early and late and is not measured on a PC | Performance | island/map/map.js, render-budget.js |
 | W76 | **Done, beta (22 Dec), not yet played by a person.** Each of the band's 44 classes carries the gun of its soldier card in a raid. The game has no AK-74 and no PKM: an AK-47 or vz. 58 and the custom RPK stand in for them. A standard gun replaces only its own kind, or an older rifle. Not confirmed by Vincent: the stand-ins, and which two models the submachine gun and shotgun classes share | Wiring | 98 `EFC_ALLY_KINDS`, 99c-standard |
 | W77 | Every raid map looked at by night, dawn, dusk, fog and rain, and what cannot be seen or read is fixed. Also check the day skies: the sun in the photo seems about 25 degrees away from the light | Test and fix | The maps' light data |
 | W78 | **Done 22 Dec: [CAMPAIGN-SOAK-2026-12-22.md](CAMPAIGN-SOAK-2026-12-22.md), top section.** The evening's systems did not change the length. Town by town at 70 % survival a win takes 13.3 days (was 13.1), 20 raids and 4.8 deaths; with trading 12.6 days. No simulated player goes on supply raids, so W60 is not in it | Report | None |
@@ -277,6 +277,10 @@ thread keeps that and ports only what is missing.
 | W97 | The game on a weaker computer: what tonight's systems cost at Low and Medium, counted on every map (triangles, draw calls, memory), and the settings turn the new costs down too. Only High on a fast PC has been measured | Performance | QUALITY in 01-core, the new files (W51) |
 | W98 | The people at the camp talk about this war as the allies do in a raid: the convoy you took, the patrol, the hilltop you held, the town that shut its doors, rain on the tarpaulin. Today they know the wound, the dead, the last raid and home | Text | 98j, island/loya/war-talk.js |
 | W99 | After W58, W86 and W91: the automatic player wins one more whole campaign from a new save, on tonight's rules (as W41 did) | Test and fix | Whatever breaks |
+| W100 | The gun and armour you give a fighter on the kit screen are what they carry in the raid. Today the raid never reads that screen: an ally always gets the gun of their class (W76), whatever you put in their hands. Somebody whose kit you never changed keeps the class gun | Wiring | island/loya/allies.js, `efcAllyGun` in 98 |
+| W101 | After W100: the suppressor, sight or bipod you fit for a friend works in their hands. A suppressed ally is heard from less far, a scope steadies, a bipod pins harder (Partisan's `builds.js`, with its numbers). A part is on one gun only | Port | New file, 98, kit-screen.js |
+| W102 | The occupier's own music at one of his posts, thin and synthetic from a small speaker (YANTIS.md, section on sound). You hear where he sits, and when it stops, something has happened. One post a raid, never during a fight. Made by our own tools, no credits, with a switch in Settings | Content | New file beside 97m, tools/sfx |
+| W103 | The code of this evening (W57 to W98) read for bugs, clashes between new files that wrap the same function, and leaks, as was done for the afternoon. BRIDGE.md brought up to date with every new field | Test and fix | Whatever is found |
 
 ### Waits for Vincent's yes
 
@@ -313,5 +317,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W99 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W103 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
