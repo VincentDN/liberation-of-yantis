@@ -169,7 +169,7 @@ EFC.loya.op = efcLoyaTakeOp();
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { localStorage.setItem('loya-volume', String(efcLoyaVolume())); } catch (e) { /* storage unavailable */ } });
 efcOn('ui:ready', () => { efcLoyaTakeMusic(); if (EFC.loya.op) efcEmit('loya:op', efcLoyaOpMap(EFC.loya.op)); });
 /* Convoy ambushes and base attacks are fought on their own maps (94c-efc-loya-missions.js): set op.map before any listener draws the
-   operation, so the operator screen names the map the raid really happens on (Lykos pass, Kastri), not the region's */
+   operation, so the operator screen names the map the raid really happens on (Lykos pass, the forest road, Kastri), not the region's */
 function efcLoyaOpMap(op) {
   const m = op && typeof efcLoyaMissionMap === 'function' ? efcLoyaMissionMap(op) : null;
   if (m) op.map = m;

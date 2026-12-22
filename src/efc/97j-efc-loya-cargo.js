@@ -1,5 +1,5 @@
 /* LoYa W11: a convoy carries what the island said it carries (22 Dec 2026). The operation brings the convoy's manifest (op.cargo, the island's
-   equipment ids: island/shared/campaign/cargo.js) and on Lykos pass that load is in the crates of the weapons truck, in place of the random
+   equipment ids: island/shared/campaign/cargo.js) and in the raid that load is in the crates of the weapons truck, in place of the random
    ones that lay beside it:
    - open a crate (the ordinary search) and it is found. What you carry out is yours and the band's, like any loot (91e, `spoils`);
    - once the APC and the MRAP are beaten and you are out, the band brings what is still in the crates you opened. A crate nobody opened

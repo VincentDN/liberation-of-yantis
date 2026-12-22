@@ -4,7 +4,7 @@
 // node tools/dev/efc/test-loya-prepared.mjs [map...]
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
-const maps = process.argv.slice(2).length ? process.argv.slice(2) : ['elatos', 'claudov', 'simoun', 'convoy'];
+const maps = process.argv.slice(2).length ? process.argv.slice(2) : ['elatos', 'claudov', 'simoun', 'convoy', 'forest'];
 const browser = await launchEfcBrowser(['--mute-audio']); let bad = 0;
 for (const map of maps) {
   const { page, errors } = await openGame({ browser, settings: { map } });
@@ -13,7 +13,7 @@ for (const map of maps) {
       EFC.loya.test = true; EFC_LOYA_RAID.test = true; Math.random = efcRng(11);
       const allies = [['mila', 'Mila', 'marksman'], ['dragan', 'Dragan', 'machinegunner'], ['ivana', 'Ivana', 'insurgent']].map(([id, name, c]) => ({ id, name, class: c, level: 2 }));
       const start = (extra) => { efcSumHide(); EFC_LOYA_RAID.result = null;
-        const op = { id: 'p' + Math.random(), region: 'vrisi', op: map === 'convoy' ? 'column' : 'ambush', map, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies, ...extra };
+        const op = { id: 'p' + Math.random(), region: 'vrisi', op: /convoy|forest/.test(map) ? 'column' : 'ambush', map, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies, ...extra };
         efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({}); };
       const step = (s, f) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { if (f && f()) return i / 30; matchTick(1 / 30, false); } return -1; };
       const out = {}, me = PL.ent, foes = () => entities.filter((e) => e.squad === 'w' && e.alive && !e.off);
@@ -29,7 +29,7 @@ for (const map of maps) {
       out.near = +Math.min(...foes().map((b) => b.pos.distanceTo(me.pos))).toFixed(0);
       const p0 = EFC_ALLY.on.map((b) => b.pos.clone()), n0 = foes().length; let blown = 0, by = []; efcOn('mine:blown', (m, v) => { blown++; by.push(v.K ? v.kind : v.name); });
       const safe = () => { me.health = 100; }; EFC_ALLY.log = [];
-      if (map === 'convoy') EFC_AMB.goAt = MATCH.time + 25;
+      if (/convoy|forest/.test(map)) EFC_AMB.goAt = MATCH.time + 25;
       const face = EFC_ALLY.on.map(() => 9); out.party0 = EFC_PREP.men.map((b) => +hyp(b.pos.x - K.x, b.pos.z - K.z).toFixed(0));
       out.quiet = step(20, () => { safe(); EFC_ALLY.on.forEach((b, i) => { face[i] = Math.min(face[i], +Math.abs(angDiff(b.yaw, EFC_PREP.plan.spots[i + 1].yaw)).toFixed(2)); }); return efcAllyHot(); }); // nothing gives it away while they wait
       out.stay = EFC_ALLY.on.map((b, i) => +b.pos.distanceTo(p0[i]).toFixed(1));
@@ -41,10 +41,10 @@ for (const map of maps) {
     console.log(map, JSON.stringify(r));
     assert.deepEqual(r.plain, [null, 0, 0, ['follow', 'follow', 'follow']], 'an operation that was not prepared is as before');
     assert.ok(r.state, 'a place was found'); assert.equal(r.state.walls, 4, 'a wall for each'); assert.ok(r.state.mines >= 3, 'mines laid');
-    for (const m of r.men) { assert.ok(m.sees, 'sees the road'); assert.ok(m.wall < 2 && m.shield, 'behind his bags'); assert.ok(m.d > (map === 'convoy' ? 20 : 12) && m.d < 40); }
-    assert.ok(r.men[0].off < 0.2 && r.face.every((a) => a < (map === 'convoy' ? 1 : 0.6)), 'they watch the road, or a post across it'); assert.ok(r.men.slice(1).every((m) => m.order === 'cover')); assert.equal(r.quiet, -1, 'quiet while they wait'); assert.ok(r.stay.every((d) => d < 1), 'the allies hold their places');
+    for (const m of r.men) { assert.ok(m.sees, 'sees the road'); assert.ok(m.wall < 2 && m.shield, 'behind his bags'); assert.ok(m.d > (/convoy|forest/.test(map) ? 20 : 12) && m.d < 40); }
+    assert.ok(r.men[0].off < 0.2 && r.face.every((a) => a < (/convoy|forest/.test(map) ? 1 : 0.6)), 'they watch the road, or a post across it'); assert.ok(r.men.slice(1).every((m) => m.order === 'cover')); assert.equal(r.quiet, -1, 'quiet while they wait'); assert.ok(r.stay.every((d) => d < 1), 'the allies hold their places');
     assert.ok(r.sprungAt >= 0, 'the ambush is sprung'); assert.ok(r.obj.losses >= 1, 'and it hurts them'); // (nobody fires the RPG here, so the column's guns win)
-    if (map !== 'convoy') { assert.ok(r.first >= 1, 'by a mine'); assert.match(r.brief, /hunting party/); assert.ok(r.state.men >= 5, 'one party'); }
+    if (!/convoy|forest/.test(map)) { assert.ok(r.first >= 1, 'by a mine'); assert.match(r.brief, /hunting party/); assert.ok(r.state.men >= 5, 'one party'); }
     assert.deepEqual(r.left.slice(0, 3), [0, 0, 0], 'nothing left behind'); assert.deepEqual(errors, []);
     console.log('PASS', map);
   } catch (e) { bad++; console.error('FAIL', map, e.message, errors.slice(0, 3)); }

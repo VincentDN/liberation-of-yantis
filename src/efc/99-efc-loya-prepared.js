@@ -4,7 +4,7 @@
    - you and your allies start in a firing line on ground that overlooks the road, a wall of sandbags in front of each. The allies watch the
      road and hold their fire until the ambush is sprung (the 'cover' order and the fire rule of 98); any order of yours moves them;
    - mines (97i) are already laid, a row of three as Partisan lays them, and they do not go off under your own side;
-   - a convoy (Lykos pass, 97c) comes as it always does; the mines lie along the far verge, where its crews get out;
+   - a convoy (97c) comes as it always does; the mines lie along the far verge, where its crews get out;
    - a hunting party comes to you, as in Partisan's cave and hilltop levels: its men start together at the operation's post and, after
      EFC_PREP.wait s, walk down the way that crosses the mines. Once they know of you they fight as any Wardens do.
    The line and the place are found on the map itself (efcPrepFind), so every map can host one; a map with no such place starts as usual.
@@ -19,9 +19,9 @@ const EFC_PREP = {
   hide: 0.1, close: 9, // share of the usual spotting speed behind the bags, m within which that is over
   plan: undefined, walls: [], next: 1, on: false, phase: 'off', goAt: 0, post: null, men: [], foundMs: 0,
 };
-/* Lykos pass: where the column stops (97c: the APC, the weapons truck, the MRAP), and the verge the crews get out on. The line keeps off: within
+/* The convoys' two roads: where the column stops (97c: the APC, the weapons truck, the MRAP), and the verge the crews get out on. The line keeps off: within
    16 m of a vehicle you are seen (97c), and its guns are at their worst up close */
-const EFC_PREP_ROAD = { convoy: { at: [6, 0], dir: [1, 0], see: [[14, 0], [-9, 0]], verge: 5.4, rows: [13, -9], near: 23, far: 37, best: 30 } };
+const EFC_PREP_ROAD = { at: [6, 0], dir: [1, 0], see: [[14, 0], [-9, 0]], verge: 5.4, rows: [13, -9], near: 23, far: 37, best: 30 };
 
 function efcPrepWant() {
   const L = EFC_LOYA_RAID, op = L.op;
@@ -92,7 +92,8 @@ function efcPrepLine(cx, cz, K, see, n, taken, few = n) {
     if (Math.abs(wy - p.y) > 0.5 || !botSpotFree(wx, wz, wy, false)) continue;
     eye.set(p.x, p.y + 1.12, p.z);
     const over = lerp(p.y + 1.12, K.y + 1.1, EFC_PREP.ahead / hyp(K.x - p.x, K.z - p.z)) >= wy + EFC_PREP.h - 0.08; // the road is seen over the wall, not through it
-    if (!over || !lineClear(eye, at.set(K.x, K.y + 1.1, K.z)) || see.some((q) => !lineClear(eye, at.set(q.x, q.y + 1.4, q.z)))) { if (!i) return null; continue; }
+    if (!over || !lineClear(eye, at.set(K.x, K.y + 1.1, K.z)) || smokeBlocks(eye, at.set(K.x, K.y + 1.1, K.z)) || see.some((q) => !lineClear(eye, at.set(q.x, q.y + 1.4, q.z)) || smokeBlocks(eye, at))) { // (smokeBlocks: the crowns of a forest, 94e3)
+      if (!i) return null; continue; }
     out.push(p);
   }
   return out.length >= Math.max(1, few) ? out : null;
@@ -111,10 +112,11 @@ function efcPrepSpots(K, see, n, taken, posts, away, few = n, D = EFC_PREP) {
 }
 /* { K, dir, spots: [you, ally...], mines, end, post } or null */
 function efcPrepFind() {
-  const md = efcCall('map:data'), G = (md && md.guards) || [], n = 1 + efcAllyPlan().length, R = EFC_PREP_ROAD[MAPL.id]; if (!md || !G.length) return null;
+  const md = efcCall('map:data'), G = (md && md.guards) || [], n = 1 + efcAllyPlan().length, R = efcConvoyMap() && EFC_PREP_ROAD; if (!md || !G.length) return null;
   const V = (x, z) => new V3(x, gy0(x, z), z), post = (g) => ({ x: g.x, z: g.z, y: g.y === undefined ? gy0(g.x, g.z) : g.y, r: g.r || 10 });
   const taken = (md.extracts || []).map((x) => ({ x: x.x, z: x.z, r: x.r + 5 })).concat((md.containers || []).map((c) => ({ x: c.x, z: c.z, r: 1.6 })));
   if (R) {
+    for (const g of G.slice(3)) taken.push({ x: g.x, z: g.z, r: (g.r || 10) + 9 }); // not beside the lookout's men
     const K = V(...R.at), F = efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post), null, n, R) || efcPrepSpots(K, R.see.map((q) => V(...q)), n, taken, G.slice(3).map(post)); if (!F) return null; // (posts 0 to 2 ride in the column)
     const side = F.spots[0].z > K.z ? -1 : 1, mines = [];
     for (const x of R.rows) for (let i = 0; i < EFC_PREP.mines; i++) mines.push(V(x + (i - 1) * EFC_PREP.gap, side * R.verge));

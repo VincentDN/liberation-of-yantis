@@ -58,6 +58,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is everybody there (a settlement's garrison and militia, a post,
   a roadblock, a hunter party, a convoy's escort; W37, W39), after
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
+  `level: 'convoy' | 'forest-road'` on a convoy picks its road: Lykos pass or the forest road (map `forest`, 94g). `contacts.js` sends them in
+  turn, never the same twice running; the first goes by its ground (`test-convoy-road.mjs`).
   `column: { vehicles, armour } | null`: an ambushed convoy. `armour` false (W39; the supply and fuel convoys, no jeeps on the island's map) is
   a lead truck, the weapons truck and the MRAP; true or missing: the APC and a rear truck as well.
   `scout: true` (22 Dec, W21) with `free: true`, no allies and no volunteers: one fighter walks into an occupied town by day in plain clothes, without a
@@ -68,7 +70,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
   `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
   and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
-  `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). On Lykos pass it is the load
+  `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back).
   `news: [{ id, text }]` (W12): up to two true calls about a convoy or a hunting party on the island (`island/loya/homecoming.js`), said on the
   enemy net during the raid (`src/efc/97k-efc-loya-news.js`). Both are added in `launch`, not in `opFor`.

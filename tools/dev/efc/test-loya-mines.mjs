@@ -2,12 +2,13 @@
 // letting go early keeps it; allies and the player walk over it, a Warden sets it off, not through a wall; its blast spares allies; the
 // column's vehicles set it off only while they roll: truck and APC die, the MRAP survives one; a mine on the road stops the column and
 // springs the ambush; nothing is left after the raid. Headless, muted.
-// node tools/dev/efc/test-loya-mines.mjs
+// node tools/dev/efc/test-loya-mines.mjs [convoy|forest]
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
 
-const { browser, page, errors } = await openGame({ w: 1280, h: 720, settings: { map: 'convoy', mode: 'raid', difficulty: 2 } });
-const op = { id: 'op-mines', region: 'vrisi', op: 'column', map: 'simoun', night: false, seed: 7, rebel: { id: 'r1', name: 'Mira', perks: { slowmo: 0 } },
+const MAP = process.argv[2] || 'convoy';
+const { browser, page, errors } = await openGame({ w: 1280, h: 720, settings: { map: MAP, mode: 'raid', difficulty: 2 } });
+const op = { id: 'op-mines', region: 'vrisi', op: 'column', level: MAP === 'forest' ? 'forest-road' : 'convoy', map: 'simoun', night: false, seed: 7, rebel: { id: 'r1', name: 'Mira', perks: { slowmo: 0 } },
   allies: [{ id: 'a1', name: 'Petros', level: 3 }, { id: 'a2', name: 'Lena', level: 3 }] };
 try {
   const r = await page.evaluate((op) => {

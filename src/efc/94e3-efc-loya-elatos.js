@@ -268,7 +268,7 @@ function efcElForest() {
   }
 }
 /* What the firs hide. The engine's sight goes between the branches of a spruce, which is right for a lone tree on a square and wrong for a
-   forest: Wardens would see through what the player cannot. On this map a crown stops the look like a smoke cloud does (smokeBlocks: guards,
+   forest: Wardens would see through what the player cannot. On this map and on the forest road (94g) a crown stops the look like a smoke cloud does (smokeBlocks: guards,
    aim help, drones), both ways; shots still go through. Crowns sit in 6 m cells; under a tall tree the view stays open. */
 const EFC_EL_CROWNS = new Map(), EFC_EL_CELL = 6;
 function efcElCanopy(x, y, z, h, base) {
@@ -294,7 +294,7 @@ function efcElCrownBlocks(a, b) {
 }
 {
   const f0 = smokeBlocks;
-  smokeBlocks = function (a, b) { return f0(a, b) || (MAPL.id === 'elatos' && efcElCrownBlocks(a, b)); };
+  smokeBlocks = function (a, b) { return f0(a, b) || ((MAPL.id === 'elatos' || MAPL.id === 'forest') && efcElCrownBlocks(a, b)); };
 }
 /* Ferns, junipers, mossy grass, saplings: no collision */
 function efcElUndergrowth() {
@@ -312,11 +312,11 @@ function efcElUndergrowth() {
   for (const [x0, x1, z0, z1] of [[8, 20, 28, 36], [25, 31.6, 12.6, 24], [26, 32, 30, 35.6], [-9, 2, 30, 37.4], [-49.6, -42.4, 32, 40], [49, 55.4, 2.6, 7.4], [29.2, 38.8, -24, -16.6], [-5.4, 0.2, -47, -41.6]]) for (let i = 0; i < 16; i++) { const e = Math.floor(R() * 4), u = R(), o = R.range(0.25, 0.6), x = e === 0 ? x0 - o : e === 1 ? x1 + o : lerp(x0, x1, u), z = e === 2 ? z0 - o : e === 3 ? z1 + o : lerp(z0, z1, u); if (e === 2 && Math.abs(u - 0.5) < 0.2) continue; M.place(PF.clump(R() < 0.6 ? 'grass' : 'grassT', 'leafB', 0.8, 0.5, 3, 1 + Math.floor(R() * 4)), x, smY(x, z, 0.1) - 0.03, z, R() * TAU, { s: R.range(0.5, 0.95), tint: G() }); }
 }
 /* Past the play area: real firs on the first slopes, silhouettes up to the tree line */
-function efcElBackdrop() {
+function efcElBackdrop(open = (x, z) => x > 78 && Math.abs(z + 60) < 6) {
   const R = EFC_EL.R, M = DECOR, near = [];
   WORLD.force = 'far';
-  for (let i = 0; i < 4000 && near.length < 110; i++) { const x = R.range(-104, 104), z = R.range(-100, 104), d = Math.max(Math.abs(x), Math.abs(z)); if (d < 83 || (x > 78 && Math.abs(z + 60) < 6) || near.some((t) => hyp(t[0] - x, t[1] - z) < 5)) continue; near.push([x, z]); const k = R.range(0.75, 1); M.save().move(x, gy0(x, z) - 0.4, z).rotY(R() * TAU).scl(R.range(0.9, 1.2)); M.put(PF.efcElFir(R() < 0.5 ? 12 : 15, 1 + Math.floor(R() * 3), 2.5 + (R() < 0.5 ? 0.9 : 0)), { cls: 1, nocol: true, tint: [k, k, k] }); M.restore(); }
-  for (let i = 0; i < 2200; i++) { const a = R() * TAU, r = 100 + 420 * Math.pow(R(), 1.5), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.max(Math.abs(x), Math.abs(z)) < 100) continue; const h = RELIEF.fn(x, z); if (h > 100 + R() * 40) continue; const k = R.range(0.6, 0.95) * lerp(1, 0.8, r / 500); M.color([k, k, k]); M.cls = 1; farTree(M, x, h, z, R.range(9, 16) * lerp(1, 1.5, r / 500), R() * TAU); }
+  for (let i = 0; i < 4000 && near.length < 110; i++) { const x = R.range(-104, 104), z = R.range(-100, 104), d = Math.max(Math.abs(x), Math.abs(z)); if (d < 83 || open(x, z) || near.some((t) => hyp(t[0] - x, t[1] - z) < 5)) continue; near.push([x, z]); const k = R.range(0.75, 1); M.save().move(x, gy0(x, z) - 0.4, z).rotY(R() * TAU).scl(R.range(0.9, 1.2)); M.put(PF.efcElFir(R() < 0.5 ? 12 : 15, 1 + Math.floor(R() * 3), 2.5 + (R() < 0.5 ? 0.9 : 0)), { cls: 1, nocol: true, tint: [k, k, k] }); M.restore(); }
+  for (let i = 0; i < 2200; i++) { const a = R() * TAU, r = 100 + 420 * Math.pow(R(), 1.5), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.max(Math.abs(x), Math.abs(z)) < 100 || open(x, z)) continue; const h = RELIEF.fn(x, z); if (h > 100 + R() * 40) continue; const k = R.range(0.6, 0.95) * lerp(1, 0.8, r / 500); M.color([k, k, k]); M.cls = 1; farTree(M, x, h, z, R.range(9, 16) * lerp(1, 1.5, r / 500), R() * TAU); }
   M.cls = 0; M.color([1, 1, 1]); WORLD.force = null;
 }
 
