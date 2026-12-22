@@ -106,7 +106,7 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W22 | Yantov falls district by district, each one a raid on its own map. Today one won raid frees the city, and W8 shows that a player can do it on day 2. The lighter option: Yantov opens only after other towns are free | Vincent's choice | W1 |
-| W23 | Freed towns send their fighters. What you built decides who stands beside you in the last raid | Wiring | W17, W22 |
+| W23 | **Done, beta a750996 (22 Dec), not yet played by a person.** In an attack on Yantov every place you freed sends one fighter, up to five, beside your own allies, and the game says where each is from. Not confirmed by Vincent: Lithia and Vrisi send nobody, no extra enemies come for them, and nothing happens to one who falls | Wiring | W17, W22 |
 | W24 | The ending: the anthem, the names, the empty places in the finale group shot | Wiring | W14, W22 |
 
 ### Phase 6: release
