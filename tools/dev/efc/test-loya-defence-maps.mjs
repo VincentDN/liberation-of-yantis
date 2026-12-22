@@ -5,7 +5,7 @@
 import { openGame } from './harness.mjs';
 
 // place, its map on the island, the map it is defended on, what is held
-const ALL = [['agia-marina', 'claudov', 'claudov', 'square'], ['vrisi', 'simoun', 'simoun', 'square'], ['fort-orion', 'claudov', 'outpost', 'yard'],
+const ALL = [['agia-marina', 'claudov', 'claudov', 'square'], ['vrisi', 'village', 'village', 'square'], ['pelekas', 'simoun', 'simoun', 'square'], ['fort-orion', 'claudov', 'outpost', 'yard'],
   ...[['embruns', 'fish market'], ['meltem', 'square'], ['floreal', 'glasshouse'], ['givre', 'station hall'], ['lotissement', 'street'], ['tephra', 'works yard'], ['sable', 'covered market']].map(([m, s]) => ['kastro', m, m, s])];
 const only = process.argv.slice(2), list = ALL.filter((r) => !only.length || only.includes(r[2]));
 const fails = [], want = (ok, what, got) => { if (!ok) fails.push(`${what}: ${JSON.stringify(got)}`); };
@@ -34,7 +34,7 @@ for (const [region, map, on, spot] of list) {
       for (const b of EFC_ALLY.on.concat(me)) b.off = false;
       S.sq.v = 1; S.sq.owner = 0; for (const b of foes()) applyDamage(b, 999, me, WEAPONS.ak74m); step(0.2); if (S.phase === 'fallen') break;
     }
-    if (S.car) { o.car = S.car.kind; step(12); efcVehKill(S.car, me); }
+    if (S.car) { o.car = S.car.kind; step(25, () => S.car.v === 0 && Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5); o.stop = Math.abs(S.car[S.car.axis] - S.waves[2].road.stop) < 0.5; efcVehKill(S.car, me); }
     step(0.3); o.phase = S.phase; me.pos.copy(S.at0); me.vel.set(0, 0, 0); step(30, () => { me.pos.copy(S.at0); return EFC_RAID.state !== 'live'; }); o.state = EFC_RAID.state; o.res = EFC_LOYA_RAID.result && EFC_LOYA_RAID.result.defence; o.calls = calls; hudMsg = h0; return o;
   }, [region, map]);
   console.log(on, JSON.stringify(r));
@@ -44,6 +44,7 @@ for (const [region, map, on, spot] of list) {
   want(r.ways.length >= 3 && r.ways.every(([d, n]) => d >= 28 && n >= 6), on + ' ways in', r.ways);
   want(r.waves.reduce((a, b) => a + b, 0) === 14 && r.seen.every(([n, d], i) => n === r.waves[i] && d > 20), on + ' waves whole, from outside', r.seen);
   want(r.reach.every(([n, of]) => n >= of - 1), on + ' they reach it', [r.reach, r.stuck]);
+  want(!r.car || r.stop, on + ' the vehicle gets to its place', r.stop);
   want(r.phase === 'held' && r.state === 'out' && r.res === 'held', on + ' held', [r.phase, r.state, r.res]);
   want(!r.calls.some((t) => /[{}]|undefined/.test(t)), on + ' calls', r.calls);
 }

@@ -40,7 +40,14 @@ const EFC_DEF_MAPS = {
     square: { x: -4, z: 9, r: 8.5, yaw: -Math.PI / 2 },
     ways: [{ x: -57, z: 50, say: 'from the pilot boat, north-west' }, { x: 71, z: -52, say: 'from the checkpoint gate, south-east' }, { x: 37, z: 68, say: 'out of the rail tunnel, north-east' }, { x: -50, z: -67, say: 'along the quay, south-west' }],
   },
-  // Myrtia and Vrisi, until they have a village of their own (W47)
+  // Myrtia and Vrisi (94h): beside the well; the Occupier's concrete blocks are off the street
+  village: {
+    square: { x: 6, z: 6.5, r: 8.5, yaw: -Math.PI / 2 },
+    ways: [{ x: -63, z: 2, say: 'up the street, west' }, { x: 64, z: 2, say: 'up the street, east' }, { x: 8, z: 62, say: 'down the lane, north' }, { x: -62, z: -36, say: 'through the vineyards, south-west' }],
+    roads: [{ way: 0, axis: 'x', line: 2, from: -118, dir: 1, stop: -19 }, { way: 1, axis: 'x', line: 2, from: 118, dir: -1, stop: 28 }],
+    crate: { x: -7.4, z: 4.2 },
+  },
+  // the salt works on the coast, for a place in no seat of its own
   simoun: {
     square: { x: 0.5, z: 30.5, r: 8, yaw: Math.PI },
     ways: [{ x: 2, z: -55, say: 'across the valley, south' }, { x: -61, z: 10, say: 'from the salt flat, west' }, { x: 53, z: 32, say: 'from the east' }, { x: -36, z: 45, say: 'from the north-west' }],

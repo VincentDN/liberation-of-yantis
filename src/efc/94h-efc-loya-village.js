@@ -55,8 +55,8 @@ function efcVlSquare() {
   M.place(PF.efcVlGun(), 12, 0.98, -3.2, 0); M.place(PF.efcLcAmmo(), 13, 0, -6.0, 0.2);
   efcLcFlag(8.6, -9.4); for (const [x, z, r] of [[-9.8, -2.2, 0], [17.8, 6.2, Math.PI], [2.2, 13.2, Math.PI / 2]]) M.place(PF.lampPost(true), x, gy0(x, z), z, r);
   efcLcVehicle(PF.truck('army'), 22, 7.0, Math.PI / 2 + 0.04, { tint: [0.34, 0.37, 0.31] }, 1.4, 3.6); efcLcVehicle(PF.car('offroad'), -14.5, -3.4, Math.PI / 2 - 0.08, { tint: [0.34, 0.37, 0.31] });
-  // what they put across the street at both ends of the village
-  for (const [x, z] of [[-42, 0.2], [-46, 3.9], [46, 3.8], [50, 0.2]]) { M.place(PF.jersey(3), x, gy0(x, z), z, Math.PI / 2); M.dyn('tire', x + 0.9, gy0(x, z), z, 0.4); }
+  // what they put across the street at both ends of the village; cleared once the place is yours to defend (98d)
+  if (!EFC_DEF.built) for (const [x, z] of [[-42, 0.2], [-46, 3.9], [46, 3.8], [50, 0.2]]) { M.place(PF.jersey(3), x, gy0(x, z), z, Math.PI / 2); M.dyn('tire', x + 0.9, gy0(x, z), z, 0.4); }
   sandbagWall(-41, 6.6, 3.6, 0, { deep: 2, rows: 5, ground: gy0 }); sandbagWall(45, -1.9, 3.6, 0, { deep: 2, rows: 5, ground: gy0 });
 }
 /* ---------- The houses: all open, all furnished ---------- */

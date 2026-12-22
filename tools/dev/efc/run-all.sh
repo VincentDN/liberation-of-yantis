@@ -276,7 +276,7 @@ run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
 run node tools/dev/efc/test-loya-defence.mjs
-run node tools/dev/efc/test-loya-defence-maps.mjs claudov simoun outpost embruns meltem
+run node tools/dev/efc/test-loya-defence-maps.mjs claudov village simoun outpost embruns meltem
 run node tools/dev/efc/test-loya-defence-maps.mjs floreal givre lotissement tephra sable
 run node tools/dev/efc/test-loya-camp.mjs
 run node tools/dev/efc/test-loya-home.mjs
