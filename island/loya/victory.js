@@ -4,6 +4,7 @@
 // The song is an original Yantesian war-folk take (island/assets/audio/victory/); if the file is missing the banner shows alone.
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
+import {waitingVolunteers} from 'pp/shared/campaign/territory.js';
 import {showEnd} from './endscreen.js';
 
 const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the end screen (S9) follows the banner
@@ -48,6 +49,13 @@ export function celebrate(c, before) {
   flag.src = new URL(import.meta.resolve('pp/assets/textures/yantis-flag.png')).href;
   flag.alt = '';
   banner.append(flag, h, p);
+  const waiting = waitingVolunteers(c).filter(w => freed.includes(w.id)); // W17: the people of a freed place ask to join
+  if (waiting.length) {
+    const v = document.createElement('p');
+    v.className = 'loya-victory-volunteers';
+    v.textContent = `Volunteers are waiting in ${waiting.map(w => w.name).join(' and ')}.`;
+    banner.append(v);
+  }
   document.body.append(banner);
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
