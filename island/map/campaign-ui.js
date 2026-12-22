@@ -28,7 +28,8 @@ import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {volunteersLine} from 'pp/loya/allies.js';
-import {freedSet, celebrate} from 'pp/loya/victory.js';
+import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
+import {endingSection} from 'pp/loya/ending.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campStakes} from 'pp/loya/camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
@@ -89,7 +90,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // LoYa (W33): what the raid changed, on a card that stays (loya/raid-report.js); before the save, the field log keeps it too
   const said = takeReport(),
     report = raidReport(campaign, was, {lead: said?.quick ? null : said, line: lines.at(-1)});
-  celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
+  celebrate(campaign, freedBefore, save), endingAsked(campaign); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
     Object.assign(travel.party, {x: campaign.world.party.x, z: campaign.world.party.z, route: null});
@@ -305,6 +306,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       return;
     }
     refreshWorld();
+    if (celebrate(campaign, freedSet(before), save).length) save(); // LoYa (W24): freed without a raid is freed all the same
     renderCard();
     fill(
       panel,
@@ -503,6 +505,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good
+      ...endingSection(el, campaign), // LoYa (W24)
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
