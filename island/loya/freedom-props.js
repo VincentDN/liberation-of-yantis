@@ -36,7 +36,7 @@ const BELL = merge([
 ]);
 
 /** Everything a free place puts up: {flags: [[x, y, z, scale]], doors, bell, volunteer}. Pure, from its own pieces. */
-function layout(s, spots, roads, field, peaks) {
+function layout(s, spots, roads, field) {
   const own = spots.filter(p => p.id === s.id),
     homes = own.filter(p => p.kind === 'house' || p.kind === 'flatroof'),
     flags = [];
@@ -50,7 +50,6 @@ function layout(s, spots, roads, field, peaks) {
   }
   own.filter(p => p.kind === 'tent').forEach((p, i) => i % 3 === 0 && up(p, 2, 1));
   homes.forEach((p, i) => i % (s.kind === 'town' ? 4 : 3) === 1 && up(p, (p.kind === 'house' ? 2 : 1.3) * p.sc, 0.95));
-  if (s.id === CITY) for (const p of peaks) flags.push([p.x, p.y, p.z, 1.5]);
   // along the roads in, on alternate sides
   const wall = s.kind === 'town' ? 29 : s.kind === 'base' ? 27 : 14;
   for (const r of roads) {
@@ -106,7 +105,9 @@ function landmarkPeaks(districts) {
  */
 export function mountFreedom({field, props, districts = null, figure = null}) {
   const peaks = landmarkPeaks(districts),
-    places = SETTLEMENTS.map(s => ({s, ...layout(s, props.spots, props.roads, field, peaks)}));
+    places = SETTLEMENTS.map(s => ({s, ...layout(s, props.spots, props.roads, field)}));
+  // W22: each district of Yantov flies its flag from the day it is free, before the city itself is (loya/yantov.js)
+  DISTRICTS.forEach((d, i) => peaks[i] && places.push({s: {id: `${CITY}-${d.id}`, district: d.id, x: d.x, z: d.z}, flags: [[peaks[i].x, peaks[i].y, peaks[i].z, 1.5]], doors: [], bell: null, volunteer: null}));
   const count = pick => places.reduce((n, p) => n + pick(p), 0);
   const group = new T.Group();
   group.name = 'freedom';
@@ -177,7 +178,7 @@ transformed.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * transformed
       d = 0;
     ringing = [];
     for (const p of now) {
-      free.add(p.s.id);
+      if (!p.s.district) free.add(p.s.id);
       for (const [x, y, z, sc] of p.flags) {
         put(cloths, f, x, y, z, 0, sc);
         put(poles, f++, x, y, z, 0, sc);
@@ -193,7 +194,7 @@ transformed.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * transformed
     doors.count = d;
     belfries.count = bells.count = ringing.length;
     for (const mesh of [cloths, poles, doors, belfries, bells]) mesh.instanceMatrix.needsUpdate = true;
-    for (const p of places) props.flags[p.s.id].visible = !free.has(p.s.id); // the seahorse flies there instead
+    for (const p of places) if (props.flags[p.s.id]) props.flags[p.s.id].visible = !free.has(p.s.id); // the seahorse flies there instead
     swing(0);
     return true;
   }

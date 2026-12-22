@@ -49,6 +49,9 @@ if (!process.env.RULES) {
     for (const id of ['korfos', 'pelekas', 'agia-marina', 'myrtia', 'fort-orion']) s.world.settlements[id] = {owner: 'resistance', garrison: 0, militia: 0};
     dead(s, 'mila', {gun: true}); dead(s, 'niko');
     const seq = Math.max(0, ...s.log.map(e => e.seq || 0)) + 1;
+    // W22: Yantov falls with its last district, once no other place is occupied (loya/yantov.js)
+    for (const id of ['agia-marina', 'fort-orion', 'myrtia']) s.world.settlements[id] = {owner: 'resistance', garrison: 0, militia: 0};
+    s.world.settlements.kastro = {districts: ['harbour', 'oldtown', 'station', 'suburbs', 'quarry', 'outskirts']};
     s.log.push({day: 1, hour: 10, kind: 'result', encounter: 'kastro-1', source: 'kastro', intent: 'capture', outcome: 'won', level: 'compound', at: {x: 0, z: 0}, kills: 5, wounded: [], loot: 0, seq});
     const page = await b.newPage({viewport: {width: 1280, height: 720}}); page.on('pageerror', e => errs.push(e.message));
     await page.route('**/blank', r => r.fulfill({body: '<html></html>', contentType: 'text/html'}));

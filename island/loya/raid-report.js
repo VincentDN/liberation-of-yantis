@@ -14,6 +14,8 @@ import {campFight, campName} from './camp.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
 import {moodNews} from './moods.js';
+import {cityState, leftLine} from './yantov.js';
+import {districtById} from './districts.js';
 import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
@@ -45,6 +47,7 @@ function title(c, was, e, fell) {
   if (fell) return `${upper(campName(byId(fell.from)))} has fallen.`;
   if (place) {
     if (ownerOf(c, place) === 'resistance' && was.owner[id] !== 'resistance') return freedLine(id);
+    if (e.district) return `The ${districtById(e.district.id).name} of Yantov is free.`; // LoYa (W22)
     return won ? `${place.name} is raided. It is still theirs.` : `${place.name} still stands.`;
   }
   const src = SOURCES[id];
@@ -71,6 +74,7 @@ function theirLosses(c, was, e) {
     return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
   }
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
+  if (e.district) return `${dead ? `${dead} dead. ` : ''}The rest fell back into the city. ${leftLine(cityState(c))}`; // LoYa (W22)
   if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
   return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
 }

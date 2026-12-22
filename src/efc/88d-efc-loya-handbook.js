@@ -38,6 +38,7 @@ const EFC_HANDBOOK = [
   { group: 'On the island', title: 'News from their radio', campaign: true, text: 'A call you decode in a raid can name a convoy’s road or a hunting party. Get out alive and that party stays named on the map for a day.' },
   { group: 'On the island', title: 'Prepared ambushes', campaign: true, text: 'Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The enemy walks in after half a minute. Let them come.' },
   { group: 'On the island', title: 'Holding a town', campaign: true, text: 'He comes back for what you freed. Go there in time and you fight for it in person: hold the square through three waves. If nobody comes, the town falls.' },
+  { group: 'On the island', title: 'The battle for Yantov', campaign: true, text: 'You can raid the city for supplies at any time. To free it, every other place must be free first. Then take it one district at a time, each a raid of its own. Win four of the seven and they give up the rest. If they take a town back meanwhile, free it again before you go on. The districts you won stay yours.' },
   { group: 'On the island', title: 'Your camp', campaign: true, text: 'Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.' },
 ];
 

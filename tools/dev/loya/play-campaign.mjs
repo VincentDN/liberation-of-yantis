@@ -100,7 +100,7 @@ try {
   while (raids.length < OPS && s.own.kastro !== 'resistance') {
     const did = await promote(); if (did.length) { log('promoted', did); await shot('promoted'); } const got = await recruit(); if (got) log('recruited', got);
     s = await heal(await see());
-    const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < 4);
+    const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < (i === 'kastro' ? 16 : 4)); // (Yantov falls district by district, W22)
     if (!next) { log('nothing left on the plan'); break; }
     let p = await march(next); if (siege) for (let i = 0; i < 40 && !p; i++) { await pg.evaluate(() => PARP_MAP.campaign.world.skip(1)); await pg.waitForTimeout(250); p = await panel(); }
     if (!p) { tries[next] = (tries[next] || 0) + 1; s = await see(); log('no panel', { next, said: s.said }); continue; }

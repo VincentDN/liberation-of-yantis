@@ -55,6 +55,12 @@ assert.equal(moodOf(c, S('myrtia')), 'shut'); assert.match(f.people, /Myrtia has
 c = reload(c); assert.equal(moodOf(c, S('myrtia')), 'shut', 'the save keeps it');
 c.world.clock.day += 30; assert.equal(moodValue(c, S('myrtia')), MOOD.calm, 'fear fades, no further than that');
 
+// Yantov falls district by district (W22): each one freed warms it, and nobody pays for that fight
+c = newCampaign({id: 'w15', seed: 5});
+for (const s of SETTLEMENTS) if (s.id !== 'kastro' && s.kind !== 'camp') c.world.settlements[s.id] = {...c.world.settlements[s.id], owner: 'resistance'};
+const city = moodValue(c, S('kastro')); f = fight(c, 'kastro', done);
+assert.ok(f.log.district && f.log.moods.every(m => m.kind !== 'reprisal')); assert.equal(moodValue(c, S('kastro')), city + MOOD.district);
+
 // a fight at a village's gates against one far from everybody's
 c = newCampaign({id: 'w15', seed: 5});
 const V = S('pelekas');

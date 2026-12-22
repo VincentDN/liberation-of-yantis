@@ -11,13 +11,13 @@ const srv = http.createServer((q, r) => { const p = path.join(root, decodeURICom
 const U = `http://localhost:${srv.address().port}`;
 const b = await chromium.launch({args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const errs = [];
-const open = async (save) => {
+const open = async (save, banner = true) => {
   const pg = await b.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1}); pg.on('pageerror', e => errs.push(e.message));
   if (save) await pg.addInitScript(c => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem('loya-campaign-v1', JSON.stringify(c)); } }, save);
   if (shots) await pg.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms >= 6000 ? ms * 20 : ms, ...a); }); // the banner stays for a slow headless frame
   await pg.goto(`${U}/island.html${save ? '' : '#new'}`, {timeout: 90000});
   await pg.waitForFunction(() => document.querySelectorAll('.tname').length >= 9 && localStorage.getItem('loya-campaign-v1'), null, {timeout: 90000});
-  if (save) { await pg.waitForSelector('.loya-victory', {timeout: 30000}); await pg.waitForTimeout(1500); return pg; }
+  if (save) { if (banner) await pg.waitForSelector('.loya-victory', {timeout: 30000}); await pg.waitForTimeout(1500); return pg; }
   await pg.waitForTimeout(3000); await pg.click('.opening-skip', {timeout: 3000}).catch(() => {}); await pg.waitForTimeout(1000);
   return pg;
 };
@@ -79,14 +79,19 @@ try {
   if (shots) { await far(p2); await p2.screenshot({path: path.join(shots, 'banner-two.png')}); }
   const c2 = await saved(p2); await p2.close();
 
-  // retaken: the occupier's name is back; the capital freed: the approved line
-  c2.world.settlements['fort-orion'].owner = 'invader';
+  // the last district of the capital, every other place free (W22): the approved line
+  c2.world.settlements['agia-marina'] = {owner: 'resistance', garrison: 0, militia: 0};
+  c2.world.settlements.kastro = {...c2.world.settlements.kastro, districts: ['harbour', 'oldtown', 'station', 'suburbs', 'quarry', 'outskirts']};
   c2.log.push({day: 2, hour: 9, kind: 'result', encounter: 'kastro-1', source: 'kastro', intent: 'capture', outcome: 'won', level: 'compound', at: {x: 220, z: 160}, kills: 5, wounded: [], loot: 0, seq: Math.max(...c2.log.map(e => e.seq)) + 1});
   const p3 = await open(c2);
   assert.equal(await p3.locator('.loya-victory h2').textContent(), 'Kastro is Yantov again.');
   const last = await labels(p3);
-  assert.ok(last.includes('Yantov') && last.includes('Fort Orion') && !last.includes('Kastro'), last.join());
+  assert.ok(last.includes('Yantov') && last.includes('Ghoravi') && !last.includes('Kastro'), last.join());
   if (shots) { await far(p3); await p3.screenshot({path: path.join(shots, 'banner-yantov.png')}); }
+  // retaken: the occupier's name is back
+  const c3 = await saved(p3); await p3.close(); c3.world.settlements['fort-orion'].owner = 'invader';
+  const back = await labels(await open(c3, false));
+  assert.ok(back.includes('Fort Orion') && !back.includes('Ghoravi'), back.join());
   assert.deepEqual(errs, []);
   console.log('island names: ok', people.got.join(' '));
 } finally { await b.close(); srv.close(); }

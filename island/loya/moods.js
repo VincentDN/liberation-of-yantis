@@ -16,6 +16,7 @@ export const MOOD = {
   again: 12, // freed once more, after it was lost
   news: 4, // a place is freed for the first time: every other place hears of it
   held: 15, // its defence held
+  district: 8, // one more district of Yantov is free (yantov.js)
   away: 5, // a fight won away from people's doors: the nearest place not free yet
   home: 1, // somebody from there came home from a won fight
   trade: 5, // once a week
@@ -121,6 +122,7 @@ export function moodAfter(c, e, {target = null, before = {}} = {}) {
   }
   const held = people.find(s => s.id === target);
   if (held) move(held, won ? MOOD.held : MOOD.lost, won ? 'held' : 'lost', won ? 'You held it against the occupier.' : 'You fought for it, and it fell.');
+  else if (e.district) move(people.find(s => s.id === e.source), MOOD.district, 'away', 'You freed one of its districts.');
   else if (!freed.length) {
     const s = wouldPay(c, e.source, e.at);
     if (s) {
