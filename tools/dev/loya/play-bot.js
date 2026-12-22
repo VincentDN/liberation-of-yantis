@@ -7,6 +7,7 @@ window.BOT = {
   hook() {
     if (this.hooked) return; this.hooked = true; LOCK.fallback = true; const B = this; // (no pointer lock headless: the game would ask for a click)
     efcOn('damage', (d, v, a) => { if (v !== PL.ent) return undefined; const n = d * B.tough; B.dmg += n; B.hits++; return n; });
+    EFC.hooks.damage.unshift(EFC.hooks.damage.pop()); // first in the chain: 'downed' (23a) must see the share, not the whole hit
     for (const e of ['objective:done', 'radio:cut', 'mine:blown', 'convoy:inbound', 'convoy:blown', 'convoy:sprung', 'convoy:clear', 'warden:broke', 'warden:rallied', 'defence:over', 'news:heard', 'vehicle:dead', 'raid:over']) efcOn(e, () => B.say(e));
     efcOn('died', (v, a) => B.say('died', { who: v.isPlayer ? 'PLAYER' : v.efcAlly ? 'ally ' + v.name : 'enemy', by: a && (a.isPlayer ? 'player' : a.efcAlly ? 'ally' : a.squad === 'w' ? 'enemy' : a.name) }));
     efcOn('radio:intercept', (r) => B.say('radio', { text: r && r.text }));
