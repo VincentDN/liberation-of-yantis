@@ -8,14 +8,16 @@
      containment on, and at suppression the post next to it too (while that leaves half the men regulars), with one more shield;
    - HQ (96): on routine patrols the first post that goes silent is put down to a bad radio; from containment on it already watches the
      sector, so the first loss brings the heavier answer. On routine patrols it also never goes past mortars, sends two squads at most and
-     waits a minute between its first squad and anything heavier; until the campaign has won something, one squad is all it sends (W38).
+     waits a minute between its first squad and anything heavier; until the campaign has won something, one squad is all it sends (W38). In an
+     active search it takes a minute from each level to the next. A post goes silent once a raid: the end of the squad sent there is no news (W42).
    No op.response (Quick raids, older saves): nothing changes. Service 'raid:response': the tier, or null. */
 const EFC_RESP = {
   react: [1.6, 1.4, 1.2, 1], spread: [1.9, 1.65, 1.4, 1.2], // RESPONSE_TIERS
   heat: [-1, 0, 1, 2], shields: [-9, 0, 0, 1], rows: new WeakMap(), mk: null,
-  // routine patrols (W38): HQ's highest wanted level, squads in a whole raid, s from the first call to anything heavier. A post at the Oros
+  // HQ's highest wanted level, squads in a whole raid, s between one level and the next, counted from its first call: routine patrols (W38) and,
+  // with no other limit, an active search (W42; late: what the wait held back comes when it is over, if there is still reason for it). A post at the Oros
   // roadblock is one or two men, so the heat alone went from the first squad to mortars in 3 s and to drones in 20
-  calm: { level: 2, squads: 2, pace: 60 }, first: { level: 1, squads: 1, pace: 0 }, opening: false, calledAt: Infinity,
+  calm: { level: 2, squads: 2, pace: 60 }, first: { level: 1, squads: 1, pace: 60 }, search: { level: 4, squads: 9, pace: 60, late: true }, opening: false, calledAt: Infinity, silent: new Set(),
   say: ['Actual: routine patrol today. Nothing to report.', 'Actual: keep looking. They were seen in this sector.', 'Actual: containment order stands. Special forces are with you.', 'Actual: suppression order. Anything that moves is a rebel.'],
 };
 function efcRespTier() {
@@ -68,17 +70,24 @@ efcOn('raid:begin', () => {
   const t = efcRespTier(); if (t === null || EFC_LOYA_RAID.op.defend) return;
   EFC_ESC.heat = EFC_RESP.heat[t]; // no answer yet: 96 only looks at it when something happens
   EFC_RESP.sayAt = MATCH.time + 14;
-  EFC_RESP.calledAt = Infinity; EFC_RESP.opening = efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid';
+  EFC_RESP.calledAt = Infinity; EFC_RESP.silent.clear(); EFC_RESP.opening = efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid';
 });
+function efcRespPace() { const t = efcRespTier(), R = EFC_RESP; return t === 0 ? (R.opening ? R.first : R.calm) : t === 1 ? R.search : null; }
+function efcRespLevel(C) { return clamp(1 + Math.floor(Math.max(0, MATCH.time - EFC_RESP.calledAt) / C.pace), 1, C.level); }
 const efcRespEsc0 = efcEscD;
 efcEscD = function () {
-  const D = efcRespEsc0(), R = EFC_RESP; if (efcRespTier() !== 0) return D;
-  const C = R.opening ? R.first : R.calm, level = MATCH.time - R.calledAt >= C.pace ? C.level : 1;
-  return Object.assign({}, D, { tiers: D.tiers.slice(0, level), maxSquads: Math.min(D.maxSquads, C.squads) });
+  const D = efcRespEsc0(), C = efcRespPace(); if (!C) return D;
+  return Object.assign({}, D, { tiers: D.tiers.slice(0, efcRespLevel(C)), maxSquads: Math.min(D.maxSquads, C.squads) });
 };
 const efcRespHeat0 = efcEscHeat;
-efcEscHeat = function (n, why, post) { efcRespHeat0(n, why, post); if (EFC_ESC.tier && EFC_RESP.calledAt === Infinity) EFC_RESP.calledAt = MATCH.time; };
+efcEscHeat = function (n, why, post) {
+  if (why === 'wipe' && post && efcRespTier() !== null) { if (EFC_RESP.silent.has(post.i)) return; EFC_RESP.silent.add(post.i); } // the squad sent to a silent post is no second post (W42)
+  efcRespHeat0(n, why, post);
+  if (EFC_ESC.tier && EFC_RESP.calledAt === Infinity) EFC_RESP.calledAt = MATCH.time;
+};
 efcOn('tick', () => {
+  const C = EFC_ESC.tier && efcEscOn() ? efcRespPace() : null;
+  if (C && C.late && EFC_ESC.tier < efcRespLevel(C) && EFC_ESC.heat >= efcEscD().tiers[EFC_ESC.tier]) efcEscHeat(0, 'wait', null);
   if (!EFC_RESP.sayAt || !efcRaidLive() || MATCH.time < EFC_RESP.sayAt) return;
   EFC_RESP.sayAt = 0; const t = efcRespTier(), set = efcCall('radio:set');
   if (t !== null && (!set || !set.down)) efcEmit('radio:intercept', { text: EFC_RESP.say[t], secs: 0 });

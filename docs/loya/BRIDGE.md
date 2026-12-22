@@ -34,7 +34,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
   `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
   slower reactions, wider shots, and HQ lets the first silent post pass, sends two squads at most and
-  nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned; 2 and 3: the target post is elite, machine
+  nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned, HQ taking a minute from
+  each level to the next (W42); 2 and 3: the target post is elite, machine
   gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
   On Oros crossroads, the Suburbs and the Outskirts it also brings armour (W20, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid; not with `defend` or `prepared`.
