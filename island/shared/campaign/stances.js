@@ -2,6 +2,7 @@
 // campaign hours digging in, then the fight starts with sandbags in front of every fighter), or, caught by hunters,
 // withdraw and leave a rearguard (no mission: the band gets away, the rearguard comes back wounded, the hunters are
 // thrown back to their post and rest before they hunt again). Hunters who have caught the band cannot simply be left.
+// LoYa (W70): a band waiting in a freed place digs in there before the column that marches on it arrives.
 // Pure, no DOM.
 import {logEvent} from './state.js';
 import {passTime} from './contacts.js';
@@ -35,6 +36,25 @@ export function prepare(c, e) {
   logEvent(c, {kind: 'prepare', encounter: e.id, source: e.source, hours: PREPARE_HOURS});
   return e;
 }
+
+/**
+ * LoYa (W70): can the band dig in at the freed place it stands in, before the column is there? `due` is that column as the map tells it
+ * (relief() in loya/relief.js: the band is there, the column still on its way and at least PREPARE_HOURS off). Once is enough.
+ */
+export const canDigIn = (c, due) =>
+  due?.verdict === 'there' && due.state === 'marching' && due.arrives >= PREPARE_HOURS && !c.world.counterattacks[due.target]?.prepared;
+
+/** Two hours of digging in at `target`; `skip(hours)` lets the world run meanwhile (world.js: the column comes closer). Returns what happened. */
+export function digIn(c, target, skip) {
+  const a = c.world.counterattacks[target],
+    step = skip(PREPARE_HOURS);
+  a.prepared = true;
+  logEvent(c, {kind: 'dug-in', source: a.id, target, hours: PREPARE_HOURS});
+  return step;
+}
+
+/** Does the band meet this column (a counterattack's id) in the place where it has dug in? `there`: is the band in that place? */
+export const dugIn = (c, sourceId, there) => there && Object.values(c.world.counterattacks || {}).some(a => a.id === sourceId && a.prepared === true);
 
 /** The hunters back at their post, resting for `hours` before they hunt again. */
 function sendHome(c, sourceId, home, hours) {

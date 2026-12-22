@@ -250,7 +250,8 @@ efcWardenGoal = function (b, now) {
 efcOn('tick', () => {
   const S = EFC_PREP; if (!S.on || !efcRaidLive()) return;
   const now = MATCH.time;
-  if (S.phase === 'wait' && now >= S.goAt) {
+  if (S.phase === 'wait' && now >= S.goAt && (efcAllyHot() || !S.men.some((b) => b.alive && !b.off && efcPrepCalm(b, now)))) S.phase = 'sprung'; // you went to them, or they found you: nobody comes walking
+  else if (S.phase === 'wait' && now >= S.goAt) {
     S.phase = 'march'; hudMsg('They are on their way. Let them walk onto the mines.', 'ally', 5);
     S.men.forEach((b) => { if (b.alive && !b.off && efcPrepCalm(b, now)) { b.efcMarch = 1; b.efcPatrol = null; b.holdT = 0; b.goal = null; b.path = null; } });
   } else if (S.phase === 'march' && (efcAllyHot() || S.men.every((b) => !b.alive || !b.efcMarch))) S.phase = 'sprung';

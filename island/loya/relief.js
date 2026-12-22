@@ -23,7 +23,7 @@ function hoursAlong(nav, {x, z, route}, there = () => false) {
 }
 
 /**
- * The column whose place falls first, or null: {target, name, state, arrives, falls, needs, verdict}. Hours from now; `needs` is null when no
+ * The column whose place falls first, or null: {target, name, prepared, state, arrives, falls, needs, verdict}. Hours from now; `needs` is null when no
  * road leads there. verdict: 'there', 'first' (before the column), 'siege' (before the place falls), 'late' or 'unknown'.
  */
 export function relief(c, nav, band = c.world.party) {
@@ -41,7 +41,7 @@ export function relief(c, nav, band = c.world.party) {
     route = near(band, s) ? null : findPath(nav, band, s),
     needs = near(band, s) ? 0 : route ? hoursAlong(nav, {x: band.x, z: band.z, route}, p => near(p, s)) : null;
   const verdict = near(band, s) ? 'there' : needs === null ? 'unknown' : needs >= falls ? 'late' : needs <= arrives ? 'first' : 'siege';
-  return {target: a.target, name: trueName(a.target), state: a.state, arrives, falls, needs, verdict};
+  return {target: a.target, name: trueName(a.target), prepared: !!a.prepared, state: a.state, arrives, falls, needs, verdict};
 }
 
 const hours = h => (h <= 1 ? 'an hour' : `${h} hours`);
@@ -56,7 +56,7 @@ export function reliefText(r) {
       ? `${r.name} is under siege. Without the band it falls in ${down(r.falls)}.`
       : `An Occupier column is marching to retake ${r.name} and gets there in ${r.arrives < 1 ? 'less than an hour' : `about ${down(r.arrives)}`}.`;
   const band = {
-    there: siege ? 'The band is there.' : 'The band is there to meet it.',
+    there: siege ? 'The band is there.' : r.prepared ? 'The band is there and has dug in.' : 'The band is there to meet it.',
     first: `The band can be there first to defend it, in about ${up(r.needs)}.`,
     siege: siege
       ? `The band can still be there in time, in about ${up(r.needs)}.`

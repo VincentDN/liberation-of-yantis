@@ -11,7 +11,7 @@
 const EFC_AMB = {
   on: false, phase: 'off', t0: 0, goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], el: null, mark: null, paid: 0,
   wait: 95, after: 9, speed: 9.5, from: -165, // s before it comes anyway, s after the RPG is taken, m/s, x of the lead truck at the start
-  slots: { lead: 26, apc: 14, guns: 2, mrap: -10, rear: -24 }, block: 33.6, spot: 16, daze: 6, xp: 60, // daze: s the turrets stay silent after the charges
+  slots: { lead: 26, apc: 14, guns: 2, mrap: -10, rear: -24 }, block: 33.6, spot: 16, daze: [2, 6], xp: 60, // daze: s the turrets stay silent after the charges, [the armoured column met unprepared, a light column or a prepared ambush]
 };
 const EFC_AMB_ORDER = [['lead', 'truck'], ['apc', 'apc'], ['guns', 'truck'], ['mrap', 'mrap'], ['rear', 'truck']];
 /* The vehicles of this column, those with a turret, and whether they are all burning */
@@ -100,7 +100,7 @@ function efcAmbBlow() {
   const A = EFC_AMB, V = A.veh.lead, me = PL.ent, p = new V3(V.x, 0.6, V.z), prot = me.protT, force = me.lastForce; A.blown = true;
   me.protT = Math.max(prot || 0, 1); EFC_VEH_BLAST.skip = true;
   try { explode(p, me, 'Charges', 12, 260); efcVehHit(V, 9999, me, 'charge'); } finally { me.protT = prot; me.lastForce = force; EFC_VEH_BLAST.skip = false; }
-  for (const W of efcAmbTurrets()) W.dazed = MATCH.time + A.daze; // the first seconds are the ambushers'
+  const daze = A.daze[A.veh.apc && !efcCall('prepared:state') ? 0 : 1]; for (const W of efcAmbTurrets()) W.dazed = MATCH.time + daze; // the first seconds are the ambushers'
   efcEmit('convoy:blown', { x: V.x, z: V.z }); efcAmbSpring();
 }
 /* The trap is sprung: every vehicle stops, crews out, gunners free */

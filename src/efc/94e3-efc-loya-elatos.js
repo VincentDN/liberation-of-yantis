@@ -354,7 +354,7 @@ MAP_DEFS.elatos = {
   splat: { x0: -100, z0: -100, w: 200, d: 200, ppm: 2 },
   far: 800,
   build() { bendInit(MAP); efcElatosLevel(); },
-  unload() { EFC_EL.trees = []; EFC_EL.keep = []; },
+  unload() { bendClear(); EFC_EL.trees = []; EFC_EL.keep = []; },
   lane: (x) => (x < -26 ? 'L' : x > 30 ? 'E' : 'M'),
   coverZ: 60,
   heli: [55, 55],

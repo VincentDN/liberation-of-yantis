@@ -21,6 +21,7 @@ function efcForestLevel() {
   efcFrLookout(); efcFrYard(); efcFrClearing(); efcFrSlope();
   EFC_FR_RAID.inserts = EFC_FR_INSERTS.map(([x, z, dx, dz]) => efcLcHut(x, z, dx, dz));
   efcFrTrees(); efcFrUndergrowth();
+  efcLcRock(33.9, 21.3, 2.8, 1); // beside the rocket crate (97c): from there the APC lies open and the MRAP is hidden, one turret at a time, as on Lykos
   efcElBackdrop((x, z) => Math.abs(z) < 9);
   efcFrGround();
   efcLcSettle(EFC_FR_RAID, EFC_FR_POI);
@@ -142,7 +143,7 @@ MAP_DEFS.forest = efcLmDef({
   atmo: EFC_FR_ATMO,
   art: { cam: [30, 7.5, -30], look: [4, 1, 2], fov: 58 },
   build() { bendInit(MAP); efcForestLevel(); },
-  unload() { EFC_LM.splat = null; EFC_LM.R = null; EFC_LM.parts.length = 0; EFC_LM.far.length = 0; EFC_EL.trees = []; EFC_EL.keep = []; EFC_EL_CROWNS.clear(); },
+  unload() { bendClear(); EFC_LM.splat = null; EFC_LM.R = null; EFC_LM.parts.length = 0; EFC_LM.far.length = 0; EFC_EL.trees = []; EFC_EL.keep = []; EFC_EL_CROWNS.clear(); },
   spawns: [[-12, 62], [-9, 62], [-6, 62], [-3, 62], [3, 62], [6, 62], [9, 62], [12, 62], [-12, 58], [-2, 58], [0, 62], [12, 58]],
   poi: EFC_FR_POI,
   dom: [[-24, 5], [4, 0], [28, -5]],
