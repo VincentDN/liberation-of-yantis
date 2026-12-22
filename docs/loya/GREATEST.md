@@ -80,7 +80,7 @@ needs Vincent's yes before anyone starts.
 | W12 | **Done, beta f4cb572 (22 Dec).** A radio message you decode in a raid becomes news on the island: a convoy's road, a hunting party's position. Up to two true calls a raid; get out alive and that party stays named on the map for a day. Cutting their radio ends the calls. Numbers not confirmed by Vincent | Wiring | W3 |
 | W13 | The enemy guns you steal most become your band's standard gun, no longer scarce (Antistasi's best idea) | New | W2, yes |
 | W34 | **Done, beta bcada13 (22 Dec).** Rain hides your steps: enemies hear them at 0.6 of the usual distance, unless you are both under a roof. Thunder rolls now and then. Numbers and loudness not confirmed by Vincent | Wiring | W5 |
-| W35 | Your allies scout ahead and fire rockets, if their class can | Port | W4 |
+| W35 | **Done, beta cd930a3 (22 Dec), not yet played by a person.** Your allies scout ahead, mark enemies and fire rockets, if their class can. Rockets go to armed vehicles first and never at cargo trucks. Not confirmed by Vincent: no rocket limit beyond the cooldowns, and marks that show through walls for up to a minute | Port | W4 |
 
 ### Phase 3: the people
 

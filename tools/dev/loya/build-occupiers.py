@@ -25,21 +25,23 @@ S3, NB, B, REG = bp.S3, bp.NB, bp.B, bp.REG
 CLOTH, LEATHER, HARD, METAL, TAG, GLOW = REG['wool'], REG['boot'], REG['skin'], REG['metal'], REG['tag'], 14  # 14: added by 93i
 
 # face: chin and top of the helmet's shell in the head model (0 its middle, 1 its height): every head is sized from these to the same real
-# height, CHIN to CROWN, so a tall lamp or a deep scarf no longer makes a head bigger. sink: lower, for a body with
+# height, CHIN to CROWN, so a tall lamp or a deep scarf no longer makes a head bigger. size: smaller, for narrow shoulders
+# (helmet about half as wide as the shoulders). sink: lower, for a body with
 # a long neck. back: head this much further back. cut: the body's own neck
 # ends here. hem: how far down a coat's skirt reaches (its two halves then follow both thighs softly). hard: the outfit is plated all over.
-# x, s: narrower / smaller source. arms: how far along the arm elbow and wrist sit. drop: parts left out. glow: test for the lamps and lenses that shine. tune: brightness of body and head.
+# x, s: narrower / smaller source. arms: how far along the arm elbow and wrist sit. drop: parts left out. only: this piece alone goes in the file (lighter far away: the older body it sits on is heavier).
+# flaps: cloth over the upper arm is drawn in to about this radius. trousers: the trousers stay one piece with the legs, no cut below the belt. glow: test for the lamps and lenses that shine. tune: brightness of body and head.
 WHO = {
-    'grenadier': dict(face=(-0.22, 0.42), back=-.03, hem=0, hard=.33, tune=(1, 1), trunk=.90),
-    'jumper': dict(face=(-0.20, 0.50), hem=0, tune=(1, .8), drop=[58, 60], glow='white'),
-    'assault': dict(face=(-0.25, 0.49), tune=(1, 1), glow='lamp', scrap=True),
-    'sentry': dict(face=(-0.23, 0.49), sink=.01, hem=-.27, dome=True, tune=(1, 1)),
-    'smg': dict(face=(-0.24, 0.42), sink=.03, cut=.55, tune=(1, .7)),
+    'grenadier': dict(face=(-0.25, 0.45), size=.92, hem=0, flaps=.082, trousers=True, tune=(1.3, .62)),
+    'jumper': dict(face=(-0.20, 0.50), size=.93, hem=0, tune=(1, .8), drop=[58, 60], glow='white'),
+    'assault': dict(face=(-0.25, 0.49), size=.95, tune=(1, 1), glow='lamp', scrap=True),
+    'sentry': dict(face=(-0.23, 0.49), size=.92, sink=.01, hem=-.27, dome=True, tune=(1, 1)),
+    'smg': dict(face=(-0.24, 0.42), size=.84, sink=.03, cut=.55, tune=(1, .7)),
     'harbour': dict(face=(-0.28, 0.50), drop=[41], hem=-.20, matte=(.05, .0, 1), glow='lamp', tune=(1, 1)),
     'imperial': dict(face=(-0.31, 0.50), sink=.03, hem=-.26, steel=.25, matte=(.12, .0, 1), tune=(1, .85)),
     'marksman': dict(face=(-0.17, 0.42), hem=-.14, drop=[7], glow='red', tune=(1, 1)),
-    'riot': dict(face=(-0.25, 0.50), s=.9, x=.94, hard=.0, trunk=1, arms=(.37, .61), matte=(.05, -.4, .12), tune=(.75, .8)),
-    'sniper': dict(face=(-0.22, 0.48), cut=.56, loose=.33, tune=(1, 1)),
+    'riot': dict(only='head', face=(-0.25, 0.50), size=.9, s=.9, x=.94, hard=.0, trunk=1, arms=(.37, .61), matte=(.05, -.4, .12), tune=(.75, .8)),
+    'sniper': dict(face=(-0.22, 0.48), size=.91, cut=.56, loose=.33, tune=(1, 1)),
 }
 
 
@@ -98,6 +100,12 @@ def coat(p, hem=0):
 def body(name, cfg):
     P, W, lab, col, mid = bp.load(name + '-body'); s = cfg.get('s', 1); P = P * [s * cfg.get('x', 1), s, s]
     Q, dz = joints(P, W, s != 1, cfg.get('arms', (.26, .5))); bp.Q = Q; hem = cfg.get('hem', 0); cut = cfg.get('cut', .585)
+    if 'flaps' in cfg:  # shoulder flaps modelled standing off like armour: they hang close around the sleeve
+        coatv = np.unique(W[lab == np.bincount(lab).argmax()])  # (the jacket only: no pouches)
+        for sd in (-1, 1):
+            a, b = np.array(Q['sh']) * [sd, 1, 1], np.array(Q['el']) * [sd, 1, 1]; L = np.linalg.norm(b - a); d = (b - a) / L; v = coatv[P[coatv, 0] * sd > .19]
+            t = (P[v] - a) @ d; x = P[v] - a - t[:, None] * d; rad = np.linalg.norm(x, axis=1); to = np.where(rad > cfg['flaps'], cfg['flaps'] + (rad - cfg['flaps']) * .25, rad)
+            f = S3(-.02, .05, t) * (1 - S3(L, L + .06, t)) * S3(-.05, .0, x @ [.67 * sd, .74, 0]); P[v] += x * ((to / np.maximum(rad, 1e-6) - 1) * f)[:, None]
     n = np.bincount(lab); lo = np.array([P[W[lab == i]].reshape(-1, 3).min(0) for i in range(len(n))]); hi = np.array([P[W[lab == i]].reshape(-1, 3).max(0) for i in range(len(n))])
     ctr = np.array([P[np.unique(W[lab == i])].mean(0) for i in range(len(n))]); ext = (hi - lo).max(1)
     big = (n > 400) & (ext > .28); c = P[W].mean(1)
@@ -138,6 +146,7 @@ def body(name, cfg):
         d = np.linalg.norm(q - ctr[i], axis=1); k = d.argmin()
         if d[k] < .03: w[v] = np.clip(bp.trimesh.triangles.points_to_barycentric(T[near[k]][None], q[k][None])[0], 0, 1) @ w[W[F[near[k]]]]
     legs = np.where(big[lab], c[:, 1] < -.06, ctr[lab, 1] < -.3)
+    if cfg.get('trousers'): legs |= big[lab] & (hi[lab, 1] < .2)
     q = samples(P, W); q = q[(np.abs(q[:, 1] - cut + .03) < .02) & (np.abs(q[:, 0]) < .13)]; ring = middle(q)
     ring = (ring[2], min(.098, np.percentile(np.abs(q[:, 0]), 90)))  # where its neck comes out of the collar: depth and half width
     print('  neck', np.round(ring, 3))
@@ -145,7 +154,7 @@ def body(name, cfg):
 
 
 def head(name, cfg, was, ring):
-    P, W, lab, col, mid = bp.load(name + '-head'); u = 1 / np.ptp(P[:, 1]); P = P * u; chin, crown = cfg['face']; low = CHIN - cfg.get('sink', 0); k = (CROWN - CHIN) / (crown - chin); c = P[W].mean(1)
+    P, W, lab, col, mid = bp.load(name + '-head'); u = 1 / np.ptp(P[:, 1]); P = P * u; chin, crown = cfg['face']; low = CHIN - cfg.get('sink', 0); k = (CROWN - CHIN) / (crown - chin) * cfg.get('size', 1); c = P[W].mean(1)
     # over the ears the new helmet sits where the body's own was
     band = lambda q, a, b: middle(q[(q[:, 1] > a) & (q[:, 1] < b)])[2]
     t = np.array([0, low - .9 - chin * k, 0]); y0 = .73; ps = samples(P, W, 60000)
@@ -215,7 +224,8 @@ def main():
         bp.torso = lambda p, x=cfg.get('trunk', .94): p * [x, 1, 1] + [0, .9, -.004]
         print(name); P, F, C, R, W, legs, was, ring = body(name, cfg)
         for part, p in dict(legs=(P, F[legs], C[legs], R[legs], W), body=(P, F[~legs], C[~legs], R[~legs], W), head=head(name, cfg, was, ring)).items():
-            for lod, keep, deg in (('hi', .65 if part == 'head' else 1, 38), ('lo', LO[part] / len(p[1]), 60)):
+            if cfg.get('only', part) != part: continue
+            for lod, keep, deg in (('hi', .65 if part == 'head' else 1, 38), ('lo', (LO[part] if 'only' not in cfg else 480) / len(p[1]), 60)):
                 q, f, c, r, w = simplify(*p, keep); out[f'{name}-{part}-{lod}'] = bp.pack_mesh(q if part == 'head' else bp.pose(q, w), f, c, r, w, deg=deg)
     bp.write(out)
 
