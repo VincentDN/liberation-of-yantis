@@ -8,7 +8,7 @@ const EFC_LOOT = {
   crate: { rolls: [2, 4], e: [
     [14, 'ammo_rifle', 15, 45], [12, 'ammo_smg', 20, 60], [6, 'ammo_shotgun', 6, 16], [5, 'ammo_sniper', 4, 10], [10, 'ammo_pistol', 12, 36],
     [10, 'loot_wrench'], [9, 'loot_bearing'], [7, 'loot_coil'], [6, 'loot_gauge'], [5, 'loot_valves'], [2, 'loot_sextant'], [1, 'loot_chrono'],
-    [9, 'P:common'], [7, 'w_sks'], [4, 'pack_s'], [2, 'pack_m'], [0.6, 'pack_l'], [3, 'armor_t1'], [1.2, 'armor_t2'], [0.3, 'armor_t3'] ] },
+    [2, 'mine_at'], [9, 'P:common'], [7, 'w_sks'], [4, 'pack_s'], [2, 'pack_m'], [0.6, 'pack_l'], [3, 'armor_t1'], [1.2, 'armor_t2'], [0.3, 'armor_t3'] ] },
   locker: { rolls: [1, 3], e: [
     [12, 'loot_tobacco', 1, 3], [10, 'med_bandage', 1, 2], [3, 'med_kit'], [8, 'ammo_pistol', 10, 30], [5, 'ammo_smg', 15, 40],
     [7, 'loot_ledger'], [5, 'loot_board'], [4, 'loot_stamp'], [3, 'loot_keys'], [1.2, 'loot_chrono'], [0.6, 'loot_dispatch'],
@@ -18,7 +18,7 @@ const EFC_LOOT = {
     [5, 'loot_valves'], [4, 'loot_ledger'], [2, 'loot_keys'], [0.5, 'loot_dispatch'] ] },
   medical: { rolls: [1, 3], e: [[20, 'med_bandage', 1, 4], [8, 'med_kit'], [2, 'loot_gauge']] },
   weapons: { rolls: [1, 3], e: [
-    [14, 'P:all'], [18, 'w_sks'], [8, 'W:smg'], [7, 'W:ar'], [4, 'W:shotgun'], [2, 'W:sniper'], [8, 'W:pistol'],
+    [5, 'mine_at'], [14, 'P:all'], [18, 'w_sks'], [8, 'W:smg'], [7, 'W:ar'], [4, 'W:shotgun'], [2, 'W:sniper'], [8, 'W:pistol'],
     [10, 'ammo_rifle', 20, 60], [10, 'ammo_smg', 30, 90], [5, 'ammo_shotgun', 8, 24], [4, 'ammo_sniper', 5, 15], [8, 'ammo_pistol', 15, 45],
     [3, 'armor_t1'], [1.5, 'armor_t2'], [0.4, 'armor_t3'] ] },
 };
