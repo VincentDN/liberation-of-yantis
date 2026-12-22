@@ -145,6 +145,7 @@ run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
+run node tools/dev/island/test-map-soldiers.mjs
 run node tools/dev/island/test-old-saves.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
@@ -268,6 +269,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
+run node tools/dev/efc/test-loya-war-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs
@@ -287,6 +289,7 @@ run node tools/dev/efc/test-loya-soldier-drop.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
+run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

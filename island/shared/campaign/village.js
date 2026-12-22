@@ -18,11 +18,14 @@ const bandAt = (c, s) =>
   !rebuildingFor(c) &&
   !!c.world.party &&
   Math.hypot(c.world.party.x - s.x, c.world.party.z - s.z) < 32;
-export const villageAvailable = (c, s) => bandAt(c, s) && s.kind === 'village' && ownerOf(c, s) !== 'invader' && !isShut(c, s);
-/** LoYa (W17): volunteers join at any free place, the towns and the fort too; barter stays with the villages. */
+/** LoYa (W66): every place the occupier does not hold trades, a freed town and the fort as a free village does; only the camp has no trader. */
+export const villageAvailable = (c, s) => bandAt(c, s) && s.kind !== 'camp' && ownerOf(c, s) !== 'invader' && !isShut(c, s);
+/** What the player is told this place is. */
+export const placeWord = s => ({town: 'town', base: 'fort'})[s.kind] || 'village';
+/** LoYa (W17): volunteers join at any free place, the towns and the fort too. */
 export const volunteersAvailable = (c, s) => bandAt(c, s) && sendsVolunteers(c, s);
 function requireVillage(c, s) {
-  if (!villageAvailable(c, s)) throw new Error('Reach an independent or free village to use its services.');
+  if (!villageAvailable(c, s)) throw new Error('Reach an independent or free place to use its services.');
 }
 /** Ownership never resets this week's stock; liberation improves the exchange rate immediately. */
 export function villageStock(c, s) {

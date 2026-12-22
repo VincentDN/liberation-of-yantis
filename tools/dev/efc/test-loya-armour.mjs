@@ -1,12 +1,12 @@
-// Armour in town raids (97l, GREATEST.md W20): off for players and off without developer mode; on each of its three streets it stands or
+// Armour in town raids (97l, GREATEST.md W20): off for players and off without developer mode; on each of its streets it stands or
 // drives its beat without touching a wall, shoots who it sees, waits, drives on, and gives way to its own men; nobody is seen from where
 // the squads come in; the crate is out of its sight and can be walked to; smoke hides, a Molotov blinds and three burn it out, a rocket in
 // the side destroys it; the XP is paid; the next raid has none left over.
-// Headless, muted. node tools/dev/efc/test-loya-armour.mjs   (MAPS=sable for one street)
+// Headless, muted. node tools/dev/efc/test-loya-armour.mjs   (MAPS=sable for one street; the seven take about 5 minutes)
 import { openGame, launchEfcBrowser } from './harness.mjs';
 
 const fails = [], want = (ok, what, got) => { if (!ok) fails.push(`${what}: ${JSON.stringify(got)}`); };
-const maps = (process.env.MAPS || 'lotissement,sable,roadblock').split(',');
+const maps = (process.env.MAPS || 'lotissement,sable,roadblock,claudov,embruns,floreal,givre').split(',');
 const { browser, page, errors } = await openGame({ noMap: true, browser: await launchEfcBrowser(['--mute-audio']), w: 320, h: 180, settings: { map: maps[0], difficulty: 1, efcAiPreset: '2' } });
 await page.waitForFunction(() => EFC_HT.state === 'ready' || EFC_HT.state === 'failed', null, { timeout: 60000 });
 await page.evaluate(() => {
@@ -26,16 +26,17 @@ await page.evaluate(() => {
 });
 
 for (const map of maps) {
-  const kind = map === 'sable' ? 'halftrack' : 'apc';
+  const kind = ['sable', 'embruns', 'givre'].includes(map) ? 'halftrack' : 'apc';
   const a = await page.evaluate(async ([map, kind]) => {
     const o = {}; const p = await begin(map, 'player'); o.player = [p, efcObjLines().length, EFC_RPG.crates.length, efcRaidVehicles(map)];
     const V = await begin(map, 'drive', kind), A = EFC_ARM, R = A.R, ax = R.axis; o.wreck = !!EFC_GUNSHIP.wreckObj; o.warm = efcRaidVehicles(map); o.kind = V.kind;
     // from where you come in, nothing sees you
     o.start = [efcVehLook(V, PL.ent), A.told];
-    o.crate = R.stops.concat(R.stand).some((s) => { V[ax] = s; efcVehPlace(V, false); return efcVehSees(V, new V3(A.crate.x, A.crate.y + 1.2, A.crate.z)); });
+    o.crate = (R.stops || []).concat(R.stand).some((s) => { V[ax] = s; efcVehPlace(V, false); return efcVehSees(V, new V3(A.crate.x, A.crate.y + 1.2, A.crate.z)); });
     const id = navNode(A.crate.x + 1.2, A.crate.y, A.crate.z); o.walk = id >= 0 && NAV.comp[id] === NAV.mainComp;
     const box = V.box; o.onCrate = efcVehGap(V, A.crate) < 5;
     // the beat, with its own men about: both ends, walls never touched, nobody left inside the hull
+    if (!R.stops) { o.still = !V.drive && V[ax] === R.stand; o.walls = walls(); return o; }
     V[ax] = R.from ?? R.stops[0]; V.v = 0; V.gear = 1; A.i = 0; A.waitTo = MATCH.time; efcVehPlace(V, true); o.walls = []; o.inside = 0; o.max = 0;
     const seen = new Set(); A.wait = [1, 1.5]; const t = step(150, () => {
       away(); o.max = Math.max(o.max, V.v); if (Math.abs(V[ax]) < 60) { const w = walls(); if (w.length && !o.walls.length) o.walls = w; }
@@ -50,8 +51,8 @@ for (const map of maps) {
   want(a.wreck, map + ' the crashed gunship is still somewhere', a.wreck);
   want(!a.start[0] && !a.start[1], map + ' the start is out of its sight', a.start);
   want(!a.crate && a.walk && !a.onCrate, map + ' the crate is out of its sight and on foot', [a.crate, a.walk]);
-  want(!a.walls.length, map + ' in a wall', a.walls); want(a.inside < 15, map + ' its own men in the hull', a.inside);
-  want(a.beat[0] === 2, map + ' both ends of its beat', a.beat); want(a.dead === 0, map + ' it ran over its own men', a.dead);
+  want(!a.walls.length, map + ' in a wall', a.walls); want(a.still !== undefined || a.inside < 15, map + ' its own men in the hull', a.inside);
+  if (a.still === undefined) want(a.beat[0] === 2, map + ' both ends of its beat', a.beat); if (a.still === undefined) want(a.dead === 0, map + ' it ran over its own men', a.dead);
 
   const b = await page.evaluate(async ([map, kind]) => {
     const o = {}, V = await begin(map, 'stand', kind), A = EFC_ARM, R = A.R, ax = R.axis; quiet(); const nose = 14 * R.dir, at = (d, s = 0) => (ax === 'x' ? put(V.x + d, V.z + s) : put(V.x + s, V.z + d));
@@ -69,6 +70,7 @@ for (const map of maps) {
   want(b.moved === 0, map + ' parked means parked', b.moved); want(!b.smoke && b.clear, map + ' smoke hides', [b.smoke, b.clear]);
   want(b.blind === 0 && b.hp[1] < b.hp[0] - 60, map + ' fire blinds it', [b.blind, b.hp]); want(b.two && !b.three, map + ' three bottles', [b.two, b.three]);
 
+  if (a.still !== undefined) { want(a.still, map + ' only ever parked', a.still); continue; }
   const c = await page.evaluate(async ([map, kind]) => {
     const o = {}, V = await begin(map, 'drive', kind), A = EFC_ARM, R = A.R, ax = R.axis; quiet(); A.wait = [0.5, 1];
     const at = (d) => (ax === 'x' ? put(V.x + d, V.z) : put(V.x, V.z + d)); V[ax] = R.stops[0]; efcVehPlace(V, true); step(8, () => V.v > 3); const p = V[ax]; let hide = false;
@@ -99,10 +101,11 @@ const r = await page.evaluate(async (map) => {
   }
   return o;
 }, maps[0]);
+const still = maps[0] === 'givre', late = still ? 'stand' : 'drive'; // Station street: parked at 3 too
 console.log('response', JSON.stringify(r));
-want(JSON.stringify(r.rule) === '[null,null,null,"stand","drive"]' && JSON.stringify(r.odd) === '[null,"drive"]' && r.never.every((v) => v === null), 'when it comes', r);
-want(!r.card[0] && /is parked on/.test(r.card[1]) && /patrols/.test(r.card[2]), 'the card', r.card);
-want(JSON.stringify(r.raid) === '[[false,false,0],[true,true,1]]' && r.xp[0] >= 60 && r.xp[1] === 1, 'the raids', [r.raid, r.xp]);
+want(JSON.stringify(r.rule) === `[null,null,null,"stand","${late}"]` && JSON.stringify(r.odd) === `[null,"${late}"]` && r.never.every((v) => v === null), 'when it comes', r);
+want(!r.card[0] && /is parked on/.test(r.card[1]) && (still ? /is parked on/ : /patrols/).test(r.card[2]), 'the card', r.card);
+want(JSON.stringify(r.raid) === `[[false,false,0],[true,${!still},1]]` && r.xp[0] >= 60 && r.xp[1] === 1, 'the raids', [r.raid, r.xp]);
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

@@ -31,7 +31,7 @@ function efcYardBuild(y) {
     M.boxB('wood', -w, w, 0.8, 0.88, -0.03, 0.03, { bevel: 0.01 }); M.boxB('wood', -w, w, 0.09, 0.13, -0.32, -0.08, { bevel: 0.01 }); M.boxB('wood', -w, w, 0.13, 0.17, -0.34, -0.31);
     M.col(-w, w, 0, 1.1, -0.36, 0.1, 'wood');
   });
-  M.lamp(K.x, y + 2.0, K.z - 0.3, [1, 0.72, 0.42], 0.9, 4);
+  M.lamp(K.x, y + 2.0, K.z - 0.3, [1, 0.72, 0.42], K.lit || 0.9, 4);
   M.place(PF.table(), T.x, y, T.z, T.yaw);
   for (const P of L.own ? [L.a, L.b] : [L.b]) efcElPost(P[0], P[1], y - 0.3, y + P[2] + 0.12, 0.07);
 }
