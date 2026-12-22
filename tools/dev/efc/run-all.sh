@@ -313,6 +313,7 @@ run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-home-radio.mjs
 run node tools/dev/efc/test-loya-home-sites.mjs
 run node tools/dev/efc/test-loya-home-day.mjs
+run node tools/dev/efc/test-loya-home-quick.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-prepared.mjs forest
@@ -321,6 +322,8 @@ run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
 run node tools/dev/efc/test-loya-scout.mjs
 run node tools/dev/efc/test-loya-soldier-drop.mjs
+run node tools/dev/efc/test-loya-band-women.mjs
+run node tools/dev/efc/test-loya-letgo-rest.mjs
 run node tools/dev/efc/test-loya-letgo.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs

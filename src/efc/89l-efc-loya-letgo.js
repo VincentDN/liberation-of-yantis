@@ -24,7 +24,7 @@ function efcLetGoGuns() {
   for (const k of go) {
     const m = VM.models[k], G = WORLD_GUN_GEO[k];
     if (m) m.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); });
-    if (G) for (const lv of ['hi', 'lo']) for (const g of Object.values(G[lv])) if (g) g.dispose(); // the thinned ones (89g) go with them
+    if (G) for (const lv of ['hi', 'lo']) for (const g of [...Object.values(G[lv]), ...Object.values(G.mag[lv])]) if (g) g.dispose(); // the thinned ones (89g) go with them; the magazine is a piece of its own (W103: it stayed)
     for (const cache of [VM.models, WORLD_GUN_GEO, DROP.models, GRIP_SHAPES, L_FRAMES]) delete cache[k];
     L.used.delete(k);
   }
