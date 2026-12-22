@@ -193,3 +193,5 @@ efcProvide('mines:lay', (o) => {
 });
 efcProvide('mines:list', () => EFC_MINE.list.map((m) => ({ id: m.id, x: m.p.x, y: m.p.y, z: m.p.z, armed: m.armed, owner: m.owner })));
 efcProvide('mines:state', () => (EFC_MINE.cur ? { t: EFC_MINE.cur.t, time: EFC_MINE.time } : null));
+/* And on the loading screen, in the background, before that (efcRaidWarm, 89f): a mine can be laid in any raid */
+efcRaidWarm((W) => W.object(efcMineMesh()));
