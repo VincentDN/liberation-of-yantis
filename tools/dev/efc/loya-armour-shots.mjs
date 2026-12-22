@@ -4,7 +4,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
 const prefix = process.argv[2] || '/tmp/armour', w = +(process.argv[3] || 1280), h = +(process.argv[4] || 720);
-const VIEW = { lotissement: { kind: 'apc', from: [-4.5, 1.8], look: 1.4 }, sable: { kind: 'halftrack', from: [-3.4, 5.5], look: 1.4 }, roadblock: { kind: 'halftrack', from: [-9, -4.5], look: 1.4 } }; // where you stand, x and z
+const VIEW = { lotissement: { kind: 'apc', from: [-4.5, 1.8], look: 1.4 }, sable: { kind: 'halftrack', from: [-3.4, 5.5], look: 1.4 }, roadblock: { kind: 'halftrack', from: [-9, -4.5], look: 1.4 },
+  claudov: { kind: 'apc', from: [21, 9.5], look: 1.4 }, embruns: { kind: 'halftrack', from: [14, 16], look: 1.4 }, floreal: { kind: 'apc', from: [-8.5, -38], look: 1.4 }, givre: { kind: 'halftrack', from: [-2.6, -24], look: 1.4 } }; // where you stand, x and z
 mkdirSync(path.dirname(prefix), { recursive: true });
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w, h, noMap: true, settings: { map: 'sable', quality: 'medium', mode: 'raid' } });
@@ -17,7 +18,7 @@ try {
     window.SNAP = (f) => { for (let i = 0; i < 6; i++) { f(); matchTick(1 / 30, true); } f(); for (let i = 0; i < 2; i++) { updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderer.info.reset(); renderFrame(1 / 30); } };
   });
   const only = (process.env.ONLY || 'street,crate,burning').split(',');
-  for (const map of (process.env.MAPS || 'lotissement,sable,roadblock').split(',')) {
+  for (const map of (process.env.MAPS || 'lotissement,sable,roadblock,claudov,embruns,floreal,givre').split(',')) {
     const shot = async (name, fn) => { if (!only.includes(name)) return; const i = await page.evaluate(fn, VIEW[map]); await page.screenshot({ path: `${prefix}_${map}_${name}.png`, timeout: 300000 }); console.log(map, name, JSON.stringify(i ?? null)); };
     await page.evaluate(async ([map, kind]) => { if (MATCH.state !== 'menu') toMenu(); Settings.map = map; Settings.efcArmour = 'stand'; EFC_ARM.kind = kind; await mapEnsure(map); startMatch({}); for (let i = 0; i < 30; i++) matchTick(1 / 30, false); }, [map, VIEW[map].kind]);
     await shot('street', (q) => { const V = EFC_ARM.V; put(q.from[0], q.from[1]); for (let i = 0; i < 75; i++) { put(q.from[0], q.from[1]); matchTick(1 / 30, false); } SNAP(() => { put(q.from[0], q.from[1]); look(V.x, q.look, V.z); }); return [V.kind, V.x, V.z, V.shots, PL.ent.pos.toArray()]; });

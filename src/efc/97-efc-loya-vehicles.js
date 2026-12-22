@@ -188,7 +188,7 @@ function efcVehDrive(V, dt) {
   }
   if (V.v > 1.5) for (const e of entities) { // run over
     const dx = e.pos.x - V.x, dz = e.pos.z - V.z;
-    if (!e.alive || e.off || e.squad === 'w' || Math.abs(dx * gz - dz * gx) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
+    if (!e.alive || e.off || e.squad === 'w' || efcVehSpares(e) || Math.abs(dx * gz - dz * gx) > V.K.half[1] + 0.35 || Math.abs(e.pos.y - V.y) > 1.6) continue;
     const f = dx * gx + dz * gz; if (f < 0 || f > V.K.half[0] + 0.6) continue;
     applyDamage(e, 400 * dt * V.v, efcVehGunner(V), V.K.name, false, new V3(gx, 0.2, gz), new V3(V.x, V.y + 1, V.z));
   }
@@ -198,6 +198,8 @@ function efcVehDrive(V, dt) {
 /* Whoever is blamed for its fire: a living Warden, else any (a soldier must own damage) */
 function efcVehGunner() { return efcEscOwner() || entities.find((e) => !e.isPlayer) || PL.ent; }
 function efcVehFoe(e) { return e.alive && !e.off && !e.out && e.squad !== 'w' && e.squad !== 's' && !efcCall('dev:ignorePlayer', e); }
+/* A player it takes for one of the townspeople (99d) or a developer's ghost: neither shot at nor run over */
+function efcVehSpares(e) { return e.isPlayer && e.alive && !e.off && !e.out && !efcVehFoe(e); }
 const _vehA = new V3(), _vehB = new V3();
 /* Runs a ray test as if this vehicle's own hull were not there */
 function efcVehThrough(V, test) { const b = V && V.box, top = b && b.y1; if (b) b.y1 = b.y0; try { return test(); } finally { if (b) b.y1 = top; } }

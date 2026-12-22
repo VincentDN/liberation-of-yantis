@@ -164,7 +164,8 @@ Every outside gun model is listed here with its author, licence and source page 
   (`src/02g-vehicles.js`), MIT.
 - `island/assets/audio/*.mp3`: from Partisan Project `assets/audio` (countryside ambience, gravel footstep, radio chatter, voices), cleared by the owner.
 - `island/assets/models/rebel-militia.glb`, `occupier.glb`: baked by `tools/dev/island/bake-soldiers.mjs` from Claudov's soldier body
-  (Riposte MIT body builder, our heavy build, LoYa militia cosmetics / Warden Sentry), procedural motion, no Mixamo data.
+  (Riposte MIT body builder, our heavy build) wearing the militia of `loya-partisan.glb` and `loya-wardrobe.glb` and four occupiers of
+  `loya-occupiers.glb`, all credited below; procedural motion, no Mixamo data.
   `ending-band.glb` (the last group shot, W24): the same bake (`--ending`) of the militia's default looks below, with the AK already credited above.
 - `assets/characters/loya-partisan.glb` (the militia's body, head, hat and rucksack, 21 Dec 2026): generated for this project with Tripo through
   Magnific from our own concept image (option 4 of the militia redesign), then re-cut, coloured and skinned to the engine's skeleton by
