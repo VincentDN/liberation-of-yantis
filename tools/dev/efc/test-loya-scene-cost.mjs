@@ -30,7 +30,7 @@ try {
     out.proxies = cams.map((c, i) => S.map.filter((G) => now.sh[i].has(i ? G.far : G.near)).length); out.wrong = cams.some((c, i) => S.map.some((G) => G.far !== G.near && G.far.geometry !== G.near.geometry && now.sh[i].has(i ? G.near : G.far)));
     out.skins = Math.max(...men.flatMap((e, i) => old.skins[i].map((v, k) => Math.abs(v - now.skins[i][k]))));
     // a man who moves is drawn where he is, at once; one who did not is not computed again
-    let ups = 0; const up = THREE.Matrix4.prototype.toArray, e = men[2], x0 = e.model.lod.lo.skeleton.boneMatrices[12]; e.pos.x += 1; animSoldier(e, 1 / 60); picture(false); out.moved = e.model.lod.lo.skeleton.boneMatrices[12] - x0;
+    let ups = 0; const up = THREE.Matrix4.prototype.toArray, e = men.find((x) => x.model.root.scale.x === 1 && !x.efcShield), x0 = e.model.lod.lo.skeleton.boneMatrices[12]; e.pos.x += 1; animSoldier(e, 1 / 60); picture(false); out.moved = e.model.lod.lo.skeleton.boneMatrices[12] - x0;
     THREE.Matrix4.prototype.toArray = function (a) { if (a === e.model.lod.lo.skeleton.boneMatrices) ups++; return up.apply(this, arguments); }; picture(false); out.still = ups; e.pos.x += 1; animSoldier(e, 1 / 60); picture(false); out.once = ups; THREE.Matrix4.prototype.toArray = up;
     // containers: one opens, one goes
     const C = () => ({ of: S.crates.of.length, tris: tri(S.crates.geometry), screen: sum(S.crates.screen.map((m) => tri(m.geometry))), all: EFC_WM.meshes.size, layers: S.crates.of.every((m) => m.layers.mask === 0) }); out.crates = [C()];
