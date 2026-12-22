@@ -78,6 +78,7 @@ ok('cleared but killed', e.r.outcome === 'killed' && !e.r.spoils.length && /Targ
 const raid = (id, o = {}) => start({ id, op: 'depot', intent: 'raid', target: 'Marezha', men: 40, ...o });
 a = await raid('op-5a');
 let c = await page.evaluate(() => ({ ...efcCall('cache:state'), P: (({ x, z, members }) => ({ x, z, men: members.length }))(EFC_OBJ.post), here: efcCall('world:list').find((w) => w.name === 'Supply cache').items.map((i) => i.id) }));
+ok('and that is what the briefing says, not that you free the place', /supplies and get out/.test(await page.evaluate(() => efcLoyaBrief(EFC_LOYA_RAID.op))));
 ok('supply raid: the cache lies at the guarded post', a.rule === 'supplies' && !a.done && a.post === 0 && c.on && c.at.kind === 'crate' && c.here[0] === 'cache_supplies' && Math.hypot(c.at.x - c.P.x, c.at.z - c.P.z) <= 40 && c.P.men >= 2 && /^Take their supply cache$/.test(a.hud), { a, c });
 e = await page.evaluate(() => T.out(['loot_ledger']));
 ok('out with other loot only: a raid', e.r.objective.done === false && e.r.spoils.length === 1 && /Left behind/.test(e.stats) && /Raid only/.test(e.stats), e);
