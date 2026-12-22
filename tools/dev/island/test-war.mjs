@@ -46,7 +46,7 @@ try {
     R.convoy = pick(fight('supply-convoy', done));
     R.supply = pick(fight('myrtia', {...done, spoils}, {intent: 'raid'}));
     // ground down over two raids, then the next encounter shows the smaller garrison
-    const one = fight('myrtia', {...left, losses: 10}).c, two = fight('myrtia', {...left, losses: 10}, {c: one}).c;
+    const one = fight('myrtia', {...left, losses: 5}).c, two = fight('myrtia', {...left, losses: 5}, {c: one}).c;
     R.ground = C.settlementSource(S.myrtia, two).strength; R.groundOp = pick(fight('myrtia', left, {c: two})).op;
     // an old deployment, launched before the update: no settlement record, no weather
     R.oldDeploy = pick(fight('myrtia', {outcome: 'extracted'}, {edit: c => { delete c.deployment.variant; delete c.deployment.enemy; }}));
@@ -69,19 +69,19 @@ try {
   if (process.env.VERBOSE) console.log(JSON.stringify(out, null, 1));
   const gained = (r, g) => (r.stash[g] || 0) - (r.before[g] || 0);
   assert.equal(out.raid.owner, 'invader'); assert.equal(out.raid.won, out.away.won); assert.equal(out.raid.wounded, 0);
-  assert.equal(out.raid.garrison + out.raid.militia, 43 - 10); assert.ok(out.raid.heat >= 10);
+  assert.equal(out.raid.garrison + out.raid.militia, 16 - 10); assert.ok(out.raid.heat >= 10);
   assert.deepEqual(['ak74', 'ak74m', 'plates', 'suppressor'].map(g => gained(out.raid, g)), [2, 1, 1, 1]);
   assert.equal(Object.values(out.raid.stash).reduce((a, n) => a + n, 0) - Object.values(out.raid.before).reduce((a, n) => a + n, 0), 5, 'each thing once');
   assert.deepEqual(out.raid.goods.slice(-1).map(g => [g.name, g.price]), [["Ship's chronometer", 110000]]);
   assert.match(out.raid.lines.join(), /raided, and it still stands/); assert.match(out.raid.said, /Taken for the band: 2 AK-74, 1 AK-74M/);
   assert.equal(out.free.owner, 'resistance'); assert.equal(out.free.won, out.raid.won + 1); assert.equal(out.old.owner, 'resistance');
-  assert.equal(out.dead.owner, 'invader'); assert.equal(out.dead.garrison + out.dead.militia, 35); assert.equal(gained(out.dead, 'ak74'), 0); assert.ok(out.dead.wounded > 1);
+  assert.equal(out.dead.owner, 'invader'); assert.equal(out.dead.garrison + out.dead.militia, 8); assert.equal(gained(out.dead, 'ak74'), 0); assert.ok(out.dead.wounded > 1);
   assert.equal(out.lostWith.wounded, 2); assert.equal(out.lateWith.wounded, 2);
   assert.equal(out.away.gone, false); assert.equal(out.away.heat, 0 + (out.post.heat - 10)); assert.equal(out.post.gone, true);
   assert.equal(gained(out.convoyLeft, 'ak74'), 0); assert.equal(gained(out.convoy, 'ak74'), 4);
   assert.equal(out.supply.owner, 'invader'); assert.equal(out.supply.won, out.free.won); assert.equal(gained(out.supply, 'ak74'), 2);
-  assert.equal(out.ground, 23); assert.equal(out.groundOp.men, 23); assert.ok(out.groundOp.force <= out.raid.op.force);
-  assert.equal(out.raid.op.men, 43); assert.equal(out.raid.op.strength, 43); assert.equal(out.raid.op.target, 'Myrtia'); assert.equal(out.raid.op.intent, 'capture'); assert.equal(out.post.op.men, null); assert.equal(out.post.op.strength, 12);
+  assert.equal(out.ground, 6); assert.equal(out.groundOp.men, 6); assert.ok(out.groundOp.force <= out.raid.op.force);
+  assert.equal(out.raid.op.men, 16); assert.equal(out.raid.op.strength, 16); assert.equal(out.raid.op.target, 'Myrtia'); assert.equal(out.raid.op.intent, 'capture'); assert.equal(out.post.op.men, 12); assert.equal(out.post.op.strength, 12);
   assert.equal(out.oldDeploy.owner, 'resistance');
   assert.deepEqual(out.held, {owner: 'resistance', strength: 17, men: null, lead: 0}); assert.equal(out.heldDead.owner, 'resistance'); assert.equal(out.heldDead.lead, 48);
   assert.equal(out.fallen.owner, 'invader'); assert.equal(out.fallen.lead, 0); assert.equal(out.plain.owner, 'resistance'); assert.equal(out.plainDead.owner, 'invader');
@@ -104,7 +104,7 @@ try {
     if (i) await p2.reload({timeout: 90000}); else await p2.goto(`${U}/island.html`, {timeout: 90000});
     await ready(p2); await p2.waitForFunction(k => !JSON.parse(localStorage.getItem(k)).deployment, KEY, {timeout: 120000});
     const r = await p2.evaluate(k => { const c = JSON.parse(localStorage.getItem(k)); return {n: c.stash.ak74m || 0, left: c.world.settlements.myrtia, res: localStorage.getItem('loya-result'), ledger: c.ledger}; }, KEY);
-    assert.equal(r.n, was + 1); assert.equal(r.left.garrison + r.left.militia, 40); assert.notEqual(r.left.owner, 'resistance'); assert.equal(r.res, null);
+    assert.equal(r.n, was + 1); assert.equal(r.left.garrison + r.left.militia, 13); assert.notEqual(r.left.owner, 'resistance'); assert.equal(r.res, null);
     assert.ok(JSON.stringify(r.ledger).includes('ak74m'), 'the ledger knows where the rifle came from');
   }
   assert.deepEqual(errs, []);

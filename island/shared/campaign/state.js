@@ -4,6 +4,7 @@
 // Storage goes through a small adapter (any object with getItem/setItem/removeItem, localStorage in the browser), so
 // IndexedDB and transactions (WP-S29) can replace it later without touching the rules. docs/campaign-roadmap.md §8.
 import {starterKit} from './starter-kit.js';
+import {SETTLEMENTS} from 'pp/map/island.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
 import {cleanFallen} from 'pp/loya/fallen.js';
@@ -146,6 +147,14 @@ export function normalize(raw) {
   if (isObj(w.party) && Number.isFinite(w.party.x) && Number.isFinite(w.party.z)) c.world.party = {...w.party};
   if (Array.isArray(w.parties)) c.world.parties = w.parties.filter(isObj);
   if (isObj(w.settlements)) c.world.settlements = w.settlements;
+  // LoYa (W37): a save from before the garrisons were counted in the raid's own men: no place holds more than it starts with, or than a
+  // column that took it back (24)
+  for (const s of SETTLEMENTS) {
+    const at = s.faction === 'resistance' ? null : c.world.settlements[s.id];
+    if (!isObj(at) || (at.owner || s.faction) !== 'invader') continue;
+    if (at.garrison > Math.max(24, s.garrison)) at.garrison = s.garrison;
+    if (at.militia > s.militia) at.militia = s.militia;
+  }
   c.world.heat = num(w.heat, 0, 0);
   if (isObj(w.counterattacks))
     c.world.counterattacks = Object.fromEntries(
