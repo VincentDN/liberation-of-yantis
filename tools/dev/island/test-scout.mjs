@@ -30,6 +30,7 @@ try {
     O.caught = walk(structuredClone(base), {outcome: 'killed', scout: {seen: [1], radio: true, ways: ['x2'], burnt: true}});
     O.left = walk(structuredClone(base), null);
     const n = structuredClone(base); n.world.clock.hour = 23; O.night = S.scoutBar(n, id); O.day = S.scoutBar(base, id); n.world.clock.hour = 12; O.noon = S.scoutBar(n, id);
+    O.cover = [5, 25, 45, 65, 80].map(v => { const m = structuredClone(base); (m.world.settlements[id] ||= {}).mood = {v, at: m.world.clock.day * 24 + m.world.clock.hour}; const op = walk(m, {outcome: 'extracted', scout: {}}).op; return op.volunteers.length ? 'volunteers' : op.cover; });
     return O;
   });
   if (process.env.VERBOSE) console.log(JSON.stringify(out, null, 1));
@@ -40,6 +41,7 @@ try {
   assert.deepEqual(out.next.scouted, {seen: [0, 2, 4], radio: true, ways: ['x2']}, 'two walks add up'); assert.equal(out.next.response, out.after.response + 1); assert.match(out.bar, /looking for one of you/); assert.equal(out.more.heat, out.clean.heat + 5); assert.ok(out.more.hunters.raiders.seen); assert.equal(out.known, 0.5); assert.equal(out.more.st.garrison, 18);
   assert.ok(out.late && !out.old, 'three days, no longer');
   assert.equal(out.caught.st.scouted, undefined); assert.match(out.caught.card.title, /was caught in Marezha/); assert.equal(out.caught.wounded.length, 1); assert.match(out.left.log.text, /turned back/); assert.ok(out.left.st === undefined || !out.left.st.scouted);
+  assert.deepEqual(out.cover, [1.35, 1.1, 1, 0.75, 0.6], 'shut, afraid, watching, with you, ready');
   assert.match(out.night, /By day only/); assert.equal(out.day, null); assert.equal(out.noon, null);
 
   // the real panel: the band stands before the town by day

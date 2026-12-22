@@ -5,7 +5,7 @@
    - What gives you away is what you do in front of one of them: running, creeping, staring at him from close by, standing where nobody may
      stand, a weapon in your hand. Each Warden has his own suspicion (b.efcSus, 0 to 1): he turns his head, he asks and comes nearer, he
      calls halt, he knows you. A question mark over his head fills from white to red. Stop doing it and he loses interest.
-   - Townspeople near you help (99e); how the town feels about you (op.cover) and how well your face is known (op.known) speed it up or down.
+   - Townspeople near you help, unless the town has shut its doors to you (99e); how the town feels about you (op.cover) and how well your face is known (op.known) speed it up or down.
    - Recognised, or a shot, a stab, a dead Warden: cover is gone and it is an ordinary raid. Run for an exit or fight with what you have.
    The result gains scout: { seen: [post], radio, ways: [extract id], burnt, pistol }. Nothing is searched and nothing is taken.
    All numbers are here and not confirmed by Vincent. */
@@ -125,7 +125,7 @@ function efcSctWrong(me) {
 }
 function efcSctFactor(b, me) {
   const op = EFC_LOYA_RAID.op || {}, S = EFC_SCT, d = hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z);
-  return clamp(op.cover > 0 ? op.cover : 1, 0.4, 2) * (1 + 0.5 * clamp(op.known || 0, 0, 1)) * S.hard[clamp(efcAiBase(), 0, 3)] * (efcSctGun() && d < 6 ? S.bulge : 1) * (efcCall('town:beside') ? 0.55 : 1);
+  return clamp(op.cover > 0 ? op.cover : 1, 0.4, 2) * (1 + 0.5 * clamp(op.known || 0, 0, 1)) * S.hard[clamp(efcAiBase(), 0, 3)] * (efcSctGun() && d < 6 ? S.bulge : 1) * (op.mood !== 'shut' && efcCall('town:beside') ? 0.55 : 1);
 }
 function efcSctWatch(dt) {
   const S = EFC_SCT, me = PL.ent, now = MATCH.time, wrong = efcSctWrong(me), f = camFwd(_sctF); let top = 0, topB = null, stared = false;

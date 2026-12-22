@@ -60,7 +60,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   which nobody comes back (null elsewhere). `intent`: `'capture'` or `'raid'` (supplies only). `target`: the place's true name.
   `scout: true` (22 Dec, W21) with `free: true`, no allies and no volunteers: one fighter walks into an occupied town by day in plain clothes, without a
   rifle (`src/efc/99d-efc-loya-scout.js`, clothes 93k, townspeople 99e; `island/loya/scout.js`). `cover` (1; lower when the town hides you, higher when
-  it is shut: the hook for town mood, `coverIn`) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Only
+  it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Only
   towns with a line in both `EFC_SCT_TOWNS` (raid) and `SCOUT_TOWNS` (island) offer it; Marezha is the first.
   Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
   `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,

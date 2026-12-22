@@ -2,7 +2,8 @@
 // occupier has there and walks out again. What they saw helps the band's next raid on that town for a few days (op.scouted,
 // src/efc/99f-efc-loya-scouted.js). Recognised, the town is on its guard for a day and the hunters hear of it. The walk itself is
 // src/efc/99d-efc-loya-scout.js. Rules and numbers are here, none of them confirmed by Vincent. Pure, but for the panel's button and line.
-import {trueName} from 'pp/map/island.js';
+import {byId, trueName} from 'pp/map/island.js';
+import {isShut, isWarm, moodOf} from './moods.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {daylight} from 'pp/shared/campaign/daylight.js';
 import {passTime} from 'pp/shared/campaign/contacts.js';
@@ -37,8 +38,10 @@ export function knownIn(c, id, fighter) {
   const been = c.log.filter(e => e.source === id && ((e.kind === 'result' && c.log.some(d => d.kind === 'deploy' && d.encounter === e.encounter && d.fighters?.includes(fighter))) || (e.kind === 'scout' && e.burnt && e.fighter === fighter)));
   return Math.min(1, been.reduce((n, e) => n + (e.kind === 'scout' ? 0.5 : 0.25), 0));
 }
-/** How the town takes a stranger: under 1 it covers for them, over 1 it does not. W15 (towns choose sides) sets this; until then 1. */
-export const coverIn = () => 1;
+/** How the town takes a stranger, by its mood (moods.js, W15): under 1 its people cover for them, over 1 they do not. */
+const COVER = {shut: 1.35, afraid: 1.1, watching: 1, with: 0.75, ready: 0.6};
+export const coverIn = (c, id) => COVER[moodOf(c, byId(id))] ?? 1;
+const coverLine = (c, id) => (isShut(c, byId(id)) ? ' Its people will not cover for them.' : isWarm(c, byId(id)) ? ' Its people will cover for them.' : '');
 
 /** The operation's own fields (bridge.js opFor): a walk, or what an earlier walk is worth to this raid. */
 export function scoutFields(c, d) {
@@ -137,7 +140,7 @@ export function scoutNodes(el, c, {id, fit, onScout}) {
       'p',
       {class: 'enc-scout'},
       el('button', {id: 'enc-scout', disabled: !!bar, 'aria-describedby': 'enc-scout-text', onclick: onScout}, `Scout it unarmed (${SCOUT_HOURS} h)`),
-      el('small', {id: 'enc-scout-text'}, ` ${bar ? `${bar}.` : 'The first fighter picked walks in alone, in plain clothes. What they see is marked on your next raids there.'}`),
+      el('small', {id: 'enc-scout-text'}, ` ${bar ? `${bar}.` : 'The first fighter picked walks in alone, in plain clothes. What they see is marked on your next raids there.' + coverLine(c, id)}`),
     ),
   ];
 }
