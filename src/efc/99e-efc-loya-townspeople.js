@@ -7,11 +7,11 @@ const EFC_TOWN = {
   on: [], t: 0, near: 5, speed: 1.15, run: 3.1, shown: 85, fine: 16, // m: beside them; m/s; m: drawn at all, drawn in full
   // who lives there (who: their number in EFC_PEOPLE, 93l), in this order; every town starts somewhere else in the list
   looks: [
-    { who: 2, neck: 'scarf-red', shirt: 'waistcoat-brown', pants: 'surplus-green', hat: 'none' }, { who: 5, neck: 'scarf-charcoal', shirt: 'sheepskin-grey', pants: 'jeans-black', hat: 'beanie' },
-    { who: 1, neck: 'scarf-sand', shirt: 'smock-navy', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-olive', shirt: 'work-olive', pants: 'khaki', hat: 'none' },
+    { who: 2, neck: 'scarf-red', shirt: 'smock-navy', pants: 'surplus-green', hat: 'none' }, { who: 5, neck: 'scarf-charcoal', shirt: 'sheepskin-grey', pants: 'jeans-black', hat: 'beanie' },
+    { who: 1, neck: 'scarf-sand', shirt: 'work-olive', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-olive', shirt: 'work-olive', pants: 'khaki', hat: 'none' },
     { who: 6, neck: 'scarf-charcoal', shirt: 'waistcoat-olive', pants: 'khaki', hat: 'none' }, { who: 4, neck: 'scarf-red', shirt: 'denim', pants: 'khaki', hat: 'none' },
-    { who: 3, neck: 'scarf-charcoal', shirt: 'sheepskin-brown', pants: 'jeans-black', hat: 'none' }, { who: 7, neck: 'scarf-sand', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
-    { who: 2, neck: 'scarf-sand', shirt: 'smock-sand', pants: 'jeans-black', hat: 'none' }, { who: 0, neck: 'scarf-charcoal', shirt: 'smock-navy', pants: 'surplus-green', hat: 'boonie' },
+    { who: 3, neck: 'scarf-charcoal', shirt: 'hunting-brown', pants: 'jeans-black', hat: 'none' }, { who: 7, neck: 'scarf-sand', shirt: 'hunting-brown', pants: 'surplus-green', hat: 'none' },
+    { who: 8, neck: 'scarf-sand', shirt: 'waistcoat-brown', pants: 'khaki', hat: 'none' }, { who: 9, neck: 'scarf-charcoal', shirt: 'waistcoat-olive', pants: 'jeans-black', hat: 'none' },
   ],
   // where they are, by the map or the town's own id (as EFC_SCT_TOWNS): at [x, z, looking towards x, z], or a round of places they walk
   places: {
