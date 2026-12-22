@@ -113,6 +113,7 @@ run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
+run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
 run node tools/dev/efc/test-loya-exec-stuck.mjs
@@ -125,6 +126,7 @@ run node tools/dev/island/test-names.mjs dist
 run node tools/dev/island/test-freedom.mjs dist
 run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
+run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist

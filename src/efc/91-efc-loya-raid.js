@@ -2,7 +2,7 @@
    back. The operator screen's Ready up calls the service 'loya:start'({ op, rebel, look, skin }) (92-efc-loya-operator.js); the raid runs
    with Claudov's own rules on op.map ('claudov', 'simoun', a Yantov district) with op.seed fixing the insert plan; each operation type
    picks the hidden insert nearest its target guard post and names the target on the HUD. When the raid summary is left (any button,
-   Escape), EFC.loya.finish({ opId, outcome, kills, xp, carriedValue, items }) writes 'loya-result' and goes back to the island. */
+   Escape), EFC.loya.finish({ opId, outcome, kills, xp, carriedValue, items, ... }) writes 'loya-result' and goes back to the island. */
 const EFC_LOYA_RAID = { op: null, rebel: null, result: null, finished: false, test: false, kit: null };
 
 /* Operation types per map ('column': an ambush on a truck column, 'outpost': the attack on Fort Orion at the map's elite post; island lane 8 Dec): the target guard post (index into the map's guards) and the brief shown at insertion. Maps without
@@ -33,13 +33,17 @@ function efcLoyaRaidMap(op) {
   return id && efcCall('map:raidable', id) ? id : 'claudov';
 }
 
+/* The index of an operation's target post in the map's guards (null: this map has none for this type).
+   'elite': the hardest post. A map whose posts are derived (efcMapFallback) may field fewer than the table counts on: its last one */
+function efcLoyaPostFor(map, type, data) {
+  const spec = EFC_LOYA_OPS[map] && EFC_LOYA_OPS[map][type], G = data && data.guards;
+  if (!spec || !G || !G.length) return null;
+  return spec.post === 'elite' ? Math.max(0, G.findIndex((q) => q.elite)) : Math.min(spec.post, G.length - 1);
+}
 /* The insert index for an operation: the hidden insert nearest the operation's target post (null: let the seed choose) */
 function efcLoyaInsertFor(map, type, data) {
-  const spec = EFC_LOYA_OPS[map] && EFC_LOYA_OPS[map][type];
-  if (!spec || !data || !data.inserts || !data.inserts.length || !data.guards || !data.guards.length) return null;
-  // 'elite': the hardest post. A map whose posts are derived (efcMapFallback) may field fewer than the table counts on: its last one
-  const pi = spec.post === 'elite' ? Math.max(0, data.guards.findIndex((q) => q.elite)) : Math.min(spec.post, data.guards.length - 1), g = data.guards[pi];
-  if (!g) return null;
+  const pi = efcLoyaPostFor(map, type, data), g = pi === null ? null : data.guards[pi];
+  if (!g || !data.inserts || !data.inserts.length) return null;
   let best = 0, bd = Infinity;
   data.inserts.forEach((p, i) => { const d = Math.hypot(p.x - g.x, p.z - g.z); if (d < bd) { bd = d; best = i; } });
   return best;

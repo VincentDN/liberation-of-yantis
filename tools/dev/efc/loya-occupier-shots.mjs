@@ -1,5 +1,5 @@
 // The sculpted occupiers (93i-efc-loya-occupiers.js) in a real raid, seen as enemies: standing guard, walking, aiming at the player, crouched, shot.
-// node tools/dev/efc/loya-occupier-shots.mjs <out-dir> [skins] ; MAP=simoun W=1000 H=640 POSES=guard,walk,aim,crouch,dead,back,front0,front1  -> <out-dir>/<pose>.png  Muted.
+// node tools/dev/efc/loya-occupier-shots.mjs <out-dir> [skins] ; MAP=simoun W=1000 H=640 POSES=guard,walk,aim,crouch,dead,back,front0,front1,face0,face1  -> <out-dir>/<pose>.png  Muted.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, startSolo, launchEfcBrowser } from './harness.mjs';
@@ -16,7 +16,7 @@ try {
     const r = await page.evaluate(([pose, skins]) => {
       if (!window.__set) {
         for (let i = 0; i < 15; i++) matchTick(1 / 30, false);
-        const W = entities.filter((e) => !e.isPlayer && e.squad === 'w' && !e.efcMarksman && !e.efcShield && e.alive).slice(0, skins.length);
+        const W = entities.filter((e) => !e.isPlayer && e.squad === 'w' && !e.efcMarksman && !e.efcShw && e.alive).slice(0, skins.length);
         // open, level ground near the start: both stand on it, the camera has room in front
         let best = null;
         for (let i = 0; i < NAV.count && !best; i += 7) {
@@ -28,7 +28,7 @@ try {
         }
         window.__set = { W, best };
         for (const e of entities) if (!e.isPlayer && !W.includes(e)) { e.alive = false; e.off = true; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
-        W.forEach((e, i) => { e.skin = skins[i]; soldierLook(e.model, skins[i], skinRel(e)); });
+        W.forEach((e, i) => { e.skin = skins[i]; soldierLook(e.model, skins[i], skinRel(e)); if (skins[i] === 'riot') { efcCall('shield:make', e); efcShwArm(e); } });
       }
       const { W, best } = window.__set; if (!best) return 'no open ground';
       const [x, y, z] = best, n = W.length, me = PL.ent, face = pose === 'back' ? Math.PI : 0;
@@ -46,13 +46,16 @@ try {
         for (let f = 0; f < 47; f++) step(e, i, f);
         if (pose === 'dead') { e.alive = false; e.lastForce = null; for (let f = 0; f < 60; f++) animSoldier(e, 1 / 30); }
       });
+      for (const e of W) if (e.efcShw) efcShwPlace(e, 1 / 30);
       vmScene.visible = false; if (me.model) me.model.root.visible = false;
       W.forEach((e) => { if (e.model.lod.hi) setSoldierLod(e.model, true); });
       const t = W[0].model.bones[SB.PEL].getWorldPosition(new V3()), t2 = W[n - 1].model.bones[SB.PEL].getWorldPosition(new V3()); t.add(t2).multiplyScalar(0.5);
       camera.position.set(t.x + (pose === 'aim' ? 1.4 : pose === 'walk' ? -1.5 : 0.5), y + (pose === 'dead' ? 2.2 : 1.45), t.z + 3.1); camera.lookAt(new V3(t.x, y + (pose === 'dead' ? 0.2 : pose === 'crouch' ? 0.65 : 0.92), t.z));
-      const one = /^front(\d)$/.exec(pose); // front0, front1...: one soldier alone, whole figure
+      const one = /^(?:front|face)(\d)$/.exec(pose); // front0, front1...: one soldier alone, whole figure
       if (one) { const h = W[+one[1]].pos; W.forEach((e, i) => { e.model.root.visible = i === +one[1]; if (e.model.gun) e.model.gun.visible = i === +one[1]; }); camera.position.set(h.x - 1.7, y + 1.2, h.z + 2.5); camera.lookAt(new V3(h.x, y + 0.95, h.z)); }
+      if (pose.startsWith('face')) { const b = W[+one[1]].model.bones[SB.HEA], h = b.getWorldPosition(new V3()), f = new V3(0.5, 0, -0.87).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize(); camera.position.set(h.x + f.x, h.y + 0.1, h.z + f.z); camera.lookAt(new V3(h.x, h.y + 0.05, h.z)); } // faceN: his helmet
       camera.fov = one ? 40 : 44; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+      for (let i = 0; i < 40; i++) clothUpdate(1 / 30); // the Marksman's cloak settles
       for (let i = 0; i < 2; i++) { renderer.info.reset(); /* (skeletons follow the frame number) */ waterUpdate(1); updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderFrame(0); }
       return W.map((e) => [e.skin, e.model.lod.rel, e.alive]);
     }, [pose, skins]);

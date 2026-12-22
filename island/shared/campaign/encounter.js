@@ -8,7 +8,8 @@ import {GEAR} from 'pp/band/troops.js';
 import {logEvent} from './state.js';
 import {cargoTaken, recordIn} from './cargo.js';
 
-export const OUTCOMES = ['won', 'lost', 'withdrawn'];
+// LoYa: 'raid': the band came home, with what it carried, without doing what it went for (loya/bridge.js)
+export const OUTCOMES = ['won', 'lost', 'withdrawn', 'raid'];
 /** Campaign hours a fighter needs to heal: hurt, or carried off after going down. */
 export const HEAL_WOUNDED = 24,
   HEAL_DOWN = 48;
