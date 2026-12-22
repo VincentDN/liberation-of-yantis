@@ -216,7 +216,7 @@ already solved. So:
 | F8 | 8 Dec | Slow-mo at max rank by default in the shooting range | Done by workbench lane (`66-efc-range.js`, 6e9b57f) |
 | F9 | 8 Dec | The range parts table becomes the main-menu workbench: walk up, press F, mod from the workbench screen | Done by workbench lane (`66-efc-range-workbench.js`, 4aa7b11) |
 | F10 | 8 Dec | The moddable AK is the **AKMS**: Claudov's AK-74M Zenitco as the base, only its furniture swapped for the AKMN wood | **Done 9 Dec** (1d2dac1; grip and world wood fixed 20 Dec) |
-| F11 | 8 Dec | **Stretch, only if time at the end:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | **Waits for Vincent, checked 22 Dec: the Draco parts do not exist yet.** Reference found: `Bodycam Draco (PKS Malfoy).jpg` in his Dropbox folder PARP Weird Guns. The AK-15K end is there (its handguard, stock, grip and magazine are separate meshes in the game's model; fitting them on the AKMS receiver is untested). Missing: the pale wood foregrip with the hand scoop, the short barrel with front sight and gas block in one, the short gas tube with its top rail, the bare receiver end without a stock |
+| F11 | 8 Dec | **Stretch:** a second build trajectory, Draco to AK-15K: start from a bodycam-style Draco and build it out to an AK-15K once all its parts are found | **Done 22 Dec on beta, waits for Vincent's look.** `18l-efc-loya-draco.js`, test `test-loya-draco.mjs`. The Draco's own pieces (blond handguard with hand scoop, short barrel, gas tube rail, ribbed dust cover, grip, magazine) are modelled in code after the Bodycam picture in his Dropbox; barrel, dust cover, grip, stock and magazine swap one by one for the AK-15K's. The full build shoots like the AK-15K. It turns up as loot and lies on the range table. Not confirmed by him: the name, the part numbers |
 | F12 | 8 Dec | Build number in the same font and style as the bottom links; "A fork of Riposte" moved from the title bar into Credits | Done by core |
 | F13 | 8 Dec | The operator screen reachable in the normal flow: title menu Operator entry and before every Quick raid (not only campaign operations) | Done by core (`90-efc-loya-bridge.js`) |
 | F14 | 8 Dec | Page title "Liberation of Yantis \| Insurgency Warfare Simulator" (game and island) | Done by core |
@@ -474,7 +474,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 4. **Running 22 Dec:** S62 second pass, S66 to S72 (S65 and S69 have landed).
 5. Also running since his answers on 22 Dec: S77 to S82, N2, N3. S83 is built. Full suite and resolution sweep again once the new maps and allies have landed.
 6. Own-name release (N1 on beta, N2 and N3 running); then promote `beta` to `main` when he says so.
-7. Low: S57b, S27, F11.
+7. Low: S57b, S27.
 8. **Last step: full code base review by a Fable model (Vincent, 21 Dec).** A Fable model goes through the whole code base and looks at
    structure, optimisation and bug fixing. **Done 22 Dec:** two bugs fixed
    (4875cd2), override check added (2d59d17), report with five decisions for Vincent.
