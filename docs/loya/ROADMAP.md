@@ -73,8 +73,8 @@ creativity notes for another project. S62 and S63 come from Vincent's messages i
 **Status 21 Dec:** all six districts are raidable on `beta`, with the shared skyline and palette: Yantov Harbour (Kervénec), Old Town
 (Meltem), Suburbs (French Dream), Central Station (Val-Blanc), Classical Centre (Hortus) and Quarry (Tephra). Each has its loading
 screen, menu picture and gunship wreck, and the slice mode lists them. **Names final (Vincent, 21 Dec):** Yantov Old Town, Yantov
-Suburbs, Yantov Central Station, Yantov Classical Centre. Still placeholders: Yantov Quarry (he has not seen it yet) and Yantov
-Harbour. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
+Suburbs, Yantov Central Station, Yantov Classical Centre. **Names assumed (22 Dec, Vincent told us to
+assume an answer):** Yantov Harbour and Yantov Quarry; to change one, edit `name` in `84b` or `84h`. Also done: the slice mode (187776c, e16d6ac), the district picker (3D, 3f51579), the one-city check (3E, 3d04eae, 7afc580) and
 the districts on the island map (ffd5aaf). Simoun is done as a coast (F6); Khamsin stays an open question.
 
 **Goal:** bring back the old Riposte maps and redesign every one of them as a district or outskirt of **Yantov**, the capital of
