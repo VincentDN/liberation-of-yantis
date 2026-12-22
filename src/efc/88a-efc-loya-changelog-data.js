@@ -4,6 +4,20 @@ const EFC_LOYA_CHANGELOG = [
   "date": "2026-12-22",
   "items": [
    {
+    "sha": "93687787",
+    "kind": "New",
+    "area": "Raids",
+    "title": "Scout every occupied town unarmed, among townspeople who differ",
+    "detail": ""
+   },
+   {
+    "sha": "7758738b",
+    "kind": "New",
+    "area": "Operator",
+    "title": "The Marksman wears a pea-dot shelter half instead of the blue storm cloak",
+    "detail": ""
+   },
+   {
     "sha": "98a312b2",
     "kind": "New",
     "area": "Campaign",
