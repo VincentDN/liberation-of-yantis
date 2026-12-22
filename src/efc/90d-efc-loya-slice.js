@@ -7,7 +7,7 @@ const EFC_SLICE_REBEL = 'rebel'; // shown as "Rebel" (efcLoyaFighter), level 1 a
 const EFC_SLICE_TEXT = {
   raid: 'Play a quick solo raid with a free loadout. Any items you extract go to your stash, and every raid earns your rebel experience',
   kit: 'Everything you extract goes to your stash, and every raid earns your rebel experience.',
-  range: 'Learn the ropes, try out all guns in the firing range, and talk to the developer, Neuralfox!',
+  range: 'Learn the ropes, try out all guns in the firing range, and talk to the developer, Kaiser Cat!',
 };
 
 /* Maps of the slice: the Yantov districts (yantov: true on the MAPS entry, or a name that starts with Yantov) and Simoun */
@@ -68,7 +68,7 @@ if (EFC_SLICE) {
   efcSliceSave();
   EFC.cfg.raidMap = (MAPS.find((m) => m.ok && efcSliceMap(m)) || { id: 'simoun' }).id; // the first one offered
   EFC_LOYA_PLACES.range.line = EFC_SLICE_TEXT.range;
-  for (const t of EFC_FOX_TALK.topics) t.a = t.a.map((l) => l.replace(/\bLoYa\b/g, EFC_SLICE.title)); // Neuralfox names the game the player sees
+  for (const t of EFC_FOX_TALK.topics) t.a = t.a.map((l) => l.replace(/\bLoYa\b/g, EFC_SLICE.title)); // Kaiser Cat names the game the player sees
   // the changelog's campaign entries would give the campaign away
   for (const d of EFC_LOYA_CHANGELOG) d.items = d.items.filter((it) => it.area !== 'Campaign' && !/campaign|island/i.test(it.title + ' ' + (it.detail || '')));
   const st = document.createElement('style');
