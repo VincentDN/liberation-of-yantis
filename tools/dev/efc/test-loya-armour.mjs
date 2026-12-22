@@ -20,7 +20,7 @@ await page.evaluate(() => {
   };
   window.put = (x, z) => { PL.ent.pos.set(x, groundHeight(x, z, gy0(x, z) + 0.5), z); PL.ent.vel.set(0, 0, 0); };
   window.away = () => { const m = efcCall('raid:inserts').used[0]; put(m.x, m.z); };
-  window.quiet = () => { for (const b of entities) if (b.squad === 'w' || b.squad === 's') { b.alive = false; b.off = true; b.respawnT = Infinity; b.efcStayDead = true; } };
+  window.quiet = () => { for (const b of entities) if (b.squad === 'w') { b.alive = false; b.off = true; b.respawnT = Infinity; b.efcStayDead = true; } };
   // walls and wrecks the hull is in now
   window.walls = () => { const b = EFC_ARM.V.box; return COL.concat([...EFC_RUNTIME_BOXES.values()].map((e) => e.box).filter((c) => c !== b)).filter((c) => c.x1 > b.x0 && c.x0 < b.x1 && c.z1 > b.z0 && c.z0 < b.z1 && c.y1 > b.y0 + 0.35 && c.y0 < b.y1 - 0.1).map((c) => [c.x0, c.x1, c.y0, c.y1, c.z0, c.z1].map((v) => +v.toFixed(1))); };
 });

@@ -99,16 +99,17 @@ export const PLAYERS = {
 };
 
 /** One campaign. skill: the chance to come home from a raid, clear: to have cleared its target by then (a defence: skill alone). Ends when Yantov is free (`island`: all four
- * occupied places were free at that moment), when the band has no legal move left, or after `days`. */
-export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, days = 120}) {
+ * occupied places were free at that moment), when the band has no legal move left, or after `days` (counted from the first morning).
+ * from: a saved campaign to carry on with instead of a new one. */
+export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, days = 120, from = null}) {
   const P = PLAYERS[player];
   nav ||= buildNav();
   let r = (seed * 2654435761) >>> 0;
   const rand = () => (r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296;
   let r2 = (seed * 40503 + 7) >>> 0;
   const die = () => (r2 = (Math.imul(r2, 1664525) + 1013904223) >>> 0) / 4294967296;
-  let c = newCampaign({id: `soak-${seed}`, seed});
-  c.world.party = {x: PARTY_SPOTS.player[0], z: PARTY_SPOTS.player[1], route: null};
+  let c = from ? normalize(from) : newCampaign({id: `soak-${seed}`, seed});
+  c.world.party ||= {x: PARTY_SPOTS.player[0], z: PARTY_SPOTS.player[1], route: null};
   let world, ignored = null, nextPlan = 0;
   let lastLoss = null;
   const beaten = new Set();
@@ -303,9 +304,9 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     } else orders();
     const free = SEATS.filter(s => ownerOf(c, s) === 'resistance');
     if (free.length) m.firstFreed ??= elapsed(c);
-    if (free.some(s => s.id === CAPITAL) && m.yantov === null) {
+    if (free.some(s => s.id === CAPITAL) && !SETTLEMENTS.some(s => ownerOf(c, s) === 'invader')) {
       m.yantov = elapsed(c);
-      m.atYantov = {raids: m.raids, seats: free.length, tier: response(c).tier, fighters: Object.keys(c.band.fighters).length, finaleDays: (elapsed(c) - m.cityFrom.hours) / 24, finaleRaids: m.raids - m.cityFrom.raids};
+      m.atYantov = {raids: m.raids, seats: free.length, tier: response(c).tier, fighters: Object.keys(c.band.fighters).length, finaleDays: (elapsed(c) - (m.cityFrom?.hours ?? elapsed(c))) / 24, finaleRaids: m.raids - (m.cityFrom?.raids ?? m.raids)};
       if (free.length === SEATS.length) m.island = m.yantov;
       break;
     }

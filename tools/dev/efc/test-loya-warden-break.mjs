@@ -5,20 +5,20 @@ import { openGame } from './harness.mjs';
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 const { browser, page, errors } = await openGame({ settings: { map: 'claudov' } });
 const r = await page.evaluate(async () => {
-  LOCK.fallback = true; startMatch({}); Math.random = efcRng(7);
+  EFC_RUN.off = true; /* the Runner never breaks: 43 */ LOCK.fallback = true; startMatch({}); Math.random = efcRng(7);
   const out = {}, me = PL.ent, step = (n, each) => { for (let i = 0; i < n; i++) { me.health = 1e6; me.efcDowned = null; EFC_RAID.hold = 0; if (each) each(i); matchTick(1 / 30, false); } };
   step(40);
   Object.assign(EFC.cfg, { wDodge: false, wProneChance: 0, wardenRespawn: 1e6 }); EFC_ESC.off = true; EFC_DEV.health = true;
   const preset = (i) => { Settings.difficulty = i; Settings.efcAiPreset = String(i); efcAiResolve(); };
   const posts = efcCall('warden:posts'), all = efcWardenBots().filter((b) => b.squad === 'w' && !b.efcMarksman).slice(0, 5); // the raid's Wardens and its spare ones
-  for (const b of all) b.efcShw = null;
+  for (const b of all) { b.efcShw = null; b.efcShwMade = false; }
   out.count = all.length;
   const home = posts.find((p) => p.members.length);
   // n Wardens of one post in contact with the player, k of them killed; the rest of the garrison out of play
   const scene = (n, k, elite) => {
     efcBrkReset(); const men = all.slice(0, n);
     for (const p of posts) p.members = [];
-    for (const b of all) { b.alive = false; b.off = true; b.respawnT = Infinity; b.model.root.visible = false; }
+    for (const b of efcWardenBots()) { b.alive = false; b.off = true; b.respawnT = Infinity; b.model.root.visible = false; }
     me.pos.set(home.x, gy0(home.x, home.z), home.z); me.efcGrace = { on: false }; EFC.cfg.graceTime = 0;
     for (const b of men) {
       b.off = false; b.efcOff = false; b.efcPost = home.i; b.efcElite = !!elite; home.members.push(b); b.efcSpot = efcWardenSpot(home, b); spawnEntity(b); initTactics(b); b.efcElite = !!elite; b.nades = 0;

@@ -1,4 +1,4 @@
-// Warden outfits test: the new outfits build (Sentry, Harbour Guard, S49 Imperial Trooper, and the ten sculpted ones of 93i), and a raid's normal Wardens wear the
+// Warden outfits test: the new outfits build (Sentry, Harbour Guard, S49 Imperial Trooper, and the eleven sculpted ones of 93i), and a raid's normal Wardens wear the
 // outfit rotation (81-efc-warden-outfits.js, 81d-efc-imperial-outfit.js).
 // NODE_PATH=/opt/node22/lib/node_modules node tools/dev/efc/test-warden-outfits.mjs
 import { openGame, startSolo, simRun } from './harness.mjs';
@@ -16,9 +16,9 @@ const occ = await page.evaluate(() => {
   Object.assign(SOLDIER_GEOS, keep); EFC_LOYA_OCC.ready = true;
   return out;
 });
-ok(occ.state === 'ready' && occ.bare, 'the ten sculpted occupiers are loaded, and build without their file too', occ);
+ok(occ.state === 'ready' && occ.bare, 'the eleven sculpted occupiers are loaded, and build without their file too', occ);
 // (the older, built Sentry had 24,846 triangles near and 7,402 far away)
-ok(Object.keys(occ.tris).length === 10 && Object.values(occ.tris).every(([hi, lo]) => hi <= 24846 && lo <= 7402), 'all ten are no heavier than the older Sentry, near and far');
+ok(Object.keys(occ.tris).length === 11 && Object.values(occ.tris).every(([hi, lo]) => hi <= 24846 && lo <= 7402), 'all eleven are no heavier than the older Sentry, near and far');
 ok(occ.plain, 'none of them wears the older helmets, vests or gear on top (the Shield Warden: no older helmet)');
 await startSolo(page);
 await simRun(page, 3);
@@ -30,11 +30,34 @@ const normal = r.filter((x) => !x[2] && x[1] !== 'sniper'), seen = new Set(norma
 // still take consecutive outfits; the Marksman is picked after the outfits are dealt and so can swallow one of them)
 const four = await page.evaluate(() => EFC_WARDEN_OUTFITS.slice());
 ok(four.join() === 'assault,sentry,smg,harbour,imperial,grenadier,jumper', 'the rotation has seven outfits', four);
-ok(normal.length >= 1 && normal.every((x) => four.includes(x[1])) && (normal.length < 3 || seen.size >= 2), 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
-ok(normal.every((x) => four.includes(x[1])), 'normal Wardens only wear rotation outfits');
+ok(normal.length >= 1 && normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'riot')) && (normal.length < 3 || seen.size >= 2), 'the Warden rotation hands out different outfits', [...seen]); // (the Marksman, and since S49 the Imperial pick, come after the outfits are dealt and can leave a repeat)
+ok(normal.every((x) => (four.includes(x[1]) || x[1] === 'runner' || x[1] === 'riot')), 'normal Wardens only wear rotation outfits');
 ok(r.every((x) => x[1] === x[3]), 'models show the outfit they were given');
-const sc = await page.evaluate(() => entities.filter((e) => e.squad === 's').map((e) => e.skin));
-ok(sc.every((s) => s === 'shotgun'), 'scavengers keep their poncho', sc);
+const run = await page.evaluate(() => entities.filter((e) => e.efcRunner).map((e) => e.skin));
+ok(run.length === 1 && run[0] === 'runner' && !r.some((x) => x[1] === 'shotgun'), 'one Runner in his own outfit, and nobody wears the scavengers\' poncho', run);
+// the Marksman's cloak (82c) stays behind his back when he turns round, however fast: share of its back that ends up inside him
+const cloak = await page.evaluate(() => {
+  const e = entities.find((q) => !q.isPlayer && q.squad === 'w' && !q.efcRunner && q.alive), S = e.model, v = new V3(); e.skin = 'marksman'; soldierLook(S, 'marksman', skinRel(e));
+  const inside = () => {
+    const C = S.cloth, T = C.sim.T, m = C.mats[SB.PEL].clone().invert(), c = C.mats[SB.CHE].clone().invert(); let n = 0, k = 0;
+    for (let i = 0; i < T.n; i++) {
+      const y = T.rest[i * 3 + 1]; if (T.rest[i * 3 + 2] < 0.12 || Math.abs(T.rest[i * 3]) > 0.16 || y < 0.95 || y > 1.35) continue;
+      n++; v.fromArray(C.sim.p, i * 3).applyMatrix4(y > 1.15 ? c : m); if (v.z < 0.1 && Math.abs(v.x) < 0.2) k++;
+    }
+    return n ? k / n : 1;
+  };
+  const out = {};
+  for (const rate of [180, 360, 720]) {
+    let yaw = 0, w = 0;
+    for (let f = 0; f < 110; f++) {
+      if (f > 20) yaw = Math.min(Math.PI, yaw + rate * Math.PI / 180 / 60);
+      e.yaw = yaw; e.vel.set(0, 0, 0); e.target = null; animSoldier(e, 1 / 60); setSoldierLod(S, true); S.root.visible = true; camera.position.copy(e.pos).add(new V3(2, 1, 2)); clothUpdate(1 / 60); w = Math.max(w, inside());
+    }
+    out[rate] = +w.toFixed(2);
+  }
+  return out;
+});
+ok(Object.values(cloak).every((w) => w <= 0.15), "the Marksman's cloak does not swing through his back on a turn", cloak);
 ok(!errors.length, 'no page errors', errors.slice(0, 3));
 await browser.close();
 process.exit(fails.length ? 1 : 0);

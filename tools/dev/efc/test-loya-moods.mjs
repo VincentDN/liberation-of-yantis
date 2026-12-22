@@ -9,6 +9,7 @@ try {
   const S = await page.evaluate((map) => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; const out = {};
     const go = (mood, more) => {
+      if (MATCH.state === 'playing') efcCall('raid:leave'); // (ending a raid drops its operation)
       efcSumHide(); EFC_LOYA_RAID.result = null;
       const op = { id: 'm' + mood, region: 'agia-marina', op: 'depot', map, night: false, seed: 42, force: 1.6, intent: 'capture', target: 'Marezha', mood, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, allies: [{ id: 'mila', name: 'Mila', class: 'marksman', level: 2 }], volunteers: [], ...more };
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({}); matchTick(1 / 30, false);
