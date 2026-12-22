@@ -81,7 +81,7 @@ needs Vincent's yes before anyone starts.
 | W14 | **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home | New | W2, yes |
 | W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors | New | W3, yes |
 | W16 | **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam | New | W14, yes |
-| W17 | Volunteers come from places you freed, and say which one (Partisan's village roster) | Port | W1 |
+| W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
 ### Phase 4: the occupier answers
 
