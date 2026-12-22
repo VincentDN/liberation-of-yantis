@@ -12,7 +12,7 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 | `tools/dev/efc/test-range.mjs` | **5 / 5** HTTP (post-fix) | Fixed (N-T4, pick race) | Old / LoYa `#range` race | Pauses `requestAnimationFrame` after `#range` boot (restored for `shot`), zeroes `PL.ent.vel` in `extra`, and guards `ui:busy`/dialogs before scripted picks; baseline (`4458b01b`) also passed `5 / 5` (`485078e` fixed the body-fall NaN). |
 | `tools/dev/efc/test-downed-net.mjs` | **2 / 3** (22 Dec, four tests side by side) | Flaky, left out of `run-all.sh` | Old (multiplayer, hidden in the demo) | See section 5. |
 | `tools/dev/efc/test-warden-cover.mjs` | **4 / 6** (22 Dec, after two fixes) | Flaky, left out of `run-all.sh` | Old unseeded test, made worse by S23 | See section 6. |
-| `tools/dev/efc/test-loya-warden-break.mjs` | was **1 / 3** (22 Dec) | Fixed 22 Dec | The men did run and rally; the test measured the distance up to 50 s later, when some had come back to attack | Measures where they stop, raid start seeded |
+| `tools/dev/efc/test-loya-warden-break.mjs` | was **1 / 3** (22 Dec) | Fixed 22 Dec | The men did run and rally; the test measured the distance up to 50 s later, when some had come back to attack | Measures where they stop, raid start seeded. Again 22 Dec (W63): a man who started within 6 m of the player never turned his back; the player now stands clear |
 
 ---
 

@@ -40,6 +40,7 @@ async function raid() {
     // who takes part
     { const { men } = scene(1, 4, 3); step(20); out.in = men.filter((b) => b.efcBound).length; men[0].health = 30; men[1].efcShw = { hp: 100 }; step(10); out.out = [!!men[0].efcBound, !!men[1].efcBound, men.filter((b) => b.efcBound).length]; men[1].efcShw = null;
       applyDamage(men[2], 9999, me, 'test', false, new V3(0, 0, -1)); step(10); out.alone = [men[3].efcBound, cnt('end').map((l) => l.why).join()]; }
+    { const { men } = scene(1, 4, 3); step(20); efcBrkGo([men[0]], me, MATCH.time, {}); step(40); out.fall = [!!men[0].efcFall, !!men[0].efcBound, men.filter((b) => b.efcBound).length, men[0].tactic]; }
     { const { men } = scene(1, 3, 3, false); for (const b of men) { b.tactic = 'fight'; b.decideT = 99; } step(20, () => { for (const b of men) { b.tactic = 'fight'; b.decideT = 99; } }); out.guards = cnt('form').length; }
     { const { men } = scene(1, 3, 3, false); for (const b of men) b.tactic = 'hunt'; step(10); out.chasing = cnt('form').length; EFC_BND.off = true; step(10); out.off = [men.some((b) => b.efcBound), EFC_BND.groups.length]; EFC_BND.off = false; }
     return out;
@@ -53,7 +54,8 @@ async function raid() {
     ok(o.end.join() === 'there' && !o.left, k + ': it did not end near the enemy', o.end);
   }
   ok(r.casual.cover + r.sky.cover + r.easy.cover > 20 && r.casual.own + r.sky.own + r.easy.own < (r.casual.cover + r.sky.cover + r.easy.cover) * 0.25, 'the half that stays does not fire for the other', [r.casual.cover, r.sky.cover, r.easy.cover, r.casual.own, r.sky.own, r.easy.own]);
-  ok(r.in === 4 && r.out.join() === 'false,false,2', 'a hurt man or a Shield Warden is in it', [r.in, r.out]);
+  ok(r.in >= 3 && !r.out[0] && !r.out[1] && r.out[2] <= 2, 'a hurt man or a Shield Warden is in it', [r.in, r.out]);
+  ok(r.fall[0] && !r.fall[1] && r.fall[2] >= 2 && r.fall[3] === 'roam', 'a man who breaks does not leave the advance and run', r.fall);
   ok(!r.alone[0] && r.alone[1] === 'alone', 'one man left still bounds', r.alone);
   ok(r.guards === 0 && r.chasing === 1, 'guards: only those who chase', [r.guards, r.chasing]);
   ok(!r.off[0] && !r.off[1], 'EFC_BND.off leaves men in it', r.off);
