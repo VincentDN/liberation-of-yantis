@@ -14,7 +14,10 @@ import {
   villageTransaction,
   ROSTER_LIMIT,
 } from 'pp/shared/campaign/village.js';
+import {isShut, moodOf, MOOD_WORDS} from 'pp/loya/moods.js';
 export function villageServices({el, campaign: c, settlement: s, save, refresh, toast}) {
+  if (s && s.kind !== 'camp' && isShut(c, s))
+    return el('p', {class: 'note', id: 'village-shut'}, `${s.name} has shut its doors to you: no trade and nobody joins. You may still rest here. Fear fades in time, sooner if you win fights away from its gates.`); // LoYa (W15)
   const trades = villageAvailable(c, s);
   if (!trades && !volunteersAvailable(c, s)) return el('p', {class: 'note'}, 'Barter at neutral or liberated villages. There is no trader at camp.');
   const stock = trades ? villageStock(c, s) : {},
@@ -105,7 +108,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
     el(
       'p',
       {},
-      `Stock refreshes weekly. ${friendly ? 'Liberated villages offer 15% better rates and larger weekly stocks.' : 'Neutral village rates.'} Meals add six recovery hours per 12 hours of rest.`,
+      `${MOOD_WORDS[moodOf(c, s)]}. Stock refreshes weekly. ${friendly ? 'Liberated villages offer 15% better rates and larger weekly stocks.' : 'Neutral village rates.'} Meals add six recovery hours per 12 hours of rest.`,
     ),
     ...volunteers,
     el('fieldset', {}, el('legend', {}, 'Supplies to receive'), ...quantities(stock, 'take')),

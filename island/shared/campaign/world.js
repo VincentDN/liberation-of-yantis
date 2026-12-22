@@ -8,6 +8,7 @@ import {stepTerritory} from './territory.js';
 import {advance, groundAt} from './nav.js';
 import {bandSight, spotRange} from './hunt.js';
 import {pursue} from './defence.js';
+import {hiding} from 'pp/loya/moods.js';
 import {stepCampHunt} from 'pp/loya/camp-hunt.js';
 import {passTime, isGone} from './contacts.js';
 import {CONVOY_ROADS, convoyRoad, freshMotion, driveConvoy, vehicleAt, arrive, respawn} from './convoys.js';
@@ -54,7 +55,7 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
     const moving = !!band.route;
     const arrived = moving && nav ? advance(nav, band, dt) : false;
     // the hunters see the band as far as the hour, the ground under it and its size allow (hunt.js, WP-W7)
-    const spot = spotRange(c, {ground: groundOf(), size: fitCount()}),
+    const spot = spotted(),
       hunts = [];
     for (const [id, home] of Object.entries(hunters)) {
       const r = pursue(c, id, home, band, dt, {spot});
@@ -102,7 +103,7 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
   const fitCount = () => Object.values(c.band?.fighters || {}).filter(f => !f.wounded).length || 8;
   /** How far the band sees now (night and forest shorten it, WP-W4, W7), and how far a column would spot it. */
   const sight = () => bandSight(c, {ground: groundOf()});
-  const spotted = () => spotRange(c, {ground: groundOf(), size: fitCount()});
+  const spotted = () => spotRange(c, {ground: groundOf(), size: fitCount()}) * hiding(c, band); // LoYa (W15): people who are with the band hide it
   /** Is (x, z) within the band's sight now? */
   const sees = (x, z) => Math.hypot(x - band.x, z - band.z) <= sight();
   return {

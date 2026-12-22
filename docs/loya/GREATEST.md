@@ -93,7 +93,7 @@ needs Vincent's yes before anyone starts.
 | Card | What changes for the player | Kind | Starts after |
 |---|---|---|---|
 | W14 | **Done, beta 806fb76 (22 Dec), not yet played by a person.** **Names on the beam.** A fighter can die. The camp carves the name, the song loses a voice, their gun can come home. Vincent said yes on 22 Dec | New | W2 |
-| W15 | **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. **Vincent said yes on 22 Dec, after W14** | New | W14 |
+| W15 | **Done, beta 052a43e (22 Dec), not yet played by a person.** **The towns choose.** Each town has a mood. Protect it and it hides you, feeds you, sends volunteers and in the end rises. Bring reprisals on it and it shuts its doors. A neutral village that is ready frees itself; Yantov never rises by itself. Rules in island/loya/moods.js. Vincent said yes on 22 Dec; numbers and wording are not confirmed | New | W14 |
 | W16 | **First version on beta 3a9f767 (22 Dec), waits for Vincent's look.** **The camp by the fire.** A place you walk through between raids: the band, the wounded, the guitar, the beam. Still to do: stolen guns on a rack, green cloth per freed place, bread, and a town version for when the band has moved. Vincent said yes on 22 Dec | New | W14 |
 | W17 | **Done, beta 5b029af (22 Dec).** Volunteers come from every place you freed, towns and the fort included, two a week, and the game says which place. Not confirmed by Vincent: the same two a week for towns; Lithia and Vrisi, free from the start, also send them | Port | W1 |
 
@@ -114,7 +114,7 @@ loses about 4 in a campaign, one who also hits every convoy about 11:
 7. Volunteers who fall at Yantov (W23) get their name on the beam too.
 8. Measured with campaign-sim.mjs: a careful player loses a few fighters in a campaign, not a dozen.
 
-**Rules proposed for W15** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
+**Rules of W15, as proposed** (Claude's, not confirmed by Vincent; keep the numbers easy to change):
 
 1. Every village and town has a mood the player reads in words, never a score: shut, afraid, watching, with you, ready to rise.
 2. It warms when you free the place, hold its defence, trade fairly, or bring a fighter from there home alive.
@@ -155,7 +155,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 **W31, the occupier looks for the camp**
 
-1. He searches only when you give him cause: high heat, many raids from the same side of the island, or a shut town that talks (W15).
+1. He searches faster when you give him cause: high heat, many raids from the same side of the island, or a shut town that talks (W15).
 2. The player always gets warning first: a patrol near the camp, a warm town's word, a decoded call (W12). Never an attack from nothing.
 3. Then there is a choice: move the camp in time, prepare, or lead him away with a raid elsewhere.
 4. The attack is W19's defence as it is, fought in person. If the band is away, those at camp hold it and the player may hurry back.
@@ -180,7 +180,8 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 |---|---|---|---|
 | W18 | **Done, beta 2ea59c6 (22 Dec), not yet played by a person.** His response level on the island sets how good the enemy is: slow and careless at first, elite posts, machine gunners and quicker answers late. It adds no men; the garrison does that (W3, W30) | Wiring | W3, W7 |
 | W19 | **Done, beta 3555f97 (22 Dec).** Hunters who catch you at your camp start a fight to hold it: three waves round the fire on Elatos ridge. Fall, and you lose half the stash and troops and the band moves. Not confirmed by Vincent: the place, the number of men, no vehicle in the last wave | Port | town defence |
-| W31 | The occupier looks for the camp himself. Today hunters attack it only while chasing the band there, so a camp you leave alone is safe. **Vincent said yes on 22 Dec** | New rule | W15, W19 |
+| W31 | **Done, beta fcb04dc (22 Dec), not yet played by a person.** The occupier gathers clues about the camp, faster after noisy fights nearby, and you are warned twice before he knows. Then a column comes: hold the camp, beat it on the way, move the camp, lead it away, or delay it. In simulation it comes once or twice a campaign.  Vincent said yes on 22 Dec; the numbers are not confirmed | New rule | W15, W19 |
+| W43 | The towns and the camp hunt meet: a town that is with you slows the search and warns you, a shut one talks | Wiring | W15, W31 |
 | W20 | **Done, beta f9e83bc (22 Dec), not yet played by a person.** Late in the war an APC or halftrack stands in the streets of Oros crossroads, the Suburbs and the Outskirts, and at the highest response level one patrols. Avoid it, hide in smoke, burn it with three Molotovs, or fetch the RPG from a marked crate. Numbers not confirmed by Vincent | Wiring | W18 |
 | W36 | **Done, beta 4943b66 (22 Dec), not yet played by a person.** Smoke and Molotovs work on every armoured vehicle, the convoy's and the town defence's too, as they do in W20. Three Molotovs burn one out; you carry two at most | Wiring | W20 |
 | W21 | You walk into an occupied town without a rifle, see everything, and must not be recognised. **Vincent said yes on 22 Dec** | New | W15 |
@@ -223,5 +224,5 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W42 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W43 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

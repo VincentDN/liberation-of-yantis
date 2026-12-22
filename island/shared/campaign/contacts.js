@@ -10,6 +10,7 @@ import {manifestFor} from './cargo.js';
 import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
+import {moodAfter, owners, willRise} from 'pp/loya/moods.js';
 import {cityEncounter, cityTier, takeDistrict} from 'pp/loya/yantov.js';
 
 /** The enemies on the map: id -> what they are, and the mission meeting them starts. LoYa (W37): `strength` is the men a raid there can meet, all
@@ -66,16 +67,19 @@ const GROUND_LOOK = {plain: 'plain', road: 'plain', forest: 'forest', mountain: 
 import {SQUAD_MAX} from 'pp/convoy/roster.js';
 export {SQUAD_MAX};
 
+/** LoYa (W15): where the people are ready to rise the militia stands aside. */
+const militiaOf = (c, s) => (c && willRise(c, s) ? 0 : (c?.world.settlements[s.id]?.militia ?? s.militia));
 /** A settlement as a contact: Invader settlements can be raided; their garrison is the enemy's strength. */
 export const settlementSource = (s, c = null) => ({
   name: s.name,
   kind: 'settlement',
   level: 'compound',
-  strength: (c?.world.settlements[s.id]?.garrison ?? s.garrison) + (c?.world.settlements[s.id]?.militia ?? s.militia), // as resupplied by convoys (WP-W6)
+  strength: (c?.world.settlements[s.id]?.garrison ?? s.garrison) + militiaOf(c, s), // as resupplied by convoys (WP-W6)
   settlement: s.id,
   settlementKind: s.kind,
   garrison: c?.world.settlements[s.id]?.garrison ?? s.garrison,
-  militia: c?.world.settlements[s.id]?.militia ?? s.militia,
+  militia: militiaOf(c, s),
+  risen: !!c && willRise(c, s),
 });
 
 /** Is this enemy gone from the map (destroyed, or its settlement taken)? */
@@ -153,6 +157,7 @@ export function encounterFor(c, sourceId, source = sourceFor(c, sourceId), {grou
               militia: source.militia || 0,
               name: source.name,
               kind: source.settlementKind,
+              ...(source.risen ? {risen: true} : {}), // LoYa (W15)
               ...cityEncounter(c, source.settlement), // intent, and Yantov's district (LoYa W22)
             },
           }
@@ -187,9 +192,10 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
     if (e.kind !== 'result') continue;
     const src = SOURCES[e.source] || counterSource(c, e.source);
     const name = src?.name || names[e.source] || e.source || 'the enemy';
+    const before = owners(c); // LoYa (W15)
     if (e.defenders && e.source) {
       const state = (c.world.settlements[e.source] ||= {});
-      for (const kind of ['garrison', 'militia'])
+      for (const kind of e.defenders.risen ? ['garrison'] : ['garrison', 'militia'])
         state[kind] = Math.max(0, (state[kind] ?? e.defenders[kind] ?? 0) - (e.enemyLosses?.[kind] || 0));
     }
     if (src?.kind === 'counterattack') {
@@ -233,6 +239,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
         };
       }
     }
+    moodAfter(c, e, {target: src?.target, before}); // LoYa (W15): what it did to the people
     // a lost defence of the camp: TAC-K-03 (shared/campaign/defence.js, WP-W11)
     if (settlements && isOverrun(c, e, settlements)) {
       const o = overrun(c, settlements);

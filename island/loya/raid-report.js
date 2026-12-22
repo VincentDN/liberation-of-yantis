@@ -14,6 +14,7 @@ import {campFight, campName} from './camp.js';
 import {campHuntNext} from './camp-hunt.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
+import {moodNews} from './moods.js';
 import {cityState, leftLine} from './yantov.js';
 import {districtById} from './districts.js';
 import {standardNews} from './standard.js';
@@ -145,11 +146,12 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
     away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? ' The others got away wounded.' : '',
     dead = lost.map(fallenLine).join(' ') + away,
     got = taken(lead),
+    people = moodNews(c, e).join(' '),
     next = nextMoves(c, was, e).join(' ');
   const xp = lead?.name && !e.fallen?.some(f => f.id === lead.id)
     ? `${lead.name} earned ${lead.xp} XP${lead.after > lead.before ? ` and reached level ${lead.after}` : ''}.${lead.points > 0 ? ` ${lead.points} perk point${lead.points === 1 ? '' : 's'} to spend in Rebel band (P).` : ''}`
     : null;
-  e.changed = [head, dead && `Fallen: ${dead}`, losses, lead && got !== 'Nothing.' ? `Taken: ${got}` : '', hurt ? `Wounded: ${hurt}.` : ''].filter(Boolean).join(' ');
+  e.changed = [head, dead && `Fallen: ${dead}`, losses, lead && got !== 'Nothing.' ? `Taken: ${got}` : '', hurt ? `Wounded: ${hurt}.` : '', people].filter(Boolean).join(' ');
   return {
     title: head,
     note: fell ? line : '',
@@ -159,6 +161,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
       ['Taken', lead ? got : null],
       ['Standard issue', standardNews(c, e.seq)], // W13
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
+      ['The people', people],
       ['Experience', xp],
       ['Heard on their radio', lead?.news?.join(' ')],
       ['What they do next', next],
