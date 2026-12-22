@@ -11,7 +11,7 @@ EFC_DEF_MAPS.elatos = {
   square: { x: 8.6, z: 20.6, r: 8.5, yaw: -Math.PI / 2 }, // the yard by the fire, looking at the gate
   flag: 0.3,
   mines: [[-16.5, 17.8], [-16.5, 20], [-16.5, 22.2]], // across the track, before the gate; laid when the band prepared
-  ways: [{ x: -44, z: 9, say: 'up the track, west' }, { x: 3, z: -33, say: 'up from the sawmill, south' }, { x: 60, z: 14, say: 'through the trees, east' }, { x: 21, z: 66, say: 'over the ridge, north' }],
+  ways: [{ x: -44, z: 9, say: 'up the track, west' }, { x: 3, z: -33, say: 'up from the sawmill, north' }, { x: 60, z: 14, say: 'through the trees, east' }, { x: 21, z: 66, say: 'over the ridge, south' }],
 };
 EFC_DEF_WORDS.camp = { spot: 'camp', load: 'They have found us. Hold the fire until they give up.', held: 'Take what they left, then come back to the fire.', home: 'Come back to the fire' };
 function efcCampOp() { const op = EFC_LOYA_RAID.op; return efcDefWant() && op.camp ? op : null; }
@@ -36,19 +36,3 @@ efcElBanner = function (x, y, z, rot, w = 0.8, h = 1.7) {
 };
 const efcCampUnload0 = mapUnload;
 mapUnload = function () { efcCampUnload0(); EFC_CAMP.flags = 0; };
-
-/* Two hours of digging in before the hunters came ("Prepare", Partisan's, island/shared/campaign/stances.js): a wall of sandbags towards each
-   way in (99, 'works:sandbag'), and mines where the map says so. The rest of a prepared ambush (99) is not for a defence */
-function efcCampWallAt(w) {
-  const c = EFC_DEF.at0, a0 = Math.atan2(w.x - c.x, w.z - c.z);
-  for (const r of [6.5, 5.5, 7.5, 4.5]) for (const o of [0, 0.25, -0.25, 0.5, -0.5]) {
-    const a = a0 + o, dx = Math.sin(a), dz = Math.cos(a), x = c.x + dx * r, z = c.z + dz * r, y = gy0(x, z);
-    if (Math.abs(y - c.y) < 0.6 && [-1.2, 0, 1.2].every((s) => botSpotFree(x + dz * s, z - dx * s, gy0(x + dz * s, z - dx * s), false)) && botSpotFree(x - dx, z - dz, gy0(x - dx, z - dz), false)) return { x, z, yaw: Math.atan2(-dx, -dz) };
-  }
-  return null;
-}
-efcOn('raid:begin', () => {
-  const op = efcCampOp(); if (!EFC_DEF.on || !op || !op.prepared) return;
-  for (const p of EFC_DEF.sides.map(efcCampWallAt)) if (p) efcCall('works:sandbag', p);
-  for (const [x, z] of EFC_DEF.layout.mines || []) efcCall('mines:lay', { x, z, y: gy0(x, z), yaw: Math.random() * TAU });
-});

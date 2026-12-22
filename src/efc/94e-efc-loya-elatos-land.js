@@ -1,6 +1,6 @@
 /* Elatos ridge, the land (LoYa raid map: a fir forest on a mountainside, with a small Occupier outpost on a shelf above the valley).
    One height function gives the play area, its slopes and the mountains out to the horizon: the ground rises 20 m from the valley
-   (south, -z) to the ridge (north, +z), with a flat shelf under every building, a track that climbs to the outpost gate, a rock band
+   (north, -z) to the ridge (south, +z), with a flat shelf under every building, a track that climbs to the outpost gate, a rock band
    behind the outpost and a pond by the sawmill. The outpost's shelf is low (3.6 m) on purpose: the nav grid gives no nodes to floors
    above y = 12 (03-nav.js) and the baked lamps stop at 9 m (02e-light.js). Buildings and props: 94e2; the plan: 94e3; the raid: 94e4. */
 const EFC_EL = { N: null, R: null, trees: [], keep: [] };

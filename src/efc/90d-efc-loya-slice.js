@@ -39,11 +39,11 @@ function efcSliceBook(id, xp) {
 }
 
 /* ---------- Perks: the island's rules (island/loya/perks.js, EFC_PERKS by build.py), spent on the operator screen ---------- */
-/* What one rank does in the raid, from the raid's own numbers (91-efc-loya-raid.js) */
+/* What one rank does in the raid, from the raid's own numbers (91-efc-loya-raid.js, 25-efc-grid.js) */
 const EFC_SLICE_PERK_TEXT = {
-  steady: () => `${Math.round(EFC_LOYA_PERKS.steady * 100)}% less recoil and sway.`,
-  mule: () => `Carries ${EFC_LOYA_PERKS.mule} kg more.`,
-  tough: () => `Takes ${Math.round(EFC_LOYA_PERKS.tough * 100)}% less damage.`,
+  steady: () => `${Math.round(EFC_LOYA_PERKS.recoil * 100)}% less recoil, ${Math.round(EFC_LOYA_PERKS.steady * 100)}% less sway.`,
+  mule: () => `${EFC_CARRY.mule} more squares in the backpack.`,
+  tough: () => `${100 + EFC_LOYA_PERKS.health} health instead of 100, and ${EFC_LOYA_PERKS.bleed} seconds more before you bleed out.`,
 };
 function efcSliceFighter() { return efcSliceSave().band.fighters[EFC_SLICE_REBEL]; }
 /* Rows added to the operator screen's card */

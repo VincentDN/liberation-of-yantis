@@ -18,7 +18,7 @@ const EFC_CUT = {
 /* Map id: x, floor y (null: the ground), z, yaw (the front, with the dials, looks along sin yaw, cos yaw) */
 const EFC_CUT_AT = {
   claudov: [11.5, 0, -45.37, 0], // back wall of the warehouse
-  simoun: [-3.5, 2.3, 26.05, 0], // north camp
+  simoun: [-3.5, 2.3, 26.05, 0], // south camp
   meltem: [-4.33, 0, 2.5, 4.712], // beside the chapel door, on the square
   lotissement: [-6.97, 0, 11.5, 1.571], // porch of the house west of the post
   embruns: [4.37, 0, 3.5, 4.712], // behind the fish market

@@ -214,7 +214,7 @@ MAP_DEFS.convoy = efcLmDef({
   sniper: [10, 0, 34],
   zones: [
     ['Lead APC', 18, 36, -8, 8], ['Weapons trucks', -16, 18, -8, 8], ['Rear APC', -34, -16, -8, 8], ['Road', -70, 70, -8, 8],
-    ['Chapel', 0, 22, 30, 50], ['Farmhouse', -36, -14, -50, -30], ['Culvert', 36, 44, -70, 70], ['North terraces', -70, 70, 14, 70], ['South slopes', -70, 70, -70, -14],
+    ['Chapel', 0, 22, 30, 50], ['Farmhouse', -36, -14, -50, -30], ['Culvert', 36, 44, -70, 70], ['South terraces', -70, 70, 14, 70], ['North slopes', -70, 70, -70, -14],
   ],
   efc: EFC_CV_RAID,
 });

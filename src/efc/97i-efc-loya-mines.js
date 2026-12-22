@@ -4,12 +4,14 @@
    The mine is an item (mine_at, 20-efc-items.js): found in crates, carried in the bag, brought home. Hold X (Settings, Controls) to lay
    one an arm's length ahead; letting go, walking off or shooting stops it and the mine stays in the bag. It arms after EFC_MINE.arm s.
    Like a grenade's, its blast hurts whoever laid it and spares their allies (explode, 07-bots.js).
+   It does not say where its owner is, as a grenade does: whoever it hurts, and the mates he calls, look for them round the mine (W119).
    Other files: 'mines:lay'({ x, z, y?, yaw?, owner?, road? }) puts an armed one down (null where there is no room), 'mines:list', 'mines:state'
    (the hold), event 'mine:blown'(mine, victim or vehicle). LoYa is solo: nothing is sent over the network. */
 const EFC_MINE = {
   item: 'mine_at', key: 'KeyX', trip: 1.3, pad: 0.4, r: 3.5, dmg: 140, vehicle: 320, under: 45,
   time: 2.2, set: 0.6, arm: 1, sink: 0.045, ahead: 0.85, gap: 0.8, slack: 0.5, // s to lay, share of it at which the mine is on the ground, s to arm; m sunk into the ground, ahead, between two, you may move
-  list: [], cur: null, rig: null, geo: null, warm: null, told: false, next: 1,
+  tell: 8, fresh: 5, // s a call about it may come late (the bark first); s for which a soldier who saw its owner still trusts his own eyes
+  burst: null, list: [], cur: null, rig: null, geo: null, warm: null, told: false, next: 1,
 };
 BIND_DEFS.push(['mine', EFC_MINE.key, 'Lay a mine (hold)']); bindRebuild();
 EFC_UI_KINDS.splice(EFC_UI_KINDS.findIndex((k) => k[0] === 'med') + 1, 0, ['gear', 'Equipment']);
@@ -69,13 +71,41 @@ function efcMineBlow(m, on) {
   efcMineDrop(m); if (m.foe) { efcMfBlow(m, on); return; }
   const p = new V3(m.p.x, m.p.y + 0.15, m.p.z), skip = EFC_VEH_BLAST.skip;
   EFC_VEH_BLAST.skip = !!on.V; // the vehicle on top takes the mine itself, not the grenade's share as well
-  try { explode(p, m.owner, 'Mine', EFC_MINE.r, EFC_MINE.dmg, m.life); } finally { EFC_VEH_BLAST.skip = skip; }
-  // whoever stood on it takes the full figure: explode() measures to his chest, which a mine at his feet never reaches
-  if (on.e && on.e.alive) applyDamage(on.e, EFC_MINE.under, m.owner, 'Mine', false, new V3(0, 1, 0), p, m.life);
-  if (on.V) efcVehHit(on.V, EFC_MINE.vehicle, m.owner, 'mine');
+  EFC_MINE.burst = { p, who: m.owner, t: MATCH.time }; if (on.e) on.e.efcMined = EFC_MINE.burst;
+  try {
+    explode(p, m.owner, 'Mine', EFC_MINE.r, EFC_MINE.dmg, m.life);
+    // whoever stood on it takes the full figure: explode() measures to his chest, which a mine at his feet never reaches
+    if (on.e && on.e.alive) applyDamage(on.e, EFC_MINE.under, m.owner, 'Mine', false, new V3(0, 1, 0), p, m.life);
+  } finally { EFC_VEH_BLAST.skip = skip; EFC_MINE.burst = null; }
+  if (on.V) {
+    const V = on.V, had = V.tgt, seen = V.seen; efcVehHit(V, EFC_MINE.vehicle, m.owner, 'mine');
+    if (V.alive && had === null && V.tgt === m.owner) { V.tgt = null; V.seen = seen; } // its gunner has nobody to aim at yet
+  }
   if (m.owner === PL.ent) efcAllyHeat('mine'); // your trap has sprung: your people may shoot
   efcEmit('mine:blown', m, on.V || on.e);
 }
+/* W119: what a soldier makes of a mine. The engine tells whoever is hurt, the mates he calls (40) and those who see him fall where the attacker
+   stands, or nearly. For a mine that place is the mine's: they go and search there, and find its owner with their own eyes and ears.
+   f runs with foe standing at the mine; soldiers who saw him a moment ago keep what they know */
+function efcMineAsIf(foe, at, f) {
+  const pos = foe.pos, now = MATCH.time, know = entities.filter((o) => o.alive && !o.isPlayer && o.chaseE === foe && o.lastKnown && now - o.lastSeenT < EFC_MINE.fresh).map((o) => [o, o.lastKnown.clone(), o.lastSeenT]);
+  foe.pos = at;
+  try { return f(); } finally { foe.pos = pos; for (const [o, p, t] of know) { o.lastKnown.copy(p); o.lastSeenT = t; } }
+}
+const efcMineHurtBase = botHurt, efcMineAlertBase = efcWardenAlert, efcMineNoteBase = botDeathNote;
+// eslint-disable-next-line no-func-assign
+botHurt = function (b, foe, ...a) {
+  const B = EFC_MINE.burst; if (!B || B.who !== foe) { b.efcMined = null; return efcMineHurtBase(b, foe, ...a); }
+  const aw = b.aw.get(foe) || 0; b.efcMined = B; efcMineAsIf(foe, B.p, () => efcMineHurtBase(b, foe, ...a)); b.aw.set(foe, aw);
+  if (!b.visible && !allied(foe, b)) { b.chaseE = foe; b.contactT = MATCH.time; b.contactD = 5; } // he searches as long as the mates he calls (40), though he stands at the spot already
+};
+// eslint-disable-next-line no-func-assign
+efcWardenAlert = function (b, foe, now, ready) { // his call may come seconds later, after his bark; by then he may have seen him
+  const M = b.efcMined; if (!M || M.who !== foe || now - M.t > EFC_MINE.tell || (b.alive && (b.aw.get(foe) || 0) >= 1)) return efcMineAlertBase(b, foe, now, ready);
+  return efcMineAsIf(foe, M.p, () => efcMineAlertBase(b, foe, now, ready));
+};
+// eslint-disable-next-line no-func-assign
+botDeathNote = function (v, a) { const B = EFC_MINE.burst; return B && a === B.who ? efcMineAsIf(a, B.p, () => efcMineNoteBase(v, a)) : efcMineNoteBase(v, a); };
 function efcMineTick(dt) {
   efcMineLayTick(dt);
   if (MATCH.state !== 'playing') return;

@@ -166,7 +166,7 @@ MAP_DEFS.roadblock = efcLmDef({
   sniper: [11.4, 3.6, 9.4],
   zones: [
     ['Command post', 6, 22, -20, -5], ['Barrier', -10, 10, -5, 8], ['Kafeneio', -28, -12, 4, 20], ['Filling station', -48, -28, -26, -3], ['Chapel', -14, 6, 42, 62],
-    ['Hamlet', -24, 16, 18, 42], ['Farm', 26, 58, 9, 33], ['Olive grove', -66, -24, 22, 66], ['Stream bed', -60, -48, -70, 70], ['Road', -70, 70, -5, 5], ['South fields', -46, 70, -70, -20],
+    ['Hamlet', -24, 16, 18, 42], ['Farm', 26, 58, 9, 33], ['Olive grove', -66, -24, 22, 66], ['Stream bed', -60, -48, -70, 70], ['Road', -70, 70, -5, 5], ['North fields', -46, 70, -70, -20],
   ],
   efc: EFC_RB_RAID,
 });

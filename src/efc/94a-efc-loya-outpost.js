@@ -184,7 +184,7 @@ const EFC_OP_RAID = {
   extracts: [
     { id: 'x0', name: 'Goat track', x: 0, z: 66, r: 4.5, openAt: 0 },
     { id: 'x1', name: 'Dry riverbed', x: 66, z: -12, r: 4.5, openAt: 0 },
-    { id: 'x2', name: 'South road', x: -14, z: -66, r: 4.5, openAt: 600 },
+    { id: 'x2', name: 'North road', x: -14, z: -66, r: 4.5, openAt: 600 },
   ],
   containers: [
     // the hamlet, first (tests stand the player at container 0, away from the compound)
@@ -227,7 +227,7 @@ MAP_DEFS.outpost = efcLmDef({
   sniper: [22, 3.6, 18],
   zones: [
     ['HQ', 4, 20, 4, 16], ['Barracks', -22, -6, 6, 18], ['Motor pool', 4, 26, -22, -4], ['Comms', -26, -4, -22, -4], ['Gate', -8, 8, -40, -22],
-    ['Compound', -26, 26, -22, 22], ['Hamlet', 30, 64, -16, 30], ['Olive grove', -66, -30, -52, -6], ['Terraces', -60, 60, 30, 70], ['South road', -20, 20, -70, -40],
+    ['Compound', -26, 26, -22, 22], ['Hamlet', 30, 64, -16, 30], ['Olive grove', -66, -30, -52, -6], ['Terraces', -60, 60, 30, 70], ['North road', -20, 20, -70, -40],
   ],
   efc: EFC_OP_RAID,
 });
