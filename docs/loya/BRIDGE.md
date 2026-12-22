@@ -37,6 +37,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
+  up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are not in the result.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after
