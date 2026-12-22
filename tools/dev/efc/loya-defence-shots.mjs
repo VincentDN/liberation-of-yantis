@@ -1,6 +1,6 @@
 // Pictures of the town defence (98d): getting ready in the square, the attack coming, the MRAP on the road, the square being taken, held.
 // Usage: python3 build.py; node tools/dev/efc/loya-defence-shots.mjs <out prefix> [w] [h]
-// MAPS=claudov,embruns ...: only the start and the first attack, on each of those maps (W46), as <prefix>_<map>.png and <prefix>_<map>_attack.png
+// MAPS=claudov,embruns ...: only the start and the first attack, on each of those maps (W46), as <prefix>_<map>.png <prefix>_<map>_attack.png and, where one comes, _vehicle.png
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -26,6 +26,11 @@ try {
       await page.evaluate(async (m) => { await begin(m, m === 'outpost' ? 'fort-orion' : 'kastro'); step(2); }, map);
       await shot(map, () => { const S = EFC_DEF, a = S.layout.square.yaw; put(S.at0.x + Math.sin(a) * 7, S.at0.z + Math.cos(a) * 7); step(3); SNAP(() => look(S.at0.x, S.at0.y + 2, S.at0.z)); return [PL.ent.pos.toArray().map(Math.round), efcAmbList()]; });
       await shot(map + '_attack', () => { const S = EFC_DEF; jump(0, -0.5); step(11); put(S.at0.x, S.at0.z); const b = S.waves[0].men.filter((q) => q.alive); SNAP(() => { const t = b[0].pos; look(t.x, t.y + 1, t.z); }); return b.map((q) => q.pos.toArray().map(Math.round)); });
+      if (await page.evaluate(() => !!EFC_DEF.car)) await shot(map + '_vehicle', () => { // from the place in the square that sees it best
+        const S = EFC_DEF, V = S.car; for (const w of S.waves.slice(0, 2)) { for (const q of w.men) if (q.alive) applyDamage(q, 999, EFC_ALLY.on[0], WEAPONS.ak74m); w.men = []; w.out = w.warned = true; }
+        jump(2, -9); step(12); let best = null; for (let k = 0; k < 40; k++) { const a = k * 2.4, q = Math.sqrt(k / 40) * S.post.r, p = efcDefFloor(S.at0.x + Math.sin(a) * q, S.at0.z + Math.cos(a) * q), e = new V3(p.x, p.y + 1.6, p.z);
+          const n = [0.6, 1.4, 2.4].filter((y) => efcVehThrough(V, () => lineClear(e, new V3(V.x, V.y + y, V.z)))).length + (k % 7) * 0.01; if (!best || n > best.n) best = { n, p }; }
+        put(best.p.x, best.p.z); SNAP(() => look(V.x, V.y + 1.2, V.z)); return [V.kind, V.x, V.z, best.n]; });
     }
   } else {
   await page.evaluate(async () => { await begin('roadblock', 'agia-marina'); step(2); });
