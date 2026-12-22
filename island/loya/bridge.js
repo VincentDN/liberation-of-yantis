@@ -71,15 +71,16 @@ export function opFor(c) {
     f = c.band.fighters[lead];
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
-    camp = campOp(c, d, allies.length); // the hunters have found the camp: it is defended in person
+    camp = campOp(c, d, allies.length); // the hunters have found the camp, or the band on the march: they come at you
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
     op: opOf(d),
     level: d.level,
-    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, or the camp
+    defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, the camp, or the hilltop
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
+    hill: !!camp?.hill, // hunters have caught the band in the open: it holds a hilltop (W59, defend set too)
     prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
     response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
     map: mapOf(d),
