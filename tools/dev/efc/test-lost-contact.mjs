@@ -40,6 +40,15 @@ try {
   assert.ok(r.ui.includes(`We lost contact with squad ${r.call}! Investigate.`), r.ui);
   assert.equal(r.color, 'rgb(246, 244, 236)', 'the bodycam OSD ink (Vincent\'s 11 Dec mockup)');
   assert.equal(r.radio.length, 1);
+  // W91: men who never came yet (the crews still aboard the convoy's trucks) are no lost squad
+  const aboard = await page.evaluate(() => {
+    const q = efcCall('warden:posts').find((o) => !o.efcWiped && o.members.length && o.members.every((b) => b.alive)), n = EFC_LOST.log.length;
+    for (const b of q.members) Object.assign(b, { alive: false, off: true, efcOff: true, efcStarted: false, respawnT: Infinity });
+    for (const b of entities) if (b.squad === 'w') { b.tactic = 'roam'; b.warnT = 0; b.lastSeenT = -99; b.visible = false; }
+    for (let i = 0; i < 25 * 30; i++) { for (const b of entities) if (b.squad === 'w') { b.warnT = 0; b.lastSeenT = -99; } EFC_LOST.calmSince = -99; efcLostTick(); MATCH.time += 1 / 30; }
+    return EFC_LOST.log.slice(n).filter((x) => x.k === 'call' && x.post === q.i).length;
+  });
+  assert.equal(aboard, 0, 'nobody misses a crew that is still in its truck');
   // x4 batch: the distant intercept plays the squad's own callsign take, then order and ack; without them, the old fallback banks
   const plan = await page.evaluate(() => {
     const fake = (n) => [{ d: 1, o: 0, n }], keep = new Map(SFX.bank);
