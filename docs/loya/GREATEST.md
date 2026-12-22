@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | Allied grenadiers, breachers, saboteurs, drone pilots and signallers use the rest of Partisan's abilities (Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Jam) | Port | 98e |
 | W58 | After W46 (the streets are in EFC_ARM_MAPS, 97l; one without `stops` is for parking only): the attack on a town brings its vehicles down that town's own streets | Wiring | 98d, 97l |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59, W60, W63, W65, W67 to W69, W72 to W74, W76, W80, W81 and W83 are running. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W45 to W47, W50, W52, W57, W59, W60, W63, W65, W67 to W69, W72 to W74, W76, W80, W81, W83 and W54 are running. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -262,6 +262,8 @@ thread keeps that and ports only what is missing.
 | W82 | Captions you can follow: soldiers, allies, townspeople and the radio each have a place of their own on screen, and only the soldiers' can be switched off. Check a loud raid at every size, stop what overlaps, and put one text size and one switch for all of them in Settings | Test and fix | 50-efc-ui-barks, 50-efc-ui-radio, 98c, 99e |
 | W83 | A campaign is not lost to a damaged save. Today an unreadable save is put aside and a new campaign starts. The last good save is kept and offered back, and the player is told what happened | Wiring | island/shared/campaign/store.js, island/map/travel.js |
 | W84 | Settling a small fight from the map, measured against playing it: what it wins and costs, now that fighters can die and guns come home. Today it always pays AK-74s and nobody dies in it. A report with proposed numbers, nothing changed | Report | None: reads auto-resolve.js and the simulator of W8 |
+| W85 | Trees hide you on every map, and hide them from you. Today only on Elatos ridge and the forest road: elsewhere the enemy sees you through a tree crown that you cannot see through. One list per map of the crowns, the same rule, and the raid stays as fast | Wiring | `efcElCrownBlocks` in 94e3, one line per map with trees |
+| W86 | After W60: a raid names the extra things worth doing, and the raid report says which you did: silence the radio, knock out the armour, bring everyone home. Partisan lists these beside the main goal; here the systems exist and nothing asks for them. Only experience as a reward | Port | 91e (W60), island/loya/raid-report.js |
 
 ### Waits for Vincent's yes
 
@@ -297,5 +299,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W84 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W86 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
