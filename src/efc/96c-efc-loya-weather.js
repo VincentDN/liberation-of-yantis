@@ -98,26 +98,36 @@ waterBuild = function (o) {
 };
 
 /* Wet surfaces: what sees the sky straight up (baked light, as the engine's snow reads it) turns darker and smoother, with pools on flat
-   ground. Added to the map materials' own shader before the shadows are set on them; a clear raid's materials are untouched. */
+   ground. Lawn, moss and leaf mould only darken: smooth, their crumpled relief throws the moonlight back white and reads as frost. Added to the map materials' own shader before the shadows are set on them; a clear raid's materials are untouched. */
 const EFC_WX_WET = `
-float wmWet = 0.0, wmPool = 0.0;
+float wmWet = 0.0, wmPool = 0.0, wmHard = 1.0;
 {
+#ifdef WM_SPLAT
+  wmHard = 1.0 - clamp(dot(vec4(max(0.0, 1.0 - wmSp.r - wmSp.g - wmSp.b), wmSp.rgb), EFC_WET), 0.0, 1.0);
+#else
+  wmHard = 1.0 - EFC_WET.x;
+#endif
   float inW = step(0.0, min(wmVq.x, wmVq.z)) * step(max(wmVq.x, wmVq.z), 1.0) * step(wmVq.y, 1.0);
   wmWet = mix(1.0, smoothstep(0.3, 0.55, wmVol.b), inW) * smoothstep(-0.2, 0.75, vWNor.y);
-  wmPool = wmWet * smoothstep(0.97, 0.995, vWNor.y) * smoothstep(0.55, 0.68, texture2D(tMacro, vWPos.xz * 0.045).r * 0.7 + texture2D(tMacro, vWPos.xz * 0.21).g * 0.3);
+  wmPool = wmWet * smoothstep(0.97, 0.995, vWNor.y) * smoothstep(0.55, 0.68, texture2D(tMacro, vWPos.xz * 0.045).r * 0.7 + texture2D(tMacro, vWPos.xz * 0.21).g * 0.3) * wmHard;
   diffuseColor.rgb *= mix(1.0, ${EFC_WX.wet.dark.toFixed(2)}, wmWet) * mix(1.0, 0.8, wmPool);
 }`;
+/* How little the material's surfaces shine when wet (plants not at all, loose gravel barely): the base and, for a blended ground, its three layers (groundMat, 02c-materials.js) */
+function efcWxSoft(m) {
+  const U = m.userData.wmU, soft = new Map(Object.entries({ lawn: 1, moss: 1, humus: 1, pathgravel: 0.7 }).map(([k, v]) => [TEX[k] && TEX[k].map, v]));
+  return `vec4(${[m.map, ...['tL1', 'tL2', 'tL3'].map((k) => U[k] && U[k].value)].map((t) => ((t && soft.get(t)) || 0).toFixed(1)).join(', ')})`;
+}
 function efcWxWetPatch(m) {
   const p0 = m.userData.patch, key = p0.toString();
   const p = function (s, r) {
     p0(s, r);
     s.fragmentShader = s.fragmentShader.replace(WM_COLOR, () => WM_COLOR + EFC_WX_WET)
-      .replace('reflectedLight.indirectSpecular *= computeSpecularOcclusion( dNV, sky, material.roughness );', (q) => `${q}\n  reflectedLight.indirectSpecular *= 1.0 + ${EFC_WX.wet.shine.toFixed(1)} * wmWet;`)
-      .replace('roughnessFactor = mix(roughnessFactor, 0.7, wmSnow);', (q) => `${q}\nroughnessFactor = mix(roughnessFactor, min(roughnessFactor, ${EFC_WX.wet.rough.toFixed(2)}), wmWet * 0.8); roughnessFactor = mix(roughnessFactor, ${EFC_WX.wet.pool.toFixed(2)}, wmPool);`)
+      .replace('reflectedLight.indirectSpecular *= computeSpecularOcclusion( dNV, sky, material.roughness );', (q) => `${q}\n  reflectedLight.indirectSpecular *= 1.0 + ${EFC_WX.wet.shine.toFixed(1)} * wmWet * wmHard;`)
+      .replace('roughnessFactor = mix(roughnessFactor, 0.7, wmSnow);', (q) => `${q}\nroughnessFactor = mix(roughnessFactor, min(roughnessFactor, ${EFC_WX.wet.rough.toFixed(2)}), wmWet * wmHard * 0.8); roughnessFactor = mix(roughnessFactor, ${EFC_WX.wet.pool.toFixed(2)}, wmPool);`)
       .replace('normal = normalize(mix(normal, geometryNormal, wmSnow * 0.85));', (q) => `${q}\nnormal = normalize(mix(normal, geometryNormal, wmPool * 0.9));`);
   };
   p.toString = () => key + '|efcWet'; // the program cache tells materials apart by this text (csmSetup, 01-core.js)
-  m.userData.patch = m.onBeforeCompile = p; m.defines.EFC_WET = '';
+  m.userData.patch = m.onBeforeCompile = p; m.defines.EFC_WET = efcWxSoft(m);
 }
 const efcWxShade0 = shadeMaterials;
 shadeMaterials = function () {

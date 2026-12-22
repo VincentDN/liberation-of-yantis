@@ -311,7 +311,7 @@ const EFC_INTRO_BEATS = [
       const V = I.veh[0]; EFC_RPG.slot && (EFC_RPG.slot.reserve = Math.max(2, EFC_RPG.slot.reserve));
       if (V.alive && V.v === 0) { I.halt = (I.halt || 0) + dt; V.hold = I.halt < 9; } // it finds them if they wait too long
       if (!V.alive) return true;
-      if (V.x > -40) efcIntroKey('LMB', 'Fire'); if (curW().def.id !== 'rpg' && V.x > -40) efcIntroKey('3', 'Take the RPG');
+      if (V.x > -40) efcIntroKey('LMB', 'Fire'); if (curW().def.id !== 'rpg' && V.x > -40) efcIntroKey(keyLabel(bindOf('w3')), 'Take the RPG');
       return false;
     } },
   { id: 'free',

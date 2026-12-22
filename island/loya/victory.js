@@ -1,13 +1,13 @@
 // LoYa (card S7): when a raid liberates a settlement, the island greets it with an epic victory song and a banner over the map.
-// Freeing the capital (Yantov, the occupier's Kastro) opens the end screen (island/loya/endscreen.js); island.html#end opens it directly.
+// Freeing the capital (Yantov, the occupier's Kastro) is the moment Yantis is free: the ending (island/loya/ending.js) follows the banner.
 // Called by map/campaign-ui.js around Partisan's readResults: the settlements whose owner turned 'resistance' are the freed ones.
 // The song is an original Yantesian war-folk take (island/assets/audio/victory/); if the file is missing the banner shows alone.
 // Coming back from the game page has no user gesture yet, so a blocked autoplay starts on the first click or key.
 import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {waitingVolunteers} from 'pp/shared/campaign/territory.js';
-import {showEnd} from './endscreen.js';
+import {fade, resumeEnding, showEnding, yantisIsFree} from './ending.js';
 
-const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the end screen (S9) follows the banner
+const CAPITAL = 'kastro'; // freeing the capital wins the campaign: the ending (W24) follows the banner
 const SONGS = ['pp/assets/audio/victory/khrapa-yantis.mp3']; // Khrapa Yantis take B (Vincent chose 8 Dec)
 const VOLUME = 0.7;
 
@@ -33,8 +33,9 @@ export function freedLine(id) {
   const held = SETTLEMENTS.find(s => s.id === id)?.held;
   return held ? `${held} is ${trueName(id)} again.` : `${trueName(id)} is free.`;
 }
-/** Banner + song for the settlements freed since `before` (a freedSet taken before readResults). */
-export function celebrate(c, before) {
+/** Banner + song for the settlements freed since `before` (a freedSet taken before readResults). save: writes the campaign (the ending was seen). */
+export function celebrate(c, before, save = () => {}) {
+  resumeEnding(c, {save});
   const freed = [...freedSet(c)].filter(id => !before.has(id));
   if (!freed.length) return [];
   const banner = document.createElement('div');
@@ -60,8 +61,9 @@ export function celebrate(c, before) {
   setTimeout(() => banner.classList.add('out'), 9000);
   setTimeout(() => banner.remove(), 10500);
   play();
-  if (freed.includes(CAPITAL)) setTimeout(() => showEnd(), 6000);
+  if (freed.includes(CAPITAL)) yantisIsFree(c, {save, hush: s => audio && fade(audio, s)});
   return freed;
 }
 
-if (location.hash === '#end') setTimeout(() => showEnd({onBack: () => history.replaceState(null, '', location.pathname)}), 1500);
+// island.html#end: the ending of the campaign in the save, as it stands; nothing is marked
+export const endingAsked = c => location.hash === '#end' && setTimeout(() => showEnding(c, {onClose: () => history.replaceState(null, '', location.pathname)}), 1500);

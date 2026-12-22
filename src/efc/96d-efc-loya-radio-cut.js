@@ -156,10 +156,11 @@ function efcCutKey(e) {
   const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (e.type === 'keyup') { if (EFC_CUT.holdT >= 0) { EFC_CUT.holdT = -1; stop(); } return; }
   if (EFC_CUT.holdT >= 0) { stop(); return; }
-  if (!EFC_CUT.near || e.repeat || !pointerActive()) return;
+  if (!EFC_CUT.near || !efcUseIs('radio') || e.repeat || !pointerActive()) return;
   EFC_CUT.holdT = 0; stop();
 }
-addEventListener('keydown', efcCutKey, true); // before the allies' orders (98b), which also hold F
+efcUseAdd('radio', 50, () => !!EFC_CUT.set && !EFC_CUT.down && EFC_CUT.near);
+addEventListener('keydown', efcCutKey, true);
 addEventListener('keyup', efcCutKey, true);
 addEventListener('blur', () => { EFC_CUT.holdT = -1; });
 function efcCutPrompt(text, k) {
@@ -172,7 +173,7 @@ function efcCutPrompt(text, k) {
 #efcCutMark::before { content: ''; display: block; width: .6em; height: .6em; margin: 0 auto .25em; border-radius: 50%; background: var(--ally, #8fd06b); }`; document.head.appendChild(css);
     EFC_CUT.mark = document.createElement('div'); EFC_CUT.mark.id = 'efcCutMark'; $('hud').appendChild(EFC_CUT.mark);
   }
-  if (el.dataset.t !== text) { el.dataset.t = text; if (text) el.firstChild.innerHTML = `<b>${esc(keyLabel('KeyF'))}</b>${esc(text)}`; }
+  if (el.dataset.t !== text) { el.dataset.t = text; if (text) el.firstChild.innerHTML = `<b>${esc(efcUseLabel())}</b>${esc(text)}`; }
   el.classList.toggle('show', !!text); const bar = el.lastChild; bar.style.display = k === undefined ? 'none' : ''; if (k !== undefined) bar.firstChild.style.transform = `scaleX(${k.toFixed(3)})`;
 }
 /* Listening (hold 1): the player's own radio finds theirs */
@@ -195,7 +196,7 @@ efcOn('tick', (dt) => {
     if (AU.ready && Math.floor(was / 0.6) !== Math.floor(EFC_CUT.holdT / 0.6)) { const o = auOut(S.at, 0.1, 0.35, 1.1, 2); nz(o, AU.ctx.currentTime, 0.07, 'bandpass', 3200, 1500, 2, 0.6); } // a cable parts
     if (EFC_CUT.holdT >= EFC_CUT.hold) { efcCutDown(me, false); return; }
   }
-  efcCutPrompt(EFC_CUT.near ? (EFC_CUT.holdT >= 0 ? 'Cutting the radio' : 'Hold to cut the radio') : '', EFC_CUT.holdT >= 0 ? EFC_CUT.holdT / EFC_CUT.hold : undefined);
+  efcCutPrompt(EFC_CUT.near && efcUseShow('radio') ? (EFC_CUT.holdT >= 0 ? 'Cutting the radio' : 'Hold to cut the radio') : '', EFC_CUT.holdT >= 0 ? EFC_CUT.holdT / EFC_CUT.hold : undefined);
   efcCutMark();
   if ((EFC_CUT.hum -= dt) > 0) return;
   EFC_CUT.hum = rand(1.6, 4.5);

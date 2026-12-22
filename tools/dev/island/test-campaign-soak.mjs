@@ -69,9 +69,20 @@ const seat = id => SETTLEMENTS.find(s => s.id === id), force = id => encounterFo
 const [village, town, city, fort] = ['myrtia', 'agia-marina', 'kastro', 'fort-orion'].map(force);
 assert.equal(village, 1.6);
 assert.ok(village < town && town < city && city < fort && fort === 2.4, `${[village, town, city, fort]}`);
-c.world.settlements.kastro = {garrison: 100, militia: 0};
+// a raid never meets more than the island says, and a garrison never grows past its start (W37)
+const {CONVOYS, arrive} = await import('pp/shared/campaign/convoys.js');
+for (let i = 0; i < 40; i++) for (const id of Object.keys(CONVOYS)) for (const end of ['to', 'from']) arrive(c, id, end);
+for (const s of SETTLEMENTS) assert.ok((c.world.settlements[s.id]?.garrison ?? 0) <= s.garrison, `${s.id} grew`);
+c.world.settlements.kastro = {garrison: 10, militia: 0};
+for (let i = 0; i < 40; i++) arrive(c, 'armoured-column', 'from');
+assert.equal(c.world.settlements.kastro.garrison, seat('kastro').garrison, 'losses are made good');
+const old = JSON.parse(JSON.stringify(newCampaign({id: 'old', seed: 4})));
+old.world.settlements = {'fort-orion': {garrison: 436}, kastro: {garrison: 358, militia: 40}, myrtia: {owner: 'invader', garrison: 24, militia: 0}};
+const now = normalize(old).world.settlements;
+assert.deepEqual([now['fort-orion'].garrison, now.kastro.garrison, now.kastro.militia, now.myrtia.garrison], [40, 26, 6, 24], 'an older save');
+c.world.settlements.kastro = {garrison: 24, militia: 0};
 assert.ok(force('kastro') < city && force('kastro') > village, 'worn down');
-c.world.settlements.kastro = {garrison: 8, militia: 0};
+c.world.settlements.kastro = {garrison: 4, militia: 0};
 assert.ok(force('kastro') < 1, 'nearly empty');
 assert.equal(encounterFor(c, 'raiders').variant.strength, 1.6, 'hunters keep their scale');
 console.log(`force: village ${village}, town ${town}, city ${city}, fort ${fort}`);

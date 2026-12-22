@@ -13,6 +13,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
 import {freedLine} from './victory.js';
 import {fallenLine} from './fallen.js';
+import {standardNews} from './standard.js';
 
 const now = c => c.world.clock.day * 24 + c.world.clock.hour;
 const men = (c, s) => (c.world.settlements[s.id]?.garrison ?? s.garrison ?? 0) + (c.world.settlements[s.id]?.militia ?? s.militia ?? 0);
@@ -61,9 +62,15 @@ function title(c, was, e, fell) {
 /** What it cost them. A settlement counts its dead; any other post or party is whole again until it is beaten. */
 function theirLosses(c, was, e) {
   const place = byId(e.source);
-  if (!place) return !e.kills ? null : e.outcome === 'won' || counterTarget(e.source) ? `${e.kills} down.` : `${e.kills} down. They will be replaced.`;
+  if (!place) {
+    const down = e.down ?? e.kills,
+      party = ['roadblock', 'post', 'hunters'].includes(SOURCES[e.source]?.kind) && !campFight(c, e.source, e.at);
+    if (!down) return null;
+    if (e.outcome !== 'won' && !counterTarget(e.source)) return `${down} down. They will be replaced.`;
+    return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
+  }
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
-  if (ownerOf(c, place) !== 'invader') return dead ? `${dead} of ${was.men[place.id]} dead. None left in ${trueName(place.id)}.` : `None left in ${trueName(place.id)}.`;
+  if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
   return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
 }
 
@@ -143,6 +150,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
       ['Fallen', dead],
       ['Their losses', losses],
       ['Taken', lead ? got : null],
+      ['Standard issue', standardNews(c, e.seq)], // W13
       ['Wounded', hurt ? `${hurt}.` : 'Nobody.'],
       ['Experience', xp],
       ['Heard on their radio', lead?.news?.join(' ')],
@@ -160,8 +168,9 @@ export function reportNodes(el, r, id = null) {
   ];
 }
 
-/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. Returns {close}. */
-export function showReport(el, r) {
+/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. `extra`: another way on
+ * from here (the camp, walk-camp.js). Returns {close}. */
+export function showReport(el, r, extra = null) {
   const close = () => {
     removeEventListener('keydown', key);
     card.remove();
@@ -173,6 +182,7 @@ export function showReport(el, r) {
     'section',
     {id: 'raid-report', class: 'hud', 'aria-labelledby': 'raid-report-title'},
     reportNodes(el, r, 'raid-report-title'),
+    extra,
     el('button', {id: 'raid-report-close', onclick: close}, 'Close'),
   );
   document.querySelector('main').append(card);

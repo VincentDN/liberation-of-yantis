@@ -28,7 +28,7 @@ try {
     }
     const left = {outcome: 'extracted', objective: {done: false}}, done = {outcome: 'extracted', objective: {done: true}}, gun = (id, cat) => ({id, name: id, kind: 'weapon', cat, value: 4900}), heat = n => c => { c.world.heat = n; };
     R.raid = fight('myrtia', {...left, losses: 10, kills: 4, xp: 160, spoils: [{id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, gun('w_ak47', 'ar'), {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}], allies: {mila: {down: true, kills: 1}}});
-    R.free = fight('myrtia', {...done, losses: 20});
+    R.free = fight('myrtia', {...done, losses: 9});
     R.supply = fight('myrtia', {...done, losses: 4}, {intent: 'raid'});
     R.hot = fight('myrtia', {...left, losses: 1}, {edit: heat(60)});
     R.dead = fight('myrtia', {outcome: 'killed', objective: {done: false}, losses: 6, allies: {mila: {down: true, kills: 0}}});
@@ -48,13 +48,13 @@ try {
   }, KEY);
   await pg.close();
   const {save, ...told} = out; if (process.env.VERBOSE) console.log(JSON.stringify(told, null, 1));
-  assert.equal(out.raid.title, 'Station Myrtia still stands.'); assert.equal(out.raid.their, '10 dead, 33 left.');
+  assert.equal(out.raid.title, 'Station Myrtia still stands.'); assert.equal(out.raid.their, '10 dead, 6 left.');
   assert.equal(out.raid.taken, '1 AK-74, 1 Plate carrier, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
   assert.match(out.raid.next, /The fuel convoy will bring Station Myrtia new men\./); assert.doesNotMatch(out.raid.next, /raiding party/, 'heat 10: no hunters');
-  assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 33 left\. Taken: 1 AK-74/); assert.equal(out.raid.again, null, 'said once');
-  assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '20 of 43 dead. None left in Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');
+  assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74/); assert.equal(out.raid.again, null, 'said once');
+  assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '9 of 16 dead, the rest pulled out of Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');
   assert.match(out.free.next, /^They will march to take Myrtia back in about a day\./); assert.match(out.free.next, /They step up to active search\./);
-  assert.equal(out.supply.title, 'Station Myrtia is raided. It is still theirs.'); assert.equal(out.supply.their, '4 dead, 39 left.');
+  assert.equal(out.supply.title, 'Station Myrtia is raided. It is still theirs.'); assert.equal(out.supply.their, '4 dead, 12 left.');
   assert.match(out.hot.next, /^The raiding party and the orion hunter column know where you fought and are coming\./i);
   assert.equal(out.dead.taken, 'Nothing.'); assert.match(out.dead.wounded, /^Lead rebel \(fit in two days\), Mila \(fit in a day\)\.$/);
   assert.equal(out.gone.title, 'Station Myrtia still stands.'); assert.equal(out.gone.xp, null); assert.match(out.gone.wounded, /Lead rebel/);
@@ -79,7 +79,7 @@ try {
   }
   await p.keyboard.press('Escape'); assert.equal(await card.count(), 0, 'Escape closes it');
   await p.reload({timeout: 90000}); await ready(p); await p.waitForSelector('.journal-recent li');
-  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 33 left\. Taken: 1 AK-74\. Wounded: Mila/);
+  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74\. Wounded: Mila/);
   // a fight the map resolves itself (a fresh band, away from every contact) says the same above its recovery report
   await p.evaluate(k => localStorage.removeItem(k), KEY); await p.setViewportSize({width: 1280, height: 720});
   await p.goto(`${U}/island.html#new`); await p.reload({timeout: 90000}); await ready(p); await p.click('.opening-skip', {timeout: 15000}).catch(() => {});

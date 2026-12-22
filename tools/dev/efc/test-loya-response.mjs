@@ -20,9 +20,21 @@ try {
       EFC_ESC.log = []; efcEscHeat(1, 'wipe', posts[1]); o.after = { heat: EFC_ESC.heat, tier: EFC_ESC.tier, squads: EFC_ESC.squads };
       return o;
     };
-    return [undefined, 0, 1, 2, 3].map(run);
+    const out = [undefined, 0, 1, 2, 3].map(run);
+    // W38: six posts lost in a row on routine patrols, in a campaign that has won nothing yet and in one that has, and at tiers 1 and 3
+    const lose = (response, won) => {
+      localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { won } }, ledger: [], stash: {} })); run(response); efcEmit('raid:begin'); EFC_ESC.log = [];
+      const P = efcCall('warden:posts'), r = {}; efcEscHeat(1, 'wipe', P[1]); r.once = EFC_ESC.heat; efcEscHeat(1, 'wipe', P[1]); r.twice = EFC_ESC.heat; for (let i = 10; i < 15; i++) efcEscHeat(1, 'wipe', { ...P[1], i }); r.soon = [EFC_ESC.tier, EFC_ESC.squads];
+      step(61); if (response !== 1) efcEscHeat(1, 'wipe', { ...P[1], i: 15 }); r.later = [EFC_ESC.tier, EFC_ESC.squads]; if (response === 1) { step(60); r.last = EFC_ESC.tier; } return r;
+    };
+    out.push({ first: lose(0, 0), calm: lose(0, 1), search: lose(1, 1), full: lose(3, 1) }); localStorage.removeItem('loya-campaign-v1');
+    return out;
   });
   R.forEach((r) => console.log(JSON.stringify(r)));
+  const W = R.pop(), at = (w) => [w.soon, w.later]; console.log(JSON.stringify(W));
+  for (const w of Object.values(W)) assert.equal(w.twice, w.once, 'a post goes silent once a raid (W42)');
+  assert.deepEqual(at(W.first), [[1, 1], [1, 1]], 'the first raid: one squad'); assert.deepEqual(at(W.calm), [[1, 2], [2, 2]], 'routine patrols: two squads, mortars after a minute');
+  assert.equal(W.search.soon[0], 1); assert.equal(W.search.later[0], 2, 'an active search: a minute from level to level'); assert.equal(W.search.last, 3); assert.ok(W.full.soon[0] >= 3);
   const [N, A, B, C, D] = R, has = (r, k) => r.guns.includes(k);
   assert.equal(N.tier, null); assert.deepEqual([A, B, C, D].map((r) => r.tier), [0, 1, 2, 3]);
   assert.equal(new Set(R.map((r) => r.n)).size, 1, 'the response adds no men');

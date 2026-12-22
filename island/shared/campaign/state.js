@@ -4,9 +4,11 @@
 // Storage goes through a small adapter (any object with getItem/setItem/removeItem, localStorage in the browser), so
 // IndexedDB and transactions (WP-S29) can replace it later without touching the rules. docs/campaign-roadmap.md §8.
 import {starterKit} from './starter-kit.js';
+import {SETTLEMENTS} from 'pp/map/island.js';
 import {TROOPS, GEAR, LEADER, START_BAND} from 'pp/band/troops.js';
 import {rememberPeople} from 'pp/loya/people.js';
 import {cleanFallen} from 'pp/loya/fallen.js';
+import {cleanArms, newArms} from 'pp/loya/standard.js';
 import {loadSquad, newSquad, SQUAD_KEY} from 'pp/convoy/progression.js';
 
 // Fresh campaigns have no reserve equipment; each fighter owns a Mosin and ten rounds.
@@ -111,6 +113,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
       fallen: [], // LoYa (W14): those who died for good, first to last (island/loya/fallen.js)
     },
     stash: {...CAMPAIGN_START_STASH}, // all further equipment must be acquired
+    arms: newArms(), // LoYa (W13): guns taken by kind, and what is standard issue (loya/standard.js)
     armoury: newArmoury(), // loose grid kit: magazines, rounds, weapons set aside (TAC-C-11)
     goods: [],
     scrip: squad.scrip,
@@ -146,6 +149,14 @@ export function normalize(raw) {
   if (isObj(w.party) && Number.isFinite(w.party.x) && Number.isFinite(w.party.z)) c.world.party = {...w.party};
   if (Array.isArray(w.parties)) c.world.parties = w.parties.filter(isObj);
   if (isObj(w.settlements)) c.world.settlements = w.settlements;
+  // LoYa (W37): a save from before the garrisons were counted in the raid's own men: no place holds more than it starts with, or than a
+  // column that took it back (24)
+  for (const s of SETTLEMENTS) {
+    const at = s.faction === 'resistance' ? null : c.world.settlements[s.id];
+    if (!isObj(at) || (at.owner || s.faction) !== 'invader') continue;
+    if (at.garrison > Math.max(24, s.garrison)) at.garrison = s.garrison;
+    if (at.militia > s.militia) at.militia = s.militia;
+  }
   c.world.heat = num(w.heat, 0, 0);
   if (isObj(w.counterattacks))
     c.world.counterattacks = Object.fromEntries(
@@ -207,6 +218,7 @@ export function normalize(raw) {
     for (const [id, fighter] of Object.entries(additions)) c.band.fighters[id] ??= fighter;
   }
   c.band.fallen = cleanFallen(b.fallen);
+  if (isObj(o.ending) && Number.isFinite(o.ending.day)) c.ending = {day: o.ending.day, hour: num(o.ending.hour, 0, 0), seen: !!o.ending.seen}; // LoYa (W24): Yantis is free, and whether the ending was seen
   if (isObj(b.troops)) c.band.troops = cleanTroops(b.troops);
   if (isObj(o.stash)) c.stash = cleanStash(o.stash);
   if (isGrid(o.armoury))
@@ -220,6 +232,7 @@ export function normalize(raw) {
   if (Array.isArray(o.settled)) c.settled = o.settled.filter(s => typeof s === 'string');
   if (Array.isArray(o.ledger))
     c.ledger = o.ledger.filter(e => isObj(e) && GEAR[e.gear] && Number.isFinite(e.n) && e.n >= 1 && typeof e.from === 'string');
+  cleanArms(o.arms, c); // LoYa (W13), after the stash and the ledger
   if (Array.isArray(o.log)) c.log = o.log.filter(isObj).slice(-LOG_LIMIT);
   // saves from before entries had a seq: number them, and turn `seen` (then a position in the log) into a seq
   if (c.log.some(e => !Number.isFinite(e.seq))) {
@@ -268,6 +281,7 @@ export function migrate({squad = null, band = null} = {}, opts = {}) {
       from.push(BAND_KEY);
     }
   }
+  cleanArms(null, c); // LoYa (W13)
   c.migratedFrom = from;
   return rememberPeople(c);
 }

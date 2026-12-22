@@ -5,6 +5,7 @@ import {SETTLEMENTS, trueName} from 'pp/map/island.js';
 import {SOURCES, ownerOf} from 'pp/shared/campaign/contacts.js';
 import {campOf, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
 import {SQUAD_MAX} from 'pp/convoy/roster.js';
+import {ALLIES_MAX} from './allies.js';
 
 /** The camp this hunters fight is about (its settlement), or null. Same test as isOverrun: a fight without a place is never one. */
 export function campFight(c, source, at) {
@@ -16,9 +17,9 @@ export function campFight(c, source, at) {
 export const campName = camp => (camp.id === FIRST_CAMP ? trueName(camp.id) : `the camp at ${trueName(camp.id)}`);
 
 export const CAMP_MEN_MIN = 8;
-/** How many come at the player: Partisan's hunters are counted for a squad of nine, so those who really go in (the lead and the allies)
- * face their share of them. */
-export const campMen = (strength, inRaid) => Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(SQUAD_MAX, inRaid)) / SQUAD_MAX));
+const CAMP_MEN_MOST = 24; // the raid's own limit (efcDefMen, src/efc/98d-efc-loya-defence.js)
+/** How many come at the player: all of the hunters when five defend the camp (the lead and four allies), a share of them for fewer. */
+export const campMen = (strength, inRaid) => Math.min(CAMP_MEN_MOST, Math.max(CAMP_MEN_MIN, Math.round((strength * Math.min(1 + ALLIES_MAX, inRaid)) / (1 + ALLIES_MAX))));
 
 /** What the raid needs to know: {camp, defend, strength}, or null when this deployment is no camp defence. */
 export function campOp(c, d, allies) {

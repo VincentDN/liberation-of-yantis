@@ -131,14 +131,17 @@ run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-raid-report.mjs dist
+run node tools/dev/island/test-standard.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
+run node tools/dev/island/test-ending.mjs dist
 run node tools/dev/island/test-perks.mjs
 run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
+run node tools/dev/island/test-walk-camp.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
 run node tools/dev/efc/test-loya-keyboard.mjs
 run node tools/dev/efc/test-loya-no-stripes.mjs
@@ -219,6 +222,7 @@ run node tools/dev/efc/test-loya-inventory.mjs
 run node tools/dev/efc/test-loya-levelup.mjs
 run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
+run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
@@ -247,11 +251,13 @@ run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-camp.mjs
+run node tools/dev/efc/test-loya-home.mjs
 run node tools/dev/efc/test-loya-prepared.mjs elatos claudov
 run node tools/dev/efc/test-loya-prepared.mjs simoun convoy
 run node tools/dev/efc/test-loya-response.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-loya-loss.mjs
+run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs

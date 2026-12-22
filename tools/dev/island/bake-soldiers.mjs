@@ -8,6 +8,9 @@
 //     Deploy only (pages.yml, after the sealed clips are opened and build.py has run): the same capture through the engine's clip-driven
 //     poseSoldier, written to dist/island/assets/models/soldier-motion.json (never committed: island/ holds a procedural marker there).
 //     The island plays that walk instead of the GLB's when it is present. Idle too: the engine plays the pack's idle when standing (06b-soldier.js, LoYa 9 Dec).
+//   node tools/dev/island/bake-soldiers.mjs --ending [--no-build]
+//     The band of the last group shot (island/loya/endscreen.js), also from a build without the clips: every founder and city volunteer in
+//     their own default look (EFC_LOYA_COSMETICS.defaults), finer than the map's figures, with the pose clips only -> ending-band.glb. Committed.
 import fs from 'node:fs';
 import path from 'node:path';
 import {execSync} from 'node:child_process';
@@ -16,7 +19,7 @@ import {dec, cluster, glbBuffer, minmax, cachedRaw} from './bake-lib.mjs';
 import {Matrix4} from '../../../island/vendor/three.module.min.js';
 
 const OUT = path.join(REPO, 'island/assets/models');
-const CLIPS = process.argv.includes('--clips');
+const CLIPS = process.argv.includes('--clips'), ENDING = process.argv.includes('--ending');
 if (!CLIPS && !process.argv.includes('--no-build')) execSync('python3 build.py', {cwd: REPO, stdio: 'ignore'});
 if (!CLIPS && fs.existsSync(path.join(REPO, 'assets/anim/clips.json'))) throw new Error('assets/anim/clips.json is open here: bake the GLBs without the clips (they must hold no Mixamo-derived motion)');
 
@@ -26,7 +29,7 @@ const raw = await cachedRaw(extract);
 async function extract() {
 const browser = await launchEfcBrowser(['--mute-audio']);
 const {page, errors} = await openGame({browser, noMap: true, w: 320, h: 200});
-const raw = await page.evaluate(clips => {
+const raw = await page.evaluate(async ([clips, ending]) => {
   const carried = typeof ANIM_DATA !== 'undefined' && !!ANIM_DATA;
   if (carried !== clips) throw new Error(clips ? 'this build has no clips (open them with sealed-clips.sh, then build.py)' : 'the build carries clips: bake the GLBs from a build without them');
   const b64 = ta => {
@@ -148,6 +151,12 @@ const raw = await page.evaluate(clips => {
   // end-screen poses (S9): rifle low, aiming level, aiming up at the sky, kneeling, kneeling and aiming
   const POSES = {stand: {}, aim: {aim: 1, pitch: 0.05}, sky: {aim: 1, pitch: 0.55}, kneel: {crouch: 1}, kneelAim: {crouch: 1, aim: 1, pitch: 0.02}};
   const R = soldierRest();
+  if (ending) {
+    const D = EFC_LOYA_COSMETICS.defaults, who = Object.keys(D).filter(id => !/^r[2-9]$/.test(id));
+    const bodies = [];
+    for (const id of who) bodies.push({look: id, ...body(efcLoyaSkinId(D[id]), 0)});
+    return {rest: R.mats.map(m => Array.from(m.elements)), looks: Object.fromEntries(who.map(id => [id, D[id]])), rebel: {bodies: bodies.map(({look, ...b}) => ({name: look, ...b})), ...motion(efcLoyaSkinId(D.r1), 0, 'ak47', 0, true)}};
+  }
   const rebelLooks = ['r1', 'r2', 'r3'].map(id => efcLoyaSkinId(EFC_LOYA_COSMETICS.defaults[id]));
   const warden = 'sentry';
   return {
@@ -155,7 +164,7 @@ const raw = await page.evaluate(clips => {
     rebel: {bodies: clips ? [] : rebelLooks.map(s => ({name: s, ...body(s, 0)})), ...motion(rebelLooks[0], 0, 'ak47', 0, !clips)},
     occupier: {bodies: clips ? [] : [{name: warden, ...body(warden, 1)}], ...motion(warden, 1, 'ak47', EFC_POSE.idle)},
   };
-}, CLIPS);
+}, [CLIPS, ENDING]);
 await browser.close();
 if (errors.length) console.error(errors.slice(0, 5).join('\n'));
 return raw;
@@ -198,13 +207,12 @@ function writeGlb(file, kind, d) {
   const nodes = [];
   for (let i = 0; i < NB; i++) nodes.push({name: `b${i}`, translation: first.b[i].slice(0, 3), rotation: first.b[i].slice(3, 7)});
   nodes.push({name: 'rifle', translation: first.g.slice(0, 3), rotation: first.g.slice(3, 7)});
-  meshes.forEach((m, i) => nodes.push({name: m.name, mesh: i, skin: 0}));
+  meshes.forEach((m, i) => nodes.push({name: m.name, mesh: i, skin: 0, ...(d.looks ? {extras: {look: d.looks[m.name]}} : {})}));
   nodes.push({name: kind, children: nodes.map((_, i) => i)});
   // clips: translation, rotation and (for the hand bones that swap) scale of every bone and the rifle
   const animations = [];
   for (const [name, frames, fps] of [
-    ['idle', d.idle, 15],
-    ['walk', d.walk, 30],
+    ...(d.looks ? [] : [['idle', d.idle, 15], ['walk', d.walk, 30]]),
     ...Object.entries(d.poses || {}).map(([p, f]) => [`pose-${p}`, f, 15]),
   ]) {
     const loops = name === 'idle' || name.startsWith('pose-'); // eased back to the first frame over the last second
@@ -293,6 +301,15 @@ if (CLIPS) {
   process.exit(0);
 }
 fs.mkdirSync(OUT, {recursive: true});
+if (ENDING) {
+  const d = raw.rebel, cell = Number(process.env.BAKE_CELL || 0.018);
+  console.log(`bodies ${d.bodies.map(b => b.tris).join(', ')}, rifle ${d.rifle.tris}`);
+  d.looks = raw.looks;
+  d.rifle = cluster(d.rifle, 0.012);
+  d.bodies = d.bodies.map(b => cluster(b, cell));
+  writeGlb(path.join(OUT, 'ending-band.glb'), 'band', d);
+  process.exit(0);
+}
 fs.writeFileSync(path.join(OUT, 'soldier-motion.json'), JSON.stringify({source: 'procedural'}) + '\n'); // (the deploy replaces it in dist/)
 const CELL = Number(process.env.BAKE_CELL || 0.045),
   RIFLE_CELL = Number(process.env.BAKE_RIFLE_CELL || 0.02);

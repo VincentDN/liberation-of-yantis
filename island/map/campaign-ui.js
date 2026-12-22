@@ -27,10 +27,13 @@ import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
-import {volunteersLine} from 'pp/loya/allies.js';
-import {freedSet, celebrate} from 'pp/loya/victory.js';
+import {alliesOf, allyCount, volunteersLine} from 'pp/loya/allies.js';
+import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
+import {endingSection} from 'pp/loya/ending.js';
+import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
-import {campFight, campStakes} from 'pp/loya/camp.js';
+import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
+import {campButton} from 'pp/loya/walk-camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
@@ -89,7 +92,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // LoYa (W33): what the raid changed, on a card that stays (loya/raid-report.js); before the save, the field log keeps it too
   const said = takeReport(),
     report = raidReport(campaign, was, {lead: said?.quick ? null : said, line: lines.at(-1)});
-  celebrate(campaign, freedBefore); // LoYa (S7): a liberated settlement gets the victory song and banner
+  celebrate(campaign, freedBefore, save), endingAsked(campaign); // LoYa (S7): a liberated settlement gets the victory song and banner
   // an overrun camp moves the band to the settlement it fell back to (shared/campaign/defence.js, WP-W11)
   if (campaign.world.party && (campaign.world.party.x !== wasAt.x || campaign.world.party.z !== wasAt.z)) {
     Object.assign(travel.party, {x: campaign.world.party.x, z: campaign.world.party.z, route: null});
@@ -99,7 +102,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  let card = report && showReport(el, report); // LoYa (W33): closed by the player, or once the band has marched off
+  let card = report && showReport(el, report, campButton(el, campaign, save)); // LoYa (W33): closed by the player, or once the band has marched off
   const cardAt = {x: travel.party.x, z: travel.party.z},
     closeCard = () => (card?.close(), (card = null));
   // LoYa: what the card does not say: quick raids (island/loya/bridge.js), and older results read at the same time
@@ -151,6 +154,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       nearCamp: camp.id === FIRST_CAMP && Math.hypot(travel.party.x - camp.x, travel.party.z - camp.z) < CAMP_RANGE,
     });
     const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
+    const men = atCamp ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
     const v = e.variant,
       cond = [v.time === 'day' ? 'by day' : v.time, v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
         .filter(Boolean)
@@ -165,6 +169,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       first: fitFighters(campaign).slice(0, src.kind === 'roadblock' ? 3 : 9),
       min: squadMin(campaign, src.kind === 'roadblock'),
       max: src.kind === 'roadblock' ? 4 : 9,
+      inRaid: ids => alliesOf(campaign, ids).map(a => a.id), // LoYa (W37)
       onPick: ids => {
         e.fighters = ids;
         auto.sync();
@@ -173,7 +178,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${src.strength} enemy · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
@@ -305,6 +310,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       return;
     }
     refreshWorld();
+    if (celebrate(campaign, freedSet(before), save).length) save(); // LoYa (W24): freed without a raid is freed all the same
     renderCard();
     fill(
       panel,
@@ -438,6 +444,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     stash: campaign.stash,
     goods: campaign.goods,
     scrip: campaign.scrip,
+    standard: standardKinds(campaign), // LoYa (W13)
   });
   const camp = createCamp({
     get: asSquad,
@@ -503,6 +510,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good
+      ...endingSection(el, campaign), // LoYa (W24)
       el('h3', {}, 'Recovery and resupply'),
       el(
         'p',
@@ -600,6 +608,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           ),
         ),
       ),
+      ...standardSection({el, c: campaign, save, refresh: () => (renderBand(), bandPanel.querySelector('#standard-carry [aria-pressed="true"]')?.focus()), toast}), // LoYa (W13)
       el('div', {class: 'enc-actions'}, el('button', {onclick: () => toggleBand(false)}, 'Close')),
     );
     organiseBand(bandPanel, campaign);
@@ -667,6 +676,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     partyCard.append(
       el('button', {class: 'loya-loadout', title: 'Change the lead rebel\'s kit and looks in the hideout', onclick: () => openLoadout(campaign, lead) || toast('The hideout could not open.')}, 'Loadout and looks'),
     );
+    const walk = campButton(el, campaign, save); // W16: the camp by the fire
+    if (walk) partyCard.append(walk);
   }
   const hud = mountCampaignHud({
     campaign,

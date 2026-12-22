@@ -2,7 +2,8 @@
    timber beam, with their home and the day. It crosses the room overhead between the spawn and the firing line, on two posts at the walls,
    its face to whoever walks in; bare while nobody has died. Read from the campaign save (band.fallen, island/loya/fallen.js), first to last.
    The letters are the wall texts' own strokes (66-efc-range-script.js), cut with a knife. Nothing on it explains itself, and it counts nothing.
-   Overhead and behind the firing line: no hit box, no collision, never in the line of fire. */
+   Overhead and behind the firing line: no hit box, no collision, never in the line of fire.
+   The camp you walk through (98j-efc-loya-home-people.js) hangs the same beam under the lodge's gallery: efcBeamMake. */
 const EFC_BEAM = { z: 9.6, y0: 3.25, y1: 3.97, deep: 0.3, post: 0.26, px: 150, cols: 4, rows: 2, meshes: [] };
 function efcBeamNames() {
   const c = !EFC_SLICE && efcLoyaRead(EFC_LOYA_KEYS.campaign), L = c && c.band && c.band.fallen;
@@ -25,11 +26,11 @@ function efcBeamCut(g, text, x, y, s, seed) {
     T.forEach((ch, i) => { if (ch === '·') { g.beginPath(); g.arc(x + (i * 6 + 2.5) * s, y + (3.5 + dy) * s, s * 0.7, 0, TAU); g.fill(); return; } const rows = efcGlyphOf(ch, 'l'); if (rows) efcGlyphDraw(g, rows, x + i * 6 * s, y + dy * s, s, seed + i * 131); });
   }
 }
-function efcBeamTex(names) {
-  const B = EFC_BEAM, W = Math.round(EFC_RANGE_W * 2 * B.px), H = Math.round((B.y1 - B.y0) * B.px), c = document.createElement('canvas'); c.width = W; c.height = H;
+function efcBeamTex(names, width, height, rows = EFC_BEAM.rows) {
+  const B = EFC_BEAM, W = Math.round(width * B.px), H = Math.round(height * B.px), c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'); efcBeamWood(g, W, H, 77);
-  // four across and two down; more names than that are cut smaller
-  let cols = B.cols, rows = B.rows; while (cols * rows < names.length) { if (cols / rows > 2) rows++; else cols++; }
+  // four across, `rows` down; more names than that are cut smaller
+  let cols = B.cols; while (cols * rows < names.length) { if (cols / rows > 2) rows++; else cols++; }
   const cw = (W - 80) / cols, rh = (H - 10) / rows;
   names.forEach(([name, line], i) => {
     const x = 40 + (i % cols) * cw, y = 5 + Math.floor(i / cols) * rh, s = Math.min((rh * 0.86) / 13.6, (cw - 24) / 6 / name.length, (cw - 24) / 6 / line.length / 0.68);
@@ -38,16 +39,22 @@ function efcBeamTex(names) {
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
   return t;
 }
+/* The beam itself, w by h and `deep` thick, centred on (x, y, z) with its carved face towards -z: [timber, face], added to grp; rows: lines of names before they are cut smaller */
+const efcBeamTimber = () => new THREE.MeshStandardMaterial({ color: 0x4f3823, roughness: 0.95, metalness: 0 });
+function efcBeamAdd(grp, geo, mat, x, y, z, name) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.name = name; m.castShadow = m.receiveShadow = true; grp.add(m); return m; }
+function efcBeamMake(grp, names, w, h, deep, x, y, z, rows) {
+  const body = efcBeamAdd(grp, new THREE.BoxGeometry(w, h, deep), efcBeamTimber(), x, y, z, 'beam');
+  const face = efcBeamAdd(grp, new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: efcBeamTex(names, w, h, rows), roughness: 0.95, metalness: 0 }), x, y, z - deep / 2 - 0.004, 'beam names');
+  face.rotation.y = Math.PI; face.castShadow = false; face.userData.names = names;
+  return [body, face];
+}
+function efcBeamDrop(meshes) { for (const m of meshes) { m.geometry.dispose(); for (const k of [].concat(m.material)) { if (k.map) k.map.dispose(); k.dispose(); } } }
 /* Called from efcRangeGunsBuild (66-efc-range.js) each time the range is laid out */
 function efcRangeBeamBuild(grp) {
-  const B = EFC_BEAM; for (const m of B.meshes) { m.geometry.dispose(); for (const k of [].concat(m.material)) { if (k.map) k.map.dispose(); k.dispose(); } }
-  B.meshes = [];
+  const B = EFC_BEAM; efcBeamDrop(B.meshes); B.meshes = [];
   try {
-    const names = efcBeamNames(), W = EFC_RANGE_W, h = B.y1 - B.y0, wood = () => new THREE.MeshStandardMaterial({ color: 0x4f3823, roughness: 0.95, metalness: 0 });
-    const add = (geo, mat, x, y, z, name) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.name = name; m.castShadow = m.receiveShadow = true; grp.add(m); B.meshes.push(m); return m; };
-    add(new THREE.BoxGeometry(W * 2, h, B.deep), wood(), 0, (B.y0 + B.y1) / 2, B.z, 'beam');
-    for (const s of [-1, 1]) add(new THREE.BoxGeometry(B.post, B.y0, B.deep * 0.8), wood(), s * (W - B.post / 2), B.y0 / 2, B.z, 'beam post');
-    const face = add(new THREE.PlaneGeometry(W * 2, h), new THREE.MeshStandardMaterial({ map: efcBeamTex(names), roughness: 0.95, metalness: 0 }), 0, (B.y0 + B.y1) / 2, B.z - B.deep / 2 - 0.004, 'beam names');
-    face.rotation.y = Math.PI; face.castShadow = false; face.userData.names = names; B.face = face; // turned to the spawn side
+    const W = EFC_RANGE_W;
+    B.meshes = efcBeamMake(grp, efcBeamNames(), W * 2, B.y1 - B.y0, B.deep, 0, (B.y0 + B.y1) / 2, B.z); B.face = B.meshes[1]; // turned to the spawn side
+    for (const s of [-1, 1]) B.meshes.push(efcBeamAdd(grp, new THREE.BoxGeometry(B.post, B.y0, B.deep * 0.8), efcBeamTimber(), s * (W - B.post / 2), B.y0 / 2, B.z, 'beam post'));
   } catch (e) { console.error('[efc] range: no beam', e); }
 }

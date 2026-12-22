@@ -3,8 +3,7 @@
    plays the engine's knife stab (knife(), 08-player.js) on that hostile and kills it whatever its armour or elite cut. If no other hostile
    sees it happen, it is silent: no radio call or man-down bark from its post (40-efc-wardens.js, 45g-efc-pain.js) and the engine's death
    note (botDeathNote: allies within 25 m turn to the killer) is undone. A witness gets the normal loud death.
-   F priority: with a valid target the takedown wins over a container prompt and over the plain knife; without one, F does what it did
-   (search the container in reach, or the engine's knife: tap to stab, hold to draw). A prompt "F Takedown" shows while a target is valid.
+   F priority: with a valid target the takedown wins over everything else on the key (10-efc-loya-use.js). A prompt "F Takedown" shows while a target is valid.
    Host authority: only the machine that simulates the hostile (solo or host) takes it down; a guest keeps the plain knife.
    Works wherever raid rules run, the Tutorial & Firing Range arena included (Vincent 11 Dec: no takedown seen there).
    The takedown reads as its own move, not the plain knife swipe (Vincent 11 Dec): the hostile stops, the view locks onto its neck,
@@ -168,11 +167,12 @@ function efcTakedownKey(e) {
   const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (e.type === 'keyup') { if (EFC_TAKEDOWN.keyDown) { EFC_TAKEDOWN.keyDown = false; stop(); } return; }
   if (e.repeat) { if (EFC_TAKEDOWN.keyDown) stop(); return; }
-  const t = efcTakedownPick();
+  const t = efcUseIs('takedown') && efcTakedownPick();
   if (!t || !efcTakedownStart(t)) return;
   EFC_TAKEDOWN.keyDown = true; stop();
 }
-addEventListener('keydown', efcTakedownKey, true); // capture, and before the raid UI's container key (50-efc-ui-raid.js loads later)
+efcUseAdd('takedown', 10, () => !EFC_TAKEDOWN.seq && !!efcTakedownPick()); // the use key's owners: 10-efc-loya-use.js
+addEventListener('keydown', efcTakedownKey, true);
 addEventListener('keyup', efcTakedownKey, true);
 
 function efcTakedownPrompt(on) {
@@ -192,6 +192,6 @@ function efcTakedownPrompt(on) {
 efcOn('tick', (dt) => {
   efcTakedownView(dt || 1 / 60);
   const t = EFC_TAKEDOWN.target = EFC_TAKEDOWN.seq ? null : efcTakedownPick();
-  efcTakedownPrompt(!!t);
+  efcTakedownPrompt(!!t && efcUseShow('takedown'));
 });
 efcOn('raid:over', () => { EFC_TAKEDOWN.target = null; EFC_TAKEDOWN.snap = null; EFC_TAKEDOWN.seq = null; EFC_TAKEDOWN.scale = 1; efcTakedownPrompt(false); });

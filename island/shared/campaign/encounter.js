@@ -8,6 +8,7 @@ import {GEAR} from 'pp/band/troops.js';
 import {logEvent} from './state.js';
 import {cargoTaken, recordIn} from './cargo.js';
 import {bury, cleanFallenOf, squadMin} from 'pp/loya/fallen.js';
+import {countGuns} from 'pp/loya/standard.js';
 
 // LoYa: 'raid': the band came home, with what it carried, without doing what it went for (loya/bridge.js)
 export const OUTCOMES = ['won', 'lost', 'withdrawn', 'raid'];
@@ -156,6 +157,7 @@ export function cleanResult(d, raw) {
     fallen: cleanFallenOf(d, r.fallen), // LoYa (W14): who died for good in the raid
     loot: outcome === 'withdrawn' ? {} : loot,
     goods: outcome === 'withdrawn' ? [] : goods,
+    guns: outcome === 'withdrawn' ? {} : r.guns, // LoYa (W13): the models of the guns brought home (loya/standard.js)
     kills: count(r.kills),
     time: Number.isFinite(r.time) ? r.time : 0,
     destroyed: count(r.destroyed),
@@ -242,10 +244,14 @@ export function settle(c, encounterId = c.deployment?.id) {
     outcome: r.outcome,
     resolution: d.resolution || 'played',
     kills: r.kills,
+    // LoYa (W37): how many of them there were, and how many the band put down between them
+    men: d.enemy?.strength ?? null,
+    down: Math.max(r.kills, Object.values(r.fighters).reduce((n, f) => n + f.kills, 0)),
     wounded: Object.keys(r.fighters).filter(f => r.fighters[f].state !== 'fit' && c.band.fighters[f]),
     ...(fallen.length ? {fallen} : {}),
     loot: [r.loot, cargo].flatMap(Object.values).reduce((a, b) => a + b, 0) + r.goods.length,
   });
+  countGuns(c, {loot: r.loot, cargo, guns: r.guns}); // LoYa (W13): towards standard issue (loya/standard.js)
   return r;
 }
 
