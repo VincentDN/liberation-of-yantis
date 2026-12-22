@@ -4,7 +4,9 @@
 // the same point (no restart), and the range opens again in the same tab. Audio is muted (--mute-audio).
 // Run after python3 build.py: node tools/dev/efc/test-range-leave.mjs
 import assert from 'node:assert/strict';
-import { openGame, launchEfcBrowser } from './harness.mjs';
+
+delete process.env.EFC_TEST_URL; // always from the files: python's http.server has no range requests, so the song could not be sought
+const { openGame, launchEfcBrowser } = await import('./harness.mjs');
 
 const browser = await launchEfcBrowser(['--mute-audio', '--autoplay-policy=no-user-gesture-required']);
 const { page, errors } = await openGame({ browser, noMap: true, w: 960, h: 540, settings: { map: 'claudov', mode: 'raid', quality: 'low' } });

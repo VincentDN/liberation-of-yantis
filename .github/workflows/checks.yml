@@ -19,13 +19,14 @@ permissions:
   contents: read
 jobs:
   full-suite:
-    # Four shards side by side (EFC_SHARD in run-all.sh): one pass of the whole suite took over 2.5 h on one runner (16 Dec)
+    # Eight shards side by side (EFC_SHARD in run-all.sh): one pass of the whole suite took over 2.5 h on one runner (16 Dec); four until
+    # 22 Dec, when the 60 tests that never ran joined the suite
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,7 +51,7 @@ jobs:
           export EFC_TEST_URL=http://127.0.0.1:8231/
           python3 -m http.server 8231 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/efc-checks/server.log" 2>&1 &
           trap 'kill "$!"' EXIT
-          export EFC_SHARD=${{ matrix.shard }}/4
+          export EFC_SHARD=${{ matrix.shard }}/8
           for check_pass in $(seq 1 "$PASSES"); do
             export EFC_TEST_LOG_DIR="$RUNNER_TEMP/efc-checks/pass-$check_pass"
             bash tools/dev/efc/run-all.sh | tee "$RUNNER_TEMP/efc-checks/pass-$check_pass.log"

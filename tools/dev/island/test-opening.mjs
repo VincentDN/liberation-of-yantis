@@ -29,11 +29,19 @@ const errs = [];
 try {
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 
+  // Pauses the opening the moment it shows: with reduced motion it closes by itself after 12 s, less than a slow machine needs for the checks
+  const openPaused = (page) => page.waitForFunction(() => {
+    const d = document.querySelector('.campaign-opening[open]'), p = d && d.querySelector('.opening-pause');
+    if (!p || !d.querySelector('.opening-copy').textContent) return false;
+    if (p.getAttribute('aria-pressed') !== 'true') p.click();
+    return p.getAttribute('aria-pressed') === 'true';
+  }, null, { timeout: 60000 });
+
   // 1. Reduced motion at 1280x720: module timing check + all 7 lines in order + pause + skip
   const pg = await b.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
   pg.on('pageerror', (e) => errs.push('1280-rm: ' + e.message));
   await pg.goto(`${U}/island.html#new`, { timeout: 90000 });
-  await pg.waitForSelector('.campaign-opening[open] .opening-copy', { timeout: 60000 });
+  await openPaused(pg);
   const modCheck = await pg.evaluate(async () => {
     const m = await import('./island/map/campaign-opening.js');
     const durations = new Array(m.OPENING_LINES.length).fill(0);
@@ -62,12 +70,16 @@ try {
   if (shotDir) await pg.screenshot({ path: path.join(shotDir, '2026-12-20_opening-1280-all.png') });
 
   // Pause toggles aria-pressed, Skip closes and sets openingSeen
-  await pg.click('.opening-pause', { timeout: 15000 });
-  assert.equal(await pg.getAttribute('.opening-pause', 'aria-pressed'), 'true');
-  // Resume and pause again in one step: with reduced motion the text closes by itself after 12 s, which slow software rendering reaches
-  const toggled = await pg.evaluate(() => { const p = document.querySelector('.opening-pause'); return [0, 1].map(() => { p.click(); return p.getAttribute('aria-pressed'); }); });
-  assert.deepEqual(toggled, ['false', 'true']);
-  await pg.click('.opening-skip', { timeout: 15000 });
+  const pressed = () => pg.getAttribute('.opening-pause', 'aria-pressed');
+  assert.equal(await pressed(), 'true', 'still paused');
+  const resumed = pg.evaluate(() => new Promise((ok) => { // reads the state on the click itself, then pauses again so the opening cannot run out
+    const p = document.querySelector('.opening-pause');
+    p.addEventListener('click', () => { const v = p.getAttribute('aria-pressed'); p.click(); ok(v); }, { once: true });
+  }));
+  await pg.click('.opening-pause', { timeout: 60000 });
+  assert.equal(await resumed, 'false', 'a click on the paused opening resumes it');
+  assert.equal(await pressed(), 'true', 'the next click pauses it again');
+  await pg.click('.opening-skip', { timeout: 60000 });
   await pg.waitForFunction(() => !document.querySelector('.campaign-opening'), null, { timeout: 15000 });
   const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1') || 'null'));
   assert.equal(saved && saved.world && saved.world.openingSeen, true, 'skip marks openingSeen = true');
@@ -76,9 +88,13 @@ try {
   // 2. Normal motion at 1280x720: beat 0 appears and renders cleanly
   const pgNorm = await b.newPage({ viewport: { width: 1280, height: 720 } });
   pgNorm.on('pageerror', (e) => errs.push('1280-norm: ' + e.message));
+  // each line as it is written: the first one only stays 3 s, less than a slow machine can take between two looks at the page
+  await pgNorm.addInitScript(() => { window.__beats = []; new MutationObserver(() => {
+    const t = (document.querySelector('.opening-copy')?.textContent || '').trim(); if (t && window.__beats.at(-1) !== t) window.__beats.push(t);
+  }).observe(document, { childList: true, subtree: true, characterData: true }); });
   await pgNorm.goto(`${U}/island.html#new`, { timeout: 90000 });
-  await pgNorm.waitForSelector('.campaign-opening[open] .opening-copy', { timeout: 60000 });
-  await pgNorm.waitForFunction(() => (document.querySelector('.opening-copy')?.textContent || '').trim() === 'THIS IS YANTIS.', null, { timeout: 90000 });
+  await pgNorm.waitForFunction(() => window.__beats.length > 0, null, { timeout: 90000 });
+  assert.equal(await pgNorm.evaluate(() => window.__beats[0]), 'THIS IS YANTIS.', 'the first line shown');
   if (shotDir) await pgNorm.screenshot({ path: path.join(shotDir, '2026-12-20_opening-1280-beat0.png') });
   await pgNorm.close();
 
@@ -86,7 +102,7 @@ try {
   const pgWide = await b.newPage({ viewport: { width: 3440, height: 1440 }, reducedMotion: 'reduce' });
   pgWide.on('pageerror', (e) => errs.push('3440-rm: ' + e.message));
   await pgWide.goto(`${U}/island.html#new`, { timeout: 90000 });
-  await pgWide.waitForSelector('.campaign-opening[open] .opening-copy', { timeout: 60000 });
+  await openPaused(pgWide);
   const fit3440 = await pgWide.evaluate(() => {
     const d = document.querySelector('.campaign-opening');
     return { sw: d.scrollWidth, cw: d.clientWidth, text: document.querySelector('.opening-copy').textContent.trim() };

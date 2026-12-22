@@ -96,7 +96,8 @@ try {
     out.walls = EFC_WALL.texts.map((T) => {
       T.mesh.updateMatrixWorld(true);
       const c = T.mesh.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(T.mesh.getWorldQuaternion(new THREE.Quaternion()));
-      camera.position.copy(c).addScaledVector(n, 6); camera.position.y = 1.7; camera.lookAt(c); camera.updateMatrixWorld();
+      camera.position.copy(c).addScaledVector(n, 6); camera.position.y = 1.7;
+      camera.lookAt(c.x, c.y + 0.02, c.z); camera.updateMatrixWorld(); // not the exact middle: a ray along the seam of the plane's two triangles can miss both
       const p0 = T.p; let mid = '';
       for (let k = 0; k < 40; k++) { efcWallFrame(1 / 30); mid += T.sig + ';'; }
       const decoded = T.sig.split(',').every((x) => x === 'l'), scramble = /x/.test(mid);

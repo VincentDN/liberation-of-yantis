@@ -60,7 +60,7 @@ try {
     efcEmit('bark', efcCaptionTestBark(efcCaptionTestBehind, -3, 'Reloading!'));
     efcEmit('bark', efcCaptionTestBark(efcCaptionTestBehind, -4, 'Falling back!'));
     const capped = root.querySelectorAll('.efc-bark-caption').length === 3 && !root.textContent.includes('Contact!');
-    const ordered = Array.from($('efcBarkCaptionFeed').children, (row) => row.textContent.slice(1)).join('|');
+    const ordered = Array.from($('efcBarkCaptionFeed').children, (row) => row.textContent).join('|');
     MATCH.time += 2.49;
     efcBarkCaptionUpdate();
     const stillVisible = root.querySelectorAll('.efc-bark-caption').length === 3;

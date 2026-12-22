@@ -60,7 +60,11 @@ try {
     `Map picker UI matches efcUiRaidable: ${JSON.stringify(discovery)}`);
   console.log('quick-raid maps discovered', JSON.stringify(discovery.uiIds));
 
-  for (const mapId of discovery.uiIds) {
+  // QUICK_MAPS=i/n plays every n-th map from the i-th (0-based), so that the suite can split a long list; all of them without it
+  const [partI, partN] = (process.env.QUICK_MAPS || '0/1').split('/').map(Number);
+  const mapIds = discovery.uiIds.filter((id, k) => k % partN === partI);
+  assert.ok(mapIds.length, `no map in part ${partI}/${partN}`);
+  for (const mapId of mapIds) {
     const t0 = Date.now();
     const errors = [];
     const page = await openMenuPage(browser, errors);

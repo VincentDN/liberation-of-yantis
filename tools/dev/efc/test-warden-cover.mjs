@@ -12,13 +12,14 @@ try {
   const r = await page.evaluate(() => {
     const me = PL.ent, ws = entities.filter((e) => e.squad === 'w' && e.alive && !e.off).slice(0, 3);
     EFC_WC.log = []; const barks = []; efcOn('bark', (b) => barks.push(b.kind));
-    // put three Wardens 16 to 22 m in front of the player, in view, and make them aware of him
+    // put three Wardens 16 to 22 m from the player, in view, with a cover in reach (without one they rightly fight in the open), and make them aware of him
     let placed = 0;
     for (const b of ws) {
-      for (let k = 0; k < 40; k++) {
+      for (let k = 0; k < 400; k++) {
         const a = Math.random() * Math.PI * 2, d = 16 + Math.random() * 6, x = me.pos.x - Math.sin(a) * d, z = me.pos.z - Math.cos(a) * d, y = groundHeight(x, z, me.pos.y + 2);
         if (Math.abs(y - me.pos.y) > 0.6 || !lineClear(new V3(x, y + 1.6, z), new V3(me.pos.x, me.pos.y + 1.6, me.pos.z))) continue;
-        b.pos.set(x, y, z); b.vel.set(0, 0, 0); b.path = null; b.goal = null; placed++; break;
+        b.pos.set(x, y, z); if (!findCover(b, entEye(me, new V3()), EFC_WC.coverR)) continue;
+        b.vel.set(0, 0, 0); b.path = null; b.goal = null; placed++; break;
       }
     }
     me.efcGrace = { t: -999, x: 1e9, z: 1e9, shot: -1, on: false }; // insertion grace over
@@ -43,8 +44,10 @@ try {
   assert.ok(!r.moves.strafe && !r.moves.jiggle, 'no engine strafe or jiggle in a raid fight ' + JSON.stringify(r.moves));
   assert.ok(r.coverSteps > 0, 'Wardens took cover');
   assert.ok(r.barks.includes('fall_back'), 'going to cover is telegraphed');
-  // 2. behind a full wall: a half step out and a lean, then a new angle after a hit while leaning out
+  // 2. behind a full wall: a half step out and a lean, then a new angle after a hit while leaning out. Without the elite Wardens' dash out
+  // of the line of fire (S23, a53883c: 40g-efc-warden-dodge.js, checked by test-loya-warden-dodge.mjs), which that hit sets off by chance
   const w = await page.evaluate(() => {
+    EFC.cfg.wDodge = false; for (const e of entities) e.efcDodge = null;
     const me = PL.ent, b = entities.find((e) => e.squad === 'w' && e.alive && !e.off), dx = me.pos.x - b.pos.x, dz = me.pos.z - b.pos.z, d = Math.hypot(dx, dz);
     const C = { x: b.pos.x, y: b.pos.y, z: b.pos.z, nx: dx / d, nz: dz / d, low: false, badT: -99 };
     let maxLean = 0, maxOff = 0, peeks = 0, was = false;

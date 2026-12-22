@@ -41,9 +41,9 @@ Cards are chosen to stay out of the way of: the Claude thread on the AK grip and
 
 | # | Card | Lane | Kind | Size | After | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| G18 | [Suite: raid and AI tests](cards/18-runall-raid-ai.md) | core | tests | M | | **taken by Claude** (21 Dec, night) |
-| G19 | [Suite: LoYa loop and screen tests](cards/19-runall-loya-screens.md) | core | tests | M | | **taken by Claude** (21 Dec, night) |
-| G20 | [Suite: range, island and tool tests](cards/20-runall-range-island.md) | core | tests | M | | **taken by Claude** (21 Dec, night) |
+| G18 | [Suite: raid and AI tests](cards/18-runall-raid-ai.md) | core | tests | M | | **done** 22 Dec (Claude); tests left out are listed at the end of `run-all.sh` |
+| G19 | [Suite: LoYa loop and screen tests](cards/19-runall-loya-screens.md) | core | tests | M | | **done** 22 Dec (Claude); tests left out are listed at the end of `run-all.sh` |
+| G20 | [Suite: range, island and tool tests](cards/20-runall-range-island.md) | core | tests | M | | **done** 22 Dec (Claude); tests left out are listed at the end of `run-all.sh` |
 | G21 | [Probation branches ready for review](cards/21-probation-refresh.md) | core | tests (no merge) | S | | **closed** 21 Dec: N-T1 to N-T7 and N-D1 reviewed and merged into `beta`; N-D2 left out (out of date, G18-G20 replace it) |
 | G22 | [French text the player still sees](cards/22-french-text.md) | core | text via i18n | M | | **done** 7605113 (Claude) |
 | G23 | [Keyboard and visible focus](cards/23-keyboard-focus.md) | core | accessibility | M | G13 | **done** 8044d8a |
