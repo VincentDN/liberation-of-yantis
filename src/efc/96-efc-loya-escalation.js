@@ -34,7 +34,7 @@ const EFC_ESC_LINES = {
   drone: ['Actual: drone up. It will find them.', 'Actual: launching a drone on the rebels. Stay clear of it.'],
 };
 
-function efcEscOn() { return efcRaidLive() && efcIsHost() && !MATCH.online && !EFC_ESC.off; }
+function efcEscOn() { return efcRaidLive() && efcIsHost() && !MATCH.online && !EFC_ESC.off && !EFC_RAID.overSent; } // (the summary: the raid is over, HQ calls nobody)
 function efcEscD() { return EFC_ESC_DIFF[clamp(typeof efcAiBase === 'function' ? efcAiBase() : 1, 0, EFC_ESC_DIFF.length - 1)]; }
 function efcEscLog(o) { if (EFC_ESC.log) EFC_ESC.log.push({ t: +MATCH.time.toFixed(2), ...o }); }
 function efcEscSay(kind, post) {

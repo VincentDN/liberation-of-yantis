@@ -70,6 +70,7 @@ window.BOT = {
   },
   convoy() {
     this.takeRpg(EFC_AMB.crates); const p0 = { x: PL.ent.pos.x, z: PL.ent.pos.z };
+    if (efcCall('prepared:state')) this.goTo(p0, 1, 60); // back behind the sandbags
     this.step(130, () => EFC_AMB.sprung); this.step(4);
     for (let i = 0; i < 25 && this.foes().some((e) => e.squad === 'w' && e.pos.distanceTo(PL.ent.pos) < 45 && this.sees(e)); i++) this.step(1);
     for (const k of ['apc', 'mrap']) this.rocket(EFC_AMB.veh[k]);
@@ -89,6 +90,6 @@ window.BOT = {
   },
   report() {
     const me = PL.ent, m = this.ms.slice().sort((a, b) => a - b), q = (p) => +(m[Math.floor(m.length * p)] || 0).toFixed(1);
-    return { map: MAPL.id, secs: Math.round(MATCH.time), state: EFC_RAID.state, objective: efcCall('loya:objective'), defence: EFC_DEF.on ? EFC_DEF.phase : null, allies: EFC_ALLY.on.map((b) => [b.name, b.efcAlly.gun, b.alive, b.kills]), hits: this.hits, dmg: Math.round(this.dmg), downs: this.downs, esc: efcCall('esc:level'), radio: EFC_CUT.down, tickMs: { mean: +(m.reduce((a, b) => a + b, 0) / Math.max(1, m.length)).toFixed(2), p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1 - 1e-9) }, bots: entities.filter((e) => !e.off && e.alive).length };
+    return { map: MAPL.id, secs: Math.round(MATCH.time), state: EFC_RAID.state, objective: efcCall('loya:objective'), defence: EFC_DEF.on ? EFC_DEF.phase : null, allies: EFC_ALLY.on.map((b) => [b.name, b.efcAlly.gun, b.alive, b.kills]), hits: this.hits, dmg: Math.round(this.dmg), downs: this.downs, esc: efcCall('esc:level'), radio: EFC_CUT.down, prepared: efcCall('prepared:state') || null, tickMs: { mean: +(m.reduce((a, b) => a + b, 0) / Math.max(1, m.length)).toFixed(2), p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1 - 1e-9) }, bots: entities.filter((e) => !e.off && e.alive).length };
   },
 };

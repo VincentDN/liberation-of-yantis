@@ -9,7 +9,7 @@ fs.mkdirSync(out, { recursive: true });
 const ally = (id, c) => ({ id, name: id[0].toUpperCase() + id.slice(1), class: c, level: 5 });
 const all = [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('ivana', 'medic'), ally('petar', 'grenadier')];
 const base = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead rebel', level: 5, perks: { slowmo: 1 } }, news: [{ id: 'fuel-convoy', text: 'Actual: fuel convoy is on the road to Station Myrtia. Keep it open.' }] };
-const op = { ...base, ...{
+const op = { ...base, response: quiet ? 0 : 3, prepared: !quiet && kind === 'column', ...{
   fort: { region: 'fort-orion', op: 'outpost', level: 'compound', map: 'claudov', strength: quiet ? 12 : 340, men: quiet ? 12 : 340, force: quiet ? 1 : 2.4, intent: 'capture', target: 'Ghoravi' },
   city: { op: 'depot', level: 'compound', map: 'claudov', strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29, intent: 'capture', target: 'Yantov' },
   hold: { region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: quiet ? 8 : 24, force: 1 },

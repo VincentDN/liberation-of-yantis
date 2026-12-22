@@ -55,7 +55,8 @@ const restHere = (h) => band(async () => { const q = pg.getByRole('button', { na
 const raids = [];
 async function fight(note, before) {
   const d = await panel(); log(`RAID ${raids.length + 1} ${note}`, d); await shot(`${note}-panel`);
-  await Promise.all([pg.waitForURL(/index\.html#loya-op/, { timeout: 60000 }), pg.locator('#enc-attack').click()]); stage = `raid ${raids.length + 1} ${note}`;
+  if (!process.env.NOPREP && (await pg.locator('#enc-prepare:not([disabled])').count())) { await pg.locator('#enc-prepare').click(); await pg.waitForTimeout(500); log('prepared', await panel()); await shot(`${note}-prepared`); }
+  if (!/loya-op/.test(pg.url())) await Promise.all([pg.waitForURL(/index\.html#loya-op/, { timeout: 60000 }), pg.locator('#enc-attack').click()]); stage = `raid ${raids.length + 1} ${note}`;
   await pg.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu' && UI.screen === 'loyaop', null, { timeout: 300000, polling: 200 });
   const op = await pg.evaluate(() => { const { rebel, allies, ...o } = EFC.loya.op; return { ...o, lead: rebel.id, allies: allies.map((a) => a.id + ':' + a.class) }; }); log('operation', op);
   await pg.evaluate(BOT_SRC); // (the page's own rules block an added script tag)
