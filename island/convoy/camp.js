@@ -8,6 +8,7 @@ import {canPromote, missingFor, progress, promote} from './progression.js';
 import {sellGoods, buy, priceOf, scripFor} from './loot.js';
 
 import {NAMES} from './roster.js';
+import {whereFrom} from 'pp/loya/sources.js';
 export {NAMES};
 const KEYS = ['Z', 'X', 'V'];
 const KIND_ORDER = ['weapon', 'attachment', 'ammo', 'gear', 'drone'];
@@ -60,7 +61,7 @@ export function createCamp({get, set}) {
         const have = squad.stash[g] || 0;
         return [
           i ? ' · ' : '',
-          el('span', {class: have >= n ? 'ok' : 'no'}, `${have >= n ? '✓' : '✗'} ${n > 1 ? n + '× ' : ''}${GEAR[g].label} (${have})`),
+          el('span', {class: have >= n ? 'ok' : 'no'}, `${have >= n ? '✓' : '✗'} ${n > 1 ? n + '× ' : ''}${GEAR[g].label} (${have})${have < n && whereFrom(g) ? `: ${whereFrom(g)}` : ''}`), // LoYa (W72): where to find it
         ];
       }),
     );

@@ -33,7 +33,7 @@ export const GEAR = {
   rockets: {label: 'PG-7 rockets (x3)', kind: 'ammo', icon: 'Things/Projectile/Rocket_Big.png'},
   grenades: {label: 'Grenades (x4)', kind: 'ammo', icon: 'Things/Item/Equipment/WeaponRanged/Grenades.png'},
   smoke: {label: 'Smoke grenades (x4)', kind: 'ammo', icon: 'Things/Item/Equipment/WeaponRanged/SmokeLauncher.png'},
-  mines: {label: 'Mines (x3)', kind: 'ammo', icon: 'Things/Item/Resource/Shell/Shell_HighExplosive/Shell_HighExplosive_a.png'},
+  mines: {label: 'Land mine', kind: 'ammo', icon: 'Things/Item/Resource/Shell/Shell_HighExplosive/Shell_HighExplosive_a.png'},
   explosives: {label: 'Demolition charge', kind: 'ammo', icon: 'Things/Item/Resource/Chemfuel.png'},
   rig: {label: 'Chest rig', kind: 'gear', icon: 'Things/Pawn/Humanlike/Apparel/Jacket/Jacket.png'},
   vest: {label: 'Flak vest', kind: 'gear', icon: 'Things/Pawn/Humanlike/Apparel/FlakVest/FlakVest.png'},

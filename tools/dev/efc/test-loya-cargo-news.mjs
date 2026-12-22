@@ -3,8 +3,10 @@
 // and brought out is in the result. The island side: tools/dev/island/test-homecoming.mjs. Headless, muted.
 // node tools/dev/efc/test-loya-cargo-news.mjs [convoy|forest]
 import assert from 'node:assert/strict';
+import '../island/pp.mjs';
 import { openGame } from './harness.mjs';
-const SUPPLY = { ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2 }, ARMOUR = { pkm: 2, rpk: 2, rpg: 2, rockets: 4, plates: 2, nvg: 1 }, FUEL = { explosives: 2, tools: 2, smoke: 2, radio: 1 };
+const { MANIFESTS } = await import('pp/shared/campaign/cargo.js');
+const SUPPLY = { ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2 }, ARMOUR = { pkm: 2, rpk: 2, rpg: 2, rockets: 4, plates: 2, nvg: 1 };
 const MAP = process.argv[2] || 'convoy';
 const { browser, page, errors } = await openGame({ settings: { map: MAP, mode: 'raid', difficulty: 2 } });
 const news = [{ id: 'raiders', text: 'Actual: raiding party is searching near Vrisi.' }, { id: 'fuel-convoy', text: 'Actual: fuel convoy is on the road to Station Myrtia.' }];
@@ -30,7 +32,7 @@ await page.evaluate((news) => {
 }, news);
 const tally = (l) => l.reduce((o, i) => ((o[i] = (o[i] || 0) + 1), o), {});
 
-const packs = await page.evaluate((Ms) => Ms.map((m) => ({ want: Object.values(m).reduce((a, b) => a + b, 0), crates: efcCargoPack(efcCargoList(m)).map((c) => c.items.map((i) => i.id)) })), [SUPPLY, ARMOUR, FUEL]);
+const packs = await page.evaluate((Ms) => Ms.map((m) => ({ want: Object.values(m).reduce((a, b) => a + b, 0), crates: efcCargoPack(efcCargoList(m)).map((c) => c.items.map((i) => i.id)) })), Object.values(MANIFESTS));
 console.log('packs', packs.map((p) => p.crates.map((c) => c.length)));
 for (const p of packs) { assert.equal(p.crates.flat().length, p.want, 'the whole manifest fits'); assert.ok(p.crates.length <= 6); }
 
@@ -76,6 +78,6 @@ console.log('news', JSON.stringify(n));
 assert.equal(n.quiet, 0); assert.equal(n.first, news[0].text); assert.equal(n.none, 0); assert.equal(n.noneRes, false); assert.equal(n.second, news[1].text);
 assert.deepEqual(n.heard, ['fuel-convoy']); assert.deepEqual(n.res, [['fuel-convoy'], null]); assert.ok(n.setDown.down); assert.equal(n.cut, 0); assert.match(n.sum, /News for the band1/); assert.equal(n.quick, 0);
 const tris = await page.evaluate(() => Object.keys(EFC_ITEMS).filter((k) => k.startsWith('cargo_')).map((k) => [k, efcThumbTris(efcThumbProp(EFC_ITEMS[k]))]));
-console.log('thumbs', JSON.stringify(tris)); assert.ok(tris.length === 8 && tris.every((t) => t[1] >= 50 && t[1] <= 300));
+console.log('thumbs', JSON.stringify(tris)); assert.ok(tris.length === 15 && tris.every((t) => t[1] >= 50 && t[1] <= 300));
 assert.deepEqual(errors, []);
 await browser.close(); console.log('test-loya-cargo-news ok');

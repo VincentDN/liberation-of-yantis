@@ -8,11 +8,11 @@ import {GEAR} from 'pp/band/troops.js';
 const LEDGER_LIMIT = 300;
 export const FIRST_CACHE = 'the band’s first cache';
 
-/** The cargo each convoy on the map carries, gear id -> count. Fixed per convoy: the panel can show it before a fight. */
+/** The cargo each convoy on the map carries, gear id -> count. Fixed per convoy: the panel can show it before a fight. The last pieces of each are LoYa's (W72). */
 export const MANIFESTS = {
-  'supply-convoy': {ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2},
-  'armoured-column': {pkm: 2, rpk: 2, rpg: 2, rockets: 4, plates: 2, nvg: 1},
-  'fuel-convoy': {explosives: 2, tools: 2, smoke: 2, radio: 1},
+  'supply-convoy': {ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2, surgical: 1, gp25: 1, scope: 1},
+  'armoured-column': {pkm: 2, rpk: 2, rpg: 2, rockets: 4, plates: 2, nvg: 1, atgm: 1, designator: 1, suppressor: 1},
+  'fuel-convoy': {explosives: 2, tools: 2, smoke: 2, radio: 1, mines: 2, quad: 1, fpv: 2, jammer: 1},
 };
 
 /** The manifest of a contact (a copy), or null for anything that is not a convoy with cargo. */
