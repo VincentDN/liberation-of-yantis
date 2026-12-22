@@ -4,7 +4,7 @@
    - jumper (Night Jumper): charcoal helmet with rails, headset and a four-lens night goggle, plate carrier, a folded drone on the back;
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
-   - operator (W61, 96e): the sentry's body, and on his manpack radio a whip antenna a metre taller than he is, with a orange tag;
+   - operator (W61, 96e): the sentry's body, and on his manpack radio a whip antenna a metre taller than he is, with an orange tag;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
    - runner (S88, 43): a pale helmet with a white band and despatch rider goggles pushed up, a hooded pale smock without any vest, gaiters,
      an olive messenger bag with a white stripe: the lightest and palest of them all, to be picked out from afar;
