@@ -112,9 +112,11 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.lotissement && EFC_YV_SUBURBS.on
     M('rock', { tex: 'rock', grime: 0.4, macro: 0.5, dust: 0.1 }); // the skyline's hills
   };
   D.build = function () {
-    efcYvSwap([[FDP, 'crepi', S.wallS], [FDP, 'crepiS', S.wallN], [FDP, 'volet', Y.shutter], [FDP, 'tiles', S.roof], [FDP, 'ridge', S.ridge], [FDP, 'pitch', S.pitch],
+    // the red and white blocks across the west end of Hill street are off it when you defend the place: his vehicle comes that way (98d)
+    const move0 = DECOR.move; if (EFC_DEF.built) DECOR.move = function (x, y, z) { return move0.call(this, x, x === -35.5 && Math.abs(z) < 2.5 ? y - 3 : y, z); };
+    try { efcYvSwap([[FDP, 'crepi', S.wallS], [FDP, 'crepiS', S.wallN], [FDP, 'volet', Y.shutter], [FDP, 'tiles', S.roof], [FDP, 'ridge', S.ridge], [FDP, 'pitch', S.pitch],
       [FDP, 'roofs', ['rooftiles', 'rooftiles']], [FDP, 'socle', [0.82, 0.76, 0.64]], [FDP, 'fence', efcYvGardenWall], [FDP, 'ground', [S.flat[0] * 2, S.flat[1] * 2, S.lawn]],
-      [PF, 'tree', efcYvSuburbTree]], () => build0.call(this));
+      [PF, 'tree', efcYvSuburbTree]], () => build0.call(this)); } finally { if (EFC_DEF.built) delete DECOR.move; }
   };
   PF.fdNain = () => PF.efcYvJar(); // only this map places it; props are also rebuilt between rounds, outside the build
   D.textures = [...new Set([...D.textures, 'stone', 'rock'])];
