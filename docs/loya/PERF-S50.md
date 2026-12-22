@@ -332,3 +332,30 @@ Careful: `renderer.shadowMap.autoUpdate` is off. A second `shadowMap.render` in 
 a test that calls `renderFrame` by hand must set it too, or it looks at old shadows.
 Left: processor time in the worst case is still about 1.5 times the quiet one: posing and thinking of 30 soldiers, and three.js walking the scene.
 Test: `test-loya-crowd-cost.mjs`.
+
+### Second part: processor time (22 Dec, night)
+
+A profile of the worst case put about 60 % of the processor time in drawing (three.js handing over objects one at a time and walking the scene to
+find them), 10 % in posing soldiers and 10 % in their thinking. Everything below keeps the same picture (`89i-efc-loya-scenelite.js`):
+
+- Shadow maps: map pieces that span the map are joined (points only), all loot containers are one piece, a far man's gun and magazine are one.
+  The three passes get one flat list of what casts, made once a picture.
+- Screen: containers are one piece per material (their own meshes stay, on no layer), a riot shield one per material. Light guns and small men skip
+  the depth pre-pass.
+- Soldiers: the 31 empty bone points leave the scene while it is drawn; their matrices and the skin's are only computed when they moved; a bone no
+  longer works out its Euler angles at every write (`bone.rotation` is therefore stale: read `bone.quaternion`).
+- A bullet that cracks past no longer makes the page lay itself out (`80-efc-near-miss.js`).
+
+Same raid, switched every 24 frames, graphics calls stubbed:
+
+| | Before | After |
+|---|---|---|
+| Yantov harbour, worst: mean / 95th percentile, draw calls | 8.63 / 13.0 ms, 638 | 7.14 / 10.5 ms, 420 |
+| Suburbs with a patrolling APC, worst: same | 10.32 / 14.6 ms, 862 | 8.66 / 11.9 ms, 601 |
+| Yantov harbour, quiet: same | 4.39 / 7.2 ms, 409 | 3.93 / 6.3 ms, 289 |
+
+The APC itself is about 50 draw calls; the Suburbs cost more than the harbour mostly through the map's own pieces. Compare only within one run: times
+between runs swing by a third. Pictures: 12 views on three maps, old and new differ no more than two old ones do (film grain).
+`EFC_SCENE.off = true` puts the old way back. A new thing that hides or moves a map piece or a container after loading: `efcSceneMapCheck` takes the
+map group apart; for containers go through `efcWorldMeshSet`. Test: `test-loya-scene-cost.mjs`.
+Left: about 200 objects on screen (map materials and props), posing (about 1 ms), and thinking, which was not touched because it could change play.

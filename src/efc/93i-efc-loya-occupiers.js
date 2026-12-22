@@ -5,7 +5,8 @@
    - assault: khaki helmet with a bolted brow plate and side lamp, half-mask, amber goggles, scarf;
    - sentry: netted helmet with a headset and stub antenna, long jacket, manpack radio;
    - smg (Commando): short slate helmet with rails, strobe and flipped-up night vision, slim carrier;
-   - runner (S88, 43): the Commando's sculpted body and helmet in field brown, with a despatch bag on the left hip;
+   - runner (S88, 43): a pale helmet with a white band and despatch rider goggles pushed up, a hooded pale smock without any vest, gaiters,
+     an olive messenger bag with a white stripe: the lightest and palest of them all, to be picked out from afar;
    - harbour: glossy black helmet with a headlamp, gas mask, rubber jacket;
    - imperial: bare steel helmet with a comb and a hinged face plate, greatcoat, crossed ammunition belts;
    - marksman: blue-black helmet with a wind meter and four red lenses (his simulated cloak, a pea-dot shelter half, is in 82c);
@@ -16,11 +17,12 @@
    stay the engine's. The red bands are the recognition bands. No real flag, badge or unit mark. Ids, armour, size and behaviour are
    the outfits' own (81, 81d, 82c, 83c). Until the file is loaded, or if it fails, the older outfits are worn as before.
    bare: the older pieces an outfit loses; light: how much brighter its painted colours are shown than its older tone; neon: lamps. */
+const EFC_LOYA_RUNNER = 'own'; // 'commando': the Runner's first look (S88), the Commando's body and helmet in field brown
 const EFC_LOYA_OCC = {
   state: '', ready: false, parts: ['legs', 'body', 'head'], bare: { carrier: false, glasses: false, patch: false },
-  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner'], same: { runner: 'smg' }, // (same: wears another one's pieces)
-  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: 2.2 },
-  tint: { runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
+  ids: ['grenadier', 'jumper', 'assault', 'sentry', 'smg', 'harbour', 'imperial', 'marksman', 'riot', 'sniper', 'runner'], same: EFC_LOYA_RUNNER === 'own' ? {} : { runner: 'smg' }, // (same: wears another one's pieces)
+  light: { assault: 2.8, sentry: 2.8, smg: 2.2, harbour: 2.6, imperial: 2.9, marksman: 2.6, riot: 2.6, sniper: 2.6, runner: EFC_LOYA_RUNNER === 'own' ? 1 : 2.2 },
+  tint: EFC_LOYA_RUNNER === 'own' ? {} : { runner: [1.5, 1.08, 0.62] }, // (the Commando's slate turned to field brown)
   neon: { assault: 0.5, harbour: 0.6 },
 };
 EFC_LOYA_PART_REGIONS[14] = [null, 'glow']; // lamps and night goggle lenses: lit a little (SKINS neon)
@@ -88,7 +90,8 @@ Object.assign(SKINS, {
     name: 'Runner', role: 'Carries the alarm from post to post', seed: 1613, sym: 'L', efcBot: true,
     camo: { style: 'poly', base: '#5a5140', soft: ['#5f5644', '#544b3b', '#5c5342'], mid: ['#4a4234', '#686050', '#443d30'], n: [30, 24, 14], branch: ['#3b352a'], hi: '#857a63' },
     gear: { vest: '#4b4334', pouch: '#7d7158', helm: '#5b5342', glove: '#2c2a26', boot: '#3a3229', sole: '#1b1917', belt: '#6e654e', poly: '#24221e', cup: '#2c2a26', knee: '#574e3e',
-      knit: '#38342c', lens: '#0c0e10', patch: '#443d30', symc: '#a79c82', bag: '#6e654e', flap: '#5e553f', badge: '#a3231c' },
+      knit: '#38342c', lens: '#0c0e10', patch: '#443d30', symc: '#a79c82', bag: '#6e654e', flap: '#5e553f', badge: '#a3231c',
+      ...(EFC_LOYA_RUNNER === 'own' ? { glove: '#35373a', belt: '#666b48', bag: '#6d7250', flap: '#5b6042', badge: '#ddd9cc' } : {}) },
     parts: { carrier: false, glasses: false, patch: false, pouches: 'smg' },
     tone: [[1.5, 1.45, 1.35], [1.1, 1.06, 0.98]], bulk: EFC_BULK_HEAVY, plates: 2,
   },
@@ -115,7 +118,7 @@ function efcLoyaOccReady() {
     }
     K.parts = { ...EFC_LOYA_OCC.bare, pouches: K.parts.pouches }; delete K.model; delete K.tagHead;
     // head and neck are modelled at their real size; the Commando is the narrowest and gets broader shoulders
-    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'smg' || id === 'runner' ? { torso: [1.32, 1.22] } : {}) };
+    K.bulk = { ...EFC_BULK_HEAVY, head: 1, neck: 1, ...(id === 'smg' || (id === 'runner' && EFC_LOYA_RUNNER !== 'own') ? { torso: [1.32, 1.22] } : {}) };
     if (EFC_LOYA_OCC.neon[id]) {
       K.neon = EFC_LOYA_OCC.neon[id];
       for (const r of [0, 1]) { const m = SOLDIER_MATS[id + r]; if (m) m.userData.skU.neon.value = K.neon; }

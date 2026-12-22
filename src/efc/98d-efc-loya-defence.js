@@ -316,6 +316,7 @@ efcRaidTimeUp = function () {
 efcOn('raid:over', () => {
   const S = EFC_DEF; if (!S.on || !efcDefHad()) return;
   const el = $('efcSumTitle'); if (el) el.textContent = `${efcDefPlace()} ${S.phase === 'held' ? 'held' : 'has fallen'}`;
+  if (S.phase !== 'held' && $('efcSum').dataset.res === 'extracted') $('efcSum').dataset.res = 'lost'; // you came home, the place did not: no green title
 });
 function efcDefClear() {
   const S = EFC_DEF;

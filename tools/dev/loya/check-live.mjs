@@ -57,8 +57,13 @@ async function attempt(name) {
 let bad = 0; const queue = [...flows];
 await Promise.all([0, 1].map(async () => { // two flows at a time
   for (let f; (f = queue.shift());) {
-    const t = Date.now(); let r = await attempt(f);
-    if (r.length) { console.log(`${f} failed, once more:\n  ${r.join('\n  ')}`); r = await attempt(f); }
+    const t = Date.now(); let r = [], updated = false;
+    // once more after a failure; up to twice more still when an update landed during the try (the page reloads itself, or its script is gone)
+    for (let n = 0; n < 2 || (n < 4 && updated && Date.now() - t < 20 * 60000); n++) {
+      const b0 = (await version()).build; r = await attempt(f); if (!r.length) break;
+      updated = (await version()).build !== b0 || r.some((x) => /404 game\/game\./.test(x));
+      console.log(`${f} failed${updated ? ' while an update landed' : ''} (try ${n + 1}):\n  ${r.join('\n  ')}`);
+    }
     if (r.length) bad++;
     say(`${r.length ? 'FAILED' : 'ok'}: ${f} (${Math.round((Date.now() - t) / 1000)} s)${r.map((x) => '\n  - ' + x.slice(0, 400)).join('')}`);
   }

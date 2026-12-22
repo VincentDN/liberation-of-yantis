@@ -22,7 +22,8 @@ if (EFC.loya.op || EFC_LOYA_LOST) {
 function efcLoyaCampaignOp() { const op = EFC.loya.op; return op && !op.quick ? op : null; }
 
 efcOn('loya:raidStart', (e) => { if (e && e.op) efcLoyaKeepLive(e.op); });
-efcOn('raid:begin', () => { const op = EFC_LOYA_RAID.op; if (op) efcLoyaKeepLive(op, true); });
+let efcLoyaBegan = null; // the operation whose raid runs
+efcOn('raid:begin', () => { const op = EFC_LOYA_RAID.op; efcLoyaBegan = op; if (op) efcLoyaKeepLive(op, true); });
 canvas.addEventListener('webglcontextlost', () => { const V = efcLoyaLive(); if (V && V.op) efcLoyaKeepLive(V.op); });
 
 /* The engine restarts a raid whose loading the graphics card interrupted (gpuResume, 01a-gpu.js): with its operation, or its Quick raid */
@@ -40,10 +41,11 @@ efcProvide('load:back', () => {
   return EFC.loya.op && EFC.loya.op.quick ? ['raid', ['main']] : null;
 });
 
-/* The raid was left before it was over (pause menu). Its summary, when there is one, leads to the island by itself (91) */
+/* The raid was left before it was over (pause menu). Its summary, when there is one, leads to the island by itself (91). A raid still open when
+   the next one starts is closed first (modeStart, 09i-modes.js): that next operation has not begun and stays */
 efcOn('match:left', () => {
   const L = EFC_LOYA_RAID, op = L.op;
-  if (!op || L.result || L.finished) return;
+  if (!op || op !== efcLoyaBegan || L.result || L.finished) return;
   L.op = null; L.kit = null; EFC.loya.op = null; delete EFC.cfg.insertSeed;
   efcLoyaKitRestore(); efcLoyaKeepLive(null);
   if (!op.quick) efcLoyaToIsland('map');

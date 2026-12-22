@@ -7,7 +7,8 @@ post-processing pass after the engine's own. Normal play never gets that pass.
 ![Contact sheet](contact-sheet.png)
 
 `contact-sheet.png`: the owner's reference, then each preset from the same view of Claudov, the A/B split, high FOV with fisheye, and a
-2x detail. `reference-ps1-dither.webp` is the owner's own screenshot that set the first target.
+2x detail. `reference-ps1-dither.webp`, the screenshot that set the first target, is kept in the project files, not in this public repository
+(`ART_REF=<file>` puts it back in the contact sheet).
 
 ## Opening it
 

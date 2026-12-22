@@ -6,7 +6,7 @@ which src/efc/93i-efc-loya-occupiers.js reads.
   python3 -I tools/dev/loya/build-occupiers.py SOURCE_DIR assets/characters/loya-occupiers.glb [id ...]
 
 SOURCE_DIR holds <id>-body.glb and <id>-head.glb: Tripo P2, made in Magnific from our own model sheets; kept in the project files under
-liberation-of-yantis/occupier-restyle/source/v2/, too heavy for the repo. Same method as the militia's body (build-partisan.py, whose
+liberation-of-yantis/occupier-restyle/source/v2/ (the Grenadier in v3, the Runner in v4-runner: copy those over v2), too heavy for the repo. Same method as the militia's body (build-partisan.py, whose
 functions it uses): drop the body's own head and gloves (the rifle hands are the engine's), bake the texture into vertex colours, move the
 A-pose onto the engine's rest pose with its bone weights, two levels of detail. The joints are measured on each body, so another soldier
 needs only a line in WHO. The red bands are the recognition bands (region 'tag'); nothing else is recoloured in the game.
@@ -22,7 +22,7 @@ ONLY = sys.argv[3:]; sys.argv = sys.argv[:3]
 _s = importlib.util.spec_from_file_location('build_partisan', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build-partisan.py'))
 bp = importlib.util.module_from_spec(_s); _s.loader.exec_module(bp)
 S3, NB, B, REG = bp.S3, bp.NB, bp.B, bp.REG
-CLOTH, LEATHER, HARD, METAL, TAG, GLOW = REG['wool'], REG['boot'], REG['skin'], REG['metal'], REG['tag'], 14  # 14: added by 93i
+CLOTH, LEATHER, HARD, METAL, TAG, GLOW, BAND = REG['wool'], REG['boot'], REG['skin'], REG['metal'], REG['tag'], 14, REG['hair']  # 14: added by 93i; hair: paint, no other occupier uses it
 
 # face: chin and top of the helmet's shell in the head model (0 its middle, 1 its height): every head is sized from these to the same real
 # height, CHIN to CROWN, so a tall lamp or a deep scarf no longer makes a head bigger. size: smaller, for narrow shoulders
@@ -30,7 +30,9 @@ CLOTH, LEATHER, HARD, METAL, TAG, GLOW = REG['wool'], REG['boot'], REG['skin'], 
 # a long neck. back: head this much further back. cut: the body's own neck
 # ends here. hem: how far down a coat's skirt reaches (its two halves then follow both thighs softly). hard: the outfit is plated all over.
 # x, s: narrower / smaller source. arms: how far along the arm elbow and wrist sit. drop: parts left out. only: this piece alone goes in the file (lighter far away: the older body it sits on is heavier).
-# flaps: cloth over the upper arm is drawn in to about this radius. trousers: the trousers stay one piece with the legs, no cut below the belt. glow: test for the lamps and lenses that shine. tune: brightness of body and head.
+# flaps: cloth over the upper arm is drawn in to about this radius. trousers: the trousers stay one piece with the legs, no cut below the belt. toe: how far the boots point out, where the soles are too square to measure it.
+# under: trousers above this height are left out, a long smock hides them, itself in one piece with the body.
+# band: a band painted round the helmet between these heights, a strip of its own so its edges are crisp. scarf: how much lighter the neck cloth gets. glow: test for the lamps and lenses that shine. tune: brightness of body and head.
 WHO = {
     'grenadier': dict(face=(-0.25, 0.45), size=.92, hem=0, flaps=.082, trousers=True, tune=(1.3, .62)),
     'jumper': dict(face=(-0.20, 0.50), size=.93, hem=0, tune=(1, .8), drop=[58, 60], glow='white'),
@@ -41,6 +43,7 @@ WHO = {
     'imperial': dict(face=(-0.31, 0.50), sink=.03, hem=-.26, steel=.25, matte=(.12, .0, 1), tune=(1, .85)),
     'marksman': dict(face=(-0.17, 0.42), hem=-.14, drop=[7], glow='red', tune=(1, 1)),
     'riot': dict(only='head', face=(-0.25, 0.50), size=.9, s=.9, x=.94, hard=.0, trunk=1, arms=(.37, .61), matte=(.05, -.4, .12), tune=(.75, .8)),
+    'runner': dict(face=(-0.27, 0.50), size=.92, hem=-.12, toe=0, under=-.05, band=(.26, .37), scarf=1.7, tune=(1, .85)),
     'sniper': dict(face=(-0.22, 0.48), size=.91, cut=.56, loose=.33, tune=(1, 1)),
 }
 
@@ -112,6 +115,7 @@ def body(name, cfg):
     gone = ((ctr[:, 1] > .6) & ~(big & (lo[:, 1] < .3))) | np.isin(np.arange(len(n)), cfg.get('drop', []))
     keep = ~gone[lab] & ~(big[lab] & (P[W][:, :, 1].min(1) > cut) & (np.abs(c[:, 0]) < .27))
     own_head = samples(P, W[~keep], 60000)
+    if 'under' in cfg: keep &= ~(big[lab] & (hi[lab, 1] < .2) & (c[:, 1] > cfg['under']))
     for sd in (-1, 1):  # a sewn-on glove ends at the wrist
         q = bp.side(Q, sd); fx = q['wr'] - q['el']; L = np.linalg.norm(fx); keep &= ~((c[:, 0] * sd > .4) & ((c - q['el']) @ (fx / L) > L + .04))
     W, lab, col, mid = W[keep], lab[keep], col[keep], mid[keep]; c = P[W].mean(1)
@@ -119,7 +123,7 @@ def body(name, cfg):
     for sd in (-1, 1):
         v = np.unique(W); v = v[(P[v, 0] * sd > 0) & (P[v, 1] < -.62)]; o = np.array(Q['an']) * [sd, 1, 1]; q = P[v] - o
         sole = q[q[:, 1] < -.05][:, [0, 2]]; d = np.linalg.svd(sole - sole.mean(0), full_matrices=False)[2][0]; d = d * -np.sign(d[1])
-        a = np.arctan2(d[0], -d[1]); print('  boot toe-out removed', np.degrees(a).round(1)); a = a * S3(-.64, -.74, P[v, 1]); C, S = np.cos(a), np.sin(a)
+        a = np.arctan2(d[0], -d[1]) if 'toe' not in cfg else np.radians(cfg['toe']) * sd; print('  boot toe-out removed', np.degrees(a).round(1)); a = a * S3(-.64, -.74, P[v, 1]); C, S = np.cos(a), np.sin(a)
         P[v] = np.c_[C * q[:, 0] + S * q[:, 2], q[:, 1], -S * q[:, 0] + C * q[:, 2]] + o
     c = P[W].mean(1); lum = mid.mean(1); sat = mid.max(1) - mid.min(1)
     reg = np.full(len(W), CLOTH); reg[(c[:, 1] < -.70)] = LEATHER
@@ -146,11 +150,26 @@ def body(name, cfg):
         d = np.linalg.norm(q - ctr[i], axis=1); k = d.argmin()
         if d[k] < .03: w[v] = np.clip(bp.trimesh.triangles.points_to_barycentric(T[near[k]][None], q[k][None])[0], 0, 1) @ w[W[F[near[k]]]]
     legs = np.where(big[lab], c[:, 1] < -.06, ctr[lab, 1] < -.3)
+    if 'under' in cfg: legs &= ~(big[lab] & (hi[lab, 1] > .2))
     if cfg.get('trousers'): legs |= big[lab] & (hi[lab, 1] < .2)
     q = samples(P, W); q = q[(np.abs(q[:, 1] - cut + .03) < .02) & (np.abs(q[:, 0]) < .13)]; ring = middle(q)
     ring = (ring[2], min(.098, np.percentile(np.abs(q[:, 0]), 90)))  # where its neck comes out of the collar: depth and half width
     print('  neck', np.round(ring, 3))
     return P, W, own(col * cfg['tune'][0]), reg, w, legs, own_head, ring
+
+
+def band_strip(P, W, lab, col, reg, y0, y1, A=28):
+    """a white band painted round the helmet, as a strip just over the shell: in the texture its edges are ragged at this few facets, so there
+    it is painted over in the shell's own colour (a little darker, for contrast)"""
+    c = P[W].mean(1); shell = lab == lab[c[:, 1].argmax()]; pale = ((reg == HARD) & (c[:, 1] > -.27) & ((np.hypot(c[:, 0], c[:, 2]) > .2) | (c[:, 1] > .2)))[:, None] & (col[:, :, 0] > .3)
+    col[pale] = np.median(col[shell & (c[:, 1] > .35)].reshape(-1, 3), 0) * .55
+    q = samples(P, W[shell]); z = middle(q[q[:, 1] > .1])[2]; a, r = np.arctan2(q[:, 0], q[:, 2] - z), np.hypot(q[:, 0], q[:, 2] - z); ring = []
+    for h in (y0, (y0 + y1) / 2, y1):
+        for t in np.arange(A) / A * 2 * np.pi:
+            near = (np.abs(q[:, 1] - h) < .015) & (np.abs((a - t + np.pi) % (2 * np.pi) - np.pi) < .13); e = np.percentile(r[near], 95) + .007; ring.append([np.sin(t) * e, h, np.cos(t) * e + z])
+    at = lambda j, i: len(P) + j * A + i % A
+    F = np.array([x for j in range(2) for i in range(A) for x in ((at(j, i), at(j, i + 1), at(j + 1, i)), (at(j, i + 1), at(j + 1, i + 1), at(j + 1, i)))]); n = len(F)
+    return np.r_[P, ring], np.r_[W, F], np.r_[lab, np.full(n, lab.max() + 1)], np.r_[col, np.full((n, 3, 3), .95)], np.r_[reg, np.full(n, BAND)]
 
 
 def head(name, cfg, was, ring):
@@ -173,6 +192,8 @@ def head(name, cfg, was, ring):
     if 'loose' in cfg:  # single leaves that hang in the air
         far = np.array([np.abs(c[lab == i, 0]).mean() > cfg['loose'] and (lab == i).sum() < 60 for i in range(lab.max() + 1)]); keep &= ~far[lab]; print('  loose leaves', far.sum())
     W, reg, col, c, lab = W[keep], reg[keep], col[keep], c[keep], lab[keep]
+    if 'scarf' in cfg: f = (reg == CLOTH) & (c[:, 1] < -.2); col[f] = np.minimum(col[f] * cfg['scarf'], .6)
+    if 'band' in cfg: P, W, lab, col, reg = band_strip(P, W, lab, col, reg, *cfg['band']); c = P[W].mean(1)
     if cfg.get('dome'):  # the net's meshes were left open: the helmet's crown under them
         f = ps[(ps[:, 1] > .12)]; o = np.array([0, .12, middle(f)[2]]); r = np.array([np.percentile(np.abs(f[:, 0]), 90), np.percentile(f[:, 1], 99.5) - .12, np.percentile(np.abs(f[:, 2] - o[2]), 88)]) * .93
         A, H = 20, 6; a, h = np.meshgrid(np.arange(A) / A * 2 * np.pi, np.arange(H) / H * np.pi / 2); q = np.c_[(np.cos(h) * np.cos(a)).ravel(), np.sin(h).ravel(), (np.cos(h) * np.sin(a)).ravel()]
@@ -201,14 +222,14 @@ def simplify(P, F, C, R, W, keep):
     if keep < .4:  # far away: rivets, buckles and rounds go first, so the large surfaces stay closed
         cc = bp.trimesh.graph.connected_component_labels(np.r_[F[:, :2], F[:, 1:]], len(P))[F[:, 0]]; n = cc.max() + 1; c = P[F]
         lo, hi = np.full((n, 3), 9.), np.full((n, 3), -9.); np.minimum.at(lo, cc, c.min(1)); np.maximum.at(hi, cc, c.max(1))
-        k = ((hi - lo).max(1) > .06)[cc] | (R == TAG) | (R == GLOW); keep *= len(F) / k.sum(); F, C, R = F[k], C[k], R[k]
+        k = ((hi - lo).max(1) > .06)[cc] | (R == TAG) | (R == GLOW) | (R == BAND); keep *= len(F) / k.sum(); F, C, R = F[k], C[k], R[k]
     facing = lambda p, f: (lambda n: n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None])(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]))
     Ps, Fs, Cs, Rs, n = [], [], [], [], 0
-    G = np.where((R == TAG) | (R == GLOW), R, -1)  # cloth, leather and steel often share one surface: cut there it would tear open
+    G = np.where((R == TAG) | (R == GLOW) | (R == BAND), R, -1)  # cloth, leather and steel often share one surface: cut there it would tear open
     for r in np.unique(G):
         g, fr = F[G == r], R[G == r]; key = lambda p, f: np.c_[p[f].mean(1), facing(p, f) * .03]; tree = bp.cKDTree(key(P, g)); fc = C[G == r].mean(1)
         u, i = np.unique(g, return_inverse=True); q, i = P[u], i.reshape(-1, 3)
-        if len(i) > 24:
+        if len(i) > 24 and r != BAND:
             a, b = bp.fast_simplification.simplify(q.astype(np.float32), i.astype(np.int32), target_count=max(8, int(len(i) * keep)), agg=2 if keep > .6 else 4)  # (2 stops early far from its target)
             if len(b): q, i = a.astype(float), b
         near = tree.query(key(q, i), min(2, len(g)))[1].reshape(len(i), -1)

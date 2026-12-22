@@ -33,6 +33,11 @@ export const SOURCES = {
   // turned out by heat 50 (hunt.js, WP-W7)
   'orion-hunters': {name: 'Orion hunter column', kind: 'hunters', level: 'hilltop', strength: 14},
 };
+/** A party's name inside a sentence: "raiding party", but "Orion hunter column", because Orion is a place. */
+export const sourceInText = id => {
+  const {name} = SOURCES[id];
+  return name.startsWith('Orion') ? name : name[0].toLowerCase() + name.slice(1);
+};
 /** Current strategic strength for a named party; fixed garrisons and convoy manifests remain authoritative. */
 export function sourceFor(c, id) {
   const source = SOURCES[id];

@@ -2,6 +2,33 @@
 
 User-visible changes on `beta`, newest first.
 
+## 8 to 22 December 2026 (beta): Liberation of Yantis
+
+The game is now Liberation of Yantis. Every change, day by day, is in the game: click the build number at the top right of the title screen.
+
+**The island campaign**
+- **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
+- **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
+- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire.
+- **The occupier acts.** He counter-attacks towns, looks for your camp and answers a strong band with more men. Towns and the camp are defended in person.
+- **A start that teaches.** The opening mission, This is Yantis, then a first hour with one short line at a time, and a handbook in the game.
+
+**Raids**
+- **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the river checkpoint, Kastri outpost and the Oros crossroads. Simoun is now a pine coast.
+- **Night, fog and rain,** which hide you as well as them.
+- **Allies** who fight by class and take orders on hold F.
+- **New things to do:** prepared ambushes with sandbags and mines, mines of your own, an RPG against armour, cutting the enemy's radio, scouting a town unarmed, silent takedowns, hold Y to listen and decode the enemy radio.
+- **Enemies** break and fall back, get pinned under fire, speak Imperial, and escalate as their squads go missing. The Imperial Runner replaces the scavengers.
+- **Difficulty presets** (Easy, Casual, Gamer Dad, Skynet) with sliders in Settings, steady aim and zoom on Shift, slow-mo on T.
+- **Quick raid,** 20 minutes with a free loadout. What you find goes to the campaign's stash and the experience to your Lead rebel.
+
+**Guns, looks and sound**
+- **Guns.** Mosin-Nagant, Draco, PP-19-01 and a new StG 44; the M4, SIG Spear, SKS and RPK can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
+- **Looks.** A new militia body with its own wardrobe, and ten Occupier outfits.
+- **Tutorial & Firing Range** with one fighting arena, the developer Kaiser Cat, and a sign with the author of every gun model.
+- **Music** on the menu, on the island and after raids, and a song with a voice missing after a fighter falls.
+- **Loading.** A smaller first download, less stutter, and updates that send only what changed.
+
 ## 7 December 2026 (beta)
 
 - **Easier raids, and room to sneak.** Until you fire your first shot, calm Wardens and Scavengers notice you about three times slower and hear your steps at half the range, and the rooftop Marksman only looks half as far. Once shooting starts they still see you a little slower than before, hit an unarmoured player softer (an AK now needs 4 hits instead of 3 to down you), and a single body hit from a regular Warden can no longer down you from full health, sniper or not. Plates on Wardens now take 2 hits and let more through (an AK kills a plated Warden in 4 hits, not 6). The Marksman's first shot is always a warning and he fires slower. A wiped post is searched later. Every AI action still barks first.
