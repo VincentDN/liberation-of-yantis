@@ -18,7 +18,7 @@ try {
     for (let i = 0; i < 150; i++) matchTick(1 / 30, false);
   }, [at, time === 'night']);
   const shot = async (name, fn) => { await page.evaluate(fn); await page.screenshot({ path: `${prefix}_${at}_${name}.png`, timeout: 300000 }); console.log(name); };
-  await shot('yard', () => { const S = EFC_DEF, F = EFC_FOLK.fire, K = EFC_YARD.rack, d = Math.hypot(F.x - K.x, F.z - K.z) || 1; PL.ent.pos.copy(efcDefFloor(F.x + ((F.x - K.x) / d) * 6 + 2, F.z + ((F.z - K.z) / d) * 6)); PL.ent.vel.set(0, 0, 0); SNAP(() => look(F.x, S.at0.y + 0.9, F.z)); });
+  await shot('yard', () => { const S = EFC_DEF, F = EFC_FOLK.fire, K = EFC_YARD.rack, d = Math.hypot(F.x - K.x, F.z - K.z) || 1; PL.ent.pos.copy(efcDefFloor(F.x + ((F.x - K.x) / d) * 3.6 + 2, F.z + ((F.z - K.z) / d) * 3.6)); PL.ent.vel.set(0, 0, 0); SNAP(() => look(F.x, S.at0.y + 0.9, F.z)); });
   await shot('way', () => { const S = EFC_DEF, w = S.sides[S.waves[0].sides[0]]; PL.ent.pos.copy(S.at0); PL.ent.vel.set(0, 0, 0); SNAP(() => look(w.x, gy0(w.x, w.z) + 1, w.z)); });
   if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exitCode = 1; }
 } finally { await browser.close(); }
