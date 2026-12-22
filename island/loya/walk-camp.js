@@ -1,0 +1,23 @@
+// LoYa: the camp you walk through between raids (GREATEST.md W16): the way there from the map. The place itself is on the game page
+// (src/efc/98i-efc-loya-home.js), which only reads the save; the hours of the campaign stand still meanwhile, and its M key comes back here.
+import {SETTLEMENTS} from 'pp/map/island.js';
+import {campOf} from 'pp/shared/campaign/defence.js';
+import {campName} from './camp.js';
+
+/** The address of the camp, with its name for the loading screen, or null while the band has none. */
+export function campHref(c) {
+  const camp = campOf(c, SETTLEMENTS);
+  if (!camp) return null;
+  const name = campName(camp);
+  return `index.html#camp=${encodeURIComponent(name[0].toUpperCase() + name.slice(1))}`;
+}
+
+/** "Walk the camp" in the menu's plain style (theme.css .loya-loadout), or null while the band has none. `save`: the durable save, first. */
+export function campButton(el, c, save) {
+  if (!campHref(c)) return null;
+  const go = () => {
+    const href = campHref(c);
+    if (href && save() !== false) location.href = href;
+  };
+  return el('button', {class: 'loya-loadout loya-walk-camp', title: 'Sit by the fire with your people. No time passes on the map.', onclick: go}, 'Walk the camp');
+}
