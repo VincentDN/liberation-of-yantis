@@ -3,6 +3,7 @@
 // (convoy/?campaign&encounter, shared/campaign/encounter.js). Coming back, the map reports each result once, takes
 // destroyed parties off the map and gives taken settlements to the Resistance. The campaign clock runs with the map
 // clock and heals the wounded. The Party button opens the band: promotions paid with experience and stolen kit.
+import {timeOf} from 'pp/shared/campaign/daylight.js'; // LoYa (W67)
 import {mountCampaignShell} from './campaign-shell.js';
 import {mountJournal} from './campaign-journal.js';
 import {mountCampaignHud, organiseBand, kitRounds} from './campaign-hud.js';
@@ -159,7 +160,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     travel.drawRoute();
     setSpeed(0);
     const src = c.source,
-      act = ACTIONS[src.kind],
+      act = ACTIONS[src.patrol ? 'patrol' : src.kind],
       fit = Object.keys(campaign.band.fighters).filter(id => !campaign.band.fighters[id].wounded); // every fit fighter
     // where it happens sets the map and the conditions: the ground under the band, and whether its camp is near
     // the cave is Oros Camp's own defence; a camp the band fell back to is defended in the open (WP-W11)
@@ -171,7 +172,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
     const men = src.kind === 'hunters' && !e.variant.prepared ? campMen(src.strength, Math.min(fit.length, 1 + allyCount(campaign))) : src.strength; // LoYa (W37): as many as the raid can bring
     const v = e.variant,
-      cond = [v.time === 'day' ? 'by day' : v.time, v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
+      cond = [{dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night'}[timeOf(campaign.world.clock.hour)], v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
         .filter(Boolean)
         .join(', ');
     // who goes in (WP-W12, map/encounter-squad.js): six to nine of the fit fighters; the rest stay with the band
@@ -195,7 +196,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)

@@ -301,7 +301,8 @@ html { color-scheme: dark; }
 
 /* the talk with a village's representative (map/village-dialogue.js) in the menu's look, sized for a high window too */
 .village-dialogue { background: #0b0d0c; color: var(--paper); }
-.village-dialogue .village-portrait svg { background: none; }
+.village-dialogue .village-portrait img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: contain; }
+.village-dialogue #village-voice { margin: 0 0 18px; font-size: 22px; line-height: 1.4; color: var(--paper); text-wrap: pretty; }
 .village-dialogue .dialogue-copy { font: 400 16px/1.5 var(--font); }
 .village-dialogue .dialogue-copy button { padding: 12px 12px 12px 26px; margin: 0; background: none; border: 0; border-bottom: 1px solid var(--line); font: 600 16px/1.3 var(--font); letter-spacing: 0.02em; text-transform: none; }
 .village-dialogue .dialogue-copy button:focus-visible { outline: none; color: var(--paper); }

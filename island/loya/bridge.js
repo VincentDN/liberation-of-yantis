@@ -2,7 +2,7 @@
 // tactical mission (convoy/), and the raid's result comes back into Partisan's mission bridge (shared/campaign/encounter.js:
 // writeResult, then the map's usual settle). The deployment stays Partisan's: the squad picked and its kit reserved as Partisan
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
-import {daylight} from 'pp/shared/campaign/daylight.js';
+import {timeOf} from 'pp/shared/campaign/daylight.js';
 import {writeResult} from 'pp/shared/campaign/encounter.js';
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
 import {counterSource, counterTarget} from 'pp/shared/campaign/territory.js';
@@ -78,7 +78,8 @@ export function opFor(c) {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
     place: d.at ? (id => id && trueName(id))(provinceAt(d.at.x, d.at.z)?.id) ?? null : null, // the region by its own people's name (ids are old names)
-    op: opOf(d),
+    op: d.enemy?.patrol ? 'ambush' : opOf(d),
+    patrol: !!d.enemy?.patrol, // W69: met on the move (src/efc/99g-efc-loya-patrol.js)
     level: d.level,
     defend: counterTarget(d.source) ? trueName(counterTarget(d.source)) : camp?.defend ?? null, // the place an occupier column is marching on, the camp, or the hilltop
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
@@ -94,7 +95,8 @@ export function opFor(c) {
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
     target: byId(d.source) ? (d.source === CITY && districtOf(d) ? DISTRICT_MAPS[districtOf(d).map] : trueName(d.source)) : null, // (in Yantov the district) the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
-    night: daylight(c.world.clock.hour) < 0.5,
+    time: timeOf(c.world.clock.hour), // 'dawn' | 'day' | 'dusk' | 'night'
+    night: timeOf(c.world.clock.hour) === 'night',
     seed: d.seed >>> 0 || 1,
     // the vehicles the map shows; `armour`: its armoured cars come too, and the raid fields the APC and a fifth vehicle (97c, W39)
     column: d.cargo ? {vehicles: d.variant?.convoy?.vehicles?.length || 3, armour: d.variant?.convoy?.vehicles?.includes('humvee') ?? true} : null,
