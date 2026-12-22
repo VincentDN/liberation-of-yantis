@@ -28,6 +28,7 @@ import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {freedSet, celebrate} from 'pp/loya/victory.js';
+import {campFight, campStakes} from 'pp/loya/camp.js';
 import {CITY, DISTRICTS, districtAt, districtById} from 'pp/loya/districts.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
@@ -138,6 +139,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       ground: groundAt(travel.nav, travel.party.x, travel.party.z),
       nearCamp: camp.id === FIRST_CAMP && Math.hypot(travel.party.x - camp.x, travel.party.z - camp.z) < CAMP_RANGE,
     });
+    const atCamp = campFight(campaign, c.id, travel.party); // LoYa (W19): the hunters have found the camp
     const v = e.variant,
       cond = [v.time === 'day' ? 'by day' : v.time, v.weather === 'clear' ? '' : v.weather, v.ground === 'plain' ? '' : v.ground]
         .filter(Boolean)
@@ -160,8 +162,9 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : missionName(e.level)} · ${src.strength} enemy · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${src.strength} enemy · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
+      atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,
