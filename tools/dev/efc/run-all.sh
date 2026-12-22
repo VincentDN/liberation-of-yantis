@@ -116,6 +116,7 @@ run node tools/dev/efc/test-loya-s50-stutter.mjs
 run node tools/dev/efc/test-loya-action-stutter.mjs
 run node tools/dev/efc/test-loya-sound-ready.mjs
 run node tools/dev/efc/test-loya-shader-warm.mjs
+run env MINES=1 node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
@@ -246,6 +247,7 @@ run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
+run node tools/dev/efc/test-loya-minefields.mjs roadblock claudov elatos
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
@@ -283,6 +285,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-war-talk.mjs
+run node tools/dev/efc/test-loya-camp-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-city-volunteers.mjs
 run node tools/dev/efc/test-loya-moods.mjs

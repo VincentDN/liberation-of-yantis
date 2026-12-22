@@ -12,7 +12,7 @@ const step = (s) => page.evaluate((s) => { for (let i = 0; i < s * 30; i++) matc
 const key = (code, type = 'keydown') => page.evaluate(([code, type]) => document.body.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true })), [code, type]);
 try {
   await page.waitForFunction(() => MATCH.state === 'playing' && EFC_HOME.on && efcRaidLive(), null, { timeout: 300000, polling: 200 });
-  await page.evaluate(() => { EFC.loya.test = true; window.requestAnimationFrame = () => 0; window.STORE = () => JSON.stringify(Object.keys(localStorage).filter((k) => !/settings|dc_gpu/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])); window.BEFORE = STORE(); });
+  await page.evaluate(() => { EFC.loya.test = true; window.requestAnimationFrame = () => 0; window.STORE = () => JSON.stringify(Object.keys(localStorage).filter((k) => !/settings|dc_gpu|war-said/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])); window.BEFORE = STORE(); });
   await step(1);
   const a = await page.evaluate(() => {
     const L = EFC_FOLK.list, head = (e) => e.model.J[J_HEAD].y - e.pos.y;
