@@ -131,6 +131,7 @@ run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-no-alias.mjs
+run node tools/dev/loya/test-models-credits.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
 run node tools/dev/efc/test-rpk-custom.mjs

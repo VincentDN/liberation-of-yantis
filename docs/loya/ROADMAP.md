@@ -22,8 +22,8 @@ do not execute yet.** Full plan, inventory and open questions: [RELEASE-OWN-NAME
 | # | Item | Lane |
 | --- | --- | --- |
 | N1 | **Credits and branding:** **on `beta` 22 Dec** (assumed wording; live waits for Vincent). New top line "A Vincent De Nil game. Built with Claude Code.", every Kaiser Cat mention removed (Credits screen and its i18n key today), source link to this repo, a grep test so it cannot return. `beta` for Vincent to look at, then live on his go. The old line stays in public Git history (repo is public); no rewrite unless he asks. Replaces S8's top line and the top-line part of card 3B. | core |
-| N2 | **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
-| N3 | **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
+| N2 | **On `beta` 22 Dec:** licence table in [LICENCES.md](LICENCES.md) (every gun model CC BY 4.0 from its source; G3 page gone, file says CC BY; Mixamo stays sealed), one ledger `assets/models-credits.json` writes NOTICE's gun section and the Credits screen's Gun models card; README and LICENSE say what is MIT. **Open for Vincent:** Q-A to Q-E in LICENCES.md (Partisan code is all rights reserved, copyright holder name, unused StG 44 2044 files). Was: **Open source check:** licence table from each source page (nine Q2 raid rifles with no licence stated, two Astra STG 44 variants with no source, RPK Custom missing from NOTICE, Partisan attachment sources, Mixamo animations and FP pack). Nothing marked cleared on a guess; unclear items to `outbound/rights-review/` and to Vincent. Then README, LICENSE and NOTICE rewritten for LoYa: what is MIT, what is third-party under its own terms. One ledger `assets/models-credits.json`. | core (docs) |
+| N3 | **On `beta` 22 Dec:** two credit plaques, over the main table (facing the spawn) and the new-guns cabinet, built from the same ledger for exactly the guns on each table; the projected range rules moved 3.5 m downrange to make room; test `tools/dev/loya/test-models-credits.mjs`. Was: **Firing range gun credits sign:** small floating sign over the table, model name, author, licence where known, fed from the same ledger as the Credits screen, readable from the spawn, out of the line of fire, existing range sign style. With or after card 2E (same files). | workbench (`66-efc-range*.js`) |
 
 ## Where the work stands (22 Dec, checked against `beta` 5ae0994)
 
@@ -46,7 +46,7 @@ names; so do the island places, homes and volunteers; the player's rebel stays "
 
 | Card | Question | Recommended or used today |
 | --- | --- | --- |
-| N2, N3 | Go for the rest of the own-name release (licence check, gun credits sign on the range)? | The 17 Dec "do not execute yet" still stands |
+| N2, N3 | Answered 22 Dec 07:57 UTC: yes (licence check and range sign done on `beta`). New questions Q-A to Q-E in [LICENCES.md](LICENCES.md) | Defaults: README keeps Partisan code out of the MIT claim; LICENSE names Vincent De Nil |
 | S77 | Loading stutter plan: build steps 1 to 4? | Yes; step 5 after the slice, step 6 download ahead only |
 | S78 | Automatic check of the beta site after every deploy? | Yes |
 | S79 | Remove 20.6 MB of unused files, and move the game script out of the page? | Yes to both; leave splitting off the hidden features for later |

@@ -68,6 +68,10 @@ _perk_names=re.findall(r"^export (?:const|function) (\w+)",_perks,re.M)
 js="const EFC_PERKS = (() => {\n"+re.sub(r"^export ","",_perks,flags=re.M)+"\nreturn { "+", ".join(_perk_names)+" };\n})();\n"+js
 # The public slice keeps its own storage (src/00-efc-slice-store.js): '' in front of the keys in the normal game, so nothing changes there
 js=re.sub(r'\b(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\(', r'\1.\2(EFC_SLICE_STORE + ', js)
+# Gun model credits (assets/models-credits.json, the ledger NOTICE.md is written from): the Credits screen and the range credit signs read it
+_mc = json.load(open("assets/models-credits.json", encoding="utf-8"))
+_mc = {"line": _mc["in_code"]["line"], "inCode": _mc["in_code"]["weapons"], "models": [{k: m[k] for k in ("id", "kind", "title", "author", "licence", "source", "weapons") if k in m} for m in _mc["models"]]}
+js = "const EFC_MODEL_CREDITS = " + json.dumps(_mc, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + ";\n" + js
 js = "const EFC_BETA_PAGES = " + json.dumps(beta_pages) + ", EFC_PAGES_CHANNEL = " + json.dumps(pages_channel) + ";\n" + js
 if beta_pages:
     # GitHub Pages project sites on the same account share an origin and browser storage: every key gets "claudov-<channel>:" in front,
