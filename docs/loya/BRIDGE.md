@@ -26,7 +26,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   `camp` (a settlement id, or null) comes with `defend` when the hunters have caught the band at its camp (`island/loya/camp.js`): the same
   mission, `defend` being "Oros Camp" (fought on Elatos ridge, `src/efc/98f-efc-loya-camp.js`) or "the camp at Marezha" once the band has
   moved (fought where that place is defended). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
-  them for a squad of nine. `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
+  them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
+  `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys and hunters): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
   them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
@@ -38,6 +39,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid; not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation
   response tier (`island/loya/allies.js`); the count also stands in the save as `allies`, for Quick raids.
+  `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
+  up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are not in the result.
   `strength` (22 Dec, W3): the enemy's men as the island counts them (a place's garrison and militia, a party, a counter-attack's column);
   `force` 0.6 to 1.6 scales how many Wardens stand on the map, within the bot budget; a place of more than 45 men goes on to 2.4 (W30,
   `BIG_GARRISON` in contacts.js), which adds up to half as many again, never past 24 enemy bots, reserves included; `men` is a settlement's garrison and militia, after

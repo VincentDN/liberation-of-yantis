@@ -167,7 +167,8 @@ Every outside gun model is listed here with its author, licence and source page 
   Magnific from our own concept image (option 4 of the militia redesign), then re-cut, coloured and skinned to the engine's skeleton by
   `tools/dev/loya/build-partisan.py`. No third-party model or texture in it.
 - `assets/characters/loya-wardrobe.glb` (the militia's other hats, scarves, jackets, chest rigs and packs, 22 Dec 2026): made the same way from
-  our own concept sheets, fitted to the body above by `tools/dev/loya/build-wardrobe.py`. No third-party model or texture in it.
+  our own concept sheets, fitted to the body above by `tools/dev/loya/build-wardrobe.py`. No third-party model or texture in it. Its recon hood
+  (netting, cords and seahorse patch from our own flag) is built from measurements by `tools/dev/loya/wardrobe_hood.py`.
 - `assets/characters/loya-occupiers.glb` (all ten occupier outfits, 22 Dec 2026): designed after Vincent De Nil's own
   concept art, generated for this project with Tripo through Magnific from our own model sheets, then re-cut, coloured and skinned by
   `tools/dev/loya/build-occupiers.py`. No third-party model or texture in it.

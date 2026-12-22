@@ -56,6 +56,7 @@ const EFC_LOYA_COSMETICS = {
     { id: 'none', name: 'Bare head' },
     { id: 'beanie', name: 'Knit beanie', origin: 'For the cold hours on watch.', shape: 'beanie', colour: '#4b5560' },
     { id: 'boonie', name: 'Boonie hat', origin: 'Shade for the hill paths.', shape: 'boonie', flat: true, colour: '#6a6648' },
+    { id: 'hood-olive', name: 'Netted recon hood', origin: 'Netting from the harbour. It hides more than fish now.', shape: 'hood', colour: '#5f6444' },
   ],
   // the backpack entry colours the rig (one kit)
   rig: [
@@ -99,6 +100,12 @@ const EFC_LOYA_COSMETICS = {
     lena: { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'none', shirt: 'smock-sand', pants: 'surplus-green', hat: 'beanie', rig: 'rig-field', backpack: 'daypack-olive' },
     niko: { neck: 'mask-black', face: 'tripo-remodel', bandana: 'none', shirt: 'waistcoat-brown', pants: 'khaki', hat: 'beanie', rig: 'rig-bandoliers', backpack: 'duffel-brown' },
     sara: { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'hunting-brown', pants: 'jeans-black', hat: 'boonie', rig: 'rig-canvas', backpack: 'rucksack-charcoal' },
+    // who comes from each freed place to fight for Yantov (W23, cityVolunteers in island/loya/allies.js)
+    'from-korfos': { neck: 'mask-sand', face: 'tripo-remodel', bandana: 'none', shirt: 'waistcoat-brown', pants: 'surplus-green', hat: 'none', rig: 'rig-bandoliers', backpack: 'duffel-brown' },
+    'from-pelekas': { neck: 'mask-olive', face: 'tripo-remodel', bandana: 'none', shirt: 'sheepskin-grey', pants: 'khaki', hat: 'beanie', rig: 'rig-field', backpack: 'frame-crate' },
+    'from-agia-marina': { neck: 'mask-charcoal', face: 'tripo-remodel', bandana: 'wrap-black', shirt: 'smock-sand', pants: 'jeans-black', hat: 'none', rig: 'rig-canvas', backpack: 'duffel-tan' },
+    'from-myrtia': { neck: 'scarf-red', face: 'tripo-remodel', bandana: 'none', shirt: 'hunting-brown', pants: 'khaki', hat: 'boonie', rig: 'rig-bandoliers', backpack: 'daypack-olive' },
+    'from-fort-orion': { neck: 'mask-black', face: 'tripo-remodel', bandana: 'none', shirt: 'waistcoat-olive', pants: 'surplus-green', hat: 'beanie', rig: 'rig-canvas', backpack: 'rucksack-tan' },
   },
 };
 /* A rebel's look before anyone edits it: their own entry; the lead and nameless rebels r1; a volunteer one of the founders', by name */
