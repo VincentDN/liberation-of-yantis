@@ -39,13 +39,17 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   moved (fought in the camp itself, W71: the beach, the cottage, the farm or the fort, `src/efc/98r-efc-loya-camp-sites.js`). `strength` is then the share of the hunters that meets the lead and the allies: Partisan counts
   them for a squad of nine. With `prepared` the camp has sandbags towards every way in, and mines on its track.
   `defence: 'fallen'` settles as a lost fight at the camp, and Partisan's overrun() moves the camp.
-  `hill: true` (W59) comes with `defend: 'the hilltop'` when hunters have caught the band anywhere else and it had not dug in: Partisan's
-  hilltop defence on Elatos ridge (`src/efc/98q-efc-loya-hilltop.js`). `strength` is the same share as at the camp. Held is a won fight, fallen
+  `hill: 'ridge'|'coast'|'country'` (W59, W113; false otherwise, `true` in an older save is the ridge) comes with `defend` ('the hilltop', 'the dune',
+  'the chapel hill') when hunters have caught the band anywhere else and it had not dug in: Partisan's hilltop defence on Elatos ridge, at Simoun or
+  over Oros crossroads (`src/efc/98q-efc-loya-hilltop.js`; `hillAt` in `island/loya/camp.js` picks: within 25 units of the sea, on a plain or a road, else the ridge). `strength` is the same share as at the camp. Held is a won fight, fallen
   a lost one; no place changes hands. With `prepared` there is no `hill`: the band ambushes them (below).
   `prepared: true` (W10) after "Prepare an ambush (2 h)" on the encounter panel (convoys, hunters and the Orion patrol): you and the allies start in a firing
   line behind sandbags that sees the road, with mines laid (`src/efc/99-efc-loya-prepared.js`). The hunters set out 30 s later and walk onto
-  them; the column comes as it always does. A map with no room for it starts as usual, and a defence (`defend`) ignores it. Any file can lay a
+  them; the column comes as it always does. A map with no room for it starts as usual. Any file can lay a
   wall with `efcCall('works:sandbag', { x, z, yaw, len? })`; walls go with the raid.
+  With `defend` it means the band dug in before the column came (W70): "Prepare the defence (2 h)" in the objective panel, offered while the band is
+  in the place and the column at least two hours off (`canDigIn`, `digIn` in stances.js; kept as `world.counterattacks[id].prepared`). The square then
+  has sandbags towards its ways in and mines across two of them (`src/efc/99i-efc-loya-dug-in.js`, the camp included).
   `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
   slower reactions, wider shots, and HQ lets the first silent post pass, sends two squads at most and
   nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned, HQ taking a minute from
@@ -81,9 +85,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   it is shut: from the town's mood, `coverIn`: shut 1.35, afraid 1.1, watching 1, with you 0.75, ready 0.6; in a shut town nobody beside you helps) and `known` (0 to 1, how well this fighter's face is known there) set how fast suspicion grows. Every
   occupied place offers it, Yantov one district at a time (W44): its map, or its own id where two places share one, needs a line in `EFC_SCT_TOWNS` (99d: start, shut
   buildings), `EFC_TOWN.places` (99e: the townspeople) and `SCOUT_WAYS` (island). The recognition numbers are in `EFC_SCT` alone, the same for all.
-  Its result carries `scout: { seen: [post], radio, ways: [extract id], burnt, pistol }`. It never settles as a won or lost operation.
-  `scouted: { seen, radio, ways } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
-  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`).
+  Its result carries `scout: { seen: [post], radio, ways: [extract id], mines: [field], burnt, pistol }`. It never settles as a won or lost operation.
+  `scouted: { seen, radio, ways, mines? } | null` on the next raids there, for 72 campaign hours: open red diamonds on those posts and the radio set,
+  and those ways out open from the start (`src/efc/99f-efc-loya-scouted.js`). `mines` (W110) are indices into the map's minefields, marked too.
+  Whether a raid has minefields at all is one rule in two places: `minesAhead` (`island/loya/minefields.js`) and `efcMfFor` (97n); `test-loya-mines-ahead.mjs` compares them.
   `cargo: { [gear id]: n } | null` (22 Dec, W11): an ambushed convoy's manifest (`island/shared/campaign/cargo.js`). In the raid it is the load
   of the weapons truck (`src/efc/97j-efc-loya-cargo.js`, `EFC_CARGO_ITEMS`: gear id to item; `island/loya/spoils.js` turns each back; W72: a new piece of kit also
   needs a word in `island/loya/sources.js`, and `test-loya-class-reach.mjs` fails when a class asks for something found nowhere).
@@ -168,6 +173,7 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
   keeps a page left that way for "Back", map and all, over 1 GB per raid (W52). Back works the same. Test: `tools/dev/loya/evening-pages.mjs`.
 - Title "Campaign" / "Continue" → `island.html`.
 - Island "Walk the camp" (`island/loya/walk-camp.js`) saves, then `index.html#camp=<name of the camp>&at=<settlement id>[&wx=rain|fog]` (`wx`: the day's weather, W73, `island/loya/day.js`; no `at`: Oros Camp; `98m` and `98m2` pick the lodge, a beach (Marezha, Myrtia), a hill cottage (Lithia, Vrisi), a farmyard or the fort) (W16, `98i-efc-loya-home.js`): the game page only reads `loya-campaign-v1` (`band.fighters`, `band.fallen`, `world.clock.day`, the last result's `changed`) and writes nothing; M goes back to `island.html`.
+  Inside, F at the gun rack opens the game page's own stash screen (`efc_stash_v1` may change, by the player's choice), F at the map table leaves as M does (W111, `98m5`). The campaign save is not written there and no time passes.
 - Island "Launch operation" writes `loya-op` → `index.html#loya-op`.
 - Game page with `#loya-op`: skips the title, opens the operator screen for that rebel (P0-4), Ready up starts the raid on `map`
   with Claudov's raid rules; the raid end writes `loya-result` → `island.html#result`.

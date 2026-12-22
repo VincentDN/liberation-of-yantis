@@ -63,7 +63,7 @@ export const cleanParties = (list, c) =>
     return isObj(m) && [m.s, m.wait, m.speed].every(isNum) && [1, -1].includes(m.dir) && Math.abs(m.s) <= far + 100 && m.wait <= 100 && m.speed > 0 && m.speed <= 100;
   });
 
-const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways);
+const isKnown = s => isObj(s) && isNum(s.at) && listOf(isNum)(s.seen) && listOf(isStr)(s.ways) && (s.mines === undefined || listOf(isNum)(s.mines));
 /** What the war changed in each place. */
 export function cleanSettlements(all, c) {
   const out = {},
@@ -106,7 +106,7 @@ export function cleanCounters(all, c) {
   for (const [id, a] of Object.entries(isObj(all) ? all : {})) {
     if (!isObj(a) || !byId(a.target) || a.id !== `retake-${a.target}` || !isSpot(a) || !(isNum(a.strength) && a.strength > 0 && a.strength <= 100)) continue;
     if (!['marching', 'besieging', 'defeated', 'retaken'].includes(a.state)) continue;
-    out[id] = {...keep(a, {from: v => !!byId(v), arrived: isNum, heading: isNum}), route: isRoute(a.route) ? a.route : null}; // no route: it looks for one again
+    out[id] = {...keep(a, {from: v => !!byId(v), arrived: isNum, heading: isNum, prepared: v => v === true}), route: isRoute(a.route) ? a.route : null}; // no route: it looks for one again
     const s = (c.world.settlements[a.target] ||= {});
     if (!s.owner && ['marching', 'besieging'].includes(a.state)) Object.assign(s, {owner: 'resistance', garrison: s.garrison ?? 0, militia: s.militia ?? 0});
   }

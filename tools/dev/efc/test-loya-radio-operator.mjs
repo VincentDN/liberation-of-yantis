@@ -22,6 +22,7 @@ try {
     const kill = (b) => applyDamage(b, 9999, me, 'test', true, new V3(0, 0, -1));
     const other = (b) => efcCall('warden:posts').find((p) => p.i !== b.efcPost && p.members.length && p.members.every((o) => o.alive && !o.efcRto));
     { const b = raid(), W = entities.filter((e) => e.squad === 'w' && e.alive);
+      if (!W.some((e) => e.efcRunner)) throw new Error('no Runner: ' + JSON.stringify(entities.filter((e) => e.squad === 'w').map((e) => [e.name, e.alive, !!e.off, e.efcPost, !!e.efcElite, !!e.efcRunner, e.skin, e.weapon.key]))); // (seen once on 22 Dec, not found again in 54 raids)
       out.pick = { n: W.filter((e) => e.efcRto).length, run: W.filter((e) => e.efcRunner).length, both: W.some((e) => e.efcRto && e.efcRunner), skin: b.skin, look: b.model.lod.skin, name: b.name, post: b.efcPost, runPost: W.find((e) => e.efcRunner).efcPost };
       step(3); out.calm = !EFC_RTO.job && EFC_ESC.squads === 0;
       // his own post attacked: he calls, on one knee without shooting, and the squad comes

@@ -27,6 +27,8 @@ try {
     O.clean = walk(c, {outcome: 'extracted', scout: {seen: [0, 2, 2, 'x', 99], radio: true, ways: ['x2', 'constructor'], burnt: false}}); O.after = raidOp(c); O.owner = C.ownerOf(c, town);
     O.more = walk(c, {outcome: 'extracted', scout: {seen: [4], radio: false, ways: [], burnt: true}, kills: 2}); O.next = raidOp(c); O.bar = S.scoutBar(c, id); O.known = S.knownIn(c, id, O.more.op.rebel.id);
     C.passTime(c, 71); O.late = raidOp(c).scouted; C.passTime(c, 2); O.old = raidOp(c).scouted ?? null;
+    const m = structuredClone(base); O.mines = walk(m, {outcome: 'extracted', scout: {seen: [1], radio: false, ways: [], mines: [2, 0, 0, 'x', 9], burnt: false}}); O.mines.next = raidOp(m).scouted; // W110: the minefields too
+    walk(m, {outcome: 'extracted', scout: {seen: [], radio: false, ways: [], mines: [1], burnt: false}}); O.mines.both = raidOp(m).scouted.mines; O.mines.saved = (await import('pp/shared/campaign/save-check.js')).cleanSettlements(m.world.settlements, m)[id]?.scouted?.mines;
     O.caught = walk(structuredClone(base), {outcome: 'killed', scout: {seen: [1], radio: true, ways: ['x2'], burnt: true}});
     O.left = walk(structuredClone(base), null);
     // W44: every place they hold, and each district of Yantov on its own
@@ -49,6 +51,7 @@ try {
   assert.deepEqual(out.after.scouted, {seen: [0, 2], radio: true, ways: ['x2']}); assert.ok(!out.after.scout); assert.match(out.clean.log.text, /walked through Marezha unarmed and saw 2 guard posts, their radio set and the rail tunnel\./); assert.match(out.clean.card.title, /walked through Marezha/); assert.deepEqual(out.clean.wounded, []);
   assert.deepEqual(out.next.scouted, {seen: [0, 2, 4], radio: true, ways: ['x2']}, 'two walks add up'); assert.equal(out.next.response, out.after.response + 1); assert.match(out.bar, /looking for one of you/); assert.equal(out.more.heat, out.clean.heat + 5); assert.ok(out.more.hunters.raiders.seen); assert.equal(out.known, 0.5); assert.equal(out.more.st.garrison, 18);
   assert.ok(out.late && !out.old, 'three days, no longer');
+  assert.deepEqual(out.mines.next, {seen: [1], radio: false, ways: [], mines: [0, 2]}); assert.match(out.mines.log.text, /saw 1 guard post and 2 minefields\./); assert.deepEqual([out.mines.both, out.mines.saved], [[0, 1, 2], [0, 1, 2]]);
   assert.equal(out.caught.st.scouted, undefined); assert.match(out.caught.card.title, /was caught in Marezha/); assert.equal(out.caught.wounded.length, 1); assert.match(out.left.log.text, /turned back/); assert.ok(out.left.st === undefined || !out.left.st.scouted);
   assert.deepEqual(out.cover, [1.35, 1.1, 1, 0.75, 0.6], 'shut, afraid, watching, with you, ready');
   assert.match(out.night, /By day only/);
@@ -57,12 +60,15 @@ try {
   assert.match(out.maps.oldtown.said, /walked through Yantov Old Town unarmed and saw 1 guard post and the pier\./); assert.equal(out.maps.quarry.map, 'tephra'); assert.equal(out.maps['fort-orion'].map, 'claudov'); assert.match(out.maps['fort-orion'].said, /the south road\./, 'fought on the outpost map (94c)'); assert.equal(out.day, null); assert.equal(out.noon, null);
 
   // the real panel: the band stands before the town by day
-  const save = await pg.evaluate(async k => { const {byId} = await import('pp/map/island.js'), t = byId('agia-marina'), c = JSON.parse(localStorage.getItem(k)); c.world.openingSeen = true; c.world.clock = {...c.world.clock, day: 2, hour: 10}; c.world.party = {x: t.x, z: t.z}; return c; }, KEY);
+  const save = await pg.evaluate(async k => { const {byId, SETTLEMENTS} = await import('pp/map/island.js'), t = byId('agia-marina'), c = JSON.parse(localStorage.getItem(k)); c.world.openingSeen = true; for (const s of SETTLEMENTS.filter(s => s.faction === 'invader' && !['agia-marina', 'kastro'].includes(s.id)).slice(0, 4)) (c.world.settlements[s.id] ||= {}).owner = 'resistance'; c.world.clock = {...c.world.clock, day: 2, hour: 10}; c.world.party = {x: t.x, z: t.z}; return c; }, KEY);
   const p2 = await (await b.newContext()).newPage(); await p2.setViewportSize({width: 1280, height: 720}); p2.on('pageerror', e => errs.push(e.message));
   await p2.addInitScript(([k, c]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(c)); }, [KEY, save]);
   await p2.goto(`${U}/island.html`, {timeout: 90000}); await ready(p2);
   await p2.waitForSelector('#enc-scout', {timeout: 60000}).catch(async e => { console.error('no scout button:', await p2.evaluate(k => JSON.stringify({clock: JSON.parse(localStorage.getItem(k)).world.clock, page: document.body.innerText.slice(0, 1500)}), KEY)); throw e; });
   const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
+  // W110: the panel says that mines are reported, when the raid would have them
+  const mines = await p2.$eval('#enc-mines', e => e.textContent), ahead = await p2.evaluate(async k => { const [B, E, C, I, M] = await Promise.all(['loya/bridge.js', 'shared/campaign/encounter.js', 'shared/campaign/contacts.js', 'map/island.js', 'loya/minefields.js'].map(m => import('pp/' + m))), c = JSON.parse(localStorage.getItem(k)), t = I.byId('agia-marina'); E.deploy(c, C.encounterFor(c, t.id, C.settlementSource(t, c))); return M.minesAhead(B.opFor(c)) ? M.MINES_LINE : ''; }, KEY);
+  console.log('mines line:', mines); assert.equal(mines, ahead); assert.match(mines, /^Mines are reported there\./);
   await p2.$eval('#enc-scout', e => e.scrollIntoView({block: 'center'})); if (pic) await p2.screenshot({path: pic, timeout: 120000});
   await p2.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: '<p>game'})); await p2.click('#enc-scout'); await p2.waitForURL(/index\.html#loya-op/, {timeout: 30000});
   const real = await p2.evaluate(() => JSON.parse(localStorage.getItem('loya-op'))); assert.ok(real.scout && real.free && real.region === 'agia-marina' && real.squad === 1 && !real.allies.length);
