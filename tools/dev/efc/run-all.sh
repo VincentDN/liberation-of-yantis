@@ -101,7 +101,10 @@ run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
+run node tools/dev/efc/test-loya-radio-cut.mjs
+for m in simoun meltem lotissement embruns givre floreal tephra sable outpost roadblock elatos river; do run node tools/dev/efc/test-loya-radio-cut.mjs $m; done
 run node tools/dev/efc/test-loya-night.mjs
+run node tools/dev/efc/test-loya-weather.mjs
 run node tools/dev/efc/test-loya-molotov.mjs
 run node tools/dev/loya/test-lazy-load.mjs
 run node tools/dev/efc/test-loya-ragdoll-nan.mjs
@@ -124,6 +127,8 @@ run node tools/dev/island/test-districts.mjs dist
 run node tools/dev/island/test-counterattack.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-perks.mjs
+run node tools/dev/island/test-first-hour.mjs dist
+run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/efc/test-loya-imperial.mjs
@@ -196,6 +201,7 @@ run node tools/dev/efc/test-inv-foley.mjs
 run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
+run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-halftrack.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
@@ -229,6 +235,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 # Range, operator flow and island (G20)
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
+run node tools/dev/efc/test-loya-defence.mjs
 run node tools/dev/efc/test-loya-ally-classes.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs

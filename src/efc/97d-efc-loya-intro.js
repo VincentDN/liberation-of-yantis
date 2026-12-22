@@ -6,7 +6,7 @@
    main menu plays it again. Enter skips it. Other systems ask efcCall('intro:active').
    The steps are EFC_INTRO_BEATS below, in order: start() once, step(dt) until it returns true. */
 const EFC_INTRO = {
-  on: false, opening: false, from: '', beat: -1, t: 0, prev: null, pal: null, helis: [], texts: [], song: null, veh: [], crew: [], crate: null, ui: null, bird: 2, key: 'loya-intro-seen',
+  on: false, opening: false, from: '', beat: -1, t: 0, prev: null, pal: null, helis: [], texts: [], song: null, swell: null, point: null, veh: [], crew: [], crate: null, ui: null, bird: 2, key: 'loya-intro-seen',
   // where it happens (x, z): the friend's way down from the olive grove to the gap in the ridge above the road
   start: [-45, 37], walk: [[-31, 30], [-20, 25], [1.5, 25]], crateAt: [3.4, 24.4], fire: [3.2, 13.6], palFire: [-0.4, 14.2], stop: -3, floor: 25,
 };
@@ -16,21 +16,34 @@ function efcIntroStill() { return typeof matchMedia === 'function' && matchMedia
 
 /* ---------- Coming in and going out ---------- */
 function efcIntroSong() { const L = efcLoopNew(efcMusicUrl('radio-yantis-a'), AU.ctx ? AU.duckG || AU.bus : null); L.once = true; return L; }
+/* The final refrain ("Yantis vardo!", free Yantis) from the full stereo recording: a breath of near silence under the blast, then the whole
+   choir. Straight to the world bus, so gunfire does not duck it as it does the rest */
+function efcIntroSwell() { const L = efcLoopNew(efcMusicUrl('intro-anthem-swell'), AU.ctx ? AU.world || AU.bus : null); L.once = true; return L; }
+function efcIntroSongsStop() { const I = EFC_INTRO; efcLoopStop(I.song); efcLoopStop(I.swell); I.song = I.swell = null; }
+function efcIntroSongsTick(dt, paused) {
+  const I = EFC_INTRO, lvl = efcMusicLevel();
+  for (const [L, vol, rate] of [[I.song, lvl * I.songVol, I.swelling ? 5 : 1.2], [I.swell, Math.sqrt(lvl), 2.2]]) { // the refrain sits well above the usual music level, in 1.5 s
+    if (!L || !L.playing && !L.held) continue;
+    if (paused) { if (L.playing) { efcLoopPause(L); L.held = true; } continue; }
+    if (L.held) { efcLoopPlay(L); L.held = !L.playing && !L.dead; }
+    L.vol = damp(L.vol, vol, rate, dt); efcLoopTick(L);
+  }
+}
 async function efcIntroOpen(from) {
   const I = EFC_INTRO; if (I.on || I.opening || MATCH.state !== 'menu' || UI.busy) return false;
   I.opening = true; I.from = from || '';
   enterGameFullscreen(); LOCK.inputT = performance.now(); requestLock(true); // asked inside the click, as the range does
   const F = { map: 'convoy', raid: true }; UI.busy = true; UI.flow = F; uiHide();
   try {
-    initAudio(); const voice = sfxLoad('loya_intro').then(() => sfxWakeAll('loya_intro')).catch(() => 0), load = menuLoading(F); efcLoopStop(I.song); I.song = efcIntroSong(); // the song loads with the map
+    initAudio(); const voice = sfxLoad('loya_intro').then(() => sfxWakeAll('loya_intro')).catch(() => 0), load = menuLoading(F); efcIntroSongsStop(); I.song = efcIntroSong(); I.swell = efcIntroSwell(); // the song loads with the map
     $('mlName').textContent = 'This is Yantis'; $('mlDesc').textContent = '';
-    if (!await load) { efcLoopStop(I.song); I.song = null; return false; } // the loading screen shows the error and its Back button
+    if (!await load) { efcIntroSongsStop(); return false; } // the loading screen shows the error and its Back button
     await voice; $('matchload').classList.add('hidden'); UI.busy = false; UI.flow = null;
     efcIntroStart(); return true;
-  } catch (e) { console.error('[efc] the intro could not start', e); efcLoopStop(I.song); I.song = null; UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
+  } catch (e) { console.error('[efc] the intro could not start', e); efcIntroSongsStop(); UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
 }
 function efcIntroStart() {
-  const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = false; I.voiced = [];
+  const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = I.swelling = false; I.voiced = [];
   try { localStorage.setItem(I.key, '1'); } catch (e) { /* storage unavailable */ } // seen once it starts: leaving half-way never traps the player in it
   I.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, perk: null };
   EFC_LOYA_RAID.op = null; Settings.map = 'convoy'; Settings.mode = 'raid';
@@ -50,8 +63,8 @@ function efcIntroClear() {
   document.body.classList.remove('efc-intro'); if (I.ui) { I.ui.root.remove(); I.ui = null; }
   for (const T of I.texts) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); } I.texts.length = 0;
   for (const h of I.helis) { heliSoundStop(h); scene.remove(h.mesh); } I.helis.length = 0;
-  for (const m of I.brush || []) scene.remove(m); I.brush = null;
-  efcLoopStop(I.song); I.song = null; efcVehClear(); I.veh = []; I.crew = [];
+  efcIntroPointEnd(); for (const m of I.brush || []) scene.remove(m); I.brush = null;
+  efcIntroSongsStop(); efcVehClear(); I.veh = []; I.crew = [];
   const p = I.pal; I.pal = null; if (p) { scene.remove(p.b.model.root); Object.assign(p.b, p.was); p.b.efcIntroPal = false; }
   if (I.prev) EFC_LOYA_RAID.op = I.prev.op; I.prev = null;
 }
@@ -168,6 +181,29 @@ function efcIntroTextsTick(dt) {
     if (T.t > T.hold + 1.3) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); L.splice(i, 1); }
   }
 }
+/* The pointer over the RPG crate: a brushed arrow with WHAT WILL YOU DO? above it. Both keep about the same size on screen from the ridge
+   to the crate, and show through whatever grows in between */
+function efcIntroPointAt() {
+  const I = EFC_INTRO, cv = document.createElement('canvas'); cv.width = 160; cv.height = 224;
+  const g = cv.getContext('2d'), R = rngOf(41); g.lineCap = g.lineJoin = 'round';
+  for (const [col, w] of [['rgba(8,10,8,.7)', 40], ['#f7f2e4', 21]]) {
+    g.strokeStyle = col; g.lineWidth = w;
+    for (const [x0, y0, x1, y1] of [[82, 26, 79, 188], [28, 132, 80, 194], [134, 128, 80, 194]]) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + R.range(-5, 5), (y0 + y1) / 2 + R.range(-3, 3), x1, y1); g.stroke(); }
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const geo = new THREE.PlaneGeometry(1.6, 2.24); geo.translate(0, 1.12, 0); // stands on its tip
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false })); m.name = 'intro pointer'; m.renderOrder = 5; m.userData.noPrepass = true;
+  scene.add(m); const ask = efcIntroText(['WHAT WILL YOU DO?'], { at: I.crateAt, up: 2.6, w: 9.5, wait: 5, hold: 600 }); ask.mesh.material.depthTest = false;
+  I.point = { m, tex, ask, t: 0, out: 0 };
+}
+function efcIntroPointTick(dt) {
+  const P = EFC_INTRO.point, C = EFC_INTRO.crate, a = PL.ent.pos; if (!P) return;
+  P.t += dt; if (P.gone) P.out += dt; if (P.out > 0.5) { efcIntroPointEnd(); return; }
+  const s = clamp(hyp(a.x - C.x, a.z - C.z) / 12, 0.4, 1.7), bob = efcIntroStill() ? 0 : 0.14 * s * Math.sin(P.t * 3.4);
+  P.m.position.set(C.x, C.y + 0.75 + 0.14 * s + bob, C.z); P.m.scale.setScalar(s); P.m.lookAt(a.x, P.m.position.y, a.z); P.m.material.opacity = smoothstep(0, 0.6, P.t) * (1 - P.out / 0.5);
+  P.ask.mesh.scale.setScalar(s); P.ask.mesh.position.y = C.y + 0.75 + 3.3 * s;
+}
+function efcIntroPointEnd() { const P = EFC_INTRO.point; if (!P) return; scene.remove(P.m); P.tex.dispose(); P.m.geometry.dispose(); P.m.material.dispose(); EFC_INTRO.point = null; }
 /* The words on screen now, for screen readers and the test */
 function efcIntroSay(text) { const U = EFC_INTRO.ui; if (U) U.live.textContent = text; }
 
@@ -195,7 +231,7 @@ function efcIntroUi() {
   const U = EFC_INTRO.ui = { root: document.createElement('div') }, r = U.root; r.id = 'efcIntro';
   r.innerHTML = `<i class="lid a"></i><i class="lid b"></i><p class="say" aria-live="polite"></p><p class="key" aria-live="polite"></p><p class="live" aria-live="polite"></p><p class="skip"><b>Enter</b> Skip</p>
 <section class="ttl" role="dialog" aria-label="Liberation of Yantis" hidden><div class="logo" role="img" aria-label="Liberation of Yantis"></div><p>A Vincent De Nil game</p><button type="button">Continue</button></section>
-<style>#efcIntro { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
+<style>#efcIntro { position: fixed; inset: 0; z-index: 29; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
 #efcIntro p { margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 #efcIntro .lid { position: absolute; left: 0; right: 0; height: 51%; background: #000; } #efcIntro .lid.a { top: 0; } #efcIntro .lid.b { bottom: 0; }
 #efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: 1.25em; font-weight: 500; font-style: italic; white-space: nowrap; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
@@ -207,6 +243,7 @@ function efcIntroUi() {
 #efcIntro .ttl .logo { width: min(64vw, 900px); }
 #efcIntro .ttl button { margin-top: 1.4em; padding: .5em 1.4em; border: 0; background: none; color: #f2eee3; font: inherit; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; } #efcIntro .ttl button::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .7em; border-radius: 50%; background: #8fd06b; }
 #efcIntro .ttl button:focus-visible { outline: 2px solid #f2eee3; outline-offset: 4px; }
+/* under the pause menu (30) and the click-to-play prompt (31), which stay in charge */
 body.efc-intro #hud, body.efc-intro #msg { visibility: hidden !important; } body.efc-intro #hud * { visibility: hidden !important; }
 @media (prefers-reduced-motion: reduce) { #efcIntro .ttl { transition: none; } }</style>`;
   document.body.appendChild(r);
@@ -254,13 +291,13 @@ const EFC_INTRO_BEATS = [
     start(I) { I.magOk = false; I.quiet = true; },
     step(dt, I) { if (!I.magOk) efcIntroKey('Hold ' + keyLabel(bindOf('reload')), 'Check your magazine'); else { efcIntroKey('', ''); I.magT = (I.magT || 0) + dt; } return I.magOk ? I.magT > 2.2 : I.t > 16; } },
   { id: 'crate',
-    start(I) { I.quiet = false; efcIntroKey('', ''); I.pal.wave = 2; efcIntroPalGo(I.walk[2]); I.crate.locked = false; efcIntroText(['YOUR MISSION IS SIMPLE.'], { at: I.crateAt, up: 3.1, w: 7.5, wait: 3, hold: 600 }); efcIntroSay('Your mission is simple.'); },
+    start(I) { I.quiet = false; efcIntroKey('', ''); I.pal.wave = 2; efcIntroPalGo(I.walk[2]); I.crate.locked = false; efcIntroText(['YOUR MISSION IS SIMPLE.'], { to: I.crateAt, up: 17, d: 60, wait: 1, hold: 600, w: 44 }); efcIntroPointAt(); efcIntroSay('Your mission is simple. What will you do?'); },
     step(dt, I) {
-      if (I.crate.open && !I.opened) { I.opened = true; for (const T of I.texts) T.hold = Math.min(T.hold, T.t); efcIntroText(['DESTROY THE INVADER.', 'TAKE HIS WEAPONS.'], { at: I.crateAt, up: 1.9, w: 3.6, wait: 0.3, hold: 600 }); efcIntroSay('Destroy the invader. Take his weapons.'); }
+      if (I.crate.open && !I.opened) { I.opened = true; if (I.point) I.point.gone = true; for (const T of I.texts) T.hold = Math.min(T.hold, T.t); efcIntroText(['DESTROY THE INVADER.', 'TAKE HIS WEAPONS.'], { at: I.crateAt, up: 1.9, w: 3.6, wait: 0.3, hold: 600 }); efcIntroSay('Destroy the invader. Take his weapons.'); }
       return I.crate.used;
     } },
   { id: 'load',
-    start(I) { for (const T of I.texts) T.hold = Math.min(T.hold, T.t + 2); I.quiet = true; },
+    start(I) { if (I.point) I.point.gone = true; for (const T of I.texts) T.hold = Math.min(T.hold, T.t + 2); I.quiet = true; },
     step(dt, I) { const w = curW(); if (w.def.id !== 'rpg') return I.t > 3 && (EFC_RPG.slot || {}).mag > 0; if (w.mag > 0) return true; if (I.t > 0.9 && !PL.ent.arms.reload && PL.ent.arms.switching <= 0) startReload(); return false; } },
   { id: 'apc', // it comes up the road; the song comes with it
     start(I) {
@@ -278,7 +315,7 @@ const EFC_INTRO_BEATS = [
     } },
   { id: 'free',
     start(I) {
-      efcIntroKey('', ''); I.songVol = 1; I.pal.fight = true; I.pal.seek = 0; I.pal.n = 0;
+      efcIntroKey('', ''); if (I.swell && !I.swell.dead) { I.songVol = 0; I.swelling = true; efcLoopPlay(I.swell); } else I.songVol = 1; I.pal.fight = true; I.pal.seek = 0; I.pal.n = 0;
       efcIntroText(['FREE YANTIS!'], { to: [I.stop, -20], up: 17, d: 58, wait: 0.5, hold: 60, w: 46 }); efcIntroSay('Free Yantis!');
       const W = I.veh[1]; W.want = 0; I.outAt = I.t + 1.2;
     },
@@ -287,7 +324,7 @@ const EFC_INTRO_BEATS = [
       return !I.outAt && (I.t > 30 || (I.t > 12 && I.crew.every((b) => !b.alive)));
     } },
   { id: 'title', // over the fight; it goes on behind
-    start(I) { const U = I.ui; U.skip.hidden = true; U.skip.textContent = ''; U.ttl.hidden = false; void U.ttl.offsetWidth; U.ttl.classList.add('on'); if (document.exitPointerLock) document.exitPointerLock(); U.ttl.querySelector('button').focus({ preventScroll: true }); },
+    start(I) { const U = I.ui; LOCK.quiet = false; showLockPrompt(false); U.skip.hidden = true; U.skip.textContent = ''; U.ttl.hidden = false; void U.ttl.offsetWidth; U.ttl.classList.add('on'); if (document.exitPointerLock) document.exitPointerLock(); U.ttl.querySelector('button').focus({ preventScroll: true }); },
     step(dt, I) { return I.t > 16; } },
 ];
 function efcIntroNext() {
@@ -298,15 +335,20 @@ efcOn('mag:readout', (w) => { if (EFC_INTRO.on && w) EFC_INTRO.magOk = true; });
 efcOn('tick', (dt) => {
   const I = EFC_INTRO; if (!I.on || I.done || I.beat < 0) return;
   EFC_RAID.hold = 0; I.t += dt; // standing on an extract never ends it
+  const paused = MATCH.state === 'paused'; efcIntroSongsTick(dt, paused);
+  if (paused) { I.t -= dt; return; } // the raid goes on behind the pause menu; the steps wait, so the title never comes up under it
   if (I.sayT > 0 && (I.sayT -= dt) <= 0) I.ui.say.textContent = '';
   if ((I.bird -= dt) <= 0) { const p = PL.ent.pos, a = rand(0, TAU), near = I.quiet; I.bird = near ? rand(0.7, 1.8) : rand(2.5, 6); if (I.beat < 6 && !I.helis.length) sfxBird(new V3(p.x + Math.cos(a) * rand(8, 18), p.y + rand(3, 7), p.z + Math.sin(a) * rand(8, 18))); }
-  if (I.song && I.song.playing) { I.song.vol = damp(I.song.vol, efcMusicLevel() * I.songVol, 1.2, dt); efcLoopTick(I.song); }
-  efcIntroTextsTick(dt); efcIntroFleetTick(dt);
+  efcIntroTextsTick(dt); efcIntroPointTick(dt); efcIntroFleetTick(dt);
   if (EFC_INTRO_BEATS[I.beat].step(dt, I)) efcIntroNext();
 });
+function efcIntroTitled() { const B = EFC_INTRO_BEATS[EFC_INTRO.beat]; return EFC_INTRO.on && !EFC_INTRO.done && !!B && B.id === 'title'; }
+// the title gives the mouse back by itself: that is not the player asking for the pause menu
+document.addEventListener('pointerlockchange', (e) => { if (document.pointerLockElement !== canvas && efcIntroTitled()) e.stopImmediatePropagation(); }, true);
 addEventListener('keydown', (e) => {
-  const I = EFC_INTRO; if (!I.on || I.done || e.repeat || MATCH.state !== 'playing' || e.code !== 'Enter') return;
-  if (EFC_INTRO_BEATS[I.beat] && EFC_INTRO_BEATS[I.beat].id === 'title' && e.target.closest && e.target.closest('#efcIntro')) return; // the button takes it
+  const I = EFC_INTRO, title = efcIntroTitled(); if (!I.on || I.done || e.repeat || MATCH.state !== 'playing') return;
+  if (title ? !['Enter', 'Escape', 'KeyP'].includes(e.code) : e.code !== 'Enter' || !pointerActive()) return; // without the mouse, a key only takes it back
+  if (title && e.code === 'Enter' && e.target.closest && e.target.closest('#efcIntro')) return; // the button takes it
   e.preventDefault(); e.stopImmediatePropagation(); efcIntroFinish();
 }, true);
 

@@ -1,0 +1,49 @@
+// The first raid's prompts (97e, GREATEST.md W25): stay low, search him, take his gun, the way out, in a campaign that has not won yet;
+// only the last ones while the band has no stolen gun; nothing in Quick raids and later. Headless, muted.
+// node tools/dev/efc/test-loya-first-raid.mjs ; SHOT_DIR=dir writes PNGs.
+import { openGame } from './harness.mjs';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+const shots = process.env.SHOT_DIR;
+const { browser, page, errors } = await openGame({ settings: { map: 'roadblock', mode: 'raid', difficulty: 1 }, ...(shots ? { w: 1280, h: 720 } : {}) });
+const shot = async (n) => { if (shots) { await page.waitForTimeout(3000); await page.screenshot({ path: path.join(shots, n + '.png') }); } };
+try {
+  const need = await page.evaluate(() => {
+    const c = (won, ledger = []) => efcFirstRaidNeed({ record: { roadblock: { won } }, ledger });
+    return [c(0), c(1), c(1, [{ gear: 'ak74m', from: 'Oros roadblock' }]), c(1, [{ gear: 'ak74', from: 'Khorava barter' }]), c(3), efcFirstRaidNeed(null)];
+  });
+  assert.deepEqual(need, ['raid', 'gun', '', 'gun', '', '']);
+  await page.evaluate(() => {
+    localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { played: 0, won: 0 } }, ledger: [], band: { fighters: { player: {} } } }));
+    window.op = (o) => ({ id: 'op-1', region: 'korfos', op: 'checkpoint', level: 'roadblock', map: 'roadblock', night: false, seed: 7, rebel: { id: 'player', name: 'Lead rebel', perks: {} }, ...o });
+    window.go = (o) => { EFC.loya.test = true; EFC_LOYA_RAID.test = true; efcCall('loya:start', { op: op(o) }); LOCK.fallback = true; startMatch({}); };
+    window.step = (n) => { for (let i = 0; i < n * 30; i++) { PL.ent.health = 100; matchTick(1 / 30, false); } };
+    window.said = () => { const e = document.getElementById('efcFirstRaid'); return e && e.classList.contains('show') ? e.textContent : ''; };
+    efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined));
+  });
+  const a = await page.evaluate(() => { const o = {}; go(); step(3); o.brief = said(); step(4); o.low = said(); return o; });
+  assert.equal(a.brief, ''); assert.match(a.low, /Stay low/); await shot('raid-1-low');
+  const b = await page.evaluate(() => {
+    const o = {}; PL.ent.crouch = true; EFC_FR.t = 13; step(0.2); o.after = said();
+    const foe = entities.find((e) => !e.isPlayer && e.alive && !e.off && e.team !== PL.ent.team); killEnt(foe, PL.ent, WEAPONS.ak47, false, new V3(0, 0, 1)); step(0.5); o.search = said();
+    const body = efcCall('world:list').find((c) => c.kind === 'body'); o.body = !!body && body.items.map((i) => i.id);
+    PL.ent.pos.set(body.x + 0.6, body.y ?? foe.pos.y, body.z); // a panel closes by itself away from its body
+    efcUirOpen('loot', body.id); step(0.1); o.panel = said(); window.body = body; efcUirClose(true); step(0.1); o.gun = said(); return o;
+  });
+  assert.equal(b.after, ''); assert.match(b.search, /^Hold F.*Search/); assert.equal(b.panel, '', 'quiet over an open panel'); assert.match(b.gun, /Take his gun/); await shot('raid-2-gun');
+  const c = await page.evaluate(() => {
+    const i = body.items.findIndex((x) => efcItemDef(x.id).kind === 'weapon'); efcCall('world:take', body.id, i); const o = { i }; let done = false;
+    efcProvide('loya:objective', () => ({ done })); step(0.3); o.early = said(); done = true; step(0.3); o.out = said(); return o;
+  });
+  assert.ok(c.i >= 0, 'his gun is on him'); assert.equal(c.early, '', 'nobody is sent home before the objective is done'); assert.match(c.out, /when you get out: .+, \d+ m (ahead|behind you|to your (left|right))/); await shot('raid-3-out');
+  // out: the line goes; later raids and quick raids say nothing
+  const d = await page.evaluate(async () => {
+    const o = {}; const leave = async () => { efcRaidExtract(efcCall('map:data').extracts[0]); step(3); o.over = said(); efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 60)); };
+    await leave(); go({ quick: true }); step(8); o.quick = said(); await leave();
+    localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { played: 1, won: 1 } }, ledger: [{ gear: 'ak74m', n: 1, from: 'Oros roadblock' }], band: { fighters: { player: {} } } }));
+    go({ id: 'op-2' }); step(8); o.later = said(); o.on = EFC_FR.on; return o;
+  });
+  assert.deepEqual(d, { over: '', quick: '', later: '', on: false });
+  assert.deepEqual(errors, []);
+  console.log('first raid prompts: ok', JSON.stringify({ a, b, c }));
+} finally { await browser.close(); }

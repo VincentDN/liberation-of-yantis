@@ -35,7 +35,7 @@ function makeCtx(store) {
 /* ---------- catalogue ---------- */
 {
   const { ctx } = makeCtx(), all = ctx.call('item:all');
-  ok(all.length === Object.keys(ctx.WEAPONS).length + 26, 'catalogue size ' + all.length); // 18 engine weapons + 26 = 44 in the game
+  ok(all.length === Object.keys(ctx.WEAPONS).length + 27, 'catalogue size ' + all.length); // the engine weapons and 27 other items (the land mine is the 27th)
   ok(new Set(all.map((d) => d.id)).size === all.length, 'unique ids');
   for (const k of Object.keys(ctx.WEAPONS)) ok(ctx.call('item:def', 'w_' + k) && ctx.call('item:def', 'w_' + k).name === ctx.WEAPONS[k].name, 'weapon item w_' + k);
   ok(ctx.call('item:def', 'w_aa12').weapon.fam === 'shotgun', 'AA-12 fires shotgun shells');

@@ -203,9 +203,9 @@ function efcRvHall() {
     M.dyn('chair', -36, 0.06, 22.4, Math.PI, { tint: EFC_RV.tint.chair }); M.dyn('chair', -21.6, 0.06, 10.3, Math.PI / 2, { tint: EFC_RV.tint.chair }); M.dyn('chair', -29.4, 0.06, 19.2, 0.2, { tint: EFC_RV.tint.chair });
     for (const [x, z, a, r] of [[-35.4, 9.3, [0.6, 0.4, 0.35], 0.2], [-34.9, 14.4, [0.7, 0.45, 0.4], 0.5], [-34.2, 14.9, [0.5, 0.35, 0.3], -0.3], [-28.4, 15.4, [0.5, 0.4, 0.4], 0.1]]) M.dyn('cardboard', x, 0.06, z, r, { a });
     M.dyn('cardboard', -31.4, 1.15, 17.3, 0.3, { a: [0.45, 0.3, 0.35] }); M.dyn('cyPot', -37.2, 0.06, 8.9, 0); M.dyn('cyPot', -27.7, 0.06, 23.1, 0);
-    // upstairs: operations room (map table, radio), bunk room, commander
+    // upstairs: operations room (map table; the radio set is 96d's), bunk room, commander
     efcRvPlace([
-      ['radio', -37.55, F1, 14.2, EFC_RV_E], ['desk', -28.6, F1, 13.4, EFC_RV_O], ['cabinet', -27.25, F1, 15.8, EFC_RV_O], ['cabinet', -27.25, F1, 15.2, EFC_RV_O], ['shelf', -30.6, F1, 16.1, EFC_RV_N, 1.8], ['pictures', -35.2, F1, 16.1, EFC_RV_N],
+      ['desk', -28.6, F1, 13.4, EFC_RV_O], ['cabinet', -27.25, F1, 15.8, EFC_RV_O], ['cabinet', -27.25, F1, 15.2, EFC_RV_O], ['shelf', -30.6, F1, 16.1, EFC_RV_N, 1.8], ['pictures', -35.2, F1, 16.1, EFC_RV_N],
       ['cot', -37.0, F1, 23.55, EFC_RV_N], ['cot', -33.6, F1, 23.55, EFC_RV_N], ['cot', -32.2, F1, 23.55, EFC_RV_N], ['cot', -28.6, F1, 23.55, EFC_RV_N], ['wardrobe', -35.6, F1, 16.3, EFC_RV_S, [0.4, 0.44, 0.4]], ['wardrobe', -29.2, F1, 16.3, EFC_RV_S, [0.4, 0.44, 0.4]],
       ['desk', -23.4, F1, 10.8, EFC_RV_N], ['shelf', -26.95, F1, 13.6, EFC_RV_E, 2.0], ['wardrobe', -26.95, F1, 16.4, EFC_RV_E], ['cabinet', -18.45, F1, 12.6, EFC_RV_O],
       ['shelf', -26.95, F1, 21.0 + 2.0, EFC_RV_E, 1.0], ['shelf', -21.8, F1, 19.12, EFC_RV_S, 2.0], ['bed', -19.0, F1, 23.55, EFC_RV_N, [0.5, 0.2, 0.17]], ['cabinet', -21.4, F1, 23.55, EFC_RV_N],

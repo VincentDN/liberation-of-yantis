@@ -25,6 +25,8 @@ const EFC_ITEM_LIST = [
   // medical
   { id: 'med_bandage', name: 'Field dressing', kind: 'med', w: 0.1, value: 300, stack: 5, med: { heal: 25, time: 2 } },
   { id: 'med_kit', name: 'Trauma kit', kind: 'med', w: 0.6, value: 2400, med: { heal: 70, time: 4.5 } },
+  // equipment: mines the player lays (97i-efc-loya-mines.js)
+  { id: 'mine_at', name: 'Land mine', kind: 'gear', w: 4, value: 2600 },
   // valuables of a sealed industrial port town
   { id: 'loot_tobacco', name: 'Tin of pipe tobacco', kind: 'loot', w: 0.2, value: 450, stack: 5 },
   { id: 'loot_wrench', name: 'Socket wrench roll', kind: 'loot', w: 1.4, value: 800 },
@@ -70,7 +72,7 @@ function efcWeaponItems() {
 
 const EFC_GRID_ITEM_SIZES = {
   ammo: [1, 1], armor: [3, 3], pack: [3, 3], med: [1, 1], loot: [1, 1],
-  med_kit: [2, 2], loot_wrench: [2, 1], loot_bearing: [2, 2], loot_coil: [2, 2],
+  mine_at: [2, 2], med_kit: [2, 2], loot_wrench: [2, 1], loot_bearing: [2, 2], loot_coil: [2, 2],
   loot_board: [2, 1], loot_ledger: [2, 1], loot_sextant: [2, 2],
 };
 const EFC_GRID_STORAGE = {

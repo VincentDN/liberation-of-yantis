@@ -96,11 +96,11 @@ function efcAmbBlow() {
   efcEmit('convoy:blown', { x: V.x, z: V.z }); efcAmbSpring();
 }
 /* The trap is sprung: every vehicle stops, crews out, gunners free */
-function efcAmbSpring() {
+function efcAmbSpring(mined) {
   const A = EFC_AMB; if (A.sprung || !A.on) return;
   A.sprung = true; A.phase = 'fight'; A.outAt = MATCH.time + 1.6;
   for (const V of Object.values(A.veh)) { V.want = A.blown ? A.speed : 0; if (!A.blown) V.stopAt = null; V.hold = false; }
-  hudMsg(A.blown ? 'Charges blown. Hit the APC and the MRAP.' : 'They have seen you. Hit the APC and the MRAP.', A.blown ? 'ally' : 'enemy', 4);
+  hudMsg(A.blown ? 'Charges blown. Hit the APC and the MRAP.' : mined ? 'Your mine stopped the column. Hit the APC and the MRAP.' : 'They have seen you. Hit the APC and the MRAP.', A.blown || mined ? 'ally' : 'enemy', 4);
   efcEmit('convoy:sprung', { blown: A.blown }); efcAmbObjectives();
 }
 function efcAmbFight() {
@@ -122,7 +122,7 @@ function efcAmbDismount() {
   for (const c of A.left) { const x = clamp(c.x + gx, -66, 66); if (EFC_VEH.list.some((V) => Math.abs(x - V.x) < V.K.half[0] + 0.7 && Math.abs(c.z - V.z) < V.K.half[1] + 0.5)) c.z += Math.sign(c.z || 1) * 1.2; efcCall('world:spawn', c.kind, { x, y: gy0(x, c.z), z: c.z, yaw: c.yaw }, c.items, ''); }
   A.left.length = 0; efcAmbObjectives();
 }
-efcOn('vehicle:hit', (V, dmg, who, side) => { if (!EFC_AMB.on) return; if (who === PL.ent && dmg > 100 && V.hp > 0) hudMsg(side === 'front' ? V.K.name + ' hit in the front. Hit the side or the rear.' : V.K.name + ' hit', 'ally', 2.5); efcAmbSpring(); });
+efcOn('vehicle:hit', (V, dmg, who, side) => { if (!EFC_AMB.on) return; if (who === PL.ent && dmg > 100 && V.hp > 0) hudMsg(side === 'front' ? V.K.name + ' hit in the front. Hit the side or the rear.' : V.K.name + ' hit', 'ally', 2.5); efcAmbSpring(side === 'mine'); });
 efcOn('vehicle:dead', (V, who) => {
   const A = EFC_AMB; if (!A.on || V.role === 'lead') return;
   if (who === PL.ent) { A.paid++; hudMsg(V.K.name + ' destroyed', 'ally', 3); }
