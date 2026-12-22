@@ -151,7 +151,7 @@ Every outside gun model is listed here with its author, licence and source page 
 - `assets/guns/akm.glb`: see the gun model list above (AKMN and AKMN ZENITCO by suspensy, AK-74M Zenitco by D_U, the AK parts by
   notcplkerry and D_U, all CC BY 4.0); the 75-round drum is our own Blender model.
 - `assets/guns/mosin.glb`: see the gun model list above (D_U, CC BY 4.0); bolt and stripper clip split off as moving parts.
-- `island/` code: the owner's own Partisan Project (main b6d9324) ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
+- `island/` code: the owner's own Partisan Project (main b6d9324), released here under the MIT License with the rest of the code (22 Dec 2026), ported whole: `map/`, `shared/campaign/`, `shared/inventory/`, the `convoy/`
   rules and `band/troops.js`, plus `convoy/data/inventory-items.json`. No Partisan sprites, music or foley ship. three.js r169 (MIT)
   vendored, `island/vendor/LICENSE`.
 - `island/assets/terrain/*.jpg`: Poly Haven aerial textures, CC0.

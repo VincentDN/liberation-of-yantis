@@ -49,8 +49,8 @@ the licence is linked and changes are indicated. The notice, the Credits screen 
 | # | Item | Why it is unclear | Options |
 | --- | --- | --- | --- |
 | Q-A | HK G3A3 model (D_U) | The downloaded file says CC BY 4.0, but its page is gone; a page with the same title by the same author is up under CC BY 4.0 | Keep with the credit as is (the licence travels with the file and CC BY cannot be withdrawn), or swap to the live page's file |
-| Q-B | `island/` and `showcase/` code (Partisan Project) | Partisan's own licence is "all rights reserved", held by Atelier Vincent De Nil BV | Release those folders under MIT too (the copyright holder's decision), or keep them out of the open source claim (today's README) |
-| Q-C | Who holds the copyright line in `LICENSE` | Added "Copyright (c) 2026 Vincent De Nil" beside BenDBSS; Partisan names the BV | Vincent personally, or Atelier Vincent De Nil BV |
+| Q-B | `island/` and `showcase/` code (Partisan Project) | **Answered 22 Dec (Vincent: "yes it's all open source").** Under the repository's MIT License; `showcase/LICENSE.Partisan` says so for the copies here | Done |
+| Q-C | Who holds the copyright line in `LICENSE` | "Copyright (c) 2026 Vincent De Nil" beside BenDBSS; Vincent did not ask for the BV, so it stays | Change only if he asks |
 | Q-D | Four StG 44 (2044) files in `showcase/assets/models/weapons/` | Not used by the game. Two are Tripo meshes made through Magnific; two are built on a Magnific base with parts from Sketchfab files ("AK-47 4K many pieces", "Low-Poly AKB-15") whose licences are not recorded | Remove them (the unused-files cleanup already lists them), or trace the donors first |
 | Q-E | Mixamo clips inside the built game | Allowed in a game; the raw files stay sealed in the repo | Keep as is, or replace with CC0 / own animations later |
 

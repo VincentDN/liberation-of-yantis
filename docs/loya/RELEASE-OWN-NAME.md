@@ -3,6 +3,12 @@
 17 Dec 2026, from `origin/unstable` e2b01bc · owner: Vincent De Nil · **status: the credit line and the alias sweep (section 0, Q1, Q2) are on `beta` since 22 Dec; the rest is still a plan.** Vincent
 (17 Dec, 09:14 UTC): "Dont execute yet, plan and roadmap only." Work starts on his go.
 
+> **22 Dec 09:05 UTC, Vincent reversed the no-alias rule:** "credits line can say made by Vincent 'Kaiser Cat' De Nil. The
+> developer in firing range becomes KAISER CAT, and all Neuralfox or neural cat references flip to Kaiser Cat", and "yes it's all
+> open source" (Partisan code in `island/` and `showcase/` included). Credits now open with "Made by Vincent 'Kaiser Cat' De Nil.
+> Built with Claude Code." (test `tools/dev/loya/test-credit-line.mjs`, which replaced `test-no-alias.mjs`). Kaiser Cat may be named.
+> The rest of this file is the 17 Dec plan as it was; where it says "no Kaiser Cat", that no longer holds.
+
 **Decision (Vincent, 17 Dec):** Yantis is released as "a Vincent De Nil game", open source, with no alias. Kaiser Cat is not linked
 or mentioned anywhere in the game, its repo or its pages. Vincent does not deny the game if asked. This is the top of the roadmap,
 ahead of the 17 Dec card waves (`PLAN-2026-12-17.md`), which also wait for his go.
