@@ -9,7 +9,7 @@
 const EFC_LENS = {
   k: 0.16, // barrel strength at full setting (plan: 0.12 to 0.2)
   adsKeep: 0.3, // share of the distortion kept at full aim
-  vigStrength: 0.4, vigFrom: 0.2, // vignette, corners only (owner 23 Dec: no circle): how dark the very corner gets, and where it starts (0 on the centre lines, 1 in the corner)
+  vigStrength: 0.52, vigFrom: 0.2, // vignette, corners only (owner 23 Dec: no circle, then 30 % stronger): how dark the very corner gets, and where it starts (0 on the centre lines, 1 in the corner)
   fringePx: 0.6, // chromatic fringing at the corners, in screen pixels
   grain: 0.035, grainPx: 1.7, grainFps: 24, // BUG-1205-2 film grain: amount, clump size in pixels at 1080p, new pattern per film frame
   blurK: 0.0012, blurMax: 0.0025, blurMinRate: 4, // C22-6 blur length in screen units per rad/s of turn past blurMinRate, and its cap (owner 5 Dec: 10 %, very fast turns only)
