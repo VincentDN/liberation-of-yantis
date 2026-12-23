@@ -50,6 +50,7 @@ const CASES = {
     await page.click('#efcLoActs [data-lo="loadout"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => UI.screen), 'loyaop', 'back from the stash: the operator screen');
     await page.click('#efcLoActs [data-lo="island"]'); await island(page);
+    assert.equal(await page.evaluate(() => localStorage.getItem('loya-op-began')), null, 'no raid began: the island undoes the operation');
   },
   async reload({ page }) {
     await operator(page); await page.reload(); await operator(page);
@@ -69,7 +70,7 @@ const CASES = {
     assert.equal(await page.evaluate(() => localStorage.getItem('loya-result')), null, 'left: no result, the island counts it as withdrawn');
     await page.goBack(); await page.waitForTimeout(500); await island(page); // Back never opens the menu
   },
-  async 'reload-in-raid'({ page }) { await operator(page); await ready(page); await raid(page); await page.reload(); await island(page); },
+  async 'reload-in-raid'({ page }) { await operator(page); await ready(page); await raid(page); await page.reload(); await island(page); assert.equal(await page.evaluate(() => localStorage.getItem('loya-op-began')), JSON.stringify(OP.id), 'it had begun'); },
 };
 let bad = 0; const queue = Object.keys(CASES).filter((k) => !only || only.includes(k));
 await Promise.all([0, 1].map(async () => {

@@ -50,9 +50,9 @@ try {
   // who carries whom home
   if (want('end')) {
   const end = await ev(() => {
-    const out = {}; let L = TA.start(2); TA.kill(L[1]); out.standing = TA.who(TA.end('dead')); out.standingLate = TA.who(TA.end('mia'));
-    TA.kill(L[0]); EFC_LOSS.wipe = 99; out.hard = TA.who(TA.end('dead')); EFC_LOSS.wipe = 1; const w = TA.end('dead'); out.none = TA.who(w); out.hurt = w.allies.mila.down; out.line = efcLossLine(w.fallen); out.noneLate = TA.who(TA.end('mia')); out.both = TA.who(TA.end('extracted'));
-    out.alone = (L = TA.start(0, { allies: [] }), TA.who(TA.end('dead')));
+    const out = {}; let L = TA.start(2); TA.kill(L[1]); out.standing = TA.who(TA.end('dead')); const title = () => [efcCall('sum:title', { result: 'dead' }), efcExhRememberLines().join(' ')]; out.titles = [title()]; out.standingLate = TA.who(TA.end('mia'));
+    TA.kill(L[0]); EFC_LOSS.wipe = 99; out.hard = TA.who(TA.end('dead')); EFC_LOSS.wipe = 1; const w = TA.end('dead'); out.none = TA.who(w); out.titles.push(title()); out.hurt = w.allies.mila.down; out.line = efcLossLine(w.fallen); out.noneLate = TA.who(TA.end('mia')); out.both = TA.who(TA.end('extracted'));
+    out.alone = (L = TA.start(0, { allies: [] }), TA.who(TA.end('dead'))); out.titles.push(title());
     L = TA.start(1, {}, 'player'); TA.kill(L[0]); out.player = TA.who(TA.end('dead'));
     L = TA.start(1, { quick: true }); TA.kill(L[0]); TA.kill(L[0]); const q = TA.end('dead'); out.quick = TA.who(q); out.quickAsk = !!(TA.beside(L[0]), efcReviveTarget());
     L = TA.start(1, { volunteers: [{ id: 'from-myrtia', name: 'Toma', from: 'Khorava', class: 'volunteer', level: 1 }] }); TA.kill(L[0]); TA.kill(L[1]); out.town = TA.end('extracted').fallen;
@@ -60,6 +60,7 @@ try {
     return out;
   });
   console.log('end', JSON.stringify(end));
+  assert.deepEqual(end.titles, [['Carried home wounded', ''], ['Carried home wounded', 'PETAR. YANTIS REMEMBERS.'], ['', 'NIKO. YANTIS REMEMBERS.']], 'only the dead are mourned');
   assert.deepEqual(end.standing, []); assert.deepEqual(end.standingLate, []); assert.deepEqual(end.none, ['petar all'], 'the first to go down'); assert.ok(end.hurt); assert.equal(end.line, 'Petar did not come home. The others got away wounded.');
   assert.deepEqual(end.hard, ['petar all', 'mila all', 'niko lead']); assert.deepEqual(end.noneLate, ['petar all']); assert.deepEqual(end.alone, ['niko lead']);
   assert.deepEqual(end.both, ['petar left', 'mila left']); assert.deepEqual(end.player, ['mila all'], 'never the Lead rebel'); assert.deepEqual(end.quick, []); assert.equal(end.quickAsk, false);

@@ -7,8 +7,9 @@ import {pickGround} from './picking.js';
 import {buildNav, findPath, advance, groundAt} from 'pp/shared/campaign/nav.js';
 import {createStore} from 'pp/shared/campaign/state.js';
 import {showStale} from 'pp/shared/campaign/stale-notice.js';
+import {armBand} from 'pp/shared/campaign/starter-kit.js';
 import {settleAbandoned} from 'pp/shared/campaign/encounter.js';
-import {takeResult, resultSaved} from 'pp/loya/bridge.js';
+import {takeBack, takeResult, resultSaved} from 'pp/loya/bridge.js';
 import {sample, PARTY_SPOTS, provinceAt} from './island.js';
 import {modalOpen} from 'pp/shared/modal.js';
 
@@ -36,7 +37,9 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
     campaign = store.load().campaign;
     takeResult(campaign); // LoYa: the Claudov raid's loya-result into Partisan's deployment (island/loya/bridge.js)
     store.watch(campaign); // another tab saving this campaign makes this one stale (WP-W24)
+    if (takeBack(campaign)) note = 'The raid had not begun. The band is back where it was, with everything it carried.'; // LoYa: leaving before a raid is free
     const left = settleAbandoned(campaign);
+    armBand(campaign);
     if (left) note = left.outcome === 'withdrawn' ? 'The band fell back from an unfinished raid. The fighters are wounded.' : '';
   }
   const [sx, sz] = campaign?.world.party ? [campaign.world.party.x, campaign.world.party.z] : PARTY_SPOTS.player;

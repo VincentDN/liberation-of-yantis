@@ -35,10 +35,34 @@ export async function rescueSave() {
     return; // no storage at all: travel.js says so
   }
   if (location.hash === '#new') return; // a new campaign was asked for: the old save goes anyway
+  if (location.hash === '#start-over') return startOver(store);
   const {damaged, good} = store.check();
   if (!damaged) return;
-  const words = rescueText(good),
-    box = document.createElement('div');
+  const words = rescueText(good);
+  await ask(words, [...(good ? [[words.carryOn, () => store.restore()]] : []), ['Start a new campaign', () => store.startOver()]]);
+}
+
+/** "New campaign" on the main menu (#start-over): asked once more here, where the campaign it ends can be named. Yes goes on as #new (map/travel.js). */
+async function startOver(store) {
+  const {damaged} = store.check(),
+    old = damaged ? null : store.load();
+  history.replaceState(null, '', location.pathname);
+  const fresh = () => {
+    for (const k of ['loya-op', 'loya-result', 'loya-op-began']) localStorage.removeItem(k); // the old campaign's raid is not the new one's
+    history.replaceState(null, '', `${location.pathname}#new`);
+  };
+  if (!old || old.status === 'new') return fresh();
+  await ask(newText(old.campaign), [
+    [`Carry on from day ${old.campaign.world.clock.day}`, () => {}],
+    ['Start a new campaign', fresh],
+  ]);
+}
+/** The words of that question. Pure. */
+export const newText = c => ({title: 'Start a new campaign?', text: [`Your campaign is on ${copyLine(c)}. A new one replaces it for good.`, 'The stash in the hideout stays.']});
+
+/** A dialog over the page: `choices` [label, what it does], the first has the focus. Resolves once one was made. */
+async function ask(words, choices) {
+  const box = document.createElement('div');
   box.className = 'campaign-active save-rescue';
   box.setAttribute('role', 'alertdialog');
   box.setAttribute('aria-modal', 'true');
@@ -60,8 +84,7 @@ export async function rescueSave() {
       };
       card.append(b);
     };
-    if (good) choice(words.carryOn, () => store.restore());
-    choice('Start a new campaign', () => store.startOver());
+    for (const [label, act] of choices) choice(label, act);
     document.body.append(box);
     card.querySelector('button').focus();
   });

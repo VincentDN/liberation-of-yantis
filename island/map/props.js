@@ -281,18 +281,20 @@ function buildRoads(field) {
     // a ribbon laid on the ground
     const pos = [],
       idx = [];
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i],
-        q = points[Math.min(points.length - 1, i + 1)],
-        o = points[Math.max(0, i - 1)];
+    // LoYa: drawn in steps finer than the ground's own grid and with a middle row, or a steep hill (the way up to Oros Camp) swallows pieces of it
+    const line = points.flatMap((p, i) => (i ? [1 / 3, 2 / 3, 1].map(k => new T.Vector3().lerpVectors(points[i - 1], p, k)) : [p]));
+    for (let i = 0; i < line.length; i++) {
+      const p = line[i],
+        q = line[Math.min(line.length - 1, i + 2)],
+        o = line[Math.max(0, i - 2)];
       const d = new T.Vector3().subVectors(q, o).setY(0).normalize();
       const side = new T.Vector3(-d.z, 0, d.x).multiplyScalar(0.9);
-      for (const sgn of [-1, 1]) {
+      for (const sgn of [-1, 0, 1]) {
         const x = p.x + side.x * sgn,
           z = p.z + side.z * sgn;
-        pos.push(x, Math.max(0.3, sample(field, x, z)) + 0.12, z);
+        pos.push(x, Math.max(0.3, sample(field, x, z)) + 0.2, z);
       }
-      if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
+      if (i) for (const j of [i * 3, i * 3 + 1]) idx.push(j - 3, j - 2, j, j - 2, j + 1, j);
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));

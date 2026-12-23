@@ -33,6 +33,7 @@ export function journalEntry(e, names = {}) {
   else if (e.kind === 'recruit') text = `${name(e.fighter)}, of ${trueName(e.settlement)}, joined the band.`; // LoYa (W17)
   else if (e.kind === 'people') text = e.text; // LoYa (W15): loya/moods.js
   else if (e.kind === 'scatter') text = `The band scattered before the ${name(e.source)}${e.items ? `; ${e.items} item${e.items === 1 ? '' : 's'} of the stash stayed behind` : ''}.`; // LoYa
+  else if (e.kind === 'rearguard') text = `${name(e.fighter)} held the rear against the ${name(e.source)} while the band got away, and came back wounded.`; // LoYa
   else if (e.kind === 'scout') text = e.text; // LoYa (W21): loya/scout.js
   else if (e.kind === 'camp-moved') text = `The camp moved from ${trueName(e.from)} to ${trueName(e.camp)}.`; // LoYa (W31)
   else if (/^camp-/.test(e.kind)) text = campHuntNews(e); // LoYa (W31)

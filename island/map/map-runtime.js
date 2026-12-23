@@ -343,6 +343,20 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   addEventListener('blur', () => keys.clear());
   addEventListener('visibilitychange', () => keys.clear());
   const v = new T.Vector3();
+  // LoYa: a name whose middle would lie under the top bar or a side panel is left out, not drawn half behind it
+  let panels = [],
+    panelsAt = -Infinity;
+  function covered(x, y) {
+    if (performance.now() - panelsAt > 500) {
+      panelsAt = performance.now();
+      const o = stageEl.getBoundingClientRect();
+      panels = [...document.querySelectorAll('.loya-bar, .command-panel, .campaign-reports > *, .timebar')]
+        .map(e => e.getBoundingClientRect())
+        .filter(r => r.width > 2 && r.height > 2)
+        .map(r => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
+    }
+    return panels.some(([l, t, r, b]) => x > l && x < r && y - 14 > t && y - 14 < b);
+  }
   renderer.setAnimationLoop(() => {
     const elapsed = clock.getDelta();
     if (document.hidden || endingOpen()) {
@@ -388,12 +402,13 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
       h,
       p =>
         Math.hypot(p.root.position.x - travel.party.x, p.root.position.z - travel.party.z) <= sight || isKnown(travel.campaign, p.id, p.root.position), // LoYa (W12, W15)
+      covered,
     );
     if (frameStart - labelAt >= 80) {
       labelAt = frameStart;
       for (const l of townLabels) {
         v.copy(l.p).project(camera);
-        const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+        const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !covered(((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h);
         l.el.style.display = on ? '' : 'none';
         if (on) l.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
       }

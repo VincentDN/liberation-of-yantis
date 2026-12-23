@@ -95,6 +95,9 @@ export function arrive(c, id, end) {
   return {settlement: s.id, added, garrison: now + added};
 }
 
+/** LoYa: where a new convoy is said to set out from: its seat, or the other end of its road once that seat is free; null when both are. */
+export const startOf = (c, id) => [CONVOYS[id].from, CONVOYS[id].to].find(s => (c.world.settlements[s]?.owner || byId(s).faction) === 'invader') || null;
+
 /** A destroyed convoy whose time is up sets out again from its seat. Returns true when it did. */
 export function respawn(c, id, n) {
   const i = c.world.parties.findIndex(p => p.id === id && p.state === 'destroyed');
@@ -102,6 +105,6 @@ export function respawn(c, id, n) {
   c.world.parties.splice(i, 1);
   const m = c.world.parties.find(p => p.id === id && p.motion)?.motion;
   if (m) Object.assign(m, {s: CONVOY_GAP * (n - 1) + 2, dir: 1, wait: 0});
-  logEvent(c, {kind: 'convoy-out', source: id, from: CONVOYS[id].from});
+  logEvent(c, {kind: 'convoy-out', source: id, from: startOf(c, id)});
   return true;
 }

@@ -110,6 +110,16 @@ function efcLossFallenAt(S) {
 }
 /* The songs lose a voice when somebody did not come home (46b-efc-loya-missing-voice.js); null: not a raid that can cost a life */
 efcProvide('loss:any', (S) => (efcLossOn() ? efcLossFallenAt(S).length > 0 : null));
+/* You went down, and you are not among the dead: the summary does not call it killed in action, and the white screen does not mourn you (45e).
+   Those who did die are named there. With a recovery raid still open nothing is decided yet */
+function efcLossLead(S) { return !!S && S.result !== 'extracted' && S.result !== 'out' && S.result !== 'mia' && !efcLossFallenAt(S).some((f) => f.how === 'lead'); }
+efcProvide('sum:title', (S) => {
+  if (!efcLossOn() || !S || S.result !== 'dead') return '';
+  if (EFC_LOYA_RAID.op.scout) return 'Caught';
+  if (efcHas('raid:recoverable') && efcCall('raid:recoverable')) return 'You went down';
+  return efcLossLead(S) ? 'Carried home wounded' : '';
+});
+efcProvide('loss:mourned', () => (efcLossOn() ? efcLossFallenAt({ result: 'dead' }).map((f) => f.name) : null)); // null: not a raid that can cost a life
 const efcLossResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcLossResult0(S); if (!efcLossOn()) return r;
@@ -122,7 +132,7 @@ function efcLossLine(F) {
   if (!F.length) return '';
   if (efcHas('raid:recoverable') && efcCall('raid:recoverable')) return `${efcLossNames(F.map((f) => f.name))} ${F.length > 1 ? 'are' : 'is'} still out there. A recovery raid is the last chance to bring them home.`;
   const guns = F.filter((f) => f.gun).map((f) => `${f.name}'s gun`);
-  const away = F.length === 1 && F[0].how === 'all' ? ' The others got away wounded.' : '';
+  const away = F.length === 1 && F[0].how === 'all' && EFC_ALLY.on.some((b) => b.efcAlly.id && b.efcAlly.id !== F[0].id) ? ' The others got away wounded.' : '';
   return `${efcLossNames(F.map((f) => f.name))} did not come home.${away}${guns.length ? ` You brought back ${efcLossNames(guns)}.` : ''}`;
 }
 efcOn('raid:over', () => {

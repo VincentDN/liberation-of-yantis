@@ -220,6 +220,7 @@ body:has(.loya-victory:not(.out)) #labels { opacity: 0.2; } /* the names on the 
    shared/loader.js still drives the text and the bar; its Nokia card styling is undone here. */
 .loya-load.nk-cover { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 0 clamp(28px, 8vh, 90px) clamp(22px, 6vw, 96px); background: radial-gradient(ellipse at 70% 40%, #1a1c16 0, #070806 70%), #070806; }
 .loya-load.nk-cover[hidden] { display: none; }
+.campaign-active .command-panel .party-card { padding-inline: 12px; } /* the numbers stay off the card's edge */
 .campaign-active .party-card .loya-loadout { display: flex; justify-content: flex-start; width: 100%; margin: 12px 0 0; padding: 6px 0 6px 22px; border: 0; text-align: left; white-space: nowrap; }
 .campaign-active .party-card .loya-loadout + .loya-loadout { margin-top: 2px; }
 .campaign-active .loya-loadout::before { display: none; } /* the menu dot is the ::after every campaign button has */

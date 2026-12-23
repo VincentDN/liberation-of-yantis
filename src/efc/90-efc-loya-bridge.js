@@ -187,6 +187,10 @@ function efcLoyaOpMap(op) {
 efcOn('ui:init', () => {
   const b = typeof document !== 'undefined' && document.getElementById('efcMmCampaign');
   if (b) b.addEventListener('click', () => efcLoyaToIsland(''));
+  // New campaign: only there is one to replace; the island asks before it does (island/loya/save-rescue.js)
+  const n = b && document.getElementById('efcMmNew'); if (!n || EFC_SLICE) return;
+  const show = () => n.classList.toggle('hidden', !efcLoyaRead(EFC_LOYA_KEYS.campaign));
+  n.addEventListener('click', () => efcLoyaToIsland('start-over')); show(); efcOn('ui:screen', (name) => { if (name === 'main') show(); });
 });
 
 /* A LoYa operation goes straight in: the operator screen (92) already is the pre-mission screen, so Claudov's deploy screen is
