@@ -211,7 +211,7 @@ new yes. Best first.
 
 | Card | What changes for the player | Kind | Files it shares |
 |---|---|---|---|
-| W45 | Every kind of raid is played by a stand-in who takes full damage, by night and day, with 1 and 4 allies: how often does he win, and what kills him? A report with proposed numbers, nothing changed | Report | None: tools/dev/loya/play-*.js |
+| W45 | **Done, beta b7fc82e (23 Dec), nothing in the game changed.** 771 raids by a stand-in who takes full damage: no crash. On the newest version he wins 88 of 192, 57 of 96 with four allies and 31 of 96 with one; night is no harder than day. He never won the Suburbs, Central Station, the Outskirts or the forest patrol (0 of 8 each), and the fuel convoy 1 of 12 times. He storms the post, so the rates compare raids and are not a person's odds. Report: [RAID-ODDS-2026-12-22.md](RAID-ODDS-2026-12-22.md) | Report | tools/dev/loya/play-odds.mjs |
 | W46 | **Done, on beta (22 Dec), not yet played by a person.** You defend a town on the ground where you freed it: eleven maps have a square and ways in of their own (Marezha at the container yard, Fort Orion in its yard, each Yantov district at its market, station, glasshouse or square). Myrtia and Vrisi are defended round the well of their village (W47). Its vehicle's streets are W58 | Wiring | 98d (W58) |
 | W47 | **Done, on beta (22 Dec), not yet played by a person.** Myrtia and Vrisi are fought in a village map of their own (`village`, 94h and 94h2), from Partisan's village raid. It is defended there once W46 adds its line in 98d | Port | 94h, 94h2, 94c, `MAP_OF` in island/loya/bridge.js |
 | W48 | **Done, beta b2f1e0c (22 Dec), not yet played by a person.** Told to hold, cover or move, an engineer builds sandbag walls, a fortifier a bunker, and a sapper lays three mines, which they lift again when told to follow. The sapper can be reached only once W72 lands. When they do it is not confirmed by Vincent. The occupier lays no mines; that would be a new system | Port | 98o |
@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W45 and W99 are running; W121 to W124 are ready. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W123 and W124 are given out; W125 to W128 are ready. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -302,6 +302,10 @@ thread keeps that and ports only what is missing.
 | W122 | **Done, on beta (23 Dec).** The screens that came after W89 at every window size, by keyboard and with reduced motion: a fighter's gun and armour on the kit screen (W100), "Prepare the defence" (W70), the mines line (W110), the raid report's new lines (W107), and the stash and workbench opened from the camp (W111). Fixed: the fight panel did not open when hunters met a band with nobody fit (since W110, the one fix that is not a style); "You are dug in" and any long message in a raid ran off the window; the kit screen was small at 1440 high and the band panel shone through it; captions shone through the camp's stash; rows showed behind the buttons of a long report or fight panel. Left: the kit screen's grid keeps its size at 1440 (dragging counts in window pixels) | Test and fix | Styles only |
 | W123 | Ready to go live, checked again after the evening. The title screen's changelog stops at 17:51 Brussels time on 22 Dec, so it is made again, last of all; then `check-release.py`, the old saves and a save made this morning, on one commit with the full suite green. Nothing is promoted: that waits for Vincent | Test and fix | 88a (generated), the fixtures |
 | W124 | Timed on Vincent's PC, muted and out of sight: the camp's opening, old and new way (`camp-time.mjs`, W112), and the heaviest raids again with the evening's soldiers, mines and weather (`real-gpu.mjs`). The last frame rates were taken before most of them | Performance | PERF-S50.md |
+| W125 | The forest patrol does not open with a marksman's shot. He takes 70 of your 100 health from over 60 m, often as the first shot of the raid (W45: 0 of 8 won there, 7 of 16 on its old map). You start out of his sight; his gun and damage stay. Measured again with play-odds.mjs | Fix | 94g, 99g |
+| W126 | Why nobody gets into Yantov's Suburbs, Central Station and Outskirts (W45: 0 of 8 each). For each: where the stand-in dies, who sees him from where on the way, and whether a covered way in exists, drawn on the map. A start in plain sight of a post is moved; anything more is proposed, not done | Test and fix | 84e2, 84f, the Outskirts' raid file (reads only) |
+| W127 | The island says before a town, the fort or Yantov that one ally is too few, and suggests four (W45: 57 of 96 raids won with four, 31 of 96 with one). A line in the panel where you choose who comes, never a block. Not when the band has no more to send | Text | island/map/campaign-ui.js |
+| W128 | The fuel convoy is not harder than the armoured column, which comes later (W45: 1 of 12 against 5 of 12). Its turrets get the regular crew, or stay silent longer after the charges, whichever `convoy-odds.mjs` shows closes the gap. Number for Vincent to confirm | Tuning | 97c |
 
 ### Waits for Vincent's yes
 
@@ -316,6 +320,7 @@ New systems and choices that are his. None of these is in the queue.
 - Small fights settled from the map ([AUTO-RESOLVE-2026-12-22.md](AUTO-RESOLVE-2026-12-22.md)): offered more often, paid in the guns Wardens carry, and a fighter can die in one. The parts belong together: offered more often without the risk, settling would be the safest way to win.
 - From W91: whether defending Myrtia by night is too hard (it fell in all three tries of the automatic player; to be tried by hand first), a sapper's mines further out than 12 m in a defence, and two elite teams one after the other instead of a second apart.
 - A reason of its own for a supply raid (W109): no loss of trust when it stayed quiet, or a cache that holds what a promotion is waiting for. Today it is worth doing only while a district of Yantov is held.
+- Whether towns and Yantov should be easier for everybody (W45). No single number helps; several have to move together, and the report has a first set to measure. To be played by hand first.
 - The seven larger rewrites of the code review. The speed trade-offs in [PERF-S50.md](PERF-S50.md) are no longer needed: heavy raids run at about 100 frames a second on his PC (22 Dec).
 
 ## What we do not do
@@ -339,5 +344,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W124 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W128 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.
