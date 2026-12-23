@@ -79,7 +79,7 @@ try {
   check(ho.call1 === '["stash:toLoadout",0]' && ho.b.stash === 4 && ho.b.bag === 2, 'click on a stash row calls stash:toLoadout and re-renders', ho.b);
   check(ho.prim && ho.c.bag === 1, 'Equip moves a bag item into its slot', ho.c);
   check(ho.armorBack && ho.d.stash === 5, 'click on a slot calls stash:toStash and re-renders', ho.d);
-  check(/Carried .* kg of .* kg/.test(ho.tot) && /Total value/.test(ho.tot), 'loadout shows weight against the limit and total value', ho.tot);
+  check(/In the bag .* kg of .* kg/.test(ho.tot) && /Total value/.test(ho.tot), 'loadout shows weight against the limit and total value', ho.tot);
   const kb = await page.evaluate(() => { uiGo('hideout', false); return null; });
   await page.waitForTimeout(100);
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');

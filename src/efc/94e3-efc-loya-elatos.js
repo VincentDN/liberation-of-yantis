@@ -7,6 +7,9 @@ function efcElatosLevel() {
   efcElOutpost(); efcElHq(); efcElBunkhouse(); efcElRadioHut(); efcElGarage(); efcElYard();
   efcElSawmill(); efcElPond(); efcElCabin(); efcElShepherd(); efcElForester(); efcElKnoll(); efcElRoadblock(); efcElWayside();
   efcElRockwork(); efcElForest(); efcElUndergrowth(); efcElBackdrop();
+  // where the stream path and the forest track leave the map: felled firs and boulders across them, so the end of the map can be seen
+  efcElTrunk(-78.6, 6, Math.PI / 2 + 0.12, 8, 0.4, 2); efcElRock(-79.4, 3.4, [2.0, 1.5, 1.5], 901, { sink: 0.3 }); efcElRock(-79.6, 8.6, [2.2, 1.7, 1.6], 902, { sink: 0.3 });
+  efcElTrunk(78.8, -57.5, Math.PI / 2 - 0.15, 8, 0.42, 3); efcElRock(79.9, -61, [2.1, 1.6, 1.6], 903, { sink: 0.3 }); efcElRock(80, -54, [2.0, 1.6, 1.5], 904, { sink: 0.3 });
   efcElGroundMat();
   reliefMesh(110, 760, { ring: 44, seg: 220, tintAt: efcElTint });
 }
@@ -259,11 +262,13 @@ function efcElForest() {
     const x = R.range(-79, 79), z = R.range(-79, 79), n = efcElN(x, z, 17, 2, 0.45), gap = lerp(8.5, 3.3, smoothstep(0.36, 0.6, n));
     if (!efcElFree(x, z, 1.5) || T.some((t) => hyp(t[0] - x, t[1] - z) < gap)) continue;
     T.push([x, z]);
+    const open = !MAP_DEFS.elatos.efc.inserts.some((p) => hyp(x - p.x, z - p.z) < 5.4); // no crown over a start: the raid opened inside one
     const y = smY(x, z, 0.3) - 0.05, wet = efcElPondQ(x, z) < 2.6 || Math.abs(x + 60 - (z + 38) * 0.12) < 6, leaf = R() < (wet ? 0.55 : n < 0.45 ? 0.3 : 0.07);
-    if (leaf) { const k = R.pick(['oak', 'linden', 'oak', 'linden', 'oak', 'maple']), h = R.pick([7, 8.5, 10]); M.place(PF.tree(k, h, h * 0.36, 1 + Math.floor(R() * 2), { shape: R() < 0.4 ? 'tall' : 'round' }), x, y, z, R() * TAU, { s: R.range(0.9, 1.1) }); continue; }
+    if (leaf) { const k = R.pick(['oak', 'linden', 'oak', 'linden', 'oak', 'maple']), h = R.pick([7, 8.5, 10]); const tree = PF.tree(k, h, h * 0.36, 1 + Math.floor(R() * 2), { shape: R() < 0.4 ? 'tall' : 'round' }), rot = R() * TAU, size = R.range(0.9, 1.1); if (open) M.place(tree, x, y, z, rot, { s: size }); continue; }
     const u = R(), h = u < 0.16 ? 4.5 : u < 0.36 ? 8 : u < 0.7 ? 12 : 15, base = h > 10 ? (h > 13 ? 3.4 : 2.5) : 0, k = R.range(0.78, 1.08);
     const sc = R.range(0.88, 1.12);
-    M.place(PF.efcElFir(h, 1 + Math.floor(R() * 3), base), x, y, z, R() * TAU, { s: sc, tint: [k, k, k * 0.95] });
+    const fir = PF.efcElFir(h, 1 + Math.floor(R() * 3), base), rot = R() * TAU; if (!open) continue;
+    M.place(fir, x, y, z, rot, { s: sc, tint: [k, k, k * 0.95] });
     efcElCanopy(x, y, z, h * sc, (base || 1.1) * sc);
   }
 }

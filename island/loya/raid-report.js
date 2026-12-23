@@ -195,12 +195,14 @@ export function reportNodes(el, r, id = null) {
   ];
 }
 
-/** The card over the clock bar. It stops nothing: it stays until it is closed, or until the caller closes it. `extra`: another way on
+/** The card over the clock bar. The caller holds the clock while it is read (`onClose` lets it go on). It stays until it is closed, or until the caller closes it. `extra`: another way on
  * from here (the camp, walk-camp.js). Returns {close}. */
-export function showReport(el, r, extra = null) {
+export function showReport(el, r, extra = null, onClose = null) {
   const close = () => {
     removeEventListener('keydown', key);
+    if (!card.isConnected) return;
     card.remove();
+    onClose?.();
   };
   const key = ev => {
     if (ev.key === 'Escape' && !document.querySelector('[aria-modal="true"]:not([hidden])')) close();

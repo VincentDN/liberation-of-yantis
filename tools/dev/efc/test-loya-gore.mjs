@@ -59,8 +59,8 @@ try {
   assert.ok(on.decals > off.decals + 5, `decals ${on.decals} vs ${off.decals}`);
   // developer tuning: rows only in developer mode; burst 0 and pool 0 take those parts out
   const dev = await page.evaluate(() => {
-    const root = $('optMenu'), tabs = root.querySelector('.tabs'), audio = [...tabs.children].findIndex((b) => /audio/i.test(b.textContent));
-    const rows = () => { tabs.children[audio].click(); return [...root.querySelectorAll('.orow input[type=range]')].length; };
+    const root = $('optMenu'), tabs = root.querySelector('.tabs'), tab = OPT_TABS.findIndex(([, L]) => L && L.some((r) => r[1] === 'efcGore'));
+    const rows = () => { tabs.children[tab].click(); return [...root.querySelectorAll('.orow input[type=range]')].length; };
     efcDevMode(false); const before = rows(); efcDevMode(true); const after = rows();
     const knobs = EFC_GORE_TUNE.length;
     efcDevMode(false);

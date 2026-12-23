@@ -218,6 +218,18 @@ function efcGridStash(items) {
   return pages;
 }
 
+/* The stack under a cell that an item can join: { index in its list, how many fit }, or null */
+function efcGridJoin(grid, item, count, cell, own) {
+  const max = efcStackMax(item.id);
+  if (max < 2 || item.free) return null;
+  const hit = grid.entries.find(entry => {
+    const [w, h] = efcGridSize(entry.item, entry.rotated);
+    return cell.x >= entry.x && cell.x < entry.x + w && cell.y >= entry.y && cell.y < entry.y + h;
+  });
+  if (!hit || hit.index === own || hit.item.id !== item.id || hit.item.free || hit.item.n >= max) return null;
+  return { index: hit.index, n: Math.min(count, max - hit.item.n) };
+}
+
 // Validate the existing cell occupancy first, then validate the entire resulting
 // inventory for gear removal and weight limits. Both callers publish atomically.
 function efcGridTransfer(stash, inv, source, destination) {
@@ -234,8 +246,10 @@ function efcGridTransfer(stash, inv, source, destination) {
   if (!target || !grid || (cell.area === 'stash' && item.free)) return null;
   const count = source.count ?? item.n;
   if (!Number.isSafeInteger(count) || count < 1 || count > item.n) return null;
+  // LoYa: dropped on a stack of the same thing, it joins that stack; what does not fit in it stays where it was
+  const joined = efcGridJoin(grid, item, count, cell, sourceList === target ? key : -1);
   const skip = sourceList === target && count === item.n ? grid.entries.findIndex(entry => entry.index === key) : -1;
-  if (!efcGridFits(grid, item, cell.x, cell.y, cell.rotated, skip)) return null;
+  if (!joined && !efcGridFits(grid, item, cell.x, cell.y, cell.rotated, skip)) return null;
   const next = efcClone({ stash, inv });
   for (const [area, layout] of Object.entries(loadoutGrids || {})) {
     for (const { index, x, y, rotated } of layout.entries) next.inv.bag[index].cell = { area, x, y, rotated, page: 0 };
@@ -244,6 +258,12 @@ function efcGridTransfer(stash, inv, source, destination) {
     for (const { index, x, y, rotated } of layout.entries) next.stash[index].cell = { area: 'stash', page, x, y, rotated };
   }
   const list = kind === 'stash' ? next.stash : next.inv.bag;
+  if (joined) {
+    (cell.area === 'stash' ? next.stash : next.inv.bag)[joined.index].n += joined.n;
+    list[key].n -= joined.n;
+    if (!list[key].n) list.splice(key, 1);
+    return efcFits(efcInvWeight(next.inv), efcInvCap(next.inv)) && efcGridLoadout(next.inv) ? next : null;
+  }
   if (kind === 'slot') next.inv.slots[key] = null;
   else if (count === item.n) list.splice(key, 1);
   else list[key].n -= count;
@@ -270,6 +290,7 @@ efcProvide('inv:receiveAt', (inv, raw, cell, preview = false) => {
 
 function efcReceivePlaced(inv, item, cell, preview) {
   const next = efcGridTransfer([item], inv, { kind: 'stash', key: 0, id: item.id }, cell);
+  if (next?.stash.length) return null; // a stack that takes only part of it: the rest would be lost
   if (next && !preview) Object.assign(inv, next.inv);
   return next;
 }

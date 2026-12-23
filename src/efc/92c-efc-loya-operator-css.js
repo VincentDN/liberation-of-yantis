@@ -26,9 +26,9 @@
 .efc-lo-btn, .efc-lo-btn:hover, .efc-lo-btn:focus, .efc-lo-btn:active { outline: none; border: 0; background: none; box-shadow: none; }
 .efc-lo-row { display: grid; grid-template-columns: 7.5em 2em minmax(0, 1fr) 2em; align-items: center; }
 .efc-lo-row > span { font: 500 clamp(13px, 1.7vh, 16px)/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: rgba(242,238,227,.45); }
-.efc-lo-row .efc-lo-val { padding-left: 18px; padding-right: 8px; }
+.efc-lo-row .efc-lo-val { min-width: 0; padding-left: 18px; padding-right: 8px; }
 .efc-lo-row .efc-lo-val::after { left: 2px; }
-.efc-lo-row .efc-lo-val b { font-size: clamp(14px, 1.8vh, 18px); letter-spacing: .04em; }
+.efc-lo-row .efc-lo-val b { display: block; font: 600 clamp(15px, 1.95vh, 20px)/1.15 'Barlow Condensed', var(--display); letter-spacing: .04em; white-space: normal; overflow-wrap: break-word; }
 .efc-lo-origin { position: absolute; left: 0; right: 0; bottom: clamp(8px, 3vh, 40px); margin: 0 auto; max-width: 34em; z-index: 1; pointer-events: none; text-align: center;
   font: 400 clamp(14px, 1.8vh, 19px)/1.35 var(--display); color: rgba(242,238,227,.78); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.8); }
 .efc-lo-origin:empty { display: none; }

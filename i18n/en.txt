@@ -484,7 +484,6 @@ Plein écran en partie (au lancement d'une partie, Échap reprend sans clic) ⇒
 Audio ⇒ Audio
 Volume général ⇒ Master volume
 Musique des menus ⇒ Menu music
-Annonces vocales (séries, objectifs) ⇒ Voice announcements (killstreaks, objectives)
 Vidéo ⇒ Video
 Qualité ⇒ Quality
 Haute ⇒ High
@@ -520,7 +519,6 @@ Couteau (maintenir pour le garder en main) ⇒ Knife (hold to keep it in hand)
 Tableau des scores ⇒ Scoreboard
 Échap ⇒ Esc
 Entrée ⇒ Enter
-Menu pause : classe, options, quitter ⇒ Pause menu: class, options, quit
 Lancer une partie solo vous fait quitter le salon ⇒ Starting a solo match makes you leave the lobby
 Classe : ⇒ Class:
 Match en ligne ⇒ Online match
@@ -1288,7 +1286,6 @@ Verr. maj ⇒ Caps Lock
 Retour arrière ⇒ Backspace
 Pavé {0} ⇒ Numpad {0}
 Appuyez sur une touche... ⇒ Press a key...
-Cette touche est réservée (Échap, P, T, Entrée, flèches et touches de fonction). ⇒ This key is reserved (Esc, P, T, Enter, arrow keys and function keys).
 Rétablir les touches par défaut ⇒ Restore default keys
 Clic sur une touche puis la nouvelle touche (Retour arrière : remettre celle par défaut). Hors plein écran, Ctrl+Maj avec une lettre peut déclencher un raccourci du navigateur. Préférez d'autres touches ou jouez en plein écran. ⇒ Click a key, then press the new key (Backspace: restore the default). Outside fullscreen, Ctrl+Shift with a letter can trigger a browser shortcut. Prefer other keys or play in fullscreen.
 Tab ⇒ Tab
@@ -1727,7 +1724,7 @@ Aucun salon public pour le moment. Créez le vôtre, il apparaîtra ici. ⇒ No 
 # Escape From Claudov (shell.html): new texts are written in English
 Liberation of Yantis ⇒ =
 Raid ⇒ =
-Solo raid against the Wardens ⇒ =
+One raid against the Occupier ⇒ =
 Squad raid ⇒ =
 Online, up to 8 players in squads ⇒ =
 Hideout ⇒ =
@@ -1813,7 +1810,7 @@ Lettering: Inter (rsms.me/inter) and Barlow Condensed by The Barlow Project Auth
 Radio guitars: Wasteland Caravan, Desert Settlement and Lone Scavenger by vitalezzz, 3 Acoustic Guitars and Prelude For Classical Guitar by Aussens@iter (ccmixter.org), Down the river by Komiku. ⇒ =
 Radio folk: Serbian accordion Improvisation and Folk ballad guitar improv. by EKVelika, Sad Mandolin by cottager (freesound.org). ⇒ =
 Built with Claude Code. ⇒ =
-20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress ⇒ =
+20min) Play a quick raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress ⇒ =
 Quick raid ⇒ =
 Raid music: Dark Ambient Drone, Machines and Wastelands by Tsorthan Grove. ⇒ =
 Reset stash ⇒ =

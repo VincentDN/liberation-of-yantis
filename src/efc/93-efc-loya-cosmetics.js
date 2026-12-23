@@ -27,8 +27,8 @@ const EFC_LOYA_COSMETICS = {
   ],
   face: [
     { id: 'tripo-remodel', name: 'Island partisan' },
-    { id: 'tripo-raw', name: 'Gemini 4 Neon: Tripo P2 Raw (5k)' },
-    { id: 'parametric', name: 'Gemini 4 Neon: Parametric Model (Engine)' },
+    { id: 'tripo-raw', name: 'Hill partisan' },
+    { id: 'parametric', name: 'Masked', hidden: true }, // no features of its own: Kaiser Cat's face under the mask (66), never offered to the player,
   ],
   bandana: [
     { id: 'none', name: 'No bandana' },
@@ -130,7 +130,10 @@ function efcLoyaIndex(slot, v) {
 /* A clean look (ids) from anything: saved edits win over the starting look from loya-op, then the rebel's default */
 function efcLoyaLookClean(look, rebelId) {
   const base = efcLoyaLookBase(rebelId), out = {};
-  for (const s of EFC_LOYA_COSMETICS.slots) out[s] = EFC_LOYA_COSMETICS[s][efcLoyaIndex(s, look && look[s] != null ? look[s] : base[s])].id;
+  for (const s of EFC_LOYA_COSMETICS.slots) {
+    const list = EFC_LOYA_COSMETICS[s], e = list[efcLoyaIndex(s, look && look[s] != null ? look[s] : base[s])];
+    out[s] = (e.hidden ? list[0] : e).id; // a face that is no longer offered
+  }
   return out;
 }
 function efcLoyaLookSaved() {

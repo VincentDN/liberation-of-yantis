@@ -286,7 +286,7 @@ function efcOperatorCanMove(view, source, target) {
     if (!efcCall('slot:accepts', opKey, item.id)) return false;
     if (kind === 'bag') return true;
     const empty = !view.inv?.slots[opKey];
-    if (kind === 'stash') return empty;
+    if (kind === 'stash') return true; // a filled slot changes places with it (stash:swap)
     // Raid: a weapon or armour from a container or the ground swaps in; the old one goes on the ground (not the pack: it holds the bag)
     return (kind === 'ground' || kind === 'container') && !view.hideout && (empty || opKey !== 'pack');
   }
@@ -318,6 +318,7 @@ function efcOperatorMove(view, source, target) {
     if (view.hideout) return efcHoMove(() => efcCall('weaponmods:stashDrag', { kind, key, id: source.item.id }, opKey));
     return efcCall('weaponmods:mountCarried', 'primary', key) !== false;
   }
+  if (view.hideout && kind === 'stash' && opTarget === 'slot' && view.inv?.slots[opKey]) return efcHoMove(() => efcCall('stash:swap', key, opKey));
   if (view.hideout) {
     const service = kind === 'stash' ? 'stash:toLoadout' : opTarget === 'stash' ? 'stash:toStash' : 'stash:equip';
     return efcHoMove(() => efcCall(service, key, service === 'stash:equip' && opTarget === 'slot' ? opKey : undefined));

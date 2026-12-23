@@ -64,7 +64,9 @@ function efcDoSpot() {
   const c = Math.abs(Math.cos(T.yaw)), s = Math.abs(Math.sin(T.yaw)), tx = c + s * 0.5, tz = s + c * 0.5;
   for (const [id, x, y0, y1, z, w, d] of [['rack', K.x, 0, 1.25, K.z - 0.15, K.w / 2 + 0.1, 0.35], ['table', T.x, 0.4, 1.1, T.z, tx, tz], ['beam', B.x, B.y - B.h / 2 - 0.2, B.y + B.h / 2 + 0.2, B.z, B.w / 2, B.deep / 2 + 0.05]]) {
     Q.box.set(Q.a.set(x - w, y + y0, z - d), Q.b.set(x + w, y + y1, z + d)); if (!Q.ray.intersectBox(Q.box, Q.hit)) continue;
-    const q = Q.hit.distanceTo(Q.ray.origin); if (q <= D.reach[id] && q < bd) { bd = q; best = id; }
+    const q = Q.hit.distanceTo(Q.ray.origin); if (q > D.reach[id] || q >= bd) continue;
+    const O = Q.ray.origin, L = Q.ray.direction; if (rayWorld(O.x, O.y, O.z, L.x, L.y, L.z, Math.max(0.05, q - 0.1), 2)) continue; // not through a wall
+    bd = q; best = id;
   }
   return D.spot = best;
 }

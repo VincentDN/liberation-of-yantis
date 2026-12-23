@@ -44,6 +44,14 @@ export function modelOf(c, kind) {
     .sort(([, a], [, b]) => b.n - a.n)[0];
   return best ? [best[0], best[1].name] : KINDS[kind].model;
 }
+/** Every model of a kind the band took, the most taken first: [[game item id, name, how many]]; the kind's own when none was noted. */
+export function modelsOf(c, kind) {
+  const all = Object.entries(c.arms.models)
+    .filter(([id, m]) => m.kind === kind && !NOT_ISSUED.includes(id))
+    .sort(([, a], [, b]) => b.n - a.n)
+    .map(([id, m]) => [id, m.name, m.n]);
+  return all.length ? all : [[...KINDS[kind].model, 1]];
+}
 /** What the free loadout can carry: the standard kinds' models, then the Mosin. */
 export function choices(c) {
   const out = standardKinds(c).map(k => modelOf(c, k));

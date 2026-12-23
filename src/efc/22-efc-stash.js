@@ -97,6 +97,17 @@ function efcStashToLoadout(idx, count) {
   else next.items[idx].n -= n;
   return efcStashPublish(next);
 }
+/* Stash entry onto a filled slot of the loadout: they change places, as in a raid. What a smaller pack no longer holds goes to the stash. */
+function efcStashSwap(idx, slot) {
+  const st = efcStash(), item = Number.isInteger(idx) && st.items[idx], old = st.loadout.slots[slot];
+  if (!item || !old || !efcSlotAccepts(slot, item.id)) return false;
+  const next = efcClone(st);
+  next.items.splice(idx, 1);
+  next.loadout.slots[slot] = efcItemNorm(item);
+  if (!old.free) efcStackInto(next.items, efcClone(old));
+  efcStashBankOverflow(next);
+  return efcStashPublish(next);
+}
 /* Loadout slot name or bag index -> stash */
 function efcStashToStash(where, count) {
   const st = efcStash(), inv = st.loadout;
@@ -151,6 +162,7 @@ efcProvide('stash:place', (source, cell, preview) => {
 });
 efcProvide('stash:toLoadout', efcStashToLoadout);
 efcProvide('stash:toStash', efcStashToStash);
+efcProvide('stash:swap', efcStashSwap);
 efcProvide('stash:save', efcStashSave);
 efcProvide('stash:reset', () => {
   if (MATCH.state !== 'menu' || UI.flow) return false;

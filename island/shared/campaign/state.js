@@ -59,7 +59,7 @@ function cleanFighters(o, fallback) {
         kit: cleanKit(f.kit, id),
         // the gun assigned in the Weapon Modder (WP-W16): {rifle, parts: {slot: option}, hash}
         ...(isObj(f.build) && typeof f.build.rifle === 'string' && isObj(f.build.parts)
-          ? {build: {rifle: f.build.rifle, parts: {...f.build.parts}, hash: String(f.build.hash || '')}}
+          ? {build: {rifle: f.build.rifle, parts: {...f.build.parts}, hash: String(f.build.hash || ''), ...(/^w_\w+$/.test(f.build.model) ? {model: f.build.model} : {})}}
           : {}),
         // LoYa: lifetime experience (levels and perk points, island/loya/perks.js), perks taken, militia look
         ...(Number.isFinite(f.career) && f.career >= 1 ? {career: Math.floor(f.career)} : {}),

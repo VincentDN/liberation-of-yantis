@@ -16,7 +16,7 @@ page.setDefaultTimeout(90000);
 try {
   // the title line: Vincent's tooltip text with a clock icon
   const tip = await page.locator('#efcMmRaid span').first();
-  assert.match(await tip.textContent(), /^\( 20min\) Play a quick solo raid with a free loadout\. Any items you extract will be given to your campaign faction stash and count towards your campaign progress$/);
+  assert.match(await tip.textContent(), /^\( 20min\) Play a quick raid with a free loadout\. Any items you extract will be given to your campaign faction stash and count towards your campaign progress$/);
   assert.equal(await page.locator('#efcMmRaid span svg').count(), 1);
 
   // the Raid screen: the free kit, no loadout choice
@@ -26,7 +26,7 @@ try {
   assert.equal(await page.locator('#scr-raid h2').first().textContent(), 'Quick raid');
   const raidText = await page.locator('#scr-raid').textContent();
   assert.match(raidText, /Free loadout/);
-  assert.match(raidText, /20 min solo raid with a free loadout/);
+  assert.match(raidText, /20 min raid with a free loadout/);
   assert.doesNotMatch(raidText, /Your loadout/);
 
   // Go: the operator screen on a free quick op, the campaign's first fit rebel

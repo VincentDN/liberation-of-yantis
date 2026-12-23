@@ -45,7 +45,7 @@ function efcLoyaOpCardHtml() {
   const S = EFC_LOYA_OP, op = S.op, r = S.rebel;
   const rows = [['Region', op.place || efcLoyaWords(op.region)], ['Map', EFC_LOYA_MAPS[op.map] || (typeof MAPS !== 'undefined' && (MAPS.find((m) => m.id === op.map) || {}).name) || efcLoyaWords(op.map)], ['Time', op.map ? EFC_NIGHT.times.find((t) => t[0] === efcNightTimeOf(op))[1] : ''],
     ['Rebel', `${r.name || 'Rebel'}, level ${+r.level || 1}`], ['With', Array.isArray(op.allies) ? op.allies.map((a) => a.name).join(', ') : ''],
-    ['Volunteers', Array.isArray(op.volunteers) ? op.volunteers.map((a) => `${a.name} from ${a.from}`).join(', ') : ''], ['People', EFC_MOOD.words[op.mood] || ''], ['Loadout', op.free ? 'Free: ' + efcFreeKitWords() : ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
+    ['Volunteers', Array.isArray(op.volunteers) ? op.volunteers.map((a) => `${a.name} from ${a.from}`).join(', ') : ''], ['People', EFC_MOOD.words[op.mood] || ''], ['Loadout', op.free ? 'Free: ' + efcFreeKitWords() : op.beside ? 'The one here is yours, for whoever you play' : ''], ['Beside you', op.beside || ''], ...(EFC_SLICE ? efcSliceCardRows(r) : [])].filter(([, v]) => v);
   return `<h2 class="efc-lo-op">${esc(op.loadout ? 'Loadout and looks' : op.quick ? 'Quick raid' : op.defend ? 'Defend ' + op.defend : op.target && op.intent ? `${op.intent === 'capture' ? 'Free' : 'Raid'} ${op.target}` : efcLoyaWords(op.op) || 'Operation')}</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 function efcLoyaOpActsHtml() {
@@ -145,7 +145,7 @@ function efcLoyaOpZoom(by) { const S = EFC_LOYA_OP; S.zoomT = clamp(S.zoomT + by
 
 /* ---------- Actions ---------- */
 function efcLoyaOpStep(slot, dir) {
-  const S = EFC_LOYA_OP, list = EFC_LOYA_COSMETICS[slot], i = efcLoyaIndex(slot, S.look[slot]);
+  const S = EFC_LOYA_OP, list = EFC_LOYA_COSMETICS[slot].filter((e) => !e.hidden), i = Math.max(0, list.findIndex((e) => e.id === S.look[slot]));
   S.look[slot] = list[(i + dir + list.length) % list.length].id;
   S.look = efcLoyaLookSave(S.rebel.id, S.look); S.originSlot = slot;
   efcLoyaOpWear(); efcLoyaOpRender();
