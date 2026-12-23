@@ -140,9 +140,9 @@ function efcLmApcCol(x, z, axis, wreck) {
   const L = 3.5, W = 1.5, top = wreck ? 2.0 : 2.45, a = axis === 'x';
   WORLD.col({ x0: x - (a ? L : W), x1: x + (a ? L : W), y0: 0, y1: top, z0: z - (a ? W : L), z1: z + (a ? W : L) }, 'metal');
 }
-/* The APC as a group with both looks (intact shown); returns { root, intact, wreck } */
+/* The APC as a group with both looks (intact shown), the real model once it is in (97o), the box one until then; returns { root, intact, wreck } */
 function efcLmApc(x, z, yaw, wreck = false) {
-  const g = new THREE.Group(), mk = (w) => { const m = new THREE.Mesh(efcWmMerge(efcLmApcParts(w)), efcLmMaterial()); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const g = new THREE.Group(), mk = (w) => { const m = efcArmourParked(w) || new THREE.Mesh(efcWmMerge(efcLmApcParts(w)), efcLmMaterial()); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
   const intact = mk(false), burnt = mk(true);
   intact.visible = !wreck; burnt.visible = wreck;
   g.position.set(x, 0, z); g.rotation.y = yaw;
