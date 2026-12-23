@@ -127,10 +127,14 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   order of the loadout, ammunition before the bandage, and the test read the order after the ammunition had gone into the guns. The time budgets
   now grow with the slowest idle frame, and the middle first use is held to 60 ms, with 150 ms as the limit for any single one.
 
-## 9. `tools/dev/efc/test-loya-radio-operator.mjs` and the sapper part of `test-loya-minefields.mjs`
+## 9. `tools/dev/efc/test-loya-minefields.mjs`, the sapper part
 
-- **Symptom** (22 Dec 2026): the first failed once in two runs (`efcPost` of undefined while the men are picked, so probably a raid without a
-  Runner), the second twice and then passed five times.
-- **Not found again**: 45 raids on 45 seeds and 9 first raids of a fresh page all had one Runner and one operator; the minefields passed 8 of 8,
-  6 of them two at a time.
-- **Next time**: both print what was there when they fail. Read that first.
+- **Symptom** (22 Dec 2026): failed twice, then passed five times. Not found again in 8 runs. It prints what was there: read that first.
+- `test-loya-radio-operator.mjs` was here too. Cause found on 23 Dec: now and then every man who could be the Runner has a sniper rifle, and the raid
+  has no Runner. The test now starts another raid.
+
+## 10. Allied abilities: `test-loya-ally-blasts.mjs` (breach) and `test-loya-ally-classes.mjs` (smoke)
+
+- **Symptom** (full run on 8177203c, 23 Dec 2026): the breach came after 12 s and did no damage (`hp` 100, `n` 1, `stun` 1); the smoke came
+  (`clouds` 1) but never stood between the hostile and you (`block` false).
+- **Not found again**: breach 4 of 4 and smoke 8 of 8 pass alone, on several seeds. Cause not known.

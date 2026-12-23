@@ -45,7 +45,7 @@ const dropGpu = (page) => page.evaluate(() => { window.beforeReload = true; cons
 
 const CASES = {
   async escape({ page }) {
-    await operator(page); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    await operator(page); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForFunction(() => document.activeElement.dataset.lo === 'island', null, { timeout: 8000 }).catch(() => {});
     assert.deepEqual(await page.evaluate(() => [UI.screen, document.activeElement.dataset.lo]), ['loyaop', 'island'], 'Escape stays, on the way out');
     await page.click('#efcLoActs [data-lo="loadout"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => UI.screen), 'loyaop', 'back from the stash: the operator screen');

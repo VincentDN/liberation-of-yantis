@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W123 to W126 and W128 are given out. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W123, W124 and W128 are given out. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -302,10 +302,11 @@ thread keeps that and ports only what is missing.
 | W122 | **Done, on beta (23 Dec).** The screens that came after W89 at every window size, by keyboard and with reduced motion: a fighter's gun and armour on the kit screen (W100), "Prepare the defence" (W70), the mines line (W110), the raid report's new lines (W107), and the stash and workbench opened from the camp (W111). Fixed: the fight panel did not open when hunters met a band with nobody fit (since W110, the one fix that is not a style); "You are dug in" and any long message in a raid ran off the window; the kit screen was small at 1440 high and the band panel shone through it; captions shone through the camp's stash; rows showed behind the buttons of a long report or fight panel. Left: the kit screen's grid keeps its size at 1440 (dragging counts in window pixels) | Test and fix | Styles only |
 | W123 | Ready to go live, checked again after the evening. The title screen's changelog stops at 17:51 Brussels time on 22 Dec, so it is made again, last of all; then `check-release.py`, the old saves and a save made this morning, on one commit with the full suite green. Nothing is promoted: that waits for Vincent | Test and fix | 88a (generated), the fixtures |
 | W124 | Timed on Vincent's PC, muted and out of sight: the camp's opening, old and new way (`camp-time.mjs`, W112), and the heaviest raids again with the evening's soldiers, mines and weather (`real-gpu.mjs`). The last frame rates were taken before most of them | Performance | PERF-S50.md |
-| W125 | The forest patrol does not open with a marksman's shot. He takes 70 of your 100 health from over 60 m, often as the first shot of the raid (W45: 0 of 8 won there, 7 of 16 on its old map). You start out of his sight; his gun and damage stay. Measured again with play-odds.mjs | Fix | 94g, 99g |
-| W126 | Why nobody gets into Yantov's Suburbs, Central Station and Outskirts (W45: 0 of 8 each). For each: where the stand-in dies, who sees him from where on the way, and whether a covered way in exists, drawn on the map. A start in plain sight of a post is moved; anything more is proposed, not done | Test and fix | 84e2, 84f, the Outskirts' raid file (reads only) |
+| W125 | **Done, beta 7c1f98e (23 Dec), not yet played by a person.** Tree crowns and smoke now stop the Marksman's sight and shots too, on every map, as they did every other Warden's. Against the patrol he takes no roof overlooking your side of the road within 34 m of your start. His gun and damage are unchanged. In 16 raids before and 16 after, he landed the first hit in 5 and then in none. The patrol itself is as hard as it was: 0 won before, 1 after | Fix | The Marksman's sight, 99g, test-loya-patrol.mjs |
+| W126 | **Done, beta cca17e0 (23 Dec), small samples.** The starts in three districts stood only 38 to 43 m from the target. No enemy may start within 50 m of you, so nearly the whole garrison was packed at one post. The starts moved: Central Station went from 0 of 8 won to 4 of 12, the Outskirts from 1 of 8 to 3 of 12. In the Suburbs three other starts and the covered way through the gardens were no clearly better, so nothing moved there. Report: [WAYS-IN-2026-12-23.md](WAYS-IN-2026-12-23.md) | Test and fix | The raid files of both districts |
 | W127 | **Done, beta 2a565e6 (23 Dec), live, not yet played by a person.** Before a town, the fort or Yantov the panel says "One ally is too few for Marezha", that four make a big difference, and how to get the next one; never a block. How many come follows the band's strength (28 at the start, one more at 40, 60 and 80), so the line does not tell you to pick four. Not shown when volunteers or risen townspeople make up the number. In the first days nearly everyone who tries a town sees it | Text | island/loya/allies.js, campaign-ui.js |
 | W128 | The fuel convoy is not harder than the armoured column, which comes later (W45: 1 of 12 against 5 of 12). Its turrets get the regular crew, or stay silent longer after the charges, whichever `convoy-odds.mjs` shows closes the gap. Number for Vincent to confirm | Tuning | 97c |
+| W129 | **Done, beta f06fa92 (23 Dec): the starts stay where they were.** Moved out to 52 and 55 m, the Old Town went from 4 of 12 won to 1 of 12 and the Harbour from 3 of 12 to 1 of 12. Only one post in four stands empty there, and filling it puts more enemies on the way in. The new test fails when a target has no room for its men or more than one post is empty; it does not cover Quick raids. One exception is listed: on Elatos ridge the roadblock is empty when it is itself the target. The island sends nobody there yet, so that start must move before it does | Fix | tools/dev/loya/test-post-room.mjs |
 
 ### Waits for Vincent's yes
 
@@ -321,6 +322,7 @@ New systems and choices that are his. None of these is in the queue.
 - From W91: whether defending Myrtia by night is too hard (it fell in all three tries of the automatic player; to be tried by hand first), a sapper's mines further out than 12 m in a defence, and two elite teams one after the other instead of a second apart.
 - A reason of its own for a supply raid (W109): no loss of trust when it stayed quiet, or a cache that holds what a promotion is waiting for. Today it is worth doing only while a district of Yantov is held.
 - Whether towns and Yantov should be easier for everybody (W45). No single number helps; several have to move together, and the report has a first set to measure. To be played by hand first.
+- Yantov's Suburbs, the hardest district (W126): spread its posts further apart, or put cover at the street crossing. Moving the start did not help.
 - The seven larger rewrites of the code review. The speed trade-offs in [PERF-S50.md](PERF-S50.md) are no longer needed: heavy raids run at about 100 frames a second on his PC (22 Dec).
 
 ## What we do not do
@@ -344,5 +346,5 @@ New systems and choices that are his. None of these is in the queue.
 
 ## Rules for this file
 
-The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W128 belong to this file, S and F
+The thread that wrote it keeps the W rows up to date; other threads report there. Numbers W1 to W129 belong to this file, S and F
 numbers to ROADMAP.md. Vincent's word moves any card.

@@ -43,6 +43,7 @@ try {
   await p1.getByRole('button', {name: 'Rest 12 h'}).click();
   await heard(p1, /^Rested 12 hours\. An Occupier column is marching to retake Marezha/);
   // the hours stay in view with whether the band can be there (W55), and the place is a click away
+  await p1.waitForFunction(() => document.querySelector('.objective-relief').innerText, null, {timeout: 30000}).catch(() => {}); // the panel is written again once a second
   assert.match(await p1.locator('.objective-relief').innerText(), /^An Occupier column is marching to retake Marezha and gets there in about \d+ hours\. The band is there to meet it\.$/);
   await p1.keyboard.press('Escape');
   await p1.evaluate(() => PARP_MAP.travel.look(200, 150));

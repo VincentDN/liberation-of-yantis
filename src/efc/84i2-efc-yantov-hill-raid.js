@@ -2,11 +2,13 @@
 /* The map is a mirrored team map (72 x 100 m). Wardens hold the covered market in the middle (elite post), the gateway on Long street,
    the container yard and Main street; the squads come in along the city road and the hill road, out of sight of every post and of each
    other (found with tools/dev/efc/find-inserts.mjs, checked by tools/dev/efc/test-yantov-hill.mjs). The way out in front of the wall gate opens late. line: where the squad mates line up behind the insert. */
+/* An operation begins at the start nearest the market. Until 23 Dec 2026 (W126) that one stood 38 m from it, and since no enemy starts within 50 m of you
+   (wardenStartR), all of them were sent to the gateway and ran back through the market as you came in. Keep every start 50 m or more from the market */
 const EFC_YV_HILL_RAID = {
   inserts: [
-    { x: -14.5, z: 48, line: [1, 0] }, // City road, west
+    { x: -14.5, z: 49.5, line: [1, 0] }, // City road, west
     { x: 29, z: -48, line: [1, 0] }, // Hill road, east
-    { x: 35, z: 34.5, line: [-1, 0] }, // behind the south packing shed
+    { x: -2.5, z: -49.5, line: [1, 0] }, // Hill road, middle, above Main street
     { x: -22, z: -42, line: [-1, 0] }, // Hill road, west
   ].map((p) => ({ ...p, yaw: Math.atan2(-p.x, -p.z) })), // facing the market
   extracts: [
