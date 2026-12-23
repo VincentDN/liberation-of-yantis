@@ -72,6 +72,20 @@ try {
   assert.ok(r.lineInks.some(([c, ink]) => /efc-esc-t1/.test(c) && ink === 'rgb(242, 208, 75)') && r.lineInks.some(([c, ink]) => /efc-esc-t4/.test(c) && ink === 'rgb(255, 59, 107)'), 'escalation lines keep their tier colour ' + JSON.stringify(r.lineInks));
   assert.ok(!r.ann.some((l) => /fpv/.test(l)) && !r.huds.some((m) => /drone/i.test(m)), 'no English arena announcer or HUD banner for the drone ' + JSON.stringify([r.ann, r.huds]));
   assert.ok(r.sizes[0] < r.sizes[1], 'Easy sends smaller squads than Skynet');
+  // no hidden way in: the announced squad stays on its way, tries every 5 s and comes as soon as there is one; after 12 tries it gives up
+  const wait = await page.evaluate(() => {
+    const E = EFC_ESC, entry0 = efcEscEntry, step = (s) => { for (let i = 0; i < s * 30; i++) { PL.ent.health = 1e6; matchTick(1 / 30, false); } };
+    const send = () => { const j = { k: 'squad', at: MATCH.time, to: -1, elite: false, tries: 0 }; E.jobs.length = 0; E.log = []; E.jobs.push(j); return j; }, arrived = () => E.log.filter((l) => l.k === 'arrive').length;
+    let shut = true; efcEscEntry = () => (shut ? null : entry0()); // eslint-disable-line no-global-assign
+    const a = send(); step(12);
+    const mid = { tries: a.tries, queued: E.jobs.filter((j) => j === a).length, arrived: arrived() };
+    shut = false; step(6);
+    const open = { queued: E.jobs.includes(a), arrived: arrived() };
+    shut = true; const b = send(); step(62);
+    const gave = { tries: b.tries, queued: E.jobs.includes(b), log: E.log.filter((l) => l.k === 'noentry').length, arrived: arrived() };
+    efcEscEntry = entry0; E.jobs.length = 0; return { mid, open, gave }; // eslint-disable-line no-global-assign
+  });
+  assert.deepEqual(wait, { mid: { tries: 3, queued: 1, arrived: 0 }, open: { queued: false, arrived: 1 }, gave: { tries: 12, queued: false, log: 1, arrived: 0 } }, 'a squad with no way in keeps trying ' + JSON.stringify(wait));
   // the raid is over and its summary is up: the posts that fell are not counted again, HQ sends nobody (W32)
   const after = await page.evaluate(() => {
     for (const b of entities) if (b.squad === 'w') { b.efcStarted = true; b.alive = false; }
