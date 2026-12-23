@@ -26,6 +26,7 @@ import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 
 export const OP_KEY = 'loya-op',
   RESULT_KEY = 'loya-result',
+  LEFT_KEY = 'loya-left', // what a raid that had begun costs when no result comes: quit, reloaded, closed (src/efc/99k-efc-loya-pause.js)
   LOOK_KEY = 'loya-rebel-look';
 
 /** Partisan's level for an encounter, as the operation type the Claudov raid knows (91-efc-loya-raid.js). */
@@ -242,10 +243,15 @@ export function takeQuick(c, r) {
 }
 
 /** The stored text of the result taken into the campaign in memory, until a save of that campaign has succeeded (resultSaved). */
-let taken = null;
+let taken = null,
+  leftTaken = null; // the same for loya-left
 /** After every successful campaign save (map/travel.js): the result is in the save now, so it can go. If the save never succeeds
  * (storage full, another tab saved first), the result stays and the next opening of the map takes it again from the older save. */
 export function resultSaved() {
+  try {
+    if (leftTaken !== null && localStorage.getItem(LEFT_KEY) === leftTaken) localStorage.removeItem(LEFT_KEY);
+  } catch {}
+  leftTaken = null;
   if (taken === null) return;
   try {
     if (localStorage.getItem(RESULT_KEY) === taken) localStorage.removeItem(RESULT_KEY); // a raid finished since then stays
@@ -259,7 +265,8 @@ export function resultSaved() {
 export function takeResult(c) {
   const looks = read(LOOK_KEY);
   if (looks) for (const [id, look] of Object.entries(looks)) if (c.band.fighters[id]) c.band.fighters[id].cosmetics = look;
-  const r = read(RESULT_KEY);
+  const waiting = read(RESULT_KEY),
+    r = leftOf(c, waiting) || waiting;
   if (!r) return null;
   taken = localStorage.getItem(RESULT_KEY);
   if (r.quick || /^quick-/.test(String(r.opId || ''))) return takeQuick(c, r);
@@ -268,6 +275,14 @@ export function takeResult(c) {
     quick = r.quickRaids && typeof r.quickRaids === 'object' ? takeQuick(c, r.quickRaids) : null;
   if (op && quick && opReport) report = {...opReport, then: report}; // both are said, the operation first
   return op || quick;
+}
+/** The raid of this deployment was left without a result: what the game had put down for that, with any quick raids that wait. Or null. */
+function leftOf(c, waiting) {
+  const left = read(LEFT_KEY);
+  if (!left || !c.deployment || left.opId !== c.deployment.id || waiting?.opId === left.opId) return null;
+  leftTaken = localStorage.getItem(LEFT_KEY);
+  const quick = waiting?.quick ? waiting : waiting?.quickRaids;
+  return quick ? {...left, quickRaids: quick} : left;
 }
 function takeOperation(c, r) {
   const d = c.deployment;
@@ -279,7 +294,8 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
+  if (f && !r.left) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
+  if (r.left) report = null;
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;

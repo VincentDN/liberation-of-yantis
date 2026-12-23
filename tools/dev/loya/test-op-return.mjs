@@ -65,8 +65,9 @@ const CASES = {
     await page.evaluate(() => { mapBuild = async () => { throw gpuError(); }; window.beforeReload = true; });
     await ready(page); await raid(page);
     assert.equal(await page.evaluate(() => EFC_LOYA_RAID.op?.id), OP.id, 'the raid that goes on is the operation, not a plain one');
-    await page.evaluate(() => { pauseGame(); $('quitBtn').click(); }); await island(page);
+    await page.evaluate(() => { pauseGame(); $('quitBtn').click(); $('efcQuitGo').click(); }); await island(page);
     assert.equal(await page.evaluate(() => localStorage.getItem('loya-result')), null, 'left: no result, the island counts it as withdrawn');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('loya-left')).opId), OP.id, 'what leaving costs is put down');
     await page.goBack(); await page.waitForTimeout(500); await island(page); // Back never opens the menu
   },
   async 'reload-in-raid'({ page }) { await operator(page); await ready(page); await raid(page); await page.reload(); await island(page); },
