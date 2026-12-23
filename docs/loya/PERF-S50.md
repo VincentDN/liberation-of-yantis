@@ -516,6 +516,6 @@ Next check: `real-gpu.mjs` with `QS=low,medium` on a computer with built-in grap
 | Yantov harbour, quiet | 122 (138) | 5 % | 37 ms |
 | Suburbs, quiet | 139 (133) | 3 % | 36 ms |
 
-The two heavy raids measured before run about 8 to 12 % slower on average. Two runs of the same raid differ by as much, and the men alive differ from run to run, so this is a small loss at most, not yet pinned on
+The two heavy raids measured before run about 8 to 13 % slower on average. Two runs of the same raid differ by as much, and the men alive differ from run to run, so this is a small loss at most, not yet pinned on
 one system. No freeze: nothing over 55 ms (22 Dec, before the shader fix: up to 184 ms). Maps loaded in 10.7 to 12.5 s. Mines are only on Elatos here: the harbour, Suburbs and Old Town have no room for them.
 Screen at 4K, Low and Medium, and somebody really playing: not measured this time.
