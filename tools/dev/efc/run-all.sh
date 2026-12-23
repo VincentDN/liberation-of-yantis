@@ -348,6 +348,10 @@ run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
 run node tools/dev/efc/test-loya-raid-manners.mjs
+run node tools/dev/efc/test-loya-battles.mjs suburbs orion
+run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
+run node tools/dev/efc/test-loya-battles.mjs ridge column
+run node tools/dev/efc/test-loya-battles.mjs win
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs
