@@ -62,9 +62,10 @@ try {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true })); matchTick(1 / 30, true); const said = EFC_BANTER.log.slice(); EFC_BANTER.log = [];
     const lines = L.flatMap((q) => efcFolkLines(q).map((t) => [q.name, t]));
     PL.ent.pos.copy(efcDefFloor(9.4, 13.6)); for (let i = 0; i < 30 * 30; i++) matchTick(1 / 30, false);
-    return { prompt, said, lines, chat: EFC_BANTER.log };
+    return { prompt, said, lines, self: L.map((q) => efcFolkSelf(q)), chat: EFC_BANTER.log };
   });
   assert.equal(c.prompt, 'FLena from Vrisi'); assert.deepEqual(c.said.map((s) => [s.who, s.text]), [['Lena from Vrisi', 'Two more days on my back.']]);
+  { const own = c.self.flat(); assert.ok(c.self.every((l) => l.length >= 3), 'everybody has lines of their own'); assert.equal(new Set(own).size, own.length, 'and no two people share one: ' + own.join(' | ')); }
   assert.ok(c.lines.some(([, t]) => /Vera/.test(t)) && !c.lines.some(([, t]) => /Yannis|undefined|NaN/.test(t)), JSON.stringify(c.lines));
   assert.ok(c.lines.some(([, t]) => t === 'Patrols in the hills again. Closer.'), 'the watch at the gate has heard it');
   assert.ok(c.chat.length >= 2 && new Set(c.chat.map((x) => x.who)).size === 2, `two people talk by the fire: ${JSON.stringify(c.chat)}`);

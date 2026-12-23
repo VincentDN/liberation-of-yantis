@@ -101,9 +101,10 @@ function efcLoyaOpInv() {
   if (S.op && S.op.free) return S.freeInv || (S.freeInv = efcCall('raid:freeKit') || null);
   return efcCall('stash:get')?.loadout || null;
 }
-/* Model: the loadout's long rifle (or the menu's gun), equipped pack and armour on the chest, idle loop while the screen is on */
+/* Model: the loadout's gun (null, empty hands, when it has none: 99e), equipped pack and armour on the chest, idle loop while the screen is on */
 function efcLoyaOpGun() {
   const lo = efcLoyaOpInv(), it = lo && (lo.slots.primary || lo.slots.sidearm);
+  if (lo && !it) return null;
   const key = it && (efcCall('weaponmods:definition', it)?.key || efcUiDef(it.id).weapon?.wkey);
   return key && WEAPONS[key] ? key : skinPvGunKey();
 }

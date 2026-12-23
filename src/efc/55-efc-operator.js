@@ -102,7 +102,7 @@ function efcOperatorDraw(view) {
     try {
       view.idleStart ??= now;
       if (waist) {
-        efcLoyaOpDrawWaist(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, view.angle, view.weapon || skinPvGunKey(), kit, animated ? (now - view.idleStart) / 1000 : 0, 1);
+        efcLoyaOpDrawWaist(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, view.angle, view.weapon || null, kit, animated ? (now - view.idleStart) / 1000 : 0, 1);
       } else {
         const pose = view.hideout ? model => efcOperatorIdle(model, animated ? (now - view.idleStart) / 1000 : 0) : null;
         skinDraw(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, 0, view.angle, view.weapon, kit, pose);

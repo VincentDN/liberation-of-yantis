@@ -160,10 +160,11 @@ efcOn('scout:burnt', () => { for (const F of EFC_TOWN.on) { F.flee = true; F.pat
 efcOn('match:left', efcTownClear);
 efcProvide('town:beside', () => { const me = PL.ent.pos; return EFC_TOWN.on.some((F) => !F.gone && !F.flee && hyp(F.x - me.x, F.z - me.z) < EFC_TOWN.near && Math.abs(F.y - me.y) < 2); });
 
-/* The one who walks in stands like one of them on the operator screen: nothing in the hands (92b draws a rifle in them otherwise) */
+/* The one who walks in stands like one of them on the operator screen: nothing in the hands (92b draws a rifle in them otherwise). So does
+   anybody with no gun in the loadout (key null) */
 const efcTownWaist0 = efcLoyaOpDrawWaist, efcTownIdle0 = efcLoyaIdlePose;
 efcLoyaOpDrawWaist = function (ctx, dw, dh, skin, a, key, kit, t, zoom, fit) {
-  if (!efcPlainOf(skin) || !efcSctScreen()) { efcTownWaist0(ctx, dw, dh, skin, a, key, kit, t, zoom, fit); return; }
+  if (key && (!efcPlainOf(skin) || !efcSctScreen())) { efcTownWaist0(ctx, dw, dh, skin, a, key, kit, t, zoom, fit); return; }
   efcLoyaIdlePose = (M, k, s) => { const J = efcFoxJoints(EFC_TOWN_POSE.wait, s / 4.4, null); for (let i = 0; i < 15; i++) M.J[i].copy(J[i]); M.fy = EFC_TOWN_POSE.wait.fy; M.gun.visible = false; };
-  try { efcTownWaist0(ctx, dw, dh, skin, a, key, kit, t, zoom, fit); } finally { efcLoyaIdlePose = efcTownIdle0; }
+  try { efcTownWaist0(ctx, dw, dh, skin, a, key || skinPvGunKey(), kit, t, zoom, fit); } finally { efcLoyaIdlePose = efcTownIdle0; }
 };

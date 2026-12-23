@@ -20,6 +20,7 @@ const EFC_FOX_TALK = {
       'I actually don\'t think you need intense graphics. I want the game to be wider, not deeper: big battles built in a simple 3D engine, with good animations.',
       'Maybe I\'m getting old (I\'m 35), but I feel we lost the plot on graphics. Burning GPU to paint a million details on screen, it\'s exhausting. LoYa is about having only what we need to tell this story, to make you care.'] },
   ],
+  again: 'Ask me anything.',
   bye: 'See you out there.',
   el: null, mark: null, css: null, open: false,
 };
@@ -49,6 +50,13 @@ function efcFoxTalkCss() {
 @media (prefers-reduced-motion: reduce){.efc-fox-btn b,.efc-fox-btn::after{transition:none}}`;
   document.head.append(st);
 }
+/* A long answer comes one paragraph at a time, so the box stays under his face: Go on, and at the end back to the questions */
+function efcFoxTalkSay(lines, at = 0) {
+  const T = EFC_FOX_TALK, el = T.el, more = at < lines.length - 1; T.next = () => (more ? efcFoxTalkSay(lines, at + 1) : efcFoxTalkShow([T.again]));
+  el.querySelector('.efc-fox-say').innerHTML = `<p>${esc(lines[at])}</p>`;
+  el.querySelector('.efc-fox-opts').innerHTML = `<button type="button" class="efc-fox-btn" data-i="next"><b><i>1</i>${more ? 'Go on' : 'Ask something else'}</b></button><button type="button" class="efc-fox-btn" data-i="bye"><b><i>2</i>Goodbye</b></button>`;
+  el.querySelector('.efc-fox-btn').focus({ preventScroll: true });
+}
 /* Shows his line(s) and the questions (the ones asked already in a dimmer grey), the last option ends the talk */
 function efcFoxTalkShow(lines) {
   const T = EFC_FOX_TALK, el = T.el;
@@ -60,9 +68,10 @@ function efcFoxTalkShow(lines) {
 }
 function efcFoxTalkPick(i) {
   const T = EFC_FOX_TALK;
+  if (i === 'next') { T.next?.(); if (typeof sfxUi === 'function') sfxUi('click'); return; }
   if (i === 'bye' || i === T.topics.length) { efcFoxTalkClose(); return; }
   const t = T.topics[i]; if (!t) return;
-  t.seen = true; efcFoxTalkShow(t.a);
+  t.seen = true; efcFoxTalkSay(t.a);
   if (typeof sfxUi === 'function') sfxUi('click');
 }
 /* F on Kaiser Cat (efcRangeTakeItem) */
@@ -74,7 +83,7 @@ function efcFoxTalk() {
     T.el = Object.assign(document.createElement('div'), { className: 'efc-fox', role: 'dialog' });
     T.el.setAttribute('aria-label', 'Kaiser Cat');
     T.el.innerHTML = '<h2>Kaiser Cat</h2><div class="efc-fox-role">Game developer</div><div class="efc-fox-say" aria-live="polite"></div><div class="efc-fox-opts"></div>';
-    T.el.addEventListener('click', (e) => { const b = e.target.closest('.efc-fox-btn'); if (b) efcFoxTalkPick(b.dataset.i === 'bye' ? 'bye' : +b.dataset.i); });
+    T.el.addEventListener('click', (e) => { const b = e.target.closest('.efc-fox-btn'); if (b) efcFoxTalkPick(/^\d/.test(b.dataset.i) ? +b.dataset.i : b.dataset.i); });
   }
   if (!T.mark) { T.mark = document.createElement('div'); T.mark.className = 'efc-ov efc-fox-mark'; T.mark.style.display = 'none'; }
   for (const k in KEYS) KEYS[k] = false;
