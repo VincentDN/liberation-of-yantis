@@ -195,6 +195,9 @@ Every outside gun model is listed here with its author, licence and source page 
 **PKM** (`assets/guns/pkm.glb`, 23 Dec 2026): our own model (MIT, with the rest of the code), built in code by `tools/dev/loya/build-pkm.py` after a drawing generated for this
 project in Magnific. No outside mesh or texture.
 
+**SPAS-12** (`assets/guns/spas12.glb`, 23 Dec 2026): our own model (MIT, with the rest of the code), built in code by `tools/dev/loya/build-spas12.py`. Its proportions were read
+off published photographs of the real gun; none of them, and no outside mesh or texture, is in the repository.
+
 **Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
 in it.
 
