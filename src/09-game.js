@@ -806,9 +806,9 @@ function frame(now) {
     const fin = MATCH.state === 'finish';
     dt = matchTick(dt, false); pfrLap(3);
     U.uDamage.value = Math.max(0, U.uDamage.value - dt * 0.9);
-    const hurt = PL.ent.alive ? clamp(1 - PL.ent.health / efcHealthMax(), 0, 1) : 0.85;
+    const gone = PL.ent.alive || PL.ent.out, hurt = PL.ent.out ? 0 : gone ? clamp(1 - PL.ent.health / efcHealthMax(), 0, 1) : 0.85; // (out: he walked out of the raid alive, 10-efc-raid.js)
     U.uHurt.value = damp(U.uHurt.value, hurt, hurt > U.uHurt.value ? 14 : 2.2, dt);
-    U.uDesat.value = damp(U.uDesat.value, fin ? (MATCH.fin.out.result === 'loss' ? 0.55 : MATCH.fin.out.result === 'win' ? 0.12 : 0.3) : PL.ent.alive ? 0 : 0.85, 3, dt);
+    U.uDesat.value = damp(U.uDesat.value, fin ? (MATCH.fin.out.result === 'loss' ? 0.55 : MATCH.fin.out.result === 'win' ? 0.12 : 0.3) : gone ? 0 : 0.85, 3, dt);
     if (KC.active && KC.live) { updateKillcam(dt); U.uDesat.value = damp(U.uDesat.value, 0.35, 3, dt); U.uHurt.value = damp(U.uHurt.value, 0, 3, dt); U.uDamage.value = 0; } // killcam de mort en ligne : la partie continue derrière
     if (fin && MATCH.fin.t >= FIN_LEN) finDone(); // la suite (killcam finale ou résultats) change l'état : en toute fin d'image
   } else if (MATCH.state === 'killcam') {

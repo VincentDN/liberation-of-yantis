@@ -192,7 +192,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Fort Orion', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which

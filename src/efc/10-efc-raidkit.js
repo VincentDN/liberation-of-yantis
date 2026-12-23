@@ -1,8 +1,8 @@
 /* Raid weapons: the local player's engine weapons are built from EFC.inv (services 'inv:weapons', 'inv:weaponItems' of the items package),
    magazine and reserve kept in sync with the weapon items (Item.mag, Item.res), reserve topped up from ammo in the bag, service 'ammo:give'. */
-const EFC_KIT = { items: [], ref: [null, null], t: 0 }; // items: the weapon item of each engine slot ; ref: [primary, sidearm] items at the last build
+const EFC_KIT = { items: [], ref: [null, null], t: 0, again: false, bare: false }; // items: the weapon item of each engine slot ; ref: [primary, sidearm] items at the last build
 
-function efcRaidKitReset() { EFC_KIT.items = []; EFC_KIT.ref = [null, null]; EFC_KIT.t = 0; }
+function efcRaidKitReset() { EFC_KIT.bare = false; EFC_KIT.items = []; EFC_KIT.ref = [null, null]; EFC_KIT.t = 0; }
 function efcRaidWeaponItems() {
   const w = EFC.inv ? efcCall('inv:weaponItems', EFC.inv) : null;
   return Array.isArray(w) ? [w[0] || null, w[1] || null] : [null, null];
@@ -11,12 +11,13 @@ function efcRaidWeaponItems() {
 function efcRaidArms() {
   if (!EFC.inv) return null;
   const w = efcCall('inv:weapons', EFC.inv);
-  return Array.isArray(w) && w.length ? w : null;
+  return Array.isArray(w) && w.length ? w : EFC_KIT.again ? ['m9'] : null; // your last gun gone during the raid: the engine always holds something, so an empty one that is never shown
 }
 /* After makeArms in giveLoadout: item rounds into the engine weapons ('inv:weapons' lists primary then sidearm, empty slots left out) */
 function efcRaidArmsApplied() {
   const ref = efcRaidWeaponItems(), items = ref.filter(Boolean), slots = PL.ent.arms.slots;
   EFC_KIT.ref = ref; EFC_KIT.items = slots.map((s, i) => items[i] || null);
+  EFC_KIT.bare = EFC_KIT.again && !items.length; if (EFC_KIT.bare) for (const s of slots) s.mag = s.reserve = 0;
   slots.forEach((s, i) => {
     const it = EFC_KIT.items[i]; if (!it) return;
     if (typeof it.mag === 'number' && isFinite(it.mag)) s.mag = Math.max(0, Math.min(s.def.mag, Math.round(it.mag)));
@@ -35,7 +36,7 @@ function efcRaidKitSync() {
 function efcRaidRearm() {
   efcRaidKitSync();
   const n = PL.nades, t = PL.nadeType;
-  giveLoadout();
+  EFC_KIT.again = true; try { giveLoadout(); } finally { EFC_KIT.again = false; }
   PL.nades = n; PL.nadeType = t;
 }
 efcOn('inv:changed', () => {

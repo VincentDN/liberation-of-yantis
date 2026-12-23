@@ -343,6 +343,7 @@ run node tools/dev/efc/test-loya-post-music.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
+run node tools/dev/efc/test-loya-raid-manners.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

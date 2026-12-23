@@ -15,7 +15,7 @@ const EFC_AB = {
   load: { gp: { name: 'Grenade launcher', r: 3 / 3.6, dmg: 90 / 120, veh: 30 / 230 }, gpw: { name: 'Grenade launcher', r: 3 / 3.6, dmg: 78 / 150, veh: 30 / 230 }, // (gpw: the occupier's, 96f: Partisan's own 90 at the centre, the engine adds 12)
     fpv: { name: 'FPV drone', r: 3.2 / 3.6, dmg: 110 / 120, veh: 260 / 230 }, charge: { name: 'Charge', r: 3 / 3.6, dmg: 60 / 120, veh: 1 / 230 } },
   min: 10, raise: 0.7, g: 9.8, speeds: [38, 30, 24, 19], flush: 4, // m, s to aim, m/s2, muzzle speeds to try (the slower, the higher the arc), m within which a blast drives them out
-  fresh: 6, wall: 1.3, seek: 18, lead: 30, clear: 7, fuse: 1.5, stun: 2, // s a sighting counts, m of wall a breach goes through, m he goes for a target, from you, room round a charge, s
+  fresh: 6, wall: 1.3, seek: 18, lead: 30, clear: 7, fuse: 1.5, wait: 5, stun: 2, // s a sighting counts, m of wall a breach goes through, m he goes for a target, from you, room round a charge, s, s a breach waits at most for that
   hold: 2.2, up: 7, dive: 13, gap: 0.6, // s before the first drone is up, m it flies above its target, m from which it dives, s between drones
   jamR: 80, jamUntil: -99, jamAt: null, held: [],
   shells: [], charges: [], mesh: null, tube: null, next: 0,
@@ -116,10 +116,11 @@ function efcAbWall(b, now) {
     if (!efcArFoe(e) || Math.abs(e.pos.y - b.pos.y) > 1.2) continue; const p = efcAbKnown(e, now); if (!p) continue;
     const L = hyp(p.x - b.pos.x, p.z - b.pos.z); if (L > S.range || L < 1.5 || (b.visible && b.target === e)) continue;
     const d = new V3((p.x - b.pos.x) / L, 0, (p.z - b.pos.z) / L), y = b.pos.y + 1.1, w = rayWorld(b.pos.x, y, b.pos.z, d.x, 0, d.z, L, 1); if (!w || w.prop || w.t > L - 0.3) continue;
+    if (![0.5, -0.5].every((s) => { const v = rayWorld(b.pos.x - d.z * s, y, b.pos.z + d.x * s, d.x, 0, d.z, L, 1); return v && Math.abs(v.t - w.t) < 0.8; })) continue; // a trunk or a post is no wall
     const at = new V3(b.pos.x + d.x * w.t, y, b.pos.z + d.z * w.t); let out = null;
     if (efcVehAt(at) || hyp(p.x - at.x, p.z - at.z) > S.r) continue;
     for (let s = 0.15; s <= EFC_AB.wall && !out; s += 0.1) { const x = at.x + d.x * s, z = at.z + d.z * s; if (!queryBoxes(x - 0.05, z - 0.05, x + 0.05, z + 0.05).some((c) => c.y0 < y && c.y1 > y && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)) out = new V3(x + d.x * 0.15, y - 0.2, z + d.z * 0.15); }
-    if (!out) continue;
+    if (!out || !lineClear(out, _abB.set(p.x, p.y + 1.1, p.z))) continue; // (something behind it would take the blast)
     const stand = new V3(at.x - d.x * 0.75, b.pos.y, at.z - d.z * 0.75); stand.y = groundHeight(stand.x, stand.z, b.pos.y + 0.6, 0.1);
     if (Math.abs(stand.y - b.pos.y) < 0.6 && botSpotFree(stand.x, stand.z, stand.y, false)) return { at, out, stand };
   }
@@ -150,6 +151,7 @@ function efcAbChargesTick(now) {
     const V = c.on && c.on.K ? c.on : null; if (V && c.off) { c.at.x = V.x + c.off[0]; c.at.z = V.z + c.off[1]; c.mesh.position.copy(c.at); }
     if (V && !V.alive) { efcAbDrop(c); continue; }
     if (now < c.blowAt) continue;
+    if (!c.on && now < c.blowAt + EFC_AB.wait && efcAbInBlast(c)) continue; // a breach: whoever the blast would reach gets out of the way first
     if (c.on) { // your side out of the way first
       const near = (e) => e.alive && !e.off && allied(e, c.who) && Math.abs(e.pos.y - c.at.y) < 4 && (V ? efcVehGap(V, e.pos) : hyp(e.pos.x - c.at.x, e.pos.z - c.at.z)) < EFC_AB.clear;
       if (near(PL.ent) && !c.told) { c.told = true; hudMsg(`Charge set on ${V ? 'the ' + V.K.name.replace(/^[A-Z][a-z]/, (s) => s.toLowerCase()) : 'their radio'}. Get clear`, 'ally', 3); }
@@ -166,12 +168,31 @@ function efcAbChargesTick(now) {
     efcAllyHeat('charge');
   }
 }
+/* Somebody of your side in reach of a breach's blast, on the open side of the hole */
+function efcAbInBlast(c) {
+  const r = efcAbLoad('charge').blast + 0.5;
+  return entities.some((e) => e.alive && !e.off && allied(e, c.who) && e.pos.distanceTo(c.out) < r && lineClear(c.out, entChest(e, _abC)));
+}
+/* Where the breacher waits for his charge: back from the wall and to a side, or null */
+function efcAbBack(w) {
+  const x = w.stand.x - w.at.x, z = w.stand.z - w.at.z, a0 = Math.atan2(x, z);
+  for (const L of [4, 3]) for (const a of [0.9, -0.9, 0.5, -0.5, 1.3, -1.3, 0]) {
+    const p = new V3(w.stand.x + Math.sin(a0 + a) * L, 0, w.stand.z + Math.cos(a0 + a) * L); p.y = groundHeight(p.x, p.z, w.stand.y + 0.6, 0.1);
+    if (Math.abs(p.y - w.stand.y) < 0.6 && botSpotFree(p.x, p.z, p.y, false) && navWalkable(w.stand, p)) return p;
+  }
+  return null;
+}
+function efcAbBreach(w) {
+  const jobs = [{ at: w.at, stand: w.stand, dur: EFC_AC.act.Breach.works, set: (who) => efcAbArm({ on: null, at: w.at, out: w.out, dir: new V3(w.stand.x - w.at.x, 0, w.stand.z - w.at.z), who, name: 'Breach' }) }], back = efcAbBack(w);
+  if (back) jobs.push({ at: w.at, stand: back, dur: 0.1, back: true, set: () => {} });
+  return { name: 'Breach', jobs };
+}
 function efcAbDrop(c) { const i = EFC_AB.charges.indexOf(c); if (i >= 0) EFC_AB.charges.splice(i, 1); scene.remove(c.mesh); }
 /* What a breacher or a saboteur could do now */
 function efcAbPlan(b, K, now) {
   const A = EFC_AB, O = b.efcAlly.order, me = PL.ent, name = ['Shaped charge', 'Sabotage'].find((n) => K.has.has(n));
   if (O.blow) { if (O.blow.K ? O.blow.alive : !EFC_CUT.down) return name && efcAcReady(b, name) && !efcAbMined(O.blow) ? efcAbCharge(b, name, O.blow) : null; O.blow = null; }
-  if (K.has.has('Breach') && efcAcReady(b, 'Breach') && efcAllyFree(b) && O.type !== 'attack') { const w = efcAbWall(b, now); if (w && hyp(w.stand.x - b.pos.x, w.stand.z - b.pos.z) < 7) return { name: 'Breach', jobs: [{ at: w.at, stand: w.stand, dur: EFC_AC.act.Breach.works, set: (who) => efcAbArm({ on: null, at: w.at, out: w.out, dir: new V3(w.stand.x - w.at.x, 0, w.stand.z - w.at.z), who, name: 'Breach' }) }] }; }
+  if (K.has.has('Breach') && efcAcReady(b, 'Breach') && efcAllyFree(b) && O.type !== 'attack') { const w = efcAbWall(b, now); if (w && hyp(w.stand.x - b.pos.x, w.stand.z - b.pos.z) < 7) return efcAbBreach(w); }
   if (!name || !efcAcReady(b, name) || O.type !== 'follow' || b.pos.distanceTo(me.pos) > A.lead) return null;
   const near = (o) => hyp(o.x - b.pos.x, o.z - b.pos.z) < A.seek && Math.abs(o.y - b.pos.y) < 3 && !efcAbMined(o), R = EFC_CUT.set;
   if (R && !EFC_CUT.down && near(R)) { _abA.set(b.pos.x, b.pos.y + 1.5, b.pos.z); if (lineClear(_abA, _abB.set(R.x + Math.sin(R.yaw) * 0.6, R.y + 1.2, R.z + Math.cos(R.yaw) * 0.6)) || hyp(R.x - me.pos.x, R.z - me.pos.z) < 8) return efcAbCharge(b, name, R); }
@@ -181,6 +202,7 @@ function efcAbPlan(b, K, now) {
 function efcAbChargeTick(b, K, dt, now) {
   if (K.task) {
     const j = K.task.jobs && K.task.jobs[0]; if (!j) return;
+    if (j.back && now - K.task.t > 4) { efcAwStop(b); return; } // (the way back is shut: he stays where he got to)
     if (j.set && K.task.work > 0) { // the paths end a step short of a hull: he shuffles up until his hands reach it
       const x = j.stand.x - b.pos.x, z = j.stand.z - b.pos.z, d = hyp(x, z), k = Math.min(1, dt / Math.max(d, 0.01)); if (d > 0.1 && d < 1.8 && botSpotFree(b.pos.x + x * k, b.pos.z + z * k, b.pos.y, false)) { b.pos.x += x * k; b.pos.z += z * k; }
     }

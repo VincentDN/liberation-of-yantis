@@ -13,10 +13,10 @@ export function sidesLine(el, {campaign, fit, ground}) {
 }
 
 /**
- * The action row. opts: {el, kind, patrol (a post that walks), caught (hunters on the hunt), verb, canAttack, fit: [ids], names: {id: name}, onAttack, onPrepare,
+ * The action row. opts: {el, kind, patrol (a post that walks), caught (hunters on the hunt), verb, canAttack, fit: [ids], camp (they are at your camp: you defend it), names: {id: name}, onAttack, onPrepare,
  * onRearguard(id), onScatter, onLeave}.
  */
-export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names, onAttack, onPrepare, onRearguard, onScatter, onLeave}) {
+export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names, camp, onAttack, onPrepare, onRearguard, onScatter, onLeave}) {
   const can = stancesFor(kind, {caught, fit: fit.length, patrol});
   const pick = can.rearguard
     ? el(
@@ -38,7 +38,7 @@ export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names
             title: `${PREPARE_HOURS} hours to dig in: the fight starts behind sandbags`,
             onclick: onPrepare,
           },
-          `Prepare an ambush (${PREPARE_HOURS} h)`,
+          `Prepare ${camp ? 'the defence' : 'an ambush'} (${PREPARE_HOURS} h)`,
         )
       : null,
     can.rearguard

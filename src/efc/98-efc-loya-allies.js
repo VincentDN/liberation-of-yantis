@@ -7,14 +7,14 @@
    - Volunteers (W23): in a raid on Yantov every place you freed sends one more (op.volunteers, island/loya/allies.js; also the people of a town that rises, W15, or that you defend, W79), after
      the band's own in EFC_ALLY.on. They bring no extra enemies, and their names say where they are from.
    - They hold their fire until the fight starts (a loud shot of yours, a hit, a hostile who has seen one of you) and go quiet again after
-     EFC_ALLY.hotFor seconds without any; on the convoy map until 'convoy:sprung', your loud shot or a hit. Hostiles see them no sooner
+     EFC_ALLY.hotFor seconds without any, then only at hostiles they see (EFC_ALLY.stay); on the convoy map until 'convoy:sprung', your loud shot or a hit. Hostiles see them no sooner
      than they see you: the insertion grace and the quiet phase cover the whole group.
    - Downed, you are picked up by the nearest ally (the revive of 23a-efc-downed.js, its time and rules).
    - Enemies: EFC_ALLY.foes more Wardens and EFC_ALLY.esc more in each reinforcement squad, by the number of allies.
    The order menu is 98b, what they say 98c. Offline raids with an operation only: the range, tests and online play have none. */
 const EFC_ALLY = {
   foes: [0, 2, 3, 5, 6], esc: [0, 0, 1, 1, 2], // by number of allies
-  hotFor: 20, leash: { follow: 22, hold: 8 }, near: 1.3, lost: 38, lostFor: 10,
+  hotFor: 20, stay: true, leash: { follow: 22, hold: 8 }, near: 1.3, lost: 38, lostFor: 10,
   volunteers: 5, // most of them: the places on the island that can be freed, Yantov aside
   tough: 0.42, // damage share they take: Partisan's REBEL_HEALTH is 180 against a bot's 100 (0.55), and a raid is longer than a convoy
   sector: 0.9,      // half-width of a watched sector, radians (Partisan)
@@ -189,10 +189,12 @@ function efcAllyInSector(b, T) {
   const O = b.efcAlly.order; if (O.type !== 'cover' || !T) return true;
   return b.pos.distanceTo(T.pos) < 12 || Math.abs(angDiff(O.yaw, Math.atan2(-(T.pos.x - b.pos.x), -(T.pos.z - b.pos.z)))) < EFC_ALLY.sector;
 }
+/* Once the fight has started, a hostile he sees is fired at even after the quiet seconds (EFC_ALLY.stay: false = wait for the next shot) */
+function efcAllyStill(b) { return EFC_ALLY.stay && EFC_ALLY.hotUntil > -99 && !!b.visible && !!b.target && b.target.alive; }
 function efcAllyFree(b) {
   if (EFC_ALLY.rescuer === b) return false;
   if (b.efcAlly.order.type === 'attack') return true;
-  return efcAllyHot() && efcAllyInSector(b, b.target);
+  return (efcAllyHot() || efcAllyStill(b)) && efcAllyInSector(b, b.target);
 }
 const efcAllyRaise0 = efcWardenRaising;
 efcWardenRaising = function (b, now) { return b.efcAlly ? !efcAllyFree(b) : efcAllyRaise0(b, now); };

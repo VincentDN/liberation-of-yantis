@@ -37,8 +37,8 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Throw a grenade | G | Tap | Raid, range |
 | Cook the grenade, release to throw | G | Hold | Raid, range |
 | Inspect the weapon | I | Tap | Raid, range |
-| Lean left | Q | Hold | Raid, range |
-| Lean right | E | Hold | Raid, range |
+| Lean left, tap again to stand up | Q | Tap | Raid, range |
+| Lean right, tap again to stand up | E | Tap | Raid, range |
 | Use a medical item | H | Hold | Raid, range |
 | Weapon safety on or off | U | Tap | Raid, range |
 | Next fire mode | B | Tap | Raid, range |
@@ -60,7 +60,7 @@ These are fixed.
 | Pause | Esc or P | Tap | Raid, range |
 | Developer panel | F12 | Tap | Range |
 
-Lean and aim can be switched from hold to toggle in Settings.
+In Settings, lean can be switched to hold and aim to toggle.
 
 ## When several things are in reach
 

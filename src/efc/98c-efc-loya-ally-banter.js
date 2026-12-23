@@ -32,14 +32,17 @@ function efcBanterSound(text, dur) {
 }
 efcOn('raid:thunder', (d) => efcBanterSound('Thunder', d.secs)); // stays as long as the clap covers a shot (96c)
 function efcBanterBark(e, kind, every, name) {
-  const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => efcConvoyMap() || !/truck/.test(t)); // (the trucks are the convoy's)
+  const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => !/truck/.test(t) || (typeof EFC_VEH !== 'undefined' && EFC_VEH.list.some((V) => V.root.visible && hyp(V.x - PL.ent.pos.x, V.z - PL.ent.pos.z) < 90))); // trucks only while there are some
   return !!e && efcBanterSay(e, pick(L).replace('{name}', name || ''), 'bark-' + kind, every);
 }
 function efcBanterCard() {
-  const B = EFC_BANTER, L = EFC_BANTER_LINES.MILITIA;
+  const B = EFC_BANTER, L = EFC_BANTER_LINES.MILITIA, town = efcBanterTown(); let c, n = 0;
   if (!B.deck.length) { B.deck = L.map((_, i) => i); for (let i = B.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [B.deck[i], B.deck[j]] = [B.deck[j], B.deck[i]]; } }
-  return L[B.deck.pop()];
+  do c = L[B.deck.pop()]; while (town && B.deck.length && n++ < 9 && c && c.some(([, t]) => /hillside|thyme/i.test(t)));
+  return c;
 }
+/* Yantov and the harbour: no hills, no thyme */
+function efcBanterTown() { return Settings.map === 'claudov' || !!(mapById(Settings.map) || {}).yantov; }
 /* Nobody chats in a fight, near a hostile in the open, or over a downed friend */
 function efcBanterCalm() {
   const me = PL.ent;

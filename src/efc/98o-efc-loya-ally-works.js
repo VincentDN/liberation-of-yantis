@@ -144,6 +144,7 @@ function efcAwPlan(b, K, now) {
   const yaw = efcAwYaw(b, now), kill = efcAwLay(b, O.at, yaw, 'Kill zone');
   if (kill) { const w = efcAwDig(b, O.at, yaw, ['Kill zone'], O.at); if (w) kill.jobs.push(...w.jobs.map((j) => ({ ...j, dur: EFC_AC.act['Kill zone'].works * 0.3 }))); return kill; }
   const own = efcAwDig(b, O.at, yaw, ['Bunker', 'Dig in'], O.at) || efcAwLay(b, O.at, yaw, 'Lay mines') || efcAwRoad(b, O.at); if (own) return own;
+  if (!O.full && !efcAwBusy(O.at) && !efcAwBehind(O.at, yaw) && ['Bunker', 'Dig in'].some((n) => efcAcReady(b, n))) { O.full = true; hudMsg(`${b.name}: no room for sandbags here`, 'ally', 3); }
   const others = EFC_ALLY.on.filter((o) => o !== b && o.alive && !o.off && efcAwPost(o) && !efcAwEngineer(o) && hyp(o.pos.x - o.efcAlly.order.at.x, o.pos.z - o.efcAlly.order.at.z) < 2).map((o) => [o.efcAlly.order.at, o.efcAlly.order.type === 'cover' ? o.efcAlly.order.yaw : yaw]);
   if (me.alive && !me.efcDowned && now - W.me.t > W.still) others.unshift([me.pos, PL.yaw]);
   for (const [p, y] of others) {
@@ -177,7 +178,11 @@ function efcAwWork(b, K, dt, now) {
   if (foe || now - b.lastHitT < 0.5 || (!j.wall && !j.set && efcAllyHot()) || EFC_ALLY.rescuer === b || PL.ent.efcDowned) { efcAwStop(b, EFC_AW.retry); return; }
   const d = hyp(b.pos.x - j.stand.x, b.pos.z - j.stand.z);
   if (!Q.work) {
-    if (now - Q.t > EFC_AW.late) { efcAwStop(b, EFC_AW.late); return; }
+    if (now - Q.t > EFC_AW.late) { // told once per order that he cannot get there
+      const O = b.efcAlly.order; if ((O.blow || O.lift) && !O.cant) { O.cant = true; hudMsg(`${b.name} cannot get to it`, 'ally', 3); }
+      efcAwStop(b, EFC_AW.late); return;
+    }
+    if (d > 0.6 && now - Q.t > 1) efcAwShuffle(b, j.stand, d, dt);
     if (d > 0.6 && !(d < 1.3 && now - Q.t > 2 && hyp(b.vel.x, b.vel.z) < 0.3)) return;
     if (!Q.said) { Q.said = true; efcAcUse(b, Q.name); efcAllyLog('works', { who: b.name, name: Q.name, jobs: Q.jobs.length }); }
     if (j.wall && !j.wall.boxes) { // (somebody may have walked into the place since)
@@ -202,6 +207,15 @@ function efcAwNext(b, Q, now) {
   if (Q.yours) hudMsg(`${b.name} lifted ${Q.yours === 1 ? 'your mine' : Q.yours + ' of your mines'}`, 'ally', 2.5);
   if (Q.full) { hudMsg('No room in your pack for the mines', 'none', 2.5); b.efcAlly.order.lift = null; }
   efcAwStop(b);
+}
+/* Paths end at a point of the net, up to 2.4 m short of the job, and he would stand there: he walks the rest by himself, round a corner if he must */
+function efcAwShuffle(b, to, d, dt) {
+  if (d > EFC_AW.short || hyp(b.vel.x, b.vel.z) > 0.3 || Math.abs(to.y - b.pos.y) > 0.6) return;
+  const x = (to.x - b.pos.x) / d, z = (to.z - b.pos.z) / d, s = Math.min(d, 1.3 * dt);
+  for (const a of [0, 0.7, -0.7, 1.3, -1.3]) {
+    const c = Math.cos(a), n = Math.sin(a), px = b.pos.x + (x * c - z * n) * s, pz = b.pos.z + (x * n + z * c) * s;
+    if (botSpotFree(px, pz, b.pos.y, false)) { b.pos.x = px; b.pos.z = pz; return; }
+  }
 }
 /* What he looks at while he works, or on the way to it */
 const efcAwLook0 = efcAllyLook;

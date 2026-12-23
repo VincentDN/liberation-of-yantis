@@ -22,7 +22,7 @@ const BINDS = {
   knife: [['Save a friend who is down, or take a dead friend\'s gun', 'Hold'], ['Search a body or crate', 'Hold'], ['Cut the enemy radio set without a sound', 'Hold'], ['Open a rocket crate, take what is in it', 'Tap'], ['Knife stab', 'Tap'], ['Keep the knife in hand (with no ally beside you)', 'Hold'], ['Orders to your allies: point the mouse at one, then let go', 'Hold'], ['Silent takedown, from behind an enemy who has not noticed you', 'Tap'], ['On the range: take what you look at, talk to Kaiser Cat, use a board', 'Tap']],
   nade: [['Throw a grenade', 'Tap'], ['Cook the grenade, release to throw', 'Hold']],
   inspect: [['Inspect the weapon', 'Tap']],
-  leanL: [['Lean left', 'Hold']], leanR: [['Lean right', 'Hold']],
+  leanL: [['Lean left, tap again to stand up', 'Tap']], leanR: [['Lean right, tap again to stand up', 'Tap']],
   heal: [['Use a medical item', 'Hold']],
   mine: [['Lay a mine from your pack', 'Hold']],
   w3: [['Rocket launcher, when you carry one', 'Tap']],
@@ -147,7 +147,7 @@ These are fixed.
 
 ${table(['Action', 'Key', 'Tap or hold', 'Where'], FIXED)}
 
-Lean and aim can be switched from hold to toggle in Settings.
+In Settings, lean can be switched to hold and aim to toggle.
 
 ## When several things are in reach
 
