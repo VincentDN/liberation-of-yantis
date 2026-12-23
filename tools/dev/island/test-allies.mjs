@@ -49,6 +49,17 @@ try {
   assert.deepEqual(v.ops, [2, 0, 0], 'only a raid on Yantov'); assert.ok(!v.joined.includes(v.two[0].name) && v.joined.length === 2);
   assert.deepEqual(v.all.map(x => x.from).sort(), ['Ghoravi', 'Khorava', 'Marezha', 'Myrtia', 'Velekha']); assert.equal(v.full, 15);
 
+  // W127: one ally is too few for a town, the fort or Yantov: said with how to get more, and only where it helps
+  const w = await pg.evaluate(async () => {
+    const {fewAlliesLine: F} = await import('pp/loya/allies.js'), c = JSON.parse(localStorage.getItem('loya-campaign-v1')), ids = Object.keys(c.band.fighters), few = (id, n = ids.length, risen = false) => F(c, id, ids.slice(0, n), n, risen);
+    const out = {town: few('agia-marina'), fort: few('fort-orion'), city: few('kastro'), none: [few('myrtia'), few('oros-roadblock'), few('agia-marina', 2), few('agia-marina', ids.length, true)]};
+    for (const id of ['korfos', 'pelekas']) c.world.settlements[id] = {...c.world.settlements[id], owner: 'resistance', taken: 2}; out.none.push(few('kastro')); out.still = few('agia-marina');
+    for (const id of ['myrtia', 'fort-orion', 'kastro']) c.world.settlements[id] = {...c.world.settlements[id], owner: 'resistance'}; out.none.push(few('agia-marina')); return out;
+  });
+  console.log(JSON.stringify(w));
+  assert.match(w.town, /^One ally is too few for Marezha\. .*Strength \d+, the next one joins at 40\.$/); assert.match(w.fort, /too few for Ghoravi/); assert.match(w.city, /too few for Yantov/); assert.ok(w.still);
+  assert.deepEqual(w.none, ['', '', '', '', '', ''], 'not elsewhere, not with nobody left to send, not when others fight beside you');
+
   // the panel, and the operation it launches
   await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('loya-campaign-v1')); c.world.openingSeen = true; for (const [id, day] of [['korfos', 1], ['agia-marina', 1], ['myrtia', 1]]) c.world.settlements[id] = {...c.world.settlements[id], owner: 'resistance', taken: day}; c.world.party = {x: 208, z: 178, route: null}; sessionStorage.setItem('v', JSON.stringify(c)); });
   await pg.addInitScript(() => { const v = sessionStorage.getItem('v'); if (v) { localStorage.setItem('loya-campaign-v1', v); sessionStorage.removeItem('v'); } });
@@ -56,7 +67,13 @@ try {
   await pg.waitForFunction(() => window.PARP_MAP?.ready, null, {timeout: 90000});
   await pg.evaluate(() => { PARP_MAP.setSpeed(0); PARP_MAP.campaign.showEncounter(PARP_MAP.campaign.contactAt({x: 208, z: 178})); });
   assert.match(await pg.textContent('#enc-volunteers'), /^\w+ from \w+, \w+ from \w+ and \w+ from \w+ will fight beside you\.$/);
-  if (process.env.SHOT) await pg.screenshot({path: process.env.SHOT});
+  await pg.keyboard.press('Escape'); await pg.waitForSelector('.encounter', {state: 'hidden'});
+  await pg.evaluate(async () => { const c = PARP_MAP.travel.campaign, {settlementSource} = await import('pp/shared/campaign/contacts.js'), {byId} = await import('pp/map/island.js'), s = byId('fort-orion'); window.OWN = structuredClone(c.world.settlements); for (const id of ['agia-marina', 'myrtia']) c.world.settlements[id].owner = 'invader'; PARP_MAP.campaign.showEncounter({id: s.id, source: settlementSource(s, c), at: {x: s.x, z: s.z}}); });
+  const said = await pg.textContent('#enc-few'), going = await pg.textContent('.enc-count'), one = / goes in with you/.test(going);
+  assert.ok(one, going); assert.match(said, /^One ally is too few for Ghoravi\./); assert.equal(await pg.isDisabled('#enc-attack'), false, 'never a block'); console.log(going, said);
+  if (process.env.SHOT) { await pg.locator('#enc-few').scrollIntoViewIfNeeded(); await pg.screenshot({path: process.env.SHOT}); }
+  await pg.evaluate(() => { PARP_MAP.travel.campaign.world.settlements = window.OWN; });
+  await pg.keyboard.press('Escape'); await pg.waitForSelector('#enc-volunteers', {timeout: 60000}); // the band stands at Yantov: its panel opens again by itself
   await pg.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: '<title>game</title>'}));
   await pg.click('.enc-actions .primary'); await pg.waitForURL(/index\.html/);
   const op = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-op')));
