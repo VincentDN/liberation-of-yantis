@@ -50,7 +50,7 @@ async function march(id, hours = 90) {
 async function band(fn) { if (await panel()) { await pg.locator('#enc-leave, #enc-rearguard, #enc-scatter').first().click().catch(() => {}); await pg.waitForTimeout(400); } await pg.keyboard.press('p'); await pg.waitForSelector('.band-panel:not([hidden])'); const r = await fn(); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); return r; }
 const promote = () => band(async () => { const did = []; for (let i = 0; i < 12 && (await pg.locator('.band-panel .path.ready button').count()); i++) { did.push(await pg.locator('.band-panel .path.ready button').first().evaluate((x) => { const t = x.closest('.path')?.innerText.replace(/\s+/g, ' ').slice(0, 60); x.click(); return t; })); await pg.waitForTimeout(150); } return did; });
 const recruit = () => band(async () => { let k = 0; for (; k < 4 && (await pg.locator('#village-recruit:not([disabled])').count()); k++) { await pg.locator('#village-recruit').evaluate((x) => x.click()); await pg.waitForTimeout(150); } return k; });
-const restHere = (h) => band(async () => { const q = pg.getByRole('button', { name: `Rest ${h}h` }); if (await q.isDisabled()) return false; await q.evaluate((x) => x.click()); await pg.waitForTimeout(200); return true; });
+const restHere = (h) => band(async () => { const q = pg.getByRole('button', { name: `Rest ${h} h` }); if (await q.isDisabled()) return false; await q.evaluate((x) => x.click()); await pg.waitForTimeout(200); return true; });
 /* The fight on the open panel: the game page, the raid, the way back */
 const raids = [];
 async function fight(note, before) {
@@ -78,14 +78,16 @@ async function fight(note, before) {
   const s = await see(); log('island', s); if (/^won|free/.test('') || s.said.length) log('said', s.said); await keep(`save-${raids.length}`); return { rep, s };
 }
 const HAVENS = ['oros-camp', 'lithia', 'korfos', 'pelekas', 'vrisi', 'agia-marina', 'myrtia', 'fort-orion'];
+// FIT=7 fighters fit before the band moves on, LEAVE=armoured the parties (by title) it lets pass, as a careful player would
+const FIT = +(process.env.FIT || 7), LEAVE = process.env.LEAVE ? new RegExp(process.env.LEAVE, 'i') : null;
 /* Hunters on the way are fought when the band can, else shaken off */
 async function meet(p, note) {
-  if (process.env.ONLY && /convoy/i.test(p.title) && (await pg.locator('#enc-leave:not([disabled])').count())) { await pg.locator('#enc-leave').click(); await pg.waitForTimeout(400); log('left the convoy alone', p.title); return { s: await see() }; }
+  if (((process.env.ONLY && /convoy/i.test(p.title)) || (LEAVE && LEAVE.test(p.title))) && (await pg.locator('#enc-leave:not([disabled])').count())) { await pg.locator('#enc-leave').click(); await pg.waitForTimeout(400); log('left the convoy alone', p.title); return { s: await see() }; }
   if (p.attack) return fight(note);
   await pg.locator(p.scatter ? '#enc-scatter' : p.rear ? '#enc-rearguard' : '#enc-leave').click(); await pg.waitForTimeout(400); const s = await see(); log(p.scatter ? 'scattered' : p.rear ? 'rearguard' : 'left', s.said); return { s };
 }
 async function heal(s) {
-  for (let i = 0; i < 12 && s.fit < Math.min(s.all, 7); i++) {
+  for (let i = 0; i < 12 && s.fit < Math.min(s.all, FIT); i++) {
     const near = await pg.evaluate(async ([ids, own]) => { const { byId } = await import(new URL('island/map/island.js', location.href).href), T = PARP_MAP.travel.party; return ids.filter((h) => own[h] !== 'invader').map((h) => [h, Math.hypot(byId(h).x - T.x, byId(h).z - T.z)]).sort((a, b) => a[1] - b[1]); }, [HAVENS, s.own]);
     if (near[0][1] > 12) { const p = await march(near[0][0]); if (p) { const r = await meet(p, 'met-' + p.title.toLowerCase().replace(/\W+/g, '-')); s = r.s; continue; } }
     const ok = await restHere(24); await pg.waitForTimeout(500); const p = await panel(); s = await see(); log('rest 24h', { at: near[0][0], ok, fit: `${s.fit}/${s.all}`, day: s.day, heat: s.heat, said: s.said, counter: s.counter });
@@ -93,7 +95,8 @@ async function heal(s) {
   }
   return s;
 }
-const PLAN = (process.env.PLAN || 'oros-roadblock,korfos-checkpoint,supply-convoy,myrtia,agia-marina,fort-orion,kastro').split(',');
+// (the towns between Fort Orion and Yantov are only there to win back after a counter-attack)
+const PLAN = (process.env.PLAN || 'oros-roadblock,korfos-checkpoint,supply-convoy,myrtia,agia-marina,fort-orion,korfos,lithia,pelekas,vrisi,kastro').split(',');
 try {
   stage = 'island'; await pg.goto(`${U}/island.html${from ? '' : '#new'}`); await islandReady(); let s = await see(); log('island', s); await shot('island-new');
   const tries = {};

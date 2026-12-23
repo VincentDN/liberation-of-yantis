@@ -1,5 +1,5 @@
 /* LoYa mission map "Village" (id 'village'): the ground the island's villages Myrtia and Vrisi are fought, scouted and defended on
-   (MAP_OF, island/loya/bridge.js). Partisan's village raid (island/convoy/levels/village.js) brought to the raid, its south to our -z:
+   (MAP_OF, island/loya/bridge.js). Partisan's village raid (island/convoy/levels/village.js) brought to the raid, its south to our -z, the north of the compass:
    a small square round the well with the market stalls and a sandbagged machine gun, the church to the north, the school the
    Occupier made his depot, four houses round it, garden walls, one street through the square (z = 2) and a lane across it (x = 6), and the
    vineyards south-west, the quiet way in and out. 140 m square (x, z in -70..70). The square, the street and the lane beside the square
@@ -118,7 +118,7 @@ const EFC_VL_RAID = {
   inserts: [], // filled by the build (efcLcHut)
   extracts: [
     { id: 'x0', name: 'Vineyard track', x: -65, z: -36, r: 4.5, openAt: 0 },
-    { id: 'x1', name: 'North lane', x: 8.4, z: 65.5, r: 4.5, openAt: 0 },
+    { id: 'x1', name: 'South lane', x: 8.4, z: 65.5, r: 4.5, openAt: 0 },
     { id: 'x2', name: 'East road', x: 66, z: 2, r: 4.5, openAt: 600 },
   ],
   containers: [
@@ -161,7 +161,7 @@ MAP_DEFS.village = efcLmDef({
   sniper: [-33, 2.9, 11],
   zones: [
     ['School', -15, 2, -26, -9], ['Square', -9, 17, -8, 12], ['Church', -12, 3, 13, 36], ['Tavern', 9, 23, 12, 26], ['West street', -42, -12, -20, 24], ['East street', 22, 46, -20, 26],
-    ['Winery', 8, 26, -42, -26], ['Vineyard', -64, -14, -66, -26], ['North lane', -14, 24, 34, 62], ['Olive grove', -64, -26, 26, 66], ['Fields', 24, 66, -66, -26],
+    ['Winery', 8, 26, -42, -26], ['Vineyard', -64, -14, -66, -26], ['South lane', -14, 24, 34, 62], ['Olive grove', -64, -26, 26, 66], ['Fields', 24, 66, -66, -26],
   ],
   efc: EFC_VL_RAID,
 });

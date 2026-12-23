@@ -31,6 +31,9 @@ try {
     R.free = fight('myrtia', {...done, losses: 9, extras: [{id: 'radio', done: true, xp: 40}, {id: 'armour', kind: 'apc', done: false, xp: 0}, {id: 'home', done: true, xp: 40}, {id: 'nonsense', done: true}]});
     R.felt = fight('myrtia', {...left, losses: 3, kills: 3, alarm: false, extras: [{id: 'radio', done: true, xp: 40}, {id: 'armour', kind: 'halftrack', done: true, xp: 40}]});
     R.supply = fight('myrtia', {...done, losses: 4}, {intent: 'raid'});
+    // the last place falls while a column is on its way to the camp: the hunt is over with it (W99)
+    const last = c => { for (const q of I.SETTLEMENTS) if (q.id !== 'myrtia') c.world.settlements[q.id] = {owner: 'resistance', garrison: 0, militia: 4}; c.world.campHunt = {state: 'marching', clues: 100, told: 3, read: 0, quiet: 0, by: 'raiders', target: 'oros-camp', x: 60, z: 60, found: 1, at: 2, drawn: true}; };
+    R.last = fight('myrtia', {...done, losses: 9}, {edit: last}); R.notLast = fight('myrtia', {...left, losses: 1}, {edit: last});
     R.hot = fight('myrtia', {...left, losses: 1}, {edit: heat(60)});
     R.dead = fight('myrtia', {outcome: 'killed', objective: {done: false}, losses: 6, allies: {mila: {down: true, kills: 0}}});
     R.gone = fight('myrtia', null);
@@ -49,6 +52,7 @@ try {
   }, KEY);
   await pg.close();
   const {save, ...told} = out; if (process.env.VERBOSE) console.log(JSON.stringify(told, null, 1));
+  assert.equal(out.last.next, 'Nothing. Every place on the island is free.', 'nobody marches on the camp once the island is free'); assert.match(out.notLast.next, /is marching on /);
   assert.equal(out.raid.title, 'Station Myrtia still stands.'); assert.equal(out.raid.their, '10 dead, 6 left.');
   assert.equal(out.raid.taken, '1 AK-74, 1 Plate carrier, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
   assert.match(out.raid.next, /The fuel convoy will bring Station Myrtia new men\./); assert.doesNotMatch(out.raid.next, /raiding party/, 'heat 10: no hunters');

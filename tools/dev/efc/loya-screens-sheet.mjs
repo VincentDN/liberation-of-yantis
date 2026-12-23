@@ -1,7 +1,7 @@
 // Resolution sweep (card G13): every LoYa screen at the five window sizes AGENTS.md lists, as contact sheets plus a layout audit
 // (text outside the window, text cut off by its box, lines printed over each other, text under 12 px at 1440 high).
 // node tools/dev/efc/loya-screens-sheet.mjs out-dir [label]   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json
-// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp,cache,hill,patrol (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
+// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
 // muted. The menu, stash and island in the campaign's own look are in loya-layout-sheet.mjs, every Settings tab in loya-settings-shots.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { homeSave } from './loya-home-save.mjs';
 import { SIZES, audit, contactSheet } from './loya-screens-lib.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'screens-shots'), LABEL = process.argv[3] || '';
-const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp,cache,hill,patrol').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const SEED = `if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result'); }`;
@@ -119,6 +119,7 @@ const SCREENS = {
   },
   town: {
     'town-ready': async (p) => { await RAID(p, { region: 'agia-marina', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 14 }); await p.evaluate(() => { put(-13, 14); step(3); look(-3, 1.6, 6); step(0.2, true); }); },
+    'town-dug-in': async (p) => { await p.evaluate(() => { toMenu(); }); await RAID(p, { region: 'agia-marina', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 14, prepared: true }); await p.evaluate(() => { put(-13, 14); look(-20, 1.6, 30); step(0.3, true); }); }, // W70
     'town-losing': (p) => p.evaluate(() => {
       const S = EFC_DEF; S.t0 = MATCH.time - S.waves[0].at + 0.5; S.endAt = S.t0 + S.hold; step(6); for (const a of EFC_ALLY.on) { a.off = true; a.alive = false; a.model.root.visible = false; }
       S.waves[0].men.filter((q) => q.alive).slice(0, 3).forEach((q, i) => q.pos.copy(efcDefFloor(S.at0.x + i * 1.6 - 1.5, S.at0.z - i))); S.sq.v = 0.45; put(-13, 14); look(-3, 1.6, 6); step(0.2, true);
@@ -134,6 +135,29 @@ const SCREENS = {
     'camp-talk': (p) => p.evaluate(() => {
       const e = EFC_FOLK.list.find((q) => q.name === 'Lena'); put(28.6, 20.2); for (let i = 0; i < 10; i++) { const c = e.model.J[J_CHE]; look(c.x, c.y, c.z); matchTick(1 / 30, true); }
       document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', bubbles: true })); matchTick(1 / 30, true);
+    }),
+    // W111: what F does in the camp
+    'camp-beam': (p) => p.evaluate(() => { const B = EFC_FOLK.beamAt; EFC_FOLK.convo = null; put(B.x, B.z - 4); for (let i = 0; i < 300; i++) { look(B.x, gy0(EFC_FOLK.fire.x, EFC_FOLK.fire.z) + B.y, B.z); matchTick(1 / 30, i > 296); } efcDoRead(); step(0.2, true); }),
+    'camp-rack': (p) => p.evaluate(() => { EFC_DO.read = null; const K = EFC_YARD.rack; put(K.x, K.z - 2); for (let i = 0; i < 150; i++) { look(K.x, gy0(EFC_FOLK.fire.x, EFC_FOLK.fire.z) + 0.8, K.z); matchTick(1 / 30, i > 146); } }),
+    'camp-stash': (p) => p.evaluate(() => { if (!efcDoRack()) throw new Error('the rack did not open'); }),
+    'camp-bench': async (p) => { await p.evaluate(() => {
+      const st = efcCall('stash:get'), i = (st.items || []).findIndex((it) => efcCall('weaponmods:slots', it)?.length), lo = st.loadout.slots;
+      if (!efcCall('weaponmods:open', i >= 0 ? i : Object.keys(lo).find((k) => lo[k] && efcCall('weaponmods:slots', lo[k])?.length))) throw new Error('the workbench did not open');
+    }); await p.waitForTimeout(3000); },
+  },
+  // W110, W107: everything the operation card can say about the place, and the mines once you are there
+  card: {
+    'card-full': async (p) => { await RAID(p, { op: 'depot', region: 'agia-marina', target: 'Marezha', intent: 'capture', map: 'claudov', men: 40, force: 1, response: 3, radioSilent: true, armourBurnt: 'half-track', weather: 'rain', time: 'dusk', scouted: { seen: [0, 1, 2], radio: true, ways: ['x2'], mines: [0, 1] } }, true); await p.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 60000 }); await p.waitForTimeout(2000); },
+    'mines-met': async (p) => { await p.evaluate(async () => {
+      localStorage.removeItem('loya-met'); efcCall('loya:start', { op: EFC.loya.op, rebel: EFC.loya.op.rebel }); await mapEnsure('claudov'); startMatch({}); window.requestAnimationFrame = () => 0; step(1);
+      for (const e of entities) if (!e.isPlayer) { e.efcOff = e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
+      const F = EFC_MF.fields[0], [x, z] = [1, -1].map((q) => efcMfXZ(F, 2, q * (F.hd + 6))).find(([a, b]) => navNode(a, groundHeight(a, b, F.y + 1, 0.1), b) >= 0) || efcMfXZ(F, 2, F.hd + 6);
+      for (let i = 0; i < 900 && EFC_MET.log?.at(-1) !== 'mines'; i++) { EFC_MET.log ||= []; put(x, z); look(F.x, F.y + 0.4, F.z); matchTick(1 / 30, false); }
+      camera.updateMatrixWorld(); step(0.1, true);
+    }); },
+    'mines-lift': (p) => p.evaluate(() => {
+      const m = EFC_MF.fields[0].mines[0]; put(m.p.x, m.p.z); PL.ent.pos.x += 1.2; look(m.p.x, m.p.y, m.p.z); PL.crouchToggle = true; step(0.2);
+      EFC_MINE.cur ||= { t: 1.2, lift: m, p: m.p, yaw: PL.yaw, from: PL.ent.pos.clone(), mesh: null, stood: false, time: EFC_MF.lift }; $('efcHeal').classList.add('show'); $('efcHealT').textContent = 'Lifting a mine'; $('efcHealBar').style.transform = 'scaleX(.4)';
     }),
   },
   // W60: a supply raid at dusk; the crate, the cache in it, on the way out with it
@@ -174,6 +198,7 @@ const shots = {}, found = {}, errors = [];
 const OPEN = {
   menu: { noMap: true }, slice: { noMap: true, hash: '?slice=1' }, result: { noMap: true, reducedMotion: 'reduce' }, raid: { settings: { map: 'claudov' } },
   scout: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, town: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, ambush: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } },
+  card: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } },
   camp: { noMap: true, hash: '#camp=The%20camp', settings: { map: 'simoun', quality: 'low', mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(homeSave()))});` },
   cache: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, hill: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } }, patrol: { noMap: true, settings: { map: 'forest', quality: 'low', mode: 'raid' } },
   range: { hash: '#range', noMap: true, settings: { map: 'claudov', mode: 'raid', quality: 'low' } },
@@ -186,7 +211,7 @@ try {
     const live = !['menu', 'slice', 'result'].includes(g);
     if (g === 'range') await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
     if (g === 'camp') { await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 400000, polling: 500 }); await RAID(page, null); }
-    if (live && g !== 'scout' && g !== 'patrol') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+    if (live && g !== 'scout' && g !== 'patrol' && g !== 'card') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
     if (g === 'raid') await startSolo(page);
     for (const name of names) {
       await SCREENS[g][name](page);

@@ -26,7 +26,7 @@ function efcSmShelters() {
 /* Cover on the open approaches from the inserts (owner brief: dunes and ruins for cover): broken pisé corners, chest to head high, like the
    oasis ruins. [x, z of the corner, wall length along x, along z (signed)]; north half, mirrored to the south as the map is. */
 const EFC_SM_COVER = [
-  [-27, 45, 4, -3], // north-west insert to the north camp and the convoy
+  [-27, 45, 4, -3], // south-west insert to the south camp and the convoy
   [21, 50, -4, -3], // north-east insert to the convoy
   [-49, 31, 3.5, 3], // north-west insert to the salt flat
   [56, 30, 3, -3], // east insert to the Bedouin camp
@@ -42,8 +42,8 @@ function efcSmCover() {
 const EFC_SIMOUN_RAID = {
   inserts: EFC_SM_INSERTS.map(efcSmInsertAt),
   extracts: [
-    { id: 'x0', name: 'North convoy', x: 2, z: 58.5, r: 4.5, openAt: 0 },
-    { id: 'x1', name: 'South convoy', x: 2, z: -58.5, r: 4.5, openAt: 0 },
+    { id: 'x0', name: 'South convoy', x: 2, z: 58.5, r: 4.5, openAt: 0 },
+    { id: 'x1', name: 'North convoy', x: 2, z: -58.5, r: 4.5, openAt: 0 },
     { id: 'x2', name: 'Salt flat', x: -64, z: 10, r: 4.5, openAt: 600 },
   ],
   containers: [
@@ -67,7 +67,7 @@ const EFC_SIMOUN_RAID = {
   // guard posts (n: the most Wardens it fields; the raid's Warden number decides, efcWardenNumber)
   guards: [
     { x: 0, z: 0, r: 12, n: 3, elite: true }, // the oasis island
-    { x: 0.5, z: 30, r: 10, n: 2, elite: false }, // north camp
+    { x: 0.5, z: 30, r: 10, n: 2, elite: false }, // south camp
     { x: 0.5, z: -30, r: 10, n: 2, elite: false }, // south camp
     { x: -44, z: 6, r: 10, n: 2, elite: false }, // the airliner wreck
   ],

@@ -65,6 +65,28 @@ export function besieged(camp = false) {
   if (c.world.counterattacks.korfos?.state !== 'marching') throw new Error('no column marched on Korfos');
   return c;
 }
+/** A column on its way to Korfos and the band already there, with the time to dig in (W70). `done`: it has. */
+export function digging(done = false) {
+  const c = besieged(),
+    s = byId('korfos');
+  c.world.party = {x: s.x, z: s.z, route: null};
+  c.world.hunters = {};
+  if (done) c.world.counterattacks.korfos.prepared = true;
+  return c;
+}
+/** The same column at the gates, the band in the place. */
+export function atTheGates() {
+  const c = digging(true),
+    s = byId('korfos');
+  Object.assign(c.world.counterattacks.korfos, {x: s.x + 3, z: s.z, route: null});
+  return c;
+}
+/** Something of every kind in the stash for a fighter's raid gear (W100), the longest names among it. */
+export function geared() {
+  const c = late();
+  Object.assign(c.stash, {plates: 2, helmet: 2, scope: 2, suppressor: 2, bipod: 1, shotgun: 1, pkm: 1});
+  return c;
+}
 /** The band stands before Yantov, two districts free, every other place too: the choice of a district and the volunteers from every free place. */
 export function yantov() {
   const c = late('kastro', 8);
@@ -84,8 +106,8 @@ export function caught(hurt = false) {
   if (hurt) for (const f of Object.values(c.band.fighters)) Object.assign(f, {wounded: true, healIn: 60});
   return c;
 }
-/** Back from a raid whose report has every row it can have. {save, result} for `loya-campaign-v1` and `loya-result`. */
-export function report() {
+/** Back from a raid whose report has every row it can have. {save, result} for `loya-campaign-v1` and `loya-result`. `quiet`: nobody raised the alarm (W107). */
+export function report(quiet = false) {
   const c = late('fort-orion', 0),
     s = byId('fort-orion');
   c.world.heat = 78;
@@ -99,7 +121,7 @@ export function report() {
     result: {
       opId: c.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 14, kills: 6, xp: 460, extras: [{id: 'radio', done: true, xp: 40}, {id: 'home', done: false, xp: 0}, {id: 'armour', kind: 'halftrack', done: true, xp: 40}], items: [],
       spoils: [gun('w_ak47', 'AK-47', 'ar'), gun('w_mp5', 'MP5', 'smg'), {id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}],
-      allies: {mila: {down: true, kills: 1}, dragan: {down: true, kills: 2}}, fallen: [{id: 'dragan', how: 'left', gun: true}], heard: ['supply-convoy', 'fuel-convoy'],
+      allies: {mila: {down: true, kills: 1}, dragan: {down: true, kills: 2}}, fallen: [{id: 'dragan', how: 'left', gun: true}], heard: ['supply-convoy', 'fuel-convoy'], ...(quiet ? {alarm: false} : {}),
     },
   };
 }
