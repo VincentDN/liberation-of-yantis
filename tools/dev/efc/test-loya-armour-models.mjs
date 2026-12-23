@@ -1,5 +1,5 @@
 // The MRAP and APC models (97o): the file loads and dresses both kinds; turret, gun and muzzle sit where the model has them; both die into
-// a burnt wreck, turret included; the parked APC of the maps wears the model too; without the file the box models still work.
+// a burnt wreck, turret included; the helicopter's hull is in the engine's kit; the parked APC of the maps wears the model too; without the file the box models still work.
 // Logic only, headless, muted.   node tools/dev/efc/test-loya-armour-models.mjs
 import { openGame, startSolo } from './harness.mjs';
 
@@ -32,12 +32,19 @@ try {
     const P = efcLmApc(500, 500, 0);
     out.parked = P.intact.material === EFC_ARMOUR.mat && P.wreck.material === EFC_ARMOUR.mat && P.intact.visible && !P.wreck.visible && [P.intact, P.wreck].every((g) => { g.geometry.computeBoundingBox(); return g.geometry.boundingBox.min.y > -0.35; });
     P.root.parent.remove(P.root); COL.pop();
+    { // the helicopter: its hull in the engine's kit, rotor on the mast, tail rotor at the fin, size of a helicopter
+      const H = heliGeometry(), b = new THREE.Box3().setFromBufferAttribute(H.gBody.attributes.position), E = EFC_ARMOUR_HELI;
+      out.heli = { tris: H.gBody.index.count / 3, map: H.body.map === EFC_ARMOUR.map, hubs: HELI_ROTOR.y === E.mast && Math.abs(b.max.y - E.mast) < 0.6, tail: b.max.z > E.tail[2] - 0.4 && b.min.z < -3, low: H.low.length > 50 };
+    }
+    out.own = P.intact.geometry !== EFC_ARMOUR.parked.whole; // a map frees its own geometries: the library must not be among them
     const was = EFC_ARMOUR.state; EFC_ARMOUR.state = 'failed'; out.fallback = efcArmourParked(false) === null; EFC_ARMOUR.state = was;
     return out;
   });
   console.log(JSON.stringify(r));
   for (const kind of ['mrap', 'apc']) for (const [k, v] of Object.entries(r[kind])) if (k !== 'tris') ok(v, `${kind}: ${k} is off`);
   ok(r.mrap.tris < 9000 && r.apc.tris < 10000, `too many triangles: ${r.mrap.tris}, ${r.apc.tris}`);
+  for (const k of ['map', 'hubs', 'tail', 'low']) ok(r.heli[k], `helicopter: ${k} is off`);
+  ok(r.heli.tris < 8000, `helicopter: ${r.heli.tris} triangles`); ok(r.own, 'the parked APC draws the library\'s own geometry');
   ok(r.parked, 'the parked APC does not wear the model'); ok(r.fallback, 'no box APC without the file');
 } catch (e) { fails.push(String(e).slice(0, 600)); } finally { await browser.close(); }
 if (errors.length) fails.push('page errors: ' + errors.slice(0, 3).join(' | '));
