@@ -176,7 +176,7 @@ try {
       if (g !== 'map' && g !== 'save') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
       for (const [w, h] of SIZES) {
         await page.setViewportSize({width: w, height: h});
-        await page.waitForTimeout(g === 'map' ? 700 : 250);
+        await page.waitForTimeout(g === 'map' ? 700 : name === 'last-shot' ? 2000 : 250);
         await page.evaluate(() => window.__each?.());
         if (SHOTS) {
           const f = path.join(OUT, `${name}-${w}x${h}.png`);
