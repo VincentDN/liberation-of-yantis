@@ -21,6 +21,12 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 const list = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
 const nearest = (all, at) => (at ? [...all].sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z)) : all)[0] || null;
 
+/** Hours the last district must still be held; the clock adds up in small steps, so a hair left over is none. */
+function holdLeft(c) {
+  const h = (c.world.settlements[CITY]?.holdUntil ?? 0) - now(c);
+  return h > 1e-6 ? h : 0;
+}
+
 /** Where the battle for the city stands: {fallen, free, held: districts, left: how many more must be won,
  * waitingFor: the places that must be free first, hold: hours the last district must still be held before the next}. */
 export function cityState(c) {
@@ -32,7 +38,7 @@ export function cityState(c) {
     free,
     held: DISTRICTS.filter(d => !free.includes(d)),
     left: fallen ? 0 : Math.max(1, CITY_RULE.raids - free.length),
-    hold: fallen ? 0 : Math.max(0, (c.world.settlements[CITY]?.holdUntil ?? 0) - now(c)),
+    hold: fallen ? 0 : holdLeft(c),
     waitingFor: CITY_RULE.after === 'any' || fallen ? [] : SETTLEMENTS.filter(s => s.id !== CITY && owner(c, s) === 'invader'),
   };
 }

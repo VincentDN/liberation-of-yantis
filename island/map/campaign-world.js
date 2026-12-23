@@ -3,7 +3,7 @@
 // they can see happen: convoys out and garrisons resupplied, the band spotted by a column or a trail lost. It draws the
 // sight rings (map/sight-rings.js): the band's, and each hunter column's that is out.
 import {createWorld} from 'pp/shared/campaign/world.js';
-import {CONVOYS} from 'pp/shared/campaign/convoys.js';
+import {CONVOYS, startOf} from 'pp/shared/campaign/convoys.js';
 import {isOut, sentTo} from 'pp/shared/campaign/hunt.js';
 import {SOURCES, sourceFor, isGone} from 'pp/shared/campaign/contacts.js';
 import {campHuntNews} from 'pp/loya/camp-hunt.js';
@@ -50,8 +50,9 @@ export function mountWorld({campaign, travel, parties, toast, save, rings = null
   function convoyNews({resupplied, respawned}) {
     for (const p of convoys) if (p.root.visible === isGone(campaign, p.id)) (isGone(campaign, p.id) ? p.hide : p.show)();
     for (const id of respawned) {
-      const from = byId(CONVOYS[id].from);
-      if (world.sees(from.x, from.z)) toast(`A new ${SOURCES[id].name.toLowerCase()} sets out from ${from.name}.`);
+      const seat = byId(CONVOYS[id].from),
+        from = byId(startOf(campaign, id));
+      if (world.sees(seat.x, seat.z)) toast(`A new ${SOURCES[id].name.toLowerCase()} ${from ? `sets out from ${from.name}` : 'is on the road'}.`);
     }
     for (const r of resupplied) {
       const s = byId(r.settlement);

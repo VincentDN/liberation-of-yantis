@@ -21,7 +21,7 @@ export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names
   const pick = can.rearguard
     ? el(
         'select',
-        {id: 'enc-rearguard-who', 'aria-label': 'Who holds the rear'},
+        {id: 'enc-rearguard-who', 'aria-label': 'Who holds the rear, and comes back wounded'},
         fit.map(id => el('option', {value: id}, names[id] || id)),
       )
     : null;
@@ -38,14 +38,14 @@ export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names
             title: `${PREPARE_HOURS} hours to dig in: the fight starts behind sandbags`,
             onclick: onPrepare,
           },
-          `Prepare an ambush (${PREPARE_HOURS} h)`,
+          `Dig in first, then ambush (${PREPARE_HOURS} h)`,
         )
       : null,
     can.rearguard
       ? el(
           'span',
           {class: 'enc-rearguard'},
-          pick,
+          el('label', {}, 'Who holds the rear, and comes back wounded ', pick),
           el(
             'button',
             {
@@ -65,7 +65,7 @@ export function actionRow({el, kind, patrol, caught, verb, canAttack, fit, names
           {
             class: 'primary',
             id: 'enc-scatter',
-            title: `The wounded get away; a third of the stash stays behind; the hunters go home for ${SCATTER_REST_HOURS} hours`,
+            title: `The wounded get away; up to a third of the stash stays behind; the hunters go home for ${SCATTER_REST_HOURS} hours`,
             onclick: onScatter,
           },
           'Scatter into the hills',

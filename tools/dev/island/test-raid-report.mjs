@@ -66,7 +66,7 @@ try {
   assert.match(out.hot.next, /^The raiding party and the Orion hunter column know where you fought and are coming\./);
   assert.equal(out.dead.taken, 'Nothing.'); assert.match(out.dead.wounded, /^Lead rebel \(fit in two days\), Mila \(fit in a day\)\.$/);
   assert.equal(out.gone.title, 'Station Myrtia still stands.'); assert.equal(out.gone.xp, null); assert.match(out.gone.wounded, /Lead rebel/);
-  assert.equal(out.post.title, 'Checkpoint Khorava is gone. Khorava is free.'); assert.match(out.post.next, /take Khorava back in about three days/); assert.equal(out.postLeft.their, '3 down. They will be replaced.'); assert.equal(out.postLeft.next, 'No hunters are out yet.');
+  assert.equal(out.post.title, 'Checkpoint Khorava is gone. Khorava is free.'); assert.match(out.post.next, /take Khorava back in about three days/); assert.equal(out.postLeft.their, '3 down. They will be replaced.'); assert.equal(out.postLeft.next, 'No hunters are looking for you yet.');
   assert.equal(out.convoy.title, 'The supply convoy is broken.'); assert.equal(out.convoy.taken, "From the convoy's crates: 1 AK-74."); assert.match(out.convoy.next, /another convoy in two days/); assert.equal(out.convoyLeft.title, 'The supply convoy got away.');
   assert.equal(out.camp.title, 'Oros Camp held. The raiding party is broken.'); assert.equal(out.campLost.title, 'Oros Camp has fallen.'); assert.match(out.campLost.note, /3 items of the stash/);
   assert.equal(out.held.title, "Marezha held. The Occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the Occupier.');
@@ -87,7 +87,7 @@ try {
   }
   await p.keyboard.press('Escape'); assert.equal(await card.count(), 0, 'Escape closes it');
   await p.reload({timeout: 90000}); await ready(p); await p.waitForSelector('.journal-recent li');
-  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74\. Wounded: Mila/);
+  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-47 \(AK-74\)\. Wounded: Mila/);
   // a fight the map resolves itself (a fresh band, away from every contact) says the same above its recovery report
   await p.evaluate(k => localStorage.removeItem(k), KEY); await p.setViewportSize({width: 1280, height: 720});
   await p.goto(`${U}/island.html#new`); await p.reload({timeout: 90000}); await ready(p); await p.click('.opening-skip', {timeout: 15000}).catch(() => {});

@@ -84,7 +84,7 @@ function next(c, id) {
     return {
       text: where
         ? foe === FIRST_RAID
-          ? 'Four guards hold the Oros roadblock, just down the road. Click it on the map and the band walks there.'
+          ? 'Ten guards hold the Oros roadblock, just down the road. Click it on the map and the band walks there.'
           : `The next post is ${where.name}. Click it on the map and the band walks there.`
         : 'Find an enemy post or column on the map and walk to it.',
       target: where,

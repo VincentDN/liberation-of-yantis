@@ -7,7 +7,7 @@ import {logEvent} from './state.js';
 import {LEVELS} from 'pp/convoy/levels/index.js';
 import {enemyCount} from 'pp/convoy/levels/variants.js';
 import {manifestFor} from './cargo.js';
-import {byId} from 'pp/map/island.js';
+import {byId, SETTLEMENTS} from 'pp/map/island.js';
 import {isOverrun, overrun} from './defence.js';
 import {counterSource, defenceLine, COUNTER_DELAY} from './territory.js';
 import {alert} from './hunt.js';
@@ -97,10 +97,13 @@ export const settlementSource = (s, c = null) => ({
   risen: !!c && willRise(c, s),
 });
 
-/** Is this enemy gone from the map (destroyed, or its settlement taken)? */
-export const isGone = (c, id) => c.world.parties.some(p => p.id === id && p.state === 'destroyed');
+/** Is this enemy gone from the map (destroyed, or its settlement taken)? LoYa: a convoy too once no place is theirs, to leave from or to reach. */
+export const isGone = (c, id) => c.world.parties.some(p => p.id === id && p.state === 'destroyed') || (SOURCES[id]?.kind === 'convoy' && islandFree(c));
 /** Who holds a settlement now: its owner in the save, or its starting faction. */
 export const ownerOf = (c, s) => c.world.settlements[s.id]?.owner || s.faction;
+
+/** LoYa: no place on the island is the Occupier's any more. */
+export const islandFree = c => !SETTLEMENTS.some(s => ownerOf(c, s) === 'invader');
 
 /** The fighters fit to go, up to the squad's size. */
 export const fitFighters = c =>
@@ -268,7 +271,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
       const o = overrun(c, settlements);
       const lost = Object.values(o.lost).reduce((a, b) => a + b, 0);
       lines.push(
-        `${name} overran ${o.from.name}: ${lost} item${lost === 1 ? '' : 's'} of the stash${o.troops ? ` and ${o.troops} troops` : ''} lost. ` +
+        `${name} overran ${o.from.name}: ${lost} item${lost === 1 ? '' : 's'} of the stash lost. ` +
           (o.to ? `The band fell back to ${o.to.name}; the new camp needs three days. ` : 'There is nowhere left to fall back to. ') +
           'The Occupier thinks they have won: the heat halves.',
       );
