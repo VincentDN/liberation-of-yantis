@@ -48,7 +48,7 @@ async function startOver(store) {
     old = damaged ? null : store.load();
   history.replaceState(null, '', location.pathname);
   const fresh = () => {
-    for (const k of ['loya-op', 'loya-result', 'loya-op-began']) localStorage.removeItem(k); // the old campaign's raid is not the new one's
+    for (const k of ['loya-op', 'loya-result', 'loya-op-began', 'loya-left']) localStorage.removeItem(k); // the old campaign's raid is not the new one's
     history.replaceState(null, '', `${location.pathname}#new`);
   };
   if (!old || old.status === 'new') return fresh();

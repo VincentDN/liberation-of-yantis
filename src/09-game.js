@@ -576,7 +576,7 @@ function toMenu(screen) {
 function pauseGame() {
   if (MATCH.state !== 'playing') return;
   MATCH.state = 'paused'; LOCK.escArmed = false; LOCK.quiet = false; $('pause').classList.add('show'); showLockPrompt(false);
-  // la partie continue derrière le menu (en ligne comme en solo) : les bots jouent, le temps s'écoule
+  // en ligne, la partie continue derrière le menu ; en solo elle s'arrête (efcPauseHold, src/efc/99k-efc-loya-pause.js)
   $('quitBtn').firstElementChild.textContent = !MATCH.online ? _t('Quitter le match') : NET.role === 'host' ? _t('Terminer la partie') : _t('Retour au salon');
   chatClose(); laneSuspend(); // une annonce du couloir reprendra à la reprise (09s-rankup.js)
   for (const k in KEYS) KEYS[k] = false; PL.held = false; PL.adsWant = false;
@@ -804,7 +804,7 @@ function frame(now) {
     U.uDamage.value = 0; U.uHurt.value = 0; U.uDesat.value = 0.05;
   } else if (MATCH.state === 'playing' || MATCH.state === 'paused' || MATCH.state === 'finish') {
     const fin = MATCH.state === 'finish';
-    dt = matchTick(dt, false); pfrLap(3);
+    dt = efcPauseHold() ? 0 : matchTick(dt, false); pfrLap(3); // en solo, la pause arrête tout (src/efc/99k-efc-loya-pause.js)
     U.uDamage.value = Math.max(0, U.uDamage.value - dt * 0.9);
     const hurt = PL.ent.alive ? clamp(1 - PL.ent.health / efcHealthMax(), 0, 1) : 0.85;
     U.uHurt.value = damp(U.uHurt.value, hurt, hurt > U.uHurt.value ? 14 : 2.2, dt);

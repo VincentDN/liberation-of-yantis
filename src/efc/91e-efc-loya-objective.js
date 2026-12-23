@@ -91,7 +91,7 @@ efcOn('tick', () => {
     O.held = mine && !theirs && gone >= O.half ? O.held + step : 0;
     if (O.held >= O.hold) efcObjDone();
   }
-  if (!O.warned && !efcObjWon() && (efcCall('raid:state') || {}).holdId) {
+  if (!O.warned && !efcObjWon() && (efcCall('raid:state') || {}).holdId && !efcCall('loss:lying')) { // (somebody still down comes first, 98h: its line says both)
     O.warned = true; hudMsg(O.rule === 'supplies' ? EFC_CACHE.on ? 'You do not have the supply cache. Leaving now is only a raid' : 'You have taken nothing yet' : 'The target still stands. Leaving now is only a raid', 'enemy', 4);
   }
 });
