@@ -1,7 +1,7 @@
 // LoYa old-saves compatibility test (Card G33):
 // Loads real localStorage fixtures captured from earlier builds (tools/dev/loya/fixtures/saves-*.json:
 // 11 Dec 79f8be2, the live build until beta is promoted, on its first day, mid-campaign and with everything freed; 16 Dec ab4cebe; 21 Dec
-// 8e0407a) before boot on today's build over HTTP.
+// 8e0407a; 22 Dec 2e6bfcb, the morning before the campaign's big day) before boot on today's build over HTTP.
 // For each fixture:
 // (a) opens index.html -> title menu, Hideout/Stash, Operator screen, and Settings cleanly,
 // (b) closes index.html and opens island.html (no #new) in the same browser context, verifying the existing campaign opens,

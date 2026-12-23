@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
 const SINCE = 'ad749dc';
-const HIDE = new Set('1d06e5b dc8a558 66214a4 08fe466 ab4f79a b18a886 bbb1def 1eb7ba1 9ad4c25 79f8be2 912342e 45eff68 b8f6ad0 643ed79 59f4282 a2d6167 b6277b3 eaca877 1211166 c125c7a 107cfb4 2a69034 e876a1f 5648a1c1 33eb4b5'.split(' ')); // about the work, or unreadable once tidied
+const HIDE = new Set('1d06e5b dc8a558 66214a4 08fe466 ab4f79a b18a886 bbb1def 1eb7ba1 9ad4c25 79f8be2 912342e 45eff68 b8f6ad0 643ed79 59f4282 a2d6167 b6277b3 eaca877 1211166 c125c7a 107cfb4 2a69034 e876a1f 5648a1c 33eb4b5 e4dacfc 102965d 1c4b4ad 289309c 9787798 ef2c42a d5b863f b1bbaa4 c1e7e9f 87d241d 94b40ab e135e51 52e7cc3'.split(' ')); // about the work, or unreadable once tidied
 const AREA = { core: 'Game', raid: 'Raids', operator: 'Operator', workbench: 'Workbench and range', campaign: 'Campaign', island: 'Campaign', missions: 'Missions', stash: 'Stash', camp: 'Campaign', oldtown: 'Raids' };
 const raw = execFileSync('git', ['log', `${SINCE}^..HEAD`, '--no-merges', '--date=short', '--format=%x1e%h%x1f%ad%x1f%s%x1f%b'], { encoding: 'utf8' });
 const tidy = (s) => s
@@ -43,13 +43,13 @@ const cards = (s) => s
   .replace(/\s*\((?:Vincent|owner)[^)]*\)/gi, '')
   .trim();
 // Notes about how the work was done, not about the game: left out whole
-const INSIDE = /\b(?:tests?|suite|CI|CPU|commits?|merge[sd]?|branch(?:es)?|beta|i18n|dictionary|Gemini|Claude|slice|card|hooks?|lane|fixture|Verified|headless|rule zero|repository|gitignore|deploy(?:ed|s)?|renders? only|Partisan's|the engine's|changelog|owner|Vincent|Blender|dev|developer mode|Sheepdog|A\/B|#bench|capture engine|ported?|storage|wip|script|session|GLB|Tripo|files?|placeholders?|vertex|screenshots?|handler|NOTICE|nav|bake[ds]?|wiring|YANTIS|per page|bots'|code map|stand-in|audio only)\b/i;
+const INSIDE = /\b(?:tests?|suite|CI|CPU|commits?|merge[sd]?|branch(?:es)?|beta|i18n|dictionary|Gemini|Claude|slice|card|hooks?|lane|fixture|Verified|headless|rule zero|repository|gitignore|deploy(?:ed|s)?|renders? only|Partisan's|the engine's|changelog|owner|Vincent|Blender|dev|developer mode|Sheepdog|A\/B|#bench|capture engine|ported?|storage|wip|script|session|GLB|Tripo|files?|placeholders?|vertex|screenshots?|handler|NOTICE|nav|bake[ds]?|wiring|YANTIS|per page|bots'|code map|stand-in|audio only|shaders?|triangles|Playwright|convoy-odds|no credits|new art)\b/i;
 const twoSentences = (s) => {
   if (!s) return '';
   // A sentence with file names, code or card numbers in it is dropped whole: cut words out of it and it no longer reads
   const parts = s.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=["A-Z\d])/).map((x) => x.trim())
     .filter((x) => x.length >= 24 && x.length <= 260 && /[.!?]"?$/.test(x) && /^["A-Z\d]/.test(x) && (x.match(/"/g) || []).length % 2 === 0 && !/'[,.] '/.test(x))
-    .filter((x) => tidy(x) === x && !INSIDE.test(x) && !/\b[A-Z]{1,2}\d{1,3}\b(?!-)|[`#{}<>=_]|:\s*\w+\(|\b\d+[a-z]\b/.test(x.replace(/\b(?:M\d+\w*|AK-?\d+\w*|G3A?3?|F1|SG|IA2)\b/g, '')));
+    .filter((x) => tidy(x) === x && !INSIDE.test(x) && !/\b[A-Z]{1,2}\d{1,3}\b(?!-)|[`#{}<>=_]|:\s*\w+\(|\b\d+[a-z]\d*\b|\(\d+\)|(?:^|\s)-[xyz]\b/.test(x.replace(/\b(?:M\d+\w*|AK-?\d+\w*|G3A?3?|F1|SG|IA2)\b/g, '')));
   return parts.slice(0, 2).join(' ');
 };
 const days = new Map();
