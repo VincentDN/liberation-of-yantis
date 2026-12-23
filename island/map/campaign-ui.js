@@ -118,8 +118,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   stepHunters(0);
   save();
   // LoYa (W33): closed by the player, or once the band has marched off. The campaign waits while it is read: Play or a march starts it too
-  const clock = campaign.world.clock,
-    wasSpeed = clock.speed || 1;
+  const wasSpeed = clock.speed || 1;
   if (report) clock.speed = 0; // the map starts at this speed (map-runtime.js)
   let card = report && showReport(el, report, campButton(el, campaign, save), () => getSpeed() || setSpeed(wasSpeed));
   const cardAt = {x: travel.party.x, z: travel.party.z},
