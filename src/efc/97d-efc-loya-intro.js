@@ -145,14 +145,21 @@ function efcIntroPalWave(b, dt) {
 
 /* ---------- Words in the sky: brushed in Yantis script, turning to English as they are read (the range's wall text) ---------- */
 function efcIntroTextMat(map) { return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0, side: THREE.DoubleSide }); }
+/* In the sky towards `to`, but never past the side of the view: a player who looks elsewhere had the last words cut off */
+function efcIntroTextAim(T, o, w) {
+  const me = PL.ent.pos, d = o.d || 60, view = PL.yaw + Math.PI, half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect), room = Math.max(0, half - Math.atan(w / 2 / d) - 0.06);
+  const to = Math.atan2(o.to[0] - me.x, o.to[1] - me.z) + (o.side || 0) - view, a = view + clamp(Math.atan2(Math.sin(to), Math.cos(to)), -room, room);
+  T.mesh.position.set(me.x + Math.sin(a) * d, me.y + o.up, me.z + Math.cos(a) * d);
+  T.mesh.lookAt(me.x, T.mesh.position.y - 4, me.z);
+}
 /* at: a point it hangs over; else in front of the player, `d` metres towards `to` */
 function efcIntroText(lines, o) {
   const me = PL.ent.pos, w = o.w || 40, T = efcWallText({ lines, s: 9, style: 'painted', color: o.color || '#f7f2e4', w, pos: [0, 0, 0], rotY: 0 }), m = T.mesh; m.name = 'intro words';
   m.material.dispose(); m.material = efcIntroTextMat(T.tex); m.renderOrder = 4; m.castShadow = false; m.userData.noPrepass = true;
   if (o.at) m.position.set(o.at[0], gy0(o.at[0], o.at[1]) + o.up, o.at[1]);
-  else { const a = Math.atan2(o.to[0] - me.x, o.to[1] - me.z) + (o.side || 0), d = o.d || 60; m.position.set(me.x + Math.sin(a) * d, me.y + o.up, me.z + Math.cos(a) * d); }
+  else efcIntroTextAim(T, o, w);
   m.lookAt(me.x, m.position.y - (o.at ? 0 : 4), me.z); scene.add(m);
-  Object.assign(T, { t: -(o.wait || 0), hold: o.hold || 9, turn: !!o.at }); EFC_INTRO.texts.push(T); return T;
+  Object.assign(T, { aim: o.at ? null : () => efcIntroTextAim(T, o, w), t: -(o.wait || 0), hold: o.hold || 9, turn: !!o.at }); EFC_INTRO.texts.push(T); return T;
 }
 /* A soft dark edge behind the strokes (drawn small, then stretched), so pale words hold against pale clouds */
 function efcIntroShade(T) {
@@ -164,6 +171,7 @@ function efcIntroTextsTick(dt) {
   const L = EFC_INTRO.texts, still = efcIntroStill();
   for (let i = L.length - 1; i >= 0; i--) {
     const T = L[i]; T.t += dt; if (T.t < 0) continue;
+    if (T.aim) { T.aim(); T.aim = null; } // where the player looks now that it shows
     T.p = still ? 1.06 : clamp((T.t - 0.5) / 1.9, 0, 1) * 1.06; { const was = T.sig; efcWallTextDraw(T); if (T.sig !== was || !T.shade) efcIntroShade(T); }
     T.mesh.material.opacity = smoothstep(0, 0.7, T.t) * (1 - smoothstep(T.hold, T.hold + 1.2, T.t));
     if (T.turn) T.mesh.lookAt(PL.ent.pos.x, T.mesh.position.y, PL.ent.pos.z);
@@ -270,8 +278,8 @@ const EFC_INTRO_BEATS = [
       return I.t > 8.8;
     } },
   { id: 'home',
-    start(I) { efcIntroPalGo(I.walk[0]); efcIntroText(['THIS IS YANTIS.'], { to: I.walk[1], up: 19, d: 62, wait: 0.6, hold: 13 }); efcIntroText(['THIS IS YOUR HOME.'], { to: I.walk[1], up: 11.5, d: 62, wait: 4, hold: 9.6 }); efcIntroSay('This is Yantis. This is your home.'); },
-    step(dt, I) { if (!I.n2 && efcIntroPalThere()) { I.n2 = true; efcIntroPalGo(I.walk[1], true); } return I.n2 && efcIntroPalThere() && I.t > 9 && efcIntroPalFar() < 14; } },
+    start(I) { efcIntroPalGo(I.walk[0]); efcIntroText(['THIS IS YANTIS.'], { to: I.walk[1], up: 19, d: 62, wait: 0.6, hold: 13 }); efcIntroText(['THIS IS YOUR HOME.'], { to: I.walk[1], up: 11.5, d: 62, wait: 4, hold: 9.6 }); efcIntroSay('This is Yantis. This is your home.'); I.from0 = PL.ent.pos.clone(); efcIntroKey(['fwd', 'left', 'back', 'right'].map((k) => keyLabel(bindOf(k))).join(' '), 'Follow your friend'); },
+    step(dt, I) { if (PL.ent.pos.distanceTo(I.from0) > 4) efcIntroKey('', ''); if (!I.n2 && efcIntroPalThere()) { I.n2 = true; efcIntroPalGo(I.walk[1], true); } return I.n2 && efcIntroPalThere() && I.t > 9 && efcIntroPalFar() < 14; } },
   { id: 'fleet',
     start(I) { I.pal.duck = true; I.pal.look = new V3(0, 0, 0); efcIntroFleet(); efcIntroKey(keyLabel(bindOf('crouch')), 'Get down');
       efcIntroText(['THEY HAVE TAKEN IT FROM YOU.'], { to: [0, 0], up: 21, d: 62, wait: 4.6, hold: 9.5, w: 52 }); efcIntroText(['THEY HAVE TAKEN YOUR LAND.'], { to: [0, 0], up: 13, d: 62, wait: 7.6, hold: 6.5, w: 50 }); efcIntroSay('They have taken it from you. They have taken your land.'); },

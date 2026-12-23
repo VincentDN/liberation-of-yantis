@@ -154,6 +154,8 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
   grid-template-columns: minmax(0, 1fr) minmax(0, 40%); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
 .efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > .efc-th.slot { grid-column: 2; grid-row: 1 / span 2; }
 .efc-op-slots > .efc-op-slot:is([data-op-key="head"], [data-op-key="face"], [data-op-key="armor"]) > b { grid-column: 1; grid-row: 2; align-self: end; }
+#scr-hideout .efc-op-section:has(> [data-op-bench]) { flex: none; }
+#scr-hideout [data-op-bench] { min-height: 30px; padding: 0 14px; }
 /* Resolution sweep (16 Dec): in the Hideout the right column fills the card's height and the backpack grid takes what is left under the
    equipment, sized to fit whole (was a fixed 48vh box that cut the grid at 1024x640 and 1280x720); text grows on tall screens */
 #scr-hideout .efc-op-layout > .efc-col { display: flex; flex-direction: column; }

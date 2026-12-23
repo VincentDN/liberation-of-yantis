@@ -14,7 +14,7 @@ const errs = [];
 const open = async save => {
   const ctx = await b.newContext({viewport: {width: 1280, height: 720}, deviceScaleFactor: shots ? 2 : 1, reducedMotion: 'reduce'}), pg = await ctx.newPage();
   pg.on('pageerror', e => errs.push(e.message));
-  if (save) await pg.addInitScript(c => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem('loya-campaign-v1', JSON.stringify(c)); } }, save);
+  if (save) await pg.addInitScript(c => { if (!sessionStorage.getItem('in')) { sessionStorage.setItem('in', 1); localStorage.setItem('loya-campaign-v1', JSON.stringify(c)); if (c.deployment) localStorage.setItem('loya-op-began', JSON.stringify(c.deployment.id)); /* its raid was under way */ } }, save);
   await pg.goto(`${U}/island.html${save ? '' : '#new'}`, {timeout: 90000});
   await pg.waitForFunction(() => window.PARP_MAP && localStorage.getItem('loya-campaign-v1'), null, {timeout: 90000});
   if (!save) { await pg.click('.opening-skip', {timeout: 5000}).catch(() => {}); }

@@ -36,7 +36,7 @@ function allyMarksUpdate() {
   camera.updateMatrixWorld();
   const W = VIEW.w, H = VIEW.h, cp = camera.position;
   const now = performance.now();
-  let n = 0;
+  let n = 0; const names = AM.names || (AM.names = []); names.length = 0;
   for (const o of entities) {
     if (o === me || !o.alive || o.off || !allied(o, me)) continue;
     const m = amEl(n++);
@@ -55,6 +55,9 @@ function allyMarksUpdate() {
     hudStyle(m.el, 'opacity', a.toFixed(2));
     hudText(m.nm, o.name);
     hudStyle(m.nm, 'opacity', clamp((AM.nameRange - d) / 8, 0, 1).toFixed(1)); // le nom ne s'affiche que de près
+    let up = 0; // two names in the same place: the later one moves above the other
+    if (d < AM.nameRange) { const w = m.nm.offsetWidth * s, h = m.nm.offsetHeight * s || 16; while (up < 6 && names.some((q) => Math.abs(q.x - px) < (q.w + w) / 2 && Math.abs(q.y - (py - up * h)) < h)) up++; names.push({ x: px, y: py - up * h, w }); }
+    hudStyle(m.nm, 'transform', up ? `translateY(${-up * 100}%)` : 'none');
   }
   for (let i = n; i < AM.els.length; i++) hudStyle(AM.els[i].el, 'opacity', '0');
   AM.shown = n;

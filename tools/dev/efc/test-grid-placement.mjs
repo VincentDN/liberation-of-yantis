@@ -46,11 +46,11 @@ try {
     const from = { kind: 'stash', key: 0, id: 'med_bandage', count: 1 };
     const at = { area: 'pack', x: 5, y: 2, rotated: false };
     const moved = efcCall('stash:place', from, at);
-    const invalid = efcCall('stash:place', from, at);
+    const joined = efcCall('stash:place', from, at); // the same thing dropped on it joins the stack
     efcStashCur = null;
-    return { moved, invalid, stash: efcCall('stash:get').items[0].n, entry: efcCall('stash:grids').loadout.pack.entries.find(e => e.item.id === 'med_bandage') };
+    return { moved, joined, stash: efcCall('stash:get').items[0].n, entry: efcCall('stash:grids').loadout.pack.entries.find(e => e.item.id === 'med_bandage') };
   });
-  assert.deepEqual(splits, { moved: true, invalid: false, stash: 2, entry: { item: { id: 'med_bandage', n: 1 }, x: 5, y: 2, rotated: false, index: 1 } });
+  assert.deepEqual(splits, { moved: true, joined: true, stash: 1, entry: { item: { id: 'med_bandage', n: 2 }, x: 5, y: 2, rotated: false, index: 1 } });
   const mods = await page.evaluate(() => {
     const stash = efcStash();
     stash.items.push({ id: 'part_red', n: 1 });

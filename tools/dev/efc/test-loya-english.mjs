@@ -107,7 +107,7 @@ async function range() {
   const open = await page.evaluate(() => {
     __spyOn(); GPUX.halt = true; for (let k = 0; k < 20; k++) matchTick(1 / 30, false);
     efcFoxTalk(); const talk = EFC_FOX_TALK.open, n = document.querySelectorAll('.efc-fox-btn').length;
-    for (let i = 0; i < n; i++) efcFoxTalkPick(i);
+    for (let i = 0; i < n; i++) { efcFoxTalkPick(i); __walk(); for (let k = 0; k < 4 && EFC_FOX_TALK.open && /Go on/.test(document.querySelector('.efc-fox-btn').textContent); k++) { efcFoxTalkPick('next'); __walk(); } }
     __walk(); if (EFC_FOX_TALK.open) efcFoxTalkClose();
     efcTuneOpen(); __walk();
     return [talk, EFC_TUNE.open];

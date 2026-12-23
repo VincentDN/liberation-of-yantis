@@ -264,7 +264,7 @@ export function campHuntNews(e) {
     led: `You led ${the(by || 'raiders')} away from ${camp}. They will have to look for it again.`,
     empty: `${upper(the(by || 'raiders'))} found only cold ashes at ${trueName(e.camp)}. The camp was gone.`,
     broken: `The men who knew where ${camp} is are dead. The Occupier has to start again.`,
-    fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
+    fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash lost. If the camp falls again, the war is lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
   }[String(e.kind).replace(/^camp-/, '')];
 }
 

@@ -46,9 +46,11 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
   close.onclick = () => shut();
   const head = el('div', 'search-head'),
     raid = el('div', 'raid-gear'), // LoYa (W100): what they carry in a raid
+    spare = el('div', 'raid-gear kit-spare'),
     root = el('div', 'inv');
   head.append(title, status, close);
-  box.append(head, raid, root);
+  spare.append(el('h3', '', 'Kept at the camp'), el('p', '', 'Old kit and loose rounds, beside the band’s armoury. A rifle you move into the Primary slot here is the one they carry in a raid. Medicine used here shortens a wound.'));
+  box.append(head, raid, spare, root);
   document.body.append(box);
   let isOpen = false,
     current = null;
@@ -74,7 +76,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
     save();
     const name = names[id] || id;
     const count = () => {
-      if (!f.kit.primary) return 'No rifle equipped';
+      if (!f.kit.primary || String(f.kit.primary.uid).startsWith('starter-')) return ''; // LoYa: the raid gun is above, the first day's Mosin is only a spare
       const cal = cat.def(f.kit.primary.slug).calibre;
       return `${roundsCarried(cat, f.kit, cal)} rounds for the ${cat.def(f.kit.primary.slug).short}`;
     };
@@ -96,7 +98,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
     mountInventory(root, {
       cat,
       panels: [
-        {title: name, kit: f.kit},
+        {title: 'Old kit', kit: f.kit},
         {title: 'Armoury', container: campaign.armoury},
       ],
       make: (slug, n) => factory.make(slug, n),
@@ -113,7 +115,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
       onChange: why => {
         save();
         drawRaid(); // a rifle swapped here is the one they carry
-        status.textContent = `${why ? why + ' ' : ''}${count()}.`;
+        status.textContent = [why, count() && `${count()}.`].filter(Boolean).join(' ');
       },
     });
     box.hidden = false;

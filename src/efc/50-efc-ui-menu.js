@@ -3,7 +3,7 @@
    efcCall and events (docs/contracts/CONTRACT.md); every result may be undefined while a package is missing. */
 const EFC_UI = { map: null, raidL: null, depTitle: '' };
 const EFC_UI_KINDS = [['weapon', 'Weapons'], ['ammo', 'Ammunition'], ['armor', 'Armour'], ['pack', 'Packs'], ['med', 'Medical'], ['attachment', 'Attachments'], ['loot', 'Valuables']];
-const EFC_UI_SLOTS = [['primary', 'Long rifle'], ['sidearm', 'Short rifle'], ['armor', 'Armour'], ['pack', 'Pack']];
+const EFC_UI_SLOTS = [['primary', 'Long rifle'], ['sidearm', 'Second gun'], ['armor', 'Armour'], ['pack', 'Pack']];
 const EFC_UI_EQUIP = { weapon: 1, armor: 1, pack: 1 }; // kinds that go into a slot
 const EFC_UI_SRC = 'https://github.com/VincentDN/liberation-of-yantis';
 
@@ -50,7 +50,7 @@ function efcUiInvHtml(inv, o = {}) {
 }
 function efcUiTotHtml(inv) {
   const t = efcUiInvTotals(inv);
-  return `<span>Carried <b class="${t.w > t.cap ? 'over' : ''}">${efcUiKg(t.w)}</b> of ${efcUiKg(t.cap)}</span><span>Total value <b>${efcUiVal(t.v)}</b></span>`;
+  return `<span>In the bag <b class="${t.w > t.cap ? 'over' : ''}">${efcUiKg(t.w)}</b> of ${efcUiKg(t.cap)}</span><span>Total value <b>${efcUiVal(t.v)}</b></span>`;
 }
 /* Focus after a re-render: the row with the same key, else the row at the same place in the same list */
 function efcUiFocusMark(root) {
@@ -124,7 +124,7 @@ const EFC_RAID_PAGES = {
   raid: () => {
     const m = efcUiRaidMap();
     return {
-      title: 'Quick raid', sub: `${EFC.cfg.raidMinutes} min solo raid with a free loadout`,
+      title: 'Quick raid', sub: `${EFC.cfg.raidMinutes} min raid with a free loadout`,
       rows: [
         { k: 'link', key: 'map', label: 'Map', value: m.name, page: 'map' },
         { k: 'link', key: 'hideout', label: 'Stash', value: EFC_SLICE ? 'Your stash' : 'Your faction stash', open: () => uiGo('hideout') },
@@ -168,4 +168,9 @@ efcOn('ui:init', () => {
   $('efcRaidGo').addEventListener('click', () => efcUiRaidLaunch());
   $('efcCrSrc').addEventListener('click', () => window.open(EFC_UI_SRC, '_blank', 'noopener'));
   $('efcMmStash').textContent = efcUiStashLine();
+  // one lit line at a time: the line under the pointer takes the focus from the one the keys or the pad had lit
+  $('scr-main').querySelector('.mlist')?.addEventListener('pointermove', (ev) => {
+    const b = ev.target.closest('.mbtn'), a = document.activeElement;
+    if (b && a !== b && a && a.closest('#scr-main .mlist')) b.focus({ preventScroll: true });
+  });
 });

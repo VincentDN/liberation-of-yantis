@@ -214,7 +214,7 @@ function makeCtx(store) {
   ok(bk.slots.sidearm && bk.slots.sidearm.id === 'w_mp5' && !bk.slots.primary, 'bag weapon equipped for the raid (an SMG: short rifle slot)');
   { const inv = makeCtx(new Map()).ctx.call('inv:new'), C2 = makeCtx(new Map()).ctx.call;
     ok(C2('slot:accepts', 'sidearm', 'w_mp5') && C2('slot:accepts', 'sidearm', 'w_m1014') && !C2('slot:accepts', 'primary', 'w_mp5') && C2('slot:accepts', 'primary', 'w_m4') && !C2('slot:accepts', 'sidearm', 'w_m4'), 'long rifle and short rifle slots: SMGs, shotguns and pistols short');
-    ok(C2('slot:label', 'primary') === 'Long rifle' && C2('slot:label', 'sidearm') === 'Short rifle', 'slot labels'); void inv; }
+    ok(C2('slot:label', 'primary') === 'Long rifle' && C2('slot:label', 'sidearm') === 'Second gun', 'slot labels'); void inv; }
   // corrupt storage
   for (const bad of ['{not json', 'null', '[]', '{"v":2}', '{"v":1,"items":"x"}', JSON.stringify({ v: 1, items: [null, 5, { id: 'zzz' }, { id: 'ammo_smg', n: 'many' }], loadout: { slots: { primary: { id: 'w_m9' }, armor: 7 }, bag: 'x' } })]) {
     let threw = false, s;

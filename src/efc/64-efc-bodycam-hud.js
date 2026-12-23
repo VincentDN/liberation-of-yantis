@@ -26,10 +26,11 @@ const EFC_BHUD_CSS = `
 #hud.efc-raid.efc-hud-bodycam > :not(#efcCompass, .efc-osd, #efcRaidMsg, #efcInv, #efcLoot, #scope, #smokeFx, #iemFx, #efcBarkCaptions, #chatBox, #msg, #cd) { visibility: hidden; }
 body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility: visible; }
 #hud.efc-raid.efc-hud-bodycam { --p: calc(var(--app-h, 100vh) / 540); --ink: #f6f4ec; perspective: calc(1100 * var(--p)); }
-#hud.efc-raid.efc-hud-bodycam :is(#efcCompass, .efc-osd, #efcRaidMsg, #msg) {
+#hud.efc-raid.efc-hud-bodycam :is(#efcCompass, .efc-osd, #efcRaidMsg, #msg, #efcTakedown, #efcRpgPrompt, #efcCutPrompt) {
   --ca: 1; font: 400 calc(10 * var(--p))/calc(14 * var(--p)) "EFC OSD", ui-monospace, monospace; letter-spacing: 0; color: var(--ink); white-space: pre;
   text-shadow: calc(-.5 * var(--ca) * var(--p)) 0 0 rgba(235,52,40,.8), calc(.5 * var(--ca) * var(--p)) 0 0 rgba(70,140,255,.8),
-    0 0 calc(1.3 * var(--p)) rgba(0,0,0,.75), 0 0 calc(2.5 * var(--p)) rgba(246,244,236,.16); }
+    calc(.5 * var(--p)) calc(.5 * var(--p)) 0 rgba(0,0,0,.8), calc(-.5 * var(--p)) calc(-.5 * var(--p)) 0 rgba(0,0,0,.55), calc(.5 * var(--p)) calc(-.5 * var(--p)) 0 rgba(0,0,0,.55), calc(-.5 * var(--p)) calc(.5 * var(--p)) 0 rgba(0,0,0,.55),
+    0 0 calc(1.3 * var(--p)) rgba(0,0,0,.9), 0 0 calc(4 * var(--p)) rgba(0,0,0,.6); } /* a dark edge all round: white letters on a bright sky or in fog */
 #hud.efc-raid.efc-hud-bodycam :is(#efcRaidMsg, #msg) { text-transform: uppercase; }
 #hud.efc-raid.efc-hud-bodycam #msg { white-space: pre-line; text-wrap: balance; } /* a long one takes a second row instead of leaving the window */
 #hud.efc-raid.efc-hud-bodycam #msg * { font: inherit; color: inherit; text-shadow: inherit; background: none; }
@@ -61,6 +62,9 @@ body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility:
 :is(#efcOsdTR, #efcOsdBR) > div { justify-content: flex-end; }
 #efcOsdC { left: 50%; top: 54%; transform: translateX(-50%); --ca: .8; }
 #efcOsdC > div { justify-content: center; }
+#hud.efc-raid.efc-hud-bodycam > :is(#efcTakedown, #efcRpgPrompt, #efcCutPrompt) { padding: 0; background: none; border: 0; gap: calc(3 * var(--p)); text-transform: uppercase; }
+#hud.efc-raid.efc-hud-bodycam > :is(#efcTakedown, #efcRpgPrompt, #efcCutPrompt) b { display: inline-block; min-width: calc(7 * var(--p)); height: calc(11 * var(--p)); padding: 0 calc(2 * var(--p)); margin-right: calc(3 * var(--p)); line-height: calc(11 * var(--p)); text-align: center;
+  font-weight: 400; color: #14140f; background: var(--ink); text-shadow: none; box-sizing: border-box; }
 #efcCompass { display: none; position: absolute; left: 50%; top: calc(33 * var(--p)); width: calc(184 * var(--p)); height: calc(30 * var(--p)); overflow: hidden; pointer-events: none;
   transform: translateX(-50%) rotateX(6deg); transform-origin: 50% 0; --ca: .7;
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.2), #000 40%, #000 60%, rgba(0,0,0,.2)); mask-image: linear-gradient(90deg, rgba(0,0,0,.2), #000 40%, #000 60%, rgba(0,0,0,.2)); }
@@ -184,7 +188,8 @@ function efcBhudUpdate() {
   const byD = (S.extracts || []).slice().sort((a, b) => a.d - b.d), ex = byD.find((x) => x.open) || byD[0];
   const reload = typeof bindOf === 'function' && typeof keyLabel === 'function' ? keyLabel(bindOf('reload')) : 'R';
   efcBhudKey(O.hint, reload, 'CHECK', 0);
-  efcBhudText(O.clock, S.left != null ? `${Math.ceil(S.left / 60)} min` : '', 0);
+  const late = S.state === 'live' && S.left <= 120; // the last two minutes: the clock stays, in seconds
+  efcBhudText(O.clock, S.left != null ? (late ? fmtTime(S.left) : `${Math.ceil(S.left / 60)} min`) : '', 0);
   efcBhudText(O.ext, ex ? ex.name.toUpperCase() : '', EFC_BHUD.stagger);
   efcBhudText(O.state, healing ? ($('efcHealT').textContent.replace(/^Using\s+/i, '') || 'MED').toUpperCase() : '', 0);
   efcBhudBar(O.stateBar, healing ? efcBhudScale($('efcHealBar')) : null);
@@ -221,7 +226,7 @@ function efcBhudUpdate() {
     efcBhudBar(O.bar, pb && pb.style.display !== 'none' ? efcBhudScale($('efcPromptBar')) : null);
   }
   efcBhudShow('efcOsdTL', !check && !healing && !low);
-  efcBhudShow('efcOsdTR', check || extracting);
+  efcBhudShow('efcOsdTR', check || extracting || late);
   efcBhudShow('efcOsdBL', check || healing || low);
   hudCls(O.hp, 'off', !(check || low));
   efcBhudShow('efcOsdBR', check || sel);

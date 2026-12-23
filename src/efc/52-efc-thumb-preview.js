@@ -7,7 +7,7 @@ const EFC_PV_DESC = { weapon: 'Can be equipped in its matching weapon slot.', am
   pack: 'Increases carrying capacity.', attachment: 'Fits a compatible weapon mounting point.', med: 'Can be used to recover health.', loot: 'Extract it to add it to your stash.' };
 /* Real-world calibre of each engine weapon (the game itself only knows five ammunition families) */
 const EFC_PV_CAL = {
-  stg44: '7.92×33 mm Kurz', m4: '5.56×45 mm', famas: '5.56×45 mm', ak47: '7.62×39 mm', draco: '7.62×39 mm', sks: '7.62×39 mm', mosin: '7.62×54 mmR', scarh: '7.62×51 mm', l96: '7.62×51 mm', svd: '7.62×54 mmR', m82: '.50 BMG',
+  stg44: '7.92×33 mm Kurz', m4: '5.56×45 mm', famas: '5.56×45 mm', ak47: '7.62×39 mm', draco: '7.62×39 mm', sak21: '7.62×39 mm', sks: '7.62×39 mm', mosin: '7.62×54 mmR', scarh: '7.62×51 mm', l96: '7.62×51 mm', svd: '7.62×54 mmR', m82: '.50 BMG',
   mp5: '9×19 mm', pp19: '9×19 mm', m9: '9×19 mm', glock18: '9×19 mm', mp7: '4.6×30 mm', ump45: '.45 ACP', vector: '.45 ACP', usp: '.45 ACP', deagle: '.50 AE',
   m1014: '12 gauge', rem870: '12 gauge', spas12: '12 gauge', aa12: '12 gauge',
 };
@@ -20,10 +20,10 @@ function efcPvEl() {
   document.body.appendChild(el);
   const st = document.createElement('style'); st.id = 'efcPrevCss';
   st.textContent = `
-.efc-prev { position: fixed; z-index: 60; width: 448px; padding: 14px; pointer-events: none; display: none; color: var(--paper, #f2eee3);
+.efc-prev { position: fixed; z-index: 60; width: 450px; padding: 14px; pointer-events: none; display: none; color: var(--paper, #f2eee3);
   background: var(--panel-2, #1b1e17); border: 1px solid var(--line-2, rgba(242,238,227,.22)); box-shadow: 0 14px 40px rgba(0,0,0,.55); }
 .efc-prev.show { display: block; }
-.efc-prev-im { width: 420px; height: 160px; background: radial-gradient(ellipse at 50% 55%, rgba(242,238,227,.13), rgba(242,238,227,.02) 72%); }
+.efc-prev-im { width: 100%; height: 160px; background: radial-gradient(ellipse at 50% 55%, rgba(242,238,227,.13), rgba(242,238,227,.02) 72%); }
 .efc-prev-im img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .efc-prev-im img[data-pend] { opacity: .5; }
 .efc-prev-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 6px; }
@@ -77,9 +77,12 @@ function efcPvShow(row) {
 function efcPvPlace() {
   const el = EFC_PV.el, row = EFC_PV.row; if (!el || !row) return;
   if (!row.isConnected) { efcPvHide(); return; }
-  const r = row.getBoundingClientRect(), list = (row.closest('.efc-list, .efc-op-grid, .efc-op-slots') || row).getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  const r = row.getBoundingClientRect(), list = (row.closest('.efc-list, .efc-op-grid, .efc-op-slots') || row).getBoundingClientRect(), box = row.closest('#efcInv, #efcLoot'), pic = box && box.querySelector('.efc-op-model'), mid = pic && pic.getBoundingClientRect();
+  el.style.width = mid && mid.width > 150 && !pic.contains(row) ? Math.round(mid.width) + 'px' : ''; // in the bag: over the picture of the operator, no wider, so both lists stay free
+  const w = el.offsetWidth, h = el.offsetHeight;
   const right = innerWidth - list.right, left = list.left;
   let x = right >= left ? list.right + 12 : list.left - w - 12;
+  if (el.style.width) x = mid.left;
   x = Math.max(8, Math.min(innerWidth - w - 8, x));
   const y = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2));
   el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';

@@ -19,7 +19,7 @@ const EFC_AMB_ORDER = [['lead', 'truck'], ['apc', 'apc'], ['guns', 'truck'], ['m
 function efcAmbOrder() { const op = EFC_LOYA_RAID.op || EFC.loya.op, light = op && !op.quick && op.column && op.column.armour === false; return light ? EFC_AMB_ORDER.filter(([k]) => k !== 'apc' && k !== 'rear') : EFC_AMB_ORDER; }
 function efcAmbTurrets() { const v = EFC_AMB.veh || {}; return [v.apc, v.mrap].filter(Boolean); }
 function efcAmbBeaten() { const T = efcAmbTurrets(); return T.length > 0 && T.every((V) => !V.alive); }
-function efcAmbNames(keys) { return keys.map((k) => (k === 'apc' ? 'the APC' : 'the MRAP')).join(' and '); }
+function efcAmbNames(keys) { return keys.map((k) => { const V = EFC_AMB.veh && EFC_AMB.veh[k], n = V ? V.K.name : k === 'apc' ? 'APC' : 'MRAP'; return 'the ' + n.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()); }).join(' and '); }
 function efcAmbAim() { return `Hit ${efcAmbNames(efcAmbTurrets().map((V) => V.role))}.`; }
 
 /* ---------- Level: no parked column; felled trees across the road, and the road running on out of the map to the west ---------- */

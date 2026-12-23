@@ -146,7 +146,7 @@ export function scoutReport(c, was, lead = null) {
   return {
     title: !e.home ? `${who} was caught in ${place}.` : e.burnt ? `They knew ${who} in ${place}.` : `${who} walked through ${place}.`,
     rows: [
-      ['Seen', saw ? `${saw[0].toUpperCase()}${saw.slice(1)}.` : 'Nothing of use.'],
+      ['Seen', saw ? `${saw[0].toUpperCase()}${saw.slice(1)}.` : e.home ? 'Nothing of use.' : 'Nothing that reached the band. What they saw, the Occupier kept.'],
       ['What it is worth', saw && s ? `Marked on your raids there for ${days(s.left)}.` : null],
       ['Fallen', f ? null : `${who} did not come back.`],
       ['Wounded', f?.wounded ? `${who}.` : null],

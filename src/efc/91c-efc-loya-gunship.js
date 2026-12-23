@@ -242,7 +242,7 @@ efcProvide('gunship:state', () => {
 /* ---------- Range test button (Vincent 16 Dec, "just as a test") ----------
    A yellow plate with a dark button on the range side of the back wall, east of the east reset button: F calls a fly-over at once
    (one at a time). Added to the range's own list of things under the crosshair from here, so the range files stay as they are. */
-const EFC_GUNSHIP_BTN = { x: 7.2, y: 1.3, z: -3.0 };
+const EFC_GUNSHIP_BTN = { x: 6.1, y: 1.05, z: -3.0 }; // between the reset button and the corner (the side wall stands at 6.5), under the red button's words
 function efcGunshipBtnTex() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = '#1c1f1b'; g.fillRect(0, 0, 256, 128);

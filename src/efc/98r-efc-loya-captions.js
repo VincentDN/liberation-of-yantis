@@ -30,7 +30,9 @@ function efcCapPlace() {
   for (const el of document.querySelectorAll('#hud .efc-osd')) { const q = efcCapBox(el); if (q) solid.push(q); }
   const box = (el) => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
   // the allies' corner: above the radio when that is taller than usual
-  const rq = radio && radio.checkVisibility() ? box(radio) : null, up = feed && feed.childElementCount && rq ? Math.max(0, H * 0.76 - rq.t + C.gap * 2) : 0; if (rq) solid.push(rq);
+  const rq = radio && radio.checkVisibility() ? box(radio) : null; let up = feed && feed.childElementCount && rq ? Math.max(0, H * 0.76 - rq.t + C.gap * 2) : 0; if (rq) solid.push(rq);
+  // and above a tip in the middle that its text would run under (large captions, narrow windows)
+  const tip = feed && feed.childElementCount ? efcCapBox($('efcFirstRaid')) : null; if (tip && box(feed).r > tip.l - 22) up = Math.max(up, H * 0.76 - tip.t + 12);
   if (feed) { hudStyle(feed, 'bottom', up ? `calc(24% + ${Math.ceil(up)}px)` : ''); if (feed.childElementCount) solid.push(box(feed)); }
   if (EFC_BARK_CAPTIONS.feed && EFC_BARK_CAPTIONS.feed.childElementCount) solid.push(box(EFC_BARK_CAPTIONS.feed));
   // over the heads, the oldest first

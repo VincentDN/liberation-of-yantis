@@ -27,9 +27,32 @@ const EFC_MOD_PARTS = Object.fromEntries([
 ATT.laser_old = { ...ATT.laser, id: 'laser_old', name: 'Older-pattern aiming laser', mods: { ...ATT.laser.mods, hip: 0.78 } };
 ATT.scout = { ...ATT.laser, id: 'scout', name: 'Rail light', mods: { ads: 1.02 } };
 ATT.stg40 = { ...ATT.xmag, id: 'stg40', models: ['stg44'], name: 'StG 44 extended magazine', mods: { ...ATT.xmag.mods, magx: 1.6 } };
-ATT_BUILD.laser_old = ATT_BUILD.laser;
-ATT_BUILD.scout = ({ g, M, info }) => {
-  const s = info.mount.side;
+/* The older pattern is the longer box with two lamps; the light and both lasers bring a short rail on the AKMS's wooden handguard (the others have one: 18i, 18j) */
+ATT_BUILD.laser_old = (c) => {
+  const { g, M, info } = c, s = info.mount.side;
+  efcSideRail(c);
+  if (s.under) return efcLaserNew(c);
+  const x = s.x - 0.0115;
+  rb(g, M.metal, s.x - 0.002, s.y, s.z, 0.008, 0.01, 0.03, 0.0015);
+  rb(g, M.rubber, x, s.y + 0.001, s.z - 0.006, 0.015, 0.031, 0.078, 0.003);
+  for (const dy of [-0.0075, 0.0085]) cz(g, M.dark, x, s.y + dy, s.z - 0.048, 0.0062, 0.012);
+  cy(g, M.metal, x, s.y + 0.018, s.z + 0.012, 0.0045, 0.005, 0);
+  optReticle(c, cz(g, M.dot, x, s.y + 0.0085, s.z - 0.0545, 0.003, 0.003));
+  info.laser = new V3(x, s.y + 0.0085, s.z - 0.058);
+};
+const efcLaserNew = ATT_BUILD.laser;
+ATT_BUILD.laser = (c) => { efcSideRail(c); return efcLaserNew(c); };
+function efcSideRail({ g, M, info, A }) {
+  const s = info.mount.side, at = (EFC_SIDE_WOOD[info.model] || (() => 0))(A);
+  if (!at || s.under) return;
+  rb(g, M.metal, s.x + at / 2 - 0.001, s.y, s.z - 0.004, at + 0.002, 0.012, 0.07, 0.001);
+  for (let i = -3; i <= 3; i++) rb(g, M.metal, s.x - 0.0015, s.y, s.z - 0.004 + i * 0.0095, 0.004, 0.019, 0.005, 0.0008);
+}
+/* How far the side mount stands off the wood (m), 0 where a railed handguard is fitted */
+const EFC_SIDE_WOOD = { ak47: (A) => (A.handguard ? 0 : 0.006) };
+ATT_BUILD.scout = (c) => {
+  const { g, M, info } = c, s = info.mount.side;
+  efcSideRail(c);
   cz(g, M.dark, s.x - 0.014, s.y, s.z, 0.012, 0.09);
   cz(g, M.metal, s.x - 0.014, s.y, s.z - 0.042, 0.017, 0.023);
 };

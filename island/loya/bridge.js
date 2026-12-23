@@ -17,6 +17,7 @@ import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
+import {besideWords} from './gear.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {scoutFields, scoutHome} from './scout.js';
 import {warOf} from './war-talk.js';
@@ -124,7 +125,7 @@ export function openLoadout(c, id) {
   if (!f) return false;
   const looks = read(LOOK_KEY) || {};
   const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
-  if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
+  if (!write(OP_KEY, {id: null, op: 'loadout', rebel, beside: besideWords(c, id)})) return false;
   leaveFor('index.html#loya-op');
   return true;
 }
@@ -205,7 +206,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Fort Orion', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which

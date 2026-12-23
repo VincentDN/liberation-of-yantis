@@ -28,7 +28,7 @@ const EFC_GLBGUN_CREDITS = {
    role. Roles are colours (efcGlbGunMats). */
 const EFC_GLBGUNS = {
   vz58a: {
-    file: 'vz58', name: 'vz. 58 (A)', base: 'ak47', rot: 90, s: 0.01, mass: 2.9, rpm: 800, mag: 30, dmg: 1,
+    file: 'vz58', name: 'vz. 58', base: 'ak47', rot: 90, s: 0.01, mass: 2.9, rpm: 800, mag: 30, dmg: 1,
     A: { gripR: [0, 0.0, 0.175], gripL: [0, 0.028, -0.13], mag: [0, 0.02, 0.03], tip: [0, 0.061, -0.406], eject: [0.02, 0.066, 0.05], butt: [0, 0.0, 0.435] },
     sight: { rear: [-0.03, 0.095], front: [-0.383, 0.092] }, // the low-poly leaf lies flush with the top cover: the line clears it
     magRe: /@(magazine|bullet)/, hide: null,
@@ -37,7 +37,7 @@ const EFC_GLBGUNS = {
     role: 'black',
   },
   vz58b: {
-    file: 'vz58b', name: 'vz. 58 (B)', base: 'ak47', rot: -90, s: 0.098, mass: 2.9, rpm: 800, mag: 30, dmg: 1,
+    file: 'vz58b', name: 'vz. 58 olive', base: 'ak47', rot: -90, s: 0.098, mass: 2.9, rpm: 800, mag: 30, dmg: 1,
     A: { gripR: [0, -0.03, 0.115], gripL: [0, -0.004, -0.15], mag: [0, -0.01, 0.035], tip: [0, 0.025, -0.415], eject: [0.02, 0.04, 0.03], butt: [0, -0.03, 0.43] },
     sight: { rear: [-0.055, 0.071], front: [-0.40, 0.067] }, // as on the other vz. 58: the line clears the top cover
     magRe: /^Cube_1\//, hide: /^(Cylinder002_0|Cube002_5)\//,

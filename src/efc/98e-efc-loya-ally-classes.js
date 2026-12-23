@@ -315,16 +315,17 @@ function efcAcSmokeTick(b, K, now) {
     if (now >= K.smoke.at) { efcAcSmokeThrow(b, K.smoke.p); K.smoke = null; }
     return;
   }
-  if (!efcAcReady(b, 'Smoke out') || now < (K.lookS || 0) || !b.onGround || b.throwT > 0 || !efcAllyHot() || K.task || EFC_ALLY.rescuer === b && b.efcAlly.rv > 0) return;
+  if (!efcAcReady(b, 'Smoke out') || now < (K.lookS || 0) || !b.onGround || b.throwT > 0 || !efcAllyHot() || (K.task && !K.task.jobs) || EFC_ALLY.rescuer === b && b.efcAlly.rv > 0) return;
   K.lookS = now + 0.4;
   const me = PL.ent, need = [];
   if (me.alive && (me.efcDowned || me.health < efcAcMax(me) * 0.4)) need.push(me);
-  for (const o of EFC_ALLY.on) { const Q = o.alive && o.efcAlly.ac && o.efcAlly.ac.task; if (Q && Q.work > 0) need.push(Q.e); if (o.alive && o.health < 40) need.push(o); }
+  for (const o of EFC_ALLY.on) { const Q = o !== b && o.alive && o.efcAlly.ac && o.efcAlly.ac.task; if (Q && Q.work > 0) need.push(Q.e); if (o.alive && o.health < 40) need.push(o); }
   for (const e of need) {
     const T = efcAcThreat(e.pos); if (!T) continue;
     const L = e.pos.distanceTo(T.pos), k = Math.min(6, L * 0.4) / L, p = e.pos.clone().lerp(T.pos, k); // as far out as the engine's bots throw theirs
     if (p.distanceTo(b.pos) > EFC_AC.act['Smoke out'].range || !botNadeClear(b, p)) continue;
     const sx = -(T.pos.z - e.pos.z) / L * 4.5, sz = (T.pos.x - e.pos.x) / L * 4.5, q = [1, -1].map((s) => new V3(p.x + sx * s, p.y, p.z + sz * s)).find((o) => botNadeClear(b, o));
+    if (K.task) efcAwStop(b, 4); // digging or a charge can wait, he goes back to it after
     efcAcUse(b, 'Smoke out'); efcAcSmokeThrow(b, p); if (q) K.smoke = { p: q, at: now + 0.9 };
     return;
   }

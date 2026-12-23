@@ -9,7 +9,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 **The island campaign**
 - **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
 - **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
-- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are. Every place has a person of its own to talk to.
+- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are, and hear who they were before the war. Every place has a person of its own to talk to.
 - **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person, wherever the camp stands, and a town can be prepared before the column arrives. The map says when it does.
 - **What you do in a raid counts afterwards.** A silenced radio, a supply cache carried out or a quiet raid is felt on the island.
 - **Safer saves.** A damaged save opens from its last good copy.
@@ -25,7 +25,8 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **Quick raid,** 20 minutes with a free loadout. What you find goes to the campaign's stash and the experience to your Lead rebel.
 
 **Guns, looks and sound**
-- **Guns.** Mosin-Nagant, Draco, PP-19-01 and a new StG 44; the M4, SIG Spear, SKS and RPK can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
+- **Kit you can trust.** A fighter can be given one exact gun, the same things stack when you drag them together, a gun dropped on a full slot swaps, and P pauses the whole raid.
+- **Guns.** Mosin-Nagant, Draco, SAK-21, PP-19-01 and a new StG 44; the M4, SIG Spear, SKS, RPK and SAK-21 can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
 - **Looks.** A new militia body with its own wardrobe, and ten Occupier outfits.
 - **Tutorial & Firing Range** with one fighting arena, the developer Kaiser Cat, and a sign with the author of every gun model.
 - **Music** on the menu, on the island and after raids, and a song with a voice missing after a fighter falls.

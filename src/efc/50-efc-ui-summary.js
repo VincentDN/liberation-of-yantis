@@ -19,7 +19,7 @@ function efcSumShow(S) {
   const items = (res === 'extracted' && S.items) || [];
   $('efcSumItems').innerHTML = items.length ? `<p class="efc-gh">Brought out</p>` + items.map((it, i) => efcThumbRow(it, { key: 'sum-' + i })).join('') : '';
   const total = S.value != null ? S.value : items.reduce((s, it) => s + efcUiItemV(it), 0);
-  $('efcSumTot').innerHTML = items.length ? `<span>Total value <b>${efcUiVal(total)}</b></span>` : res === 'extracted' ? '<span>You came out with nothing.</span>' : '<span>Everything you carried is lost.</span>';
+  $('efcSumTot').innerHTML = items.length ? `<span>Total value <b>${efcUiVal(total)}</b></span>` : res === 'extracted' ? '<span>You came out with nothing.</span>' : efcMolotovFreeKit() ? '<span>What you picked up is lost. Your own gear is safe.</span>' : '<span>Everything you carried is lost.</span>';
   $('efcSumAgain').textContent = EFC_SUM.online ? 'Back to the squad' : 'Raid again';
   for (const b of $('efcSumItems').querySelectorAll('button')) b.tabIndex = -1; // rows are a list to read, the keys move between the two buttons
   el.classList.remove('hidden');

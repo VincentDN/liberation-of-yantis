@@ -71,7 +71,7 @@ efcAiResolve();
   const presets = EFC_AI_NAMES.map((n, i) => [String(i), n]).concat([['custom', 'Custom']]);
   const rows = [
     ['head', 'Enemy AI'],
-    ['select', 'efcAiPreset', 'Difficulty (Easy: slow and loose. Gamer Dad: sharp. Skynet: merciless. Elite posts play one step harder.)', presets, efcAiPresetPick],
+    ['select', 'efcAiPreset', 'Difficulty (Easy: slow and loose. Casual: a fair fight. Gamer Dad: sharp. Skynet: merciless. Elite posts play one step harder.)', presets, efcAiPresetPick],
     ...EFC_AI_KNOBS.map((k) => ['range', 'efcAi_' + k[0], k[1], k[2], k[3], k[4], k[5], efcAiSliderMoved]),
     ['button', 'Reset sliders to the preset', efcAiReset],
   ];

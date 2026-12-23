@@ -4,7 +4,7 @@
    action => code de touche, seulement les écarts). Le reste du jeu continue de lire les touches par défaut (KEYS.KeyW, 'KeyR'...) : onKey
    passe chaque touche par keyCanon, qui renvoie la touche par défaut de l'action à laquelle elle est liée (ou '' pour une touche par défaut
    libérée, qui ne commande plus rien). Les commandes tactiles et la manette, qui écrivent directement KEYS.Space, ne sont pas concernées.
-   Touches réservées (non liables) : Échap, P (pause), T (discussion), Entrée (passer la killcam), touches de fonction.
+   Touches réservées (non liables) : Échap, P (pause), T (ralenti), Tab (inventaire), Alt (regard libre), Entrée (passer la killcam), touches de fonction.
    Une action peut avoir une touche par défaut différente de son code interne (quatrième champ de BIND_DEFS) : Changer d'arme garde le
    code 'KeyQ' que lit le reste du jeu mais vient par défaut de Z, Ramasser garde 'KeyE' mais vient de V, et Q et E penchent (codes
    internes 'LeanL', 'LeanR' : src/efc/42-efc-lean.js).
@@ -22,8 +22,8 @@ const BIND_DEFS = [
   ['raidSafety', 'KeyU', 'Weapon safety'], ['raidFireMode', 'KeyB', 'Switch fire mode'],
   ['ks1', 'Digit4', _t('Première série')], ['ks2', 'Digit5', _t('Deuxième série')], ['ks3', 'Digit6', _t('Troisième série')], ['board', 'Tab', _t('Tableau des scores')],
 ];
-const BIND_RESERVED = new Set(['Escape', 'KeyP', 'KeyT', 'Enter', 'NumpadEnter', 'MetaLeft', 'MetaRight', 'ContextMenu', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-const BIND = { rev: new Map(), dead: new Set(), layout: null, capture: null };
+const BIND_RESERVED = new Set(['Escape', 'KeyP', 'KeyT', 'Tab', 'AltLeft', 'AltRight', 'Enter', 'NumpadEnter', 'MetaLeft', 'MetaRight', 'ContextMenu', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const BIND = { rev: new Map(), dead: new Set(), layout: null, capture: null, refused: '' };
 const bindDefault = (a) => { const d = BIND_DEFS.find((x) => x[0] === a); return d[3] || d[1]; }; // touche par défaut (d[3]), sinon le code interne
 const bindValid = (c) => typeof c === 'string' && /^[A-Za-z0-9]{1,20}$/.test(c) && !BIND_RESERVED.has(c) && !/^F\d{1,2}$/.test(c);
 function bindOf(a) { const o = Settings.binds && Settings.binds[a]; return bindValid(o) ? o : bindDefault(a); }
@@ -80,9 +80,9 @@ function bindEditor(root) {
       const [a, , label] = d;
       const kp = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), b = document.createElement('button'); kp.className = 'kp'; // une paire action-touche (deux colonnes sur écran large)
       dt.textContent = label; b.type = 'button'; b.className = 'kb' + (bindOf(a) !== bindDefault(a) ? ' changed' : '');
-      b.textContent = BIND.capture === a ? _t('Appuyez sur une touche...') : keyLabel(bindOf(a));
+      b.textContent = BIND.capture === a ? (BIND.refused ? BIND.refused + ' is taken. Press another key' : _t('Appuyez sur une touche...')) : keyLabel(bindOf(a));
       if (BIND.capture === a) b.classList.add('wait');
-      b.addEventListener('click', () => { BIND.capture = a; draw(); b.focus(); });
+      b.addEventListener('click', () => { BIND.capture = a; BIND.refused = ''; draw(); h.querySelector('.kb.wait').focus(); });
       dd.appendChild(b); kp.append(dt, dd); h.appendChild(kp);
     }
   };
@@ -93,7 +93,7 @@ function bindEditor(root) {
     const a = BIND.capture;
     if (e.code === 'Escape') { BIND.capture = null; draw(); return; }
     if (e.code === 'Backspace' || e.code === 'Delete') { bindSet(a, bindDefault(a)); BIND.capture = null; draw(); return; }
-    if (!bindValid(e.code)) { note.textContent = _t('Cette touche est réservée (Échap, P, T, Entrée, flèches et touches de fonction).'); return; }
+    if (!bindValid(e.code)) { BIND.refused = keyLabel(e.code); draw(); h.querySelector('.kb.wait').focus(); return; } // said on the row itself: the note below is off screen
     bindSet(a, e.code); BIND.capture = null; draw();
   };
   addEventListener('keydown', onKeyCap, true); addEventListener('keyup', onKeyCap, true);

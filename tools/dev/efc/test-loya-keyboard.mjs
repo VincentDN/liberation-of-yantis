@@ -200,7 +200,8 @@ async function range() {
   assert.equal(new Set(talk).size, 5); assert.equal(talk[5], talk[0], 'Tab goes round');
   assert.match((await walk(page, '.efc-fox', 2, { key: 'Shift+Tab' }))[1], /Goodbye/);
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
-  assert.equal(await page.locator('.efc-fox-btn.seen').count(), 1, 'Enter asks');
+  assert.match(await page.textContent('.efc-fox-btn:focus'), /Go on/, 'Enter asks'); while (/Go on|something else/.test(await page.textContent('.efc-fox-btn:focus'))) await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.efc-fox-btn.seen').count(), 1, 'and Enter reads on, back to the questions');
   await page.keyboard.press('Escape'); assert.equal(await page.locator('.efc-fox.on').count(), 0);
   ok('Kaiser Cat: Tab and arrows go round, Enter asks, Escape ends the talk');
 

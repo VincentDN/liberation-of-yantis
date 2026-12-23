@@ -19,7 +19,7 @@ a range table has no row, or if NOTICE.md is stale.
 | HK G3A3 | low-poly HK G3 | D_U (DU1701) | CC BY 4.0 | **File only.** The recorded page (`86ff0182…`) is gone (404). The same author lists "low-poly HK G3" under CC BY 4.0 at `0ee5f98c…` (published 8 Nov 2026), not compared mesh for mesh. See Q-A. |
 | M16A1 | Low-Poly M16 | TastyTony | CC BY 4.0 | page + file |
 | Mk 14 EBR | Low-Poly Mk14 EBR | TastyTony | CC BY 4.0 | page + file |
-| SIG Spear, MCX retro textures | low-poly SIG MCX Spear | D_U | CC BY 4.0 | page + file |
+| SIG Spear, SIG MCX | low-poly SIG MCX Spear | D_U | CC BY 4.0 | page + file |
 | PPSh-41 | low-poly PPSH-41 | D_U | CC BY 4.0 | page + file |
 | Bren | Low-Poly Bren Gun | TastyTony | CC BY 4.0 | page + file |
 | Chauchat | Low-Poly Chauchat | TastyTony | CC BY 4.0 | page + file |

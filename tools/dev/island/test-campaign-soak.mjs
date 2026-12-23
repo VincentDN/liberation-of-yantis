@@ -91,7 +91,7 @@ let campaigns = 0, deaths = 0;
 for (const player of Object.keys(PLAYERS))
   for (let seed = 1; seed <= 5; seed++) {
     const one = simulate({seed, player, days: 60}); // throws when the clock stands still
-    assert.ok(one.yantov !== null || one.hours >= 60 * 24, `${player} ${seed} ends`);
+    assert.ok(one.yantov !== null || one.state.lost || one.hours >= 60 * 24, `${player} ${seed} ends`);
     assert.equal(one.state.settled.length, one.raids);
     assert.equal(one.deadEnd, null, `${player} ${seed}: losses never lock a campaign (W14)`);
     assert.ok(one.state.band.fighters.player && one.state.band.fallen.every(f => !one.state.band.fighters[f.id]));

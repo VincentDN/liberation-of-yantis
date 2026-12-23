@@ -23,7 +23,7 @@ efcProvide('raid:state', () => {
 /* ---------- Start (modeStart, then the end of startMatch) ---------- */
 function efcRaidModeStart() {
   const R = EFC_RAID;
-  Object.assign(R, { state: 'live', len: EFC.cfg.raidMinutes * 60, hold: 0, holdId: '', extract: '', overAt: -1, overSent: false, ended: false, summary: null, killer: '', secT: 0, done: {} });
+  Object.assign(R, { state: 'live', len: EFC.cfg.raidMinutes * 60, hold: 0, holdId: '', extract: '', overAt: -1, overSent: false, ended: false, summary: null, killer: '', secT: 0, done: {}, leftWas: undefined });
   efcRaidKitReset();
   efcSquadAssign();
   efcRaidPlan(true); // players are placed first: the inserts in use are fixed now, then the Wardens are placed around them
@@ -91,11 +91,22 @@ function efcRaidInsert(e) {
   return id >= 0 && Math.hypot(NAV.nx[id] - x, NAV.nz[id] - z) < 4 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, y, z);
 }
 
+/* The raid clock runs out on you: said at five, two and one minute, and the clock stays on screen for the last two (64-efc-bodycam-hud.js) */
+const EFC_RAID_WARN = [[300, '5 minutes left'], [120, '2 minutes left'], [60, '1 minute left']];
+function efcRaidClock() {
+  const R = EFC_RAID, left = MATCH.timeLeft, was = R.leftWas; R.leftWas = left;
+  if (R.state !== 'live' || !PL.ent.alive || was === undefined) return;
+  const w = EFC_RAID_WARN.filter(([s]) => was > s && left <= s).pop();
+  if (w) hudMsg(`${w[1]}. ${efcCall('defence:on') ? 'Hold on' : left <= 60 ? 'Get out now, or everything you carry is lost' : 'Head for a way out'}`, 'enemy', 5);
+}
+
 /* ---------- Every logic step of a live raid (modeUpdate) ---------- */
 function efcRaidUpdate(dt) {
   const R = EFC_RAID, me = PL.ent;
   for (const e of entities) if (e.out) { e.alive = false; if (e.model) e.model.root.visible = false; } // extracted soldiers stay out of play
+  efcRaidClock();
   if (R.state === 'live' && me.alive) {
+    efcRaidKitSync(); // the bag shows the rounds as they are, and a dropped gun lies there with what was left in it
     efcRaidKitTick(dt);
     let inside = null;
     for (const x of efcRaidExtracts()) if (x.open && x.d <= x.r) { inside = x; break; }

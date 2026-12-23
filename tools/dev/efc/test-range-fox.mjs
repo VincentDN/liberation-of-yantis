@@ -46,7 +46,8 @@ try {
     out.open = EFC_FOX_TALK.open; out.hello = document.querySelector('.efc-fox-say').textContent; out.opts = document.querySelectorAll('.efc-fox-btn').length;
     out.overlay = efcUiOverlayOpen(); out.bubble = EFC_FOX.figs[0].bubble.visible;
     key('KeyW'); out.walk = !!KEYS.forward || Object.values(KEYS).some(Boolean); key('KeyW', 'keyup');
-    key('Digit2'); out.answer = document.querySelector('.efc-fox-say').textContent; out.seen = document.querySelectorAll('.efc-fox-btn.seen').length;
+    key('Digit2'); out.answer = document.querySelector('.efc-fox-say').textContent; out.pages = 1; for (; /Go on/.test(document.querySelector('.efc-fox-btn').textContent); out.pages++) key('Digit1');
+    key('Digit1'); out.again = document.querySelectorAll('.efc-fox-btn').length; out.seen = document.querySelectorAll('.efc-fox-btn.seen').length;
     key('Escape'); out.closed = !EFC_FOX_TALK.open && !document.querySelector('.efc-fox.on'); out.state = MATCH.state;
     out.after = EFC_FOX.figs[0].bubble.userData.text;
     return out;
@@ -56,7 +57,7 @@ try {
   assert.equal(talk.grey, 'tag:Grey · Tester'); assert.equal(talk.greyTalk, false, 'Grey has nothing to say');
   assert.ok(talk.open && /Kaiser Cat/.test(talk.hello) && talk.opts === 5, 'F opens the talk: ' + talk.hello);
   assert.ok(talk.overlay, 'an open overlay, so the freed cursor is not a pause'); assert.equal(talk.bubble, false); assert.equal(talk.walk, false, 'keys stay in the talk');
-  assert.match(talk.answer, /Greece and Bosnia/); assert.equal(talk.seen, 1);
+  assert.match(talk.answer, /Greece and Bosnia/); assert.equal(talk.pages, 2, 'one paragraph at a time'); assert.equal(talk.again, 5, 'back to the questions'); assert.equal(talk.seen, 1);
   assert.ok(talk.closed && talk.state === 'playing', 'Escape ends the talk and the range goes on'); assert.equal(talk.after, '...');
   ok('a look shows "Kaiser Cat · Game developer" (Grey: "Grey · Tester"), F talks, 2 answers, keys stay in the talk, Escape ends it');
   assert.deepEqual(errors, []);

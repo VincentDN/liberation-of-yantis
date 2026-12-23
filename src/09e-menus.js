@@ -294,6 +294,7 @@ const OPT_TABS = [
     ['check', 'efcOwnShot', 'Intense own gunshots (M4, AK, MP5: long open-air or street echo, louder, more reverb)'],
     ['check', 'efcHudBodycam', 'Bodycam HUD in raids (compass only; hold R for status)', () => efcBhudSync()],
     ['check', 'efcHitMarker', 'Hit marker and kill confirm in raids (small X at centre, tick and confirm sounds)'],
+    ['check', 'efcGore', 'Heavy blood'],
     ['select', 'efcMagCount', _t('Affichage du contenu du chargeur'), [['rough', _t('Approximatif')], ['exact', _t('Exact')]]],
     ['check', 'efcBarkCaptions', EFC_SLICE_STORE ? 'Captions: enemies, allies and radio' : 'Captions: enemies, allies, townspeople and radio', () => efcCapSwitch()],
     ['select', 'efcCapSize', 'Caption text size', [['0.85', '85' + PCT], ['1', '100' + PCT], ['1.25', '125' + PCT], ['1.5', '150' + PCT]], () => efcCapSize()],
@@ -306,11 +307,10 @@ const OPT_TABS = [
     ['range', 'volume', _t('Volume général'), 0, 1, 0.05, (v) => Math.round(v * 100) + PCT, () => setVolume(Settings.volume)],
     ['range', 'music', _t('Musique des menus'), 0, 1, 0.05, (v) => Math.round(v * 100) + PCT],
     ['select', 'menuTrack', _t('Piste de la radio'), Object.entries(EFC_MENU_TRACKS).map(([id, track]) => [id, id === 'radio-yantis-a' ? 'Radio mix' : track.title]), efcMenuTrackChange],
-    ['check', 'voice', _t('Annonces vocales (séries, objectifs)')],
+    ['check', 'voice', 'Voice announcements'],
     ['range', 'efcGunVol', 'Gunshot volume', 0, 1, 0.05, (v) => Math.round(v * 100) + PCT],
     ['head', 'Raid realism'],
     ['check', 'efcCries', 'Wounded cries'],
-    ['check', 'efcGore', 'Heavy blood'],
     ['check', 'efcSpaces', 'Room acoustics (reverb follows the room)'],
     ['check', 'efcFarWar', 'Distant fighting (far-off gunfire and artillery)'],
     ['check', 'efcPostMusic', 'The Occupier\u2019s music at one of their posts'],
@@ -353,10 +353,10 @@ const CTRL_ROWS = [ // réglages de l'onglet Commandes (clavier et souris), au-d
   ['check', 'leanToggle', _t('Se pencher en bascule (un appui penche, un autre redresse, sinon tenir la touche)'), null, null, 'desk'],
 ];
 const KEYS_HELP = [ // ce qui ne se change pas : les touches des actions sont dans l'éditeur (08a-binds.js)
-  [_t('Souris'), _t('Viser, clic gauche pour tirer, clic droit pour épauler')], [_t('Molette'), _t('Changer d\u0027arme')], [_t('Échap'), _t('Menu pause : classe, options, quitter')],
+  [_t('Souris'), _t('Viser, clic gauche pour tirer, clic droit pour épauler')], [_t('Molette'), _t('Changer d\u0027arme')], [_t('Échap'), 'Pause menu: settings, inventory, leave'],
 ];
 const TRACKPAD_HELP = [ // pavé tactile (09qe-pavetactile.js) : la souris, sans molette ni clic qui tire
-  [_t('Pavé tactile'), _t('Glisser pour viser, double clic ou toucher à deux doigts pour épauler. Le tir part tout seul quand le réticule est sur un ennemi')], [_t('Échap'), _t('Menu pause : classe, options, quitter')],
+  [_t('Pavé tactile'), _t('Glisser pour viser, double clic ou toucher à deux doigts pour épauler. Le tir part tout seul quand le réticule est sur un ennemi')], [_t('Échap'), 'Pause menu: settings, inventory, leave'],
 ];
 const TOUCH_HELP = [
   [_t('Joystick (à gauche)'), _t('Se déplacer. Poussé au-delà du cercle, il fait sprinter (réglable avec le bouton Courir)')], [_t('Glisser (à droite)'), _t('Regarder autour de soi')],

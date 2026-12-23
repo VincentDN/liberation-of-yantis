@@ -2918,11 +2918,11 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
       </header>
       <!-- Escape From Claudov title screen (src/efc/57-efc-title.js): shown once after the load, until any key, click or gamepad button -->
       <p class="efc-press" id="efcPress">Press any button</p>
-      <nav class="mlist" data-nav data-lm=".mbtn" aria-label="Menu principal">
+      <nav class="mlist" data-nav data-lm=".mbtn" data-lm-wrap aria-label="Menu principal">
         <!-- Escape From Claudov: the extraction loop (src/efc/50-efc-ui-menu.js). The engine's entries stay below, hidden. -->
         <!-- Liberation of Yantis: Campaign opens the island page (src/efc/90-efc-loya-bridge.js); Squad raid hidden, the demo is solo -->
         <button class="mbtn" type="button" id="efcMmCampaign"><b>Campaign</b><span>Free Yantis, region by region</span></button>
-        <button class="mbtn efc-tip" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>(<svg width="0.95em" height="0.95em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-0.12em"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.6"/></svg> 20min) Play a quick solo raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress</span></button>
+        <button class="mbtn efc-tip" type="button" id="efcMmRaid" data-go="raid"><b>Quick raid</b><span>(<svg width="0.95em" height="0.95em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-0.12em"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.2V8l2.6 1.6"/></svg> 20min) Play a quick raid with a free loadout. Any items you extract will be given to your campaign faction stash and count towards your campaign progress</span></button>
         <button class="mbtn hidden" type="button" id="efcMmSquad" data-go="multi" tabindex="-1"><b>Squad raid</b><span>Online, up to 8 players in squads</span></button>
         <div class="msep" aria-hidden="true"></div>
         <button class="mbtn m2" type="button" id="efcMmOperator"><b>Operator</b><span>Your rebel, look and loadout</span></button>
@@ -2949,8 +2949,8 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
       </button>
     </div>
     <footer class="mfoot">
-      <button class="link" id="fsBtn" type="button">Plein écran</button>
-      <button class="link" id="efcCreditsBtn" type="button" data-go="credits">Credits</button>
+      <button class="link" id="fsBtn" type="button" data-lm-extra>Plein écran</button>
+      <button class="link" id="efcCreditsBtn" type="button" data-go="credits" data-lm-extra>Credits</button>
       <button class="link efc-off" type="button" data-go="legal">Confidentialité et conditions</button>
       <button class="link efc-off" id="srcBtn" type="button">Code source</button>
       <span id="verTag"></span>
@@ -3091,7 +3091,7 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
 
   <!-- Escape From Claudov: Raid (choose a map, then the engine's loading and deploy flow), Hideout, Credits (src/efc/50-efc-ui-*.js) -->
   <section class="scr fit launch" id="scr-raid">
-    <header class="shead"><button class="back" type="button" data-back>Back</button><div><h2>Raid</h2><p id="efcRaidSub">Solo raid against the Wardens</p></div></header>
+    <header class="shead"><button class="back" type="button" data-back>Back</button><div><h2>Raid</h2><p id="efcRaidSub">One raid against the Occupier</p></div></header>
     <div class="lbx">
       <div class="lb-left"><div class="lm-col" id="efcRaidList"></div><div class="lb-prev" id="efcRaidPrev" hidden></div><div class="lm-foot"><button class="deploy" id="efcRaidGo" type="button" data-lm-extra>Start raid</button></div></div>
       <div class="lb-stage"><div class="lb-base"><div class="lb-prev pv2" id="efcRaidPrev2" hidden></div><div class="lb-scene" id="efcRaidStage"></div></div><div class="lb-panel" id="efcRaidPanel" hidden></div></div>

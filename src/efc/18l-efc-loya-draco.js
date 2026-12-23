@@ -158,10 +158,11 @@ function efcDrcBuild(c) {
   body.traverse((o) => { const p = o.isMesh && meshes.find((q) => q.geometry === o.geometry); if (p && p.slot !== 'receiver') { const s = p.slot === 'barrel' ? 'handguard' : p.slot; (own[s] = own[s] || []).push(o); } });
   if (!full) piece('handguard', () => efcDrcBarrel(g, c, !!A.muzzle));
   if (!railed) piece('handguard', () => { efcDrcWood(g, efcDrcWoodMat(c)); efcDrcTubeRail(g, M); });
-  if (!cover) piece('rail', () => { efcDrcCover(g, M); efcDrcLeaf(g, c); });
+  const MC = spec.camo ? { ...M, dark: M.metal } : M; // a camouflage covers the dust cover and the magazine too
+  if (!cover) piece('rail', () => { efcDrcCover(g, MC); efcDrcLeaf(g, c); });
   if (!A.grip) piece('grip', () => efcDrcGrip(g, M));
   if (!A.stock) piece('stock', () => { rb(g, M.dark, 0, 0.058, 0.1735, 0.03, 0.044, 0.006, 0.0015); part(g, G_TOR, M.metal, 0, 0.0385, 0.182, 0.0075, 0.0075, 0.0075, 0, Math.PI / 2, 0); });
-  if (!A.mag) info.buildMag = (p, ext) => efcDrcMag(p, M, ext);
+  if (!A.mag) info.buildMag = (p, ext) => efcDrcMag(p, MC, ext);
   // hands, muzzle, mounts
   info.gripL.set(0, 0.046, full ? -0.18 : railed ? -0.15 : -0.17);
   info.gripDef = {

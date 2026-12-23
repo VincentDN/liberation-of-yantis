@@ -39,7 +39,8 @@ function efcEscD() { return EFC_ESC_DIFF[clamp(typeof efcAiBase === 'function' ?
 function efcEscLog(o) { if (EFC_ESC.log) EFC_ESC.log.push({ t: +MATCH.time.toFixed(2), ...o }); }
 function efcEscSay(kind, post) {
   const L = EFC_ESC_LINES[kind], callsign = post && post.i >= 0 ? efcCall('lost:call', post.i) : null;
-  const text = L[Math.floor(Math.random() * L.length)].split('[post]').join(callsign ? callsign + "'s post" : 'their post');
+  const fresh = L.filter((t) => t !== EFC_ESC.said), line = (fresh.length ? fresh : L)[Math.floor(Math.random() * (fresh.length || L.length))]; EFC_ESC.said = line; // never the same words twice in a row
+  const text = line.split('[post]').join(callsign ? callsign + "'s post" : 'their post');
   efcEmit('radio:intercept', { text, secs: 0, efcEsc: Math.max(1, EFC_ESC.tier) });
   efcEscLog({ k: 'say', kind, text });
 }

@@ -24,7 +24,7 @@ try {
       sun.position.set(2 * s, 3, 1.2); fill.position.set(s, -0.5, -2); sc.add(sun, fill, new THREE.HemisphereLight(0xdfe6ee, 0x4a4640, 1.2));
       keys.forEach((att, i) => {
         const def = weaponDefByKey(gun + (att.length ? '~' + att.join('.') : '')), info = buildGunModel(def.key); sc.add(info.group);
-        const cam = new THREE.OrthographicCamera(-0.64, 0.64, 0.3, -0.3, 0.01, 10), z = gun === 'm4' ? -0.09 : gun === 'sks' ? -0.18 : 0;
+        const cam = new THREE.OrthographicCamera(-0.64, 0.64, 0.3, -0.3, 0.01, 10), z = gun === 'm4' ? -0.09 : gun === 'sks' ? -0.18 : gun === 'sak21' ? -0.08 : 0;
         cam.position.set(2 * s, 0.35, z); cam.lookAt(0, gun === 'rpk' ? 0.03 : 0, z); r.render(sc, cam);
         const X = (i % cols) * W, Y = Math.floor(i / cols) * H; x.drawImage(r.domElement, X, Y, W, H);
         x.fillStyle = '#111'; x.font = '18px sans-serif';

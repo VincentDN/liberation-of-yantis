@@ -142,7 +142,7 @@ function efcObjDraw() {
   if (!O.el) {
     if (!L.length || typeof $ !== 'function' || !$('hud')) return;
     const css = document.createElement('style'); css.textContent = `
-#efcObj { position: absolute; left: calc(22 * var(--hu, 1px)); top: calc(96 * var(--hu, 1px)); max-width: 24em; font: 600 calc(15 * var(--hu, 1px))/1.35 var(--hud, sans-serif); color: var(--paper, #eee); text-shadow: 0 1px 2px rgba(0,0,0,.85); pointer-events: none; }
+#efcObj { position: absolute; left: calc(22 * var(--hu, 1px)); top: calc(96 * var(--hu, 1px)); max-width: 24em; font: 600 calc(15 * var(--hu, 1px))/1.35 var(--hud, sans-serif); color: var(--paper, #eee); text-shadow: 0 0 2px #000, 0 1px 2px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.75); pointer-events: none; }
 #efcObj div { position: relative; padding-left: 1.1em; margin-bottom: .3em; }
 #efcObj div::before { content: ''; position: absolute; left: 0; top: .42em; width: .5em; height: .5em; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; }
 #efcObj .ok { opacity: .55; } #efcObj .ok::before { background: var(--ally, #8fd06b); border-color: var(--ally, #8fd06b); }

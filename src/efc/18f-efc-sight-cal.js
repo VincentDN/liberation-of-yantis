@@ -18,7 +18,7 @@ const EFC_SIGHT_READ = {
   m16: { rear: [0, 120.5, 184.5], post: [0, 113.6, -321.4], eye: 190 },
   chauchat: { rear: [-25.2, 102.3, 126], post: [-25.2, 102.3, -458.6], eye: 190 },
   vz58a: { rear: [0, 60.6, -139.6], post: [0, 61.3, -496.6], eye: 298 },
-  vz58b: { rear: [0, 69.1, -106.7], post: [0, 73.1, -459.2], eye: 300 },
+  vz58b: { rear: [0, 69.1, -106.7], post: [0, 73.1, -459.2], eye: 400 },
   ia2: { rear: [0, 79.3, 141.5], post: [0, 78.6, -356.6], eye: 226 },
   m4a1lp: { rear: [0, 102.7, 15.6], post: [0, 96.7, -356.6], eye: 240 },
   g3m: { rear: [0, 106, 53.5], post: [0, 98.1, -463.2], eye: 240 },
@@ -30,7 +30,7 @@ const EFC_SIGHT_READ = {
   revolver: { rear: [0, 57.5, 13], post: [0, 57.5, -212], eye: 410 },
   rpg: { rear: [-56, 125, -20], post: [-56, 125, -290], eye: 190 }, // irons on the left of the tube (97b-efc-loya-rpg.js)
   rem870: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 145, bead: true }, // a bead and no rear sight: along the receiver's top
-  spas12: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 145, bead: true },
+  spas12: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 105, bead: true }, // (closer than the 870: further back the thumb and forearm lie across the view)
 };
 /* The eye point and aim rotation that lay the rear-to-post line down the view (as in sight-calibrate.mjs) */
 function efcSightSolve({ rear: r, post: p, eye, bead }) {

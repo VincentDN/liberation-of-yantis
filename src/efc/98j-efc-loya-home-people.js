@@ -133,6 +133,8 @@ function efcFolkPick() {
     p.copy(e.model.J[J_CHE]).lerp(e.model.J[J_HEAD], 0.4).sub(eye); const d = p.length(); if (d > F.reach) continue;
     const a = p.angleTo(f) * Math.min(1, d / 1.6); if (a < bd) { bd = a; best = e; }
   }
+  // not through a wall: looked for at eye height over them, where a bench is no wall. Whoever lies in a bunk is inside its box
+  if (best && best.pose !== 'lie') { p.set(best.pos.x - eye.x, best.pos.y + 1.6 - eye.y, best.pos.z - eye.z); const d = p.length(); p.multiplyScalar(1 / d); if (rayWorld(eye.x, eye.y, eye.z, p.x, p.y, p.z, Math.max(0.05, d - 0.3), 2)) best = null; }
   F.hover = best; const spot = efcDoSpot(), on = best || spot; if (!U || U.who === on) return; U.who = on; // nobody: the thing you stand in front of (98m5)
   U.p.classList.toggle('show', !!on); if (on) U.p.innerHTML = `<b>F</b><span>${esc(best ? efcAllyFull(best) : EFC_DO.say[spot])}</span>`;
 }
@@ -145,6 +147,36 @@ function efcFolkWatch(c) {
   return h.state === 'marching' ? 'They are coming here. Sleep in your boots.' : h.state === 'gathering' ? 'They know where we are.' : ['', 'They ask about us in the villages.', 'Patrols in the hills again. Closer.'][h.told] || '';
 }
 /* Two lines at most, all from the save: the wound, who is missing, the last raid, what they were part of (98p2), home */
+/* What they say of themselves once the news is told: each has lines of their own, so the camp does not repeat itself. Nothing here claims
+   anything about the war or the band. The rest: for whoever is up and about; bed: for the wounded in the bunks */
+const EFC_FOLK_SELF = {
+  was: ['I used to repair clocks. Now I only listen to them.', 'I was a teacher. They were noisier than you are.', 'I planted figs the year they came. Somebody should be eating them.', 'I had a shop. The key is still in my pocket.', 'I was going to be married in the autumn. I am still going to be.', 'I worked the ferry. This is the longest I have been dry.', 'Ask me about bees. Nobody ever asks about bees.', 'I drove the bus to Yantov. I know every bend, and who was always late.', 'I laid roof tiles. From up there you see everything coming.', 'I baked at four every morning. I still wake at four.', 'I tuned pianos. Rifles are easier, they only have the one note.', 'I kept goats. They took orders about as well as we do.', 'I sorted the post. I know who wrote to whom, and I will never say.', 'I mended nets. It is the same as waiting, with your hands busy.', 'I painted signs. Half the shops on this coast are my handwriting.', 'I was studying to be a nurse. I got as far as bandages.'], // before the war: one each, the same on every visit
+  rest: ['My mother salted everything. I understand her now.', 'I can take this rifle apart in the dark. Putting it back is slower.', 'Do not lend anybody your spoon.', 'I dreamt of the sea. There was nobody on it.',
+    'These boots were somebody else\u2019s. They still walk his way.', 'The dog in the valley barks at them and never at us.', 'I have one letter. I know it by heart, so I keep it dry.',
+    'My father says a wall is only as good as its lowest stone.', 'Someone hums in their sleep. I will not say who.', 'I miss an ordinary Tuesday.', 'The coffee is mostly not coffee.',
+    'You learn which stones move at night.', 'I have not looked in a mirror since the spring.',
+    'My brother would have hated this soup.', 'I can carry more than I look.', 'I count us when we go to sleep. Then I count again.', 'If I whistle, it means nothing. I just whistle.', 'There is a song about this hill. It is not a good song.', 'I am saving one clean shirt.',
+    'My hands are always cold. The trigger does not mind.', 'The stars are the same ones. I checked.', 'I never liked shooting. I am good at it, that is all.',
+    'When this is over I will sleep until noon, and nobody will knock.', 'My grandmother hid bread under the floor. I thought she was mad.', 'I walk the edge of the camp every night. It helps.', 'Save the string. You always need string.',
+    'They took the bell from our church. I still hear it on Sundays.', 'Keep your socks dry and argue about the rest.', 'I do not hate them in the mornings. It comes later.'],
+  bed: ['It only hurts when I am bored.', 'Tell me what the sky looks like.', 'I have counted the planks. There are nineteen.', 'Do not let them give my bunk away.', 'Leave the lamp a little longer.', 'I will be up before you need me.', 'Somebody keeps bringing me soup. I think it is the same soup.', 'The ceiling and I have made our peace.'],
+};
+/* Who they were (by id, whoever joined first chooses first, so a newcomer changes nobody's past), then three more; no two people share a line
+   while there are enough */
+function efcFolkWas(e) {
+  const W = EFC_FOLK_SELF.was, used = new Set(), all = EFC_FOLK.list.map((q) => q.p).sort((a, b) => (a.joined || 0) - (b.joined || 0) || (String(a.id) < String(b.id) ? -1 : 1));
+  for (const p of all) {
+    let h = 7; for (const ch of String(p.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    let i = h % W.length; for (let k = 0; k < W.length && used.has(i); k++) i = (i + 1) % W.length;
+    used.add(i); if (p === e.p) return W[i];
+  }
+  return W[0];
+}
+function efcFolkSelf(e) {
+  const L = EFC_FOLK_SELF[e.bed ? 'bed' : 'rest'], mates = EFC_FOLK.list.filter((q) => !q.bed === !e.bed), i = mates.indexOf(e), n = Math.max(1, mates.length), out = [efcFolkWas(e)];
+  for (let k = 0; k < 3 && i + k * n < L.length; k++) out.push(L[i + k * n]);
+  return out;
+}
 function efcFolkLines(e) {
   const F = EFC_FOLK, p = e.p, i = F.list.indexOf(e), out = [], gone = F.missed || [];
   out.push(...efcDayLines(e)); if (p.wounded) out.push(efcFolkDays(p.healIn));
@@ -155,7 +187,7 @@ function efcFolkLines(e) {
   const war = efcCampWarLine(p); if (war) out.push(war);
   if (p.from) out.push(p.joined > 0 ? `I came from ${p.from} on day ${p.joined}.` : `${p.from} is home. This will do.`);
   if (!out.length) out.push('Sit down. It is warm here.');
-  return out.slice(0, 2);
+  return out.slice(0, 2).concat(efcFolkSelf(e));
 }
 function efcHomeTalk() {
   const e = EFC_FOLK.hover; if (!e) return void efcDoUse(); // the rack, the beam or the map table (98m5)

@@ -13,7 +13,7 @@ function efcUirHudSync() {
 }
 
 function efcUirCont() { const id = EFC_UIR.cid; return id == null ? null : (efcCall('world:list') || []).find((c) => c.id === id) || null; }
-function efcUirName(c) { return (c && c.name) || ({ crate: 'Crate', locker: 'Locker', bag: 'Bag', body: 'Body', drop: 'Dropped items' }[c && c.kind] || 'Container'); }
+function efcUirName(c) { if (c && c.kind === 'body' && c.name === PL.ent.name) return 'your body'; return (c && c.name) || ({ crate: 'Crate', locker: 'Locker', bag: 'Bag', body: 'Body', drop: 'Dropped items' }[c && c.kind] || 'Container'); }
 function efcUirDist(c) { const p = PL.ent.pos; return Math.hypot(c.x - p.x, c.z - p.z); }
 
 /* ---------- Panels ---------- */
@@ -70,7 +70,7 @@ function efcUirRenderInv() {
 function efcUirRenderLoot() {
   const root = $('efcLoot'), mark = efcUiFocusMark(root), c = efcUirCont(), items = (c && c.items) || [];
   EFC_UIR.sel = Math.min(Math.max(EFC_UIR.sel, 0), Math.max(items.length - 1, 0));
-  $('efcLootTitle').textContent = efcUirName(c);
+  $('efcLootTitle').textContent = efcUirName(c).replace(/^your/, 'Your');
   $('efcLootName').textContent = items.length ? `Contents (${items.length})` : 'Contents';
   $('efcLootList').innerHTML = items.length ? items.map((it, i) => efcThumbRow(it, { key: 'c-' + i, data: { take: i }, sel: i === EFC_UIR.sel, title: 'Take' })).join('') : '<p class="efc-none">Nothing left.</p>';
   $('efcLootAll').disabled = !items.length;

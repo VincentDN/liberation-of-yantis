@@ -35,6 +35,8 @@ import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {fewAlliesLine, alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
+import {showDefeat} from 'pp/loya/defeat.js';
+import {savesSection} from 'pp/loya/saves-panel.js';
 import {held} from 'pp/loya/gear.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
@@ -117,7 +119,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  let card = report && showReport(el, report, campButton(el, campaign, save)); // LoYa (W33): closed by the player, or once the band has marched off
+  // LoYa (W33): closed by the player, or once the band has marched off. The campaign waits while it is read: Play or a march starts it too
+  const wasSpeed = clock.speed || 1;
+  if (report) clock.speed = 0; // the map starts at this speed (map-runtime.js)
+  let card = report && showReport(el, report, campButton(el, campaign, save), () => getSpeed() || setSpeed(wasSpeed));
   const cardAt = {x: travel.party.x, z: travel.party.z},
     closeCard = () => (card?.close(), (card = null));
   // LoYa: what the card does not say: quick raids (island/loya/bridge.js), and older results read at the same time
@@ -281,6 +286,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         kind: src.kind,
         patrol: !!src.patrol,
         caught: caughtBy(campaign, c.id),
+        camp: !!atCamp,
         verb: verb(),
         canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),
         fit,
@@ -415,6 +421,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     return open?.source?.kind === 'hunters' ? {x: travel.party.x, z: travel.party.z} : open?.at || null;
   }
   function attack(e) {
+    if (save()) travel.keep('raid', e.variant?.scout ? `Before the walk into ${names[e.source] || 'town'}` : byId(e.source) ? `Before the raid on ${trueName(e.source)}` : counterTarget(e.source) ? `Before the defence of ${trueName(counterTarget(e.source))}` : `Before the fight with the ${sourceInText(e.source)}`);
     try {
       // where it happens (the aftermath is left there, WP-W13): hunters fight the band where they catch it, at the band
       // (so a fight at the camp is the camp's defence, WP-W11); everyone else where they stand
@@ -668,6 +675,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         ),
       ),
       ...standardSection({el, c: campaign, save, refresh: () => (renderBand(), bandPanel.querySelector('#standard-carry [aria-pressed="true"]')?.focus()), toast}), // LoYa (W13)
+      ...savesSection({el, c: campaign, travel, save, refresh: () => renderBand(), toast}), // LoYa: saves to go back to
       el('div', {class: 'enc-actions'}, el('button', {onclick: () => toggleBand(false)}, 'Close')),
     );
     organiseBand(bandPanel, campaign);
@@ -695,6 +703,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     };
     return [
       el('h3', {id: 'camp-title', tabindex: '-1'}, `The camp · ${trueName(at.id)}`),
+      campaign.world.campsLost ? el('p', {id: 'camp-last', class: 'hurt'}, 'You have lost one camp. If this one falls too, the war is lost.') : null,
       el('p', {id: 'camp-hunt', class: hunt.level > 2 ? 'hurt' : ''}, `${hunt.text} ${hunt.advice}`.trim()),
       site
         ? el('p', {class: 'note'}, `Nothing is lost by moving. The new camp needs ${HUNT.moveHours} hours: no trade, volunteers or kit changes until then.${site.faction === 'resistance' ? '' : ` If the Occupier takes ${trueName(site.id)}, the camp falls with it.`}`)
@@ -807,6 +816,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   // ---------- each frame ----------
   let sinceCard = 0;
   function update(dt) {
+    if (campaign.lost) return void showDefeat(campaign, {goBack: travel.goBack}); // LoYa: the camp fell a second time
     hud.update();
     shell.update();
     journal.update();
