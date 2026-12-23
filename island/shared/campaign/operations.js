@@ -2,6 +2,7 @@
 import {mealBonus} from './territory.js';
 import {ownerOf, passTime, heal} from './contacts.js';
 import {logEvent} from './state.js';
+import {armBand, refillRounds} from './starter-kit.js';
 
 export function safeHaven(c, settlements, at = c.world.party) {
   return at && settlements.find(s => ownerOf(c, s) !== 'invader' && Math.hypot(s.x - at.x, s.z - at.z) < 32);
@@ -14,6 +15,8 @@ export function rest(c, settlements, hours = 24, pass = h => passTime(c, h)) {
   if (![12, 24, 48].includes(hours)) throw new Error('Rest for 12, 24 or 48 hours.');
   const recovered = pass(hours);
   const healed = [...new Set([...recovered, ...heal(c, mealBonus(c, haven, hours))])];
+  armBand(c);
+  refillRounds(c); // LoYa
   c.world.heat = Math.max(0, c.world.heat - hours / 4);
   logEvent(c, {kind: 'rest', settlement: haven.id, hours, fighters: healed});
   return healed;

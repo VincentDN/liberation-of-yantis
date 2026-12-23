@@ -108,7 +108,7 @@ try {
   ok('game: loya-op consumed', op.key === null);
   ok('game: lead rebel on the card', op.op && op.op.rebel && op.op.rebel.id === lead, op.card);
   const mapName = await pg.evaluate((id) => (MAPS.find((m) => m.id === id) || {}).name, op.op.map);
-  ok('game: the card names the raid map', !!mapName && (op.card || '').includes('Map' + mapName), `${op.op.map} = ${mapName}`);
+  ok('game: the card names the raid map, or leaves out the two that stand in for a region', !!mapName && (['claudov', 'simoun'].includes(op.op.map) ? !(op.card || '').includes('Map' + mapName) : (op.card || '').includes('Map' + mapName)), `${op.op.map} = ${mapName}`);
   await shot('operator');
   const stash0 = await stashIds();
 

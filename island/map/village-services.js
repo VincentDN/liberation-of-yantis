@@ -9,6 +9,8 @@ import {
   villageAvailable,
   villageStock,
   barterQuote,
+  barterRate,
+  barterValue,
   barter,
   recruit,
   villageTransaction,
@@ -51,6 +53,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
       toast(err.message);
     }
   }
+  const price = (id, part) => Math.round(barterValue(id) * (part === 'take' ? barterRate(c, s) : 1) * 10) / 10; // LoYa: what one of them costs here, or is worth
   const quantities = (items, part) =>
     Object.entries(items)
       .filter(([, n]) => n > 0)
@@ -58,7 +61,7 @@ export function villageServices({el, campaign: c, settlement: s, save, refresh, 
         el(
           'label',
           {},
-          `${name(id)} (${n} available) `,
+          `${name(id)} (${n} available) · value ${price(id, part)} each `,
           el('input', {
             type: 'number',
             min: 0,

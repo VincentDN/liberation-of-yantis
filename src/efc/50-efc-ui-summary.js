@@ -4,13 +4,16 @@
 const EFC_SUM = { s: null, online: false, map: null };
 const EFC_SUM_TITLE = { extracted: 'Extracted', dead: 'Killed in action', mia: 'Missing in action' };
 
+/* 'sum:title'(S): a raid that knows better than the result how it ended (98h: the rebel you played comes home wounded, not dead) */
+function efcSumTitleOf(S, res) { return (efcHas('sum:title') && efcCall('sum:title', S)) || EFC_SUM_TITLE[res]; }
+
 function efcSumShow(S) {
   S = S || { result: 'mia', kills: 0, time: 0, extract: '', items: [], value: 0 };
   EFC_SUM.s = S; EFC_SUM.online = !!MATCH.online; EFC_SUM.map = MATCH.online ? null : Settings.map;
   const res = EFC_SUM_TITLE[S.result] ? S.result : 'mia', el = $('efcSum');
   el.dataset.res = res;
   $('efcSumKick').textContent = `Raid over, ${mapById(MATCH.online && typeof NET !== 'undefined' && NET.cfg ? NET.cfg.map : Settings.map).name}`;
-  $('efcSumTitle').textContent = res === 'dead' && EFC_LOYA_RAID.op && EFC_LOYA_RAID.op.scout ? 'Caught' : EFC_SUM_TITLE[res];
+  $('efcSumTitle').textContent = efcSumTitleOf(S, res);
   const st = (label, v) => `<div class="st"><span>${label}</span><b>${esc(v)}</b></div>`;
   $('efcSumStats').innerHTML = st('Raid time', fmtTime(S.time || 0)) + st('Kills', S.kills || 0) + (res === 'extracted' ? st('Extract', S.extract || 'Unknown') : '');
   const items = (res === 'extracted' && S.items) || [];

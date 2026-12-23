@@ -24,6 +24,7 @@ async function one(map, quiet, q) {
     const op = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead', level: 5, perks: { slowmo: 1 } }, news: [], response: quiet ? 0 : 3, op: 'depot', level: 'compound', map,
       volunteers: quiet ? [] : ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from, from, class: 'volunteer', level: 1 })), strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29 };
     const info = await ev(async (op, warm) => {
+      UPD.busy = true; // a new build on the site must not reload the page in the middle of a run (09h-update.js)
       let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0;
       efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); const load = Math.round(performance.now() - t0);

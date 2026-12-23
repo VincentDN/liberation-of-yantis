@@ -142,13 +142,16 @@ function efcExhEls() {
 /* Hook 12 (docs/loya/YANTIS.md): after the white, the rebel's name (campaign fighters only) and "Yantis remembers." in brush strokes,
    drawn with the range wall's own brush hand (efcGlyphDraw, 66-efc-range-script.js) in ink on the white screen */
 function efcExhRememberLines() {
+  const dead = efcHas('loss:mourned') ? efcCall('loss:mourned') : null; // LoYa: who really does not come home (98h); nobody: no line
+  if (dead) return dead.length ? [...dead.map((d) => d.toUpperCase() + '.'), 'YANTIS REMEMBERS.'] : [];
   const r = typeof EFC_LOYA_OP !== 'undefined' && EFC_LOYA_OP.rebel, n = r && typeof r.name === 'string' ? r.name.trim() : '';
   const named = n && !/^(lead )?rebel$/i.test(n) && !/volunteer/i.test(n) && /^[A-Za-z' -]{2,24}$/.test(n);
   return named ? [n.toUpperCase() + '.', 'YANTIS REMEMBERS.'] : ['YANTIS REMEMBERS.'];
 }
 function efcExhRemember() {
   efcExhEls();
-  const cv = EFC_EXH.mem, lines = efcExhRememberLines(), s = 10, pad = 24, cols = Math.max(...lines.map((l) => l.length));
+  const cv = EFC_EXH.mem, lines = efcExhRememberLines(); if (!lines.length) return;
+  const s = 10, pad = 24, cols = Math.max(...lines.map((l) => l.length));
   cv.width = Math.ceil(cols * 6 * s + pad * 2); cv.height = Math.ceil(lines.length * 10.5 * s + pad * 2);
   cv.setAttribute('aria-label', lines.join(' '));
   const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);

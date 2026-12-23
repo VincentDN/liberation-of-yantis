@@ -10,7 +10,7 @@ import {bandSight, spotRange} from './hunt.js';
 import {pursue} from './defence.js';
 import {hiding} from 'pp/loya/moods.js';
 import {stepCampHunt} from 'pp/loya/camp-hunt.js';
-import {passTime, isGone} from './contacts.js';
+import {passTime, isGone, islandFree} from './contacts.js';
 import {CONVOY_ROADS, convoyRoad, freshMotion, driveConvoy, vehicleAt, arrive, respawn} from './convoys.js';
 
 export {CONVOY_ROADS, convoyRoad, alongRoad, freshMotion, driveConvoy, vehicleAt} from './convoys.js';
@@ -45,7 +45,7 @@ export function createWorld(c, {nav = null, party = null, hunters = {}, vehicles
       const n = vehicles[id] || 3;
       // destroyed: a new convoy sets out from its seat once its time is up (convoys.js, WP-W6)
       if (isGone(c, id)) {
-        if (respawn(c, id, n)) respawned.push(id);
+        if (!islandFree(c) && respawn(c, id, n)) respawned.push(id);
         continue;
       }
       const end = driveConvoy(convoyRoad(id), motion(id), n, dt);

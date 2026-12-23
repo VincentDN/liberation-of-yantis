@@ -456,7 +456,9 @@ The camp loaded everything a raid loads. `98m4-efc-loya-home-quick.js` leaves ou
 the raid's sound packs (89e), the shaders of containers, gunship, tracers, vehicles and mines (89f, 89b), the satellite picture, and every surface's shader without the
 flash lights (the camp fire is one of those lights and never goes out). People, fire and beam are placed before the shaders compile, so theirs are not built in the first picture.
 On the test machine without a graphics card, Oros Camp: 85 shaders instead of 159, the fifth picture after 53 s instead of 73 s (two runs side by side). Same pictures at Oros and on the beach.
-Rocinante not timed yet: `tools/dev/loya/camp-time.mjs` (WAYS=new,old; `EFC_HOME_QUICK.off` loads it all again). Test: `test-loya-home-quick.mjs`.
+On Rocinante (23 Dec, one run per camp and way, the old way first, files already on the PC), from the button to the first picture: 14.7 s on average, now 8.4 s.
+Oros 16.7 s, now 8.4; Ghoravi 14.7, now 8.2; the beach 14.2, now 8.5; the cottage 13.7, now 8.4; the farmyard 14.0, now 8.2. Longest standstill about 1 to 1.4 s, both ways.
+What is left of the 8.4 s: 1.5 the page, 1.2 to 1.5 photos, 2.5 shaders, the rest building the map. Tool: `tools/dev/loya/camp-time.mjs` (WAYS=new,old; `EFC_HOME_QUICK.off` loads it all again). Test: `test-loya-home-quick.mjs`.
 A new thing at the camp must be placed in `efcHomeFolkBuild` or by the map, or its shader is built in the first picture. The stash and the workbench opened from the rack load on demand.
 
 ## A weaker computer: Low and Medium (W97, 22 Dec)
@@ -500,3 +502,20 @@ ridge 2.25 to 1.78 M at Low. `EFC_LOW.off = true` shows the old way. Test: `test
 
 Left: Elatos ridge is the heaviest map at Low, and what weighs there is its firs and ground on screen: fewer trees would show.
 Next check: `real-gpu.mjs` with `QS=low,medium` on a computer with built-in graphics.
+
+## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
+
+`real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.
+
+| Raid | Frames a second | Frames over 16.7 ms | Longest frame |
+|---|---|---|---|
+| Yantov harbour, heavy | 87 and 96 (99) | 15 and 12 % | 33 and 42 ms |
+| Suburbs, heavy | 83 and 95 (102) | 19 and 12 % | 49 and 35 ms |
+| Elatos ridge, heavy | 84 (not measured) | 20 % | 55 ms |
+| Yantov Old Town, heavy | 77 (not measured) | 27 % | 44 ms |
+| Yantov harbour, quiet | 122 (138) | 5 % | 37 ms |
+| Suburbs, quiet | 139 (133) | 3 % | 36 ms |
+
+The two heavy raids measured before run about 8 to 13 % slower on average. Two runs of the same raid differ by as much, and the men alive differ from run to run, so this is a small loss at most, not yet pinned on
+one system. No freeze: nothing over 55 ms (22 Dec, before the shader fix: up to 184 ms). Maps loaded in 10.7 to 12.5 s. Mines are only on Elatos here: the harbour, Suburbs and Old Town have no room for them.
+Screen at 4K, Low and Medium, and somebody really playing: not measured this time.

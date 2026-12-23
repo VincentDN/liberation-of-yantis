@@ -139,7 +139,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
       home: [...p.at],
       kind: 'enemy',
       head: 2.2,
-      plate: nameplate(layer, {name: p.name, count: String(p.count), faction: 'invader'}),
+      plate: nameplate(layer, {name: p.name, count: String(SOURCES[p.id]?.strength ?? p.count), faction: 'invader'}),
     });
   }
 
@@ -211,7 +211,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
 
   const v = new T.Vector3();
   /** seen(p): is the party within the band's sight (WP-W4: at night, far parties show no nameplate)? */
-  function update(dt, t, camera, w, h, seen = () => true) {
+  function update(dt, t, camera, w, h, seen = () => true, covered = () => false) {
     for (const p of parties) {
       if (p.root.visible === false) {
         p.plate.style.display = 'none'; // gone from the map (destroyed in the campaign)
@@ -222,7 +222,7 @@ export async function buildParties(field, layer, {figure, vehicle = vehicle3d}) 
       v.copy(p.root.position);
       v.y += p.head * (p.kind === 'convoy' ? 1 : FIGURE_SCALE) + 1;
       v.project(camera);
-      const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (p.kind === 'player' || seen(p));
+      const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (p.kind === 'player' || seen(p)) && !covered(((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h);
       p.plate.style.display = on ? '' : 'none';
       if (on) p.plate.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
     }

@@ -21,6 +21,7 @@
      onKill(V, who)   after the hull has changed to its wreck
    variant of the column's APC: put the kind's name in EFC_VEH_APCS. */
 const EFC_VEH_APCS = ['apc'];
+// mrap and apc: the measures of the box models below; 97o-efc-loya-armour-models.js replaces looks and measures once the real models are in
 const EFC_VEH_KINDS = {
   mrap: { name: 'MRAP', hp: 360, half: [3.3, 1.45], h: 2.75, wheels: [-2.05, 1.95], wheelR: 0.66, wheelX: 1.2, turretAt: [0, 2.78, -0.35], barrel: 2.65, gunY: 0.42,
     gun: { name: '30 mm cannon', sound: 'sniper50', range: 150, slew: 0.75, see: 1.1, settle: 0.75, rpm: 190, burst: [4, 7], pause: [1.7, 2.6], speed: 190, spread: 0.011, dmg: 62, blast: 2.6, splash: 46 } },

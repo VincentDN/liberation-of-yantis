@@ -113,6 +113,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   point it had reached at time `t`, and how many more `'sad'` or `'happy'` songs are due after a raid. The island goes on with it
   (`island/loya/music.js`); the game does so only when it opens on an operation, the main menu opens on the anthem. `loya-volume` (the game writes):
   Music x Volume, 0 to 1, the island's music level. `loya-missing-voice` (the game writes): raids left without the fallen singer.
+- `loya-left` (game writes from the moment an operation's raid begins; `src/efc/99k-efc-loya-pause.js`): the result the island takes when none comes, because
+  the raid was quit, reloaded or closed: `{ opId, outcome: 'timeout', left: true, allies, fallen? }`. An ally who lies there then dies as at an exit, and
+  who never went in stays fit. Once the summary is open it holds the raid's real result. Used only when `opId` is the open deployment and `loya-result` is
+  not for it (`leftOf`, `island/loya/bridge.js`); `efcLoyaFinish` removes it. Not written for a Quick raid or a walk unarmed.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
@@ -182,7 +186,9 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
   the operation it took in the tab's sessionStorage (`loya-op-live`, `{ op, began }`, the game's own key) until it is over: a reload before the raid
   begins opens it again, one during the raid goes to the island (withdrawn). The loading screen stays until the operator screen can show; a
   failed map load leads back to it; leaving the raid from the pause menu goes to `island.html#map`. `#loya-op` with no operation left opens the
-  island. A new screen between the island and the raid must keep to this.
+  island. Coming back before the raid began costs nothing (23 Dec 2026): the game page writes the operation's id as `loya-op-began` at
+  `raid:begin`, the island clears it when it launches, and an operation left without it is undone (`takeBack`, `undeploy`): kit, stash and
+  log as they were, nobody wounded. Once begun, leaving still counts as withdrawn. A new screen between the island and the raid must keep to this.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`

@@ -20,8 +20,9 @@ export function createDaylight({scene, sun, hemi, renderer}) {
     scene.fog.color.copy(scene.background);
     sun.color.copy(NIGHT_SUN).lerp(sunColor, d);
     sun.intensity = base.sun * (0.2 + 0.8 * d);
-    hemi.intensity = base.hemi * (0.5 + 0.5 * d);
-    renderer.toneMappingExposure = base.exposure * (0.75 + 0.25 * d);
+    // LoYa (23 Dec 2026, playtest): the land and the band stay readable at night; Partisan's own night was half this sky light
+    hemi.intensity = base.hemi * (0.8 + 0.2 * d);
+    renderer.toneMappingExposure = base.exposure * (0.95 + 0.05 * d);
     return true;
   };
 }

@@ -159,6 +159,7 @@ run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-scout.mjs dist
 run node tools/dev/island/test-standard.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
+run node tools/dev/island/test-playtest-fixes.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
@@ -332,6 +333,7 @@ run node tools/dev/efc/test-loya-soldier-drop.mjs
 run node tools/dev/efc/test-loya-band-women.mjs
 run node tools/dev/efc/test-loya-letgo-rest.mjs
 run node tools/dev/efc/test-loya-letgo.mjs
+run node tools/dev/efc/test-loya-pause.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
