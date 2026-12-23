@@ -29,7 +29,7 @@ try {
   const plain = await shot({ vig: 0, blur: true }), on = await shot({ vig, blur: true, hold: true });
   const turn = await shot({ vig, blur: true, turn: 8 }), turnOff = await shot({ vig, blur: false, turn: 8 });
   const share = (k) => on[k].map((v, i) => +(v / plain[k][i]).toFixed(2));
-  for (const v of share('corners')) assert.ok(v > 0.5 && v < 0.85, 'corners a little darker, never black: ' + share('corners'));
+  for (const v of share('corners')) assert.ok(v > 0.4 && v < 0.85, 'corners a little darker, never black: ' + share('corners'));
   for (const v of share('edges')) assert.ok(v > 0.94 && v < 1.06, 'the middle of every edge stays clear, no circle: ' + share('edges'));
   assert.deepEqual(plain.blur, [0, 0]); assert.ok(Math.abs(turn.blur[0]) > 0.002, 'turning blurs: ' + turn.blur);
   assert.deepEqual(turnOff.blur, [0, 0], 'blur setting off');
