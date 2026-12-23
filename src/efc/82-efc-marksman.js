@@ -156,7 +156,7 @@ function efcMkThreat(b, M) {
     const d = e.pos.distanceTo(b.pos); if (d > C.mkRange * (!known(e) && efcAiHumanQuiet(e) ? C.mkQuietRange : 1)) continue; // quiet phase (40-efc-wardens.js)
     const dir = Math.atan2(-(e.pos.x - b.pos.x), -(e.pos.z - b.pos.z));
     if (!known(e) && Math.abs(angDiff(look, dir)) > C.mkFov) continue;
-    if (!lineClear(eye, entChest(e, at))) continue;
+    if (!lineClear(eye, entChest(e, at)) || smokeBlocks(eye, at)) continue; // smoke, and the crowns of a forest (94e3), hide you from him as from any Warden (W125)
     if (d < bd) { bd = d; best = e; }
   }
   return best;
@@ -259,7 +259,7 @@ efcProvide('mk:update', (b, dt, now) => {
   I.firePressed = false; I.reload = armsW(b).mag === 0;
   if (M.state === 'aim' && M.target && now >= M.readyAt && b.arms.fireCd <= 0 && armsW(b).mag > 0) {
     const eye = entEye(b, new V3()), chest = entChest(M.target, new V3());
-    if (lineClear(eye, chest)) {
+    if (lineClear(eye, chest) && !smokeBlocks(eye, chest)) {
       if (M.missFor !== M.shots0) { // choose hit or miss once per shot, then aim there this frame
         M.missFor = M.shots0;
         const hit = Math.random() < C.mkHit[Math.min(M.shots0, C.mkHit.length - 1)];

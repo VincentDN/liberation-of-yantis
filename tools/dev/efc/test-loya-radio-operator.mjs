@@ -12,7 +12,9 @@ try {
     const step = (s, each) => { for (let i = 0; i < s * 30; i++) { me.health = 1e6; me.efcDowned = null; EFC_RAID.hold = 0; if (each && each(i) === false) return i / 30; matchTick(1 / 30, false); } return s; };
     // a fresh raid, the player far off and unseen; b: the operator
     const raid = () => {
-      efcSumHide(); startMatch({}); Object.assign(EFC.cfg, { wDodge: false, wProneChance: 0, graceTime: 0, mkMinWardens: 99 }); EFC_RUN.log = null; EFC_ESC.log = []; EFC_RTO.log = []; radio.length = huds.length = 0; noise = [];
+      // now and then every man who could be the Runner has a sniper rifle and the raid has none (seen in CI on 23 Dec): another one then
+      for (let k = 0; k < 8; k++) { efcSumHide(); startMatch({}); if (entities.some((e) => e.efcRunner)) break; }
+      Object.assign(EFC.cfg, { wDodge: false, wProneChance: 0, graceTime: 0, mkMinWardens: 99 }); EFC_RUN.log = null; EFC_ESC.log = []; EFC_RTO.log = []; radio.length = huds.length = 0; noise = [];
       step(1); Settings.efcAiPreset = '1'; efcAiPresetPick();
       for (const e of entities) if (e.efcRunner) e.efcRunner.ph = 'done'; // (not today: he would fetch the others)
       me.pos.set(290, 0, 290); const b = entities.find((e) => e.efcRto); if (!b) throw new Error('no operator: ' + JSON.stringify([Object.keys(out), EFC_RTO.had, EFC_RTO.log, huds, entities.filter((e) => e.squad === 'w' && e.alive).map((e) => [e.name, e.efcPost, e.efcElite, e.weapon.key])])); return b;
@@ -22,7 +24,7 @@ try {
     const kill = (b) => applyDamage(b, 9999, me, 'test', true, new V3(0, 0, -1));
     const other = (b) => efcCall('warden:posts').find((p) => p.i !== b.efcPost && p.members.length && p.members.every((o) => o.alive && !o.efcRto));
     { const b = raid(), W = entities.filter((e) => e.squad === 'w' && e.alive);
-      if (!W.some((e) => e.efcRunner)) throw new Error('no Runner: ' + JSON.stringify(entities.filter((e) => e.squad === 'w').map((e) => [e.name, e.alive, !!e.off, e.efcPost, !!e.efcElite, !!e.efcRunner, e.skin, e.weapon.key]))); // (seen once on 22 Dec, not found again in 54 raids)
+      if (!W.some((e) => e.efcRunner)) throw new Error('no Runner: ' + JSON.stringify(entities.filter((e) => e.squad === 'w').map((e) => [e.name, e.alive, !!e.off, e.efcPost, !!e.efcElite, !!e.efcRunner, e.skin, e.weapon.key])));
       out.pick = { n: W.filter((e) => e.efcRto).length, run: W.filter((e) => e.efcRunner).length, both: W.some((e) => e.efcRto && e.efcRunner), skin: b.skin, look: b.model.lod.skin, name: b.name, post: b.efcPost, runPost: W.find((e) => e.efcRunner).efcPost };
       step(3); out.calm = !EFC_RTO.job && EFC_ESC.squads === 0;
       // his own post attacked: he calls, on one knee without shooting, and the squad comes

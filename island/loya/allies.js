@@ -9,7 +9,7 @@ import {NEWCOMERS, freeName} from './people.js';
 import {CITY} from './districts.js';
 import {MOOD, defendersOf, moodLine} from './moods.js';
 import {held, raidGear} from './gear.js';
-import {SETTLEMENTS, trueName} from 'pp/map/island.js';
+import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {sendsVolunteers} from 'pp/shared/campaign/territory.js';
 
 export const ALLIES_MAX = 4;
@@ -60,6 +60,18 @@ function peopleOf(c, id, n) {
 export const risers = (c, id) => peopleOf(c, id, MOOD.risers);
 /** W79: the people of a free place who help defend it when a column marches on it, more of them the better its mood (moods.js). */
 export const defenders = (c, id) => peopleOf(c, id, defendersOf(c, SETTLEMENTS.find(s => s.id === id)));
+/**
+ * W127: a word before a raid on a town, the fort or Yantov when one ally or none would fight beside the lead (W45: a stand-in player won 57 of 96
+ * raids with four allies and 31 of 96 with one). How many go in follows the band's strength (allyCount), so it says how to get more. Empty when the
+ * people of the place or of the freed places make up the number, or when nobody else is fit to go. `ids`: the fighters picked, `fit`: how many could be.
+ */
+export function fewAlliesLine(c, id, ids, fit, risen = false) {
+  const place = byId(id),
+    n = alliesOf(c, ids).length,
+    r = response(c);
+  if (!['town', 'base'].includes(place?.kind) || n + (id === CITY ? cityVolunteers(c).length : risen ? MOOD.risers : 0) > 1 || fit <= n + 1 || r.next === null) return '';
+  return `${n ? 'One ally is' : 'Going in alone is'} too few for ${trueName(id)}. Four make a big difference. More go in with you as the band grows stronger: promote fighters, take in volunteers, free the places they hold. Strength ${r.score}, the next one joins at ${r.next}.`;
+}
 const listed = L => (L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0]);
 /** The encounter panel's line before a defence. */
 export function defendersLine(c, id) {

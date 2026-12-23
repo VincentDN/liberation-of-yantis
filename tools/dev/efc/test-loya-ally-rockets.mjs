@@ -62,7 +62,7 @@ try {
       out.hits = EFC_RPG.log.filter((l) => l.k === 'hit').map((l) => l.veh + ' ' + l.side); out.soldiers = TA.foes.filter((f) => f.e.alive).length; out.up = up;
       TA.run(30, () => { efcAllyHeat('test'); a.visible = false; a.input.fire = false; armsW(a).mag = 0; for (const f of TA.foes) if (f.e.alive) EFC_AR.marks.set(f.e, MATCH.time + 1); return TA.all().length > out.shots.length; });
       TA.run(3); out.then = TA.all().slice(out.shots.length).map((l) => l.veh); out.truck = T.hp === T.K.hp; out.back = a.model.gunKey === gun; out.me = me.health; // the blast does to them what your own rocket's does
-      const lost = () => TA.foes.map((f) => Math.round(100 - (f.e.alive ? f.e.health : 0))); out.his = lost(); for (const f of TA.foes) { if (!f.e.alive) spawnEntity(f.e); f.e.health = 100; f.e.protT = 0; } TA.hold(); const p = EFC_RPG.log.filter((l) => l.k === 'hit').pop().p;
+      const lost = () => TA.foes.map((f) => Math.round(100 - (f.e.alive ? f.e.health : 0))); out.his = lost(); for (const f of TA.foes) { if (!f.e.alive) spawnEntity(f.e); f.e.health = 100; f.e.protT = 0; } TA.run(0.5); /* his body follows him from where he came back */ for (const f of TA.foes) f.e.health = 100; const p = EFC_RPG.log.filter((l) => l.k === 'hit').pop().p;
       matchTick(1 / 30, false); efcRpgBurst({ who: me }, { p: new V3(...p), w: null }, new V3(1, 0, 0)); out.mine = lost(); return out;
     });
     console.log('rocket', JSON.stringify(r));

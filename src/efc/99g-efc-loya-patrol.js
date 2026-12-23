@@ -11,6 +11,7 @@
 const EFC_PAT = {
   map: 'forest', post: 1, most: 10, // the post the patrol is (the road's: 91e's target), the most men in it
   ends: [-56, 24], side: 1.7, file: 4.2, leg: 9, // x where the front man turns (short of the felled trees), m from the middle of the road, between two men, between two goals
+  unseen: 34, // m round your hut that no roof with a Marksman on it overlooks
   wait: 7, slow: 25, again: 30, // s at an end, s the others wait for a straggler, s of calm before they walk on
   dug: { at: [6, 0], dir: [1, 0], see: [[-6, 0]], mines: [[6, -2.2], [6, 0], [6, 2.2]], near: 18, far: 34, best: 24, past: 4 }, // a prepared ambush (99): the mines, across both files, the stretch the line sees, and the x it keeps beyond, so that they reach the mines before they pass it
   on: false, phase: 'off', dir: 1, men: [], P: null, turnAt: 0, endT: 0, calmT: 0, next: 0, t0: 0,
@@ -44,6 +45,18 @@ efcOn('raid:placed', () => {
   });
   efcPatPost(true);
 });
+/* The Marksman (82) takes no perch from which he sees the way from your hut down to the road (W125): his 70 damage used to be the first thing you knew of the
+   raid. On your side of the road, within EFC_PAT.unseen m of the hut, nobody on a roof sees you; farther on he may */
+const efcPatRoofs0 = efcMkRoofs;
+// eslint-disable-next-line no-global-assign
+efcMkRoofs = function () {
+  const L = efcPatRoofs0(), u = efcPatHere() && EFC.wd.used && EFC.wd.used[0]; if (!u || !L.length) return L;
+  const S = EFC_PAT; if (S.roofsOf === L && S.roofsU === u) return S.roofs;
+  const at = [], eye = new V3(), R = S.unseen; for (let x = -R; x <= R; x += 4) for (let z = -R; z <= R; z += 4) { const px = u.x + x, pz = u.z + z; if (hyp(x, z) <= R && pz * u.z > 0 && navNode(px, gy0(px, pz), pz) >= 0) at.push(new V3(px, gy0(px, pz) + 1.3, pz)); }
+  const blind = (p) => { eye.set(p.x, p.y + 1.6, p.z); return at.filter((q) => lineClear(eye, q) && !smokeBlocks(eye, q)).length <= at.length * 0.02; };
+  const out = L.map((r) => ({ ...r, perches: r.perches.filter(blind) })).filter((r) => r.perches.length);
+  Object.assign(S, { roofsOf: L, roofsU: u, roofs: out.length ? out : L }); return S.roofs;
+};
 /* The post is where they are */
 function efcPatPost(all) {
   const S = EFC_PAT, L = S.men.filter((b) => (all ? b.efcSpot : b.alive && !b.off && !efcCall('break:out', b))).map((b) => (all ? b.efcSpot : b.pos)); if (!L.length) return;
