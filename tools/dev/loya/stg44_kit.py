@@ -17,6 +17,7 @@ from mathutils.bvhtree import BVHTree
 S, PX0, PY0, BORE = 0.000553, 723.0, 199.0, 0.047  # metres per sheet pixel, the pixel at the gun's origin, the bore's pixel row and height
 ROLES = ['body', 'shell', 'poly', 'steel', 'bright', 'mag', 'black', 'brass', 'red', 'copper']
 MM = 0.001
+EDGES_OWN = False  # True: a chamfer keeps the role of the piece it is on (build-pkm.py); False: it takes the first role, as on the StG 44
 
 
 def Y(px): return (px - PX0) * S
@@ -70,7 +71,7 @@ def bevel(ob, w, angle=28, mat=None, seg=1):
     es = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(angle)]
     old = set(bm.faces); base = {}
     for f in bm.faces: base[f.index] = f.material_index
-    res = bmesh.ops.bevel(bm, geom=es, offset=w, offset_type='OFFSET', segments=seg, profile=0.5, affect='EDGES', clamp_overlap=True, loop_slide=True)
+    res = bmesh.ops.bevel(bm, geom=es, offset=w, offset_type='OFFSET', segments=seg, profile=0.5, affect='EDGES', clamp_overlap=True, loop_slide=True, material=-1 if EDGES_OWN else 0)
     for f in res['faces']: f.material_index |= 1
     bm.to_mesh(ob.data); bm.free(); return ob
 
@@ -230,13 +231,12 @@ def shade(parts, blockers, rays=40, reach=0.03, floor=0.42, seed=7):
     return out
 
 
-def write_glb(path, parts, ao, pivots, edge_gain=1.0):
-    """One node per part, one primitive per role: int16 positions in 0.02 mm steps (node scale), int8 normals, 8-bit colours"""
+def write_glb(path, parts, ao, pivots, step=2e-5):
+    """One node per part, one primitive per role: int16 positions in steps of 0.02 mm (node scale; reach 0.65 m, a longer gun needs a larger step), int8 normals, 8-bit colours"""
     nodes, meshes, acc, views, blob, mats = [], [], [], [], bytearray(), {}
     def view(data, target):
         while len(blob) % 4: blob.append(0)
         views.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(data), 'target': target}); blob.extend(data); return len(views) - 1
-    step = 2e-5
     for name, (P, R) in parts.items():
         G = np.stack([P[..., 0], P[..., 2], -P[..., 1]], -1)  # to the gun frame
         n = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-20
@@ -260,7 +260,7 @@ def write_glb(path, parts, ao, pivots, edge_gain=1.0):
             prims.append({'attributes': {'POSITION': a0, 'NORMAL': a0 + 1, 'COLOR_0': a0 + 2}, 'indices': a0 + 3, 'material': m})
         nodes.append({'name': name, 'mesh': len(meshes), 'scale': [step] * 3, 'extras': {'pivot': pivots.get(name)}}); meshes.append({'name': name, 'primitives': prims})
     while len(blob) % 4: blob.append(0)
-    doc = {'asset': {'version': '2.0', 'generator': 'build-stg44.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],
+    doc = {'asset': {'version': '2.0', 'generator': 'stg44_kit.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'],
            'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}],
            'materials': [{'name': k} for k in mats]}
     j = json.dumps(doc, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)

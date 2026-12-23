@@ -29,6 +29,7 @@ const GUNS = {
   w_chauchat: 'rpk',
   w_svd: 'svd',
   w_mk14: 'mk14',
+  w_pkm: 'pkm',
 };
 const BY_CAT = {ar: 'ak74', smg: 'smg', shotgun: 'shotgun', sniper: 'hunting'};
 const THINGS = {
@@ -42,7 +43,7 @@ const THINGS = {
   loot_wrench: 'tools',
   loot_valves: 'radio',
   // a convoy's load (W11, src/efc/97j-efc-loya-cargo.js)
-  cargo_pkm: 'pkm',
+  cargo_pkm: 'pkm', // before the game had the gun itself (w_pkm)
   cargo_rpg: 'rpg',
   cargo_rockets: 'rockets',
   cargo_grenades: 'grenades',

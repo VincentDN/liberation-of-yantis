@@ -71,9 +71,9 @@ const EFC_ALLY_KINDS = {
   svd: 'sharpshooter countersniper',
   mk14: 'sniper',
 };
-/* The game's guns of each kind; with two, half the band has the one and half the other. There is no AK-74 and no PKM in the game: the older
-   7.62 rifles stand in for the first (as in island/loya/standard.js), the heavy custom RPK for the second */
-const EFC_ALLY_GUNS = { ak74: ['ak47', 'vz58a'], ak74m: ['ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], pkm: ['rpkc'], smg: ['mp5', 'ppsh41'], shotgun: ['rem870', 'm1014'], hunting: ['mosin'], svd: ['svd'], mk14: ['mk14'] };
+/* The game's guns of each kind; with two, half the band has the one and half the other. There is no AK-74 in the game: the older
+   7.62 rifles stand in for it (as in island/loya/standard.js) */
+const EFC_ALLY_GUNS = { ak74: ['ak47', 'vz58a'], ak74m: ['ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], pkm: ['pkm'], smg: ['mp5', 'ppsh41'], shotgun: ['rem870', 'm1014'], hunting: ['mosin'], svd: ['svd'], mk14: ['mk14'] };
 function efcAllyKind(cls) { return Object.keys(EFC_ALLY_KINDS).find((k) => EFC_ALLY_KINDS[k].split(' ').includes(cls)) || 'ak74'; }
 /* W100: a gun you gave them (a.gun: its kind, a.model: the item, a.parts: what is on it; island/loya/gear.js) comes before the class's. Of two
    models, one that takes the parts. */

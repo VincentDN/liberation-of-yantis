@@ -11,13 +11,13 @@
 /* The island's equipment as the item that stands for it. island/loya/spoils.js turns each back into the same equipment (test-homecoming.mjs) */
 const EFC_CARGO_ITEMS = {
   ak74: 'w_ak47', ak74m: 'w_ak74m', rpk: 'w_rpk', medkit: 'med_kit', rig: 'pack_s', plates: 'armor_t2', tools: 'loot_wrench', radio: 'loot_valves',
-  pkm: 'cargo_pkm', rpg: 'cargo_rpg', rockets: 'cargo_rockets', grenades: 'cargo_grenades', smoke: 'cargo_smoke', explosives: 'cargo_charge', helmet: 'cargo_helmet', nvg: 'cargo_nvg',
+  pkm: 'w_pkm', rpg: 'cargo_rpg', rockets: 'cargo_rockets', grenades: 'cargo_grenades', smoke: 'cargo_smoke', explosives: 'cargo_charge', helmet: 'cargo_helmet', nvg: 'cargo_nvg',
   // W72: what the higher classes ask for and nothing in the game gave
   surgical: 'cargo_surgical', gp25: 'cargo_gp25', quad: 'cargo_quad', fpv: 'cargo_fpv', jammer: 'cargo_jammer', designator: 'cargo_finder', atgm: 'cargo_atgm', mines: 'mine_at', scope: 'part_acog', suppressor: 'part_sil',
 };
 /* Equipment the band uses and no raid item stood for: carried home, not used in the raid */
 for (const [id, name, w, value, size] of [
-  ['cargo_pkm', 'PKM machine gun', 7.5, 7000, [5, 2]], ['cargo_rpg', 'RPG-7 launcher', 6.3, 8000, [5, 2]], ['cargo_rockets', 'PG-7 rockets', 6.6, 3000, [3, 2]],
+  ['cargo_pkm', 'PKM machine gun', 7.5, 7000, [5, 2]], /* saves of before 23 Dec 2026: the column now carries the gun itself (18n) */ ['cargo_rpg', 'RPG-7 launcher', 6.3, 8000, [5, 2]], ['cargo_rockets', 'PG-7 rockets', 6.6, 3000, [3, 2]],
   ['cargo_grenades', 'Box of grenades', 2.4, 1800, [2, 1]], ['cargo_smoke', 'Box of smoke grenades', 2, 1200, [2, 1]], ['cargo_charge', 'Demolition charge', 3, 4000, [2, 2]],
   ['cargo_helmet', 'Steel helmet', 1.5, 2200, [2, 2]], ['cargo_nvg', 'Night vision goggles', 0.6, 9000, [2, 1]],
   // these also turn up in the ordinary loot (24-efc-loot-tables.js), all but the missile launcher

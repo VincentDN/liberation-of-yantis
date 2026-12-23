@@ -10,8 +10,8 @@ const EFC_YARD = {
   line: { a: [5.2, 24.2, 3.62], b: [6.5, 14.2, 3.5], sag: 0.35, w: 1.16, h: 0.72, step: 1.36 }, // x, z, m above the yard; a: the lamp post
   // the island's settlements (island/map/island.js; test-loya-home.mjs compares them): the name their own people use, and who held them first
   places: { kastro: ['Yantov', 'invader'], 'agia-marina': ['Marezha', 'invader'], 'fort-orion': ['Ghoravi', 'invader'], myrtia: ['Myrtia', 'invader'], pelekas: ['Velekha', 'neutral'], korfos: ['Khorava', 'neutral'], lithia: ['Lithia', 'resistance'], vrisi: ['Vrisi', 'resistance'] },
-  // a kind of gun (island/band/troops.js GEAR) without a noted model: the game's own (island/loya/standard.js KINDS). The PKM and the launchers have no model that stands in a rack
-  kinds: { ak74: 'w_ak47', ak74m: 'w_ak74m', ak15k: 'w_ak15k', smg: 'w_mp5', shotgun: 'w_rem870', rpk: 'w_rpk', hunting: 'w_mosin', svd: 'w_svd', mk14: 'w_mk14' },
+  // a kind of gun (island/band/troops.js GEAR) without a noted model: the game's own (island/loya/standard.js KINDS). The launchers have no model that stands in a rack
+  kinds: { ak74: 'w_ak47', ak74m: 'w_ak74m', ak15k: 'w_ak15k', smg: 'w_mp5', shotgun: 'w_rem870', rpk: 'w_rpk', hunting: 'w_mosin', svd: 'w_svd', mk14: 'w_mk14', pkm: 'w_pkm' },
   guns: [], cloths: [], loaves: 0,
 };
 

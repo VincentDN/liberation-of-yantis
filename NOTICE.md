@@ -192,6 +192,9 @@ Every outside gun model is listed here with its author, licence and source page 
   `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
   work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
 
+**PKM** (`assets/guns/pkm.glb`, 23 Dec 2026): our own model (MIT, with the rest of the code), built in code by `tools/dev/loya/build-pkm.py` after a drawing generated for this
+project in Magnific. No outside mesh or texture.
+
 **Modern StG 44** (`assets/guns/stg44.glb`, 22 Dec 2026): our own model, built from Vincent's concept sheets by `tools/dev/loya/build-stg44.py`. No outside mesh or texture
 in it.
 

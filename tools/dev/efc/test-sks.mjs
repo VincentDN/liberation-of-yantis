@@ -23,7 +23,7 @@ try {
       postTop: post ? post.max.y : null, sightY: fp.sightY, postX: post ? (post.max.x + post.min.x) / 2 : null, arms: A.slots[0].def.id + ' ' + A.slots[0].mag + '/' + A.slots[0].reserve,
       inBots: BOT_WEAPONS.includes('sks'), item: efcCall('item:def', 'w_sks') };
   });
-  check('32 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb, mosin, rpg, draco, sak21; the Shield Warden revolver not counted) and 12 Partisan', r.n === 32 && r.partisan === 12, { n: r.n, partisan: r.partisan });
+  check('33 engine weapons (Claudov 21 + LoYa vz58a/b, ia2, m4a1lp, g3m, bren805, qhb, mosin, rpg, draco, sak21, pkm; the Shield Warden revolver not counted) and 12 Partisan', r.n === 33 && r.partisan === 12, { n: r.n, partisan: r.partisan });
   check('SKS: semi-automatic, 10 rounds, tube reload, rifle family, workbench slots, AK shot profile', !r.d.auto && r.d.mag === 10 && r.d.tube && r.d.fam === 'rifle' && r.d.slots.length === 9 && r.d.sound === 'ak', r.d);
   check('damage a little under the AK', r.ak > 0 && r.ak <= 8, r.ak);
   check('first-person model builds', r.fpMesh > 30 && r.fam === 'rifle' && r.tubeFed && r.grips, { mesh: r.fpMesh, fam: r.fam });
@@ -44,8 +44,8 @@ try {
   check('live raid on Claudov with the SKS, 10 + 30', r.map === 'claudov' && r.state === 'live' && r.w === 'sks' && r.mag === 10 && r.res === 30 && r.slots === 1, r);
   const HOLD = 'PL.ent.health = 100; for (const e of entities) if (!e.isPlayer) { e.input && (e.input.fire = false); }';
   // aim: time for adsW to pass 0.95
-  r = await ev(() => { PL.adsWant = true; let t = 0; while (PL.ent.arms.adsW < 0.95 && t < 3) { matchTick(1 / 30, false); PL.ent.health = 100; t += 1 / 30; } const s = { t, adsW: PL.ent.arms.adsW, ads: PL.ent.adsActive, slowest: Object.values(WEAPONS).every((d) => d.cat !== 'ar' || d.adsTime <= WEAPONS.sks.adsTime) }; PL.adsWant = false; return s; });
-  check('aims, slowest of the assault rifles (adsTime, settle time over 0.4 s)', r.ads && r.adsW >= 0.95 && r.t > 0.4 && r.t < 1.5 && r.slowest, r);
+  r = await ev(() => { PL.adsWant = true; let t = 0; while (PL.ent.arms.adsW < 0.95 && t < 3) { matchTick(1 / 30, false); PL.ent.health = 100; t += 1 / 30; } const s = { t, adsW: PL.ent.arms.adsW, ads: PL.ent.adsActive, slowest: Object.values(WEAPONS).every((d) => d.cat !== 'ar' || d.id === 'pkm' || d.adsTime <= WEAPONS.sks.adsTime) }; PL.adsWant = false; return s; });
+  check('aims, slowest of the assault rifles, the PKM machine gun aside (adsTime, settle time over 0.4 s)', r.ads && r.adsW >= 0.95 && r.t > 0.4 && r.t < 1.5 && r.slowest, r);
   await simRun(page, 1, HOLD);
   // fire: one shot per press, the follow-up limited by the rate of fire
   r = await ev(() => {
