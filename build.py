@@ -25,7 +25,7 @@ SFX_PART=1_200_000
 AHEAD_SFX="armes foley barks barks_shield realism_body realism_fire pain inventory_foley realism_space amb_sable".split()
 AHEAD_TEX="""pavers asphalt pathgravel cobble dirt stone drystone plaster rock wood rooftiles brick lawn ashlar shutter burlap slate mecha fx_usure steel
 concrete canvas boards plaster2 timber linge crate laine rust sky_kloofendal_48d_lo rollshutter mechadark paintwood cardboard""".split()
-AHEAD_CHARACTERS="loya-occupiers loya-rebel-head-raw loya-rebel-head loya-wardrobe loya-partisan loya-townswomen".split()
+AHEAD_CHARACTERS="loya-occupiers loya-rebel-head-raw loya-rebel-head loya-wardrobe loya-partisan loya-townswomen loya-townsmen".split()
 # Public slice build (src/efc/90d-efc-loya-slice.js): python3 build.py --slice bakes the slice mode in and leaves the island page out of dist/.
 # Without it the same build still opens the slice with ?slice=1
 slice_build = "--slice" in sys.argv[1:]
@@ -390,7 +390,7 @@ print("musique :",music or "aucune pour les menus,",len(tracks),"pistes dans dis
 # Third-party test-gun files (src/efc/18c-efc-pp19.js): assets/fppack/<name>.glb, opened from the sealed copy by the Pages workflow
 # (tools/dev/anim/sealed-fppack.sh), go beside the page as dist/fppack/<name>.<hash>.glb, listed in an efc-fppack meta. None: no test guns.
 # Plain CC BY low-poly guns (src/efc/18d-efc-glbguns.js): assets/guns/<name>.glb, published the same way as dist/guns/<name>.<hash>.glb.
-PACKED=("loya-occupiers","loya-wardrobe","loya-partisan","loya-townswomen") # the heavy ones, read by efcGlbUnpack (00b-efc-lazy.js)
+PACKED=("loya-occupiers","loya-wardrobe","loya-partisan","loya-townswomen","loya-townsmen") # the heavy ones, read by efcGlbUnpack (00b-efc-lazy.js)
 fppack={}
 for d in ("fppack","guns","scenery","characters"):
     os.makedirs("dist/"+d,exist_ok=True)

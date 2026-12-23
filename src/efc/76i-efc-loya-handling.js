@@ -31,6 +31,7 @@ const EFC_GUNWORK = {
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   draco: { fam: 'rock', ready: 'right', at: [0.0431, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true }, // the AK-15K's receiver, on its centre line (18l)
   sak21: { fam: 'rock', ready: 'right', at: [0.038, 0.058, -0.155], run: 0.07, auto: true }, // its bolt is a piece of the file (18m)
+  pkm: { fam: 'mag', ready: 'right', at: [0.044, 0.0288, -0.092], run: 0.1, heavy: true }, // its handle is a piece of the file and stays forward when it fires (18n); a reload of its own: 76l
   rpk: { fam: 'rock', ready: 'right', at: [0.044, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   rpkc: { fam: 'rock', ready: 'right', at: [0.034, 0.103, 0.055], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   pp19: { fam: 'rock', ready: 'right', at: [0.035, 0.0565, -0.048], box: [0.016, 0.0055, 0.006], run: 0.06, auto: true },

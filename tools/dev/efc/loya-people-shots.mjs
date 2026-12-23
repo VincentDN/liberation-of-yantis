@@ -4,13 +4,13 @@ import { openGame, launchEfcBrowser } from './harness.mjs';
 const prefix = process.argv[2] || '/tmp/people', browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w: 1600, h: 800, settings: { map: 'claudov', quality: 'medium', mode: 'raid' } });
 try {
-  await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready && EFC_TWOMEN.ready, null, { timeout: 60000 });
+  await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready && EFC_TWOMEN.ready && EFC_TMEN.ready, null, { timeout: 60000 });
   await page.evaluate(() => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true;
     const p = { id: 's', region: 'agia-marina', place: 'Marezha', op: 'ambush', map: 'claudov', seed: 5, rebel: { id: 'player', name: 'Ana', level: 1, perks: {} }, allies: [], scout: true, free: true, cover: 1, known: 0 }; EFC.loya.op = p; efcEmit('loya:op', p);
     efcCall('loya:start', { op: p, rebel: p.rebel }); startMatch({}); for (let i = 0; i < 30; i++) matchTick(1 / 30, false);
     for (const b of efcWardenBots()) { b.off = true; b.alive = false; b.model.root.visible = false; } $('hud').style.display = 'none';
-    efcTownMove = () => {}; EFC_TOWN.looks = [0, 2, 5, 6, 8, 9, 1, 4].map((i) => EFC_TOWN.looks[i]); efcTownClear(); for (let i = 0; i < 8; i++) EFC_TOWN.on.push(efcTownFigure(i));
+    efcTownMove = () => {}; EFC_TOWN.looks = [0, 2, 5, 1, 4, 7, 6, 8].map((i) => EFC_TOWN.looks[i]); efcTownClear(); for (let i = 0; i < 8; i++) EFC_TOWN.on.push(efcTownFigure(i));
     window.shoot = (walk, turn, close) => {
       const q = efcDefFloor(60, 14); PL.ent.pos.copy(efcDefFloor(60, close ? 16.7 : 18.6)); PL.ent.vel.set(0, 0, 0); PL.yaw = PL.ent.yaw = 0; PL.pitch = close ? 0 : -0.1;
       EFC_TOWN.on.forEach((F, i) => { F.x = q.x + (i - 3.5) * (close ? 0.56 : 0.95); F.z = q.z; F.y = groundHeight(F.x, F.z, q.y + 1); F.yaw = Math.PI + turn; F.k = walk; F.ph = 0.1 + i * 0.13; F.pose = i % 2 ? 'wait' : 'talk'; });

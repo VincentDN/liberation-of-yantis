@@ -87,9 +87,9 @@ function efcGunshipTick(dt) {
 function efcGunshipMats() {
   const G = EFC_GUNSHIP; if (G.mats) return G.mats;
   const H = heliGeometry();
-  // the camo hull, burnt: soot-dark, matt; the dark parts rustier; the canopy smoked and dull
+  // the camo hull, burnt: soot-dark, matt (the model's own picture, 97o, is darker to begin with); the dark parts rustier; the canopy smoked and dull
   G.mats = {
-    body: csmMaterial(new THREE.MeshStandardMaterial({ color: 0x6a6356, map: H.body.map, vertexColors: true, roughness: 0.9, metalness: 0.08 })),
+    body: csmMaterial(new THREE.MeshStandardMaterial({ color: H.low ? 0xbdb29d : 0x6a6356, map: H.body.map, vertexColors: true, roughness: 0.9, metalness: 0.08 })),
     dark: csmMaterial(new THREE.MeshStandardMaterial({ color: 0x2b2622, roughness: 0.8, metalness: 0.3 })),
     glass: csmMaterial(new THREE.MeshStandardMaterial({ color: 0x15181a, roughness: 0.45, metalness: 0.5 })),
     soot: new THREE.MeshStandardMaterial({ color: 0x1a1715, roughness: 1, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
@@ -180,7 +180,7 @@ function efcGunshipWreck(spot) {
   // and stub wing on the low side are crushed into the ground
   const g0 = efcGunshipGround(spot.x, spot.z), q = new V3();
   let low = 1e9;
-  for (const sx of [-1, 1]) for (const p of [[0.55, 0.05, -3.0], [0.55, 0.05, 0.9], [0.5, -0.5, -1.0], [0.49, 1.3, -1.0], [0.49, 1.3, 1.5],
+  for (const sx of [-1, 1]) for (const p of H.low || [[0.55, 0.05, -3.0], [0.55, 0.05, 0.9], [0.5, -0.5, -1.0], [0.49, 1.3, -1.0], [0.49, 1.3, 1.5],
     [0.33, 0.48, 3.85], [0.3, 0.5, 5.9], [0.05, 0.05, -4.45]]) {
     q.set(p[0] * sx, p[1], p[2]).applyMatrix4(hull.matrixWorld); low = Math.min(low, q.y);
   }

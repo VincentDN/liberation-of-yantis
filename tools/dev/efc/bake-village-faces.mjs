@@ -17,7 +17,7 @@ const FACES = {
 const out = process.argv[2] || 'island/assets/textures/people'; fs.mkdirSync(out, { recursive: true });
 const browser = await launchEfcBrowser(['--mute-audio']), { page, errors } = await openGame({ browser, w: 900, h: 600, settings: { map: 'claudov', quality: 'medium', mode: 'raid' } });
 try {
-  await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready && EFC_TWOMEN.ready, null, { timeout: 60000 });
+  await page.waitForFunction(() => EFC_LOYA_PART.ready && EFC_LOYA_WARD.ready && EFC_TWOMEN.ready && EFC_TMEN.ready, null, { timeout: 60000 });
   const shots = await page.evaluate((FACES) => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true;
     const p = { id: 's', region: 'agia-marina', place: 'Marezha', op: 'ambush', map: 'claudov', seed: 5, rebel: { id: 'player', name: 'Ana', level: 1, perks: {} }, allies: [], scout: true, free: true, cover: 1, known: 0 }; EFC.loya.op = p; efcEmit('loya:op', p);

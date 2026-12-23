@@ -56,7 +56,7 @@ efcStartWarmArms = function () {
 
 /* ---------- Allies ---------- */
 /* The kind of gun their class carries (98), and the kinds that may stand in for it: the first that is standard. Older rifles give way to newer
-   ones; a machine gun, a submachine gun or a shotgun only to its own kind; nothing stands in for a PKM, which is never standard */
+   ones; a machine gun, a submachine gun or a shotgun only to its own kind; nothing stands in for a PKM, which is never standard (only convoys carry it) */
 const EFC_ISSUE_KINDS = { ak74: ['ak15k', 'ak74m', 'ak74'], ak74m: ['ak15k', 'ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], smg: ['smg'], shotgun: ['shotgun'], hunting: ['svd', 'mk14', 'hunting'], svd: ['svd', 'mk14'], mk14: ['mk14'] };
 const efcIssueAlly0 = efcAllyGun;
 efcAllyGun = function (a, k) {

@@ -1,10 +1,14 @@
-/* The Occupier's MRAP and wheeled APC as real models (made for us in Magnific, 23 Dec 2026), in place of the box ones in 97 and 94. */
+/* The Occupier's MRAP, wheeled APC and helicopter as real models (made for us in Magnific, 23 Dec 2026), in place of the code-built ones in 97, 94 and 08d. */
 
 /* Baked by tools/dev/loya/build-armour.py into assets/scenery/loya-armour.glb: per kind a hull, a turret about its ring and the gun about
    its pivot, nose to +z, wheels on y 0, all on one picture. This file gives the two kinds of 97-efc-loya-vehicles.js their looks and the
    measures that go with them (arches, ring, muzzle); health, armour, driving, aim and the collision box stay as they were. Until the file
    is in, or without it (offline, failed), the box models stand in. The wheels are built here: the models have empty arches. */
-const EFC_ARMOUR = { file: 'loya-armour', state: '', parts: null, at: null, mat: null, geo: {}, parked: {} };
+const EFC_ARMOUR = {
+  file: 'loya-armour', state: '', parts: null, at: null, map: null, geo: {}, parked: {}, m: null,
+  // the map's own light: its three shadow cascades as one sun, and the baked light in the shade (without them a material gets three suns)
+  get mat() { if (!this.m && this.map) { this.m = csmMaterial(volumeLit(new THREE.MeshStandardMaterial({ vertexColors: true, map: this.map, roughness: 0.85, metalness: 0.08 }))); this.m.userData.efcKeep = true; } return this.m; },
+};
 const EFC_ARMOUR_KIND = { mrap: { wheelR: 0.6, wheelX: 1.33, h: 2.85 }, apc: { wheelR: 0.5, wheelX: 1.33, h: 2.5 } };
 const EFC_ARMOUR_WHITE = [0.5, 0.995]; // the plain white strip of the picture, for parts that only have a vertex colour
 
@@ -89,7 +93,26 @@ function efcArmourParked(wreck) {
     for (const k of Object.keys(o)) g.setAttribute(k, new THREE.Float32BufferAttribute(o[k], k === 'uv' ? 2 : 3));
     g.computeBoundingSphere(); g.userData.efcKeep = true;
   }
-  return new THREE.Mesh(A.parked[key], A.mat);
+  return new THREE.Mesh(A.parked[key].clone(), A.mat); // a copy: the map frees its own geometries when it goes
+}
+
+/* ---------- The helicopter (fly-overs, the intro's fleet, the wreck on every map) ---------- */
+/* Takes the place of the hull in the engine's own kit (heliGeometry, 08d-heli.js), so everything that flies or lies as a wreck uses it;
+   rotors, their speed and the sound stay the engine's. mast, tail: where the model has its hubs. The kit's canopy is part of the hull's
+   picture now: its own mesh shrinks to a speck inside the hull. low: hull points that tell the wreck where the ground is (91c) */
+const EFC_ARMOUR_HELI = { mast: 2.36, tail: [0.3, 2.02, 5.86] };
+function efcArmourHeli() {
+  if (typeof heliGeometry !== 'function') return;
+  const E = EFC_ARMOUR_HELI, H = heliGeometry(), src = EFC_ARMOUR.parts.heli, P = src.attributes.position, up = E.mast - HELI_ROTOR.y, low = [];
+  H.gRotor = H.gRotor.clone().translate(0, up, 0); H.disc = H.disc.clone().translate(0, up, 0);
+  HELI_ROTOR.y = E.mast; HELI_ROTOR.tail = E.tail;
+  H.gBody = efcArmourLook(src);
+  H.gDark = efcWmMerge([[efcWmCyl(0.1, 0.7, 10), 0xffffff, efcWmM(0, E.mast - 0.3, 0)], [efcWmCyl(0.26, 0.12, 10), 0xffffff, efcWmM(0, E.mast - 0.5, 0)]]);
+  H.gGlass = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  for (const g of [H.gDark, H.gGlass]) g.userData.efcKeep = true;
+  H.body = csmMaterial(new THREE.MeshStandardMaterial({ map: EFC_ARMOUR.map, vertexColors: true, roughness: 0.75, metalness: 0.1, envMapIntensity: 0.75 }));
+  for (let i = 0; i < P.count; i += 7) if (Math.abs(P.getX(i)) < 0.95 && P.getY(i) > -1.5) low.push([P.getX(i), P.getY(i), P.getZ(i)]);
+  H.low = low; EFC_GUNSHIP.mats = null;
 }
 
 /* ---------- Loading ---------- */
@@ -102,17 +125,16 @@ function efcArmourRead(f) {
     if (o.userData.turretAt) at[o.name.split('_')[0]] = o.userData;
   });
   for (const kind of Object.keys(EFC_ARMOUR_KIND)) for (const k of ['hull', 'base', 'gun']) if (!parts[kind + '_' + k] || !at[kind]) throw new Error('no ' + kind + ' ' + k);
-  if (!map) throw new Error('no picture');
+  if (!map || !parts.heli) throw new Error(map ? 'no heli' : 'no picture');
   map.anisotropy = 4; map.userData.efcKeep = true;
-  A.mat = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 0.85, metalness: 0.08 }); A.mat.userData.efcKeep = true;
-  A.parts = parts; A.at = at;
+  A.parts = parts; A.at = at; A.map = map;
 }
 function efcArmourLoad() {
   const A = EFC_ARMOUR, url = efcGlbGunUrls()[A.file];
   if (A.state || !url || typeof THREE.GLTFLoader !== 'function') return;
   A.state = 'loading';
   new THREE.GLTFLoader().load(url, (f) => {
-    try { efcArmourRead(f); for (const kind of Object.keys(EFC_ARMOUR_KIND)) efcArmourKind(kind); A.state = 'ready'; efcEmit('armour:ready'); }
+    try { efcArmourRead(f); for (const kind of Object.keys(EFC_ARMOUR_KIND)) efcArmourKind(kind); efcArmourHeli(); A.state = 'ready'; efcEmit('armour:ready'); }
     catch (e) { A.state = 'failed'; console.error('[efc] armour: could not read the models', e); }
   }, undefined, (e) => { A.state = 'failed'; console.warn('[efc] armour: ' + (e && e.message)); });
 }

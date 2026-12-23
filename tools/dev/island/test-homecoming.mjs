@@ -9,7 +9,7 @@ const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.j
 const srv = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, {'content-type': types[path.extname(q.url.split('?')[0])] || 'application/octet-stream'}); r.end(d); })); await new Promise(r => srv.listen(0, r));
 const U = `http://localhost:${srv.address().port}`, b = await chromium.launch({args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}), errs = [];
 const ITEMS = Function(`return {${fs.readFileSync('src/efc/97j-efc-loya-cargo.js', 'utf8').match(/EFC_CARGO_ITEMS = \{([^}]*)\}/)[1]}}`)();
-const CAT = {w_ak47: 'ar', w_ak74m: 'ar', w_rpk: 'ar'};
+const CAT = {w_ak47: 'ar', w_ak74m: 'ar', w_rpk: 'ar', w_pkm: 'ar'};
 const ready = pg => pg.waitForFunction(k => window.PARP_MAP?.campaign && localStorage.getItem(k), KEY, {timeout: 90000});
 try {
   const pg = await b.newPage({viewport: {width: 1280, height: 720}}); pg.on('pageerror', e => errs.push(e.message));

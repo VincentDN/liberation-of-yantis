@@ -4,7 +4,7 @@
    is in EFC_PEOPLE (93l); shirt, trousers (or skirt) and scarf take the look's colours. Their hands are bare and hang from the forearm, as
    they carry nothing. Until the file is loaded, or if it fails, they are drawn as the militia in plain clothes. */
 const EFC_TWOMEN = { state: '', ready: false, pieces: ['head-wbun', 'head-wbob', 'head-wscarf', 'head-wold', 'body-wskirt', 'body-wcoat'] };
-const efcTwomanOf = (skin) => { const W = EFC_TWOMEN.ready && efcLoyaPartOn(skin) && efcPersonOf(skin); return W && W.head ? W : null; };
+const efcTwomanOf = (skin) => { const W = efcLoyaPartOn(skin) && efcPersonOf(skin); return W && W.head && EFC_LOYA_PART.g[`head-${W.head}-hi`] ? W : null; }; // (the townsmen of 93o too)
 /* One piece, with this woman's hair and skin */
 function efcTwomanAdd(B, skin, hi, name, W, o) {
   const v0 = B.count, C = EFC_LOYA_PART.g[name + (hi ? '-hi' : '-lo')].userData.region; efcLoyaPartAdd(B, skin, hi, name, o);
@@ -13,6 +13,7 @@ function efcTwomanAdd(B, skin, hi, name, W, o) {
     const r = C[i - v0], k = i * 3;
     if (r === 11) { const f = B.c[k] / 0.02; B.c[k] = hair.r * f; B.c[k + 1] = hair.g * f; B.c[k + 2] = hair.b * f; } // (the file keeps hair as a shade around 0.02)
     else if (r === 9) for (let q = 0; q < 3; q++) B.c[k + q] *= s ** (1 + q * 0.35);
+    if (W.cut && name === 'body-' + W.body) efcPeopleBody(B, i, W.cut); // a build of his own (93l)
   }
 }
 const efcTwomanBase0 = soldierBase;
@@ -23,15 +24,17 @@ soldierBase = function (B, skin, hi, mark = () => {}) {
   efcTwomanAdd(B, skin, hi, 'body-' + W.body, W); mark('torse'); mark('bras-mains');
   efcTwomanAdd(B, skin, hi, 'head-' + W.head, W);
 };
-(function efcTwomanLoad() {
-  const url = efcGlbGunUrls()['loya-townswomen'], S = EFC_TWOMEN; if (!url || typeof THREE.GLTFLoader !== 'function') return;
+/* A file of such pieces: read, checked, and everybody who wears one drawn again */
+function efcTwomanLoad(file, S, then = () => {}) {
+  const url = efcGlbGunUrls()[file]; if (!url || typeof THREE.GLTFLoader !== 'function') return;
   S.state = 'loading';
   new THREE.GLTFLoader().load(url, (f) => {
     try {
       const g = {}; f.scene.traverse((o) => { if (o.isMesh) g[o.name] = efcLoyaPartRead(o.geometry); });
       for (const p of S.pieces) for (const l of ['-hi', '-lo']) if (!g[p + l]) throw new Error('no ' + p + l);
-      Object.assign(EFC_LOYA_PART.g, g); S.ready = true; S.state = 'ready';
+      Object.assign(EFC_LOYA_PART.g, g); then(); S.ready = true; S.state = 'ready';
       if (EFC_LOYA_PART.ready) efcLoyaPartReady();
-    } catch (e) { S.state = 'failed'; console.error('[efc] loya-townswomen: could not read the file', e); }
-  }, undefined, (e) => { S.state = 'failed'; console.warn('[efc] loya-townswomen: ' + (e && e.message)); });
-}());
+    } catch (e) { S.state = 'failed'; console.error(`[efc] ${file}: could not read the file`, e); }
+  }, undefined, (e) => { S.state = 'failed'; console.warn(`[efc] ${file}: ` + (e && e.message)); });
+}
+efcTwomanLoad('loya-townswomen', EFC_TWOMEN);
