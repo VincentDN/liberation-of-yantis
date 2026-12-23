@@ -187,6 +187,16 @@ function efcPrepStartOk(x, y, z) {
   const eye = new V3(x, y + 1.6, z);
   return EFC_PREP.plan.spots.every((q) => hyp(x - q.x, z - q.z) > EFC_PREP.start && !lineClear(eye, new V3(q.x, q.y + 1.6, q.z)));
 }
+/* The Marksman (82) takes no perch from which he sees one of your dug-in places: they do not know you are there (W128) */
+const efcPrepRoofs0 = efcMkRoofs;
+// eslint-disable-next-line no-global-assign
+efcMkRoofs = function () {
+  const L = efcPrepRoofs0(), S = EFC_PREP, P = L.length ? efcPrepPlan() : null; if (!P) return L;
+  if (S.roofsOf === L && S.roofsP === P) return S.roofs;
+  const eye = new V3(), at = P.spots.map((q) => new V3(q.x, q.y + 1.3, q.z));
+  const blind = (p) => { eye.set(p.x, p.y + 1.6, p.z); return at.every((q) => !lineClear(eye, q) || smokeBlocks(eye, q)); };
+  Object.assign(S, { roofsOf: L, roofsP: P, roofs: L.map((r) => ({ ...r, perches: r.perches.filter(blind) })).filter((r) => r.perches.length) }); return S.roofs;
+};
 /* The hunting party is one group: the men of the other posts join the operation's, up to EFC_PREP.party */
 efcOn('raid:placed', () => {
   const S = EFC_PREP, P = efcPrepPlan(), W = EFC.wd, T = P && P.post !== null ? W.posts[P.post] : null; if (!T) return;
