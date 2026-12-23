@@ -130,7 +130,7 @@ efcEscEntry = function () {
 efcEscSquadArrive = function (job, now) {
   if (efcBattleMen() && efcBattleFoes().length + efcBattleSize().squad > efcBattleMen()) { job.at = now + 3; EFC_ESC.jobs.push(job); return; } // the field is full: they wait
   const n = job.tries; efcBattleArrive0(job, now);
-  if (efcBattleMen() && job.tries > n && job.tries < 12) { job.at = now + 3; EFC_ESC.jobs.push(job); }
+  if (efcBattleMen() && job.tries > n && job.tries < 12) job.at = now + 3; // 96 put it back on the list
 };
 efcRaidInsert = function (e) { return (e === PL.ent && EFC_BATTLE_FIGHT.door) || efcBattleInsert0(e); };
 /* eslint-enable no-func-assign */

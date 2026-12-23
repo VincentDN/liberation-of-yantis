@@ -110,7 +110,7 @@ function efcEscSighting() {
 }
 function efcEscSquadArrive(job, now) {
   const D = efcEscD(), at = efcEscEntry();
-  if (!at) { if (++job.tries < 12) job.at = now + 5; else efcEscLog({ k: 'noentry' }); return; } // nobody may see them appear: retry
+  if (!at) { if (++job.tries < 12) { job.at = now + 5; EFC_ESC.jobs.push(job); } else efcEscLog({ k: 'noentry' }); return; } // nobody may see them appear: retry (the tick took the job off the list)
   const posts = efcCall('warden:posts') || [], home = posts[job.to] || at.p, seen = efcEscSighting();
   const group = efcEscPool().slice(0, D.squad), names = [];
   for (const b of group) {

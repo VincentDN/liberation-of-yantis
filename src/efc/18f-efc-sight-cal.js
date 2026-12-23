@@ -30,7 +30,6 @@ const EFC_SIGHT_READ = {
   revolver: { rear: [0, 57.5, 13], post: [0, 57.5, -212], eye: 410 },
   rpg: { rear: [-56, 125, -20], post: [-56, 125, -290], eye: 190 }, // irons on the left of the tube (97b-efc-loya-rpg.js)
   rem870: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 145, bead: true }, // a bead and no rear sight: along the receiver's top
-  spas12: { rear: [0, 56.8, -20], post: [0, 56.8, -641], eye: 105, bead: true }, // (closer than the 870: further back the thumb and forearm lie across the view)
 };
 /* The eye point and aim rotation that lay the rear-to-post line down the view (as in sight-calibrate.mjs) */
 function efcSightSolve({ rear: r, post: p, eye, bead }) {
