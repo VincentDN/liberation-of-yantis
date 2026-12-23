@@ -98,7 +98,7 @@ function efcLazyFinish() {
    and any gun wearing a Partisan part */
 function efcLazyGunHit(key) {
   try {
-    const s = gunSpec(key), ids = EFC_LAZY.ids || (EFC_LAZY.ids = new Set(['ak47', 'stg44', 'draco', 'sak21', 'pkm',
+    const s = gunSpec(key), ids = EFC_LAZY.ids || (EFC_LAZY.ids = new Set(['ak47', 'stg44', 'draco', 'sak21', 'pkm', 'spas12',
       ...(typeof EFC_EXT_WEAPON_MODELS !== 'undefined' ? EFC_EXT_WEAPON_MODELS.keys() : []), ...(typeof EFC_GLBGUNS !== 'undefined' ? Object.keys(EFC_GLBGUNS) : [])]));
     return ids.has(s.model) || s.att.some((a) => ATT[a] && ATT[a].extPart);
   } catch (e) { return false; }

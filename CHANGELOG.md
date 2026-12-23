@@ -26,7 +26,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 
 **Guns, looks and sound**
 - **Kit you can trust.** A fighter can be given one exact gun, the same things stack when you drag them together, a gun dropped on a full slot swaps, and P pauses the whole raid.
-- **Guns.** Mosin-Nagant, Draco, SAK-21, PP-19-01, a new StG 44 and the belt-fed PKM from the armoured column; the M4, SIG Spear, SKS, RPK and SAK-21 can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
+- **Guns.** Mosin-Nagant, Draco, SAK-21, PP-19-01, a new StG 44 and the belt-fed PKM from the armoured column; a SPAS-12 that looks like one; the M4, SIG Spear, SKS, RPK and SAK-21 can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
 - **Looks.** A new militia body with its own wardrobe, and ten Occupier outfits.
 - **Tutorial & Firing Range** with one fighting arena, the developer Kaiser Cat, and a sign with the author of every gun model.
 - **Music** on the menu, on the island and after raids, and a song with a voice missing after a fighter falls.
