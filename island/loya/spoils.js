@@ -21,6 +21,7 @@ const GUNS = {
   w_bren805: 'ak74m',
   w_ia2: 'ak74m',
   w_qhb: 'ak74m',
+  w_sak21: 'ak74m',
   w_ak15k: 'ak15k',
   w_rpk: 'rpk',
   w_rpkc: 'rpk',

@@ -210,6 +210,7 @@ export function organiseBand(panel, campaign) {
     ['The camp', panel.querySelector('#camp-title')], // LoYa (W31)
     ['Recovery & trade', recovery],
     ['Reserve stash', reserve],
+    ['Saves', panel.querySelector('#saves-title')], // LoYa
   ]) {
     if (!target) continue;
     const b = document.createElement('button');

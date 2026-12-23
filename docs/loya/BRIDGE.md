@@ -11,6 +11,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
 
 ## Keys (JSON in localStorage)
 
+- `loya-campaign-v1-saves` and `loya-campaign-v1-save-<id>` (island page only, 23 Dec): the list of saves to go back to and each one's campaign text (`island/loya/saves.js`).
+  Going back also forgets `loya-op`, `loya-op-began`, `loya-left` and `loya-result`. The camp overrun a second time ends the war: `lost` in the save (`island/loya/defeat.js`).
 - `loya-campaign-v1-good` (island page only): the last good copy of the save below, written with every save; `loya-campaign-v1-corrupt`: a damaged
   save put aside (W83, `island/shared/campaign/store.js`, the player's choice in `island/loya/save-rescue.js`). A save that opens but holds broken values is repaired
   part by part on loading (W90, `island/shared/campaign/save-check.js`): a new field in the save gets its check there.

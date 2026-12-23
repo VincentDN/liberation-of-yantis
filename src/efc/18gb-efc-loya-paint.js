@@ -11,6 +11,7 @@ const EFC_PAINTS = { // colours as seen (sRGB)
   grey: { name: 'Grey', color: 0x3e4043, rough: 0.68 },
 };
 const EFC_PAINT_GUNS = ['ak47', 'sks', 'rpk'];
+const EFC_PAINT_FACTORY = {}; // what a gun without a paint wears, where that is not wood
 const EFC_PAINT_MATS = new Map(); // paint -> { mats: source material -> painted copy, plain, world }
 for (const [id, p] of Object.entries(EFC_PAINTS)) ATT['paint_' + id] = { id: 'paint_' + id, slot: 'furniture', name: p.name, lvl: 1, fam: ['rifle'], models: EFC_PAINT_GUNS, mods: {}, paint: id };
 
@@ -58,5 +59,5 @@ buildWorldGun = function (key) { // eslint-disable-line no-func-assign
 };
 efcProvide('weaponmods:paintOptions', (item) => {
   const wkey = typeof item?.id === 'string' && !item.free ? item.id.replace(/^w_/, '') : '';
-  return EFC_PAINT_GUNS.includes(wkey) ? { '': 'Wood (factory)', ...Object.fromEntries(Object.entries(EFC_PAINTS).map(([id, p]) => [id, p.name])) } : null;
+  return EFC_PAINT_GUNS.includes(wkey) ? { '': EFC_PAINT_FACTORY[wkey] || 'Wood (factory)', ...Object.fromEntries(Object.entries(EFC_PAINTS).map(([id, p]) => [id, p.name])) } : null;
 });

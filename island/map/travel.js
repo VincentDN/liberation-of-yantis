@@ -11,6 +11,8 @@ import {armBand} from 'pp/shared/campaign/starter-kit.js';
 import {settleAbandoned} from 'pp/shared/campaign/encounter.js';
 import {takeBack, takeResult, resultSaved} from 'pp/loya/bridge.js';
 import {sample, PARTY_SPOTS, provinceAt} from './island.js';
+import {dayKept, keepSave, saveText} from 'pp/loya/saves.js';
+import {aboutOf} from 'pp/loya/save-rescue.js';
 import {modalOpen} from 'pp/shared/modal.js';
 
 /** Map seconds to campaign hours: the map clock runs 0.6 hours a second (map/map.js). */
@@ -47,10 +49,13 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
   const savedRoute = campaign?.world.party?.route;
   const party = {x: sx, z: sz, heading: hero.root.rotation.y, route: savedRoute ? structuredClone(savedRoute) : null};
   let unsaved = false; // said once: storage full or blocked (private mode), the campaign runs on in memory
+  /** LoYa: a copy of the campaign to go back to (loya/saves.js), its entry or null. */
+  const keep = (kind, name) => keepSave(localStorage, campaign, {kind, name, about: aboutOf(campaign)});
   const save = () => {
     if (!campaign) return;
     campaign.world.party = {x: party.x, z: party.z, route: party.route ? structuredClone(party.route) : null};
     const ok = store.save(campaign);
+    if (ok && !campaign.lost && !dayKept(localStorage, campaign)) keep('day', `Start of day ${campaign.world.clock.day}`); // LoYa: a save to go back to
     if (ok) resultSaved(); // LoYa: the raid result taken above is in the save now, so loya-result can go
     if (!ok && !unsaved && !store.stale)
       toast('The campaign cannot be saved: browser storage is full or blocked. Progress lasts until the tab closes.');
@@ -236,6 +241,14 @@ export function mountTravel({scene, camera, field, stageEl, hero, cam, toast, re
     },
     update,
     save,
+    keep,
+    /** LoYa: put a save in the campaign's place, and keep what is played now as one. True: reload the page. */
+    goBack: id => {
+      const text = saveText(localStorage, id);
+      if (text === null) return false;
+      keep('back', 'Before you went back');
+      return store.goBack(text);
+    },
     drawRoute,
     get campaign() {
       return campaign;

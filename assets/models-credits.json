@@ -432,6 +432,25 @@
    "changes": "Arms, hands and every clip but the idle pose removed; the gun's meshes frozen at that pose for our own first-person arms. Committed only sealed, opened when the site is built (owner's decision, 7 Dec 2026)."
   },
   {
+   "id": "sak21",
+   "kind": "gun",
+   "title": "Low-Poly SAK-21",
+   "author": "TastyTony",
+   "author_url": "https://sketchfab.com/TastyTony",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://sketchfab.com/3d-models/low-poly-sak-21-a63b9da9df36450e88a777c4e6110380",
+   "stated_by": "Sketchfab page read 23 Dec 2026 (CC Attribution = CC BY 4.0) and the downloaded file's own metadata",
+   "check": "page",
+   "weapons": [
+    "sak21"
+   ],
+   "files": [
+    "assets/guns/sak21.glb"
+   ],
+   "changes": "reflex sight and vertical grip taken off, cut into workbench parts, recoloured; folding iron sights, short and long barrel and other workbench parts are ours."
+  },
+  {
    "id": "muzzle-set",
    "kind": "part",
    "title": "low-poly Muzzle Device Set",
