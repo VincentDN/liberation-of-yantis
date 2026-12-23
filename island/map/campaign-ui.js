@@ -290,8 +290,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
   }
-  /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. */
-  const minesText = e => (minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
+  /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. With nobody fit to fight there is no operation. */
+  const minesText = e => (e.fighters.length && minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
   const minesLine = e => el('p', {class: 'enc-mines', id: 'enc-mines', role: 'status'}, minesText(e));
   /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the held one nearest the band is offered first. */
   function districtChoice(c, e) {

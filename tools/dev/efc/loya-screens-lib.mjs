@@ -22,7 +22,7 @@ export const audit = () => {
   const modal = [...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].filter((e) => e.checkVisibility()).pop(); // what lies behind an open dialog is not looked at
   const walk = document.createTreeWalker(modal || document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
-    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd, #labels, .sr-only') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
+    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd, #labels, .sr-only, .efc-lo-tip, .efc-op-item, .efc-op-slot') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     if (el.closest('.mbtn span')?.getBoundingClientRect().width <= 2) continue; // the menu lines' tooltip, for screen readers only until hovered

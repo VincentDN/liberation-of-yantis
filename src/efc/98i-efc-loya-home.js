@@ -145,7 +145,8 @@ function efcHomeUi() {
     .efc-home-p.show { visibility: visible; }
     .efc-home-m { right: clamp(18px, 3vw, 64px); bottom: clamp(18px, 3.4vh, 48px); color: #b9b6ac; }
     .efc-home-p b, .efc-home-m b { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; border: 1px solid currentColor; border-radius: 3px; font-weight: 600; font-size: .86em; }
-    .efc-home-rack #menuBg { display: none !important; } /* the camp shows behind the stash */
+    .efc-home-rack #menuBg { display: none !important; } /* the camp shows behind the stash, but nobody's words */
+    body.efc-home.efc-home-rack #hud #efcTalk, body.efc-home.efc-home-rack #hud #efcTalk * { visibility: hidden !important; }
     body:not(.efc-home) .efc-home-m, .efc-home-rack .efc-home-m, .efc-home-rack .efc-home-p, .efc-home-rack #efcHoGo { display: none; }`;
   document.head.append(H.css);
   const root = document.createElement('div'), p = document.createElement('div'), m = document.createElement('div');
