@@ -25,6 +25,10 @@ let a = await page.evaluate(() => ({ st: efcCall('patrol:state'), o: efcCall('lo
 ok('on the forest road, no vehicles, no crates by it', map === 'forest' && a.veh === 0 && !a.amb && a.road === 0 && a.tag === 'Patrol ambush', { map, veh: a.veh, road: a.road, tag: a.tag });
 ok('the patrol is the target, the lookout and the yard are manned', a.o.rule === 'post' && a.o.post === 1 && a.o.of === a.st.men && a.st.men >= 4 && a.st.men <= 10 && a.others[3] > 0 && a.others[4] > 0 && a.others[0] + a.others[2] === 0, { of: a.o.of, posts: a.others });
 ok('they start on the road, out of your sight', a.men.every(([, z]) => Math.abs(z) < 4) && a.look === 0 && a.men.every(([x, z]) => Math.hypot(x - a.me[0], z - a.me[2]) > 40), a.men);
+const mk = await page.evaluate(() => { const u = EFC.wd.used[0], e = new V3(), q = new V3(), b = entities.find((x) => x.efcMarksman && x.alive), n = [];
+  for (const r of efcMkRoofs()) for (const p of r.perches) { let k = 0; e.set(p.x, p.y + 1.6, p.z); for (let x = -20; x <= 12; x += 4) for (let z = -16; z <= 16; z += 4) { const a = u.x + x, c = u.z + z; if (c > 0 && navNode(a, gy0(a, c), c) >= 0 && lineClear(e, q.set(a, gy0(a, c) + 1.3, c)) && !smokeBlocks(e, q)) k++; } n.push(k); }
+  return { there: !!b, on: b ? efcMkRoofs().some((r) => r.perches.some((p) => Math.hypot(p.x - b.pos.x, p.z - b.pos.z) < 3)) : null, sees: n }; });
+ok('no roof the Marksman may take overlooks your start (W125)', mk.sees.length > 0 && Math.max(...mk.sees) <= 1 && mk.on !== false, mk);
 ok('what to do is said', /Ambush the patrol on the forest road \(\d+ left\)/.test(a.hud), a.hud);
 
 // walks the road and back, together
