@@ -2,17 +2,17 @@
 // AGENTS.md lists, with the layout audit of the game's own sweep (tools/dev/efc/loya-screens-sheet.mjs), then once round with Tab.
 //   python3 build.py; node tools/dev/island/island-screens.mjs out-dir [label]
 //   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json; exit code 1 when something is wrong
-// PART=map,cards,band,fight,end,save,people (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
+// PART=map,cards,band,kit,fight,end,save,people (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
 // checks without pictures (what CI runs). Headless, muted. The saves come from island-saves.mjs. A new panel gets one line in SCREENS.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed, damaged, voice} from './island-saves.mjs';
+import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed, damaged, voice, digging, atTheGates, geared} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
 const OUT = path.resolve(process.argv[2] || 'island-shots'), LABEL = process.argv[3] || '', SHOTS = process.env.SHOTS !== '0';
-const GROUPS = (process.env.PART || 'map,cards,band,fight,end,save,people').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'map,cards,band,kit,fight,end,save,people').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, {recursive: true});
 
 /* ---------- The screens: [save, set-up in the page, root for the keyboard check (null: no keys)] ---------- */
@@ -21,6 +21,13 @@ const band = sel => async p => {
   await p.keyboard.press('p');
   await p.waitForSelector('.band-panel:not([hidden])');
   await p.evaluate(s => (window.__each = () => (s ? document.querySelector(s).scrollIntoView({block: 'start'}) : (document.querySelector('.band-panel').scrollTop = 0))), sel);
+};
+const kit = (id, gear = [], sel = '') => async p => {
+  await band('')(p);
+  await p.click(`.kit-open[data-id=${id}]`);
+  await p.waitForSelector('#raid-gear');
+  for (const g of gear) await p.click(`[data-gear="${g}"]`);
+  await p.evaluate(s => (window.__each = () => (s ? document.querySelector(s).scrollIntoView({block: 'start'}) : (document.querySelector('.kit-screen').scrollTop = 0))), sel);
 };
 const meet = async p => { await p.waitForSelector('.encounter:not([hidden])', {timeout: 60000}); await p.evaluate(() => (window.__each = () => (document.querySelector('.encounter').scrollTop = 0))); };
 const meetAt = (id, sel = '') => async p => {
@@ -52,11 +59,14 @@ const SCREENS = {
     'camp-hunted': [hunted, null, FIGHTERS],
     'column-late': [besieged, p => p.waitForSelector('.objective-relief:not([hidden])'), FIGHTERS],
     'column-and-camp': [() => besieged(true), p => p.waitForSelector('.objective-relief:not([hidden])'), FIGHTERS],
+    'dig-in': [digging, p => p.waitForSelector('.objective-dig:not([hidden])'), FIGHTERS],
+    'dug-in': [() => digging(true), p => p.waitForFunction(() => /dug in/.test(document.querySelector('.objective-relief').textContent)), FIGHTERS],
     'journal-open': [late, p => p.evaluate(() => { document.querySelector('#command-journal').click(); for (const d of document.querySelectorAll('.campaign-help, .legend')) d.open = true; }), FIGHTERS],
     'yantov-districts': [yantov, async p => { await meet(p); await p.keyboard.press('Escape'); await at(212, 158, 95)(p); await p.waitForTimeout(3000); }, FIGHTERS],
   },
   cards: {
     'raid-report': [report, p => p.waitForSelector('#raid-report'), FIGHTERS],
+    'raid-report-quiet': [() => report(true), p => p.waitForSelector('#raid-report'), FIGHTERS],
     'scout-report': [walked, p => p.waitForSelector('#raid-report'), FIGHTERS],
     'banner-town': [late, banner(['agia-marina'])],
     'banner-two': [late, banner(['agia-marina', 'fort-orion'])],
@@ -70,6 +80,12 @@ const SCREENS = {
     'band-village': [late, band('#village-services')],
     'village-talk': [late, async p => { await band('#village-services')(p); await p.evaluate(() => { window.__each = null; document.querySelector('#village-talk').click(); }); }, '.village-dialogue'],
   },
+  // what a fighter carries in a raid, above their grid kit (W100)
+  kit: {
+    'kit-gear': [geared, kit('mila', ['gun:ak74m', 'body:plates', 'head:helmet', 'sight:scope', 'muzzle:suppressor']), '.kit-screen'],
+    'kit-nothing': [first, kit('mila'), '.kit-screen'],
+    'kit-grid': [geared, kit('dragan', [], '.kit-screen .raid-gear + *')],
+  },
   fight: {
     'enc-town': [() => late('agia-marina', 3), meet, '.encounter'],
     'enc-scout': [() => late('agia-marina', 3), async p => { await meet(p); await p.evaluate(() => (window.__each = () => document.querySelector('.enc-scout').scrollIntoView({block: 'center'}))); }],
@@ -79,6 +95,7 @@ const SCREENS = {
     'enc-patrol': [late, meetAt('orion-patrol'), '.encounter'],
     'enc-open': [() => late('lithia', 60), meetAt('raiders'), '.encounter'],
     'enc-dusk': [() => { const c = late('agia-marina', 3); c.world.clock.hour = 19.5; return c; }, meet],
+    'enc-defend': [atTheGates, meet, '.encounter'],
     'enc-camp': [caught, meetAt('raiders'), '.encounter'],
     'enc-scatter': [() => caught(true), meetAt('raiders'), '.encounter'],
     'enc-resolved': [armed, async p => { await meetAt('orion-patrol')(p); await p.evaluate(() => document.querySelector('#enc-auto').click()); await p.waitForSelector('#enc-report-close'); }, '.encounter'],
@@ -159,7 +176,7 @@ try {
       if (g !== 'map' && g !== 'save') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
       for (const [w, h] of SIZES) {
         await page.setViewportSize({width: w, height: h});
-        await page.waitForTimeout(g === 'map' ? 700 : 250);
+        await page.waitForTimeout(g === 'map' ? 700 : name === 'last-shot' ? 2000 : 250);
         await page.evaluate(() => window.__each?.());
         if (SHOTS) {
           const f = path.join(OUT, `${name}-${w}x${h}.png`);

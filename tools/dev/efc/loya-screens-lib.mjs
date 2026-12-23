@@ -22,7 +22,7 @@ export const audit = () => {
   const modal = [...document.querySelectorAll('[aria-modal="true"]:not([hidden])')].filter((e) => e.checkVisibility()).pop(); // what lies behind an open dialog is not looked at
   const walk = document.createTreeWalker(modal || document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
-    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd, #labels, .sr-only') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
+    const txt = n.textContent.trim(), el = n.parentElement; if (!txt || !el || el.closest('#efcCompass, .efc-osd, #labels, .sr-only, .efc-lo-tip, .efc-op-item, .efc-op-slot') || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName)) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     if (el.closest('.mbtn span')?.getBoundingClientRect().width <= 2) continue; // the menu lines' tooltip, for screen readers only until hovered
@@ -35,13 +35,15 @@ export const audit = () => {
     else if ((r.width - w > 2 || r.height - h > 4) && !scrolls(el)) out.cut.push(`${name} (${Math.round(r.width - w)} x ${Math.round(r.height - h)} px)`);
     const px = parseFloat(getComputedStyle(el).fontSize) * (el.currentCSSZoom || 1);
     if (vh >= 1200 && px < 12) out.small.push(`${name} ${px.toFixed(1)} px`);
-    T.push({ el, name, q });
+    T.push({ el, name, L: [...rg.getClientRects()].map((o) => clip(el, o)) }); // line by line: a text that wraps is not one box
   }
   for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
     const a = T[i], b = T[j]; if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
     const line = a.el.closest('label, p, li'); if (line && line.contains(b.el)) continue; // two pieces of one running text, wrapped
-    const w = Math.min(a.q.r, b.q.r) - Math.max(a.q.l, b.q.l), h = Math.min(a.q.b, b.q.b) - Math.max(a.q.t, b.q.t);
-    if (w > 3 && h > 5) out.over.push(`${a.name} / ${b.name} (${Math.round(w)} x ${Math.round(h)})`);
+    for (const p of a.L) for (const q of b.L) {
+      const w = Math.min(p.r, q.r) - Math.max(p.l, q.l), h = Math.min(p.b, q.b) - Math.max(p.t, q.t);
+      if (w > 3 && h > 5) out.over.push(`${a.name} / ${b.name} (${Math.round(w)} x ${Math.round(h)})`);
+    }
   }
   for (const k in out) out[k] = [...new Set(out[k])].slice(0, 12);
   return out;

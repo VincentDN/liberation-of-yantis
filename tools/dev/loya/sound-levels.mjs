@@ -5,12 +5,16 @@
 // same moment; under about -4 dB nothing of it gets through.
 // "Over" is how far its best band stands above the open-air ambience of the map: under about 5 dB nobody notices it.
 // Usage: node tools/dev/loya/sound-levels.mjs [out folder] [only=name,name] [try='code'] ...   (after python3 build.py; about two minutes)
+// Or: ... maps=claudov,meltem (maps=all: every raid map, about five minutes, or four runs at once with a quarter of the maps each): each map's own wind for its whole loop, dry, in rain, and with its
+// single gusts, against a Warden walking 8 m away on the grounds of that map. "Least" is what is left of his step in the worst moment, "covered"
+// the share of the time under -4 dB.
 // Writes levels.json and one WAV per sound. The list is ROWS; a new sound is one line.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
 
 const args = process.argv.slice(2), OUT = path.resolve(args.find((a) => !a.includes('=')) || 'audio-out/levels');
+const maps = (args.find((a) => a.startsWith('maps=')) || '').slice(5).split(',').filter(Boolean);
 const extra = args.filter((a) => a.startsWith('try=')).map((a, i) => ['try-' + (i + 1), 'try', 6, a.slice(4)]); // try=code: any other sound
 const only = (args.find((a) => a.startsWith('only=')) || '').slice(5).split(',').filter(Boolean);
 fs.mkdirSync(OUT, { recursive: true });
@@ -57,10 +61,11 @@ export const ROWS = [
 
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page } = await openGame({ browser, w: 320, h: 180, settings: { map: 'claudov' } });
+if (process.env.SET) await page.evaluate((c) => { (0, eval)(c); }, process.env.SET); // SET='AMB_CALM.ratio = 3': try a value without a build
 await page.evaluate(async () => {
   window.requestAnimationFrame = () => 0;
   const SR = 48000, need = [...SFX_GAME, 'inventory_foley', 'amb_rain', ...Object.keys(SFX_PACKS).filter((k) => /bark|radio/.test(k))];
-  await mapEnsure('claudov'); const air = CURMAP.def.sound; need.push(air.pack); // the menu may let go of the map later
+  await mapEnsure('claudov'); const air = CURMAP.def.sound; need.push(air.pack);
   const tunes = {}; let off, shift;
   const graph = (dur) => { // initAudio builds the whole graph on whatever AudioContext it finds
     off = new OfflineAudioContext(2, Math.ceil(SR * dur), SR); const Real = window.AudioContext; window.AudioContext = function () { return off; };
@@ -70,7 +75,7 @@ await page.evaluate(async () => {
   graph(1);
   for (const k of new Set(need)) if (SFX_PACKS[k] && await sfxLoad(k)) await sfxWakeAll(k);
   window.shiftNow = () => shift; const P = (d) => new V3(0, 1.6, -d), man = (d) => ({ pos: new V3(0, 0.4, -d) }), T = (s) => { shift = 0.05 + s; };
-  const real = Math.random;
+  const real = Math.random, airTake = SFX.bank.get('a_bed')[0]; // kept: the menu lets go of the map and its pack later
   window.LV = {
     packs: need.filter((k) => !sfxReady(k)),
     async tune(id) { return (tunes[id] ??= await off.decodeAudioData(await (await fetch(efcMusicUrl(id))).arrayBuffer())); },
@@ -88,11 +93,23 @@ await page.evaluate(async () => {
     },
   };
   function voice(d) { const e = SFX.bank.get('bark_w_search'), t = e[Math.floor(Math.random() * e.length)]; sfxPlay('bark_w_search', auOut(P(d), 0.1, 0.95, 1.05, 6), shift, { e: t }); }
-  function bed() { sfxPlay('a_bed', AU.bus, shift, { loop: true, off: 3, gain: air.bed || 0.5 }); }
+  function bed() { sfxPlay('a_bed', ambCalm(off, AU.bus), shift, { loop: true, off: 3, gain: air.bed || 0.5, e: airTake }); }
   function rain(boom) {
     const lp = off.createBiquadFilter(), out = off.createGain(); lp.type = 'lowpass'; lp.frequency.value = 16000; out.gain.value = EFC_WX.snd.out; lp.connect(out); out.connect(AU.bus);
     sfxPlay('lx_rain', lp, shift, { loop: true, off: 2 }); if (boom) sfxPlay('lx_thunder', lp, shift + 0.8, { gain: boom });
   }
+  // a map's bed through its own ambStart; gust: one of its single gusts on top, 8 m away
+  window.wind = (S, wet, gust) => {
+    AMB.out = null; AMB.def = Object.assign({}, S, { loops: null, fountain: 0, spots: [] }); AMB.pack = S.pack; const r = Math.random; Math.random = () => 0; ambStart(); Math.random = r;
+    AMB.out.gain.cancelScheduledValues(0); AMB.out.gain.value = 1; AU.windOut.gain.cancelScheduledValues(0); AU.windOut.gain.value = 0;
+    if (wet) rain(); if (gust) sfxEmitter('a_gust', P(8), { gain: gust.gain, ref: gust.ref || 8, roll: gust.roll || 1, max: 400, air: 120, dest: AMB.out, verb: 0.25 });
+  };
+  window.wardenStep = (d, ground) => { const p = P(d); sfxStep(p, 0.26, ground); sfxPlay('lx_plate', auOut(p, 0.03, 1.3), shift + 0.02, { gain: 0.26 * EFC_FIELD.gain.plate }); }; // as 97 adds them in a raid
+  LV.map = async (id) => {
+    await mapEnsure(id); const S = CURMAP.def.sound, n = {}, N = NAV.nx.length; if (S) { await sfxLoad(S.pack); await sfxWakeAll(S.pack); } window.LV.S = S;
+    for (let i = 0; i < 400; i++) { const k = Math.floor(i * N / 400), g = surfaceAt(new V3(NAV.nx[k], NAV.ny[k], NAV.nz[k])) || 'concrete'; n[g] = (n[g] || 0) + 1 / 4; }
+    return { bed: S && S.bed, pack: S && S.pack, gust: S && (S.spots || []).find((q) => q.id === 'a_gust'), grounds: Object.entries(n).filter((e) => e[1] >= 10).sort((a, b) => b[1] - a[1]) };
+  };
   function song(id, d) { // 97n's nodes, with the decoded file in place of the stream
     const C = EFC_PMU, s = off.createBufferSource(); s.buffer = tunes[id]; const o = auOut(P(d), C.verb - Math.min(d / 60, 0.5), C.gain, C.roll, C.ref); s.connect(o); s.start(shift, 14);
   }
@@ -124,6 +141,25 @@ function wav(file, pcm) {
   h.writeUInt32LE(SR, 24); h.writeUInt32LE(SR * 4, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(n, 40); fs.writeFileSync(file, Buffer.concat([h, Buffer.from(pcm.buffer, pcm.byteOffset, n)]));
 }
 
+const take = async (name, secs, code, seed) => { const b = Buffer.from(await page.evaluate((a) => LV.render(...a), [name, secs, code, seed]), 'base64'); return new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+if (maps.length) {
+  const ids = maps[0] === 'all' ? await page.evaluate(() => Object.keys(MAP_DEFS)) : maps, steps = {}, rows = [];
+  console.log('map'.padEnd(13) + 'bed'.padEnd(18) + 'ground'.padEnd(12) + ' LUFS | dry: least covered | gust: least covered | rain: least covered');
+  for (const id of ids) {
+    const M = await page.evaluate((i) => LV.map(i), id).catch((e) => ({ error: e.message.split('\n')[0] })); if (!M.bed) { console.log(id.padEnd(13) + (M.error || 'no recorded wind')); continue; }
+    const beds = {}, kinds = { dry: ['wind(LV.S)', 28], rain: ['wind(LV.S, true)', 28], ...(M.gust ? { gust: ['wind(LV.S, false, ' + JSON.stringify(M.gust) + ')', 8] } : {}) };
+    for (const [k, [code, secs]] of Object.entries(kinds)) { const pcm = await take(id, secs, code, 1); if (k !== 'gust') wav(path.join(OUT, `wind-${id}-${k}.wav`), pcm); beds[k] = bands(split(pcm)); if (k === 'dry') M.lufs = r1(lufs(split(pcm))); }
+    const walk = `for (let i = 0; i < 24; i++) { T(1 + i * 0.62); wardenStep(8, '${M.grounds[0][0]}'); }`; // to listen to
+    for (const [k, wet] of [['walk', false], ['walk-rain', true]]) wav(path.join(OUT, `wind-${id}-${k}.wav`), await take(k, 17, `wind(LV.S, ${wet}); ${walk}`, 1));
+    for (const [g] of M.grounds) {
+      if (!steps[g]) { const T = []; for (let q = 1; q <= 5; q++) T.push(split(await take('step', 0.9, `wardenStep(8, '${g}')`, q))); const v = T.map(lufs), F = bands(T[v.indexOf(med(v))]); steps[g] = BANDS.map((_, b) => Math.max(...F.map((f) => f[b]))); }
+      const row = { map: id, pack: M.pack, bed: M.bed, ground: g, lufs: M.lufs };
+      for (const [k, F] of Object.entries(beds)) { const left = F.map((f) => Math.max(...steps[g].map((v, b) => dB(v) - dB(f[b])))); row[k] = [r1(Math.min(...left)), Math.round(100 * left.filter((v) => v < -4).length / left.length)]; }
+      rows.push(row); console.log(id.padEnd(13) + (M.pack.slice(4) + ' ' + M.bed).padEnd(18) + g.padEnd(12) + String(M.lufs).padStart(5) + ' |' + ['dry', 'gust', 'rain'].map((k) => (row[k] ? String(row[k][0]).padStart(9) + (row[k][1] + ' %').padStart(7) : ''.padStart(16)) + '   ').join('|'));
+    }
+  }
+  fs.writeFileSync(path.join(OUT, 'wind.json'), JSON.stringify(rows, null, 1)); await browser.close(); process.exit(0);
+}
 const missing = await page.evaluate(() => LV.packs); if (missing.length) console.log('packs not loaded:', missing.join(', '));
 const cues = {}, out = []; let air = null;
 for (const [name, group, secs, code] of [...ROWS, ...extra]) {

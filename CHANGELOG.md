@@ -2,23 +2,25 @@
 
 User-visible changes on `beta`, newest first.
 
-## 8 to 22 December 2026 (beta): Liberation of Yantis
+## 8 to 23 December 2026 (beta): Liberation of Yantis
 
 The game is now Liberation of Yantis. Every change, day by day, is in the game: click the build number at the top right of the title screen.
 
 **The island campaign**
 - **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
 - **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
-- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire.
-- **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person.
+- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are. Every place has a person of its own to talk to.
+- **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person, wherever the camp stands, and a town can be prepared before the column arrives. The map says when it does.
+- **What you do in a raid counts afterwards.** A silenced radio, a supply cache carried out or a quiet raid is felt on the island.
+- **Safer saves.** A damaged save opens from its last good copy.
 - **A start that teaches.** The opening mission, This is Yantis, then a first hour with one short line at a time, and a handbook in the game.
 
 **Raids**
-- **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the river checkpoint, Kastri outpost and the Oros crossroads. Simoun is now a pine coast.
-- **Night, fog and rain,** which hide you as well as them.
-- **Allies** who fight by class and take orders on hold F.
-- **New things to do:** prepared ambushes with sandbags and mines, mines of your own, an RPG against armour, cutting the enemy's radio, scouting a town unarmed, silent takedowns, hold Y to listen and decode the enemy radio.
-- **Enemies** break and fall back, get pinned under fire, speak Imperial, and escalate as their squads go missing. The Imperial Runner replaces the scavengers.
+- **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the forest road, the river checkpoint, Kastri outpost, the Oros crossroads and a village. Simoun is now a pine coast.
+- **Dusk, dawn, night, fog and rain,** which hide you as well as them. Thunder covers a shot, and leaves and smoke hide you on every map.
+- **Allies** who fight by class, take orders on hold F, use their abilities and carry the gun, armour and parts you give them.
+- **New things to do:** prepared ambushes with sandbags and mines, mines of your own, an RPG against armour, cutting the enemy's radio, scouting a town unarmed, silent takedowns, supply raids for a marked cache, optional objectives, the Orion patrol on the march, hold Y to listen and decode the enemy radio.
+- **Enemies** break and fall back, get pinned under fire, speak Imperial, and escalate as their squads go missing. The Imperial Runner replaces the scavengers. Radio operators, grenadiers and machine gunners join the Wardens, squads advance while others cover, and minefields are clearly marked.
 - **Difficulty presets** (Easy, Casual, Gamer Dad, Skynet) with sliders in Settings, steady aim and zoom on Shift, slow-mo on T.
 - **Quick raid,** 20 minutes with a free loadout. What you find goes to the campaign's stash and the experience to your Lead rebel.
 

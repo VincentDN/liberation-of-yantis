@@ -41,7 +41,7 @@ function efcLeafBuild() {
 }
 /* The leaves between a and b, as optical depth; stops counting at `stop` */
 function efcLeafDepth(a, b, stop = 1e9) {
-  if (b.x < a.x) { const q = a; a = b; b = q; } // the same count from either end
+  if (b.x < a.x || (b.x === a.x && b.z < a.z)) { const q = a; a = b; b = q; } // the same count from either end
   const L = EFC_LEAF, c = L.cell, T = c * L.tile, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, D = hyp3(dx, dy, dz), end = D - L.near, step = 0.45; let sum = 0;
   if (D < 2 * L.near) return 0;
   const ux = dx / D, uy = dy / D, uz = dz / D;

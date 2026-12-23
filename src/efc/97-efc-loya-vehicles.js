@@ -29,8 +29,8 @@ const EFC_VEH_KINDS = {
   truck: { name: 'Truck', hp: 150, half: [3.6, 1.25], h: 2.7, wheels: [-2.3, -1.15, 2.2], wheelR: 0.55, wheelX: 1.0 },
 };
 const EFC_VEH_LEVEL = { see: [1.7, 1.3, 1, 0.7], spread: [1.6, 1.25, 1, 0.75], dmg: [0.7, 0.85, 1, 1.15] };
-/* The player's AI preset; on routine patrols (the first tier of the Occupation response) the gunner is one preset easier, as his men are (99b, W39) */
-function efcVehLv() { return clamp((typeof efcAiBase === 'function' ? efcAiBase() : 1) - (efcCall('raid:response') === 0 ? 1 : 0), 0, 3); }
+/* The player's AI preset; on routine patrols and in small convoys (99b, efcRespRoutine) the gunner is one preset easier, as his men are (99b, W39) */
+function efcVehLv() { return clamp((typeof efcAiBase === 'function' ? efcAiBase() : 1) - (efcCall('raid:routine') ? 1 : 0), 0, 3); }
 const EFC_VEH_ROCKET = { front: 200, side: 330, rear: 420 };
 const EFC_VEH_FIRE = { share: 0.4, at: 0.4, tick: 0.5 }; // of a whole vehicle's health per Molotov, m from the hull a pool still counts, s between two losses
 const EFC_VEH = { list: [], shells: [], geo: {}, next: 1, log: null };

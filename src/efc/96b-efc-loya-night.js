@@ -24,7 +24,7 @@ const EFC_NIGHT = {
   light: { sunI: 0.95, hemi: 1.0, sat: 0.82, aoFloor: 0.62, interior: [1.3, 0.9, 0.9], lift: 0.1 }, // stronger than on the snow it was made for: dark paving gives little of it back, and a corner must stay readable; colours fade
   water: { dawn: 0.75, dusk: 0.55, night: 0.3 }, // the day's water body colours are drawn for a high sun
   dayLife: /^a_(bird|dove|gull|crow|cicadas|rooster|goats|donkey)$/, // asleep
-  shade: { forest: 1.45, floreal: 1.2 }, // maps that stand under trees: their share more light from the sky at any time but the day (W77)
+  shade: { forest: 1.6, floreal: 1.2 }, // maps that stand under trees: their share more light from the sky at any time but the day (W77)
   map: null, time: 'day', // the raid asked for
   worn: null, // { D, time, atmo, skyPhoto, sound }: the loaded map's day, put back on unload
 };
@@ -47,13 +47,13 @@ function efcNightLowAtmo(A, time) {
   return Object.assign({}, A, {
     sun: [(dusk ? -x : x) / h, EFC_NIGHT.lowY[time], z / h], fogD: Math.max(A.fogD, 0.0055), hdri: null, motes: null, lit: true,
     sky: Object.assign({}, A.sky, P.sky, { ridge: A.sky.ridge, volc: A.sky.volc, sea: A.sky.sea }), rays: P.rays, raysThr: P.raysThr, raysCap: 6,
-    aoFloor: Math.max(A.aoFloor, 0.42), interior: [1.7, 0.7, 0.7], impact: A.impact.map((v) => v * 0.7),
+    aoFloor: Math.max(A.aoFloor, 0.52), interior: [1.5, 0.85, 0.8], impact: A.impact.map((v) => v * 0.7),
   }, dusk ? {
-    sunColor: 0xff9a54, sunI: 1.35, vmSun: 0xff9a54, fog: [0.3, 0.27, 0.37], fogSun: 0.7, hemi: [0x7888b8, 0x4a3c34, 0.52], vmHemi: [0x7888b8, 0x4a3c34],
-    lamps: 1.2, winLit: 0.55, bounce: [0.4, 0.28, 0.2], envGround: 0x4a4048, grade: { lo: [0.94, 0.97, 1.1], hi: [1.1, 0.99, 0.88], exp: 1.0, sat: 0.95, con: 1.04 }, bloom: P.bloom,
+    sunColor: 0xff9a54, sunI: 1.35, vmSun: 0xff9a54, fog: [0.3, 0.27, 0.37], fogSun: 0.7, hemi: [0x7888b8, 0x4a3c34, 0.74], vmHemi: [0x7888b8, 0x4a3c34],
+    lamps: 1.2, winLit: 0.55, bounce: [0.4, 0.28, 0.2], envGround: 0x4a4048, grade: { lo: [0.94, 0.97, 1.1], hi: [1.1, 0.99, 0.88], exp: 1.05, sat: 0.95, con: 1.0, lift: 0.1 }, bloom: P.bloom,
   } : {
-    sunColor: P.sunColor, sunI: 1.55, vmSun: P.vmSun, fog: [0.42, 0.37, 0.45], fogSun: 0.5, hemi: [P.hemi[0], P.hemi[1], 0.58], vmHemi: P.vmHemi,
-    lamps: 0.6, winLit: 0.25, bounce: [0.6, 0.44, 0.42], envGround: 0x6a6066, grade: { lo: [0.94, 0.96, 1.08], hi: [1.07, 0.99, 0.93], exp: 0.95, sat: 0.95, con: 1.05 }, bloom: [0.35, 0.55, 0.95],
+    sunColor: P.sunColor, sunI: 1.55, vmSun: P.vmSun, fog: [0.42, 0.37, 0.45], fogSun: 0.5, hemi: [P.hemi[0], P.hemi[1], 0.74], vmHemi: P.vmHemi,
+    lamps: 0.6, winLit: 0.25, bounce: [0.6, 0.44, 0.42], envGround: 0x6a6066, grade: { lo: [0.94, 0.96, 1.08], hi: [1.07, 0.99, 0.93], exp: 0.97, sat: 0.95, con: 1.0, lift: 0.1 }, bloom: [0.35, 0.55, 0.95],
   });
 }
 /* Where the sun or moon stands in each sky photo, in turns from its left edge (measured on assets/sky; W77). Every map's photo is turned so

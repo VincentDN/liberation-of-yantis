@@ -51,7 +51,8 @@ await page.evaluate(() => {
     R.prev = { c: S.cyc, fl: [fl.x, fl.y, fl.z], fr: [fr.x, fr.y, fr.z] };
   };
   const med = (a) => { if (!a.length) return NaN; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-  window.recEnd = () => { const R = REC; window.REC = null; return { n: R.v.length, v: +med(R.v).toFixed(3), cad: +med(R.cyc).toFixed(3), foot: +med(R.foot).toFixed(3) }; };
+  // the cadence is the mean: men far off are animated every other frame, so half the steps of S.cyc are 0 and half double
+  window.recEnd = () => { const R = REC; window.REC = null; return { n: R.v.length, v: +med(R.v).toFixed(3), cad: +(R.cyc.reduce((a, b) => a + b, 0) / R.cyc.length).toFixed(3), foot: +med(R.foot).toFixed(3) }; };
   // a nav node about d m from W on the main component, reachable
   window.nodeAway = (W, d) => {
     for (let k = 0; k < 4000; k++) {

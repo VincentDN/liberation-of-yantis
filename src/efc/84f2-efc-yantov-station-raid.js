@@ -4,12 +4,14 @@
    tools/dev/efc/find-inserts.mjs, checked by tools/dev/efc/test-yantov-station.mjs). The ways out are in the middle, so the corners stay
    far enough from them: behind the train shed and at the timber yard's back gate from the start, the station yard late, under the elite
    post's windows. line: where the squad mates line up behind the insert. */
+/* An operation begins at the start nearest the station hall: the north yard. Until 23 Dec 2026 (W126) it was the south yard, 41 m from the hall, and since no
+   enemy starts within 50 m of you (wardenStartR), all of them stood packed in the north goods hall. Keep every start about 50 m or more from the hall */
 const EFC_YV_STATION_RAID = {
   inserts: [
-    { x: 13.5, z: 36.5, line: [-1, 0] }, // south yard, behind the bakery
-    { x: -22.5, z: 46.5, line: [0, -1] }, // south end of the tracks, by the tunnel doors
-    { x: 17.5, z: -44.5, line: [-1, 0] }, // north yard, behind the guard post
-    { x: -23.5, z: -41.5, line: [0, -1] }, // north end of the tracks, by the fallen tunnel
+    { x: 21.5, z: 42.5, line: [-1, 0] }, // south yard, behind the bakery
+    { x: -22.5, z: 47.5, line: [0, -1] }, // south end of the tracks, by the tunnel doors
+    { x: 21.5, z: -41.5, line: [0, -1] }, // north yard, behind the guard post
+    { x: -23.5, z: -47.5, line: [1, 0] }, // north end of the tracks, by the fallen tunnel
   ].map((p) => ({ ...p, yaw: Math.atan2(-p.x, -p.z) })), // facing the station
   extracts: [
     { id: 'x0', name: 'Train shed', x: -22.9, z: 0, r: 3, openAt: 0 },

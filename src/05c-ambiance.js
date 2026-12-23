@@ -73,11 +73,20 @@ function ambSet(on) {
   if (!on) { ambStop(false); return; }
   if (AMB.pack && AU.ctx) sfxLoad(AMB.pack).then((ok) => { if (ok && AMB.on && AMB.def) ambStart(); });
 }
+/* Holds the wind's gusts down, so that a soldier walking 8 m away is still heard in them (LoYa W118, 22 Dec 2026): the bed passes through a
+   slow compressor, which takes twice as much from a gust as from the calm between two. A browser's compressor makes everything louder again by itself; back undoes that.
+   Checked on every map: tools/dev/loya/sound-levels.mjs maps=all */
+const AMB_CALM = { from: -26, ratio: 4, attack: 0.08, release: 0.5, level: 1 }; // dBFS where it starts; s; level: of the bed after it
+function ambCalm(ctx, dest) {
+  const C = AMB_CALM, c = ctx.createDynamicsCompressor(), g = ctx.createGain();
+  c.threshold.value = C.from; c.ratio.value = C.ratio; c.knee.value = 6; c.attack.value = C.attack; c.release.value = C.release;
+  g.gain.value = C.level * Math.pow(10, 0.6 * C.from * (1 - 1 / C.ratio) / 20); c.connect(g); g.connect(dest); return c;
+}
 function ambStart() {
   if (AMB.out || !AMB.def || !AU.ready || !sfxReady(AMB.pack)) return;
   const S = AMB.def, ctx = AU.ctx, t = ctx.currentTime;
   AMB.out = ctx.createGain(); AMB.out.gain.value = 0.0001; AMB.out.gain.setTargetAtTime(1, t, 1.2); AMB.out.connect(AU.bus);
-  AMB.lp = ctx.createBiquadFilter(); AMB.lp.type = 'lowpass'; AMB.lp.frequency.value = 18000; AMB.lp.connect(AMB.out);
+  AMB.lp = ctx.createBiquadFilter(); AMB.lp.type = 'lowpass'; AMB.lp.frequency.value = 18000; AMB.lp.connect(ambCalm(ctx, AMB.out));
   AMB.bed = sfxPlay('a_bed', AMB.lp, t, { loop: true, off: rand(0, 20), gain: S.bed || 0.5 });
   if (AMB.bed && AU.windOut) AU.windOut.gain.setTargetAtTime(0, t, 1.2);
   const L = typeof S.loops === 'function' ? S.loops() : (S.loops || []);

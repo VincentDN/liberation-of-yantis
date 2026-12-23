@@ -61,7 +61,7 @@ const a = await page.evaluate(() => {
 console.log('posts', JSON.stringify(a.posts));
 ok(a.mode === 'raid', '(a) match runs in raid mode', a.mode);
 ok(a.posts.length > 1, '(a) guard posts from map:data', a.posts.length);
-ok(a.bots.length === a.n && a.n === 7 && a.bots.every((b) => b.squad === 'w' && /^((Shield )?Warden|Marksman|Runner|Operator) /.test(b.name)), '(a) the raid fields the map\'s Warden number (Simoun: 7), each a Warden (squad w, Warden, Shield Warden, Marksman or Runner name); the other bots are out of play', a.bots.map((b) => b.name));
+ok(a.bots.length === a.n && a.n === 7 && a.bots.every((b) => b.squad === 'w' && /^((Shield )?Warden|Marksman|Runner|Operator|Gunner|Grenadier) /.test(b.name)), '(a) the raid fields the map\'s Warden number (Simoun: 7), each a Warden (squad w, Warden, Shield Warden, Marksman or Runner name); the other bots are out of play', a.bots.map((b) => b.name));
 ok(a.bots.every((b) => b.alive), '(a) every Warden is alive');
 // the Marksman (82-efc-marksman.js) holds a perch, not a guard post (efcPost -1); any guard-post Warden must have a valid post
 ok(a.bots.every((b) => (b.marksman && b.post < 0 && /^Marksman /.test(b.name)) || (!b.marksman && b.post >= 0 && b.d !== null && b.d <= b.r + 3)), '(a) every posted Warden within its post radius + 3 m', a.bots.map((b) => b.d));

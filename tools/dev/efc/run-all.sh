@@ -183,7 +183,7 @@ run node tools/dev/efc/test-loya-keyboard.mjs
 run env SHOTS=0 PART=cards,band node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=fight,end node tools/dev/island/island-screens.mjs /tmp/island-screens
 run env SHOTS=0 PART=map node tools/dev/island/island-screens.mjs /tmp/island-screens
-run env SHOTS=0 PART=save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
+run env SHOTS=0 PART=kit,save,people node tools/dev/island/island-screens.mjs /tmp/island-screens
 run node tools/dev/efc/test-loya-no-stripes.mjs
 run node tools/dev/efc/test-loya-reduced-motion.mjs
 run node tools/dev/efc/test-loya-scrollbars.mjs
@@ -351,6 +351,7 @@ run node tools/dev/efc/test-range.mjs
 run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
+run node tools/dev/loya/test-post-room.mjs
 run node tools/dev/loya/test-quick-operator.mjs
 run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist

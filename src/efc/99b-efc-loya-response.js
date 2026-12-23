@@ -26,6 +26,10 @@ function efcRespTier() {
   return Number.isInteger(t) && !efcCall('intro:active') ? clamp(t, 0, 3) : null;
 }
 efcProvide('raid:response', () => (efcRaidMode() ? efcRespTier() : null));
+/* Routine: the first tier, and a small convoy (no armour) at the second as well (W128): no elites, Shield Warden or Marksman, and an easier gunner in the turret (97).
+   The fuel convoy comes days before the armoured column and was as hard to beat */
+function efcRespRoutine() { const t = efcRespTier(), op = EFC_LOYA_RAID.op; return t === 0 || (t === 1 && !!op && op.op === 'column' && !!op.column && op.column.armour === false); }
+efcProvide('raid:routine', () => efcRaidMode() && efcRespRoutine());
 
 /* ---------- Reactions and aim ---------- */
 const efcRespDiff0 = efcAiDiff;
@@ -52,15 +56,15 @@ efcOn('scav:spawned', (b) => { if (b.efcGrenadier && b.squad === 'w' && efcRespT
 const efcRespStart0 = efcRaidModeStart;
 efcRaidModeStart = function () {
   const R = EFC_RESP; if (R.mk === null) R.mk = EFC.cfg.mkMinWardens;
-  EFC.cfg.mkMinWardens = efcRespTier() === 0 ? Infinity : R.mk;
+  EFC.cfg.mkMinWardens = efcRespRoutine() ? Infinity : R.mk;
   efcRespStart0(); EFC.cfg.mkMinWardens = R.mk;
 };
 const efcRespShields0 = efcShwCount;
-efcShwCount = function (n) { const t = efcRespTier(), c = efcRespShields0(n); return t === null || !c ? c : clamp(c + EFC_RESP.shields[t], 0, EFC_SHW.max); };
+efcShwCount = function (n) { const t = efcRespTier(), c = efcRespShields0(n); return t === null || !c ? c : clamp(c + EFC_RESP.shields[efcRespRoutine() ? 0 : t], 0, EFC_SHW.max); };
 efcOn('scav:assign', () => {
-  const t = efcRespTier(), P = EFC.wd.posts, op = EFC_LOYA_RAID.op; if (t === null || t === 1 || op.defend || !P.length || !efcRaidMode()) return;
+  const t = efcRespTier(), P = EFC.wd.posts, op = EFC_LOYA_RAID.op; if (t === null || (t === 1 && !efcRespRoutine()) || op.defend || !P.length || !efcRaidMode()) return;
   const set = (p, on) => { p.elite = on; for (const b of p.members) b.efcElite = on; };
-  if (t === 0) { P.forEach((p) => set(p, false)); return; }
+  if (efcRespRoutine()) { P.forEach((p) => set(p, false)); return; }
   const i = efcCall('raid:target'), T = P[Number.isInteger(i) ? i : 0]; if (!T) return;
   set(T, true);
   if (t === 3) { const men = P.reduce((k, p) => k + p.members.length, 0), had = P.reduce((k, p) => k + (p.elite ? p.members.length : 0), 0), N = P.filter((p) => p !== T && !p.elite && p.members.length).sort((a, b) => hyp(a.x - T.x, a.z - T.z) - hyp(b.x - T.x, b.z - T.z))[0]; if (N && (had + N.members.length) * 2 <= men) set(N, true); } // never more than half of them

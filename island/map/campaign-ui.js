@@ -30,7 +30,7 @@ import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
 import {deploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, opFor, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
-import {alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
+import {fewAlliesLine, alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
@@ -181,6 +181,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     // LoYa: the button says what the aim says ("Raid" for a place you mean to free misled)
     const verb = () => (e.variant.settlement?.intent === 'capture' ? (c.id === CITY ? 'Free the district' : 'Free the place') : act.verb);
     const auto = autoChoice({el, campaign, encounter: e, onResolve: () => autoFight(e)});
+    const few = el('p', {class: 'enc-few', id: 'enc-few', role: 'status'}); // LoYa (W127): one ally is too few here
     const picker = squadPicker({
       el,
       campaign,
@@ -192,6 +193,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       inRaid: ids => alliesOf(campaign, ids).map(a => a.id), // LoYa (W37)
       onPick: ids => {
         e.fighters = ids;
+        few.textContent = e.variant.settlement ? fewAlliesLine(campaign, c.id, ids, fit.length, e.variant.settlement.risen) : '';
         auto.sync();
       },
     });
@@ -263,6 +265,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       districtChoice(c, e), // LoYa (S56): which district of the capital
       minesLine(e),
       ...picker.nodes,
+      few,
       auto.node,
       ...scoutNodes(el, campaign, {id: c.id, fit, onScout: () => attack(asScout(campaign, e))}), // LoYa (W21)
       // attack, prepare an ambush, withdraw leaving a rearguard, leave (map/encounter-actions.js, WP-W8)
@@ -290,8 +293,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus();
   }
-  /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. */
-  const minesText = e => (minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
+  /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. With nobody fit to fight there is no operation. */
+  const minesText = e => (e.fighters.length && minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
   const minesLine = e => el('p', {class: 'enc-mines', id: 'enc-mines', role: 'status'}, minesText(e));
   /** LoYa (S56): an operation on the capital goes into one of its districts, each its own raid map; the held one nearest the band is offered first. */
   function districtChoice(c, e) {
