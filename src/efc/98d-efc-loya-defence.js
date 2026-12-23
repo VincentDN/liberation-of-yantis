@@ -351,8 +351,11 @@ efcRaidExtracts = function () {
 /* The square's flag is a flat plate of the engine's: the seahorse while it is yours, plain cloth when they pull it down. Both have a picture, so
    the change in the middle of a fight compiles nothing */
 function efcDefFlagMaps(p) {
-  const [w, h] = EFC_SHF.flag, white = document.createElement('canvas'); white.width = white.height = 4; const g = white.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4);
-  p.maps = { ours: efcShfDraw(w, h, (c, im) => c.drawImage(im, 0, 0, w, h)), theirs: new THREE.CanvasTexture(white) }; p.maps.ours.flipY = true; p.flagMat.map = p.maps.ours; p.flagMat.needsUpdate = true;
+  if (!EFC_DEF.flagMaps) { // made once: a new pair for every defence stayed on the graphics card (W121)
+    const [w, h] = EFC_SHF.flag, white = document.createElement('canvas'); white.width = white.height = 4; const g = white.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4);
+    EFC_DEF.flagMaps = { ours: efcShfDraw(w, h, (c, im) => c.drawImage(im, 0, 0, w, h)), theirs: new THREE.CanvasTexture(white) }; EFC_DEF.flagMaps.ours.flipY = true;
+  }
+  p.maps = EFC_DEF.flagMaps; p.flagMat.map = p.maps.ours; p.flagMat.needsUpdate = true;
 }
 
 efcRaidWarm((W) => { // the flag with a picture, on the loading screen: the engine's own warm-up has the plain one
