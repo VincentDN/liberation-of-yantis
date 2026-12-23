@@ -226,7 +226,7 @@ new yes. Best first.
 | W57 | **Done, beta c94c7db (22 Dec), not yet played by a person.** Allies use Lob, Breach, Shaped charge, Improvised charge, Sabotage, FPV strike, Swarm and Jam, with Partisan's cooldowns, ranges and rounds. Breach sends the blast through a wall but the wall stays. Charges go on parked armed vehicles and the radio set, on trucks only when ordered. Not confirmed by Vincent | Port | 98p-ally-blasts |
 | W58 | **Done, on beta (22 Dec), not yet played by a person.** The attack brings its MRAP (small columns: an APC) down a street of nine more maps, the village included, stops in sight of what you hold, and a rocket launcher lies there. Old Town and Central Station have no street it fits in: there the last wave is on foot. | Wiring | 98d, 84e |
 
-**Second batch (22 Dec, 20:15 UTC).** W123 and W124 are given out; W125 to W128 are ready. Where Claudov's engine already does part of a card, the
+**Second batch (22 Dec, 20:15 UTC).** W123 to W126 and W128 are given out. Where Claudov's engine already does part of a card, the
 thread keeps that and ports only what is missing.
 
 | Card | What changes for the player | Kind | Files it shares |
@@ -304,7 +304,7 @@ thread keeps that and ports only what is missing.
 | W124 | Timed on Vincent's PC, muted and out of sight: the camp's opening, old and new way (`camp-time.mjs`, W112), and the heaviest raids again with the evening's soldiers, mines and weather (`real-gpu.mjs`). The last frame rates were taken before most of them | Performance | PERF-S50.md |
 | W125 | The forest patrol does not open with a marksman's shot. He takes 70 of your 100 health from over 60 m, often as the first shot of the raid (W45: 0 of 8 won there, 7 of 16 on its old map). You start out of his sight; his gun and damage stay. Measured again with play-odds.mjs | Fix | 94g, 99g |
 | W126 | Why nobody gets into Yantov's Suburbs, Central Station and Outskirts (W45: 0 of 8 each). For each: where the stand-in dies, who sees him from where on the way, and whether a covered way in exists, drawn on the map. A start in plain sight of a post is moved; anything more is proposed, not done | Test and fix | 84e2, 84f, the Outskirts' raid file (reads only) |
-| W127 | The island says before a town, the fort or Yantov that one ally is too few, and suggests four (W45: 57 of 96 raids won with four, 31 of 96 with one). A line in the panel where you choose who comes, never a block. Not when the band has no more to send | Text | island/map/campaign-ui.js |
+| W127 | **Done, beta 2a565e6 (23 Dec), live, not yet played by a person.** Before a town, the fort or Yantov the panel says "One ally is too few for Marezha", that four make a big difference, and how to get the next one; never a block. How many come follows the band's strength (28 at the start, one more at 40, 60 and 80), so the line does not tell you to pick four. Not shown when volunteers or risen townspeople make up the number. In the first days nearly everyone who tries a town sees it | Text | island/loya/allies.js, campaign-ui.js |
 | W128 | The fuel convoy is not harder than the armoured column, which comes later (W45: 1 of 12 against 5 of 12). Its turrets get the regular crew, or stay silent longer after the charges, whichever `convoy-odds.mjs` shows closes the gap. Number for Vincent to confirm | Tuning | 97c |
 
 ### Waits for Vincent's yes
