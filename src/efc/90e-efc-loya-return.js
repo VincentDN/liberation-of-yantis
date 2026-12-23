@@ -5,7 +5,8 @@
    - a reload before the raid begins opens the operation again (efcLoyaLive, 90-efc-loya-bridge.js); one during it goes to the island, where the
      operation counts as withdrawn, as it always did. When the graphics card dropped the page, the operation starts over: not the player's doing;
    - a map that fails to load: its Back button opens the operator screen again (a Quick raid: the Quick raid screen);
-   - Escape on the operator screen goes to its "Back to the island" line, and does not leave by itself: leaving costs the operation;
+   - Escape on the operator screen goes to its "Back to the island" line, and does not leave by itself;
+   - back on the island before the raid began, the operation is simply undone (loya-op-began, takeBack in island/loya/bridge.js): nobody is hurt;
    - leaving the raid from the pause menu goes to the island. */
 const EFC_LOYA_LOST = !EFC.loya.op && !EFC_SLICE && typeof location !== 'undefined' && location.hash === '#loya-op' && !!efcLoyaRead(EFC_LOYA_KEYS.campaign);
 if (EFC.loya.op || EFC_LOYA_LOST) {
@@ -23,7 +24,9 @@ function efcLoyaCampaignOp() { const op = EFC.loya.op; return op && !op.quick ? 
 
 efcOn('loya:raidStart', (e) => { if (e && e.op) efcLoyaKeepLive(e.op); });
 let efcLoyaBegan = null; // the operation whose raid runs
-efcOn('raid:begin', () => { const op = EFC_LOYA_RAID.op; efcLoyaBegan = op; if (op) efcLoyaKeepLive(op, true); });
+efcOn('raid:begin', () => { const op = EFC_LOYA_RAID.op; efcLoyaBegan = op; if (!op) return; efcLoyaKeepLive(op, true);
+  if (!op.quick) try { localStorage.setItem('loya-op-began', JSON.stringify(op.id)); } catch (e) { /* storage unavailable */ }
+});
 canvas.addEventListener('webglcontextlost', () => { const V = efcLoyaLive(); if (V && V.op) efcLoyaKeepLive(V.op); });
 
 /* The engine restarts a raid whose loading the graphics card interrupted (gpuResume, 01a-gpu.js): with its operation, or its Quick raid */

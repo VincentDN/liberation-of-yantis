@@ -117,7 +117,8 @@ export function mountFreedom({field, props, districts = null, figure = null}) {
   const map = new T.TextureLoader().load(FLAG);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  const clothMat = new T.MeshStandardMaterial({map, side: T.DoubleSide, flatShading: true, roughness: 0.85});
+  // (a little light of its own: its dark green went black in the shade of the evening sun)
+  const clothMat = new T.MeshStandardMaterial({map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.45, side: T.DoubleSide, flatShading: true, roughness: 0.85});
   clothMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, wind);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime, uView;').replace(

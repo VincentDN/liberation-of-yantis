@@ -84,7 +84,7 @@ try {
           if (S) { TB.foes = []; const e = TB.foe(S.fx, S.fz, S.y); TB.hold(); TB.know(true); a.pos.set(S.x, S.y, S.z); if (!efcAbWall(a, MATCH.time)) S = null; }
         }
       }
-      if (!S) return { none: true }; const e = TB.foes[0].e; e.health = 100; let blind = 0; TB.pin = [[me, S.x - S.dx * 2, S.z - S.dz * 2]]; me.pos.y = S.y; a.efcAlly.order = { type: 'hold', at: a.pos.clone(), t: MATCH.time }; let shut = 0;
+      if (!S) return { none: true }; const e = TB.foes[0].e; e.health = 100; let blind = 0; efcAcOf(a).lookW = 0; a.vel.set(0, 0, 0); TB.pin = [[me, S.x - S.dx * 2, S.z - S.dz * 2]]; me.pos.y = S.y; a.efcAlly.order = { type: 'hold', at: a.pos.clone(), t: MATCH.time }; let shut = 0;
       out.t = TB.fight(12, () => { TB.know(true); shut = Math.max(shut, (e.blindT || 0) - MATCH.time); return e.health < 100 || !e.alive; }); out.hp = e.alive ? Math.round(e.health) : 0; out.stun = +((e.blindT || 0) - MATCH.time).toFixed(1); out.pin = +(e.suppr || 0).toFixed(1);
       out.n = TB.did('Breach'); TB.run(1); out.me = me.health; out.a = Math.round(a.health); return out;
     });

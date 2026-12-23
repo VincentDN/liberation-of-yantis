@@ -305,7 +305,7 @@ function efcLcPostHut(x, z, turn, o = {}) {
     efcLcWall(S, 'z', X0 + t / 2, Z0 + t, Z1 - t, -1, 0, H, [efcLcWin(0.9, 1.3, { sh: null })]); efcLcWall(S, 'z', X1 - t / 2, Z0 + t, Z1 - t, 1, 0, H, [efcLcDoor(-0.9, 1.4)]);
     efcLcFloor('concrete', X0 + t, X1 - t, Z0 + t, Z1 - t, 0.012, [0.6, 0.6, 0.57]);
     box('concrete', X0 - 0.35, X1 + 0.35, H, H + 0.22, Z0 - 0.35, Z1 + 0.35, { tint: [0.58, 0.59, 0.54] });
-    M.place(PF.efcLcRadioDesk(), 1.2, 0, Z1 - t - 0.45, Math.PI); M.place(PF.tpBunk(), -1.75, 0, Z0 + t + 0.52, 0); M.place(PF.efcLcGunRack(), 1.4, 0, Z0 + t + 0.22, 0);
+    M.place(PF.efcLcRadioDesk(), 1.2, 0, Z1 - t - 0.45, Math.PI); M.place(PF.tpBunk(), -1.75, 0, Z0 + t + 0.52, 0); M.col(-2.78, -0.72, 0, 1.75, Z0 + t, Z0 + t + 1, 'metal'); M.place(PF.efcLcGunRack(), 1.4, 0, Z0 + t + 0.22, 0);
     M.place(PF.antenna(), -2.4, H + 0.22, -1.6, 0); M.place(PF.acUnit(), 1.4, 1.9, Z0, Math.PI);
     M.save().color([1, 1, 1]); M.cls = 1; M.cyl('lampCool', 0.01, 0.01, 4); M.boxB('lampCool', -0.6, 0.6, H - 0.06, H - 0.02, -0.06, 0.06); M.restore(); M.lamp(0, H - 0.15, 0, [0.85, 0.94, 1.0], 1.7, 7, 0.5);
     M.save().move(0, 0, Z1); wallLamp(M, -0.5, 2.4, true); M.restore();

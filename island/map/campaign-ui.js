@@ -16,6 +16,8 @@ import {
   readResults,
   isGone,
   ownerOf,
+  islandFree,
+  sourceInText,
   SOURCES,
   ACTIONS,
 } from 'pp/shared/campaign/contacts.js';
@@ -27,12 +29,13 @@ import {beamSection, squadMin} from 'pp/loya/fallen.js';
 import {SEASON} from 'pp/loya/people.js';
 import {squadPicker} from './encounter-squad.js';
 import {rest, safeHaven, operation} from 'pp/shared/campaign/operations.js';
-import {deploy} from 'pp/shared/campaign/encounter.js';
+import {deploy, undeploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, opFor, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {fewAlliesLine, alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
+import {held} from 'pp/loya/gear.js';
 import {standardKinds, standardSection} from 'pp/loya/standard.js';
 import {lookBefore, raidReport, reportNodes, showReport} from 'pp/loya/raid-report.js';
 import {campFight, campMen, campStakes} from 'pp/loya/camp.js';
@@ -46,7 +49,7 @@ import {campButton} from 'pp/loya/walk-camp.js';
 import {mountWorld} from './campaign-world.js';
 import {wornLook} from 'pp/shared/campaign/looks.js';
 import {TROOPS, GEAR} from 'pp/band/troops.js';
-import {createCamp, NAMES} from 'pp/convoy/camp.js';
+import {aOr, createCamp, NAMES} from 'pp/convoy/camp.js';
 import {trueName, SETTLEMENTS, byId, syncNames} from './island.js';
 import {groundAt} from 'pp/shared/campaign/nav.js';
 import {createKitScreen} from './kit-screen.js';
@@ -93,6 +96,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const freedBefore = freedSet(campaign); // LoYa (S7)
   // LoYa: the enemies fought in the results read now (the band is back from a raid, still standing on them)
   const justFought = new Set(campaign.log.filter(e => ['result', 'scout'].includes(e.kind) && e.seq > campaign.world.seen).map(e => e.source));
+  // the page opened twice after one raid (a reload): its result was read the first time, and no time has passed since
+  const last = campaign.log.findLast(e => e.kind === 'result'),
+    clock = campaign.world.clock;
+  if (last && Math.abs((clock.day - last.day) * 24 + clock.hour - (last.hour || 0)) < 0.1) justFought.add(last.source);
   // and the place itself after a defence: lost, it is the occupier's again, and its own panel must not open at once either
   for (const id of [...justFought]) if (counterTarget(id)) justFought.add(counterTarget(id));
   const was = lookBefore(campaign); // LoYa (W33)
@@ -204,7 +211,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : missionName(e.level)} · ${men} ${men === 1 ? 'enemy' : 'enemies'} · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : e.level === 'hilltop' ? 'Caught in the open' : src.kind === 'roadblock' ? act.mission : missionName(e.level)} · ${men < src.strength ? `${men} of their ${src.strength} men` : `${men} ${men === 1 ? 'enemy' : 'enemies'}`} · ${cond}`),
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       src.kind === 'counterattack' && v.prepared ? el('p', {class: 'enc-dug'}, 'The band has dug in: sandbags and mines on the ways in.') : null, // LoYa (W70)
@@ -278,6 +285,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         kind: src.kind,
         patrol: !!src.patrol,
         caught: caughtBy(campaign, c.id),
+        camp: !!atCamp,
         verb: verb(),
         canAttack: fit.length >= squadMin(campaign, src.kind === 'roadblock'),
         fit,
@@ -295,7 +303,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     picker.sync(panel);
     if (panel.hidden) backFromEncounter = rememberFocus();
     panel.hidden = false;
-    panel.querySelector('.enc-actions button:not([disabled])')?.focus();
+    panel.querySelector('.enc-actions button:not([disabled])')?.focus({preventScroll: true});
+    panel.scrollTop = 0; // LoYa: who they are is read first, however long the list of the band
   }
   /** LoYa (W110): the Occupier has mined the ways in; asked of the very operation the game would get. With nobody fit to fight there is no operation. */
   const minesText = e => (e.fighters.length && minesAhead(opFor({...campaign, deployment: {...e, at: fightAt()}})) ? MINES_LINE : '');
@@ -356,7 +365,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     fill(
       panel,
       el('div', {class: 'enc-changed'}, reportNodes(el, changed, 'enc-title')), // LoYa (W33): what it changed, then the recovery in detail
-      lootReport(result),
+      el('details', {class: 'enc-detail'}, el('summary', {}, 'Item by item'), lootReport(result)), // LoYa: the raid report's own length, the rest on request
       el('div', {class: 'enc-actions'}, el('button', {id: 'enc-report-close', onclick: closeEncounter}, 'Return to the map')),
     );
     panel.querySelector('#enc-report-close').focus({preventScroll: true});
@@ -374,7 +383,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     }
     stepHunters(0);
     save();
-    toast(`${NAMES[id] || id} holds the rear while the band gets away. ${c.source.name} fall back to their post.`);
+    toast(`${NAMES[id] || id} holds the rear while the band gets away. The ${sourceInText(c.id)} falls back to its post.`);
     closeEncounter();
   }
   /** LoYa: caught with nobody fit, the band gets away and leaves part of the stash behind (shared/campaign/stances.js). */
@@ -421,9 +430,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     }
     if (!save()) {
       // No navigation until the deployment is durable; retrying must not reserve kit a second time.
-      for (const [id, kit] of Object.entries(campaign.deployment.kits)) campaign.band.fighters[id].kit = kit;
-      campaign.deployment = null;
-      campaign.log.pop();
+      undeploy(campaign);
       toast('Cannot launch: campaign storage is unavailable. Free browser storage and try again.');
       return;
     }
@@ -437,7 +444,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       const source = sourceFor(campaign, p.id) || counterSource(campaign, p.id);
       if (!p.id || !source || !p.root.visible || isGone(campaign, p.id)) continue;
       const pos = {x: p.root.position.x, z: p.root.position.z};
-      if (near(at, pos, CONTACT)) return {id: p.id, source, at: pos};
+      if (near(at, pos, CONTACT) || (source.target && source.target === besieged())) return {id: p.id, source, at: pos};
     }
     for (const s of SETTLEMENTS)
       if (ownerOf(campaign, s) === 'invader' && near(at, s, RAID))
@@ -492,8 +499,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const camp = createCamp({
     get: asSquad,
     set: (next, why) => {
+      const stashWas = campaign.stash,
+        had = held(campaign); // LoYa: a promotion may use up what somebody holds
       for (const [id, f] of Object.entries(campaign.band.fighters)) {
-        if (next.classes[id] && next.classes[id] !== f.class) toast(`${NAMES[id] || id} is now a ${TROOPS[next.classes[id]].label}.`);
+        if (next.classes[id] && next.classes[id] !== f.class) toast(`${NAMES[id] || id} is now ${aOr(TROOPS[next.classes[id]].label)}.`);
         f.class = next.classes[id] ?? f.class;
         f.xp = next.xp[id] ?? f.xp;
       }
@@ -509,12 +518,16 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       campaign.scrip = next.scrip;
       save();
       dress(); // a promotion changes the outfit (WP-W17)
-      if (why) toast(why);
+      const has = held(campaign),
+        gone = Object.entries(had).flatMap(([id, h]) => Object.values(h).filter(g => !Object.values(has[id] || {}).includes(g) && (campaign.stash[g] || 0) < (stashWas[g] || 0)).map(g => `${NAMES[id] || id} gave up the ${/^[A-Z0-9]{2}/.test(GEAR[g].label) ? GEAR[g].label : GEAR[g].label.toLowerCase()} for it.`));
+      if (why) toast([why, ...gone].join(' '), gone.length ? 6500 : undefined);
       renderBand();
       renderCard();
       bandPanel.querySelector('.path.ready button, button')?.focus();
     },
   });
+  /** LoYa: the freed place under siege that the band stands in, or null. */
+  const besieged = () => Object.values(campaign.world.counterattacks || {}).find(a => a.state === 'besieging' && near(travel.party, byId(a.target), HOLD_RANGE))?.target || null;
   function renderBand() {
     campaign.world.party = {...travel.party};
     const occupation = response(campaign);
@@ -532,7 +545,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       el(
         'p',
         {id: 'campaign-response'},
-        `Occupation response: ${occupation.label} (tier ${occupation.tier}). Strength ${occupation.score}: ${occupation.fighters} from fighters + ${occupation.seats * 12} from places you freed. ${occupation.next ? `Next tier at ${occupation.next}.` : 'Highest tier.'} Heat ${Math.round(campaign.world.heat)} decides how many hunters come.`,
+        islandFree(campaign) ? 'No place on the island is the Occupier\'s any more.' : `Occupation response: ${occupation.label} (tier ${occupation.tier}). Strength ${occupation.score}: ${occupation.fighters} from fighters + ${occupation.seats * 12} from places you freed. ${occupation.next ? `Next tier at ${occupation.next}.` : 'Highest tier.'} Heat ${Math.round(campaign.world.heat)} decides how many hunters come.`,
       ),
       operation(campaign).complete
         ? el(
@@ -565,6 +578,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
           ? 'Safe haven: rest here. Every free or independent place trades, and the free ones have volunteers.'
           : 'Reach a free or independent place to rest and trade.',
       ),
+      besieged() ? el('p', {class: 'hurt', id: 'rest-siege'}, `${trueName(besieged())} is under siege. The column waits while you are here. Close this panel to fight it, or rest first and fight after.`) : null, // LoYa
       // LoYa (W17): which free places have people waiting to join
       waiting.length
         ? el('p', {id: 'volunteers-waiting'}, `Volunteers waiting this week: ${waiting.map(p => `${p.name} ${p.recruits}`).join(' · ')}. Go there to welcome them.`)
@@ -599,6 +613,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                 renderBand();
                 renderCard();
                 toast([`Rested ${hours} hours.`, told].filter(Boolean).join(' '), told ? 7000 : undefined);
+                if (besieged() && Object.values(campaign.band.fighters).some(f => !f.wounded)) toggleBand(false), (ignored = null); // LoYa: the column is at the gates, and the band is up again: they meet
+
               } catch (err) {
                 toast(err.message);
               }
@@ -701,7 +717,8 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     if (on) {
       renderBand();
       setSpeed(0);
-      bandPanel.querySelector('button:not([disabled]), a[href]')?.focus();
+      bandPanel.querySelector('button:not([disabled]), a[href]')?.focus({preventScroll: true});
+      bandPanel.scrollTop = 0;
     }
   }
   // Escape closes whichever panel is open (focus may have left it: a promotion redraws the band panel)

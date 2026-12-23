@@ -4,7 +4,7 @@
 // does; the lead fighter (the first picked) is the rebel you play in the raid, the rest fight beside them and share the outcome.
 import {leaveFor} from './leave.js';
 import {timeOf} from 'pp/shared/campaign/daylight.js';
-import {writeResult} from 'pp/shared/campaign/encounter.js';
+import {undeploy, writeResult} from 'pp/shared/campaign/encounter.js';
 import {byId, provinceAt, trueName} from 'pp/map/island.js';
 import {counterSource, counterTarget} from 'pp/shared/campaign/territory.js';
 import {daysIn} from './people.js';
@@ -21,6 +21,7 @@ import {besideWords} from './gear.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {scoutFields, scoutHome} from './scout.js';
 import {warOf} from './war-talk.js';
+import {GEAR} from 'pp/band/troops.js';
 import {describeManifest} from 'pp/shared/campaign/cargo.js';
 import {XP_PAY} from 'pp/convoy/progression.js';
 import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
@@ -28,7 +29,8 @@ import {levelOf, perkMap, perkPoints, LEVEL_XP, MAX_LEVEL} from './perks.js';
 export const OP_KEY = 'loya-op',
   RESULT_KEY = 'loya-result',
   LEFT_KEY = 'loya-left', // what a raid that had begun costs when no result comes: quit, reloaded, closed (src/efc/99k-efc-loya-pause.js)
-  LOOK_KEY = 'loya-rebel-look';
+  LOOK_KEY = 'loya-rebel-look',
+  BEGAN_KEY = 'loya-op-began';
 
 /** Partisan's level for an encounter, as the operation type the Claudov raid knows (91-efc-loya-raid.js). */
 const OP_OF = {
@@ -128,14 +130,24 @@ export function openLoadout(c, id) {
   return true;
 }
 
-/** After Partisan's deploy() and a durable save: mark it entered (a reload without a result settles as withdrawn, as in
- * Partisan), write loya-op, and open the game page on the operator screen. */
+/** After Partisan's deploy() and a durable save: mark it entered (once its raid has begun, coming back without a result settles
+ * as withdrawn, as in Partisan; before that it is undone, takeBack), write loya-op, and open the game page on the operator screen. */
 export function launch(c, save) {
+  try {
+    localStorage.removeItem(BEGAN_KEY);
+  } catch {}
   c.deployment.entered = true;
   save();
   if (!write(OP_KEY, {...opFor(c), ...takenAlong(c)})) return false;
   leaveFor('index.html#loya-op');
   return true;
+}
+
+/** On opening the map, after takeResult: the band left for an operation and its raid never began, for the game page writes the operation's id under
+ * BEGAN_KEY when it does (src/efc/90e-efc-loya-return.js). Then coming back is free: the operation is undone. Returns whether it was. */
+export function takeBack(c) {
+  const d = c.deployment;
+  return !!d?.entered && !d.result && read(BEGAN_KEY) !== d.id && undeploy(c);
 }
 
 /** The dead of a settlement's raid, shared between its garrison and its militia by their numbers (encounter.js caps each). */
@@ -194,7 +206,7 @@ export function toPartisan(d, r) {
 }
 
 /** Claudov's raid maps by the names the player sees there. */
-const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Kastri outpost', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
+const MAP_NAMES = {claudov: 'Claudov', simoun: 'Simoun', kastri: 'Kastri', lykos: 'Lykos pass', outpost: 'Fort Orion', convoy: 'Lykos pass', forest: 'Forest road', village: 'Vineyard village', roadblock: 'Oros crossroads', elatos: 'Elatos ridge', ...DISTRICT_MAPS};
 
 /** Quick raids from the game's title menu (Vincent 11 Dec: a 20-minute solo raid with a free loadout whose extracted items go to the
  * campaign's faction stash and count towards the campaign). The items are already in the Resistance stash: Claudov's stash, which
@@ -295,11 +307,23 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f && !r.left) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: describeManifest(result.loot), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
+  if (f && !r.left) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: lootWords(result.loot, r.outcome === 'extracted' ? gunsIn(r.spoils) : {}), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
   if (r.left) report = null;
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;
+}
+
+/** What was taken, the guns by their own names, with what each counts as in the stash when that is another: "2 MP7 (Submachine gun), 1 Medical kit". */
+function lootWords(loot, guns) {
+  const rest = {...loot},
+    named = [];
+  for (const [id, {kind, name, n}] of Object.entries(guns)) {
+    if (name === id || !(rest[kind] >= n)) continue;
+    rest[kind] -= n;
+    named.push(`${n} ${name}${name === GEAR[kind].label ? '' : ` (${GEAR[kind].label})`}`);
+  }
+  return [...named, describeManifest(rest)].filter(Boolean).join(', ');
 }
 
 /** The raid's optional objectives as the game sent them (W86, src/efc/99h-efc-loya-extras.js), checked: [{id, kind, done, xp}]. */

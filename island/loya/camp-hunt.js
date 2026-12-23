@@ -11,7 +11,7 @@
 //   band, being elsewhere, stays where it is.
 // The state is c.world.campHunt. Pure, no DOM. The world runs it (shared/campaign/world.js), hunt.js sentTo() tells the column where to go.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
-import {isGone, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
+import {isGone, islandFree, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {COLUMNS} from 'pp/shared/campaign/hunt.js';
 import {campOf, overrun, rebuildingFor, CAMP_RANGE, FIRST_CAMP, HOME_SPEED} from 'pp/shared/campaign/defence.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
@@ -49,7 +49,7 @@ const fresh = (c, quiet) => ({state: 'looking', clues: 0, told: 0, read: c.log.a
 function people(c) {
   const camp = campOf(c, SETTLEMENTS),
     live = SETTLEMENTS.filter(s => s.kind !== 'camp');
-  return {talk: live.filter(s => isShut(c, s)).slice(0, HUNT.talkers), quiet: live.find(s => dist(s, camp) < HUNT.hush && isWarm(c, s)) || null};
+  return {talk: live.filter(s => isShut(c, s)).slice(0, HUNT.talkers), quiet: live.find(s => dist(s, camp) < HUNT.hush && ownerOf(c, s) !== 'invader' && isWarm(c, s)) || null};
 }
 /** Who tells the band about the search: the place nearest to the camp that is with it, or null. */
 const teller = (c, camp) => SETTLEMENTS.filter(s => s.kind !== 'camp' && isWarm(c, s)).sort((a, b) => dist(a, camp) - dist(b, camp))[0] || null;
@@ -117,9 +117,6 @@ function readLog(c, h, camp) {
   return out;
 }
 
-/** The Occupier holds no place any more: nobody is left to look for the camp, or to march on it. */
-const nobodyLeft = c => !SETTLEMENTS.some(s => ownerOf(c, s) === 'invader');
-
 /**
  * One tick, after the hunters have moved. homes: {column id: [x, z]}, their posts; hunts: this tick's 'spotted' and 'lost' (defence.js
  * pursue); resting: when the rest going on began (campaign hours), or null;
@@ -129,7 +126,7 @@ export function stepCampHunt(c, dtHours, {homes = {}, hunts = [], resting = null
   if (!Object.keys(homes).length) return [];
   let h = stateOf(c);
   // the island is free: nobody is left to look
-  if (nobodyLeft(c)) {
+  if (islandFree(c)) {
     if (h.clues || h.state !== 'looking') done(c);
     return [];
   }
@@ -267,7 +264,7 @@ export function campHuntNews(e) {
     led: `You led ${the(by || 'raiders')} away from ${camp}. They will have to look for it again.`,
     empty: `${upper(the(by || 'raiders'))} found only cold ashes at ${trueName(e.camp)}. The camp was gone.`,
     broken: `The men who knew where ${camp} is are dead. The Occupier has to start again.`,
-    fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash${e.troops ? ` and ${e.troops} troops` : ''} lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
+    fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
   }[String(e.kind).replace(/^camp-/, '')];
 }
 
@@ -276,7 +273,7 @@ export function campHuntStatus(c) {
   const h = stateOf(c),
     camp = campOf(c, SETTLEMENTS),
     name = campName(camp);
-  if (nobodyLeft(c)) return {level: 0, text: `Nobody is looking for ${name} any more.`, advice: 'Every place on the island is free.'};
+  if (islandFree(c)) return {level: 0, text: `Nobody is looking for ${name} any more.`, advice: 'Every place on the island is free.'};
   if (h.state === 'looking') {
     if (h.told < 1) return {level: 0, text: `The Occupier has no idea where ${name} is.`, advice: ['Heat and fights nearby put them on its track.', peopleLine(c)].filter(Boolean).join(' ')};
     const text = campHuntNews({kind: h.told === 2 ? 'searching' : 'asking', camp: camp.id}),

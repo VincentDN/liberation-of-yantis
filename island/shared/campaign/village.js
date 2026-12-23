@@ -8,6 +8,7 @@ import {rebuildingFor} from './defence.js';
 import {logEvent} from './state.js';
 import {discountOf, isShut, traded} from 'pp/loya/moods.js';
 import {recordIn} from './cargo.js';
+import {starterKit} from './starter-kit.js';
 import {newcomerId, newcomerName, rememberPeople} from 'pp/loya/people.js';
 export const ROSTER_LIMIT = 18;
 export const barterValue = id => (id === 'food' ? 6 : GEAR[id] ? priceOf(id) : 0);
@@ -51,6 +52,12 @@ function counts(o, available) {
     if (!Number.isSafeInteger(n) || n < 1 || !barterValue(id) || n > (available[id] || 0))
       throw new Error('An item quantity is no longer available.');
 }
+/** What this place asks of an item's value. */
+export function barterRate(c, s) {
+  const decision = c.world.settlements[s.id]?.dialogue;
+  const discount = decision?.week === Math.floor((c.world.clock.day - 1) / 7) && decision.barter?.success ? 0.1 : 0;
+  return (ownerOf(c, s) === 'resistance' ? 0.85 : 1) - discount - discountOf(c, s);
+}
 /** Preview uses the same checks as commit; goods are selected by their current positions in the save. */
 export function barterQuote(c, s, {offer = {}, goods = [], take = {}} = {}) {
   requireVillage(c, s);
@@ -66,10 +73,7 @@ export function barterQuote(c, s, {offer = {}, goods = [], take = {}} = {}) {
     throw new Error('Choose available trade goods once each.');
   const value =
     Object.entries(offer).reduce((v, [id, n]) => v + barterValue(id) * n, 0) + goods.reduce((v, i) => v + scripFor(c.goods[i]), 0);
-  const decision = c.world.settlements[s.id]?.dialogue;
-  const discount = decision?.week === Math.floor((c.world.clock.day - 1) / 7) && decision.barter?.success ? 0.1 : 0;
-  const rate = (ownerOf(c, s) === 'resistance' ? 0.85 : 1) - discount - discountOf(c, s);
-  const cost = Math.ceil(Object.entries(take).reduce((v, [id, n]) => v + barterValue(id) * n, 0) * rate);
+  const cost = Math.ceil(Object.entries(take).reduce((v, [id, n]) => v + barterValue(id) * n, 0) * barterRate(c, s));
   return {value, cost, excess: Math.max(0, value - cost), affordable: value >= cost};
 }
 export function barter(c, s, selection) {
@@ -105,7 +109,7 @@ export function recruit(c, s) {
   const state = c.world.settlements[s.id];
   const name = newcomerName(c),
     id = newcomerId(c, name); // LoYa: a person with a name and a home, never "Vrisi volunteer 3" (YANTIS.md hook 3)
-  c.band.fighters[id] = {class: 'volunteer', xp: 0, wounded: false, healIn: 0, kit: null, home: s.id, joined: c.world.clock.day, ...(id === name ? {} : {name})};
+  c.band.fighters[id] = {class: 'volunteer', xp: 0, wounded: false, healIn: 0, kit: starterKit(`${c.id}-${id}`), home: s.id, joined: c.world.clock.day, ...(id === name ? {} : {name})};
   rememberPeople(c);
   state.recruited = (state.recruited || 0) + 1;
   stock.recruits--;

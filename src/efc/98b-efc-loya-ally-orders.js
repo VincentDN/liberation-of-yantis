@@ -47,12 +47,13 @@ function efcOrdBuild() {
 function efcOrdContext() {
   const me = PL.ent, o = camera.position, d = camera.getWorldDirection(new V3()), w = rayWorld(o.x, o.y, o.z, d.x, d.y, d.z, EFC_ORD.reach, 1);
   const at = new V3(o.x + d.x * (w ? w.t : 40), 0, o.z + d.z * (w ? w.t : 40)); at.y = groundHeight(at.x, at.z, w ? o.y + d.y * w.t + 0.6 : me.pos.y + 1);
-  let foe = null, one = null, bf = 0.06, bo = 0.12;
+  let foe = null, one = null, bf = 0.06, bo = Infinity;
   const p = new V3();
   for (const e of entities) {
     if (e === me || !e.alive || e.off) continue;
-    entChest(e, p); const L = p.distanceTo(o), a = p.sub(o).normalize().angleTo(d), ally = !!e.efcAlly;
-    if (ally ? L > 9 || a > bo : L > 110 || a > Math.max(bf, 0.9 / L)) continue;
+    entChest(e, p); const L = p.distanceTo(o), ally = !!e.efcAlly; let a = p.sub(o).normalize().angleTo(d);
+    if (ally) for (let h = 0; h <= 1.8; h += 0.3) a = Math.min(a, p.set(e.pos.x - o.x, e.pos.y + h - o.y, e.pos.z - o.z).normalize().angleTo(d)); // from his boots to his head
+    if (ally ? L > 9 || a > Math.max(0.12, 0.35 / L) || a >= bo : L > 110 || a > Math.max(bf, 0.9 / L)) continue;
     if (!lineClear(o, entChest(e, new V3()))) continue;
     if (ally) { one = e; bo = a; } else { foe = e; bf = a; }
   }

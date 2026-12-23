@@ -57,14 +57,14 @@ try {
   assert.deepEqual([home.op.hill, far.op.camp, far.op.hill, far.op.defend, far.op.strength], [false, null, 'ridge', 'the hilltop', home.op.strength], 'caught in the forest: the hilltop (W59)');
   const [shore, fields] = await Promise.all([fight(caught(c, 250, 160)), fight(caught(c, 90, 40))]);
   assert.deepEqual([shore.op.hill, shore.op.defend, fields.op.hill, fields.op.defend], ['coast', 'the dune', 'country', 'the chapel hill'], 'by the sea and in the fields (W113)');
-  assert.match(far.text, new RegExp(`Hilltop defence · ${far.op.strength} enemies`, 'i'));
+  assert.match(far.text, new RegExp(`Caught in the open · ${far.op.strength} of their \\d+ men`, 'i'));
   assert.doesNotMatch(far.text, /Camp defence|They have found/i);
 
   // back from the raid
   const allies = Object.fromEntries(home.op.allies.map(a => [a.id, {down: false, kills: 1}])), id = home.save.deployment.id;
   const back = async (r, check) => { const pg = await open(home.save, {opId: id, kills: 6, xp: 120, carriedValue: 0, items: [], allies, ...r}); await check(pg, await saved(pg)); assert.equal(await pg.locator('#enc-title').isVisible(), false, 'no panel opens at once'); await pg.close(); };
   const overrun = shot => async (pg, s) => {
-    await heard(pg, /Raiding party overran Oros Camp: 3 items of the stash and 24 troops lost\. The band fell back to Lithia/);
+    await heard(pg, /Raiding party overran Oros Camp: 3 items of the stash lost\. The band fell back to Lithia/);
     assert.equal(s.world.camp.id, 'lithia'); assert.deepEqual(s.stash, {ak74: 4, medkit: 1}); assert.equal(s.world.heat, 15);
     assert.ok(Math.hypot(s.world.party.x + 240, s.world.party.z + 190) < 20, 'the band is at the new camp');
     if (shots && shot) { await pg.waitForTimeout(1500); await pg.screenshot({path: path.join(shots, shot)}); }

@@ -91,7 +91,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
       led = true;
       const t = lesson?.step.id === 'raid' && lesson.target,
         at = travel.party;
-      if (t && !at.route && Math.hypot(t.x - at.x, t.z - at.z) < 60) travel.look((t.x + at.x) / 2 + (t.x - at.x) * 0.25, (t.z + at.z) / 2 + (t.z - at.z) * 0.25);
+      if (t && !at.route && Math.hypot(t.x - at.x, t.z - at.z) < 60) travel.look((t.x + at.x) / 2, (t.z + at.z) / 2);
     }
     // LoYa (W31): the camp in danger stays in view until it is dealt with
     const hunt = campHuntStatus(campaign),
@@ -145,7 +145,7 @@ export function mountCampaignHud({campaign, travel, getSpeed, blocked, refresh, 
           : !op.convoy
             ? campaign.world.parties.some(p => p.id === 'oros-roadblock' && p.state === 'destroyed')
               ? 'Next: intercept a convoy. Loot its escort for weapons and ammunition.'
-              : 'Start with the Oros roadblock: four guards, 2–4 rebels. Loot supplies before intercepting a convoy.'
+              : 'Start with the Oros roadblock: ten guards, 2–4 rebels. Loot supplies before intercepting a convoy.'
             : op.victories < 3
               ? 'Next: win more battles, recover supplies and prepare your band.'
               : 'Next: free Fort Orion to secure your foothold.';

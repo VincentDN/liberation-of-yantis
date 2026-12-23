@@ -276,6 +276,21 @@ export function kitItems(k) {
   return out;
 }
 
+/**
+ * LoYa: the raid never began (the player came back from the operator or the loading screen), so the operation is as if it had not been launched:
+ * the fighters have their own kits again, the reserved kit and what the plan would have used up are in the stash, and the log forgets it.
+ */
+export function undeploy(c) {
+  const d = c.deployment;
+  if (!d || d.result) return false;
+  for (const f of d.fighters) if (c.band.fighters[f]) c.band.fighters[f].kit = d.kits?.[f] || null;
+  for (const bag of [d.kit, d.spent]) for (const [g, n] of Object.entries(bag || {})) c.stash[g] = (c.stash[g] || 0) + n;
+  const at = c.log.findLastIndex(e => e.kind === 'deploy' && e.encounter === d.id);
+  if (at >= 0) c.log.splice(at, 1);
+  c.deployment = null;
+  return true;
+}
+
 /** The map, on opening: a deployment entered and never finished is withdrawn and settled. Returns that result or null. */
 export function settleAbandoned(c) {
   const d = c.deployment;

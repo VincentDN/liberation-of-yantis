@@ -9,10 +9,10 @@
 const EFC_LOYA_MISSION_MAP = { outpost: 'outpost', column: 'convoy' };
 const EFC_LOYA_MISSION_OPS = {
   outpost: {
-    outpost: { post: 1, brief: 'Take Kastri outpost. Their weapons are in the HQ hall' },
-    depot: { post: 0, brief: 'Raid the HQ hall at Kastri outpost' },
+    outpost: { post: 1, brief: 'Take Fort Orion. Their weapons are in the HQ hall' },
+    depot: { post: 0, brief: 'Raid the HQ hall at Fort Orion' },
     ambush: { post: 3, brief: 'Hit the Occupier billets in the old hamlet' },
-    checkpoint: { post: 2, brief: 'Hit the gate and the motor pool at Kastri' },
+    checkpoint: { post: 2, brief: 'Hit the gate and the motor pool at Fort Orion' },
   },
   convoy: {
     column: { post: 1, brief: 'The charges are under the lead APC. Hit the column and take the weapons trucks' },

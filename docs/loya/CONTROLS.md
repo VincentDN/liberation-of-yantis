@@ -37,8 +37,8 @@ These can be changed in Settings, Controls (except Tab, which the inventory alwa
 | Throw a grenade | G | Tap | Raid, range |
 | Cook the grenade, release to throw | G | Hold | Raid, range |
 | Inspect the weapon | I | Tap | Raid, range |
-| Lean left | Q | Hold | Raid, range |
-| Lean right | E | Hold | Raid, range |
+| Lean left, tap again to stand up | Q | Tap | Raid, range |
+| Lean right, tap again to stand up | E | Tap | Raid, range |
 | Use a medical item | H | Hold | Raid, range |
 | Weapon safety on or off | U | Tap | Raid, range |
 | Next fire mode | B | Tap | Raid, range |
@@ -60,7 +60,7 @@ These are fixed.
 | Pause | Esc or P | Tap | Raid, range |
 | Developer panel | F12 | Tap | Range |
 
-Lean and aim can be switched from hold to toggle in Settings.
+In Settings, lean can be switched to hold and aim to toggle.
 
 ## When several things are in reach
 
@@ -138,7 +138,7 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 ### Your people
 
 - **Orders.** Hold F, move the mouse to an order and let go: follow me, move there, attack, cover that way, hold here. The keys 1 to 5 work too. Point at one ally first to tell only that one. The right mouse button closes the menu.
-- **What they do by themselves.** They hold their fire until the fight starts. A medic treats you, a machine gunner pins the enemy down, a scout marks enemies and a rocket gunner goes for armed vehicles. Each does what their class can do, and every promotion makes them a little better too: in aim, reloading, toughness or stealth. With an order other than follow, they help only within reach.
+- **What they do by themselves.** They hold their fire until the fight starts. From then on they fire at every enemy they can see. A medic treats you, a machine gunner pins the enemy down, a scout marks enemies and a rocket gunner goes for armed vehicles. Each does what their class can do, and every promotion makes them a little better too: in aim, reloading, toughness or stealth. With an order other than follow, they help only within reach.
 - **Engineers.** Tell an engineer to hold, cover or move, and they build sandbags there, then for friends close by, and for you if you stay crouched near them. A sapper also lays mines where the enemy would come from. Told to follow, they take their own mines back. Order one to move to a mine and they lift it, yours too.
 - **Grenades, charges and drones.** In a fight, a grenadier lobs grenades over cover, a breacher sends a blast through the wall an enemy hides behind, and a drone pilot kneels and flies a strike drone. A demolitionist or a saboteur sets a charge on a parked armed vehicle or the enemy radio set. Order one to move onto it to be sure, then get clear: it waits for you. A jamming specialist keeps the enemy off the radio for 30 seconds.
 - **A friend who is down.** Hold F beside them for five seconds, without moving. They fight on and come home wounded. A second fall in the same raid is final. You can then take their gun home, also with F.
@@ -171,10 +171,10 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **What a raid leaves behind.** Silence the radio of a place and for a day it gets no new men, sends no column, and headquarters answers no call from a raid there. Armour you burn is missing from the next fight there. A raid that never raised the alarm draws less than half the heat: cut the radio first, or leave no post without a man to answer. The raid report says each.
 - **Rumours.** Once a day local contacts pass on what they heard, in the field log. It is vague and nobody can confirm it, but there is something behind it.
 - **Scouting a town unarmed.** By day, one fighter can walk into a place they hold, in plain clothes; in Yantov, into one district. Look at the guard posts and the radio set, find the closed way out, then leave by any edge of town. What you saw is marked on your raids there for three days. Do not run, stare or go where they stand guard: a question mark over a soldier turns red as he gets suspicious. Stay near townspeople: they cover for you, unless the town has shut its doors to you. Known, you have about two seconds to run or fight. A hidden pistol is your choice: 1 draws it and puts it away.
-- **Prepared ambushes.** Prepare an ambush on the map and your people start in place, behind sandbags, with mines laid. The Occupier walks in after half a minute. Let them come.
+- **Prepared ambushes.** Dig in before an ambush on the map and your people start in place, behind sandbags, with mines laid. The Occupier walks in after half a minute. Let them come.
 - **Holding a town.** They come back for what you freed, one place at a time, with at least three days in between. Go there in time and you fight for it in person: hold the square through three waves. With two hours to spare before they arrive, prepare the defence: you then fight with sandbags towards the ways in and mines across two of them. A place that is with you sends three or four of its own to stand beside you, an afraid one nobody. If nobody comes, the town falls.
 - **The battle for Yantov.** You can raid the city for supplies at any time. To free it, every other place must be free first. Then take it one district at a time, each a raid of its own. After each one, hold it for a day before you can free the next: until then you can only raid the city for supplies. Win four of the seven and they give up the rest. If they take a town back meanwhile, free it again before you go on. The districts you won stay yours.
-- **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: a third of everything stays behind.
+- **Your camp.** Hunters who catch you at your camp attack it. Hold it through three waves. Lose and half your stash is gone and the band moves. If nobody is fit to fight, the band can scatter into the hills: up to a third of every kind of thing in the stash stays behind.
 - **Caught in the open.** Hunters who catch you anywhere else come at you too. You have thirty seconds to take the high ground nearby, a dune by the sea, the chapel hill in open country or the ridge in the forest, then three waves come up the slopes. Hold it until they give up the chase, or break every wave. Dig in first and you ambush them instead.
 - **They look for your camp.** Heat, fights near the camp and places that shut their doors to you put the Occupier on its track. A place near the camp that is with you slows them down, and any place that is with you warns you sooner. You hear of it long before they know. Once they do, a column marches after a day. Be there to fight, stop it on the way, move the camp from Rebel band, or let the column see you and lose it far away. A raid won far away delays it by a day, once. If nobody comes, the camp falls and half the stash is gone.
 

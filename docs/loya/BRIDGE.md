@@ -186,7 +186,9 @@ The campaign save is therefore one and the same on the live site, /beta/ and /un
   the operation it took in the tab's sessionStorage (`loya-op-live`, `{ op, began }`, the game's own key) until it is over: a reload before the raid
   begins opens it again, one during the raid goes to the island (withdrawn). The loading screen stays until the operator screen can show; a
   failed map load leads back to it; leaving the raid from the pause menu goes to `island.html#map`. `#loya-op` with no operation left opens the
-  island. A new screen between the island and the raid must keep to this.
+  island. Coming back before the raid began costs nothing (23 Dec 2026): the game page writes the operation's id as `loya-op-began` at
+  `raid:begin`, the island clears it when it launches, and an operation left without it is undone (`takeBack`, `undeploy`): kit, stash and
+  log as they were, nobody wounded. Once begun, leaving still counts as withdrawn. A new screen between the island and the raid must keep to this.
 - Island "Range" / "Workbench" → `index.html#range` / `index.html#workbench`.
 
 Game-side code: `src/efc/90-efc-loya-bridge.js` (core) exposes `EFC.loya = { op, rebel(id), finish(result), toIsland(hash) }`

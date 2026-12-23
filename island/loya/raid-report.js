@@ -3,7 +3,7 @@
 // readResults left it (shared/campaign/contacts.js), against a look at it just before; nothing here changes the war. The field log keeps
 // a short version on the result's own entry (`changed`, shared/campaign/journal.js). Used by map/campaign-ui.js.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
-import {SOURCES, FREED_BY, isGone, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
+import {SOURCES, FREED_BY, isGone, islandFree, ownerOf, sourceInText} from 'pp/shared/campaign/contacts.js';
 import {CONVOYS, GARRISON_CAP, RESPAWN_HOURS} from 'pp/shared/campaign/convoys.js';
 import {COLUMNS, isOut} from 'pp/shared/campaign/hunt.js';
 import {response} from 'pp/shared/campaign/response.js';
@@ -70,7 +70,7 @@ function theirLosses(c, was, e) {
   const place = byId(e.source);
   if (!place) {
     const down = e.down ?? e.kills,
-      party = ['roadblock', 'post'].includes(SOURCES[e.source]?.kind);
+      party = ['roadblock', 'post', 'convoy'].includes(SOURCES[e.source]?.kind);
     if (!down) return null;
     if (e.outcome !== 'won' && !counterTarget(e.source)) return `${down} down. They will be replaced.`;
     return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
@@ -81,7 +81,7 @@ function theirLosses(c, was, e) {
   return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
 }
 
-const isGun = part => Object.values(GEAR).some(g => g.kind === 'weapon' && part.endsWith(` ${g.label}`));
+const isGun = part => Object.values(GEAR).some(g => g.kind === 'weapon' && (part.endsWith(` ${g.label}`) || part.endsWith(` (${g.label})`)));
 /** "2 AK-74, 1 Plate carrier", the guns first. */
 const gunsFirst = text => {
   const parts = (text || '').split(', ').filter(Boolean);
@@ -137,11 +137,11 @@ export function nextMoves(c, was, e) {
       convoy = Object.keys(CONVOYS).find(id => [CONVOYS[id].to, CONVOYS[id].from].includes(place.id) && !isGone(c, id) && garrison < Math.round(place.garrison * GARRISON_CAP));
     if (convoy) out.push(`${upper(the(convoy))} will bring ${place.name} new men.`);
   }
+  if (islandFree(c)) return out.length ? out.slice(0, 3) : ['Nothing. Every place on the island is free.']; // (no convoy, no new response)
   if (CONVOYS[e.source] && isGone(c, e.source)) out.push(`They will send another convoy in ${span(RESPAWN_HOURS)}.`);
   const r = response(c);
   if (r.tier > was.tier) out.push(`They step up to ${r.label.toLowerCase()}.`);
-  if (!out.length && SETTLEMENTS.every(s => ownerOf(c, s) !== 'invader')) out.push('Nothing. Every place on the island is free.');
-  if (!out.length) out.push(hunters.length && !hunters.some(id => isOut(c, id)) ? 'No hunters are out yet.' : 'Nothing you know of.');
+  if (!out.length) out.push(hunters.length && !hunters.some(id => isOut(c, id)) ? 'No hunters are looking for you yet.' : 'Nothing you know of.');
   return out.slice(0, 3);
 }
 
@@ -158,7 +158,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
     hurt = wounded(c, e),
     lost = e.fallen || [],
     // a lost raid with nobody left standing takes one of them (EFC_LOSS.wipe, src/efc/98h-efc-loya-loss.js)
-    away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? ' The others got away wounded.' : '',
+    away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? (e.wounded.length > 1 ? ' The others got away wounded.' : ` ${NAMES[e.wounded[0]] || e.wounded[0]} got away wounded.`) : '',
     dead = lost.map(fallenLine).join(' ') + away,
     got = taken(lead),
     people = moodNews(c, e).join(' '),

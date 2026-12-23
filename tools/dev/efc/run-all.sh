@@ -160,6 +160,7 @@ run node tools/dev/island/test-raid-report.mjs dist
 run node tools/dev/island/test-scout.mjs dist
 run node tools/dev/island/test-standard.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
+run node tools/dev/island/test-playtest-fixes.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist
@@ -345,6 +346,7 @@ run node tools/dev/efc/test-loya-post-music.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
+run node tools/dev/efc/test-loya-raid-manners.mjs
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

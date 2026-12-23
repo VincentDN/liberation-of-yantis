@@ -58,7 +58,7 @@ function efcMedKey(e, down) {
     if (efcMedUse(bagIdx, true)) {
       PL.adsWant = false;
       efcWeaponCheckCancel();
-    }
+    } else if (PL.ent.alive && !PL.ent.efcDowned && !(bagIdx >= 0)) hudMsg('Nothing to heal with', 'none', 1.5);
   }
   return true;
 }

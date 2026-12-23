@@ -555,6 +555,7 @@ function applyCamera(dt, now, scoped) {
   if (Math.abs(vmCamera.fov - vf) > 0.01) { vmCamera.fov = vf; vmCamera.updateProjectionMatrix(); }
 }
 function updateDeadPlayer(dt) {
+  if (PL.ent.out) { VM.holder.visible = false; vmClearHeld(); if (PL.ent.model) PL.ent.model.root.visible = false; return; } // out of the raid alive: the view stays as it was, no fall
   PL.deathT += dt;
   if (KC.active && KC.live) return; // relecture en ligne : la caméra et l'arme sont celles du tueur (09b-killcam.js), la suite vient de endKillcam
   const e = PL.ent, k = smoothstep(0, 0.8, PL.deathT);

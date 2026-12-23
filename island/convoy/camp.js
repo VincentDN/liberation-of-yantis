@@ -10,7 +10,6 @@ import {sellGoods, buy, priceOf, scripFor} from './loot.js';
 import {NAMES} from './roster.js';
 import {whereFrom} from 'pp/loya/sources.js';
 export {NAMES};
-const KEYS = ['Z', 'X', 'V'];
 const KIND_ORDER = ['weapon', 'attachment', 'ammo', 'gear', 'drone'];
 const KIND_LABEL = {weapon: 'Weapons', attachment: 'Attachments', ammo: 'Ammunition and explosives', gear: 'Gear', drone: 'Drones'};
 
@@ -24,6 +23,8 @@ export function el(tag, attrs = {}, ...kids) {
   e.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false));
   return e;
 }
+/** "a Medic", "an Insurgent", "an FPV Pilot" */
+export const aOr = label => `${/^([AEIOU]|FPV)/.test(label) ? 'an' : 'a'} ${label}`;
 const rarityClass = r => 'r-' + String(r).replace(' ', '-');
 
 /**
@@ -79,7 +80,7 @@ export function createCamp({get, set}) {
           gain = earned?.[id],
           xpReady = canPromote(squad, id);
         const actives = activesFor(squad.classes[id])
-          .map((a, i) => `${KEYS[i]} ${a.name}`)
+          .map(a => a.name) // LoYa: no keys: on a raid your allies use these by themselves
           .join(' · ');
         const paths = t.to.map(to => {
           const ok = canPromote(squad, id, to),
@@ -102,7 +103,7 @@ export function createCamp({get, set}) {
                 onclick: () => {
                   const next = promote(get(), id, to);
                   if (!next) return;
-                  set(next, `${NAMES[id] || id} is now a ${TROOPS[to].label}.`);
+                  set(next, `${NAMES[id] || id} is now ${aOr(TROOPS[to].label)}.`);
                   onPromote?.(id, to);
                 },
               },
@@ -136,7 +137,7 @@ export function createCamp({get, set}) {
             el('i', {style: `width:${Math.round(pr.frac * 100)}%`}),
           ),
           el('small', {}, pr.need ? `${pr.xp} / ${pr.need} XP to promote` : `${pr.xp} XP · top of the path`),
-          actives ? el('small', {class: 'acts'}, actives) : null,
+          actives ? el('small', {class: 'acts', title: 'What they do beside you on a raid, by themselves'}, actives) : null,
           paths.length ? el('div', {class: 'paths', role: 'group', 'aria-label': `${NAMES[id] || id}: next classes`}, paths) : null,
         );
       }),
