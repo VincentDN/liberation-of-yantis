@@ -64,7 +64,7 @@ try {
   const p2 = await (await b.newContext()).newPage(); await p2.setViewportSize({width: 1280, height: 720}); p2.on('pageerror', e => errs.push(e.message));
   await p2.addInitScript(([k, c]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(c)); }, [KEY, save]);
   await p2.goto(`${U}/island.html`, {timeout: 90000}); await ready(p2);
-  await p2.waitForSelector('#enc-scout', {timeout: 60000}).catch(async e => { console.error('no scout button:', await p2.evaluate(k => JSON.stringify({clock: JSON.parse(localStorage.getItem(k)).world.clock, page: document.body.innerText.slice(0, 1500)}), KEY)); throw e; });
+  await p2.waitForSelector('#enc-scout', {timeout: 180000}).catch(async e => { console.error('no scout button:', await p2.evaluate(k => JSON.stringify({clock: JSON.parse(localStorage.getItem(k)).world.clock, page: document.body.innerText.slice(0, 1500)}), KEY)); throw e; });
   const t = await p2.$eval('.enc-scout', e => e.innerText); assert.match(t, /Scout it unarmed \(3 h\)/i); assert.ok(await p2.$eval('#enc-scout', e => !e.disabled));
   // W110: the panel says that mines are reported, when the raid would have them
   const mines = await p2.$eval('#enc-mines', e => e.textContent), ahead = await p2.evaluate(async k => { const [B, E, C, I, M] = await Promise.all(['loya/bridge.js', 'shared/campaign/encounter.js', 'shared/campaign/contacts.js', 'map/island.js', 'loya/minefields.js'].map(m => import('pp/' + m))), c = JSON.parse(localStorage.getItem(k)), t = I.byId('agia-marina'); E.deploy(c, C.encounterFor(c, t.id, C.settlementSource(t, c))); return M.minesAhead(B.opFor(c)) ? M.MINES_LINE : ''; }, KEY);

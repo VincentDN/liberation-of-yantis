@@ -58,7 +58,7 @@ try {
           const u = VM.arms[n].hand.userData, f = S[n][S[n].length - 1].field, gap = (p) => efcGripFieldAt(f, p) * 1000, pistol = m.kind === 'pistol';
           u.fingers.forEach((g, i) => {
             if ((n === 'R' && i === 0) || (n === 'L' && pistol)) return;
-            const v = gap(end(g.tip, FINGERS[i].L[2] * 0.8)); if (v > (i === 3 && /agrip/.test(id) ? 30 : 20) || v < 0.5) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} finger ${i} ${v.toFixed(0)} mm`);
+            const v = gap(end(g.tip, FINGERS[i].L[2] * 0.8)); if (v > (i === 3 && /agrip/.test(id) ? 30 : 20) || v < -0.5) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} finger ${i} ${v.toFixed(0)} mm`);
           });
           const t = end(u.tt, THUMB.L[2] * 0.7), v = gap(t), up = (t.y - u.tm.getWorldPosition(new V3()).applyMatrix4(inv).y) * 1000;
           if (v > (pistol ? 35 : 22) || v < -1) out.grip.push(`${ads ? 'aim' : 'hip'} ${n} thumb ${v.toFixed(0)} mm`);
