@@ -84,7 +84,7 @@ const LOOT = process.env.LOOT !== '0';
  * rifle that promotes somebody, else they take any gun. */
 const KINDS = {ar: 0.36, sniper: 0.26, shotgun: 0.15, smg: 0.14, pistol: 0.09};
 const GUNS = {
-  ar: 'm4 ak74m stg44 m16 ak15k m4a1lp vz58a vz58b chauchat rpk rpkc bren spear spearretro ia2 g3 g3m sks bren805 ak47 famas draco qhb scarh'.split(' '),
+  ar: 'm4 ak74m stg44 m16 ak15k m4a1lp vz58a vz58b chauchat rpk rpkc bren spear spearretro ia2 g3 g3m sks bren805 ak47 famas draco sak21 qhb scarh'.split(' '),
   sniper: 'l96 svd m82 mosin mk14'.split(' '), shotgun: 'spas12 rem870 aa12 m1014'.split(' '), smg: 'ppsh41 vector mp5 ump45 mp7'.split(' '), pistol: ['revolver'],
 };
 const VEST = {id: 'armor_t1', kind: 'armor', name: 'Vest', value: 3000};

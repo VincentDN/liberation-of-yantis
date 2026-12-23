@@ -60,29 +60,30 @@ function efcStg44Camo(id) {
 function efcStg44WorldMat(role) { return role === 'olive' ? GM.drab : role === 'bright' ? GM.steel : role === 'red' ? GM.woodR : GM.dark; }
 
 /* ---------- The file ---------- */
-/* Per node: [{ role, geo }], in gun metres. The file stores whole numbers (16-bit places, 8-bit normals and colours): read out here */
-function efcStg44Bake(gltf) {
+/* Per node: [{ role, geo }], in gun metres. The file stores whole numbers (16-bit places, 8-bit normals and colours): read out here. Also reads
+   the SAK-21 (18m), a file of the same make without colours. pivots: filled with the pin each moving piece turns about */
+function efcGunFileBake(gltf, pivots = {}) {
   const parts = {}, root = gltf.scene, v = new V3(), nm = new THREE.Matrix3();
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     if (!o.isMesh) return;
     let node = o; while (node.parent && node.parent !== root) node = node.parent;
     const src = o.geometry, P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color, n = P.count;
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = C && new Float32Array(n * 3);
     nm.getNormalMatrix(o.matrixWorld);
-    const k = C.array instanceof Uint8Array ? 1 / 255 : 1, raw = C.array, step = raw.length / n;
+    const raw = C && C.array, k = raw instanceof Uint8Array ? 1 / 255 : 1, step = C && raw.length / n;
     for (let i = 0; i < n; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(pos, i * 3);
       v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(nor, i * 3);
-      for (let j = 0; j < 3; j++) col[i * 3 + j] = raw[i * step + j] * k;
+      if (C) for (let j = 0; j < 3; j++) col[i * 3 + j] = raw[i * step + j] * k;
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (C) geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.setIndex(src.index ? new THREE.BufferAttribute(src.index.array, 1) : [...Array(n).keys()]);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     geo.userData.efcExtLow = efcPartisanLowGeometry; // the far level of a world gun
     (parts[node.name] = parts[node.name] || []).push({ role: o.material.name, geo });
-    if (node.userData.pivot) EFC_STG44.pivots[node.name] = node.userData.pivot;
+    if (node.userData.pivot) pivots[node.name] = node.userData.pivot;
   });
   return parts;
 }
@@ -158,7 +159,7 @@ function efcStg44Load() {
   S.state = 'loading';
   new THREE.GLTFLoader().load(url, (g) => {
     try {
-      S.parts = efcStg44Bake(g); S.state = 'ready';
+      S.parts = efcGunFileBake(g, S.pivots); S.state = 'ready';
       EFC_SIGHT_CAL.stg44 = efcSightSolve(S.sight); // the measured sight line (18f), from the drawing itself
       efcGlbGunReady('stg44');
     } catch (e) { S.state = 'failed'; S.parts = null; console.error('[efc] stg44: could not bake the gun', e); }
