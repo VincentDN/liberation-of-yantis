@@ -3,7 +3,7 @@
 // that a hunters fight is one, what the camp is called, and how many of them the player faces.
 import {SETTLEMENTS, heightAt, trueName} from 'pp/map/island.js';
 import {SOURCES, ownerOf} from 'pp/shared/campaign/contacts.js';
-import {campOf, CAMP_RANGE, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
+import {campOf, CAMP_RANGE, CAMPS_LOST_MAX, FIRST_CAMP} from 'pp/shared/campaign/defence.js';
 import {SQUAD_MAX} from 'pp/convoy/roster.js';
 import {ALLIES_MAX} from './allies.js';
 
@@ -45,5 +45,6 @@ export function campStakes(c, camp) {
   const near = o => SETTLEMENTS.filter(s => s.id !== camp.id && ownerOf(c, s) === o).sort((a, b) => Math.hypot(a.x - camp.x, a.z - camp.z) - Math.hypot(b.x - camp.x, b.z - camp.z))[0];
   const to = near('resistance') || near('neutral'),
     troops = Object.values(c.band.troops || {}).some(t => t.count > 1);
+  if ((c.world.campsLost || 0) >= CAMPS_LOST_MAX - 1) return `They have found ${campName(camp)}. You have lost one camp already. If this one falls, the war is lost.`;
   return `They have found ${campName(camp)}. If it falls, half of the stash${troops ? ' and of the troops' : ''} is lost and ${to ? `the band moves to ${trueName(to.id)}` : 'there is nowhere left to go'}.`;
 }

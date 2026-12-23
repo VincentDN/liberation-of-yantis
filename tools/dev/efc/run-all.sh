@@ -161,6 +161,7 @@ run node tools/dev/island/test-scout.mjs dist
 run node tools/dev/island/test-standard.mjs dist
 run node tools/dev/island/test-volunteers.mjs dist
 run node tools/dev/island/test-playtest-fixes.mjs dist
+run node tools/dev/island/test-saves.mjs dist
 run node tools/dev/island/test-fallen.mjs dist
 run node tools/dev/island/test-moods.mjs dist
 run node tools/dev/island/test-ending.mjs dist

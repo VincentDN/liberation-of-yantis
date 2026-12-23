@@ -273,7 +273,7 @@ export function readResults(c, names = {}, {settlements = null} = {}) {
       lines.push(
         `${name} overran ${o.from.name}: ${lost} item${lost === 1 ? '' : 's'} of the stash lost. ` +
           (o.to ? `The band fell back to ${o.to.name}; the new camp needs three days. ` : 'There is nowhere left to fall back to. ') +
-          'The Occupier thinks they have won: the heat halves.',
+          'The Occupier thinks they have won: the heat halves. If the camp falls again, the war is lost.',
       );
       continue;
     }

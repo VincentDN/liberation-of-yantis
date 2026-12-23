@@ -109,6 +109,7 @@ export function newCampaign({id = 'c1', seed = 1, now = 0} = {}) {
       felt: {}, // LoYa (W107): what raids left at a place: {[id]: {silent, burnt, fights}} (loya/felt.js)
       hunters: {}, // hunters on the map by contact id: {x, z, hunting} (WP-W11)
       burnt: [], // camps the Invader burnt
+      campsLost: 0, // LoYa: how often the camp was overrun; the second time the war is lost (defence.js)
     },
     band: {
       leader: structuredClone(LEADER),
@@ -202,6 +203,7 @@ export function normalize(raw) {
     for (const [id, fighter] of Object.entries(additions)) c.band.fighters[id] ??= fighter;
   }
   c.band.fallen = cleanFallen(b.fallen);
+  if (isObj(o.lost) && Number.isFinite(o.lost.day)) c.lost = {day: o.lost.day, hour: num(o.lost.hour, 0, 0), camp: typeof o.lost.camp === 'string' ? o.lost.camp : null}; // LoYa: the war is lost (loya/defeat.js)
   if (isObj(o.ending) && Number.isFinite(o.ending.day)) c.ending = {day: o.ending.day, hour: num(o.ending.hour, 0, 0), seen: !!o.ending.seen}; // LoYa (W24): Yantis is free, and whether the ending was seen
   if (isObj(b.troops)) c.band.troops = cleanTroops(b.troops);
   if (isObj(o.stash)) c.stash = cleanStash(o.stash);
@@ -216,6 +218,7 @@ export function normalize(raw) {
   c.ledger = cleanLedger(o.ledger);
   cleanArms(o.arms, c); // LoYa (W13), after the stash and the ledger
   c.log = cleanLog(o.log).slice(-LOG_LIMIT);
+  c.world.campsLost = Number.isFinite(w.campsLost) ? Math.min(9, Math.floor(num(w.campsLost, 0, 0))) : c.log.filter(e => e.kind === 'overrun').length; // LoYa: an older save tells it by its log
   // saves from before entries had a seq: number them, and turn `seen` (then a position in the log) into a seq
   if (c.log.some(e => !Number.isFinite(e.seq))) {
     const wasIndex = c.world.seen;

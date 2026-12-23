@@ -1,7 +1,7 @@
 // Being hunted, and losing the camp (WP-W11, TAC-K-03). Once the band's heat is high enough, the hunters march on it
 // across the map, slower than the band on the move: a band that rests or dawdles is caught. Caught near the camp it
 // fights the camp defence (the cave at Oros Camp), elsewhere a defence in the open. An overrun camp is a heavy
-// setback, never a game over by itself: half of every stack kept at camp is lost (rounded down, so a single item
+// setback, not yet the end (LoYa: the second one is, CAMPS_LOST_MAX): half of every stack kept at camp is lost (rounded down, so a single item
 // survives in the hidden cache), the band falls back to the nearest friendly settlement, which becomes the camp and is
 // rebuilding for three days (no kit screen or trader there meanwhile), the old camp burns, and the heat halves. Pure.
 import {logEvent} from './state.js';
@@ -13,6 +13,8 @@ export const HUNT_SPEED = 4.5; // map units a second of campaign time: three qua
 export const HOME_SPEED = 3;
 export const CAMP_RANGE = 90; // a fight this near the camp is the camp's defence
 export const REBUILD_HOURS = 72;
+/** LoYa (Vincent, 23 Dec 2026): the camp may fall once; the time after that the war is lost (loya/defeat.js). */
+export const CAMPS_LOST_MAX = 2;
 export const FIRST_CAMP = 'oros-camp';
 
 /** The band's camp: Oros Camp until it is overrun, then the settlement the band fell back to. */
@@ -101,6 +103,8 @@ export function overrun(c, settlements, {away = false} = {}) {
   (c.world.aftermath ||= []).push({id: from.id, kind: 'raid', x: from.x, z: from.z, day: k.day, hour: k.hour});
   (c.world.burnt ||= []).includes(from.id) || c.world.burnt.push(from.id);
   c.world.heat = Math.floor(c.world.heat / 2);
+  c.world.campsLost = (c.world.campsLost || 0) + 1;
+  if (c.world.campsLost >= CAMPS_LOST_MAX) c.lost ||= {day: k.day, hour: k.hour, camp: from.id};
   logEvent(c, {kind: 'overrun', from: from.id, to: to?.id || null, lost, troops});
   return {from, to, lost, troops};
 }

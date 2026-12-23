@@ -405,6 +405,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
       meet(k);
       if (m.deadEnd) break;
     } else orders();
+    if (c.lost) { m.warLost = elapsed(c); break; } // the camp fell a second time (shared/campaign/defence.js)
     const free = SEATS.filter(s => ownerOf(c, s) === 'resistance');
     if (free.length) m.firstFreed ??= elapsed(c);
     if (free.some(s => s.id === CAPITAL) && !SETTLEMENTS.some(s => ownerOf(c, s) === 'invader')) {
@@ -430,10 +431,10 @@ const q = (a, p) => { const s = sorted(a); return s.length ? s[Math.min(s.length
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 export function summary(rows) {
   const goal = 'yantov';
-  const won = rows.filter(x => x[goal] !== null), dead = rows.filter(x => x.deadEnd);
+  const won = rows.filter(x => x[goal] !== null), dead = rows.filter(x => x.deadEnd), gone = rows.filter(x => x.warLost);
   const f = n => (n === null ? null : Math.round(n * 10) / 10);
   return {
-    won: f((100 * won.length) / rows.length), deadEnd: f((100 * dead.length) / rows.length), unfinished: f((100 * (rows.length - won.length - dead.length)) / rows.length),
+    won: f((100 * won.length) / rows.length), deadEnd: f((100 * dead.length) / rows.length), warLost: f((100 * gone.length) / rows.length), warLostDay: f(q(gone.map(x => x.warLost / 24 + 1), 0.5)), unfinished: f((100 * (rows.length - won.length - dead.length - gone.length)) / rows.length),
     dayMedian: f(q(won.map(x => x[goal] / 24 + 1), 0.5)), dayP90: f(q(won.map(x => x[goal] / 24 + 1), 0.9)),
     raidsMedian: q(won.map(x => x.raids), 0.5), raidsP90: q(won.map(x => x.raids), 0.9), finaleRaids: q(won.map(x => x.atYantov.finaleRaids), 0.5), finaleRaidsP90: q(won.map(x => x.atYantov.finaleRaids), 0.9), finaleDays: f(q(won.map(x => x.atYantov.finaleDays), 0.5)), cityRaids: q(won.map(x => x.cityRaids), 0.5), minutesMedian: q(won.map(x => x.playMinutes), 0.5),
     restShare: f(100 * mean(rows.map(x => x.restHours / Math.max(1, x.hours)))), caught: f(mean(rows.map(x => x.caught))), rearguards: f(mean(rows.map(x => x.rearguards))), scatters: f(mean(rows.map(x => x.scatters))),

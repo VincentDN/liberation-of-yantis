@@ -11,6 +11,7 @@
 import {normalize, newCampaign, migrate, CAMPAIGN_KEY} from './state.js';
 import {allyCount} from 'pp/loya/allies.js';
 import {gearForSave} from 'pp/loya/gear.js';
+import {makeRoom} from 'pp/loya/saves.js';
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 /** The revision stored under `raw` (null for none or for an unreadable one, which a save writes over; 0 for a save from before revisions). */
@@ -99,6 +100,17 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       drop(key);
       drop(GOOD);
     },
+    /** LoYa: put the campaign in `text` (a save, loya/saves.js) in the place of the one that is played. This page must reload then: its own
+     * campaign is no longer the stored one, so it writes nothing more, and neither does another tab. */
+    goBack(text) {
+      const raw = read(key);
+      if (!campaignIn(text)) return false;
+      const next = JSON.stringify({...JSON.parse(text), rev: (revOf(raw) || 0) + 1});
+      if (!write(key, next)) return false;
+      write(GOOD, next);
+      store.stale = true;
+      return true;
+    },
     /** Stamp the time and write, a revision on; false (and stale) if another tab saved since this one loaded. */
     save(campaign) {
       const stored = revOf(read(key));
@@ -118,7 +130,9 @@ export function createStore(storage, {key = CAMPAIGN_KEY, now = () => Date.now()
       const good = ok ? null : read(GOOD);
       if (!ok) {
         drop(CORRUPT); // full: room for the campaign itself first
-        ok = write(key, text) || (good !== null && (drop(GOOD), write(key, text)));
+        ok = write(key, text);
+        while (!ok && storage && makeRoom(storage, key)) ok = write(key, text); // LoYa: then the oldest copies the game made (loya/saves.js)
+        ok ||= (good !== null && (drop(GOOD), write(key, text)));
         if (!ok && good !== null) write(GOOD, good); // it was not the room: the copy stays
       }
       if (!ok) campaign.rev--; // not written: the stored revision is still the old one
