@@ -1,6 +1,6 @@
-// W103: two things that stayed on the graphics card when a map goes. A gun that is let go (89l) takes its magazine's pieces with it, and the
+// W103, W121: things that stayed on the graphics card when a map goes. A gun that is let go (89l) takes its magazine's pieces with it, and the
 // forest road and Elatos ridge give back their field of bent grass (a 576 x 576 texture a load), so the next map's plants do not read it.
-// Headless and muted, about two minutes. node tools/dev/efc/test-loya-letgo-rest.mjs
+// And every defence used to make its own flag pictures (98d). Headless and muted, about two minutes. node tools/dev/efc/test-loya-letgo-rest.mjs
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
 const { browser, page, errors } = await openGame({ settings: { map: 'forest', mode: 'raid' }, w: 320, h: 180, init: 'window.EFC_DEPRECATED_MAPS = true;' });
@@ -28,6 +28,8 @@ try {
   await to('elatos'); await page.evaluate(() => { window.__bendGone = false; BEND.tex.addEventListener('dispose', () => (window.__bendGone = true)); });
   await to('village');
   assert.ok(await page.evaluate(() => window.__bendGone && !BEND.on), 'Elatos ridge gives its field back too');
+  // W121: the flag of a defence (98d) is one pair of pictures for every defence, not a new pair each time
+  assert.ok(await page.evaluate(() => { const a = { flagMat: new THREE.MeshBasicMaterial() }, b = { flagMat: new THREE.MeshBasicMaterial() }; efcDefFlagMaps(a); efcDefFlagMaps(b); return a.maps.ours === b.maps.ours && a.maps.theirs === b.maps.theirs && a.flagMat.map === a.maps.ours; }), 'two defences share their flag pictures');
   assert.deepEqual(errors, []);
   console.log('test-loya-letgo-rest ok', before.key, before.mags, 'magazine pieces');
 } finally { await browser.close(); }
