@@ -10,7 +10,7 @@ const {newCampaign, normalize} = await import('pp/shared/campaign/state.js');
 const {deploy, writeResult, settle, settleAbandoned} = await import('pp/shared/campaign/encounter.js');
 const {encounterFor, settlementSource, readResults, sourceFor} = await import('pp/shared/campaign/contacts.js');
 const {recruit} = await import('pp/shared/campaign/village.js');
-const {toPartisan} = await import('pp/loya/bridge.js');
+const {toPartisan, takeResult, takeReport, resultSaved} = await import('pp/loya/bridge.js');
 const {squadMin, fallenLine} = await import('pp/loya/fallen.js');
 const {cityVolunteers} = await import('pp/loya/allies.js');
 const {NEWCOMERS, freeName} = await import('pp/loya/people.js');
@@ -62,6 +62,19 @@ assert.equal(squadMin(c), 4, 'the whole band is enough'); assert.equal(squadMin(
 let d = newCampaign({id: 'w14b', seed: 5}); fight(d, 'myrtia', six, {outcome: 'killed', allies: {mila: {down: true, kills: 0}}}); assert.equal(ids(d).length, 8);
 d = newCampaign({id: 'w14c', seed: 5}); deploy(d, {...encounterFor(d, 'orion-patrol', sourceFor(d, 'orion-patrol')), fighters: six}); d.deployment.entered = true; settleAbandoned(d); assert.equal(ids(d).length, 8);
 fight(d = newCampaign({id: 'w14d', seed: 5}), 'myrtia', six, {outcome: 'timeout', allies: {}, fallen: [{id: 'mila', how: 'left'}]}); assert.equal(ids(d).length, 7, 'out of time, left behind');
+
+// a raid that was quit, reloaded or closed (loya-left): who lay there dies, who went in is wounded, who waited outside is fit; not for another
+// operation, not when a result came, and quick raids that wait are still counted
+{ const LS = new Map(), was = globalThis.localStorage; Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: {getItem: k => LS.get(k) ?? null, setItem: (k, v) => LS.set(k, String(v)), removeItem: k => LS.delete(k)}});
+  const go = (opId, waiting) => { const w = newCampaign({id: 'left', seed: 5}); deploy(w, {...encounterFor(w, 'orion-patrol', sourceFor(w, 'orion-patrol')), fighters: six}); w.deployment.entered = true;
+    LS.clear(); LS.set('loya-left', JSON.stringify({opId: opId || w.deployment.id, outcome: 'timeout', left: true, kills: 0, xp: 0, items: [], allies: {mila: {down: true, kills: 0}, dragan: {down: false, kills: 0}}, fallen: [{id: 'mila', name: 'Mila', how: 'left', gun: false}]}));
+    if (waiting) LS.set('loya-result', JSON.stringify(waiting(w))); takeResult(w); const said = takeReport(), r = settleAbandoned(w); resultSaved(); return {w, r, said, keys: [...LS.keys()]}; };
+  let g = go(); assert.equal(g.r.outcome, 'withdrawn'); assert.equal(g.said, null); assert.deepEqual(g.keys, []); assert.equal(g.w.band.fighters.mila, undefined, 'left behind');
+  assert.deepEqual(six.slice(2).concat('player').map(id => !!g.w.band.fighters[id].wounded), [true, false, false, false, true], 'Dragan and the lead went in');
+  g = go('other'); assert.ok(g.w.band.fighters.mila.wounded && g.w.band.fighters.lena.wounded, 'not this one: as before');
+  g = go(null, w => ({opId: w.deployment.id, outcome: 'extracted', objective: {done: true}, xp: 10, kills: 0, items: [], allies: {mila: {down: false, kills: 0}}})); assert.equal(g.r.outcome, 'won'); assert.equal(g.w.band.fighters.mila.wounded, false);
+  g = go(null, () => ({opId: 'quick-1', quick: true, raids: 1, extracted: 1, kills: 2, xp: 30, rebel: 'player', items: []})); assert.equal(g.w.band.fighters.mila, undefined); assert.equal(g.w.band.fighters.player.career, 30); assert.deepEqual(g.keys, []);
+  Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: was}); }
 
 // the last one is never lost, and a lone rebel may still fight
 d = newCampaign({id: 'last', seed: 5}); for (const id of ids(d)) if (id !== 'mila') delete d.band.fighters[id];

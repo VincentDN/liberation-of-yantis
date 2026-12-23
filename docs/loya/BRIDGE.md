@@ -113,6 +113,10 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   point it had reached at time `t`, and how many more `'sad'` or `'happy'` songs are due after a raid. The island goes on with it
   (`island/loya/music.js`); the game does so only when it opens on an operation, the main menu opens on the anthem. `loya-volume` (the game writes):
   Music x Volume, 0 to 1, the island's music level. `loya-missing-voice` (the game writes): raids left without the fallen singer.
+- `loya-left` (game writes from the moment an operation's raid begins; `src/efc/99k-efc-loya-pause.js`): the result the island takes when none comes, because
+  the raid was quit, reloaded or closed: `{ opId, outcome: 'timeout', left: true, allies, fallen? }`. An ally who lies there then dies as at an exit, and
+  who never went in stays fit. Once the summary is open it holds the raid's real result. Used only when `opId` is the open deployment and `loya-result` is
+  not for it (`leftOf`, `island/loya/bridge.js`); `efcLoyaFinish` removes it. Not written for a Quick raid or a walk unarmed.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
   `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):

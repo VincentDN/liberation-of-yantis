@@ -332,6 +332,7 @@ run node tools/dev/efc/test-loya-soldier-drop.mjs
 run node tools/dev/efc/test-loya-band-women.mjs
 run node tools/dev/efc/test-loya-letgo-rest.mjs
 run node tools/dev/efc/test-loya-letgo.mjs
+run node tools/dev/efc/test-loya-pause.mjs
 run node tools/dev/efc/test-loya-scout-towns.mjs
 run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
