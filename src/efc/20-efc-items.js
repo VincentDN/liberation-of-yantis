@@ -48,7 +48,7 @@ const EFC_FREE_ONLY = { mosin: { w: 4.0, value: 500 }, sks: { w: 3.9, value: 600
 
 const EFC_SHORT_CATS = new Set(['pistol', 'smg', 'shotgun']);
 /* Display names of the weapon slots (keys kept for saved stashes) */
-const EFC_SLOT_LABELS = { primary: 'Long rifle', sidearm: 'Short rifle', armor: 'Armour', pack: 'Pack' };
+const EFC_SLOT_LABELS = { primary: 'Long rifle', sidearm: 'Second gun', armor: 'Armour', pack: 'Pack' }; // 'Second gun' was 'Short rifle' until 23 Dec 2026: pistols go there too
 /* Builds the weapon items from the engine table (called once at load; WEAPONS is defined by the engine before src/efc) */
 function efcWeaponItems() {
   const out = [];

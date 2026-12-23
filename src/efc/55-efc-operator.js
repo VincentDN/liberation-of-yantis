@@ -129,7 +129,7 @@ function efcOperatorTone(def) {
 }
 
 const EFC_OPERATOR_SLOTS = [['head', 'Head'], ['face', 'Face'], ['armor', 'Armour'],
-  ['pack', 'Backpack'], ['primary', 'Long rifle'], ['sidearm', 'Short rifle']]; // owner, 6 Dec 2026: two weapon slots, long and short
+  ['pack', 'Backpack'], ['primary', 'Long rifle'], ['sidearm', 'Second gun']]; // owner, 6 Dec 2026: two weapon slots, long and short
 const EFC_OPERATOR_EDITABLE = new Set(['armor', 'pack', 'primary', 'sidearm']);
 
 function efcOperatorItemAttrs(item) {
