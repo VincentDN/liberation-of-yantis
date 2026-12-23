@@ -1,8 +1,9 @@
 /* A stand-in player for whole raids, injected in the game page by play-campaign.mjs and play-worst.mjs. It walks the engine's own paths at a
    player's pace, shoots what it can see through the engine's own damage, loots, uses the RPG crate and gets out. `tough`: the share of
-   enemy damage it takes (it neither uses cover nor dodges, so 1 is harsher than a person). Logic only: nothing is drawn between ticks. */
+   enemy damage it takes (unless `careful` is set it neither uses cover nor dodges, so 1 is harsher than a person). `react`: seconds before the first
+   shot at somebody new, `aim`: the chance to hit up close; without them it is quicker and surer than a person. Logic only: nothing is drawn between ticks. */
 window.BOT = {
-  tough: 0.3, log: [], dmg: 0, hits: 0, downs: 0, shots: 0, ms: [], path: null, goal: null, k: 0, fireAt: 0, tick: null,
+  tough: 0.3, aim: 0.62, react: 0, log: [], dmg: 0, hits: 0, downs: 0, shots: 0, ms: [], path: null, goal: null, k: 0, fireAt: 0, tick: null,
   say(k, o) { this.log.push({ t: +MATCH.time.toFixed(1), k, ...o }); },
   hook() {
     if (this.hooked) return; this.hooked = true; LOCK.fallback = true; const B = this; // (no pointer lock headless: the game would ask for a click)
@@ -19,10 +20,28 @@ window.BOT = {
   shoot() {
     const me = PL.ent; if (!me.alive || me.efcDowned || MATCH.time < this.fireAt) return;
     let b = null, bd = 55; for (const e of this.foes()) { const d = e.pos.distanceTo(me.pos); if (d < bd && e.squad === 'w' && this.sees(e)) { bd = d; b = e; } }
-    if (!b) return;
+    if (!b) { this.on = null; return; }
+    if (this.react && this.on !== b) { this.on = b; this.fireAt = MATCH.time + this.react * (0.7 + Math.random() * 0.6 + bd / 80); return; } // he has to see him and turn first
     const o = entEye(me, new V3()), dir = entChest(b, new V3()).sub(o).normalize(); me.yaw = PL.yaw = Math.atan2(-dir.x, -dir.z);
     this.fireAt = MATCH.time + 0.28; this.shots++; me.lastShotT = MATCH.time;
-    if (Math.random() < 0.62 - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m.name, Math.random() < 0.12, dir);
+    if (Math.random() < this.aim - bd / 120) applyDamage(b, 34, me, WEAPONS.ak74m.name, Math.random() < 0.12, dir);
+  },
+  /* `careful`: hurt twice in a moment or badly hurt, he runs for the nearest spot that no enemy sees, treats himself with what the kit holds and comes back
+     out after a few seconds. True while he is at it. Nothing clever: no leaning, no smoke, no grenades, no flanking */
+  careful: false, hp: null, hurt: [], cover: null, ducked: 0, healed: 0,
+  duck(dt) {
+    const me = PL.ent, t = MATCH.time; if (!me.alive || me.efcDowned) { this.cover = null; this.hp = null; return false; }
+    if (this.hp !== null && me.health < this.hp - 0.5) this.hurt.push([t, this.hp - me.health]); this.hp = me.health; this.hurt = this.hurt.filter((h) => t - h[0] < 1.5);
+    const med = () => EFC.inv.bag.findIndex((it) => it && efcItemDef(it.id)?.kind === 'med');
+    if (!this.cover) {
+      if (t < (this.duckAt || 0) || !(this.hurt.reduce((n, h) => n + h[1], 0) >= 20 || (me.health < 45 && (this.hurt.length || med() >= 0)))) return false;
+      const F = this.foes().filter((e) => e.pos.distanceTo(me.pos) < 70).map((e) => entEye(e, new V3())), hid = (q) => F.every((o) => !lineClear(o, new V3(q.x, q.y + 1.2, q.z)));
+      let best = null; for (let r = 0; r <= 18 && !best; r += 2) for (let a = 0; a < 16 && !best; a++) { const x = me.pos.x + Math.cos(a * TAU / 16) * r, z = me.pos.z + Math.sin(a * TAU / 16) * r, id = navNode(x, me.pos.y, z); if (id < 0) continue; const q = new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]); if (!hid(q)) continue; const p = findPath(me.pos, q); if (p && p.reduce((n, v, i) => n + (i ? v.distanceTo(p[i - 1]) : 0), 0) < r + 8) best = q; if (!r) break; }
+      if (!best) { this.duckAt = t + 1.5; return false; } this.cover = { p: best, till: t + 6, there: 0 }; this.ducked++;
+    }
+    const C = this.cover; if (!C.there && this.at(C.p, 0.8)) { C.there = t; C.till = t + 2.5; } if (!C.there) this.walk(C.p, dt, 6);
+    else if (me.health < 75 && !efcCall('med:state') && med() >= 0 && efcCall('med:use', med())) { this.healed++; C.till = t + 9; } else if (efcCall('med:state')) C.till = t + 0.6;
+    if (t < C.till) return true; this.cover = null; this.path = null; this.hurt = []; this.duckAt = t + 3; return false;
   },
   /* one step of the way to p: false when there is no path */
   walk(p, dt, v = 4.6) {
@@ -38,7 +57,7 @@ window.BOT = {
     }
     return true;
   },
-  step(s, each) { const dt = 1 / 30; for (let i = 0; i < s * 30 && this.live(); i++) { if (each && each(dt) === true) return true; this.shoot(); const t = performance.now(); matchTick(dt, false); this.ms.push(performance.now() - t); if (PL.ent.efcDowned && !this.wasDown) { this.downs++; this.say('player down'); } this.wasDown = PL.ent.efcDowned; } return false; },
+  step(s, each) { const dt = 1 / 30; for (let i = 0; i < s * 30 && this.live(); i++) { const ducks = this.careful && this.duck(dt); if (!ducks && each && each(dt) === true) return true; this.shoot(); const t = performance.now(); matchTick(dt, false); this.ms.push(performance.now() - t); if (PL.ent.efcDowned && !this.wasDown) { this.downs++; this.say('player down'); } this.wasDown = PL.ent.efcDowned; } return false; },
   /* walk there; true once within r. A fight on the way is fought standing, at most 12 s at a time */
   goTo(p, r = 1.5, max = 240) { let stand = 0, bad = 0; return this.step(max, (dt) => { const me = PL.ent; if (hyp(p.x - me.pos.x, p.z - me.pos.z) <= r && Math.abs((p.y ?? me.pos.y) - me.pos.y) < 3) return true;
     const near = this.foes().some((e) => e.squad === 'w' && e.pos.distanceTo(me.pos) < 32 && this.sees(e)); if (near && stand < 12) { stand += dt; return false; } if (!near) stand = 0;
