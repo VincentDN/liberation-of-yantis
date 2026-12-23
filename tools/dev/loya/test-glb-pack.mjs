@@ -6,7 +6,7 @@ import { openGame } from '../efc/harness.mjs';
 
 const { browser, page, errors } = await openGame({ noMap: true });
 try {
-  for (const name of ['loya-occupiers', 'loya-wardrobe', 'loya-partisan', 'loya-townswomen']) {
+  for (const name of ['loya-occupiers', 'loya-wardrobe', 'loya-partisan', 'loya-townswomen', 'loya-townsmen']) {
     const src = fs.readFileSync(`assets/characters/${name}.glb`).toString('base64');
     const r = await page.evaluate(async ({ name, src }) => {
       const url = JSON.parse(document.querySelector('meta[name="efc-fppack"]').content)[name];

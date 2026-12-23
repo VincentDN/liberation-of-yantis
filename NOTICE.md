@@ -177,6 +177,8 @@ Every outside gun model is listed here with its author, licence and source page 
   (netting, cords and seahorse patch from our own flag) is built from measurements by `tools/dev/loya/wardrobe_hood.py`.
 - `assets/characters/loya-townswomen.glb` (the townswomen's heads and outfits, 22 Dec 2026): made the same way from our own concept sheets,
   fitted to the game's skeleton by `tools/dev/loya/build-townswomen.py`. No third-party model or texture in it.
+- `assets/characters/loya-townsmen.glb` (the townsmen's heads and outfits, 23 Dec 2026): made the same way from our own model sheets, by
+  `tools/dev/loya/build-townsmen.py`. No third-party model or texture in it.
 - `assets/characters/loya-occupiers.glb` (all ten occupier outfits and the Runner, 22 Dec 2026): designed after Vincent De Nil's own
   concept art, generated for this project with Tripo through Magnific from our own model sheets, then re-cut, coloured and skinned by
   `tools/dev/loya/build-occupiers.py`. No third-party model or texture in it.

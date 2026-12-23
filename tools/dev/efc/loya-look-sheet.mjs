@@ -22,7 +22,7 @@ page.setDefaultTimeout(240000);
 try {
   // the engine's Outfits studio predates the reload pose (06b reads model.magParts): give its preview soldiers an empty list
   await page.evaluate(() => { const f = skinPvBuild; skinPvBuild = (s) => Object.assign(f(s), { magParts: [] }); uiOpen('skins', ['main']); });
-  await page.waitForFunction(() => SKV.W > 0 && !SKV.dirty && !SKV.fail && EFC_LOYA_HEAD.ready && EFC_TWOMEN.ready, null, { polling: 500 });
+  await page.waitForFunction(() => SKV.W > 0 && !SKV.dirty && !SKV.fail && EFC_LOYA_HEAD.ready && EFC_TWOMEN.ready && EFC_TMEN.ready, null, { polling: 500 });
   const box = await page.evaluate(() => {
     GPUX.halt = true;
     const f = skinLivePose;
