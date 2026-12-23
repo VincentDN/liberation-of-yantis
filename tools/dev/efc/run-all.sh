@@ -351,6 +351,7 @@ run node tools/dev/efc/test-range.mjs
 run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
+run node tools/dev/loya/test-post-room.mjs
 run node tools/dev/loya/test-quick-operator.mjs
 run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist
