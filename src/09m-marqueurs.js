@@ -25,6 +25,14 @@ function amEl(i) {
   }
   return AM.els[i];
 }
+/* Taille d'un nom : mesurée une fois par nom et par taille de fenêtre (la lire à chaque image refaisait la mise en page de tout le HUD, une fois par allié) */
+const AM_SIZE = { k: '', of: new Map() };
+function amSize(el) {
+  const k = VIEW.w + '|' + VIEW.h; if (AM_SIZE.k !== k || AM_SIZE.of.size > 200) { AM_SIZE.k = k; AM_SIZE.of.clear(); }
+  let z = AM_SIZE.of.get(el.__t);
+  if (!z) { z = { w: el.offsetWidth, h: el.offsetHeight }; if (z.w || !el.__t) AM_SIZE.of.set(el.__t, z); }
+  return z;
+}
 function allyMarksHide() {
   if (!AM.shown) return;
   AM.shown = 0;
@@ -56,7 +64,7 @@ function allyMarksUpdate() {
     hudText(m.nm, o.name);
     hudStyle(m.nm, 'opacity', clamp((AM.nameRange - d) / 8, 0, 1).toFixed(1)); // le nom ne s'affiche que de près
     let up = 0; // two names in the same place: the later one moves above the other
-    if (d < AM.nameRange) { const w = m.nm.offsetWidth * s, h = m.nm.offsetHeight * s || 16; while (up < 6 && names.some((q) => Math.abs(q.x - px) < (q.w + w) / 2 && Math.abs(q.y - (py - up * h)) < h)) up++; names.push({ x: px, y: py - up * h, w }); }
+    if (d < AM.nameRange) { const z = amSize(m.nm), w = z.w * s, h = z.h * s || 16; while (up < 6 && names.some((q) => Math.abs(q.x - px) < (q.w + w) / 2 && Math.abs(q.y - (py - up * h)) < h)) up++; names.push({ x: px, y: py - up * h, w }); }
     hudStyle(m.nm, 'transform', up ? `translateY(${-up * 100}%)` : 'none');
   }
   for (let i = n; i < AM.els.length; i++) hudStyle(AM.els[i].el, 'opacity', '0');

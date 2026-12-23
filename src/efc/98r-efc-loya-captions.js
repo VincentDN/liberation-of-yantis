@@ -22,21 +22,47 @@ function efcCapBox(el) {
   const g = document.createRange(); g.selectNodeContents(el); const q = g.getBoundingClientRect();
   return q.width > 1 && q.height > 1 ? { l: q.left, t: q.top, r: q.right, b: q.bottom } : null;
 }
+/* The HUD's own texts: measured four times a second, they hardly move (every picture, this was a twelfth of a big battle's work) */
+function efcCapHud() {
+  const C = EFC_CAP, now = performance.now();
+  if (!C.boxes || now - C.at > 250 || now < C.at || C.w !== innerWidth || C.h !== innerHeight || MATCH.time < C.t) {
+    C.at = now; C.t = MATCH.time; C.w = innerWidth; C.h = innerHeight; C.boxes = [...C.hud.map($), ...document.querySelectorAll('#hud .efc-osd')].map(efcCapBox).filter(Boolean);
+  }
+  return C.boxes.slice();
+}
+/* The place of a caption over a head, without its shift. Reading it makes the browser lay the page out again, so that is done when its text or its kind changes
+   and four times a second; in between only its anchor (left and top, in %) has moved */
+function efcCapRect(el) {
+  const s = el.style, left = parseFloat(s.left), m = /(-?[\d.]+)%/.exec(s.top), top = m ? +m[1] : NaN, key = `${el.textContent}|${el.className}|${el.dataset.mode}|${s.top.replace(/-?[\d.]+%/, '')}|${innerWidth}|${innerHeight}`, now = performance.now(); let c = el.__rect;
+  if (!c || c.key !== key || now - c.at > 250 || !(left === left && top === top)) {
+    const q = el.getBoundingClientRect(), [x, y] = el.__cap || [0, 0], P = el.offsetParent || document.documentElement;
+    c = el.__rect = { key, at: now, left, top, l: q.left - x, t: q.top - y, w: q.width, h: q.height, pw: P.clientWidth, ph: P.clientHeight };
+    return { el, l: c.l, t: c.t, w: c.w, h: c.h };
+  }
+  return { el, l: c.l + (left - c.left) / 100 * c.pw, t: c.t + (top - c.top) / 100 * c.ph, w: c.w, h: c.h };
+}
+/* The allies' corner and the radio: boxes too, and the corner moves up when it must; at the same moments, or when a line comes or goes */
+function efcCapCorner() {
+  const C = EFC_CAP, H = innerHeight, feed = EFC_BANTER.feed, radio = EFC_RADIO_UI.root, bark = EFC_BARK_CAPTIONS.feed, n = `${feed ? feed.childElementCount : 0}|${bark ? bark.childElementCount : 0}|${radio ? radio.className : ''}`;
+  if (C.corner && C.cornerOf === C.boxes && C.cornerN === n) return C.corner;
+  C.cornerOf = C.boxes; C.cornerN = n; const out = C.corner = [];
+  const box = (el) => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
+  // the allies' corner: above the radio when that is taller than usual
+  const rq = radio && radio.checkVisibility() ? box(radio) : null; let up = feed && feed.childElementCount && rq ? Math.max(0, H * 0.76 - rq.t + C.gap * 2) : 0; if (rq) out.push(rq);
+  // and above a tip in the middle that its text would run under (large captions, narrow windows)
+  const tip = feed && feed.childElementCount ? efcCapBox($('efcFirstRaid')) : null; if (tip && box(feed).r > tip.l - 22) up = Math.max(up, H * 0.76 - tip.t + 12);
+  if (feed) { hudStyle(feed, 'bottom', up ? `calc(24% + ${Math.ceil(up)}px)` : ''); if (feed.childElementCount) out.push(box(feed)); }
+  if (EFC_BARK_CAPTIONS.feed && EFC_BARK_CAPTIONS.feed.childElementCount) out.push(box(EFC_BARK_CAPTIONS.feed));
+  return out;
+}
 function efcCapPlace() {
   const rows = [...EFC_BARK_CAPTIONS.rows.map((r) => ({ el: r.element, over: r.element.dataset.mode === 'speaker', t: r.efcAt ?? (r.efcAt = MATCH.time) })),
     ...EFC_BANTER.rows.map((r) => ({ el: r.el, over: r.el.classList.contains('over'), t: r.efcAt ?? (r.efcAt = MATCH.time) }))];
   if (!rows.length) return;
-  const C = EFC_CAP, W = innerWidth, H = innerHeight, solid = C.hud.map((id) => efcCapBox($(id))).filter(Boolean), feed = EFC_BANTER.feed, radio = EFC_RADIO_UI.root;
-  for (const el of document.querySelectorAll('#hud .efc-osd')) { const q = efcCapBox(el); if (q) solid.push(q); }
-  const box = (el) => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
-  // the allies' corner: above the radio when that is taller than usual
-  const rq = radio && radio.checkVisibility() ? box(radio) : null; let up = feed && feed.childElementCount && rq ? Math.max(0, H * 0.76 - rq.t + C.gap * 2) : 0; if (rq) solid.push(rq);
-  // and above a tip in the middle that its text would run under (large captions, narrow windows)
-  const tip = feed && feed.childElementCount ? efcCapBox($('efcFirstRaid')) : null; if (tip && box(feed).r > tip.l - 22) up = Math.max(up, H * 0.76 - tip.t + 12);
-  if (feed) { hudStyle(feed, 'bottom', up ? `calc(24% + ${Math.ceil(up)}px)` : ''); if (feed.childElementCount) solid.push(box(feed)); }
-  if (EFC_BARK_CAPTIONS.feed && EFC_BARK_CAPTIONS.feed.childElementCount) solid.push(box(EFC_BARK_CAPTIONS.feed));
+  const C = EFC_CAP, W = innerWidth, H = innerHeight, solid = efcCapHud();
+  solid.push(...efcCapCorner());
   // over the heads, the oldest first
-  const L = rows.filter((r) => r.over).sort((a, b) => a.t - b.t).map((r) => { const q = box(r.el), [x, y] = r.el.__cap || [0, 0]; return { el: r.el, l: q.l - x, t: q.t - y, w: q.r - q.l, h: q.b - q.t }; });
+  const L = rows.filter((r) => r.over).sort((a, b) => a.t - b.t).map((r) => efcCapRect(r.el));
   for (const r of rows) if (!r.over && r.el.__cap) { r.el.__cap = null; r.el.style.translate = ''; }
   for (const r of L) {
     const hit = (l, t) => solid.find((q) => l < q.r + C.gap && l + r.w > q.l - C.gap && t < q.b + C.gap && t + r.h > q.t - C.gap), side = (d) => clamp(r.l + d * r.w, C.edge, Math.max(C.edge, W - C.edge - r.w));

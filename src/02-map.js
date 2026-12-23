@@ -184,8 +184,8 @@ function buildHash() {
    allocations d'une image. */
 const _qarr = [];
 let _qn = 0, _qstamp = new Uint32Array(0);
-function queryBegin() {
-  _qarr.length = 0;
+function queryBegin() { _qarr.length = 0; queryStamp(); }
+function queryStamp() {
   if (_qstamp.length < COL.length) _qstamp = new Uint32Array(COL.length + 256);
   if (++_qn === 0xffffffff) { _qstamp.fill(0); for (const entry of EFC_RUNTIME_BOXES.values()) entry.stamp = 0; _qn = 1; }
 }
@@ -277,7 +277,7 @@ function ceilingAbove(x, z, y, r) {
    (RAYHIT.prop). mode : 0 visée et lignes de vue (les petits props, que les balles traversent, sont ignorés), 1 tir (tous les
    props), 2 la carte seule. Les boîtes de collision d'un prop (noRay) ne comptent pas : c'est sa forme qui répond. */
 const RAYHIT = { t: 0, nx: 0, ny: 0, nz: 0, m: 'concrete', prop: null }, _rn = [0, 1, 0];
-function rayWorld(ox, oy, oz, dx, dy, dz, maxD, mode = 0) {
+function rayWorld(ox, oy, oz, dx, dy, dz, maxD, mode = 0, any = 0) { // any (lineClear) : plus près que cela, n'importe quel obstacle suffit ; seul « touché » compte alors
   let best = maxD, bn = 0, bm = 'concrete', found = false, pb = null;
   if (RELIEF.on && !VOID.on) {
     // relief (dunes) : dans toutes les directions ; au-dessus d'un bassin, la surface de l'eau
@@ -312,11 +312,20 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxD, mode = 0) {
     }
     if (t > 0 && t < best) { best = t; bn = gn; bm = gm; found = true; }
   }
-  const ex = ox + dx * maxD, ez = oz + dz * maxD;
-  const arr = queryBoxesRay(ox, oz, ex, ez);
+  if (best < any) { RAYHIT.t = best; return RAYHIT; }
   const ix = 1 / (Math.abs(dx) < 1e-9 ? 1e-9 : dx), iy = 1 / (Math.abs(dy) < 1e-9 ? 1e-9 : dy), iz = 1 / (Math.abs(dz) < 1e-9 ? 1e-9 : dz);
-  for (let k = 0; k < arr.length; k++) {
-    const c = arr[k];
+  // les cellules que le rayon traverse, de la plus proche à la plus lointaine (DDA sur la grille de hachage) : dès qu'un obstacle est plus près que
+  // l'entrée de la cellule suivante, rien au-delà ne peut l'être davantage (LoYa : toutes les boîtes du trajet étaient rassemblées avant d'être testées)
+  queryStamp(); const run = EFC_RUNTIME_BOXES.size > 0, x1 = ox + dx * maxD, z1 = oz + dz * maxD, gx = x1 - ox, gz = z1 - oz, sx = gx > 0 ? 1 : -1, sz = gz > 0 ? 1 : -1;
+  let cx = Math.floor(ox / HCELL), cz = Math.floor(oz / HCELL); const ex = Math.floor(x1 / HCELL), ez = Math.floor(z1 / HCELL);
+  const tdx = Math.abs(gx) < 1e-9 ? 1e9 : Math.abs(HCELL / gx), tdz = Math.abs(gz) < 1e-9 ? 1e9 : Math.abs(HCELL / gz);
+  let tmx = Math.abs(gx) < 1e-9 ? 1e9 : (sx > 0 ? (cx + 1) * HCELL - ox : ox - cx * HCELL) / Math.abs(gx), tmz = Math.abs(gz) < 1e-9 ? 1e9 : (sz > 0 ? (cz + 1) * HCELL - oz : oz - cz * HCELL) / Math.abs(gz);
+  for (let n = 0; n < 400; n++) {
+   const key = cx * 1000 + cz, cell = HASH.get(key), nc = cell ? cell.length : 0; let nk = nc;
+   if (run && EFC_RUNTIME_CELLS.has(key)) { _qarr.length = 0; efcQueryRuntimeCell(key); nk += _qarr.length; }
+   for (let k = 0; k < nk; k++) {
+    let c;
+    if (k < nc) { const i = cell[k]; if (_qstamp[i] === _qn) continue; _qstamp[i] = _qn; c = COL[i]; } else c = _qarr[k - nc];
     if (c.noRay) continue;
     let t1 = (c.x0 - ox) * ix, t2 = (c.x1 - ox) * ix;
     let tmin = Math.min(t1, t2), tmax = Math.max(t1, t2), ax = 0;
@@ -327,8 +336,12 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxD, mode = 0) {
     a = Math.min(t1, t2); b = Math.max(t1, t2);
     if (a > tmin) { tmin = a; ax = 2; } if (b < tmax) tmax = b;
     if (tmax < Math.max(tmin, 0) || tmin > best || tmin < 0) continue;
-    best = tmin; bm = c.m; found = true;
+    best = tmin; bm = c.m; found = true; if (best < any) { RAYHIT.t = best; return RAYHIT; }
     bn = ax === 0 ? (dx > 0 ? -1 : 1) : ax === 1 ? (dy > 0 ? -2 : 2) : (dz > 0 ? -3 : 3);
+   }
+   if (cx === ex && cz === ez) break;
+   const tn = tmx < tmz ? tmx : tmz; if (tn > 1 || best < tn * maxD - 0.01) break;
+   if (tmx < tmz) { tmx += tdx; cx += sx; } else { tmz += tdz; cz += sz; }
   }
   if (PHYS.live && mode !== 2) { const h = propsRay(ox, oy, oz, dx, dy, dz, best, mode); if (h) { best = h.t; bm = h.b.d.mat; found = true; pb = h; } }
   if (!found) return null;
@@ -338,29 +351,10 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxD, mode = 0) {
   RAYHIT.nx = Math.abs(bn) === 1 ? Math.sign(bn) : 0; RAYHIT.ny = Math.abs(bn) === 2 ? Math.sign(bn) : 0; RAYHIT.nz = Math.abs(bn) === 3 ? Math.sign(bn) : 0;
   return RAYHIT;
 }
-/* Parcours des cellules traversées par le segment (DDA sur la grille de hachage) */
-function queryBoxesRay(x0, z0, x1, z1) {
-  queryBegin();
-  let cx = Math.floor(x0 / HCELL), cz = Math.floor(z0 / HCELL);
-  const ex = Math.floor(x1 / HCELL), ez = Math.floor(z1 / HCELL);
-  const dx = x1 - x0, dz = z1 - z0;
-  const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1;
-  const tdx = Math.abs(dx) < 1e-9 ? 1e9 : Math.abs(HCELL / dx), tdz = Math.abs(dz) < 1e-9 ? 1e9 : Math.abs(HCELL / dz);
-  let tmx = Math.abs(dx) < 1e-9 ? 1e9 : ((sx > 0 ? (cx + 1) * HCELL - x0 : x0 - cx * HCELL) / Math.abs(dx));
-  let tmz = Math.abs(dz) < 1e-9 ? 1e9 : ((sz > 0 ? (cz + 1) * HCELL - z0 : z0 - cz * HCELL) / Math.abs(dz));
-  for (let n = 0; n < 400; n++) {
-    const key = cx * 1000 + cz, a = HASH.get(key);
-    if (a) queryCell(a);
-    if (EFC_RUNTIME_BOXES.size) efcQueryRuntimeCell(key);
-    if (cx === ex && cz === ez) break;
-    if (tmx < tmz) { if (tmx > 1) break; tmx += tdx; cx += sx; } else { if (tmz > 1) break; tmz += tdz; cz += sz; }
-  }
-  return _qarr;
-}
 function lineClear(a, b) {
   _v4.subVectors(b, a); const d = _v4.length(); if (d < 1e-4) return true;
   _v4.divideScalar(d);
-  const h = rayWorld(a.x, a.y, a.z, _v4.x, _v4.y, _v4.z, d);
+  const h = rayWorld(a.x, a.y, a.z, _v4.x, _v4.y, _v4.z, d, 0, d - 0.05);
   return !h || h.t >= d - 0.05;
 }
 

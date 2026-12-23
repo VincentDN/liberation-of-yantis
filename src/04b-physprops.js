@@ -509,13 +509,23 @@ function propsIndex() { PHYS.stackers = PHYS.bodies.filter((b) => b.d.stack && !
 
 /* ---------- Rayon contre les props ---------- */
 const PRAY = { t: 0, nx: 0, ny: 0, nz: 0, b: null };
+/* Ceux qu'un rayon peut toucher, pour la visée et pour le tir : leur sorte ne change jamais, la liste n'est refaite que si les props changent
+   (LoYa : dans une grande bataille, les lignes de vue relisaient tous les props des milliers de fois par image) */
+const PROPS_RAY = { of: null, n: -1, last: null, sight: [], shot: [] };
+function propsRayList(mode) {
+  const L = PROPS_RAY, B = PHYS.bodies;
+  if (L.of !== B || L.n !== B.length || L.last !== B[0]) {
+    L.of = B; L.n = B.length; L.last = B[0]; L.shot = B.filter((b) => b.d.ray); L.sight = L.shot.filter((b) => !b.d.through);
+  }
+  return mode === 0 ? L.sight : L.shot;
+}
 /* Plus proche prop touché par le rayon (direction normalisée) avant maxT. mode 0 : visée et lignes de vue (les petits
    props, qui laissent passer les balles, sont ignorés) ; 1 : tir (tous) ; 2 : jamais appelé (rayWorld saute les props). */
 function propsRay(ox, oy, oz, dx, dy, dz, maxT, mode) {
   let best = maxT, hit = null, bnx = 0, bny = 0, bnz = 0;
-  const B = PHYS.bodies;
+  const B = propsRayList(mode);
   for (let i = 0; i < B.length; i++) {
-    const b = B[i]; if (b.state === 0 || !b.d.ray || (b.d.through && mode === 0)) continue;
+    const b = B[i]; if (b.state === 0) continue;
     const p = b.p, rx = p.x - ox, ry = p.y - oy, rz = p.z - oz, t0 = rx * dx + ry * dy + rz * dz, rad = b.rad;
     if (t0 < -rad || t0 > best + rad || rx * rx + ry * ry + rz * rz - t0 * t0 > rad * rad) continue;
     // dans le repère du corps (R transposée)

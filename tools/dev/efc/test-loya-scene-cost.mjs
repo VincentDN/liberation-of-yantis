@@ -21,7 +21,7 @@ try {
       return { sh, screen, pre, calls, skins: men.map((e) => Array.from(e.model.lod.lo.skeleton.boneMatrices)) };
     };
     const kids = () => { let n = 0; scene.traverse(() => n++); return n; };
-    const old = picture(true), n0 = kids(), now = picture(false); S.off = false;
+    S.noCull = true; const old = picture(true), n0 = kids(), now = picture(false); S.off = false; S.noCull = false;
     out.calls = [old.calls, now.calls]; out.kids = [n0, kids() - (S.crates ? S.crates.screen.length : 0)]; out.auto = men.every((e) => e.model.root.matrixWorldAutoUpdate && e.model.root.children.length > 31);
     const small = EFC_SMALL.parts.flatMap((E) => E.parts), cloth = TOILES.filter((T) => T.efcAt !== undefined);
     const joined = new Set([...S.map.flatMap((G) => G.of), ...(S.crates ? S.crates.of : []), ...small, ...cloth.map((T) => T.mesh)]);
@@ -47,7 +47,20 @@ try {
     const [a, b] = [...EFC_W.map.values()]; a.items.length = 0; efcWorldMeshSet(a); picture(false); out.crates.push({ ...C(), mats: S.crates.screen.length }); efcWorldMeshDel(b.id); picture(false); out.crates.push(C()); out.gone = S.crates.of.every((m) => m.name !== 'efc-container-' + b.id);
     picture(true); out.whole = !S.crates && [...EFC_WM.meshes.values()].every((m) => m.layers.mask & 1) && !scene.children.some((m) => m.name === 'containers'); picture(false);
     markPrepass(scene); out.marked = S.crates.of.every((m) => m.layers.mask === 0);
-    S.off = false; mapUnload(); renderFrame(0); out.left = S.map.length + EFC_SMALL.live.length + EFC_SMALL.of.size + (EFC_SMALL.geo ? 1 : 0);
+    // men whose shadow can't reach the picture are left out of the shadow maps: all round, on the ground and on a roof, the picture is the same to the pixel
+    S.off = false; const W = 480, H = 270, rt = new THREE.WebGLRenderTarget(W, H), clear = renderer.autoClear; // (the scene alone: the finished picture has film grain)
+    const shot = (no) => { S.noCull = no; picture(false); renderer.setRenderTarget(rt); renderer.autoClear = true; renderer.render(scene, camera); renderer.autoClear = clear; const p = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, p); renderer.setRenderTarget(null); return p; };
+    // an open place: sky above, nothing within 14 m
+    const open = (p) => { if (rayWorld(p.x, p.y + 1.5, p.z, 0.3, 0.9, 0.3, 60)) return 0; let n = 0; for (let i = 0; i < 12; i++) n += Math.min(25, (rayWorld(p.x, p.y + 1.5, p.z, Math.sin(i * TAU / 12), 0, Math.cos(i * TAU / 12), 25) || { t: 25 }).t); return n; };
+    const spots = []; for (let i = 0; i < 3000; i++) { const x = me.pos.x + (Math.random() - 0.5) * 120, z = me.pos.z + (Math.random() - 0.5) * 120, h = rayWorld(x, 40, z, 0, -1, 0, 80); if (h && 40 - h.t < 3) spots.push(new V3(x, 40 - h.t, z)); } const at = spots.map((p) => [open(p), p]).sort((a, b) => b[0] - a[0])[0][1];
+    const other = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1) n++; return n; }; out.cull = { same: [], cull: [], uncast: [] };
+    camera.position.copy(at).setY(at.y + 1.7);
+    for (let k = 0; k < 8; k++) {
+      men.forEach((m, i) => { const a = i * TAU / 12, d = 5 + (i * 5 + k * 3) % 20; m.pos.set(at.x + Math.sin(a) * d, at.y + (i % 4 === k % 4 ? 7 : 0), at.z + Math.cos(a) * d); animSoldier(m, 1 / 60); }); camera.rotation.set(k % 2 ? -0.35 : 0, k * TAU / 8, 0, 'YXZ'); camera.updateMatrixWorld(true);
+      shot(true); const a = shot(true), b = shot(true), c = shot(false); out.cull.uncast.push(S.uncast); out.cull.same.push(other(a, b)); out.cull.cull.push(other(a, c)); 
+      if (k === 0) { const s = men.map((m) => m.model.root.visible); men.forEach((m) => { m.model.root.visible = false; }); out.cull.men = other(a, shot(true)); out.cull.sum = a.reduce((x, y) => x + y, 0); men.forEach((m, i) => { m.model.root.visible = s[i]; }); }
+    }
+    S.noCull = false; mapUnload(); renderFrame(0); out.left = S.map.length + EFC_SMALL.live.length + EFC_SMALL.of.size + (EFC_SMALL.geo ? 1 : 0);
     return out;
   });
   console.log(JSON.stringify(r));
@@ -57,5 +70,6 @@ try {
   const [c0, c1, c2] = r.crates; assert.ok(c0.of === c0.all && c0.layers && c0.screen === c0.tris && c1.of === c1.all && c1.mats === 2 && c2.of === c2.all && c2.all === c0.all - 1 && r.gone && r.whole && r.marked, 'containers');
   const q = r.small; assert.ok(q.parts > 10 && q.screen < q.parts && q.cloth > 0 && q.shown && q.live.every((n) => n > 0), 'small things and cloth are joined'); assert.equal(q.tris[0], q.tris[1]); assert.equal(q.shade[0], q.shade[1]);
   assert.ok(r.apart.length === 3 && r.apart.every((d) => d < 1e-4), 'small things are drawn where they are'); assert.equal(r.idle, 0); assert.ok(r.hit[0] > 0.1 && r.hit[1] && r.hit[2] && r.hit[3] === -1, 'one thing moves alone'); assert.ok(r.cloth[0] < 1e-6 && r.cloth[1], 'cloth');
+  assert.ok(r.cull.men > 0 && r.cull.uncast.every((n) => n > 0), 'men seen and left out'); assert.deepEqual(r.cull.cull, r.cull.same, 'the same picture without them');
   assert.equal(r.left, 0); assert.deepEqual(errors, []); console.log('scene cost: OK');
 } finally { await browser.close(); }

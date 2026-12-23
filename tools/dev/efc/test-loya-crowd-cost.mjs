@@ -18,10 +18,12 @@ try {
     // bodies: the shadow maps see the thinned one, the screen never does
     const e = entities.find((x) => !x.isPlayer && x.alive), lo = e.model.lod.lo, full = lo.geometry, seen = new Set(), rb = renderer.renderBufferDirect;
     renderer.renderBufferDirect = function (cam, sc, geo, mat, o) { if (o === lo) seen.add((mat.isMeshDepthMaterial ? 'shadow ' : 'screen ') + (geo === full ? 'full' : 'thin')); return rb.apply(this, arguments); };
+    const cam0 = [camera.position.clone(), camera.quaternion.clone()]; camera.position.copy(PL.ent.pos).setY(PL.ent.pos.y + 1.7); camera.rotation.set(0, PL.yaw, 0, 'YXZ'); camera.updateMatrixWorld(true); // (he must be in the picture)
     const f = (n) => new V3(-Math.sin(PL.yaw), 0, -Math.cos(PL.yaw)).multiplyScalar(n).add(PL.ent.pos);
     e.pos.copy(f(9)); for (let i = 0; i < 3; i++) { animSoldier(e, 0.016); updateSoldierLods(); updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; renderFrame(0); }
     renderer.renderBufferDirect = rb; out.body = [...seen].sort(); out.back = lo.geometry === full; out.thin = [tri(full), tri(efcBodyShadowGeo(full)), tri(efcBodyShadowGeo(full, true))];
     out.shield = (() => { let n = 0; efcShwBuild().traverse((o) => { if (o.isMesh && o.castShadow) n++; }); return n; })();
+    camera.position.copy(cam0[0]); camera.quaternion.copy(cam0[1]); camera.updateMatrixWorld(true);
     // the map: the thinned pieces reach the two far shadow maps only, never the near one or the screen
     const lite = WORLD.meshes.filter((m) => m.userData.lite), full0 = new Map(lite.map((m) => [m, m.geometry])), map = new Set(), size = csm.lights.map((l) => l.shadow.camera);
     renderer.renderBufferDirect = function (cam, sc, geo, mat, o) { if (full0.has(o)) map.add((mat.isMeshDepthMaterial ? 'shadow ' + size.indexOf(cam) : 'screen') + (geo === full0.get(o) ? ' full' : ' thin')); return rb.apply(this, arguments); };
@@ -31,10 +33,10 @@ try {
     const drawn = new Set(); renderer.renderBufferDirect = function (cam, sc, geo, mat) { if (mat.isMeshDepthMaterial && size.includes(cam)) drawn.add(size.indexOf(cam)); return rb.apply(this, arguments); };
     PL.yaw = PL.ent.yaw += 0.5; frame(performance.now() + 50); PL.yaw = PL.ent.yaw += 0.5; drawn.clear(); frame(performance.now() + 100); renderer.renderBufferDirect = rb; out.maps = [...drawn].sort();
     // posing: what reaches the engine for one man behind the player and one before him
-    const pose = (where, dt) => { const got = [], S0 = e.model.phase, base = poseSoldier; poseSoldier = function (x, d) { if (x === e) got.push(d); return base.apply(this, arguments); }; const t = MATCH.time; for (let i = 0; i < 8; i++) { e.pos.copy(where); updateB(dt, t); } poseSoldier = base; return { n: got.length, S0 }; };
+    const pose = (where, dt) => { const got = [], S0 = e.model.phase, base = poseSoldier; poseSoldier = function (x, d) { if (x === e) got.push(d); return base.apply(this, arguments); }; const t = MATCH.time; for (let i = 0; i < 8; i++) { e.pos.copy(where); updateB(dt, t); } poseSoldier = base; return { n: got.length, S0, sum: +got.reduce((a, b) => a + b, 0).toFixed(3), most: Math.max(...got) }; };
     const updateB = (dt, t) => { const k = entities.slice(); for (const x of k) if (x !== e && !x.isPlayer) entities.splice(entities.indexOf(x), 1); botsTick(dt, t); entities.length = 0; entities.push(...k); };
     camera.position.copy(PL.ent.pos).setY(PL.ent.pos.y + 1.7); camera.rotation.set(0, PL.yaw, 0, 'YXZ'); camera.updateMatrixWorld(true);
-    const s0 = EFC_ANIML.skipped; pose(f(-20), 1 / 60); out.behind = EFC_ANIML.skipped - s0; const s1 = EFC_ANIML.skipped; pose(f(20), 1 / 60); out.before = EFC_ANIML.skipped - s1; const s2 = EFC_ANIML.skipped; pose(f(-20), 1 / 30); pose(f(-6), 1 / 60); out.slowOrNear = EFC_ANIML.skipped - s2;
+    out.behind = pose(f(-20), 1 / 60); out.at30 = pose(f(-20), 1 / 30); const s1 = EFC_ANIML.skipped; pose(f(20), 1 / 60); out.before = EFC_ANIML.skipped - s1; const s2 = EFC_ANIML.skipped; pose(f(-20), 1 / 15); pose(f(-6), 1 / 60); out.slowOrNear = EFC_ANIML.skipped - s2;
     e.efcAnimOwed = 0; EFC_ANIML.on = true; EFC_ANIML.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); e.pos.copy(f(-20)); animSoldier(e, 0.01); out.owed = e.efcAnimOwed; animSoldier(e, 0.01); out.paid = e.efcAnimOwed; EFC_ANIML.on = false;
     return out;
   });
@@ -44,6 +46,6 @@ try {
   assert.deepEqual(r.body.filter((x) => x === 'shadow full' || x === 'screen thin'), []); assert.ok(r.body.includes('shadow thin')); assert.ok(r.back); assert.ok(r.thin[1] < r.thin[0] * 0.75 && r.thin[2] < r.thin[0] * 0.5);
   assert.ok(r.lite > 0 && r.mapBack, 'map pieces'); assert.deepEqual(r.map.filter((x) => ['shadow 0 thin', 'shadow 1 full', 'shadow 2 full', 'screen thin'].includes(x)), []); for (const x of ['shadow 0 full', 'shadow 2 thin']) assert.ok(r.map.includes(x), x + ' is not drawn');
   assert.deepEqual(r.maps, [0, 1, 2], 'one frame redraws all three shadow maps');
-  assert.equal(r.shield, 1); assert.equal(r.behind, 4); assert.equal(r.before, 0); assert.equal(r.slowOrNear, 0); assert.equal(r.owed, 0.01); assert.equal(r.paid, 0);
+  assert.equal(r.shield, 1); for (const [q, n] of [[r.behind, 60], [r.at30, 30]]) assert.ok(q.n === 4 && Math.abs(q.sum - 8 / n) < 1.5 / n && q.most < 2.01 / n, 'behind the player: every other step, with the time of both'); assert.equal(r.before, 0); assert.equal(r.slowOrNear, 0); assert.equal(r.owed, 0.01); assert.equal(r.paid, 0);
   assert.deepEqual(errors, []); console.log('crowd cost: OK');
 } finally { await browser.close(); }

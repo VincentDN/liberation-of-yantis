@@ -8,21 +8,38 @@
    Uses the shadow passes of 89g. EFC_SCENE.off = true puts the old way back (for comparing). */
 const EFC_SCENE = {
   off: false, map: [], crates: null, cratesOld: true, tick: 0, frame: 0,
-  casters: [], bag: new THREE.Object3D(), roots: [], kids: [],
+  fall: 14, casters: [], bag: new THREE.Object3D(), roots: [], kids: [],
 };
 
 /* ---------- The shadow passes' list ---------- */
 /* Every visible thing that casts, without its place in the scene. One with things of its own under it stays whole (the renderer walks those) */
 function efcSceneCasters(o, out) {
-  if (!o.visible) return;
+  if (!o.visible || o.efcNoCast) return;
   const kids = o.children;
   if (o.castShadow && (o.isMesh || o.isLine || o.isPoints)) { if (!o.userData.efcJoined) out.push(o); if (kids.length) return; }
   for (let i = 0; i < kids.length; i++) if (kids[i].children.length || kids[i].castShadow) efcSceneCasters(kids[i], out);
 }
+/* A man whose shadow cannot reach the picture does not cast: he is outside the view, and so is the way his shadow falls until EFC_SCENE.fall metres
+   under his feet. The near shadow map covers 50 m all round, so in a crowd half of what it drew was behind the player */
+const _scF = new THREE.Frustum(), _scM = new THREE.Matrix4();
+function efcSceneUnseenShadows() {
+  const S = EFC_SCENE, on = !S.noCull && scene.children.length && csm && camera.isPerspectiveCamera, d = on && csm.lightDirection, down = on ? -d.y : 0, len = down > 0.02 ? Math.min(150, S.fall / down) : 150;
+  if (on) _scF.setFromProjectionMatrix(_scM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  S.uncast = 0;
+  for (const e of entities) {
+    const M = e.model; if (!M || !M.root) continue;
+    let out = false;
+    if (on && M.P && !KC.active) {
+      const p = M.P.pelvis.position, r = 2.2 + 0.05 * p.distanceTo(camera.position); // (a far map can be a picture old: some room for a turn)
+      for (const pl of _scF.planes) { const a = pl.distanceToPoint(p); if (a < -r && a + pl.normal.dot(d) * len < -r) { out = true; break; } }
+    }
+    M.root.efcNoCast = out; if (out) S.uncast++;
+  }
+}
 /* The stand-in scene of one shadow pass. put(mesh, geometry) lends a mesh another geometry until the pass is over (89g) */
 function efcSceneShadow(far, put) {
   const S = EFC_SCENE, bag = S.bag, list = bag.children; list.length = 0;
-  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
+  if (S.casters.at !== S.frame || !S.frame) { S.casters.length = 0; efcSceneUnseenShadows(); efcSceneCasters(scene, S.casters); S.casters.at = S.frame; }
   const whole = new Set();
   for (const e of entities) { const M = e.model; if (M && M.gun && M.root.visible && (far || (M.lod && M.lod.far))) whole.add(M.gun); }
   for (const m of S.casters) {
@@ -118,9 +135,11 @@ function efcSceneCratesApart() {
 
 /* ---------- Soldiers: bones ---------- */
 /* The bones hang straight from a root that never moves, so a bone's matrix is its own place and turn: computed only when one of them changed */
-function efcSceneBones(M) {
+function efcSceneBones(M, still) {
   const root = M.root, B = M.bones, skin = M.lod && M.lod.lo && M.lod.lo.skeleton;
   if (!B || !skin || root.parent !== scene || root.position.x || root.position.y || root.position.z || root.quaternion.w !== 1 || root.scale.x !== 1) return false;
+  if (still && M.efcBoneAt && skin.efcDrawn) { skin.efcSeen = EFC_SCENE.frame; return true; } // not posed since the last picture (89h): nothing on him moved
+  skin.efcDrawn = true;
   const c = M.efcBoneAt || (M.efcBoneAt = new Float64Array(B.length * 10)); let moved = false;
   for (let i = 0, k = 0; i < B.length; i++, k += 10) {
     const b = B[i], p = b.position, q = b.quaternion, s = b.scale;
@@ -153,8 +172,8 @@ renderFrame = function (dt) { // eslint-disable-line no-func-assign
   const S = EFC_SCENE, R = S.roots;
   if (S.off) { if (S.crates) { efcSceneCratesApart(); S.cratesOld = true; } return efcSceneRenderFrame(dt); }
   efcSceneMapCheck(); efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
-  const one = (M) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
-  for (const e of entities) one(e.model);
+  const one = (M, still) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M, still)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
+  for (const e of entities) one(e.model, e.alive && (e.efcAnimOwed > 0 || e.efcBotOwed > 0));
   one(KC.body);
   const composed = composer.render;
   composer.render = function (d) { // the matrices are done: the empty points leave the scene for the passes
