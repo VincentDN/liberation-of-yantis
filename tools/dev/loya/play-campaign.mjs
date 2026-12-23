@@ -50,7 +50,7 @@ async function march(id, hours = 90) {
 async function band(fn) { if (await panel()) { await pg.locator('#enc-leave, #enc-rearguard, #enc-scatter').first().click().catch(() => {}); await pg.waitForTimeout(400); } await pg.keyboard.press('p'); await pg.waitForSelector('.band-panel:not([hidden])'); const r = await fn(); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); return r; }
 const promote = () => band(async () => { const did = []; for (let i = 0; i < 12 && (await pg.locator('.band-panel .path.ready button').count()); i++) { did.push(await pg.locator('.band-panel .path.ready button').first().evaluate((x) => { const t = x.closest('.path')?.innerText.replace(/\s+/g, ' ').slice(0, 60); x.click(); return t; })); await pg.waitForTimeout(150); } return did; });
 const recruit = () => band(async () => { let k = 0; for (; k < 4 && (await pg.locator('#village-recruit:not([disabled])').count()); k++) { await pg.locator('#village-recruit').evaluate((x) => x.click()); await pg.waitForTimeout(150); } return k; });
-const restHere = (h) => band(async () => { const q = pg.getByRole('button', { name: `Rest ${h}h` }); if (await q.isDisabled()) return false; await q.evaluate((x) => x.click()); await pg.waitForTimeout(200); return true; });
+const restHere = (h) => band(async () => { const q = pg.getByRole('button', { name: `Rest ${h} h` }); if (await q.isDisabled()) return false; await q.evaluate((x) => x.click()); await pg.waitForTimeout(200); return true; });
 /* The fight on the open panel: the game page, the raid, the way back */
 const raids = [];
 async function fight(note, before) {
@@ -93,7 +93,8 @@ async function heal(s) {
   }
   return s;
 }
-const PLAN = (process.env.PLAN || 'oros-roadblock,korfos-checkpoint,supply-convoy,myrtia,agia-marina,fort-orion,kastro').split(',');
+// (the towns between Fort Orion and Yantov are only there to win back after a counter-attack)
+const PLAN = (process.env.PLAN || 'oros-roadblock,korfos-checkpoint,supply-convoy,myrtia,agia-marina,fort-orion,korfos,lithia,pelekas,vrisi,kastro').split(',');
 try {
   stage = 'island'; await pg.goto(`${U}/island.html${from ? '' : '#new'}`); await islandReady(); let s = await see(); log('island', s); await shot('island-new');
   const tries = {};
