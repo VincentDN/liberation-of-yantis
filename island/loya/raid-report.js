@@ -140,6 +140,7 @@ export function nextMoves(c, was, e) {
   if (CONVOYS[e.source] && isGone(c, e.source)) out.push(`They will send another convoy in ${span(RESPAWN_HOURS)}.`);
   const r = response(c);
   if (r.tier > was.tier) out.push(`They step up to ${r.label.toLowerCase()}.`);
+  if (!out.length && SETTLEMENTS.every(s => ownerOf(c, s) !== 'invader')) out.push('Nothing. Every place on the island is free.');
   if (!out.length) out.push(hunters.length && !hunters.some(id => isOut(c, id)) ? 'No hunters are out yet.' : 'Nothing you know of.');
   return out.slice(0, 3);
 }

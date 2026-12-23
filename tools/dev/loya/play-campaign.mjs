@@ -78,14 +78,16 @@ async function fight(note, before) {
   const s = await see(); log('island', s); if (/^won|free/.test('') || s.said.length) log('said', s.said); await keep(`save-${raids.length}`); return { rep, s };
 }
 const HAVENS = ['oros-camp', 'lithia', 'korfos', 'pelekas', 'vrisi', 'agia-marina', 'myrtia', 'fort-orion'];
+// FIT=7 fighters fit before the band moves on, LEAVE=armoured the parties (by title) it lets pass, as a careful player would
+const FIT = +(process.env.FIT || 7), LEAVE = process.env.LEAVE ? new RegExp(process.env.LEAVE, 'i') : null;
 /* Hunters on the way are fought when the band can, else shaken off */
 async function meet(p, note) {
-  if (process.env.ONLY && /convoy/i.test(p.title) && (await pg.locator('#enc-leave:not([disabled])').count())) { await pg.locator('#enc-leave').click(); await pg.waitForTimeout(400); log('left the convoy alone', p.title); return { s: await see() }; }
+  if (((process.env.ONLY && /convoy/i.test(p.title)) || (LEAVE && LEAVE.test(p.title))) && (await pg.locator('#enc-leave:not([disabled])').count())) { await pg.locator('#enc-leave').click(); await pg.waitForTimeout(400); log('left the convoy alone', p.title); return { s: await see() }; }
   if (p.attack) return fight(note);
   await pg.locator(p.scatter ? '#enc-scatter' : p.rear ? '#enc-rearguard' : '#enc-leave').click(); await pg.waitForTimeout(400); const s = await see(); log(p.scatter ? 'scattered' : p.rear ? 'rearguard' : 'left', s.said); return { s };
 }
 async function heal(s) {
-  for (let i = 0; i < 12 && s.fit < Math.min(s.all, 7); i++) {
+  for (let i = 0; i < 12 && s.fit < Math.min(s.all, FIT); i++) {
     const near = await pg.evaluate(async ([ids, own]) => { const { byId } = await import(new URL('island/map/island.js', location.href).href), T = PARP_MAP.travel.party; return ids.filter((h) => own[h] !== 'invader').map((h) => [h, Math.hypot(byId(h).x - T.x, byId(h).z - T.z)]).sort((a, b) => a[1] - b[1]); }, [HAVENS, s.own]);
     if (near[0][1] > 12) { const p = await march(near[0][0]); if (p) { const r = await meet(p, 'met-' + p.title.toLowerCase().replace(/\W+/g, '-')); s = r.s; continue; } }
     const ok = await restHere(24); await pg.waitForTimeout(500); const p = await panel(); s = await see(); log('rest 24h', { at: near[0][0], ok, fit: `${s.fit}/${s.all}`, day: s.day, heat: s.heat, said: s.said, counter: s.counter });

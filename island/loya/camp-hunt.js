@@ -117,6 +117,9 @@ function readLog(c, h, camp) {
   return out;
 }
 
+/** The Occupier holds no place any more: nobody is left to look for the camp, or to march on it. */
+const nobodyLeft = c => !SETTLEMENTS.some(s => ownerOf(c, s) === 'invader');
+
 /**
  * One tick, after the hunters have moved. homes: {column id: [x, z]}, their posts; hunts: this tick's 'spotted' and 'lost' (defence.js
  * pursue); resting: when the rest going on began (campaign hours), or null;
@@ -126,7 +129,7 @@ export function stepCampHunt(c, dtHours, {homes = {}, hunts = [], resting = null
   if (!Object.keys(homes).length) return [];
   let h = stateOf(c);
   // the island is free: nobody is left to look
-  if (!SETTLEMENTS.some(s => ownerOf(c, s) === 'invader')) {
+  if (nobodyLeft(c)) {
     if (h.clues || h.state !== 'looking') done(c);
     return [];
   }
@@ -273,6 +276,7 @@ export function campHuntStatus(c) {
   const h = stateOf(c),
     camp = campOf(c, SETTLEMENTS),
     name = campName(camp);
+  if (nobodyLeft(c)) return {level: 0, text: `Nobody is looking for ${name} any more.`, advice: 'Every place on the island is free.'};
   if (h.state === 'looking') {
     if (h.told < 1) return {level: 0, text: `The Occupier has no idea where ${name} is.`, advice: ['Heat and fights nearby put them on its track.', peopleLine(c)].filter(Boolean).join(' ')};
     const text = campHuntNews({kind: h.told === 2 ? 'searching' : 'asking', camp: camp.id}),
