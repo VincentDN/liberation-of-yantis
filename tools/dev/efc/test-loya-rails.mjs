@@ -28,13 +28,15 @@ try {
   const moved = await page.evaluate(() => {
     const at = (key, slot) => { const I = buildGunModel(key); I.group.updateMatrixWorld(true); const b = new THREE.Box3(); efcRailParts(I, slot).forEach((o) => b.expandByObject(o)); return { z: b.min.z, x: b.min.x, ads: I.adsZ, dot: I.dot && I.dot.position.z, hand: I.gripL.z, laser: I.laser && I.laser.z, rail: I.mount.optic.y, y: b.min.y }; };
     return { red: [at('ak47~red', 'optic'), at('ak47~red.at_ob2', 'optic')], grip: ['vgrip', 'ak_rk1'].map((p) => [at('ak47~' + p, 'under'), at('ak47~' + p + '.at_ub3', 'under')]),
-      laser: [at('ak47~laser', 'side'), at('ak47~laser.at_sf1', 'side')], b33: at('ak47~red.ak_b33', 'optic') };
+      laser: [at('ak47~laser', 'side'), at('ak47~laser.at_sf1', 'side')], b33: at('ak47~red.ak_b33', 'optic'),
+      flank: ((I) => { I.group.updateMatrixWorld(true); const b = new THREE.Box3(); efcRailParts(I, 'side').forEach((o) => b.expandByObject(o)); return { side: I.mount.side.x, beam: I.laser.x, out: b.max.x }; })(buildGunModel('ak47~laser')) };
   });
   const near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-4, why + ': ' + a + ' / ' + b);
   const [r0, r1] = moved.red; near(r1.z - r0.z, 0.02, 'sight'); near(r1.ads - r0.ads, 0.02, 'eye'); near(r1.dot - r0.dot, 0.02, 'dot');
   for (const [g0, g1] of moved.grip) { near(g1.z - g0.z, 0.03, 'grip'); near(g1.hand - g0.hand, 0.03, 'support hand'); }
   near(moved.laser[1].z - moved.laser[0].z, -0.01, 'laser box'); near(moved.laser[1].laser - moved.laser[0].laser, -0.01, 'laser beam');
-  assert.ok(moved.laser[0].x > 0.01, 'the laser is on the outside of the right flank');
+  // the box itself: the short rail it brings (19) starts inside the wood
+  assert.ok(moved.flank.side > 0.01 && moved.flank.beam > moved.flank.side && moved.flank.out > moved.flank.beam, 'the laser is on the outside of the right flank: ' + JSON.stringify(moved.flank));
   assert.ok(moved.b33.y < moved.b33.rail + 0.001, 'a sight stands on the B-33, not over it');
   ok('sight, eye, dot, laser and support hand move with their part');
 
