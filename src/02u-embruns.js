@@ -92,7 +92,9 @@ function embrunsBoats() {
   gangway(-25, -23, -11.05, -8.6, 'z', 0, 0.4);
   waterObstacle(hullOutline(HULL_TRAWLER, D.L, D.B, -24, 0, Math.PI), 2.9, [0.16, 0.24, 0.4], 0.3);
   // murs autour de la coque (la plage avant et ses abords n'ont pas de pavois)
-  waterEdge(-27.2, -26.82, -11, 11); waterEdge(-21.18, -20.8, -11, 11);
+  // LoYa : épais du côté de l'eau, sinon le pavois poussait le joueur à travers ; l'étrave qui se resserre et ses coins fermés aussi
+  waterEdge(-28.6, -26.82, -11, 11); waterEdge(-21.18, -19.4, -11, 11);
+  waterEdge(-28.6, -26.4, -8.2, -5.8); waterEdge(-21.6, -19.4, -8.2, -5.8); waterEdge(-25.6, -25, -9.4, -8.3); waterEdge(-23, -22.4, -9.4, -8.3);
   waterEdge(-26.82, -25, 9.75, 10.6); waterEdge(-23, -21.18, 9.75, 10.6);
   waterEdge(-26.82, -25.6, -10.6, -8.2); waterEdge(-22.4, -21.18, -10.6, -8.2); waterEdge(-25.6, -25, -10.6, -9.4); waterEdge(-23, -22.4, -10.6, -9.4);
   // chalutiers à quai, nord et sud : coupée côté quai, à mi-longueur du pont de travail
@@ -102,7 +104,8 @@ function embrunsBoats() {
     DECOR.place(PF.trawler(o), xc, wl, zc, s > 0 ? 0 : Math.PI);
     gangway(-30.56, -29.0, ...[s * EM.coupee[0], s * EM.coupee[1]].sort((p, q) => p - q), 'x', 0.4, 0);
     waterObstacle(hullOutline(HULL_TRAWLER, o.L, o.B, xc, zc, s > 0 ? 0 : Math.PI), 2.9, s > 0 ? [0.55, 0.14, 0.12] : [0.18, 0.4, 0.35], 0.3);
-    waterEdge(-36.85, -36.45, zc - 11.4, zc + 11.4);
+    waterEdge(-38.6, -36.45, zc - 11.4, zc + 11.4);
+    waterEdge(-38.6, -35.6, ...[s * 33.15, s * 37.9].sort((p, q) => p - q)); waterEdge(-31, -30, ...[s * 32.6, s * 37.9].sort((p, q) => p - q)); // LoYa : l'étrave, plus étroite
     waterEdge(-36.85, -30.4, zc - 11.4, zc - 11); waterEdge(-36.85, -30.4, zc + 11, zc + 11.4);
   }
 }

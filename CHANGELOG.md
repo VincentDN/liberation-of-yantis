@@ -25,6 +25,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **Quick raid,** 20 minutes with a free loadout. What you find goes to the campaign's stash and the experience to your Lead rebel.
 
 **Guns, looks and sound**
+- **Kit you can trust.** A fighter can be given one exact gun, the same things stack when you drag them together, a gun dropped on a full slot swaps, and P pauses the whole raid.
 - **Guns.** Mosin-Nagant, Draco, PP-19-01 and a new StG 44; the M4, SIG Spear, SKS and RPK can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
 - **Looks.** A new militia body with its own wardrobe, and ten Occupier outfits.
 - **Tutorial & Firing Range** with one fighting arena, the developer Kaiser Cat, and a sign with the author of every gun model.

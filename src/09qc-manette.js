@@ -278,6 +278,7 @@ function padListNav(scope, cur, dx, dy, list) {
   const out = list.filter((el) => !main.contains(el) && !el.matches('[data-lm-extra]'));
   let n = padTarget(row, out, dx, dy);
   if (n) { const b = n.closest('[data-lm]'); if (b && scope.contains(b)) n = padLmEntry(b) || n; padFocus(scope, n); }
+  else if (dy && main.hasAttribute('data-lm-wrap')) padFocus(scope, seq[dy > 0 ? 0 : seq.length - 1]); // LoYa: past the last entry, the first one
   return true;
 }
 function padNav(scope, dx, dy) {

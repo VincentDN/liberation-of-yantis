@@ -87,7 +87,7 @@ function efcWallText(o) {
     : new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(...o.pos); mesh.rotation.y = o.rotY; mesh.name = 'range wall text';
-  mesh.renderOrder = projected ? 3 : 2;
+  mesh.renderOrder = 0; // drawn with the wall, before smoke (2) and sparks (3): a smoke cloud hides it
   const chars = [];
   o.lines.forEach((line, li) => [...line].forEach((ch, ci) => {
     if (ch === ' ') return;
@@ -155,7 +155,7 @@ function efcWallProjector(lens, T) {
   for (let i = 0; i < 4; i++) { const a = corners[i], b = corners[(i + 1) % 4]; pos.push(L.x, L.y, L.z, a.x, a.y, a.z, b.x, b.y, b.z); }
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   bg.setAttribute('color', new THREE.Float32BufferAttribute(pos.map((_, i) => (Math.floor(i / 3) % 3 === 0 ? 1 : 0.15)), 3));
-  const beam = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xffe2b0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const beam = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xffe2b0, transparent: true, opacity: 0.015, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   beam.renderOrder = 4; grp.add(beam);
   // the light the text throws: a warm pool on the wall around it and on the table top below
   const soft = efcWallSoftTex();
@@ -206,7 +206,7 @@ function efcWallFrame(dt) {
       const flick = 0.93 + 0.05 * Math.sin(now * 7.9) + 0.02 * Math.sin(now * 31.7) - (Math.random() < 0.01 ? 0.12 : 0);
       T.mesh.material.opacity = flick;
       const P = EFC_WALL.projector;
-      if (P) { P.beam.material.opacity = 0.05 * flick; P.pool.material.opacity = 0.16 * flick; P.poolTop.material.opacity = 0.1 * flick; }
+      if (P) { P.beam.material.opacity = 0.015 * flick; P.pool.material.opacity = 0.16 * flick; P.poolTop.material.opacity = 0.1 * flick; }
     }
   }
 }

@@ -200,7 +200,7 @@ const EFC_PARTISAN_SIGHTS = {
   'hk g3a3': { own: { y: 0.1052, rear: 0.189 } },
   'chauchat': { own: { y: 0.1023, rear: 0.126 } },
   'sig spear': { window: [-0.00435, 0.1268, 0.0614] }, // the holo sight's ring and dot, where its shots go
-  'mcx retro textures': { window: [-0.00435, 0.1268, 0.0614] },
+  'sig mcx': { window: [-0.00435, 0.1268, 0.0614] },
   'ak-15k': {
     own: { y: 0.1332, rear: 0.145, front: [-0.294, 0.1279] }, recolor: { 5: 0x1b1b1b },
     grip: { R: { c: [-0.0091, -0.045, 0.118], h: [0.012, 0.045, 0.016], r: 0.01, rx: -0.36 },
@@ -218,6 +218,29 @@ const EFC_PARTISAN_SIGHTS = {
 };
 function efcPartisanSightFix(model) {
   return EFC_PARTISAN_SIGHTS[model.name.toLowerCase()] || {};
+}
+/* The Mk 14 aims through a scope (WEAPONS.svd is its base), so it wears one: the engine's SVD scope on two rings on the front rail */
+function efcMk14Scope({ g, M, info }, x) {
+  const s = new THREE.Group(), sy = 0.114, z = 0.05, rail = 0.081;
+  s.position.x = x; g.add(s);
+  cy(s, M.dark, 0, sy, z - 0.1967, 0.0148, 0.084);
+  scopeEnd(s, M, sy, z - 0.2507, 0.0148, 0.0148, -1, 0.012, M.dark, M.metal);
+  cy(s, M.dark, 0, sy, z - 0.088, 0.0148, 0.136);
+  rb(s, M.dark, 0, sy + 0.003, z - 0.1, 0.031, 0.033, 0.042, 0.005);
+  cy(s, M.metal, 0, sy + 0.0265, z - 0.1, 0.0095, 0.012, 0);
+  cy(s, M.metal, 0.021, sy + 0.002, z - 0.1, 0.0085, 0.012, 0, 0, Math.PI / 2);
+  cone(s, M.dark, 0, sy, z - 0.017, 0.0148, 0.0198, 0.012);
+  cy(s, M.dark, 0, sy, z + 0.0095, 0.0198, 0.041);
+  cone(s, M.dark, 0, sy, z + 0.035, 0.0198, 0.016, 0.01);
+  cone(s, M.rubber, 0, sy, z + 0.048, 0.016, 0.0185, 0.016);
+  scopeEnd(s, M, sy, z + 0.07, 0.0205, 0.0185, 1, 0.014, M.rubber, M.rubber);
+  for (const at of [-0.16, -0.045]) {
+    cy(s, M.metal, 0, sy, z + at, 0.0175, 0.014);
+    rb(s, M.metal, 0, (sy - 0.012 + rail) / 2, z + at, 0.02, sy - 0.012 - rail, 0.016, 0.002);
+    rb(s, M.metal, 0, rail - 0.001, z + at, 0.027, 0.01, 0.02, 0.002);
+  }
+  info.sightX = x; info.sightY = sy; info.adsZ = z + 0.21;
+  info.efcIron = { own: true, y: sy };
 }
 function efcPartisanBuiltInOptic(meshes) {
   const box = new THREE.Box3(), part = new THREE.Box3();
@@ -247,6 +270,7 @@ function efcPartisanIrons({ g, M, info, A }, model, muzzle, max, meshes) {
     info.efcIron = { own: true, y: info.sightY };
     return;
   }
+  if (info.model === 'mk14' && !A.optic) return efcMk14Scope({ g, M, info }, center);
   const mo = model.mount, own2 = fix.own?.y;
   let rail = mo.optic?.[1] ?? max[1] - 0.035;
   if (mo.buis) rail = Math.min(rail, mo.buis[1] + 0.008);

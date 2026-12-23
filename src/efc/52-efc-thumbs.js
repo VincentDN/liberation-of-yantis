@@ -188,6 +188,13 @@ function efcThumbHeld(id, weaponKey) {
   return !!(d && d.kind === 'weapon' && k && efcLazyGunHit(k));
 }
 efcOn('lazy:ready', () => { const L = [...EFC_TH.held]; EFC_TH.held.clear(); for (const key of L) efcThumbWant(key); });
+// LoYa: a gun whose own file arrives after its picture was taken (the Mosin) had the stand-in model's picture for good: taken again
+efcOn('glbguns:ready', (wkey) => {
+  for (const key of Object.keys(EFC_TH.url)) {
+    const d = efcCall('item:def', key.split('|')[0]);
+    if (d?.kind === 'weapon' && d.weapon?.wkey === wkey) { delete EFC_TH.url[key]; efcThumbWant(key); }
+  }
+});
 efcProvide('thumb:weaponVariant', (id, key) => EFC_TH.url[efcThumbKey(key, 'big')] || (efcThumbHeld(id, key) ? '' : efcThumbRender(id, 'big', key)));
 
 /* ---------- Queue: one picture per animation frame (more if they are quick), never while a map loads ---------- */

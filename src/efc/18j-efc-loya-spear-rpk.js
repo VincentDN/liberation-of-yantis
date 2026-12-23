@@ -42,6 +42,15 @@ for (const [id, def] of EFC_EXT_ITEM_PARTS) {
     if (P.slot === 'handguard') a.mods = { hip: 0.95, ads: 0.97 };
   }
 }
+/* The Bakelite grip: Partisan's was a plain slab, so it takes the engine's grip shape in the red-brown of the AK's Bakelite, with its two cheeks */
+const EFC_BAKELITE = new THREE.MeshStandardMaterial({ color: 0x2e0c05, roughness: 0.42, metalness: 0.02 });
+function efcBakeliteGrip({ g, M, spec }, [y, z]) {
+  const mat = spec.camo ? M.metal : EFC_BAKELITE, p = new THREE.Group();
+  p.position.set(0, y, z); g.add(p);
+  gripProf(p, mat, -0.004, 0.012, 0.029, -0.093, 0.04, 0.029, 0.003);
+  for (const s of [-1, 1]) prof(p, spec.camo ? M.dark : M.grip, [[0.002, -0.022, 0.003], [0.024, -0.028, 0.003], [0.04, -0.078, 0.003], [0.016, -0.08, 0.003]], 0.0012, s * 0.0148, 0.0004, 0.003);
+  rb(p, mat, 0, -0.094, 0.029, 0.03, 0.006, 0.044, 0.002, -0.28);
+}
 /* Partisan parts were drawn around mount points of their own: info.efcGunsFit (set by the two builders below) says where each one meets
    these guns, [y, z] or [y, z, material name] by slot and option */
 for (const part of Object.values(EFC_PARTISAN_PARTS)) {
@@ -49,6 +58,7 @@ for (const part of Object.values(EFC_PARTISAN_PARTS)) {
   if (!base || !Object.hasOwn(EFC_GUNS_PARTISAN, part.slot + ' ' + part.option)) continue;
   ATT_BUILD[part.id] = (c) => {
     const fit = c.info.efcGunsFit && c.info.efcGunsFit[part.slot + ' ' + part.option];
+    if (part.slot === 'grip' && part.option === 'classic') return efcBakeliteGrip(c, fit || c.info.efcPartisanMount.grip.slice(1));
     if (!fit) return base(c);
     c.info.efcPartisanMount[part.slot] = [0, fit[0], fit[1]];
     const mat = c.spec.camo ? c.M.metal : fit[2] === 'clear' ? efcRpkcMaterials().clear : c.M[fit[2] || 'dark'];
@@ -163,7 +173,7 @@ defineGun('spear', 'rifle', (c) => {
     efcGunsPrsStock(g, M, tan, 0.335, 0.592, 0.045, 0.122); info.butt = [0, 0.03, 0.6];
   } else if (A.stock === 'spear_none') { rb(g, M.dark, 0, 0.04, 0.326, 0.03, 0.055, 0.014, 0.004); info.butt = [0, 0.03, 0.335]; }
   if (A.mag === 'spear_25') info.magExt = 1.22;
-  info.efcGunsFit = { 'grip classic': [-0.012, 0.226, 'grip'], 'grip cnc': [-0.012, 0.224, 'metal'], 'stock cnc': [0.045, 0.535], 'magazine clear': [-0.064, 0.101, 'clear'] };
+  info.efcGunsFit = { 'grip classic': [-0.03, 0.238], 'magazine drum': [0.0156, 0.113], 'grip cnc': [-0.012, 0.224, 'metal'], 'stock cnc': [0.045, 0.535], 'magazine clear': [-0.064, 0.101, 'clear'] };
 });
 
 /* ---------- RPK ---------- */

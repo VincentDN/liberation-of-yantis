@@ -5,7 +5,7 @@
    is booked there at once, as no island page is there to take 'loya-result'. */
 const EFC_SLICE_REBEL = 'rebel'; // shown as "Rebel" (efcLoyaFighter), level 1 at the start
 const EFC_SLICE_TEXT = {
-  raid: 'Play a quick solo raid with a free loadout. Any items you extract go to your stash, and every raid earns your rebel experience',
+  raid: 'Play a quick raid with a free loadout. Any items you extract go to your stash, and every raid earns your rebel experience',
   kit: 'Everything you extract goes to your stash, and every raid earns your rebel experience.',
   range: 'Learn the ropes, try out all guns in the firing range, and talk to the developer, Kaiser Cat!',
 };

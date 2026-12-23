@@ -112,14 +112,14 @@ body.map-theme { background: #0b0d0c; color: var(--paper); font-family: var(--fo
 .campaign-active .field-reports h2 { background: none; padding: 0; font-size: 18px !important; margin-bottom: 10px; }
 .campaign-active .journal-latest, .journal-recent li { background: rgba(242, 238, 227, 0.05); border-bottom: 1px solid var(--line); }
 .campaign-active .band-panel > h2, .campaign-active .encounter > h2, .campaign-active .band-jumps, .campaign-active .panel-footer,
-.campaign-active .encounter > .enc-actions { color: var(--paper); background: rgba(8, 10, 9, 0.96) !important; }
+.campaign-active .encounter > .enc-actions { color: var(--paper); background: #0b0d0c !important; } /* solid: rows scroll behind them */
 .campaign-active .band-panel h3, .campaign-active .band-panel .needs .ok { color: #8fd18f !important; }
 .campaign-active .hurt, .campaign-active .enc-count.bad, .campaign-active .band-panel .needs .no { color: #e0705a !important; }
 .campaign-active select, .campaign-active .enc-rearguard select { color: var(--paper); background: #111412; border: 1px solid var(--line); }
 .campaign-active .toast { color: var(--paper); background: var(--shade); border-color: var(--line); }
 .campaign-active kbd { color: var(--paper); background: rgba(242, 238, 227, 0.1); }
 /* Title and jump row stay at the top of a panel, its buttons at the bottom: Tab must not stop on a control behind them. */
-.campaign-active .band-panel { scroll-padding: 116px 0 76px; }
+.campaign-active .band-panel { scroll-padding: 116px 0 76px; background: #0b0d0c !important; } /* solid: the map's labels showed through it */
 .campaign-active .encounter { width: min(680px, calc(100vw - 32px)); scroll-padding: 64px 0 124px; } /* wide enough for three choices on one line; hunters bring a second one */
 /* Every panel's title and headings in the menu's lettering */
 .campaign-active .band-panel > h2, .campaign-active .encounter > h2 { font-size: 26px; line-height: 1.15; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -332,6 +332,10 @@ html { color-scheme: dark; }
 .kit-screen .gear-row { padding-left: 126px; }
 .kit-screen .gear-row .slot-name { margin-left: -126px; }
 .campaign-active .kit-screen .inv-item { padding: 2px 4px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+/* the picture stands beside the name in a slot, and faint behind it in a small tile */
+.kit-screen .inv-slot .inv-item img { inset: 3px 4px 3px auto; width: 78px; opacity: 1; }
+.kit-screen .inv-slot .inv-item .sub { align-self: flex-start; }
+.kit-screen .inv-grids .inv-item img { opacity: .4; }
 .campaign-active .kit-screen .inv-item::after { display: none; } /* the frame shows the focus, there is no room for the dot */
 @media (min-height: 1200px) and (min-width: 1800px) {
   .kit-screen .search-head, .kit-screen .raid-gear { zoom: 1.333; }

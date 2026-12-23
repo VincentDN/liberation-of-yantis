@@ -117,7 +117,10 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
   const {world, stepHunters, news} = mountWorld({campaign, travel, parties, toast, save, rings});
   stepHunters(0);
   save();
-  let card = report && showReport(el, report, campButton(el, campaign, save)); // LoYa (W33): closed by the player, or once the band has marched off
+  // LoYa (W33): closed by the player, or once the band has marched off. The campaign waits while it is read: Play or a march starts it too
+  const wasSpeed = clock.speed || 1;
+  if (report) clock.speed = 0; // the map starts at this speed (map-runtime.js)
+  let card = report && showReport(el, report, campButton(el, campaign, save), () => getSpeed() || setSpeed(wasSpeed));
   const cardAt = {x: travel.party.x, z: travel.party.z},
     closeCard = () => (card?.close(), (card = null));
   // LoYa: what the card does not say: quick raids (island/loya/bridge.js), and older results read at the same time

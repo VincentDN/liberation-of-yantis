@@ -17,6 +17,7 @@ import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
 import {gunsIn} from './standard.js';
+import {besideWords} from './gear.js';
 import {cargoHome, newsHome, takenAlong} from './homecoming.js';
 import {scoutFields, scoutHome} from './scout.js';
 import {warOf} from './war-talk.js';
@@ -124,7 +125,7 @@ export function openLoadout(c, id) {
   if (!f) return false;
   const looks = read(LOOK_KEY) || {};
   const rebel = {id, name: NAMES[id] || id, level: levelOf(f), perks: perkMap(f), cosmetics: looks[id] || f.cosmetics || null, home: f.homeName || null, days: daysIn(c, f)};
-  if (!write(OP_KEY, {id: null, op: 'loadout', rebel})) return false;
+  if (!write(OP_KEY, {id: null, op: 'loadout', rebel, beside: besideWords(c, id)})) return false;
   leaveFor('index.html#loya-op');
   return true;
 }

@@ -236,6 +236,7 @@ function efcRdbgPanel() {
   for (const ev of ['keydown', 'keyup']) R.panel.addEventListener(ev, (e) => { if (e.code !== 'F12' && e.code !== 'Escape') e.stopPropagation(); });
   R.chip = efcRdbgEl('button', { id: 'efcRdbgChip', type: 'button', textContent: 'F12 animation debug' });
   R.chip.addEventListener('click', () => efcRdbgToggle(true));
+  R.chip.classList.toggle('hidden', !(typeof EFC_DEV !== 'undefined' && EFC_DEV.on)); // developer mode only; F12 still opens it
   document.body.append(R.panel, R.chip);
   efcRdbgButtons();
 }

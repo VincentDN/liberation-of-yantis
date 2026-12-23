@@ -133,6 +133,8 @@ function efcFolkPick() {
     p.copy(e.model.J[J_CHE]).lerp(e.model.J[J_HEAD], 0.4).sub(eye); const d = p.length(); if (d > F.reach) continue;
     const a = p.angleTo(f) * Math.min(1, d / 1.6); if (a < bd) { bd = a; best = e; }
   }
+  // not through a wall: looked for at eye height over them, where a bench is no wall. Whoever lies in a bunk is inside its box
+  if (best && best.pose !== 'lie') { p.set(best.pos.x - eye.x, best.pos.y + 1.6 - eye.y, best.pos.z - eye.z); const d = p.length(); p.multiplyScalar(1 / d); if (rayWorld(eye.x, eye.y, eye.z, p.x, p.y, p.z, Math.max(0.05, d - 0.3), 2)) best = null; }
   F.hover = best; const spot = efcDoSpot(), on = best || spot; if (!U || U.who === on) return; U.who = on; // nobody: the thing you stand in front of (98m5)
   U.p.classList.toggle('show', !!on); if (on) U.p.innerHTML = `<b>F</b><span>${esc(best ? efcAllyFull(best) : EFC_DO.say[spot])}</span>`;
 }

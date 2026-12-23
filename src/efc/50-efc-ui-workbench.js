@@ -13,7 +13,7 @@ function efcBenchPreview(slot) {
   const def = efcCall('weaponmods:definition', { ...session.item, mods: efcBenchMods(session) });
   dialog.querySelector('.efc-bench-stats').textContent = def ? [
     def.mag + ' rounds', 'Damage ' + Math.round(def.dmg[0]), Math.round(def.rpm / 10) * 10 + ' rpm', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
-    'Spread ' + Math.round(def.spread[1] * 10000) / 10,
+    'Spread ' + Math.round(def.spread[1] * 10000) / 10 + ' aimed, ' + Math.round(def.spread[0] * 10000) / 10 + ' from the hip',
     'Recoil ' + Math.round(def.recoil.v * 10000) / 10,
     def.silent ? 'Suppressed sound' : 'Standard sound',
   ].join(' · ') : '';
@@ -41,6 +41,7 @@ function efcBenchPart(slot) {
 /* One row per slot: its parts, and for a part on a rail the -10 / +10 slider (Partisan's stepper; positions: 18h-efc-loya-rails.js) */
 function efcBenchOptions() {
   const { dialog, session } = EFC_BENCH;
+  let bare = false; // a slot with nothing to fit: the line under the list says where parts come from
   dialog.querySelector('.efc-bench-slots').replaceChildren(...(efcCall('weaponmods:slots', session.item) || []).map(({ slot, label }) => {
     const row = document.createElement('div');
     row.className = 'efc-bench-slot';
@@ -51,10 +52,10 @@ function efcBenchOptions() {
     const select = document.createElement('select');
     select.id = name.htmlFor;
     select.dataset.partSlot = slot;
-    select.append(efcBenchOption('', 'Factory configuration'));
-    for (const id of session.available) {
-      if (efcCall('weaponmods:fit', session.item, id) === slot) select.append(efcBenchOption(id, efcUiDef(id).name));
-    }
+    const fits = [...session.available].filter(id => efcCall('weaponmods:fit', session.item, id) === slot);
+    select.append(efcBenchOption('', fits.length ? 'As it came' : 'As it came (no other part in your stash)'));
+    for (const id of fits) select.append(efcBenchOption(id, efcUiDef(id).name));
+    bare = bare || !fits.length;
     select.value = efcBenchPart(slot) || '';
     select.addEventListener('focus', () => efcBenchLook(slot));
     select.addEventListener('change', () => efcBenchFit(slot, select));
@@ -63,6 +64,7 @@ function efcBenchOptions() {
     if (rail) row.append(rail);
     return row;
   }));
+  dialog.querySelector('.efc-bench-find').hidden = !bare;
 }
 /* The camera goes to a slot once, not again on every focus of the same row */
 function efcBenchLook(slot) {
@@ -143,6 +145,16 @@ function efcBenchPick(slot) {
   const row = select.closest('.efc-bench-slot');
   row.classList.remove('efc-bench-picked'); void row.offsetWidth; row.classList.add('efc-bench-picked');
 }
+/* Closing with changes that are not saved: said once, the second time closes. True while it holds the bench open. */
+const efcBenchDraft = (s) => JSON.stringify([s.parts.slice().sort(), s.finish, Object.entries(s.pos).sort(), s.paint]);
+function efcBenchAsk() {
+  const { session, dialog } = EFC_BENCH;
+  if (!session || session.asked === efcBenchDraft(session) || session.start === efcBenchDraft(session)) return false;
+  session.asked = efcBenchDraft(session);
+  efcBenchSay('This build is not saved. Save it, or close again to leave the gun as it was.');
+  dialog.querySelector('.efc-bench-save').focus();
+  return true;
+}
 function efcBenchDialog() {
   if (EFC_BENCH.dialog) return EFC_BENCH.dialog;
   const dialog = document.createElement('dialog');
@@ -150,7 +162,8 @@ function efcBenchDialog() {
   dialog.setAttribute('aria-labelledby', 'efcBenchTitle');
   dialog.innerHTML = '<header><h2 id="efcBenchTitle">Workbench</h2><button type="button" class="btn efc-bench-close">Close</button></header>' +
     '<div class="efc-bench-content"><div class="efc-bench-stage"></div><section class="efc-bench-controls"><div class="efc-bench-options"><div class="efc-bench-slots"></div>' +
-    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label><p class="efc-bench-stats" aria-live="polite"></p></div>' +
+    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label><p class="efc-bench-stats" aria-live="polite"></p>' +
+    '<p class="efc-bench-find" hidden>You find parts in raids, in crates and on the enemy. Carry them out and they show up here.</p></div>' +
     '<p role="status"></p><button type="button" class="btn primary efc-bench-save">Save build</button></section></div>';
   const style = document.createElement('style');
   style.textContent = `
@@ -186,6 +199,7 @@ function efcBenchDialog() {
 .efc-bench label { display:grid;gap:4px;margin:0 0 10px; }
 .efc-bench label[hidden] { display:none; }
 .efc-bench select { min-width:0;padding:8px;color:var(--paper);background:var(--panel);border:1px solid var(--line-2);font:inherit; }
+.efc-bench-find { margin:0 0 10px;color:rgba(242,238,227,.62); } .efc-bench-find[hidden] { display:none; }
 .efc-bench [role=status] { color:var(--acc);margin:0; }
 .efc-bench [role=status]:empty { display:none; }
 @media (max-width: 700px) {
@@ -195,7 +209,8 @@ function efcBenchDialog() {
   document.head.append(style);
   document.body.append(dialog);
   EFC_BENCH.dialog = dialog;
-  dialog.querySelector('.efc-bench-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.efc-bench-close').addEventListener('click', () => { if (!efcBenchAsk()) dialog.close(); });
+  dialog.addEventListener('cancel', (e) => { if (efcBenchAsk()) e.preventDefault(); }); // Escape
   for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, (e) => { if (EFC_BENCH.session?.range) e.stopPropagation(); }); // not to the game
   dialog.querySelector('.efc-bench-save').addEventListener('click', () => {
     const session = EFC_BENCH.session;
@@ -245,6 +260,7 @@ function efcBenchOpen(where) {
 /* The dialog for the session's weapon: title, finishes, the stage, one row per slot, the numbers */
 function efcBenchShow(dialog, item) {
   const def = efcUiDef(item.id), session = EFC_BENCH.session, available = session.available;
+  session.start = efcBenchDraft(session);
   dialog.querySelector('h2').textContent = def.name + ' workbench';
   dialog.querySelector('[role=status]').textContent = '';
   const finish = dialog.querySelector('.efc-bench-finish');

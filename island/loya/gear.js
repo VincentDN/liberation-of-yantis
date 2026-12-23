@@ -3,13 +3,14 @@
 // the stash's count, and is on one fighter only (`free`: the stash less what the others hold). A promotion may still use it up; then the last
 // fighter in the band's order who held one goes without. A kind that is standard issue (standard.js) is there for everybody.
 //  - Kept on the fighter as Partisan's build: `build: {rifle: gear id or '', parts: {slot: gear id}, hash}`.
+//    `build.model` is the exact gun when it is not the one of its kind they took most often (an SKS among the bolt-action rifles).
 //  - With no gun chosen here, a rifle swapped in on the grid below counts too; the starting kit's own does not: then they carry the gun of
 //    their class (src/efc/98-efc-loya-allies.js, EFC_ALLY_KINDS).
 //  - The raid reads raidGear: beside each ally of the operation (allies.js), and in the save as `gear` for a Quick raid (store.js).
 //    What the parts do there is in src/efc/98r-efc-loya-ally-gear.js. Pure, no DOM except gearSection.
 import {GEAR, TROOPS} from 'pp/band/troops.js';
 import {ARMS} from 'pp/shared/inventory/arms.js';
-import {KINDS, isStandard, modelOf} from './standard.js';
+import {KINDS, isStandard, modelOf, modelsOf} from './standard.js';
 
 const GUNS = [...Object.keys(KINDS), 'pkm'];
 /** What each slot takes; on the gun, on the fighter. */
@@ -69,13 +70,25 @@ export function free(c, gear, id) {
   const others = Object.entries(held(c)).filter(([k, h]) => k !== id && Object.values(h).includes(gear)).length;
   return (c.stash[gear] || 0) - others;
 }
-/** Give fighter `id` a piece of gear, or null to take back what is in the slot. Returns true when it was done. */
-export function give(c, id, slot, gear) {
+/** The gun of kind `gun` that fighter `id` holds: the one chosen for them while the band has it, else the one taken most often. */
+const heldModel = (c, id, gun) => modelsOf(c, gun).find(([m]) => m === c.band.fighters[id].build?.model)?.[0] || modelOf(c, gun)[0];
+/** The models of a kind that `id` can be given: not those whose every gun is in somebody else's hands. */
+function modelsFor(c, id, kind) {
+  const all = held(c),
+    others = Object.keys(all).filter(k => k !== id && all[k].gun === kind).map(k => heldModel(c, k, kind)),
+    list = modelsOf(c, kind),
+    can = list.filter(([m, , n]) => isStandard(c, kind) || others.filter(o => o === m).length < n);
+  return can.length ? can : list.slice(0, 1);
+}
+/** Give fighter `id` a piece of gear, or null to take back what is in the slot. `model`: which gun of the kind. Returns true when it was done. */
+export function give(c, id, slot, gear, model = null) {
   const f = c.band.fighters[id];
   if (!f || !SLOTS[slot]) return false;
   if (gear && (!SLOTS[slot].of.includes(gear) || free(c, gear, id) < 1)) return false;
   if (gear && ON_GUN.includes(slot) && !fits(gear, inHand(id, f, held(c)[id].gun))) return false;
   const b = {rifle: f.build?.rifle || '', parts: {...f.build?.parts}, hash: ''};
+  const keep = slot === 'gun' ? model : f.build?.model;
+  if (keep && KINDS[b.rifle || gear] && keep !== modelOf(c, slot === 'gun' ? gear : b.rifle)[0]) b.model = keep;
   if (slot === 'gun') b.rifle = gear || '';
   else if (gear) b.parts[slot] = gear;
   else delete b.parts[slot];
@@ -99,7 +112,7 @@ export function raidGear(c, id, all = held(c)) {
     wear = [h.body || (f.kit?.armor && 'vest'), h.head || (f.kit?.headwear && 'helmet')].filter(Boolean);
   return {
     ...(gun ? {gun} : {}),
-    ...(gun && KINDS[gun] ? {model: grid ? KINDS[grid].model[0] : modelOf(c, gun)[0]} : {}),
+    ...(gun && KINDS[gun] ? {model: grid ? KINDS[grid].model[0] : heldModel(c, id, gun)} : {}),
     ...(parts.length ? {parts} : {}),
     ...(wear.length ? {wear} : {}),
   };
@@ -123,6 +136,14 @@ export function loseGear(c, id, {gunHome, played}) {
   return !!h.gun;
 }
 
+/** In words, for the loadout screen: what this fighter has when they fight beside you. */
+export function besideWords(c, id) {
+  const f = c.band.fighters[id],
+    g = raidGear(c, id),
+    own = GEAR[classKind(f.class)].label;
+  const gun = g.model ? [...Object.values(KINDS).map(k => k.model), ...Object.entries(c.arms.models).map(([k, m]) => [k, m.name])].findLast(([k]) => k === g.model)?.[1] : g.gun && GEAR[g.gun].label;
+  return [gun || own, ...[...(g.parts || []), ...(g.wear || [])].map(k => GEAR[k].label.toLowerCase())].join(', ');
+}
 const nameOf = (c, g) => (KINDS[g] ? modelOf(c, g)[1] : GEAR[g].label);
 /** The kit screen's part: a row of choices for each slot, only what the band has. */
 export function gearSection({c, id, name, onChange}) {
@@ -142,24 +163,25 @@ export function gearSection({c, id, name, onChange}) {
     const rows = Object.entries(SLOTS).map(([slot, S]) => {
       const can = S.of.filter(g => h[slot] === g || (free(c, g, id) > 0 && (!ON_GUN.includes(slot) || fits(g, kind))));
       offered += can.length;
-      const pick = (g, text) =>
+      const model = slot === 'gun' && KINDS[h.gun] ? heldModel(c, id, h.gun) : null;
+      const pick = (g, text, m = null) =>
         el(
           'button',
           {
             type: 'button',
-            'data-gear': `${slot}:${g || ''}`,
-            'aria-pressed': String((h[slot] || null) === g),
+            'data-gear': `${slot}:${g || ''}${m ? ':' + m : ''}`,
+            'aria-pressed': String((h[slot] || null) === g && (slot !== 'gun' || !KINDS[g] || (m || modelOf(c, g)[0]) === model)),
             onclick: () => {
-              if (!give(c, id, slot, g)) return;
+              if (!give(c, id, slot, g, m)) return;
               draw();
-              box.querySelector(`[data-gear="${slot}:${g || ''}"]`)?.focus();
-              onChange(g ? `${name} takes the ${nameOf(c, g)}.` : slot === 'gun' ? `${name} goes back to the ${GEAR[own].label}.` : 'Back in the stash.');
+              box.querySelector(`[data-gear="${slot}:${g || ''}${m ? ':' + m : ''}"]`)?.focus();
+              onChange(g ? `${name} takes the ${text}.` : slot === 'gun' ? `${name} goes back to the ${GEAR[own].label}.` : 'Back in the stash.');
             },
           },
           text,
         );
       return can.length || slot === 'gun'
-        ? el('div', {class: 'gear-row', role: 'group', 'aria-label': S.label}, el('span', {class: 'slot-name'}, S.label), pick(null, slot === 'gun' ? `Own gun: ${GEAR[own].label}` : 'None'), ...can.map(g => pick(g, nameOf(c, g))))
+        ? el('div', {class: 'gear-row', role: 'group', 'aria-label': S.label}, el('span', {class: 'slot-name'}, S.label), pick(null, slot === 'gun' ? `Own gun: ${GEAR[own].label}` : 'None'), ...can.flatMap(g => (slot === 'gun' && KINDS[g] ? modelsFor(c, id, g).map(([m, text]) => pick(g, text, m === modelOf(c, g)[0] ? null : m)) : [pick(g, nameOf(c, g))])))
         : '';
     });
     box.replaceChildren(

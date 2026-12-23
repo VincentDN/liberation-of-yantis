@@ -83,6 +83,7 @@ run node tools/dev/efc/test-simoun-raid.mjs
 run node tools/dev/efc/test-yantov-centre.mjs
 run node tools/dev/efc/test-yantov-city.mjs
 run node tools/dev/efc/test-yantov-harbour.mjs
+run node tools/dev/efc/test-loya-harbour-edge.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-loya-elatos.mjs
 run node tools/dev/efc/test-yantov-hill.mjs
