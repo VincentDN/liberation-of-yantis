@@ -330,12 +330,11 @@ const OPT_TABS = [
     ['check', 'dynres', _t('Résolution dynamique'), () => { if (!Settings.dynres) RQ.scale = 1; applyResolution(); }, null, null, ecoLock('dynres')],
     ['select', 'fpsMax', _t('Images par seconde au plus'), [['0', _t('Sans limite')], ['120', '120'], ['90', '90'], ['60', '60'], ['30', '30'], ['half', _t('Moitié de l\u0027écran')]], null, null, () => (Settings.eco ? '30' : null)], // limite de cadence (CAP)
     ['head', 'Bodycam'],
-    ['check', 'efcLens', 'Bodycam lens in raids (wide lens, dark corners)', () => efcLensSync()],
+    ['check', 'efcLens', 'Bodycam lens in raids (wide lens, slightly darker corners)', () => efcLensSync()],
     ['check', 'efcFlashV4R', 'V4R muzzle flash in raids (small, brief, light-led)'],
     ['check', 'efcShotFx', 'Dense smoke and spark streaks in raids'],
     ['check', 'efcTracers', 'Bullet tracers (every 4th round, red-orange for us, green for the Wardens)'],
     ['range', 'efcLensK', 'Bodycam lens strength', 0, 1, 0.05, (v) => Math.round(v * 100) + PCT, () => efcLensSync()],
-    ['check', 'efcLensMask', 'Bodycam lens mask (round lens, black corners)', () => efcLensSync()],
     ['check', 'efcLensBlur', 'Bodycam motion blur when turning'],
     ['check', 'efcBodycam', 'Bodycam feel in raids (chest camera, sharper and wider lens, louder near misses)', () => efcLensSync()],
     ['range', 'efcBodycamK', 'Bodycam camera movement', 0, 1, 0.05, (v) => Math.round(v * 100) + PCT],

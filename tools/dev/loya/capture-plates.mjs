@@ -1,5 +1,5 @@
 // Bodycam plates: plays a staged firefight in the real game on a clock we hold, and writes the same shot as several matching videos:
-// beauty (game picture with the bodycam lens and camera feel, no HUD, no round mask, no grain), depth (near white: metres = 4 / v - 4),
+// beauty (game picture with the bodycam lens and camera feel, no HUD, no grain), depth (near white: metres = 4 / v - 4),
 // clown (one flat colour per soldier, gun and set material, colours listed in legend.json) clay (grey, no textures) and
 // guide (clay, with each soldier and gun tinted in its clown colour, so a prompt can say "the purple figure is ...", plus the gunfire:
 // flashes, sparks and tracers in yellow, smoke in white) and fx (that gunfire alone, on black).
@@ -26,7 +26,7 @@ const seeded = `(() => { let s = 0; Math.random = () => { s = (s + 0x6D2B79F5) |
   window.plateSeed = (n) => { s = Math.imul(${seed} * 1009 + n, 2654435761) | 0; }; plateSeed(0); })();`;
 const browser = await launchEfcBrowser(['--mute-audio']);
 const { page, errors } = await openGame({ browser, w: 1920, h: 1080, init: `(${capPatch})();${seeded}`,
-  settings: { map: arg('map', 'embruns'), minutes: 60, quality: arg('quality', 'high'), dynres: false, efcLensMask: false, efcLensMaskDefault2: true, efcLens: true, efcLensK: 1, efcBodycam: true } });
+  settings: { map: arg('map', 'embruns'), minutes: 60, quality: arg('quality', 'high'), dynres: false, efcLens: true, efcLensK: 1, efcBodycam: true } });
 try {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await page.evaluate(`(${capSetup})(); plateSeed(0); LOCK.fallback = true; startMatch({});`); // in one go: nothing else may draw a random number
