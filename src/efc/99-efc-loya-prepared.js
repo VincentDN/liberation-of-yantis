@@ -151,7 +151,8 @@ function efcPrepRoad(md, T, others, ti, n, taken, V, tight) {
       const before = pts.filter((q, j) => q.d < p.d - 14 && j % 2), K = new V3(p.x, p.y, p.z), F = efcPrepSpots(K, [A], n, taken, others.concat(T), (x, z) => { const u = (x - K.x) * dx + (z - K.z) * dz, w = Math.abs((x - K.x) * dz - (z - K.z) * dx); return w < side || u < -14 || before.some((q) => hyp(x - q.x, z - q.z) < off) || hyp(x - T.x, z - T.z) < lineT || others.some((o) => hyp(x - o.x, z - o.z) < o.r + lineO); }, few); // beside the road, not on it, and off the way there
       if (!F) continue;
       const s = F.score - Math.abs(p.d - 50) * 0.08; if (best && s <= best.s) continue;
-      const mines = []; for (let j = 0; j < EFC_PREP.mines; j++) { const o = (j - (EFC_PREP.mines - 1) / 2) * EFC_PREP.gap; mines.push(new V3(K.x - dz * o, K.y, K.z + dx * o)); }
+      const mines = []; for (let j = 0; j < EFC_PREP.mines; j++) { const o = (j - (EFC_PREP.mines - 1) / 2) * EFC_PREP.gap; const x = K.x - dz * o, z = K.z + dx * o; mines.push(new V3(x, groundHeight(x, z, K.y + 1, 0.1), z)); } // (on a slope each lies at its own height)
+      if (mines.some((q) => Math.abs(q.y - K.y) > 1.1 || !efcMineSpot(q.x, q.z, q.y))) continue;
       best = { s, K, way: pts.filter((q) => q.d < p.d - (tight ? 18 : 28)), dir: [dx, dz], spots: F.spots, mines, from: new V3(A.x, A.y, A.z), end: new V3(E.x, E.y, E.z), post: ti };
     }
   }

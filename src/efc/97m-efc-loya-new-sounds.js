@@ -73,7 +73,8 @@ function efcHearAlly(b, now) {
 function efcHearMines() {
   const H = EFC_HEAR, L = EFC_MINE.list; if (L.length === H.mines.size && L.every((m) => H.mines.has(m))) return;
   for (const m of L) if (!H.mines.has(m) && m.owner && m.owner.efcAlly) efcHear('mineSet', m.p);
-  for (const m of H.mines) if (!L.includes(m) && EFC_ALLY.on.some((b) => b.efcAlly.hear && b.efcAlly.hear.task && b.efcAlly.hear.task.jobs && b.pos.distanceTo(m.p) < 3)) efcHear('mineUp', m.p);
+  for (const m of H.mines) if (!L.includes(m) && EFC_ALLY.on.some((b) => b.efcAlly.hear && b.efcAlly.hear.task && b.efcAlly.hear.task.jobs && b.pos.distanceTo(m.p) < 8)) // (he lifts all within 6 m of the first)
+    efcHear('mineUp', m.p);
   H.mines = new Set(L);
 }
 efcOn('mine:blown', (m) => EFC_HEAR.mines.delete(m));
