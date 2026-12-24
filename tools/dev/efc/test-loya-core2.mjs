@@ -14,6 +14,8 @@ await page.evaluate(([id, size]) => {
   };
   window.UNTIL = async (f, secs) => { const end = MATCH.time + secs; while (!f() && MATCH.time < end && MATCH.state === 'playing' && !EFC_LOYA_RAID.result) await RUNON(0.1); return !!f(); };
   window.THERE = (code) => new Promise((r) => { const w = EFC_C2P.w, id = 'q' + Math.random(), on = (e) => { if (e.data.id === id) { w.removeEventListener('message', on); r(e.data.v); } }; w.addEventListener('message', on); w.postMessage({ id, code }); });
+  const st = window.setTimeout, ct = window.clearTimeout; window.WAITS = new Set(); // the loading screen's clock (EFC_CORE2.wait)
+  window.setTimeout = (f, ms, ...a) => { const t = st(f, ms, ...a); if (ms === 120000) WAITS.add(t); return t; }; window.clearTimeout = (t) => { WAITS.delete(t); ct(t); };
   window.RAF = window.requestAnimationFrame; efcBattleStart(id, size);
 }, [id, size]);
 const up = async () => { await page.evaluate(() => { window.requestAnimationFrame = RAF; }); await page.waitForFunction(() => MATCH.state === 'playing' && !EFC_SUM.s && (EFC_CORE2.live && MATCH.time < 5 || EFC_C2P.fail), null, { timeout: 90000, polling: 200 }); return page.evaluate(() => (window.requestAnimationFrame = () => 1, { live: EFC_CORE2.live, fail: EFC_C2P.fail, diff: (EFC_C2P.diff || ['not compared']).slice(0, 5), ms: EFC_C2P.info && EFC_C2P.info.ms })); };
@@ -60,12 +62,15 @@ const won = !/marezha|ridge|column/.test(id), e = await page.evaluate(async (won
 }, won);
 ok(e.sum && e.out === won && e.won === won, won ? 'the last one down ends the battle, won' : 'you fall, and the battle ends', e);
 await page.waitForTimeout(300); await page.evaluate(() => { window.requestAnimationFrame = RAF; $('efcSumAgain') && $('efcSumAgain').click(); }); const s2 = await up(); ok(s2.live && !s2.diff.length, 'the same battle again, again the same on both sides', s2);
+ok(!await page.evaluate(() => WAITS.size), 'the clock of the loading screen has stopped: it would end the second core in the middle of the battle');
 const lost = await page.evaluate(async () => { // the second core dies in the middle of it: the page goes on by itself
-  await RUNON(2); EFC_CORE2.lost = 200; EFC_DEV.health = true; const n = entities.filter((e) => e.alive && !e.off).length, w = console.warn; console.warn = () => {}; EFC_C2P.w.terminate(); matchTick(1 / 30, false); await new Promise((r) => setTimeout(r, 400)); matchTick(1 / 30, false); console.warn = w;
+  await RUNON(2); await THERE("for (const b of EFC_ALLY.on) if (b.efcAlly.from) killEnt(b, entities.find((e) => e.squad === 'w'), 'test', false, new V3(0, 0, 1)); 1"); await RUNON(0.5); const fresh = EFC_BATTLE_FIGHT.fresh; EFC_CORE2.lost = 200; EFC_DEV.health = true; const n = entities.filter((e) => e.alive && !e.off).length, w = console.warn; console.warn = () => {}; EFC_C2P.w.terminate(); matchTick(1 / 30, false); await new Promise((r) => setTimeout(r, 400)); matchTick(1 / 30, false); console.warn = w;
+  const laid = EFC_ALLY.on.filter((b) => b.efcAlly.from && !b.alive); // they are replaced, though only the second core knew since when they lie there
   const at = entities.map((e) => e.pos.clone()); for (let i = 0; i < 450; i++) matchTick(1 / 30, false); const m = entities.filter((e) => e.alive && !e.off);
-  return { live: EFC_CORE2.live, n, left: m.length, walk: m.filter((e) => e.pos.distanceTo(at[entities.indexOf(e)]) > 1).length, state: MATCH.state };
+  for (let i = 0; fresh && i < 1200 && EFC_BATTLE_FIGHT.fresh === fresh; i++) { EFC_BATTLE_FIGHT.go = true; matchTick(1 / 30, false); }
+  return { live: EFC_CORE2.live, n, laid: laid.length, came: !fresh || EFC_BATTLE_FIGHT.fresh < fresh, left: m.length, walk: m.filter((e) => e.pos.distanceTo(at[entities.indexOf(e)]) > 1).length, state: MATCH.state };
 });
-ok(!lost.live && lost.left > lost.n / 2 && lost.walk > 1 && lost.state === 'playing', 'when the second core dies, the battle goes on without it', lost);
+ok(!lost.live && lost.left > lost.n / 2 && lost.walk > 1 && lost.state === 'playing', 'when the second core dies, the battle goes on without it', lost); ok(lost.came, 'and those who fell before are replaced', lost);
 await page.evaluate(async () => { pauseGame(); efcQuitAsk(); $('efcQuitGo').click(); }); await page.waitForTimeout(600);
-const out = await page.evaluate(() => ({ state: MATCH.state, live: EFC_CORE2.live, w: !!EFC_C2P.w, things: EFC_C2_HERE.size })); ok(out.state === 'menu' && !out.live && !out.w && !out.things, 'leaving stops the second core', out);
+const out = await page.evaluate(() => ({ state: MATCH.state, live: EFC_CORE2.live, w: !!EFC_C2P.w, things: EFC_C2_HERE.size, heads: EFC_LOYA_HEAD.soldiers.size, men: entities.length })); ok(out.state === 'menu' && !out.live && !out.w && !out.things, 'leaving stops the second core', out); ok(out.heads <= out.men, 'and lets go of the men the battle added', out);
 ok(!errors.length, 'no errors on the page', errors.slice(0, 4)); await browser.close(); console.log(bad ? `${bad} FAILED` : 'all ok'); process.exit(bad ? 1 : 0);
