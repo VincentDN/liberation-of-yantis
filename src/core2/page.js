@@ -1,9 +1,9 @@
-// LoYa: a stand-in page (document, canvas, graphics card) for a Web Worker, so the whole game script can boot there without a screen. Trial of docs/loya/LARGE-BATTLES.md, used by run.mjs
+// LoYa: the second core's stand-in page (docs/loya/LARGE-BATTLES.md): document, canvas and graphics card for a Web Worker, so the whole game script
+// runs there without a screen. build.py writes it to dist/game/core2.<hash>.js; 99zy-efc-loya-core2-worker.js is what the game does in it
 const LOG = (...a) => postMessage({ log: a.map(String).join(' ') });
 self.window = self; self.EFC_TEST = true; self.MATCH_COUNTDOWN = 0; self.parent = self; self.top = self; self.innerWidth = 1920; self.innerHeight = 1080; self.devicePixelRatio = 1; self.scrollX = self.scrollY = 0;
 const store = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i] || null, get length() { return m.size; }, clear: () => m.clear() }; };
 self.localStorage = store(); self.sessionStorage = store();
-localStorage.setItem('dc_settings', JSON.stringify({ quality: 'low', sv: 7, dynres: false, eco: false, map: 'simoun', mode: 'raid', difficulty: 1 }));
 const ids = new Map(), TEXT = {};
 // anything: a function/object that swallows every access
 function anything() { const f = function () {}; const p = new Proxy(f, { get(t, k) { if (k === Symbol.toPrimitive) return () => 0; if (k === Symbol.iterator) return function* () {}; if (k === 'then') return undefined; if (k === 'length') return 0; if (k in t && k !== 'name') return t[k]; return p; }, set(t, k, v) { t[k] = v; return true; }, apply() { return p; }, construct() { return p; } }); return p; }
@@ -40,5 +40,25 @@ function loadScript(c) { const u = new URL(c.src, BASE).href; setTimeout(() => {
 const loc = new URL(self.location.origin + '/index.html'); let BASE = loc.href;
 self.onerror = (m, f, l, c, e) => { LOG('ERR', m, l + ':' + c, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : ''); return true; };
 self.onunhandledrejection = (e) => { LOG('REJ', e.reason && e.reason.stack ? e.reason.stack.split('\n').slice(0, 4).join(' | ') : e.reason); e.preventDefault(); };
+const Request0 = self.Request; self.Request = class extends Request0 { constructor(u, o) { super(typeof u === 'string' ? new URL(u, BASE).href : u, o); } }; // the page's own addresses: this script lies in game/
 const fetch0 = self.fetch; self.fetch = (u, o) => fetch0(typeof u === 'string' ? new URL(u, BASE).href : u, o);
-self.onmessage = (e) => { const { scripts, texts, code, id } = e.data; try { if (texts) Object.assign(TEXT, texts); if (e.data.metas) Object.assign(METAS, e.data.metas); if (scripts) for (const s of scripts) { const t = performance.now(); importScripts(new URL(s, BASE).href); LOG('loaded', s, (performance.now() - t).toFixed(0) + ' ms'); } let r; if (code) r = (0, eval)(code); Promise.resolve(r).then((v) => postMessage({ id, v }), (x) => postMessage({ id, err: x.stack })); } catch (x) { postMessage({ id, err: x.message + '\n' + x.stack }); } };
+/* Models on their way: the raid may only start once all are in, as a wreck that is missing here would be a wall on one side alone */
+self.CORE2_LOADS = 0;
+function countLoads() {
+  const L = self.THREE && THREE.GLTFLoader && THREE.GLTFLoader.prototype; if (!L || L.core2) return;
+  const load = L.load; L.core2 = true;
+  L.load = function (url, ok, prog, bad) { self.CORE2_LOADS++; load.call(this, url, (g) => { try { if (ok) ok(g); } finally { self.CORE2_LOADS--; } }, prog, (e) => { self.CORE2_LOADS--; if (bad) bad(e); }); };
+}
+/* First message: { scripts, metas, texts, store, core2 }: the page's own script addresses and data. After that the game takes the messages (EFC_CORE2_TAKE) */
+self.onmessage = (e) => {
+  const d = e.data, id = d.id;
+  if (!d.scripts && !d.code) { if (self.EFC_CORE2_TAKE) self.EFC_CORE2_TAKE(d); return; }
+  try {
+    if (d.metas) Object.assign(METAS, d.metas); if (d.texts) Object.assign(TEXT, d.texts); if (d.base) BASE = d.base;
+    for (const k in d.store || {}) localStorage.setItem(k, d.store[k]);
+    if (d.core2) self.EFC_CORE2_JOB = d.core2;
+    for (const s of d.scripts || []) { importScripts(new URL(s, BASE).href); countLoads(); }
+    const r = d.code ? (0, eval)(d.code) : undefined; // (a test's own steps: tools/dev/loya/second-core/run.mjs)
+    Promise.resolve(r).then((v) => postMessage({ id, v }), (x) => postMessage({ id, err: x.stack }));
+  } catch (x) { postMessage({ id, err: x.message + '\n' + x.stack }); }
+};

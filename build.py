@@ -53,7 +53,10 @@ _mod_names=sorted(os.path.basename(os.path.dirname(os.path.normpath(d))) for d i
 _mods=[f for m in _mod_names for f in sorted(glob.glob("mods/"+m+"/src/*.js"))]
 if _mod_names: print("mods :",", ".join(_mod_names),"("+str(len(_mods))+" scripts)")
 _files=[f for f in _eng if not f.endswith("99-start.js")]+sorted(_efc+_mods,key=os.path.basename)+[f for f in _eng if f.endswith("99-start.js")]
-js="\n".join(open(f,encoding="utf-8").read() for f in _files)
+# EFC_SRC: the file that is loading, noted by efcOn (00-efc-core.js), so the page can leave a system to the second core (99zz-efc-loya-core2-page.js)
+js="\n".join(('EFC_SRC = '+json.dumps(os.path.basename(f)[:-3])+';\n' if f in _efc and f!=_efc[0] else '')+open(f,encoding="utf-8").read() for f in _files)
+# Everything the script keeps under a name of its own: the second core lets go of the pictures and shapes found from there (99zy)
+_names=sorted({n for l in js.split("\n") if re.match(r"(?:const|let|var) ",l) for n in re.findall(r"(?:^(?:const|let|var) |, )([A-Za-z_$][\w$]*) = ",l)})
 # Filtre des mots (noms, discussion) : le même fichier sert au serveur des comptes (module) ; joint au jeu sans ses « export »
 js=re.sub(r"^export ","",open("api/_lib/filtre.js",encoding="utf-8").read(),flags=re.M)+"\n"+js
 def data_uri(path):
@@ -279,6 +282,10 @@ game_name="game/game."+hashlib.sha1(js.encode("utf-8")).hexdigest()[:8]+".js"
 os.makedirs("dist/game",exist_ok=True)
 for f in glob.glob("dist/game/*.js"): os.remove(f)
 open("dist/"+game_name,"w",encoding="utf-8").write(js)
+# The second core (docs/loya/LARGE-BATTLES.md): the stand-in page a Web Worker loads the game script into
+_core2=open("src/core2/page.js",encoding="utf-8").read()+"self.CORE2_ALL = () => ["+",".join("typeof "+n+"==='undefined'?0:"+n for n in _names)+"];\n"
+core2_name="game/core2."+hashlib.sha1(_core2.encode("utf-8")).hexdigest()[:8]+".js"
+open("dist/"+core2_name,"w",encoding="utf-8").write(_core2)
 GAME_TAG=('<script src="'+game_name+'"></script>\n<script>if(!window.EFC_GAME_FILE){(function(){'
     'var u=new URL(location.href),m=document.getElementById("loadMsg"),end=Date.now()+9e5;'
     'function open(){u.searchParams.set("v",Date.now());location.replace(u.href)}'
@@ -299,6 +306,7 @@ if slice_build:
         shell,n=re.subn(r'(<meta '+re.escape(k)+r' content=")[^"]*"',lambda m:m.group(1)+slice_title+'"',shell)
         if n!=1: raise SystemExit("shell.html: "+k+" expected once")
     print("public slice build:",_html.unescape(slice_title))
+shell=shell.replace("<title>",'<meta name="efc-core2" content="'+core2_name+'">\n<title>',1)
 html=shell.replace("<!--SOCLE_UI-->",'<script src="'+socle["socle-ui"]+'"></script>').replace("<!--SCRIPTS-->", '<script src="'+socle["socle"]+'"></script>\n<script src="'+socle["three"]+'"></script>'+tags+"\n"+GAME_TAG)
 # Icône du jeu (assets/icon/) : le favicon est intégré à la page (il marche aussi hors ligne), les autres tailles sont des fichiers à côté
 # du HTML, dist/icons/<nom>.<condensat>.png, en cache indéfiniment (icône d'écran d'accueil, onglets épinglés, manifeste).

@@ -1,5 +1,6 @@
 /* Escape From Claudov core: event bus, service registry, host/client message bus, tunables, fallback map data.
    Every other src/efc file talks to the rest of the game through this file only (see docs/contracts/CONTRACT.md). */
+let EFC_SRC = '00-efc-core'; // the file being loaded (build.py sets it in front of each)
 const EFC = {
   v: 1,
   hooks: {}, services: {}, netHost: {}, netClient: {},
@@ -26,7 +27,7 @@ const EFC = {
 };
 
 /* ---------- Events: many listeners, called in registration order ---------- */
-function efcOn(ev, fn) { (EFC.hooks[ev] || (EFC.hooks[ev] = [])).push(fn); }
+function efcOn(ev, fn) { if (!fn.efcSrc) fn.efcSrc = EFC_SRC; (EFC.hooks[ev] || (EFC.hooks[ev] = [])).push(fn); }
 /* Calls every listener. A listener that returns a value other than undefined replaces the running result, which starts as `undefined`
    and is what efcEmit returns: use it for filters such as 'damage' (see efcFilter). A throwing listener is logged and skipped. */
 function efcEmit(ev, ...a) {

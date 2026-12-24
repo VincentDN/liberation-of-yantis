@@ -1,0 +1,102 @@
+/* LoYa: the second processor core for large battles (docs/loya/LARGE-BATTLES.md; Vincent, 24 Dec 2026: "moving the soldiers thinking to a second
+   processor core is approved"). This file: the switch, and how the two sides write to each other. The worker's side is 99zy, the page's 99zz.
+   - The worker runs the whole raid with this same script (stand-in page: src/core2/page.js): soldiers, orders, HQ, vehicles, grenades. The page keeps
+     you, the picture, the sound and the HUD. It is the engine's own online model: the worker is the host, the page is the player who joined.
+   - No memory is shared: GitHub Pages does not send the headers that needs. Poses go over as one block of numbers a step, the rest as calls.
+   - EFC_CORE2.on is the switch. Off (the default until it is measured on a real PC) nothing here runs and no worker is made. ?core2=1 turns it on. */
+const EFC_CORE2 = {
+  on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
+  step: 1 / 30, // the worker's step, s
+  wait: 25000, // how long the loading screen waits for the worker, ms: after that the battle runs the old way
+  J: 15, B: 31, // points and bones of a soldier
+};
+/* A soldier in a step: his number, flags, place (x y z), yaw, pitch, health, crouch, speed (x y z), root height, lean, then gun, points and bones */
+const EFC_C2_HEAD = 16, EFC_C2_MAN = EFC_C2_HEAD + 7 + EFC_CORE2.J * 3 + EFC_CORE2.B * 7;
+const EFC_C2_F = { alive: 1, seen: 2, gun: 4, sprint: 8, downed: 16, ads: 32, shot: 64, rag: 128 };
+
+/* ---------- What a call may carry ---------- */
+/* A soldier goes as his number, his model as the same number, a weapon as its key; a function, a mesh or anything else of the engine goes as nothing */
+const efcC2Handles = new Map(); // what a call gave back, under the number the other side knows it by
+let efcC2HandleN = 0;
+function efcC2Pack(v, d = 0) {
+  if (v === null || v === undefined || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
+  if (typeof v !== 'object') return undefined;
+  if (v.isVector3) return { $: 'v', a: [v.x, v.y, v.z] };
+  if (v.efcC2N) return { $: 'h', n: v.efcC2N };
+  if (v.dmgBy && v.pos && v.id !== undefined) { const i = entities.indexOf(v); return i < 0 ? null : { $: 'e', i }; }
+  if (v.bones && v.root && v.J) { const i = entities.findIndex((e) => e.model === v); return i < 0 ? null : { $: 'm', i }; }
+  if (v.key && v.ai && v.mag !== undefined) return { $: 'w', k: v.key };
+  if (v.isObject3D || v.isBufferGeometry || v.isMaterial || v.isTexture || v.isQuaternion || v.isMatrix4 || d > 5) return v.isQuaternion ? { $: 'q', a: [v.x, v.y, v.z, v.w] } : null;
+  if (v.isColor) return { $: 'c', c: v.getHex() };
+  if (ArrayBuffer.isView(v)) return v.slice ? v.slice() : null;
+  if (Array.isArray(v)) return v.map((x) => efcC2Pack(x, d + 1));
+  if (v instanceof Map || v instanceof Set) return null;
+  const o = {}; for (const k in v) { const x = efcC2Pack(v[k], d + 1); if (x !== undefined) o[k] = x; }
+  return o;
+}
+function efcC2Open(v) {
+  if (v === null || typeof v !== 'object' || ArrayBuffer.isView(v)) return v;
+  if (Array.isArray(v)) return v.map(efcC2Open);
+  switch (v.$) {
+    case 'v': return new V3(v.a[0], v.a[1], v.a[2]);
+    case 'q': return new THREE.Quaternion(v.a[0], v.a[1], v.a[2], v.a[3]);
+    case 'e': return entities[v.i] || null;
+    case 'm': return entities[v.i] ? entities[v.i].model : null;
+    case 'w': return weaponDefByKey(v.k);
+    case 'c': return new THREE.Color(v.c);
+    case 'h': return efcC2Handles.get(v.n) || null;
+    default: { const o = {}; for (const k in v) o[k] = efcC2Open(v[k]); return o; }
+  }
+}
+
+/* ---------- The same start on both sides ---------- */
+/* Both sides place the soldiers, guns, crates, sandbags, trucks and mines of the raid themselves, from one row of chance numbers: so the page has them
+   without a word about it. The row starts anew for every soldier and every system, or one draw for a picture on one side would shift all that follows. */
+const EFC_C2_RANDOM = Math.random;
+function efcC2Chance(seed) { Math.random = efcRng(seed); }
+/* Building a model may draw too, and only the side that has not built it yet does: it draws from elsewhere */
+function efcC2Apart(go) {
+  const look = soldierLook, gun = setSoldierGun, apart = (f) => function (...a) { const r = Math.random; Math.random = EFC_C2_RANDOM; try { return f.apply(this, a); } finally { Math.random = r; } };
+  /* eslint-disable no-func-assign */
+  soldierLook = apart(look); setSoldierGun = apart(gun); try { go(); } finally { soldierLook = look; setSoldierGun = gun; }
+  /* eslint-enable no-func-assign */
+}
+function efcC2StartSame(seed, go) {
+  const L = EFC.hooks['raid:begin'] || [], spawn = spawnEntity;
+  const own = (k, f) => function (...a) { efcC2Chance(seed + efcC2Hash(k)); return f.apply(this, a); };
+  EFC.hooks['raid:begin'] = L.map((f, i) => own(f.efcSrc + i, f));
+  /* eslint-disable no-func-assign */
+  spawnEntity = function (e) { efcC2Chance(seed + 7919 * (entities.indexOf(e) + 1)); return spawn(e); };
+  try { efcC2Chance(seed); efcC2Apart(go); } finally { Math.random = EFC_C2_RANDOM; EFC.hooks['raid:begin'] = L; spawnEntity = spawn; }
+  /* eslint-enable no-func-assign */
+}
+/* The guns are dealt while the map loads, before the start */
+const efcC2Arm0 = botArmForMap;
+botArmForMap = function (...a) { // eslint-disable-line no-func-assign
+  const op = EFC_CORE2.worker ? self.EFC_CORE2_JOB.op : EFC_C2P.w && EFC_C2P.op; if (!op) return efcC2Arm0(...a);
+  efcC2Chance(op.seed + 5); try { efcC2Apart(() => efcC2Arm0(...a)); } finally { Math.random = EFC_C2_RANDOM; }
+};
+function efcC2Hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+/* What each side has made, to compare: soldiers, crates, walls, vehicles */
+function efcC2Print() {
+  const r = (v) => Math.round(v * 20);
+  return { men: entities.map((e) => (e.isPlayer ? 'me' : e.off ? 'off' : [r(e.pos.x), r(e.pos.z), e.weapon && e.weapon.key, e.skin, e.squad, e.alive ? 1 : 0].join())), boxes: COL.length, box: COL.map((b) => [r(b.x0), r(b.y0), r(b.z0), b.m].join()),
+    world: (efcCall('world:list') || []).map((c) => [c.id, c.kind, r(c.x), r(c.z), (c.items || []).length].join()), veh: EFC_VEH.list.map((V) => [V.kind, r(V.root.position.x), r(V.root.position.z)].join()) };
+}
+
+/* ---------- Who does what ---------- */
+/* Files whose listeners belong to you, your screen and your ears: the page runs them, the worker does not. Everybody else's run in the worker alone */
+const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
+  '50\\w?-.*', '56\\w?-.*', '57-.*', '58-.*', '59-.*', '6\\d\\w?-.*', '7[0-7]\\w?-.*', '78b-.*', '80-.*', '81-efc-inv-foley', '81c-.*', '82b-.*', '83b-.*', '89\\w?-.*', '90\\w?-.*', '91-.*', '91b-.*', '96b-.*', '96c-.*',
+  '97-efc-loya-sounds', '97m-.*', '98b-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
+/* These are asked wherever they happen: the start and the end of a raid, and what a wound of yours comes to */
+const EFC_C2_EVERY = /^(raid:(over|warm|placed)|match:left|damage|ui:|loya:|lazy|stash|inv:|world:|ease|gpu|workbench|thumb|loadout|glbguns)/;
+function efcC2Filter(mine) {
+  for (const ev in EFC.hooks) {
+    if (EFC_C2_EVERY.test(ev)) continue;
+    const L = EFC.hooks[ev]; for (let i = 0; i < L.length; i++) {
+      const f = L[i]; if (f.efcC2 || EFC_C2_PAGE.test(f.efcSrc) === mine) continue;
+      const g = function (...a) { return EFC_CORE2.live ? undefined : f.apply(this, a); }; g.efcSrc = f.efcSrc; g.efcC2 = true; L[i] = g;
+    }
+  }
+}
