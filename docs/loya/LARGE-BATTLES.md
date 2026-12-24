@@ -73,8 +73,8 @@ core does not start, the battle becomes a Large one and says so. A defence sends
   body, their poses in one texture; their guns and shadows the same way. Names and chevrons over your men are painted on one canvas. `EFC_CROWD.off = true` is the old way.
 - **Measured headless:** all men in view, 1249 draw calls became 746. The main core's work a frame at Front in the Suburbs went from 27.6 to 21.7 ms, mostly the names;
   at the crossroads and Orion half a millisecond or less. Pictures old and new differ in at most 0.15 % of the pixels. The page takes about 70 MB more than at Huge.
-- **Not known until Rocinante:** the real frame rate (target 45 at 1080p), and how long the second core takes to start (37 to 56 s headless under load; the page waits
-  25 s, `EFC_CORE2.wait`, then falls back). Measure with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs`.
+- **Not known until Rocinante:** the real frame rate (target 45 at 1080p). The second core takes 37 to 56 s to start headless under load; the page waits
+  45 s (`EFC_CORE2.wait`), then falls back. Rocinante needs 11 to 20 s. Measure with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs`.
 - Test: `test-loya-front.mjs [draw|defence|alone]`, and `test-loya-core2.mjs <battle> front`.
 
 ## How it is built (read before touching a large battle or soldier code)
