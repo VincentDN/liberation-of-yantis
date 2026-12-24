@@ -123,7 +123,10 @@ run env MAP=roadblock node tools/dev/efc/test-loya-shader-warm.mjs
 run node tools/dev/efc/test-live-tries.mjs
 run node tools/dev/efc/test-loya-crowd-cost.mjs
 run node tools/dev/efc/test-loya-scene-cost.mjs
+run node tools/dev/efc/test-loya-far-men.mjs
 run node tools/dev/efc/test-loya-lowcost.mjs
+run node tools/dev/efc/test-loya-ease.mjs
+run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
 run node tools/dev/efc/test-loya-extras.mjs

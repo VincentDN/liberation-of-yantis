@@ -1,5 +1,5 @@
 // LoYa: real frame times of the large test battles (99z) on a real graphics card: the beta site in a hidden, muted Chrome with a throwaway profile, in real time.
-// node real-battle.mjs [outdir]   env: BATTLES=suburbs,crossroads  SIZES=heavy,large,huge  SCREENS=1080,4k  SECS=30  URL  CHROME  ARGS  PORT. Needs Node 22+, nothing to install.
+// node real-battle.mjs [outdir]   env: BATTLES=suburbs,crossroads  SIZES=heavy,large,huge  SCREENS=1080,4k  SECS=30  REPS=1  AB=EFC_ONE.off (each battle twice in turn, with that switch on = old way and off)  URL  CHROME  ARGS  PORT. Needs Node 22+, nothing to install.
 // The player cannot die and is moved every 4 s to the rebels in the thick of it, looking at the nearest Occupier: the view a battle costs most in.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, OUT = process.argv[2] || path.dirname(fileURLToPath(import.meta.url)), URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', SECS = +(E.SECS || 30);
@@ -20,7 +20,9 @@ async function one(screen) {
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(set))}); window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;` });
     await send('Page.navigate', { url: URL0 });
     for (let i = 0; ; i++) { await wait(500); if (await ev(`typeof MATCH !== 'undefined' && MATCH.state === 'menu' && typeof efcBattleStart === 'function'`).catch(() => false)) break; if (i > 400) throw new Error('no menu with large battles'); }
-    for (const battle of (E.BATTLES || 'suburbs,crossroads').split(',')) for (const size of (E.SIZES || 'heavy,large,huge').split(',')) {
+    for (const battle of (E.BATTLES || 'suburbs,crossroads').split(',')) for (const size of (E.SIZES || 'heavy,large,huge').split(',')) for (let turn = 0; turn < +(E.REPS || 1) * (E.AB ? 2 : 1); turn++) {
+      const old = !!E.AB && turn % 2 === 0;
+      if (E.AB) await ev((sw, v) => { const [o, k] = sw.split('.'); (0, eval)(o)[k] = v; for (const e of entities) if (e.model && e.model.gunKey) setSoldierGun(e.model, e.model.gunKey); }, E.AB, old);
       const t0 = Date.now(); await ev((b, s) => { UPD.busy = true; LOCK.fallback = true; EFC_BATTLE_FIGHT.wait = 5; if ($('efcDevMenu').open) $('efcDevMenu').close(); efcBattleStart(b, s); }, battle, size);
       for (let i = 0; !(await ev(`MATCH.state === 'playing' && MATCH.time > 0.5`)); i++) { await wait(300); if (i > 400) throw new Error('the battle never started'); }
       const load = Date.now() - t0;
@@ -40,8 +42,8 @@ async function one(screen) {
         const s = F.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(1), sum = F.reduce((a, b) => a + b, 0), js = J.reduce((a, b) => a + b, 0) / J.length, d = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
         return { fps: Math.round((1000 * n) / sum), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), under60: +((100 * s.filter((x) => x > 16.7).length) / n).toFixed(1), js: +js.toFixed(1), men: [Math.min(...men), Math.max(...men)], fallen: EFC_BATTLE_FIGHT.fallen, calls: renderer.info.render.calls, draws: [renderer.domElement.width, renderer.domElement.height], gpu: d && renderer.getContext().getParameter(d.UNMASKED_RENDERER_WEBGL), result: EFC_LOYA_RAID.result || '' };
       }, SECS);
-      fs.writeFileSync(path.join(OUT, `battle-${battle}-${size}-${screen}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64'));
-      console.log(JSON.stringify({ screen, battle, size, load, ...r, errors: errors.splice(0).slice(0, 3) }));
+      fs.writeFileSync(path.join(OUT, `battle-${battle}-${size}-${screen}${old ? '-old' : ''}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64'));
+      console.log(JSON.stringify({ screen, battle, size, ...(E.AB ? { old } : {}), load, ...r, errors: errors.splice(0).slice(0, 3) }));
       await ev(() => { pauseGame(); efcQuitAsk(); $('efcQuitGo').click(); }); for (let i = 0; i < 40 && !(await ev(`MATCH.state === 'menu' && !EFC_BATTLE.on`)); i++) await wait(300);
     }
     ws.close();

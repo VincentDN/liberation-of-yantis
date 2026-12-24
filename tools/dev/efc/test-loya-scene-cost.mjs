@@ -25,8 +25,8 @@ try {
     out.calls = [old.calls, now.calls]; out.kids = [n0, kids() - (S.crates ? S.crates.screen.length : 0)]; out.auto = men.every((e) => e.model.root.matrixWorldAutoUpdate && e.model.root.children.length > 31);
     const small = EFC_SMALL.parts.flatMap((E) => E.parts), cloth = TOILES.filter((T) => T.efcAt !== undefined);
     const joined = new Set([...S.map.flatMap((G) => G.of), ...(S.crates ? S.crates.of : []), ...small, ...cloth.map((T) => T.mesh)]);
-    // a far man's magazine is in his gun's one piece: drawn through its neighbour
-    const covered = (o, set) => set.has(o) || joined.has(o) || (o.userData.gunWhole === null && o.parent.children.some((x) => x.userData.gunWhole && set.has(x)));
+    // a gun's shadow is in his body's one piece (89o); a far man's magazine is in his gun's one piece: drawn through its neighbour
+    const covered = (o, set) => set.has(o) || joined.has(o) || (o.userData.gunLod === 'sh' && men.some((e) => e.model.gun === o.parent && set.has(e.model.lod.lo))) || (o.userData.gunWhole === null && o.parent.children.some((x) => x.userData.gunWhole && set.has(x)));
     out.lost = old.sh.map((s, i) => [...s].filter((o) => !covered(o, now.sh[i])).map((o) => o.name || o.type)); out.lostScreen = [...old.screen].filter((o) => !now.screen.has(o) && !joined.has(o)).map((o) => o.name || o.type);
     out.proxies = cams.map((c, i) => S.map.filter((G) => now.sh[i].has(i ? G.far : G.near)).length); out.wrong = cams.some((c, i) => S.map.some((G) => G.far !== G.near && G.far.geometry !== G.near.geometry && now.sh[i].has(i ? G.near : G.far)));
     out.skins = Math.max(...men.flatMap((e, i) => old.skins[i].map((v, k) => Math.abs(v - now.skins[i][k]))));
@@ -66,7 +66,7 @@ try {
   console.log(JSON.stringify(r));
   assert.ok(r.groups > 0 && r.mapTris, 'the joined map pieces have the triangles of their parts'); assert.ok(r.calls[1] < r.calls[0] * 0.8, 'fewer draw calls');
   assert.equal(r.kids[0], r.kids[1]); assert.ok(r.auto, 'the scene is whole again'); assert.deepEqual(r.lost, [[], [], []]); assert.deepEqual(r.lostScreen, []);
-  assert.ok(r.proxies.every((n) => n > 0) && !r.wrong); assert.ok(r.skins < 1e-6); assert.ok(Math.abs(r.moved) > 0.5); assert.equal(r.still, 0); assert.equal(r.once, 31);
+  assert.ok(r.proxies.every((n) => n > 0) && !r.wrong); assert.ok(r.skins < 1e-6); assert.ok(Math.abs(r.moved) > 0.5); assert.equal(r.still, 0); assert.equal(r.once, 32);
   const [c0, c1, c2] = r.crates; assert.ok(c0.of === c0.all && c0.layers && c0.screen === c0.tris && c1.of === c1.all && c1.mats === 2 && c2.of === c2.all && c2.all === c0.all - 1 && r.gone && r.whole && r.marked, 'containers');
   const q = r.small; assert.ok(q.parts > 10 && q.screen < q.parts && q.cloth > 0 && q.shown && q.live.every((n) => n > 0), 'small things and cloth are joined'); assert.equal(q.tris[0], q.tris[1]); assert.equal(q.shade[0], q.shade[1]);
   assert.ok(r.apart.length === 3 && r.apart.every((d) => d < 1e-4), 'small things are drawn where they are'); assert.equal(r.idle, 0); assert.ok(r.hit[0] > 0.1 && r.hit[1] && r.hit[2] && r.hit[3] === -1, 'one thing moves alone'); assert.ok(r.cloth[0] < 1e-6 && r.cloth[1], 'cloth');
