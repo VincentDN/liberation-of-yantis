@@ -106,7 +106,7 @@ async function efcBattleStart(id, size) {
 /* The soldiers a battle added leave the page, or a campaign raid after it would find them waiting as HQ's reserves. next: a battle that uses them */
 function efcBattleTrim(next) {
   const B = EFC_BATTLE; if (!B.base || next) return;
-  for (const e of entities.splice(B.base)) netDisposeModel(e.model);
+  for (const e of entities.splice(B.base)) { netDisposeModel(e.model); efcSoldierDrop(e.model); } // (89k: his bones' texture, and the list of heads, would keep him)
   for (const e of entities) if (e.aw) e.aw.clear();
   B.base = 0; EFC_ALLY.on = [];
 }
