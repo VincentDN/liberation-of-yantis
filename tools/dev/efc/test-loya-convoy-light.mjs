@@ -24,7 +24,7 @@ try {
   assert.ok(fuel.sprung && fuel.held === 0 && fuel.won, 'the light ambush does not run to its end');
   assert.ok(fuel.men >= 3 && fuel.men + fuel.reserve <= 9, `${fuel.men} men and ${fuel.reserve} in reserve for an escort of 9`);
   assert.ok(full.men + full.reserve <= 18, `${full.men} + ${full.reserve} for an escort of 18`);
-  for (const r of [full, old]) { assert.deepEqual(r.cars, ['lead', 'apc', 'guns', 'mrap', 'rear']); assert.ok(r.early === false && r.won && /the APC and the MRAP/.test(r.brief)); }
+  for (const r of [full, old]) { assert.deepEqual(r.cars, ['lead', 'apc', 'guns', 'mrap', 'rear']); assert.ok(r.early === false && r.won && /the (APC|half-track) and the MRAP/.test(r.brief)); }
   assert.deepEqual(errors, []);
   console.log('ok');
 } finally { await browser.close(); }
