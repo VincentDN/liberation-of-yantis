@@ -35,8 +35,8 @@ const a = await page.evaluate(async (id) => {
     r.veh = [Math.round(hp), Math.round(V.hp), V.alive, V.wreck.visible];
   }
   await RUNON(8);
-  r.here = { line: EFC_BATTLE_FIGHT.line, go: EFC_BATTLE_FIGHT.go, box: COL.length, alive: entities.filter((e) => e.alive && !e.off).length, mines: EFC_MINE.list.length, walls: EFC_PREP.walls.length };
-  r.there = await THERE('({ line: EFC_BATTLE_FIGHT.line, go: EFC_BATTLE_FIGHT.go, box: COL.length, alive: entities.filter((e) => e.alive && !e.off).length, mines: EFC_MINE.list.length, walls: EFC_PREP.walls.length })');
+  const SEE = '({ line: EFC_BATTLE_FIGHT.line, go: EFC_BATTLE_FIGHT.go, box: COL.length, alive: entities.filter((e) => e.alive && !e.off).length, mines: EFC_MINE.list.length, walls: EFC_PREP.walls.length })';
+  for (let i = 0; i < 6; i++) { r.here = window.eval(SEE); r.there = await THERE(SEE); if (JSON.stringify(r.here) === JSON.stringify(r.there)) break; await RUNON(0.15); } // (a man who falls this instant is on his way)
   r.unknown = await THERE('EFC_C2W.unknown'); r.text = [...document.querySelectorAll('#efcObj, #efcAmbObj')].map((e) => e.textContent).join(' '); r.errs = EFC_C2P.errs || [];
   if (id === 'column') { // you have the launcher: the column sets off, you see it come in, the trap is sprung
     const x0 = EFC_VEH.list.map((v) => v.x); const C = EFC_RPG.crates[0]; efcRpgCrateUse(C); C.t = 1; efcRpgCrateUse(C); EFC_DEV.health = true; r.column = [await UNTIL(() => EFC_AMB.sprung, 60), EFC_VEH.list.every((v, i) => v.root.visible && v.x - x0[i] > 50), await UNTIL(() => foes().length > 5, 10)];
