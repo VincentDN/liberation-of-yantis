@@ -84,6 +84,18 @@ console.log('time up, death', JSON.stringify(c));
 want(c.phase === 'held' && c.left > 0 && c.rout && c.res === 'held', 'time up with men left', c);
 want(c.dead && c.dead.join() === 'killed,fallen', 'death loses the place', c.dead);
 
+// each wave counts its own dead (40h 'break:wave'): the first wave's dead do not send the second running, its own do
+const e = await page.evaluate(async () => {
+  window.tough = 0; await begin({ seed: 4 }); const S = EFC_DEF, o = {}, [one, two] = S.waves;
+  for (const w of [one, two]) { S.t0 = MATCH.time - w.at + 1; S.endAt = S.t0 + S.hold; step(12, () => w.out); }
+  const tick = () => { EFC_BRK.contact = MATCH.time; EFC_BRK.next = 0; for (const b of [...one.men, ...two.men]) efcBrkJoin(b); efcBrkTick(); return two.men.filter((b) => b.alive && b.efcFall).length; };
+  const kill = (b) => applyDamage(b, 9999, PL.ent, WEAPONS.ak74m);
+  o.n = [one.men.length, two.men.length]; tick(); for (const b of one.men) kill(b); kill(two.men[0]); o.first = tick();
+  for (const b of two.men.slice(1, 4)) kill(b); o.own = tick(); return o;
+});
+console.log('waves', JSON.stringify(e));
+want(e.first === 0 && e.own > 0, 'a wave runs for its own dead only', e);
+
 // an ordinary raid on the same map
 const d = await page.evaluate(async () => {
   const op = await begin({ id: 'op-road', op: 'checkpoint', level: 'roadblock', defend: null, strength: undefined }), o = {};

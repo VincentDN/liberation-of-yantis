@@ -22,7 +22,7 @@ const rep = {};
 try {
   rep.start = await page.evaluate(async ([op, tough]) => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = tough;
-    efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); BOT.step(1);
+    efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({}); await BOT.step(1);
     window.DRAW = () => { const me = PL.ent, r = []; for (let i = 0; i < 4; i++) { PL.yaw = me.yaw = i * Math.PI / 2; PL.pitch = -0.05; matchTick(1 / 60, true); for (const l of csm.lights) l.shadow.needsUpdate = true; renderer.info.reset(); const t = performance.now(); renderFrame(0); r.push([renderer.info.render.calls, Math.round(renderer.info.render.triangles / 1000)]); } return { calls: Math.max(...r.map((x) => x[0])), ktris: Math.max(...r.map((x) => x[1])), programs: renderer.info.programs.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; };
     return { map: MAPL.id, foes: BOT.foes().length, bots: entities.length, allies: EFC_ALLY.on.length, night: efcCall('raid:night'), weather: efcCall('raid:weather'), draw: DRAW() };
   }, [op, +(process.env.TOUGH || 0.12)]);
@@ -30,9 +30,9 @@ try {
   await shot('start');
   // three mines on the way they come, then the fight
   rep.mines = await page.evaluate(() => { const me = PL.ent, T = EFC_DEF.on ? EFC_DEF.at0 : EFC_OBJ.post || me.pos, p = findPath(new V3(T.x, T.y ?? 0, T.z), me.pos) || [], n = []; for (let i = 1; i < p.length - 1 && n.length < 3; i++) { const m = efcCall('mines:lay', { x: p[i].x, z: p[i].z, y: p[i].y }); if (m) n.push(1); } return n.length; });
-  await page.evaluate((S) => { BOT.ms = []; const t = MATCH.time; const base = BOT.live.bind(BOT); BOT.live = () => base() && MATCH.time - t < S; BOT.peak = 0; BOT.objective(); BOT.live = base; }, SECS);
+  await page.evaluate(async (S) => { BOT.ms = []; const t = MATCH.time; const base = BOT.live.bind(BOT); BOT.live = () => base() && MATCH.time - t < S; BOT.peak = 0; await BOT.objective(); BOT.live = base; }, SECS);
   rep.mid = await page.evaluate(() => ({ ...BOT.report(), draw: DRAW() })); console.log(name, 'fight', JSON.stringify(rep.mid)); await shot('fight');
-  rep.cut = await page.evaluate(() => { if (!EFC_CUT.set) return null; const ok = BOT.cutRadio(), e = efcCall('esc:level').squads, n = BOT.log.length; BOT.step(45); return { ok, squadsBefore: e, squadsAfter: efcCall('esc:level').squads, jobs: EFC_ESC.jobs.length, news: EFC_NEWS.next }; });
+  rep.cut = await page.evaluate(async () => { if (!EFC_CUT.set) return null; const ok = await BOT.cutRadio(), e = efcCall('esc:level').squads, n = BOT.log.length; await BOT.step(45); return { ok, squadsBefore: e, squadsAfter: efcCall('esc:level').squads, jobs: EFC_ESC.jobs.length, news: EFC_NEWS.next }; });
   if (rep.cut) console.log(name, 'radio', JSON.stringify(rep.cut)); if (rep.cut) await shot('radio');
   await page.evaluate(() => BOT.out()); await page.evaluate(() => { for (let i = 0; i < 400 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false); });
   rep.end = await page.evaluate(() => ({ ...BOT.report(), result: EFC_LOYA_RAID.result, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) })); rep.log = await page.evaluate(() => BOT.log); console.log(name, 'end', JSON.stringify(rep.end));

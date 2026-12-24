@@ -565,7 +565,25 @@ Looked at and left: memory (a nine-minute battle stays level, but for sounds dec
 grass (about 1 ms a picture in the Suburbs), the island map. The rest of a battle is spread over drawing and the soldiers' own thinking: no single drain is left there.
 
 
-Not done: the world is still drawn in full behind the open inventory. Drawing it less often there would save more, but it shows round the panel's edges.
+## The raid behind the open inventory (24 Dec, night)
+
+The inventory and the loot panel fill the whole window at every size, and 1.9 % of what is behind them comes through: at most 5 of 255 steps of brightness. The raid was
+still drawn in full there at every picture. `89t-efc-loya-behind.js` (`EFC_BEHIND.off = true` for the old way) draws it ten times a second; the last picture stays up in
+between. Only the passes and the shadow maps wait: soldiers, health, sounds, messages and the places of guns and bones go on at every step, automatic quality learns nothing
+meanwhile, and the first picture after closing is a new one.
+
+Suburbs, heaviest raid, 25 men, inventory open, at 60 pictures a second, headless with the graphics card's work left out (300 pictures each, in turns inside one run):
+
+| | Medium, before | after | High, before | after |
+|---|---|---|---|---|
+| Draw calls a picture | 368 | 49 | 345 | 46 |
+| Triangles a picture | 1,139k | 152k | 1,118k | 149k |
+| Our code a picture, mean | 6.1 ms | 2.5 ms | 6.4 ms | 2.9 ms |
+| Slowest 5 % | 8.9 ms | 6.5 ms | 9.4 ms | 7.3 ms |
+
+The page with a raid picture 0.1 s or 1 s old against a new one: no point differs by more than 2 of 255 steps (Suburbs, 1280x720). One picture in six is still a full one,
+so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
+Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
 
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
