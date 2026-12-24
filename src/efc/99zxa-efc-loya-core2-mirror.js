@@ -84,13 +84,20 @@ const EFC_C2_STATE = {
   battle: [() => EFC_BATTLE, 'won'],
   fight: [() => EFC_BATTLE_FIGHT, 'go line fallen lost fresh', efcC2Goals],
   goal: [() => EFC_OBJ, 'done gone losses held warned down', efcC2Goals],
-  ambush: [() => EFC_AMB, 'phase sprung blown done goAt driveT', efcC2Goals],
-  defence: [() => EFC_DEF, 'phase t0 endAt overAt homeAt taken men waves'],
+  ambush: [() => EFC_AMB, 'phase sprung blown done goAt driveT paid', efcC2Goals],
+  defence: [() => EFC_DEF, 'phase t0 endAt overAt homeAt taken men waves paid'],
   square: [() => EFC_DEF.sq, 'owner v n contest'],
   cut: [() => EFC_CUT, 'down', () => { const S = EFC_CUT.set; if (S && EFC_CUT.down) { S.live.visible = S.lit.visible = false; S.dead.visible = true; EFC_CUT.holdT = -1; EFC_RADIO_CHATTER.held = true; efcCutPrompt(''); efcCutMark(); } }],
-  armour: [() => EFC_ARM, 'told', efcC2Goals],
+  armour: [() => EFC_ARM, 'told paid', efcC2Goals],
+  alarm: [() => EFC_FELT, 'alarm'],
+  cargo: [() => EFC_CARGO, 'down crates', efcC2Goals],
   hq: [() => EFC_ESC, 'heat tier', () => efcEscPaint()],
   marks: [() => EFC_AR, 'marks'],
+  operator: [() => EFC_RTO, 'had'],
+  prepared: [() => EFC_PREP, 'on phase'],
+  patrol: [() => EFC_PAT, 'on phase dir met'],
+  carrier: [() => EFC_CC, 'by', efcC2Goals],
+  hot: [() => EFC_ALLY, 'hotUntil'],
 };
 /* The worker: [name, field, value] of all that changed */
 function efcC2State(W) {
@@ -110,7 +117,7 @@ function efcC2StateTake(L) {
   for (const go of draw) go();
 }
 /* What a soldier is */
-const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld kills weapon'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss'.split(' ');
+const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld efcRto kills weapon'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss'.split(' ');
 function efcC2Facts(W, n) {
   const was = W.men || (W.men = new Map());
   for (let c = 0; c < n; c++) {

@@ -80,9 +80,9 @@ function efcC2Out(name, also) {
 const EFC_C2_GIVES = /^sfxEmitter$|SoundStart$/; // these give back something that is used later
 const EFC_C2_SFX_OWN = /^sfx(Tick|Gate|Pack|Fetch|Decode\w*|Lead|Load|Eager|Wake\w*|Sleep|Ready|Unload|Boot\w*|Has|Pick|VerbSetup|\w+Id|IR)$/;
 const EFC_C2_PICTURE = `impactFx bodyDustFx bloodFx muzzleWorldFx shockRing explosionFx propHitFx propBreakFx stepSplashFx waterSplashFx waterBlastFx
-  flashLight hudMsg xpPopup hitFeedback addKillfeed slideDust efcGoreBurst efcBanterSound efcNmShow efcVehThump efcRpgBang efcAbThump efcCutFx
+  flashLight hudMsg xpPopup hitFeedback addKillfeed slideDust efcGoreBurst efcBanterSound efcShieldBashed efcNmShow efcVehThump efcRpgBang efcAbThump efcCutFx
   efcRtoNoise efcObjDraw efcAmbObjectives efcEscPaint`.split(/\s+/);
-const EFC_C2_BOTH = 'makeBot soldierLook setSoldierGun smokeStart spawnNade explode propShotLocal efcVehMake efcVehRemove efcVehKill efcMineAdd efcMineDrop efcPrepWall efcPrepWallGrow'.split(' ');
+const EFC_C2_BOTH = 'efcCvBlow makeBot soldierLook setSoldierGun smokeStart spawnNade explode propShotLocal efcVehMake efcVehRemove efcVehKill efcMineAdd efcMineDrop efcPrepWall efcPrepWallGrow'.split(' ');
 const EFC_C2_LOUD = /^(hitFeedback|addKillfeed|xpPopup|hudMsg|makeBot|soldierLook|setSoldierGun|explode|efcVeh(Make|Remove|Kill)|efcMine(Add|Drop))$/; // the page cannot know these from the call they happen in
 const EFC_C2_MINE = /^(impactFx|bloodFx|sfxFlesh|sfxImpact|sfxWhiz|sfxProp|propHitFx|propShotLocal|sfxRic\w*)$/; // your own bullet: the page has drawn it already
 function efcC2Wrap() {
@@ -100,6 +100,8 @@ function efcC2Wrap() {
   const say = efcBanterSay; efcBanterSay = function (...a) { const ok = say(...a); if (ok) efcC2Call('efcBanterSay', a); return ok; }; // who may speak again is kept here
   applyDamage = function (v, ...a) { if (v === PL.ent) { if (!EFC_C2W.depth) efcC2Call('applyDamage', [v, ...a]); return undefined; } return hurt(v, ...a); }; // your wounds are the page's; a blast wounds you there by itself
   nadeBurst = function (...a) { const W = EFC_C2W; W.depth++; W.nade = true; try { burst(...a); } finally { W.depth--; W.nade = false; } }; // every grenade flies on both sides, so it bursts on both
+  const kill = killEnt; killEnt = function (v, ...a) { const r = kill(v, ...a); if (v && !v.isPlayer) { efcC2Call('dead', [v]); EFC_LGORE.q.length = 0; } return r; }; // the blood under him is the page's
+  const give = efcInvAdd; efcInvAdd = function (inv, it, ...a) { const r = give(inv, it, ...a); if (r && inv === EFC.inv) efcC2Call('gift', [{ id: it.id, n: it.n }]); return r; }; // a sapper hands you a mine
   efcNetToAll = function (k, d) { all(k, d); efcC2Post({ k: 'net', t: MATCH.time, n: k, d }); };
   efcNetTo = function (id, k, d) { one(id, k, d); efcC2Post({ k: 'net', t: MATCH.time, n: k, d }); };
   rayEntities = function (...a) { return EFC_C2W.ray === undefined ? rays(...a) : EFC_C2W.ray; };
@@ -112,6 +114,7 @@ function efcC2Puppet() {
   e.pos.fromArray(P.pos); e.vel.fromArray(P.vel); PL.yaw = e.yaw = P.yaw; PL.pitch = e.pitch = P.pitch;
   Object.assign(e, P.e); Object.assign(PL, P.pl);
   camera.position.fromArray(P.cam); camera.quaternion.fromArray(P.camQ); if (camera.fov !== P.fov) { camera.fov = P.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
+  EFC_CACHE.had = P.cache; P.open.forEach((id) => { const c = EFC_CARGO.crates.find((q) => q.id === id); if (c) c.open = true; }); Object.assign(EFC_DEV, P.dev); // the developer menu's switches
 }
 
 /* ---------- A step ---------- */
@@ -145,6 +148,8 @@ const EFC_C2_ASK = {
   },
   /* You have taken the launcher from a crate: what that sets off (the column) is theirs, the word about it you have had */
   crate: (i) => { const W = EFC_C2W, C = EFC_RPG.crates[i]; if (!C || C.used) return; C.open = C.used = true; W.still = true; try { if (C.onTake) C.onTake(C); } finally { W.still = false; } },
+  /* You have caught one from behind: he stops, and the stab that follows is a silent one (10-efc-raid-takedown.js) */
+  stab: (t) => { if (!t || !t.alive) return; efcTakedownFilterOn(); t.efcTakedownT = MATCH.time; t.vel.set(0, 0, 0); t.path = t.goal = null; t.decideT = Math.max(t.decideT || 0, 1.5); },
   sound: (s) => { soundEvents.push({ ...s, who: PL.ent, t: MATCH.time }); while (soundEvents.length > 60) soundEvents.shift(); },
 };
 /* Every soldier in the field, or lying there: one block of numbers, given away with the message */
@@ -152,7 +157,7 @@ function efcC2Send() {
   const W = EFC_C2W, L = entities.filter((e) => !e.isPlayer && !e.off && (e.alive || (e.model.rag && e.model.root.visible))), F = new Float32Array(L.length * EFC_C2_MAN), f = EFC_C2_F; let o = 0;
   for (const e of L) {
     const M = e.model, g = M.gun;
-    F[o] = entities.indexOf(e); F[o + 1] = (e.alive ? f.alive : 0) | (M.root.visible ? f.seen : 0) | (g && g.visible ? f.gun : 0) | (e.sprinting ? f.sprint : 0) | (e.efcDowned ? f.downed : 0) | (e.adsActive ? f.ads : 0) | (M.rag ? f.rag : 0);
+    F[o] = entities.indexOf(e); F[o + 1] = (e.alive ? f.alive : 0) | (M.root.visible ? f.seen : 0) | (g && g.visible ? f.gun : 0) | (e.sprinting ? f.sprint : 0) | (e.efcDowned ? f.downed : 0) | (e.adsActive ? f.ads : 0) | (M.rag ? f.rag : 0) | ((e.visible && e.target === PL.ent) || (e.aw && (e.aw.get(PL.ent) || 0) >= 1) ? f.aware : 0) | (efcLostAlerted(e, MATCH.time) ? f.alert : 0);
     F[o + 2] = e.pos.x; F[o + 3] = e.pos.y; F[o + 4] = e.pos.z; F[o + 5] = e.yaw; F[o + 6] = e.pitch || 0; F[o + 7] = e.health; F[o + 8] = e.crouchAmt || 0;
     F[o + 9] = e.vel.x; F[o + 10] = e.vel.y; F[o + 11] = e.vel.z; F[o + 12] = M.root.position.y; F[o + 13] = e.leanX || 0; F[o + 14] = e.lastShotT;
     let p = o + EFC_C2_HEAD;
