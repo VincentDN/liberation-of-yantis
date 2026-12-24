@@ -1,7 +1,7 @@
 // LoYa: soldiers get where they are going (docs/loya/PATHFINDING.md). On Yantov Centre and in the Suburbs:
 //  1. every third walking link of the path network, and 250 whole routes, are walked by a soldier's body without being held
 //  2. a goal closed off by the raid's own objects: he goes as near as he can, and does not search again at once when there is no way at all
-//  3. told to hold where he stands, he holds, instead of asking for a new way every frame
+//  3. told to hold where he stands, he holds, instead of asking for a new way every frame; sent to a post, he walks there and holds it
 //  4. on top of a crate he finds the way down, and out of a corner with no node in sight
 //  5. where men were held, the next route goes round; something put down across a route gives a new route
 //  6. nobody starts shut in, and a box in the only doorway of a room is known to shut it
@@ -54,7 +54,10 @@ try {
     clear(); setPath(b, B); out.freed = !!b.path;
     // 3. hold where he stands
     put(A); b.tactic = 'roam'; b.decideT = 99; b.forceDecide = false; asked = 0; const goal = efcWardenGoal; efcWardenGoal = () => { const h = b.pos.clone(); h.hold = true; h.holdFor = 4; return h; };
-    for (let i = 0; i < 20; i++) { b.decideT = 99; updateBot(b, 1 / 30, MATCH.time); } out.askedHold = asked; out.hold = b.holdT; efcWardenGoal = goal; findPath = real;
+    for (let i = 0; i < 20; i++) { b.decideT = 99; updateBot(b, 1 / 30, MATCH.time); } out.askedHold = asked; out.hold = b.holdT; findPath = real;
+    // and sent to a post 10 m away he walks there, stops and holds it
+    put(A); efcWardenGoal = () => { const h = B.clone(); h.hold = true; h.holdFor = 4; return h; }; out.arrive = 0;
+    for (let i = 0; i < 360 && !out.arrive; i++) { b.target = null; b.visible = false; b.tactic = 'roam'; b.decideT = 99; updateBot(b, 1 / 30, MATCH.time); if (b.holdT > 0) out.arrive = b.holdT; } out.arriveAt = hyp(b.pos.x - B.x, b.pos.z - B.z); efcWardenGoal = goal;
     // 4. down from a crate
     box('t:c', A.x - 1, A.x + 1, A.z - 1, A.z + 1, 1.2); put(new V3(A.x, A.y + 1.2, A.z)); const id = botNearNode(b); out.down = id >= 0 && NAV.ny[id] < A.y + 0.5; clear();
     // and wedged in a narrow slot with no node in a straight line, he feels his way out
@@ -79,6 +82,7 @@ try {
   assert.equal(s.askedShut, 0, 'no way at all: no new search at once');
   assert.ok(s.freed, 'the way is open again: he goes at once');
   assert.ok(s.hold > 0 && s.askedHold <= 2, 'told to hold where he stands, he holds');
+  assert.ok(s.arrive > 2 && s.arriveAt < 2.2, 'sent to a post he walks there and holds it');
   assert.ok(s.down, 'on a crate he finds the way down');
   assert.ok(s.wedged < 0 && s.out > 3.9, 'wedged between two walls he feels his way out');
   assert.ok(s.straight < 0.3 && s.round > 0.5 && s.again < 0.3, 'the next man goes round the place where one was held');

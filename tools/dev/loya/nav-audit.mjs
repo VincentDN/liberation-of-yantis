@@ -59,7 +59,8 @@ async function audit([map, kind, secs, seed]) {
     let to = null, bad = 0; const S = [];
     for (; n < steps && live(); n++) {
       if (!to || hyp(me.pos.x - to.x, me.pos.z - to.z) < 1.5 || bad > 60) { const c = X.map(node).filter((p) => { const d = hyp(p.x - me.pos.x, p.z - me.pos.z); return d > 25 && d < 80; }); to = c[Math.floor(Math.random() * c.length)] || node(X[0]); BOT.path = null; bad = 0; S.push(1); }
-      if (!BOT.walk(to, dt, n % 900 < 450 ? 5.8 : 3.6)) bad++; me.vel.set(-Math.sin(me.yaw) * 4, 0, -Math.cos(me.yaw) * 4);
+      if (!BOT.walk(to, dt, n % 900 < 450 ? 4.6 : 2.1)) bad++; // (with the 2.3 the game adds from me.vel: 6.9 m/s, a player's sprint, then 4.4, his walk)
+      me.vel.set(-Math.sin(me.yaw) * 4, 0, -Math.cos(me.yaw) * 4);
       matchTick(dt, false); watch(dt);
       if (n % 30 === 0) for (const b of EFC_ALLY.on) if (b.alive) { const d = b.pos.distanceTo(me.pos); T.gap.push(d); if (d > 20) place(b, 'behind', 1); }
     }
