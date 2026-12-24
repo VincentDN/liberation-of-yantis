@@ -628,3 +628,26 @@ The headless run cannot prove a gain in the slowest 1 % (its noise is as large a
 The two heavy raids measured before run about 8 to 13 % slower on average. Two runs of the same raid differ by as much, and the men alive differ from run to run, so this is a small loss at most, not yet pinned on
 one system. No freeze: nothing over 55 ms (22 Dec, before the shader fix: up to 184 ms). Maps loaded in 10.7 to 12.5 s. Mines are only on Elatos here: the harbour, Suburbs and Old Town have no room for them.
 Screen at 4K, Low and Medium, and somebody really playing: not measured this time.
+
+## Holding 60 (24 Dec, night)
+
+Vincent: "We want this game to run at a butter smooth 60fps no matter what the load is." `89n-efc-loya-ease.js` was rewritten (`EFC_EASE.off = true`: none of it). Before, it acted only
+when pictures already came at under 45 a second, and never at High. Now it watches how long our own code and the graphics card take, and where that is heading, and acts while there is
+still room. What the steps are and when they are taken is in the head of the file.
+
+Headless, a made-up PC on a 60 pictures a second screen (`test-loya-ease.mjs`): a load that climbs from 9 to 16 ms gives no late picture (119 of about 1080 without), two minutes of
+it none (991 without), a sudden jump 9; a steady load anywhere between 11 and 17 ms changes the step at most once a minute. This assumes that the steps save 10, 17 and 22 %.
+
+What they save in a real Huge battle in the Suburbs, headless (our code per picture, middle one): step 1 about 6 to 10 %, step 2 about 8 to 16 %, step 3 about 10 to 16 %. With and
+without easing in turns inside one fight (`tools/dev/loya/ease-ab.mjs suburbs huge medium 16`): late pictures 12 instead of 18 %, at a chosen High 11 instead of 16 %; other runs were
+closer together, and this machine is noisy.
+
+**So it does not hold 60 in every fight.** When a battle needs far more than 17 ms a picture, easing cannot make up for it, and it does nothing about single slow pictures.
+Below about 38 pictures a second step 1 loses most of its effect: a soldier may not take a longer step than 0.05 s, or he would walk through walls.
+
+**Not measured on Rocinante yet** (it went offline on 24 Dec). To run, from `D:\SynologyDrive\Downloads-Temp\loya-perf`, new against old inside one fight, against the beta site:
+
+    AB=EFC_EASE.off STEP=auto CASES=worst QS=medium,high RATES=1,2 node weak-pc.mjs ease
+    AB=EFC_EASE.off BATTLES=suburbs,crossroads SIZES=huge REPS=3 node real-battle.mjs ease-battle
+
+The first is the one that matters: with the second core on, Huge battles there run at about 95 a second, where easing has nothing to do.

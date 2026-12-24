@@ -16,6 +16,15 @@ for (const [w, h] of [[480, 270], [1024, 640], [1920, 1080], [3440, 1440]]) {
   }));
   ok(Math.max(...s) <= 0.02, `${w}x${h}: at most 2 % of the raid shows through (${s.map((v) => (v * 100).toFixed(1)).join(', ')})`);
 }
+// the firing range's workbench: a solid screen from edge to edge
+for (const [w, h] of [[1024, 640], [1920, 1080], [3440, 1440]]) {
+  await page.setViewportSize({ width: w, height: h });
+  const s = await page.evaluate(() => {
+    const d = efcBenchDialog(), before = efcBehindCovered(); d.showModal(); const r = d.getBoundingClientRect(), c = getComputedStyle(d).backgroundColor, on = efcBehindCovered(); d.close();
+    return { full: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight, solid: /^rgb\(/.test(c), before, on, after: efcBehindCovered() };
+  });
+  ok(s.full && s.solid && s.on && !s.before && !s.after, `${w}x${h}: the workbench covers the range, which waits only while it is open ${JSON.stringify(s)}`);
+}
 await page.setViewportSize({ width: 960, height: 540 }); await page.waitForTimeout(300);
 
 // the game's own loop, stepped by hand
