@@ -27,7 +27,7 @@ function efcRaidModeStart() {
   efcRaidKitReset();
   efcSquadAssign();
   efcRaidPlan(true); // players are placed first: the inserts in use are fixed now, then the Wardens are placed around them
-  efcEmit('raid:placed');
+  efcNavJamClear(); efcEmit('raid:placed');
   for (const e of entities) e.out = false;
   const kit = efcCall('raid:kit');
   EFC.inv = kit && kit.slots ? kit : null; // null without the items package: the engine class loadout is used

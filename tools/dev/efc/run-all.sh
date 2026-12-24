@@ -137,6 +137,7 @@ run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
 run node tools/dev/efc/test-loya-exec-stuck.mjs
+run node tools/dev/efc/test-loya-paths.mjs
 run node tools/dev/efc/test-loya-look-decode.mjs
 run node tools/dev/efc/test-loya-title-rules.mjs
 run node tools/dev/efc/test-loya-belief.mjs

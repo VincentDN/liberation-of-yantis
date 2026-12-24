@@ -402,7 +402,7 @@ function updateBot(b, dt, now) {
       const pd = follow(f);
       sprint = !vis; speed = vis ? 3.2 : 5.7; b.wantCrouch = false; canShoot = vis;
       if (sprint && pd) faceYaw = Math.atan2(-pd[0], -pd[1]);
-      if (f.distanceTo(b.pos) < 1.8 || (!pd && b.path)) { b.tactic = 'hunt'; setPath(b, b.lastKnown); }
+      if (f.distanceTo(b.pos) < 1.8 || !pd) { b.tactic = 'hunt'; setPath(b, b.lastKnown); }
       if (vis) b.forceDecide = true;
       break;
     }
@@ -471,16 +471,17 @@ function updateBot(b, dt, now) {
         if (vis) { b.forceDecide = true; b.holdT = 0; }
         break;
       }
+      let asked = false;
       if (!b.goal || !b.path || b.pathI >= b.path.length) {
         if (b.goal && b.goal.hold && b.goal.distanceTo(b.pos) < 2) { b.holdT = b.goal.holdFor || rand(5, 12); b.holdCrouch = Math.random() < 0.5 && b.goal.y < gy0(b.goal.x, b.goal.z) + 1; b.holdLookX = b.pos.x + rand(-6, 6); b.holdLookP = b.goal.look || null; b.goal = null; break; }
-        setPath(b, pickGoal(b, now));
+        setPath(b, pickGoal(b, now)); asked = true;
       }
       const pd = pathDir(b);
       if (pd) {
         wishX = pd[0]; wishZ = pd[1]; faceYaw = Math.atan2(-pd[0], -pd[1]);
         const nx = b.path[b.pathI + 1]; // la tête part vers l'après-virage avant le corps
         if (nx) { const p = b.path[b.pathI], dp = hyp(p.x - b.pos.x, p.z - b.pos.z); if (dp < 3.5) { const ex = nx.x - p.x, ez = nx.z - p.z, el = hyp(ex, ez) || 1, k = (1 - dp / 3.5) * 0.5; faceYaw = Math.atan2(-(wishX * (1 - k) + ex / el * k), -(wishZ * (1 - k) + ez / el * k)); } }
-      } else b.goal = null;
+      } else if (!(asked && b.path && b.goal && b.goal.hold && b.goal.distanceTo(b.pos) < 2)) b.goal = null; // LoYa PF5: sent to where he already stands: the hold starts at the next step, no new search every frame
       b.paceT -= dt;
       if (b.paceT <= 0) { b.paceT = rand(3, 8); const r = Math.random(), hot = now - b.lastSeenT < 12 || b.fear > 0.3 || now < b.warnT; b.pace = r < 0.45 + 0.35 * (1 - b.pers.scan) && !hot ? 2 : r < 0.88 ? 1 : 0; } // sprint, course arme levée, marche prudente
       sprint = b.pace === 2; speed = b.pace === 2 ? 5.4 : b.pace === 1 ? 3.9 : 2.6;
@@ -561,6 +562,8 @@ function updateBot(b, dt, now) {
   for (const o of entities) {
     if (o === b || !o.alive) continue;
     const dx = b.pos.x - o.pos.x, dz = b.pos.z - o.pos.z, d2 = dx * dx + dz * dz;
+    // LoYa PF8: two men who meet head-on each keep to their own right, before they touch
+    if (d2 < 3.2 && d2 > 0.3 && speed > 1 && Math.abs(b.pos.y - o.pos.y) < 1 && dx * wishX + dz * wishZ < -0.75 * Math.sqrt(d2) && o.vel.x * wishX + o.vel.z * wishZ < 0.3) { const k = 0.6 * (1 - Math.sqrt(d2) / 1.8), wx = wishX; wishX -= wishZ * k; wishZ += wx * k; }
     if (d2 < 0.7 && d2 > 1e-6 && Math.abs(b.pos.y - o.pos.y) < 1) { const d = Math.sqrt(d2); wishX += (dx / d) * 0.8; wishZ += (dz / d) * 0.8; if (speed < 1) speed = 1.5; }
   }
   const wl = hyp(wishX, wishZ); if (wl > 1) { wishX /= wl; wishZ /= wl; }
@@ -587,6 +590,8 @@ function updateBot(b, dt, now) {
   // pas refusé au bord du vide (ctlMove) : le pas chassé repart de l'autre côté et le chemin se recalcule
   if (b.edgeT === MATCH.time) { b.strafeDir = -(b.strafeDir || 1); b.moveT = Math.min(b.moveT || 0, 0.2); b.repathT = 0; }
   ctlWeapon(b, dt, now);
+  // LoYa PF9: a vehicle stopped, or something was put down, across his way: another way to the same place
+  if (b.path && b.pathRev !== undefined && b.pathRev !== efcRuntimeBoxRevision) { b.pathRev = efcRuntimeBoxRevision; if (b.goal && b.pathI < b.path.length && efcNavPathShut(b.pos, b.path, b.pathI)) setPath(b, b.goal); }
   b.stuckT += dt;
   if (b.stuckT > 1.2) {
     if (wl > 0.3 && speed > 2 && b.pos.distanceTo(b.lastPos) < 0.6) { b.path = null; b.goal = null; b.repathT = 0; b.strafeDir = -(b.strafeDir || 1); if (b.tactic === 'cover' || b.tactic === 'mecha') b.forceDecide = true; }

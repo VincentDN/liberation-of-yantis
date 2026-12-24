@@ -14,7 +14,7 @@
    The order menu is 98b, what they say 98c. Offline raids with an operation only: the range, tests and online play have none. */
 const EFC_ALLY = {
   foes: [0, 2, 3, 5, 6], esc: [0, 0, 1, 1, 2], // by number of allies
-  hotFor: 20, stay: true, leash: { follow: 22, hold: 8 }, near: 1.3, lost: 38, lostFor: 10,
+  hotFor: 20, stay: true, leash: { follow: 22, hold: 8 }, near: 1.3, lost: 38, lostFor: 10, hurry: 1.15,
   volunteers: 5, // most of them: the places on the island that can be freed, Yantov aside
   tough: 0.42, // damage share they take: Partisan's REBEL_HEALTH is 180 against a bot's 100 (0.55), and a raid is longer than a convoy
   sector: 0.9,      // half-width of a watched sector, radians (Partisan)
@@ -370,6 +370,7 @@ function efcAllyTick(dt) {
     b.nadeOn = efcAllyFree(b) && !PL.ent.efcDowned; b.holdCrouch = PL.ent.crouch || b.efcAlly.order.type === 'hold' || b.efcAlly.order.type === 'cover';
     const d = efcAllyGap(b), v = hyp(PL.ent.vel.x, PL.ent.vel.z);
     b.paceT = 1; b.pace = S.rescuer === b || d > (v > 5.5 ? 2.5 : 5) ? 2 : d > 2 ? 1 : 0; // the leader's pace, running only to catch up
+    b.hurry = b.efcAlly.order.type === 'follow' && b.tactic === 'roam' && d > 4 ? (EFC_ALLY.hurry + 0.15 * clamp((d - 6) / 8, 0, 1)) * clamp(armsW(PL.ent).def.move / armsW(b).def.move, 1, 1.25) : 1; // LoYa PF10: behind, he runs a little faster than you, whatever he carries
     if (d > 4 && b.tactic === 'roam') b.lookAtT = 0; // a noise does not stop him on the way
   }
   if (now < S.next) return;

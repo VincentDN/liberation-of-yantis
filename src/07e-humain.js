@@ -17,14 +17,14 @@ function botSpotFree(x, z, y, crouch) {
 }
 /* Longueur libre (m, au plus len) devant le bot dans la direction (dx, dz) unitaire : s'arrête au premier obstacle, à une marche trop haute et
    à un vide ou une chute de plus de 0,7 m (on ne chasse pas au bord d'un toit, d'une île ou d'un bassin) */
-function botRoom(b, dx, dz, len) {
+function botRoom(b, dx, dz, len, fall = 0.7) {
   let y = b.pos.y; const mines = EFC_NAV_ZONES.length && !efcNavZoneAt(b.pos.x, y, b.pos.z); // LoYa W95: no side step into a minefield
   for (let s = 0.4; s <= len + 0.01; s += 0.4) {
     const x = b.pos.x + dx * s, z = b.pos.z + dz * s;
     if (mines && efcNavZoneAt(x, y, z)) return s - 0.4;
     if (!botSpotFree(x, z, y, b.crouch)) return s - 0.4;
     const g = groundHeight(x, z, y + 0.05, 0.3);
-    if (g < y - 0.7 || (VOID.on && g <= VOID.floor + 1)) return s - 0.4;
+    if (g < y - fall || (VOID.on && g <= VOID.floor + 1)) return s - 0.4;
     y = Math.max(g, y - 0.2);
   }
   return len;
@@ -51,6 +51,21 @@ function botNearNode(b) {
       bd = d; best = id;
     }
   }
+  return best >= 0 ? best : efcBotWayDown(b);
+}
+/* LoYa PF6: nothing within reach on his own level: on a crate, a car or a wall he steps off it, and elsewhere he looks two metres further */
+function efcBotWayDown(b) {
+  const cx0 = Math.floor(b.pos.x - NAV.x0), cz0 = Math.floor(b.pos.z - NAV.z0);
+  let best = -1, bd = 1e9;
+  for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
+    const cx = cx0 + dx, cz = cz0 + dz; if (cx < 0 || cz < 0 || cx >= NAV.W || cz >= NAV.H) continue;
+    for (const id of NAV.cells[cz * NAV.W + cx]) {
+      const dy = NAV.ny[id] - b.pos.y; if (dy > 0.6 || dy < -3.2 || NAV.comp[id] !== NAV.mainComp || !efcNavRuntimeClear(NAV.nx[id], NAV.ny[id], NAV.nz[id])) continue;
+      const ex = NAV.nx[id] - b.pos.x, ez = NAV.nz[id] - b.pos.z, d = Math.sqrt(ex * ex + ez * ez), s = d - dy * 0.3; if (s >= bd) continue;
+      if (d > 0.3 && botRoom(b, ex / d, ez / d, d, 3.3) < d - 0.45) continue;
+      bd = s; best = id;
+    }
+  }
   return best;
 }
 
@@ -74,6 +89,7 @@ function botUnstick(b, now) {
   const n = now - b.unstickAt < 3 ? b.unstickN + 1 : 0;
   b.unstickN = n; b.unstickAt = now; b.bump = 0;
   b.path = null; b.repathT = 0;
+  if (n >= 1 && b.tactic !== 'fight') { const v = hyp(b.vel.x, b.vel.z) || 1; efcNavJamAt(b.pos.x + b.vel.x / v * 0.6, b.pos.y, b.pos.z + b.vel.z / v * 0.6); } // LoYa PF7
   const hl = hyp(b.vel.x, b.vel.z) || 1, hx = b.vel.x / hl, hz = b.vel.z / hl;
   if (b.tactic === 'fight') { b.strafeDir = -(b.strafeDir || 1); b.moveT = Math.min(b.moveT || 0, 0.15); }
   if (n === 0) {

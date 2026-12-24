@@ -50,6 +50,66 @@ function navStepOk(x0, z0, h0, x1, z1, h1) {
   return true;
 }
 
+/* LoYa PF1: the same with the width of a body. True when a body of radius r gets along the segment: no box and no ramp side that stands more than a
+   step above the feet comes nearer to it than r. One it already touches at the start only counts when the way leads closer to it. */
+const EFC_NAV_BODY = 0.35; // (a soldier's own radius is 0.34)
+function efcNavSegDist2(x0, z0, dx, dz, L2, px, pz) { const t = L2 > 1e-9 ? clamp(((px - x0) * dx + (pz - z0) * dz) / L2, 0, 1) : 0, ex = x0 + dx * t - px, ez = z0 + dz * t - pz; return ex * ex + ez * ez; }
+function efcNavSweep(x0, z0, h0, x1, z1, h1, r, strict = false) {
+  const top = Math.max(h0, h1), low = Math.min(h0, h1), dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz, r2 = r * r;
+  const arr = queryBoxes(Math.min(x0, x1) - r, Math.min(z0, z1) - r, Math.max(x0, x1) + r, Math.max(z0, z1) + r);
+  for (let k = 0; k < arr.length; k++) {
+    const c = arr[k];
+    if (c.ray || c.y1 <= top + STEP - 0.03 || c.y0 >= low + 1.7) continue;
+    let t0 = 0, t1 = 1;
+    for (let a = 0; a < 2; a++) {
+      const o = a ? z0 : x0, d = a ? dz : dx, lo = (a ? c.z0 : c.x0) - r, hi = (a ? c.z1 : c.x1) + r;
+      if (Math.abs(d) < 1e-9) { if (o <= lo || o >= hi) { t0 = 2; break; } continue; }
+      const u = (lo - o) / d, v = (hi - o) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
+    }
+    if (t0 >= t1) continue;
+    // the nearest the segment comes to the box: 0 when it crosses it, else from an end of the segment or a corner of the box
+    let near2 = 0, s0 = 0, s1 = 1;
+    for (let a = 0; a < 2; a++) {
+      const o = a ? z0 : x0, d = a ? dz : dx, lo = a ? c.z0 : c.x0, hi = a ? c.z1 : c.x1;
+      if (Math.abs(d) < 1e-9) { if (o <= lo || o >= hi) { s0 = 2; break; } continue; }
+      const u = (lo - o) / d, v = (hi - o) / d; s0 = Math.max(s0, Math.min(u, v)); s1 = Math.min(s1, Math.max(u, v));
+    }
+    const ax = x0 - clamp(x0, c.x0, c.x1), az = z0 - clamp(z0, c.z0, c.z1), a2 = ax * ax + az * az;
+    if (s0 >= s1) {
+      const bx = x1 - clamp(x1, c.x0, c.x1), bz = z1 - clamp(z1, c.z0, c.z1);
+      near2 = Math.min(a2, bx * bx + bz * bz, efcNavSegDist2(x0, z0, dx, dz, L2, c.x0, c.z0), efcNavSegDist2(x0, z0, dx, dz, L2, c.x1, c.z0), efcNavSegDist2(x0, z0, dx, dz, L2, c.x0, c.z1), efcNavSegDist2(x0, z0, dx, dz, L2, c.x1, c.z1));
+    }
+    if (near2 < r2 && !(!strict && a2 < r2 && a2 > 1e-6 && near2 > a2 * 0.8)) return false;
+  }
+  for (let k = 0; k < RAMPS.length; k++) {
+    const rp = RAMPS[k], cx = clamp(x1, rp.x0, rp.x1), cz = clamp(z1, rp.z0, rp.z1);
+    if ((x1 - cx) ** 2 + (z1 - cz) ** 2 < r2 && rampHeight(rp, cx, cz) > h0 + STEP - 0.04) return false;
+  }
+  return true;
+}
+function efcNavHole(x0, z0, h, x1, z1, t) { return Math.abs(groundHeight(lerp(x0, x1, t), lerp(z0, z1, t), h, 0.24) - h) > 0.3; } // a corner of a floor cut across
+/* LoYa PF2: a slanting link at the top or foot of stairs, or one through a narrow gap, must also do for a man who is a hand's breadth off the exact line, both ways */
+function efcNavAside(x0, z0, h0, x1, z1, h1) {
+  for (const k of [0.13, -0.13]) {
+    const ax = (z1 - z0) * k, az = (x0 - x1) * k, a = groundHeight(x0 + ax, z0 + az, h0, 0.3), b = groundHeight(x1 + ax, z1 + az, h1, 0.3);
+    if (!efcNavBodyWalks(x0 + ax, z0 + az, a, x1, z1, h1) || !efcNavBodyWalks(x1 + ax, z1 + az, b, x0, z0, h0)) return false;
+  }
+  return true;
+}
+/* LoYa PF2: a link that rises or passes close to something is walked once by the body itself (collideCircle, groundHeight: what ctlMove does) */
+const _efcNavB = new V3();
+function efcNavBodyWalks(x0, z0, h0, x1, z1, h1) {
+  const p = _efcNavB.set(x0, h0, z0); let best = 1e9, held = 0;
+  for (let i = 0; i < 40; i++) {
+    const dx = x1 - p.x, dz = z1 - p.z, d = Math.sqrt(dx * dx + dz * dz);
+    if (d < 0.25) return Math.abs(p.y - h1) < 0.7;
+    if (d < best - 0.02) { best = d; held = 0; } else if (++held > 6) return false;
+    const s = Math.min(d, 0.13); p.x += dx / d * s; p.z += dz / d * s; collideCircle(p, 0.34, 1.75);
+    const g = groundHeight(p.x, p.z, p.y, 0.3); p.y = g < p.y - 0.5 ? Math.max(g, p.y - 0.3) : g;
+  }
+  return false;
+}
+
 /* Îles flottantes (VOID) : un nœud à moins de NAV_EDGE du vide n'est pas gardé, sauf si un mur (rambarde de pont) l'en sépare. Le réseau
    recule ainsi d'une case le long du bord, et un bot qui suit son chemin, coupe un virage ou déborde sur son élan reste sur l'île (la
    garde de ctlMove fait le reste). Le vide seul compte : le bord d'une terrasse au-dessus de l'île garde ses nœuds. */
@@ -123,6 +183,10 @@ function buildNav() {
         if (dx && dz) { if (nodeAt(cx + dx, cz, h) < 0 || nodeAt(cx, cz + dz, h) < 0) continue; }
         if (!navLinkClear(xs[id], zs[id], h, xs[n], zs[n], ys[n])) continue; // une cloison mince entre les deux
         if (!navStepOk(xs[id], zs[id], h, xs[n], zs[n], ys[n])) continue; // un ressaut à sauter
+        // LoYa PF2: a rise, a tight spot or a floor's corner is walked by the body itself, both ways (or the parts of the network would no longer be whole)
+        const tight = !efcNavSweep(xs[id], zs[id], h, xs[n], zs[n], ys[n], 0.34, true), slant = dx && dz;
+        if ((tight || Math.abs(ys[n] - h) > 0.15 || slant && (efcNavHole(xs[id], zs[id], h, xs[n], zs[n], 0.4) || efcNavHole(xs[id], zs[id], h, xs[n], zs[n], 0.6)))
+          && !(efcNavBodyWalks(xs[id], zs[id], h, xs[n], zs[n], ys[n]) && efcNavBodyWalks(xs[n], zs[n], ys[n], xs[id], zs[id], h) && (!slant && !tight || efcNavAside(xs[id], zs[id], h, xs[n], zs[n], ys[n])))) continue;
         adj.push(n); cost.push(hyp3(dx, dz, (ys[n] - h) * 1.5));
       }
     }
@@ -232,7 +296,7 @@ function navLeaps() {
 function navUnload() {
   EFC_NAV_EDGE_CACHE.graph = EFC_NAV_EDGE_CACHE.states = null;
   for (const k of ['cells', 'nx', 'ny', 'nz', 'adjStart', 'adj', 'adjCost', 'adjKind', 'adjLead', 'kind', 'lead', 'g', 'f', 'from', 'stamp', 'closed', 'comp']) NAV[k] = null;
-  NAV.count = 0;
+  NAV.count = 0; efcNavJamClear();
 }
 /* Composantes connexes : sert à éviter les nœuds isolés (dessus de caisses) */
 function computeComponents() {
@@ -264,7 +328,7 @@ function efcNavZoneAt(x, y, z, pad = 0) {
 function efcNavRuntimeClear(x, y, z) {
   if (EFC_NAV_ZONES.length && efcNavZoneAt(x, y, z)) return false;
   if (!EFC_RUNTIME_BOXES.size) return true;
-  const r = NAV_R;
+  const r = EFC_NAV_BODY + 0.01; // LoYa PF3: the room a body needs (NAV_R, 0.42, closed alleys a man walks through)
   for (let cx = Math.floor((x - r) / HCELL); cx <= Math.floor((x + r) / HCELL); cx++)
     for (let cz = Math.floor((z - r) / HCELL); cz <= Math.floor((z + r) / HCELL); cz++) {
       const bucket = EFC_RUNTIME_CELLS.get(cx * 1000 + cz);
@@ -289,7 +353,7 @@ function efcNavRuntimeNear(x0, z0, x1, z1) {
     }
   return false;
 }
-function efcNavRuntimeEdge(from, to) {
+function efcNavRuntimeEdge(from, to, j = -1) {
   const nx = NAV.nx, ny = NAV.ny, nz = NAV.nz;
   if (!efcNavRuntimeNear(nx[from], nz[from], nx[to], nz[to])) return true; // LoYa S50 #3: no runtime box near the edge (most of them), no sampling
   if (!efcNavRuntimeClear(nx[to], ny[to], nz[to])) return false;
@@ -298,7 +362,8 @@ function efcNavRuntimeEdge(from, to) {
     const t = i / steps;
     if (!efcNavRuntimeClear(lerp(nx[from], nx[to], t), lerp(ny[from], ny[to], t), lerp(nz[from], nz[to], t))) return false;
   }
-  return true;
+  // LoYa PF3: a crate beside a wall that is there anyway: is there still room for a body between the two?
+  return j >= 0 && NAV.adjKind[j] > 0 || efcNavSweep(nx[from], nz[from], ny[from], nx[to], nz[to], ny[to], 0.34, true) || efcNavBodyWalks(nx[from], nz[from], ny[from], nx[to], nz[to], ny[to]) && efcNavAside(nx[from], nz[from], ny[from], nx[to], nz[to], ny[to]);
 }
 
 /* A* revisits the same edges across bots and replans. Resample only after a map
@@ -338,7 +403,7 @@ function efcNavPocket(e, edgeStates) {
     const v = q[h++];
     for (let k = P.rs[v]; k < P.rs[v + 1]; k++) {
       const j = P.ra[k], m = P.src[j]; if (P.seen[m] === gen) continue;
-      if ((edgeStates[j] || (edgeStates[j] = efcNavRuntimeEdge(m, v) ? 1 : 2)) === 2) continue;
+      if ((edgeStates[j] || (edgeStates[j] = efcNavRuntimeEdge(m, v, j) ? 1 : 2)) === 2) continue;
       if (t >= P.max) { open = true; break; }
       P.seen[m] = gen; q[t++] = m;
     }
@@ -368,6 +433,45 @@ function navNode(x, y, z) {
   return best;
 }
 
+/* LoYa PF7: where a man was held twice in a row, the way costs more for a while, so he and the men behind him take another one if there is one */
+const EFC_NAV_JAM = { at: new Map(), until: -99, cost: 8, last: 15, r: 0.95 };
+function efcNavJamClear() { EFC_NAV_JAM.at.clear(); EFC_NAV_JAM.until = -99; }
+function efcNavJamAt(x, y, z) {
+  const J = EFC_NAV_JAM, t = MATCH.time + J.last, cx = Math.floor(x - NAV.x0), cz = Math.floor(z - NAV.z0);
+  if (J.at.size > 400) efcNavJamClear();
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if (cx + i < 0 || cz + j < 0 || cx + i >= NAV.W || cz + j >= NAV.H) continue;
+    for (const id of NAV.cells[(cz + j) * NAV.W + cx + i]) if (Math.abs(NAV.ny[id] - y) < 1.2 && hyp(NAV.nx[id] - x, NAV.nz[id] - z) < J.r) { J.at.set(id, t); J.until = t; }
+  }
+}
+/* LoYa PF4: the node nearest to a place that a man standing at node s can really get to: for a goal inside furniture, on a roof or in a
+   room that the raid's own objects have closed. Rings of cells round the place, 8 m at most; -1 when there is none. */
+function efcNavNearest(p, s) {
+  const cx0 = Math.floor(p.x - NAV.x0), cz0 = Math.floor(p.z - NAV.z0), states = efcNavEdgeStates();
+  let best = -1, bd = 1e9;
+  for (let r = 0; r <= 8 && r < bd + 1; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx += Math.abs(dz) === r ? 1 : Math.max(1, 2 * r)) {
+    const cx = cx0 + dx, cz = cz0 + dz; if (cx < 0 || cz < 0 || cx >= NAV.W || cz >= NAV.H) continue;
+    for (const id of NAV.cells[cz * NAV.W + cx]) {
+      if (NAV.comp[id] !== NAV.mainComp) continue;
+      const dy = Math.abs(NAV.ny[id] - p.y), d = hyp(NAV.nx[id] - p.x, NAV.nz[id] - p.z) + (dy > 0.9 ? dy * 2 : 0);
+      if (d >= bd || dy > 5 || !efcNavRuntimeClear(NAV.nx[id], NAV.ny[id], NAV.nz[id])) continue;
+      if (states && id !== s) { const pk = efcNavPocket(id, states); if (pk && !pk.has(s)) continue; }
+      bd = d; best = id;
+    }
+  }
+  return best;
+}
+/* LoYa PF9: does something the raid put down since (a vehicle that stopped, sandbags) lie on the next stretch of this way? */
+function efcNavPathShut(from, path, i) {
+  let a = from, left = 25;
+  for (; i < path.length && left > 0; i++) {
+    const p = path[i], d = hyp(p.x - a.x, p.z - a.z), n = Math.max(1, Math.ceil(d / 0.45));
+    if (efcNavRuntimeNear(a.x, a.z, p.x, p.z)) for (let k = i === 0 || a === from ? Math.min(n, 2) : 1; k <= n; k++) { const t = k / n; if (!efcNavRuntimeClear(lerp(a.x, p.x, t), lerp(a.y, p.y, t), lerp(a.z, p.z, t))) return true; }
+    left -= d; a = p;
+  }
+  return false;
+}
+
 /* Tas binaire minimal pour A* */
 const HEAP = { a: new Int32Array(40000), n: 0 };
 function heapPush(id) {
@@ -387,6 +491,7 @@ function heapPop() {
 function findPath(from, to, sid = -1) {
   const s = sid >= 0 ? sid : navNode(from.x, from.y, from.z), e = navNode(to.x, to.y, to.z);
   if (s < 0 || e < 0) return null;
+  const jam = EFC_NAV_JAM.until > MATCH.time ? EFC_NAV_JAM.at : null; // LoYa PF7
   const gen = ++NAV.gen, g = NAV.g, f = NAV.f, fr = NAV.from, st = NAV.stamp, cl = NAV.closed, kd = NAV.kind;
   const ex = NAV.nx[e], ey = NAV.ny[e], ez = NAV.nz[e], edgeStates = efcNavEdgeStates();
   if (edgeStates && s !== e) { const pk = efcNavPocket(e, edgeStates); if (pk && !pk.has(s)) return null; } // goal walled in: no full-map search
@@ -398,10 +503,10 @@ function findPath(from, to, sid = -1) {
     if (n === e) { found = true; break; }
     for (let j = NAV.adjStart[n]; j < NAV.adjStart[n + 1]; j++) {
       const m = NAV.adj[j]; if (cl[m] === gen) continue;
-      const ng = g[n] + NAV.adjCost[j];
+      const ng = g[n] + NAV.adjCost[j] + (jam && jam.get(m) > MATCH.time ? EFC_NAV_JAM.cost : 0);
       if (st[m] !== gen || ng < g[m]) {
         if (edgeStates) {
-          const state = edgeStates[j] || (edgeStates[j] = efcNavRuntimeEdge(n, m) ? 1 : 2);
+          const state = edgeStates[j] || (edgeStates[j] = efcNavRuntimeEdge(n, m, j) ? 1 : 2);
           if (state === 2) continue;
         }
         st[m] = gen; g[m] = ng; fr[m] = n; kd[m] = NAV.adjKind[j]; NAV.lead[m] = NAV.adjLead[j];
@@ -419,19 +524,28 @@ function findPath(from, to, sid = -1) {
 }
 function navWalkable(a, b) {
   const d = hyp(b.x - a.x, b.z - a.z), steps = Math.ceil(d / 0.45);
-  let h = a.y, px = a.x, pz = a.z;
+  let h = a.y, px = a.x, pz = a.z, uneven = false;
   for (let i = 1; i <= steps; i++) {
     const t = i / steps, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), ph = h;
     const cx = Math.floor(x - NAV.x0), cz = Math.floor(z - NAV.z0);
     if (cx < 0 || cz < 0 || cx >= NAV.W || cz >= NAV.H) return false;
     let ok = false;
-    for (const id of NAV.cells[cz * NAV.W + cx]) { if (Math.abs(NAV.ny[id] - h) <= 0.5) { h = NAV.ny[id]; ok = true; break; } }
+    for (const id of NAV.cells[cz * NAV.W + cx]) { if (NAV.comp[id] === NAV.mainComp && Math.abs(NAV.ny[id] - h) <= 0.5) { h = NAV.ny[id]; ok = !(EFC_NAV_JAM.until > MATCH.time && EFC_NAV_JAM.at.get(id) > MATCH.time); break; } } // LoYa PF1: never over the top of a bench or a crate, which nobody can step up to
     if (!ok || !efcNavRuntimeClear(x, h, z)) return false;
-    if (!navLinkClear(px, pz, ph, x, z, h)) return false; // LoYa W50: a wall thinner than the grid lies between two walkable cells; the links avoid it, the shortcut went through it
-    px = x; pz = z;
+    if (!navLinkClear(px, pz, ph, x, z, h) || !efcNavSweep(px, pz, ph, x, z, h, EFC_NAV_BODY)) return false; // LoYa W50: a wall thinner than the grid lies between two walkable cells; the links avoid it, the shortcut went through it
+    px = x; pz = z; if (Math.abs(h - a.y) > 0.15) uneven = true;
     if (VOID.on && groundHeight(x, z, h + 0.05, 0.3) <= VOID.floor + 1) return false; // un raccourci ne passe pas au-dessus du vide (coin d'une case du bord)
   }
-  return Math.abs(h - b.y) < 0.5;
+  if (Math.abs(h - b.y) >= 0.5) return false;
+  if (!uneven && Math.abs(a.y - b.y) < 0.15) return true;
+  // LoYa PF1: the network has one height a metre; beside a flight of stairs the floor above lies half a step too high for the feet themselves
+  h = a.y; px = a.x; pz = a.z; const n = Math.ceil(d / 0.15);
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), g = groundHeight(x, z, h, 0.3);
+    if (g < h - 0.7 && g < b.y - 0.3 || !efcNavSweep(px, pz, h, x, z, h, 0.33)) return false;
+    h = g; px = x; pz = z;
+  }
+  return Math.abs(h - b.y) < 0.35;
 }
 function smoothPath(pts) {
   if (pts.length <= 2) return pts;

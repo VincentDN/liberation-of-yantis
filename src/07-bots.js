@@ -181,9 +181,25 @@ function pickGoal(b, now) {
   if (!best) best = pick(POI);
   const g = new V3(best[0], best[1], best[2]); g.hold = !!best[4]; return g;
 }
-function setPath(b, target) {
-  b.path = findPath(b.pos, target, botNearNode(b)); b.pathI = 1; b.goal = target.clone(); b.goal.hold = !!target.hold; b.goal.dom = target.dom; b.repathT = 1.5;
+function efcPathGoal(b, target) {
+  b.goal = target.clone(); b.goal.hold = !!target.hold; b.goal.dom = target.dom;
   if (target.efc) { b.goal.efc = target.efc; b.goal.holdFor = target.holdFor; b.goal.look = target.look; b.goal.walk = target.walk; } // Warden goals keep their hold time, look point and pace
+}
+function setPath(b, target) {
+  // LoYa PF4: no way there a moment ago, and neither the man, the place nor the raid's objects have moved: no new search yet
+  const W = b.noWay; if (W && MATCH.time < W.t && MATCH.time > W.t - 2 && W.rev === efcRuntimeBoxRevision && hyp(W.x - target.x, W.z - target.z) < 1 && hyp(W.px - b.pos.x, W.pz - b.pos.z) < 0.5) { b.path = null; b.goal = null; return; }
+  if (target.hold && b.onGround && Math.abs(target.y - b.pos.y) < 0.5 && hyp(target.x - b.pos.x, target.z - b.pos.z) < 0.4) { // LoYa PF5: he is there
+    b.path = [b.pos.clone()]; b.pathI = 1; b.noWay = null; b.pathRev = efcRuntimeBoxRevision; b.repathT = 1.5; efcPathGoal(b, target); return;
+  }
+  const s = botNearNode(b); let end = null;
+  b.path = findPath(b.pos, target, s);
+  if (!b.path) { // the nearest place he can get to instead
+    const s1 = s >= 0 ? s : navNode(b.pos.x, b.pos.y, b.pos.z), id = s1 >= 0 ? efcNavNearest(target, s1) : -1;
+    if (id >= 0) { end = new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]); b.path = findPath(b.pos, end, s1); }
+  }
+  b.pathRev = efcRuntimeBoxRevision; b.noWay = b.path ? null : { x: target.x, z: target.z, px: b.pos.x, pz: b.pos.z, t: MATCH.time + rand(0.8, 1.4), rev: efcRuntimeBoxRevision };
+  b.pathI = 1; b.repathT = 1.5; efcPathGoal(b, target);
+  if (b.path && target.hold) { const e = b.path[b.path.length - 1]; if (end || hyp(e.x - target.x, e.z - target.z) > 1.2) b.goal.copy(e); } // he holds where he can stand, though it is a little off
   if (!b.path) { b.goal = null; return; }
   if (b.path.length > 1 && !navWalkable(b.pos, b.path[1])) b.pathI = 0; // pas de raccourci à travers une cloison au départ : d'abord le nœud le plus proche
 }
@@ -389,13 +405,13 @@ function fireRay(shooter, origin, dir, def, muzzle, tracer, dmgMul = 1) {
 const _pd = [0, 0];
 /* Direction (partagée, valable jusqu'au prochain appel) vers le prochain point de passage. Un point n'est atteint qu'à la bonne hauteur :
    sous un balcon ou à côté d'un escalier, 0,9 m en plan ne veut pas dire qu'on y est ; et on ne coupe le virage (0,9 m) que si le point suivant
-   se rejoint en ligne droite d'ici, sinon il faut arriver à 0,35 m (haut d'une rampe, pied d'un muret à enjamber) */
+   se rejoint en ligne droite d'ici, sinon il faut arriver à 0,2 m (haut d'une rampe, pied d'un muret à enjamber) */
 function pathDir(b) {
   if (!b.path) return null;
   while (b.pathI < b.path.length) {
     const p = b.path[b.pathI], dx = p.x - b.pos.x, dz = p.z - b.pos.z, d = Math.sqrt(dx * dx + dz * dz);
     const last = b.pathI === b.path.length - 1;
-    if (d < (last ? 0.8 : 0.9) && Math.abs(p.y - b.pos.y) < 1.0 && (last || d < 0.35 || navWalkable(b.pos, b.path[b.pathI + 1]))) { b.pathI++; continue; } // un virage, un haut de rampe ou un pied de muret se prennent de plus près
+    if (d < (last ? 0.8 : 0.9) && Math.abs(p.y - b.pos.y) < 1.0 && (last || d < 0.2 || navWalkable(b.pos, b.path[b.pathI + 1]))) { b.pathI++; continue; } // un virage, un haut de rampe ou un pied de muret se prennent de plus près
     const k = 1 / Math.max(d, 0.05); _pd[0] = dx * k; _pd[1] = dz * k; return _pd;
   }
   return null;

@@ -1,6 +1,6 @@
 // LoYa: can a body really walk what the path network promises? Moves a soldier's body (the game's own collideCircle and groundHeight, as ctlMove does)
 // along every walking link of the network and along many smoothed paths, and lists the places where it is held. Headless, about a minute a map.
-// node tools/dev/loya/nav-links.mjs <map id,...> [paths]   env OUT=file.json, RAID=1 (with a raid's crates and vehicles in place), OLD=1 (window.EFC_NAV_OLD)
+// node tools/dev/loya/nav-links.mjs <map id,...> [paths]   env OUT=file.json, RAID=1 (with a raid's crates and vehicles in place)
 import fs from 'node:fs';
 import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
 const maps = (process.argv[2] || 'claudov').split(','), paths = +(process.argv[3] || 1500), res = [];
@@ -32,7 +32,7 @@ async function check([map, paths, raid]) {
   return { map, build: Math.round(build), nodes: N, off: small, links, bad, tried, ok, none, jumps, stop, ms: +(ms / tried).toFixed(2) };
 }
 for (const map of maps) {
-  const { browser, page, errors } = await openGame({ browser: await launchEfcBrowser(['--mute-audio']), noMap: true, w: 320, h: 180, init: process.env.OLD ? 'window.EFC_NAV_OLD = true' : '' });
+  const { browser, page, errors } = await openGame({ browser: await launchEfcBrowser(['--mute-audio']), noMap: true, w: 320, h: 180 });
   try { const r = await page.evaluate(check, [map, paths, !!process.env.RAID]); res.push(r);
     const spots = (L) => { const m = {}; for (const q of L) { const k = q.slice(0, 3).map((v) => Math.round(v / 2) * 2).join(); (m[k] = m[k] || []).push(q); } return Object.entries(m).sort((a, b) => b[1].length - a[1].length); };
     console.log(`${map}: ${r.nodes} places (${r.off} cut off), built in ${r.build} ms | links ${r.links}, held on ${r.bad.length} | paths ${r.tried}, walked to the end ${r.ok}, held ${r.stop.length}, no way ${r.none}, ${r.ms} ms each`);
