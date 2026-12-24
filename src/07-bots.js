@@ -191,7 +191,8 @@ function setPath(b, target) {
   if (target.hold && b.onGround && Math.abs(target.y - b.pos.y) < 0.5 && hyp(target.x - b.pos.x, target.z - b.pos.z) < 0.4) { // LoYa PF5: he is there
     b.path = [b.pos.clone()]; b.pathI = 1; b.noWay = null; b.pathRev = efcRuntimeBoxRevision; b.repathT = 1.5; efcPathGoal(b, target); return;
   }
-  const s = botNearNode(b); let end = null;
+  let s = botNearNode(b), end = null, gap = null;
+  if (s < 0 && b.onGround && (gap = efcBotGap(b))) s = gap.id; // LoYa PF6: wedged between two things
   b.path = findPath(b.pos, target, s);
   if (!b.path) { // the nearest place he can get to instead
     const s1 = s >= 0 ? s : navNode(b.pos.x, b.pos.y, b.pos.z), id = s1 >= 0 ? efcNavNearest(target, s1) : -1;
@@ -201,6 +202,7 @@ function setPath(b, target) {
   b.pathI = 1; b.repathT = 1.5; efcPathGoal(b, target);
   if (b.path && target.hold) { const e = b.path[b.path.length - 1]; if (end || hyp(e.x - target.x, e.z - target.z) > 1.2) b.goal.copy(e); } // he holds where he can stand, though it is a little off
   if (!b.path) { b.goal = null; return; }
+  if (gap && gap.pts.length) { b.path = gap.pts.concat(b.path); b.pathI = 0; return; }
   if (b.path.length > 1 && !navWalkable(b.pos, b.path[1])) b.pathI = 0; // pas de raccourci à travers une cloison au départ : d'abord le nœud le plus proche
 }
 

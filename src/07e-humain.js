@@ -69,6 +69,31 @@ function efcBotWayDown(b) {
   return best;
 }
 
+/* LoYa PF6: wedged in a corner from which no node lies in a straight line (between a crate and a container): feel the way out, step by step,
+   within 5 m. Returns { id, pts }: the node reached and the points up to it, or null when he is shut in. */
+const EFC_BOT_GAP = { step: 0.35, n: 14 };
+function efcBotGap(b) {
+  const S = EFC_BOT_GAP.step, n = EFC_BOT_GAP.n, W = 2 * n + 1, from = new Int16Array(W * W).fill(-1), ys = new Float32Array(W * W), q = [n * W + n];
+  const X = (i) => b.pos.x + (i % W - n) * S, Z = (i) => b.pos.z + (Math.floor(i / W) - n) * S;
+  from[q[0]] = q[0]; ys[q[0]] = b.pos.y;
+  for (let k = 0; k < q.length; k++) {
+    const i = q[k], x = X(i), z = Z(i), y = ys[i], cell = NAV.cells[Math.floor(z - NAV.z0) * NAV.W + Math.floor(x - NAV.x0)] || [];
+    for (const id of cell) {
+      if (NAV.comp[id] !== NAV.mainComp || Math.abs(NAV.ny[id] - y) > 0.4 || !efcNavRuntimeClear(NAV.nx[id], NAV.ny[id], NAV.nz[id]) || !efcNavSweep(x, z, y, NAV.nx[id], NAV.nz[id], y, 0.33)) continue;
+      const pts = []; for (let c = i; c !== from[c]; c = from[c]) pts.push(new V3(X(c), ys[c], Z(c)));
+      return { id, pts: pts.reverse() };
+    }
+    const cx = i % W, cz = Math.floor(i / W);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (cx + dx < 0 || cz + dz < 0 || cx + dx >= W || cz + dz >= W) continue;
+      const m = i + dx + dz * W; if (from[m] >= 0 || !efcNavSweep(x, z, y, x + dx * S, z + dz * S, y, 0.33)) continue;
+      const g = groundHeight(x + dx * S, z + dz * S, y, 0.3); if (g < y - 0.7 || g > y + STEP) continue;
+      from[m] = i; ys[m] = g; q.push(m);
+    }
+  }
+  return null;
+}
+
 /* ---------- Le décor arrête le bot ---------- */
 const BUMP = { tc: 0.18, lost: 0.5, minV: 1.2, hold: 0.28 };
 /* Appelé après ctlMove : b.bump suit (lissé) la part du pas voulu (b.vel, avant collision) que le décor a reprise, 0 libre à 1 contre un mur

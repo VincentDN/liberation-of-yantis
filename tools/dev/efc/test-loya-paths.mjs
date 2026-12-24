@@ -2,7 +2,7 @@
 //  1. every third walking link of the path network, and 250 whole routes, are walked by a soldier's body without being held
 //  2. a goal closed off by the raid's own objects: he goes as near as he can, and does not search again at once when there is no way at all
 //  3. told to hold where he stands, he holds, instead of asking for a new way every frame
-//  4. on top of a crate he finds the way down
+//  4. on top of a crate he finds the way down, and out of a corner with no node in sight
 //  5. where men were held, the next route goes round; something put down across a route gives a new route
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
@@ -56,6 +56,10 @@ try {
     for (let i = 0; i < 20; i++) { b.decideT = 99; updateBot(b, 1 / 30, MATCH.time); } out.askedHold = asked; out.hold = b.holdT; efcWardenGoal = goal; findPath = real;
     // 4. down from a crate
     box('t:c', A.x - 1, A.x + 1, A.z - 1, A.z + 1, 1.2); put(new V3(A.x, A.y + 1.2, A.z)); const id = botNearNode(b); out.down = id >= 0 && NAV.ny[id] < A.y + 0.5; clear();
+    // and wedged in a narrow slot with no node in a straight line, he feels his way out
+    box('t:a', A.x - 1, A.x + 3.4, A.z - 0.2, A.z + 0.1); box('t:b', A.x - 1, A.x + 3.4, A.z + 0.9, A.z + 1.2); box('t:d', A.x - 1, A.x - 0.6, A.z - 0.2, A.z + 1.2);
+    put(new V3(A.x, A.y, A.z + 0.5)); out.wedged = botNearNode(b); setPath(b, B); b.tactic = 'roam';
+    for (let i = 0; i < 150 && b.pos.x < A.x + 4; i++) { b.decideT = 99; b.target = null; b.visible = false; b.tactic = 'roam'; if (!b.path || !b.goal) setPath(b, B); updateBot(b, 1 / 30, MATCH.time); } out.out = b.pos.x - A.x; clear();
     // 5. round a place where men were held, and round something put down on the way
     const mid = new V3((A.x + B.x) / 2, A.y, A.z), off = (w) => { let m = 1e9; for (let i = 1; i < w.length; i++) for (let t = 0; t <= 1; t += 0.05) m = Math.min(m, Math.hypot(lerp(w[i - 1].x, w[i].x, t) - mid.x, lerp(w[i - 1].z, w[i].z, t) - mid.z)); return m; };
     out.straight = off(findPath(A, B)); efcNavJamAt(mid.x, mid.y, mid.z); out.round = off(findPath(A, B)); efcNavJamClear(); out.again = off(findPath(A, B));
@@ -71,6 +75,7 @@ try {
   assert.ok(s.freed, 'the way is open again: he goes at once');
   assert.ok(s.hold > 0 && s.askedHold <= 2, 'told to hold where he stands, he holds');
   assert.ok(s.down, 'on a crate he finds the way down');
+  assert.ok(s.wedged < 0 && s.out > 3.9, 'wedged between two walls he feels his way out');
   assert.ok(s.straight < 0.3 && s.round > 0.5 && s.again < 0.3, 'the next man goes round the place where one was held');
   assert.ok(!s.open && s.shut && s.newWay > 1.2, 'something put down across his way: a new way');
   assert.deepEqual(errors, []);
