@@ -43,7 +43,7 @@ function efcCapRect(el) {
 }
 /* The allies' corner and the radio: boxes too, and the corner moves up when it must; at the same moments, or when a line comes or goes */
 function efcCapCorner() {
-  const C = EFC_CAP, H = innerHeight, feed = EFC_BANTER.feed, radio = EFC_RADIO_UI.root, bark = EFC_BARK_CAPTIONS.feed, n = `${feed ? feed.childElementCount : 0}|${bark ? bark.childElementCount : 0}|${radio ? radio.className : ''}`;
+  const C = EFC_CAP, H = innerHeight, feed = EFC_BANTER.feed, radio = EFC_RADIO_UI.root, bark = EFC_BARK_CAPTIONS.feed, n = `${feed ? feed.childElementCount : 0}|${bark ? bark.childElementCount : 0}|${radio ? radio.className : ''}|${EFC_RADIO_UI.lines.map((l) => l.y.step).join()}`; // (a radio line wraps differently as it is decoded)
   if (C.corner && C.cornerOf === C.boxes && C.cornerN === n) return C.corner;
   C.cornerOf = C.boxes; C.cornerN = n; const out = C.corner = [];
   const box = (el) => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };

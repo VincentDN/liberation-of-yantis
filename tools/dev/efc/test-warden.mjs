@@ -135,16 +135,17 @@ const c0 = await page.evaluate(() => {
 });
 ok(!!c0, '(c) found a spot 15 m from a post in view, with posts more than 45 m away', c0);
 if (c0) {
-  await page.evaluate(() => { T.tFirst = -1; T.farT = 0; T.n = 0; for (const e of entities) e.efcRunner = null; }); // (a Runner would fetch the far posts: 43)
+  await page.evaluate(() => { T.tFirst = -1; T.farT = 0; T.farFirst = -1; T.n = 0; for (const e of entities) e.efcRunner = null; }); // (a Runner would fetch the far posts: 43)
   const look = `PL.ent.pos.set(...SPOT); PL.ent.vel.set(0, 0, 0); T.n++;
     if (T.tFirst < 0 && entities.some((e) => e.alive && e.efcPost === CP && e.visible && e.target === PL.ent)) T.tFirst = T.n / 30;
-    T.farT += FARW.filter((e) => { const q = EFC.wd.posts[e.efcPost]; return e.alive && e.visible && e.target === PL.ent && hyp(e.pos.x - q.x, e.pos.z - q.z) < q.r + 5; }).length;`; // one whose patrol brings him over may see the player;
+    const far = FARW.filter((e) => { const q = EFC.wd.posts[e.efcPost]; return e.alive && e.visible && e.target === PL.ent && hyp(e.pos.x - q.x, e.pos.z - q.z) < q.r + 5; }).length; T.farT += far; if (far && T.farFirst < 0) T.farFirst = T.n / 30;`; // one whose patrol brings him over may see the player;
   await simRun(page, 10, look);
   // both idle Wardens of a post can face away for 10 s on a CI roll: give them up to 20 s more to look round
   for (let k = 0; k < 4 && await page.evaluate(() => T.tFirst < 0); k++) await simRun(page, 5, look);
-  const c = await page.evaluate(() => ({ first: T.tFirst, far: T.farT, mates: entities.filter((e) => e.alive && e.efcPost === CP).map((e) => ({ t: e.tactic, sees: e.visible && e.target === PL.ent })) }));
+  const c = await page.evaluate(() => ({ first: T.tFirst, far: T.farT, farFirst: T.farFirst, mates: entities.filter((e) => e.alive && e.efcPost === CP).map((e) => ({ t: e.tactic, sees: e.visible && e.target === PL.ent })) }));
   ok(c.first >= 0, '(c) a Warden of that post targets the player within 10 s (30 s at most)', c);
-  ok(c.far === 0, '(c) Wardens of posts more than 45 m away do not target the player', c.far);
+  // a guard holds his post (24 Dec), so one 45 m or more away with a clear line may see him too in the end, but the post in front of him sees him first
+  ok(c.far === 0 || c.farFirst > c.first, '(c) Wardens of posts more than 45 m away do not target the player before the post in front of him does', c);
 }
 // (d) kill a Warden through the engine damage path, reinforcement rules
 const d0 = await page.evaluate(() => {

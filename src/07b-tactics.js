@@ -471,17 +471,16 @@ function updateBot(b, dt, now) {
         if (vis) { b.forceDecide = true; b.holdT = 0; }
         break;
       }
-      let asked = false;
       if (!b.goal || !b.path || b.pathI >= b.path.length) {
         if (b.goal && b.goal.hold && b.goal.distanceTo(b.pos) < 2) { b.holdT = b.goal.holdFor || rand(5, 12); b.holdCrouch = Math.random() < 0.5 && b.goal.y < gy0(b.goal.x, b.goal.z) + 1; b.holdLookX = b.pos.x + rand(-6, 6); b.holdLookP = b.goal.look || null; b.goal = null; break; }
-        setPath(b, pickGoal(b, now)); asked = true;
+        setPath(b, pickGoal(b, now));
       }
       const pd = pathDir(b);
       if (pd) {
         wishX = pd[0]; wishZ = pd[1]; faceYaw = Math.atan2(-pd[0], -pd[1]);
         const nx = b.path[b.pathI + 1]; // la tête part vers l'après-virage avant le corps
         if (nx) { const p = b.path[b.pathI], dp = hyp(p.x - b.pos.x, p.z - b.pos.z); if (dp < 3.5) { const ex = nx.x - p.x, ez = nx.z - p.z, el = hyp(ex, ez) || 1, k = (1 - dp / 3.5) * 0.5; faceYaw = Math.atan2(-(wishX * (1 - k) + ex / el * k), -(wishZ * (1 - k) + ez / el * k)); } }
-      } else if (!(asked && !vis && b.path && b.goal && b.goal.hold && b.goal.distanceTo(b.pos) < 2)) b.goal = null; // LoYa PF5: sent to where he already stands: the hold starts at the next step, no new search every frame (not while he sees an enemy: he keeps his aim on him)
+      } else if (vis || !b.path || !b.goal || !b.goal.hold || b.goal.distanceTo(b.pos) >= 2) b.goal = null; // LoYa PF5: at the place he was sent to he keeps it, so that the hold starts at the next step (not while he sees an enemy: he keeps his aim on him)
       b.paceT -= dt;
       if (b.paceT <= 0) { b.paceT = rand(3, 8); const r = Math.random(), hot = now - b.lastSeenT < 12 || b.fear > 0.3 || now < b.warnT; b.pace = r < 0.45 + 0.35 * (1 - b.pers.scan) && !hot ? 2 : r < 0.88 ? 1 : 0; } // sprint, course arme levée, marche prudente
       sprint = b.pace === 2; speed = b.pace === 2 ? 5.4 : b.pace === 1 ? 3.9 : 2.6;

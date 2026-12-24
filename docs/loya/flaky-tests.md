@@ -142,4 +142,6 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 ## Seen 24 Dec 2026 (pathfinding runs)
 
 - `test-loya-battles.mjs crossroads`, "the squads fight without you": now and then nobody has fallen after 70 s. The same on the build before the pathfinding work (1 of 8 seeded fights there, 0 of 8 after it). A lone failure here is chance.
-- `test-loya-captions.mjs`: at 150 % text size, a line by an ally behind you sometimes covers the radio lines. A real, small fault in the captions, older than the pathfinding work; not fixed.
+- `test-loya-keyboard.mjs`, "waiting for .efc-hb": failed now and then on every build. The menu puts the focus on its first tab a frame after it opens, sometimes after the test had put it on Handbook. The test waits for that now: 3 of 3.
+- `test-music.mjs`, "currentTime ... non-finite": the test read a song's length before the song had loaded. It waits now.
+- `test-warden.mjs` (c): a guard 45 m or more away who holds his post may see a player who stands in the open. The test now asks that the post in front of the player sees him first.
