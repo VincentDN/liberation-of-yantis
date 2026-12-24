@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import {disk, sendOff, FIGHTS, LARGE, largeFight, reload, toPartisan, writeResult, settle, readResults, encounterFor, settlementSource, sourceFor, byId, SETTLEMENTS, ownerOf, opFor} from '../efc/large-ops.mjs';
-const {largeLines} = await import('pp/loya/large.js'), {fallenLines} = await import('pp/loya/fallen.js'), {autoPreview} = await import('pp/shared/campaign/auto-resolve.js'), {largeOn} = await import('pp/loya/large.js');
+const {largeLines} = await import('pp/loya/large.js'), {fallenLines} = await import('pp/loya/fallen.js'), {lookBefore, raidReport} = await import('pp/loya/raid-report.js'), {autoPreview} = await import('pp/shared/campaign/auto-resolve.js'), {largeOn} = await import('pp/loya/large.js');
 const lost = L => L.people.map(p => ({id: p.id, name: p.name, from: p.from, how: 'battle', gun: false}));
 const home = (c, op, r) => { writeResult(c, op.id, toPartisan(c.deployment, {opId: op.id, outcome: 'extracted', kills: 9, xp: 50, allies: {}, objective: {done: false}, ...r})); settle(c, op.id); const lines = readResults(c); return {c: reload(c), lines}; };
 
@@ -39,6 +39,11 @@ for (const k of Object.keys(FIGHTS)) {
   assert.equal(op.men, LARGE.total.city.least); c.deployment = null; c.world.clock.day += 60; const later = largeFight(c, encounterFor(c, 'kastro', settlementSource(byId('kastro'), c)));
   assert.ok(later.people.length > L.people.length, 'after two months more of them come again (as many as the moods of their places allow)'); assert.ok(c.band.fallen.length > 100); console.log('lost six times:', first.people.length, '->', L.people.length, '->', later.people.length, 'rebels;', first.men, '->', op.men, 'Occupiers');
   const lines = fallenLines(c.band.fallen); assert.ok(lines.length < 40 && /, of \w+, fell at Yantov\.$/.test(lines[0].text), lines[0].text);
+}
+// the report counts everybody who came, not the men the place has on the map
+for (const [k, down, want] of [['city', 90, 'All 90 dead.'], ['city', 71, '71 of 90 dead, the rest ran.'], ['column', 47, '47 of 68 down, the rest ran.']]) {
+  const {c, op} = sendOff(k), was = lookBefore(c), t = home(c, op, {losses: down, objective: {done: true}}), rows = Object.fromEntries(raidReport(t.c, was).rows);
+  assert.equal(rows['Their losses'], want, k);
 }
 // broken values in the save
 { const {c} = sendOff('fort'); c.world.settlements.myrtia.fell = {n: 'x', at: 1e9}; assert.equal(reload(c).world.settlements.myrtia.fell, undefined); c.world.settlements.myrtia.fell = {n: 4, at: 280}; assert.deepEqual(reload(c).world.settlements.myrtia.fell, {n: 4, at: 280}); }

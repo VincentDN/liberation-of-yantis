@@ -69,7 +69,7 @@ async function audit([map, kind, secs, seed]) {
   } else {
     const tick = matchTick, end = MATCH.time + secs; matchTick = function (d, r) { const o = tick(d, r); watch(d); n++; return o; };
     const base = BOT.live.bind(BOT); BOT.live = () => base() && MATCH.time < end && live();
-    BOT.objective(); while (BOT.live()) { const f = BOT.foes().sort((a, b) => a.pos.distanceTo(me.pos) - b.pos.distanceTo(me.pos))[0]; if (!f) break; BOT.path = null; BOT.goTo(f.pos.clone(), 6, 20); BOT.step(1); }
+    await BOT.objective(); while (BOT.live()) { const f = BOT.foes().sort((a, b) => a.pos.distanceTo(me.pos) - b.pos.distanceTo(me.pos))[0]; if (!f) break; BOT.path = null; await BOT.goTo(f.pos.clone(), 6, 20); await BOT.step(1); }
     matchTick = tick;
   }
   on = false; T.gap.sort((a, b) => a - b);

@@ -84,7 +84,7 @@ function efcOperatorDraw(view) {
     view.frame = 0;
     const canvas = view.canvas;
     // the idle in between two of its pictures: nothing to do yet, and no need to make the browser measure the page (it did at every picture of the raid)
-    if (view.idles && !document.hidden && now - view.drawTime < 42 && view.drawn === JSON.stringify([view.skin, view.weapon, view.gearKey, view.angle])) { efcOperatorDraw(view); return; }
+    if (view.idles && !document.hidden && now - view.drawTime < efcFlowGap(view) && view.drawn === JSON.stringify([view.skin, view.weapon, view.gearKey, view.angle])) { efcOperatorDraw(view); return; }
     view.idles = false;
     if (!canvas.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
     // F20: every operator preview (hideout and the raid inventory) renders at the box's pixel size with the operator screen's idle
@@ -98,19 +98,19 @@ function efcOperatorDraw(view) {
     }
     const kit = efcOperatorGear(view);
     const key = JSON.stringify([view.skin, view.weapon, view.gearKey, view.angle]);
-    if (view.drawn === key && (!animated || now - view.drawTime < 42)) {
+    if (view.drawn === key && (!animated || now - view.drawTime < efcFlowGap(view))) {
       if (animated) efcOperatorDraw(view);
       return;
     }
     try {
-      view.idleStart ??= now;
+      view.idleStart ??= now; const t = performance.now();
       if (waist) {
         efcLoyaOpDrawWaist(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, view.angle, view.weapon || null, kit, animated ? (now - view.idleStart) / 1000 : 0, 1);
       } else {
         const pose = view.hideout ? model => efcOperatorIdle(model, animated ? (now - view.idleStart) / 1000 : 0) : null;
         skinDraw(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, 0, view.angle, view.weapon, kit, pose);
       }
-      view.drawn = key;
+      efcFlowCost(view, performance.now() - t); view.drawn = key;
       view.drawTime = now; view.idles = animated;
       if (animated) efcOperatorDraw(view);
     } catch (error) { gpuLog('operator preview: ' + error.message); }

@@ -4,7 +4,7 @@
    2. lets go of the pictures and shapes nobody looks at here (efcC2Strip: 430 MB of numbers become about 100),
    3. steps the raid until it has reached the page's own time, so pause and slow motion follow by themselves,
    4. sends every step what the page needs: where each soldier's bones are, and the calls that make a sound, a mark or a line of text. */
-const EFC_C2W = { ready: false, target: 0, asked: false, player: null, calls: [], in: [], depth: 0, look: '', stepMs: 0, steps: 0, chan: null, errs: 0 };
+const EFC_C2W = { took: {}, ready: false, target: 0, asked: false, player: null, calls: [], in: [], depth: 0, look: '', stepMs: 0, steps: 0, chan: null, errs: 0 };
 
 /* ---------- Coming up ---------- */
 function efcC2WorkerRun(job) {
@@ -14,6 +14,7 @@ function efcC2WorkerRun(job) {
   mapCompile = async () => { botArmForMap(); botArmPrebuild(); BOT_ARM.map = MAPL.id; };
   renderer.render = nothing; renderer.compile = nothing;
   gpuCompileScene = none; gpuDryWarm = none; mapEnvironment = none; buildSatelliteMap = none; waterProbes = none; warmupRender = nothing; shadowWarm = nothing;
+  efcGunWarmOne = nothing; efcGunWarmLoad = none; efcRaidWarmRun = none; efcSoundWarm = none; efcStartWarm = none; efcLateWarm = none; // your hands and guns, seen from close by: 3 s of 12
   efcBattleMake = () => job.op;
   if (job.large) efcLargeSize = () => job.large; // how many stand there at once is the page's choice (99ze)
   efcRaidExtract = (...a) => { efcC2Call('efcRaidExtract', a); }; // the end of a raid is the page's
@@ -24,7 +25,8 @@ function efcC2WorkerRun(job) {
   const t0 = performance.now();
   const go = () => {
     if (MATCH.state !== 'menu' || UI.busy || EFC_BATTLE.opening) { if (performance.now() - t0 < 30000) setTimeout(go, 30); else efcC2Post({ k: 'failed', why: 'no menu' }); return; }
-    if (!EFC_LAZY.started) efcLazyStart('battle'); if (!efcC2Loaded() && performance.now() - t0 < 15000) { setTimeout(go, 30); return; }
+    EFC_C2W.took.menu = EFC_C2W.took.menu || Math.round(performance.now()); if (!EFC_LAZY.started) efcLazyStart('battle'); if (!efcC2Loaded() && performance.now() - t0 < 15000) { setTimeout(go, 30); return; }
+    EFC_C2W.took.models = Math.round(performance.now());
     if (!job.op.battle) { EFC.loya.op = job.op; if (!efcCall('loya:start', { op: job.op, rebel: job.rebel })) efcC2Post({ k: 'failed', why: 'the raid did not start' }); return; }
     efcBattleStart(job.op.battle, job.op.size).then((ok) => { if (!ok) efcC2Post({ k: 'failed', why: 'the battle did not start' }); });
   };
@@ -36,11 +38,12 @@ const efcC2Loaded = () => !self.CORE2_LOADS && !EFC_LAZY.pending;
 function efcC2Begin() {
   const J = self.EFC_CORE2_JOB; if (J.apcs.some((k) => !EFC_VEH_APCS.includes(k)) && (J.late = (J.late || 0) + 1) < 200) { setTimeout(efcC2Begin, 50); return; } // a vehicle's model is still on its way
   try {
+    EFC_C2W.took.map = Math.round(performance.now()); // ms since the worker began: menu, models, map, all
     EFC_WARDEN_OUTFITS.splice(0, 99, ...J.outfits); EFC_VEH_APCS.splice(0, 99, ...J.apcs); EFC.cfg.lootSeed = J.op.seed; // the looks and vehicles the page has loaded
     efcC2StartSame(J.op.seed, () => startMatch());
     const print = efcC2Print(), s = efcC2Strip();
     efcC2Services(efcC2Wrap); EFC_CORE2.live = true; EFC_C2W.ready = true;
-    efcC2Post({ k: 'ready', n: entities.length, stripped: s, map: MAPL.id, print });
+    EFC_C2W.took.all = Math.round(performance.now()); efcC2Post({ k: 'ready', took: EFC_C2W.took, n: entities.length, stripped: s, map: MAPL.id, print });
     efcC2Send();
   } catch (e) { efcC2Post({ k: 'failed', why: e.stack }); }
 }

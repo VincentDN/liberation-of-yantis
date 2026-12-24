@@ -117,8 +117,9 @@ function efcC2StateTake(L) {
   for (const [name, f, v] of L) { const [get, , then] = EFC_C2_STATE[name], O = get(); if (!O) continue; O[f] = v; if (then) draw.add(then); }
   for (const go of draw) go();
 }
-/* What a soldier is */
-const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld efcRto kills weapon'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss id name from cls kind gun'.split(' ');
+/* What a soldier is. Those from efcStayDead on matter only once the page has the men back (the worker died): without them a wave or squad that came in
+   during the battle would stand up again after its death, and nobody would know which way it came in */
+const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld efcRto kills weapon efcStayDead efcStarted efcEsc efcDefWay'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss id name from cls kind gun'.split(' ');
 function efcC2Facts(W, n) {
   const was = W.men || (W.men = new Map());
   for (let c = 0; c < n; c++) {
