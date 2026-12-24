@@ -599,10 +599,14 @@ Times below are from that machine, roughly three times slower than Rocinante; th
 | Every death: all loot containers joined again | 4 to 17 ms | Each container's points are kept (`89i`) |
 | An object breaking: the size of its group worked out for each piece | 7 ms | Once a picture (`04b-physprops.js`) |
 | The hit mark and the skull, restarted by reading the page | 3 ms each | `animAgain(el)` (`09-game.js`) |
+| A new name over one of your men (Huge battles: every few seconds), measured on the page | 13 ms | Worked out from its letters after the first (`09m-marqueurs.js`) |
 | Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sent at the end of `startMatch` (`89w-efc-loya-firstseen.js`), 0.06 to 0.1 s, about 45 MB; 19 KB left when every man is shown at once |
 
 Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`. A geometry that
 a soldier or gun swaps to later belongs in `userData.lite`, `gunWhole`, `efcAll` or `efcOwn`, where `efcFirstSeen` finds it.
+
+Huge battle in the Suburbs, both halves on one core (`BATTLE=suburbs SIZE=huge`): one picture in 599 over three times the ordinary one. The slow ones are the soldiers' own thinking, which runs on the second core
+in the game itself.
 
 Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (about 830 KB of short-lived memory a picture), and soldiers who arrive in mid-raid with a gun nobody else has.
 The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:

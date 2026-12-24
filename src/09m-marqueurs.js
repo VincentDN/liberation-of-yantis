@@ -26,12 +26,19 @@ function amEl(i) {
   return AM.els[i];
 }
 /* Taille d'un nom : mesurée une fois par nom et par taille de fenêtre (la lire à chaque image refaisait la mise en page de tout le HUD, une fois par allié) */
-const AM_SIZE = { k: '', of: new Map() };
+const AM_SIZE = { k: '', of: new Map(), m: null, pen: null, gap: 0, up: false };
 function amSize(el) {
   const k = VIEW.w + '|' + VIEW.h; if (AM_SIZE.k !== k || AM_SIZE.of.size > 200) { AM_SIZE.k = k; AM_SIZE.of.clear(); }
-  let z = AM_SIZE.of.get(el.__t);
-  if (!z) { z = { w: el.offsetWidth, h: el.offsetHeight }; if (z.w || !el.__t) AM_SIZE.of.set(el.__t, z); }
-  return z;
+  let z = AM_SIZE.of.get(el.__t); if (z) return z;
+  // Only the first name of a window size is read from the page (in a big battle a new name comes near every few seconds, and each one laid the whole HUD out again, 13 ms); the others are worked out from its letters
+  const t = el.__t || '', M = AM_SIZE.of.size && AM_SIZE.m, wide = (x) => AM_SIZE.pen.measureText(AM_SIZE.up ? x.toUpperCase() : x).width + AM_SIZE.gap * x.length;
+  if (M && t) z = { w: Math.round(M.pad + wide(t)), h: M.h };
+  else {
+    z = { w: el.offsetWidth, h: el.offsetHeight }; if (!z.w || !t) return z;
+    const c = getComputedStyle(el); AM_SIZE.pen ||= document.createElement('canvas').getContext('2d'); AM_SIZE.pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+    AM_SIZE.gap = parseFloat(c.letterSpacing) || 0; AM_SIZE.up = c.textTransform === 'uppercase'; AM_SIZE.m = { pad: z.w - wide(t), h: z.h };
+  }
+  AM_SIZE.of.set(t, z); return z;
 }
 function allyMarksHide() {
   if (!AM.shown) return;
