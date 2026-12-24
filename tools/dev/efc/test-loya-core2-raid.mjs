@@ -34,6 +34,9 @@ const a = await page.evaluate(async () => {
     r.silent = await THERE('(EFC_TAKEDOWN.log.find((q) => q.k === "hit") || {}).silent'); r.heard = await THERE('(EFC_TAKEDOWN.log.find((q) => q.k === "hit") || {}).witness || ""'); EFC_LGORE.log = []; for (let i = 0; i < 60; i++) { await RUNON(0.1); updateFx(0.1); } r.pools = EFC_LGORE.log.filter((x) => x.k === 'pool').length; pointerActive = active; // eslint-disable-line no-global-assign
     const L = "efcCall('world:list').map((c) => [c.id, (c.items || []).length])", b = efcCall('world:list').find((c) => c.kind === 'body' && c.items && c.items.length); r.body = !!b; if (b) { const n = b.items.length; efcCall('world:take', b.id, 0); await RUNON(0.3); r.took = b.items.length === n - 1 || !efcCall('world:list').includes(b); } r.crates = await SAME(L);
   }
+  // a friend goes down, and you help them up
+  const pal = EFC_ALLY.on.find((b) => b.alive && !b.off);
+  if (pal) { const i = entities.indexOf(pal); await THERE(`entities[${i}].protT = 0; applyDamage(entities[${i}], 9999, entities[${i}], 'test'); 1`); r.fell = await UNTIL(() => !pal.alive && efcLossDown(pal), 2); await RUNON(3); efcAcRise(pal, 25); r.rose = await UNTIL(() => pal.alive, 1) && await THERE(`entities[${i}].alive`); }
   // a shield in your face
   const d0 = EFC_SHWP.t; await THERE('efcShieldBashed({ x: 1, z: 0, d: 5 }, entities.find((e) => e.squad === "w" && e.alive)); 1'); r.bash = await UNTIL(() => EFC_SHWP.t > d0 && EFC_SHWP.daze > 0, 1);
   // slow motion, asked for and granted
@@ -49,7 +52,7 @@ const a = await page.evaluate(async () => {
 });
 console.log(JSON.stringify(a));
 if ('pick' in a) { ok(a.pick && a.start && a.dead, 'a takedown from behind', a); ok(a.silent === true || a.heard, 'and nobody hears it, unless a mate saw it', [a.silent, a.heard]); ok(a.slow, 'time slows for it'); ok(a.pools > 0, 'blood spreads under him', a.pools); ok(a.body && a.took, 'his body can be searched'); ok(a.crates === true, 'every crate holds the same on both sides', a.crates); }
-ok(a.bash, 'a shield bash dazes you'); ok(a.slowmo && a.fast, 'slow motion goes on and off', a); ok(a.fields === true, 'the minefields are the same', a.fields);
+if ('fell' in a) ok(a.fell && a.rose, 'a fallen friend is helped up', [a.fell, a.rose]); ok(a.bash, 'a shield bash dazes you'); ok(a.slowmo && a.fast, 'slow motion goes on and off', a); ok(a.fields === true, 'the minefields are the same', a.fields);
 if ('mine' in a) { ok(a.mine, 'a mine under your boot goes off'); ok(a.after === true, 'and is gone on both sides', a.after); }
 if ('down' in a) { ok(a.down, 'they know you are down'); ok(a.exec, 'one of them comes to finish it'); }
 ok(a.goal === true, 'the goal stands the same', a.goal); if ('result' in a) ok(a.result === true, 'the same result', a.result);

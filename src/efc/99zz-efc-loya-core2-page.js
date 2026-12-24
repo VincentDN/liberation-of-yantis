@@ -5,6 +5,7 @@ const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: 
 /* ---------- Coming up: with the map, behind the loading screen ---------- */
 /* These stay on one core: a walk through a town unarmed and the first raid with its intro are about you and a handful of men, watched every moment */
 function efcC2Alone(op) { return !!(op.scout || efcCall('intro:active')); }
+function efcC2For(op) { return op.battle ? EFC_CORE2.on : op.large ? EFC_CORE2.on || EFC_CORE2.all : EFC_CORE2.all && !efcC2Alone(op); }
 function efcC2Start(op, rebel) {
   const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.askT = P.askAt = 0;
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }
@@ -14,10 +15,10 @@ function efcC2Start(op, rebel) {
   const w = P.w = new Worker(metas['efc-core2']);
   P.ready = new Promise((r) => { P.done = r; }); const t0 = performance.now();
   w.onerror = (e) => efcC2Fail(e.message || 'worker'); w.onmessage = (e) => efcC2Got(e.data, t0);
-  w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
+  w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
 }
 function efcC2Stop() { const P = EFC_C2P; if (P.w) { P.w.onmessage = P.w.onerror = null; P.w.terminate(); } if (P.done) P.done(false); Object.assign(P, { w: null, done: null, op: null, info: null, snaps: [], calls: [], out: [] }); EFC_CORE2.live = false; for (const n of [...EFC_C2_HERE.keys()]) efcC2ThingGone(n); delete EFC.cfg.lootSeed; }
-function efcC2Fail(why) { const P = EFC_C2P; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); P.fail = String(why); }
+function efcC2Fail(why) { const P = EFC_C2P; if (!EFC_CORE2.live) EFC_LARGE.op = null; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); P.fail = String(why); }
 function efcC2Got(m, t0) {
   const P = EFC_C2P;
   if (m.k === 's') { P.snaps.push(m); P.ms = m.ms; P.askT = 0; P.stats.steps++; for (const c of m.calls) P.calls.push([m.t, c]); if (P.snaps.length > 12) P.snaps.shift(); }
@@ -28,7 +29,7 @@ function efcC2Got(m, t0) {
   else if (m.err) efcC2Fail(m.err);
 }
 if (!EFC_CORE2.worker) {
-  efcOn('loya:raidStart', (e) => { if (e && e.op && (e.op.battle ? EFC_CORE2.on : EFC_CORE2.all && !efcC2Alone(e.op))) efcC2Start(e.op, e.rebel); });
+  efcOn('loya:raidStart', (e) => { if (e && e.op && efcC2For(e.op)) efcC2Start(e.op, e.rebel); });
   efcOn('ui:screen', (name) => { const P = EFC_C2P; if (name === 'deploy') P.deploy = P.w; else if (MATCH.state === 'menu' && P.w && P.deploy === P.w) efcC2Stop(); }); // back at the menus
 }
 
@@ -63,10 +64,11 @@ function efcC2Compare(a, b) {
   return D;
 }
 const EFC_C2_TAKE = {
+  soldierLook: (M, skin, ...a) => { if (typeof skin === 'string' && skin.startsWith('loya~')) efcLoyaRegister(skin); soldierLook(M, skin, ...a); }, // a volunteer nobody here has seen yet
   dead: (v) => { if (v && efcGoreOn()) for (const [t, s] of [[1, 1.6], [2.5, 2.4], [5, 3.2]]) EFC_LGORE.q.push({ t: MATCH.time + t, e: v, s }); }, // the pool under him (56c)
   gift: (it) => { if (EFC.inv && efcInvAdd(EFC.inv, it)) efcEmit('inv:changed'); },
   event: efcC2Heard, state: efcC2StateTake, facts: efcC2FactsTake, spot: (b, t) => { if (b) b.efcSpotTold = t; }, thing: efcC2ThingMake, thingGone: efcC2ThingGone };
-const EFC_C2_WISH = 'efcAllyOrder efcMineAdd efcMineDrop efcCutDown'.split(' '), EFC_C2_THEIRS = 'efcCutHurt efcVehHit efcVehKill'.split(' ');
+const EFC_C2_WISH = 'efcAllyOrder efcAcRise efcMineAdd efcMineDrop efcCutDown'.split(' '), EFC_C2_THEIRS = 'efcCutHurt efcVehHit efcVehKill'.split(' ');
 /* What is drawn or asked of you every step, and stands in files whose own step is the worker's */
 function efcC2Tick(dt) {
   if (EFC_OBJ.on) efcObjMark(); if (EFC_AMB.on) efcAmbMark(); if (EFC_DEF.on && EFC_DEF.sq) efcDefDraw(dt);
@@ -126,7 +128,7 @@ function efcC2Me() {
   const e = PL.ent, q = camera.quaternion, c = camera.position;
   return { pos: e.pos.toArray(), vel: e.vel.toArray(), yaw: PL.yaw, pitch: PL.pitch, cam: c.toArray(), camQ: q.toArray(), fov: camera.fov,
     e: { alive: e.alive, health: e.health, crouch: e.crouch, crouchAmt: e.crouchAmt, leanX: e.leanX, sprinting: PL.sprinting, lastShotT: e.lastShotT, efcDowned: e.efcDowned, efcProne: e.efcProne, onGround: e.onGround, protT: e.protT, out: e.out, slideT: e.slideT },
-    pl: { eyeH: PL.eyeH, ads: PL.ads, sprinting: PL.sprinting, onGround: PL.onGround, reload: PL.reload ? 1 : null, knifeOut: PL.knifeOut, actT: PL.actT }, cache: !!EFC_CACHE.had, open: EFC_CARGO.crates.filter((c) => c.open).map((c) => c.id), dev: { health: !!EFC_DEV.health, aggro: !!EFC_DEV.aggro, timer: !!EFC_DEV.timer } };
+    pl: { eyeH: PL.eyeH, ads: PL.ads, sprinting: PL.sprinting, onGround: PL.onGround, reload: PL.reload ? 1 : null, knifeOut: PL.knifeOut, actT: PL.actT }, guns: EFC_ALLY.on.filter((b) => b.efcAlly.loss && b.efcAlly.loss.gun).map((b) => entities.indexOf(b)), cache: !!EFC_CACHE.had, open: EFC_CARGO.crates.filter((c) => c.open).map((c) => c.id), dev: { health: !!EFC_DEV.health, aggro: !!EFC_DEV.aggro, timer: !!EFC_DEV.timer } };
 }
 function efcC2Frame(dt) {
   const P = EFC_C2P, t = MATCH.time;

@@ -89,6 +89,7 @@ const EFC_C2_STATE = {
   square: [() => EFC_DEF.sq, 'owner v n contest'],
   cut: [() => EFC_CUT, 'down', () => { const S = EFC_CUT.set; if (S && EFC_CUT.down) { S.live.visible = S.lit.visible = false; S.dead.visible = true; EFC_CUT.holdT = -1; EFC_RADIO_CHATTER.held = true; efcCutPrompt(''); efcCutMark(); } }],
   armour: [() => EFC_ARM, 'told paid', efcC2Goals],
+  fallen: [() => EFC_LOSS, 'men'],
   alarm: [() => EFC_FELT, 'alarm'],
   cargo: [() => EFC_CARGO, 'down crates', efcC2Goals],
   hq: [() => EFC_ESC, 'heat tier', () => efcEscPaint()],
@@ -117,7 +118,7 @@ function efcC2StateTake(L) {
   for (const go of draw) go();
 }
 /* What a soldier is */
-const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld efcRto kills weapon'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss'.split(' ');
+const EFC_C2_FACTS = 'name squad team skin efcShw efcShwMade efcMarksman efcElite efcPost efcRout efcOff efcHeld efcRto kills weapon'.split(' '), EFC_C2_FACTS_ALLY = 'order own loss id name from cls kind gun'.split(' ');
 function efcC2Facts(W, n) {
   const was = W.men || (W.men = new Map());
   for (let c = 0; c < n; c++) {

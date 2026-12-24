@@ -89,6 +89,11 @@ Try it with `?core2=1` in the address, or `EFC_CORE2.on = true` before the battl
 - **Other raids (SC8):** `?core2=all` or `EFC_CORE2.all`. All 16 maps and the missions (columns, patrol, prepared ambush, town, camp and hilltop defence, armour)
   run there. Scouting a town unarmed and the first raid with its intro stay on one core on purpose (`efcC2Alone`): a handful of men, watched every moment.
   Test: `test-loya-core2-raid.mjs [map] [op as JSON]` (looting, takedown, shield bash, slow motion, minefield, execution, the raid's result).
+- **The campaign's large battles (SC7):** on the second core when `EFC_CORE2.on` or `.all` is. The page chooses the size (`efcLargeSize`) and sends it along (`job.large`).
+  Test: `test-loya-core2-large.mjs [city|fort|hold|column]`.
+- **A service must not be the only one to hold a function that is wrapped:** `efcC2Services` gives it the wrapped one on both sides.
+- **Measured headless, 24 Dec:** a Huge battle takes 330 MB more memory (1.45 to 1.78 GB); three minutes of the Suburbs, Fort Orion and the crossroads at Large
+  cost about as many lives on both ways (12 to 44 the old way, 22 to 40 the new).
 - **A new field in the raid's result** is worked out on the page: whatever it reads must be in `EFC_C2_STATE` or `EFC_C2_FACTS`.
 
 ## Risks

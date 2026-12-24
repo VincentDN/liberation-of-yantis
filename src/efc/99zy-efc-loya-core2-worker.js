@@ -15,6 +15,7 @@ function efcC2WorkerRun(job) {
   renderer.render = nothing; renderer.compile = nothing;
   gpuCompileScene = none; gpuDryWarm = none; mapEnvironment = none; buildSatelliteMap = none; waterProbes = none; warmupRender = nothing; shadowWarm = nothing;
   efcBattleMake = () => job.op;
+  if (job.large) efcLargeSize = () => job.large; // how many stand there at once is the page's choice (99ze)
   efcRaidExtract = (...a) => { efcC2Call('efcRaidExtract', a); }; // the end of a raid is the page's
   updatePlayer = efcC2Puppet; // he is moved by the page
   /* eslint-enable no-func-assign */
@@ -114,6 +115,7 @@ function efcC2Puppet() {
   e.pos.fromArray(P.pos); e.vel.fromArray(P.vel); PL.yaw = e.yaw = P.yaw; PL.pitch = e.pitch = P.pitch;
   Object.assign(e, P.e); Object.assign(PL, P.pl);
   camera.position.fromArray(P.cam); camera.quaternion.fromArray(P.camQ); if (camera.fov !== P.fov) { camera.fov = P.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
+  for (const i of P.guns) { const b = entities[i]; if (b && b.efcAlly && b.efcAlly.loss) b.efcAlly.loss.gun = true; } // a dead friend's gun, taken
   EFC_CACHE.had = P.cache; P.open.forEach((id) => { const c = EFC_CARGO.crates.find((q) => q.id === id); if (c) c.open = true; }); Object.assign(EFC_DEV, P.dev); // the developer menu's switches
 }
 

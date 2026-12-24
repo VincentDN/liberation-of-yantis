@@ -107,7 +107,9 @@ function efcC2Services(wrap) {
 /* Files whose listeners belong to you, your screen and your ears: the page runs them, the worker does not. Everybody else's run in the worker alone */
 const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '45-efc-sounds', '91c-.*', '96d-.*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone|takedown)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
   '50\\w?-.*', '56\\w?-.*', '57-.*', '58-.*', '59-.*', '6\\d\\w?-.*', '7[0-7]\\w?-.*', '78b-.*', '80-.*', '81-efc-inv-foley', '81c-.*', '82b-.*', '83b-.*', '89\\w?-.*', '90\\w?-.*', '91-.*', '91b-.*', '96b-.*', '96c-.*',
-  '97-efc-loya-sounds', '97k-.*', '97m-.*', '97n-efc-loya-post-music', '98b-.*', '98h-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
+  '97-efc-loya-sounds', '97k-.*', '97m-.*', '97n-efc-loya-post-music', '98b-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
+/* 98h: who is dead is settled there; the marks over the fallen and the warning at the exit are yours */
+function efcC2Yours(ev, src) { return EFC_C2_PAGE.test(src) || (ev === 'tick' && src.startsWith('98h-')); }
 /* These are asked wherever they happen: the start and the end of a raid, and what a wound of yours comes to */
 const EFC_C2_EVERY = /^(raid:(over|warm|placed)|match:left|damage|ui:|loya:|lazy|stash|inv:|world:|ease|gpu|workbench|thumb|loadout|glbguns)/;
 /* What the other side has to hear of: the page all that its own listeners wait for, the worker what you do to the raid */
@@ -126,7 +128,7 @@ function efcC2Filter(mine) {
   for (const ev in EFC.hooks) {
     if (EFC_C2_EVERY.test(ev)) continue;
     const L = EFC.hooks[ev]; for (let i = 0; i < L.length; i++) {
-      const f = L[i]; if (f.efcC2 || EFC_C2_PAGE.test(f.efcSrc) === mine) continue;
+      const f = L[i]; if (f.efcC2 || efcC2Yours(ev, f.efcSrc) === mine) continue;
       const g = function (...a) { return EFC_CORE2.live ? undefined : f.apply(this, a); }; g.efcSrc = f.efcSrc; g.efcC2 = true; L[i] = g;
     }
   }

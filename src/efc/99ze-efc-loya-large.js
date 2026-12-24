@@ -11,7 +11,7 @@ const EFC_LARGE = {
   key: 'loya-large', // the island's switch for one browser (island/loya/large.js), set by a developer row in the settings
   order: ['heavy', 'large', 'huge', 'front'], // the sizes, the smallest first
   most: { weak: 'heavy', alone: 'large' }, // the most at once on a slow computer, and without the second processor core (99zx)
-  core2: () => false, // does the second core carry the raids of the campaign? SC8 answers this
+  core2: () => efcC2For({ large: true }) && !EFC_C2P.fail, // does the second core carry it (99zz)? Not when it has just failed on this computer
   few: 3, rout: 45, // the last few of them run when nobody has come to help for this many s
   next: [], size: null, op: null, endAt: 0,
 };
