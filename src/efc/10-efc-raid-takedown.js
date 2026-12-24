@@ -34,7 +34,7 @@ const EFC_TAKEDOWN = {
 /* ---------- Target ---------- */
 function efcTakedownCanAct() {
   const P = typeof PL !== 'undefined' ? PL : null, e = P && P.ent;
-  if (!efcRaidMode() || !efcIsHost() || !e || !e.alive || e.efcDowned || e.efcProne || e.out || MATCH.state !== 'playing') return false;
+  if (!efcRaidMode() || !(efcIsHost() || EFC_CORE2.live) || !e || !e.alive || e.efcDowned || e.efcProne || e.out || MATCH.state !== 'playing') return false;
   if (P.knifeT > 0 || P.nadeState || KS.mode || playHold() || !pointerActive()) return false;
   if (typeof EFC_UIR !== 'undefined' && EFC_UIR.panel) return false; // inventory or loot panel open: F belongs to it
   return !(typeof efcUiOverlayOpen === 'function' && efcUiOverlayOpen());

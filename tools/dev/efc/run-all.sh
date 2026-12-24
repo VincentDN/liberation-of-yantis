@@ -370,6 +370,8 @@ run node tools/dev/efc/test-loya-large.mjs column weak off
 # on a second processor core (99zx to 99zz)
 run node tools/dev/efc/test-loya-core2.mjs suburbs
 run node tools/dev/efc/test-loya-core2.mjs column
+run node tools/dev/efc/test-loya-core2-raid.mjs
+run node tools/dev/efc/test-loya-core2-raid.mjs convoy '{"op":"column","level":"convoy","response":2}'
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

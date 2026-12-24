@@ -3,9 +3,10 @@
    - The worker runs the whole raid with this same script (stand-in page: src/core2/page.js): soldiers, orders, HQ, vehicles, grenades. The page keeps
      you, the picture, the sound and the HUD. It is the engine's own online model: the worker is the host, the page is the player who joined.
    - No memory is shared: GitHub Pages does not send the headers that needs. Poses go over as one block of numbers a step, the rest as calls.
-   - EFC_CORE2.on is the switch. Off (the default until it is measured on a real PC) nothing here runs and no worker is made. ?core2=1 turns it on. */
+   - EFC_CORE2.on is the switch. Off (the default until it is measured on a real PC) nothing here runs and no worker is made. ?core2=1 turns it on.
+   - EFC_CORE2.all: every other raid too, campaign and Quick (SC8, being built). ?core2=all turns it on. */
 const EFC_CORE2 = {
-  on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
+  on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), all: typeof location !== 'undefined' && /[?&]core2=all\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
   step: 1 / 30, // the worker's step, s
   wait: 25000, // how long the loading screen waits for the worker, ms: after that the battle runs the old way
   lost: 8000, // no answer for this long in a battle, ms: the page takes the soldiers over where they stand and goes on the old way
@@ -13,7 +14,7 @@ const EFC_CORE2 = {
 };
 /* A soldier in a step: his number, flags, place (x y z), yaw, pitch, health, crouch, speed (x y z), root height, lean, then gun, points and bones */
 const EFC_C2_HEAD = 16, EFC_C2_MAN = EFC_C2_HEAD + 7 + EFC_CORE2.J * 3 + EFC_CORE2.B * 7;
-const EFC_C2_F = { alive: 1, seen: 2, gun: 4, sprint: 8, downed: 16, ads: 32, shot: 64, rag: 128 };
+const EFC_C2_F = { alive: 1, seen: 2, gun: 4, sprint: 8, downed: 16, ads: 32, shot: 64, rag: 128, aware: 256, alert: 512 };
 
 /* ---------- What a call may carry ---------- */
 /* A soldier goes as his number, his model as the same number, a weapon as its key; a function, a mesh or anything else of the engine goes as nothing */
@@ -98,9 +99,9 @@ function efcC2Print() {
 
 /* ---------- Who does what ---------- */
 /* Files whose listeners belong to you, your screen and your ears: the page runs them, the worker does not. Everybody else's run in the worker alone */
-const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '45-efc-sounds', '91c-.*', '96d-.*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
+const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '45-efc-sounds', '91c-.*', '96d-.*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone|takedown)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
   '50\\w?-.*', '56\\w?-.*', '57-.*', '58-.*', '59-.*', '6\\d\\w?-.*', '7[0-7]\\w?-.*', '78b-.*', '80-.*', '81-efc-inv-foley', '81c-.*', '82b-.*', '83b-.*', '89\\w?-.*', '90\\w?-.*', '91-.*', '91b-.*', '96b-.*', '96c-.*',
-  '97-efc-loya-sounds', '97m-.*', '98b-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
+  '97-efc-loya-sounds', '97k-.*', '97m-.*', '97n-efc-loya-post-music', '98b-.*', '98h-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
 /* These are asked wherever they happen: the start and the end of a raid, and what a wound of yours comes to */
 const EFC_C2_EVERY = /^(raid:(over|warm|placed)|match:left|damage|ui:|loya:|lazy|stash|inv:|world:|ease|gpu|workbench|thumb|loadout|glbguns)/;
 /* What the other side has to hear of: the page all that its own listeners wait for, the worker what you do to the raid */

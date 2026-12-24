@@ -86,7 +86,10 @@ Try it with `?core2=1` in the address, or `EFC_CORE2.on = true` before the battl
 - **Men who join later** come through `makeBot`, which runs on both sides.
 - **Test:** `node tools/dev/efc/test-loya-core2.mjs <battle> <size>` compares both sides after the fight and lists scene objects it does not know (`unknown`).
 - **Measure:** `real-battle.mjs` with `AB='!EFC_CORE2.on'` runs old and new in turn.
-- **Not carried over yet:** loot picked up in a battle, slow motion, executions and knife takedowns, minefields, radio operator (none occur or matter in the six test battles).
+- **Other raids (SC8):** `?core2=all` or `EFC_CORE2.all`. All 16 maps and the missions (columns, patrol, prepared ambush, town, camp and hilltop defence, armour)
+  run there. Scouting a town unarmed and the first raid with its intro stay on one core on purpose (`efcC2Alone`): a handful of men, watched every moment.
+  Test: `test-loya-core2-raid.mjs [map] [op as JSON]` (looting, takedown, shield bash, slow motion, minefield, execution, the raid's result).
+- **A new field in the raid's result** is worked out on the page: whatever it reads must be in `EFC_C2_STATE` or `EFC_C2_FACTS`.
 
 ## Risks
 

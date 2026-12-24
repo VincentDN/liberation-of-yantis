@@ -193,6 +193,7 @@ function efcYvStationDress(fn) {
 /* Fn with every painted text in the Yantis script and this district's words (the harbour's own translator, 84b, with another table); the
    script runs wide, so a line longer than max px is drawn smaller to stay inside its frame */
 function efcYvStationText(max, fn) {
+  if (typeof CanvasRenderingContext2D === 'undefined') return fn(); // (the second core draws no signs)
   const C = CanvasRenderingContext2D.prototype, F = { fillText: C.fillText, strokeText: C.strokeText }, measure = C.measureText;
   for (const k in F) C[k] = function (t, ...a) {
     const font = this.font, w = measure.call(this, t).width;
