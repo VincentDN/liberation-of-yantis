@@ -1,9 +1,9 @@
 // LoYa: where a large battle's processor time goes (99z), headless: the game's own frames at a fixed 40 a second, nothing drawn (the graphics calls are empty), always the same dice.
-// node battle-profile.mjs [battle] [size] [secs]   env: TOP=45  FROM=20 (s of battle before measuring)  PRE='code run in the page first'  NOPROF=1 (stage times only)  QUALITY=high  TREE=matchTick MIN=0.25 (the call tree)  UNDER=matchTick (the lists count only that part)
+// node battle-profile.mjs [battle] [size] [secs]   env: TOP=45  FROM=20 (s of battle before measuring)  PRE='code run in the page first'  NOPROF=1 (stage times only)  QUALITY=high  W=1920 H=1080  TREE=matchTick MIN=0.25 (the call tree)  UNDER=matchTick (the lists count only that part)
 // Prints ms a frame per stage (the game's own recorder), then the functions that cost most: own time, and with everything they call. ms here are this machine's, not a PC's: compare runs.
 import { openGame } from '../efc/harness.mjs';
 const [id = 'suburbs', size = 'huge', secs = '20'] = process.argv.slice(2), E = process.env, TOP = +(E.TOP || 45);
-const { browser, page, errors } = await openGame({ noMap: true, w: 320, h: 180, settings: { quality: E.QUALITY || 'high', dynres: false, fpsMax: '0' } });
+const { browser, page, errors } = await openGame({ noMap: true, w: +(E.W || 1920), h: +(E.H || 1080), settings: { quality: E.QUALITY || 'high', dynres: false, fpsMax: '0' } });
 await page.evaluate(([id, size, pre]) => {
   let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   LOCK.fallback = true; EFC_BATTLE_FIGHT.wait = 5; if (pre) (0, eval)(pre); efcBattleStart(id, size);

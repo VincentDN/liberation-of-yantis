@@ -125,7 +125,7 @@ function efcBodyShadowGeo(geo, far) {
 }
 {
   const sm = renderer.shadowMap, render = sm.render, was = [], put = (m, g) => { was.push(m, m.geometry); m.geometry = g; };
-  const back = () => { for (let i = 0; i < was.length; i += 2) was[i].geometry = was[i + 1]; was.length = 0; };
+  const back = () => { for (let i = was.length - 2; i >= 0; i -= 2) was[i].geometry = was[i + 1]; was.length = 0; };
   const body = (S, far) => { const m = S && S.lod && S.lod.lo; if (m && m.castShadow && S.root.visible) put(m, efcBodyShadowGeo(m.geometry, far || S.lod.far)); };
   const pass = (self, lights, sc, cam, far) => {
     for (const e of entities) body(e.model, far);

@@ -148,7 +148,7 @@ function toilesUpdate(dt) {
     if (S.body && toileBodies(S)) S.kick = Math.max(S.kick, 1.5); // un soldat au contact : la toile vit, même hors du champ (elle se referme derrière lui)
     const d2 = S.sph.center.distanceToSquared(camera.position);
     if (S.kick <= 0 && (d2 > S.far2 || !_tfr.intersectsSphere(S.sph))) { S.acc = 0; continue; }
-    const rate = S.kick > 0 || d2 < 400 ? 1 : d2 < 1600 ? 2 : 4; // une image sur rate, décalée d'une toile à l'autre
+    const rate = d2 < 400 ? 1 : d2 < 1600 ? 2 : 4; // une image sur rate, décalée d'une toile à l'autre, bousculée ou non (LoYa : dans une grande bataille, elles le sont presque toutes)
     if ((TOILE_F + i) % rate) continue;
     const w = _tlw, f = S.wind;
     if (f !== 1) w.multiplyScalar(f);

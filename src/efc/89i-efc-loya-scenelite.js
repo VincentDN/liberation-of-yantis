@@ -150,6 +150,9 @@ function efcSceneBones(M, still) {
     for (let j = 0; j < b.children.length; j++) b.children[j].updateMatrixWorld(true); // the body, the head
   }
   for (const o of root.children) if (o.children.length && !B.includes(o)) o.updateMatrixWorld();
+  if (M.gun && skin.bones.length > B.length) { // the gun is a bone of his shadow (89n)
+    const a = M.efcGunAt || (M.efcGunAt = new Float64Array(16)), w = M.gun.matrixWorld.elements; for (let i = 0; i < 16; i++) if (a[i] !== w[i]) { a[i] = w[i]; moved = true; }
+  }
   skin.efcSeen = EFC_SCENE.frame; if (moved) skin.efcDone = false; // (his body, light body and head share one skeleton)
   return true;
 }
@@ -173,7 +176,7 @@ renderFrame = function (dt) { // eslint-disable-line no-func-assign
   if (S.off) { if (S.crates) { efcSceneCratesApart(); S.cratesOld = true; } return efcSceneRenderFrame(dt); }
   efcSceneMapCheck(); efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
   const one = (M, still) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M, still)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
-  for (const e of entities) one(e.model, e.alive && (e.efcAnimOwed > 0 || e.efcBotOwed > 0));
+  for (const e of entities) one(e.model, e.alive && (e.efcAnimOwed > 0 || e.efcBotOwed > 0) && !e.efcSlid);
   one(KC.body);
   const composed = composer.render;
   composer.render = function (d) { // the matrices are done: the empty points leave the scene for the passes
