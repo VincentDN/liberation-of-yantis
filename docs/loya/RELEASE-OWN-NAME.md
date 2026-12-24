@@ -31,7 +31,7 @@
   still points to `github.com/VincentDN/escape-from-claudov`, not this repo.
 - **Gun models with no licence stated:** `NOTICE.md`, section "Q2 raid rifle geometry" (`assets/raid-models/partisan.json`), lists
   **nine** source models with author and Sketchfab link but no licence: `g3`, `m16`, `mk14`, `spear`, `stg44`, `ppsh41`, `bren`,
-  `chauchat` (TastyTony, DU1701) and `rpk-762` (DU1701). Two more, `stg44-2044-astra-a/b`, have no author or source at all. The
+  `chauchat` (TastyTony, DU1701) and `rpk-762` (DU1701). Two more, `stg44-2044-astra-a/b`, had none recorded; they are Vincent's own (24 Dec, [LICENCES.md](LICENCES.md) Q-D). The
   RPK Custom (`assets/guns/rpkc.glb`, our Blender build) has no line in `NOTICE.md`. Vincent counted eight (Q4).
 - **Gun models with a licence stated:** AK-74M Zenitco and AK-15K (D_U, CC BY 4.0); the seven range test rifles in `assets/guns/`
   (CC BY 4.0, each from its file's metadata); AKMN (suspensy, CC BY 4.0); PP-19-01 (JUST, CC BY 4.0, shipped sealed); the 13
