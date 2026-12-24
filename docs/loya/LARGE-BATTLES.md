@@ -81,7 +81,8 @@ core does not start, the battle becomes a Large one and says so. A defence sends
   | Fort Orion | 57, 52 | 66, 73 | 19, 6 % |
   | Crossroads | 57, 60 | 62, 61 | 30, 36 % |
 
-  95 % of the frames take at most 17 to 22 ms with the new drawing. Loading takes 13 to 16 s, the second core 12 to 14 s of it. Not measured at Front: Marezha, Elatos ridge,
+  95 % of the frames take at most 17 to 22 ms with the new drawing. Loading takes 13 to 16 s, the second core 12 to 14 s of it
+  (one Huge run needed 20 s; the page waits 45 s, `EFC_CORE2.wait`, then falls back). Not measured at Front: Marezha, Elatos ridge,
   the armoured column, 4K. Again with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs` (with the second core off Front becomes Huge).
 - Test: `test-loya-front.mjs [draw|defence|alone]`, and `test-loya-core2.mjs <battle> front`.
 
