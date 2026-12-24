@@ -554,6 +554,8 @@ Found and fixed:
 - **The fighter beside the open inventory** (`89q-efc-loya-readback.js`, `EFC_BACK.off = true` for the old way): up to 24 times a second his picture was read back from the
   graphics card at once, and the raid stood still until the card had finished everything it had been asked. The same on the operator screen and the engine's gun display. The
   card now copies it aside and it appears one or two pictures later, the same to the last dot. The panel also measured the page at every picture; now only when he is drawn.
+  On Rocinante with the inventory open in the Suburbs, new / old in turns: heavy, High 85.8 / 70.1 fps (slowest 5 % of pictures 20 / 27 ms; the new slices drew 6 % less, so part of
+  it may be the view); heavy, Medium, x2 38.9 / 33.8 fps (38 / 56 ms); quiet, High 137 / 139 fps (12 / 14 ms).
 - **45 pictures nobody sees** (`89r-efc-loya-oldthumbs.js`): after every page load the engine drew each gun once for its old class and gun screens, which no LoYa menu opens,
   58 ms of standstill each here, on the title and the operator screen. They now wait until such a screen opens.
 - Small: the camp asked the browser for the reduced motion setting 13 times a picture; the loudness window's list grew without end on a PC with no sound device.
@@ -562,6 +564,8 @@ Looked at and left: memory (a nine-minute battle stays level, but for sounds dec
 (0.3 of 16 ms a picture), men falling (0.2 ms), cloth and hidden figures at the camp and range (under 0.5 ms), captions (2 ms, four times a second while somebody speaks), bending
 grass (about 1 ms a picture in the Suburbs), the island map. The rest of a battle is spread over drawing and the soldiers' own thinking: no single drain is left there.
 
+
+Not done: the world is still drawn in full behind the open inventory. Drawing it less often there would save more, but it shows round the panel's edges.
 
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
