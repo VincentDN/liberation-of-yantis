@@ -36,9 +36,9 @@ async function one(map, quiet, q) {
       efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); return Math.round(performance.now() - t0);
     }, op);
     await slow(1);
-    const info = await ev((warm) => {
+    const info = await ev(async (warm) => {
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; const gl = renderer.getContext(), names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']; for (const n of names) gl[n] = () => {};
-      startMatch({}); BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; BOT.objective(); BOT.live = live;
+      startMatch({}); await BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; await BOT.objective(); BOT.live = live;
       for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
       const S = window.WEAK = { k: '', from: 0, of: {} }; let last = 0; const base = frame, rec = pfrFrame;
       const of = () => (S.of[S.k] ||= { F: [], J: [], L: new Array(7).fill(0), calls: 0, tris: 0, gpu: [], look: [] });

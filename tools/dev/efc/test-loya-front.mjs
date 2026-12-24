@@ -8,9 +8,8 @@ const start = async (id, c2) => {
   const G = await openGame({ noMap: true, w: 640, h: 360, settings: { quality: 'high' } });
   await G.page.evaluate(([id, c2]) => {
     window.OFF = [efcBattleMake(id, 'front').size, (EFC_BATTLE_MENU.size = 'large', efcBattleMenuDraw(), [...document.querySelectorAll('#efcBattles [data-size]')].map((b) => b.dataset.size).join())];
-    EFC_CORE2.on = true; if (c2) efcC2Start = () => {}; // eslint-disable-line no-global-assign
+    EFC_CORE2.on = true; if (c2) efcC2Start = () => { if (c2 === 2) EFC_C2P.w = { postMessage() {}, terminate() {} }; }; // eslint-disable-line no-global-assign -- 2: the whole battle on this side, at full size: quicker to look into
     efcBattleMenuDraw(); window.ON = [...document.querySelectorAll('#efcBattles [data-size]')].map((b) => b.dataset.size).join();
-    if (c2 === 2) EFC_C2P.w = { postMessage() {}, terminate() {} }; // the whole battle on this side, at full size: quicker to look into
     LOCK.fallback = true; EFC_BATTLE_FIGHT.wait = 5; efcBattleStart(id, 'front');
   }, [id, c2]);
   await G.page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 240000, polling: 200 });
