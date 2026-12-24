@@ -154,7 +154,7 @@ function efcC2Men(a, b, k, dt) {
   const A = a.F, B = b.F, was = a.at || (a.at = efcC2Index(A)), seen = new Set(), f = EFC_C2_F, J = EFC_CORE2.J, N = EFC_CORE2.B;
   for (let o = 0; o < B.length; o += EFC_C2_MAN) {
     const e = entities[B[o]], M = e.model, fl = B[o + 1]; let p = was.get(B[o]); seen.add(e);
-    const far = p === undefined || Math.abs(A[p + 2] - B[o + 2]) + Math.abs(A[p + 4] - B[o + 4]) > 4, X = far ? B : A; if (far) p = o; // (he has just come, or was set down elsewhere)
+    const far = p === undefined || !(A[p + 1] & f.seen) || Math.abs(A[p + 2] - B[o + 2]) + Math.abs(A[p + 3] - B[o + 3]) + Math.abs(A[p + 4] - B[o + 4]) > 4, X = far ? B : A; if (far) p = o; // (he has just come, nobody has drawn him until now, or he was set down elsewhere, a roof above included: nothing in between)
     const mix = (i) => X[p + i] + (B[o + i] - X[p + i]) * k;
     e.off = false; e.alive = !!(fl & f.alive); e.sprinting = !!(fl & f.sprint); e.efcDowned = !!(fl & f.downed); e.adsActive = !!(fl & f.ads);
     e.target = fl & f.aware ? PL.ent : null; e.visible = !!e.target; // has he seen you (a takedown asks)
