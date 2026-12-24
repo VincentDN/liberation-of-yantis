@@ -115,7 +115,8 @@ function efcFoxClear() {
 }
 
 /* ---------- Every frame ---------- */
-function efcFoxStill() { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+const EFC_FOX_STILL = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null; // (asked once: the camp's people read it a dozen times a picture)
+function efcFoxStill() { return !!EFC_FOX_STILL && EFC_FOX_STILL.matches; }
 function efcFoxStep(dt) {
   const [fox, grey] = EFC_FOX.figs; if (!fox) return;
   const still = efcFoxStill(); if (!still) EFC_FOX.t += dt;

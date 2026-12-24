@@ -503,6 +503,66 @@ ridge 2.25 to 1.78 M at Low. `EFC_LOW.off = true` shows the old way. Test: `test
 Left: Elatos ridge is the heaviest map at Low, and what weighs there is its firs and ground on screen: fewer trees would show.
 Next check: `real-gpu.mjs` with `QS=low,medium` on a computer with built-in graphics.
 
+## A slower processor (24 Dec)
+
+No weak computer was at hand. `tools/dev/loya/weak-pc.mjs` plays the beta site in a hidden Chrome on Rocinante (RTX 4070, Ryzen 7 5700X, 1080p) with Chrome's own
+processor slowdown. The labels understate it: "x2" ran our code 2.6 to 3.3 times slower, "x3" 4.8 to 5.7 times. A cheap or old laptop is roughly the x2 step (an estimate).
+
+**What it can't show:** a weak or built-in graphics card (the card was the RTX 4070), fewer cores or a processor that slows down when hot (only the page's own thread is
+slowed), little or slow memory, Firefox. A run on a real modest laptop is still the open check.
+
+Frames per second in the heaviest raid, before anything was changed. The PC was in use (20 to 50 % load), so rows of different runs compare only loosely:
+
+| | normal | x2 | x3 |
+|---|---|---|---|
+| Suburbs, Low | 81 | 27 | 16 |
+| Suburbs, Medium | 59 | 26 | 13 |
+| Suburbs, High | 59 | 24 | 12 |
+| Elatos ridge, Low | 49 | not run | 11 |
+
+What was found and changed:
+
+- **The compass** (`64-efc-bodycam-hud.js`): at every turn of the view the browser worked out the style of its 217 marks again, 4.9 ms a picture headless in the Suburbs, now
+  0.8 ms. The marks sit in one layer inside the strip that moves. Same picture to the pixel, at every setting.
+- **Easing off** (`89n-efc-loya-ease.js`, `EFC_EASE.off = true` for the old way): when our own code is what holds the picture up, step 1 (under 45 fps) and step 2 (under 30)
+  refresh the shadows less often and pose men nobody sees at half rate. Never when the player chose High. Automatic quality on a strong card also goes from High to Medium
+  under 30 fps; before, it never looked at the processor. The thresholds are not confirmed by Vincent.
+- **The order of drawing** (`89p-efc-loya-order.js`, `EFC_ORDER.off = true` for the old way): what goes into the shadow maps is sorted by kind, 89 to 61 changes of program a
+  picture, and at Low and Medium the texture that bends the grass is sent every second picture. The depth in the three shadow maps is the same to the last point.
+
+New against old in the same fight (frames per second; five-second slices taking turns, men and view change in between):
+
+| | easing off: new / old | order of drawing: new / old |
+|---|---|---|
+| Suburbs, Low, x2 | 34.8 / 31.9 | 36.8 / 31.1 (easing was further on in the new slices) |
+| Suburbs, Low, x3 | 18.9 / 20.2 | 24.7 / 19.9 |
+| Elatos ridge, Low, x2 | 36.3 / 38.4 | 35.1 / 34.4 |
+| Elatos ridge, Low, x3 | 21.5 / 20.6 | 20.0 / 20.8 |
+| Suburbs, Medium, x2 | 43.3 / 39.0 | 40.1 / 40.2 |
+
+Neither gives a gain that stands out from chance: the order of drawing is worth nothing measurable on this card, the easing draws 13 to 29 % less for about 2 %. The compass
+is the one clear win: in the quiet Suburbs at Medium, x3, "logic" fell from 10.2 to 2.9 ms a picture.
+
+## The hunt for hidden drains (24 Dec, evening)
+
+After the compass every other screen was searched the same way, headless: `tools/dev/loya/screen-cost.mjs` (style, layout, painting, timers and our own code per second, for the
+title, Quick raid, Settings, Credits, operator screen, raid, inventory, orders, camp, stash, workbench and range), every call that makes the processor wait for the graphics card,
+what is written to the page twice, memory over one battle of nine minutes and over seven raids in one page, throwaway memory, and the slowest single pictures of a battle.
+
+Found and fixed:
+
+- **The fighter beside the open inventory** (`89q-efc-loya-readback.js`, `EFC_BACK.off = true` for the old way): up to 24 times a second his picture was read back from the
+  graphics card at once, and the raid stood still until the card had finished everything it had been asked. The same on the operator screen and the engine's gun display. The
+  card now copies it aside and it appears one or two pictures later, the same to the last dot. The panel also measured the page at every picture; now only when he is drawn.
+- **45 pictures nobody sees** (`89r-efc-loya-oldthumbs.js`): after every page load the engine drew each gun once for its old class and gun screens, which no LoYa menu opens,
+  58 ms of standstill each here, on the title and the operator screen. They now wait until such a screen opens.
+- Small: the camp asked the browser for the reduced motion setting 13 times a picture; the loudness window's list grew without end on a PC with no sound device.
+
+Looked at and left: memory (a nine-minute battle stays level, but for sounds decoded at first use, about 6 MB a minute, given back after the map), collecting throwaway memory
+(0.3 of 16 ms a picture), men falling (0.2 ms), cloth and hidden figures at the camp and range (under 0.5 ms), captions (2 ms, four times a second while somebody speaks), bending
+grass (about 1 ms a picture in the Suburbs), the island map. The rest of a battle is spread over drawing and the soldiers' own thinking: no single drain is left there.
+
+
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
 `real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.
