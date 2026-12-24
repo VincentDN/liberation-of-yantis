@@ -152,6 +152,7 @@ async function menu() {
   ok('Settings: AI preset and sliders');
 
   await page.evaluate(() => uiOpen('options', ['main'])); await screen('options');
+  await page.waitForFunction(() => document.querySelector('#scr-options').contains(document.activeElement)); // the menu puts the focus on its first tab a frame after it opens
   await page.evaluate(() => [...document.querySelectorAll('#optMenu .tabs button')].find((b) => b.textContent === 'Handbook').focus()); await page.keyboard.press('Enter'); await page.waitForSelector('.efc-hb');
   const entries = await page.locator('.efc-hb').count(), hb = await walk(page, '#scr-options', entries + 8, { open: true }); // every entry, however many there are
   assert.ok(entries > 20 && hb.includes('Scouting a town unarmed'), hb.join(' > '));

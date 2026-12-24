@@ -44,8 +44,8 @@ PF1 to PF11 are built. Same tools, same maps, before and after:
 
 | | Before | After |
 | --- | --- | --- |
-| Links a body cannot walk | up to 81 a map | 0 on 13 maps; 9 at Simoun's stair corners, 4 on the convoy pass, 1 at the roadblock |
-| Routes that hold a body, empty map | Centre 32 of 570, Suburbs 17 of 594, Station 15 of 580, Marezha 15 of 309 | 0, except 4 of 410 on Simoun |
+| Links a body cannot walk | up to 81 a map | 0, except 4 on the convoy pass and 1 at the roadblock |
+| Routes that hold a body, empty map | Centre 32 of 570, Suburbs 17 of 594, Station 15 of 580, Marezha 15 of 309 | 0, except 1 of 418 on Simoun |
 | Longest anybody was held | 78 s | 1.5 s in raids, 3.8 s in a two-minute Suburbs battle |
 | Failed route requests, Suburbs battle | 2,323 of 8,914 | 0 of 1,149 |
 | Route requests a second, column battle | about 280 | about 160, most of them answered without a search |
@@ -58,4 +58,10 @@ Where things are:
 - `40n-efc-loya-free-start.js`: at the start of a raid, crates that shut a room move up to 1.25 m and men who are shut in start beside it. New code that places an object asks `efcBoxShuts(box)` first. Marksmen on roofs stay shut in on purpose.
 - Test: `tools/dev/efc/test-loya-paths.mjs` (full run). A new map: run `nav-links.mjs` and `nav-audit.mjs` on it.
 
-Not done: allies in a hurry reach 17 m at worst, not 15, on the largest maps.
+Second round, the same day:
+
+- Guards hold their posts. A man sent to a post on foot now stops there and stays 6 to 14 s, as the Occupier rules always asked (the hold never started). At Marezha, undisturbed, guards stand 54 % of the time (3 % before). A man who sees an enemy does not start a hold.
+- The rows on allies above were measured with a leader who ran 8.1 m/s, faster than any player. With a leader at a player's 6.9 m/s, allies are within 12.7 m nine times out of ten at the river checkpoint, 11.4 m at the roadblock and 11.2 m on the convoy pass (14.2, 12.5 and 11.8 before they started running by themselves).
+- Raids did not get harder. The stand-in player (`play-odds.mjs`, eight kinds by day, one and four allies) won 33 of 79 with guards who hold and 23 of 79 without; damage taken 127 and 130. Chance alone could give that gap (about 1 in 10), so read it as "not harder", not as "easier".
+- Tests that asked every guard to walk 30 m a minute now ask 10 m; the checks for men who are stuck are unchanged.
+- Stair notches: a missing floor corner is looked for at 30, 40, 60 and 70 % of a slanting step.
