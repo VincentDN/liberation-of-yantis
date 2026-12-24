@@ -16,6 +16,10 @@
 > 22 Dec: the vision, the five pillars, the six phases and the W cards (from W1) are in [GREATEST.md](GREATEST.md). This file keeps
 > the S, F and N cards, bugs and owner fixes.
 
+## P1 — Soldiers that never get stuck (Vincent, 24 Dec 2026)
+
+Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). In progress.
+
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
 Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
