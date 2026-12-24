@@ -12,19 +12,21 @@ try {
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = 'claudov'; await mapEnsure('claudov');
     // spaces
     if (!EFC_SPACE.verbs || EFC_SPACE.verbs.size < 6) { await sfxLoad('realism_space'); out.warmed = await efcSpaceWarm(); } out.verbs = [...EFC_SPACE.verbs.keys()];
+    let sent = 0; { const gl = renderer.getContext(), up = gl.bufferData, first = efcFirstSeen; efcFirstSeen = function () { gl.bufferData = function (...a) { sent += a[1]?.byteLength || 0; return up.apply(gl, a); }; try { first(); } finally { delete gl.bufferData; } }; } // eslint-disable-line no-global-assign
     startMatch({}); let T = performance.now(); const pic = (n) => { for (let i = 0; i < n; i++) frame(T += 16.7); };
     let made = 0; const cc = AU.ctx.createConvolver; AU.ctx.createConvolver = function () { made++; return cc.call(this); };
     for (const id of ['urban', 'room_s', 'hall', 'corridor', 'concrete', efcSpacePlace('open'), 'room_s', 'urban']) efcSpaceApply(id);
     out.made = made; out.slots = [EFC_SPACE.slots.in.id, EFC_SPACE.slots.out.id]; out.same = EFC_SPACE.slots.out.conv === EFC_SPACE.verbs.get('urban').conv;
     // first seen
-    out.seen = EFC_FIRSTSEEN.last; pic(5); let n = 0; const up = gl.bufferData; gl.bufferData = function (...a) { n += a[1]?.byteLength || 0; return up.apply(gl, a); };
+    out.seen = EFC_FIRSTSEEN.last; out.sent = Math.round(sent / 1048576); pic(5); let n = 0; const up = gl.bufferData; gl.bufferData = function (...a) { n += a[1]?.byteLength || 0; return up.apply(gl, a); };
     const lods = updateSoldierLods; updateSoldierLods = () => {}; for (const e of entities) if (e.model) e.model.root.traverse((o) => { if (o.isMesh) { o.visible = true; o.frustumCulled = false; } }); // eslint-disable-line no-global-assign
     renderer.shadowMap.needsUpdate = true; renderFrame(1 / 60); out.late = Math.round(n / 1024); updateSoldierLods = lods; delete gl.bufferData; // eslint-disable-line no-global-assign
     // captions: no reading of the page in the middle of a picture
     const W = efcWardenBots().find((b) => b.alive), at = camera.position.clone(); let mid = 0; const R = Element.prototype.getBoundingClientRect, V = Element.prototype.checkVisibility;
     Element.prototype.getBoundingClientRect = function () { if (EFC_CAP.live) mid++; return R.call(this); }; Element.prototype.checkVisibility = function (o) { if (EFC_CAP.live) mid++; return V.call(this, o); };
+    const clear = lineClear; lineClear = () => true; // eslint-disable-line no-global-assign
     pic(1); camera.updateMatrixWorld(); const f = camera.getWorldDirection(new V3()); efcBarkCaptionShow({ id: W.id, kind: 't', line: 'Contact!', pos: at.addScaledVector(f, 6).toArray(), at: MATCH.time }); W.pos.set(at.x, camera.position.y - 1.5, at.z);
-    pic(1); const el = EFC_BARK_CAPTIONS.rows[0].element; out.first = el.dataset.mode + ' ' + el.style.visibility; pic(2); out.then = el.dataset.mode + ' ' + el.style.visibility; hitFeedback(true, true); pic(20); out.mid = mid;
+    const el = EFC_BARK_CAPTIONS.rows[0].element, S = []; for (let i = 0; i < 8; i++) { W.pos.set(at.x, camera.position.y - 1.5, at.z); pic(1); S.push(el.dataset.mode + ' ' + el.style.visibility); } const i0 = S.findIndex((x) => x.startsWith('speaker')); out.first = S[i0]; out.then = S[i0 + 1]; out.states = S; hitFeedback(true, true); lineClear = clear; pic(20); out.mid = mid; // eslint-disable-line no-global-assign
     Element.prototype.getBoundingClientRect = R; Element.prototype.checkVisibility = V; out.shown = el.isConnected && el.style.visibility !== 'hidden';
     // containers: joined again from the kept points, the same as worked out afresh
     const l = EFC_SCENE.crates.of, kept = efcSceneMerge(l.map(efcSceneCrateAt), null, true), fresh = efcSceneMerge(l.map((m) => m.geometry), l.map((m) => m.matrixWorld), true); out.crates = l.length;

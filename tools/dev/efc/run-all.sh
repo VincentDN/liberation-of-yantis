@@ -129,6 +129,7 @@ run node tools/dev/efc/test-loya-ease.mjs
 run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-readback.mjs
 run node tools/dev/efc/test-loya-behind.mjs
+run node tools/dev/efc/test-loya-slow-moments.mjs
 run node tools/dev/efc/test-loya-old-thumbs.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
