@@ -247,11 +247,14 @@ addEventListener('message',event=>{
   want.x=T.MathUtils.clamp(data.x,-1,1);want.y=T.MathUtils.clamp(data.y,-1,1);
  }
 });
+// On a weak graphics card the picture gets less sharp instead of slow: the game's own rule (efcSharp, src/efc/89u-efc-loya-sharp.js).
+let sharp=1;let sharpNext=null;
+try{if(parent!==window)sharpNext=parent.efcSharp?.()||null;}catch{/* opened from a file: the parent page is out of reach */}
 function resize(){
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
  // Match Partisan's drawing buffer, including on high-density displays.
- renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,2));
+ renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,2)*sharp);
  camera.aspect=w/h;camera.fov=w/h<1?60:42;camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);resize();
@@ -262,6 +265,7 @@ function frame(now){
  if(paused||document.hidden||frameElement?.hidden){lastFrame=undefined;return;}
  const dt=lastFrame===undefined?0:Math.min((now-lastFrame)/1000,.1);
  lastFrame=now;
+ const s=sharpNext?sharpNext(now):1;if(s!==sharp){sharp=s;resize();}
  const reduce=reducedMotion.matches,time=reduce?0:now/1000;
  const k=reduce?1:1-Math.exp(-dt*4);
  look.x+=( (reduce?0:want.x)-look.x)*k;look.y+=( (reduce?0:want.y)-look.y)*k;

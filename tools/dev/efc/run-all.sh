@@ -208,6 +208,7 @@ run node tools/dev/efc/test-loya-lockprompt.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/efc/test-loya-broken-settings.mjs
+run node tools/dev/efc/test-loya-sharp.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-credit-line.mjs
