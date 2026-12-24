@@ -63,6 +63,7 @@ Freeing Yantov (Front: the 50 people five places send, your four and you against
   **For SC8:** `EFC_LARGE.core2 = () => true` once the second core carries campaign raids. `LARGE.total.city` keeps Yantov at 90 Occupiers in all: Front's own 180 would be three to each of them.
 - **Checked headless:** `test-loya-large.mjs` (island, raid, island for each fight), `test-large.mjs` (rules, panel), `LARGE=1 campaign-sim.mjs`: 12 campaigns for each of
   four players, as many won as without, none stuck. `large-time.mjs`: without a shot of yours the squads bring down a third to all of them. Not checked: real frame rates, how it feels.
+- **How often they are won,** by size, and easier numbers that were tried: [LARGE-ODDS-2026-12-24.md](LARGE-ODDS-2026-12-24.md).
 
 ## Front, the fourth size (SC6, built 24 Dec, switched off)
 

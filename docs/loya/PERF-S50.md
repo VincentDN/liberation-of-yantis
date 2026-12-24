@@ -585,6 +585,29 @@ The page with a raid picture 0.1 s or 1 s old against a new one: no point differ
 so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
 Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
 
+## The slowest single pictures (24 Dec, night)
+
+Raids run well above 60 pictures a second on Rocinante, yet 5 to 13 % of the pictures in the heaviest ones took longer than 1/60 s. `tools/dev/loya/slow-frames.mjs [map] [secs]` takes
+those pictures apart: it plays a heavy raid headless with the graphics card's work left out, profiles the processor and says, for each of the slowest pictures, which functions were in it.
+Times below are from that machine, roughly three times slower than Rocinante; the causes carry over, the milliseconds do not.
+
+| What was in the slow pictures | One picture, headless | Now |
+|---|---|---|
+| Walking into a room or out of it: the echo of the new place was built on the spot | 15 to 37 ms | One echo per kind of place, built on the loading screen (`57-efc-spaces.js`) |
+| Captions measured in the middle of a picture, so the page was laid out on the spot | 3 to 15 ms | Measured at the start of a picture (`98r`); a new caption over a head shows one picture later |
+| A newly held gun: where the fingers go was searched all at once | 10 to 20 ms | Two fingers a picture, and kept for the next time (`76k`, `89d`) |
+| Every death: all loot containers joined again | 4 to 17 ms | Each container's points are kept (`89i`) |
+| An object breaking: the size of its group worked out for each piece | 7 ms | Once a picture (`04b-physprops.js`) |
+| The hit mark and the skull, restarted by reading the page | 3 ms each | `animAgain(el)` (`09-game.js`) |
+| Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sent at the end of `startMatch` (`89w-efc-loya-firstseen.js`), 0.06 to 0.1 s, about 45 MB; 19 KB left when every man is shown at once |
+
+Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`. A geometry that
+a soldier or gun swaps to later belongs in `userData.lite`, `gunWhole`, `efcAll` or `efcOwn`, where `efcFirstSeen` finds it.
+
+Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (about 830 KB of short-lived memory a picture), and soldiers who arrive in mid-raid with a gun nobody else has.
+The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:
+`tools/dev/loya/real-old-new.mjs` is ready for that. Test: `test-loya-slow-moments.mjs`.
+
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
 `real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.

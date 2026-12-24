@@ -78,7 +78,7 @@ function efcSkullCell() {
 }
 function efcSkullShow() {
   const el = efcSkullEl(); el.style.setProperty('--c', efcSkullCell() + 'px');
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  el.classList.remove('on'); animAgain(el); el.classList.add('on');
 }
 efcOn('hit:confirm', (head, kill) => {
   if (!kill) return;
