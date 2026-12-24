@@ -3,6 +3,7 @@
 // through its own buttons. It is a look at how the systems fit together, not a pass/fail test: read the log. About a minute and a half a raid.
 // Usage: python3 build.py; node tools/dev/loya/play-campaign.mjs [dist] [out dir] ; SHOT=1 a picture per step, OPS=n at most n raids,
 // FROM=save.json carries on from a save the script wrote, TOUGH=0.12 the share of damage the player takes.
+// LARGE=1 with the campaign's large battles (SC7), CORE2=1 every raid on the second processor core (SC8), PC=weak a slow computer's sizes (else a normal one's).
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -14,14 +15,15 @@ const srv = http.createServer((q, r) => { const p = path.join(root, decodeURICom
 const U = `http://localhost:${srv.address().port}`, t0 = Date.now(), at = () => `${((Date.now() - t0) / 1000).toFixed(0)}s`;
 const b = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); pg.setDefaultTimeout(180000);
+if (!process.env.SHOT) await pg.addInitScript(() => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[n] = () => {}; }); // nobody looks: no pictures, twice as fast
 const errs = []; let n = 0, stage = 'start';
 const log = (k, v) => { const l = `[${at()}] ${k}${v === undefined ? '' : ': ' + (typeof v === 'string' ? v : JSON.stringify(v))}`; console.log(l); fs.appendFileSync(path.join(out, 'log.txt'), l + '\n'); };
 pg.on('pageerror', (e) => { errs.push([stage, e.message]); log('PAGE ERROR', `${stage}: ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' ')}`); });
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::/.test(m.text())) { errs.push([stage, m.text()]); log('CONSOLE', `${stage}: ${m.text()}`); } });
 const from = process.env.FROM ? JSON.parse(fs.readFileSync(process.env.FROM, 'utf8')) : null;
-await pg.addInitScript(([s, from]) => { try { if (!localStorage.getItem('dc_settings')) localStorage.setItem('dc_settings', s); if (from && !localStorage.getItem('play-in')) for (const [k, v] of Object.entries(from)) localStorage.setItem(k, v); localStorage.setItem('play-in', '1'); } catch (e) {} window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;
+await pg.addInitScript(([s, from, large]) => { try { if (large) localStorage.setItem('loya-large', 'on'); if (!localStorage.getItem('dc_settings')) localStorage.setItem('dc_settings', s); if (from && !localStorage.getItem('play-in')) for (const [k, v] of Object.entries(from)) localStorage.setItem(k, v); localStorage.setItem('play-in', '1'); } catch (e) {} window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;
   addEventListener('DOMContentLoaded', () => { window.SAID = []; let last = ''; new MutationObserver(() => { const t = document.querySelector('#toast')?.textContent; if (t && t !== last) SAID.push((last = t)); }).observe(document, { subtree: true, childList: true, characterData: true }); });
-}, [JSON.stringify({ quality: 'low', sv: 7, dynres: false, eco: false, map: 'claudov', mode: 'raid', difficulty: +(process.env.AI || 1) }), from]);
+}, [JSON.stringify({ quality: 'low', sv: 7, dynres: false, eco: false, map: 'claudov', mode: 'raid', difficulty: +(process.env.AI || 1) }), from, !!process.env.LARGE]);
 const shot = async (name) => { if (process.env.SHOT) await pg.screenshot({ path: path.join(out, `${String(++n).padStart(2, '0')}-${name}.jpg`), type: 'jpeg', quality: 80 }).catch(() => {}); };
 const save = () => pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
 const keep = async (name) => fs.writeFileSync(path.join(out, name + '.json'), JSON.stringify(await pg.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'play-in')))));
@@ -60,16 +62,19 @@ async function fight(note, before) {
   await pg.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu' && UI.screen === 'loyaop', null, { timeout: 300000, polling: 200 });
   const op = await pg.evaluate(() => { const { rebel, allies, ...o } = EFC.loya.op; return { ...o, lead: rebel.id, allies: allies.map((a) => a.id + ':' + a.class) }; }); log('operation', op);
   await pg.evaluate(BOT_SRC); // (the page's own rules block an added script tag)
-  await pg.evaluate((t) => { BOT.hook(); BOT.tough = t; }, +(process.env.TOUGH || 0.12)); await shot(`${note}-operator`);
+  await pg.evaluate((t) => { BOT.hook(); BOT.tough = t; }, +(process.env.TOUGH || 0.12));
+  // (nothing is drawn here, so this machine's own few threads and low quality say nothing about the size of a battle)
+  await pg.evaluate(([core2, weak]) => { EFC_CORE2.all = core2; EFC_CORE2.wait = 180000; EFC_CORE2.lost = 60000; efcLargeWeak = () => weak; window.CORE2N = 0; }, [!!process.env.CORE2, process.env.PC === 'weak']); // eslint-disable-line no-undef await shot(`${note}-operator`);
   await pg.click('#efcLoActs [data-lo="ready"]');
   await pg.waitForFunction(() => MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 300000, polling: 200 });
-  const start = await pg.evaluate(() => ({ map: MAPL.id, foes: BOT.foes().length, bots: entities.length, night: efcCall('raid:night'), weather: efcCall('raid:weather'), exits: efcRaidExtracts().map((x) => [x.id, x.openAt]) })); log('start', start);
-  await pg.evaluate(() => { BOT.step(3); }); await shot(`${note}-start`);
+  const start = await pg.evaluate(() => ({ map: MAPL.id, foes: BOT.foes().length, bots: entities.length, night: efcCall('raid:night'), weather: efcCall('raid:weather'), exits: efcRaidExtracts().map((x) => [x.id, x.openAt]), core2: EFC_CORE2.live || EFC_C2P.fail || false, differ: (EFC_C2P.diff || []).slice(0, 4), size: efcBattleOp() ? { ...efcBattleSize(), next: EFC_BATTLE_FIGHT.fresh, rebels: EFC_ALLY.on.length } : null })); log('start', start);
+  await pg.evaluate(async () => { BOT.still(true); await BOT.step(3); }); await shot(`${note}-start`);
   if (before) await pg.evaluate(before);
   await pg.evaluate(() => BOT.objective()); await shot(`${note}-objective`);
-  await pg.evaluate(() => { if (BOT.live() && !EFC_DEF.on && !efcConvoyMap()) BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
+  await pg.evaluate(async () => { if (BOT.live() && !EFC_DEF.on && !efcConvoyMap()) await BOT.loot(26, 7); }); await pg.evaluate(() => BOT.out());
   await pg.evaluate(() => { for (let i = 0; i < 400 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false); });
-  const rep = await pg.evaluate(() => ({ ...BOT.report(), result: efcCall('loya:raidState').result, sum: $('efcSumStats')?.innerText.replace(/\s+/g, ' '), title: $('efcSumTitle')?.textContent, log: BOT.log }));
+  const rep = await pg.evaluate(() => ({ ...BOT.report(), result: efcCall('loya:raidState').result, sum: $('efcSumStats')?.innerText.replace(/\s+/g, ' '), title: $('efcSumTitle')?.textContent, log: BOT.log, core2: EFC_C2P.info ? { live: EFC_CORE2.live, fail: EFC_C2P.fail, errs: (EFC_C2P.errs || []).slice(0, 5), ...EFC_C2P.stats, lag: BOT.lag || 0, ms: EFC_C2P.info.ms } : null, battle: efcBattleOp() ? { lost: EFC_BATTLE_FIGHT.lost, fallen: EFC_BATTLE_FIGHT.fallen, fresh: EFC_BATTLE_FIGHT.fresh } : null }));
+  await pg.evaluate(() => BOT.still(false));
   fs.writeFileSync(path.join(out, `raid-${raids.length + 1}-${note}.json`), JSON.stringify(rep, null, 1)); const { log: L, ...short } = rep; log('raid', short); raids.push({ note, ...short }); await shot(`${note}-summary`);
   if (!rep.result) { log('STUCK', 'the raid has no result'); throw new Error('no result'); }
   await pg.locator('#efcSumAgain:visible, #efcSumHide:visible').first().click();

@@ -75,6 +75,8 @@ function theirLosses(c, was, e) {
     if (e.outcome !== 'won' && !counterTarget(e.source)) return `${down} down. They will be replaced.`;
     return party && e.men > down ? `${down} of ${e.men} down, the rest ran.` : `${down} down.`;
   }
+  // SC7: more came to a large battle than the place holds: those are counted, not the place's own
+  if (e.large) return `${e.down < e.large ? `${e.down} of ${e.large} dead${ownerOf(c, place) === 'invader' ? '' : ', the rest ran'}.` : `All ${e.large} dead.`}`;
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
   if (e.district) return `${dead ? `${dead} dead. ` : ''}The rest fell back into the city. ${leftLine(cityState(c))}`; // LoYa (W22)
   if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
