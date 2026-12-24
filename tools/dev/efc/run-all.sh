@@ -363,6 +363,9 @@ run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
+# on a second processor core (99zx to 99zz)
+run node tools/dev/efc/test-loya-core2.mjs suburbs
+run node tools/dev/efc/test-loya-core2.mjs column
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

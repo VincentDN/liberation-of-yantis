@@ -46,7 +46,7 @@ function efcWardenSpotTick() {
 /* The "!" over his head: a small camera-facing sprite, white with a dark edge (no colour stripe), pops in and holds */
 function efcWardenSpotMark(b, age) {
   let m = b.efcSpotMark;
-  if (!m) { m = b.efcSpotMark = new THREE.Sprite(efcWardenSpotMat()); m.renderOrder = 999; scene.add(m); }
+  if (!m) { m = b.efcSpotMark = new THREE.Sprite(efcWardenSpotMat()); m.renderOrder = 999; m.name = 'spot mark'; scene.add(m); }
   const h = entHead(b, new V3()), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const s = still ? 1 : Math.min(1, 0.4 + age * 4);
   m.position.set(h.x, h.y + 0.55, h.z); m.scale.set(0.22 * s, 0.44 * s, 1); m.visible = true;

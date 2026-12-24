@@ -39,7 +39,7 @@ function efcAbFree(b, K, now) { return !K.task && !K.burst && !K.tube && !K.lob 
 /* ---------- The grenade launcher ---------- */
 function efcAbShellMesh() {
   if (!EFC_AB.mesh) EFC_AB.mesh = efcWmMerge([[efcWmCyl(0.02, 0.06, 8), 0x8a7a3c, efcWmM(0, 0, -0.02, Math.PI / 2)], [new THREE.CylinderGeometry(0.006, 0.02, 0.035, 8), 0x3a3c36, efcWmM(0, 0, 0.027, Math.PI / 2)]]);
-  const m = new THREE.Mesh(EFC_AB.mesh, efcLmMaterial()); m.castShadow = true; return m;
+  const m = new THREE.Mesh(EFC_AB.mesh, efcLmMaterial()); m.name = 'lob'; m.castShadow = true; return m;
 }
 /* The tube under the barrel of a grenadier's rifle, in the gun's own space (barrel along -z) */
 function efcAbTube(b) {

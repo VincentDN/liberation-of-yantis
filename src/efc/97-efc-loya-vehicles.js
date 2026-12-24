@@ -250,13 +250,14 @@ function efcVehTurn(V, yaw, pitch, slew, dt) {
   V.turret.rotation.y = V.yaw; V.gun.rotation.x = -V.pitch;
   return Math.max(Math.abs(angDiff(V.yaw, yaw)), Math.abs(pitch - V.pitch));
 }
+function efcVehThump(m) { if (AU.ready) { const o = auOut(m, 0.5, 1.6, 0.8, 9, AU.wpn), t = AU.ctx.currentTime; tn(o, t, 0.22, 95, 34, 'sine', 0.9); nz(o, t, 0.1, 'lowpass', 1400, 200, 0.8, 0.7); } } // the 30 mm's thump under the recorded shot
 function efcVehShot(V) {
   const g = V.K.gun, lv = efcVehLv(), m = efcVehMuzzle(V, new V3());
   const dir = V.aim.clone().sub(m).normalize(), sp = g.spread * EFC_VEH_LEVEL.spread[lv] * (V.lost > 0 ? 1.8 : 1);
   dir.copy(coneDir(dir, sp));
   V.rec = 1; V.shots++;
   muzzleWorldFx(m, dir, false, g.speed ? 2.6 : 1.2); flashLight(m, g.speed ? 9 : 3, g.speed ? 18 : 9, 0.06); sfxGun(g.sound, m);
-  if (g.speed && AU.ready) { const o = auOut(m, 0.5, 1.6, 0.8, 9, AU.wpn), t = AU.ctx.currentTime; tn(o, t, 0.22, 95, 34, 'sine', 0.9); nz(o, t, 0.1, 'lowpass', 1400, 200, 0.8, 0.7); } // the 30 mm's thump under the recorded shot
+  if (g.speed) efcVehThump(m);
   soundEvents.push({ pos: m.clone(), team: 1, squad: 'w', who: efcVehGunner(V), t: MATCH.time, loud: true }); if (soundEvents.length > 60) soundEvents.shift();
   if (EFC_VEH.log) EFC_VEH.log.push({ k: 'shot', kind: V.kind, t: +MATCH.time.toFixed(2) });
   if (g.speed) { efcVehShell(V, m, dir); return; }
@@ -286,7 +287,7 @@ function efcVehShellKit() {
 }
 function efcVehShell(V, p, dir) {
   efcVehShellKit();
-  const mesh = new THREE.Mesh(efcVehShellGeo, efcVehShellMat); mesh.position.copy(p); mesh.lookAt(p.clone().add(dir)); scene.add(mesh);
+  const mesh = new THREE.Mesh(efcVehShellGeo, efcVehShellMat); mesh.name = 'shell'; mesh.position.copy(p); mesh.lookAt(p.clone().add(dir)); scene.add(mesh);
   EFC_VEH.shells.push({ V, p: p.clone(), dir: dir.clone(), left: V.K.gun.range * 1.3, mesh });
 }
 function efcVehShellsTick(dt) {

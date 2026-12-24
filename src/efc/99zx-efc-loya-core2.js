@@ -8,6 +8,7 @@ const EFC_CORE2 = {
   on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
   step: 1 / 30, // the worker's step, s
   wait: 25000, // how long the loading screen waits for the worker, ms: after that the battle runs the old way
+  lost: 8000, // no answer for this long in a battle, ms: the page takes the soldiers over where they stand and goes on the old way
   J: 15, B: 31, // points and bones of a soldier
 };
 /* A soldier in a step: his number, flags, place (x y z), yaw, pitch, health, crouch, speed (x y z), root height, lean, then gun, points and bones */
@@ -26,11 +27,16 @@ function efcC2Pack(v, d = 0) {
   if (v.dmgBy && v.pos && v.id !== undefined) { const i = entities.indexOf(v); return i < 0 ? null : { $: 'e', i }; }
   if (v.bones && v.root && v.J) { const i = entities.findIndex((e) => e.model === v); return i < 0 ? null : { $: 'm', i }; }
   if (v.key && v.ai && v.mag !== undefined) return { $: 'w', k: v.key };
+  if (v.K && v.root && v.axles) return { $: 'V', i: v.id };
+  if (v.mesh && v.p && v.owner !== undefined && v.life !== undefined) return { $: 'M', i: v.id }; // a mine
+  if (v.cells && v.covers) return { $: 'W', i: v.id }; // a wall of sandbags
+  if (v.id !== undefined && PHYS.bodies[v.id] === v) return { $: 'B', i: v.id }; // a crate or chair that can be knocked over
   if (v.isObject3D || v.isBufferGeometry || v.isMaterial || v.isTexture || v.isQuaternion || v.isMatrix4 || d > 5) return v.isQuaternion ? { $: 'q', a: [v.x, v.y, v.z, v.w] } : null;
   if (v.isColor) return { $: 'c', c: v.getHex() };
   if (ArrayBuffer.isView(v)) return v.slice ? v.slice() : null;
   if (Array.isArray(v)) return v.map((x) => efcC2Pack(x, d + 1));
-  if (v instanceof Map || v instanceof Set) return null;
+  if (v instanceof Set) return { $: 'S', a: [...v].map((x) => efcC2Pack(x, d + 1)) };
+  if (v instanceof Map) return v.size > 80 ? null : { $: 'P', a: [...v].map((x) => efcC2Pack(x, d + 1)) };
   const o = {}; for (const k in v) { const x = efcC2Pack(v[k], d + 1); if (x !== undefined) o[k] = x; }
   return o;
 }
@@ -44,6 +50,12 @@ function efcC2Open(v) {
     case 'm': return entities[v.i] ? entities[v.i].model : null;
     case 'w': return weaponDefByKey(v.k);
     case 'c': return new THREE.Color(v.c);
+    case 'V': return EFC_VEH.list.find((V) => V.id === v.i) || null;
+    case 'M': return EFC_MINE.list.find((m) => m.id === v.i) || null;
+    case 'W': return EFC_PREP.walls.find((w) => w.id === v.i) || null;
+    case 'B': return PHYS.bodies[v.i] || null;
+    case 'S': return new Set(v.a.map(efcC2Open));
+    case 'P': return new Map(v.a.map(efcC2Open));
     case 'h': return efcC2Handles.get(v.n) || null;
     default: { const o = {}; for (const k in v) o[k] = efcC2Open(v[k]); return o; }
   }
@@ -54,17 +66,17 @@ function efcC2Open(v) {
    without a word about it. The row starts anew for every soldier and every system, or one draw for a picture on one side would shift all that follows. */
 const EFC_C2_RANDOM = Math.random;
 function efcC2Chance(seed) { Math.random = efcRng(seed); }
-/* Building a model may draw too, and only the side that has not built it yet does: it draws from elsewhere */
+/* Building a model draws too (every shape gets a random name), and only the side that has not built it yet does: it draws from elsewhere */
 function efcC2Apart(go) {
-  const look = soldierLook, gun = setSoldierGun, apart = (f) => function (...a) { const r = Math.random; Math.random = EFC_C2_RANDOM; try { return f.apply(this, a); } finally { Math.random = r; } };
+  const look = soldierLook, gun = setSoldierGun, car = efcVehMake, apart = (f) => function (...a) { const r = Math.random; Math.random = EFC_C2_RANDOM; try { return f.apply(this, a); } finally { Math.random = r; } };
   /* eslint-disable no-func-assign */
-  soldierLook = apart(look); setSoldierGun = apart(gun); try { go(); } finally { soldierLook = look; setSoldierGun = gun; }
+  soldierLook = apart(look); setSoldierGun = apart(gun); efcVehMake = apart(car); try { go(); } finally { soldierLook = look; setSoldierGun = gun; efcVehMake = car; }
   /* eslint-enable no-func-assign */
 }
 function efcC2StartSame(seed, go) {
   const L = EFC.hooks['raid:begin'] || [], spawn = spawnEntity;
   const own = (k, f) => function (...a) { efcC2Chance(seed + efcC2Hash(k)); return f.apply(this, a); };
-  EFC.hooks['raid:begin'] = L.map((f, i) => own(f.efcSrc + i, f));
+  EFC.hooks['raid:begin'] = L.map((f, i) => own(f.efcSrc + L.slice(0, i).filter((q) => q.efcSrc === f.efcSrc).length, f)); // by file: one side may have a listener more
   /* eslint-disable no-func-assign */
   spawnEntity = function (e) { efcC2Chance(seed + 7919 * (entities.indexOf(e) + 1)); return spawn(e); };
   try { efcC2Chance(seed); efcC2Apart(go); } finally { Math.random = EFC_C2_RANDOM; EFC.hooks['raid:begin'] = L; spawnEntity = spawn; }
@@ -86,11 +98,23 @@ function efcC2Print() {
 
 /* ---------- Who does what ---------- */
 /* Files whose listeners belong to you, your screen and your ears: the page runs them, the worker does not. Everybody else's run in the worker alone */
-const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
+const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '45-efc-sounds', '91c-.*', '96d-.*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',
   '50\\w?-.*', '56\\w?-.*', '57-.*', '58-.*', '59-.*', '6\\d\\w?-.*', '7[0-7]\\w?-.*', '78b-.*', '80-.*', '81-efc-inv-foley', '81c-.*', '82b-.*', '83b-.*', '89\\w?-.*', '90\\w?-.*', '91-.*', '91b-.*', '96b-.*', '96c-.*',
   '97-efc-loya-sounds', '97m-.*', '98b-.*', '98r-efc-loya-captions', '98i-.*', '99f-.*', '99h-.*', '99i-.*', '99k-.*', '99z', '99zc'].join('|') + ')(-|$)');
 /* These are asked wherever they happen: the start and the end of a raid, and what a wound of yours comes to */
 const EFC_C2_EVERY = /^(raid:(over|warm|placed)|match:left|damage|ui:|loya:|lazy|stash|inv:|world:|ease|gpu|workbench|thumb|loadout|glbguns)/;
+/* What the other side has to hear of: the page all that its own listeners wait for, the worker what you do to the raid */
+const EFC_C2_TELL = new Set(['rpg:taken', 'downed', 'died', 'mag:readout']);
+let efcC2Told = 0; // > 0: it came from the other side
+function efcC2Listen(send) {
+  const emit = efcEmit;
+  efcEmit = function (ev, ...a) { // eslint-disable-line no-func-assign
+    if (EFC_CORE2.live && !efcC2Told && ev !== 'tick' && !EFC_C2_EVERY.test(ev) && send(ev, a)) efcC2Sent(ev, a);
+    return emit(ev, ...a);
+  };
+}
+function efcC2Sent(ev, a) { if (EFC_CORE2.worker) efcC2Call('event', [ev, a]); else EFC_C2P.out.push(['event', [ev, a.map((x) => efcC2Pack(x))]]); }
+function efcC2Heard(ev, a) { efcC2Told++; try { efcEmit(ev, ...a); } finally { efcC2Told--; } }
 function efcC2Filter(mine) {
   for (const ev in EFC.hooks) {
     if (EFC_C2_EVERY.test(ev)) continue;

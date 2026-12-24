@@ -138,8 +138,9 @@ let efcRpgMesh = null;
 function efcRpgRocketMesh() {
   if (!efcRpgMesh) { const C = 0x4a5236, d = 0x1d1f1b, z = Math.PI / 2; efcRpgMesh = efcWmMerge([[new THREE.CylinderGeometry(0.02, 0.055, 0.24, 8), C, efcWmM(0, 0, 0.3, z)], [efcWmCyl(0.055, 0.1), C, efcWmM(0, 0, 0.13, z)], [efcWmCyl(0.024, 0.5), d, efcWmM(0, 0, -0.16, z)],
     [efcWmBox(0.24, 0.006, 0.09), d, efcWmM(0, 0, -0.36)], [efcWmBox(0.006, 0.24, 0.09), d, efcWmM(0, 0, -0.36)]]); }
-  const m = new THREE.Mesh(efcRpgMesh, efcLmMaterial()); m.castShadow = true; return m;
+  const m = new THREE.Mesh(efcRpgMesh, efcLmMaterial()); m.name = 'rocket'; m.castShadow = true; return m;
 }
+function efcRpgBang(at) { if (AU.ready) { const o = auOut(at, 0.4, 1.1), t = AU.ctx.currentTime; nz(o, t, 0.9, 'bandpass', 1500, 380, 0.7, 0.9, 0.01); tn(o, t, 0.4, 84, 30, 'sine', 0.8); } }
 /* load: another warhead than the plain rocket { name, blast, dmg, veh: the last two against the RPG's own } (an ally's, 98g) */
 function efcRpgLaunch(shooter, origin, dir, muzzle, load = null) {
   const p = origin.clone().addScaledVector(dir, 0.6), mesh = efcRpgRocketMesh(); scene.add(mesh);
@@ -147,7 +148,7 @@ function efcRpgLaunch(shooter, origin, dir, muzzle, load = null) {
   // the back blast
   const back = dir.clone().negate(), b = (muzzle || p).clone().addScaledVector(back, 1.3);
   for (let i = 0; i < 16; i++) { const s = rand(3, 13); FX.smoke.spawn(b.x, b.y, b.z, back.x * s + rand(-1.4, 1.4), back.y * s + rand(-0.4, 1.4), back.z * s + rand(-1.4, 1.4), rand(0.9, 2), 0.3, rand(1.4, 2.6), 0.7, 0.68, 0.63, 0.5, 0, -0.1, 2.4, rand(-1, 1)); }
-  if (AU.ready) { const o = auOut(shooter.isPlayer ? null : b, 0.4, 1.1), t = AU.ctx.currentTime; nz(o, t, 0.9, 'bandpass', 1500, 380, 0.7, 0.9, 0.01); tn(o, t, 0.4, 84, 30, 'sine', 0.8); }
+  efcRpgBang(shooter.isPlayer ? null : b);
   if (EFC_RPG.log) EFC_RPG.log.push({ k: 'fire', t: +MATCH.time.toFixed(2) });
 }
 const _rpgV = new V3();

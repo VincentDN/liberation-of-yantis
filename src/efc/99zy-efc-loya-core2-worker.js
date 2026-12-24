@@ -69,7 +69,7 @@ function efcC2Out(name, also) {
   const f = self[name]; if (typeof f !== 'function') { console.error('[efc] core2: no function ' + name); return; }
   const loud = EFC_C2_LOUD.test(name), mine = EFC_C2_MINE.test(name);
   self[name] = function (...a) {
-    const W = EFC_C2W, top = (!W.depth || loud) && !(W.mine && mine); let h;
+    const W = EFC_C2W, top = (!W.depth || loud) && !(W.mine && mine) && !W.still; let h;
     if (top && !(W.nade && name === 'explode')) { efcC2Call(name, a); if (!also && EFC_C2_GIVES.test(name)) { h = { efcC2N: ++efcC2HandleN }; W.calls[W.calls.length - 1][2] = h.efcC2N; } }
     if (!also) return h;
     W.depth++; try { return f.apply(this, a); } finally { W.depth--; }
@@ -78,17 +78,24 @@ function efcC2Out(name, also) {
 const EFC_C2_GIVES = /^sfxEmitter$|SoundStart$/; // these give back something that is used later
 const EFC_C2_SFX_OWN = /^sfx(Tick|Gate|Pack|Fetch|Decode\w*|Lead|Load|Eager|Wake\w*|Sleep|Ready|Unload|Boot\w*|Has|Pick|VerbSetup|\w+Id|IR)$/;
 const EFC_C2_PICTURE = `impactFx bodyDustFx bloodFx muzzleWorldFx shockRing explosionFx propHitFx propBreakFx stepSplashFx waterSplashFx waterBlastFx
-  flashLight hudMsg xpPopup hitFeedback addKillfeed efcVehSound efcVehShot`.split(/\s+/);
-const EFC_C2_BOTH = 'makeBot soldierLook setSoldierGun smokeStart spawnNade explode propShotLocal'.split(' ');
-const EFC_C2_LOUD = /^(hitFeedback|addKillfeed|xpPopup|hudMsg|makeBot|soldierLook|setSoldierGun|explode)$/; // the page cannot know these from the call they happen in
+  flashLight hudMsg xpPopup hitFeedback addKillfeed slideDust efcGoreBurst efcBanterSound efcNmShow efcVehThump efcRpgBang efcAbThump efcCutFx
+  efcRtoNoise efcObjDraw efcAmbObjectives efcEscPaint`.split(/\s+/);
+const EFC_C2_BOTH = 'makeBot soldierLook setSoldierGun smokeStart spawnNade explode propShotLocal efcVehMake efcVehRemove efcVehKill efcMineAdd efcMineDrop efcPrepWall efcPrepWallGrow'.split(' ');
+const EFC_C2_LOUD = /^(hitFeedback|addKillfeed|xpPopup|hudMsg|makeBot|soldierLook|setSoldierGun|explode|efcVeh(Make|Remove|Kill)|efcMine(Add|Drop))$/; // the page cannot know these from the call they happen in
 const EFC_C2_MINE = /^(impactFx|bloodFx|sfxFlesh|sfxImpact|sfxWhiz|sfxProp|propHitFx|propShotLocal|sfxRic\w*)$/; // your own bullet: the page has drawn it already
 function efcC2Wrap() {
   for (const n of Object.getOwnPropertyNames(self)) if (/^sfx[A-Z]/.test(n) && typeof self[n] === 'function' && !EFC_C2_SFX_OWN.test(n)) efcC2Out(n, false);
   for (const n of EFC_C2_PICTURE) efcC2Out(n, false);
   for (const n of EFC_C2_BOTH) efcC2Out(n, true);
-  FX.tracers.add = (...a) => { if (!EFC_C2W.mine) efcC2Call('FX.tracers.add', a); };
+  for (const k in FX) for (const m of ['spawn', 'add']) { // smoke, sparks and holes that a piece of the raid draws itself
+    const own = FX[k] && FX[k][m]; if (typeof own !== 'function' || FX[k].isObject3D) continue; const name = `FX.${k}.${m}`, mine = k === 'tracers';
+    FX[k][m] = (...a) => { const W = EFC_C2W; if (!(mine ? W.mine : W.depth || W.mine)) efcC2Call(name, a); };
+  }
+  efcC2ThingsWatch(EFC_C2W); efcC2Listen((ev) => (EFC.hooks[ev] || []).some((f) => EFC_C2_PAGE.test(f.efcSrc)));
   /* eslint-disable no-func-assign */
-  const hurt = applyDamage, burst = nadeBurst, all = efcNetToAll, one = efcNetTo, rays = rayEntities;
+  const hurt = applyDamage, burst = nadeBurst, all = efcNetToAll, one = efcNetTo, rays = rayEntities, smokes = updateSmokes;
+  updateSmokes = function (dt) { EFC_C2W.depth++; try { smokes(dt); } finally { EFC_C2W.depth--; } }; // smoke and fire burn on both sides
+  const say = efcBanterSay; efcBanterSay = function (...a) { const ok = say(...a); if (ok) efcC2Call('efcBanterSay', a); return ok; }; // who may speak again is kept here
   applyDamage = function (v, ...a) { if (v === PL.ent) { if (!EFC_C2W.depth) efcC2Call('applyDamage', [v, ...a]); return undefined; } return hurt(v, ...a); }; // your wounds are the page's; a blast wounds you there by itself
   nadeBurst = function (...a) { const W = EFC_C2W; W.depth++; W.nade = true; try { burst(...a); } finally { W.depth--; W.nade = false; } }; // every grenade flies on both sides, so it bursts on both
   efcNetToAll = function (k, d) { all(k, d); efcC2Post({ k: 'net', t: MATCH.time, n: k, d }); };
@@ -102,7 +109,6 @@ function efcC2Puppet() {
   const P = EFC_C2W.player, e = PL.ent; if (!P) return;
   e.pos.fromArray(P.pos); e.vel.fromArray(P.vel); PL.yaw = e.yaw = P.yaw; PL.pitch = e.pitch = P.pitch;
   Object.assign(e, P.e); Object.assign(PL, P.pl);
-  if (P.gun && (!e.weapon || e.weapon.key !== P.gun)) e.weapon = weaponDefByKey(P.gun);
   camera.position.fromArray(P.cam); camera.quaternion.fromArray(P.camQ); if (camera.fov !== P.fov) { camera.fov = P.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
 }
 
@@ -128,12 +134,15 @@ function efcC2Run([name, a]) {
   try { f(...a.map(efcC2Open)); } catch (e) { console.error('[efc] core2: ' + name, e); }
 }
 const EFC_C2_ASK = {
+  event: (ev, a) => efcC2Heard(ev, a),
   net: (k, d) => efcNetRun(EFC.netHost, k, d, efcMyId()),
   /* Your bullet: whom it hit was settled on your screen, where you aimed at him; what it does to him, to a vehicle or a wall is settled here */
   ray: (o, dir, def, mul, hit) => {
     const W = EFC_C2W, eh = hit && hit.ent && hit.ent.alive ? hit : null; W.mine = true; W.ray = eh;
     try { fireRay(PL.ent, o, dir, def, null, false, mul); } finally { W.mine = false; W.ray = undefined; }
   },
+  /* You have taken the launcher from a crate: what that sets off (the column) is theirs, the word about it you have had */
+  crate: (i) => { const W = EFC_C2W, C = EFC_RPG.crates[i]; if (!C || C.used) return; C.open = C.used = true; W.still = true; try { if (C.onTake) C.onTake(C); } finally { W.still = false; } },
   sound: (s) => { soundEvents.push({ ...s, who: PL.ent, t: MATCH.time }); while (soundEvents.length > 60) soundEvents.shift(); },
 };
 /* Every soldier in the field, or lying there: one block of numbers, given away with the message */
@@ -150,8 +159,9 @@ function efcC2Send() {
     for (let i = 0; i < EFC_CORE2.B; i++, p += 7) { const b = M.bones[i]; if (b) { b.position.toArray(F, p); b.quaternion.toArray(F, p + 3); } }
     o += EFC_C2_MAN;
   }
+  const C = efcC2Cars(), T = efcC2Things(W); efcC2Facts(W, 8); efcC2Spots(W); if (W.steps % 3 === 0) efcC2State(W);
   const calls = W.calls; W.calls = [];
-  efcC2Post({ k: 's', t: MATCH.time, F, n: entities.length, calls, ms: W.stepMs }, [F.buffer]);
+  efcC2Post({ k: 's', t: MATCH.time, F, C, T, n: entities.length, calls, ms: W.stepMs }, [F.buffer, C.buffer, T.buffer]);
 }
 
 if (EFC_CORE2.worker) {

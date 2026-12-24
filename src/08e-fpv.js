@@ -129,7 +129,7 @@ function fpvMesh() {
     h.scale.set(k, k, k); h.position.set(x * 0.78, -0.012, z * 0.78); h.renderOrder = 8; h.userData.noPrepass = true; g.add(h);
     if (!front) blink.push(h);
   });
-  g.userData.blink = blink; g.userData.props = props; g.rotation.order = 'YXZ'; g.scale.setScalar(1.15); scene.add(g);
+  g.userData.blink = blink; g.userData.props = props; g.rotation.order = 'YXZ'; g.scale.setScalar(1.15); g.name = 'drone'; scene.add(g);
   return g;
 }
 /* Hélices : sens alternés, plus vite quand il pousse ; feux arrière : un double éclat toutes les 1,2 s */
