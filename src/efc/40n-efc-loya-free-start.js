@@ -66,6 +66,7 @@ function efcCrateAside(c, parts) {
       const x = at[0] + Math.sin(k * TAU / 8) * r, z = at[1] + Math.cos(k * TAU / 8) * r;
       efcRuntimeBoxRemove('loot:' + c.id);
       if (Math.abs(groundHeight(x, z, c.y + 0.1, 0.2) - c.y) > 0.08 || queryBoxes(x - w, z - d, x + w, z + d).some((q) => !q.ray && q.y1 > c.y + 0.1 && q.y0 < c.y + 1.9 && q.x1 > x - w && q.x0 < x + w && q.z1 > z - d && q.z0 < z + d)) continue;
+      if (efcCall('armour:road', { x0: x - w, x1: x + w, z0: z - d, z1: z + d })) continue;
       put(x, z); const n = opens(); if (n > bn) { bn = n; best = [x, z]; }
     }
     if (best) break;

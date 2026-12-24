@@ -68,10 +68,15 @@ async function defence() {
   const r = await page.evaluate(async () => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; Math.random = efcRng(11);
     const run = async (off) => {
-      efcSumHide(); if (MATCH.state !== 'menu') toMenu(); EFC_BND.off = off;
-      const op = { id: 'op-def', region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 12, night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, allies: [] };
-      efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({});
-      const S = EFC_DEF, me = PL.ent, w = S.waves[1]; for (let i = 0; i < 3; i++) matchTick(1 / 30, false);
+      EFC_BND.off = off; let S, w; const me = PL.ent;
+      // gunners, marksmen and shields never bound: take the first attack whose second wave has two riflemen on one way
+      for (let seed = 5; seed < 25; seed++) {
+        efcSumHide(); if (MATCH.state !== 'menu') toMenu();
+        const op = { id: 'op-def', region: 'agia-marina', op: 'ambush', level: 'hilltop', map: 'claudov', defend: 'Marezha', strength: 12, night: false, seed, rebel: { id: 'player', name: 'Ana', perks: {} }, allies: [] };
+        efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); startMatch({});
+        S = EFC_DEF; w = S.waves[1]; for (let i = 0; i < 3; i++) matchTick(1 / 30, false);
+        const n = {}; if (w.men.some((b, k) => { const fit = !b.weapon.ai.sniper && !b.efcGunner && !efcBrkShield(b) && efcBrkMan(b); const way = w.sides[k % w.sides.length]; return fit && (n[way] = (n[way] || 0) + 1) > 1; })) break;
+      }
       EFC_DEV.health = true; EFC_BND.log = []; S.waves[0].out = true; S.t0 = MATCH.time - w.at + 1; S.endAt = 1e9; const t0 = MATCH.time; let at = null, bound = 0;
       for (let i = 0; i < 30 * 70 && !at; i++) {
         me.pos.copy(S.at0); me.vel.set(0, 0, 0); me.health = 1e6; me.efcDowned = null; matchTick(1 / 30, false); bound += w.men.filter((b) => b.efcBound).length > 1 ? 1 : 0;

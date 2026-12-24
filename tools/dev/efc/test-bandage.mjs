@@ -22,7 +22,7 @@ try {
     });
 
     for (const ent of entities) if (ent !== me) ent.alive = false;
-    EFC.inv = efcCall('inv:new');
+    const worn = EFC.inv?.slots; EFC.inv = efcCall('inv:new'); if (worn) EFC.inv.slots = worn; // (without a gun the hands are empty: 23c)
     efcCall('inv:add', EFC.inv, { id: 'med_bandage', n: 2 });
     key(true);
     const healthy = snapshot();

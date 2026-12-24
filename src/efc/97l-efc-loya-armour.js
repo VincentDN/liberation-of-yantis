@@ -161,4 +161,10 @@ efcLoyaResultOf = function (S) { const r = efcArmResult0(S); if (EFC_ARM.paid) r
 efcOn('raid:begin', efcArmBegin);
 efcOn('match:left', efcArmClear);
 /* What is on the street, for other files: null when there is none */
+/* Does this box stand on the road the armour drives here? (for whoever puts something down: 97n, 40n) */
+efcProvide('armour:road', (box) => {
+  const R = EFC_ARM_MAPS[MAPL.id]; if (!R) return false;
+  const c = R.axis === 'x' ? 'z' : 'x', L = [...(R.stops || []), R.stand, R.from ?? R.stand];
+  return box[c + 1] > R.line - 1.7 && box[c + 0] < R.line + 1.7 && box[R.axis + 1] > Math.min(...L) - 4 && box[R.axis + 0] < Math.max(...L) + 4;
+});
 efcProvide('armour:state', () => { const A = EFC_ARM, V = A.V; return V ? { kind: V.kind, alive: V.alive, x: V.x, z: V.z, moving: V.v > 0, told: A.told, street: A.R.name } : null; });

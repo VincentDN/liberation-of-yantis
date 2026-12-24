@@ -56,7 +56,7 @@ function efcPmuSpot(p, low) { // low: a low or uneven wall will do
     if ([...queryBoxes(box.x0, box.z0, box.x1, box.z1)].some((b) => b.x1 > box.x0 && b.x0 < box.x1 && b.z1 > box.z0 && b.z0 < box.z1 && b.y1 > y + 0.05 && b.y0 < box.y1)) continue;
     if (all.some(([a, h, b]) => Math.abs(h - y) < 1 && a > box.x0 - 0.2 && a < box.x1 + 0.2 && b > box.z0 - 0.2 && b < box.z1 + 0.2)) continue; // on nobody's way
     const s = hyp(cx - p.x, cz - p.z) - (ceilingAbove(cx, cz, y + 1, 0.1) < 98 ? 3 : 0); // near the middle of the post, under a roof if there is one
-    if (s < score && !efcBoxShuts(box)) { score = s; best = { x: cx, y, z: cz, yaw: Math.atan2(-dx, -dz), box }; }
+    if (s < score && !efcCall('armour:road', box) && !efcBoxShuts(box)) { score = s; best = { x: cx, y, z: cz, yaw: Math.atan2(-dx, -dz), box }; }
   }
   return best;
 }
