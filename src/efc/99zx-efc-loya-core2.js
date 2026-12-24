@@ -8,7 +8,7 @@
 const EFC_CORE2 = {
   on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), all: typeof location !== 'undefined' && /[?&]core2=all\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
   step: 1 / 30, // the worker's step, s
-  wait: 25000, // how long the loading screen waits for the worker, ms: after that the battle runs the old way
+  wait: 45000, // how long the loading screen waits for the worker, ms (11 to 20 s on Rocinante): after that the battle runs the old way
   lost: 8000, // no answer for this long in a battle, ms: the page takes the soldiers over where they stand and goes on the old way
   J: 15, B: 31, // points and bones of a soldier
 };
