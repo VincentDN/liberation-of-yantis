@@ -75,13 +75,13 @@ function efcC2Apart(go) {
   /* eslint-enable no-func-assign */
 }
 function efcC2StartSame(seed, go) {
-  const L = EFC.hooks['raid:begin'] || [], spawn = spawnEntity;
+  const was = ['raid:placed', 'raid:begin'].map((ev) => [ev, EFC.hooks[ev] || []]), spawn = spawnEntity; // (placed: a hunting party is stood together there, 99)
   const own = (k, f) => function (...a) { efcC2Chance(seed + efcC2Hash(k)); return f.apply(this, a); };
-  EFC.hooks['raid:begin'] = L.map((f, i) => own(f.efcSrc + L.slice(0, i).filter((q) => q.efcSrc === f.efcSrc).length, f)); // by file: one side may have a listener more
+  for (const [ev, L] of was) EFC.hooks[ev] = L.map((f, i) => own((ev === 'raid:begin' ? '' : ev) + f.efcSrc + L.slice(0, i).filter((q) => q.efcSrc === f.efcSrc).length, f)); // by file: one side may have a listener more
   /* eslint-disable no-func-assign */
   spawnEntity = function (e) { efcC2Chance(seed + 7919 * (entities.indexOf(e) + 1)); return spawn(e); };
   EFC_VEH.next = EFC_MINE.next = EFC_PREP.next = 1; // the page may have fought before, the worker never has: a vehicle, mine or wall is known by its number
-  try { efcC2Chance(seed); efcC2Apart(go); } finally { Math.random = EFC_C2_RANDOM; EFC.hooks['raid:begin'] = L; spawnEntity = spawn; }
+  try { efcC2Chance(seed); efcC2Apart(go); } finally { Math.random = EFC_C2_RANDOM; for (const [ev, L] of was) EFC.hooks[ev] = L; spawnEntity = spawn; }
   /* eslint-enable no-func-assign */
 }
 /* The guns are dealt while the map loads, before the start */

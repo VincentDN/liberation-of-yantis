@@ -11,6 +11,7 @@
    the square root of efcWardenAiK. Never: a Shield Warden with his shield, the rooftop Marksman, anyone while no enemy is on his feet.
    For other files: b.efcNerve (a number) replaces a man's nerve, 0 = he never breaks. b.efcFall is set while he runs ('break:out' asks).
    A mission may provide 'break:place' (b, foe) -> { x, z } (y, r, post) to choose where a broken squad runs; without a post he keeps his own.
+   A mission whose men come in waves provides 'break:wave' (b) -> its number: each wave counts its own dead (98d).
    Events: 'warden:broke' { men, from, to, x, z }, 'warden:rallied' b. Seams: updateBot -> 'break:update', efcStaggerDrive (79). */
 const EFC_BRK = {
   nerve: [0.5, 0.4, 0.34, 0], // Easy, Casual (Partisan's own figure), Gamer Dad, Skynet
@@ -72,7 +73,7 @@ const efcBrkProneOk0 = efcWardenProneOk;
 efcWardenProneOk = function (b) { return !(b && b.efcFall) && efcBrkProneOk0(b); }; // he does not lie down while he runs
 
 /* ---------- The fight and who is in it ---------- */
-function efcBrkJoin(b) { const M = EFC_BRK.men; if (!M.some((m) => m.b === b && m.life === b.spawnAt)) M.push({ b, life: b.spawnAt }); }
+function efcBrkJoin(b) { const M = EFC_BRK.men; if (!M.some((m) => m.b === b && m.life === b.spawnAt)) M.push({ b, life: b.spawnAt, wave: efcCall('break:wave', b) ?? 0 }); }
 function efcBrkNear(b) { return hyp(b.pos.x - EFC_BRK.x, b.pos.z - EFC_BRK.z) <= EFC_BRK.reach; }
 function efcBrkContact(foe, now) { EFC_BRK.contact = now; EFC_BRK.x = foe.pos.x; EFC_BRK.z = foe.pos.z; }
 efcOn('died', (v, a) => {
@@ -97,13 +98,15 @@ function efcBrkTick() {
     const p = posts[b.efcPost], told = p && now - p.alertT < 8 && now - b.lastSeenT < 8;
     if ((b.visible || now - b.lastHitT < 8 || told) && efcBrkNear(b)) efcBrkJoin(b);
   }
-  const up = B.men.filter((m) => m.b.alive && m.b.spawnAt === m.life && !m.b.efcFall && m.b.efcRallied !== m.life), n = B.men.length;
-  if (n < 2 || !up.length) return;
+  if (B.men.length < 2 || !B.men.some((m) => efcBrkStands(m) && m.b.efcRallied !== m.life)) return;
   const foe = entities.filter(efcBrkFoeUp).sort((a, b) => hyp(a.pos.x - B.x, a.pos.z - B.z) - hyp(b.pos.x - B.x, b.pos.z - B.z))[0]; if (!foe) return;
-  const stand = B.men.filter((m) => m.b.alive && m.b.spawnAt === m.life && !m.b.efcFall).length;
-  const run = up.map((m) => m.b).filter((b) => stand / n <= efcBrkNerve(b) && !b.efcExec && !b.efcTip);
-  if (run.length) efcBrkGo(run, foe, now, { stand, n });
+  for (const wave of new Set(B.men.map((m) => m.wave))) {
+    const M = B.men.filter((m) => m.wave === wave), up = M.filter(efcBrkStands), stand = up.length, n = M.length; if (n < 2) continue;
+    const run = up.filter((m) => m.b.efcRallied !== m.life).map((m) => m.b).filter((b) => stand / n <= efcBrkNerve(b) && !b.efcExec && !b.efcTip);
+    if (run.length) efcBrkGo(run, foe, now, { stand, n });
+  }
 }
+function efcBrkStands(m) { return m.b.alive && m.b.spawnAt === m.life && !m.b.efcFall; }
 
 /* ---------- Falling back ---------- */
 /* The nearest other post that is clear of the enemy and not past them; without one, reachable ground well away and out of sight */

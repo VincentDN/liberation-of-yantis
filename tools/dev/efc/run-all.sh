@@ -378,6 +378,7 @@ run node tools/dev/efc/test-loya-core2-large.mjs city
 run node tools/dev/efc/test-loya-core2-large.mjs hold
 run node tools/dev/efc/test-loya-core2-raid.mjs roadblock '{"op":"checkpoint","response":3,"allies":[{"id":"a1","name":"Ivo","class":"insurgent","level":3}]}'
 run node tools/dev/efc/test-loya-core2-raid.mjs convoy '{"op":"column","level":"convoy","response":2}'
+run node tools/dev/efc/test-loya-core2-raid.mjs elatos '{"op":"ambush","level":"hilltop","prepared":true,"strength":16,"response":0}'
 run node tools/dev/efc/test-range-kit.mjs
 run node tools/dev/efc/test-range-leave.mjs
 run node tools/dev/efc/test-range-steel.mjs

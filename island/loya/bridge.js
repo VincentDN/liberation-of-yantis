@@ -203,6 +203,7 @@ export function toPartisan(d, r) {
     destroyed: 0,
     captured: outcome === 'won' && opOf(d) !== 'column',
     enemyLosses: lossesOf(d, r.losses),
+    ...(d.variant?.large ? {down: r.losses | 0} : {}), // SC7: how many of them fell to everybody, for the report
     loot, // what was carried out, as the band's equipment: it pays for promotions (spoils.js)
     goods,
     guns: out ? gunsIn(r.spoils, outcome === 'won' ? r.cargo : null) : {}, // their models, for standard issue (standard.js)
