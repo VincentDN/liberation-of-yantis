@@ -567,6 +567,31 @@ grass (about 1 ms a picture in the Suburbs), the island map. The rest of a battl
 
 Not done: the world is still drawn in full behind the open inventory. Drawing it less often there would save more, but it shows round the panel's edges.
 
+## Only the part of the map in view (24 Dec, night)
+
+A map was one piece per material, or one per material and 32 m square where a material is heavy, and a piece was drawn whole as soon as one corner of it was in view, on
+screen, in the depth pass before it and in up to three shadow maps. `src/efc/89u-efc-loya-mapcells.js` changes what is handed over, not what is seen:
+
+- Every opaque material is one piece again, its triangles sorted by square of 10 m (far scenery by direction). A draw takes only the squares in view, in one call
+  (`WEBGL_multi_draw`; one call per run where the browser lacks it). A piece with nothing in view is not handed over at all.
+- In the shadow maps a square also stays out when its shadow cannot reach the player's picture. The view is taken a little wider there, by the turn and the step the game
+  allows before it draws a far shadow map again, and always as wide as without a sight.
+- The depth pass takes the map, and each boat, as one piece.
+- Loose things (`89j`) are picked one by one. Those in the hundreds (fish, sandbags, jars) get a lighter shape in the shadow maps.
+
+Counted headless on the map alone, High, day, a slow turn at up to six places (`node tools/dev/loya/map-cells.mjs <map>`), old and new:
+
+@@TABLE@@
+
+The same view drawn whole and by squares does not differ in one run (at most a few points out of 129,600). Between the old and the new way of building the map
+a few points change where two surfaces lie in exactly the same place and the other one now wins, mostly between overlapping stones.
+
+`EFC_CELLS.off = true` draws every square again inside one run; `EFC_CELLS.split = true` before a map loads builds it the old way. Test: `test-loya-mapcells.mjs`.
+Rule: the order of the triangles of a map's piece changes in `finalizeWorld`; code that keeps places in that list must read it after that.
+
+Not measured on a real graphics card yet. Rocinante, old and new in turns, `weak-pc.mjs` beside `play-bot.js`: `AB=EFC_CELLS.off` inside one fight (understates it: the old way
+has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true'`.
+
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
 `real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.

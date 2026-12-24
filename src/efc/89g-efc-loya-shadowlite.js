@@ -22,7 +22,7 @@ function efcThin(geo, cell, by, least = EFC_LITE.small) {
   const nI = I ? I.count : P.count; if (nI / 3 <= least || P.count > 2097151) return geo;
   const N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [];
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 2048) * 4096 + Math.round(y / cell) + 2048) * 4096 + Math.round(z / cell) + 2048;
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 16384) * 32768 + Math.round(y / cell) + 16384) * 32768 + Math.round(z / cell) + 16384; // (with the part, just what a number holds: 16384 cells each way, 1.3 km on a map)
     let part = 0;
     if (by === 'side' && N) { const a = N.getX(i), b = N.getY(i), d = N.getZ(i), A = Math.abs(a), B = Math.abs(b), D = Math.abs(d); part = A >= B && A >= D ? (a > 0 ? 1 : 2) : B >= D ? (b > 0 ? 3 : 4) : d > 0 ? 5 : 6; }
     if (by === 'bone' && SI) { let w = -1; for (let k = 0; k < SI.itemSize; k++) { const v = SW.array[i * SW.itemSize + k]; if (v > w) { w = v; part = SI.array[i * SI.itemSize + k]; } } }

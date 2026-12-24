@@ -109,7 +109,7 @@ function efcCellsKey(k, at, e) { let same = true; for (let i = 0; i < 16; i++) i
 const _clM = new THREE.Matrix4(), _clP = new THREE.Matrix4();
 /* Things whose shadow can reach the player's picture; null: all of them (killcam, another kind of camera) */
 function efcCellsSun() {
-  const E = EFC_CELLS, S = E.sun, L = SHADOW_STAGGER, ease = EFC_EASE.step; if (!csm || !camera.isPerspectiveCamera || KC.active || E.off) return null;
+  const E = EFC_CELLS, S = E.sun, L = SHADOW_STAGGER, ease = EFC_EASE.step; if (!csm || !camera.isPerspectiveCamera || KC.active || E.off || EFC_SCENE.noCull) return null;
   const fov = Math.max(camera.fov, Settings.fov || 0), k = S.key, a = efcCellsKey(k, 0, camera.matrixWorldInverse.elements), b = efcCellsKey(k, 16, camera.projectionMatrix.elements);
   const turn = 1.2 * Math.max(2 * Math.acos(Math.min(1, L.maxTurn)), ease ? EFC_EASE.turn : 0), pad = 0.6 + Math.max(L.maxMove, ease ? EFC_EASE.move : 0, 0.6), d = csm.lightDirection, slope = -d.y > 0.02 ? 1 / -d.y : 0;
   if (a && b && S.fov === fov && S.turn === turn && S.pad === pad && S.slope === slope && S.d === d && S.sx === d.x && S.sz === d.z) return S;
