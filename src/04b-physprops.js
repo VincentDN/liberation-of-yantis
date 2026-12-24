@@ -124,7 +124,7 @@ function propSleep(b) {
 /* Fait disparaître un corps (réserve de débris, prop brisé) */
 function propHide(b) {
   const i = PHYS.awake.indexOf(b); if (i >= 0) PHYS.awake.splice(i, 1);
-  b.state = 0; propFreeCols(b); PHYS.pv++; if (b.inSlept) { b.inSlept = false; PHYS.slept.splice(PHYS.slept.indexOf(b), 1); } propWrite(b); b.G.attr.needsUpdate = true; propGroupBounds(b.G);
+  b.state = 0; propFreeCols(b); PHYS.pv++; if (b.inSlept) { b.inSlept = false; PHYS.slept.splice(PHYS.slept.indexOf(b), 1); } propWrite(b); b.G.attr.needsUpdate = true; PHYS.moving.add(b.G);
 }
 /* Nouvelle partie dans la même carte : tout revient à sa place, entier */
 function propsReset() {
@@ -655,7 +655,7 @@ function propKid(par, type, off, s, kick) {
   k.t0 = MATCH.time; k.need = true; k.still = 0; k.t = 0; k.snap.copy(k.p);
   k.state = 1; propWake(k, true);
   if (G.lazy && !G.on) { G.on = true; for (const m of G.meshes) m.visible = true; } // premier éclatement : le maillage des débris apparaît
-  propWrite(k); G.attr.needsUpdate = true; propGroupBounds(G);
+  propWrite(k); G.attr.needsUpdate = true; PHYS.moving.add(G); // LoYa : la sphère du groupe une fois à la fin du pas (updateProps), et non à chaque débris
   return k;
 }
 /* Le prop éclate : lui-même disparaît, ses débris partent depuis ses morceaux. dir : direction du coup, k : violence */
