@@ -31,7 +31,7 @@ function efcGunWarmOne(def) {
   gunPrebuild(def); const m = VM.models[def.key];
   if (typeof efcSightCalApply === 'function') efcSightCalApply(m, def.key);
   if (m.kind !== 'pistol') lHandFrame(m);
-  gripShapes(m);
+  gripShapes(m); if (EFC_GRIPS.on && m.gripR) efcGripRight(m);
   return !had;
 }
 /* Compiles the materials of these guns as they are drawn in the hand: hung in the first-person scene for the engine's own gpuCompileScene */
