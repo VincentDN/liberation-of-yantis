@@ -617,3 +617,10 @@ closer together, and this machine is noisy.
 
 **So it does not hold 60 in every fight.** When a battle needs far more than 17 ms a picture, easing cannot make up for it, and it does nothing about single slow pictures.
 Below about 38 pictures a second step 1 loses most of its effect: a soldier may not take a longer step than 0.05 s, or he would walk through walls.
+
+**Not measured on Rocinante yet** (it went offline on 24 Dec). To run, from `D:\SynologyDrive\Downloads-Temp\loya-perf`, new against old inside one fight, against the beta site:
+
+    AB=EFC_EASE.off STEP=auto CASES=worst QS=medium,high RATES=1,2 node weak-pc.mjs ease
+    AB=EFC_EASE.off BATTLES=suburbs,crossroads SIZES=huge REPS=3 node real-battle.mjs ease-battle
+
+The first is the one that matters: with the second core on, Huge battles there run at about 95 a second, where easing has nothing to do.
