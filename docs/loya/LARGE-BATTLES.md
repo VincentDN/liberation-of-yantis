@@ -49,7 +49,7 @@ Behind a switch that is off until SC5.
 
 Freeing Yantov (Front: the 50 people five places send, your four and you against 90 Occupiers, all there from the start; Large without the second core), storming Fort Orion, holding a large town late in the war, the armoured column (20 / 32, 68 in all).
 **The switch and every number: `LARGE` in `island/loya/large.js`.** `LARGE.on = false` until SC5; for one browser: Settings > Game > "Large battles in the campaign
-(developer)" (localStorage `loya-large`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
+(developer)" (localStorage `loya-large`: `on` or `off` wins over `LARGE.on`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
 
 - **When:** Yantov's last district (aim "Free the district"); Fort Orion (aim "Free the place"); a counter-attack on a town or base at response 3; a convoy with
   its armour. Always with two or more freed places that send people, else today's raid. Never auto-resolved. Remove a line of `LARGE.fights` to make one ordinary again.
