@@ -105,6 +105,12 @@ function efcAllyDress(b) {
   if (b.model.gunKey !== def.key) setSoldierGun(b.model, def.key);
   soldierLook(b.model, b.skin, 0);
 }
+/* Who an ally is: what of efcAlly follows from the person (the k-th of them), and nothing of the raid */
+function efcAllyIs(a, k) {
+  const level = clamp(a.level | 0 || 1, 1, 10);
+  return { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKindOf(a), gun: efcAllyGun(a, k), att: efcAllyAtt(a), parts: a.parts || [], wear: a.wear || [], skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
+    diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }) };
+}
 /* The bots a raid with these allies needs: the allies, and enough others for the bigger enemy force and its reinforcements. Made when the
    raid is ordered, so the loading screen compiles and builds them with everybody else. */
 function efcAllyPrepare() {
@@ -117,9 +123,7 @@ function efcAllyPrepare() {
     const a = plan[k];
     b.squad = 0; b.efcOff = !a; b.efcStayDead = true;
     if (!a) { b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; if (b.model) { b.model.rag = null; b.model.root.visible = false; } return; }
-    const level = clamp(a.level | 0 || 1, 1, 10);
-    b.efcAlly = { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKindOf(a), gun: efcAllyGun(a, k), att: efcAllyAtt(a), parts: a.parts || [], wear: a.wear || [], skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
-      diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }),
+    b.efcAlly = { ...efcAllyIs(a, k),
       order: { type: 'follow', settled: true }, slot: null, stuck: 0, lostT: 0, rv: 0, failT: -99, saw: -99 };
     efcAllyDress(b);
   });

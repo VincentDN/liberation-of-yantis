@@ -66,6 +66,8 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   their class. The save has the same per fighter as `gear: { [id]: ... }`, for Quick raids (`src/efc/98r-efc-loya-ally-gear.js`).
   `volunteers: [{ id: 'from-<place>', name, from, class, level }]` (W23): for an attack on Yantov, one fighter from each place the player freed,
   up to 5, beside the `allies`; `[]` otherwise. They bring no extra enemies and are only in the result when they die (`fallen`).
+  `large: { kind: 'city'|'fort'|'hold'|'column', size, rebels }` (24 Dec, SC7, `island/loya/large.js`; only while its switch is on): one of the war's large battles. `men` (a
+  defence: `strength` too) is then the Occupiers in all, `volunteers` everybody who comes, up to 50, ids `from-<place>-<n>`.
   W15: for an occupied place whose people are ready to rise they are two of its own (`from-<place>`, `from-<place>-2`), wherever it is.
   W79: for a counter-attack (`defend` on a town, not the camp or a hilltop) they are 0 to 4 people of that town, by its mood (`MOOD.defenders`).
   `mood` (W15, `island/loya/moods.js`): how the people of the place fought over feel, `'shut' | 'afraid' | 'watching' | 'with' | 'ready'`, or null
@@ -140,7 +142,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   - `heard: [id]` (W12): the calls the player decoded and got out with. Each is an `intercept` entry in the field log, and its party keeps its
     nameplate on the map for a day.
   - `defence: 'held'|'fallen'`: a defence of a town; it alone decides the place, `outcome` only how the lead comes home. No `objective`.
-  - `fallen: [{ id, name, from, how, gun }]` (W14, `src/efc/98h-efc-loya-loss.js`; read by `island/loya/fallen.js`): who died for good, left out when nobody
+  - `fallen: [{ id, name, from, how, gun }]` (`how: 'battle'`: a volunteer in a large battle; W14, `src/efc/98h-efc-loya-loss.js`; read by `island/loya/fallen.js`): who died for good, left out when nobody
     did. `how`: `left` (still down when you got out), `twice` (went down a second time), `all` (a lost
     raid with nobody left standing takes the one who went down first, `EFC_LOSS.wipe`), `lead` (the fighter you played, when no ally was there). `gun`: you brought their gun out, it goes to the armoury. An ally who
     was saved has `down: true` in `allies` and comes home wounded. Never the Lead rebel (`player`), never in a Quick raid; a result without it
@@ -159,6 +161,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
+- `loya-large` (SC7): `'on'` turns the campaign's large battles on in this browser (developer switch on the game page, `99ze`; read by `island/loya/large.js`).
 - `loya-women` (W80): `'off'` when the women of the band (the four founders, and volunteers with a woman's name) do not wear a woman's head and build (developer switch on the game page, `93n`; the island
   reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**

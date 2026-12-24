@@ -139,7 +139,10 @@ export function moodAfter(c, e, {target = null, before = {}} = {}) {
     }
   }
   if (won) for (const s of people) if ((e.squad || []).some(id => c.band.fighters[id]?.home === s.id)) move(s, MOOD.home, 'home', '');
-  for (const f of e.fallen || []) {
+  // SC7: the volunteers one place lost in a large battle are one piece of news there
+  const fell = (e.fallen || []).filter(f => f.how === 'battle'),
+    lost = [...new Set(fell.map(f => f.home))].map(home => ({home, name: list(fell.filter(f => f.home === home).map(f => f.name))}));
+  for (const f of [...(e.fallen || []).filter(f => f.how !== 'battle'), ...lost]) {
     const s = people.find(p => p.id === f.home);
     if (!s) continue;
     move(s, MOOD.dead, 'dead', `${f.name} died with you. Nobody has come to tell them.`, {name: f.name});
@@ -175,7 +178,7 @@ export function stepMoods(c, party) {
       const names = m.owed;
       warm(c, s, MOOD.told * names.length, `You came to tell them about ${list(names)}.`);
       delete c.world.settlements[s.id].mood.owed;
-      const text = `You tell ${trueName(s.id)} how ${list(names)} died. ${names.length > 1 ? 'Their families thank' : 'The family thanks'} you for coming yourselves.`;
+      const text = `You tell ${trueName(s.id)} how ${list(names)} died. ${/ and /.test(list(names)) ? 'Their families thank' : 'The family thanks'} you for coming yourselves.`;
       logEvent(c, {kind: 'people', settlement: s.id, text});
       out.push({kind: 'told', target: s.id, text});
     }

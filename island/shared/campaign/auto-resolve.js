@@ -2,6 +2,7 @@
 import {equipmentPlan, spentKits} from './auto-equipment.js';
 import {SQUAD_MIN, SQUAD_MAX} from 'pp/convoy/roster.js';
 import {rng} from 'pp/convoy/sim-base.js';
+import {largeFight} from 'pp/loya/large.js';
 import {deploy, writeResult, settle} from './encounter.js';
 
 /** Only the selected fit fighters count; reserve troop stacks never inflate the odds. */
@@ -23,7 +24,8 @@ export function autoPreview(c, e) {
     !['post', 'convoy'].includes(e.enemy?.kind) ||
     e.enemy?.settlement ||
     ['cave', 'hilltop', 'compound', 'village'].includes(e.level) ||
-    e.source === 'fort-orion';
+    e.source === 'fort-orion' ||
+    !!largeFight(c, e); // LoYa (SC7): a large battle is fought, never settled from the map
   const eligible =
     valid &&
     supplied &&

@@ -86,6 +86,7 @@ export function cleanSettlements(all, c) {
       districts: Array.isArray,
       scouted: isKnown,
       scoutedIn: isObj,
+      fell: f => isObj(f) && isCount(f.n) && isNum(f.at) && f.at <= hours(c) + 24, // loya/large.js
     });
     // whose it is cannot be read: only a place the band freed has a date for his counter-attack
     if (raw.owner !== undefined && !s.owner && isNum(s.counterAt)) s.owner = 'resistance';

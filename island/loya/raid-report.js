@@ -13,7 +13,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 import {campFight, campName} from './camp.js';
 import {campHuntNext} from './camp-hunt.js';
 import {freedLine} from './victory.js';
-import {fallenLine} from './fallen.js';
+import {fallenLines} from './fallen.js';
 import {moodNews} from './moods.js';
 import {feltLines, isSilent} from './felt.js';
 import {cityState, leftLine} from './yantov.js';
@@ -159,7 +159,7 @@ export function raidReport(c, was, {lead = null, line = ''} = {}) {
     lost = e.fallen || [],
     // a lost raid with nobody left standing takes one of them (EFC_LOSS.wipe, src/efc/98h-efc-loya-loss.js)
     away = lost.filter(f => f.how === 'all').length === 1 && e.wounded?.length ? (e.wounded.length > 1 ? ' The others got away wounded.' : ` ${NAMES[e.wounded[0]] || e.wounded[0]} got away wounded.`) : '',
-    dead = lost.map(fallenLine).join(' ') + away,
+    dead = fallenLines(lost).map(f => f.text).join(' ') + away,
     got = taken(lead),
     people = moodNews(c, e).join(' '),
     next = nextMoves(c, was, e).join(' ');
