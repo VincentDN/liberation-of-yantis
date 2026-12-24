@@ -4,7 +4,7 @@
    pictures later, the same to the last dot. EFC_BACK.off = true: the old way (for comparing).
    Only for a canvas on the page that was drawn less than EFC_BACK.live ms ago (and never with reduced motion, where the picture stands still): the first picture of a panel, and the small item pictures, are read
    at once as before. At most two are on their way per canvas; with a third, the oldest is waited for (a card that cannot keep up: the old way). */
-const EFC_BACK = { off: false, live: 250, of: new WeakMap(), on: new Set(), frame: 0, late: 0, waited: 0, now: 0 };
+const EFC_BACK = { off: false, live: 250, of: new WeakMap(), on: new Set(), frame: 0, late: 0, waited: 0, put: 0, now: 0 };
 const efcBackDraw0 = vwDraw;
 vwDraw = function (ctx, dw, dh, W, H) { // eslint-disable-line no-func-assign
   const B = EFC_BACK, t = performance.now(), cv = ctx.canvas; let q = B.of.get(ctx); if (!q) B.of.set(ctx, (q = { ctx, at: -1e9, w: 0, h: 0, jobs: [], free: [] }));
@@ -25,7 +25,8 @@ vwDraw = function (ctx, dw, dh, W, H) { // eslint-disable-line no-func-assign
 };
 function efcBackFree(q, J) { const gl = renderer.getContext(); gl.deleteSync(J.sync); if (q.free.length < 2) q.free.push(J.pbo); else gl.deleteBuffer(J.pbo); }
 function efcBackDrop(q) { for (const J of q.jobs.splice(0)) efcBackFree(q, J); const gl = renderer.getContext(); for (const b of q.free.splice(0)) gl.deleteBuffer(b); EFC_BACK.on.delete(q); }
-function efcBackPut(q, J) {
+function efcBackPut(q, J) { const t = performance.now(); efcBackPut0(q, J); EFC_BACK.put += (performance.now() - t - EFC_BACK.put) * 0.1; } // put: what one takes, ms (89u)
+function efcBackPut0(q, J) {
   const gl = renderer.getContext(), n = J.w * J.h * 4;
   if (!q.px || q.px.length !== n) { q.px = new Uint8Array(n); q.img = new ImageData(J.w, J.h); }
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER, J.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, q.px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); efcBackFree(q, J);

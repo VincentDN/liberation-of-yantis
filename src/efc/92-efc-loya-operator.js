@@ -131,10 +131,11 @@ function efcLoyaOpDraw() {
     if (Math.abs(S.zoomT - S.zoom) < 1e-3) S.zoom = S.zoomT;
     const moving = S.angle !== S.angleT || S.zoom !== S.zoomT;
     const key = efcLoyaOpGun(), stamp = JSON.stringify([S.skin, key, S.gearView.gearKey, S.angle, S.zoom, cv.width, cv.height, fit]);
-    if (S.drawn === stamp && (still || now - S.drawTime < 40)) { if (!still || moving) efcLoyaOpDraw(); return; }
+    if (S.drawn === stamp && (still || now - S.drawTime < efcFlowGap(S))) { if (!still || moving) efcLoyaOpDraw(); return; }
     try {
+      const t = performance.now();
       efcLoyaOpDrawWaist(cv.getContext('2d'), cv.width, cv.height, S.skin, S.angle, key, kit, still ? 0 : (now - S.t0) / 1000, S.zoom, fit);
-      S.drawn = stamp; S.drawTime = now;
+      efcFlowCost(S, performance.now() - t); S.drawn = stamp; S.drawTime = now;
     } catch (e) { gpuLog('loya operator: ' + e.message); return; }
     if (!still || moving) efcLoyaOpDraw();
   });

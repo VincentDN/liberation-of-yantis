@@ -19,8 +19,8 @@ const r = await page.evaluate(async ([op, secs]) => {
   let inside = false; matchTick = function (...a) { const x = mt.apply(this, a); if (!inside && ++k % 5 === 0) { inside = true; try { updateSoldierLods(); updateFlashLights && 0; renderFrame(1 / 30); } finally { inside = false; } } return x; };
   // real frames for the first seconds, then the stand-in's raid, drawn every fifth step
   matchTick = mt; for (let i = 0; i < 40; i++) { BOT.shoot(); frame(T += 16.7); }
-  BOT.step = function (s, each) { for (let i = 0; i < s * 30 && this.live() && MATCH.time - game0 < secs; i++) { if (each && each(1 / 30) === true) return true; this.shoot(); frame(T += 33.4); } return false; };
-  BOT.objective(); while (BOT.live() && MATCH.time - game0 < secs) { const m = MATCH.time; BOT.step(1); if (MATCH.time === m) break; }
+  BOT.step = async function (s, each) { for (let i = 0; i < s * 30 && this.live() && MATCH.time - game0 < secs; i++) { if (each && each(1 / 30) === true) return true; this.shoot(); frame(T += 33.4); } return false; };
+  await BOT.objective(); while (BOT.live() && MATCH.time - game0 < secs) { const m = MATCH.time; await BOT.step(1); if (MATCH.time === m) break; }
   const over = MATCH.state, lived = +(MATCH.time - game0).toFixed(1), failed = [], me = PL.ent, go = (what, fn) => { stage = what; try { fn(); } catch (e) { failed.push(what + ': ' + e.message); } };
   if (BOT.live()) {
     const run = (k) => { for (let i = 0; i < k; i++) frame(T += 33.4); }, foe = BOT.foes().find((e) => e.model), at = me.pos.clone().add(new V3(1.5, 0.6, 1.5));
