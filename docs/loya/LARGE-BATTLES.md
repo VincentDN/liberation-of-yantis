@@ -2,7 +2,8 @@
 
 > Vincent, 24 Dec 2026: "moving the soldiers thinking to a second processor core is approved. Prepare a detailed plan to make large scale battles possible inside our game"
 
-Readable copy: https://claude.ai/artifact/BqbCu75EKmiu5a2TJ6Q4KM (change both). Status: plan written, trial done, no step built yet.
+Readable copy: https://claude.ai/artifact/BqbCu75EKmiu5a2TJ6Q4KM (change both). Status, 24 Dec evening: SC1 to SC4 are on beta behind the
+switch (off); SC5, the measurement on Rocinante, waits for the PC; SC6, SC7 and SC8 have started (Vincent, 24 Dec: "Execute the entire plan").
 
 ## What the trial showed
 
@@ -49,6 +50,30 @@ Behind a switch that is off until SC5.
 Freeing Yantov (30 / 44, later Front), storming Fort Orion, holding a large town late in the war, the biggest convoys (20 / 32 each; rebels / Occupiers at once).
 Your four follow orders; the rest are volunteers from freed places; a fallen volunteer is gone, the garrison loses its dead. The island map announces it with both numbers.
 Weaker PCs: fewer at once, the same totals.
+
+## How it is built (read before touching a large battle or soldier code)
+
+Try it with `?core2=1` in the address, or `EFC_CORE2.on = true` before the battle starts. `EFC_CORE2.live` says a battle is running on the second core.
+
+| File | What |
+| --- | --- |
+| `src/core2/page.js` | The stand-in page the game script boots behind, inside the worker |
+| `99zx-efc-loya-core2.js` | The switch, how a value crosses (`efcC2Pack`), the identical start (`efcC2StartSame`), whose event listeners run where (`EFC_C2_PAGE`) |
+| `99zxa-efc-loya-core2-mirror.js` | What the page keeps in step besides the men: vehicles, things in the air, HUD numbers (`EFC_C2_STATE`), facts about a man (`EFC_C2_FACTS`) |
+| `99zy-efc-loya-core2-worker.js` | The worker: strips itself, steps the raid 30 times a second, sends poses and calls, answers what the page asks (`EFC_C2_ASK`) |
+| `99zz-efc-loya-core2-page.js` | The page: starts the worker with the loading screen, draws the men between two steps, sends the player; takes over when the worker is silent for 8 s |
+
+- **Identical start.** Both sides place men, guns, crates and vehicles themselves from the same row of chance numbers (`op.seed`). Anything drawn from
+  `Math.random` at the start on one side only (a model built, a picture made) shifts everything after it: wrap it in `efcC2Apart`.
+- **A battle is recognised by `op.battle`.** Only then does the page start a worker. The worker gets a copy of `op` and the save, so whatever sizes a battle must
+  be in `op` or in a file both sides load; a value set by hand on the page does not arrive there.
+- **After the start the worker decides.** On the page `botsTick` and the raid's own step do not run. A new system in the worker needs: its numbers for the HUD in
+  `EFC_C2_STATE`, its sounds and pictures in `EFC_C2_PICTURE`, `_BOTH` or `_LOUD`, its scene objects named and listed in `EFC_C2_THING`.
+- **What the player does to the battle** is asked of the worker: `EFC_C2_WISH` on the page, `EFC_C2_ASK` in the worker.
+- **Men who join later** come through `makeBot`, which runs on both sides.
+- **Test:** `node tools/dev/efc/test-loya-core2.mjs <battle> <size>` compares both sides after the fight and lists scene objects it does not know (`unknown`).
+- **Measure:** `real-battle.mjs` with `AB='!EFC_CORE2.on'` runs old and new in turn.
+- **Not carried over yet:** loot picked up in a battle, slow motion, executions and knife takedowns, minefields, radio operator (none occur or matter in the six test battles).
 
 ## Risks
 

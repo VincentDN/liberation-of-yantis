@@ -4,7 +4,7 @@ const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: 
 
 /* ---------- Coming up: with the map, behind the loading screen ---------- */
 function efcC2Start(op) {
-  const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.askT = 0;
+  const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.askT = P.askAt = 0;
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }
   for (const k in store) if (/(^|:)dc_settings$/.test(k)) { try { store[k] = JSON.stringify({ ...JSON.parse(store[k]), quality: 'low', dynres: false }); } catch (e) { delete store[k]; } }
   const metas = {}, texts = {}; for (const m of q('meta[name]')) metas[m.name] = m.content; for (const s of q('script[type="application/json"][id]')) texts[s.id] = s.textContent;
@@ -120,7 +120,8 @@ function efcC2Me() {
 }
 function efcC2Frame(dt) {
   const P = EFC_C2P, t = MATCH.time;
-  const now = performance.now(); if (P.askT && now - P.askT > EFC_CORE2.lost) { efcC2Fail('no answer'); return; } P.askT = P.askT || now;
+  const now = performance.now(); P.askT += Math.min(250, now - (P.askAt || now)); P.askAt = now; // (when the page itself froze, the answer is still in the post: a long frame counts for a quarter of a second)
+  if (P.askT > EFC_CORE2.lost) { efcC2Fail('no answer'); return; }
   if (P.w) P.w.postMessage({ k: 't', t: t + EFC_CORE2.step, p: efcC2Me(), calls: P.out }); P.out = [];
   while (P.calls.length && P.calls[0][0] <= t + 1e-3) { const c = P.calls.shift()[1]; P.run(c[0], c[1], c[2]); }
   const S = P.snaps; while (S.length > 2 && S[1].t <= t) S.shift();

@@ -59,7 +59,7 @@ const won = !/marezha|ridge|column/.test(id), e = await page.evaluate(async (won
 ok(e.sum && e.out === won && e.won === won, won ? 'the last one down ends the battle, won' : 'you fall, and the battle ends', e);
 await page.waitForTimeout(300); await page.evaluate(() => { window.requestAnimationFrame = RAF; $('efcSumAgain') && $('efcSumAgain').click(); }); const s2 = await up(); ok(s2.live && !s2.diff.length, 'the same battle again, again the same on both sides', s2);
 const lost = await page.evaluate(async () => { // the second core dies in the middle of it: the page goes on by itself
-  await RUNON(2); EFC_CORE2.lost = 300; EFC_DEV.health = true; const n = entities.filter((e) => e.alive && !e.off).length, w = console.warn; console.warn = () => {}; EFC_C2P.w.terminate(); matchTick(1 / 30, false); await new Promise((r) => setTimeout(r, 400)); matchTick(1 / 30, false); console.warn = w;
+  await RUNON(2); EFC_CORE2.lost = 200; EFC_DEV.health = true; const n = entities.filter((e) => e.alive && !e.off).length, w = console.warn; console.warn = () => {}; EFC_C2P.w.terminate(); matchTick(1 / 30, false); await new Promise((r) => setTimeout(r, 400)); matchTick(1 / 30, false); console.warn = w;
   const at = entities.map((e) => e.pos.clone()); for (let i = 0; i < 450; i++) matchTick(1 / 30, false); const m = entities.filter((e) => e.alive && !e.off);
   return { live: EFC_CORE2.live, n, left: m.length, walk: m.filter((e) => e.pos.distanceTo(at[entities.indexOf(e)]) > 1).length, state: MATCH.state };
 });
