@@ -19,7 +19,9 @@ const EFC_AMB_ORDER = [['lead', 'truck'], ['apc', 'apc'], ['guns', 'truck'], ['m
 function efcAmbOrder() { const op = EFC_LOYA_RAID.op || EFC.loya.op, light = op && !op.quick && op.column && op.column.armour === false; return light ? EFC_AMB_ORDER.filter(([k]) => k !== 'apc' && k !== 'rear') : EFC_AMB_ORDER; }
 function efcAmbTurrets() { const v = EFC_AMB.veh || {}; return [v.apc, v.mrap].filter(Boolean); }
 function efcAmbBeaten() { const T = efcAmbTurrets(); return T.length > 0 && T.every((V) => !V.alive); }
-function efcAmbNames(keys) { return keys.map((k) => { const V = EFC_AMB.veh && EFC_AMB.veh[k], n = V ? V.K.name : k === 'apc' ? 'APC' : 'MRAP'; return 'the ' + n.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()); }).join(' and '); }
+/* Which carrier drives in the APC's place: from the operation's seed, so the order can name it before the column is there */
+function efcAmbApc() { const op = EFC_LOYA_RAID.op || EFC.loya.op, k = ['apc', 'halftrack'][((op && op.seed) >>> 0) % 2]; return EFC_VEH_APCS.includes(k) ? k : EFC_VEH_APCS[0]; }
+function efcAmbNames(keys) { return keys.map((k) => { const V = EFC_AMB.veh && EFC_AMB.veh[k], n = (V ? V.K : EFC_VEH_KINDS[k === 'apc' ? efcAmbApc() : k]).name; return 'the ' + n.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()); }).join(' and '); }
 function efcAmbAim() { return `Hit ${efcAmbNames(efcAmbTurrets().map((V) => V.role))}.`; }
 
 /* ---------- Level: no parked column; felled trees across the road, and the road running on out of the map to the west ---------- */
@@ -46,7 +48,7 @@ function efcAmbBegin() {
   efcAmbClear();
   if (!efcAmbHere() || efcCall('intro:active')) return;
   const A = EFC_AMB, D = efcAmbOrder(); Object.assign(A, { on: true, phase: 'arm', t0: MATCH.time, goAt: MATCH.time + A.wait, veh: {} });
-  for (const [k, name] of D) { const kind = name === 'apc' ? EFC_VEH_APCS[Math.floor(Math.random() * EFC_VEH_APCS.length)] : name, V = A.veh[k] = efcVehMake({ kind, x: A.from + A.slots[k] - A.slots.lead, z: 0, dir: 1, hold: true }); V.role = k; V.root.visible = false; }
+  for (const [k, name] of D) { const kind = name === 'apc' ? efcAmbApc() : name, V = A.veh[k] = efcVehMake({ kind, x: A.from + A.slots[k] - A.slots.lead, z: 0, dir: 1, hold: true }); V.role = k; V.root.visible = false; }
   efcAmbHoldCrews(); efcAmbHoldLoot(); efcAmbCrates();
   for (const p of ['mecha', 'series', 'realism_body']) if (typeof sfxLoad === 'function' && AU.ctx && SFX_PACKS[p]) sfxLoad(p);
   efcAmbObjectives();
@@ -79,7 +81,7 @@ function efcAmbCrates() {
 function efcAmbArmed() {
   const A = EFC_AMB; if (A.phase !== 'arm') return;
   A.goAt = Math.min(A.goAt, MATCH.time + A.after);
-  hudMsg('The column is coming from the west. Pick your spot above the road.', 'ally', 5); efcAmbObjectives();
+  hudMsg('The column is coming from the west. ' + (EFC_PREP.on ? 'Stay low behind your sandbags.' : 'Pick your spot above the road.'), 'ally', 5); efcAmbObjectives();
 }
 
 /* ---------- The column ---------- */
@@ -193,6 +195,6 @@ efcProvide('convoy:state', () => { const A = EFC_AMB, v = A.veh; return { armed:
   const desc = { convoy: 'An Occupier column on the valley road', forest: 'An Occupier column on the road through the pines' };
   for (const id of EFC_CONVOY_MAPS) {
     for (const k of ['column', 'ambush']) Object.defineProperty(EFC_LOYA_MISSION_OPS[id][k], 'brief', { get: brief, configurable: true, enumerable: true });
-    const M = MAPS.find((m) => m.id === id); if (M) M.desc = desc[id] + ', an APC and an MRAP guarding the weapons truck. Trees across the road, charges under it.';
+    const M = MAPS.find((m) => m.id === id); if (M) M.desc = desc[id] + ', an armoured carrier and an MRAP guarding the weapons truck. Trees across the road, charges under it.';
   }
 }
