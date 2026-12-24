@@ -70,7 +70,7 @@ if (!only.length || only.includes('weak')) {
   ok(d.peak <= 24 && d.out === 3 && d.men === 68 && d.fallen > 24, 'a slow computer in a defence: at most 24 at once, all of them in the end', d);
 }
 if (!only.length || only.includes('off')) {
-  delete disk['loya-large']; const { L, op } = sendOff('fort'); ok(!L && !op.large && op.men === 40 && !op.volunteers.length, 'switched off: the fort is an ordinary raid', op.large);
+  disk['loya-large'] = 'off'; const { L, op } = sendOff('fort'); ok(!L && !op.large && op.men === 40 && !op.volunteers.length, 'switched off: the fort is an ordinary raid', op.large);
   await play({ ...op, id: 'off' }); const s = await page.evaluate(() => ({ foes: efcBattleFoes().length, rule: EFC_OBJ.rule, bots: entities.length, battle: !!efcBattleOp(), vol: EFC_ALLY.on.length })); ok(s.foes <= 24 && s.rule === 'post' && !s.battle && s.vol === op.allies.length && s.bots < 60, 'and the added soldiers have left the page', s);
 }
 ok(!errors.length, 'no errors', errors.slice(0, 4).join('\n')); console.log(bad ? bad + ' FAILED' : 'large ok'); await browser.close(); process.exit(bad ? 1 : 0);
