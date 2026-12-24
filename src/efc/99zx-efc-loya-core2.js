@@ -80,6 +80,7 @@ function efcC2StartSame(seed, go) {
   EFC.hooks['raid:begin'] = L.map((f, i) => own(f.efcSrc + L.slice(0, i).filter((q) => q.efcSrc === f.efcSrc).length, f)); // by file: one side may have a listener more
   /* eslint-disable no-func-assign */
   spawnEntity = function (e) { efcC2Chance(seed + 7919 * (entities.indexOf(e) + 1)); return spawn(e); };
+  EFC_VEH.next = EFC_MINE.next = EFC_PREP.next = 1; // the page may have fought before, the worker never has: a vehicle, mine or wall is known by its number
   try { efcC2Chance(seed); efcC2Apart(go); } finally { Math.random = EFC_C2_RANDOM; EFC.hooks['raid:begin'] = L; spawnEntity = spawn; }
   /* eslint-enable no-func-assign */
 }

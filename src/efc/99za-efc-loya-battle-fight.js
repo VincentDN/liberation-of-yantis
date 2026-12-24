@@ -169,3 +169,30 @@ efcOn('tick', () => {
   if (foes.length || left || EFC_AMB.held.length || !PL.ent.alive) { F.doneAt = 0; return; }
   if (!F.doneAt) { F.doneAt = now + 6; B.won = true; hudMsg('The field is yours', 'ally', 5); } else if (now >= F.doneAt && !PL.ent.efcDowned) efcRaidExtract({ name: 'The field is yours' });
 });
+
+/* ---------- The size Front ---------- */
+/* A defence's column comes in groups there: never more of them at once than the size says. The first men of a wave come at its time, the others a
+   group at a time as soon as there is room; the end waits for all of them (98d: every wave out, nobody left) */
+const EFC_BATTLE_FRONT = { first: 30, group: 12, gap: 4, next: 0, told: false };
+const efcBattlePlan0 = efcDefPlan;
+/* eslint-disable no-func-assign */
+efcDefPlan = function (bots) {
+  efcBattlePlan0(bots); const op = efcBattleOp(), R = EFC_BATTLE_FRONT; R.next = 0; if (!op || !efcBattleSize(op).core2) return;
+  for (const w of EFC_DEF.waves.slice()) for (const late = w.men.splice(R.first); late.length;) EFC_DEF.waves.push({ i: w.i, at: Infinity, after: w.at, sides: w.sides, men: late.splice(0, R.group), road: null, warned: true, out: false });
+};
+/* The second core did not come up: that many men are too much for one. Fewer at once, before anybody is placed */
+const efcBattleMatch0 = startMatch;
+startMatch = function (...a) {
+  const op = efcBattleOp(), S = op && efcBattleSize(op); EFC_BATTLE_FRONT.told = false;
+  if (S && S.core2 && !EFC_CORE2.worker && !EFC_C2P.w) {
+    const L = EFC_BATTLE_SIZES.large; op.size = 'large'; op.men = op.strength = L.men; op.rebels = op.defend ? 0 : L.more; op.volunteers = op.volunteers.slice(0, L.more); EFC_ALLY.volunteers = L.more; EFC_BATTLE_FRONT.told = true;
+  }
+  return efcBattleMatch0(...a);
+};
+/* eslint-enable no-func-assign */
+efcOn('raid:begin', () => { if (EFC_BATTLE_FRONT.told) hudMsg('Your computer could not start the largest size: this is a Large battle', 'ally', 7); });
+efcOn('tick', () => {
+  const S = EFC_DEF, R = EFC_BATTLE_FRONT, op = efcBattleOp(); if (!op || !S.on || S.phase !== 'fight' || !efcBattleSize(op).core2 || MATCH.time < R.next) return;
+  const t = MATCH.time - S.t0, w = S.waves.find((q) => !q.out && q.after !== undefined && t >= q.after); if (!w || efcBattleFoes().length + w.men.length > efcBattleSize(op).foes) return;
+  w.at = t; R.next = MATCH.time + R.gap; // (98d sends it at its next step)
+});

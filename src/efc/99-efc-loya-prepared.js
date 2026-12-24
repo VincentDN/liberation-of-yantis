@@ -83,7 +83,7 @@ function efcPrepWallsClear() {
   }
   EFC_PREP.walls.length = 0;
 }
-efcProvide('works:sandbag', efcPrepWall);
+efcProvide('works:sandbag', (o) => efcPrepWall(o)); // by name: the second core puts its own round it (99zy)
 
 /* ---------- The place: a firing line that overlooks a stretch of road ---------- */
 /* n places abreast, looking at K, each on open ground that sees K over its sandbags; null when fewer than `few` of them fit (0: any) */

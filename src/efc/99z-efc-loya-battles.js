@@ -13,6 +13,7 @@ const EFC_BATTLE_SIZES = {
   heavy: { name: 'Heavy', more: 5, foes: 24, men: 48, squad: 5 }, // as many at once as the heaviest raid the campaign has
   large: { name: 'Large', more: 15, foes: 32, men: 68, squad: 6 },
   huge: { name: 'Huge', more: 25, foes: 44, men: 90, squad: 8 },
+  front: { name: 'Front', more: 55, foes: 90, men: 180, squad: 12, core2: true }, // only with the soldiers on the second core (99zx); without it the next smaller
 };
 const EFC_BATTLE_COLUMN = { armour: true };
 const EFC_BATTLES = [
@@ -35,7 +36,7 @@ function efcBattleOp() { const op = EFC_LOYA_RAID.op; return op && op.battle ? o
 function efcBattleSize(op = efcBattleOp()) { return EFC_BATTLE_SIZES[op && op.size] || EFC_BATTLE_SIZES.heavy; }
 function efcBattleMake(id, size) {
   const B = EFC_BATTLES.find((b) => b.id === id); if (!B) return null;
-  const Z = EFC_BATTLE_SIZES[size] ? size : 'heavy', S = EFC_BATTLE_SIZES[Z], lead = efcLoyaQuickRebel(), seed = (Math.random() * 1e9) >>> 0;
+  const Z = !EFC_BATTLE_SIZES[size] ? 'heavy' : EFC_BATTLE_SIZES[size].core2 && !EFC_CORE2.on ? 'huge' : size, S = EFC_BATTLE_SIZES[Z], lead = efcLoyaQuickRebel(), seed = (Math.random() * 1e9) >>> 0;
   const more = Array.from({ length: S.more }, (_, i) => ({ id: 'battle-' + i, name: EFC_BATTLE_NAMES[i % EFC_BATTLE_NAMES.length], from: EFC_BATTLE_FROM[Math.floor(i / EFC_BATTLE_SQUAD) % EFC_BATTLE_FROM.length], class: EFC_BATTLE_CLASSES[i % EFC_BATTLE_CLASSES.length], level: 5 }));
   return { id: 'battle-' + seed.toString(36), battle: id, size: Z, region: 'battle', response: 3, force: 1.6, men: S.men, strength: S.men, rebels: B.op.defend ? 0 : S.more, seed, news: [],
     rebel: { id: (lead && lead.id) || 'player', name: (lead && lead.name) || 'Rebel', level: 10, perks: { slowmo: 3, steady: 1, mule: 1, tough: 1 }, cosmetics: (lead && lead.cosmetics) || {} },

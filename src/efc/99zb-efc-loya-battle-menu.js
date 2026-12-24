@@ -4,11 +4,11 @@ const EFC_BATTLE_MENU = { size: 'large', box: null };
 function efcBattleMenuDraw() {
   const M = EFC_BATTLE_MENU, all = (S) => 5 + S.more + S.foes;
   M.box.innerHTML = `<h3>Large battles</h3><p>Test fights with everything the late game has. Your campaign, stash and experience are not touched.</p>
-    <div class="efc-bat-size" role="radiogroup" aria-label="Size">${Object.entries(EFC_BATTLE_SIZES).map(([id, S]) => `<button type="button" role="radio" data-size="${id}" aria-checked="${id === M.size}"${id === M.size ? ' autofocus' : ''}>${S.name}<small>${5 + S.more} rebels, ${S.foes} Occupiers at once, ${S.men} in all</small></button>`).join('')}</div>
+    <div class="efc-bat-size" role="radiogroup" aria-label="Size">${Object.entries(EFC_BATTLE_SIZES).filter(([, S]) => !S.core2 || EFC_CORE2.on).map(([id, S]) => `<button type="button" role="radio" data-size="${id}" aria-checked="${id === M.size}"${id === M.size ? ' autofocus' : ''}>${S.name}<small>${5 + S.more} rebels, ${S.foes} Occupiers at once, ${S.men} in all</small></button>`).join('')}</div>
     <div class="efc-bat-list">${EFC_BATTLES.map((B) => `<button type="button" data-battle="${B.id}"><b>${esc(B.name)}</b><small>${esc(B.line)}</small></button>`).join('')}</div>`;
   M.box.dataset.men = String(all(EFC_BATTLE_SIZES[M.size]));
 }
-function efcBattleMenuOpen() { const d = $('efcDevMenu'); if (!d.open) d.showModal(); d.scrollTop = 0; const b = EFC_BATTLE_MENU.box.querySelector('[data-battle]'); if (b) b.focus({ preventScroll: true }); }
+function efcBattleMenuOpen() { efcBattleMenuDraw(); const d = $('efcDevMenu'); if (!d.open) d.showModal(); d.scrollTop = 0; const b = EFC_BATTLE_MENU.box.querySelector('[data-battle]'); if (b) b.focus({ preventScroll: true }); }
 if (!EFC_SLICE) {
   efcOn('ui:init', () => {
     const M = EFC_BATTLE_MENU, form = $('efcDevMenu').querySelector('form'), st = document.createElement('style');
@@ -22,7 +22,7 @@ if (!EFC_SLICE) {
 #efcBattles button:is(:hover, :focus-visible, [aria-checked="true"]) { color: #fff; }
 #efcBattles :is([data-battle]:is(:hover, :focus-visible), [aria-checked="true"])::before { background: #1a6b5e; }
 #efcBattles .efc-bat-list button small { margin-left: 19px; }
-.efc-bat-size { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.efc-bat-size { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .efc-bat-size button small { margin-left: 19px; }`;
     document.head.append(st);
     M.box = document.createElement('div'); M.box.id = 'efcBattles'; form.insertBefore(M.box, form.querySelector('p')); efcBattleMenuDraw();
