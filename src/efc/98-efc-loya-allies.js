@@ -266,6 +266,7 @@ const efcAllyPace0 = efcWardenPace;
 efcWardenPace = function (b, now, vis, sprint) {
   if (!b.efcAlly) return efcAllyPace0(b, now, vis, sprint);
   const far = b.tactic === 'roam' && b.holdT <= 0 && efcAllyGap(b) > 2;
+  if (far && !vis && !PL.ent.crouch && b.efcAlly.order.type === 'follow' && efcAllyGap(b) > (efcAllyHot() ? 8 : 4)) sprint = true; // left behind he runs, whatever pace he was in the mood for
   b.efcState = far ? 'ally' : null; b.efcSprint0 = sprint; // (asks efcWardenSpeed for the pace)
   b.efcPose = b.tactic === 'roam' && !vis && !efcAllyHot() ? EFC_POSE.idle : EFC_POSE.combat; // the weapon low while it is quiet, as the Wardens carry theirs
   if (EFC_ALLY.rescuer === b) { b.wantCrouch = b.efcAlly.rv > 0; return sprint; }

@@ -83,6 +83,9 @@ function efcOperatorDraw(view) {
   view.frame = requestAnimationFrame((now) => {
     view.frame = 0;
     const canvas = view.canvas;
+    // the idle in between two of its pictures: nothing to do yet, and no need to make the browser measure the page (it did at every picture of the raid)
+    if (view.idles && !document.hidden && now - view.drawTime < 42 && view.drawn === JSON.stringify([view.skin, view.weapon, view.gearKey, view.angle])) { efcOperatorDraw(view); return; }
+    view.idles = false;
     if (!canvas.getClientRects().length || !renderer || gpuLostNow() || document.hidden) return;
     // F20: every operator preview (hideout and the raid inventory) renders at the box's pixel size with the operator screen's idle
     const waist = typeof efcLoyaOpDrawWaist === 'function';
@@ -108,7 +111,7 @@ function efcOperatorDraw(view) {
         skinDraw(canvas.getContext('2d'), canvas.width, canvas.height, view.skin, 0, view.angle, view.weapon, kit, pose);
       }
       view.drawn = key;
-      view.drawTime = now;
+      view.drawTime = now; view.idles = animated;
       if (animated) efcOperatorDraw(view);
     } catch (error) { gpuLog('operator preview: ' + error.message); }
   });

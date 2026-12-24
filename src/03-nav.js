@@ -185,7 +185,7 @@ function buildNav() {
         if (!navStepOk(xs[id], zs[id], h, xs[n], zs[n], ys[n])) continue; // un ressaut à sauter
         // LoYa PF2: a rise, a tight spot or a floor's corner is walked by the body itself, both ways (or the parts of the network would no longer be whole)
         const tight = !efcNavSweep(xs[id], zs[id], h, xs[n], zs[n], ys[n], 0.34, true), slant = dx && dz;
-        if ((tight || Math.abs(ys[n] - h) > 0.15 || slant && (efcNavHole(xs[id], zs[id], h, xs[n], zs[n], 0.4) || efcNavHole(xs[id], zs[id], h, xs[n], zs[n], 0.6)))
+        if ((tight || Math.abs(ys[n] - h) > 0.15 || slant && [0.3, 0.4, 0.6, 0.7].some((t) => efcNavHole(xs[id], zs[id], h, xs[n], zs[n], t)))
           && !(efcNavBodyWalks(xs[id], zs[id], h, xs[n], zs[n], ys[n]) && efcNavBodyWalks(xs[n], zs[n], ys[n], xs[id], zs[id], h) && (!slant && !tight || efcNavAside(xs[id], zs[id], h, xs[n], zs[n], ys[n])))) continue;
         adj.push(n); cost.push(hyp3(dx, dz, (ys[n] - h) * 1.5));
       }

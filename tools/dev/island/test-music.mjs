@@ -23,7 +23,7 @@ async function until(pg, f, arg) { // (waitForFunction takes a promise for a yes
   for (let k = 0; k < 300; k++) { s = await state(pg).catch(() => null); if (s && test(s, arg)) return; await new Promise(r => setTimeout(r, 200)); }
   throw new Error(`never: ${f} ${JSON.stringify(s)}`);
 }
-const end = pg => pg.evaluate(async () => { const a = (await import('./island/loya/music.js')).musicState().audio; a.currentTime = a.duration - 0.3; });
+const end = pg => pg.evaluate(async () => { const a = (await import('./island/loya/music.js')).musicState().audio; if (!isFinite(a.duration)) await new Promise((ok) => a.addEventListener('loadedmetadata', ok, { once: true })); a.currentTime = a.duration - 0.3; });
 async function open(init) {
   const pg = await (await b.newContext({viewport: {width: 1280, height: 720}})).newPage(); pg.on('pageerror', e => errs.push(e.message));
   if (init) await pg.addInitScript(init);
