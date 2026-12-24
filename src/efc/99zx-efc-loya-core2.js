@@ -97,6 +97,12 @@ function efcC2Print() {
     world: (efcCall('world:list') || []).map((c) => [c.id, c.kind, r(c.x), r(c.z), (c.items || []).length].join()), veh: EFC_VEH.list.map((V) => [V.kind, r(V.root.position.x), r(V.root.position.z)].join()) };
 }
 
+/* A service that was given a function itself ('works:sandbag') goes on calling that one after it is wrapped: it gets the new one */
+function efcC2Services(wrap) {
+  const was = new Map(); for (const k in EFC.services) { const f = EFC.services[k]; if (typeof f === 'function' && f.name && self[f.name] === f) was.set(k, f.name); }
+  wrap(); for (const [k, n] of was) EFC.services[k] = self[n];
+}
+
 /* ---------- Who does what ---------- */
 /* Files whose listeners belong to you, your screen and your ears: the page runs them, the worker does not. Everybody else's run in the worker alone */
 const EFC_C2_PAGE = new RegExp('^(' + ['00\\w*', '45-efc-sounds', '91c-.*', '96d-.*', '10-efc-raid', '10-efc-raidhud', '10-efc-raid-(magcheck|prone|takedown)', '10-efc-weapon-check', '23\\w?-.*', '40d-.*', '44c-.*', '45d-.*', '45e-.*', '46\\w?-.*', '47-.*', '48-.*',

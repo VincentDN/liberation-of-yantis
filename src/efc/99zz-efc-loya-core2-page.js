@@ -76,7 +76,9 @@ function efcC2Tick(dt) {
 /* From here on the page is the one who joined: what it did to the others it now asks for, or leaves alone */
 let efcC2Taken = false;
 function efcC2Live() {
-  EFC_CORE2.live = true; const P = EFC_C2P; P.snaps = P.snaps.slice(-1); P.t0 = MATCH.time; if (efcC2Taken) return; efcC2Taken = true;
+  EFC_CORE2.live = true; const P = EFC_C2P; P.snaps = P.snaps.slice(-1); P.t0 = MATCH.time; if (efcC2Taken) return; efcC2Taken = true; efcC2Services(efcC2Over);
+}
+function efcC2Over() {
   const on = () => EFC_CORE2.live, ask = (n, ...a) => { EFC_C2P.out.push([n, a.map((x) => efcC2Pack(x))]); };
   const bots = botsTick, hurt = applyDamage, ray = fireRay, rays = rayEntities, spawn = spawnEntity, nade = spawnNade, boom = explode, host = efcIsHost, toHost = efcNetToHost, toAll = efcNetToAll, player = updatePlayer, breakIt = propShotLocal, smokes = updateSmokes, launch = efcRpgLaunch, crate = efcRpgCrateUse;
   let quiet = 0, doing = '', hit; // doing: the call of the worker's that runs now

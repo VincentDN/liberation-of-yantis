@@ -38,7 +38,7 @@ function efcC2Begin() {
     EFC_WARDEN_OUTFITS.splice(0, 99, ...J.outfits); EFC_VEH_APCS.splice(0, 99, ...J.apcs); EFC.cfg.lootSeed = J.op.seed; // the looks and vehicles the page has loaded
     efcC2StartSame(J.op.seed, () => startMatch());
     const print = efcC2Print(), s = efcC2Strip();
-    efcC2Wrap(); EFC_CORE2.live = true; EFC_C2W.ready = true;
+    efcC2Services(efcC2Wrap); EFC_CORE2.live = true; EFC_C2W.ready = true;
     efcC2Post({ k: 'ready', n: entities.length, stripped: s, map: MAPL.id, print });
     efcC2Send();
   } catch (e) { efcC2Post({ k: 'failed', why: e.stack }); }
