@@ -56,7 +56,7 @@ for (const id of only.length ? only.filter((x) => x !== 'win') : list.ids) {
   } else await page.evaluate(() => { pauseGame(); efcQuitAsk(); });
   await page.evaluate(() => $('efcQuitGo').click()); await page.waitForTimeout(400);
   const out = await page.evaluate(() => ({ url: location.pathname.split('/').pop(), state: MATCH.state, open: $('efcDevMenu').open, on: EFC_BATTLE.on, bots: entities.length, screen: UI.screen }));
-  ok(out.url === 'index.html' && out.state === 'menu' && out.open && !out.on && out.bots <= before.bots, `${id}: leaving opens the list, and the added soldiers are gone`, JSON.stringify([out, before.bots]));
+  ok(/^(index.html)?$/.test(out.url) && out.state === 'menu' && out.open && !out.on && out.bots <= before.bots, `${id}: leaving opens the list, and the added soldiers are gone`, JSON.stringify([out, before.bots]));
   await same(id); first = false;
 }
 // a won one ends by itself

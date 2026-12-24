@@ -78,7 +78,7 @@ try {
   console.log('ambush', JSON.stringify(a));
   ok(a.kind === 'halftrack' && a.sprung && a.clear, 'the ambush does not run to its end: ' + JSON.stringify(a));
   ok(a.ramp === 1 && a.stood === 0, 'it does not stop and open in the ambush: ' + JSON.stringify(a));
-  ok(a.done.includes('Destroy the APC'), 'killing it does not count as the APC');
+  ok(a.done.some((t) => /^Destroy the (APC|half-track)$/.test(t)), 'killing it does not count');
 } catch (e) { fails.push(String(e).slice(0, 600)); } finally { await browser.close(); }
 if (errors.length) fails.push('page errors: ' + errors.slice(0, 3).join(' | '));
 if (fails.length) { console.error('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }

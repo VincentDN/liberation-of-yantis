@@ -4,6 +4,7 @@
 //  3. told to hold where he stands, he holds, instead of asking for a new way every frame
 //  4. on top of a crate he finds the way down, and out of a corner with no node in sight
 //  5. where men were held, the next route goes round; something put down across a route gives a new route
+//  6. nobody starts shut in, and a box in the only doorway of a room is known to shut it
 import assert from 'node:assert/strict';
 import { openGame, startSolo, simRun } from './harness.mjs';
 
@@ -65,6 +66,10 @@ try {
     out.straight = off(findPath(A, B)); efcNavJamAt(mid.x, mid.y, mid.z); out.round = off(findPath(A, B)); efcNavJamClear(); out.again = off(findPath(A, B));
     put(A); setPath(b, B); out.open = efcNavPathShut(b.pos, b.path, b.pathI); box('t:v', mid.x - 1, mid.x + 1, mid.z - 1, mid.z + 1); out.shut = efcNavPathShut(b.pos, b.path, b.pathI);
     b.tactic = 'roam'; b.decideT = 99; updateBot(b, 1 / 30, MATCH.time); out.newWay = b.path ? off([b.pos, ...b.path.slice(b.pathI)]) : null; clear();
+    // 6. a man shut in at the start is put outside; a box that would shut a doorway is known as one
+    pen(B); put(B); efcFreeStart(); out.putOut = Math.max(Math.abs(b.pos.x - B.x), Math.abs(b.pos.z - B.z)); clear();
+    pen(B); efcRuntimeBoxRemove('t:w'); box('t:w', B.x - 2, B.x - 1.7, B.z - 2, B.z - 0.6); box('t:w2', B.x - 2, B.x - 1.7, B.z + 0.6, B.z + 2);
+    const door = (x) => ({ x0: x, x1: x + 0.4, y0: B.y, y1: B.y + 0.8, z0: B.z - 0.5, z1: B.z + 0.5, m: 'wood' }); out.shuts = efcBoxShuts(door(B.x - 2.05)); out.inside = efcBoxShuts(door(B.x + 1.2)); clear();
     return out;
   });
   console.log(JSON.stringify(s));
@@ -78,6 +83,8 @@ try {
   assert.ok(s.wedged < 0 && s.out > 3.9, 'wedged between two walls he feels his way out');
   assert.ok(s.straight < 0.3 && s.round > 0.5 && s.again < 0.3, 'the next man goes round the place where one was held');
   assert.ok(!s.open && s.shut && s.newWay > 1.2, 'something put down across his way: a new way');
+  assert.ok(s.putOut > 1.9, 'shut in at the start: put outside');
+  assert.ok(s.shuts && !s.inside, 'a box in the only doorway shuts the room, one inside does not');
   assert.deepEqual(errors, []);
   console.log('paths ok');
 } finally { await browser.close(); }
