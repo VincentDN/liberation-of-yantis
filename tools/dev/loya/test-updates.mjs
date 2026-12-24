@@ -29,7 +29,7 @@ await page.addInitScript(() => { window.EFC_TEST = true; });
 const menu = () => page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu', null, { polling: 300 });
 const visit = async () => { hits = []; await page.goto(url); await menu(); await page.waitForTimeout(1500); };
 const kept = () => page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const q of await (await caches.open(k)).keys()) out.push(new URL(q.url).pathname.replace('/site/', '')); return out; });
-const game = readdirSync(join(root, 'game'))[0];
+const game = readdirSync(join(root, 'game')).find((f) => /^game\./.test(f)); // (the second core's script lies beside it)
 try {
   await visit(); assert.ok(hits.includes('game/' + game), 'first visit: the script comes from the site');
   await page.evaluate(() => navigator.serviceWorker.ready);
