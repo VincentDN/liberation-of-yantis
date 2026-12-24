@@ -272,6 +272,7 @@ run node tools/dev/efc/test-loya-mines-ahead.mjs 1
 run node tools/dev/efc/test-loya-mines-ahead.mjs 2
 run node tools/dev/efc/test-loya-mines-ahead.mjs 3
 run node tools/dev/efc/test-loya-halftrack.mjs
+run node tools/dev/efc/test-loya-second-raid.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs
