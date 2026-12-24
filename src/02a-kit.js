@@ -613,11 +613,17 @@ function finalizeWorld() {
     const k = b.mat + '|' + b.cls; let g = groups.get(k); if (!g) groups.set(k, g = []); g.push(b);
   }
   let tris = 0;
-  const merge = (list, ck) => { const g = new GeoBuf(1, 1, LIVING.has(list[0].mat)); for (const b of list) g.append(b.g); return { mat: list[0].mat, cls: list[0].cls, ck, g }; };
+  const merge = (list, ck) => {
+    let nv = 0, ni = 0; for (const b of list) { nv += b.g.nv; ni += b.g.ni; }
+    const g = new GeoBuf(nv, ni, LIVING.has(list[0].mat)), parts = [];
+    for (const b of list) { parts.push({ v: g.nv, nv: b.g.nv, ni: b.g.ni }); g.append(b.g); }
+    return { mat: list[0].mat, cls: list[0].cls, ck, g, parts };
+  };
   for (const list of groups.values()) {
     const total = list.reduce((s, b) => s + b.g.ni / 3, 0); tris += total;
     let out;
-    if (list[0].cls === 3) out = list; // dispersion : chaque tronçon garde son maillage, masqué au loin
+    if (typeof efcCellsWhole === 'function' && efcCellsWhole(list[0])) out = [merge(list, '*')]; // une pièce par matière, triée par case (src/efc/89u-efc-loya-mapcells.js)
+    else if (list[0].cls === 3) out = list; // dispersion : chaque tronçon garde son maillage, masqué au loin
     else if (total < 16000 || list.length === 1) out = [merge(list, '*')];
     else {
       const big = list.filter((b) => b.g.ni / 3 >= 4000 && b.ck !== 'far'), small = list.filter((b) => !big.includes(b));
@@ -636,6 +642,7 @@ function finalizeWorld() {
       if (b.cls > 0 || NEAR_SHADOW.has(b.mat) || LIVING.has(b.mat)) mesh.userData.noPrepass = true;
       if (b.cls === 2) WORLD.fine.push(mesh);
       if (b.cls === 3) WORLD.scatter.push(mesh);
+      if (b.cls === 3 && b.parts) mesh.userData.efcParts = b.parts;
       // une fois la géométrie envoyée au GPU, sa copie en mémoire vive ne sert plus (collisions et culling ont les leurs)
       for (const a of [...Object.values(mesh.geometry.attributes), mesh.geometry.index]) a.onUpload(freeArray);
       mapAdd(mesh); WORLD.meshes.push(mesh);
