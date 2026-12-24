@@ -1,6 +1,6 @@
 // LoYa: what happens in the slowest single pictures of a heavy raid, headless: the game's own frames, 60 a second of game time, nothing drawn (graphics calls are empty), always the same dice.
-// node slow-frames.mjs [map] [secs]   env: BATTLE=suburbs SIZE=huge (a large battle instead)  OP='{"op":"column"}'  QUALITY=high  SEED=1  TOP=12 (pictures shown)  SKIP=5 (s left out at the start)  PRE='code run in the page first'
-//   PLAY=0 (no throws, reloads or gun changes by the player)  THROTTLE=1  JSON=file (every picture's ms, to compare runs)  DIST=folder of another build  ARGS='--js-flags=--trace-gc' (browser flags, ; between)
+// node slow-frames.mjs [map] [secs]   env: BATTLE=suburbs SIZE=huge (a large battle instead)  OP='{"op":"column"}'  QUALITY=high  SEED=1  TOP=12 (pictures shown)  SKIP=5 (s left out at the start)  PRE='code run in the page first'  SHOW='an expression to print at the end'
+//   PLAY=0 (no throws, reloads or gun changes by the player)  THROTTLE=1  JSON=file (every picture's ms, to compare runs)  ALLOC=1 (instead: what fills the memory, KB a picture by function)  DIST=folder of another build  ARGS='--js-flags=--trace-gc' (browser flags, ; between)
 // First the spread, then for each slow picture what it did more of than an ordinary one (the game's events in it, graphics uploads, functions), then the same summed over the slowest 2 %.
 // ms are this machine's: compare runs. A single slow picture may be the machine's: believe what comes back in several runs, or what names its own cause.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -34,7 +34,8 @@ await page.evaluate((skip) => {
   for (let i = 0; i < 60 * skip; i++) ONE();
 }, +(E.SKIP || 5));
 const cdp = await page.context().newCDPSession(page); if (E.THROTTLE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +E.THROTTLE });
-await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
+if (E.ALLOC) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); }
+await cdp.send('Profiler.enable'); if (!E.ALLOC) await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); if (!E.ALLOC) await cdp.send('Profiler.start');
 const r = await page.evaluate(([secs, play]) => {
   PLAY = play; window.slowMark = () => { const t = performance.now(); let x = 0; while (performance.now() - t < 6) x += Math.sqrt(x + 1); return t; };
   const t0 = slowMark(); F.rec = true; F.end = MATCH.time + secs; const from = MATCH.time;
@@ -42,6 +43,12 @@ const r = await page.evaluate(([secs, play]) => {
   else while (LIVE() && MATCH.time < F.end) { if (F.length % 240 === 0) { const foes = efcBattleFoes(), R = EFC_ALLY.on.filter((b) => b.alive && !b.off), me = PL.ent; if (foes.length && R.length) { const near = (b) => Math.min(...foes.map((f) => f.pos.distanceTo(b.pos))), b = R.reduce((a, c) => (near(c) < near(a) ? c : a)); me.pos.copy(b.pos); me.vel.set(0, 0, 0); const f = foes.reduce((a, c) => (c.pos.distanceTo(me.pos) < a.pos.distanceTo(me.pos) ? c : a)); PL.yaw = me.yaw = Math.atan2(-(f.pos.x - me.pos.x), -(f.pos.z - me.pos.z)); PL.pitch = me.pitch = 0; } } ACT(); ONE(); }
   return { t0, from, F: F.slice(), state: MATCH.state };
 }, [+secs, E.PLAY !== '0']);
+if (E.SHOW) console.log(JSON.stringify(await page.evaluate(E.SHOW), null, 1));
+if (E.ALLOC) {
+  const { profile: H } = await cdp.send('HeapProfiler.stopSampling'), own = {}, all = {}, nn = r.F.length, name = (x) => (x.callFrame.functionName || '(anon)') + ':' + (x.callFrame.lineNumber + 1);
+  const walk = (x, up) => { const k = name(x), me = x.selfSize, first = !up.has(k); if (first) up.add(k); own[k] = (own[k] || 0) + me; let t = me; for (const c of x.children) t += walk(c, up); if (first) { all[k] = (all[k] || 0) + t; up.delete(k); } return t; }; const total = walk(H.head, new Set());
+  const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, +(E.TOP || 45)).map(([k, v]) => (v / 1024 / nn).toFixed(2).padStart(7) + ' ' + k), A = list(own), B = list(all); console.log(map, 'pictures', nn, 'KB a picture', (total / 1024 / nn).toFixed(1)); A.forEach((a, i) => console.log(a.padEnd(50) + (B[i] || ''))); await browser.close(); process.exit(0);
+}
 const { profile } = await cdp.send('Profiler.stop'), by = new Map(profile.nodes.map((n) => [n.id, n])), par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n.id);
 let at = profile.startTime, off = null; const S = profile.samples.map((id, i) => { at += profile.timeDeltas[i]; if (off === null && by.get(id).callFrame.functionName.endsWith('slowMark')) off = at / 1000 - r.t0; return [at, id]; });
 const F = r.F, n = F.length, sorted = F.map((f) => f[1]).sort((a, b) => a - b), q = (p) => sorted[Math.min(n - 1, Math.floor(n * p))].toFixed(1), med = +q(0.5), key = (x) => (x.callFrame.functionName || '(anon)') + ':' + (x.callFrame.lineNumber + 1);
