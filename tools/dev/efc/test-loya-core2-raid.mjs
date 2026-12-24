@@ -57,4 +57,9 @@ if ('mine' in a) { ok(a.mine, 'a mine under your boot goes off'); ok(a.after ===
 if ('down' in a) { ok(a.down, 'they know you are down'); ok(a.exec, 'one of them comes to finish it'); }
 ok(a.goal === true, 'the goal stands the same', a.goal); if ('result' in a) ok(a.result === true, 'the same result', a.result);
 ok(!Object.keys(a.unknown).length, 'nothing appears over there that your screen does not know', a.unknown); ok(!a.errs.length, 'no errors over there', a.errs.slice(0, 3)); ok(!errors.length, 'no errors on the page', errors.slice(0, 4));
+const rec = await page.evaluate(async () => { // you fall, and go back in for your things: the squads round your body are the page's own
+  const me = PL.ent; EFC_DEV.health = false; me.protT = 0; EFC.cfg.downedOff = true; for (let i = 0; i < 40 && me.alive; i++) applyDamage(me, 9999, FOES()[0] || null, 'test', false, new V3(0, 0, 1)); for (let i = 0; i < 40 && !efcCall('raid:recoverable'); i++) await RUNON(0.25).catch(() => {});
+  if (!efcCall('raid:recoverable')) return null; EFC_LOYA_RAID.result = null; const ok = efcCall('raid:recover'); EFC_DEV.health = true; for (let i = 0; i < 60; i++) matchTick(1 / 30, false); const L = EFC_RECOVERY.squads.flat(); return { ok, live: EFC_CORE2.live, men: L.length, up: L.filter((b) => b.alive && b.model.root.visible).length };
+});
+if (rec) ok(rec.ok && !rec.live && rec.men === 6 && rec.up === 6, 'a recovery raid: the squads round your body are there', rec); else console.log('no recovery raid offered here');
 await browser.close(); console.log(bad ? `${bad} FAILED` : 'all ok'); process.exit(bad ? 1 : 0);

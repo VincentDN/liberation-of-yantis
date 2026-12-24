@@ -128,6 +128,7 @@ run node tools/dev/efc/test-loya-lowcost.mjs
 run node tools/dev/efc/test-loya-ease.mjs
 run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-readback.mjs
+run node tools/dev/efc/test-loya-behind.mjs
 run node tools/dev/efc/test-loya-old-thumbs.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
@@ -353,6 +354,7 @@ run node tools/dev/efc/test-loya-standard.mjs
 run node tools/dev/efc/test-loya-ally-rockets.mjs
 run node tools/dev/efc/test-loya-ally-guns.mjs
 run node tools/dev/efc/test-loya-ally-gear.mjs
+run node tools/dev/efc/test-loya-ally-through.mjs
 run node tools/dev/efc/test-loya-ally-passives.mjs
 run node tools/dev/efc/test-loya-new-sounds.mjs
 run node tools/dev/efc/test-loya-post-music.mjs
@@ -371,6 +373,7 @@ run node tools/dev/efc/test-loya-large.mjs column weak off
 run node tools/dev/efc/test-loya-front.mjs draw
 run node tools/dev/efc/test-loya-front.mjs defence
 run node tools/dev/efc/test-loya-front.mjs alone
+run node tools/dev/efc/test-loya-core2-on.mjs
 run node tools/dev/efc/test-loya-core2.mjs suburbs front
 run node tools/dev/efc/test-loya-core2.mjs suburbs
 run node tools/dev/efc/test-loya-core2.mjs column

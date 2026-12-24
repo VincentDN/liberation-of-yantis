@@ -149,6 +149,13 @@ function efcBattleFresh(now) {
   F.fresh -= L.length; F.freshAt = now + F.back; hudMsg(`Fresh fighters from ${L[0].efcAlly.from}`, 'ally', 3);
 }
 
+/* The second core died in the middle of it (99zz): it alone knew since when each man lies there and who came last. Those down now count from here on */
+function efcBattleTaken() {
+  const F = EFC_BATTLE_FIGHT, now = MATCH.time; if (!efcBattleOp()) return;
+  for (const b of entities) if (!b.isPlayer && !b.alive && !b.efcOff && !b.off) { if (b.squad === 'w') { if (efcBattleMen()) F.bodies.set(b, now); } else if (b.efcAlly && b.efcAlly.from) F.down.set(b, now); }
+  const N = EFC_LARGE.next; N.splice(0, N.length - F.fresh); // (the first of them have been in it already)
+}
+
 /* ---------- The battle ---------- */
 function efcBattleGo() {
   const F = EFC_BATTLE_FIGHT; F.go = true; F.heat = [MATCH.time + 25, MATCH.time + 80]; // HQ knows from the start; the drones come a minute later

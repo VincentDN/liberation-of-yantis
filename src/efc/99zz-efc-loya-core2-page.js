@@ -7,7 +7,7 @@ const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: 
 function efcC2Alone(op) { return !!(op.scout || efcCall('intro:active')); }
 function efcC2For(op) { return op.battle ? EFC_CORE2.on : op.large ? EFC_CORE2.on || EFC_CORE2.all : EFC_CORE2.all && !efcC2Alone(op); }
 function efcC2Start(op, rebel) {
-  const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.askT = P.askAt = 0;
+  const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.errs = null; P.askT = P.askAt = 0;
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }
   for (const k in store) if (/(^|:)dc_settings$/.test(k)) { try { store[k] = JSON.stringify({ ...JSON.parse(store[k]), quality: 'low', dynres: false }); } catch (e) { delete store[k]; } }
   const metas = {}, texts = {}; for (const m of q('meta[name]')) metas[m.name] = m.content; for (const s of q('script[type="application/json"][id]')) texts[s.id] = s.textContent;
@@ -17,8 +17,8 @@ function efcC2Start(op, rebel) {
   w.onerror = (e) => efcC2Fail(e.message || 'worker'); w.onmessage = (e) => efcC2Got(e.data, t0);
   w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
 }
-function efcC2Stop() { const P = EFC_C2P; if (P.w) { P.w.onmessage = P.w.onerror = null; P.w.terminate(); } if (P.done) P.done(false); Object.assign(P, { w: null, done: null, op: null, info: null, snaps: [], calls: [], out: [] }); EFC_CORE2.live = false; for (const n of [...EFC_C2_HERE.keys()]) efcC2ThingGone(n); delete EFC.cfg.lootSeed; }
-function efcC2Fail(why) { const P = EFC_C2P; if (!EFC_CORE2.live) EFC_LARGE.op = null; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); P.fail = String(why); }
+function efcC2Stop() { const P = EFC_C2P; if (P.w) { P.w.onmessage = P.w.onerror = null; P.w.terminate(); } if (P.done) P.done(false); Object.assign(P, { w: null, done: null, op: null, info: null, snaps: [], calls: [], out: [] }); EFC_CORE2.live = false; efcC2Handles.clear(); for (const n of [...EFC_C2_HERE.keys()]) efcC2ThingGone(n); delete EFC.cfg.lootSeed; }
+function efcC2Fail(why) { const P = EFC_C2P, live = EFC_CORE2.live; if (!live) EFC_LARGE.op = null; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); if (live) efcBattleTaken(); }
 function efcC2Got(m, t0) {
   const P = EFC_C2P;
   if (m.k === 's') { P.snaps.push(m); P.ms = m.ms; P.askT = 0; P.stats.steps++; for (const c of m.calls) P.calls.push([m.t, c]); if (P.snaps.length > 12) P.snaps.shift(); }
@@ -29,7 +29,7 @@ function efcC2Got(m, t0) {
   else if (m.err) efcC2Fail(m.err);
 }
 if (!EFC_CORE2.worker) {
-  efcOn('loya:raidStart', (e) => { if (e && e.op && efcC2For(e.op)) efcC2Start(e.op, e.rebel); });
+  efcOn('loya:raidStart', (e) => { if (EFC_C2P.w) efcC2Stop(); if (e && e.op && efcC2For(e.op)) efcC2Start(e.op, e.rebel); }); // (one left over from an operation that never began has another raid in it)
   efcOn('ui:screen', (name) => { const P = EFC_C2P; if (name === 'deploy') P.deploy = P.w; else if (MATCH.state === 'menu' && P.w && P.deploy === P.w) efcC2Stop(); }); // back at the menus
 }
 
@@ -40,7 +40,9 @@ if (!EFC_CORE2.worker) {
   const ensure = mapEnsure, start = startMatch;
   mapEnsure = async function (...a) { // (not mapCompile: a second battle on the same map builds nothing)
     const r = await ensure(...a), P = EFC_C2P;
-    if (P.w && !P.info) await Promise.race([P.ready, new Promise((go) => setTimeout(() => { efcC2Fail('it took too long'); go(); }, EFC_CORE2.wait))]);
+    if (P.w && !P.info) { // (the clock stops with the wait: left running, it would end the second core in the middle of the battle)
+      let late; await Promise.race([P.ready, new Promise((go) => { late = setTimeout(() => { efcC2Fail('it took too long'); go(); }, EFC_CORE2.wait); })]); clearTimeout(late);
+    }
     return r;
   };
   startMatch = function (...a) {
@@ -51,6 +53,9 @@ if (!EFC_CORE2.worker) {
     if (P.diff.length) console.warn('[efc] second core: the two sides differ: ' + P.diff.slice(0, 6).join('; '));
     efcC2Live(); return undefined;
   };
+  /* A recovery raid (40d) goes on in the same raid with squads of its own, which the worker knows nothing of: from there on the page has everybody */
+  const recover = EFC.services['raid:recover'];
+  efcProvide('raid:recover', (...a) => { if (EFC_CORE2.live && efcCall('raid:recoverable')) efcC2Stop(); return recover(...a); });
   efcC2Filter(true);
 }
 function efcC2Compare(a, b) {
@@ -149,7 +154,7 @@ function efcC2Men(a, b, k, dt) {
   const A = a.F, B = b.F, was = a.at || (a.at = efcC2Index(A)), seen = new Set(), f = EFC_C2_F, J = EFC_CORE2.J, N = EFC_CORE2.B;
   for (let o = 0; o < B.length; o += EFC_C2_MAN) {
     const e = entities[B[o]], M = e.model, fl = B[o + 1]; let p = was.get(B[o]); seen.add(e);
-    const far = p === undefined || Math.abs(A[p + 2] - B[o + 2]) + Math.abs(A[p + 4] - B[o + 4]) > 4, X = far ? B : A; if (far) p = o; // (he has just come, or was set down elsewhere)
+    const far = p === undefined || !(A[p + 1] & f.seen) || Math.abs(A[p + 2] - B[o + 2]) + Math.abs(A[p + 3] - B[o + 3]) + Math.abs(A[p + 4] - B[o + 4]) > 4, X = far ? B : A; if (far) p = o; // (he has just come, nobody has drawn him until now, or he was set down elsewhere, a roof above included: nothing in between)
     const mix = (i) => X[p + i] + (B[o + i] - X[p + i]) * k;
     e.off = false; e.alive = !!(fl & f.alive); e.sprinting = !!(fl & f.sprint); e.efcDowned = !!(fl & f.downed); e.adsActive = !!(fl & f.ads);
     e.target = fl & f.aware ? PL.ent : null; e.visible = !!e.target; // has he seen you (a takedown asks)

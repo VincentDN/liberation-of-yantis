@@ -45,15 +45,17 @@ function efcCrowdMesh(geo, mat) {
 }
 /* Lets go of what is the group's own; the shape itself belongs to the outfit */
 function efcCrowdDrop(m) {
-  if (m.parent) m.parent.remove(m);
+  if (m.parent) m.parent.remove(m); m.efcOf.removeEventListener('dispose', m.efcGone); // (the shape outlives the group: it would keep it)
   if (m.isInstancedMesh) { m.dispose(); return; }
   const g = m.geometry; for (const k in g.attributes) if (k !== 'efcRow') g.deleteAttribute(k); g.setIndex(null); g.dispose();
 }
+/* A group goes when its shape does */
+function efcCrowdWith(m, geo, list, key) { m.efcOf = geo; m.efcGone = () => { if (list.get(key) === m) { list.delete(key); efcCrowdDrop(m); } }; geo.addEventListener('dispose', m.efcGone); }
 function efcCrowdBody(geo, mat) {
   const C = EFC_CROWD, key = geo.id + '|' + mat.id; let m = C.groups.get(key);
   if (!m) {
     m = efcCrowdMesh(geo, efcCrowdMat(mat, efcCrowdPatch)); m.receiveShadow = true; m.layers.mask = 1; C.groups.set(key, m); scene.add(m);
-    geo.addEventListener('dispose', () => { if (C.groups.get(key) === m) { C.groups.delete(key); efcCrowdDrop(m); } });
+    efcCrowdWith(m, geo, C.groups, key);
   }
   return m;
 }
@@ -62,7 +64,7 @@ function efcCrowdGun(geo) {
   if (!m) {
     m = new THREE.InstancedMesh(geo, efcCrowdMat(efcOneMat(), null), C.rows); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.efcN = 0; m.name = 'crowd guns';
     m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.layers.mask = 1; m.userData.noPrepass = true; C.guns.set(geo, m); scene.add(m);
-    geo.addEventListener('dispose', () => { if (C.guns.get(geo) === m) { C.guns.delete(geo); efcCrowdDrop(m); } });
+    efcCrowdWith(m, geo, C.guns, geo);
   }
   return m;
 }
@@ -118,7 +120,7 @@ function efcCrowdShade(side, lo, gun) {
   const sh = gun.children.filter((k) => k.userData.gunLod === 'sh' && k.userData.lite).map((k) => k.userData.lite[1]), body = efcBodyShadowGeo(lo.geometry, true), geo = (sh.length && efcOneShadow(body, sh)) || body;
   m = efcCrowdMesh(geo, lo.material); m.castShadow = true; m.layers.mask = MASK_SHADOW | 1; m.visible = true;
   m.customDepthMaterial = C.depth || (C.depth = Object.assign(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), { onBeforeCompile: efcCrowdPatch, defines: { EFC_CROWD: 1 } }));
-  C.shade.set(side, m); geo.addEventListener('dispose', () => { if (C.shade.get(side) === m) { C.shade.delete(side); efcCrowdDrop(m); } });
+  C.shade.set(side, m); efcCrowdWith(m, geo, C.shade, side);
   return m;
 }
 const efcCrowdSceneShadow0 = efcSceneShadow;

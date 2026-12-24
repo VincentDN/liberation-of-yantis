@@ -3,7 +3,7 @@
 > Vincent, 24 Dec 2026: "moving the soldiers thinking to a second processor core is approved. Prepare a detailed plan to make large scale battles possible inside our game"
 
 Readable copy: https://claude.ai/artifact/BqbCu75EKmiu5a2TJ6Q4KM (change both). Status, 24 Dec evening: SC1 to SC4 are on beta behind the
-switch (off); SC5, the measurement on Rocinante, waits for the PC, and so does SC6 (built, off); SC7 is built and off; SC8 has started (Vincent, 24 Dec: "Execute the entire plan").
+switch (off); SC5 is measured and passed; SC6 is built, off, and meets its target there; SC7 is built and off; SC8 has started (Vincent, 24 Dec: "Execute the entire plan").
 
 ## What the trial showed
 
@@ -32,7 +32,7 @@ Best case: every man's bones were moved each frame, but the bots' shots, sounds 
 
 ## Steps
 
-Behind a switch that is off until SC5.
+The switch `EFC_CORE2.on` has been on for large battles since SC5 passed (24 Dec, late); `?core2=0` is the old way. Other raids (`EFC_CORE2.all`, `?core2=all`) stay off until they are measured.
 
 | Step | What | Done when |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Behind a switch that is off until SC5.
 | SC3 | Fighting across the two: the player's hits, their shots, sounds, tracers, blood, captions | Looks and sounds the same; win and loss rates match |
 | SC4 | Grenades, smoke, vehicles, mortars, drones, orders, downed and revival, executions, slow-mo, pause, summary | Battle and ally tests pass with the switch on |
 | SC5 | On for the six test battles; old and new in turn on Rocinante, 1080p and 4K | Huge holds 60 at 1080p nine tenths of the time, or a list says what is missing. **Checkpoint: small gain = stop here** |
-| SC6 | (built, off) Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
+| SC6 | (built, off, target met on Rocinante) Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
 | SC7 | Large battles in the campaign (built, off) | A whole campaign plays through; saves and losses right |
 | SC8 | Every raid on two cores | The full test run passes both ways |
 
@@ -73,9 +73,37 @@ core does not start, the battle becomes a Large one and says so. A defence sends
   body, their poses in one texture; their guns and shadows the same way. Names and chevrons over your men are painted on one canvas. `EFC_CROWD.off = true` is the old way.
 - **Measured headless:** all men in view, 1249 draw calls became 746. The main core's work a frame at Front in the Suburbs went from 27.6 to 21.7 ms, mostly the names;
   at the crossroads and Orion half a millisecond or less. Pictures old and new differ in at most 0.15 % of the pixels. The page takes about 70 MB more than at Huge.
-- **Not known until Rocinante:** the real frame rate (target 45 at 1080p), and how long the second core takes to start (37 to 56 s headless under load; the page waits
-  25 s, `EFC_CORE2.wait`, then falls back). Measure with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs`.
+- **On Rocinante** (24 Dec, High, 1080p, second core on, two runs of 30 s each; measured by the SC5 thread): the target of 45 holds in every run.
+
+  | Battle | Fps, old drawing | Fps, new drawing | Frames over 16.7 ms, new |
+  | --- | --- | --- | --- |
+  | Suburbs | 57, 63 | 72, 71 | 12, 15 % |
+  | Fort Orion | 57, 52 | 66, 73 | 19, 6 % |
+  | Crossroads | 57, 60 | 62, 61 | 30, 36 % |
+
+  95 % of the frames take at most 17 to 22 ms with the new drawing. Loading takes 13 to 16 s, the second core 12 to 14 s of it
+  (one Huge run needed 20 s; the page waits 45 s, `EFC_CORE2.wait`, then falls back). Not measured at Front: Marezha, Elatos ridge,
+  the armoured column, 4K. Again with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs` (with the second core off Front becomes Huge).
 - Test: `test-loya-front.mjs [draw|defence|alone]`, and `test-loya-core2.mjs <battle> front`.
+
+## SC5: measured on Rocinante, 24 Dec 2026
+
+RTX 4070, Ryzen 7 5700X, High, beta 0437c833, hidden Chrome without a frame limit, two runs of 30 s each way in turn, Huge. Frames a second, one core -> second core:
+
+| Battle | 1080p | 4K | Frames over 16.7 ms on the second core |
+|---|---|---|---|
+| Suburbs | 58, 57 -> 98, 91 | 70, 53 -> 105, 95 | 0.4 to 5.2 % |
+| Crossroads | 52, 62 -> 94, 91 | 54, 45 -> 86, 93 | 1.2 to 2.4 % |
+| Fort Orion | 66, 54 -> 112, 104 | 68, 75 -> 104, 104 | 0.1 to 0.5 % |
+| Column | 81, 86 -> 109, 96 | | 0.7 to 2 % |
+| Marezha | 110, 149 -> 181, 191 | | 0 to 0.1 % |
+| Ridge | 172, 165 -> 147, 168 | | 0 to 0.1 % |
+
+- The second core was ready after 11 to 20 s; the first battle in a browser loads as fast as before, playing it again took 12 to 15 s instead of 2 to 3.
+  Since then the worker leaves out your own hands and guns (`efcGunWarm*`): headless 12 -> 7 to 8 s. What is left is the map (3 s) and the soldiers' guns (2.5 s).
+- Two single frames of 0.4 s (ridge, Marezha), once each: not explained.
+- Men seen in the air in the Suburbs jump over parked cars; they do so on one core as well (feet up to 0.9 m above the roof).
+- Not measured: the campaign's own large battles, ordinary raids with `?core2=all`, other PCs.
 
 ## How it is built (read before touching a large battle or soldier code)
 
