@@ -42,14 +42,27 @@ Behind a switch that is off until SC5.
 | SC4 | Grenades, smoke, vehicles, mortars, drones, orders, downed and revival, executions, slow-mo, pause, summary | Battle and ally tests pass with the switch on |
 | SC5 | On for the six test battles; old and new in turn on Rocinante, 1080p and 4K | Huge holds 60 at 1080p nine tenths of the time, or a list says what is missing. **Checkpoint: small gain = stop here** |
 | SC6 | Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
-| SC7 | Large battles in the campaign | A whole campaign plays through; saves and losses right |
+| SC7 | Large battles in the campaign (built, off) | A whole campaign plays through; saves and losses right |
 | SC8 | Every raid on two cores | The full test run passes both ways |
 
-## In the campaign (SC7, waits for Vincent's choices)
+## In the campaign (SC7, built 24 Dec, switched off)
 
-Freeing Yantov (30 / 44, later Front), storming Fort Orion, holding a large town late in the war, the biggest convoys (20 / 32 each; rebels / Occupiers at once).
-Your four follow orders; the rest are volunteers from freed places; a fallen volunteer is gone, the garrison loses its dead. The island map announces it with both numbers.
-Weaker PCs: fewer at once, the same totals.
+Freeing Yantov (30 / 44 at once, 90 Occupiers in all, later Front), storming Fort Orion, holding a large town late in the war, the armoured column (20 / 32, 68 in all).
+**The switch and every number: `LARGE` in `island/loya/large.js`.** `LARGE.on = false` until SC5; for one browser: Settings > Game > "Large battles in the campaign
+(developer)" (localStorage `loya-large`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
+
+- **When:** Yantov's last district (aim "Free the district"); Fort Orion (aim "Free the place"); a counter-attack on a town or base at response 3; a convoy with
+  its armour. Always with two or more freed places that send people, else today's raid. Never auto-resolved. Remove a line of `LARGE.fights` to make one ordinary again.
+- **Who:** `op.volunteers` is everybody who comes, up to 10 from each freed place by its mood, each a named person; five of a place stand together. The first wave starts,
+  the others take the places of the fallen (`efcLargeInto`). Attacks bring up to twice the first wave, a defence the first wave only.
+- **Dead:** a volunteer who falls is gone at once (`how: 'battle'` in the result) and stands in `band.fallen`; their place has one fewer to send (`settlements[id].fell`),
+  one more each day, never under 3 a place. `LARGE.dead = false` undoes it. The garrison loses the same share as the battle's men, and a weakened one brings fewer next time.
+- **Won:** an attack when none of them is left or to come (the last three run after 45 s), then you still have to get out; the column and a defence by their own rules.
+  HQ's radio set stops their reserves, but only by your hand or your engineers' charge. No recovery raid.
+- **At once:** Heavy on a weak PC (Low, easing step 2, or four processor threads and fewer), Large without the second core, else the fight's own size; totals never change.
+  **For SC8:** `EFC_LARGE.core2 = () => true` once the second core carries campaign raids. **For SC6:** add Front to `LARGE.sizes` and set `LARGE.fights.city`.
+- **Checked headless:** `test-loya-large.mjs` (island, raid, island for each fight), `test-large.mjs` (rules, panel), `LARGE=1 campaign-sim.mjs`: 12 campaigns for each of
+  four players, as many won as without, none stuck. `large-time.mjs`: without a shot of yours the squads bring down a third to all of them. Not checked: real frame rates, how it feels.
 
 ## How it is built (read before touching a large battle or soldier code)
 

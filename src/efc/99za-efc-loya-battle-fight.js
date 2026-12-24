@@ -48,9 +48,9 @@ function efcBattleTell(o, list) {
 function efcBattleUp(q) { return q.men.filter((b) => b.alive && !b.off && !b.efcAlly.own); }
 function efcBattleRebels() { return [PL.ent, ...EFC_ALLY.on].filter((e) => e.alive && !e.off && !e.efcDowned); }
 function efcBattleFoes() { return entities.filter((b) => b.squad === 'w' && b.alive && !b.off); }
-efcOn('damage', (dmg, v, a) => (v && v.efcAlly && v.efcAlly.from && a !== v && efcBattleOp() ? dmg * (EFC_DEF.on ? EFC_BATTLE_FIGHT.toughDef : efcBattleOp().tough || EFC_BATTLE_FIGHT.tough) : undefined));
+efcOn('damage', (dmg, v, a) => (v && v.efcAlly && v.efcAlly.from && a !== v && efcBattleOp() ? dmg * (EFC_DEF.on ? EFC_BATTLE_FIGHT.toughDef : efcBattleOp().tough || EFC_LARGE_TOUGH[MAPL.id] || EFC_BATTLE_FIGHT.tough) : undefined));
 efcOn('raid:begin', () => {
-  const F = EFC_BATTLE_FIGHT, op = efcBattleOp(); Object.assign(F, { called: 0, told: 0, bodies: new Map(), down: new Map(), freshAt: 0, door: null, fresh: op ? op.rebels : 0, squads: [], go: false, next: 0, heat: [], fallen: 0, lost: 0, doneAt: 0, line: '' }); if (!op) return;
+  const F = EFC_BATTLE_FIGHT, op = efcBattleOp(); Object.assign(F, { called: 0, told: 0, bodies: new Map(), down: new Map(), freshAt: 0, door: null, fresh: op ? (op.large ? efcLargeNext().length : op.rebels) : 0, squads: [], go: false, next: 0, heat: [], fallen: 0, lost: 0, doneAt: 0, line: '' }); if (!op) return;
   const L = EFC_ALLY.on.filter((b) => b.efcAlly.from), n = Math.ceil(L.length / EFC_BATTLE_SQUAD);
   for (const b of L) b.efcAlly.diff = Object.assign({}, DIFF[1], { head: 0.03, dmg: F.dmg, nade: 1 });
   for (let i = 0; i < n; i++) F.squads.push({ men: L.slice(i * EFC_BATTLE_SQUAD, (i + 1) * EFC_BATTLE_SQUAD), post: null, foe: null });
@@ -139,11 +139,13 @@ const efcBattleRto0 = efcRtoPick;
 efcRtoPick = function () { const off = EFC_RTO.off; if (efcBattleMen()) EFC_RTO.off = true; try { efcBattleRto0(); } finally { EFC_RTO.off = off; } }; // eslint-disable-line no-func-assign
 /* Fresh rebels, five at a time, in the place of those who have lain there longest: from the hidden start nearest to you */
 function efcBattleFresh(now) {
-  const F = EFC_BATTLE_FIGHT; if (F.fresh <= 0 || now < F.freshAt) return;
-  const L = F.squads.flatMap((q) => q.men).filter((b) => !b.alive && !b.efcAlly.own && now - (F.down.get(b) ?? now) > F.body).slice(0, Math.min(EFC_BATTLE_SQUAD, F.fresh)); if (L.length < Math.min(EFC_BATTLE_SQUAD, F.fresh)) return;
+  const F = EFC_BATTLE_FIGHT, big = efcBattleOp().large; if (F.fresh <= 0 || now < F.freshAt) return;
+  const L = F.squads.flatMap((q) => q.men).filter((b) => !b.alive && (big || !b.efcAlly.own) && now - (F.down.get(b) ?? now) > F.body).slice(0, Math.min(EFC_BATTLE_SQUAD, F.fresh)); if (L.length < Math.min(EFC_BATTLE_SQUAD, F.fresh)) return;
   F.door = efcBattleDoor(15, efcBattleFoes(), true); if (!F.door) return;
+  if (big) efcLargeInto(L);
   EFC_ALLY.spots = [];
   try { for (const b of L) { b.efcAlly.order = { type: 'hold', at: null }; b.efcAlly.slot = null; b.efcAlly.loss = null; b.off = false; spawnEntity(b); initTactics(b); F.down.delete(b); } } finally { F.door = null; }
+  if (EFC_DEF.on) F.squads.forEach((q, i) => { if (q.men.some((b) => L.includes(b))) efcBattleSide({ men: q.men.filter((b) => L.includes(b)) }, i); });
   F.fresh -= L.length; F.freshAt = now + F.back; hudMsg(`Fresh fighters from ${L[0].efcAlly.from}`, 'ally', 3);
 }
 
@@ -159,13 +161,14 @@ function efcBattleToCome() { if (EFC_CUT.down && !efcConvoyMap()) return 0; cons
 efcOn('tick', () => {
   const F = EFC_BATTLE_FIGHT, B = EFC_BATTLE, now = MATCH.time; if (!efcBattleOp() || !efcRaidLive() || EFC_LOYA_RAID.result || now < F.next) return;
   F.next = now + 1;
-  if (EFC_DEF.on) return; // its own waves and its own end (98d)
+  if (EFC_DEF.on) { if (efcBattleOp().large && EFC_DEF.phase === 'fight') efcBattleFresh(now); return; } // its own waves and its own end (98d)
   if (!F.go && !efcConvoyMap() && (now > F.wait || efcAllyHot())) efcBattleGo();
   const foes = efcBattleFoes(), left = efcBattleToCome(), line = `${foes.length}|${left}`;
   if (line !== F.line) { F.line = line; if (efcConvoyMap()) efcAmbObjectives(); else efcObjDraw(); }
   if (!F.go) return;
   if (F.heat.length && now >= F.heat[0]) { F.heat.shift(); if (efcEscOn() && !EFC_CUT.down) efcEscHeat(1, 'battle', null); }
   efcBattleRefill(now, foes, left); efcBattleFresh(now); efcBattleSquadTick(foes);
+  if (efcBattleOp().large) { efcLargeEnd(foes, left, now); return; }
   if (foes.length || left || EFC_AMB.held.length || !PL.ent.alive) { F.doneAt = 0; return; }
   if (!F.doneAt) { F.doneAt = now + 6; B.won = true; hudMsg('The field is yours', 'ally', 5); } else if (now >= F.doneAt && !PL.ent.efcDowned) efcRaidExtract({ name: 'The field is yours' });
 });

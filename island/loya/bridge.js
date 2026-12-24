@@ -13,6 +13,7 @@ import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
 import {alliesOf, cityVolunteers, defenders, risers} from './allies.js';
 import {moodOf} from './moods.js';
+import {largeFight, markLarge} from './large.js';
 import {burntAt, feltOf, isSilent} from './felt.js';
 import {campOp} from './camp.js';
 import {spoilsOf} from './spoils.js';
@@ -79,7 +80,8 @@ export function opFor(c) {
   const looks = read(LOOK_KEY) || {},
     allies = alliesOf(c, d.fighters, looks), // the ones who go in beside the lead
     camp = campOp(c, d, allies.length), // the hunters have found the camp, or the band on the march: they come at you
-    volunteers = d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : counterTarget(d.source) ? defenders(c, counterTarget(d.source)) : []; // allies.js. W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises; W79: a town you defend
+    large = allies.length ? largeFight(c, d) : null, // SC7: one of the war's large battles, or null (large.js)
+    volunteers = large ? large.people : d.source === CITY ? cityVolunteers(c) : d.variant?.settlement?.risen ? risers(c, d.source) : counterTarget(d.source) ? defenders(c, counterTarget(d.source)) : []; // allies.js. W23: one fighter from every place freed, for a raid on Yantov; W15: a town that rises; W79: a town you defend
   return {
     id: d.id,
     region: d.at ? provinceAt(d.at.x, d.at.z)?.id ?? null : null,
@@ -95,9 +97,9 @@ export function opFor(c) {
     map: mapOf(d),
     // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 2.4, contacts.js). `men`: all there are
     // at a place, a post or in a party, which the raid cannot outnumber (W37); a settlement's losses come back (enemyLosses)
-    strength: camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
+    strength: large?.kind === 'hold' ? large.men : camp?.strength ?? counterSource(c, d.source)?.strength ?? d.enemy?.strength ?? null,
     force: d.variant?.strength ?? 1,
-    men: d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters', 'convoy'].includes(d.enemy?.kind) ? d.enemy.strength : null,
+    men: large ? large.men : d.variant?.settlement ? (d.variant.settlement.garrison | 0) + (d.variant.settlement.militia | 0) : ['roadblock', 'post', 'hunters', 'convoy'].includes(d.enemy?.kind) ? d.enemy.strength : null,
     intent: d.variant?.settlement?.intent || null, // 'capture' | 'raid', settlements only
     target: byId(d.source) ? (d.source === CITY && districtOf(d) ? DISTRICT_MAPS[districtOf(d).map] : trueName(d.source)) : null, // (in Yantov the district) the settlement attacked, by its true name
     weather: d.variant?.weather || 'clear', // 'clear' | 'fog' | 'rain'
@@ -109,6 +111,7 @@ export function opFor(c) {
     squad: d.fighters.length,
     allies,
     volunteers,
+    ...(large ? {large: {kind: large.kind, size: large.size, rebels: large.people.length}} : {}), // src/efc/99ze-efc-loya-large.js
     war: warOf(c, [...allies, ...volunteers], {region: d.at ? provinceAt(d.at.x, d.at.z)?.id : null, target: counterTarget(d.source) || d.source}), // W64: what the allies talk about (war-talk.js)
     mood: byId(d.source) || counterTarget(d.source) ? moodOf(c, byId(counterTarget(d.source) || d.source)) : null, // W15: how the people of the place fought over feel (moods.js)
     radioSilent: isSilent(c, d.source), // W107: silenced less than a day ago, headquarters hears nobody there (src/efc/99i-efc-loya-felt.js)
@@ -137,6 +140,7 @@ export function launch(c, save) {
     localStorage.removeItem(BEGAN_KEY);
   } catch {}
   c.deployment.entered = true;
+  markLarge(c);
   save();
   if (!write(OP_KEY, {...opFor(c), ...takenAlong(c)})) return false;
   leaveFor('index.html#loya-op');
@@ -152,10 +156,11 @@ export function takeBack(c) {
 
 /** The dead of a settlement's raid, shared between its garrison and its militia by their numbers (encounter.js caps each). */
 function lossesOf(d, n) {
-  const s = d.variant?.settlement,
-    dead = Math.max(0, n | 0);
-  if (!s || !dead) return {};
+  const s = d.variant?.settlement;
+  if (!s || !(n > 0)) return {};
   const all = (s.garrison | 0) + (s.militia | 0),
+    men = d.variant.large?.men, // SC7: he brought in more men than the place holds; it loses the same share of its own
+    dead = Math.round(men > all ? ((n | 0) * all) / men : n | 0),
     garrison = Math.min(s.garrison | 0, Math.round((dead * (s.garrison | 0)) / Math.max(1, all)));
   return {garrison, militia: Math.min(s.militia | 0, dead - garrison)};
 }

@@ -17,7 +17,7 @@ function efcXtrList(S) {
   if (radio && !radio.was) L.push({ id: 'radio', done: !!radio.down });
   if (V) L.push({ id: 'armour', kind: V.kind, done: !V.alive });
   // carried home from a lost raid is not brought home: then it is neither done nor missed
-  if (efcXtrMates().length && (!S || S.result === 'extracted' || S.result === 'out')) L.push({ id: 'home', done: !!S && !efcLossFallenAt(S).length });
+  if (efcXtrMates().length && (!S || S.result === 'extracted' || S.result === 'out')) L.push({ id: 'home', done: !!S && !efcLossOwn(S).length });
   return L;
 }
 function efcXtrLines() {
@@ -25,7 +25,7 @@ function efcXtrLines() {
   for (const x of efcXtrList()) {
     if (x.id === 'radio') out.push(['Silence their radio (optional)', x.done]);
     else if (x.id === 'armour' && !V.told && !x.done) out.push([`Knock out the ${EFC_XTR_VEHICLE[x.kind] || 'vehicle'} (optional)`, false]); // once met, 97l has a line for it
-    else if (x.id === 'home' && !efcXtrMates().some((b) => efcLossOf(b).gone)) out.push(['Bring everyone home (optional)', false]);
+    else if (x.id === 'home' && !efcXtrMates().some((b) => efcLossOf(b).gone && !efcLossVol(b))) out.push(['Bring everyone home (optional)', false]);
   }
   return out;
 }

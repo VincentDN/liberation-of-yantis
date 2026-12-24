@@ -30,9 +30,10 @@ const EFC_BATTLE_FROM = ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi', '
 const EFC_BATTLE_CLASSES = ['machinegunner', 'veteran', 'grenadier', 'medic', 'antiarmour', 'marksman', 'rifleman', 'engineer', 'breacher', 'rifleman'];
 const EFC_BATTLE_SQUAD = 5;
 
-/* The operation of a battle that is loading, running or on its summary, or null */
-function efcBattleOp() { const op = EFC_LOYA_RAID.op; return op && op.battle ? op : null; }
-function efcBattleSize(op = efcBattleOp()) { return EFC_BATTLE_SIZES[op && op.size] || EFC_BATTLE_SIZES.heavy; }
+/* The operation of a battle that is loading, running or on its summary, or null: a test battle (op.battle) or a large battle of the campaign
+   (op.large, 99ze). What is only for testing, and keeps nothing, asks for op.battle or EFC_BATTLE.on */
+function efcBattleOp() { const op = EFC_LOYA_RAID.op; return op && (op.battle || op.large) ? op : null; }
+function efcBattleSize(op = efcBattleOp()) { return op && op.large ? efcLargeSize(op) : EFC_BATTLE_SIZES[op && op.size] || EFC_BATTLE_SIZES.heavy; }
 function efcBattleMake(id, size) {
   const B = EFC_BATTLES.find((b) => b.id === id); if (!B) return null;
   const Z = EFC_BATTLE_SIZES[size] ? size : 'heavy', S = EFC_BATTLE_SIZES[Z], lead = efcLoyaQuickRebel(), seed = (Math.random() * 1e9) >>> 0;

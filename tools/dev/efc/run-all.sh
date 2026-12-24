@@ -180,6 +180,7 @@ run node tools/dev/island/test-first-hour.mjs dist
 run node tools/dev/efc/test-loya-first-raid.mjs
 run node tools/dev/island/test-campaign-soak.mjs
 run node tools/dev/island/test-yantov.mjs
+run node tools/dev/island/test-large.mjs
 run node tools/dev/island/test-scatter.mjs dist
 run node tools/dev/island/test-camp.mjs dist
 run node tools/dev/island/test-camp-hunt.mjs dist
@@ -363,6 +364,9 @@ run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
+run node tools/dev/efc/test-loya-large.mjs city
+run node tools/dev/efc/test-loya-large.mjs fort hold
+run node tools/dev/efc/test-loya-large.mjs column weak off
 # on a second processor core (99zx to 99zz)
 run node tools/dev/efc/test-loya-core2.mjs suburbs
 run node tools/dev/efc/test-loya-core2.mjs column
