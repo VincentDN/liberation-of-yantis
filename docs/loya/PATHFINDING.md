@@ -44,7 +44,7 @@ PF1 to PF11 are built. Same tools, same maps, before and after:
 
 | | Before | After |
 | --- | --- | --- |
-| Links a body cannot walk | up to 81 a map | 0, except 4 on the convoy pass and 1 at the roadblock |
+| Links a body cannot walk | up to 81 a map | 0, except 4 on the convoy pass |
 | Routes that hold a body, empty map | Centre 32 of 570, Suburbs 17 of 594, Station 15 of 580, Marezha 15 of 309 | 0, except 1 of 418 on Simoun |
 | Longest anybody was held | 78 s | 1.5 s in raids, 3.8 s in a two-minute Suburbs battle |
 | Failed route requests, Suburbs battle | 2,323 of 8,914 | 0 of 1,149 |
