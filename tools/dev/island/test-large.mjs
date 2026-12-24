@@ -13,8 +13,8 @@ delete disk['loya-large']; assert.equal(largeOn(), false); for (const k of Objec
 // each kind, its size, and everybody who comes is one person from a place you freed
 for (const k of Object.keys(FIGHTS)) {
   const {L, op, c} = sendOff(k), S = LARGE.sizes[LARGE.fights[k]];
-  assert.equal(L.kind, k); assert.equal(op.men, S.men); assert.equal(op.volunteers.length, op.large.rebels); assert.equal(new Set(op.volunteers.map(v => v.id)).size, op.volunteers.length);
-  assert.ok(op.volunteers.length >= S.more, `${k}: ${op.volunteers.length}`); assert.deepEqual(op, JSON.parse(JSON.stringify(opFor(c))), 'the same people each time it is asked');
+  assert.equal(L.kind, k); assert.equal(op.men, LARGE.total[k]?.men ?? S.men); assert.equal(op.volunteers.length, op.large.rebels); assert.equal(new Set(op.volunteers.map(v => v.id)).size, op.volunteers.length);
+  assert.ok(op.volunteers.length >= Math.min(S.more, 50), `${k}: ${op.volunteers.length}`); assert.deepEqual(op, JSON.parse(JSON.stringify(opFor(c))), 'the same people each time it is asked');
   if (k === 'hold') assert.equal(op.volunteers[0].from, 'Marezha', 'their own town first'), assert.equal(op.strength, S.men);
 }
 // ordinary: a supply raid, a village, the fuel convoy, the camp's hunters, the city before its last district, early in the war, a walk unarmed
@@ -37,7 +37,7 @@ for (const k of Object.keys(FIGHTS)) {
     const e = encounterFor(c, 'kastro', settlementSource(byId('kastro'), c)); e.id += `-${n}`; const {deploy} = await import('pp/shared/campaign/encounter.js'); deploy(c, {...e, fighters: e.fighters.slice(0, 6), at: {x: 220, z: 160}});
     L = largeFight(c, c.deployment); op = opFor(c); assert.ok(L.people.length >= LARGE.least * LARGE.places && L.people.length < first.people.length); assert.ok(op.men >= L.foes && op.men <= first.men);
   }
-  assert.equal(op.men, LARGE.sizes.huge.foes); c.deployment = null; c.world.clock.day += 60; const later = largeFight(c, encounterFor(c, 'kastro', settlementSource(byId('kastro'), c)));
+  assert.equal(op.men, LARGE.total.city.least); c.deployment = null; c.world.clock.day += 60; const later = largeFight(c, encounterFor(c, 'kastro', settlementSource(byId('kastro'), c)));
   assert.ok(later.people.length > L.people.length, 'after two months more of them come again (as many as the moods of their places allow)'); assert.ok(c.band.fallen.length > 100); console.log('lost six times:', first.people.length, '->', L.people.length, '->', later.people.length, 'rebels;', first.men, '->', op.men, 'Occupiers');
   const lines = fallenLines(c.band.fallen); assert.ok(lines.length < 40 && /, of \w+, fell at Yantov\.$/.test(lines[0].text), lines[0].text);
 }
@@ -66,6 +66,6 @@ try {
   await Promise.all([pg.waitForURL(/index\.html/, {timeout: 60000}), pg.click('#enc-attack')]);
   await pg.waitForFunction(() => typeof EFC !== 'undefined' && EFC.loya && EFC.loya.op, null, {timeout: 90000});
   const op = await pg.evaluate(() => EFC.loya.op), dep = await pg.evaluate(() => JSON.parse(localStorage.getItem('loya-campaign-v1')).deployment);
-  assert.equal(op.large.size, 'huge'); assert.equal(op.men, 90); assert.ok(op.volunteers.length > 25); assert.deepEqual(dep.variant.large, {kind: 'city', men: 90}); assert.deepEqual(errs, []);
+  assert.equal(op.large.size, 'front'); assert.equal(op.men, 90); assert.ok(op.volunteers.length > 25); assert.deepEqual(dep.variant.large, {kind: 'city', men: 90}); assert.deepEqual(errs, []);
   console.log('page ok');
 } finally { await b.close(); srv.close(); }

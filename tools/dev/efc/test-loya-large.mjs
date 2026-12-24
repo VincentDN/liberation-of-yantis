@@ -24,7 +24,7 @@ const look = () => page.evaluate(() => ({ map: MAPL.id, foes: efcBattleFoes().le
 const shot = async (n) => { if (!process.env.SHOT) return; await page.evaluate(() => { window.__raf = 1; for (let i = 0; i < 2; i++) { updateShadows(); updatePostFx(); renderFrame(0); } }); await page.screenshot({ path: `${process.env.SHOT}/${n}.jpg`, type: 'jpeg', quality: 85, timeout: 300000 }); };
 
 for (const name of Object.keys(FIGHTS).filter((n) => !only.length || only.includes(n))) {
-  const { c, L, op, id } = sendOff(name), size = LARGE.sizes[LARGE.fights[name]], own = op.allies.length;
+  const { c, L, op, id } = sendOff(name), size = { ...LARGE.sizes[LARGE.fights[name]], ...(LARGE.total[name] && { men: LARGE.total[name].men }) }, own = op.allies.length;
   ok(L && L.kind === name && op.large.size === LARGE.fights[name] && op.men === size.men && op.volunteers.length === L.people.length, `${name}: a large battle on the island`, [L, op.large, op.men]);
   await play(op); const s = await look(); console.log(name, JSON.stringify({ ...s, ids: s.ids.length }));
   ok(s.rebels === own + Math.min(size.more, L.people.length) && s.apart && s.fresh === Math.max(0, L.people.length - size.more), `${name}: ${s.rebels} rebels beside you, ${s.fresh} to come`, s);

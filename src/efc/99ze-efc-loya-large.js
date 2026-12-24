@@ -55,9 +55,11 @@ efcRecoverable = function () { return !efcLargeOp() && efcLargeRec0(); };
 efcLoyaBrief = function (op) { return op && op.large && !op.defend && op.op !== 'column' ? `The battle for ${op.target || 'the place'}. Your squads attack in ${EFC_BATTLE_FIGHT.wait} seconds` : efcLargeBrief0(op); };
 
 /* ---------- A defence: never more of them at once than the size says; the rest of a wave comes as others fall ---------- */
+/* The test battles' size Front keeps to it too; the smaller ones bring whole waves */
+function efcLargeCaps() { return !!efcLargeOp() || (!!efcBattleOp() && !!efcBattleSize().core2); }
 const efcLargeSend0 = efcDefSend, efcLargeLeft0 = efcDefLeft;
 efcDefSend = function (w) {
-  if (!efcLargeOp()) { efcLargeSend0(w); return; }
+  if (!efcLargeCaps()) { efcLargeSend0(w); return; }
   w.out = true; w.late = w.men.slice(); efcLargeWave(w);
 };
 function efcLargeWave(w) {
@@ -66,7 +68,7 @@ function efcLargeWave(w) {
 }
 efcDefLeft = function () { return efcLargeLeft0() + EFC_DEF.waves.reduce((n, w) => n + (w.late ? w.late.length : 0), 0); };
 efcOn('tick', () => {
-  if (!EFC_DEF.on || EFC_DEF.phase !== 'fight' || !efcLargeOp() || MATCH.time < (EFC_LARGE.waveAt || 0)) return;
+  if (!EFC_DEF.on || EFC_DEF.phase !== 'fight' || !efcLargeCaps() || MATCH.time < (EFC_LARGE.waveAt || 0)) return;
   EFC_LARGE.waveAt = MATCH.time + 3; const w = EFC_DEF.waves.find((v) => v.late && v.late.length); if (w) efcLargeWave(w);
 });
 efcOn('defence:over', () => { for (const w of EFC_DEF.waves) if (w.late) w.late = []; });

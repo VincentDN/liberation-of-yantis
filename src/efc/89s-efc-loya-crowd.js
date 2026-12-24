@@ -149,7 +149,9 @@ efcRaidWarm((W) => {
 });
 efcOn('raid:begin', () => { const C = EFC_CROWD; for (const L of [C.groups, C.guns]) for (const m of L.values()) { m.visible = false; if (m.parent !== scene) scene.add(m); } });
 /* Nothing of a battle stays after it */
-efcOn('battle:left', () => { const C = EFC_CROWD; for (const L of [C.groups, C.guns, C.shade]) { for (const m of L.values()) efcCrowdDrop(m); L.clear(); } });
+function efcCrowdClear() { const C = EFC_CROWD; for (const L of [C.groups, C.guns, C.shade]) { for (const m of L.values()) efcCrowdDrop(m); L.clear(); } }
+efcOn('battle:left', efcCrowdClear);
+efcOn('ui:screen', (name) => { if (MATCH.state === 'menu' && name !== 'deploy' && !EFC_BATTLE.on && !EFC_BATTLE.again && EFC_CROWD.groups.size) efcCrowdClear(); }); // a large battle of the campaign
 
 /* ---------- The marks over your allies (09m-marqueurs.js), as one drawing ---------- */
 const EFC_CMARK = { cv: null, g: null, key: '', names: new Map(), box: null, chev: null, shown: false, fade: 0.06 }; // fade: s, about the page's own .18 s ease

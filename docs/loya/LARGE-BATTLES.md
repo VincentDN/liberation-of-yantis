@@ -3,7 +3,7 @@
 > Vincent, 24 Dec 2026: "moving the soldiers thinking to a second processor core is approved. Prepare a detailed plan to make large scale battles possible inside our game"
 
 Readable copy: https://claude.ai/artifact/BqbCu75EKmiu5a2TJ6Q4KM (change both). Status, 24 Dec evening: SC1 to SC4 are on beta behind the
-switch (off); SC5, the measurement on Rocinante, waits for the PC; SC6, SC7 and SC8 have started (Vincent, 24 Dec: "Execute the entire plan").
+switch (off); SC5, the measurement on Rocinante, waits for the PC, and so does SC6 (built, off); SC7 is built and off; SC8 has started (Vincent, 24 Dec: "Execute the entire plan").
 
 ## What the trial showed
 
@@ -41,13 +41,13 @@ Behind a switch that is off until SC5.
 | SC3 | Fighting across the two: the player's hits, their shots, sounds, tracers, blood, captions | Looks and sounds the same; win and loss rates match |
 | SC4 | Grenades, smoke, vehicles, mortars, drones, orders, downed and revival, executions, slow-mo, pause, summary | Battle and ally tests pass with the switch on |
 | SC5 | On for the six test battles; old and new in turn on Rocinante, 1080p and 4K | Huge holds 60 at 1080p nine tenths of the time, or a list says what is missing. **Checkpoint: small gain = stop here** |
-| SC6 | Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
+| SC6 | (built, off) Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
 | SC7 | Large battles in the campaign (built, off) | A whole campaign plays through; saves and losses right |
 | SC8 | Every raid on two cores | The full test run passes both ways |
 
 ## In the campaign (SC7, built 24 Dec, switched off)
 
-Freeing Yantov (30 / 44 at once, 90 Occupiers in all, later Front), storming Fort Orion, holding a large town late in the war, the armoured column (20 / 32, 68 in all).
+Freeing Yantov (Front: the 50 people five places send, your four and you against 90 Occupiers, all there from the start; Large without the second core), storming Fort Orion, holding a large town late in the war, the armoured column (20 / 32, 68 in all).
 **The switch and every number: `LARGE` in `island/loya/large.js`.** `LARGE.on = false` until SC5; for one browser: Settings > Game > "Large battles in the campaign
 (developer)" (localStorage `loya-large`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
 
@@ -60,9 +60,22 @@ Freeing Yantov (30 / 44 at once, 90 Occupiers in all, later Front), storming For
 - **Won:** an attack when none of them is left or to come (the last three run after 45 s), then you still have to get out; the column and a defence by their own rules.
   HQ's radio set stops their reserves, but only by your hand or your engineers' charge. No recovery raid.
 - **At once:** Heavy on a weak PC (Low, easing step 2, or four processor threads and fewer), Large without the second core, else the fight's own size; totals never change.
-  **For SC8:** `EFC_LARGE.core2 = () => true` once the second core carries campaign raids. **For SC6:** add Front to `LARGE.sizes` and set `LARGE.fights.city`.
+  **For SC8:** `EFC_LARGE.core2 = () => true` once the second core carries campaign raids. `LARGE.total.city` keeps Yantov at 90 Occupiers in all: Front's own 180 would be three to each of them.
 - **Checked headless:** `test-loya-large.mjs` (island, raid, island for each fight), `test-large.mjs` (rules, panel), `LARGE=1 campaign-sim.mjs`: 12 campaigns for each of
   four players, as many won as without, none stuck. `large-time.mjs`: without a shot of yours the squads bring down a third to all of them. Not checked: real frame rates, how it feels.
+
+## Front, the fourth size (SC6, built 24 Dec, switched off)
+
+You, your four and 55 more against 90 Occupiers at once, 180 in all (`EFC_BATTLE_SIZES.front`). It is in the battle menu only when the second core is on. If the second
+core does not start, the battle becomes a Large one and says so. A defence sends its 180 in three waves, never more than 90 at once.
+
+- **Distant soldiers** (`89s-efc-loya-crowd.js`, on with the second core at every size): men under about 55 pixels tall are drawn as groups, one draw call for all who share a
+  body, their poses in one texture; their guns and shadows the same way. Names and chevrons over your men are painted on one canvas. `EFC_CROWD.off = true` is the old way.
+- **Measured headless:** all men in view, 1249 draw calls became 746. The main core's work a frame at Front in the Suburbs went from 27.6 to 21.7 ms, mostly the names;
+  at the crossroads and Orion half a millisecond or less. Pictures old and new differ in at most 0.15 % of the pixels. The page takes about 70 MB more than at Huge.
+- **Not known until Rocinante:** the real frame rate (target 45 at 1080p), and how long the second core takes to start (37 to 56 s headless under load; the page waits
+  25 s, `EFC_CORE2.wait`, then falls back). Measure with `SIZES=front` and `AB=EFC_CROWD.off` in `real-battle.mjs`.
+- Test: `test-loya-front.mjs [draw|defence|alone]`, and `test-loya-core2.mjs <battle> front`.
 
 ## How it is built (read before touching a large battle or soldier code)
 
