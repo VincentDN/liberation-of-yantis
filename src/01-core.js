@@ -62,6 +62,12 @@ const EFC_MENU_TRACKS = {
 const Settings = { binds: {}, touch: 'auto', tcRun: 'stick', tcStick: 'float', tcLay: null, aimAssist: 'normal', tpMode: 'auto', tpSeen: false, tpHint: false, tpAuto: true, tpDblAds: true, adsToggle: false, tcAuto: true, tcDblAds: true, tcQuick: true, tcVib: true, tcAlpha: '1', tcV: 0, gfxSafe: false, gfxSafeAuto: '', padSeen: false, padSens: 1.0, padAdsMul: 0.65, adsMul: 1.0, padDead: 0.1, padCurve: 'reactive', padAccel: 'normal', padRun: 'click', padLay: 'default', padVib: true, sens: 1.0, fov: 62, quality: 'auto', dynres: true, eco: null, fpsMax: '0', perf: false, ao: false, rays: true, grass: true, difficulty: 2, loadout: 0, mode: 'raid', limit: 75, limitFfa: 20, limitDom: 150, minutes: 10, map: 'sable', volume: 0.8, music: 0.5, menuTrack: 'radio-yantis-a', voice: true, nadeArc: true, invertY: false, fsGame: false, allyMarks: true, hudScale: '1', skin: 'assault', lang: 'auto', sv: 10 };
 try {
   const s = JSON.parse(localStorage.getItem('dc_settings') || 'null');
+  // LoYa: a saved value of another kind than the setting's own (a NaN is saved as null, a hand-edited file...) is left out and the default stays: one of
+  // them stopped the game from starting, on every visit from then on (test-loya-broken-settings.mjs)
+  if (s && typeof s === 'object') for (const k in s) {
+    const d = Settings[k], v = s[k]; if (d === undefined || d === null || (typeof v === typeof d && v !== null && !Array.isArray(v))) continue;
+    if (typeof d === 'number' && typeof v === 'string' && v.trim() && Number.isFinite(+v)) s[k] = +v; else if (typeof d === 'string' && typeof v === 'number') s[k] = String(v); else delete s[k];
+  }
   // réglages d'avant la version 2 : la qualité « Haute » y était la valeur par défaut, on passe en automatique
   if (s) { if (!s.sv) { s.quality = 'auto'; s.sv = 2; } if (s.sv < 3) { s.fsGame = false; s.sv = 3; } Object.assign(Settings, s); Settings.mode = 'raid'; }
   // 3.0.1 : tir automatique au doigt par défaut, remis une fois pour tous ; l'assistance à la visée « Forte » (trop favorable) n'existe plus

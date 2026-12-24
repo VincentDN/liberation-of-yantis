@@ -68,5 +68,5 @@ mapBuild = async function (id) {
   const built = efcSoundWarmMapBuild(id); // first: it asks for the map's ambience and the guns before the raid's packs
   if (raid) try { efcSoundWarm(id); } catch (e) { console.warn('efcSoundWarm', e); }
   await built;
-  if (raid) try { await efcSoundWarmWait(id); } catch (e) { console.warn('efcSoundWarm', e); }
+  if (raid) try { await efcSoundWarmWait(id); await efcSpaceWarm(); } catch (e) { console.warn('efcSoundWarm', e); }
 };

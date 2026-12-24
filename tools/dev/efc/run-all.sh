@@ -129,6 +129,7 @@ run node tools/dev/efc/test-loya-ease.mjs
 run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-readback.mjs
 run node tools/dev/efc/test-loya-behind.mjs
+run node tools/dev/efc/test-loya-slow-moments.mjs
 run node tools/dev/efc/test-loya-old-thumbs.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-objective.mjs
@@ -208,6 +209,8 @@ run node tools/dev/efc/test-loya-check-osd.mjs
 run node tools/dev/efc/test-loya-lockprompt.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
+run node tools/dev/efc/test-loya-broken-settings.mjs
+run node tools/dev/efc/test-loya-sharp.mjs
 run node tools/dev/loya/test-picker.mjs
 run node tools/dev/loya/test-slice.mjs
 run node tools/dev/loya/test-credit-line.mjs
@@ -273,6 +276,7 @@ run node tools/dev/efc/test-loya-mines-ahead.mjs 1
 run node tools/dev/efc/test-loya-mines-ahead.mjs 2
 run node tools/dev/efc/test-loya-mines-ahead.mjs 3
 run node tools/dev/efc/test-loya-halftrack.mjs
+run node tools/dev/efc/test-loya-second-raid.mjs
 run node tools/dev/efc/test-loya-intro.mjs
 run node tools/dev/efc/test-loya-difficulty.mjs
 run node tools/dev/efc/test-loya-gunship-range.mjs

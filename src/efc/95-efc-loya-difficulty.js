@@ -64,7 +64,7 @@ function efcAiSliderMoved() { Settings.efcAiPreset = 'custom'; efcAiResolve(); s
 function efcAiReset() { Settings.efcAiPreset = String(efcAiBase()); efcAiFill(efcAiBase()); efcAiResolve(); saveSettings(); syncOptions(); if (typeof sfxUi === 'function') sfxUi('click'); }
 /* First run or older save: the preset follows Settings.difficulty, the sliders follow the preset */
 if (Settings.efcAiPreset === undefined || (Settings.efcAiPreset !== 'custom' && !(Settings.efcAiPreset in DIFF))) Settings.efcAiPreset = String(efcAiBase());
-for (const k of EFC_AI_KNOBS) if (!isFinite(Number(Settings['efcAi_' + k[0]]))) Settings['efcAi_' + k[0]] = k[6](DIFF[efcAiBase()]);
+for (const k of EFC_AI_KNOBS) if (!Number.isFinite(Settings['efcAi_' + k[0]])) Settings['efcAi_' + k[0]] = k[6](DIFF[efcAiBase()]);
 efcAiResolve();
 /* Settings rows: a group at the top of the Game tab (mountOptions in 09e-menus.js draws them) */
 (function efcAiRows() {

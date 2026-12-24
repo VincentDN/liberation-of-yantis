@@ -70,7 +70,8 @@ function efcSceneMerge(geos, at, all) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setIndex(new THREE.BufferAttribute(I, 1));
   if (all) {
     const N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), n = new V3(), r = new THREE.Matrix3(); v = 0;
-    geos.forEach((g, j) => { const a = g.attributes.normal, c = g.attributes.color; r.getNormalMatrix(at[j]); for (let i = 0; i < a.count; i++, v++) { n.fromBufferAttribute(a, i).applyMatrix3(r).normalize().toArray(N, v * 3); C[v * 3] = c.getX(i); C[v * 3 + 1] = c.getY(i); C[v * 3 + 2] = c.getZ(i); } });
+    if (!at) for (const g of geos) { N.set(g.attributes.normal.array, v * 3); C.set(g.attributes.color.array, v * 3); v += g.attributes.position.count; }
+    else geos.forEach((g, j) => { const a = g.attributes.normal, c = g.attributes.color; r.getNormalMatrix(at[j]); for (let i = 0; i < a.count; i++, v++) { n.fromBufferAttribute(a, i).applyMatrix3(r).normalize().toArray(N, v * 3); C[v * 3] = c.getX(i); C[v * 3 + 1] = c.getY(i); C[v * 3 + 2] = c.getZ(i); } });
     out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3));
   }
   return out;
@@ -114,14 +115,20 @@ function efcSceneMapCheck() {
 const efcSceneMeshSet = efcWorldMeshSet, efcSceneMeshDel = efcWorldMeshDel;
 efcWorldMeshSet = function (c) { EFC_SCENE.cratesOld = true; return efcSceneMeshSet(c); }; // eslint-disable-line no-func-assign
 efcWorldMeshDel = function (id) { EFC_SCENE.cratesOld = true; return efcSceneMeshDel(id); }; // eslint-disable-line no-func-assign
+/* One container's points, sides and colours where it stands: worked out once for each. Every man who falls leaves a container, and working all forty out
+   again was 4 to 17 ms in the picture of his death; now only the new one is, the rest is copied */
+function efcSceneCrateAt(m) {
+  const w = m.matrixWorld.elements, had = m.userData.efcAt; if (had && had.of === m.geometry && had.at.every((v, i) => v === w[i])) return had.geo;
+  const geo = efcSceneMerge([m.geometry], [m.matrixWorld], true); m.userData.efcAt = { of: m.geometry, at: Array.from(w), geo }; return geo; // (never drawn itself: nothing of it is on the graphics card)
+}
 function efcSceneCratesJoin() {
   const S = EFC_SCENE; if (!S.cratesOld) return;
   S.cratesOld = false; efcSceneCratesApart();
   const l = Array.from(EFC_WM.meshes.values()).filter((m) => m.visible && m.castShadow && !m.matrixAutoUpdate && !m.children.length && m.geometry.attributes.position.array);
   if (l.length < 2) return;
-  S.crates = efcSceneProxy(efcSceneMerge(l.map((m) => m.geometry), l.map((m) => m.matrixWorld)), l[0].layers.mask); S.crates.of = l; S.crates.screen = [];
+  S.crates = efcSceneProxy(efcSceneMerge(l.map(efcSceneCrateAt)), l[0].layers.mask); S.crates.of = l; S.crates.screen = [];
   for (const mat of new Set(l.map((m) => m.material))) {
-    const of = l.filter((m) => m.material === mat), g = efcSceneMerge(of.map((m) => m.geometry), of.map((m) => m.matrixWorld), true); g.computeBoundingSphere();
+    const of = l.filter((m) => m.material === mat), g = efcSceneMerge(of.map(efcSceneCrateAt), null, true); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.layers.mask = of[0].layers.mask; m.name = 'containers'; scene.add(m); S.crates.screen.push(m);
   }
   for (const m of l) { m.userData.efcJoined = true; m.userData.layers = m.layers.mask; m.layers.mask = 0; m.userData.noPrepass = true; } // (markPrepass would put them back on its layer)
