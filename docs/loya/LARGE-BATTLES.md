@@ -1,0 +1,59 @@
+# Large battles on two processor cores (plan, 24 Dec 2026)
+
+> Vincent, 24 Dec 2026: "moving the soldiers thinking to a second processor core is approved. Prepare a detailed plan to make large scale battles possible inside our game"
+
+Readable copy: https://claude.ai/artifact/BqbCu75EKmiu5a2TJ6Q4KM (change both). Status: plan written, trial done, no step built yet.
+
+## What the trial showed
+
+`node tools/dev/loya/second-core/run.mjs` boots the whole built game script in a Web Worker behind a stand-in page (`page.js`) and fights the Huge
+Suburbs battle there. The soldiers' code is unchanged. A step costs 6 to 7 ms with about 50 men alive (bots 4.4 to 5.3, of which posing 1.7 to 2.0).
+Packing the bone matrices of all men: 0.6 ms, 115 KB. Memory, nothing stripped: about 1 GB for the renderer process.
+
+Main-core ms per frame, headless, 1920x1080, graphics calls empty (a frame needs under 16.7 for 60 a second):
+
+| Huge battle | Today | `botsTick` away | `modeUpdate` away too |
+| --- | --- | --- | --- |
+| Suburbs, 58 men | 25.6 | 15.6 | 12.5 |
+| Fort Orion, 63 men | 22.5 | 13.3 | 11.7 |
+
+Best case: every man's bones were moved each frame, but the bots' shots, sounds and tracers were missing. Rocinante needed 26 to 33 ms on 24 Dec under load.
+
+## Design
+
+- **Worker = host, page = player.** The engine already splits an online raid that way (`09c-net.js`: `isRemote`, `netBot`, `netPresence`, `efcNetToAll`); extend it.
+- **Page:** the player (movement, gun, his own hits, decided by what he sees), drawing, sound, HUD, inventory, save.
+- **Worker:** every other soldier (sight, tactics, routes, shots, pose), squads, HQ, mortars, health, who has won; its own map (`COL`, nav), no pictures, sounds or body meshes.
+- **To the worker:** the player's state, his hits, orders, thrown objects, time scale, pause. **To the page, 30 times a second:** 12 floats per bone per man (transferred
+  `Float32Array`, blended between two steps) and a list of events (shot, sound, caption, death, explosion, object changed).
+- **No SharedArrayBuffer:** it needs COOP and COEP headers, which GitHub Pages cannot send.
+- Moving only sight and routes was rejected: it frees under 2 ms.
+
+## Steps
+
+Behind a switch that is off until SC5.
+
+| Step | What | Done when |
+| --- | --- | --- |
+| SC1 | The loading screen starts the battle's copy in a worker: same map, seed and men, stripped | Six battles run 10 minutes there without an error; as many fall per minute as today; at most 350 MB extra |
+| SC2 | Men drawn from the poses received | Side by side with today nobody jumps, slides or holds his gun differently |
+| SC3 | Fighting across the two: the player's hits, their shots, sounds, tracers, blood, captions | Looks and sounds the same; win and loss rates match |
+| SC4 | Grenades, smoke, vehicles, mortars, drones, orders, downed and revival, executions, slow-mo, pause, summary | Battle and ally tests pass with the switch on |
+| SC5 | On for the six test battles; old and new in turn on Rocinante, 1080p and 4K | Huge holds 60 at 1080p nine tenths of the time, or a list says what is missing. **Checkpoint: small gain = stop here** |
+| SC6 | Size Front: 60 rebels and 90 Occupiers at once; cheaper name tags, shadows, distant crowds | 45 or more on Rocinante at 1080p |
+| SC7 | Large battles in the campaign | A whole campaign plays through; saves and losses right |
+| SC8 | Every raid on two cores | The full test run passes both ways |
+
+## In the campaign (SC7, waits for Vincent's choices)
+
+Freeing Yantov (30 / 44, later Front), storming Fort Orion, holding a large town late in the war, the biggest convoys (20 / 32 each; rebels / Occupiers at once).
+Your four follow orders; the rest are volunteers from freed places; a fallen volunteer is gone, the garrison loses its dead. The island map announces it with both numbers.
+Weaker PCs: fewer at once, the same totals.
+
+## Risks
+
+- **Memory** (above): strip the worker's copy.
+- **State on one side only:** 177 LoYa files were written for one core. A check compares both sides during every test.
+- **Delay:** men are seen up to about 50 ms late; the player's own actions are not.
+- **Other threads:** soldier code must never touch the document or the renderer; a test fails when it does (from SC1).
+- **No worker, or an error in one:** before a battle, today's way with at most Large; during one, the page takes over from the last step it received.
