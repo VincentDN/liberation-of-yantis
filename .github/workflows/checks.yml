@@ -12,8 +12,11 @@ on:
       passes:
         description: 'Passes per shard (2 to catch flaky checks)'
         default: '1'
+      seed:
+        description: 'Which raids the tests play (EFC_SEED): 1 is the usual run, another number finds checks that only hold by luck'
+        default: '1'
 concurrency:
-  group: checks-${{ github.ref }}
+  group: checks-${{ github.ref }}-${{ inputs.seed || '1' }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -44,6 +47,7 @@ jobs:
       - name: Run this shard of the full suite
         env:
           PASSES: ${{ inputs.passes || '1' }}
+          EFC_SEED: ${{ inputs.seed || '1' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/efc-checks"

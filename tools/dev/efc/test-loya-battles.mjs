@@ -32,10 +32,11 @@ for (const id of only.length ? only.filter((x) => x !== 'win') : list.ids) {
   console.log(id, JSON.stringify(s));
   ok(Math.abs(s.foes - s.want) <= 1 && s.rebels === s.wantR, `${id}: ${s.wantR} rebels with you against ${s.want}`, JSON.stringify(s)); ok(s.tier === 3, `${id}: the late game's response`);
   if (process.env.SHOT) { await page.evaluate(() => { window.__raf = 1; for (let i = 0; i < 2; i++) { updateShadows(); updatePostFx(); renderFrame(0); } }); await page.screenshot({ path: `${process.env.SHOT}/${id}-start.jpg`, type: 'jpeg', quality: 85, timeout: 300000 }); }
+  // (the squads set off after 20 s and the first Occupier falls 45 to 70 s in: up to 40 s longer when none has yet)
   const f = await page.evaluate((secs) => {
     const t0 = performance.now(), ms = []; EFC_DEV.health = true; PL.ent.alive = true; const start = EFC_ALLY.on.map((b) => b.pos.clone()); let peak = 0, field = 0;
     if (efcConvoyMap()) { EFC_AMB.goAt = 0; }
-    for (let i = 0; i < secs * 30 && MATCH.state === 'playing' && !EFC_LOYA_RAID.result; i++) { const a = performance.now(); matchTick(1 / 30, false); ms.push(performance.now() - a); if (i % 30 === 0) { field = Math.max(field, LIVE()); peak = Math.max(peak, entities.filter((e) => e.alive && !e.off).length); } }
+    for (let i = 0; (i < secs * 30 || (!EFC_BATTLE_FIGHT.fallen && i < (secs + 40) * 30)) && MATCH.state === 'playing' && !EFC_LOYA_RAID.result; i++) { const a = performance.now(); matchTick(1 / 30, false); ms.push(performance.now() - a); if (i % 30 === 0) { field = Math.max(field, LIVE()); peak = Math.max(peak, entities.filter((e) => e.alive && !e.off).length); } }
     ms.sort((a, b) => a - b);
     return { t: MATCH.time | 0, field, cap: efcBattleMen() || EFC_DEF.men, go: EFC_BATTLE_FIGHT.go, fallen: EFC_BATTLE_FIGHT.fallen, rebelsDown: EFC_ALLY.on.filter((b) => !b.alive).length, moved: EFC_ALLY.on.filter((b, i) => b.efcAlly.from && b.pos.distanceTo(start[i]) > 8).length, foes: LIVE(), come: EFC_DEF.on ? efcDefLeft() : efcBattleToCome(), esc: efcCall('esc:level'), peak, tick: { mean: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(1), p95: +ms[Math.floor(ms.length * 0.95)].toFixed(1), max: +ms[ms.length - 1].toFixed(1) }, line: [...document.querySelectorAll('#efcObj div, #efcAmbObj div')].map((d) => d.textContent) };
   }, id === 'marezha' ? SECS + 60 : id === 'column' ? SECS + 20 : SECS);

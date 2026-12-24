@@ -34,7 +34,7 @@ try {
   }
 
   await ev((seed) => {
-    EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TB = { foes: [], pin: [] }; EFC.cfg.wDodge = false; LOCK.fallback = true;
+    GPUX.halt = true; /* the test alone steps the raid: no live pictures between two parts */ EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TB = { foes: [], pin: [] }; EFC.cfg.wDodge = false; LOCK.fallback = true;
     TB.hold = () => { // hostiles stand where they are put and do nothing
       for (const e of entities) if (!e.isPlayer && !e.efcAlly && !TB.foes.some((f) => f.e === e) && !e.off) { e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
       for (const { e, x, z, y } of TB.foes) if (e.alive) { e.pos.set(x, y === undefined ? gy0(x, z) : y, z); e.vel.set(0, 0, 0); e.visible = false; e.target = null; e.aw.clear(); e.blindT = Math.max(e.blindT || 0, MATCH.time + 1); e.tactic = 'roam'; e.holdT = 1; e.input.fire = false; }

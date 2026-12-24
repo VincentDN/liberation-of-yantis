@@ -36,10 +36,11 @@ try {
       if ([0, 1, 2, 3, 4, 5, 6, 7].some((k) => { const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a); return Math.abs(groundHeight(x + dx * 8, z + dz * 8, ny + 1, 0.3) - ny) < 0.3 && [1.2, 0.4].every((h) => lineClear(new V3(x, ny + h, z), new V3(x + dx * 10, ny + h, z + dz * 10))); })) { e.pos.set(x, ny, z); e.vel.set(0, 0, 0); break; }
     }
     const y = e.pos.y;
-    for (let k = 0; k < 16 && !lane; k++) {
-      const a = k / 16 * TAU, dx = Math.sin(a), dz = Math.cos(a), far = new V3(e.pos.x + dx * 10, y + 1.2, e.pos.z + dz * 10);
+    for (let k = 0; k < 64 && !lane; k++) {
+      const a = k / 64 * TAU, dx = Math.sin(a), dz = Math.cos(a), far = new V3(e.pos.x + dx * 10, y + 1.2, e.pos.z + dz * 10);
       if (lineClear(new V3(e.pos.x, y + 1.2, e.pos.z), far) && lineClear(new V3(e.pos.x, y + 0.4, e.pos.z), new V3(far.x, y + 0.4, far.z)) && // (knee height too: sandbags would stop his charge)
-        Math.abs(groundHeight(e.pos.x + dx * 8, e.pos.z + dz * 8, y + 1, 0.3) - y) < 0.3) lane = { dx, dz };
+        [-0.5, 0.5].every((s) => [1.2, 0.4].every((h) => lineClear(new V3(e.pos.x - dz * s, y + h, e.pos.z + dx * s), new V3(far.x - dz * s, y + h, far.z + dx * s)))) && // and as wide as he is with his shield: a corner beside the line stopped him
+        [2, 4, 6, 8].every((d) => Math.abs(groundHeight(e.pos.x + dx * d, e.pos.z + dz * d, y + 1, 0.3) - y) < 0.3)) lane = { dx, dz };
     }
     out.lane = !!lane;
     const ex = e.pos.x, ez = e.pos.z;
