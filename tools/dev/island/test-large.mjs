@@ -8,8 +8,7 @@ const {largeLines} = await import('pp/loya/large.js'), {fallenLines} = await imp
 const lost = L => L.people.map(p => ({id: p.id, name: p.name, from: p.from, how: 'battle', gun: false}));
 const home = (c, op, r) => { writeResult(c, op.id, toPartisan(c.deployment, {opId: op.id, outcome: 'extracted', kills: 9, xp: 50, allies: {}, objective: {done: false}, ...r})); settle(c, op.id); const lines = readResults(c); return {c: reload(c), lines}; };
 
-assert.equal(LARGE.on, false, 'off until the second core is measured (SC5)');
-delete disk['loya-large']; assert.equal(largeOn(), false); for (const k of Object.keys(FIGHTS)) assert.equal(sendOff(k).L, null, k); disk['loya-large'] = 'on';
+delete disk['loya-large']; assert.equal(largeOn(), LARGE.on, 'as the game ships'); disk['loya-large'] = 'off'; assert.equal(largeOn(), false); for (const k of Object.keys(FIGHTS)) assert.equal(sendOff(k).L, null, k); disk['loya-large'] = 'on';
 // each kind, its size, and everybody who comes is one person from a place you freed
 for (const k of Object.keys(FIGHTS)) {
   const {L, op, c} = sendOff(k), S = LARGE.sizes[LARGE.fights[k]];

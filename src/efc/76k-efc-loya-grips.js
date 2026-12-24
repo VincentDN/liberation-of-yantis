@@ -62,7 +62,7 @@ const EFC_GRIPS = {
   cell: 0.005, half: 0.115, r: [0.0112, 0.0098, 0.0084], thumbR: [0.0128, 0.0118, 0.0092], // the glove's half thickness on the palm side, by phalange
   // limits of each joint, [min, max]; fingers: base, middle, tip; thumb: as HAND_POSES t, the fifth being the whole turn of the thumb
   lim: [[-0.2, 1.5], [0.05, 1.75], [0.05, 1.1]], limT: [[-0.05, 0.9], [-0.05, 1.05], [-0.5, 1.25], [-0.25, 1.35], [-2, 2]],
-  turn: 0.35, palm: null, count: 0, fields: new WeakMap(), frames: new WeakMap(), mags: new WeakMap(), on: true,
+  turn: 0.35, palm: null, count: 0, fields: new WeakMap(), frames: new WeakMap(), mags: new WeakMap(), on: true, turns: null, known: new Map(), // turns: digits that may still search in full this picture (null: all)
 };
 
 /* ---------- The distance field ---------- */
@@ -233,7 +233,9 @@ function efcGripDescend(u, f, a, A0, shapes, M, wA, lim, steps = EFC_GRIP_H, rou
 /* Angles of one digit on the gun. First time for a grip: from a spread of starting poses; after that it follows from where it was */
 function efcGripSolve(u, f, A0, shapes, M, S) {
   const th = f === 4, lim = th ? EFC_GRIPS.limT : EFC_GRIPS.lim, wA = th ? [0.25, 0.25, 0.25, 0.2, 0.1] : [0.12, 0.12, 0.12];
-  if (S.a) { // a finger left in a poor place as the hand settled looks round afresh, now and then
+  // a gun just taken in hand: searching all ten fingers at once was one long picture (10 to 20 ms). Two a picture; the others start from the hand's rest pose
+  if (EFC_GRIPS.turns !== null && (!S.a || S.cold)) { if (EFC_GRIPS.turns > 0) EFC_GRIPS.turns--; else { if (!S.a) { S.a = A0.slice(); S.cold = true; } efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.12], 1); return S.a; } }
+  if (S.a && !S.cold) { // a finger left in a poor place as the hand settled looks round afresh, now and then
     const c = efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.05, 0.015], 2);
     S.n = c > 0.45 ? (S.n || 0) + 1 : 0; if (S.n < (S.wait || 10)) return S.a;
     S.n = 0; S.wait = Math.min(600, (S.wait || 10) * 3);
@@ -245,7 +247,7 @@ function efcGripSolve(u, f, A0, shapes, M, S) {
   const T = tries.map((t) => [efcGripCost(u, f, t, A0, shapes, M, wA), t]).sort((x, y) => x[0] - y[0]).slice(0, th ? 8 : 4);
   let best = 1e9;
   for (const [, t] of T) { const c = efcGripDescend(u, f, t, A0, shapes, M, wA, lim, [0.12, 0.05, 0.02], 5); if (c < best) { best = c; S.a = t; } }
-  S.c = best;
+  S.c = best; S.cold = false;
   return S.a;
 }
 /* The pose each hand would take in the air: what the search is drawn to. t: the fifth angle is the thumb's whole turn */
@@ -266,7 +268,7 @@ handGrasp = function (u, P, shapes, M, G) {
   let name = null; for (const k in EFC_GRIP_REST) if (HAND_POSES[k] === P) name = k;
   if (name === 'support' && G.t && G.p && VM.cur?.pump && Math.abs(VM.cur.pump.position.z) > 0.002) return G; // on a pump on its way: the hold travels with it
   const A = EFC_GRIP_REST[name || 'mag'], key = last.key + '|' + name;
-  if (G.key !== key) { G.key = key; G.S = {}; }
+  if (G.key !== key) { G.key = key; G.S = EFC_GRIPS.turns === null ? {} : EFC_GRIPS.known.get(key) || {}; if (EFC_GRIPS.turns !== null) EFC_GRIPS.known.set(key, G.S); } // back to a gun held before: its fingers are known
   for (let f = 0; f < 5; f++) {
     const k = f < 4 ? GRASP_KEYS[f] : 't';
     if (f === 0 && P.free) {
@@ -399,7 +401,7 @@ placeHands = function (m, gR, gL) {
   if (!E.on) return efcGripPlaceBase(m, gR, gL);
   HAND_FRAMES[n] = efcGripRight(m);
   const X = VM.rlT ? efcGripMag(m) : null; if (X?.F) { HAND_FRAMES.Lp = X.F; HAND_POSES.efcMag = X.pose; } else HAND_POSES.efcMag = HAND_POSES.mag;
-  try { return efcGripPlaceBase(m, gR, gL); } finally { HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
+  E.turns = 2; try { return efcGripPlaceBase(m, gR, gL); } finally { E.turns = null; HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
 };
 /* A bolt knob or charging handle, taken as a ball where the hand's frame F holds things: the fingers' angles, worked out once per frame */
 function efcGripKnob(F, side) {

@@ -49,7 +49,7 @@ The switch `EFC_CORE2.on` has been on for large battles since SC5 passed (24 Dec
 
 Freeing Yantov (Front: the 50 people five places send, your four and you against 90 Occupiers, all there from the start; Large without the second core), storming Fort Orion, holding a large town late in the war, the armoured column (20 / 32, 68 in all).
 **The switch and every number: `LARGE` in `island/loya/large.js`.** `LARGE.on = false` until SC5; for one browser: Settings > Game > "Large battles in the campaign
-(developer)" (localStorage `loya-large`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
+(developer)" (localStorage `loya-large`: `on` or `off` wins over `LARGE.on`). The game page (`src/efc/99ze-efc-loya-large.js`) only reacts to `op.large`.
 
 - **When:** Yantov's last district (aim "Free the district"); Fort Orion (aim "Free the place"); a counter-attack on a town or base at response 3; a convoy with
   its armour. Always with two or more freed places that send people, else today's raid. Never auto-resolved. Remove a line of `LARGE.fights` to make one ordinary again.
@@ -63,6 +63,7 @@ Freeing Yantov (Front: the 50 people five places send, your four and you against
   **For SC8:** `EFC_LARGE.core2 = () => true` once the second core carries campaign raids. `LARGE.total.city` keeps Yantov at 90 Occupiers in all: Front's own 180 would be three to each of them.
 - **Checked headless:** `test-loya-large.mjs` (island, raid, island for each fight), `test-large.mjs` (rules, panel), `LARGE=1 campaign-sim.mjs`: 12 campaigns for each of
   four players, as many won as without, none stuck. `large-time.mjs`: without a shot of yours the squads bring down a third to all of them. Not checked: real frame rates, how it feels.
+- **How often they are won,** by size, and easier numbers that were tried: [LARGE-ODDS-2026-12-24.md](LARGE-ODDS-2026-12-24.md).
 
 ## Front, the fourth size (SC6, built 24 Dec, switched off)
 
