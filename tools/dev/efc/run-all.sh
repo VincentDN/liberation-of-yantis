@@ -373,6 +373,7 @@ run node tools/dev/efc/test-loya-large.mjs column weak off
 run node tools/dev/efc/test-loya-front.mjs draw
 run node tools/dev/efc/test-loya-front.mjs defence
 run node tools/dev/efc/test-loya-front.mjs alone
+run node tools/dev/efc/test-loya-core2-on.mjs
 run node tools/dev/efc/test-loya-core2.mjs suburbs front
 run node tools/dev/efc/test-loya-core2.mjs suburbs
 run node tools/dev/efc/test-loya-core2.mjs column
