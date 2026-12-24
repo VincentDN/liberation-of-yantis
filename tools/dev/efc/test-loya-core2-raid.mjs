@@ -28,7 +28,7 @@ const a = await page.evaluate(async () => {
   // from behind, unseen
   const active = pointerActive; pointerActive = () => true; // eslint-disable-line no-global-assign
   let v = null, t = null; await THERE('EFC_TAKEDOWN.log = []; 1');
-  for (const b of FOES().filter((q) => !q.efcMarksman && !q.efcShw)) { v = b; for (let i = 0; i < 25 && !t && !b.target; i++) { me.pos.set(b.pos.x + Math.sin(b.yaw) * 1.4, b.pos.y, b.pos.z + Math.cos(b.yaw) * 1.4); PL.yaw = me.yaw = b.yaw; PL.pitch = me.pitch = 0; await RUNON(0.05); t = efcTakedownPick(); } if (t) break; }
+  for (const b of FOES().filter((q) => !q.efcMarksman && !q.efcShw)) { v = b; for (let i = 0; i < 25 && !t && !b.target; i++) { const y = b.lookYaw !== undefined ? b.lookYaw : b.yaw; me.pos.set(b.pos.x + Math.sin(y) * 1.4, b.pos.y, b.pos.z + Math.cos(y) * 1.4); PL.yaw = me.yaw = y; PL.pitch = me.pitch = 0; await RUNON(0.05); t = efcTakedownPick(); } if (t) break; (r.why = r.why || []).push([b.name, b.alive, b.target ? b.target.name || 1 : 0, +me.pos.distanceTo(b.pos).toFixed(1), me.alive, MATCH.time.toFixed(1), 'can ' + efcTakedownCanAct(), 'aware ' + ((b.aw && b.aw.get(me)) || 0).toFixed(2), 'turn ' + ((b.lookYaw ?? b.yaw) - b.yaw).toFixed(2), 'clear ' + lineClear(camera.position, entChest(b, new V3())), 'cam ' + camera.position.distanceTo(me.pos).toFixed(1)]); }
   if (v) {
     r.pick = t === v; EFC_TAKEDOWN.log = []; r.start = !!t && efcTakedownStart(t); let slow = 1; r.dead = await UNTIL(() => { slow = Math.min(slow, EFC_TAKEDOWN.scale); return t && !t.alive; }, 2); r.slow = slow < 0.7;
     r.silent = await THERE('(EFC_TAKEDOWN.log.find((q) => q.k === "hit") || {}).silent'); r.heard = await THERE('(EFC_TAKEDOWN.log.find((q) => q.k === "hit") || {}).witness || ""'); EFC_LGORE.log = []; for (let i = 0; i < 60; i++) { await RUNON(0.1); updateFx(0.1); } r.pools = EFC_LGORE.log.filter((x) => x.k === 'pool').length; pointerActive = active; // eslint-disable-line no-global-assign
@@ -51,7 +51,7 @@ const a = await page.evaluate(async () => {
   return r;
 });
 console.log(JSON.stringify(a));
-if ('pick' in a) { ok(a.pick && a.start && a.dead, 'a takedown from behind', a); ok(a.silent === true || a.heard, 'and nobody hears it, unless a mate saw it', [a.silent, a.heard]); ok(a.slow, 'time slows for it'); ok(a.pools > 0, 'blood spreads under him', a.pools); ok(a.body && a.took, 'his body can be searched'); ok(a.crates === true, 'every crate holds the same on both sides', a.crates); }
+if ('pick' in a) { if (a.why) console.log('not taken from behind:', JSON.stringify(a.why)); ok(a.pick && a.start && a.dead, 'a takedown from behind', a); ok(a.silent === true || a.heard, 'and nobody hears it, unless a mate saw it', [a.silent, a.heard]); ok(a.slow, 'time slows for it'); ok(a.pools > 0, 'blood spreads under him', a.pools); ok(a.body && a.took, 'his body can be searched'); ok(a.crates === true, 'every crate holds the same on both sides', a.crates); }
 if ('fell' in a) ok(a.fell && a.rose, 'a fallen friend is helped up', [a.fell, a.rose]); ok(a.bash, 'a shield bash dazes you'); ok(a.slowmo && a.fast, 'slow motion goes on and off', a); ok(a.fields === true, 'the minefields are the same', a.fields);
 if ('mine' in a) { ok(a.mine, 'a mine under your boot goes off'); ok(a.after === true, 'and is gone on both sides', a.after); }
 if ('down' in a) { ok(a.down, 'they know you are down'); ok(a.exec, 'one of them comes to finish it'); }

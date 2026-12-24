@@ -13,9 +13,12 @@ import {NAMES} from 'pp/convoy/roster.js';
 export const LARGE = {
   on: false, // THE switch
   // which fights are large, each with its size; take one out and it is an ordinary raid again
-  fights: {city: 'huge', fort: 'large', hold: 'large', column: 'large'},
+  fights: {city: 'front', fort: 'large', hold: 'large', column: 'large'},
   // rebels besides you and your four, Occupiers at once, Occupiers in all: EFC_BATTLE_SIZES in src/efc/99z-efc-loya-battles.js (test-loya-large.mjs compares them)
-  sizes: {heavy: {more: 5, foes: 24, men: 48}, large: {more: 15, foes: 32, men: 68}, huge: {more: 25, foes: 44, men: 90}},
+  sizes: {heavy: {more: 5, foes: 24, men: 48}, large: {more: 15, foes: 32, men: 68}, huge: {more: 25, foes: 44, men: 90}, front: {more: 55, foes: 90, men: 180}},
+  // Yantov: five freed places send about 50 people, so everybody of both sides is there at once and nobody comes later. The size's own 180 would be three to
+  // each of them; this is what the battle had as Huge, and a weakened garrison goes down to `least`
+  total: {city: {men: 90, least: 44}},
   places: 2, // late in the war: this many places you freed must send people, or the fight is an ordinary raid
   tier: 3, // the Occupation response from which a counter-attack on a town is large
   each: {afraid: 4, watching: 7, with: 10, ready: 10}, // how many come from one place, by its mood (loya/moods.js); none where the doors are shut
@@ -95,13 +98,15 @@ export function largeFight(c, e) {
     to = counterTarget(e.source);
   if (!S || senders(c).length < LARGE.places || (e.fighters && e.fighters.length < 2)) return null;
   const v = e.variant.settlement,
+    T = LARGE.total[kind] || {men: S?.men, least: S?.foes},
     left = v && LARGE.full[e.source] ? ((v.garrison | 0) + (v.militia | 0)) / LARGE.full[e.source] : 1;
+  const men = Math.max(T.least, Math.round(T.men * Math.min(1, left)));
   return {
     kind,
     size,
     more: S.more,
-    foes: S.foes,
-    men: Math.max(S.foes, Math.round(S.men * Math.min(1, left))),
+    foes: Math.min(S.foes, men),
+    men,
     people: roster(c, to, S.more * (kind === 'hold' ? 1 : LARGE.reserve)),
   };
 }
@@ -122,7 +127,9 @@ export function largeLines(c, e, allies) {
     from = [...new Set(L.people.map(p => p.from))];
   return [
     `Large battle: ${own + L.people.length} rebels against ${L.men} Occupiers.`,
-    `At most ${own + Math.min(L.more, L.people.length)} and ${L.foes} of them fight at once, fewer on a slower computer. The rest come later.`,
+    L.people.length > L.more || L.men > L.foes
+      ? `At most ${own + Math.min(L.more, L.people.length)} and ${L.foes} of them fight at once, fewer on a slower computer. The rest come later.`
+      : 'All of them fight at once, fewer on a slower computer.',
     `${listed(from)} send${from.length > 1 ? '' : 's'} ${L.people.length} volunteers.${LARGE.dead ? ' Whoever of them falls is gone for good.' : ''}`,
   ];
 }

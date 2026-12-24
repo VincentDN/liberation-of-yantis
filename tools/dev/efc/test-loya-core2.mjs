@@ -22,8 +22,10 @@ const s = await up(); ok(s.live && !s.fail, 'the battle runs on the second core'
 const a = await page.evaluate(async (id) => {
   EFC_DEV.health = true; const r = {}, me = PL.ent, foes = () => entities.filter((e) => e.alive && !e.off && e.squad === 'w');
   r.order = efcAllyOrder({ type: 'hold' }, null) ? await UNTIL(() => EFC_ALLY.on.filter((b) => !b.efcAlly.from).every((b) => b.efcAlly.order.type === 'hold'), 3) : false;
-  await UNTIL(() => foes().length > 3, 60); const f = foes().find((b) => !b.efcShw && !b.efcMarksman), k0 = me.kills; me.pos.copy(f.pos).add(new V3(Math.sin(f.yaw) * 3, 0, Math.cos(f.yaw) * 3));
+  await UNTIL(() => foes().length > 3, 60); const k0 = me.kills; let f; r.shots = [];
+  for (const q of foes().filter((b) => !b.efcShw && !b.efcMarksman).slice(0, 3)) { f = q; me.pos.copy(f.pos).add(new V3(Math.sin(f.yaw) * 3, 0, Math.cos(f.yaw) * 3));
   for (let i = 0; i < 25 && f.alive; i++) { const o = new V3(me.pos.x, me.pos.y + 1.6, me.pos.z); fireRay(me, o, entChest(f, new V3()).sub(o).normalize(), curW().def, o.clone(), true, 1); me.lastShotT = MATCH.time; await RUNON(0.1); }
+    r.shots.push([f.name, f.alive, Math.round(f.health), +me.pos.distanceTo(f.pos).toFixed(1)]); if (!f.alive) break; } // up to three: one may step behind a wall
   await RUNON(0.4); r.shot = [!f.alive, me.kills - k0];
   const g = foes()[0]; spawnNade(me, entChest(g, new V3()), new V3(0, 0.5, 0), 0.4, 'frag'); r.nade = await UNTIL(() => NADES.length > 0, 1);
   const m0 = EFC_MINE.list.length; efcMineAdd(me.pos.clone(), 0, me, 1); r.mine = await UNTIL(() => EFC_MINE.list.length > m0, 1) && await THERE('EFC_MINE.list.length') === EFC_MINE.list.length;

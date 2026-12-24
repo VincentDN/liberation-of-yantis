@@ -172,3 +172,16 @@ efcOn('tick', () => {
   if (foes.length || left || EFC_AMB.held.length || !PL.ent.alive) { F.doneAt = 0; return; }
   if (!F.doneAt) { F.doneAt = now + 6; B.won = true; hudMsg('The field is yours', 'ally', 5); } else if (now >= F.doneAt && !PL.ent.efcDowned) efcRaidExtract({ name: 'The field is yours' });
 });
+
+/* ---------- The size Front ---------- */
+/* The second core did not come up: that many men are too much for one. Fewer at once, before anybody is placed (a campaign's battle sees to it itself, 99ze) */
+let efcBattleLess = false;
+const efcBattleMatch0 = startMatch;
+startMatch = function (...a) { // eslint-disable-line no-func-assign
+  const op = efcBattleOp(); efcBattleLess = !!op && !op.large && !!efcBattleSize(op).core2 && !EFC_CORE2.worker && !EFC_C2P.w;
+  if (efcBattleLess) {
+    const L = EFC_BATTLE_SIZES.large; op.size = 'large'; op.men = op.strength = L.men; op.rebels = op.defend ? 0 : L.more; op.volunteers = op.volunteers.slice(0, L.more); EFC_ALLY.volunteers = L.more;
+  }
+  return efcBattleMatch0(...a);
+};
+efcOn('raid:begin', () => { if (efcBattleLess) hudMsg('Your computer could not start the largest size: this is a Large battle', 'ally', 7); });
