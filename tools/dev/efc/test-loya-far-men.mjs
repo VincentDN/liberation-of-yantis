@@ -1,4 +1,4 @@
-// LoYa: a soldier's gun is one piece and his shadow is one piece (89n-efc-loya-farmen.js), and it looks as before. Men in a ring at 4 to 60 m, one frozen
+// LoYa: a soldier's gun is one piece and his shadow is one piece (89o-efc-loya-farmen.js), and it looks as before. Men in a ring at 4 to 60 m, one frozen
 // moment, drawn the old way (EFC_ONE.off, guns built again in the same hands) and the new way: the same picture but for a few edge pixels, far fewer draws;
 // the magazine comes apart when it is pulled; a far man is posed every other step with the time of both and moves on in between. Headless, muted.
 // SHOT=dir writes both pictures.

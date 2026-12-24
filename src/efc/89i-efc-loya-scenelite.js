@@ -150,7 +150,7 @@ function efcSceneBones(M, still) {
     for (let j = 0; j < b.children.length; j++) b.children[j].updateMatrixWorld(true); // the body, the head
   }
   for (const o of root.children) if (o.children.length && !B.includes(o)) o.updateMatrixWorld();
-  if (M.gun && skin.bones.length > B.length) { // the gun is a bone of his shadow (89n)
+  if (M.gun && skin.bones.length > B.length) { // the gun is a bone of his shadow (89o)
     const a = M.efcGunAt || (M.efcGunAt = new Float64Array(16)), w = M.gun.matrixWorld.elements; for (let i = 0; i < 16; i++) if (a[i] !== w[i]) { a[i] = w[i]; moved = true; }
   }
   skin.efcSeen = EFC_SCENE.frame; if (moved) skin.efcDone = false; // (his body, light body and head share one skeleton)

@@ -70,6 +70,7 @@ body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility:
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.2), #000 40%, #000 60%, rgba(0,0,0,.2)); mask-image: linear-gradient(90deg, rgba(0,0,0,.2), #000 40%, #000 60%, rgba(0,0,0,.2)); }
 #hud.efc-raid.efc-hud-bodycam #efcCompass { display: block; }
 #efcCompass .s { position: absolute; left: 0; top: 0; height: calc(9 * var(--p)); will-change: transform; }
+#efcCompass .m { position: absolute; inset: 0; }
 #efcCompass .s i { position: absolute; top: calc(4 * var(--p)); width: calc(.5 * var(--p)); height: var(--p); background: currentColor; }
 #efcCompass .s i.l { top: calc(2 * var(--p)); height: calc(4 * var(--p)); }
 #efcCompass .s b { position: absolute; top: 0; transform: translateX(-50%); font-weight: 400; line-height: 1; }
@@ -130,7 +131,8 @@ function efcBhudBuild() {
     const a = ((d % 360) + 360) % 360, x = `calc(${(d + 360) * EFC_BHUD.ppd} * var(--p))`;
     h += EFC_BHUD_NAMES[a] !== undefined ? `<b data-a="${a}" style="left:${x}"></b>` : `<i class="${a % 15 ? '' : 'l'}" style="left:${x}"></i>`;
   }
-  el.innerHTML = `<div class="s">${h}</div><div class="h">^<br>000</div>`;
+  // the marks sit in a layer of their own inside the moving strip: as its direct children, all 217 were styled again at every turn of the head
+  el.innerHTML = `<div class="s"><div class="m">${h}</div></div><div class="h">^<br>000</div>`;
   $('hud').appendChild(el);
   const mk = (id, lines) => {
     const o = document.createElement('div'); o.id = id; o.className = 'efc-osd'; o.setAttribute('aria-live', 'polite');

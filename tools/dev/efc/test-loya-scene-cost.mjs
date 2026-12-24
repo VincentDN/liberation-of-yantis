@@ -25,7 +25,7 @@ try {
     out.calls = [old.calls, now.calls]; out.kids = [n0, kids() - (S.crates ? S.crates.screen.length : 0)]; out.auto = men.every((e) => e.model.root.matrixWorldAutoUpdate && e.model.root.children.length > 31);
     const small = EFC_SMALL.parts.flatMap((E) => E.parts), cloth = TOILES.filter((T) => T.efcAt !== undefined);
     const joined = new Set([...S.map.flatMap((G) => G.of), ...(S.crates ? S.crates.of : []), ...small, ...cloth.map((T) => T.mesh)]);
-    // a gun's shadow is in his body's one piece (89n); a far man's magazine is in his gun's one piece: drawn through its neighbour
+    // a gun's shadow is in his body's one piece (89o); a far man's magazine is in his gun's one piece: drawn through its neighbour
     const covered = (o, set) => set.has(o) || joined.has(o) || (o.userData.gunLod === 'sh' && men.some((e) => e.model.gun === o.parent && set.has(e.model.lod.lo))) || (o.userData.gunWhole === null && o.parent.children.some((x) => x.userData.gunWhole && set.has(x)));
     out.lost = old.sh.map((s, i) => [...s].filter((o) => !covered(o, now.sh[i])).map((o) => o.name || o.type)); out.lostScreen = [...old.screen].filter((o) => !now.screen.has(o) && !joined.has(o)).map((o) => o.name || o.type);
     out.proxies = cams.map((c, i) => S.map.filter((G) => now.sh[i].has(i ? G.far : G.near)).length); out.wrong = cams.some((c, i) => S.map.some((G) => G.far !== G.near && G.far.geometry !== G.near.geometry && now.sh[i].has(i ? G.near : G.far)));
