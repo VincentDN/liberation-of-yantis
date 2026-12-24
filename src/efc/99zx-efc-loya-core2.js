@@ -3,9 +3,10 @@
    - The worker runs the whole raid with this same script (stand-in page: src/core2/page.js): soldiers, orders, HQ, vehicles, grenades. The page keeps
      you, the picture, the sound and the HUD. It is the engine's own online model: the worker is the host, the page is the player who joined.
    - No memory is shared: GitHub Pages does not send the headers that needs. Poses go over as one block of numbers a step, the rest as calls.
-   - EFC_CORE2.on is the switch. Off (the default until it is measured on a real PC) nothing here runs and no worker is made. ?core2=1 turns it on. */
+   - EFC_CORE2.on is the switch. Off (the default until it is measured on a real PC) nothing here runs and no worker is made. ?core2=1 turns it on.
+   - EFC_CORE2.all: every other raid too, campaign and Quick (SC8, being built). ?core2=all turns it on. */
 const EFC_CORE2 = {
-  on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
+  on: typeof location !== 'undefined' && /[?&]core2=1\b/.test(location.search || ''), all: typeof location !== 'undefined' && /[?&]core2=all\b/.test(location.search || ''), worker: !!self.EFC_CORE2_JOB, live: false,
   step: 1 / 30, // the worker's step, s
   wait: 25000, // how long the loading screen waits for the worker, ms: after that the battle runs the old way
   lost: 8000, // no answer for this long in a battle, ms: the page takes the soldiers over where they stand and goes on the old way

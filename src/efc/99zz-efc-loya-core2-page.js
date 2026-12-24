@@ -3,7 +3,7 @@
 const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: [], out: [], ms: 0, late: 0, stats: { steps: 0, stall: 0, bytes: 0 }, delay: 0.05, fail: '' };
 
 /* ---------- Coming up: with the map, behind the loading screen ---------- */
-function efcC2Start(op) {
+function efcC2Start(op, rebel) {
   const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.askT = P.askAt = 0;
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }
   for (const k in store) if (/(^|:)dc_settings$/.test(k)) { try { store[k] = JSON.stringify({ ...JSON.parse(store[k]), quality: 'low', dynres: false }); } catch (e) { delete store[k]; } }
@@ -12,7 +12,7 @@ function efcC2Start(op) {
   const w = P.w = new Worker(metas['efc-core2']);
   P.ready = new Promise((r) => { P.done = r; }); const t0 = performance.now();
   w.onerror = (e) => efcC2Fail(e.message || 'worker'); w.onmessage = (e) => efcC2Got(e.data, t0);
-  w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
+  w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
 }
 function efcC2Stop() { const P = EFC_C2P; if (P.w) { P.w.onmessage = P.w.onerror = null; P.w.terminate(); } if (P.done) P.done(false); Object.assign(P, { w: null, done: null, op: null, info: null, snaps: [], calls: [], out: [] }); EFC_CORE2.live = false; for (const n of [...EFC_C2_HERE.keys()]) efcC2ThingGone(n); delete EFC.cfg.lootSeed; }
 function efcC2Fail(why) { const P = EFC_C2P; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); P.fail = String(why); }
@@ -26,7 +26,7 @@ function efcC2Got(m, t0) {
   else if (m.err) efcC2Fail(m.err);
 }
 if (!EFC_CORE2.worker) {
-  efcOn('loya:raidStart', (e) => { if (EFC_CORE2.on && e && e.op && e.op.battle) efcC2Start(e.op); });
+  efcOn('loya:raidStart', (e) => { if (e && e.op && (e.op.battle ? EFC_CORE2.on : EFC_CORE2.all)) efcC2Start(e.op, e.rebel); });
   efcOn('ui:screen', (name) => { const P = EFC_C2P; if (name === 'deploy') P.deploy = P.w; else if (MATCH.state === 'menu' && P.w && P.deploy === P.w) efcC2Stop(); }); // back at the menus
 }
 

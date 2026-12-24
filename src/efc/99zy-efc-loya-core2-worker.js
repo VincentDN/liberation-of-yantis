@@ -24,6 +24,7 @@ function efcC2WorkerRun(job) {
   const go = () => {
     if (MATCH.state !== 'menu' || UI.busy || EFC_BATTLE.opening) { if (performance.now() - t0 < 30000) setTimeout(go, 30); else efcC2Post({ k: 'failed', why: 'no menu' }); return; }
     if (!EFC_LAZY.started) efcLazyStart('battle'); if (!efcC2Loaded() && performance.now() - t0 < 15000) { setTimeout(go, 30); return; }
+    if (!job.op.battle) { EFC.loya.op = job.op; if (!efcCall('loya:start', { op: job.op, rebel: job.rebel })) efcC2Post({ k: 'failed', why: 'the raid did not start' }); return; }
     efcBattleStart(job.op.battle, job.op.size).then((ok) => { if (!ok) efcC2Post({ k: 'failed', why: 'the battle did not start' }); });
   };
   efcOn('ui:screen', (name) => { if (name === 'deploy' && !EFC_C2W.asked) { EFC_C2W.asked = true; setTimeout(efcC2Begin, 0); } });
