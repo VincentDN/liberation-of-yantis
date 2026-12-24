@@ -37,3 +37,25 @@ This improves the engine's own path network and steering (`03-nav.js`, `07b-tact
 | PF9 | Vehicles: a route blocked by a vehicle that has stopped is planned again at once | |
 | PF10 | Allies: keep up with a running player, catch up sooner when cut off | Nine times out of ten within 15 m |
 | PF11 | Both tools become tests in the full run, so new maps and objects cannot bring it back | |
+
+## Result (24 Dec 2026)
+
+PF1 to PF11 are built. Same tools, same maps, before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Links a body cannot walk | up to 81 a map | 0 on 13 maps; 9 at Simoun's stair corners, 4 on the convoy pass, 1 at the roadblock |
+| Routes that hold a body, empty map | Centre 32 of 570, Suburbs 17 of 594, Station 15 of 580, Marezha 15 of 309 | 0, except 4 of 410 on Simoun |
+| Longest anybody was held in a raid (60 s) | 78 s | 1.5 s |
+| Failed route requests, Suburbs battle | 2,323 of 8,914 | 0 of 1,149 |
+| Route requests, column battle | 12,534 | 4,508 |
+| Allies, nine times out of ten within | 15.5 to 26.7 m | 12.6 to 17.3 m |
+
+Where things are:
+
+- `03-nav.js`: links and shortcuts tested with a body (`efcNavSweep`, `efcNavAside`), places to avoid for 15 s (`efcNavJamAt`), nearest place that can be reached (`efcNavNearest`), route shut by a new object (`efcNavPathShut`).
+- `07-bots.js` `setPath`, `07e-humain.js` (getting free, stepping down, gaps), `07b-tactics.js` (passing each other, planning again).
+- `40n-efc-loya-free-start.js`: at the start of a raid, crates that shut a room move up to 1.25 m and men who are shut in start beside it. New code that places an object asks `efcBoxShuts(box)` first. Marksmen on roofs stay shut in on purpose.
+- Test: `tools/dev/efc/test-loya-paths.mjs` (full run). A new map: run `nav-links.mjs` and `nav-audit.mjs` on it.
+
+Not done: allies in a hurry reach 17 m at worst, not 15, on the largest maps.

@@ -18,7 +18,7 @@
 
 ## P1 — Soldiers that never get stuck (Vincent, 24 Dec 2026)
 
-Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). In progress.
+Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). **On `beta` 24 Dec:** all eleven steps; waits for Vincent's look.
 
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
