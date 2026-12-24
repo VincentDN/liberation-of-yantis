@@ -33,6 +33,7 @@ import {deploy, undeploy} from 'pp/shared/campaign/encounter.js';
 import {launch, openLoadout, opFor, takeReport, reportLine} from 'pp/loya/bridge.js';
 import {perkSection, levelOf, perkPoints} from 'pp/loya/perks.js';
 import {fewAlliesLine, alliesOf, allyCount, defendersLine, volunteersLine} from 'pp/loya/allies.js';
+import {largeFight, largeLines} from 'pp/loya/large.js'; // LoYa (SC7)
 import {freedSet, celebrate, endingAsked} from 'pp/loya/victory.js';
 import {endingSection} from 'pp/loya/ending.js';
 import {showDefeat} from 'pp/loya/defeat.js';
@@ -194,6 +195,18 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
     const verb = () => (e.variant.settlement?.intent === 'capture' ? (c.id === CITY ? 'Free the district' : 'Free the place') : act.verb);
     const auto = autoChoice({el, campaign, encounter: e, onResolve: () => autoFight(e)});
     const few = el('p', {class: 'enc-few', id: 'enc-few', role: 'status'}); // LoYa (W127): one ally is too few here
+    // LoYa (SC7): one of the war's large battles: both numbers before you go in, and who comes. It follows the aim and the squad picked
+    const large = el('div', {class: 'enc-large', id: 'enc-large', role: 'status'});
+    const howMany = () => (men < src.strength ? `${men} of their ${src.strength} men` : `${men} ${men === 1 ? 'enemy' : 'enemies'}`);
+    const sizeUp = () => {
+      const lines = largeLines(campaign, e, alliesOf(campaign, e.fighters).length),
+        is = lines.length > 0;
+      fill(large, ...lines.map((t, i) => el('p', {}, i ? t : el('b', {}, t))));
+      large.hidden = !is;
+      for (const q of ['#enc-volunteers', '#enc-defenders', '#enc-few']) if (panel.querySelector(q)) panel.querySelector(q).hidden = is; // the ordinary raid's
+      const n = panel.querySelector('#enc-men');
+      if (n) n.textContent = is ? `${largeFight(campaign, e).men} enemies` : howMany();
+    };
     const picker = squadPicker({
       el,
       campaign,
@@ -207,17 +220,19 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
         e.fighters = ids;
         few.textContent = e.variant.settlement ? fewAlliesLine(campaign, c.id, ids, fit.length, e.variant.settlement.risen) : '';
         auto.sync();
+        sizeUp();
       },
     });
     fill(
       panel,
       el('h2', {id: 'enc-title', class: 'plate'}, src.name),
-      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : e.level === 'hilltop' ? 'Caught in the open' : src.kind === 'roadblock' ? act.mission : missionName(e.level)} · ${men < src.strength ? `${men} of their ${src.strength} men` : `${men} ${men === 1 ? 'enemy' : 'enemies'}`} · ${cond}`),
+      el('p', {class: 'enc-mission'}, `${src.kind === 'counterattack' || src.patrol ? act.mission : atCamp ? 'Camp defence' : e.level === 'hilltop' ? 'Caught in the open' : src.kind === 'roadblock' ? act.mission : missionName(e.level)} · `, el('span', {id: 'enc-men'}, howMany()), ` · ${cond}`),
+      large,
       el('p', {class: 'enc-response'}, `Occupation response: ${response(campaign).label} · tier ${e.variant.response.tier}`),
       atCamp ? el('p', {class: 'enc-camp'}, campStakes(campaign, atCamp)) : null,
       src.kind === 'counterattack' && v.prepared ? el('p', {class: 'enc-dug'}, 'The band has dug in: sandbags and mines on the ways in.') : null, // LoYa (W70)
       ...peopleLines(campaign, c.id, src.kind === 'hunters' ? travel.party : c.at).map(t => el('p', {class: 'enc-people'}, t)), // LoYa (W15)
-      counterTarget(c.id) ? el('p', {class: 'enc-people'}, defendersLine(campaign, counterTarget(c.id))) : null, // LoYa (W79): who of the place stands with you
+      counterTarget(c.id) ? el('p', {class: 'enc-people', id: 'enc-defenders'}, defendersLine(campaign, counterTarget(c.id))) : null, // LoYa (W79): who of the place stands with you
       sidesLine(el, {campaign, fit, ground: e.ground}), // both sides and the ground (WP-W8)
       // a convoy's manifest: what a won ambush brings home, less what burns (shared/campaign/cargo.js, WP-W14)
       e.cargo ? el('p', {class: 'enc-cargo'}, `Cargo: ${describeManifest(e.cargo)}.`) : null,
@@ -266,6 +281,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
                 onchange: event => {
                   e.variant.settlement.intent = event.target.value;
                   panel.querySelector('#enc-attack').textContent = verb();
+                  sizeUp();
                 },
               },
               // LoYa (W22): Yantov only once the rest of the island is free (loya/yantov.js)
@@ -302,6 +318,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       }),
     );
     picker.sync(panel);
+    sizeUp();
     if (panel.hidden) backFromEncounter = rememberFocus();
     panel.hidden = false;
     panel.querySelector('.enc-actions button:not([disabled])')?.focus({preventScroll: true});

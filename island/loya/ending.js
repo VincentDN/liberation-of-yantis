@@ -48,6 +48,23 @@ export function peopleOf(c, looks = {}) {
 /** "Vrisi · day 6", as it stands on the hideout's beam. */
 const nameLine = f => `${f.home && byId(f.home) ? `${trueName(f.home)} · ` : ''}day ${f.day}`;
 
+/** Who is named, in order: everybody; past forty, the volunteers of a large battle stand together by the place they came from. */
+function roll(fallen) {
+  if (fallen.length <= 40) return fallen.map(f => [f.name, nameLine(f)]);
+  const by = new Map(),
+    out = [];
+  for (const f of fallen) {
+    if (f.how !== 'battle') {
+      out.push([f.name, nameLine(f)]);
+      continue;
+    }
+    const k = `${f.day}|${f.home}`;
+    if (!by.has(k)) by.set(k, [`0 from ${trueName(f.home)}`, `day ${f.day}`]), out.push(by.get(k));
+    by.get(k)[0] = by.get(k)[0].replace(/^\d+/, n => +n + 1);
+  }
+  return out;
+}
+
 // ---------- the song ----------
 /** A track of the game's music folder; build.py writes the addresses into the page. */
 function song(id) {
@@ -182,16 +199,17 @@ export function showEnding(c, {names = true, onSeen = () => {}, onClose = () => 
     await pause(TIME.dark);
     if (names && fallen.length && !closed) {
       root.dataset.at = 'names';
-      const each = Math.min(TIME.name, TIME.names / fallen.length),
+      const said = roll(fallen),
+        each = Math.min(TIME.name, TIME.names / said.length),
         list = node('ul', 'loya-end-names'),
         on = node('button', 'loya-end-skip', 'Skip');
-      list.style.setProperty('--cols', fallen.length > 24 ? 4 : fallen.length > 12 ? 3 : fallen.length > 5 ? 2 : 1);
+      list.style.setProperty('--cols', said.length > 24 ? 4 : said.length > 12 ? 3 : said.length > 5 ? 2 : 1);
       on.type = 'button';
       on.onclick = skip;
       root.append(list, on);
-      for (const f of fallen) {
+      for (const [name, line] of said) {
         const li = node('li');
-        li.append(node('b', '', f.name), node('span', '', nameLine(f)));
+        li.append(node('b', '', name), node('span', '', line));
         list.append(li);
       }
       play('radio-yantis-missing');

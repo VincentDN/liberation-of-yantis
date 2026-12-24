@@ -130,7 +130,7 @@ const efcCutBlastBase = explode;
 // eslint-disable-next-line no-global-assign
 explode = function (p, owner, weaponName, radius, maxDmg, life, roofK) {
   efcCutBlastBase(p, owner, weaponName, radius, maxDmg, life, roofK);
-  const S = EFC_CUT.set; if (!S || EFC_CUT.down || !owner || owner.squad === 'w' || owner.squad === 's') return;
+  const S = EFC_CUT.set; if (!S || EFC_CUT.down || !owner || owner.squad === 'w' || owner.squad === 's' || (owner !== PL.ent && efcLargeOp())) return; // (in a large battle of the campaign whether HQ is silenced is yours to decide, not a stray grenade's)
   const b = S.box, q = new V3(clamp(p.x, b.x0, b.x1), clamp(p.y, b.y0, b.y1), clamp(p.z, b.z0, b.z1)), d = q.distanceTo(p); if (d >= radius) return;
   // a wall in between shelters it: seen from just above the blast to just outside the box
   const from = new V3(p.x, p.y + 0.35, p.z), to = q.clone().add(from.clone().sub(q).setLength(0.06)); if (d > 0.45 && !lineClear(from, to)) return;

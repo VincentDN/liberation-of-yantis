@@ -53,7 +53,7 @@ function efcQuitText() {
   const op = EFC_LOYA_RAID.op, C = efcLeaveCost();
   if (!C) return [op && op.scout ? 'What was seen so far is lost.' : 'Everything found in this raid is lost.'];
   const out = [op.defend ? 'The fight ends here, without you.' : 'The operation ends here, and what you found is lost.', `${efcLossNames(C.home)} ${C.home.length > 1 ? 'come' : 'comes'} home wounded.`];
-  if (C.dead.length) out.push(`${efcLossNames(C.dead.map((f) => f.name))} ${C.dead.length > 1 ? 'die' : 'dies'} here.`);
+  const D = C.dead.filter((f) => f.how !== 'battle').map((f) => f.name); if (D.length) out.push(`${efcLossNames(D)} ${D.length > 1 ? 'die' : 'dies'} here.`);
   return out;
 }
 const efcPmView0 = pmView;

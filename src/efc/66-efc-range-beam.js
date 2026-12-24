@@ -4,10 +4,15 @@
    The letters are the wall texts' own strokes (66-efc-range-script.js), cut with a knife. Nothing on it explains itself, and it counts nothing.
    Overhead and behind the firing line: no hit box, no collision, never in the line of fire.
    The camp you walk through (98j-efc-loya-home-people.js) hangs the same beam under the lodge's gallery: efcBeamMake. */
-const EFC_BEAM = { z: 9.6, y0: 3.25, y1: 3.97, deep: 0.3, post: 0.26, px: 150, cols: 4, rows: 2, meshes: [] };
+const EFC_BEAM = { z: 9.6, y0: 3.25, y1: 3.97, deep: 0.3, post: 0.26, px: 150, cols: 4, rows: 2, most: 32, meshes: [] };
 function efcBeamNames() {
   const c = !EFC_SLICE && efcLoyaRead(EFC_LOYA_KEYS.campaign), L = c && c.band && c.band.fallen;
-  return (Array.isArray(L) ? L : []).filter((f) => f && typeof f.name === 'string').map((f) => [f.name, `${f.homeName ? f.homeName + ' · ' : ''}day ${f.day | 0}`]);
+  const all = (Array.isArray(L) ? L : []).filter((f) => f && typeof f.name === 'string'), out = [], by = new Map();
+  for (const f of all) { // past what can be read, the volunteers of a large battle (99ze) stand together: "7 from Marezha, day 12"
+    const k = f.how === 'battle' && all.length > EFC_BEAM.most ? `${f.day}|${f.homeName}` : ''; if (!k) { out.push(f); continue; }
+    if (by.has(k)) by.get(k).n++; else { const o = { n: 1, day: f.day, from: f.homeName }; by.set(k, o); out.push(o); }
+  }
+  return out.map((f) => f.n ? [`${f.n} from ${f.from || 'the island'}`, `day ${f.day | 0}`] : [f.name, `${f.homeName ? f.homeName + ' · ' : ''}day ${f.day | 0}`]);
 }
 /* Old oak: long grain, a few knots and splits; seeded, so it is the same beam on every visit */
 function efcBeamWood(g, W, H, seed) {

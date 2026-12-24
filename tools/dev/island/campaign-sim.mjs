@@ -6,6 +6,7 @@
 // Bigger garrisons make coming home less likely (W30). It changes no rule. Usage: node tools/dev/island/campaign-sim.mjs [campaigns=200] [days=120] [json file] [filter, as 'steady 0.7'].
 // CLEAR=0.6 (chance that the target is cleared before going home, 0.8 without it) and LOOT=0 (nothing carried out) or best (always a rifle that promotes) try other players;
 // CAMP=ignore (nobody answers the hunt for the camp, W31) or move (the camp moves to where the band is as soon as it is found) instead of going there to fight;
+// LARGE=1: with the large battles of late in the war (SC7, island/loya/large.js); assumed: a won one costs up to three quarters of the volunteers, a lost one half to all of them;
 // LOYA_WHATIF (pp.mjs) tries other numbers; the numbers proposed for settling a fight from the map (W84): LOYA_WHATIF="$(cat tools/dev/island/whatif-auto.json)"
 import './pp.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -28,6 +29,8 @@ const {SQUAD_MIN, SQUAD_MAX} = await import('pp/convoy/roster.js');
 const {TROOPS} = await import('pp/band/troops.js');
 const {SETTLEMENTS, PARTY_SPOTS, byId} = await import('pp/map/island.js');
 const {toPartisan, opFor} = await import('pp/loya/bridge.js');
+const {LARGE, markLarge} = await import('pp/loya/large.js');
+if (process.env.LARGE === '1') LARGE.on = true;
 const {FELT, isSilent, burntAt} = await import('pp/loya/felt.js');
 const {alliesOf} = await import('pp/loya/allies.js');
 const {moveCamp, campSite} = await import('pp/loya/camp-hunt.js');
@@ -144,7 +147,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
   let lastLoss = null;
   const beaten = new Set();
   const m = {seed, player, skill, clear, raids: 0, lost: 0, stood: 0, forces: {}, lostTo: {}, rearguards: 0, scatters: 0, restHours: 0, caught: 0, caughtShort: 0, overruns: 0,
-    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, supplyRaids: 0, supplyWon: 0, heard: 0, quiet: 0, radios: 0, silentRaids: 0, armourMet: 0, armourBurnt: 0, armourSpared: 0, autos: 0, autosWon: 0, autoHurt: 0, offers: [], fights: [], hills: 0, hillsHeld: 0, foundAt: [], deaths: 0, wipes: 0, fewest: 99, promotions: 0, trades: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
+    counters: 0, held: 0, fallen: 0, campFound: 0, campHeld: 0, campLost: 0, campMoved: 0, campLed: 0, supplyRaids: 0, supplyWon: 0, heard: 0, quiet: 0, radios: 0, silentRaids: 0, armourMet: 0, armourBurnt: 0, armourSpared: 0, autos: 0, autosWon: 0, autoHurt: 0, offers: [], fights: [], hills: 0, hillsHeld: 0, foundAt: [], deaths: 0, large: {}, largeWon: 0, volunteers: 0, sent: [], wipes: 0, fewest: 99, promotions: 0, trades: 0, promotedAt: [], firstStandard: null, firstPromotion: null, recruits: 0, firstFreed: null, risen: 0, rose: 0, shutEver: 0, moods: null, cityRaids: 0, cityFrom: null, cityForces: [], yantov: null, island: null, deadEnd: null};
   const load = () => {
     c = normalize(JSON.parse(JSON.stringify(c)));
     world = createWorld(c, {nav, party: c.world.party, hunters: HOMES, vehicles: VEHICLES});
@@ -235,6 +238,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     }
     deploy(c, {...e, at: k.source.kind === 'hunters' ? {x: at.x, z: at.z} : k.at});
     enter(c, e.id);
+    const big = markLarge(c);
     if (e.variant.settlement?.risen) m.risen++; // W15: its people beside the band; that they make the raid easier is not counted
     const force = e.variant.strength, allied = alliesOf(c, e.fighters).length, home = rand() < skill ** (k.source.kind === 'settlement' ? wardens(allied, force, k.source.strength) / wardens(allied, 1.6) : Math.max(1, wardens(allied, Math.max(1.6, force)) / wardens(allied, 1.6))), hill = !!campOp(c, c.deployment, allied)?.hill, defence = k.source.kind === 'counterattack' || !!campFight(c, k.id, at) || hill, supplies = e.variant.settlement?.intent === 'raid', won = home && (defence || rand() < (supplies ? CACHE : clear)), kills = home ? 4 + Math.floor(rand() * 6) : Math.floor(rand() * 6);
     const allies = Object.fromEntries(alliesOf(c, e.fighters).map(a => [a.id, {down: rand() < (home || !DEATHS ? ALLY_DOWN : ALLY_LOST), kills: 1}]));
@@ -244,13 +248,18 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (wiped) while (fallen.length > WIPE) fallen.splice(Math.floor(die() * fallen.length), 1);
     if (wiped && fallen.length < WIPE) fallen.push({id: e.fighters[0], name: e.fighters[0], how: 'lead', gun: false});
     if (wiped) m.wipes++;
+    if (big) { // the volunteers who fell; their deaths are counted apart from the band's
+      const share = won ? 0.25 + 0.5 * die() : 0.5 + 0.5 * die(), dead = big.people.filter(() => die() < share);
+      fallen.push(...dead.map(p => ({id: p.id, name: p.name, from: p.from, how: 'battle', gun: false})));
+      m.large[big.kind] = (m.large[big.kind] || 0) + 1, m.largeWon += won ? 1 : 0, m.volunteers += dead.length, m.sent.push(big.people.length);
+    }
     if (k.id === CAPITAL) m.cityRaids++, (m.cityFrom ??= {hours: elapsed(c), raids: m.raids}), m.cityForces.push(force);
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
-      losses: kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions, luck) : [], ...noticed(home, supplies), ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
+      losses: big ? Math.round(big.men * (won ? 1 : 0.3 + 0.5 * die())) : kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions, luck) : [], ...noticed(home, supplies), ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
     const before = counted(), result = settle(c, e.id);
     if (['post', 'convoy'].includes(k.source.kind)) fought(k, false, before, result);
-    m.deaths += c.band.fallen.length - before.fallen, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
+    m.deaths += c.band.fallen.length - before.fallen - fallen.filter(f => f.how === 'battle').length, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);
     m.raids++;
     if (m.firstStandard === null && standardKinds(c).length) m.firstStandard = elapsed(c); // W13
     if (!home) lastLoss = {kind: k.source.kind, hours: elapsed(c)};
@@ -444,6 +453,7 @@ export function summary(rows) {
     moods: Object.fromEntries(['shut', 'afraid', 'watching', 'with', 'ready'].map(k => [k, f(mean(rows.map(x => Object.values(x.moods).filter(w => w === k).length)))])),
     shutEver: f(mean(rows.map(x => x.shutEver))), risen: f(mean(rows.map(x => x.risen))), rose: f(mean(rows.map(x => x.rose))),
     standardIn: f((100 * rows.filter(x => x.firstStandard !== null).length) / rows.length), firstStandardDay: f(q(rows.map(x => x.firstStandard === null ? null : x.firstStandard / 24 + 1), 0.5)), standardAt: f(100 * mean(rows.filter(x => x.firstStandard !== null).map(x => x.firstStandard / Math.max(1, x.hours)))), standard: f(mean(rows.map(x => x.standard))),
+    large: Object.fromEntries(['city', 'fort', 'hold', 'column'].map(k => [k, f(mean(rows.map(x => x.large[k] || 0)))])), largeWon: f(mean(rows.map(x => x.largeWon))), volunteersDead: f(mean(rows.map(x => x.volunteers))), volunteersSent: f(mean(rows.flatMap(x => x.sent))),
     trades: f(mean(rows.map(x => x.trades))), recruits: f(mean(rows.map(x => x.recruits))), deaths: f(mean(rows.map(x => x.deaths))), deathsP90: q(rows.map(x => x.deaths), 0.9), wipes: f(mean(rows.map(x => x.wipes))), fewest: Math.min(...rows.map(x => x.fewest)), tierAtWin: f(mean(won.map(x => x.atYantov.tier))), deadEndDay: f(q(dead.map(x => x.deadEnd.hours / 24 + 1), 0.5)),
   };
 }

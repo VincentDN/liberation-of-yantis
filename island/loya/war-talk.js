@@ -20,7 +20,7 @@ export function warOf(c, people = [], at = {}) {
     named = s => ({name: trueName(s.id)});
   const homes = {};
   for (const {id} of people) {
-    const s = byId(c.band.fighters[id]?.home || /^from-(.+?)(-\d)?$/.exec(id)?.[1]);
+    const s = byId(c.band.fighters[id]?.home || /^from-(.+?)(-\d+)?$/.exec(id)?.[1]);
     if (s) homes[id] = {...named(s), free: owner(s) === 'resistance', ours: won(s), here: s.id === at.target, local: id.startsWith('from-')}; // local: came from there for this fight
   }
   return {
