@@ -28,6 +28,7 @@ function efcC2WorkerRun(job) {
     efcBattleStart(job.op.battle, job.op.size).then((ok) => { if (!ok) efcC2Post({ k: 'failed', why: 'the battle did not start' }); });
   };
   efcOn('ui:screen', (name) => { if (name === 'deploy' && !EFC_C2W.asked) { EFC_C2W.asked = true; setTimeout(efcC2Begin, 0); } });
+  efcOn('ui:screen', (name) => { if (name !== 'deploy' && EFC_C2W.asked && !EFC_C2W.ready) efcC2Post({ k: 'failed', why: 'the map did not load' }); });
   go();
 }
 const efcC2Loaded = () => !self.CORE2_LOADS && !EFC_LAZY.pending;
