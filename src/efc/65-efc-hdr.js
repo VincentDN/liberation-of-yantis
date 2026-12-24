@@ -45,6 +45,7 @@ efcOn('tick', () => {
     EFC_HDR.seen.add(ev);
     EFC_HDR.recent.push({ t: now, db: efcHdrLevel(ev.who === PL.ent ? 0 : ev.pos.distanceTo(l), ev) });
   }
+  if (EFC_HDR.recent.length > 400) EFC_HDR.recent.splice(0, 300); // (the sound clock stands still without a sound device: nothing got old, the list only grew)
   while (EFC_HDR.recent.length && now - EFC_HDR.recent[0].t > EFC_HDR.hold) EFC_HDR.recent.shift();
   const top = EFC_HDR.recent.reduce((m, r) => Math.max(m, r.db), 0);
   efcHdrSet(Settings.efcHdr === false ? 0 : efcHdrDuck(top));
