@@ -653,10 +653,30 @@ screen, in the depth pass before it and in up to three shadow maps. `src/efc/89x
 
 Counted headless on the map alone, High, day, a slow turn at up to six places (`node tools/dev/loya/map-cells.mjs <map>`), old and new:
 
-@@TABLE@@
+| Map | Draws, old | new | | Triangles, old | new | |
+|---|---|---|---|---|---|---|
+| `village` | 241 | 180 | -25 % | 1798k | 825k | -54 % |
+| `roadblock` | 235 | 179 | -24 % | 1675k | 738k | -56 % |
+| `elatos` | 223 | 132 | -41 % | 1639k | 734k | -55 % |
+| `outpost` | 221 | 172 | -22 % | 1588k | 672k | -58 % |
+| `sable` | 283 | 196 | -31 % | 1587k | 888k | -44 % |
+| `convoy` | 235 | 177 | -25 % | 1451k | 582k | -60 % |
+| `river` | 214 | 166 | -22 % | 1388k | 604k | -56 % |
+| `forest` | 203 | 159 | -22 % | 1370k | 533k | -61 % |
+| `simoun` | 206 | 170 | -17 % | 1309k | 706k | -46 % |
+| `embruns` | 243 | 190 | -22 % | 1187k | 725k | -39 % |
+| `meltem` | 369 | 282 | -24 % | 1024k | 631k | -38 % |
+| `claudov` | 176 | 132 | -25 % | 1013k | 465k | -54 % |
+| `floreal` | 197 | 138 | -30 % | 895k | 489k | -45 % |
+| `givre` | 190 | 131 | -31 % | 878k | 437k | -50 % |
+| `lotissement` | 169 | 132 | -22 % | 639k | 358k | -44 % |
+| `tephra` | 126 | 107 | -15 % | 484k | 224k | -54 % |
+
+At night in the rain: `elatos` 228 to 139 draws and 1669k to 780k triangles, `meltem` 372 to 284 and 1047k to 654k. The pictures differ only in where the raindrops are.
 
 The same view drawn whole and by squares does not differ in one run (at most a few points out of 129,600). Between the old and the new way of building the map
-a few points change where two surfaces lie in exactly the same place and the other one now wins, mostly between overlapping stones.
+a few points change where two surfaces are so close that the picture's 16-bit depth cannot tell them apart and the other one now wins, mostly between overlapping stones. Faces of one
+material less than 15 cm apart are kept in their old order for that reason (`efcCellsTies`, about 0.15 to 0.3 s of the map's loading here).
 
 `EFC_CELLS.off = true` draws every square again inside one run; `EFC_CELLS.split = true` before a map loads builds it the old way. Test: `test-loya-mapcells.mjs`.
 Rule: the order of the triangles of a map's piece changes in `finalizeWorld`; code that keeps places in that list must read it after that.
