@@ -32,7 +32,7 @@ async function chrome(what, who, run) {
     const ev = async (f, ...a) => { const r = await send('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     const until = async (f, secs, why) => { for (const end = Date.now() + secs * 1000; !await Promise.race([ev(f).catch(() => false), wait(5000)]); await wait(100)) // (a question asked while the page changes may never be answered)
       if (Date.now() > end) throw new Error(why); };
-    const url = `http://127.0.0.1:${PORT0}/${who}/`, go = async (u) => { await send('Page.navigate', { url: url + 'version.json' }); await wait(500); await send('Page.navigate', { url: url + u }); };
+    const url = `http://127.0.0.1:${PORT0}/${who}/`, go = async (u) => { await ev(() => { if (typeof PAGE_LEAVE !== 'undefined') PAGE_LEAVE.ok = true; }); /* or the game's "leave the raid?" holds the page for ever */ await send('Page.navigate', { url: url + 'version.json' }); await wait(500); await send('Page.navigate', { url: url + u }); };
     await send('Page.enable'); await send('Runtime.enable'); await send('Page.setBypassCSP', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
     const set = { quality: E.Q || 'high', sv: 7, dynres: false, eco: false, map: 'simoun', mode: 'raid', difficulty: 1, fpsMax: '0' };
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(set))}); (${marks})();` });
