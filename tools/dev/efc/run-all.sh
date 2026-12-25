@@ -3,6 +3,7 @@
 # Needs Python 3, Node and Playwright with Chromium. Over two hours in one go with software rendering: CI splits it (EFC_SHARD below).
 export NODE_PATH="${NODE_PATH:-/opt/node22/lib/node_modules}"
 fail=0
+failed=()
 test_number=0
 if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then mkdir -p "$EFC_TEST_LOG_DIR" || exit 1; fi
 # EFC_SHARD=i/n (CI): this run takes every n-th check from the i-th (0-based); the build always runs (checks.yml runs n shards side by side)
@@ -11,11 +12,17 @@ if [ -n "${EFC_SHARD:-}" ]; then shard_i=${EFC_SHARD%/*}; shard_n=${EFC_SHARD#*/
 run() {
   test_number=$((test_number + 1))
   if [ "$shard_i" -ge 0 ] && [ "$*" != "python3 build.py" ] && [ $(( (test_number - 2) % shard_n )) -ne "$shard_i" ]; then return; fi
+  # EFC_ONLY=pattern: only the checks whose command matches it (and the build)
+  if [ -n "${EFC_ONLY:-}" ] && [ "$*" != "python3 build.py" ] && ! grep -qE -- "$EFC_ONLY" <<< "$*"; then return; fi
   echo "### $*"
   local log=/tmp/efc-run.log
   if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then log="$EFC_TEST_LOG_DIR/$test_number.log"; fi
   # one test may not hold the whole run: EFC_TEST_TIMEOUT seconds each (default 15 min; the slowest check takes about 3 min since 16 Dec)
-  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-900}" "$@" > "$log" 2>&1; then tail -1 "$log"; else grep -vE "^\s+at " "$log" | tail -25; echo "FAILED: $*"; fail=1; fi
+  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-900}" "$@" > "$log" 2>&1; then tail -1 "$log"; return; fi
+  grep -vE "^\s+at " "$log" | tail -25; fail=1
+  # Once more, only to say what kind of failure it is; it counts as failed either way. Tests play the same raids every time (harness.mjs, EFC_SEED)
+  if timeout --kill-after=20 "${EFC_TEST_TIMEOUT:-900}" "$@" > "${log%.log}-again.log" 2>&1; then failed+=("$* (passed the second time: it depends on time or chance)"); else failed+=("$*"); fi
+  echo "FAILED: ${failed[-1]}"
 }
 run python3 build.py
 # Some tests need the game over HTTP (the workbench iframe, the #bench route). CI sets EFC_TEST_URL; locally, serve dist/ here.
@@ -414,5 +421,6 @@ run node tools/dev/efc/test-magcheck-net.mjs
 # Left out: loya/test-full-loop.mjs (10 minutes, run by hand before a promotion), loya/test-ab-review.mjs (needs an A/B build),
 # efc/test-downed-net.mjs and efc/test-warden-cover.mjs (flaky, docs/loya/flaky-tests.md), efc/test-pp19.mjs (needs the opened weapon pack, which CI does not have),
 # efc/test-menu-render.mjs (compares with the live Partisan site)
+if [ $fail != 0 ]; then echo; echo "Failed:"; printf '  %s\n' "${failed[@]}"; fi
 [ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail

@@ -78,9 +78,10 @@ async function defence() {
         const n = {}; if (w.men.some((b, k) => { const fit = !b.weapon.ai.sniper && !b.efcGunner && !efcBrkShield(b) && efcBrkMan(b); const way = w.sides[k % w.sides.length]; return fit && (n[way] = (n[way] || 0) + 1) > 1; })) break;
       }
       EFC_DEV.health = true; EFC_BND.log = []; S.waves[0].out = true; S.t0 = MATCH.time - w.at + 1; S.endAt = 1e9; const t0 = MATCH.time; let at = null, bound = 0;
-      for (let i = 0; i < 30 * 70 && !at; i++) {
+      // until one of them is at the square and the pair has set off: a man of the other way in may be there first, a second after the pair has formed
+      for (let i = 0; i < 30 * 70 && !(at && (off || EFC_BND.log.some((l) => l.k === 'bound'))); i++) {
         me.pos.copy(S.at0); me.vel.set(0, 0, 0); me.health = 1e6; me.efcDowned = null; matchTick(1 / 30, false); bound += w.men.filter((b) => b.efcBound).length > 1 ? 1 : 0;
-        if (w.out && w.men.some((b) => b.alive && b.pos.distanceTo(S.at0) < 12)) at = +(MATCH.time - t0).toFixed(1);
+        if (!at && w.out && w.men.some((b) => b.alive && b.pos.distanceTo(S.at0) < 12)) at = +(MATCH.time - t0).toFixed(1);
       }
       return { at, out: w.men.length, bound, forms: EFC_BND.log.filter((l) => l.k === 'form').map((l) => [l.def, l.who.length]), bounds: EFC_BND.log.filter((l) => l.k === 'bound').map((l) => l.side + ':' + l.n + '@' + l.d).join(' '), end: EFC_BND.log.filter((l) => l.k === 'end').map((l) => l.why + l.secs).join() };
     };

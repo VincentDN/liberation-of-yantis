@@ -118,7 +118,7 @@ if (sim.ran < secs - 1) fails.push('match stopped at ' + sim.ran + ' s');
 if (sim.out) fails.push(sim.out + ' bot steps out of the map');
 if (sim.maxBump > 10) fails.push('a bot pushed against the decor for ' + sim.maxBump + ' s');
 if (sim.maxStill > 0) fails.push('a bot stood stuck for ' + (10 + sim.maxStill).toFixed(1) + ' s');
-if (sim.metres.filter((m) => m > 10).length < Math.min(sim.metres.length * 0.75, sim.metres.length - 1)) // 10 m a minute: a guard holds his post 6 to 14 s between walks; one may stand watch: the Marksman holds its perch
+if (sim.metres.filter((m) => m > 5).length < Math.min(sim.metres.length * 0.75, sim.metres.length - 1)) // a few steps a minute: a guard holds his post 6 to 14 s between walks, so one may have walked 9 m only (who is stuck is measured above); one may stand watch: the Marksman holds its perch
   fails.push('bots barely move: ' + sim.metres.join(','));
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));

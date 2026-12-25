@@ -63,12 +63,17 @@ try {
   assert.deepEqual(old, ['true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-olive']);
   assert.equal(await page.evaluate(() => efcLoyaLookClean({ neck: 'mask-black', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-tan', face: 'tripo-remodel' }, 'r1').rig), 'rig-field');
   // reduced motion: the pose holds still (two frames, same pixels)
+  await page.waitForFunction(() => !SOLDIER_AO.busy && !SOLDIER_AO.q.length); // the shading in the creases is worked out behind the screen and darkens him once (06g-body.js)
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const still = await page.evaluate(async () => {
-    const grab = () => new Promise((r) => { EFC_LOYA_OP.drawn = ''; efcLoyaOpDraw(); const w = () => (EFC_LOYA_OP.frame ? requestAnimationFrame(w) : r(EFC_LOYA_OP.canvas.toDataURL())); requestAnimationFrame(w); });
-    const a = await grab(); await new Promise((r) => setTimeout(r, 700)); return a === await grab();
+  const moved = await page.evaluate(async () => {
+    const S = EFC_LOYA_OP, grab = () => new Promise((r) => { S.drawn = ''; efcLoyaOpDraw(); const w = () => (S.frame ? requestAnimationFrame(w) : r({ stamp: S.drawn, url: S.canvas.toDataURL(), ...((d) => ({ w: d.width, d: d.data }))(S.canvas.getContext('2d').getImageData(0, 0, S.canvas.width, S.canvas.height)) })); requestAnimationFrame(w); });
+    const a = await grab(); await new Promise((r) => setTimeout(r, 700)); const b = await grab(); if (a.stamp !== b.stamp) return { was: a.stamp, now: b.stamp, urls: [a.url, b.url] };
+    let n = 0, most = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; // (what moved, for the message)
+    for (let i = 0; i < a.d.length; i++) { const v = Math.abs(a.d[i] - b.d[i]); if (!v) continue; const p = i >> 2, x = p % a.w, y = Math.floor(p / a.w); n++; most = Math.max(most, v); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return n ? { values: n, most, x: [x0, x1], y: [y0, y1], urls: [a.url, b.url] } : null;
   });
-  assert.ok(still, 'idle should hold still under reduced motion');
+  if (moved) { const dir = process.env.SHOTS || process.env.EFC_TEST_LOG_DIR; moved.urls.forEach((u, i) => dir && fs.writeFileSync(`${dir}/operator-still-${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); delete moved.urls; }
+  assert.equal(moved && JSON.stringify(moved), null, 'idle should hold still under reduced motion');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   // UI rules: no small uppercase label above a heading (eyebrow), no coloured edge stripe on containers
   const style = await page.evaluate(() => [...document.querySelectorAll('#scr-loyaop *')].some((el) => {

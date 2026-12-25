@@ -26,21 +26,23 @@ try {
     for (const o of entities) if (o.squad === 'w' && o !== b && o.alive) { o.off = true; o.model.root.visible = false; o.pos.y -= 500; }
     efcCall('shield:make', b); efcShwArm(b);
     out.gun = b.weapon.id; out.mesh = !!efcShwMesh(b);
-    // an open lane from the player: the Warden 8 m away, facing him
-    const e = PL.ent; let lane = null;
-    // some inserts are boxed in: move to open ground first (a nav node on the main component with a level, clear 10 m lane)
-    for (let n = 0; n < 4000; n++) {
+    // an open lane from the player: the Warden 8 m away, facing him; as wide as he is with his shield (a corner beside the line stopped his charge),
+    // clear at knee height too (sandbags), level all along. Some inserts are boxed in: then on open ground elsewhere
+    const e = PL.ent, laneAt = (x, y, z) => {
+      for (let k = 0; k < 32; k++) {
+        const a = k / 32 * TAU, dx = Math.sin(a), dz = Math.cos(a);
+        if ([2, 4, 6, 8].every((d) => Math.abs(groundHeight(x + dx * d, z + dz * d, y + 1, 0.3) - y) < 0.3) &&
+          [0, -0.5, 0.5].every((s) => [1.2, 0.4].every((h) => lineClear(new V3(x - dz * s, y + h, z + dx * s), new V3(x + dx * 10 - dz * s, y + h, z + dz * 10 + dx * s))))) return { dx, dz };
+      }
+      return null;
+    };
+    let lane = laneAt(e.pos.x, e.pos.y, e.pos.z);
+    for (let n = 0; n < 4000 && !lane; n++) {
       const id = Math.floor(Math.random() * NAV.nx.length); if (NAV.comp[id] !== NAV.mainComp) continue;
-      const x = NAV.nx[id], ny = NAV.ny[id], z = NAV.nz[id];
-      if (Math.abs(ny - gy0(x, z)) > 0.3) continue;
-      if ([0, 1, 2, 3, 4, 5, 6, 7].some((k) => { const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a); return Math.abs(groundHeight(x + dx * 8, z + dz * 8, ny + 1, 0.3) - ny) < 0.3 && [1.2, 0.4].every((h) => lineClear(new V3(x, ny + h, z), new V3(x + dx * 10, ny + h, z + dz * 10))); })) { e.pos.set(x, ny, z); e.vel.set(0, 0, 0); break; }
+      const x = NAV.nx[id], ny = NAV.ny[id], z = NAV.nz[id]; if (Math.abs(ny - gy0(x, z)) > 0.3) continue;
+      lane = laneAt(x, ny, z); if (lane) { e.pos.set(x, ny, z); e.vel.set(0, 0, 0); }
     }
     const y = e.pos.y;
-    for (let k = 0; k < 16 && !lane; k++) {
-      const a = k / 16 * TAU, dx = Math.sin(a), dz = Math.cos(a), far = new V3(e.pos.x + dx * 10, y + 1.2, e.pos.z + dz * 10);
-      if (lineClear(new V3(e.pos.x, y + 1.2, e.pos.z), far) && lineClear(new V3(e.pos.x, y + 0.4, e.pos.z), new V3(far.x, y + 0.4, far.z)) && // (knee height too: sandbags would stop his charge)
-        Math.abs(groundHeight(e.pos.x + dx * 8, e.pos.z + dz * 8, y + 1, 0.3) - y) < 0.3) lane = { dx, dz };
-    }
     out.lane = !!lane;
     const ex = e.pos.x, ez = e.pos.z;
     b.pos.set(ex + lane.dx * 8, y, ez + lane.dz * 8); b.vel.set(0, 0, 0); b.health = 100;

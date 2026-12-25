@@ -6,6 +6,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+/* Every page a test opens draws the same random numbers on every run, and starts each raid from a fixed one (how many the menu used before it
+   depends on the speed of the machine). So a test plays the same raids each time, and a failure can be repeated. A test that sets its own
+   Math.random keeps it. EFC_SEED=n plays other raids: loop over a few to find a check that only holds by luck. EFC_SEED=random: the game's own chance. */
+export const SEED = process.env.EFC_SEED || '1';
+let pages = 0;
+/* For page.addInitScript; each page gets its own numbers (two players must not make the same ids). The raid (startMatch, matchTick) has a row of its
+   own: a sound that is ready a moment later, and draws its numbers then, changes nothing in it. */
+export function seedScript(n = pages++) {
+  if (SEED === 'random') return '';
+  return `{ const s0 = ${(+SEED * 1000003 + n * 7919) >>> 0}; let a = s0, raid = s0, raids = 0, inside = 0;
+    Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const own = (f, first) => function (...o) { if (first) raid = (s0 + ++raids * 104729) >>> 0; if (!inside++ || first) a = raid; try { return f.apply(this, o); } finally { if (!--inside) { raid = a; a = (raid ^ 0x5BD1E995) >>> 0; } } };
+    document.addEventListener('DOMContentLoaded', () => { if (typeof startMatch !== 'function' || typeof matchTick !== 'function') return; startMatch = own(startMatch, true); matchTick = own(matchTick); }); }`;
+}
+/* A test that steps the game itself replaces requestAnimationFrame first. The picture already asked for would still run once, somewhere in the test and
+   as long as the machine was slow (up to 0.1 s of game time): it goes to the test's own function instead, which drops it or keeps it for later.
+   One asked for through the kept original always runs. */
+const NO_LAST_FRAME = `{ const raf = window.requestAnimationFrame.bind(window), ours = (f) => { const kept = window.requestAnimationFrame !== ours; return raf((t) => { if (kept || window.requestAnimationFrame === ours) f(t); else window.requestAnimationFrame(f); }); }; window.requestAnimationFrame = ours; }`;
 const GAME_URL = process.env.EFC_TEST_URL || pathToFileURL(path.join(REPO, 'dist/index.html')).href;
 
 export function launchEfcBrowser(extraArgs = []) {
@@ -26,6 +44,7 @@ export async function openGame(o = {}) {
   // against the deployed /beta/ or /unstable/ site (EFC_TEST_URL) the game reads its keys with the channel in front (docs/loya/BRIDGE.md)
   const chan = (/\/(beta|unstable)\//.exec(process.env.EFC_TEST_URL || '') || [])[1], sk = (chan ? 'claudov-' + chan + ':' : '') + 'dc_settings';
   await page.addInitScript(`try{if(!localStorage.getItem('${sk}'))localStorage.setItem('${sk}', ${JSON.stringify(JSON.stringify(settings))})}catch(e){}; window.MATCH_COUNTDOWN = 0; window.EFC_TEST = true;`);
+  await page.addInitScript(seedScript() + NO_LAST_FRAME);
   if (o.init) await page.addInitScript(o.init);
   const errors = [];
   page.on('pageerror', (e) => errors.push('[pageerror] ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));

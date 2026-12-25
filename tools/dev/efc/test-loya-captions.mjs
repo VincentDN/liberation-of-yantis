@@ -30,7 +30,7 @@ try {
       ['They burned the mill at Vrisi and nobody has slept there since. We go back when this is over.', 'Contact! By the wall, two of them!', 'I am hit, but I can still walk. Keep going and do not wait for me.'].forEach((t, i) => efcBanterSay(A[i], t, 'k' + i, 0, 1e9));
       for (const t of ["Charlie's post: contact at our position, send the reaction force!", 'Actual: special forces deployed. They know where the rebels were last seen.', "Actual: reinforcement squad dispatched to Charlie's post. Hold until they arrive."]) efcEmit('radio:intercept', { text: t, secs: 999 });
       KEYS.Digit1 = true; if (!EFC_LISTEN.on) { efcListenKey(true); EFC_LISTEN.press.t = -1e9; }
-      for (let i = 0; i < 90; i++) { KEYS.Digit1 = true; efcEmit('tick', 1 / 30); }
+      for (let i = 0; i < 90; i++) { KEYS.Digit1 = true; if (i % 7 === 0) EFC_CAP.boxes = null; efcEmit('tick', 1 / 30); } // (what is on screen is measured four times a second by the clock on the wall, and these three seconds pass in a moment)
       for (const a of document.getAnimations()) try { a.finish(); } catch (e) { /* endless ones */ }
     };
     window.BOXES = () => {
@@ -49,7 +49,7 @@ try {
   console.log(JSON.stringify(info));
   const px = {};
   for (const [w, h] of SIZES) for (const size of ['1', '1.5']) {
-    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(120);
+    await page.setViewportSize({ width: w, height: h }); await page.waitForFunction((h) => innerHeight === h && document.documentElement.style.getPropertyValue('--app-h') === h + 'px', h, { polling: 50 }); // (the page's own resize has run: a slow machine takes longer)
     const r = await page.evaluate((s) => { SCENE(s); return BOXES(); }, size), name = `${w}x${h}@${size}`; (px[`${w}x${h}`] ||= []).push(r.px);
     console.log(name, JSON.stringify(r)); if (r.over.length || r.out.length || r.n !== 9) bad.push(name);
     if (dir) { await page.evaluate(() => { renderer.info.reset(); renderFrame(0); }); await page.screenshot({ path: path.join(dir, `${name}.png`), timeout: 300000 }); }

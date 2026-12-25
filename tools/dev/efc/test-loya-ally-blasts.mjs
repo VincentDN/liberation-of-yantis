@@ -34,7 +34,7 @@ try {
   }
 
   await ev((seed) => {
-    EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TB = { foes: [], pin: [] }; EFC.cfg.wDodge = false; LOCK.fallback = true;
+    GPUX.halt = true; /* the test alone steps the raid: no live pictures between two parts */ EFC.loya.test = true; EFC_LOYA_RAID.test = true; window.TB = { foes: [], pin: [] }; EFC.cfg.wDodge = false; LOCK.fallback = true;
     TB.hold = () => { // hostiles stand where they are put and do nothing
       for (const e of entities) if (!e.isPlayer && !e.efcAlly && !TB.foes.some((f) => f.e === e) && !e.off) { e.off = true; e.alive = false; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
       for (const { e, x, z, y } of TB.foes) if (e.alive) { e.pos.set(x, y === undefined ? gy0(x, z) : y, z); e.vel.set(0, 0, 0); e.visible = false; e.target = null; e.aw.clear(); e.blindT = Math.max(e.blindT || 0, MATCH.time + 1); e.tactic = 'roam'; e.holdT = 1; e.input.fire = false; }
@@ -127,11 +127,11 @@ try {
       const [a] = await TB.start(['fpvpilot']), me = PL.ent, out = {}; TB.pin = [[a, -40, 5], [me, -44, 6]]; const V = TB.veh('mrap', 20), T = TB.veh('truck', 0), calm = () => { for (const v of EFC_VEH.list) { v.tgt = null; v.seen = 0; } };
       TB.run(4, calm); out.quiet = TB.did('FPV strike'); let kneel = false, high = 0; out.t = TB.fight(40, () => { calm(); for (const d of DRONES) { kneel = kneel || a.crouch; high = Math.max(high, d.pos.y); } return V.hp < V.K.hp; }); out.kneel = kneel; out.high = +high.toFixed(1); out.hp = Math.round(V.hp); out.n = TB.did('FPV strike'); out.truck = T.hp === T.K.hp; TB.fight(2, calm); out.free = !efcAcOf(a).pilot && !DRONES.length;
       efcVehClear(); const W = TB.veh('mrap', 20); efcAcOf(a).cd = {}; TB.fight(15, () => { calm(); return DRONES.some((d) => d.t > 1); }); out.up = DRONES.length; TB.pin.shift(); a.health = 0; a.alive = false; efcEmit('died', a); TB.fight(6, calm); out.fell = !DRONES.length && W.hp === W.K.hp;
-      const [b] = await TB.start(['swarmcommander']); TB.pin = [[b, -40, 5], [me, -44, 6]]; const V2 = TB.veh('mrap', 20); TB.foe(30, 3); TB.foe(-5, 9); let most = 0; const hurt = new Set(); TB.fight(40, () => { for (const { e } of TB.foes) if (!e.alive || e.health < 90) hurt.add(e); TB.know(true); V2.tgt = null; V2.seen = 0; most = Math.max(most, DRONES.length); return TB.did('Swarm') && b.efcAlly.ac.pilot === null && !DRONES.length; });
+      const [b] = await TB.start(['swarmcommander']); TB.pin = [[b, -40, 5], [me, -44, 6]]; const V2 = TB.veh('mrap', 20); TB.foe(30, 3); TB.foe(-5, 9); let most = 0; const hurt = new Set(); TB.fight(40, () => { for (const d of DRONES) d.hp = 1e9; /* they shoot well enough to down the one for the vehicle in 1 raid of 8 */ for (const { e } of TB.foes) if (!e.alive || e.health < 90) hurt.add(e); TB.know(true); V2.tgt = null; V2.seen = 0; most = Math.max(most, DRONES.length); return TB.did('Swarm') && b.efcAlly.ac.pilot === null && !DRONES.length; });
       out.swarm = [TB.did('Swarm'), most, V2.hp < V2.K.hp, hurt.size]; out.me = me.health;
       efcVehClear(); efcAcOf(b).cd = { Swarm: 1e9 }; TB.foes = []; const e = TB.foe(60, 3); TB.fight(20, () => { TB.know(true); return DRONES.some((d) => d.t > 1.5); }); const had = DRONES.length; e.alive = false; TB.foes = []; out.home = [had, TB.fight(20, () => !DRONES.length)]; return out;
     });
-    console.log('drone', JSON.stringify(r)); assert.equal(r.quiet, 0); assert.ok(r.kneel && r.hp < 360 && r.truck && r.n === 1 && r.free && r.t < 20 && r.high > 4); assert.ok(r.up === 1 && r.fell); assert.equal(r.swarm[0], 1); assert.ok(r.swarm[1] >= 2 && r.swarm[2] && r.swarm[3] >= 1, 'three drones; they may shoot one down'); assert.equal(r.me, 100); assert.ok(r.home[0] === 1 && r.home[1] < 19);
+    console.log('drone', JSON.stringify(r)); assert.equal(r.quiet, 0); assert.ok(r.kneel && r.hp < 360 && r.truck && r.n === 1 && r.free && r.t < 20 && r.high > 4); assert.ok(r.up === 1 && r.fell); assert.equal(r.swarm[0], 1); assert.deepEqual(r.swarm.slice(1), [3, true, 2], 'three drones: one for the vehicle, one for each man'); assert.equal(r.me, 100); assert.ok(r.home[0] === 1 && r.home[1] < 19);
   }
   if (want('jam')) {
     const r = await ev(async () => {

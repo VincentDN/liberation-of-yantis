@@ -20,7 +20,8 @@ const data = await page.evaluate(() => {
   if (m && (old.test(m.tag) || old.test(m.desc))) out.fails.push('old map text');
   // painted signs: what the atlases really draw (the kit's own symbols aside)
   { const C = CanvasRenderingContext2D.prototype, f0 = C.fillText, seen = []; C.fillText = function (t, ...a) { seen.push([String(t), this.font]); return f0.call(this, t, ...a); };
-    try { MAP_DEFS.sable.kit(); } finally { C.fillText = f0; }
+    const own = TEX.signs; TEX.signs = null; /* (kit() throws away the sign picture the map hangs on) */
+    try { MAP_DEFS.sable.kit(); } finally { C.fillText = f0; if (TEX.signs) TEX.signs.map.dispose(); TEX.signs = own; }
     if (seen.length < 5) out.fails.push('only ' + seen.length + ' painted words seen');
     for (const [t, font] of seen) { if (old.test(t)) out.fails.push('old sign text ' + t); if (!/EFC Yantis/.test(font)) out.fails.push('sign not in the Yantis script: ' + t); }
     out.info.words = seen.length; }
@@ -126,7 +127,7 @@ if (sim.ran < secs - 1) fails.push('match stopped at ' + sim.ran + ' s');
 if (sim.out) fails.push(sim.out + ' bot steps out of the map');
 if (sim.maxBump > 10) fails.push('a bot pushed against the decor for ' + sim.maxBump + ' s');
 if (sim.maxStill > 0) fails.push('a bot stood stuck for ' + (10 + sim.maxStill).toFixed(1) + ' s');
-if (sim.metres.filter((m) => m > 10).length < sim.metres.length * 0.75) fails.push('bots barely move: ' + sim.metres.join(',')); // 10 m a minute: a guard holds his post 6 to 14 s between walks
+if (sim.metres.filter((m) => m > 5).length < Math.min(sim.metres.length * 0.75, sim.metres.length - 1)) fails.push('bots barely move: ' + sim.metres.join(',')); // a guard holds his post 6 to 14 s between walks, and one may stand watch; who is stuck is measured above
 await browser.close();
 if (errors.length) fails.push(...errors.slice(0, 10));
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

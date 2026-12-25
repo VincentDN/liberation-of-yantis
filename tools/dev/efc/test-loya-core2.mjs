@@ -48,7 +48,8 @@ const a = await page.evaluate(async (id) => {
   if (id === 'column') { // you have the launcher: the column sets off, you see it come in, the trap is sprung
     const x0 = EFC_VEH.list.map((v) => v.x); const C = EFC_RPG.crates[0]; efcRpgCrateUse(C); C.t = 1; efcRpgCrateUse(C); EFC_DEV.health = true; r.column = [await UNTIL(() => EFC_AMB.sprung, 60), EFC_VEH.list.every((v, i) => v.root.visible && v.x - x0[i] > 50), await UNTIL(() => foes().length > 5, 10)];
   }
-  EFC_DEV.health = false; const t0 = MATCH.time; const h = me.health; r.hurt = false; for (const b of foes().slice(0, 6)) { me.pos.copy(b.pos).add(new V3(5, 0, 0)); if ((r.hurt = await UNTIL(() => me.health < h || !me.alive, 6))) break; } // (beside one of them there may be a truck in between) r.hurtT = +(MATCH.time - t0).toFixed(1); EFC_DEV.health = true;
+  EFC_DEV.health = false; const t0 = MATCH.time; const h = me.health; for (let k = 0; k < 4 && !r.hurt; k++) { const L = foes(), b = L[k % Math.max(1, L.length)]; if (b) me.pos.copy(b.pos).add(new V3(5, 0, 0)); r.hurt = await UNTIL(() => me.health < h || !me.alive, 12); } // (a wall may stand between you and the first of them)
+  r.hurtT = +(MATCH.time - t0).toFixed(1); EFC_DEV.health = true;
   return r;
 }, id);
 console.log(JSON.stringify(a));

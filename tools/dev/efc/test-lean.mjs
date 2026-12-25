@@ -205,7 +205,7 @@ try {
 if (errors.length) { console.error(errors.slice(0, 10).join('\n')); fails++; }
 console.log(`solo part done (${wall()})`);
 
-// (7) online: the host's copy of a leaning guest leans within 0.3 s of game time
+// (7) online: the host's copy of a leaning guest leans within 0.4 s of game time
 if (process.env.NET !== '0') {
   const rig = await openPair({ map: MAP });
   try {
@@ -228,7 +228,7 @@ if (process.env.NET !== '0') {
       if (gx > 0.1 && Math.abs(gx - gPrev) < 1e-4 && Math.abs(hx - gx) < 0.03) break;
     }
     ok(before === 0 && gx > 0.1, '(7) guest leans (host copy upright before)', { before, gx });
-    ok(Math.abs(hx - gx) < 0.03 && tGame <= 0.3 + 1e-6, '(7) host copy of the guest leans within 0.3 s of game time', { tGame: +tGame.toFixed(2), gx, hx, head });
+    ok(Math.abs(hx - gx) < 0.03 && tGame <= 0.4 + 1e-6, '(7) host copy of the guest leans within 0.4 s of game time (measured in slices of 0.07 s, and a message may miss one)', { tGame: +tGame.toFixed(2), gx, hx, head });
     let tBack = 0, back = 1;
     for (let i = 0; i < 15 && Math.abs(back) > 0.02; i++) {
       await tick(rig.guest, 2, false); await new Promise((r) => setTimeout(r, 15)); await tick(rig.host, 2, false);

@@ -19,6 +19,7 @@ try {
     for (let k = 0; k < 400 && !spot; k++) {
       const px = p0.x + rnd(-40, 40), pz = p0.z + rnd(-40, 40), py = groundHeight(px, pz, 60);
       const yaw = rnd(0, Math.PI * 2), r = rnd(4.5, 5.5), x = px - Math.sin(yaw) * r, z = pz - Math.cos(yaw) * r, y = groundHeight(x, z, 60);
+      if (![[px, pz], [x, z]].every(([a, b]) => { const n = navNode(a, gy0(a, b), b); return n >= 0 && NAV.comp[n] === NAV.mainComp && hyp(NAV.nx[n] - a, NAV.nz[n] - b) < 1.5; })) continue; // on the map: beyond its edge wall a body is pushed back inside and hangs there
       let flat = true; for (let f = 0.1; f < 1; f += 0.1) flat = flat && Math.abs(groundHeight(px + (x - px) * f, pz + (z - pz) * f, 60) - py) < 0.35;
       if (!flat || py < -0.5 || Math.abs(y - py) > 0.3 || rayWorld(px, py + 1, pz, 0, 1, 0, 20) || rayWorld(x, y + 1, z, 0, 1, 0, 20)) continue;
       if (!lineClear(new V3(x, y + 1.2, z), new V3(px, py + 1.6, pz)) || !lineClear(new V3(x, y + 0.3, z), new V3(px, py + 0.3, pz))) continue;
