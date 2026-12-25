@@ -81,8 +81,7 @@ function efcModSlots(item) {
   if (!base || item.free) return [];
   const mounted = efcModNorm(item, item.mods)?.parts || [];
   const slots = Object.entries(EFC_EXT_SLOT_LABELS).filter(([slot]) =>
-    (EFC_A9_WEAPONS.includes(base.id) && Object.hasOwn(EFC_MOD_SLOTS, slot)) ||
-    EFC_EXT_ITEM_PARTS.some(([, def]) => def.part.weapons.includes(base.id) && ATT[def.part.key].slot === slot));
+    base.slots.includes(slot) && Object.values(EFC_MOD_PARTS).some((def) => ATT[def.part.key].slot === slot && efcModFit(item, def.id))); // only where something goes on
   return slots.map(([slot, label]) => {
     const id = mounted.find(id => efcModFit(item, id) === slot);
     return { slot, label, item: id ? { id, n: 1 } : null, field: EFC_MOD_FIELD.includes(slot) };

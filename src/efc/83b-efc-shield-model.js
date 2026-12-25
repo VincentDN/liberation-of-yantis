@@ -21,7 +21,12 @@ defineGun('revolver', 'pistol', (c) => {
   bx(g, M.blued, 0, by + 0.006, 0.021, 0.006, 0.014, 0.01, 0.5);      // hammer, below the sight line
   info.muzzle.position.set(0, by + 0.004, -0.226);
   if (info.mount && info.mount.muzzle) info.mount.muzzle.z = -0.225;
+  info.mount.optic = { y: by + 0.018, z: -0.04, len: 0.08, D: 0.4, slide: info.slide }; // on the strap, not on the M9's hidden slide
 });
+/* On the workbench (18p, Vincent 25 Dec 2026): a red dot on the top strap, a compensator, a laser or light. No suppressor: the gap at the drum is loud */
+WEAPONS.revolver.slots = ['optic', 'muzzle', 'side']; WEAPONS.revolver.noAtt = ['sil'];
+for (const list of [EFC_LOYA_MOD_GUNS, EFC_A9_WEAPONS, EFC_MOD_WEAPONS, ATT.gun_comp.models]) list.push('revolver'); // the shared parts and their items read these lists
+EFC_RAILS.revolver = {};
 
 /* ---------- The shield mesh ---------- */
 function efcShwMats() {
