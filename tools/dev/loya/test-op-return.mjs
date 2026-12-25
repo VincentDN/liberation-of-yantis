@@ -63,7 +63,7 @@ const CASES = {
   },
   async 'gpu-in-loading'({ page }) {
     await operator(page);
-    await page.evaluate(() => { mapBuild = async () => { throw gpuError(); }; window.beforeReload = true; });
+    await page.evaluate(() => { EFC_KITLOAD.off = true; efcKitDrop(); mapBuild = async () => { throw gpuError(); }; window.beforeReload = true; });
     await ready(page); await raid(page);
     assert.equal(await page.evaluate(() => EFC_LOYA_RAID.op?.id), OP.id, 'the raid that goes on is the operation, not a plain one');
     await page.evaluate(() => { pauseGame(); $('quitBtn').click(); $('efcQuitGo').click(); }); await island(page);

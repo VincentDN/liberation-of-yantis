@@ -7,15 +7,17 @@
 const EFC_BACK = { off: false, live: 250, of: new WeakMap(), on: new Set(), frame: 0, late: 0, waited: 0, put: 0, now: 0 };
 const efcBackDraw0 = vwDraw;
 vwDraw = function (ctx, dw, dh, W, H) { // eslint-disable-line no-func-assign
-  const B = EFC_BACK, t = performance.now(), cv = ctx.canvas; let q = B.of.get(ctx); if (!q) B.of.set(ctx, (q = { ctx, at: -1e9, w: 0, h: 0, jobs: [], free: [] }));
-  const w = Math.max(2, Math.min(2048, Math.floor(W))), h = Math.max(2, Math.min(2048, Math.floor(H))), live = !B.off && !(EFC_FOX_STILL && EFC_FOX_STILL.matches) && t - q.at < B.live && q.w === w && q.h === h && dw === w && dh === h && cv.isConnected;
+  const B = EFC_BACK, t = performance.now(), cv = ctx.canvas; let q = B.of.get(ctx); if (!q) B.of.set(ctx, (q = { ctx, at: -1e9, w: 0, h: 0, jobs: [] }));
+  const busy = efcKitSlow(); // a map is being built behind the kit screen (99zzb): the card has much to do, and a picture is rather left out than waited for
+  const w = Math.max(2, Math.min(2048, Math.floor(W))), h = Math.max(2, Math.min(2048, Math.floor(H))), live = !B.off && !(EFC_FOX_STILL && EFC_FOX_STILL.matches) && t - q.at < (busy ? 5000 : B.live) && q.w === w && q.h === h && dw === w && dh === h && cv.isConnected;
   q.at = t; q.w = w; q.h = h;
   if (!live) { efcBackDrop(q); B.now++; return efcBackDraw0(ctx, dw, dh, W, H); }
+  if (busy && q.jobs.length > 1) { B.skipped = (B.skipped | 0) + 1; return undefined; }
   if (q.jobs.length > 1) { B.waited++; efcBackPut(q, q.jobs.shift()); }
   const r = renderer, gl = r.getContext(), read = r.readRenderTargetPixels, put = ctx.putImageData;
   // the engine draws it as ever; only the reading and the putting are ours
   r.readRenderTargetPixels = (rt) => {
-    const pbo = q.free.pop() || gl.createBuffer(), size = w * h * 4; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); if (pbo.efcSize !== size) { gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ); pbo.efcSize = size; }
+    const pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); // a new one each time: Chrome warns about one that is written again, on a card that falls behind
     r.setRenderTarget(rt); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     q.jobs.push({ pbo, w, h, sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) }); gl.flush();
   };
@@ -23,8 +25,8 @@ vwDraw = function (ctx, dw, dh, W, H) { // eslint-disable-line no-func-assign
   try { efcBackDraw0(ctx, dw, dh, W, H); } finally { r.readRenderTargetPixels = read; delete ctx.putImageData; if (ctx.putImageData !== put) ctx.putImageData = put; }
   B.late++; B.on.add(q); if (!B.frame) B.frame = requestAnimationFrame(efcBackTick);
 };
-function efcBackFree(q, J) { const gl = renderer.getContext(); gl.deleteSync(J.sync); if (q.free.length < 2) q.free.push(J.pbo); else gl.deleteBuffer(J.pbo); }
-function efcBackDrop(q) { for (const J of q.jobs.splice(0)) efcBackFree(q, J); const gl = renderer.getContext(); for (const b of q.free.splice(0)) gl.deleteBuffer(b); EFC_BACK.on.delete(q); }
+function efcBackFree(q, J) { const gl = renderer.getContext(); gl.deleteSync(J.sync); gl.deleteBuffer(J.pbo); }
+function efcBackDrop(q) { for (const J of q.jobs.splice(0)) efcBackFree(q, J); EFC_BACK.on.delete(q); }
 function efcBackPut(q, J) { const t = performance.now(); efcBackPut0(q, J); EFC_BACK.put += (performance.now() - t - EFC_BACK.put) * 0.1; } // put: what one takes, ms (89u)
 function efcBackPut0(q, J) {
   const gl = renderer.getContext(), n = J.w * J.h * 4;
@@ -37,7 +39,7 @@ function efcBackPut0(q, J) {
 function efcBackTick() {
   const B = EFC_BACK, gl = renderer && renderer.getContext(), t = performance.now(); B.frame = 0;
   for (const q of B.on) {
-    if (!gl || gl.isContextLost()) { q.jobs.length = q.free.length = 0; B.on.delete(q); continue; }
+    if (!gl || gl.isContextLost()) { q.jobs.length = 0; B.on.delete(q); continue; }
     while (q.jobs.length && gl.getSyncParameter(q.jobs[0].sync, gl.SYNC_STATUS) === gl.SIGNALED) efcBackPut(q, q.jobs.shift());
     if (!q.jobs.length && t - q.at > 1000) { efcBackDrop(q); q.px = q.img = null; } // the panel is closed: nothing is kept
   }

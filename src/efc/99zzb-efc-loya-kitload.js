@@ -4,7 +4,7 @@
    The kit screen comes first: small steps run between two pictures (efcKitPace), the few that cannot be cut up (the place, its pieces, the grass) wait until the
    player's hands have been still for a moment, and never while something is dragged. Files are fetched ahead by 89z.
    Another raid, the camp or another light and weather asked for: the job is dropped and its map let go. Not for battles and large fights (the second core sets
-   their pace), phones and the safe mode. EFC_KITLOAD.off = true: the old way. */
+   their pace), phones, the safe mode and players who save data. EFC_KITLOAD.off = true: the old way. */
 const EFC_KITLOAD = { off: false, wait: 1200, slice: 6, quiet: 600, cap: 8000, keep: 60000, on: false, go: true, drop: false, held: false, asking: false, job: null, prev: null, input: 0, drag: false, timer: 0, left: 0, last: null };
 const EFC_KITLOAD_SCREENS = new Set(['loyaop', 'hideout', 'arsenal', 'options']);
 /* Is a map being built behind the kit screen (or on its way out: the next efcKitPace ends it)? */
@@ -17,7 +17,9 @@ function efcKitQuiet(since) { const K = EFC_KITLOAD, t = performance.now(), idle
 /* Between two steps. long: the next one cannot be cut up. The item pictures (52, 09o) stand still while a map is loading: not during this wait */
 async function efcKitPace(long) {
   const K = EFC_KITLOAD, was = MAPL.state, t0 = performance.now(); MAPL.state = 'held';
-  try { while (long && !K.go && !efcKitQuiet(t0)) await efcKitSleep(40); if (!K.go) await efcKitPicture(); } finally { MAPL.state = was; }
+  try { // still twice, a picture apart: after a long step the clicks and moves made during it are only being handed over
+    for (let still = 0; long && !K.go && still < 2;) { if (efcKitQuiet(t0)) { still++; await efcKitPicture(); } else { still = 0; await efcKitSleep(40); } }
+    if (!K.go) await efcKitPicture(); } finally { MAPL.state = was; }
   if (K.drop) throw efcKitDropped();
 }
 async function efcKitSteps(steps) {
@@ -36,7 +38,7 @@ function efcKitDoff() {
 }
 function efcKitDrop() { const K = EFC_KITLOAD; clearTimeout(K.left); if (K.on) { K.drop = K.go = true; } }
 function efcKitWants() {
-  const op = EFC_LOYA_OP.op; if (EFC_KITLOAD.off || EFC_CORE2.worker || COARSE || GFX_SAFE || !renderer || gpuLostNow() || UI.screen !== 'loyaop' || UI.busy || UI.flow || MATCH.state !== 'menu' || MATCH.online) return null;
+  const op = EFC_LOYA_OP.op, net = navigator.connection; if (EFC_KITLOAD.off || (net && net.saveData) || EFC_CORE2.worker || COARSE || GFX_SAFE || !renderer || gpuLostNow() || UI.screen !== 'loyaop' || UI.busy || UI.flow || MATCH.state !== 'menu' || MATCH.online) return null;
   return op && op.map && !op.loadout && !op.battle && !op.large && !efcCall('intro:active') ? op : null;
 }
 /* The same key: the same map in the same light, weather and hands, whatever the operation */
