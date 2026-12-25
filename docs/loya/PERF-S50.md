@@ -585,6 +585,33 @@ The page with a raid picture 0.1 s or 1 s old against a new one: no point differ
 so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
 Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
 
+## One layout for every soldier, cheaper grass (24 to 25 Dec, night)
+
+`battle-profile.mjs` on the largest battles, looking once a millisecond (`EVERY=1000`; at 0.25 ms the looking itself added 7 ms to a picture): about 16.5 ms a picture here in the
+Suburbs, of which the men's thinking 6, drawing 6, poses 2, the map 1.7, the rest under 1 each. No single function stood out; what did was how the men lie in memory.
+
+- **Soldiers** (`89v-efc-loya-shapes.js`): about 130 fields were put on a man during the raid, each man in the order of what happened to him. 44 men had 37 layouts, and
+  the browser reads a field quickly only from objects with one layout. Now every field is there from birth: one layout for all men, one for their models. Nothing else changes.
+  **Rule: a new field on a soldier or on his model gets its name in `EFC_SHAPE`.** `test-loya-shapes.mjs` names the ones that are missing.
+- **Bending grass** (`02n-flore.js`): the numbers of one spot lie together and the loop has no unpredictable branches: 0.39 -> 0.17 ms a picture with men moving, 0.13 -> 0.08
+  standing. After 900 pictures the texture differs from the old one in one value, by 1 of 255.
+
+Old and new build side by side, Huge, 25 s, one core, the same clock and dice (`SAME=1 SEED=n EFC_TEST_URL=...`; the fights still drift apart somewhat, so read the rows together).
+Both builds had the new grass, so this is the layout alone. "Logic" is everything but drawing.
+
+| | Whole picture, old / new | Logic, old / new |
+|---|---|---|
+| Suburbs | 21.7 / 19.5 ms | 10.8 / 8.8 ms |
+| Crossroads, dice 1 | 26.3 / 22.6 | 15.2 / 11.4 |
+| Crossroads, dice 2 | 28.6 / 28.2 | 16.3 / 15.3 |
+| Crossroads, dice 3 | 24.2 / 23.7 | 13.3 / 12.6 |
+| Elatos ridge, dice 1 | 11.5 / 10.2 | 5.2 / 4.3 |
+| Elatos ridge, dice 2 | 9.6 / 8.2 | 4.3 / 3.6 |
+
+Tried and dropped, no gain outside chance: working out places only for things that moved, a ready-made upload of the shaders' numbers, a rewritten cloth step (12 % of 0.1 ms).
+`?shapes=0` in the address is the old way; `tools/dev/loya/real-shapes.sh` runs both in turns on Rocinante, on one core and on two.
+Not measured: a real PC, and what is left of the gain on the main core when the men think on the second one (they think faster there too).
+
 ## The slowest single pictures (24 Dec, night)
 
 Raids run well above 60 pictures a second on Rocinante, yet 5 to 13 % of the pictures in the heaviest ones took longer than 1/60 s. `tools/dev/loya/slow-frames.mjs [map] [secs]` takes
