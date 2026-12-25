@@ -136,6 +136,7 @@ run node tools/dev/efc/test-loya-lowcost.mjs
 run node tools/dev/efc/test-loya-ease.mjs
 run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-mapcells.mjs
+run node tools/dev/efc/test-loya-unseen.mjs
 run node tools/dev/efc/test-loya-readback.mjs
 run node tools/dev/efc/test-loya-behind.mjs
 run node tools/dev/efc/test-loya-slow-moments.mjs

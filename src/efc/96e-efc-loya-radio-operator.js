@@ -141,7 +141,7 @@ efcRaidWarm((W) => W.object(efcRtoSet())); // its shader is built on the loading
 function efcRtoHands(b) {
   const O = EFC_RTO, k = smoothstep(0, 0.35, MATCH.time - O.job.t0), J = b.model.J, S = SIDE_B(-1);
   const f = new V3(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)), l = new V3(-Math.cos(b.yaw), 0, Math.sin(b.yaw));
-  const ear = b.model.bones[SB.HEA].getWorldPosition(new V3()).addScaledVector(l, 0.15).addScaledVector(f, 0.05); ear.y -= 0.07;
+  efcUnseenLay(b.model); const ear = b.model.bones[SB.HEA].getWorldPosition(new V3()).addScaledVector(l, 0.15).addScaledVector(f, 0.05); ear.y -= 0.07;
   const H = J[S.jHa].clone().lerp(ear, k), pole = J[S.jSh].clone().addScaledVector(l, 0.25).addScaledVector(f, 0.3).add(new V3(0, -1.2, 0));
   ik2(J[S.jSh], H, SD.ua, SD.fa, pole, J[S.jEl], J[S.jHa]); layoutSoldier(b.model, true);
   efcRtoSet();
