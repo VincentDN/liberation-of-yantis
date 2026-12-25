@@ -640,17 +640,27 @@ Times below are from that machine, roughly three times slower than Rocinante; th
 | An object breaking: the size of its group worked out for each piece | 7 ms | Once a picture (`04b-physprops.js`) |
 | The hit mark and the skull, restarted by reading the page | 3 ms each | `animAgain(el)` (`09-game.js`) |
 | A new name over one of your men (Huge battles: every few seconds), measured on the page | 13 ms | Worked out from its letters after the first (`09m-marqueurs.js`) |
-| Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sent at the end of `startMatch` (`89w-efc-loya-firstseen.js`), 0.06 to 0.1 s, about 45 MB; 19 KB left when every man is shown at once |
+| Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sending it all at the start (`89w-efc-loya-firstseen.js`) was tried and is switched off, see below |
 
-Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`. A geometry that
-a soldier or gun swaps to later belongs in `userData.lite`, `gunWhole`, `efcAll` or `efcOwn`, where `efcFirstSeen` finds it.
+Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`.
 
 Huge battle in the Suburbs, both halves on one core (`BATTLE=suburbs SIZE=huge`): one picture in 599 over three times the ordinary one. The slow ones are the soldiers' own thinking, which runs on the second core
 in the game itself.
 
 Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (about 830 KB of short-lived memory a picture), and soldiers who arrive in mid-raid with a gun nobody else has.
-The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:
-`tools/dev/loya/real-old-new.mjs` is ready for that. Test: `test-loya-slow-moments.mjs`.
+The headless run cannot prove a gain in the slowest 1 %: its noise is as large as the difference.
+
+**On Rocinante (25 Dec, RTX 4070, 1920x1080, High): no gain.** Old build, new build, and new without `89w`, in turns (`real-old-new.mjs`; ms a picture, middle of the runs):
+
+| | Old | New | New without `89w` |
+|---|---|---|---|
+| Suburbs, live raid with doors, gun changes, grenades (4 runs each): mean / 99 % / over 16.7 ms | 8.06 / 18.7 / 1.8 % | 8.52 / 21.1 / 3.3 % | 7.75 / 19.6 / 2.4 % |
+| Suburbs, standing scene (4 runs each): mean / 99 % | 3.01 / 6.8 | 3.67 / 8.0 | 3.35 / 6.3 |
+| Harbour, standing scene (4 runs each): mean / 99 % | 1.73 / 5.0 | 1.93 / 5.1 | 1.94 / 4.7 |
+
+Runs of one build differ by 1 to 2 ms, so none of this proves a difference. But `89w` showed no benefit, leaned the wrong way in the Suburbs and doubled the geometries held (1,149 against 508), so it is
+switched off. The other fixes neither help nor cost anything that can be measured on this PC; the work they save is real but short there. They may matter on a slower processor: not measured.
+Test: `test-loya-slow-moments.mjs`.
 
 ## Only the part of the map in view (24 Dec, night)
 
