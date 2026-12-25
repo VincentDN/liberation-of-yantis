@@ -29,11 +29,10 @@ try {
           gun.sightY === eye.line && gun.sightX === eye.center),
       };
     });
-    // LoYa: of the Partisan rifles only the SIG Spear and the RPK are moddable, with the spare parts EFC_GUNS_PARTISAN keeps (18j); the rest fits nothing (the models stay)
-    const parts = EFC_PARTISAN_ITEM_PARTS.filter(([, item]) => ATT[item.part.key].extPart && !item.part.weapons.some(k => EFC_LOYA_MOD_GUNS.includes(k)) && item.part.weapons.length).map(([id, item]) => {
-      const base = { id: 'w_' + item.part.weapons[0], n: 1 };
-      return { id, fixed: !efcCall('weaponmods:fit', base, id) && !efcCall('weaponmods:slots', base).length,
-        notLoot: !efcCall('weaponmods:parts').some(d => d.id === id), mesh: !!efcPartisanPartMesh(ATT[item.part.key].extPart) };
+    // LoYa: every Partisan rifle is moddable since 25 Dec (18p); a spare part either fits a gun and is loot, or has no gun left and is not (its model stays)
+    const parts = EFC_PARTISAN_ITEM_PARTS.filter(([, item]) => ATT[item.part.key].extPart).map(([id, item]) => {
+      const guns = item.part.weapons, loot = efcCall('weaponmods:parts').some(d => d.id === id);
+      return { id, kept: guns.length > 0, fits: guns.every(k => efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, id)), loot: loot === (guns.length > 0), mesh: !!efcPartisanPartMesh(ATT[item.part.key].extPart) };
     });
     const stg = buildGunModel('stg44');
     const alias = ['w_stg44classic', 'w_stg44astraa', 'w_stg44astrab'].map((id) => efcItemNorm({ id, n: 1 })?.id);
@@ -49,8 +48,9 @@ try {
     const { id, ...fields } = checks;
     assert.ok(Object.values(fields).every(Boolean), JSON.stringify({ id, ...fields }));
   }
-  assert.equal(report.parts.length, 29);
-  for (const { id, ...checks } of report.parts) assert.ok(Object.values(checks).every(Boolean), JSON.stringify({ id, ...checks }));
+  const kept = report.parts.filter((p) => p.kept).length;
+  assert.ok(kept >= 12 && kept < report.parts.length, kept + ' of ' + report.parts.length);
+  for (const { id, kept: _, ...checks } of report.parts) assert.ok(Object.values(checks).every(Boolean), JSON.stringify({ id, ...checks }));
 
   assert.deepEqual(errors, []);
   console.log(report.stats.length + ' imported rifle profiles plus the StG 44: hip anchors, iron sight lines, geometry, inventory and remote keys passed');
