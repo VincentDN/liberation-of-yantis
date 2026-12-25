@@ -23,4 +23,6 @@ for (const k of new Set([...all.old, ...all.new].map((x) => `${x.map} ${x.quiet 
   const l = all[who].filter((x) => !x.failed && `${x.map} ${x.quiet ? 'quiet' : 'worst'} ${x.q}` === k).map((x) => x.now);
   rows.push({ raid: k, build: who, runs: l.length, ...Object.fromEntries(['mean', 'p50', 'p95', 'p99', 'max', 'over16'].map((n) => [n, mid(l.map((x) => x[n]))])) });
 }
-console.table(rows); fs.writeFileSync(path.join(OUT, 'old-new.json'), JSON.stringify({ rows, all }, null, 1));
+const beside = (k) => ['old', 'new'].map((who) => { const l = all[who].flatMap((x) => x.after?.[k] || []); return { after: k, build: who, times: l.length, middle: mid(l), longest: Math.max(0, ...l) }; });
+console.table(rows); if (E.BUSY === '1') console.table(['door', 'gun', 'nade'].flatMap(beside)); // ms: the longest of the four pictures after each
+ fs.writeFileSync(path.join(OUT, 'old-new.json'), JSON.stringify({ rows, all }, null, 1));
