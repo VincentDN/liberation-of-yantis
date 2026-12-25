@@ -16,14 +16,14 @@ await page.evaluate((op) => {
   window.UNTIL = async (f, secs) => { const end = MATCH.time + secs; while (!f() && MATCH.time < end && MATCH.state === 'playing' && !EFC_LOYA_RAID.result) await RUNON(0.1); return !!f(); };
   window.THERE = (code) => new Promise((r) => { const w = EFC_C2P.w, id = 'q' + Math.random(), on = (e) => { if (e.data.id === id) { w.removeEventListener('message', on); r(e.data.v); } }; w.addEventListener('message', on); w.postMessage({ id, code }); });
   window.FOES = () => entities.filter((e) => e.alive && !e.off && !e.isPlayer && !e.efcAlly);
-  window.SAME = async (code) => { let a, b; for (let i = 0; i < 8; i++) { a = JSON.stringify(window.eval(code)); b = JSON.stringify(await THERE(code)); if (a === b) return true; await RUNON(0.15); } return [a, b]; }; // (what happens this instant is on its way)
+  window.SAME = async (code) => { let a, b; for (let i = 0; i < 8; i++) { a = JSON.stringify(window.eval(code)); b = JSON.stringify(await THERE(code)); if (a === b) return true; await RUNON(0.15); } { const A = JSON.parse(a), B = JSON.parse(b); return Array.isArray(A) && Array.isArray(B) ? { n: [A.length, B.length], differ: A.map((x, i) => [i, x, B[i]]).filter(([, x, y]) => JSON.stringify(x) !== JSON.stringify(y)).slice(0, 5) } : [a, b]; } }; // (what happens this instant is on its way)
   op.map = efcLoyaMissionMap(op) || op.map; window.RAF = window.requestAnimationFrame; EFC.loya.op = op; efcCall('loya:start', { op, rebel: op.rebel });
 }, op);
 await page.waitForFunction(() => MATCH.state === 'playing' && (EFC_CORE2.live && MATCH.time < 5 || EFC_C2P.fail), null, { timeout: 120000, polling: 200 });
 const s = await page.evaluate(async () => { window.requestAnimationFrame = () => 1; return { live: EFC_CORE2.live, fail: EFC_C2P.fail, diff: (EFC_C2P.diff || ['not compared']).slice(0, 5), size: await SAME('efcBattleSize()'), men: entities.filter((e) => e.alive && !e.off).length }; });
 ok(s.live && !s.fail, 'the battle runs on the second core', s); ok(!s.diff.length, 'both sides start the same', s.diff); ok(s.size === true, 'the same size on both', s.size); console.log(s.men, 'on the field');
 const a = await page.evaluate(async () => {
-  EFC_DEV.health = true; const r = {}, PEOPLE = 'EFC_ALLY.on.map((b) => [b.efcAlly.id, b.efcAlly.name, b.name, b.alive, b.off])', LOST = 'EFC_LOSS.men.map((m) => m.id)', ids = () => EFC_ALLY.on.map((b) => b.efcAlly.id).join();
+  EFC_DEV.health = true; const r = {}, PEOPLE = 'EFC_ALLY.on.map((b) => [b.efcAlly.id, b.efcAlly.name, b.efcAlly.from, b.alive, b.off])' /* (not b.name: that is the label over the one you look at, each side's own) */, LOST = 'EFC_LOSS.men.map((m) => m.id)', ids = () => EFC_ALLY.on.map((b) => b.efcAlly.id).join();
   await RUNON(15); if (!EFC_CORE2.live) return { gone: [EFC_C2P.fail, MATCH.state, MATCH.time, EFC_LOYA_RAID.result, EFC_DEF.phase] }; const was = ids(); r.people = await SAME(PEOPLE);
   await THERE('for (const b of EFC_ALLY.on.filter((q) => q.alive && q.efcAlly.from).slice(0, EFC_DEF.on ? 5 : 12)) { b.protT = 0; applyDamage(b, 99999, entities.find((e) => e.squad === "w" && e.alive) || b, "test"); } 1');
   await RUNON(1); if (!EFC_CORE2.live) return { gone: ['after the dead', EFC_C2P.fail, MATCH.state, MATCH.time, EFC_LOYA_RAID.result, EFC_DEF.phase] }; r.lost = EFC_LOSS.men.length; r.dead = await SAME(LOST);

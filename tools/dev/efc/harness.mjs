@@ -21,8 +21,9 @@ export function seedScript(n = pages++) {
     document.addEventListener('DOMContentLoaded', () => { if (typeof startMatch !== 'function' || typeof matchTick !== 'function') return; startMatch = own(startMatch, true); matchTick = own(matchTick); }); }`;
 }
 /* A test that steps the game itself replaces requestAnimationFrame first. The picture already asked for would still run once, somewhere in the test and
-   as long as the machine was slow (up to 0.1 s of game time): it is dropped */
-const NO_LAST_FRAME = `{ const raf = window.requestAnimationFrame.bind(window), ours = (f) => raf((t) => { if (window.requestAnimationFrame === ours) f(t); }); window.requestAnimationFrame = ours; }`;
+   as long as the machine was slow (up to 0.1 s of game time): it goes to the test's own function instead, which drops it or keeps it for later.
+   One asked for through the kept original always runs. */
+const NO_LAST_FRAME = `{ const raf = window.requestAnimationFrame.bind(window), ours = (f) => { const kept = window.requestAnimationFrame !== ours; return raf((t) => { if (kept || window.requestAnimationFrame === ours) f(t); else window.requestAnimationFrame(f); }); }; window.requestAnimationFrame = ours; }`;
 const GAME_URL = process.env.EFC_TEST_URL || pathToFileURL(path.join(REPO, 'dist/index.html')).href;
 
 export function launchEfcBrowser(extraArgs = []) {
