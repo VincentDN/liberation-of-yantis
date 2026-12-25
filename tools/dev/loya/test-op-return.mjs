@@ -58,7 +58,7 @@ const CASES = {
   },
   async 'load-fails'({ page }) {
     await operator(page);
-    await page.evaluate(() => { const real = mapBuild; mapBuild = async () => { mapBuild = real; throw new Error('test'); }; });
+    await page.evaluate(() => { const real = mapBuild; mapBuild = async () => { if (UI.busy) mapBuild = real; throw new Error('test'); }; }); // (also behind the kit screen, 99zzb: that one is only tried again at Ready up)
     await ready(page); await page.waitForSelector('#mlBack:not(.hidden)'); await page.click('#mlBack'); await operator(page);
   },
   async 'gpu-in-loading'({ page }) {
