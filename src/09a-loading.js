@@ -33,6 +33,7 @@ function mapEnsure(id) {
   })();
   MAPL.job = job; MAPL.jobId = id;
   job.catch((e) => {
+    if (e && e.efcDropped) { if (MAPL.job === job) { MAPL.job = null; MAPL.jobId = null; } return; } // built ahead and no longer wanted (99zzb-efc-loya-kitload.js)
     console.error('chargement de la carte', id, e);
     if (e && e.gpuLost && gpuAutoRetry(UI.flow && !UI.flow.online ? id : null)) return; // la page se relance, la partie solo reprend ensuite (gpuResume)
     MAPL.fail = { id, t: performance.now(), err: e };
@@ -64,13 +65,17 @@ async function mapBuild(id) {
     await mechaTexLoad(); // surfaces photo du mecha, une fois pour toutes, avant la compilation des shaders (08f-mecha.js)
     await skyPhotoLoad(def.skyPhoto); // ciel photographié de la carte, s'il en a un (02z-load.js)
     await step(_t('Génération des matières'), 0.18);
-    await efcFillWhile(lab); buildTextures(T); makeMaterials();
+    // while the player still picks his kit (99zzb-efc-loya-kitload.js) each step waits for a moment between two pictures; on the loading screen nothing waits
+    await efcFillWhile(lab); if (efcKitSlow()) await efcKitSteps(efcTexSteps(T)); else buildTextures(T); makeMaterials();
     await gpuBarrier('textures'); // sur téléphone : le GPU finit les textures générées avant l'étape suivante (01a-gpu.js)
     await step(_t('Construction de {0}', info.name), 0.3);
     MAPL.root = new THREE.Group(); MAPL.root.name = 'carte ' + id; MAPL.root.matrixAutoUpdate = false; scene.add(MAPL.root);
-    def.build(); tissusBuild(); MAPL.rails = railingsSeal(); finalizeWorld(); propsFinalize(); buildHash(); reliefGroundTex(); // hauteurs du sable pour les shaders (02-relief.js)
+    if (efcKitSlow()) { if (def.prepare) await efcKitSteps(def.prepare()); await efcKitPace(true); }
+    def.build(); tissusBuild(); MAPL.rails = railingsSeal(); if (efcKitSlow()) await efcKitPace(true);
+    finalizeWorld(); if (EFC_CELLS.later) await efcKitSteps(EFC_CELLS.later); propsFinalize(); buildHash(); reliefGroundTex(); // hauteurs du sable pour les shaders (02-relief.js)
     if (def.after) def.after();
-    grassBuild(def.grass); // brins d'herbe des pelouses (02nb-gazon.js)
+    if (efcKitSlow()) await efcKitSteps(grassSteps(def.grass)); else grassBuild(def.grass); // brins d'herbe des pelouses (02nb-gazon.js)
+    if (efcKitSlow()) await efcKitPace();
     mapDressing(); // chute de neige
     shadeMaterials();
     PREFABS.clear(); WORLD.dressing = null; // ne servent qu'à la construction
@@ -80,7 +85,8 @@ async function mapBuild(id) {
     await step(_t('Éclairage cuit de la carte'), 0.48);
     bakeLightStart();
     await step(_t('Calcul des itinéraires des bots'), 0.52);
-    buildNav(); buildCovers(); mnavBuild(); // (le réseau du mecha, 08f-mecha.js, se tire de celui des bots)
+    if (efcKitSlow()) { await efcKitSteps(efcNavSteps()); await efcKitPace(); } else buildNav();
+    buildCovers(); if (efcKitSlow()) await efcKitPace(); mnavBuild(); // (le réseau du mecha, 08f-mecha.js, se tire de celui des bots)
     await step(_t('Éclairage cuit de la carte'), 0.62);
     await efcFillWhile(LIGHT.ready);
     // éclairage HDRI de la carte (sinon son ciel procédural), voir mapEnvironment

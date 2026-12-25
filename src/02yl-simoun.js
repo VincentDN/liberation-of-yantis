@@ -346,19 +346,20 @@ function simounLevel() {
 /* Rouge : galets (pied des rochers, creux entre les dunes) ; vert : vase craquelée (berges de l'oasis) ; bleu : reg, graviers et sable damé (camps,
    bases, pistes) ; alpha : poussière */
 const GROUND_SIMOUN = { base: 'dune', l1: 'galets', l2: 'vase', l3: 'reg', pom: [0, 0.03, 0, 0], dirt: [0.86, 0.72, 0.58], mul: 0.6, env: 0.3 };
-function smGround() {
+/* What lies where on the sand, in steps, a row each (as efcNavSteps, 03-nav.js): MAP_DEFS.simoun.prepare, or all at once when the ground is made */
+function* smSplatSteps() {
   const S = SPLAT, W = Math.round(S.w * S.ppm), H = Math.round(S.d * S.ppm), out = new Uint8Array(W * H * 4), N = makeNoise(5501);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = S.x0 + (i + 0.5) / S.ppm, z = S.z0 + (j + 0.5) / S.ppm, o = (j * W + i) * 4, az = Math.abs(z);
+  for (let j = 0; j < H; j++, yield) for (let i = 0; i < W; i++) {
+    const x = S.x0 + (i + 0.5) / S.ppm, z = S.z0 + (j + 0.5) / S.ppm, o = (j * W + i) * 4, az = Math.abs(z), y = smH(x, z);
     const n1 = smN(N, x, z, 4, 3), n2 = smN(N, x, z, 1.2, 2, 0.3), n3 = smN(N, x, z, 9, 3, 0.7);
     let r = 0, g = 0, b = 0;
     // galets : au pied des rochers de l'est et dans les creux (sous la hauteur moyenne)
     const foot = (cx, cz, rx, rz) => 1 - smoothstep(0.9, 1.35, hyp((x - cx) / rx, (az - cz) / rz) + (n1 - 0.5) * 0.4);
-    r = Math.max(foot(54, 0, 9.5, 11.5), foot(44, 27.5, 4.5, 4.5)) * (1 - smoothstep(4.5, 6.5, smH(x, z))) * smoothstep(0.35, 0.6, n1) * 0.85;
+    r = Math.max(foot(54, 0, 9.5, 11.5), foot(44, 27.5, 4.5, 4.5)) * (1 - smoothstep(4.5, 6.5, y)) * smoothstep(0.35, 0.6, n1) * 0.85;
     r = Math.max(r, smoothstep(0.66, 0.8, n3 + (n1 - 0.5) * 0.4) * 0.3 * smoothstep(40, 70, hyp(x, z)));
     // vase : les berges et le fond du bassin, la sebkha (argile craquelée)
     g = (1 - smoothstep(1.0, 1.4, smPondQ(x, z) + (n2 - 0.5) * 0.3)) * 0.95;
-    g = Math.max(g, (1 - smoothstep(0.8, 1.15, hyp((x - SM_PAN[0]) / SM_PAN[1], z / SM_PAN[2]) + (n1 - 0.5) * 0.3)) * smoothstep(SM_PAN[4] + 0.6, SM_PAN[4] + 0.25, smH(x, z)) * 0.9); // pas sur les congères
+    g = Math.max(g, (1 - smoothstep(0.8, 1.15, hyp((x - SM_PAN[0]) / SM_PAN[1], z / SM_PAN[2]) + (n1 - 0.5) * 0.3)) * smoothstep(SM_PAN[4] + 0.6, SM_PAN[4] + 0.25, y) * 0.9); // pas sur les congères
     // terre battue : camps, bases, campement, pistes entre eux
     for (const p of SM_PADS) { const d = hyp((x - p[0]) / (p[2] + 2), (az - p[1]) / (p[3] + 2)); b = Math.max(b, (1 - smoothstep(0.55, 1.05, d + (n1 - 0.5) * 0.35)) * 0.8); }
     g *= smoothstep(0.85, 1.05, hyp(x, z) / SM_OASIS.plaza + (n2 - 0.5) * 0.2); // l'île : du sable
@@ -369,6 +370,11 @@ function smGround() {
     r = Math.max(r, path * smoothstep(0.35, 0.65, n1) * 0.75); // des galets par plaques sur les pistes (le reg seul les lissait)
     out[o] = Math.round(clamp(r, 0, 1) * 255); out[o + 1] = Math.round(clamp(g, 0, 1) * 255); out[o + 2] = Math.round(clamp(b, 0, 1) * 255); out[o + 3] = Math.round(clamp(0.1 + n2 * 0.3 + b * 0.2, 0, 1) * 255);
   }
+  SMH.splat = out;
+}
+function smGround() {
+  if (!SMH.splat) for (const s of smSplatSteps()) void s;
+  const S = SPLAT, W = Math.round(S.w * S.ppm), H = Math.round(S.d * S.ppm), out = SMH.splat; SMH.splat = null;
   const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   MAT.ground = groundMat(t, [S.x0, S.z0, S.w, S.d], GROUND_SIMOUN);
 }
@@ -447,6 +453,7 @@ function smPoi(list) {
 const SM_SPAWNS = [[-12.5, 53.5], [-8.5, 54.5], [-4.5, 53.5], [-0.5, 54.5], [3.5, 53.5], [7.5, 54.5], [11.5, 53.5], [-11.5, 57.5], [-6.5, 57.5], [-2.5, 58.5], [1.5, 57.5], [5.5, 58.5], [9.5, 57.5], [13.5, 56.5], [-1.5, 61.5]];
 
 MAP_DEFS.simoun = {
+  prepare: smSplatSteps, // what can be worked out in small steps before build, when there is time (09a-loading.js)
   type: 'open', // grande et ouverte (la Mer de dunes des tireurs d'élite, l'oasis et les camps à couvert) : README « Règles de conception d'une carte »
   bounds: { x0: -82, x1: 82, z0: -82, z1: 82 },
   near: { x: 84, z: 84 }, // tronçons du décor dans toute la zone de jeu (au-delà : l'arrière-plan)

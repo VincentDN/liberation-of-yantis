@@ -67,14 +67,17 @@ async function efcSoldierWarm() {
 }
 /* Item pictures of the raid's panels, most likely first: the kit, then what lies in the containers, then the guns the Wardens drop. At most
    `cap` ms on the loading screen; the rest are drawn when a panel asks, as before */
-async function efcThumbWarm(loot, cap = 1500) {
-  const t0 = performance.now(), keys = new Set(), jobs = [];
+function efcThumbWarmKeys(loot) {
+  const keys = new Set();
   const want = (id, ...sizes) => { if (efcCall('item:def', id)) for (const v of sizes) keys.add(efcThumbKey(id, v)); };
   const st = efcStash(), kit = st && (st.freeKit === true || !efcHasWeapon(efcInvAll(st.loadout)) ? efcFreeKit() : efcInvSanitize(st.loadout));
   if (kit) for (const it of efcInvAll(kit)) want(it.id, 'cell', 'row', 'slot', 'big');
   for (const c of loot) for (const en of c.grid.entries) { const id = (en.item || en).id; want(id, 'row', 'big'); if (['weapon', 'armor', 'pack'].includes(efcCall('item:def', id)?.kind)) want(id, 'cell', 'slot'); }
   for (const e of entities) if (!e.isPlayer && !e.efcOff && e.weapon) want('w_' + e.weapon.id, 'row', 'big');
-  let n = 0;
+  return keys;
+}
+async function efcThumbWarm(loot, cap = 1500) {
+  const t0 = performance.now(), keys = efcThumbWarmKeys(loot), jobs = []; let n = 0;
   for (const key of keys) {
     if (EFC_TH.url[key]) continue;
     if (performance.now() - t0 > cap) break;

@@ -143,14 +143,16 @@ function grassMask() {
   return (x, z) => { const i = Math.floor((x - x0) * r), j = Math.floor((z - z0) * r); return i >= 0 && j >= 0 && i < W && j < H && m[j * W + i] === 1; };
 }
 /* Construit le gazon de la carte (après le décor et l'index des collisions) */
-function grassBuild(G) {
+function grassBuild(G) { for (const s of grassSteps(G)) void s; }
+/* In steps, a tile each (as efcNavSteps, 03-nav.js) */
+function* grassSteps(G) {
   if (!G || GFX_SAFE || ULTRA) return;
   const t0 = performance.now(), ok = grassMask(), R = rngOf(G.seed || 5150), S = GRASS.size, step = 1 / Math.sqrt(G.dens || GRASS.dens), n1 = Math.round(S / step);
   grassTemplates(); GRASS.mat = grassMaterial(); GRASS.width = G.width || 0.012;
   GRASS.root = new THREE.Group(); GRASS.root.name = 'gazon'; GRASS.root.matrixAutoUpdate = false; GRASS.root.visible = false; MAPL.root.add(GRASS.root);
   let total = 0;
   for (let cz = Math.floor(MAP.z0 / S); cz * S < MAP.z1; cz++) for (let cx = Math.floor(MAP.x0 / S); cx * S < MAP.x1; cx++) {
-    const x0 = cx * S, z0 = cz * S, b = [];
+    yield; const x0 = cx * S, z0 = cz * S, b = [];
     for (let j = 0; j < n1; j++) for (let i = 0; i < n1; i++) {
       const x = x0 + (i + R()) * step, z = z0 + (j + R()) * step;
       if (!ok(x, z)) continue;

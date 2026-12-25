@@ -34,6 +34,8 @@ mapBuild = async function (id) {
   try { efcFillStart(id); } catch (e) { console.warn('efcFill', e); EFC_FILL.jobs.length = 0; }
   try { return await efcFillBuild0(id); } finally { EFC_FILL.jobs.length = 0; }
 };
+/* What the raid's containers will hold. The map stands by now, but is not called ready yet: its data are only given out for a map that is ('map:data', 00) */
+function efcFillLoot() { const was = MAPL.state; MAPL.state = 'ready'; try { return efcWorldRollList(efcGunWarmSeed()).list; } finally { MAPL.state = was; } }
 /* Once the men have their guns: those, what is in the containers, the Marksman's perches */
 const efcFillArms0 = botArmPrebuild;
 // eslint-disable-next-line no-global-assign
@@ -42,5 +44,5 @@ botArmPrebuild = function () {
   const F = EFC_FILL; if (F.off || EFC_CORE2.worker || MAPL.state !== 'loading' || !EFC_LAZY.ready || efcHomeQuick() || !efcCall('map:raidable', MAPL.id) || MAPL.id === 'range') return;
   for (const d of efcGunWarmDefs([])) F.jobs.push(efcFillGun(d));
   for (const k of EFC_SHADERWARM.guns || []) F.jobs.push(efcFillGun(WEAPONS[k]));
-  F.jobs.push(() => { const L = efcGunWarmDefs(efcWorldRollList(efcGunWarmSeed()).list, true); F.jobs.push(...L.map(efcFillGun)); }, () => efcMkRoofs());
+  F.jobs.push(() => F.jobs.push(...efcGunWarmDefs(efcFillLoot(), true).map(efcFillGun)), () => efcMkRoofs());
 };

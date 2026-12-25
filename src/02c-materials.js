@@ -501,7 +501,9 @@ const PHOTO_SCALE = { crate: 2.0, paintwood: 1.8, rollshutter: 1.8 };
 const MAT = {};
 /* Textures : photos CC0 réemballées, surfaces procédurales générées sur GPU (taille réduite en qualité Basse). Construites
    au chargement d'une carte (le profil de qualité du moment décide de leur taille), libérées avec elle (freeMaterials). */
-function buildTextures(T) {
+/* In steps, one surface each (as efcNavSteps, 03-nav.js) */
+function buildTextures(T) { for (const s of efcTexSteps(T)) void s; }
+function* efcTexSteps(T) {
   // qualité Basse : textures deux fois plus petites (quatre fois moins de mémoire graphique)
   const small = (RQ.q.lean ? (GFX_SAFE || RQ.tier === 'ultra' ? 0.35 : 0.5) : 1) * GPUX.lean.tex; // GPUX.lean : adaptation apprise sur cet appareil (01a-gpu.js)
   POM.on = !RQ.q.lean; TLAB.hold ??= [];
@@ -509,19 +511,19 @@ function buildTextures(T) {
   if (POM.on) for (const k of ['cobble', 'brick', 'stone', 'rooftiles', 'flagstone', 'drystone', 'ashlar', 'rock', 'galets', 'adobe', ...((CURMAP.def && CURMAP.def.texRelief) || [])]) if (T[k]) T[k].relief = true; // texRelief : relief demandé par la carte
   // photos d'une matière à masque de métal (ma) : map.a porte le masque (canal bleu de leur rugosité, build_assets.py), pas le relief
   for (const k of ['rust', 'rollshutter', 'steel']) if (T[k] && T[k].asset) { T[k].metal = true; T[k].relief = false; }
-  for (const k of Object.keys(T)) if (T[k] && T[k].asset) TEX[k] = texLabPack(T[k], 1024 * small);
+  for (const k of Object.keys(T)) if (T[k] && T[k].asset) { TEX[k] = texLabPack(T[k], 1024 * small); yield; }
   // surfaces du socle (grain des armes) : reprises telles quelles, jamais libérées avec la carte
   for (const k in GUNTEX.surf) if (!TEX[k]) TEX[k] = GUNTEX.surf[k];
   const winter = !!(CURMAP.def && CURMAP.def.winter);
-  for (const k of texLabWanted((x) => !!TEX[x])) TEX[k] = texLabSurface(k, TEXLAB[k], small); // (02b-texlab.js)
+  for (const k of texLabWanted((x) => !!TEX[x])) { TEX[k] = texLabSurface(k, TEXLAB[k], small); yield; } // (02b-texlab.js)
   // repli : une surface photo absente est remplacée par une surface procédurale proche
   const alias = { plaster: 'concrete', plaster2: 'concrete', stone: 'ashlar', brick: 'ashlar', cobble: 'ashlar', pavers: 'concrete', asphalt: 'concrete', rooftiles: 'crate', wood: 'crate', shutter: 'paintwood' };
   for (const [k, a] of Object.entries(alias)) if (!TEX[k]) TEX[k] = TEX[a];
   WMU.tMacro.value = texLabMacro(T.usure); if (T.usure) T.usure.dispose(); // couche d'usure scannée (02b-texlab.js)
   texLabRelease();
-  TEX.foliage = foliageAtlas(); TEX.signs = signAtlas(); TEX.decals = decalAtlas();
+  yield; TEX.foliage = foliageAtlas(); yield; TEX.signs = signAtlas(); yield; TEX.decals = decalAtlas(); yield;
   if (winter) { TEX.conifer = coniferAtlas(); TEX.signs2 = winterSignAtlas(); TEX.decals2 = winterDecalAtlas(); } // 02i-hiver.js
-  if (CURMAP.def && CURMAP.def.kit) CURMAP.def.kit(); // atlas propres à la carte
+  yield; if (CURMAP.def && CURMAP.def.kit) CURMAP.def.kit(); // atlas propres à la carte
 }
 /* Surfaces procédurales facultatives : générées seulement pour une carte qui les demande (surfaces de sa définition) */
 const OPT_TEX = new Set();

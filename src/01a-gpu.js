@@ -329,9 +329,9 @@ async function gpuCompileScene(sc, cam, onProg, later) { // later (computers): a
       }
       if (ms > 200) { GPUX.slow.push([(o.material && (o.material.type || '')) + ' ' + (o.name || o.type), Math.round(ms)]); GPUX.slow.sort((a, b) => b[1] - a[1]); GPUX.slow.length = Math.min(GPUX.slow.length, 4); }
       n++;
-      if (performance.now() - t > 120) {
+      if (performance.now() - t > (efcKitSlow() ? EFC_KITLOAD.slice : 120)) {
         if (onProg) onProg(n, total);
-        await new Promise((r) => setTimeout(r, 0)); t = performance.now();
+        await (efcKitSlow() ? efcKitPace() : new Promise((r) => setTimeout(r, 0))); t = performance.now();
         if (gpuLostNow()) { GPUX.culprits.push('(between programs) ' + GPUX.cur); gpuJournal(); break; }
       }
     }

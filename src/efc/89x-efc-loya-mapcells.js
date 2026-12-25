@@ -110,7 +110,12 @@ function efcCellsScatter(mesh, parts) {
 }
 const efcCellsFinalize0 = finalizeWorld;
 finalizeWorld = function () { // eslint-disable-line no-func-assign
-  const E = EFC_CELLS, r = efcCellsFinalize0(); E.views.length = 0; E.pre.length = 0; E.grid = null; if (E.split) return r;
+  const E = EFC_CELLS, r = efcCellsFinalize0(); E.views.length = 0; E.pre.length = 0; E.grid = null; E.later = null; if (E.split) return r;
+  if (efcKitSlow()) E.later = efcCellsSteps(); else for (const s of efcCellsSteps()) void s; // (behind the kit screen the loading takes them one at a time: 09a, 99zzb)
+  return r;
+};
+function* efcCellsSteps() {
+  const E = EFC_CELLS;
   const G = E.grid = efcCellsGrid(), geos = new Set(), seen = new Set();
   for (const m of WORLD.meshes) {
     if (m.userData.efcParts) { efcCellsScatter(m, m.userData.efcParts); m.userData.efcParts = null; continue; }
@@ -118,7 +123,8 @@ finalizeWorld = function () { // eslint-disable-line no-func-assign
     geos.add(m.geometry); seen.add(m.geometry); if (m.userData.lite) geos.add(m.userData.lite);
   }
   for (const J of EFC_SCENE.map) { geos.add(J.near.geometry); geos.add(J.far.geometry); }
-  for (const g of geos) efcCellsSort(g, 0, seen.has(g));
+  for (const g of geos) { yield; efcCellsSort(g, 0, seen.has(g)); }
+  yield;
   for (let i = 0; i < G.nx * G.nz; i++) if (G.box[i * 6 + 1] < G.low) G.low = G.box[i * 6 + 1];
   const W = WATER.mesh; if (W && W.parent === MAPL.root && W.matrixWorld.equals(new THREE.Matrix4())) efcCellsSort(W.geometry, 2); // the sea: a fine sheet all round the map
   if (!NO_PREPASS) {
@@ -128,8 +134,7 @@ finalizeWorld = function () { // eslint-disable-line no-func-assign
       const g = efcSceneMerge(of.map((m) => m.geometry)); g.computeBoundingSphere(); efcCellsPreAdd(of, g, f.g, null);
     }
   }
-  return r;
-};
+}
 function efcCellsPreAdd(of, geo, parent, J) {
   const m = new THREE.Mesh(geo, prePass.mat); m.name = 'map depth'; m.matrixAutoUpdate = false; m.userData.noPrepass = m.userData.noAO = true; m.layers.set(LAYER_PREPASS); parent.add(m);
   EFC_CELLS.pre.push({ of, m, J, on: null });

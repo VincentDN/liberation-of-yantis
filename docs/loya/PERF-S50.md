@@ -814,6 +814,21 @@ program ready 100 ms after its turn on one of four threads, nothing drawn). They
 - **A map that sometimes failed to load** ("Invalid array length", seen once in a few runs of `test-bench-route.mjs`): an older fault in `89o`. When a man's joined shadow could not be made
   because its points had been let go, the list of shadows was rewritten ahead of its own reading and grew without end.
 
+- **The raid loads behind the kit screen** (`99zzb-efc-loya-kitload.js`, `EFC_KITLOAD.off = true`: the old way). 1.2 s after the operator screen opens, the operation's own loading starts there and
+  stops where it needs to know who comes along and with what; Ready up finishes it on the loading screen. Test machine, nothing drawn, Ready up to the raid:
+
+  | Map | Old way | 6 s on the kit screen | 15 s on the kit screen |
+  |---|---|---|---|
+  | Outpost | 15.8 s | 12.2 s | 7.3 s |
+  | Simoun | 14.7 s | 11.2 s | 7.8 s |
+  | Floreal | 15.1 s | 12.0 s | 7.9 s |
+
+  Routes, triangle sorting, grass and surfaces run in steps of about 6 ms between two pictures (`efcNavSteps`, `efcTexSteps`, `grassSteps`, `efcCellsSteps`). The place itself (0.6 to 0.8 s on this
+  machine) and its joining (0.2 to 0.3 s) cannot be cut up: they wait until nothing was touched for 0.6 s (after 8 s of waiting, 0.15 s) and never run during a drag, so what can show is the
+  rebel holding still for a moment. One more stop of 0.7 s here is the software renderer catching up on the surfaces. Not for the large battles. **Not measured on Rocinante yet**: Ready up after
+  10 s on the kit screen, and the longest gap between two pictures on that screen.
+- **The guns in the containers** were never made during the loading's waits: the map gave out no container list before it was called ready (`efcFillLoot`, `89y`).
+
 Rocinante, 1080p High, average of two runs each, 25 Dec (beta ca3b605e against 93194190; the order was taken in turns, two runs are few):
 
 | Way | Before | Now |

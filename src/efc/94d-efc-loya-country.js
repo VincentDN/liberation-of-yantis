@@ -624,13 +624,13 @@ const EFC_LC_GRASS = {
   colors: [[0.34, 0.34, 0.16], [0.6, 0.58, 0.32], [0.74, 0.66, 0.4]], wind: [0.9, 0.3, 0.45], width: 0.012, amb: 0.7, seed: 9490,
 };
 /* The engine's grass stands at y 0: for a map with grass.relief, each blade gets its ground height as one more instance attribute */
-const efcLcGrassBuild0 = grassBuild;
-grassBuild = function (G) { // eslint-disable-line no-func-assign
-  efcLcGrassBuild0(G); if (!G || !G.relief || !GRASS.on) return;
+const efcLcGrassSteps0 = grassSteps;
+grassSteps = function* (G) { // eslint-disable-line no-func-assign
+  yield* efcLcGrassSteps0(G); if (!G || !G.relief || !GRASS.on) return;
   const m = GRASS.mat, H = THREE.DataUtils.fromHalfFloat;
   m.vertexShader = m.vertexShader.replace('attribute vec4 aGr;', 'attribute vec4 aGr; attribute float aGy;').replace('vec4(aGr.x, 0.0, aGr.y, 1.0)', 'vec4(aGr.x, aGy, aGr.y, 1.0)'); m.needsUpdate = true;
   for (const c of GRASS.chunks) {
-    const a = c.mN.geometry.attributes.aGr.array, y = new Float32Array(c.n); let y0 = 1e9, y1 = -1e9;
+    yield; const a = c.mN.geometry.attributes.aGr.array, y = new Float32Array(c.n); let y0 = 1e9, y1 = -1e9;
     for (let i = 0; i < c.n; i++) { y[i] = gy0(c.x0 + H(a[i * 4]), c.z0 + H(a[i * 4 + 1])) - 0.02; y0 = Math.min(y0, y[i]); y1 = Math.max(y1, y[i]); }
     const at = new THREE.InstancedBufferAttribute(y, 1); for (const o of [c.mN, c.mF]) o.geometry.setAttribute('aGy', at);
     c.box.min.y = y0 - 0.2; c.box.max.y = y1 + 1.2; GRASS.bytes += c.n * 4;

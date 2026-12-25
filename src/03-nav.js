@@ -134,11 +134,14 @@ function navEdgeOk(x, z, h) {
   return true;
 }
 
-function buildNav() {
+/* In steps, a row of cells each: the loading takes them all at once, or a few between two pictures while the player picks his kit (99zzb-efc-loya-kitload.js) */
+function buildNav() { for (const s of efcNavSteps()) void s; }
+function* efcNavSteps() {
   Object.assign(NAV, { x0: MAP.x0, z0: MAP.z0, W: MAP.x1 - MAP.x0, H: MAP.z1 - MAP.z0 });
   const W = NAV.W, H = NAV.H;
   const xs = [], ys = [], zs = [], cellList = new Array(W * H);
   for (let cz = 0; cz < H; cz++) {
+    yield;
     for (let cx = 0; cx < W; cx++) {
       const x = NAV.x0 + cx + 0.5, z = NAV.z0 + cz + 0.5;
       if (RING.on && (x - RING.x) ** 2 + (z - RING.z) ** 2 > (RING.r - 0.5) ** 2) { cellList[cz * W + cx] = []; continue; } // zone ronde : aucun nœud dehors, les bots restent dedans
@@ -174,6 +177,7 @@ function buildNav() {
     return best;
   };
   for (let cz = 0; cz < H; cz++) for (let cx = 0; cx < W; cx++) {
+    if (!(cx & 31)) yield;
     for (const id of cellList[cz * W + cx]) {
       adjStart[id] = adj.length;
       const h = ys[id];
@@ -206,8 +210,8 @@ function buildNav() {
   NAV.adjStart = start2; NAV.adj = adj2; NAV.adjCost = cost2;
   NAV.g = new Float32Array(N); NAV.f = new Float32Array(N); NAV.from = new Int32Array(N); NAV.stamp = new Int32Array(N); NAV.closed = new Int32Array(N); NAV.gen = 1;
   NAV.kind = new Uint8Array(N); NAV.lead = new Float32Array(N); NAV.adjKind = new Uint8Array(adj2.length); NAV.adjLead = new Float32Array(adj2.length);
-  computeComponents();
-  navLeaps();
+  yield; computeComponents();
+  yield; navLeaps();
 }
 
 /* Sauts du réseau. Au-delà des liens de marche, un lien relie deux nœuds que la marche automatique ne sait pas joindre :
