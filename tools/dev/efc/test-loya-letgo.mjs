@@ -23,6 +23,16 @@ try {
   assert.ok(g.left.length <= Math.max(g.budget, g.held.length), `${g.left.length} guns stay, ${g.budget} at most`); for (const k of g.held) assert.ok(g.left.includes(k), k + ' is in somebody\'s hands and stays');
   assert.ok(g.cur, 'the gun in your hands is the same one'); assert.ok(g.back.length > 3); for (const [k, a, b] of g.back) assert.equal(a, b, k + ' comes back the same');
   assert.deepEqual([g.smallAfter, g.joinedAfter], [null, 0]);
+  const one = await page.evaluate(() => { // the one-piece guns (89o): men come and go, their guns are the same shapes each time, and nothing piles up on them
+    const key = Object.keys(WORLD_GUN_GEO).find((k) => WORLD_GUN_GEO[k].mag.lo.dark || WORLD_GUN_GEO[k].mag.lo.steel) || Object.keys(WORLD_GUN_GEO)[0];
+    const man = () => { EFC_ONE.building = true; try { return buildWorldGun(key).group; } finally { EFC_ONE.building = false; } };
+    const geos = (g) => { const S = new Set(); g.traverse((m) => { if (m.isMesh) for (const x of [m.geometry, ...(m.userData.lite || []), ...(m.userData.efcAll || [])]) S.add(x); }); return [...S]; };
+    const count = (g) => geos(g).reduce((n, x) => n + ((x._listeners && x._listeners.dispose) || []).length, 0), first = man(), a = count(first), ids = geos(first).map((x) => x.id).join();
+    const body = efcOneKept(EFC_ONE.guns, geos(first)[0]); let same = true, n = a;
+    for (let i = 0; i < 6; i++) { const g = man(); netDisposeModel({ root: g }); const h = man(); same = same && geos(h).map((x) => x.id).join() === ids; n = count(h); }
+    geos(first)[0].dispose(); const again = efcOneKept(EFC_ONE.guns, geos(first)[0]) !== body; return { key, pieces: ids.split(',').length, same, a, n, again };
+  });
+  assert.ok(one.pieces > 2 && one.same, 'a gun is built once for all who carry it ' + JSON.stringify(one)); assert.ok(one.n <= one.a, `nothing piles up on its shapes (${one.a}, then ${one.n})`); assert.ok(one.again, 'what was made from a shape goes with it');
   const sky = await page.evaluate(() => { const n = () => renderer.info.memory.textures; buildEnvironment(); const a = n(); for (let i = 0; i < 3; i++) buildEnvironment(); return [a, n()]; });
   assert.equal(sky[1], sky[0], 'the light of a new sky replaces the last one on the graphics card');
 

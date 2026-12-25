@@ -160,7 +160,8 @@ function efcC2Men(a, b, k, dt) {
     e.target = fl & f.aware ? PL.ent : null; e.visible = !!e.target; // has he seen you (a takedown asks)
     e.efcC2Alert = !!(fl & f.alert);
     e.pos.set(mix(2), mix(3), mix(4)); e.yaw = X[p + 5] + angDiff(X[p + 5], B[o + 5]) * k; e.pitch = B[o + 6]; e.health = B[o + 7]; e.crouchAmt = mix(8); e.crouch = e.crouchAmt > 0.5;
-    e.vel.set(B[o + 9], B[o + 10], B[o + 11]); e.leanX = B[o + 13]; e.lastShotT = B[o + 14]; M.root.visible = !!(fl & f.seen); M.root.position.y = mix(12);
+    e.vel.set(B[o + 9], B[o + 10], B[o + 11]); e.leanX = B[o + 13]; e.lastShotT = B[o + 14]; M.root.visible = !!(fl & f.seen);
+    const tall = efcTallK(e); if (tall !== 1 || M.root.scale.x !== 1) { M.root.scale.setScalar(tall); M.root.position.copy(e.pos).multiplyScalar(1 - tall); } // the shield Warden is drawn larger, about his feet (83c does it where he is animated)
     if (!(fl & f.seen)) continue;
     let i = EFC_C2_HEAD; const g = M.gun;
     if (g) { g.visible = !!(fl & f.gun); g.position.set(mix(i), mix(i + 1), mix(i + 2)); g.quaternion.copy(_c2qa.fromArray(X, p + i + 3)).slerp(_c2qb.fromArray(B, o + i + 3), k); } i += 7;

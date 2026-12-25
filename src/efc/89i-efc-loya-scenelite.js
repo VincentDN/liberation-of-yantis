@@ -25,12 +25,12 @@ const _scF = new THREE.Frustum(), _scM = new THREE.Matrix4();
 function efcSceneUnseenShadows() {
   const S = EFC_SCENE, on = !S.noCull && scene.children.length && csm && camera.isPerspectiveCamera, d = on && csm.lightDirection, down = on ? -d.y : 0, len = down > 0.02 ? Math.min(150, S.fall / down) : 150;
   if (on) _scF.setFromProjectionMatrix(_scM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  S.uncast = 0;
+  S.uncast = 0; const turn = Math.max(0.05, EFC_EASE.now.turn || 0); // (while the raid eases off, 89n, a map is kept until the view has turned further: more room, or men turn up without a shadow)
   for (const e of entities) {
     const M = e.model; if (!M || !M.root) continue;
     let out = false;
     if (on && M.P && !KC.active) {
-      const p = M.P.pelvis.position, r = 2.2 + 0.05 * p.distanceTo(camera.position); // (a far map can be a picture old: some room for a turn)
+      const p = M.P.pelvis.position, r = 2.2 + turn * p.distanceTo(camera.position); // (a far map can be a picture old: some room for a turn)
       for (const pl of _scF.planes) { const a = pl.distanceToPoint(p); if (a < -r && a + pl.normal.dot(d) * len < -r) { out = true; break; } }
     }
     M.root.efcNoCast = out; if (out) S.uncast++;

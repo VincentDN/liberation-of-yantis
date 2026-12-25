@@ -38,6 +38,9 @@ const a = await page.evaluate(async (id) => {
     for (let i = 0; i < 3 && V.alive; i++) { const o = new V3(V.x - V.uz * 7, V.y + 1.2, V.z + V.ux * 7), d = new V3(V.uz, 0, -V.ux); fireRay(me, o, d, WEAPONS.rpg, o.clone(), true, 1); const seen = await UNTIL(() => EFC_C2_HERE.size > 0, 0.5); r.rocket = r.rocket || seen; await RUNON(1.2); }
     r.veh = [Math.round(hp), Math.round(V.hp), V.alive, V.wreck.visible];
   }
+  { // a man of the tall kind (the shield Warden, 83c) is drawn larger about his feet here too, and an ordinary one is not
+    const b = foes()[0], skin = b.skin, far = (k) => Math.hypot(...['x', 'y', 'z'].map((c) => b.model.root.position[c] - b.pos[c] * (1 - k))); b.skin = 'riot'; await RUNON(0.1); r.tall = [b.model.root.scale.x, far(1.1)]; b.skin = skin; await RUNON(0.1); r.tall.push(b.model.root.scale.x, far(1));
+  }
   await RUNON(8);
   const SEE = '({ line: EFC_BATTLE_FIGHT.line, go: EFC_BATTLE_FIGHT.go, box: COL.length, alive: entities.filter((e) => e.alive && !e.off).length, mines: EFC_MINE.list.length, walls: EFC_PREP.walls.length })';
   for (let i = 0; i < 6; i++) { r.here = window.eval(SEE); r.there = await THERE(SEE); if (JSON.stringify(r.here) === JSON.stringify(r.there)) break; await RUNON(0.15); } // (a man who falls this instant is on his way)
@@ -49,7 +52,7 @@ const a = await page.evaluate(async (id) => {
   return r;
 }, id);
 console.log(JSON.stringify(a));
-ok(a.order, 'your order reaches them'); ok(a.shot[0] && a.shot[1] >= 1, 'your bullets kill, and the kill is yours', a.shot); ok(a.nade, 'your grenade flies'); ok(a.mine, 'your mine lies on both sides');
+ok(a.order, 'your order reaches them'); ok(a.shot[0] && a.shot[1] >= 1, 'your bullets kill, and the kill is yours', a.shot); ok(a.tall[0] === 1.1 && a.tall[2] === 1 && a.tall[1] < 1e-6 && a.tall[3] < 1e-6, 'a shield Warden stands on the ground at his full size', a.tall); ok(a.nade, 'your grenade flies'); ok(a.mine, 'your mine lies on both sides');
 if ('cut' in a) ok(a.cut, 'cutting their radio silences HQ'); if (a.veh) { ok(a.rocket, 'your rocket is seen in flight'); ok(!a.veh[2] && a.veh[3], 'your rockets burn a vehicle', a.veh); }
 ok(JSON.stringify(a.here) === JSON.stringify(a.there), 'after the fight both sides still agree', [a.here, a.there]); ok(/Occupiers: \d+/.test(a.text) || id === 'marezha' || id === 'ridge', 'the goals on screen follow', a.text);
 ok(!Object.keys(a.unknown).length, 'nothing appears over there that your screen does not know', a.unknown); ok(!a.errs.length, 'no errors over there', a.errs.slice(0, 3)); ok(a.hurt, 'they hurt you'); if (a.column) ok(a.column.every((x) => x), 'the column drives in and stops in the trap, and its men get out', a.column);

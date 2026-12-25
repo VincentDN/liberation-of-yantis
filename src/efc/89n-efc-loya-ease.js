@@ -105,9 +105,9 @@ updateBot = function (b, dt, now) { // eslint-disable-line no-func-assign
   return efcEaseBot0(b, dt, now);
 };
 /* The grass that bends under feet: every other picture, with the time of both */
-const efcEaseBend0 = bendUpdate; let efcEaseBendDt = 0;
+const efcEaseBend0 = bendUpdate; let efcEaseBendDt = 0, efcEaseBendN = 0; // (a count of its own: E.tick stands still while the second core has the soldiers)
 bendUpdate = function (dt) { // eslint-disable-line no-func-assign
-  const E = EFC_EASE; efcEaseBendDt += dt; if (E.now.bend > 1 && !(E.tick & 1) && efcEaseBendDt < 1 / 30) return;
+  const E = EFC_EASE; efcEaseBendDt += dt; if (E.now.bend > 1 && (efcEaseBendN ^= 1) && efcEaseBendDt < 1 / 30) return;
   const d = efcEaseBendDt; efcEaseBendDt = 0; efcEaseBend0(d);
 };
 /* The shadow maps: which of them are due. The near one too may wait a picture, unless the view turned or moved so far that its edge would show */

@@ -31,13 +31,20 @@ function efcOneMerge(geos, mats, at) {
   const g = mergeGunParts(geos.map((geo, i) => ({ geo, m: at[i] }))), n = g.attributes.position.count, col = new Float32Array(n * 3), pbr = new Float32Array(n * 2); let v = 0;
   geos.forEach((geo, i) => { const M = mats[i]; for (let k = geo.attributes.position.count; k > 0; k--, v++) { M.color.toArray(col, v * 3); pbr[v * 2] = M.roughness; pbr[v * 2 + 1] = M.metalness; } });
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('efcPbr', new THREE.BufferAttribute(pbr, 2));
+  g.userData.shared = true; // (every man with this gun has the same one: it does not go with one of them)
   return g;
+}
+/* What is made from a geometry, kept under it until it goes. The listener goes with it: a man's gun is let go when he is (09c), and every listener left
+   behind held the shapes of that time for ever */
+function efcOneKept(W, geo) {
+  let C = W.get(geo); if (C) return C;
+  W.set(geo, C = new Map()); const gone = () => { geo.removeEventListener('dispose', gone); W.delete(geo); for (const g of C.values()) if (g) g.dispose(); C.clear(); };
+  geo.addEventListener('dispose', gone); return C;
 }
 /* Kept under the first piece's geometry, with the looks as they were then (a painted gun has other colours than a plain one) */
 function efcOneGeo(what, l, geos) {
   const key = what + ':' + l.map((m, i) => geos[i].id + '/' + m.material.color.getHexString() + m.material.roughness + '/' + m.material.metalness).join(',');
-  let C = EFC_ONE.guns.get(geos[0]);
-  if (!C) { EFC_ONE.guns.set(geos[0], C = new Map()); const g0 = geos[0]; g0.addEventListener('dispose', () => { for (const g of C.values()) g.dispose(); EFC_ONE.guns.delete(g0); }); }
+  const C = efcOneKept(EFC_ONE.guns, geos[0]);
   let g = C.get(key); if (!g) { for (const m of l) m.updateMatrix(); C.set(key, g = efcOneMerge(geos, l.map((m) => m.material), l.map((m) => m.matrix))); }
   return g;
 }
@@ -57,11 +64,12 @@ function efcOneGun(G) {
 }
 /* Two pieces that are of the one material already */
 function efcOneJoin(geos) {
-  let C = EFC_ONE.guns.get(geos[1]); if (!C) { C = new Map(); EFC_ONE.guns.set(geos[1], C); const g1 = geos[1]; g1.addEventListener('dispose', () => { for (const g of C.values()) g.dispose(); EFC_ONE.guns.delete(g1); }); }
+  const C = efcOneKept(EFC_ONE.guns, geos[1]);
   let g = C.get(geos[0].id);
   if (!g) {
     const I = new THREE.Matrix4(); C.set(geos[0].id, g = mergeGunParts(geos.map((geo) => ({ geo, m: I }))));
     for (const [name, S] of [['color', 3], ['efcPbr', 2]]) { const a = new Float32Array(g.attributes.position.count * S); a.set(geos[0].attributes[name].array); a.set(geos[1].attributes[name].array, geos[0].attributes[name].array.length); g.setAttribute(name, new THREE.BufferAttribute(a, S)); }
+    g.userData.shared = true;
   }
   return g;
 }
@@ -94,8 +102,7 @@ updateSoldierLods = function () { // eslint-disable-line no-func-assign
 /* ---------- The shadow ---------- */
 /* A body's shadow shape with the gun's, on the gun's own bone */
 function efcOneShadow(body, guns) {
-  let C = EFC_ONE.men.get(body);
-  if (!C) { EFC_ONE.men.set(body, C = new Map()); body.addEventListener('dispose', () => { for (const g of C.values()) g.dispose(); EFC_ONE.men.delete(body); }); }
+  const C = efcOneKept(EFC_ONE.men, body);
   const key = guns.map((g) => g.id).join(); let g = C.get(key); if (g !== undefined) return g;
   const A = body.attributes, l = [body, ...guns];
   if (!l.every((x) => x.index && x.index.array.length && x.attributes.position.array.length)) { C.set(key, null); return null; }
@@ -109,7 +116,7 @@ function efcOneShadow(body, guns) {
     g.setAttribute(name, new THREE.BufferAttribute(a, S, B.normalized));
   }
   g.boundingSphere = body.boundingSphere.clone(); g.boundingSphere.radius += 0.5;
-  const gone = () => { g.dispose(); C.delete(key); }; for (const x of guns) x.addEventListener('dispose', gone);
+  const gone = () => { for (const x of guns) x.removeEventListener('dispose', gone); g.dispose(); C.delete(key); }; for (const x of guns) x.addEventListener('dispose', gone);
   C.set(key, g); return g;
 }
 const efcOneSceneShadow0 = efcSceneShadow, _oneOf = new Map();

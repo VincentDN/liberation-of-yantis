@@ -2,7 +2,8 @@
    - Shadow maps: men and things came mixed, and each kind needs another program (89 changes of program a picture in the Suburbs with men about, now 61).
      Bodies now go first, then the rest by kind. A shadow map keeps the nearest thing whatever the order, so it is the same map.
    - Grass and plants that men push aside: dozens of small pieces of that texture were sent to the graphics card at every picture. At Low and
-     Medium they go every other picture (every third while the raid eases off, 89n), all at once. High sends them as before. */
+     Medium they go every other picture, all at once. High sends them as before. While the raid eases off (89n) the grass itself only moves every other
+     picture: it is sent then, and every other time of those from the second step on. */
 const EFC_ORDER = { off: false, kinds: new Map(), n: 0 };
 const efcOrderShadow0 = efcSceneShadow;
 efcSceneShadow = function (far, put) { // eslint-disable-line no-func-assign
@@ -17,7 +18,7 @@ efcSceneShadow = function (far, put) { // eslint-disable-line no-func-assign
 };
 const efcOrderBend0 = bendFlush;
 bendFlush = function () { // eslint-disable-line no-func-assign
-  const every = EFC_ORDER.off || RQ.tier === 'high' ? 1 : EFC_EASE.step ? 3 : 2;
+  const every = EFC_ORDER.off || RQ.tier === 'high' ? 1 : EFC_EASE.now.bend > 1 && EFC_EASE.step < 2 ? 1 : 2;
   if (++EFC_ORDER.n % every) return; // (the pieces that changed stay on the list)
   efcOrderBend0();
 };

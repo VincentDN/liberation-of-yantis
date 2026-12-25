@@ -723,3 +723,21 @@ Below about 38 pictures a second step 1 loses most of its effect: a soldier may 
     AB=EFC_EASE.off BATTLES=suburbs,crossroads SIZES=huge REPS=3 node real-battle.mjs ease-battle
 
 The first is the one that matters: with the second core on, Huge battles there run at about 95 a second, where easing has nothing to do.
+
+## The night's changes together (25 Dec)
+
+Everything from the night of 24 to 25 December in one build: large battles, raids, the open inventory, the camp, the range and the island played headless, every picture of the
+battles and raids checked for men drawn where they are not. Six faults, five of them where two changes meet; all fixed:
+
+- **Men frozen in a second-core battle that follows an ordinary raid** (4 of 33). A step owed from the raid before (89h, 89n, 89o) was never paid, so 89i thought they had not moved.
+- **Men without a shadow on quick turns** while the raid eases off: 89n keeps a shadow map until the view has turned 11 degrees, 89i left out men 3 degrees outside it.
+- **Bent grass sent too seldom** while easing: 89n and 89p both halved it, and on the second core 89n's count stood still. From the code, not seen on screen.
+- **Shield Wardens on the second core** stood 10 % of the ground's height too low (27 cm at the Crossroads, metres on a ridge) and were drawn 10 % too small.
+- **Covers stayed taken** after a battle on the same map: a man let go while he sat in one held it for ever, and through him all men of all battles there stayed in memory.
+- **One-piece guns piled up** (89o): each man let go made his gun's joined shapes be built again, and the old ones were never let go. With the covers about 45 MB a battle on the same
+  map; now level once every gun has been met (705, 709, 717, 720 MB of page memory after battles 3 to 6; before 760, 803, 848, 893).
+
+Speed, Huge in the Suburbs on one core, headless, the build of 24 Dec 22:32 UTC against this one, two battles each, one run at a time: 18.6 -> 16.0 and 20.9 -> 19.4 ms a picture, of which
+our own code 10.4 -> 7.1 and 11.1 -> 8.6. The battles are not quite the same ones, so take it as "not slower, our code about a quarter cheaper". **Not measured on Rocinante.**
+
+The soldier "standing still for 8 seconds while hunting" came back once with his state logged: he was lying flat, pinned by fire (40h), as he should.

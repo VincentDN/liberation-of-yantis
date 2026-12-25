@@ -40,6 +40,13 @@ try {
     set('low'); out.men = []; const foe = entities.find((e) => !e.isPlayer && e.alive && !e.off && e.model); efcEaseTick = () => {}; // eslint-disable-line no-func-assign
     for (const step of [0, 1, 2]) for (const seen of [0, 1]) { efcEaseSet(step); const f0 = botSense, u = efcAnimUnseen; let n = 0, time = 0; const base = updateBot; updateBot = function (b, dt, t) { if (b !== foe) return undefined; const o = b.efcBotOwed || 0, r = base(b, dt, t), o2 = b.efcBotOwed || 0; if (!o2) { n++; time += o + dt; } return r; }; // eslint-disable-line no-func-assign
       efcAnimUnseen = () => !seen; foe.efcBotOwed = 0; for (let i = 0; i < 60; i++) { if (seen) { const d = 20; camera.position.set(foe.pos.x + d, foe.pos.y + 1, foe.pos.z); foe.model.lod.far = 0; } botsTick(1 / 60, MATCH.time); } time += foe.efcBotOwed || 0; out.men.push([step, seen, n, +time.toFixed(2)]); updateBot = base; efcAnimUnseen = u; void f0; } // eslint-disable-line no-func-assign
+    // a shadow map is kept until the view has turned by the step's own angle: a man that far beside the picture must be in it already
+    out.room = []; for (const step of [0, 1, 2, 3]) { efcEaseSet(step); const t = EFC_EASE.now.turn || 0.05, p = foe.model.P.pelvis.position, half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect); let gone = 0;
+      for (const d of [15, 40]) for (const side of [1, -1]) { camera.position.set(p.x + d, p.y, p.z); camera.rotation.set(0, Math.PI / 2 + side * (half + t * 0.95), 0, 'YXZ'); camera.updateMatrixWorld(); efcSceneUnseenShadows(); if (foe.model.root.efcNoCast) gone++; }
+      out.room.push(gone); }
+    // the bending grass: every other picture, also while the second core has the soldiers and this side's count of their steps stands still
+    { const was = BEND.on; let n = 0; out.bend = []; Object.defineProperty(BEND, 'on', { configurable: true, get() { n++; return false; } });
+      for (const step of [0, 1, 3]) { efcEaseSet(step); n = 0; for (let i = 0; i < 60; i++) bendUpdate(1 / 60); out.bend.push(n); } Object.defineProperty(BEND, 'on', { value: was, writable: true, configurable: true, enumerable: true }); }
     return out;
   });
   console.log(JSON.stringify(r, null, 0).replace(/("\w+":\{)/g, '\n$1'));
@@ -52,5 +59,6 @@ try {
   assert.equal(r.autoFrom, 'high'); assert.deepEqual(r.auto22, ['high', 3]); assert.equal(r.autoTo[0] === 'high', false);
   assert.ok(r.card.late < r.cardOff.late / 2 && r.cardHold.late <= 5, 'the card: the resolution goes down sooner'); assert.deepEqual([r.step, r.reset, r.panel, r.off], [3, 0, 3, 0]);
   assert.deepEqual(r.men.map((m) => m[2]), [30, 60, 20, 60, 20, 30], 'how often a man is thought about'); assert.ok(r.men.every((m) => Math.abs(m[3] - 1) < 0.03), 'no time lost');
+  assert.deepEqual(r.room, [0, 0, 0, 0], 'men just beside the picture keep their shadow at every step'); assert.deepEqual(r.bend, [60, 30, 30], 'the grass bends every other picture');
   assert.deepEqual(errors, []); console.log('test-loya-ease ok');
 } finally { await browser.close(); }
