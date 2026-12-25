@@ -15,6 +15,11 @@ try {
   await Promise.all(pages.map((page) => waitInMatch(page)));
   const step = async (s) => { await host.evaluate((c) => new Function(c)(), calm); await stepBoth(pages, s, ''); await host.evaluate((c) => new Function(c)(), calm); await settle(80); };
   await step(1);
+  // a 10 m lane as wide as the Warden with his shield, clear at knee height too and level all along: a corner beside the line stops his charge (test-shield-warden.mjs)
+  for (const page of pages) await page.evaluate(() => {
+    window.efcTestLane = (x, y, z, dx, dz) => [2, 4, 6, 8].every((d) => Math.abs(groundHeight(x + dx * d, z + dz * d, y + 1, 0.3) - y) < 0.3) &&
+      [0, -0.5, 0.5].every((s) => [1.2, 0.4].every((h) => lineClear(new V3(x - dz * s, y + h, z + dx * s), new V3(x + dx * 10 - dz * s, y + h, z + dz * 10 + dx * s))));
+  });
   // the guest moves to open ground (a nav node with a level, clear 10 m lane)
   const spot = await guest.evaluate(() => {
     for (let n = 0; n < 4000; n++) {
@@ -22,8 +27,8 @@ try {
       const x = NAV.nx[id], y = NAV.ny[id], z = NAV.nz[id];
       if (Math.abs(y - gy0(x, z)) > 0.3) continue;
       for (let k = 0; k < 8; k++) {
-        const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a), y2 = groundHeight(x + dx * 8, z + dz * 8, y + 1, 0.3);
-        if (Math.abs(y2 - y) < 0.3 && lineClear(new V3(x, y + 1.2, z), new V3(x + dx * 10, y + 1.2, z + dz * 10))) { PL.ent.pos.set(x, y, z); PL.ent.vel.set(0, 0, 0); return { x, z }; }
+        const a = k / 8 * TAU, dx = Math.sin(a), dz = Math.cos(a);
+        if (window.efcTestLane(x, y, z, dx, dz)) { PL.ent.pos.set(x, y, z); PL.ent.vel.set(0, 0, 0); return { x, z }; }
       }
     }
     return null;
@@ -38,7 +43,7 @@ try {
     const T = [...NET.remotes.values()].find((e) => !e.remoteBot && !e.netBot), b = entities.find((e) => !e.isPlayer && !e.isRemote && e.alive && e.squad === 'w');
     for (let k = 0; k < 32; k++) {
       const a = k / 32 * TAU, dx = Math.sin(a), dz = Math.cos(a), x = T.pos.x + dx * 8, z = T.pos.z + dz * 8, y = groundHeight(x, z, T.pos.y + 1, 0.3);
-      if (Math.abs(y - T.pos.y) > 0.3 || !lineClear(new V3(T.pos.x, T.pos.y + 1.2, T.pos.z), new V3(T.pos.x + dx * 10, T.pos.y + 1.2, T.pos.z + dz * 10))) continue;
+      if (Math.abs(y - T.pos.y) > 0.3 || !window.efcTestLane(T.pos.x, T.pos.y, T.pos.z, dx, dz)) continue;
       efcCall('shield:make', b); efcShwArm(b); b.efcTest = true; b.off = false;
       b.pos.set(x, y, z); b.vel.set(0, 0, 0); b.yaw = b.lookYaw = Math.atan2(dx, dz); b.efcShw.cd = 1e9; // (no charge yet)
       T.efcGrace = { t: -999, x: T.pos.x, z: T.pos.z, shot: 0, on: false };

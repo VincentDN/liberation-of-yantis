@@ -15,8 +15,11 @@ on:
       seed:
         description: 'Which raids the tests play (EFC_SEED): 1 is the usual run, another number finds checks that only hold by luck'
         default: '1'
+      only:
+        description: 'Only the checks whose command matches this (a grep pattern, such as test-loya-operator); empty runs all'
+        default: ''
 concurrency:
-  group: checks-${{ github.ref }}-${{ inputs.seed || '1' }}
+  group: checks-${{ github.ref }}-${{ inputs.seed || '1' }}-${{ inputs.only }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -29,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: ${{ fromJSON(inputs.only && '[0]' || '[0, 1, 2, 3, 4, 5, 6, 7]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,6 +51,7 @@ jobs:
         env:
           PASSES: ${{ inputs.passes || '1' }}
           EFC_SEED: ${{ inputs.seed || '1' }}
+          EFC_ONLY: ${{ inputs.only }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/efc-checks"
@@ -55,7 +59,7 @@ jobs:
           export EFC_TEST_URL=http://127.0.0.1:8231/
           python3 -m http.server 8231 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/efc-checks/server.log" 2>&1 &
           trap 'kill "$!"' EXIT
-          export EFC_SHARD=${{ matrix.shard }}/8
+          if [ -z "$EFC_ONLY" ]; then export EFC_SHARD=${{ matrix.shard }}/8; fi
           for check_pass in $(seq 1 "$PASSES"); do
             export EFC_TEST_LOG_DIR="$RUNNER_TEMP/efc-checks/pass-$check_pass"
             bash tools/dev/efc/run-all.sh | tee "$RUNNER_TEMP/efc-checks/pass-$check_pass.log"

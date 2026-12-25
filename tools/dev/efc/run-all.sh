@@ -12,6 +12,8 @@ if [ -n "${EFC_SHARD:-}" ]; then shard_i=${EFC_SHARD%/*}; shard_n=${EFC_SHARD#*/
 run() {
   test_number=$((test_number + 1))
   if [ "$shard_i" -ge 0 ] && [ "$*" != "python3 build.py" ] && [ $(( (test_number - 2) % shard_n )) -ne "$shard_i" ]; then return; fi
+  # EFC_ONLY=pattern: only the checks whose command matches it (and the build)
+  if [ -n "${EFC_ONLY:-}" ] && [ "$*" != "python3 build.py" ] && ! grep -qE -- "$EFC_ONLY" <<< "$*"; then return; fi
   echo "### $*"
   local log=/tmp/efc-run.log
   if [ -n "${EFC_TEST_LOG_DIR:-}" ]; then log="$EFC_TEST_LOG_DIR/$test_number.log"; fi
