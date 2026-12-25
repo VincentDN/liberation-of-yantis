@@ -660,6 +660,9 @@ The headless run cannot prove a gain in the slowest 1 %: its noise is as large a
 
 Runs of one build differ by 1 to 2 ms, so none of this proves a difference. But `89w` showed no benefit, leaned the wrong way in the Suburbs and doubled the geometries held (1,149 against 508), so it is
 switched off. The other fixes neither help nor cost anything that can be measured on this PC; the work they save is real but short there. They may matter on a slower processor: not measured.
+What makes the remaining late pictures late on a real PC is the open question. `real-gpu.mjs` with `TRACE=1` records a raid with Chrome's own recorder and what every other program used meanwhile;
+`late-why.mjs` then puts each late picture down to our code, graphics calls, memory cleanup, the browser's own work, waiting for the graphics process, or a thread that stood still. Tried headless,
+not run on Rocinante yet.
 Test: `test-loya-slow-moments.mjs`.
 
 ## Only the part of the map in view (24 Dec, night)
