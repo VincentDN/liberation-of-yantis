@@ -1,5 +1,5 @@
 // LoYa: real frame times of the heaviest raids on a real graphics card. Opens the beta site in a hidden, muted Chrome with a throwaway profile.
-// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT  FLIP=0 (the joined pieces stay on)  BUSY=1 (doors, gun changes, grenades)  PRE='code run before the raid starts'. Needs Node 22+, nothing to install.
+// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT  FLIP=0 (the joined pieces stay on)  BUSY=1 (doors, gun changes, grenades)  PRE='code run before the raid starts'  FIXED=1 (one clock and one set of dice: the fights begin alike and drift apart slowly)  STILL=1 with it (nobody moves, you turn round: the very same pictures in every run). Needs Node 22+, nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || here, URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', W = +(E.W || 1920), H = +(E.H || 1080), SECS = +(E.SECS || 40), WARM = +(E.WARM || 45);
 const CHROME = E.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', (E.LOCALAPPDATA || '') + '/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
@@ -23,21 +23,25 @@ async function one(map, quiet, q) {
     const ally = (n, c) => ({ id: n, name: n, class: c, level: 5 }), all = [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('ivana', 'medic'), ally('petar', 'grenadier')];
     const op = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead', level: 5, perks: { slowmo: 1 } }, news: [], response: quiet ? 0 : 3, op: 'depot', level: 'compound', map,
       volunteers: quiet ? [] : ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from, from, class: 'volunteer', level: 1 })), strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29 };
-    const info = await ev(async (op, warm, pre) => {
+    const info = await ev(async (op, warm, pre, fixed, still) => {
       UPD.busy = true; // a new build on the site must not reload the page in the middle of a run (09h-update.js)
       let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0;
       efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); const load = Math.round(performance.now() - t0);
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; const gl = renderer.getContext(), names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']; for (const n of names) gl[n] = () => {};
       if (pre) (0, eval)(pre);
-      startMatch({}); await BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; await BOT.objective(); BOT.live = live;
+      if (fixed) { s = 555; window.REALNOW = performance.now.bind(performance); window.CLOCK = 1e6; performance.now = () => CLOCK; Date.now = () => 1.8e12 + CLOCK; LAG.on = false; BOT_ARM.map = null; // (their guns were drawn while the map loaded)
+        // the dice start again for every step and every man: something drawn once more here than there cannot turn the whole fight
+        let k = 0; const again = (f, key) => function (...a) { s = Math.imul(key(a) + 1, 0x9E3779B1) | 0; return f.apply(this, a); };
+        matchTick = again(matchTick, () => ++k * 64); updateBot = again(updateBot, ([b]) => k * 64 + 1 + entities.indexOf(b)); spawnEntity = again(spawnEntity, ([e]) => 7e6 + entities.indexOf(e)); } // eslint-disable-line no-global-assign, no-func-assign
+      startMatch({}); if (still) { matchTick(1 / 30, false); matchTick = () => {}; } else { if (fixed) s = 777; await BOT.step(1); } const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; if (!still) await BOT.objective(); BOT.live = live;
       for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
       const d = gl.getExtension('WEBGL_debug_renderer_info'); requestAnimationFrame(frame);
       return { gpu: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), map: MAPL.id, load, men: entities.filter((e) => e.alive && !e.off).length, t: MATCH.time, night: efcCall('raid:night'), weather: efcCall('raid:weather'), size: [renderer.domElement.width, renderer.domElement.height], small: typeof EFC_SMALL !== 'undefined', state: MATCH.state };
-    }, op, WARM, E.PRE || '');
+    }, op, WARM, E.PRE || '', E.FIXED === '1', E.STILL === '1');
     const shot = async (n) => fs.writeFileSync(path.join(OUT, `${map}-${quiet ? 'quiet' : 'worst'}-${q}-${n}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
     // the game's own loop, turning on the spot and shooting; every 2 s the joined pieces (89g, 89i, 89j) go off and on again
-    const r = await ev(async (secs, flip, busy) => {
+    const r = await ev(async (secs, flip, busy, fixed, still) => {
       const A = { now: [], old: [] }, js = { now: [], old: [] }, base = frame, bones = (old) => { for (const e of entities) if (e.model) for (const b of e.model.bones) b.quaternion._onChange(old ? () => b.rotation.setFromQuaternion(b.quaternion, undefined, false) : () => {}); };
       const calls = { now: 0, old: 0 }; let old = false, last = 0, t0 = 0, sw = 0, end;
       const done = new Promise((r) => { end = r; });
@@ -49,7 +53,14 @@ async function one(map, quiet, q) {
         else if (t > next.gun) { did('gun', 5000); quickSwap(); }
         else if (t > next.nade) { did('nade', 6000); const me = PL.ent, d = new V3(-Math.sin(me.yaw), 0.35, -Math.cos(me.yaw)); spawnNade(me, entEye(me, new V3()).addScaledVector(d, 0.6), d.multiplyScalar(13), 2.2, NADE_IDS[0]); }
       };
-      frame = function (t) { // eslint-disable-line no-global-assign
+      // FIXED=1: 60 pictures to a second of the raid however fast they are drawn, and one clock for the whole game: the same fight picture by picture in every run (sum: where everybody stands, to check that)
+      const real = fixed ? REALNOW : null, pics = [], ours = [], sums = [];
+      if (fixed) frame = function () { // eslint-disable-line no-global-assign
+        const n = real(), i = pics.length; if (last) pics.push(+(n - last).toFixed(2)); last = n; CLOCK += 1000 / 60;
+        if (busy && i) busyDo(i * 1000 / 60); if (!still) BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.call(this, CLOCK); ours.push(+(real() - n).toFixed(2)); calls.now += renderer.info.render.calls;
+        if (i % 300 === 0) if (i === 0) sums.push(+Math.random().toFixed(4)); if (i % 300 === 0) sums.push(+entities.reduce((a, e) => a + (e.alive ? 1000 : 0) + e.pos.x + e.pos.z * 3, 0).toFixed(3));
+        if (i >= secs * 60) { frame = base; A.now = pics; js.now = ours; end(); } return x;
+      }; else frame = function (t) { // eslint-disable-line no-global-assign
         const n = performance.now(); if (!t0) { t0 = n + 5000; sw = t0; }
         const k = old ? 'old' : 'now'; if (n > t0 && last && n - sw > 250) { A[k].push(n - last); }
         if (left && last) { left--; watch[watch.length - 1] = Math.max(watch[watch.length - 1], +(n - last).toFixed(1)); } last = n; if (busy && n > t0) busyDo(n - t0); BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.apply(this, arguments);
@@ -59,10 +70,10 @@ async function one(map, quiet, q) {
       };
       await Promise.race([done, new Promise((r) => setTimeout(r, secs * 1000 + 120000))]);
       const f = (l) => { const s = l.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(2); return { frames: n, mean: +(l.reduce((a, b) => a + b, 0) / n).toFixed(2), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over16: +(100 * s.filter((v) => v > 16.7).length / n).toFixed(1), over22: +(100 * s.filter((v) => v > 22.2).length / n).toFixed(1) }; };
-      return { ...(busy ? { after } : {}), now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
-    }, SECS, E.FLIP !== '0', E.BUSY === '1');
+      return { ...(fixed ? { pics, ours, sums } : {}), ...(busy ? { after } : {}), now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
+    }, SECS, E.FLIP !== '0', E.BUSY === '1', E.FIXED === '1', E.STILL === '1');
     await shot('view');
-    const x = { map, quiet, q, menu, ...info, menEnd: r.men, ...r, errors: errors.slice(0, 3) }; results.push(x); console.log(JSON.stringify(x)); ws.close();
+    const x = { map, quiet, q, menu, ...info, ...r, men: info.men, menEnd: r.men, errors: errors.slice(0, 3) }; results.push(x); console.log(JSON.stringify({ ...x, pics: undefined, ours: undefined })); ws.close();
   } catch (e) { console.log(map, quiet, q, 'FAILED', e.message); results.push({ map, quiet, q, failed: e.message }); }
   ch.kill(); await wait(1500); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch { console.log('left behind:', prof); }
 }
