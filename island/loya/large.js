@@ -1,7 +1,7 @@
 // LoYa: large battles in the campaign (docs/loya/LARGE-BATTLES.md, SC7; Vincent, 24 Dec 2026: "Execute the entire plan"). The whole rule is here:
 // which fights are large, how many stand on each side, who comes, and what the dead cost. The game page only reacts to `op.large`
 // (src/efc/99ze-efc-loya-large.js). OFF until the second processor core has been measured on a real PC (SC5): then set LARGE.on to true.
-// Until then a developer row in the game's settings turns it on for one browser: localStorage 'loya-large' = 'on'. Pure data, no DOM.
+// A developer row in the game's settings turns it on or off for one browser, whatever LARGE.on says: localStorage 'loya-large' = 'on' or 'off'. Pure data, no DOM.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {counterTarget, sendsVolunteers} from 'pp/shared/campaign/territory.js';
 import {CITY} from './districts.js';
@@ -31,11 +31,11 @@ export const LARGE = {
 };
 export const LARGE_KEY = 'loya-large';
 export function largeOn() {
-  if (LARGE.on) return true;
   try {
-    return localStorage.getItem(LARGE_KEY) === 'on';
+    const own = localStorage.getItem(LARGE_KEY); // this browser's own choice, else what the game ships with
+    return own ? own === 'on' : LARGE.on;
   } catch {
-    return false;
+    return LARGE.on;
   }
 }
 

@@ -2,7 +2,7 @@
 // Chrome's own processor throttle: x1, x2 ... take turns inside one raid, so they are compared on the same fight. Also timed: our code per stage and the graphics card.
 // node weak-pc.mjs [outdir], with play-bot.js beside it.   env: URL  MAPS=lotissement  CASES=worst,quiet  QS=low,medium,high (auto: automatic quality, moving)  RATES=1,2,3,4
 //   ROUNDS=3 (times each rate comes round)  SLICE=5 (s)  W,H  GPUNAME='ANGLE (Intel, Intel(R) UHD Graphics 620 ...)' what the game is told the card is   AB='EFC_LOW.off' a switch that is
-//   set to true for half of the slices ("off:"); with EFC_EASE.off the other half eases at STEP=2 all the time   LOADRATE=1 the slowdown while the page and the map load   PRE=code run in the page before the raid   THEN=code run once the raid is on, such as 'efcUirOpen("inv")' to measure with the inventory open   CHROME ARGS PORT
+//   set to true for half of the slices ("off:"); with EFC_EASE.off the other half eases at STEP=3 all the time (STEP=auto: as it decides by itself)   LOADRATE=1 the slowdown while the page and the map load   PRE=code run in the page before the raid   THEN=code run once the raid is on, such as 'efcUirOpen("inv")' to measure with the inventory open   CHROME ARGS PORT
 // What it cannot show: a weak graphics card (gpu ms are this card's), a processor with fewer cores or that slows down when hot (only the page's own thread is slowed), little or slow memory.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || here, URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', W = +(E.W || 1920), H = +(E.H || 1080), WARM = +(E.WARM || 45);
@@ -36,9 +36,9 @@ async function one(map, quiet, q) {
       efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); return Math.round(performance.now() - t0);
     }, op);
     await slow(1);
-    const info = await ev((warm) => {
+    const info = await ev(async (warm) => {
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; const gl = renderer.getContext(), names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']; for (const n of names) gl[n] = () => {};
-      startMatch({}); BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; BOT.objective(); BOT.live = live;
+      startMatch({}); await BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; await BOT.objective(); BOT.live = live;
       for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
       const S = window.WEAK = { k: '', from: 0, of: {} }; let last = 0; const base = frame, rec = pfrFrame;
       const of = () => (S.of[S.k] ||= { F: [], J: [], L: new Array(7).fill(0), calls: 0, tris: 0, gpu: [], look: [] });
@@ -52,7 +52,7 @@ async function one(map, quiet, q) {
     }, WARM);
     if (E.THEN) await ev(E.THEN + ';0'); await wait(6000); const moves = [], AB = E.AB ? ['', 'off:'] : ['']; // the late shaders and the first seconds
     for (let r = 0; r < ROUNDS; r++) for (const rate of r % 2 ? RATES.slice().reverse() : RATES) for (const ab of (r + RATES.indexOf(rate)) % 2 ? AB.slice().reverse() : AB) {
-      if (E.AB) await ev(`${E.AB} = ${!!ab}; ${/EFC_LOW/.test(E.AB) ? 'efcLowApply();' : ''} ${/EFC_EASE/.test(E.AB) ? `EFC_EASE.at = [0, 1e9, 1e9]; efcEaseSet(EFC_EASE.off ? 0 : ${+(E.STEP || 2)});` : ''} 0`); await slow(rate); await ev((k) => { WEAK.from = performance.now() + 900; WEAK.k = k; }, ab + 'x' + rate); await wait(SLICE * 1000 + 900);
+      if (E.AB) await ev(`${E.AB} = ${!!ab}; ${/EFC_LOW/.test(E.AB) ? 'efcLowApply();' : ''} ${/EFC_EASE/.test(E.AB) ? (E.STEP === 'auto' ? 'if (EFC_EASE.off) efcEaseSet(0);' : `EFC_EASE.every = 1e9; efcEaseSet(EFC_EASE.off ? 0 : ${+(E.STEP || 3)});`) : ''} 0`); await slow(rate); await ev((k) => { WEAK.from = performance.now() + 900; WEAK.k = k; }, ab + 'x' + rate); await wait(SLICE * 1000 + 900);
       moves.push(await ev(() => { WEAK.k = ''; return [RQ.tier, +RQ.scale.toFixed(2), renderer.domElement.width, entities.filter((e) => e.alive && !e.off).length, typeof EFC_EASE !== 'undefined' ? EFC_EASE.step : 0]; }));
     }
     await slow(1);

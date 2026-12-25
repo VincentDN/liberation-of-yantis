@@ -1,5 +1,5 @@
 // LoYa: real frame times of the heaviest raids on a real graphics card. Opens the beta site in a hidden, muted Chrome with a throwaway profile.
-// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT. Needs Node 22+, nothing to install.
+// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT  FLIP=0 (the joined pieces stay on). Needs Node 22+, nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || here, URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', W = +(E.W || 1920), H = +(E.H || 1080), SECS = +(E.SECS || 40), WARM = +(E.WARM || 45);
 const CHROME = E.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', (E.LOCALAPPDATA || '') + '/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
@@ -29,14 +29,14 @@ async function one(map, quiet, q) {
       EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0;
       efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; const t0 = performance.now(); await mapEnsure(op.map); const load = Math.round(performance.now() - t0);
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; const gl = renderer.getContext(), names = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']; for (const n of names) gl[n] = () => {};
-      startMatch({}); BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; BOT.objective(); BOT.live = live;
+      startMatch({}); await BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; await BOT.objective(); BOT.live = live;
       for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
       const d = gl.getExtension('WEBGL_debug_renderer_info'); requestAnimationFrame(frame);
       return { gpu: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), map: MAPL.id, load, men: entities.filter((e) => e.alive && !e.off).length, t: MATCH.time, night: efcCall('raid:night'), weather: efcCall('raid:weather'), size: [renderer.domElement.width, renderer.domElement.height], small: typeof EFC_SMALL !== 'undefined', state: MATCH.state };
     }, op, WARM);
     const shot = async (n) => fs.writeFileSync(path.join(OUT, `${map}-${quiet ? 'quiet' : 'worst'}-${q}-${n}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
     // the game's own loop, turning on the spot and shooting; every 2 s the joined pieces (89g, 89i, 89j) go off and on again
-    const r = await ev(async (secs) => {
+    const r = await ev(async (secs, flip) => {
       const A = { now: [], old: [] }, js = { now: [], old: [] }, base = frame, bones = (old) => { for (const e of entities) if (e.model) for (const b of e.model.bones) b.quaternion._onChange(old ? () => b.rotation.setFromQuaternion(b.quaternion, undefined, false) : () => {}); };
       const calls = { now: 0, old: 0 }; let old = false, last = 0, t0 = 0, sw = 0, end;
       const done = new Promise((r) => { end = r; });
@@ -45,13 +45,13 @@ async function one(map, quiet, q) {
         const k = old ? 'old' : 'now'; if (n > t0 && last && n - sw > 250) { A[k].push(n - last); }
         last = n; BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.apply(this, arguments);
         if (n > t0 && n - sw > 250) { js[k].push(performance.now() - n); calls[k] += renderer.info.render.calls; }
-        if (n > t0 && n - sw > 2000) { sw = n; old = !old; EFC_SCENE.off = EFC_LITE.off = old; bones(old); }
+        if (flip && n > t0 && n - sw > 2000) { sw = n; old = !old; EFC_SCENE.off = EFC_LITE.off = old; bones(old); }
         if (n > t0 + secs * 1000) { frame = base; EFC_SCENE.off = EFC_LITE.off = false; bones(false); end(); } return x;
       };
       await Promise.race([done, new Promise((r) => setTimeout(r, secs * 1000 + 120000))]);
       const f = (l) => { const s = l.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(2); return { frames: n, mean: +(l.reduce((a, b) => a + b, 0) / n).toFixed(2), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over16: +(100 * s.filter((v) => v > 16.7).length / n).toFixed(1), over22: +(100 * s.filter((v) => v > 22.2).length / n).toFixed(1) }; };
       return { now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
-    }, SECS);
+    }, SECS, E.FLIP !== '0');
     await shot('view');
     const x = { map, quiet, q, menu, ...info, menEnd: r.men, ...r, errors: errors.slice(0, 3) }; results.push(x); console.log(JSON.stringify(x)); ws.close();
   } catch (e) { console.log(map, quiet, q, 'FAILED', e.message); results.push({ map, quiet, q, failed: e.message }); }

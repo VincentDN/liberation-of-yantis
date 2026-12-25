@@ -186,7 +186,7 @@ function cleanWritten(r, went) {
   if (!isObj(r) || !['won', 'lost', 'withdrawn', 'raid'].includes(r.outcome)) return null;
   const n = v => (isCount(v) ? v : 0),
     counted = o => Object.fromEntries(Object.entries(isObj(o) ? o : {}).filter(([, v]) => isCount(v)));
-  const out = keep(r, {kits: isObj, guns: isObj, kitGains: orNull(isObj), felt: orNull(isFelt)});
+  const out = keep(r, {kits: isObj, guns: isObj, kitGains: orNull(isObj), felt: orNull(isFelt), down: isCount});
   out.fighters = Object.fromEntries(
     went.map(id => [id, isObj(r.fighters?.[id]) ? r.fighters[id] : {}]).map(([id, f]) => [id, {...f, state: ['fit', 'wounded', 'down'].includes(f.state) ? f.state : 'fit', xp: n(f.xp), kills: n(f.kills)}]),
   );
@@ -204,7 +204,7 @@ const FIELDS = {
   gear: isStr, outcome: isStr, weather: isStr, resolution: isStr, changed: isStr, rebel: isStr, rebelName: isStr, map: isStr, place: orNull(isStr), intent: orNull(isStr), at: orNull(isSpot),
   defenders: orNull(isObj), enemyLosses: v => isObj(v) && Object.values(v).every(isCount), fighters: listOf(isStr), squad: listOf(isStr), wounded: listOf(isStr),
   fallen: listOf(f => isObj(f) && isStr(f.id) && isStr(f.name)), moods: listOf(m => isObj(m) && isStr(m.id)), district: v => isStr(v) || (isObj(v) && isStr(v.id)),
-  ...Object.fromEntries(['hours', 'kills', 'down', 'loot', 'added', 'strength', 'xp', 'raids', 'value'].map(k => [k, isNum])), men: orNull(isNum), felt: isFelt,
+  ...Object.fromEntries(['hours', 'kills', 'down', 'loot', 'added', 'strength', 'xp', 'raids', 'value', 'large'].map(k => [k, isNum])), men: orNull(isNum), felt: isFelt,
 };
 /** What an entry cannot be told without. */
 const NEEDS = {

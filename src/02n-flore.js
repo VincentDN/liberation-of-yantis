@@ -222,7 +222,7 @@ function glassPaneTexture() {
 function floraKit() { TEX.leafA = herbierTex('A'); TEX.leafB = herbierTex('B'); }
 
 /* ---------- Champ de souplesse ---------- */
-const BEND = { on: false, ppm: 4, x0: 0, z0: 0, w: 0, d: 0, nx: 0, nz: 0, px: null, pz: null, vx: null, vz: null, tx: null, tz: null, flag: null, act: [], data: null, tex: null, max: 0.8, tw: 0, tile: null, tiles: [] };
+const BEND = { on: false, ppm: 4, x0: 0, z0: 0, w: 0, d: 0, nx: 0, nz: 0, s: null, act: [], data: null, tex: null, max: 0.8, tw: 0, tile: null, tiles: [] };
 /* Envoi au GPU par tuiles de 32 x 32 cases (8 m de côté) : seules celles qu'un soldat ou une explosion a fait bouger repartent, au lieu de toute la
    texture à chaque image (320 x 416 cases à Hortus, un demi-mégaoctet par image tant qu'un soldat marche, sur toute la partie) */
 const BEND_TILE = 32;
@@ -233,35 +233,37 @@ LIVE_U.tLvB.value = BEND_NEUTRAL;
 function bendInit(b) {
   const m = 2, x0 = b.x0 - m, z0 = b.z0 - m, w = b.x1 - b.x0 + 2 * m, d = b.z1 - b.z0 + 2 * m, nx = Math.ceil(w * BEND.ppm), nz = Math.ceil(d * BEND.ppm), n = nx * nz;
   const tw = Math.ceil(nx / BEND_TILE), th = Math.ceil(nz / BEND_TILE);
-  Object.assign(BEND, { on: true, x0, z0, w, d, nx, nz, px: new Float32Array(n), pz: new Float32Array(n), vx: new Float32Array(n), vz: new Float32Array(n), tx: new Float32Array(n), tz: new Float32Array(n), flag: new Uint8Array(n), act: [], tw, tile: new Uint8Array(tw * th), tiles: [] });
+  Object.assign(BEND, { on: true, x0, z0, w, d, nx, nz, s: new Float32Array(n * 8), act: new Int32Array(n), na: 0, tw, tile: new Uint8Array(tw * th), tiles: [] });
   BEND.data = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { BEND.data[i * 4] = BEND.data[i * 4 + 1] = 128; BEND.data[i * 4 + 3] = 255; }
+  for (let i = 0; i < n; i++) BEND.s[i * 8 + 7] = ((i / nx / BEND_TILE) | 0) * tw + (((i % nx) / BEND_TILE) | 0);
   const t = new THREE.DataTexture(BEND.data, nx, nz, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true;
   BEND.tex = t; LIVE_U.tLvB.value = t; LIVE_U.uLvBnd.value.set(x0, z0, 1 / w, 1 / d);
 }
 function bendClear() {
   if (BEND.tex) BEND.tex.dispose();
-  Object.assign(BEND, { on: false, px: null, pz: null, vx: null, vz: null, tx: null, tz: null, flag: null, act: [], data: null, tex: null, tile: null, tiles: [] });
+  Object.assign(BEND, { on: false, s: null, act: [], data: null, tex: null, tile: null, tiles: [] });
   LIVE_U.tLvB.value = BEND_NEUTRAL; LIVE_U.uLvBnd.value.set(0, 0, 1, 1);
 }
 /* Poussée circulaire de rayon r en (x, z) : cible de déplacement k (m) à l'écart, avec un biais vers (vx, vz) ; impulse : coup sec (vitesse) */
 function bendStamp(x, z, r, k, vx, vz, impulse) {
-  const B = BEND, i0 = Math.max(0, Math.floor((x - r - B.x0) * B.ppm)), i1 = Math.min(B.nx - 1, Math.ceil((x + r - B.x0) * B.ppm));
-  const j0 = Math.max(0, Math.floor((z - r - B.z0) * B.ppm)), j1 = Math.min(B.nz - 1, Math.ceil((z + r - B.z0) * B.ppm));
-  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-    const dx = B.x0 + (i + 0.5) / B.ppm - x, dz = B.z0 + (j + 0.5) / B.ppm - z, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue;
-    const d = Math.sqrt(d2), f = (1 - d / r) * (1 - d / r); let ux, uz;
-    if (d > 0.05) { ux = dx / d; uz = dz / d; } else { const l = hyp(vx, vz) || 1; ux = vx / l; uz = vz / l; }
-    ux += vx * 0.1; uz += vz * 0.1;
-    const c = j * B.nx + i; if (!B.flag[c]) { B.flag[c] = 1; B.act.push(c); }
-    if (impulse) { B.vx[c] += ux * k * f; B.vz[c] += uz * k * f; } else { B.tx[c] += ux * k * f; B.tz[c] += uz * k * f; }
+  const B = BEND, S = B.s, A = B.act, nx = B.nx, st = 1 / B.ppm, bx = B.x0 + 0.5 * st - x, bz = B.z0 + 0.5 * st - z, r2 = r * r, ir = 1 / r, to = impulse ? 2 : 4;
+  const j0 = Math.max(0, Math.ceil((-r - bz) * B.ppm)), j1 = Math.min(B.nz - 1, Math.floor((r - bz) * B.ppm)); let na = B.na;
+  for (let j = j0; j <= j1; j++) {
+    const dz = bz + j * st, w = Math.sqrt(Math.max(0, r2 - dz * dz)), i0 = Math.max(0, Math.ceil((-w - bx) * B.ppm)), i1 = Math.min(nx - 1, Math.floor((w - bx) * B.ppm)); // les cases du cercle, rangée par rangée
+    for (let i = i0, q = (j * nx + i0) * 8; i <= i1; i++, q += 8) {
+      const dx = bx + i * st, d = Math.sqrt(dx * dx + dz * dz), e = 1 - d * ir, f = e * e * k; let ux, uz;
+      if (d > 0.05) { ux = dx / d; uz = dz / d; } else { const l = hyp(vx, vz) || 1; ux = vx / l; uz = vz / l; }
+      if (S[q + 6] === 0) { S[q + 6] = 1; A[na++] = q; }
+      S[q + to] += (ux + vx * 0.1) * f; S[q + to + 1] += (uz + vz * 0.1) * f;
+    }
   }
+  B.na = na;
 }
 /* Une explosion couche les plantes alentour (impulsion radiale) */
 function bendBlast(x, z, r = 7, k = 7) { if (BEND.on) bendStamp(x, z, r, k, 0, 0, true); }
 function bendUpdate(dt) {
   const B = BEND; if (!B.on) return;
   dt = Math.min(dt, 1 / 30);
-  for (const c of B.act) { B.tx[c] = 0; B.tz[c] = 0; }
   const cam = camera.position;
   for (const e of entities) {
     if (!e.alive || e.off || e.pos.y > 2.2) continue;
@@ -269,26 +271,20 @@ function bendUpdate(dt) {
     const sp = hyp(e.vel.x, e.vel.z);
     bendStamp(e.pos.x, e.pos.z, 0.95 + Math.min(sp, 6) * 0.07, B.max * (0.5 + 0.5 * Math.min(1, sp / 3.2)), e.vel.x, e.vel.z, false);
   }
-  const mx = B.max;
-  for (let n = B.act.length - 1; n >= 0; n--) {
-    const c = B.act[n];
-    const tx = clamp(B.tx[c], -mx, mx), tz = clamp(B.tz[c], -mx, mx);
-    B.vx[c] += ((tx - B.px[c]) * BEND_K - B.vx[c] * BEND_C) * dt; B.vz[c] += ((tz - B.pz[c]) * BEND_K - B.vz[c] * BEND_C) * dt;
-    B.px[c] = clamp(B.px[c] + B.vx[c] * dt, -mx, mx); B.pz[c] = clamp(B.pz[c] + B.vz[c] * dt, -mx, mx);
-    const o = c * 4;
-    if (Math.abs(tx) + Math.abs(tz) < 1e-4 && Math.abs(B.px[c]) + Math.abs(B.pz[c]) < 0.004 && Math.abs(B.vx[c]) + Math.abs(B.vz[c]) < 0.03) {
-      B.px[c] = B.pz[c] = B.vx[c] = B.vz[c] = 0; B.flag[c] = 0; B.data[o] = B.data[o + 1] = 128;
-      B.act[n] = B.act[B.act.length - 1]; B.act.pop(); bendDirty(c); continue;
+  const mx = B.max, k = 0.5 / mx * 255, S = B.s, D = B.data, A = B.act, L = B.tile; let na = B.na;
+  for (let n = na - 1; n >= 0; n--) {
+    const q = A[n], o = q >> 1, tx = Math.max(-mx, Math.min(mx, S[q + 4])), tz = Math.max(-mx, Math.min(mx, S[q + 5])), x = S[q], z = S[q + 1], u = S[q + 2], w = S[q + 3];
+    const vx = u + ((tx - x) * BEND_K - u * BEND_C) * dt, vz = w + ((tz - z) * BEND_K - w * BEND_C) * dt;
+    const px = Math.max(-mx, Math.min(mx, x + vx * dt)), pz = Math.max(-mx, Math.min(mx, z + vz * dt));
+    S[q] = px; S[q + 1] = pz; S[q + 2] = vx; S[q + 3] = vz; S[q + 4] = 0; S[q + 5] = 0; // (la cible est refaite à chaque image)
+    if (Math.abs(vx) + Math.abs(vz) < 0.03 && Math.abs(px) + Math.abs(pz) < 0.004 && Math.abs(tx) + Math.abs(tz) < 1e-4) {
+      S[q] = S[q + 1] = S[q + 2] = S[q + 3] = S[q + 6] = 0; D[o] = D[o + 1] = 128; A[n] = A[--na]; L[S[q + 7]] = 1; continue;
     }
-    const r = Math.round((B.px[c] / mx * 0.5 + 0.5) * 255), g = Math.round((B.pz[c] / mx * 0.5 + 0.5) * 255);
-    if (r !== B.data[o] || g !== B.data[o + 1]) { B.data[o] = r; B.data[o + 1] = g; bendDirty(c); }
+    const r = (px * k + 128) | 0, g = (pz * k + 128) | 0; // (127,5 au repos, arrondi)
+    L[S[q + 7]] |= (r ^ D[o]) | (g ^ D[o + 1]); D[o] = r; D[o + 1] = g; // sans test : il tombait à côté une fois sur deux
   }
+  B.na = na; B.tiles.length = 0; for (let t = 0; t < L.length; t++) if (L[t]) B.tiles.push(t);
   bendFlush();
-}
-/* Case c modifiée : sa tuile repartira au GPU */
-function bendDirty(c) {
-  const B = BEND, t = ((c / B.nx / BEND_TILE) | 0) * B.tw + (((c % B.nx) / BEND_TILE) | 0);
-  if (!B.tile[t]) { B.tile[t] = 1; B.tiles.push(t); }
 }
 /* Envoie les tuiles modifiées (texSubImage2D d'un rectangle de la texture) ; tant que three.js n'a pas créé la texture, envoi complet par lui */
 function bendFlush() {

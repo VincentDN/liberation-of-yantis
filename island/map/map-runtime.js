@@ -3,6 +3,7 @@ import 'pp/shared/three-loading.js';
 import {setLoader, loaderProgress} from 'pp/shared/loader.js';
 import * as T from 'three';
 import {pickGround} from './picking.js';
+import {createSharpness} from './sharpness.js';
 import {createRenderBudget, restHidden} from './render-budget.js';
 import {mountTopBar} from 'pp/shared/topbar.js';
 import {bakeHeights, sample, SETTLEMENTS, FACTIONS, provinceAt} from './island.js';
@@ -243,12 +244,15 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
   }
 
   // ---------- loop ----------
-  let renderDirty = true;
+  let renderDirty = true,
+    sharp = 1, // LoYa: less than 1 on a graphics card that cannot keep up (sharpness.js)
+    drawnLast = false;
+  const sharpness = navigator.webdriver ? () => 1 : createSharpness(); // a test's software renderer is always slow, and its pictures are looked at
   const resize = () => {
     renderDirty = true;
     const w = stageEl.clientWidth,
       h = stageEl.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25, Math.sqrt(1200000 / (w * h))));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25, Math.sqrt(1200000 / (w * h))) * sharp);
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -383,9 +387,16 @@ export async function mountMap({HD2D, createSpriteLayer, createHD2D, figure}) {
       Math.abs(cam.tx - cam.x) + Math.abs(cam.tz - cam.z) + Math.abs(cam.td - cam.d) + Math.abs(cam.tyaw - cam.yaw) > 0.001;
     if (!needsFrame(frameStart, {active: dt > 0, cameraMoving, dirty: renderDirty})) {
       performanceStats.skipped++;
+      drawnLast = false;
       return;
     }
     renderDirty = false;
+    const next = sharpness(drawnLast ? elapsed * 1000 : 0);
+    drawnLast = true;
+    if (next !== sharp) {
+      sharp = next;
+      resize();
+    }
     placeCamera(real);
     camera.updateMatrixWorld(); // labels below project with this frame's camera, not the last one's
     terrain.uniforms.uTime.value = worldT;

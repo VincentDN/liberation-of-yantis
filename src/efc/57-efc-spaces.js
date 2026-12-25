@@ -44,6 +44,25 @@ function efcSpaceBuf(id) {
   return EFC_SPACE.bufs.get(id);
 }
 
+/* A space's own convolver, made once and kept: handing it its response costs 15 to 35 ms of the page's time, which was one long picture at every
+   doorway. It stays wired to the bus; only the sound going in is connected and cut, so an old tail rings out and never comes back later */
+function efcSpaceVerb(id) {
+  if (!AU.ctx) return null;
+  if (EFC_SPACE.verbCtx !== AU.ctx) { EFC_SPACE.verbCtx = AU.ctx; EFC_SPACE.verbs = new Map(); }
+  let v = EFC_SPACE.verbs.get(id); if (v) return v;
+  const buf = efcSpaceBuf(id); if (!buf) return null;
+  const conv = AU.ctx.createConvolver(), g = AU.ctx.createGain();
+  conv.buffer = buf; g.gain.value = 0; conv.connect(g); g.connect(AU.wpnG);
+  EFC_SPACE.verbs.set(id, v = { conv, g }); return v;
+}
+/* On the loading screen, once the pack is decoded (89e): every space this map can have, one at a time */
+async function efcSpaceWarm() {
+  if (!AU.ctx || !efcSpaceOn() || !sfxReady('realism_space') || AU.ctx.sampleRate !== (SFX.bank.get('ir_open') || [{ b: {} }])[0].b?.sampleRate) return 0;
+  const open = efcSpacePlace('open'); let n = 0;
+  for (const id of [...EFC_SPACE.ids.filter((k) => k !== 'open'), open]) { if (efcSpaceVerb(id)) n++; await new Promise((r) => setTimeout(r, 0)); }
+  return n;
+}
+
 /* Take over the two engine convolvers once: each side becomes a slot whose output gain we can crossfade */
 function efcSpaceSlots() {
   if (EFC_SPACE.slots) return EFC_SPACE.slots;
@@ -56,15 +75,13 @@ function efcSpaceSlots() {
   return EFC_SPACE.slots;
 }
 
-/* Crossfade one side to a new IR: a fresh convolver fades in, the old one fades out and is disconnected */
+/* Crossfade one side to another space: its convolver fades in, the old one fades out, then nothing more goes into it */
 function efcSpaceSwap(slot, id) {
-  const buf = efcSpaceBuf(id); if (!buf || slot.id === id) return;
-  const ctx = AU.ctx, t = ctx.currentTime, c = ctx.createConvolver(), g = ctx.createGain();
-  c.buffer = buf; g.gain.value = 0; slot.feed.connect(c); c.connect(g); g.connect(AU.wpnG);
-  g.gain.setTargetAtTime(1, t, 0.1); slot.g.gain.setTargetAtTime(0, t, 0.1);
-  const old = slot;
-  setTimeout(() => { try { old.feed.disconnect(old.conv); old.conv.disconnect(); old.g.disconnect(); } catch (e) { /* already gone */ } }, 900);
-  Object.assign(slot, { conv: c, g, id });
+  if (slot.id === id) return; const v = efcSpaceVerb(id); if (!v) return;
+  const t = AU.ctx.currentTime, { feed, conv, g } = slot;
+  feed.connect(v.conv); v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(1, t, 0.1); g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.1);
+  Object.assign(slot, { conv: v.conv, g: v.g, id });
+  setTimeout(() => { if (slot.conv !== conv) try { feed.disconnect(conv); } catch (e) { /* already gone */ } }, 900); // unless he walked back in
 }
 
 function efcSpaceApply(id) {

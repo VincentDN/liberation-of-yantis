@@ -38,7 +38,7 @@ function efcHitXEl() {
   return (EFC_HITX.el = el);
 }
 function efcHitXShow(head, kill) {
-  const el = efcHitXEl(); el.classList.remove('on', 'head', 'kill'); void el.offsetWidth;
+  const el = efcHitXEl(); el.classList.remove('on', 'head', 'kill'); animAgain(el);
   el.classList.add('on'); if (head) el.classList.add('head'); if (kill) el.classList.add('kill');
 }
 /* Our own tick and confirm; a short dip of the player's own gunfire leaves room for them, like the engine's */
