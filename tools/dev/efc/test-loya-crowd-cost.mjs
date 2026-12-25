@@ -24,7 +24,7 @@ try {
     renderer.renderBufferDirect = rb; out.body = [...seen].sort(); out.back = lo.geometry === full; out.thin = [tri(full), tri(efcBodyShadowGeo(full)), tri(efcBodyShadowGeo(full, true))];
     out.shield = (() => { let n = 0; efcShwBuild().traverse((o) => { if (o.isMesh && o.castShadow) n++; }); return n; })();
     camera.position.copy(cam0[0]); camera.quaternion.copy(cam0[1]); camera.updateMatrixWorld(true);
-    // the map: the thinned pieces (since 89u joined ones) reach the two far shadow maps only, never the near one or the screen
+    // the map: the thinned pieces (since 89x joined ones) reach the two far shadow maps only, never the near one or the screen
     const lite = WORLD.meshes.filter((m) => m.userData.lite), joined = EFC_SCENE.map.filter((J) => J.far.geometry !== J.near.geometry), full0 = new Map([...lite.map((m) => [m, m.geometry]), ...joined.flatMap((J) => [[J.near, J.near.geometry], [J.far, J.near.geometry]])]), map = new Set(), size = csm.lights.map((l) => l.shadow.camera);
     renderer.renderBufferDirect = function (cam, sc, geo, mat, o) { if (full0.has(o)) map.add((mat.isMeshDepthMaterial ? 'shadow ' + size.indexOf(cam) : 'screen') + (geo === full0.get(o) ? ' full' : ' thin')); return rb.apply(this, arguments); };
     updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; renderFrame(0); renderer.renderBufferDirect = rb;

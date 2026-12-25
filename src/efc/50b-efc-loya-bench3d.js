@@ -124,6 +124,8 @@ function efcB3Frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000)); S.last = now;
   const w = S.el.clientWidth, h = S.el.clientHeight; if (!w || !h) return;
   const sz = S.r.getSize(new THREE.Vector2());
+  const sharp = (S.sharp ||= efcSharp())(now); // a weak card: less sharp, never slower (89u)
+  if (S.scale !== sharp) { S.scale = sharp; S.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * sharp); }
   if (sz.x !== w || sz.y !== h) { S.r.setSize(w, h, false); S.cam.aspect = w / h; S.cam.fov = w < h ? 46 : 30; S.cam.updateProjectionMatrix(); }
   const idle = S.reduce ? 0 : Math.sin(now / 1900) * 0.012 * Math.min(1, S.dist / 1.4); // calmer close up
   efcB3CamStep(dt, idle); // 50c

@@ -565,12 +565,53 @@ Looked at and left: memory (a nine-minute battle stays level, but for sounds dec
 grass (about 1 ms a picture in the Suburbs), the island map. The rest of a battle is spread over drawing and the soldiers' own thinking: no single drain is left there.
 
 
-Not done: the world is still drawn in full behind the open inventory. Drawing it less often there would save more, but it shows round the panel's edges.
+## The raid behind the open inventory (24 Dec, night)
+
+The inventory and the loot panel fill the whole window at every size, and 1.9 % of what is behind them comes through: at most 5 of 255 steps of brightness. The raid was
+still drawn in full there at every picture. `89t-efc-loya-behind.js` (`EFC_BEHIND.off = true` for the old way) draws it ten times a second; the last picture stays up in
+between. Only the passes and the shadow maps wait: soldiers, health, sounds, messages and the places of guns and bones go on at every step, automatic quality learns nothing
+meanwhile, and the first picture after closing is a new one.
+
+Suburbs, heaviest raid, 25 men, inventory open, at 60 pictures a second, headless with the graphics card's work left out (300 pictures each, in turns inside one run):
+
+| | Medium, before | after | High, before | after |
+|---|---|---|---|---|
+| Draw calls a picture | 368 | 49 | 345 | 46 |
+| Triangles a picture | 1,139k | 152k | 1,118k | 149k |
+| Our code a picture, mean | 6.1 ms | 2.5 ms | 6.4 ms | 2.9 ms |
+| Slowest 5 % | 8.9 ms | 6.5 ms | 9.4 ms | 7.3 ms |
+
+The page with a raid picture 0.1 s or 1 s old against a new one: no point differs by more than 2 of 255 steps (Suburbs, 1280x720). One picture in six is still a full one,
+so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
+Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
+
+## The slowest single pictures (24 Dec, night)
+
+Raids run well above 60 pictures a second on Rocinante, yet 5 to 13 % of the pictures in the heaviest ones took longer than 1/60 s. `tools/dev/loya/slow-frames.mjs [map] [secs]` takes
+those pictures apart: it plays a heavy raid headless with the graphics card's work left out, profiles the processor and says, for each of the slowest pictures, which functions were in it.
+Times below are from that machine, roughly three times slower than Rocinante; the causes carry over, the milliseconds do not.
+
+| What was in the slow pictures | One picture, headless | Now |
+|---|---|---|
+| Walking into a room or out of it: the echo of the new place was built on the spot | 15 to 37 ms | One echo per kind of place, built on the loading screen (`57-efc-spaces.js`) |
+| Captions measured in the middle of a picture, so the page was laid out on the spot | 3 to 15 ms | Measured at the start of a picture (`98r`); a new caption over a head shows one picture later |
+| A newly held gun: where the fingers go was searched all at once | 10 to 20 ms | Two fingers a picture, and kept for the next time (`76k`, `89d`) |
+| Every death: all loot containers joined again | 4 to 17 ms | Each container's points are kept (`89i`) |
+| An object breaking: the size of its group worked out for each piece | 7 ms | Once a picture (`04b-physprops.js`) |
+| The hit mark and the skull, restarted by reading the page | 3 ms each | `animAgain(el)` (`09-game.js`) |
+| Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sent at the end of `startMatch` (`89w-efc-loya-firstseen.js`), 0.06 to 0.1 s, about 45 MB; 19 KB left when every man is shown at once |
+
+Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`. A geometry that
+a soldier or gun swaps to later belongs in `userData.lite`, `gunWhole`, `efcAll` or `efcOwn`, where `efcFirstSeen` finds it.
+
+Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (about 830 KB of short-lived memory a picture), and soldiers who arrive in mid-raid with a gun nobody else has.
+The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:
+`tools/dev/loya/real-old-new.mjs` is ready for that. Test: `test-loya-slow-moments.mjs`.
 
 ## Only the part of the map in view (24 Dec, night)
 
 A map was one piece per material, or one per material and 32 m square where a material is heavy, and a piece was drawn whole as soon as one corner of it was in view, on
-screen, in the depth pass before it and in up to three shadow maps. `src/efc/89u-efc-loya-mapcells.js` changes what is handed over, not what is seen:
+screen, in the depth pass before it and in up to three shadow maps. `src/efc/89x-efc-loya-mapcells.js` changes what is handed over, not what is seen:
 
 - Every opaque material is one piece again, its triangles sorted by square of 10 m (far scenery by direction). A draw takes only the squares in view, in one call
   (`WEBGL_multi_draw`; one call per run where the browser lacks it). A piece with nothing in view is not handed over at all.

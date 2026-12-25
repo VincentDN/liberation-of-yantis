@@ -145,6 +145,7 @@ export function cleanResult(d, raw) {
     enemyLosses: Object.fromEntries(
       ['garrison', 'militia'].map(kind => [kind, Math.min(count(r.enemyLosses?.[kind]), count(d.variant?.settlement?.[kind]))]),
     ),
+    ...(d.variant?.large ? {down: count(r.down)} : {}), // LoYa (SC7)
     kitGains:
       outcome === 'withdrawn'
         ? {}
@@ -255,8 +256,9 @@ export function settle(c, encounterId = c.deployment?.id) {
     resolution: d.resolution || 'played',
     kills: r.kills,
     // LoYa (W37): how many of them there were, and how many the band put down between them
-    men: d.enemy?.strength ?? null,
-    down: Math.max(r.kills, Object.values(r.fighters).reduce((n, f) => n + f.kills, 0)),
+    men: d.variant?.large?.men ?? d.enemy?.strength ?? null,
+    ...(d.variant?.large ? {large: d.variant.large.men} : {}), // (SC7: a large battle, and all who came to it)
+    down: Math.max(r.down || 0, r.kills, Object.values(r.fighters).reduce((n, f) => n + f.kills, 0)),
     wounded: Object.keys(r.fighters).filter(f => r.fighters[f].state !== 'fit' && c.band.fighters[f]),
     ...(fallen.length ? {fallen} : {}),
     ...(r.felt ? {felt: r.felt} : {}),

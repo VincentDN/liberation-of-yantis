@@ -10,7 +10,7 @@
    Loose gravel and debris (class 3) keep their own squares and still end at their distance (updateMapDetail).
    EFC_CELLS.off = true draws every square and the pre-pass piece by piece (for comparing); split = true, set before a map loads, builds it the old way. */
 const EFC_CELLS = {
-  off: false, split: false, size: 10, rays: 24, least: 200, gap: 384, // least: triangles under which a piece stays whole; gap: points out of view worth drawing rather than starting a new run
+  off: false, split: false, dry: 0, size: 10, rays: 24, least: 200, gap: 384, // least: triangles under which a piece stays whole; gap: points out of view worth drawing rather than starting a new run
   grid: null, views: [], pre: [], loose: [], P: { n: 0, count: new Int32Array(512), at: new Int32Array(512) }, geos: new WeakMap(),
   sun: { F: new THREE.Frustum(), key: new Float64Array(32), n: 0 },
 };
@@ -24,19 +24,70 @@ function efcCellsGrid() {
   const box = new Float32Array(n * 6); for (let i = 0; i < n; i++) { box.fill(1e9, i * 6, i * 6 + 3); box.fill(-1e9, i * 6 + 3, i * 6 + 6); }
   return { x0, z0, nx, nz, n, s, box, cx: (B.x0 + B.x1) / 2, cz: (B.z0 + B.z1) / 2, far: Math.max(B.x1 - B.x0, B.z1 - B.z0) / 2 + 90, low: 0 };
 }
-/* Sorts the triangles of geo by square and keeps where each square's run starts. pad: how far its shader moves points up and down */
-function efcCellsSort(geo, pad = 0) {
+/* Two faces of one material in the same plane, one over the other (the stripes on an aeroplane's tail, stones laid through each other): the one drawn last is the
+   one seen. They must keep their order, so they go into the same square. id: the square of each triangle, X: the box of each (6 numbers) */
+function efcCellsTies(P, I, id, X) {
+  const nt = id.length, size = 1 << Math.max(10, Math.ceil(Math.log2(nt * 2))), head = new Int32Array(size).fill(-1), next = [], who = [], hash = [], up = new Int32Array(nt), step = 3, wide = 48, thick = 0.02;
+  for (let t = 0; t < nt; t++) up[t] = t;
+  const root = (t) => { while (up[t] !== t) t = up[t] = up[up[t]]; return t; };
+  const mix = (h, v) => Math.imul(h ^ v, 0x9e3779b1) ^ (h >>> 15);
+  let ux = 0, uy = 0, any = false; // the two axes the plane is looked at along
+  // do two triangles in one plane cover each other by more than a millimetre?
+  const apart = (s, t) => {
+    for (let e = 0; e < 3; e++) {
+      const a = I[s * 3 + e] * 3, b = I[s * 3 + (e + 1) % 3] * 3; let nx = P[b + uy] - P[a + uy], ny = P[a + ux] - P[b + ux]; const l = Math.sqrt(nx * nx + ny * ny); if (l < 1e-6) continue; nx /= l; ny /= l;
+      let s0 = Infinity, s1 = -Infinity, t0 = Infinity, t1 = -Infinity;
+      for (let k = 0; k < 3; k++) { const i = I[s * 3 + k] * 3, j = I[t * 3 + k] * 3, v = nx * P[i + ux] + ny * P[i + uy], w = nx * P[j + ux] + ny * P[j + uy]; if (v < s0) s0 = v; if (v > s1) s1 = v; if (w < t0) t0 = w; if (w > t1) t1 = w; }
+      if (s1 - t0 < 1e-3 || t1 - s0 < 1e-3) return true;
+    }
+    return false;
+  };
+  const look = (h, t) => {
+    for (let i = head[h & (size - 1)]; i >= 0; i = next[i]) {
+      if (hash[i] !== h) continue; const s = who[i], a = s * 6, b = t * 6; if (s === t || X[a] > X[b + 3] || X[a + 3] < X[b] || X[a + 1] > X[b + 4] || X[a + 4] < X[b + 1] || X[a + 2] > X[b + 5] || X[a + 5] < X[b + 2]) continue;
+      const r = root(s), q = root(t); if (r === q || apart(s, t) || apart(t, s)) continue; if (r < q) up[q] = r; else up[r] = q; if (id[s] !== id[t]) any = true;
+    }
+  };
+  const put = (h, t) => { const k = h & (size - 1); next.push(head[k]); who.push(t); hash.push(h); head[k] = who.length - 1; };
+  // each triangle's plane, and the planes that have triangles in more than one square: the others are in order already
+  const H = new Int32Array(nt * 2), axis = new Uint8Array(nt), one = new Int32Array(size).fill(-1), mark = (h, q) => { const k = h & (size - 1); if (one[k] === -1) one[k] = q; else if (one[k] !== q) one[k] = -2; };
+  for (let t = 0; t < nt; t++) {
+    const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ax = P[b] - P[a], ay = P[b + 1] - P[a + 1], az = P[b + 2] - P[a + 2], bx = P[c] - P[a], by = P[c + 1] - P[a + 1], bz = P[c + 2] - P[a + 2];
+    let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-8) { axis[t] = 9; continue; } nx /= l; ny /= l; nz /= l;
+    const A = Math.abs(nx), B = Math.abs(ny), D = Math.abs(nz); axis[t] = A >= B && A >= D ? 0 : B >= D ? 1 : 2;
+    const n = mix(mix(Math.round(nx * 50) + 7, Math.round(ny * 50)), Math.round(nz * 50)), d = (nx * P[a] + ny * P[a + 1] + nz * P[a + 2]) / thick, d0 = Math.floor(d); H[t * 2] = mix(n, d0); H[t * 2 + 1] = mix(n, d - d0 < 0.5 ? d0 - 1 : d0 + 1);
+    mark(H[t * 2], id[t]); mark(H[t * 2 + 1], id[t]);
+  }
+  for (let pass = 0; pass < 2; pass++) for (let t = 0; t < nt; t++) { // the wide ones first: they are looked for by their plane alone
+    const h0 = H[t * 2], h1 = H[t * 2 + 1]; if (axis[t] === 9 || (one[h0 & (size - 1)] !== -2 && one[h1 & (size - 1)] !== -2)) continue;
+    const o = t * 6, x0 = Math.floor(X[o] / step), y0 = Math.floor(X[o + 1] / step), z0 = Math.floor(X[o + 2] / step), x1 = Math.floor(X[o + 3] / step), y1 = Math.floor(X[o + 4] / step), z1 = Math.floor(X[o + 5] / step);
+    const big = (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > wide; if (big !== !pass) continue;
+    ux = axis[t] ? 0 : 1; uy = axis[t] === 2 ? 1 : 2;
+    look(h0, t); look(h1, t); if (big) { put(h0, t); continue; }
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) { const k = mix(mix(x, y), z), g = mix(h0, k); look(g, t); look(mix(h1, k), t); put(g, t); }
+  }
+  if (!any) return;
+  const best = new Map(); // each set goes where its largest triangle is
+  const wideOf = (t) => { const o = t * 6; return Math.max(X[o + 3] - X[o], X[o + 4] - X[o + 1], X[o + 5] - X[o + 2]); };
+  for (let t = 0; t < nt; t++) { const r = root(t); if (r !== t && wideOf(t) > wideOf(best.has(r) ? best.get(r) : r)) best.set(r, t); else if (r !== t && !best.has(r)) best.set(r, r); }
+  const to = id.slice(); for (let t = 0; t < nt; t++) { const r = root(t); if (best.has(r)) to[t] = id[best.get(r)]; } id.set(to);
+}
+/* Sorts the triangles of geo by square and keeps where each square's run starts. pad: how far its shader moves points up and down; seen: it is drawn on screen */
+function efcCellsSort(geo, pad = 0, seen = false) {
   const G = EFC_CELLS.grid, P = geo.attributes.position.array, I = geo.index && geo.index.array; if (!I || !P || EFC_CELLS.geos.has(geo)) return;
   const nt = I.length / 3; if (nt < EFC_CELLS.least) return;
-  const id = new Uint16Array(nt), num = new Uint32Array(G.n + 1), R = EFC_CELLS.rays, B = G.box, inside = G.nx * G.nz;
-  for (let t = 0; t < nt; t++) {
+  const id = new Uint16Array(nt), X = new Float32Array(nt * 6), num = new Uint32Array(G.n + 1), R = EFC_CELLS.rays, B = G.box, inside = G.nx * G.nz;
+  for (let t = 0, o = 0; t < nt; t++, o += 6) {
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
-    const x0 = Math.min(P[a], P[b], P[c]), x1 = Math.max(P[a], P[b], P[c]), y0 = Math.min(P[a + 1], P[b + 1], P[c + 1]) - pad, y1 = Math.max(P[a + 1], P[b + 1], P[c + 1]) + pad, z0 = Math.min(P[a + 2], P[b + 2], P[c + 2]), z1 = Math.max(P[a + 2], P[b + 2], P[c + 2]);
-    const x = (x0 + x1) / 2, z = (z0 + z1) / 2, i = Math.floor((x - G.x0) / G.s), k = Math.floor((z - G.z0) / G.s), wide = Math.max(x1 - x0, z1 - z0); let q;
-    if (i >= 0 && k >= 0 && i < G.nx && k < G.nz) q = wide > G.s * 1.6 ? G.n - 1 : k * G.nx + i;
-    else { const d = hyp(x - G.cx, z - G.cz); q = wide > d ? G.n - 1 : inside + (d > G.far ? R : 0) + Math.min(R - 1, Math.floor((Math.atan2(z - G.cz, x - G.cx) / TAU + 0.5) * R)); }
-    id[t] = q; num[q + 1]++;
-    const o = q * 6; if (x0 < B[o]) B[o] = x0; if (y0 < B[o + 1]) B[o + 1] = y0; if (z0 < B[o + 2]) B[o + 2] = z0; if (x1 > B[o + 3]) B[o + 3] = x1; if (y1 > B[o + 4]) B[o + 4] = y1; if (z1 > B[o + 5]) B[o + 5] = z1;
+    for (let k = 0; k < 3; k++) { X[o + k] = Math.min(P[a + k], P[b + k], P[c + k]); X[o + 3 + k] = Math.max(P[a + k], P[b + k], P[c + k]); }
+    const x = (X[o] + X[o + 3]) / 2, z = (X[o + 2] + X[o + 5]) / 2, i = Math.floor((x - G.x0) / G.s), k = Math.floor((z - G.z0) / G.s), wide = Math.max(X[o + 3] - X[o], X[o + 5] - X[o + 2]);
+    if (i >= 0 && k >= 0 && i < G.nx && k < G.nz) id[t] = wide > G.s * 1.6 ? G.n - 1 : k * G.nx + i;
+    else { const d = hyp(x - G.cx, z - G.cz); id[t] = wide > d ? G.n - 1 : inside + (d > G.far ? R : 0) + Math.min(R - 1, Math.floor((Math.atan2(z - G.cz, x - G.cx) / TAU + 0.5) * R)); }
+  }
+  if (seen) efcCellsTies(P, I, id, X);
+  for (let t = 0, i = 0; t < nt; t++, i += 6) {
+    const o = id[t] * 6; num[id[t] + 1]++;
+    for (let k = 0; k < 3; k++) { const p = k === 1 ? pad : 0; if (X[i + k] - p < B[o + k]) B[o + k] = X[i + k] - p; if (X[i + 3 + k] + p > B[o + 3 + k]) B[o + 3 + k] = X[i + 3 + k] + p; }
   }
   const cell = [], from = []; for (let q = 0; q < G.n; q++) { if (num[q + 1]) { cell.push(q); from.push(num[q] * 3); } num[q + 1] += num[q]; }
   from.push(nt * 3);
@@ -58,14 +109,14 @@ function efcCellsScatter(mesh, parts) {
 const efcCellsFinalize0 = finalizeWorld;
 finalizeWorld = function () { // eslint-disable-line no-func-assign
   const E = EFC_CELLS, r = efcCellsFinalize0(); E.views.length = 0; E.pre.length = 0; E.grid = null; if (E.split) return r;
-  const G = E.grid = efcCellsGrid(), geos = new Set();
+  const G = E.grid = efcCellsGrid(), geos = new Set(), seen = new Set();
   for (const m of WORLD.meshes) {
     if (m.userData.efcParts) { efcCellsScatter(m, m.userData.efcParts); m.userData.efcParts = null; continue; }
     if (m.material.transparent || m.isInstancedMesh) continue;
-    geos.add(m.geometry); if (m.userData.lite) geos.add(m.userData.lite);
+    geos.add(m.geometry); seen.add(m.geometry); if (m.userData.lite) geos.add(m.userData.lite);
   }
   for (const J of EFC_SCENE.map) { geos.add(J.near.geometry); geos.add(J.far.geometry); }
-  for (const g of geos) efcCellsSort(g);
+  for (const g of geos) efcCellsSort(g, 0, seen.has(g));
   for (let i = 0; i < G.nx * G.nz; i++) if (G.box[i * 6 + 1] < G.low) G.low = G.box[i * 6 + 1];
   const W = WATER.mesh; if (W && W.parent === MAPL.root && W.matrixWorld.equals(new THREE.Matrix4())) efcCellsSort(W.geometry, 2); // the sea: a fine sheet all round the map
   if (!NO_PREPASS) {
@@ -196,13 +247,17 @@ efcSceneShadow = function (far, put) { // eslint-disable-line no-func-assign
     return undefined;
   };
   renderer.renderBufferDirect = function (cam, sc, geo, mat, o, group) {
-    const C = EFC_CELLS.grid && EFC_CELLS.geos.get(geo); if (!C || group || mat.wireframe || o.isInstancedMesh || (EFC_CELLS.off && !C.show)) return rb.call(this, cam, sc, geo, mat, o, group);
+    const C = EFC_CELLS.grid && EFC_CELLS.geos.get(geo); if (!C || group || mat.wireframe || o.isInstancedMesh || EFC_CELLS.dry || (EFC_CELLS.off && !C.show)) return rb.call(this, cam, sc, geo, mat, o, group);
     const all = C.from[C.from.length - 1], sum = efcCellsRuns(C, cam); if (!sum) { P.n = 0; return undefined; }
     const R = geo.drawRange, s0 = R.start, c0 = R.count; R.start = P.n === 1 ? P.at[0] : 0; R.count = sum;
     if (P.n === 1 || sum === all) { if (sum === all) R.start = 0; P.n = 0; } else for (let i = 0; i < P.n; i++) P.at[i] *= C.bytes;
     try { return rb.call(this, cam, sc, geo, mat, o, group); } finally { R.start = s0; R.count = c0; P.n = 0; }
   };
 }
+/* Programs are made (01a) and points sent (89w) ahead of the first picture with empty draw calls: every piece must pass there, in view or not */
+const efcCellsDry0 = gpuDryRun, efcCellsSeen0 = efcFirstSeenDraw;
+gpuDryRun = function (f) { EFC_CELLS.dry++; try { return efcCellsDry0(f); } finally { EFC_CELLS.dry--; } }; // eslint-disable-line no-func-assign
+efcFirstSeenDraw = function (geos, tex) { EFC_CELLS.dry++; try { return efcCellsSeen0(geos, tex); } finally { EFC_CELLS.dry--; } }; // eslint-disable-line no-func-assign
 const efcCellsRender0 = renderFrame;
 renderFrame = function (dt) { efcCellsPre(); return efcCellsRender0(dt); }; // eslint-disable-line no-func-assign
 const efcCellsUnload0 = mapUnload;

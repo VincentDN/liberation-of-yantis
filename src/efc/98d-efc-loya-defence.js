@@ -276,6 +276,8 @@ efcWardenGoal = function (b, now) {
   if (!EFC_DEF.on || !b.efcRout) return efcDefGoal0(b, now);
   const w = EFC_DEF.sides[b.efcDefWay || 0]; return efcDefFloor(w.x, w.z);
 };
+/* Each wave is a squad of its own: with the dead of the first wave counted in, the second turned round before it had fired a shot */
+efcProvide('break:wave', (b) => (EFC_DEF.on ? EFC_DEF.waves.findIndex((w) => w.men.includes(b)) : 0));
 /* A squad that breaks (40h) runs for its own way in, and whoever gets there is out of the fight */
 efcProvide('break:place', (b) => { const w = EFC_DEF.on && EFC_DEF.sides[b.efcDefWay]; if (!w) return undefined; const p = efcDefFloor(w.x, w.z); return { x: p.x, y: p.y, z: p.z }; });
 efcOn('warden:rallied', (b) => { if (EFC_DEF.on && b && b.efcDefWay !== undefined) { b.efcRout = true; b.goal = null; b.path = null; b.forceDecide = true; } });

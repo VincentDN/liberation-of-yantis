@@ -40,7 +40,7 @@ function efcSmallProps() {
   if (groups.length < 2) return;
   const A = { position: new Float32Array(nv * 3), normal: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), color: new Float32Array(nv * 3), aoc: new Float32Array(nv) };
   const screen = new Map(), shade = new Map(), into = (M, k, v) => { let l = M.get(k); if (!l) M.set(k, l = Object.assign([], v, { of: [], from: [] })); return l; },
-    of = (l, b) => { if (l.of[l.of.length - 1] !== b) { l.of.push(b); l.from.push(l.length); } }; // whose triangles start where (89u: only what is in view)
+    of = (l, b) => { if (l.of[l.of.length - 1] !== b) { l.of.push(b); l.from.push(l.length); } }; // whose triangles start where (89x: only what is in view)
   for (const E of groups) {
     for (let b = 0, v = E.at; b < E.G.bodies.length; b++) for (const m of E.parts) {
       const g = m.geometry.attributes, n = g.position.count, c = m.instanceColor.array, I = m.geometry.index.array, key = m.name.split(':').pop();

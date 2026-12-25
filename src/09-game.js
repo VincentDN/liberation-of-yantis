@@ -176,8 +176,10 @@ function xpPopup(big, small, cls = '') {
   const box = $('xpbox'); box.appendChild(el); setTimeout(() => el.remove(), 1700);
   while (box.children.length > 3) box.firstChild.remove();
 }
+/* LoYa : relance les animations CSS d'un élément en le remettant à sa place dans la page. Lire offsetWidth pour cela obligeait le navigateur à refaire la mise en page au milieu de l'image */
+function animAgain(el) { const p = el.parentNode; if (p) { const n = el.nextSibling; el.remove(); p.insertBefore(el, n); } }
 function showHitmarker(head, kill) {
-  const h = $('hitmarker'); h.classList.remove('on', 'head', 'kill'); void h.offsetWidth;
+  const h = $('hitmarker'); h.classList.remove('on', 'head', 'kill'); if (MATCH.mode === 'raid') return; animAgain(h); // (raid : croix cachée, 75-efc-hitmarker.js)
   h.classList.add('on'); if (head) h.classList.add('head'); if (kill) h.classList.add('kill');
 }
 /* Chaîne d'éliminations du joueur : chacune à moins de 4 s de la précédente monte d'un cran (son et message). Le score suit la même règle pour

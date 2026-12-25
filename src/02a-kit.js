@@ -621,14 +621,13 @@ function finalizeWorld() {
   };
   for (const list of groups.values()) {
     const total = list.reduce((s, b) => s + b.g.ni / 3, 0); tris += total;
+    // gros tronçons d'abord, petits ensuite : entre deux faces confondues, la dernière dessinée est celle qu'on voit
+    const big = total < 16000 || list.length === 1 ? [] : list.filter((b) => b.g.ni / 3 >= 4000 && b.ck !== 'far'), small = list.filter((b) => !big.includes(b));
     let out;
-    if (typeof efcCellsWhole === 'function' && efcCellsWhole(list[0])) out = [merge(list, '*')]; // une pièce par matière, triée par case (src/efc/89u-efc-loya-mapcells.js)
+    if (typeof efcCellsWhole === 'function' && efcCellsWhole(list[0])) out = [merge(list[0].cls === 3 ? list : big.concat(small), '*')]; // une pièce par matière, triée par case (src/efc/89x-efc-loya-mapcells.js)
     else if (list[0].cls === 3) out = list; // dispersion : chaque tronçon garde son maillage, masqué au loin
-    else if (total < 16000 || list.length === 1) out = [merge(list, '*')];
-    else {
-      const big = list.filter((b) => b.g.ni / 3 >= 4000 && b.ck !== 'far'), small = list.filter((b) => !big.includes(b));
-      out = big.concat(small.length ? [merge(small, '+')] : []);
-    }
+    else if (!big.length) out = [merge(list, total < 16000 || list.length === 1 ? '*' : '+')];
+    else out = big.concat(small.length ? [merge(small, '+')] : []);
     for (const b of out) {
       const mat = MAT[b.mat]; if (!mat) { console.warn('matière inconnue', b.mat); continue; }
       const mesh = new THREE.Mesh(b.g.geometry(), mat);

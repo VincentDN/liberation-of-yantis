@@ -433,7 +433,8 @@ function mountOptions(root) {
         const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step;
         const out = document.createElement('output');
         const fill = () => inp.style.setProperty('--p', ((Settings[key] - min) / (max - min)) * 100 + '%'); // part remplie de la piste (shell.html, .orow input[type=range])
-        const sync = () => { inp.value = Settings[key]; out.textContent = fmt(Settings[key]); fill(); };
+        // (LoYa: a saved value that is no number takes the slider's own; it stopped the game from starting)
+        const sync = () => { inp.value = Settings[key]; if (!Number.isFinite(Settings[key])) Settings[key] = parseFloat(inp.value); out.textContent = fmt(Settings[key]); fill(); };
         inp.addEventListener('input', () => { Settings[key] = parseFloat(inp.value); out.textContent = fmt(Settings[key]); fill(); saveSettings(); if (cb) cb(); syncOptions(); sfxUi('tick'); });
         row.append(inp, out); O.syncs.push(sync); sync();
         const dec = Math.max(0, (String(step).split('.')[1] || '').length);

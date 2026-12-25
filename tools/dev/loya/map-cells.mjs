@@ -1,4 +1,4 @@
-// What the map itself asks of the graphics card, with and without 89u-efc-loya-mapcells.js, and whether the picture stays the same. No soldiers, no gun:
+// What the map itself asks of the graphics card, with and without 89x-efc-loya-mapcells.js, and whether the picture stays the same. No soldiers, no gun:
 // draws and triangles per picture on a slow turn at spots a player can stand on, as the renderer counts them, split by pass; then each view
 // drawn without the finishing effects (film grain) and compared point by point. Counts are the same on any machine; no frame rates here.
 // Usage: python3 build.py; node tools/dev/loya/map-cells.mjs <map[,map...]> [folder for pictures]   env: QUALITY=high  TIME=night WEATHER=rain  BIG=1 (pictures of 960x540)
