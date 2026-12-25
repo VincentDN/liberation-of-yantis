@@ -7,10 +7,11 @@
    - Shadow maps: a square also stays out when its shadow cannot reach the picture: it is outside the view and so is the way its shadow falls. A far shadow
      map can be a picture or two old, so the view is taken a little wider by the turn and the step 01-core, 89m and 89n allow before they draw it again.
    - The depth pre-pass takes the large opaque surfaces as one piece: it writes depth only, the material does not matter.
+   Faces of one material that lie on each other keep their order (efcCellsTies).
    Loose gravel and debris (class 3) keep their own squares and still end at their distance (updateMapDetail).
    EFC_CELLS.off = true draws every square and the pre-pass piece by piece (for comparing); split = true, set before a map loads, builds it the old way. */
 const EFC_CELLS = {
-  off: false, split: false, dry: 0, size: 10, rays: 24, least: 200, gap: 384, // least: triangles under which a piece stays whole; gap: points out of view worth drawing rather than starting a new run
+  off: false, split: false, dry: 0, size: 10, rays: 24, least: 200, gap: 384, thick: 0.15, // least: triangles under which a piece stays whole; gap: points out of view worth drawing rather than starting a new run
   grid: null, views: [], pre: [], loose: [], P: { n: 0, count: new Int32Array(512), at: new Int32Array(512) }, geos: new WeakMap(),
   sun: { F: new THREE.Frustum(), key: new Float64Array(32), n: 0 },
 };
@@ -24,15 +25,16 @@ function efcCellsGrid() {
   const box = new Float32Array(n * 6); for (let i = 0; i < n; i++) { box.fill(1e9, i * 6, i * 6 + 3); box.fill(-1e9, i * 6 + 3, i * 6 + 6); }
   return { x0, z0, nx, nz, n, s, box, cx: (B.x0 + B.x1) / 2, cz: (B.z0 + B.z1) / 2, far: Math.max(B.x1 - B.x0, B.z1 - B.z0) / 2 + 90, low: 0 };
 }
-/* Two faces of one material in the same plane, one over the other (the stripes on an aeroplane's tail, stones laid through each other): the one drawn last is the
-   one seen. They must keep their order, so they go into the same square. id: the square of each triangle, X: the box of each (6 numbers) */
+/* Two faces of one material that look the same way, one over the other and hardly apart (the stripes on an aeroplane's tail, stones laid through each other):
+   the picture's depth has 16 bits, steps of 20 cm at 44 m, so there they are equally far and the one drawn last is the one seen. They must keep their order,
+   so they go into the same square. EFC_CELLS.thick: how far apart (metres). id: the square of each triangle, X: the box of each (6 numbers) */
 function efcCellsTies(P, I, id, X) {
-  const nt = id.length, size = 1 << Math.max(10, Math.ceil(Math.log2(nt * 2))), head = new Int32Array(size).fill(-1), next = [], who = [], hash = [], up = new Int32Array(nt), step = 3, wide = 48, thick = 0.02;
+  const nt = id.length, size = 1 << Math.max(10, Math.ceil(Math.log2(nt * 2))), head = new Int32Array(size).fill(-1), next = [], who = [], hash = [], up = new Int32Array(nt), step = 3, wide = 48, thick = EFC_CELLS.thick;
   for (let t = 0; t < nt; t++) up[t] = t;
   const root = (t) => { while (up[t] !== t) t = up[t] = up[up[t]]; return t; };
   const mix = (h, v) => Math.imul(h ^ v, 0x9e3779b1) ^ (h >>> 15);
   let ux = 0, uy = 0, any = false; // the two axes the plane is looked at along
-  // do two triangles in one plane cover each other by more than a millimetre?
+  // do two triangles, seen along their plane's axis, cover each other by more than a millimetre?
   const apart = (s, t) => {
     for (let e = 0; e < 3; e++) {
       const a = I[s * 3 + e] * 3, b = I[s * 3 + (e + 1) % 3] * 3; let nx = P[b + uy] - P[a + uy], ny = P[a + ux] - P[b + ux]; const l = Math.sqrt(nx * nx + ny * ny); if (l < 1e-6) continue; nx /= l; ny /= l;
