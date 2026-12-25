@@ -754,3 +754,34 @@ Speed, Huge in the Suburbs on one core, headless, the build of 24 Dec 22:32 UTC 
 our own code 10.4 -> 7.1 and 11.1 -> 8.6. The battles are not quite the same ones, so take it as "not slower, our code about a quarter cheaper". **Not measured on Rocinante.**
 
 The soldier "standing still for 8 seconds while hunting" came back once with his state logged: he was lying flat, pinned by fire (40h), as he should.
+
+## Load times (25 Dec)
+
+Vincent: "anything else you can do to tighten load times and performance?" All times below are from the cloud machine, on the processor, with an acted graphics card (every shader
+program ready 100 ms after its turn on one of four threads, nothing drawn). They say what got shorter, not what a PC takes. **Not measured on Rocinante yet.**
+
+| Way | Before | Now |
+|---|---|---|
+| Ready up to the raid's fifth picture, outpost | 18.4 s | 13.9 s |
+| The same, Simoun | 20.2 s | 15.0 s |
+| The same, floreal | 17.5 s | 13.8 s |
+| "Fight again", Huge at the crossroads, summary open for 13 s | 13.3 s | 3.2 s |
+| The same, summary open for 9 s | 13.9 s | 5.9 s |
+| Island page, 40 ms and 50 Mbit | 4.1 to 4.4 s | 3.7 to 3.8 s |
+| Island page, 80 ms and 100 Mbit | 4.4 s | 3.6 s |
+| Game page to its menu, 40 ms and 50 Mbit | 4.3 s | 3.7 to 4.2 s |
+
+- **The loading screen works while it waits** (`89y-efc-loya-loadfill.js`, `EFC_FILL.off = true`: the old way). Photos, light and shader programs left the page idle, then the guns and
+  soldiers took seconds of our own work. Now those are small jobs done in the waits. A job only fills a cache earlier, may not draw, and may not use `Math.random`.
+- **One wait for shader programs instead of five** (`09a`, `01a`): the map's programs are asked for as soon as its materials exist, those of the warm-up pictures with them (`GPUD.dry`).
+  The early ask waits for the map's own ambient light: without it, it makes some 50 programs nobody uses.
+- **The title's weapon scene** (its own three.js and graphics context) started behind the operator screen in every campaign raid. It no longer does, nor while a map loads.
+- **The satellite picture** was drawn at every loading and no screen on a computer shows it. Kept for phones and the safe mode.
+- **"Fight again"** (`99zz`, `EFC_C2_AHEAD.off = true`): the second core is a page of its own that needs 12 to 15 s. The next battle's now comes up while the summary shows, and is let go
+  when another way out is taken.
+- **Scripts asked for all at once** (`build.py`): the island's 162 scripts import each other some fifteen deep, one trip to the server each. The game page has its content policy in a
+  `<meta>`, which switches off Chrome's look ahead, so its six scripts came one after the other. Both pages now name them at the top. The first sight of the loading screen comes
+  about 0.1 s later for it on a 50 Mbit line.
+
+Tools: `load-profile.mjs` (island button to raid, where the time goes), `replay-time.mjs` ("Fight again"), `page-time.mjs` (both pages over an acted line). Compare builds in turns with
+`DIST=`, one run at a time. Chrome keeps no files from a server with a home-made certificate, so "again" in `page-time.mjs` is a second visit with nothing kept but the service worker's files.

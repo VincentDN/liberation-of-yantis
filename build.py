@@ -308,6 +308,9 @@ if slice_build:
     print("public slice build:",_html.unescape(slice_title))
 shell=shell.replace("<title>",'<meta name="efc-core2" content="'+core2_name+'">\n<title>',1)
 html=shell.replace("<!--SOCLE_UI-->",'<script src="'+socle["socle-ui"]+'"></script>').replace("<!--SCRIPTS-->", '<script src="'+socle["socle"]+'"></script>\n<script src="'+socle["three"]+'"></script>'+tags+"\n"+GAME_TAG)
+# The page's own scripts, asked for all at once at the top of the page: a page with its content policy in a <meta> gets no look ahead from Chrome, so each
+# script waited for the one before it to land (five trips to the server before the game's own, at every raid)
+html=html.replace('<link rel="preload"',"".join('<link rel="preload" as="script" href="'+m.group(1)+'"'+m.group(2)+'>' for m in re.finditer(r'<script src="([^"]+)"([^>]*)></script>',html))+'\n<link rel="preload"',1)
 # Icône du jeu (assets/icon/) : le favicon est intégré à la page (il marche aussi hors ligne), les autres tailles sont des fichiers à côté
 # du HTML, dist/icons/<nom>.<condensat>.png, en cache indéfiniment (icône d'écran d'accueil, onglets épinglés, manifeste).
 icons={}
@@ -529,6 +532,24 @@ elif os.path.exists("island.html"):
     for f in glob.glob("dist/island/**/*.glb", recursive=True):
         light=lighten(open(f,"rb").read())
         with open(f,"wb") as g: g.write(light)
+    # The page's scripts import each other some fifteen deep: asked for one level at a time, that is fifteen trips to the server. Their list goes into the
+    # page (after the import map, or the map would not count), so the browser asks for all of them at once, and for the pictures and models every campaign shows
+    _mods=[]; _todo=["island/shared/loading-screen.js","island/loya/music.js","island/map/map.js"]; _map=json.loads(re.search(r'<script type="importmap">(.*?)</script>',_isl).group(1))["imports"]
+    while _todo:
+        _m=_todo.pop(0)
+        if _m in _mods: continue
+        _mods.append(_m)
+        for _s in re.findall(r"""(?:^|[;}\s])(?:import|export)\s*(?:[\w$*{][^;'"`()]*?\bfrom\s*)?['"]([^'"\n]+)['"]""",open(_m,encoding="utf-8").read()):
+            _k=max((k for k in _map if _s==k or (k.endswith("/") and _s.startswith(k))),key=len,default=None)
+            _f=os.path.normpath(_map[_k]+_s[len(_k):]) if _k else os.path.normpath(os.path.join(os.path.dirname(_m),_s)) if _s.startswith(".") else ""
+            if not os.path.isfile(_f): raise SystemExit(f"island.html: {_m} imports {_s}, which is not there")
+            _todo.append(_f)
+    _always=[("image","island/assets/textures/terrain/"+t+".jpg") for t in ("aerial_beach_01","aerial_grass_rock","dry_ground_rocks","aerial_rocks_02","snow_field_aerial")]+[("fetch","island/assets/models/"+m) for m in ("rebel-militia.glb","occupier.glb","vehicles/occupier-truck.glb")]
+    for _a,_f in _always:
+        if not os.path.isfile("dist/"+_f): raise SystemExit("island.html: "+_f+" is not there")
+    _isl=open("dist/island.html",encoding="utf-8").read(); _at=_isl.index("</script>",_isl.index('type="importmap"'))+len("</script>")
+    with open("dist/island.html","w",encoding="utf-8") as f: f.write(_isl[:_at]+"".join(f'<link rel="modulepreload" href="{m}">' for m in _mods)+"".join(f'<link rel="preload" as="{a}" href="{h}" crossorigin fetchpriority="low">' for a,h in _always)+_isl[_at:])
+    print(f"île : {len(_mods)} scripts demandés d'un coup")
     print("île : island.html copiée dans dist/")
 # LoYa blind A/B review pages (docs/loya/AB-TESTS.md 2.5): only on the Pages beta build or with EFC_AB=1, and only while
 # docs/loya/ab/active.json names a round; never fails this build

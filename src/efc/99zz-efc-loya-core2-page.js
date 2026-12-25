@@ -6,16 +6,41 @@ const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: 
 /* These stay on one core: a walk through a town unarmed and the first raid with its intro are about you and a handful of men, watched every moment */
 function efcC2Alone(op) { return !!(op.scout || efcCall('intro:active')); }
 function efcC2For(op) { return op.battle ? EFC_CORE2.on : op.large ? EFC_CORE2.on || EFC_CORE2.all : EFC_CORE2.all && !efcC2Alone(op); }
-function efcC2Start(op, rebel) {
-  const P = EFC_C2P; efcC2Stop(); P.op = op; P.fail = ''; P.errs = null; P.askT = P.askAt = 0;
+function efcC2Job(op, rebel) { return { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }; }
+/* A worker on its way with a job: { w, job, t0, info: what it said when it was ready, ready: that as a promise, done } */
+function efcC2Make(job) {
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }
   for (const k in store) if (/(^|:)dc_settings$/.test(k)) { try { store[k] = JSON.stringify({ ...JSON.parse(store[k]), quality: 'low', dynres: false }); } catch (e) { delete store[k]; } }
   const metas = {}, texts = {}; for (const m of q('meta[name]')) metas[m.name] = m.content; for (const s of q('script[type="application/json"][id]')) texts[s.id] = s.textContent;
+  const C = { w: new Worker(metas['efc-core2']), job, info: null, t0: performance.now() }; C.ready = new Promise((r) => { C.done = r; });
+  C.w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: job });
+  return C;
+}
+function efcC2Start(op, rebel) {
+  const P = EFC_C2P, job = efcC2Job(op, rebel), C = efcC2AheadTake(job) || efcC2Make(job); efcC2Stop(); P.fail = ''; P.errs = null; P.askT = P.askAt = 0;
   EFC.cfg.lootSeed = op.seed; // what is in the crates
-  const w = P.w = new Worker(metas['efc-core2']);
-  P.ready = new Promise((r) => { P.done = r; }); const t0 = performance.now();
-  w.onerror = (e) => efcC2Fail(e.message || 'worker'); w.onmessage = (e) => efcC2Got(e.data, t0);
-  w.postMessage({ scripts: q('script[src]').map((s) => s.src).filter((s) => /\/(tex\/(socle|socle-ui|three|partisan)|game\/game)\.\w+\.js/.test(s)), metas, texts, store, base: document.baseURI, core2: (P.job = { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice() }) });
+  Object.assign(P, { op, w: C.w, job: C.job, ready: C.ready, done: C.done, info: C.info });
+  C.w.onerror = (e) => efcC2Fail(e.message || 'worker'); C.w.onmessage = (e) => efcC2Got(e.data, C.t0);
+  for (const m of C.held || []) efcC2Got(m, C.t0);
+}
+/* The same battle again: its worker comes up while you read the summary. It takes as long as the first time (it is a page of its own, with the map to build),
+   and the map on this side is still there: without it "Fight again" was a wait of ten seconds and more for the worker alone */
+const EFC_C2_AHEAD = { off: false, wait: 1500, C: null, op: null, timer: 0, used: 0 };
+function efcC2Ahead() {
+  const A = EFC_C2_AHEAD, was = EFC_BATTLE.op; efcC2AheadDrop();
+  if (A.off || !was || !EFC_CORE2.on || !EFC_C2P.w || EFC_C2P.fail) return;
+  A.timer = setTimeout(() => {
+    if (EFC_BATTLE.op !== was || !EFC_SUM.s) return;
+    const op = efcBattleMake(was.battle, was.size), C = efcC2Make(efcC2Job(op)); A.op = op; A.C = C; C.held = [];
+    C.w.onerror = () => { if (A.C === C) efcC2AheadDrop(); }; C.w.onmessage = (e) => { if (e.data.k === 'failed' || e.data.err) C.w.onerror(); else C.held.push(e.data); };
+  }, A.wait);
+}
+function efcC2AheadDrop() { const A = EFC_C2_AHEAD; clearTimeout(A.timer); if (A.C) A.C.w.terminate(); A.C = A.op = null; }
+/* It is the right one when it was given the very same job (but for the looks loaded since: startMatch goes by the job's own) */
+function efcC2AheadTake(job) {
+  const A = EFC_C2_AHEAD, C = A.C, key = (j) => JSON.stringify([j.op, j.large, j.rebel]); if (!C) return null;
+  if (key(C.job) !== key(job)) { efcC2AheadDrop(); return null; }
+  A.C = A.op = null; A.used++; return C;
 }
 function efcC2Stop() { const P = EFC_C2P; if (P.w) { P.w.onmessage = P.w.onerror = null; P.w.terminate(); } if (P.done) P.done(false); Object.assign(P, { w: null, done: null, op: null, info: null, snaps: [], calls: [], out: [] }); EFC_CORE2.live = false; efcC2Handles.clear(); for (const n of [...EFC_C2_HERE.keys()]) efcC2ThingGone(n); delete EFC.cfg.lootSeed; }
 function efcC2Fail(why) { const P = EFC_C2P, live = EFC_CORE2.live; if (!live) EFC_LARGE.op = null; P.fail = String(why); console.warn('[efc] second core: ' + P.fail); efcC2Stop(); if (live) efcBattleTaken(); }
@@ -29,6 +54,10 @@ function efcC2Got(m, t0) {
   else if (m.err) efcC2Fail(m.err);
 }
 if (!EFC_CORE2.worker) {
+  const make = efcBattleMake; // eslint-disable-next-line no-func-assign
+  efcBattleMake = function (id, size) { const o = EFC_C2_AHEAD.op; return o && o.battle === id && o.size === size && EFC_CORE2.on ? o : make(id, size); };
+  efcOn('raid:over', efcC2Ahead);
+  efcOn('ui:screen', () => { if (MATCH.state === 'menu' && !EFC_BATTLE.on && !EFC_BATTLE.again && !EFC_BATTLE.opening) efcC2AheadDrop(); }); // another way out than "Fight again"
   efcOn('loya:raidStart', (e) => { if (EFC_C2P.w) efcC2Stop(); if (e && e.op && efcC2For(e.op)) efcC2Start(e.op, e.rebel); }); // (one left over from an operation that never began has another raid in it)
   efcOn('ui:screen', (name) => { const P = EFC_C2P; if (name === 'deploy') P.deploy = P.w; else if (MATCH.state === 'menu' && P.w && P.deploy === P.w) efcC2Stop(); }); // back at the menus
 }
