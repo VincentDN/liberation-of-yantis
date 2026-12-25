@@ -16,13 +16,13 @@ const EFC_LITE = {
 
 /* geo thinned to `cell` metres. by: 'side' keeps surfaces that face different ways apart, 'bone' keeps bones apart. geo itself when it is
    small already, or its points are only on the graphics card any more */
-function efcThin(geo, cell, by) {
+function efcThin(geo, cell, by, least = EFC_LITE.small) {
   const P = geo && geo.attributes.position, I = geo && geo.index;
   if (!P || !P.array || !P.array.length || (I && !I.array.length)) return geo;
-  const nI = I ? I.count : P.count; if (nI / 3 <= EFC_LITE.small || P.count > 131071) return geo;
+  const nI = I ? I.count : P.count; if (nI / 3 <= least || P.count > 2097151) return geo;
   const N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [];
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 2048) * 4096 + Math.round(y / cell) + 2048) * 4096 + Math.round(z / cell) + 2048;
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 16384) * 32768 + Math.round(y / cell) + 16384) * 32768 + Math.round(z / cell) + 16384; // (with the part, just what a number holds: 16384 cells each way, 1.3 km on a map)
     let part = 0;
     if (by === 'side' && N) { const a = N.getX(i), b = N.getY(i), d = N.getZ(i), A = Math.abs(a), B = Math.abs(b), D = Math.abs(d); part = A >= B && A >= D ? (a > 0 ? 1 : 2) : B >= D ? (b > 0 ? 3 : 4) : d > 0 ? 5 : 6; }
     if (by === 'bone' && SI) { let w = -1; for (let k = 0; k < SI.itemSize; k++) { const v = SW.array[i * SW.itemSize + k]; if (v > w) { w = v; part = SI.array[i * SI.itemSize + k]; } } }
@@ -35,6 +35,7 @@ function efcThin(geo, cell, by) {
   for (let i = 0; i < nI; i += 3) {
     const a = to[I ? I.array[i] : i], b = to[I ? I.array[i + 1] : i + 1], c = to[I ? I.array[i + 2] : i + 2];
     if (cube[a] === cube[b] || cube[b] === cube[c] || cube[a] === cube[c]) continue;
+    if (sum.length > 131071) { idx.push(a, b, c); continue; } // (too many points to number a triangle in one figure: a double one is harmless)
     const M = 131072, k = a < b && a < c ? (a * M + b) * M + c : b < c ? (b * M + c) * M + a : (c * M + a) * M + b; if (seen.has(k)) continue; seen.add(k); // the same triangle once
     idx.push(a, b, c);
   }

@@ -23,6 +23,7 @@ function efcSmallPiece(attrs, list, names) {
 }
 function efcSmallShadow(attrs, list, layers) {
   const g = efcSmallPiece(attrs, list, ['position']), m = efcSceneProxy(g, layers); m.name = 'small shadow';
+  if (list.of) efcCellsBodies(g, list);
   EFC_SMALL.live.push(m);
 }
 
@@ -38,14 +39,15 @@ function efcSmallProps() {
   }
   if (groups.length < 2) return;
   const A = { position: new Float32Array(nv * 3), normal: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), color: new Float32Array(nv * 3), aoc: new Float32Array(nv) };
-  const screen = new Map(), shade = new Map(), into = (M, k, v) => { let l = M.get(k); if (!l) M.set(k, l = Object.assign([], v)); return l; };
+  const screen = new Map(), shade = new Map(), into = (M, k, v) => { let l = M.get(k); if (!l) M.set(k, l = Object.assign([], v, { of: [], from: [] })); return l; },
+    of = (l, b) => { if (l.of[l.of.length - 1] !== b) { l.of.push(b); l.from.push(l.length); } }; // whose triangles start where (89x: only what is in view)
   for (const E of groups) {
     for (let b = 0, v = E.at; b < E.G.bodies.length; b++) for (const m of E.parts) {
       const g = m.geometry.attributes, n = g.position.count, c = m.instanceColor.array, I = m.geometry.index.array, key = m.name.split(':').pop();
       A.uv.set(g.uv.array, v * 2); A.aoc.set(g.aoc.array, v);
       for (let i = 0; i < n * 3; i++) A.color[v * 3 + i] = g.color.array[i] * c[b * 3 + (i % 3)];
-      const l = into(screen, [key, m.receiveShadow, !!m.userData.noAO, m.layers.mask].join('|'), { mat: MAT[key], like: m }); for (const i of I) l.push(i + v);
-      if (m.castShadow) { const s = into(shade, m.layers.mask); for (const i of I) s.push(i + v); }
+      const l = into(screen, [key, m.receiveShadow, !!m.userData.noAO, m.layers.mask].join('|'), { mat: MAT[key], like: m }); of(l, E.G.bodies[b]); for (const i of I) l.push(i + v);
+      if (m.castShadow) { const s = into(shade, m.layers.mask); of(s, E.G.bodies[b]); for (const i of I) s.push(i + v); }
       v += n;
     }
     for (const m of E.parts) { m.visible = false; m.userData.efcJoined = true; }
@@ -55,7 +57,7 @@ function efcSmallProps() {
   S.geo.position.setUsage(THREE.DynamicDrawUsage); S.geo.normal.setUsage(THREE.DynamicDrawUsage); S.parts = groups;
   for (const E of groups) for (const b of E.G.bodies) efcSmallWrite(E, b);
   for (const l of screen.values()) {
-    const m = new THREE.Mesh(efcSmallPiece(S.geo, l, Object.keys(A)), l.mat); m.name = 'small things'; m.frustumCulled = false; m.matrixAutoUpdate = false;
+    const m = new THREE.Mesh(efcSmallPiece(S.geo, l, Object.keys(A)), l.mat); m.name = 'small things'; efcCellsBodies(m.geometry, l); m.frustumCulled = false; m.matrixAutoUpdate = false;
     m.receiveShadow = l.like.receiveShadow; m.layers.mask = l.like.layers.mask; m.userData.noPrepass = true; if (l.like.userData.noAO) m.userData.noAO = true;
     MAPL.root.add(m); S.screen.push(m);
   }

@@ -639,6 +639,51 @@ Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (a
 The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:
 `tools/dev/loya/real-old-new.mjs` is ready for that. Test: `test-loya-slow-moments.mjs`.
 
+## Only the part of the map in view (24 Dec, night)
+
+A map was one piece per material, or one per material and 32 m square where a material is heavy, and a piece was drawn whole as soon as one corner of it was in view, on
+screen, in the depth pass before it and in up to three shadow maps. `src/efc/89x-efc-loya-mapcells.js` changes what is handed over, not what is seen:
+
+- Every opaque material is one piece again, its triangles sorted by square of 10 m (far scenery by direction). A draw takes only the squares in view, in one call
+  (`WEBGL_multi_draw`; one call per run where the browser lacks it). A piece with nothing in view is not handed over at all.
+- In the shadow maps a square also stays out when its shadow cannot reach the player's picture. The view is taken a little wider there, by the turn and the step the game
+  allows before it draws a far shadow map again, and always as wide as without a sight.
+- The depth pass takes the map, and each boat, as one piece.
+- Loose things (`89j`) are picked one by one. Those in the hundreds (fish, sandbags, jars) get a lighter shape in the shadow maps.
+
+Counted headless on the map alone, High, day, a slow turn at up to six places (`node tools/dev/loya/map-cells.mjs <map>`), old and new:
+
+| Map | Draws, old | new | | Triangles, old | new | |
+|---|---|---|---|---|---|---|
+| `village` | 241 | 180 | -25 % | 1798k | 825k | -54 % |
+| `roadblock` | 235 | 179 | -24 % | 1675k | 738k | -56 % |
+| `elatos` | 223 | 132 | -41 % | 1639k | 734k | -55 % |
+| `outpost` | 221 | 172 | -22 % | 1588k | 672k | -58 % |
+| `sable` | 283 | 196 | -31 % | 1587k | 888k | -44 % |
+| `convoy` | 235 | 177 | -25 % | 1451k | 582k | -60 % |
+| `river` | 214 | 166 | -22 % | 1388k | 604k | -56 % |
+| `forest` | 203 | 159 | -22 % | 1370k | 533k | -61 % |
+| `simoun` | 206 | 170 | -17 % | 1309k | 706k | -46 % |
+| `embruns` | 243 | 190 | -22 % | 1187k | 725k | -39 % |
+| `meltem` | 369 | 282 | -24 % | 1024k | 631k | -38 % |
+| `claudov` | 176 | 132 | -25 % | 1013k | 465k | -54 % |
+| `floreal` | 197 | 138 | -30 % | 895k | 489k | -45 % |
+| `givre` | 190 | 131 | -31 % | 878k | 437k | -50 % |
+| `lotissement` | 169 | 132 | -22 % | 639k | 358k | -44 % |
+| `tephra` | 126 | 107 | -15 % | 484k | 224k | -54 % |
+
+At night in the rain: `elatos` 228 to 139 draws and 1669k to 780k triangles, `meltem` 372 to 284 and 1047k to 654k. The pictures differ only in where the raindrops are.
+
+The same view drawn whole and by squares does not differ in one run (at most a few points out of 129,600). Between the old and the new way of building the map
+a few points change where two surfaces are so close that the picture's 16-bit depth cannot tell them apart and the other one now wins, mostly between overlapping stones. Faces of one
+material less than 15 cm apart are kept in their old order for that reason (`efcCellsTies`, about 0.15 to 0.3 s of the map's loading here).
+
+`EFC_CELLS.off = true` draws every square again inside one run; `EFC_CELLS.split = true` before a map loads builds it the old way. Test: `test-loya-mapcells.mjs`.
+Rule: the order of the triangles of a map's piece changes in `finalizeWorld`; code that keeps places in that list must read it after that.
+
+Not measured on a real graphics card yet. Rocinante, old and new in turns, `weak-pc.mjs` beside `play-bot.js`: `AB=EFC_CELLS.off` inside one fight (understates it: the old way
+has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true'`.
+
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
 `real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.
