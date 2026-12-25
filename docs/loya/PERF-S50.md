@@ -582,7 +582,20 @@ Suburbs, heaviest raid, 25 men, inventory open, at 60 pictures a second, headles
 | Slowest 5 % | 8.9 ms | 6.5 ms | 9.4 ms | 7.3 ms |
 
 The page with a raid picture 0.1 s or 1 s old against a new one: no point differs by more than 2 of 255 steps (Suburbs, 1280x720). One picture in six is still a full one,
-so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
+so the slowest pictures gain less than the average.
+
+On Rocinante (25 Dec, beta 5b8abc3d, Suburbs, 1920x1080, inventory open, six slices of 5 s each way in turns inside one raid; `weak-pc.mjs` with `AB=EFC_BEHIND.off
+THEN='efcUirOpen("inv")'`):
+
+| | Before, fps | After | Slowest 5 %, before | after | Pictures over 33 ms, before | after |
+|---|---|---|---|---|---|---|
+| Heavy, High | 144 | 230 | 14.4 ms | 11.3 ms | 0.1 % | 0.1 % |
+| Heavy, Medium, processor slowed x2 | 39 | 82 | 54 ms | 32 ms | 21 % | 4.3 % |
+| Heavy, Low, processor slowed x3 | 23 | 47 | 92 ms | 52 ms | 51 % | 15 % |
+| Quiet, High | 216 | 650 | 9.9 ms | 4.4 ms | 0 | 0 |
+
+Only 6 to 13 men were left alive by then, and four other programs kept about half of the processor's cores busy from the second run on: compare the two ways, not these numbers with other
+days. The graphics card's own time says nothing here (89t keeps the last measured value while the panel is open), and a weak graphics card is still not measured.
 Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
 
 ## One layout for every soldier, cheaper grass (24 to 25 Dec, night)
