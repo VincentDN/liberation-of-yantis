@@ -1,4 +1,4 @@
-// LoYa: easing off before pictures come late (src/efc/89n-efc-loya-ease.js): the watch on a made-up processor and card that get busier and calmer, against the old
+// LoYa: easing off (switched off in the game since 25 Dec, EFC_EASE.max = 0; switched on here) before pictures come late (src/efc/89n-efc-loya-ease.js): the watch on a made-up processor and card that get busier and calmer, against the old
 // way of doing nothing; what each step draws and poses less; and that a chosen High keeps its look.
 // Usage: python3 build.py; node tools/dev/efc/test-loya-ease.mjs
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ const { browser, page, errors } = await openGame({ noMap: true, browser: await l
 try {
   const r = await page.evaluate(async () => {
     LOCK.fallback = true; window.requestAnimationFrame = () => 1; await mapEnsure('roadblock'); startMatch({}); for (let i = 0; i < 20; i++) matchTick(1 / 30, false);
-    const E = EFC_EASE, out = {}; let now = GPUF.t0 + 1e5; if (GPUT) GPUT.poll = () => DYN.gpu; const gauss = (() => { let s = 7; return () => { let v = 0; for (let i = 0; i < 6; i++) { s = (s * 16807) % 2147483647; v += s / 2147483647; } return (v - 3) / 0.7; }; })();
+    const E = EFC_EASE, out = {}; out.asShipped = [E.max, E.card]; E.max = 3; E.card = true; let now = GPUF.t0 + 1e5; if (GPUT) GPUT.poll = () => DYN.gpu; const gauss = (() => { let s = 7; return () => { let v = 0; for (let i = 0; i < 6; i++) { s = (s * 16807) % 2147483647; v += s / 2147483647; } return (v - 3) / 0.7; }; })();
     const set = (q) => { Settings.quality = q; qualityReset(); DYN.gpu = 0; Object.assign(DYN, { good: 0, slow: 0, need: 4, lastUp: -1e9 }); DYN.win.length = 0; };
     // A made-up PC on a 60 pictures a second screen: our code takes load(t) ms (less with each step, a few percent up and down), the card card(t) ms at full resolution; late = the next turn of the screen
     const saves = [1, 0.9, 0.83, 0.78];
@@ -33,6 +33,7 @@ try {
     // a chosen High: one step, no more; automatic High: all of them, and Medium when that isn't enough
     set('high'); out.high = run(20, () => 40); out.lookHigh = look(); out.tierHigh = RQ.tier; set('high'); out.lookHigh0 = look();
     set('auto'); RQ.rung = RQ.rungMin = 0; applyQuality(); out.autoFrom = RQ.tier; run(10, () => 22); out.auto22 = [RQ.tier, E.step]; run(30, () => 60); out.autoTo = [RQ.tier, E.step];
+    E.max = 0; set('low'); out.offLow = run(10, () => 40).seen; set('high'); out.offHigh = [run(20, () => 60).seen, RQ.tier]; set('auto'); RQ.rung = RQ.rungMin = 0; applyQuality(); run(20, () => 22); out.offAuto = [RQ.tier]; run(20, () => 60); out.offAuto.push(RQ.tier, E.step); E.max = 3;
     // the card
     set('high'); out.card = run(20, () => 8, (t) => (t < 3 ? 8 : 24)); out.cardHold = run(60, () => 8, () => 24); set('high'); E.off = true; out.cardOff = run(20, () => 8, (t) => (t < 3 ? 8 : 24)); E.off = false;
     set('medium'); run(8, () => 40); out.step = E.step; set('medium'); out.reset = E.step; run(8, () => 40); EFC_UIR.panel = 'inv'; run(10, () => 2); out.panel = E.step; EFC_UIR.panel = null; E.off = true; run(1, () => 40); out.off = E.step; E.off = false;
@@ -56,6 +57,7 @@ try {
   assert.ok(r.climb.late < r.climbOff.late / 10 && r.climb.late <= 6, 'eased before pictures came late'); assert.ok(r.hold.late < r.holdOff.late / 10 && r.hold.moves <= 2, 'and held'); assert.deepEqual(r.down.seen.at(-1), 0, 'all given back');
   assert.ok(Math.max(...r.edge) <= 4, 'no swinging at a mark'); assert.ok(r.jump.late <= 40, 'a sudden load: caught within a second');
   assert.deepEqual([r.high.seen, r.tierHigh, r.lookHigh.small, r.lookHigh.maps[0]], [[0, 1], 'high', r.lookHigh0.small, 12], 'a chosen High: only what nobody sees');
+  assert.deepEqual([r.asShipped, r.offLow, r.offHigh, r.offAuto], [[0, false], [0], [[0], 'high'], ['high', 'medium', 0]], 'as shipped: no steps, only automatic quality leaves High');
   assert.equal(r.autoFrom, 'high'); assert.deepEqual(r.auto22, ['high', 3]); assert.equal(r.autoTo[0] === 'high', false);
   assert.ok(r.card.late < r.cardOff.late / 2 && r.cardHold.late <= 5, 'the card: the resolution goes down sooner'); assert.deepEqual([r.step, r.reset, r.panel, r.off], [3, 0, 3, 0]);
   assert.deepEqual(r.men.map((m) => m[2]), [30, 60, 20, 60, 20, 30], 'how often a man is thought about'); assert.ok(r.men.every((m) => Math.abs(m[3] - 1) < 0.03), 'no time lost');

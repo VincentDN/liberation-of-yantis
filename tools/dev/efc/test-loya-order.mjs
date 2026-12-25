@@ -19,12 +19,13 @@ const r = await page.evaluate(() => { window.requestAnimationFrame = () => 1; wh
     csm.lights.forEach((l) => { l.shadow.needsUpdate = true; }); renderer.shadowMap.needsUpdate = true; renderFrame(0); efcSceneShadow = f0; return read(); };
   const diff = (x, y) => x.map((m, i) => { let k = 0; for (let p = 0; p < m.length; p++) if (m[p] !== y[i][p]) k++; return k; });
   go(true); const a = go(true), mOld = mixed, b = go(false), mNew = mixed, h = go(true, true); EFC_ORDER.off = false;
+  // (eased: 89n then calls for it every other picture only, so each of its pictures is sent, and every other of them from the second step on)
   // the grass: how many of 12 pictures send something when a piece changes at each
-  const sent = (tier, step) => { const t0 = RQ.tier, s0 = EFC_EASE.step; RQ.tier = tier; EFC_EASE.step = step; let n = 0; const ts = gl.texSubImage2D; let hit = false; gl.texSubImage2D = function () { hit = true; return ts.apply(gl, arguments); };
-    for (let i = 0; i < 12; i++) { hit = false; BEND.tile[0] = 1; BEND.tiles.push(0); bendFlush(); if (hit) n++; } gl.texSubImage2D = ts; for (let i = 0; i < 3; i++) bendFlush(); RQ.tier = t0; EFC_EASE.step = s0; return [n, BEND.tiles.length]; };
-  return { order: diff(a, b), half: diff(a, h), mOld, mNew, high: sent('high', 0), low: sent('low', 0), eased: sent('low', 1) };
+  const sent = (tier, step) => { const t0 = RQ.tier, s0 = EFC_EASE.step; RQ.tier = tier; EFC_EASE.step = step; EFC_EASE.now = EFC_EASE.steps[step]; let n = 0; const ts = gl.texSubImage2D; let hit = false; gl.texSubImage2D = function () { hit = true; return ts.apply(gl, arguments); };
+    for (let i = 0; i < 12; i++) { hit = false; BEND.tile[0] = 1; BEND.tiles.push(0); bendFlush(); if (hit) n++; } gl.texSubImage2D = ts; for (let i = 0; i < 3; i++) bendFlush(); RQ.tier = t0; EFC_EASE.step = s0; EFC_EASE.now = EFC_EASE.steps[s0]; return [n, BEND.tiles.length]; };
+  return { order: diff(a, b), half: diff(a, h), mOld, mNew, high: sent('high', 0), low: sent('low', 0), eased: sent('low', 1), eased2: sent('low', 2) };
 });
 await browser.close();
 console.log(JSON.stringify(r));
-const ok = r.order.every((n) => n === 0) && r.half.every((n) => n > 100) && r.mNew < r.mOld && r.mNew <= 3 && r.high[0] === 12 && r.low[0] === 6 && r.eased[0] === 4 && [r.high, r.low, r.eased].every((x) => x[1] === 0);
+const ok = r.order.every((n) => n === 0) && r.half.every((n) => n > 100) && r.mNew < r.mOld && r.mNew <= 3 && r.high[0] === 12 && r.low[0] === 6 && r.eased[0] === 12 && r.eased2[0] === 6 && [r.high, r.low, r.eased, r.eased2].every((x) => x[1] === 0);
 console.log(ok ? 'ok' : 'FAILED'); process.exit(ok ? 0 : 1);

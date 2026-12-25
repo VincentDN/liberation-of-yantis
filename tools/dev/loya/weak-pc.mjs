@@ -41,11 +41,11 @@ async function one(map, quiet, q) {
       startMatch({}); await BOT.step(1); const m0 = MATCH.time, live = BOT.live.bind(BOT); BOT.live = () => live() && MATCH.time - m0 < warm; await BOT.objective(); BOT.live = live;
       for (const n of names) delete gl[n]; window.requestAnimationFrame = raf;
       const S = window.WEAK = { k: '', from: 0, of: {} }; let last = 0; const base = frame, rec = pfrFrame;
-      const of = () => (S.of[S.k] ||= { F: [], J: [], L: new Array(7).fill(0), calls: 0, tris: 0, gpu: [], look: [] });
+      const of = () => (S.of[S.k] ||= { F: [], J: [], L: new Array(7).fill(0), calls: 0, tris: 0, gpu: [], look: [], S: [0, 0, 0, 0] });
       pfrFrame = function (now, iv, cpu) { if (S.k && now > S.from) { const o = of(); for (let i = 0; i < 7; i++) o.L[i] += PFR.lap[i]; } return rec.apply(this, arguments); };
       frame = function (t) { // the game's own loop, turning on the spot
         const n = performance.now(); if (S.k && n > S.from && last) of().F.push(n - last); last = n; PL.yaw = PL.ent.yaw += 0.35 * Math.min(0.05, S.dt = (n - (S.t || n)) / 1000); S.t = n;
-        const x = base.apply(this, arguments); if (S.k && n > S.from) { const o = of(); o.J.push(performance.now() - n); o.calls += renderer.info.render.calls; o.tris += renderer.info.render.triangles; if (DYN.gpu) o.gpu.push(DYN.gpu); } return x;
+        const x = base.apply(this, arguments); if (S.k && n > S.from) { const o = of(); o.J.push(performance.now() - n); if (typeof EFC_EASE !== 'undefined') o.S[EFC_EASE.step]++; o.calls += renderer.info.render.calls; o.tris += renderer.info.render.triangles; if (DYN.gpu) o.gpu.push(DYN.gpu); } return x;
       };
       requestAnimationFrame(frame); const d = gl.getExtension('WEBGL_debug_renderer_info');
       return { gpuName: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), map: MAPL.id, men: entities.filter((e) => e.alive && !e.off).length, tier: RQ.tier, cores: navigator.hardwareConcurrency };
@@ -58,7 +58,7 @@ async function one(map, quiet, q) {
     await slow(1);
     const r = await ev(() => {
       const out = {}, sum = (l) => l.reduce((a, b) => a + b, 0);
-      for (const [k, o] of Object.entries(WEAK.of)) { const s = o.F.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(1), j = o.J.length; out[k] = { fps: +((1000 * n) / sum(o.F)).toFixed(1), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over33: +((100 * s.filter((v) => v > 33.4).length) / n).toFixed(1), js: +(sum(o.J) / j).toFixed(2), stages: Object.fromEntries(PFR_STEPS.map((n, i) => [n, +(o.L[i] / j).toFixed(2)])), gpu: +(sum(o.gpu) / (o.gpu.length || 1)).toFixed(2), calls: Math.round(o.calls / j), ktris: Math.round(o.tris / j / 1000), frames: n }; }
+      for (const [k, o] of Object.entries(WEAK.of)) { const s = o.F.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(1), j = o.J.length; out[k] = { fps: +((1000 * n) / sum(o.F)).toFixed(1), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over17: +((100 * s.filter((v) => v > 16.9).length) / n).toFixed(1), over33: +((100 * s.filter((v) => v > 33.4).length) / n).toFixed(1), js: +(sum(o.J) / j).toFixed(2), stages: Object.fromEntries(PFR_STEPS.map((n, i) => [n, +(o.L[i] / j).toFixed(2)])), gpu: +(sum(o.gpu) / (o.gpu.length || 1)).toFixed(2), calls: Math.round(o.calls / j), ktris: Math.round(o.tris / j / 1000), frames: n, steps: o.S }; }
       return { size: [renderer.domElement.width, renderer.domElement.height], tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, rates: out };
     });
     fs.writeFileSync(path.join(OUT, `weak-${map}-${quiet ? 'quiet' : 'worst'}-${q}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
