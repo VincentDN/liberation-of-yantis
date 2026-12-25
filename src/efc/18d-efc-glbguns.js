@@ -164,7 +164,7 @@ function efcGlbGunBake(D, g) {
         if (nrm) { N.getNormalMatrix(m); n.fromBufferAttribute(nrm, i).applyMatrix3(N).normalize(); nor.push(n.x, n.y, n.z); }
       }
       if (!nrm) { const a = new V3(tri[0], tri[1], tri[2]), b = new V3(tri[3], tri[4], tri[5]), c3 = new V3(tri[6], tri[7], tri[8]); n.subVectors(c3, b).cross(a.sub(b)).normalize(); for (let c = 0; c < 3; c++) nor.push(n.x, n.y, n.z); }
-      const isMag = (D.magRe && D.magRe.test(name)) || (box && D.magBox.from.test(name) && efcGlbGunInBox(box, tri, fr.F));
+      const isMag = (D.magRe && D.magRe.test(name)) || (box && D.magBox.from.test(name) && efcGlbGunInBox(box, tri, fr.T));
       if (D.optic && D.optic.test(name)) bin = out.optic;
       else if (isMag) { bin = out.mag; for (let c = 0; c < 9; c += 3) { tri[c] += magAt.x; tri[c + 1] += magAt.y; tri[c + 2] += magAt.z; } }
       let role = D.role; for (const [re, r] of D.roles) if (re.test(base)) { role = r; break; }
@@ -179,8 +179,8 @@ function efcGlbGunBake(D, g) {
   return { body: geos(out.body), mag: geos(out.mag), optic: geos(out.optic), frame: fr };
 }
 /* a magazine triangle of a merged mesh: its centre, back in the pre frame, inside the magazine box */
-function efcGlbGunInBox(box, tri, F) {
-  const inv = efcGlbGunInBox.inv && efcGlbGunInBox.F === F ? efcGlbGunInBox.inv : (efcGlbGunInBox.F = F, efcGlbGunInBox.inv = F.clone().invert());
+function efcGlbGunInBox(box, tri, T) {
+  const inv = efcGlbGunInBox.inv && efcGlbGunInBox.T === T ? efcGlbGunInBox.inv : (efcGlbGunInBox.T = T, efcGlbGunInBox.inv = T.clone().invert());
   return box.containsPoint(new V3((tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3).applyMatrix4(inv));
 }
 /* The split-off optic of a gun (the G3's EXPS2 and G33 magnifier), in the gun's frame: kept for a later attachment */

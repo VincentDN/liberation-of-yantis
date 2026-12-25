@@ -290,20 +290,26 @@ function efcBenchShow(dialog, item) {
 }
 efcProvide('weaponmods:open', efcBenchOpen);
 
-/* The range workbench (66-efc-range-workbench.js, owner 8 Dec 2026): the same screen for the moddable gun in hand (a fresh AK off the
-   table if the primary is something else), every part that fits it to hand, saved straight onto the weapon with a full magazine. The match keeps running
+/* The range workbench (66-efc-range-workbench.js, owner 8 Dec 2026): the same screen for the moddable gun in hand (pistols, SMGs and
+   shotguns too; a fresh AK off the table if there is none), every part that fits it to hand, saved straight onto the weapon with a full magazine. The match keeps running
    behind it: the cursor is freed without a pause, and movement keys are held off while it is open. */
 function efcBenchRangeGun(item) { // LoYa: the workbench guns (18i); wkey or null
   const wkey = item ? item.id.replace(/^w_/, '') : null;
   return EFC_LOYA_MOD_GUNS.includes(wkey) && !item.free ? wkey : null;
 }
+/* The slot whose gun is worked on: the one in hand, else the first with a moddable gun (a rifle before a pistol); null if there is none */
+function efcBenchRangeSlot() {
+  const slots = EFC.inv?.slots || {}, held = PL.ent.arms ? curW()?.def.id : null;
+  const open = ['primary', 'sidearm'].filter((s) => efcBenchRangeGun(slots[s]));
+  return open.find((s) => slots[s].id === 'w_' + held) || open[0] || null;
+}
 function efcBenchOpenRange() {
   if (typeof EFC_RANGE === 'undefined' || !EFC_RANGE.active || !EFC.inv || MATCH.state !== 'playing') return false;
-  if (!efcBenchRangeGun(EFC.inv.slots.primary) && !efcRangeTake('ak47')) return false;
+  if (!efcBenchRangeSlot() && !efcRangeTake('ak47')) return false;
   const dialog = efcBenchDialog();
   if (dialog.open) return false;
-  const item = EFC.inv.slots.primary, mods = item.mods || { parts: [], finish: 'stock' };
-  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, paint: mods.paint || '', range: true,
+  const slot = efcBenchRangeSlot(), item = EFC.inv.slots[slot], mods = item.mods || { parts: [], finish: 'stock' };
+  EFC_BENCH.session = { item, parts: mods.parts.slice(), finish: mods.finish, pos: { ...mods.pos }, paint: mods.paint || '', range: true, slot,
     available: new Set((efcCall('weaponmods:parts') || []).map(d => d.id)), save: efcBenchRangeSave };
   for (const k in KEYS) KEYS[k] = false;
   PL.held = false; PL.queued = false; PL.adsWant = false;
@@ -315,13 +321,13 @@ function efcBenchOpenRange() {
   return true;
 }
 function efcBenchRangeSave(parts, finish, pos, paint) {
-  const inv = EFC.inv, weapon = inv?.slots.primary;
+  const inv = EFC.inv, slot = EFC_BENCH.session?.slot || efcBenchRangeSlot(), weapon = inv?.slots[slot];
   const wkey = efcBenchRangeGun(weapon);
   if (!wkey) return false;
   const changed = efcModApply(weapon, parts, finish, pos, paint);
   if (!changed) return false;
   changed.mag = efcModDef(changed).mag;
-  inv.slots.primary = changed;
+  inv.slots[slot] = changed;
   efcEmit('inv:changed');
   const i = PL.ent.arms.slots.findIndex((s) => s.def.id === wkey);
   if (i >= 0 && PL.ent.arms.cur !== i) switchWeapon(i);

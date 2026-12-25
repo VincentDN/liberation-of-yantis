@@ -95,7 +95,7 @@ function efcRBenchGun(key) {
 /* the bench in the range's things to look at, called from efcRangeGunsBuild */
 function efcRBenchBuild(grp) {
   try {
-    const prop = efcRBenchProp(), B = EFC_RBENCH, gun = efcRBenchGun(efcBenchRangeGun(EFC.inv?.slots.primary) ? efcModDef(EFC.inv.slots.primary)?.key : 'ak47');
+    const prop = efcRBenchProp(), B = EFC_RBENCH, slot = efcBenchRangeSlot(), gun = efcRBenchGun(slot ? efcModDef(EFC.inv.slots[slot])?.key : 'ak47');
     prop.obj.add(gun); gun.traverse((m) => { if (m.isMesh) prop.meshes.push(m); });
     const [xa, za] = efcRBenchAt(B.tx[0], B.tz[0]), [xb, zb] = efcRBenchAt(B.tx[1], B.tz[1]);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xb - xa), 0.5, Math.abs(zb - za) + 0.1), new THREE.MeshBasicMaterial());
