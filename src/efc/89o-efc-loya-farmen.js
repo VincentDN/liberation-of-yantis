@@ -128,10 +128,12 @@ efcSceneShadow = function (far, put) { // eslint-disable-line no-func-assign
     const o = _oneOf.get(m.isSkinnedMesh ? m : m.parent); if (!o) continue;
     if (m === o.lo) o.body = true; else if (m.userData.gunLod === 'sh') { o.sh.push(m); const p = m.position; if (p.x || p.y || p.z) o.ok = false; }
   }
+  // (a shape that cannot be made, its points are gone from memory: body and gun stay two things. Decided before the list is rewritten: it only ever gets shorter)
+  for (const o of _oneOf.values()) if (o.body && o.ok && o.sh.length && !o.shadow && !(o.shadow = efcOneShadow(o.lo.geometry, o.sh.map((s) => s.geometry)))) o.ok = false;
   let n = 0;
   for (const m of list) {
     const o = m.isSkinnedMesh || m.userData.gunLod === 'sh' ? _oneOf.get(m.isSkinnedMesh ? m : m.parent) : null;
-    if (o && o.body && o.ok && o.sh.length) { if (m !== o.lo) continue; const g = efcOneShadow(m.geometry, o.sh.map((s) => s.geometry)); if (g) put(m, g); else { for (const s of o.sh) list[n++] = s; } }
+    if (o && o.body && o.ok && o.sh.length) { if (m !== o.lo) continue; put(m, o.shadow); }
     list[n++] = m;
   }
   list.length = n; return bag;

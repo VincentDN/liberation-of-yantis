@@ -34,9 +34,12 @@ mapCompile = async function (prog) {
   if (!efcHomeQuick()) return efcHomeQkCompile0(prog);
   if (EFC_LAZY.started) await EFC_LAZY.promise; // the rack's guns and what people hold come with it
   efcHomeFolkBuild(); EFC_HOME_QUICK.folk = true;
-  const base = setFlashLightsVisible; setFlashLightsVisible = () => base(true); // every surface once, by the fire's light, instead of twice
-  try { await efcHomeQkCompile0(prog); } finally { setFlashLightsVisible = base; base(false); }
+  await efcHomeQkLit(() => efcHomeQkCompile0(prog));
 };
+/* Every surface once, by the fire's light, instead of twice: also where the map's programs are asked for ahead of time (09a) */
+async function efcHomeQkLit(f) { const base = setFlashLightsVisible; setFlashLightsVisible = () => base(true); try { await f(); } finally { setFlashLightsVisible = base; base(false); } }
+const efcHomeQkAhead0 = mapCompileAhead;
+mapCompileAhead = async function () { await (efcHomeQuick() ? efcHomeQkLit(efcHomeQkAhead0) : efcHomeQkAhead0()); };
 /* 98i places the people when the map is ready: they are there already, once */
 efcHomeFolkBuild = function () { const done = EFC_HOME_QUICK.folk; EFC_HOME_QUICK.folk = false; if (!done) efcHomeQkFolk0(); };
 /* eslint-enable no-global-assign */

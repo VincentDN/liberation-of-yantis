@@ -773,7 +773,7 @@ The soldier "standing still for 8 seconds while hunting" came back once with his
 ## Load times (25 Dec)
 
 Vincent: "anything else you can do to tighten load times and performance?" All times below are from the cloud machine, on the processor, with an acted graphics card (every shader
-program ready 100 ms after its turn on one of four threads, nothing drawn). They say what got shorter, not what a PC takes. **Not measured on Rocinante yet.**
+program ready 100 ms after its turn on one of four threads, nothing drawn). They say what got shorter, not what a PC takes; Rocinante's times are below.
 
 | Way | Before | Now |
 |---|---|---|
@@ -797,6 +797,23 @@ program ready 100 ms after its turn on one of four threads, nothing drawn). They
 - **Scripts asked for all at once** (`build.py`): the island's 162 scripts import each other some fifteen deep, one trip to the server each. The game page has its content policy in a
   `<meta>`, which switches off Chrome's look ahead, so its six scripts came one after the other. Both pages now name them at the top. The first sight of the loading screen comes
   about 0.1 s later for it on a 50 Mbit line.
+
+- **The raid's files come down on the operator screen** (`89z-efc-loya-ahead.js`, `EFC_AHEAD.off = true`): surface photos, sky and light, at the browser's lowest priority, not for players who
+  save data. On Rocinante the first loading spent up to 3.5 s on them, a second one 0.15 s. Added after the timing below, so its gain is not in it.
+- **The walkable camp** asks for the lit programs only (`98m4`); with both kinds, as raids need, the camp made 129 programs instead of 90 and came later. Fixed after the timing below.
+- **A map that sometimes failed to load** ("Invalid array length", seen once in a few runs of `test-bench-route.mjs`): an older fault in `89o`. When a man's joined shadow could not be made
+  because its points had been let go, the list of shadows was rewritten ahead of its own reading and grew without end.
+
+Rocinante, 1080p High, average of two runs each, 25 Dec (beta ca3b605e against 93194190; the order was taken in turns, two runs are few):
+
+| Way | Before | Now |
+|---|---|---|
+| Outpost, first raid / second | 14.8 / 8.9 s | 13.0 / 8.4 s |
+| Simoun, first / second | 14.8 / 9.7 s | 12.3 / 8.8 s |
+| Floreal, first / second | 14.0 / 8.3 s | 12.0 / 7.8 s |
+| Huge battle, first | 22.9 s | 21.0 s |
+| "Fight again", Huge | 12.6 s | 2.0 s |
+| Camp at Oros (before its fix above) | 11.8 s | 12.5 s |
 
 Tools: `real-ways.mjs` (old against new on a PC), `load-profile.mjs` (island button to raid, where the time goes), `replay-time.mjs` ("Fight again"), `page-time.mjs` (both pages over an acted line). Compare builds in turns with
 `DIST=`, one run at a time. Chrome keeps no files from a server with a home-made certificate, so "again" in `page-time.mjs` is a second visit with nothing kept but the service worker's files.

@@ -43,7 +43,7 @@ try {
 
   // an update that changes the game script
   const next = 'game.0123abcd.js', index = join(root, 'index.html'), old = readFileSync(index, 'utf8');
-  renameSync(join(root, 'game', game), join(root, 'game', next)); writeFileSync(index, old.replace(game, next));
+  renameSync(join(root, 'game', game), join(root, 'game', next)); writeFileSync(index, old.replaceAll(game, next));
   await visit(); await page.waitForTimeout(1000);
   assert.deepEqual(hits.filter((f) => /\.[0-9a-f]{8}\.\w+$/.test(f) && !f.startsWith('music/')), ['game/' + next], 'an update sends the new script and nothing else that is hashed');
   const K = await kept(); assert.ok(K.includes('game/' + next) && !K.includes('game/' + game), 'the old script is dropped from the cache');
@@ -55,7 +55,7 @@ try {
   await page.waitForFunction(() => /did not load/.test(document.getElementById('loadMsg').textContent));
   assert.equal(hits.filter((f) => f === 'index.html').length, 2, 'opened again once, not in a loop');
   await page.waitForTimeout(12000); assert.ok(await page.evaluate(() => /did not load/.test(document.getElementById('loadMsg').textContent)), 'still the old page: it waits, without reloading');
-  writeFileSync(index, old.replace(game, next)); await menu(); // nobody presses anything
+  writeFileSync(index, old.replaceAll(game, next)); await menu(); // nobody presses anything
   assert.ok(page.url().endsWith('#loya-op'), 'the address keeps its hash');
   assert.ok(!/[?&]v=/.test(page.url()), 'the address is clean again');
 

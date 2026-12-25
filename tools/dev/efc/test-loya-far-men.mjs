@@ -30,6 +30,8 @@ try {
       EFC_ONE.off = true; again(); shot(); const a = shot(), a2 = shot(); EFC_ONE.off = false; again(); shot(); const b = shot(); const vis = men.map((e) => e.model.root.visible); men.forEach((e) => { e.model.root.visible = false; }); const none = shot(); men.forEach((e, i) => { e.model.root.visible = vis[i]; });
       out.views.push({ same: diff(a.p, a2.p), now: diff(a.p, b.p), men: diff(a.p, none.p), calls: [a.calls, b.calls], soldier: [a.soldier, b.soldier] }); out.png.push(png(a.p), png(b.p));
     }
+    // a joined shadow that cannot be made (the points are gone from memory): body and gun stay two things, each once (the list once grew without end here)
+    { updateSoldierLods(); const make = efcOneShadow, once = () => { const l = efcSceneShadow(false, () => {}).children; return [l.length, new Set(l).size]; }; EFC_SCENE.frame++; const joined = once(); efcOneShadow = () => null; EFC_SCENE.frame++; out.apart = [...joined, ...once()]; efcOneShadow = make; EFC_SCENE.frame++; } // eslint-disable-line no-func-assign
     // the magazine
     const e = men[0], M = e.model, G = M.gun, fixed = () => G.children.find((m) => m.userData.efcMag && m.visible && m.layers.mask !== MASK_SHADOW), f = (n) => { const d = camera.getWorldDirection(new V3()).setY(0).normalize(); return at.clone().addScaledVector(d, n); };
     e.pos.copy(f(6)); for (let i = 0; i < 3; i++) animSoldier(e, 1 / 60); updateSoldierLods(); const g0 = fixed(); out.mag = [g0.userData.efcMag.layers.mask]; for (const m of M.magParts) m.position.set(0, -0.05, 0); updateSoldierLods(); out.mag.push(g0.userData.efcMag.layers.mask, g0.geometry === g0.userData.efcOwn[0]); shot(); out.pulled = M.lod.lo.geometry.attributes.normal !== undefined;
@@ -43,6 +45,7 @@ try {
   delete r.png; console.log(JSON.stringify(r)); console.log(errors.slice(0, 3));
   assert.ok(r.views.some((v) => v.men[0] > 500), 'there are men to see');
   for (const v of r.views) assert.ok(v.now[0] - v.same[0] < Math.max(40, v.men[0] * 0.02), 'the men look as before');
+  assert.ok(r.apart[0] === r.apart[1] && r.apart[2] === r.apart[3] && r.apart[2] > r.apart[0], 'without the joined shadow: body and gun, each once');
   const s = (i) => r.views.reduce((a, v) => a + v.soldier[i], 0); assert.ok(s(1) < s(0) * 0.6, 'far fewer draws for the men');
   assert.ok(r.mag[0] === 0 && r.mag[1] !== 0 && r.mag[2], 'the magazine comes apart when it is pulled');
   assert.ok(r.far.n === 4 && Math.abs(r.far.sum - 8 / 60) < 0.02 && r.far.jump < 0.03, 'a far man: every other step, and moving on in between'); assert.equal(r.near.n, 8); assert.equal(r.slow.n, 8);
