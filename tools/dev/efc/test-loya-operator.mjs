@@ -63,6 +63,7 @@ try {
   assert.deepEqual(old, ['true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-tan', 'true denim beanie rig-field rucksack-olive']);
   assert.equal(await page.evaluate(() => efcLoyaLookClean({ neck: 'mask-black', bandana: 'none', shirt: 'denim', pants: 'khaki', hat: 'beanie', backpack: 'rucksack-tan', face: 'tripo-remodel' }, 'r1').rig), 'rig-field');
   // reduced motion: the pose holds still (two frames, same pixels)
+  await page.waitForFunction(() => !SOLDIER_AO.busy && !SOLDIER_AO.q.length); // the shading in the creases is worked out behind the screen and darkens him once (06g-body.js)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const moved = await page.evaluate(async () => {
     const S = EFC_LOYA_OP, grab = () => new Promise((r) => { S.drawn = ''; efcLoyaOpDraw(); const w = () => (S.frame ? requestAnimationFrame(w) : r({ stamp: S.drawn, url: S.canvas.toDataURL(), ...((d) => ({ w: d.width, d: d.data }))(S.canvas.getContext('2d').getImageData(0, 0, S.canvas.width, S.canvas.height)) })); requestAnimationFrame(w); });

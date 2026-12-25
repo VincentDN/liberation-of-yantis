@@ -20,6 +20,11 @@ What the failures of 24 Dec were, and what to avoid in a new test:
 | A spot picked at random that is no good: beyond the map's edge wall, a lane with a corner beside it, a man behind a wall | gore, Shield Warden, second core column | look for a spot that fits, or try several men |
 | A threshold on the edge of what is normal | crossroads battle (first man falls after 45 to 70 s), bot matches (a guard walks 9 m a minute), lean over the network | measure a few seeds first, then leave room |
 | Comparing what is each page's own | second core city battle (the name over the man you look at) | compare the people |
+| Work the game finishes behind the screen (a soldier's crease shading, `SOLDIER_AO`) | operator look | wait until its queue is empty |
+| Something the rules allow, now and then: a drone shot down, an ally watching the rear | ally drones, sharpshooter | rule it out in that check (`d.hp`, turn him to his target) |
+| The test throws away what the game still uses (a second `kit()` call disposes the map's sign picture) | hill district | keep the game's own aside |
+
+To run a few checks alone on GitHub: start `checks.yml` with `only` = a grep pattern, such as `test-loya-operator` (about 5 minutes instead of an hour).
 
 ## The older triage (N8)
 
