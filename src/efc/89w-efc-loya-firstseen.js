@@ -2,8 +2,9 @@
    the player turned round, five men with their guns came into view, and 250 buffers (7 MB) went in one picture. Here everything the raid has, shown or not (the
    full guns of men still far away, their gear, grass, lamps), goes at the end of startMatch, while the picture still stands. Each geometry hangs once on a stand-in
    with one plain material, drawn into one dot with the draw calls empty: three.js then uploads all of its points, and nothing is really drawn.
-   EFC_FIRSTSEEN.off = true: the old way. */
-const EFC_FIRSTSEEN = { off: false, last: null, seen: new WeakSet(), maps: ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'] };
+   Switched off since 25 Dec: on Vincent's PC the slowest pictures were no shorter with it and the average rather longer (Suburbs live 8.5 against 7.75 ms a picture),
+   with twice as many geometries on the card. EFC_FIRSTSEEN.off = false to try it again. */
+const EFC_FIRSTSEEN = { off: true, last: null, seen: new WeakSet(), maps: ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'] };
 function efcFirstSeenDraw(geos, tex) {
   const E = EFC_FIRSTSEEN, bag = new THREE.Scene(); bag.matrixAutoUpdate = false;
   E.mat ||= new THREE.MeshBasicMaterial(); E.cam ||= new THREE.OrthographicCamera(); E.rt ||= new THREE.WebGLRenderTarget(1, 1);

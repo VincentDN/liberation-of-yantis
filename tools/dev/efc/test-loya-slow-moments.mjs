@@ -12,7 +12,7 @@ try {
     efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = 'claudov'; await mapEnsure('claudov');
     // spaces
     if (!EFC_SPACE.verbs || EFC_SPACE.verbs.size < 6) { await sfxLoad('realism_space'); out.warmed = await efcSpaceWarm(); } out.verbs = [...EFC_SPACE.verbs.keys()];
-    let sent = 0; { const gl = renderer.getContext(), up = gl.bufferData, first = efcFirstSeen; efcFirstSeen = function () { gl.bufferData = function (...a) { sent += a[1]?.byteLength || 0; return up.apply(gl, a); }; try { first(); } finally { delete gl.bufferData; } }; } // eslint-disable-line no-global-assign
+    EFC_FIRSTSEEN.off = false; /* switched off in the game */ let sent = 0; { const gl = renderer.getContext(), up = gl.bufferData, first = efcFirstSeen; efcFirstSeen = function () { gl.bufferData = function (...a) { sent += a[1]?.byteLength || 0; return up.apply(gl, a); }; try { first(); } finally { delete gl.bufferData; } }; } // eslint-disable-line no-global-assign
     startMatch({}); let T = performance.now(); const pic = (n) => { for (let i = 0; i < n; i++) frame(T += 16.7); };
     let made = 0; const cc = AU.ctx.createConvolver; AU.ctx.createConvolver = function () { made++; return cc.call(this); };
     for (const id of ['urban', 'room_s', 'hall', 'corridor', 'concrete', efcSpacePlace('open'), 'room_s', 'urban']) efcSpaceApply(id);
