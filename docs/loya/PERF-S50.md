@@ -798,5 +798,5 @@ program ready 100 ms after its turn on one of four threads, nothing drawn). They
   `<meta>`, which switches off Chrome's look ahead, so its six scripts came one after the other. Both pages now name them at the top. The first sight of the loading screen comes
   about 0.1 s later for it on a 50 Mbit line.
 
-Tools: `load-profile.mjs` (island button to raid, where the time goes), `replay-time.mjs` ("Fight again"), `page-time.mjs` (both pages over an acted line). Compare builds in turns with
+Tools: `real-ways.mjs` (old against new on a PC), `load-profile.mjs` (island button to raid, where the time goes), `replay-time.mjs` ("Fight again"), `page-time.mjs` (both pages over an acted line). Compare builds in turns with
 `DIST=`, one run at a time. Chrome keeps no files from a server with a home-made certificate, so "again" in `page-time.mjs` is a second visit with nothing kept but the service worker's files.
