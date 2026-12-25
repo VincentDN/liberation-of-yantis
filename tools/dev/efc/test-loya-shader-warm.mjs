@@ -16,7 +16,7 @@ try {
   const r = await page.evaluate(async (mines) => {
     Error.stackTraceLimit = 60;
     const gl = renderer.getContext(), DONE = 0x91B1, born = new Map(), links = {}, waits = {};
-    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'buildEnvironment', 'efcThumbRender', 'gpuDryWarm', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
+    const NAMES = ['texLabWarm', 'buildTextures', 'waterReady', 'buildEnvCubes', 'buildEnvironment', 'efcThumbRender', 'gpuDryWarm', 'gpuDryRun', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcGunWarmOperator', 'efcLateWarm', 'startMatch', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady'];
     let raid = false;
     Error.stackTraceLimit = 30; const who = () => { const s = new Error().stack; return NAMES.find((n) => new RegExp('\\b' + n + '\\b').test(s)) || (raid ? 'raid' : 'other'); };
     for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};
@@ -50,7 +50,7 @@ try {
   if (process.env.MINES) assert.ok(r.fields > 0, 'minefields in the raid');
   assert.equal(r.state, 'playing'); assert.ok(r.frames > 30, 'the raid was drawn');
   assert.ok(r.warm && r.kit > 0 && r.containers > 0 && r.lens && r.tracers && r.radio, 'the raid has the things warmed at loading');
-  assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm > 10, 'the background compiles did the work');
+  assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm + r.loaded.gpuDryRun > 10, 'the background compiles did the work');
   assert.ok(r.loaded.texLabWarm > 40 && r.loaded.texLabWarm < 90, 'the textures\' programs are made once each, ahead');
   for (const n of ['buildTextures', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
   assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 2, 'no more programs than the known four are made on the spot');

@@ -36,6 +36,6 @@ startMatch = function (...a) { const r = efcFirstSeenStart.apply(this, a); try {
 const efcFirstSeenCompile = mapCompile;
 // eslint-disable-next-line no-global-assign
 mapCompile = async function (prog) {
-  await efcFirstSeenCompile(prog); if (EFC_FIRSTSEEN.off || COARSE || GFX_SAFE || EFC_CORE2.worker || !efcCall('map:raidable', MAPL.id)) return;
-  try { const g = EFC_FIRSTSEEN.dot ||= new THREE.PlaneGeometry(1, 1); await gpuDryWarm(() => efcFirstSeenDraw([g], [])); } catch (e) { console.warn('efcFirstSeen', e); }
+  if (!EFC_FIRSTSEEN.off && !COARSE && !GFX_SAFE && !EFC_CORE2.worker && efcCall('map:raidable', MAPL.id)) GPUD.dry.push(() => efcFirstSeenDraw([EFC_FIRSTSEEN.dot ||= new THREE.PlaneGeometry(1, 1)], []));
+  await efcFirstSeenCompile(prog);
 };

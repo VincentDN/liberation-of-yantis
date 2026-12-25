@@ -84,11 +84,13 @@ async function efcThumbWarm(loot, cap = 1500) {
   await Promise.all(jobs);
   return { asked: keys.size, drawn: n, ms: Math.round(performance.now() - t0) };
 }
+/* The seed of this loading's containers, drawn once (before any waiting, so that it does not depend on how fast the machine is) */
+function efcGunWarmSeed() { return (EFC_GUNWARM.seed ??= (typeof EFC.cfg.lootSeed === 'number' ? EFC.cfg.lootSeed : Math.random() * 4294967296) >>> 0); }
 /* On the loading screen, once the map is ready (its containers need it) and the lazy gun pack has landed; gives the page a breath between two guns */
 async function efcGunWarmLoad() {
   if (EFC_LAZY.started) await EFC_LAZY.promise;
   const t0 = performance.now();
-  EFC_GUNWARM.seed = (typeof EFC.cfg.lootSeed === 'number' ? EFC.cfg.lootSeed : Math.random() * 4294967296) >>> 0;
+  efcGunWarmSeed();
   const loot = efcWorldRollList(EFC_GUNWARM.seed).list, defs = [...new Set([...efcGunWarmDefs(loot), ...(EFC_SHADERWARM.guns || []).map((k) => WEAPONS[k])])]; // and what other files asked for (efcRaidWarm, 89f)
   let t = performance.now();
   for (const d of defs) {
@@ -108,6 +110,8 @@ async function efcGunWarmLoad() {
 const efcGunWarmMapBuild = mapBuild;
 // eslint-disable-next-line no-global-assign
 mapBuild = async function (id) {
+  EFC_GUNWARM.seed = null; // the containers of a map loaded before and never played
+  if (id !== 'range' && efcCall('map:raidable', id)) efcGunWarmSeed();
   await efcGunWarmMapBuild(id);
   if (id === 'range' || !efcCall('map:raidable', id)) return;
   EFC_GUNWARM.busy = true;

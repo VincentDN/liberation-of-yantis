@@ -297,7 +297,7 @@ function gpuApplyFallbacks(root) {
    repousse cette lecture sur ordinateur, sinon la compilation parallèle du navigateur n'y changerait rien.
    Un objet par matière et par jeu d'attributs suffit (le programme est partagé) ;
    les compilations lentes sont relevées pour le rapport. onProg(faits, total). */
-async function gpuCompileScene(sc, cam, onProg) {
+async function gpuCompileScene(sc, cam, onProg, later) { // later (computers): asks for the programs and does not wait; the caller waits once for several of these (gpuProgramsReady)
   // compilation en parallèle (ordinateur, KHR_parallel_shader_compile) : three.js ne lit plus l'état de chaque programme juste après son édition
   // de liens (checkShaderErrors, qui obligeait le pilote à les compiler un par un) ; on attend ensuite qu'ils soient tous prêts (gpuProgramsReady),
   // puis gpuCheckPrograms les vérifie. Sur téléphone, la compilation reste une par une : elle désigne le programme qui ferait perdre le contexte
@@ -336,7 +336,7 @@ async function gpuCompileScene(sc, cam, onProg) {
       }
     }
   } finally { delete sc.traverse; GPUX.scan = false; if (par) renderer.debug.checkShaderErrors = true; }
-  if (par) await gpuProgramsReady();
+  if (par && !later) await gpuProgramsReady();
   if (GPUX.culprits.length || gpuLostNow()) { gpuShowOverlay(); throw gpuError(); }
   if (onProg) onProg(total, total);
 }
@@ -347,7 +347,8 @@ async function gpuCompileScene(sc, cam, onProg) {
    three.js le retrouve dans son cache et lit les vraies listes. gpuProgramsReady le leur rend, le même : une matière de profondeur garde son premier
    programme quel que soit le nombre de lumières, la laisser choisir de nouveau en compilerait d'autres. keep : une matière qui avait déjà un programme
    garde celui-là (la passe à blanc ne doit rien changer à la suite : three.js ne rechoisit pas le programme pour les teintes d'instances). */
-const GPUD = { on: false, late: new Map(), mats: new Map(), noU: { seq: [], map: {}, setValue() {}, setOptional() {} }, noA: {} };
+const GPUD = { on: false, dry: [], late: new Map(), mats: new Map(), // dry: more warm-up pictures to ask for with the map's programs (mapCompile, 09a-loading.js)
+  noU: { seq: [], map: {}, setValue() {}, setOptional() {} }, noA: {} };
 function gpuDefer(f, keep) {
   const P = renderer.info.programs, K = renderer.properties, get = K.get, seen = new Map(), chk = renderer.debug.checkShaderErrors;
   P.push = function (p) {
@@ -369,8 +370,8 @@ function gpuDefer(f, keep) {
    attendrait aussi) ; les autres le sont, leurs uniformes sont donc bien envoyés. Les caméras d'ombre reprennent ensuite leur place : le relevé
    satellite dépend de leur orientation de départ (voir buildSatelliteMap). */
 async function gpuDryWarm(f) {
-  const n0 = new Set(renderer.info.programs); gpuDryRun(f);
-  await gpuProgramsReady(); gpuDryCheck(n0);
+  const n0 = new Set(renderer.info.programs), before = new Set(GPUD.late.keys()); gpuDryRun(f);
+  await gpuProgramsReady(before); gpuDryCheck(n0); // (what others asked for before is theirs to wait for)
 }
 /* La passe elle-même, sans attendre : pour en lancer plusieurs à la suite (texLabWarm, 02b-texlab.js), puis gpuProgramsReady et gpuDryCheck une fois */
 function gpuDryRun(f) {
@@ -397,9 +398,9 @@ function gpuDryCheck(n0) {
 }
 /* Attend que le pilote ait fini de compiler tous les programmes lancés en parallèle (COMPLETION_STATUS_KHR), la main rendue au navigateur entre
    deux relevés ; au plus 60 s (au-delà, le premier usage d'un programme attendra de lui-même). Les listes repoussées par gpuDefer sont lues ensuite */
-async function gpuProgramsReady() {
+async function gpuProgramsReady(skip) { // skip: programs still compiling that this caller does not need, left for the next call
   const gl = renderer.getContext(), ext = renderer.extensions.has('KHR_parallel_shader_compile') && renderer.extensions.get('KHR_parallel_shader_compile'), t0 = performance.now();
-  const open = ext ? new Set(renderer.info.programs || []) : new Set(), late = [...GPUD.late], mats = [...GPUD.mats];
+  const mine = (p) => !skip || !skip.has(p), open = new Set(ext ? (renderer.info.programs || []).filter(mine) : []), late = [...GPUD.late].filter(([p]) => mine(p)), mats = [...GPUD.mats].filter(([, [p]]) => mine(p));
   for (;;) {
     for (const p of open) { if (p.program && !gl.getProgramParameter(p.program, ext.COMPLETION_STATUS_KHR)) break; open.delete(p); }
     if (!open.size || gpuLostNow() || performance.now() - t0 > 60000) break;

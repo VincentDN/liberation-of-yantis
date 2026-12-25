@@ -51,16 +51,14 @@ mapCompile = async function (prog) {
       vmScene.add(guns);
     } catch (e) { console.warn('efcShaderWarm', e); }
   }
+  // the body camera lens (62-efc-lens.js) joins the image chain only in a raid
+  if (world && !COARSE && !GFX_SAFE && Settings.efcLens !== false) {
+    const P = EFC_LENS.pass ??= new EFCLensPass();
+    if (!composer.passes.includes(P)) GPUD.dry.push(() => { const screen = P.renderToScreen; P.renderToScreen = true; try { P.render(renderer, composer.writeBuffer, composer.readBuffer); } finally { P.renderToScreen = screen; renderer.setRenderTarget(null); } });
+  }
   try { await efcShaderWarmCompile(prog); } finally {
     if (world) { scene.remove(world); world.clear(); } // materials and geometries are the raid's own: kept
     if (guns) { guns.clear(); vmScene.remove(guns); }
   }
-  if (!world || COARSE || GFX_SAFE) return;
-  // the body camera lens (62-efc-lens.js) joins the image chain only in a raid
-  if (Settings.efcLens !== false) {
-    EFC_LENS.pass ??= new EFCLensPass();
-    const P = EFC_LENS.pass, screen = P.renderToScreen;
-    if (!composer.passes.includes(P)) await gpuDryWarm(() => { P.renderToScreen = true; try { P.render(renderer, composer.writeBuffer, composer.readBuffer); } finally { P.renderToScreen = screen; renderer.setRenderTarget(null); } });
-  }
-  EFC_SHADERWARM.last = { map: id, programs: renderer.info.programs.length };
+  if (world && !COARSE && !GFX_SAFE) EFC_SHADERWARM.last = { map: id, programs: renderer.info.programs.length };
 };

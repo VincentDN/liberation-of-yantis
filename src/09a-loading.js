@@ -53,17 +53,18 @@ async function mapBuild(id) {
   };
   try {
     mapSetup(id); // carte courante, bornes, apparitions, zones, ambiance (02z-load.js)
+    if (def.atmo.hdri && !GPUX.lean.hdri) hdriFetch(def.atmo.hdri); // éclairage HDRI : téléchargé avec les photos
     ambLoad(def); // sons d'ambiance enregistrés de la carte : chargés pendant la construction, libérés avec elle (05c-ambiance.js)
     sfxBootGame(); // sons de la partie (armes, pas, impacts, séries, voix) : au premier lancement, puis gardés (05a-sfx.js)
     await step(_t('Chargement des textures'), 0.02);
     const T = {}, keys = def.textures || []; let n = 0;
     const lab = texLabWarm(keys).catch((e) => console.warn('texLabWarm', e)); // programmes des textures générées : en arrière-plan, pendant le téléchargement (02b-texlab.js)
-    await loadAssetTextures(T, keys, () => { n++; mapProg(_t('Chargement des textures'), 0.02 + (0.16 * n) / keys.length); });
+    await efcFillWhile(loadAssetTextures(T, keys, () => { n++; mapProg(_t('Chargement des textures'), 0.02 + (0.16 * n) / keys.length); })); // (efcFillWhile, 89y: other work of the loading while this one waits)
     T.usure = await usureLoad(); // couche d'usure scannée du décor (02b-texlab.js)
     await mechaTexLoad(); // surfaces photo du mecha, une fois pour toutes, avant la compilation des shaders (08f-mecha.js)
     await skyPhotoLoad(def.skyPhoto); // ciel photographié de la carte, s'il en a un (02z-load.js)
     await step(_t('Génération des matières'), 0.18);
-    await lab; buildTextures(T); makeMaterials();
+    await efcFillWhile(lab); buildTextures(T); makeMaterials();
     await gpuBarrier('textures'); // sur téléphone : le GPU finit les textures générées avant l'étape suivante (01a-gpu.js)
     await step(_t('Construction de {0}', info.name), 0.3);
     MAPL.root = new THREE.Group(); MAPL.root.name = 'carte ' + id; MAPL.root.matrixAutoUpdate = false; scene.add(MAPL.root);
@@ -73,15 +74,18 @@ async function mapBuild(id) {
     mapDressing(); // chute de neige
     shadeMaterials();
     PREFABS.clear(); WORLD.dressing = null; // ne servent qu'à la construction
+    // the map's own ambient light first, when it is at hand (no HDRI to wait for, or it has come): the programs depend on its size
+    const sky = def.atmo.hdri, env = !sky || GPUX.lean.hdri || ENV_CACHE.has(sky);
+    if (env) { await efcFillWhile(mapEnvironment()); await mapCompileAhead(); }
     await step(_t('Éclairage cuit de la carte'), 0.48);
     bakeLightStart();
     await step(_t('Calcul des itinéraires des bots'), 0.52);
     buildNav(); buildCovers(); mnavBuild(); // (le réseau du mecha, 08f-mecha.js, se tire de celui des bots)
     await step(_t('Éclairage cuit de la carte'), 0.62);
-    await LIGHT.ready;
+    await efcFillWhile(LIGHT.ready);
     // éclairage HDRI de la carte (sinon son ciel procédural), voir mapEnvironment
     await step(_t('Éclairage HDRI'), 0.7);
-    await mapEnvironment();
+    if (!env) await efcFillWhile(mapEnvironment());
     if (def.ready) def.ready(); // ce qui a besoin de l'éclairage de la carte (reflets de l'eau)
     await gpuBarrier('environment');
     // compilation des shaders PUIS relevé satellite : le relevé est le premier rendu d'ensemble de la scène, il ne doit pas aussi compiler tous ses programmes d'un bloc
@@ -100,6 +104,12 @@ async function mapBuild(id) {
 /* Compile tous les programmes de la scène (deux variantes : avec et sans éclairs de tir, voir updateFlashLights) par petits groupes, la main
    rendue au navigateur entre deux (gpuCompileScene, 01a-gpu.js : progression, page vivante, pilote non saturé), puis relève la carte satellite
    (par tuiles, buildSatelliteMap) et rend une image complète pour ce que la compilation ne voit pas. Déjà compilés : ceux du socle, d'une carte à l'autre. prog(passe, faits, total) rend compte. */
+/* The programs of what already stands are asked for before the bots' routes and the light are worked out (computers): the driver compiles meanwhile, and mapCompile
+   finds them under way. Only asked for: nothing waits here, and what is not the same in the end is simply asked for again there */
+async function mapCompileAhead() {
+  if (COARSE || GFX_SAFE || !scene.environment || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  try { for (const lit of RQ.q.lights > 0 ? [true, false] : [false]) { setFlashLightsVisible(lit); await gpuCompileScene(scene, camera, null, true); } } finally { setFlashLightsVisible(false); }
+}
 async function mapCompile(prog) {
   // armes des bots de la première partie tirées maintenant (type de la carte connu) : construites et compilées avec elle
   botArmForMap(); botArmPrebuild(); BOT_ARM.map = MAPL.id;
@@ -109,19 +119,26 @@ async function mapCompile(prog) {
     markPrepass(scene); propsWarm(true);
     GPUX.preOk = false; await gpuBarrier('before compile'); GPUX.preOk = true; // contexte sain jusqu'ici : un programme qui le fait perdre est bien en cause
     GPUX.culprits = []; gpuApplyFallbacks(scene); gpuApplyFallbacks(vmScene); // rendus refusés lors d'un chargement précédent : versions simples
+    // on a computer every program is asked for at once and waited for once: the driver then always has work in hand, and the loading does its own meanwhile
+    // (efcFillWhile, 89y). They used to wait in turns: lit, unlit, in the hand, warm-up pictures
+    const par = !COARSE && !GFX_SAFE && renderer.extensions.has('KHR_parallel_shader_compile'), n0 = new Set(renderer.info.programs), dry = GPUD.dry.splice(0);
     let pass = 0;
-    if (RQ.q.lights > 0) { setFlashLightsVisible(true); await gpuCompileScene(scene, camera, (d, n) => prog(0, d, n)); pass = 1; }
-    setFlashLightsVisible(false); await gpuCompileScene(scene, camera, (d, n) => prog(pass, d, n));
-    await gpuCompileScene(vmScene, vmCamera);
+    if (RQ.q.lights > 0) { setFlashLightsVisible(true); await gpuCompileScene(scene, camera, (d, n) => prog(0, d, n), par); pass = 1; }
+    setFlashLightsVisible(false); await gpuCompileScene(scene, camera, (d, n) => prog(pass, d, n), par);
+    await gpuCompileScene(vmScene, vmCamera, null, par);
+    // programmes des rendus qui suivent (post-traitement, ombres), que renderer.compile ne voit pas : lancés en arrière-plan par une passe à blanc
+    if (!COARSE && !GFX_SAFE) {
+      gpuDryRun(() => { ripplePrime(); gpuRefPrep(); if (!GPUX.lean.warm) warmupRender(); shadowWarm(); }); for (const f of dry) gpuDryRun(f);
+      await efcFillWhile(gpuProgramsReady()); gpuDryCheck(n0);
+    }
     // programme de la matière du décor refusé par le pilote : le monde serait noir ou absent, mieux vaut le dire (rapport graphique)
     const bad = gpuCheckPrograms().filter((b) => b.name === 'MeshStandardMaterial');
     if (bad.length) throw new Error(_t('le pilote graphique a refusé {0} programmes de rendu', bad.length));
-    // programmes des rendus qui suivent (relevé, post-traitement, ombres), que renderer.compile ne voit pas : lancés en arrière-plan par une passe à blanc
-    if (!COARSE && !GFX_SAFE) await gpuDryWarm(() => { if (GPUX.lean.sat < 2) buildSatelliteMap(); ripplePrime(); gpuRefPrep(); if (!GPUX.lean.warm) warmupRender(); shadowWarm(); });
     // relevé satellite (premier rendu d'ensemble, par tuiles) : sans les soldats ni les objets réveillés pour la compilation
     propsWarm(false); if (dw) dw.visible = false; entities.forEach((e, i) => { e.model.root.visible = vis[i]; });
-    gpuLog('map ' + MAPL.id + ': ' + _t('Relevé satellite de la carte')); mapProg(_t('Relevé satellite de la carte'), 0.95);
-    await buildSatelliteMap(); buildMinimapStatic();
+    // le relevé satellite n'est lu par aucun écran : sur ordinateur, il n'est plus dessiné (tout le décor en grand, relu aussitôt). Sur téléphone il sert de balayage des dessins
+    if (COARSE || GFX_SAFE) { gpuLog('map ' + MAPL.id + ': ' + _t('Relevé satellite de la carte')); mapProg(_t('Relevé satellite de la carte'), 0.95); await buildSatelliteMap(); }
+    buildMinimapStatic();
     await waterProbes(); // reflets du décor dans les petites eaux (02m-water.js), une barrière GPU par sonde
     propsWarm(true); if (dw) dw.visible = true; for (const e of entities) if (!e.isPlayer) e.model.root.visible = true;
     ripplePrime(); gpuRefPrep(); // champ d'ondes, étalon du rapport graphique : programmes et cibles prêts avant la partie

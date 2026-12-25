@@ -15,6 +15,9 @@ function efcPartisanOpeningScene() {
     return false;
   }
   const bg = $('menuBg');
+  // not started where nobody can see it: behind an operation's operator screen (opaque), on the way to the camp, under a loading screen. It is a page of its own
+  // with its own 3D engine and shaders, and took a second and more from the loading of every operation. One that already runs only pauses, as before
+  if (!EFC_OPENING.frame && (UI.screen === 'loyaop' || UI.busy || MAPL.state === 'loading' || EFC_HOME_ROUTE.test(location.hash))) return false;
   if (!EFC_OPENING.frame) {
     const frame = document.createElement('iframe');
     frame.id = 'efcIntroFrame';
