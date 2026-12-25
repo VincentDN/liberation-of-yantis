@@ -1,4 +1,27 @@
-# Flaky test triage (N8)
+# Flaky tests
+
+## Since 24 Dec 2026: the same raids on every run
+
+About 130 tests never fixed `Math.random`, so every full run played other raids and 3 to 11 of its 368 tests failed, seldom the same ones.
+`tools/dev/efc/harness.mjs` now gives each page and each raid its own fixed numbers:
+
+- A test plays the same raids on every run: a failure can be repeated with the command alone.
+- `EFC_SEED=2 node tools/dev/efc/<test>.mjs` plays other raids. Loop over a few before you trust a new check; `EFC_SEED=random` is the game's own chance.
+- The full run takes a `seed` too (Actions, "LoYa checks", Run workflow). A test that fails there but not with seed 1 holds by luck, and will fail one day when the game changes.
+- A failed test runs once more. "(passed the second time: it depends on time or chance)" means the clock, as the raid was the same. It counts as failed.
+- The live loop stops the moment a test replaces `requestAnimationFrame`; no picture is left over to step the game once more.
+
+What the failures of 24 Dec were, and what to avoid in a new test:
+
+| Cause | Tests | Instead |
+|---|---|---|
+| A fixed wait (120 ms) for something the page does itself | captions, keyboard | wait for the thing: the new size is in `--app-h`, two pictures after a screen opened |
+| Seconds of game time stepped in a moment, against a cache kept by the clock on the wall | captions | empty the cache between steps |
+| A spot picked at random that is no good: beyond the map's edge wall, a lane with a corner beside it, a man behind a wall | gore, Shield Warden, second core column | look for a spot that fits, or try several men |
+| A threshold on the edge of what is normal | crossroads battle (first man falls after 45 to 70 s), bot matches (a guard walks 9 m a minute), lean over the network | measure a few seeds first, then leave room |
+| Comparing what is each page's own | second core city battle (the name over the man you look at) | compare the people |
+
+## The older triage (N8)
 
 Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, served locally over HTTP with `--mute-audio` in headless Chromium). Each test was run 3 times sequentially. No fixes are applied in this PR.
 
