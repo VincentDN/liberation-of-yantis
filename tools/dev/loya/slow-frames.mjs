@@ -1,5 +1,5 @@
 // LoYa: what happens in the slowest single pictures of a heavy raid, headless: the game's own frames, 60 a second of game time, nothing drawn (graphics calls are empty), always the same dice.
-// node slow-frames.mjs [map] [secs]   env: BATTLE=suburbs SIZE=huge (a large battle instead)  OP='{"op":"column"}'  QUALITY=high  SEED=1  TOP=12 (pictures shown)  SKIP=5 (s left out at the start)  PRE='code run in the page first'  SHOW='an expression to print at the end'
+// node slow-frames.mjs [map] [secs]   env: BATTLE=suburbs SIZE=huge (a large battle instead, on one core)  OP='{"op":"column"}'  QUALITY=high  SEED=1  TOP=12 (pictures shown)  SKIP=5 (s left out at the start)  PRE='code run in the page first'  SHOW='an expression to print at the end'
 //   PLAY=0 (no throws, reloads or gun changes by the player)  THROTTLE=1  JSON=file (every picture's ms, to compare runs)  ALLOC=1 (instead: what fills the memory, KB a picture by function)  DIST=folder of another build  ARGS='--js-flags=--trace-gc' (browser flags, ; between)
 // First the spread, then for each slow picture what it did more of than an ordinary one (the game's events in it, graphics uploads, functions), then the same summed over the slowest 2 %.
 // ms are this machine's: compare runs. A single slow picture may be the machine's: believe what comes back in several runs, or what names its own cause.
@@ -11,11 +11,11 @@ const { browser, page, errors } = await openGame({ browser: await launchEfcBrows
 await page.evaluate(fs.readFileSync(path.join(here, 'play-bot.js'), 'utf8'));
 await page.evaluate(async ([op, seed, pre, battle, size]) => {
   let s = seed * 7919; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  UPD.busy = true; EFC.loya.test = true; EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0; if (pre) (0, eval)(pre);
+  UPD.busy = true; if (!battle) EFC.loya.test = EFC_LOYA_RAID.test = true; LOCK.fallback = true; BOT.hook(); BOT.tough = 0; if (pre) (0, eval)(pre);
   try { initAudio(); } catch { /* no sound device */ } await new Promise((r) => setTimeout(r, 4000)); window.GO = !battle;
-  if (battle) { EFC_BATTLE_FIGHT.wait = 5; efcBattleStart(battle, size); } else { efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); }
+  if (battle) { EFC_CORE2.on = false; /* both halves in one: a worker cannot follow pictures made without a pause */ const gl = renderer.getContext(); for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) gl[n] = () => {}; EFC_BATTLE_FIGHT.wait = 5; efcBattleStart(battle, size); } else { efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = op.map; await mapEnsure(op.map); }
 }, [op, +(E.SEED || 1), E.PRE || '', E.BATTLE || '', E.SIZE || 'huge']);
-if (E.BATTLE) await page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 300000, polling: 200 });
+if (E.BATTLE) await page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 90000, polling: 200 });
 await page.evaluate((skip) => {
   window.requestAnimationFrame = () => 1; const gl = renderer.getContext(); window.GLC = {};
   for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'blitFramebuffer', 'generateMipmap']) gl[n] = () => {};

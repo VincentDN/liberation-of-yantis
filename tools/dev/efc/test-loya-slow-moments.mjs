@@ -35,6 +35,9 @@ try {
     let most = 0, now = 0; const cost = efcGripSolve; efcGripSolve = function (u, f, A0, s, M, S) { const cold = !S.a || S.cold; const a = cost(u, f, A0, s, M, S); if (cold && !S.cold) now++; return a; }; // eslint-disable-line no-global-assign
     EFC_GRIPS.known.clear(); for (const k of 'LR') VM.arms[k].hand.userData.G = null; for (let i = 0; i < 40; i++) { now = 0; pic(1); most = Math.max(most, now); } out.most = most;
     out.cold = [...EFC_GRIPS.known.values()].flatMap((S) => Object.values(S)).filter((s) => s && s.cold).length; out.known = EFC_GRIPS.known.size;
+    // the names over your men: the first is read from the page, the others are worked out, and come to the same width
+    { AM_SIZE.of.clear(); const m = amEl(0).nm, o = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth'), names = ['Mila', 'Dragan Ilic', 'Old Petar', 'WWW', 'Jovana Mihailovic', 'il']; let reads = 0; Object.defineProperty(m, 'offsetWidth', { configurable: true, get() { reads++; return o.get.call(this); } });
+      out.names = Math.max(...names.map((n) => { hudText(m, n); const z = amSize(m); return Math.abs(z.w - o.get.call(m)); })); out.reads = reads; delete m.offsetWidth; }
     return out;
   });
   console.log(JSON.stringify(r));
@@ -43,5 +46,6 @@ try {
   assert.equal(r.first, 'speaker hidden', 'a new caption waits one picture'); assert.equal(r.then.trim(), 'speaker'); assert.equal(r.mid, 0, 'nothing measured in the middle of a picture');
   assert.ok(r.crates > 5 && r.index && r.off < 1e-5, 'containers joined as before');
   assert.ok(r.known > 0 && r.most > 0 && r.most <= 2, 'two fingers a picture'); assert.equal(r.cold, 0);
+  assert.equal(r.reads, 1, 'one name read from the page'); assert.ok(r.names <= 2, 'the names as wide as on the page: ' + r.names + ' px off');
   assert.deepEqual(errors, []); console.log('ok');
 } finally { await browser.close(); }

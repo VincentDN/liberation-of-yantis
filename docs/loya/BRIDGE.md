@@ -161,7 +161,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   map; it touches no deployment and no settlement.
 - `loya-rebel-look` (operator lane): cosmetics edits made on the operator screen, `{ rebelId: { bandana, shirt, pants, hat } }`;
   the island folds it into the roster on return.
-- `loya-large` (SC7): `'on'` turns the campaign's large battles on in this browser (developer switch on the game page, `99ze`; read by `island/loya/large.js`).
+- `loya-large` (SC7): `'on'` or `'off'` turns the campaign's large battles on or off in this browser, whatever `LARGE.on` says (developer switch on the game page, `99ze`; read by `island/loya/large.js`).
 - `loya-women` (W80): `'off'` when the women of the band (the four founders, and volunteers with a woman's name) do not wear a woman's head and build (developer switch on the game page, `93n`; the island
   reads it in `island/loya/rebel-looks.js`). Not set: on.
 - Claudov's own stash and inventory keys stay as they are: **Claudov's stash is the Resistance stash.**

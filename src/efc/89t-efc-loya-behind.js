@@ -4,7 +4,9 @@
    Only the drawing waits: the soldiers, your health, the sounds, the messages and the places of everything go on at every step, and the first
    picture after the panel closes is a new one. EFC_BEHIND.off = true: the old way (for comparing). */
 const EFC_BEHIND = { off: false, hz: 10, skip: false, at: -1e9, w: 0, h: 0, drawn: 0, kept: 0, was: false };
-function efcBehindCovered() { return !EFC_BEHIND.off && !!EFC_UIR.panel && MATCH.state === 'playing' && !KC.active && !EFC_BENCH_BOOT; }
+/* The firing range's workbench hides all of the range: a solid screen over the whole window, with its own 3D picture to pay for */
+function efcBehindBench() { return !!EFC_BENCH.dialog && EFC_BENCH.dialog.open; }
+function efcBehindCovered() { return !EFC_BEHIND.off && (!!EFC_UIR.panel || efcBehindBench()) && MATCH.state === 'playing' && !KC.active && !EFC_BENCH_BOOT; }
 /* Decided once a picture, in the game's own loop: whoever calls renderFrame outside it always gets one */
 const efcBehindFrame0 = frame;
 frame = function (now) { // eslint-disable-line no-func-assign

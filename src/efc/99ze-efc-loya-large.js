@@ -83,10 +83,10 @@ efcProvide('loya:start', (p) => {
 /* eslint-enable no-func-assign */
 
 /* ---------- The switch, with the other developer rows (93n) ---------- */
-Settings.efcLarge = (() => { try { return localStorage.getItem(EFC_LARGE.key) === 'on' ? 'on' : 'off'; } catch (e) { return 'off'; } })();
+Settings.efcLarge = (() => { try { return localStorage.getItem(EFC_LARGE.key) || 'auto'; } catch (e) { return 'auto'; } })();
 for (const [, rows] of typeof OPT_TABS !== 'undefined' && !EFC_SLICE ? OPT_TABS : []) {
   const i = rows ? rows.findIndex((r) => r[1] === 'efcWomen') : -1; if (i < 0) continue;
-  rows.splice(i + 1, 0, ['select', 'efcLarge', 'Large battles in the campaign (developer)', [['off', 'Off'], ['on', 'On']], () => {
-    try { if (Settings.efcLarge === 'on') localStorage.setItem(EFC_LARGE.key, 'on'); else localStorage.removeItem(EFC_LARGE.key); } catch (e) { /* private mode: off */ }
+  rows.splice(i + 1, 0, ['select', 'efcLarge', 'Large battles in the campaign (developer)', [['auto', 'As the game ships'], ['on', 'On'], ['off', 'Off']], () => {
+    try { if (Settings.efcLarge === 'auto') localStorage.removeItem(EFC_LARGE.key); else localStorage.setItem(EFC_LARGE.key, Settings.efcLarge); } catch (e) { /* private mode: as the game ships */ }
   }, 'dev']); break;
 }

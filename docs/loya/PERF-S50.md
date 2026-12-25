@@ -585,6 +585,33 @@ The page with a raid picture 0.1 s or 1 s old against a new one: no point differ
 so the slowest pictures gain less than the average. Real frame rates are still to come: on Rocinante, `weak-pc.mjs` with `AB=EFC_BEHIND.off THEN='efcUirOpen("inv")'`.
 Test: `test-loya-behind.mjs`; it also fails if the panel ever lets more through.
 
+## One layout for every soldier, cheaper grass (24 to 25 Dec, night)
+
+`battle-profile.mjs` on the largest battles, looking once a millisecond (`EVERY=1000`; at 0.25 ms the looking itself added 7 ms to a picture): about 16.5 ms a picture here in the
+Suburbs, of which the men's thinking 6, drawing 6, poses 2, the map 1.7, the rest under 1 each. No single function stood out; what did was how the men lie in memory.
+
+- **Soldiers** (`89v-efc-loya-shapes.js`): about 130 fields were put on a man during the raid, each man in the order of what happened to him. 44 men had 37 layouts, and
+  the browser reads a field quickly only from objects with one layout. Now every field is there from birth: one layout for all men, one for their models. Nothing else changes.
+  **Rule: a new field on a soldier or on his model gets its name in `EFC_SHAPE`.** `test-loya-shapes.mjs` names the ones that are missing.
+- **Bending grass** (`02n-flore.js`): the numbers of one spot lie together and the loop has no unpredictable branches: 0.39 -> 0.17 ms a picture with men moving, 0.13 -> 0.08
+  standing. After 900 pictures the texture differs from the old one in one value, by 1 of 255.
+
+Old and new build side by side, Huge, 25 s, one core, the same clock and dice (`SAME=1 SEED=n EFC_TEST_URL=...`; the fights still drift apart somewhat, so read the rows together).
+Both builds had the new grass, so this is the layout alone. "Logic" is everything but drawing.
+
+| | Whole picture, old / new | Logic, old / new |
+|---|---|---|
+| Suburbs | 21.7 / 19.5 ms | 10.8 / 8.8 ms |
+| Crossroads, dice 1 | 26.3 / 22.6 | 15.2 / 11.4 |
+| Crossroads, dice 2 | 28.6 / 28.2 | 16.3 / 15.3 |
+| Crossroads, dice 3 | 24.2 / 23.7 | 13.3 / 12.6 |
+| Elatos ridge, dice 1 | 11.5 / 10.2 | 5.2 / 4.3 |
+| Elatos ridge, dice 2 | 9.6 / 8.2 | 4.3 / 3.6 |
+
+Tried and dropped, no gain outside chance: working out places only for things that moved, a ready-made upload of the shaders' numbers, a rewritten cloth step (12 % of 0.1 ms).
+`?shapes=0` in the address is the old way; `tools/dev/loya/real-shapes.sh` runs both in turns on Rocinante, on one core and on two.
+Not measured: a real PC, and what is left of the gain on the main core when the men think on the second one (they think faster there too).
+
 ## The slowest single pictures (24 Dec, night)
 
 Raids run well above 60 pictures a second on Rocinante, yet 5 to 13 % of the pictures in the heaviest ones took longer than 1/60 s. `tools/dev/loya/slow-frames.mjs [map] [secs]` takes
@@ -599,10 +626,14 @@ Times below are from that machine, roughly three times slower than Rocinante; th
 | Every death: all loot containers joined again | 4 to 17 ms | Each container's points are kept (`89i`) |
 | An object breaking: the size of its group worked out for each piece | 7 ms | Once a picture (`04b-physprops.js`) |
 | The hit mark and the skull, restarted by reading the page | 3 ms each | `animAgain(el)` (`09-game.js`) |
+| A new name over one of your men (Huge battles: every few seconds), measured on the page | 13 ms | Worked out from its letters after the first (`09m-marqueurs.js`) |
 | Men and guns seen for the first time: up to 250 buffers, 7 MB | no work of ours; the graphics driver's | Sent at the end of `startMatch` (`89w-efc-loya-firstseen.js`), 0.06 to 0.1 s, about 45 MB; 19 KB left when every man is shown at once |
 
 Rules: never read the page (`offsetWidth`, `getBoundingClientRect`, `checkVisibility`) during a picture after something was written to it; restart an animation with `animAgain`. A geometry that
 a soldier or gun swaps to later belongs in `userData.lite`, `gunWhole`, `efcAll` or `efcOwn`, where `efcFirstSeen` finds it.
+
+Huge battle in the Suburbs, both halves on one core (`BATTLE=suburbs SIZE=huge`): one picture in 599 over three times the ordinary one. The slow ones are the soldiers' own thinking, which runs on the second core
+in the game itself.
 
 Left: one large memory cleanup of 30 to 90 ms headless once or twice a minute (about 830 KB of short-lived memory a picture), and soldiers who arrive in mid-raid with a gun nobody else has.
 The headless run cannot prove a gain in the slowest 1 % (its noise is as large as the difference); the causes above no longer show up among its slowest pictures. Not measured on a real card yet:
@@ -649,3 +680,26 @@ has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true
 The two heavy raids measured before run about 8 to 13 % slower on average. Two runs of the same raid differ by as much, and the men alive differ from run to run, so this is a small loss at most, not yet pinned on
 one system. No freeze: nothing over 55 ms (22 Dec, before the shader fix: up to 184 ms). Maps loaded in 10.7 to 12.5 s. Mines are only on Elatos here: the harbour, Suburbs and Old Town have no room for them.
 Screen at 4K, Low and Medium, and somebody really playing: not measured this time.
+
+## Holding 60 (24 Dec, night)
+
+Vincent: "We want this game to run at a butter smooth 60fps no matter what the load is." `89n-efc-loya-ease.js` was rewritten (`EFC_EASE.off = true`: none of it). Before, it acted only
+when pictures already came at under 45 a second, and never at High. Now it watches how long our own code and the graphics card take, and where that is heading, and acts while there is
+still room. What the steps are and when they are taken is in the head of the file.
+
+Headless, a made-up PC on a 60 pictures a second screen (`test-loya-ease.mjs`): a load that climbs from 9 to 16 ms gives no late picture (119 of about 1080 without), two minutes of
+it none (991 without), a sudden jump 9; a steady load anywhere between 11 and 17 ms changes the step at most once a minute. This assumes that the steps save 10, 17 and 22 %.
+
+What they save in a real Huge battle in the Suburbs, headless (our code per picture, middle one): step 1 about 6 to 10 %, step 2 about 8 to 16 %, step 3 about 10 to 16 %. With and
+without easing in turns inside one fight (`tools/dev/loya/ease-ab.mjs suburbs huge medium 16`): late pictures 12 instead of 18 %, at a chosen High 11 instead of 16 %; other runs were
+closer together, and this machine is noisy.
+
+**So it does not hold 60 in every fight.** When a battle needs far more than 17 ms a picture, easing cannot make up for it, and it does nothing about single slow pictures.
+Below about 38 pictures a second step 1 loses most of its effect: a soldier may not take a longer step than 0.05 s, or he would walk through walls.
+
+**Not measured on Rocinante yet** (it went offline on 24 Dec). To run, from `D:\SynologyDrive\Downloads-Temp\loya-perf`, new against old inside one fight, against the beta site:
+
+    AB=EFC_EASE.off STEP=auto CASES=worst QS=medium,high RATES=1,2 node weak-pc.mjs ease
+    AB=EFC_EASE.off BATTLES=suburbs,crossroads SIZES=huge REPS=3 node real-battle.mjs ease-battle
+
+The first is the one that matters: with the second core on, Huge battles there run at about 95 a second, where easing has nothing to do.
