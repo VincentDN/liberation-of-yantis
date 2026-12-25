@@ -158,13 +158,15 @@ function efcCellsPlanes(T, m) {
   const d = T.d; T.F.setFromProjectionMatrix(m); if (!T.p) T.p = new Float64Array(48); let i = 0;
   for (const { normal: n, constant } of T.F.planes) { T.p.set([n.x, n.y, n.z, constant, Math.abs(n.x), Math.abs(n.y), Math.abs(n.z), d ? Math.max(0, n.x * d.x + n.y * d.y + n.z * d.z) : 0], i); i += 8; }
 }
+/* Easing off (89n) lets a shadow map last longer, so it must have been drawn with that much room: all of them once more at a new step */
+efcOn('ease', () => { for (const p of SHADOW_STAGGER.p) if (p) p.set(1e9, 0, 0); });
 function efcCellsKey(k, at, e) { let same = true; for (let i = 0; i < 16; i++) if (k[at + i] !== e[i]) { k[at + i] = e[i]; same = false; } return same; }
 const _clM = new THREE.Matrix4(), _clP = new THREE.Matrix4();
 /* Things whose shadow can reach the player's picture; null: all of them (killcam, another kind of camera) */
 function efcCellsSun() {
-  const E = EFC_CELLS, S = E.sun, L = SHADOW_STAGGER, ease = EFC_EASE.step; if (!csm || !camera.isPerspectiveCamera || KC.active || E.off || EFC_SCENE.noCull) return null;
+  const E = EFC_CELLS, S = E.sun, L = SHADOW_STAGGER, ease = EFC_EASE.now; if (!csm || !camera.isPerspectiveCamera || KC.active || E.off || EFC_SCENE.noCull) return null;
   const fov = Math.max(camera.fov, Settings.fov || 0), k = S.key, a = efcCellsKey(k, 0, camera.matrixWorldInverse.elements), b = efcCellsKey(k, 16, camera.projectionMatrix.elements);
-  const turn = 1.2 * Math.max(2 * Math.acos(Math.min(1, L.maxTurn)), ease ? EFC_EASE.turn : 0), pad = 0.6 + Math.max(L.maxMove, ease ? EFC_EASE.move : 0, 0.6), d = csm.lightDirection, slope = -d.y > 0.02 ? 1 / -d.y : 0;
+  const turn = 1.2 * Math.max(2 * Math.acos(Math.min(1, L.maxTurn)), ease.turn || 0), pad = 0.6 + Math.max(L.maxMove, ease.move || 0, 0.6), d = csm.lightDirection, slope = -d.y > 0.02 ? 1 / -d.y : 0;
   if (a && b && S.fov === fov && S.turn === turn && S.pad === pad && S.slope === slope && S.d === d && S.sx === d.x && S.sz === d.z) return S;
   // the player's view at its widest: looking down a sight narrows it, and a far map may outlast the way back
   const w = Math.tan(camera.fov * Math.PI / 360) / Math.tan(fov * Math.PI / 360); _clP.copy(camera.projectionMatrix); _clP.elements[0] *= w; _clP.elements[5] *= w;
