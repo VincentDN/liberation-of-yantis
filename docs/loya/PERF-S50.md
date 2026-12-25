@@ -697,6 +697,41 @@ Rule: the order of the triangles of a map's piece changes in `finalizeWorld`; co
 Not measured on a real graphics card yet. Rocinante, old and new in turns, `weak-pc.mjs` beside `play-bot.js`: `AB=EFC_CELLS.off` inside one fight (understates it: the old way
 has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true'`.
 
+## Men behind walls (25 Dec): built, off until measured
+
+Vincent, 25 Dec: abstract heavily whatever the player does not see. Men outside the picture were already left out and moved at half rate (89h). What was left:
+
+- **Not drawn** (`src/efc/89y-efc-loya-unseen.js`, `EFC_UNSEEN`, `?unseen=1`). A man wholly behind one wall is left out, asked again at every picture; his shadow too where it falls
+  in shade. His 31 bones are set only when he is about to be drawn. What he thinks and where he can be hit come from his joints, which are untouched: a 40 s battle played on and
+  off is the same to the last number, bones included.
+- **A slower pace** (`src/efc/89z-efc-loya-calm.js`, `EFC_CALM`, `?calm=1`). An unseen man over 25 m away who has not seen, heard or felt an enemy for 4 s takes 20 steps a second.
+  He is back at every step in the picture in which that changes.
+
+Headless, one core, ms of this machine a picture, the ways in turns inside one run (`unseen-cost.mjs raid lotissement`, the heaviest ordinary raid: 26 men, 2.6 seen, 16.4 behind
+walls, all of those calm):
+
+| Way | Picture | |
+|---|---|---|
+| As it is | 5.86 | |
+| `EFC_UNSEEN` | 5.42 | -8 % |
+| Both | 5.27 | -10 % |
+| For scale: calm men frozen altogether | 5.14 | -12 % |
+| For scale: unseen men neither drawn nor thinking | 4.10 | -30 % |
+
+Freezing unseen men is not done: they shoot, flank and decide battles. In a Huge battle nobody is calm (everybody hears the fight), so only `EFC_UNSEEN` helps there; its thinking
+runs on the second core.
+
+**A collision box is not what is drawn.** Shelves, cranes, tree trunks and machines have holes. Only walls and houses hide a man (`efcUnseenCovers`), and
+`node tools/dev/loya/unseen-walls.mjs <map>` tries every such box of a map: on all 16 no line gets through. `unseen-picture.mjs` compares whole pictures: 16 views on each map, no
+point differs. Run the first one after changing a map. Test: `test-loya-unseen.mjs`.
+
+Do raids end the same way? 80 raids by the stand-in player (`play-odds.mjs`, 60 steps a second, four allies, checkpoint, patrol post, village, fort and hunter column, day and night),
+the same 40 with both on and both off: 20 and 21 won, 81 and 77 s, 3.5 and 3.6 kills, 113 and 112 damage taken, 0.85 and 0.62 allies lost. An enemy noticed the player at 41.5 and
+39.9 m. Single raids went either way (4 won only with it, 5 only without), which is chance; 40 raids would show a large shift, not one of a few per cent.
+The second core's tests (`test-loya-core2`, `-core2-raid`) pass with both on.
+
+**Not measured on a real graphics card yet.** Rocinante: `node tools/dev/loya/real-unseen.mjs`.
+
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
 `real-gpu.mjs`, RTX 4070, Ryzen 7 5700X, 1920x1080, High, no frame limit, beta of 23 Dec 09:00 UTC. In brackets: 22 Dec, evening. Two runs where there are two numbers.
