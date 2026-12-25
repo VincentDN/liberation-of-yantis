@@ -672,6 +672,8 @@ Counted headless on the map alone, High, day, a slow turn at up to six places (`
 | `lotissement` | 169 | 132 | -22 % | 639k | 358k | -44 % |
 | `tephra` | 126 | 107 | -15 % | 484k | 224k | -54 % |
 
+Counted before faces close to each other were kept together (below), which gives a little back: with it `elatos` goes from 226 to 137 draws and 1648k to 760k triangles.
+
 At night in the rain: `elatos` 228 to 139 draws and 1669k to 780k triangles, `meltem` 372 to 284 and 1047k to 654k. The pictures differ only in where the raindrops are.
 
 The same view drawn whole and by squares does not differ in one run (at most a few points out of 129,600). Between the old and the new way of building the map
@@ -682,7 +684,7 @@ material less than 15 cm apart are kept in their old order for that reason (`efc
 Rule: the order of the triangles of a map's piece changes in `finalizeWorld`; code that keeps places in that list must read it after that.
 
 Not measured on a real graphics card yet. Rocinante, old and new in turns, `weak-pc.mjs` beside `play-bot.js`: `AB=EFC_CELLS.off` inside one fight (understates it: the old way
-has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true'`.
+has more pieces), then two runs each with and without `PRE='EFC_CELLS.split=true'`. All of it in one go: project files, `liberation-of-yantis/perf/map-drawing/run.mjs`.
 
 ## Heaviest raids on Rocinante again (W124, 23 Dec, morning)
 
