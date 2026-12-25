@@ -1,4 +1,7 @@
-/* LoYa: holding 60 pictures a second when the load rises. The raid watches how long its own work and the graphics card take, not how many pictures came: a load
+/* SWITCHED OFF since 25 Dec 2026 (EFC_EASE.max = 0: no step is taken; EFC_EASE.card = false). On Rocinante the steps gave no gain, and where pictures were close to late
+   more of them came late with the steps than without (docs/loya/PERF-S50.md, "Holding 60, measured"). Only the last line of the steps below still works: automatic quality
+   leaves High at under 30 pictures a second. To try the rest: EFC_EASE.max = 3, EFC_EASE.card = true.
+   LoYa: holding 60 pictures a second when the load rises. The raid watches how long its own work and the graphics card take, not how many pictures came: a load
    that climbs is seen while there is still room, and the raid eases off before a picture comes late.
    - The processor: every EFC_EASE.every pictures the longer ones of the last 16 are looked at, and where they are heading. Past `high` of the time a picture has, one step
      up (each step has its own mark: what may be seen waits longer); past `over`, two. What each step saves is measured when it is taken (EFC_EASE.save), and a step is given back only when the raid would stay under its mark without it
@@ -13,7 +16,7 @@
    Automatic quality on a strong card (High) goes to Medium when all steps are taken and pictures still come at under 30 a second.
    EFC_EASE.off = true: none of it. Report: docs/loya/PERF-S50.md, "Holding 60". */
 const EFC_EASE = {
-  off: false, step: 0, max: 3, every: 8, high: [0.72, 0.8, 0.86], over: 0.95, screen: 0, need: 2000, needMin: 2000, needMax: 60000, upAt: -1e9, downAt: -1e9, goodAt: 0, slow: 0,
+  off: false, step: 0, max: 0, card: false, every: 8, high: [0.72, 0.8, 0.86], over: 0.95, screen: 0, need: 2000, needMin: 2000, needMax: 60000, upAt: -1e9, downAt: -1e9, goodAt: 0, slow: 0,
   n: 0, i: 0, c: new Float32Array(16), w: new Float32Array(16), last: 0, load: 0, heading: 0, gpu0: 0, gpuAt: -1e9, full: false, save: [0, 0, 0, 0], from: 0, log: [],
   now: null, tick: 0,
   steps: [
@@ -32,7 +35,7 @@ function efcEaseSet(n) {
 }
 function efcEaseClear() { const E = EFC_EASE; E.n = E.last = E.slow = 0; E.goodAt = 0; E.from = 0; E.gpu0 = 0; E.full = false; }
 /* How far it may go: a quality the player chose himself keeps its look at High */
-function efcEaseTop() { return RQ.tier === 'high' && QUALITY[gfxSet('quality')] ? 1 : EFC_EASE.max; }
+function efcEaseTop() { return RQ.tier === 'high' && QUALITY[gfxSet('quality')] ? Math.min(1, EFC_EASE.max) : EFC_EASE.max; }
 function efcEaseMay() { return !EFC_EASE.off && !EFC_BENCH_BOOT && MATCH.state === 'playing' && !MATCH.online; }
 /* Not a picture of the raid as it is played: nothing is learned from it */
 function efcEaseIdle(interval) { return interval > 250 || document.hidden || efcPauseHold() || !!EFC_UIR.panel; }
@@ -51,15 +54,15 @@ function efcEaseTick(now, interval, cpu) {
   const top = efcEaseTop(); if (E.step > top) { efcEaseSet(top); efcEaseClear(); return; }
   const budget = efcEaseBudget(), load = efcEaseAt(E.c, 11), med = efcEaseAt(E.w, 7), was = E.last || load; // (the 12th of 16: one slow picture is no load)
   E.load = load; E.last = load; E.heading = load + Math.max(0, Math.min(load - was, budget * 0.2));
-  efcEaseCard(now, med, budget);
+  if (E.card) efcEaseCard(now, med, budget);
   if (E.from && now - E.upAt > 400) { const s = Math.max(0, E.from - load); E.save[E.step] = E.save[E.step] ? E.save[E.step] * 0.7 + s * 0.3 : s; E.from = 0; } // what the step took off
-  const late = med > budget * 1.12 && load > med * 0.5, mark = (n) => budget * E.high[n], hot = E.heading > mark(Math.min(E.step, top - 1)) || late || E.full; // (full: the card is the limit and its resolution as low as it goes)
+  const late = med > budget * 1.12 && load > med * 0.5, mark = (n) => budget * E.high[n], hot = E.heading > mark(Math.max(0, Math.min(E.step, top - 1))) || late || E.full; // (full: the card is the limit and its resolution as low as it goes)
   if (hot) {
     E.goodAt = 0; if (now - E.upAt < 400) return; // the last step is still settling
     if (E.step < top) {
       if (now - E.downAt < 8000) E.need = Math.min(E.need * 2, E.needMax);
       const n = Math.min(top, E.step + (E.heading > budget * E.over || late ? 2 : 1)); E.upAt = now; E.from = n - E.step === 1 ? load : 0; efcEaseSet(n);
-    } else if (RQ.tier === 'high' && top > 1 && med > 1000 / 29 && load > med * 0.5) { // automatic quality, and nothing left to take
+    } else if (RQ.tier === 'high' && !QUALITY[gfxSet('quality')] && med > 1000 / 29 && load > med * 0.5) { // automatic quality, and nothing left to take
       if (++E.slow < 6) return; E.slow = 0;
       RQ.rung = Math.min(RQ.rung + 1, AUTO_LADDER.length - 1); RQ.rungMin = RQ.rung; RQ.scale = 1; applyQuality(); // (stays there for this raid's page: no way back up to flicker with)
     }

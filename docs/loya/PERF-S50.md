@@ -730,12 +730,27 @@ closer together, and this machine is noisy.
 **So it does not hold 60 in every fight.** When a battle needs far more than 17 ms a picture, easing cannot make up for it, and it does nothing about single slow pictures.
 Below about 38 pictures a second step 1 loses most of its effect: a soldier may not take a longer step than 0.05 s, or he would walk through walls.
 
-**Not measured on Rocinante yet** (it went offline on 24 Dec). To run, from the `loya-perf` folder there, new against old inside one fight, against the beta site:
+### Holding 60, measured (25 Dec): no gain, switched off
 
-    AB=EFC_EASE.off STEP=auto CASES=worst QS=medium,high RATES=1,2 node weak-pc.mjs ease
-    AB=EFC_EASE.off BATTLES=suburbs,crossroads SIZES=huge REPS=3 node real-battle.mjs ease-battle
+Rocinante, 1080p, no frame limit, `weak-pc.mjs` with easing and without in turns (four slices of 8 s each) in one heavy Suburbs raid, the page slowed down by Chrome. Pictures over
+16.9 ms, and what the slowest 5 % took at least:
 
-The first is the one that matters: with the second core on, Huge battles there run at about 95 a second, where easing has nothing to do.
+| | with easing | without |
+|---|---|---|
+| Medium, normal speed | 0.8 %, 10.5 ms | 2.0 %, 12.6 ms |
+| Medium, x1.5 | 6.7 %, 17.7 ms | 4.1 %, 16.3 ms |
+| Medium, x2 | 26.4 %, 25.2 ms | 20.9 %, 21.7 ms |
+| High, normal speed | 0.4 %, 10.2 ms | 0.5 %, 10.6 ms |
+| High, x1.5 | 5.5 %, 17.4 ms | 2.6 %, 15.0 ms |
+| High, x2 | 36.9 %, 28.4 ms | 27.2 %, 22.9 ms |
+
+Huge in the Suburbs, one core (the test's page has no second core), High: 52 and 73 pictures a second with, 66 and 84 without; the fights differ and "without" always went first,
+so this counts for little by itself. Other programs (python) worked on the PC for part of the time.
+
+In all four rows where time is short it was worse, so the steps are off (`EFC_EASE.max = 0`). Our own code took as long as before (High x2: 12.6 against 12.5 ms), the card a little longer
+(13.6 against 12.7 ms). The headless gain above did not show here: headless nothing is really drawn. A guess at why, not tested: shadow maps that wait are then drawn together, so single
+pictures get heavier while the average stays; the test turns the view all the time, which brings that on. The earlier lowering of the 3D resolution (`EFC_EASE.card`) was not part of
+this test and is off until it is measured too. `run-levers.sh` in `tools/dev/loya/ease` tests each saving on its own.
 
 ## The night's changes together (25 Dec)
 

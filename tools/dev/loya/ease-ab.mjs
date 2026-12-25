@@ -16,7 +16,7 @@ const r = await page.evaluate(([target, secs, slice]) => {
   efcEaseTick = (now, iv, cpu) => tick(now, Math.max(16.667, ms), cpu * k); // eslint-disable-line no-func-assign
   const LOOK = () => { const F = efcBattleFoes(), R = EFC_ALLY.on.filter((b) => b.alive && !b.off); if (!F.length || !R.length) return; me.pos.copy(R[0].pos); me.vel.set(0, 0, 0); const f = F[0]; PL.yaw = me.yaw = Math.atan2(me.pos.x - f.pos.x, me.pos.z - f.pos.z); };
   while (MATCH.time < 18) matchTick(1 / 30, false);
-  EFC_EASE.off = true; const first = []; for (let i = 0; i < 120; i++) { if (i % 60 === 0) LOOK(); PL.yaw = me.yaw += 0.004; const a = performance.now(); frame(T += 16.667); first.push(performance.now() - a); } k = target / first.sort((a, b) => a - b)[60];
+  EFC_EASE.max = 3; EFC_EASE.off = true; const first = []; for (let i = 0; i < 120; i++) { if (i % 60 === 0) LOOK(); PL.yaw = me.yaw += 0.004; const a = performance.now(); frame(T += 16.667); first.push(performance.now() - a); } k = target / first.sort((a, b) => a - b)[60];
   const out = [[], []], steps = [0, 0, 0, 0], t0 = performance.now(); let held = 0, b = 0, moves = 0, n = 0;
   while (performance.now() - t0 < secs * 1000 && MATCH.state === 'playing') {
     const off = [0, 1, 1, 0][b++ % 4]; if (off && !EFC_EASE.off) held = EFC_EASE.step; EFC_EASE.off = !!off; if (off) efcEaseSet(0); else efcEaseSet(held); LOOK(); let was = EFC_EASE.step;
