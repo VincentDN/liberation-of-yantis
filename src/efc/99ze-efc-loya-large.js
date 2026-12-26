@@ -14,17 +14,21 @@ const EFC_LARGE = {
   core2: () => efcC2For({ large: true }) && !EFC_C2P.fail, // does the second core carry it (99zz)? Not when it has just failed on this computer
   few: 3, rout: 45, // the last few of them run when nobody has come to help for this many s
   next: [], size: null, op: null, endAt: 0,
+  // where the war's battles are easier than the test battles of the same size (Vincent, 26 Dec: "Easier, then on"; docs/loya/LARGE-ODDS-2026-12-24.md): fewer
+  // of them at once, more rebels on a slow computer, and what hits you does half
+  sizes: { heavy: { more: 10, foes: 12 }, large: { foes: 22 } }, hurt: 0.5,
 };
 /* How much harder an Occupier's round hits a squad's rebel, by map, where it is not EFC_BATTLE_FIGHT.tough (the test battles have theirs in op.tough). Without a
    shot of yours the squads bring down a third to all of them, by the map (tools/dev/loya/large-time.mjs; one run differs from the next by 15 men and more) */
 const EFC_LARGE_TOUGH = { lotissement: 1.3, embruns: 0.9, sable: 0.9, givre: 1.6, outpost: 1.6, convoy: 1.5, forest: 1.5 };
 function efcLargeOp() { const op = EFC_LOYA_RAID.op; return op && op.large && !MATCH.online ? op : null; }
 function efcLargeWeak() { return RQ.tier === 'low' || EFC_EASE.step > 1 || (navigator.hardwareConcurrency || 8) <= 4; }
+function efcLargeSizes() { return Object.fromEntries(Object.entries(EFC_BATTLE_SIZES).map(([k, S]) => [k, { ...S, ...EFC_LARGE.sizes[k] }])); }
 /* The size of this battle on this computer, the same from the loading screen to the end */
 function efcLargeSize(op) {
   const L = EFC_LARGE; if (L.op === op) return L.size;
   const rank = (z) => L.order.indexOf(z), cap = efcLargeWeak() ? L.most.weak : L.core2() ? 'front' : L.most.alone;
-  const want = EFC_BATTLE_SIZES[op.large.size] ? op.large.size : 'large', S = EFC_BATTLE_SIZES[rank(want) > rank(cap) ? cap : want];
+  const want = EFC_BATTLE_SIZES[op.large.size] ? op.large.size : 'large', Z = rank(want) > rank(cap) ? cap : want, S = efcLargeSizes()[Z];
   L.op = op; L.size = { ...S, men: op.men, foes: Math.min(S.foes, op.men) }; return L.size;
 }
 function efcLargePeople(op) { return Array.isArray(op.volunteers) ? op.volunteers.filter((a) => a && a.id && a.from) : []; }
@@ -40,6 +44,10 @@ efcAllyVolunteers = function () {
 function efcLargeInto(L) {
   for (const b of L) { const a = EFC_LARGE.next.shift(); if (a) { const diff = b.efcAlly.diff; Object.assign(b.efcAlly, efcAllyIs(a, b.efcAlly.k), { diff, own: false }); } }
 }
+
+/* What hits you, before anything else looks at the damage: 'downed' (23a) decides on the number it is given */
+efcOn('damage', (dmg, v, a) => (v === PL.ent && a && a !== v && efcLargeOp() ? dmg * EFC_LARGE.hurt : undefined));
+EFC.hooks.damage.unshift(EFC.hooks.damage.pop());
 
 /* ---------- Won, and over ---------- */
 efcOn('raid:begin', () => { EFC_LARGE.endAt = 0; if (!efcLargeOp() || !EFC_OBJ.on || EFC_OBJ.rule !== 'post') return; Object.assign(EFC_OBJ, { rule: 'battle', foes: [], half: 0 }); efcObjDraw(); });

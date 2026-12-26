@@ -13,7 +13,7 @@ await page.evaluate(() => {
   window.KILL = (b) => { b.protT = 0; applyDamage(b, 99999, b.squad === 'w' ? PL.ent : efcBattleFoes()[0] || null, 'test'); };
   window.START = (op, core2, weak) => { if (MATCH.state !== 'menu') toMenu('main'); EFC_LARGE.core2 = () => core2; window.efcLargeWeak = () => weak; efcLargeWeak = window.efcLargeWeak; EFC_DEV.health = false; op.map = efcLoyaMissionMap(op) || op.map; efcCall('loya:start', { op, rebel: op.rebel }); }; // eslint-disable-line no-undef
 });
-const sizes = await page.evaluate(() => Object.fromEntries(Object.entries(EFC_BATTLE_SIZES).map(([k, S]) => [k, { more: S.more, foes: S.foes, men: S.men }])));
+const sizes = await page.evaluate(() => Object.fromEntries(Object.entries(efcLargeSizes()).map(([k, S]) => [k, { more: S.more, foes: S.foes, men: S.men }])));
 for (const [k, S] of Object.entries(LARGE.sizes)) ok(JSON.stringify(sizes[k]) === JSON.stringify(S), `size ${k}: the island and the game have the same numbers`, [sizes[k], S]);
 const play = async (op, core2 = true, weak = false) => {
   await page.evaluate(([op, core2, weak]) => START(op, core2, weak), [op, core2, weak]);
@@ -63,11 +63,16 @@ for (const name of Object.keys(FIGHTS).filter((n) => !only.length || only.includ
 }
 if (!only.length || only.includes('weak')) {
   const { L, op } = sendOff('city'); await play({ ...op, id: 'weak' }, false, true); const s = await look();
-  ok(s.foes <= 24 && s.rebels === op.allies.length + 5 && s.fresh === L.people.length - 5 && s.size.men === op.men, 'a slow computer: 10 against 24 at once, the same totals', s);
-  await play({ ...op, id: 'alone' }, false, false); const a = await look(); ok(Math.abs(a.foes - 32) <= 1 && a.rebels === op.allies.length + 15 && a.fresh === L.people.length - 15, 'without the second core: at most Large', a);
+  ok(s.foes <= 12 && s.rebels === op.allies.length + 10 && s.fresh === L.people.length - 10 && s.size.men === op.men, 'a slow computer: 15 against 12 at once, the same totals', s);
+  await play({ ...op, id: 'alone' }, false, false); const a = await look(); ok(Math.abs(a.foes - 22) <= 1 && a.rebels === op.allies.length + 15 && a.fresh === L.people.length - 15, 'without the second core: at most Large', a);
   const h = sendOff('hold'); await play({ ...h.op, id: 'weakhold' }, false, true);
   const d = await page.evaluate(() => { EFC_DEV.health = true; let peak = 0, out = 0; RUN(200, (i) => { if (i % 15) return; peak = Math.max(peak, efcBattleFoes().length); out = Math.max(out, EFC_DEF.waves.filter((w) => w.out).length); if (i % 60 === 0) for (const b of efcBattleFoes().slice(0, 3)) KILL(b); }); return { peak, out, left: efcDefLeft(), fallen: EFC_BATTLE_FIGHT.fallen, men: EFC_DEF.men, phase: EFC_DEF.phase }; });
-  ok(d.peak <= 24 && d.out === 3 && d.men === 68 && d.fallen > 24, 'a slow computer in a defence: at most 24 at once, all of them in the end', d);
+  ok(d.peak <= 12 && d.out === 3 && d.men === 68 && d.fallen > 24, 'a slow computer in a defence: at most 12 at once, all of them in the end', d);
+}
+if (!only.length || only.includes('weak')) { // what hits you does half in the war's battles, and only there
+  const hit = () => page.evaluate(() => { const me = PL.ent, foe = efcBattleFoes()[0]; return [efcFilter('damage', 10, me, foe, WEAPONS.ak74m, false), EFC_LARGE.hurt]; });
+  const { op } = sendOff('fort'); await play({ ...op, id: 'hurt' }); const [large] = await hit(); await play({ ...op, id: 'hurt2', large: undefined, volunteers: [] }); const [plain] = await hit();
+  ok(large > 0 && Math.abs(large / plain - 0.5) < 0.01, 'you take half the damage in a large battle', [large, plain]);
 }
 if (!only.length || only.includes('off')) {
   disk['loya-large'] = 'off'; const { L, op } = sendOff('fort'); ok(!L && !op.large && op.men === 40 && !op.volunteers.length, 'switched off: the fort is an ordinary raid', op.large);

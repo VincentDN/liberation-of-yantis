@@ -147,6 +147,8 @@ The same text is in the game, in Settings, Handbook (`src/efc/88d-efc-loya-handb
 - **Stolen guns.** Guns and kit you carry out of a raid go to the band. They pay for promotions, and promotions bring medics, scouts and heavier weapons. The rebel band screen says where to look for the rare kit a class still needs.
 - **Standard issue.** Bring home eight guns of one kind and that kind becomes standard. Promotions no longer use one up, your free loadout carries it, and allies who use that kind carry it too.
 - **Volunteers.** A place that is free sends up to three volunteers a week, more when its people are with you and none when its doors are shut. Take the band there to let them join, for one meal each. When you attack Yantov, freed places send fighters of their own, up to five.
+- **Large battles.** Late in the war, with two or more places free, some fights bring everybody: Fort Orion, the armoured column, the last battle for Yantov and an attack on a town you hold. Volunteers from the free places fight in squads of their own, and what hits you does half the damage. Volunteers who fall are gone for good. On a slower computer fewer fight at once.
+- **Losing the camp.** If the Occupier overruns your camp, half of the stash is gone and the band moves on. If it happens a second time, the war is lost. The game keeps saves before every raid and at the start of every day. You find them in Rebel band, with room for six of your own.
 
 ### The Occupier
 

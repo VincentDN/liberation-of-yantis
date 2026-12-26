@@ -2,7 +2,7 @@
 
 User-visible changes on `beta`, newest first.
 
-## 8 to 23 December 2026 (beta): Liberation of Yantis
+## 8 to 26 December 2026 (beta): Liberation of Yantis
 
 The game is now Liberation of Yantis. Every change, day by day, is in the game: click the build number at the top right of the title screen.
 
@@ -10,6 +10,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
 - **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
 - **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are, and hear who they were before the war. Every place has a person of its own to talk to.
+- **Large battles.** Late in the war Fort Orion, the armoured column, the last battle for Yantov and attacks on your towns are fought by everybody: volunteers from every free place against up to 90 Occupiers.
 - **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person, wherever the camp stands, and a town can be prepared before the column arrives. The map says when it does.
 - **What you do in a raid counts afterwards.** A silenced radio, a supply cache carried out or a quiet raid is felt on the island.
 - **Safer saves.** A damaged save opens from its last good copy.

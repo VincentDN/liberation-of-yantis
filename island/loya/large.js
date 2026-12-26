@@ -1,6 +1,6 @@
 // LoYa: large battles in the campaign (docs/loya/LARGE-BATTLES.md, SC7; Vincent, 24 Dec 2026: "Execute the entire plan"). The whole rule is here:
 // which fights are large, how many stand on each side, who comes, and what the dead cost. The game page only reacts to `op.large`
-// (src/efc/99ze-efc-loya-large.js). OFF until the second processor core has been measured on a real PC (SC5): then set LARGE.on to true.
+// (src/efc/99ze-efc-loya-large.js). On since 26 Dec 2026 (LARGE.on).
 // A developer row in the game's settings turns it on or off for one browser, whatever LARGE.on says: localStorage 'loya-large' = 'on' or 'off'. Pure data, no DOM.
 import {SETTLEMENTS, byId, trueName} from 'pp/map/island.js';
 import {counterTarget, sendsVolunteers} from 'pp/shared/campaign/territory.js';
@@ -11,11 +11,12 @@ import {NEWCOMERS} from './people.js';
 import {NAMES} from 'pp/convoy/roster.js';
 
 export const LARGE = {
-  on: false, // THE switch
+  on: true, // THE switch (Vincent, 26 Dec 2026)
   // which fights are large, each with its size; take one out and it is an ordinary raid again
   fights: {city: 'front', fort: 'large', hold: 'large', column: 'large'},
-  // rebels besides you and your four, Occupiers at once, Occupiers in all: EFC_BATTLE_SIZES in src/efc/99z-efc-loya-battles.js (test-loya-large.mjs compares them)
-  sizes: {heavy: {more: 5, foes: 24, men: 48}, large: {more: 15, foes: 32, men: 68}, huge: {more: 25, foes: 44, men: 90}, front: {more: 55, foes: 90, men: 180}},
+  // rebels besides you and your four, Occupiers at once, Occupiers in all: EFC_BATTLE_SIZES in src/efc/99z-efc-loya-battles.js, made easier by
+  // EFC_LARGE.sizes in 99ze (test-loya-large.mjs compares them)
+  sizes: {heavy: {more: 10, foes: 12, men: 48}, large: {more: 15, foes: 22, men: 68}, huge: {more: 25, foes: 44, men: 90}, front: {more: 55, foes: 90, men: 180}},
   // Yantov: five freed places send about 50 people, so everybody of both sides is there at once and nobody comes later. The size's own 180 would be three to
   // each of them; this is what the battle had as Huge, and a weakened garrison goes down to `least`
   total: {city: {men: 90, least: 44}},
