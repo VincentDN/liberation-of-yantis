@@ -51,7 +51,7 @@ try {
   // walking works, the gun keys do nothing
   await key('KeyW'); await step(2); await key('KeyW', 'keyup');
   for (const k of ['KeyG', 'Digit1', 'Digit2', 'Tab', 'KeyR', 'KeyV', 'KeyT', 'KeyQ', 'KeyI', 'KeyB', 'KeyY', 'KeyX', 'KeyN']) { await key(k); await step(0.1); await key(k, 'keyup'); }
-  const b = await page.evaluate((from) => ({ d: Math.hypot(PL.ent.pos.x - from[0], PL.ent.pos.z - from[2]), busy: !!efcCall('ui:busy'), nade: PL.nadeState, state: MATCH.state, gun: VM.lower, hp: EFC.hooks.damage[0](50, PL.ent) }), a.at);
+  const b = await page.evaluate((from) => ({ d: Math.hypot(PL.ent.pos.x - from[0], PL.ent.pos.z - from[2]), busy: !!efcCall('ui:busy'), nade: PL.nadeState, state: MATCH.state, gun: VM.lower, hp: efcFilter('damage', 50, PL.ent, null, null, false) }), a.at);
   assert.ok(b.d > 4, `walked ${b.d} m`); assert.deepEqual([b.busy, b.nade, b.state, b.hp], [false, null, 'playing', 0]); assert.ok(b.gun > 0.97);
 
   // look at Lena: her name and home; F, and she says something true; two by the fire talk when you come near
