@@ -45,7 +45,7 @@ function applyDamage(victim, dmg, attacker, weapon, head, dir, srcPos, life) { /
     // réaction à l'impact (06b-soldier.js) : dans le sens du tir, plus forte en pleine tête
     const M = victim.model; M.hitKick = (M.hitKick || 0) + (head ? 1.4 : 1); M.hitHead = !!head;
     if (dir) (M.hitDir = M.hitDir || new V3()).copy(dir);
-    if (!srcPos && attacker !== victim) botHurt(victim, attacker, dmg, dir, MATCH.time); // pas de riposte contre l'hélicoptère : les bots ne le visent pas
+    if (!srcPos && attacker !== victim) botHurt(victim, attacker, dmg, dir, MATCH.time, weapon); // pas de riposte contre l'hélicoptère : les bots ne le visent pas
   }
   const kill = victim.health <= 0;
   if (attacker.isPlayer && victim !== attacker) hitFeedback(head, kill);

@@ -70,15 +70,16 @@ function efcMosinLoad() {
   }, undefined, (e) => { EFC_MOSIN.state = 'failed'; console.warn('[efc] mosin: ' + (e && e.message)); });
 }
 
-/* Two body hits or one to the head, but the slowest rifle to fire again. Recorded Mosin shots are the engine's 'dmr' bank
+/* Two body hits or one to the head, but the slowest rifle to fire again. knock: the chance that a hit puts a Warden on the ground, where
+   the next hits keep him (79-efc-stagger.js; Vincent, 26 Dec 2026). Recorded Mosin shots are the engine's 'dmr' bank
    (docs/audio/ffsl-map.md). Never on a Warden, never in loot (EFC_FREE_ONLY, 20-efc-items.js). */
 WEAPONS.mosin = {
   id: 'mosin', key: 'mosin', name: 'Mosin-Nagant', type: 'Bolt-action rifle', cat: 'sniper', fam: 'sniper', model: 'mosin', sound: 'dmr', auto: false, bolt: true, boltLower: true, rpm: 45,
-  dmg: [84, 72], range: [60, 160], head: 2.0, legs: 0.8, mag: 5, reserve: 30, tube: true, clip: 5, clipTime: 1.55, shellTime: 0.62, mass: 4.0,
+  dmg: [84, 72], range: [60, 160], head: 2.0, legs: 0.8, knock: 0.85, mag: 5, reserve: 30, tube: true, clip: 5, clipTime: 1.55, shellTime: 0.62, mass: 4.0,
   spread: [0.07, 0.0012], moveSpread: 0.045, recoil: { v: 0.036, h: 0.01, kick: 0.085, rot: 0.12 }, adsTime: 0.33, adsFov: 0.7, move: 0.92, pattern: 'rand', loud: true,
   ai: { ideal: 34, aggr: 0.25, sniper: true }, stats: { dmg: 0.78, acc: 0.76, rng: 0.8, rof: 0.12, mob: 0.55 },
   feel: { kick: 2.0, rot: 1.7, ironKick: 0.3, roll: 0.7, shake: 0.6, fov: 3.2, flash: 1.7, spring: [115, 10], smoke: 0.7, punch: 1.3, spark: 7 },
-  desc: 'Old bolt-action rifle, five rounds. Slow to fire again and slow to load, but it hits hard and costs nothing.',
+  desc: 'Old bolt-action rifle, five rounds. Slow to fire again and slow to load, but a hit knocks most enemies off their feet, and it costs nothing.',
 };
 Object.assign(WEAPONS.mosin, { base: WEAPONS.mosin, att: [], camo: null, slots: [] });
 defineGun('mosin', 'sniper', efcMosinBuild);

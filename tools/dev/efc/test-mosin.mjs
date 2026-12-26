@@ -1,6 +1,6 @@
 // S24 Mosin-Nagant, the free loadout's rifle (src/efc/18i-efc-loya-mosin.js): a raid starts with it and nothing else, one shot per press
 // with the bolt worked between shots, an empty rifle takes a five-round clip, a part-full one single rounds, a short reserve never goes
-// negative; two body hits at 25 m; never loot, never a Warden's. The model file bakes with a bolt that turns and slides (over HTTP only).
+// negative; two body hits at 25 m; never loot, never a Warden's. A hit knocks a Warden down and shots at the bolt's pace keep him down. The model file bakes with a bolt that turns and slides (over HTTP only).
 // Needs python3 build.py; serves dist/ itself. node tools/dev/efc/test-mosin.mjs
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -51,5 +51,30 @@ try {
   assert.deepEqual(run.top.seq, [3, 4, 5]); assert.equal(run.top.res, 28);
   assert.deepEqual(run.short.seq, [0, 1, 2, 3]); assert.equal(run.short.res, 0);
   ok('bolt between shots, clip when empty, single rounds when part full or short of a clip ' + JSON.stringify(run));
+
+  // Knock-down (Vincent, 26 Dec 2026): a hit puts most Wardens on the ground, and shots at the bolt's own pace keep them there
+  const kd = await page.evaluate(() => {
+    const P = PL.ent, W = WEAPONS.mosin, b = efcWardenBots().find((e) => e.alive && !e.efcShwMade && !e.efcMarksman), dir = new V3(1, 0, 0), tick = () => { matchTick(1 / 30, false); P.health = 100; b.health = 100; };
+    const clear = () => { b.efcTip = b.efcStg = b.efcStgS = b.efcProne = b.efcSpz = null; b.health = 100; };
+    const hit = (who, name) => { b.lastForce = { dir: dir.clone(), mag: 3, lift: 0.5, part: 'body' }; applyDamage(b, 10, who, name, false, dir); }; // 10: far under the ordinary threshold
+    b.off = false; b.pos.set(P.pos.x, P.pos.y, P.pos.z); for (let i = 0; i < 15; i++) tick();
+    const share = (who, name, n = 300) => { let k = 0; for (let i = 0; i < n; i++) { clear(); hit(who, name); if (b.efcTip) k++; } clear(); return k / n; };
+    const pal = entities.find((e) => !e.isPlayer && e !== b), t0 = pal.team; pal.team = P.team; pal.isRemote = false;
+    const out = { mosin: share(P, W.name), ak: share(P, WEAPONS.ak47.name), pal: share(pal, W.name) }; pal.team = t0;
+    b.efcShwMade = true; out.shield = share(P, W.name); b.efcShwMade = false;
+    clear(); b.efcProne = { t0: MATCH.time, until: MATCH.time + 9, lost: 0 }; const kn = W.knock; W.knock = 1; hit(P, W.name); out.prone = !b.efcProne && !!b.efcTip; clear();
+    // locked: a hit every bolt cycle for 12 s, then a hit while he is getting up, then left alone
+    let up = 0, fired = 0, t = 0; hit(P, W.name); W.knock = kn;
+    for (let i = 1; i <= 360; i++) { if (i % 41 === 0) hit(P, W.name); tick(); if (!b.efcTip) up++; if (b.input.fire || b.input.firePressed) fired++; }
+    while (b.efcTip && b.efcTip.phase !== 'up' && t++ < 200) tick();
+    out.rising = b.efcTip && b.efcTip.phase; hit(P, W.name); out.again = b.efcTip && b.efcTip.phase;
+    for (t = 0; b.efcTip && t < 300; t++) tick();
+    return { ...out, up, fired, alone: +(t / 30).toFixed(1) };
+  });
+  assert.ok(kd.mosin > 0.77 && kd.mosin < 0.93, 'most hits knock him down ' + JSON.stringify(kd)); assert.ok(kd.shield > 0.35 && kd.shield < 0.65, 'the Shield Warden less often ' + JSON.stringify(kd));
+  assert.ok(kd.ak === 0 && kd.pal === 0, 'only the Mosin, only in the player\'s hands ' + JSON.stringify(kd)); assert.ok(kd.prone, 'a prone Warden too');
+  assert.equal(kd.up, 0, 'never on his feet while hit at the bolt\'s pace'); assert.equal(kd.fired, 0); assert.deepEqual([kd.rising, kd.again], ['up', 'fall'], 'hit while getting up: down again');
+  assert.ok(kd.alone > 1.4 && kd.alone < 4, 'left alone, he gets up ' + kd.alone);
+  ok('knock-down: ' + JSON.stringify(kd));
   assert.deepEqual(errors, []); console.log('mosin ok');
 } finally { await browser.close(); srv.kill(); }

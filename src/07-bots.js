@@ -295,11 +295,11 @@ function botSense(b, now) {
    se trouble un instant, et la décision tactique vient avec un délai de réaction. Touché par un tireur qu'il ne voit pas, il est d'abord
    surpris : il ne se retourne qu'au bout de D.startle (b.startleT, une fois par surprise, les balles qui suivent ne le figent pas plus
    longtemps), puis à la vitesse d'un grand mouvement de tête (D.spin, updateBot). */
-function botHurt(b, attacker, dmg, dir, now) {
+function botHurt(b, attacker, dmg, dir, now, weapon) {
   if (efcDevIgnorePlayer(attacker)) return;
   const D = botDiff(b);
   b.lastHitT = now; b.fear = Math.min(2, b.fear + dmg / 70);
-  if (efcRaidMode()) efcStaggerHit(b, dmg, dir); // raid: a non-fatal hit staggers (src/efc/79-efc-stagger.js)
+  if (efcRaidMode()) efcStaggerHit(b, dmg, dir, efcStgKnock(b, attacker, weapon)); // raid: a non-fatal hit staggers (src/efc/79-efc-stagger.js)
   let late = 0;
   if (!b.visible && attacker && !allied(attacker, b)) {
     if (now - b.startleAt > 2) { b.startleAt = now; b.startleT = now + rand(D.startle[0], D.startle[1]); }

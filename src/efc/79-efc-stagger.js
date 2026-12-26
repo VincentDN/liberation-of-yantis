@@ -12,7 +12,9 @@
      limb, the head or the torso. The host picks a seed; every machine plays the same jolts from it.
    C27-4 tip-over: when the stacked severity reaches EFC_STG.tipK the Warden falls as a powered partial ragdoll (the 06h-ragdoll.js
      body, pulled toward the animated pose by a strength that fades: the legs try to catch him, the rest goes), lies a moment and gets
-     back up by blending to the animated pose (crouched first). Killed meanwhile, the engine's ragdoll takes over from where he lies. */
+     back up by blending to the animated pose (crouched first). Killed meanwhile, the engine's ragdoll takes over from where he lies.
+   Knock-down guns (Vincent, 26 Dec 2026): a weapon with `knock` (the free Mosin, 18i) puts a Warden down on that chance whatever the
+     severity, when a player fires it; once he is down every further hit keeps him there, also while he is getting up. */
 EFC.cfg.stagger = true;
 const EFC_STG = {
   dmgFull: 40, kMin: 0.2, legs: 1.3, head: 0.8, max: 1.3,
@@ -24,6 +26,7 @@ const EFC_STG = {
   spzHealth: 35, spzChance: 0.6, spzDur: 0.9,    // C27-3
   tipK: 1.0, tipChance: 0.15, shieldTipK: 1.3, shieldTipChance: 0.06, // C27-4 (LoYa, Vincent 8 Dec: knock-downs cut to ~35 %; past the
   // threshold a Warden goes down only on this chance, else he staggers harder and his aim is thrown; the Shield Warden is harder still)
+  knockShield: 0.6, // knock-down guns: share of the weapon's chance left on the Shield Warden
   tipFall: 1.6, tipLie: 0.6, tipUp: 1.1, tipMax: 5, // C27-4: severity, s falling (at most), lying, getting up; stale after
   log: null,
 };
@@ -54,7 +57,7 @@ function efcStgStart(e, k, x, z, legs, now, o = {}) {
   const kw = wall < S.wallR ? 0.45 : 1; // against a wall the body is stopped, not thrown
   sp.vx += x * S.kick * k * kw; sp.vz += z * S.kick * k * kw;
   if (o.spz) e.efcSpz = efcSpzPlan(o.spz, now);
-  if (e.efcTip) efcTipPush(e, x, z, k);
+  if (e.efcTip && !(o.tip && e.efcTip.phase === 'up')) efcTipPush(e, x, z, k);
   else if (o.tip) efcTipBegin(e, x, z, kk, !!legs, now);
   if (S.log) S.log.push({ t: now, n: e.name, k: +kk.toFixed(2), legs: !!legs, tip: !!o.tip, spz: !!o.spz, wall: +wall.toFixed(2) });
 }
@@ -66,14 +69,24 @@ function efcStgWall(e, x, z) {
   return h ? h.t : 9;
 }
 
-/* WARDEN seam, botHurt (host or solo). The health is already down: a killed soldier falls as a ragdoll instead. */
-function efcStaggerHit(b, dmg, dir) {
+/* Knock-down chance (0 to 1) of a hit with this weapon (its name, as applyDamage gets it). Players only: the band's own Mosins and
+   any other soldier's gun keep the ordinary odds. */
+function efcStgKnock(b, attacker, weapon) {
+  if (!weapon || !attacker || !(attacker.isPlayer || (attacker.isRemote && !attacker.remoteBot)) || allied(attacker, b)) return 0;
+  for (const id in WEAPONS) if (WEAPONS[id].knock && WEAPONS[id].name === weapon) return WEAPONS[id].knock * (b.efcShwMade ? EFC_STG.knockShield : 1);
+  return 0;
+}
+
+/* WARDEN seam, botHurt (host or solo). knock: efcStgKnock's chance. The health is already down: a killed soldier falls as a ragdoll instead. */
+function efcStaggerHit(b, dmg, dir, knock = 0) {
   if (!efcStgOn(b) || !b.alive || !(b.health > 0)) return;
   const part = b.model && b.model.hitHead ? 'head' : b.lastForce && b.lastForce.part === 'legs' ? 'legs' : 'body';
   const k = efcStgSeverity(dmg, part), x = dir ? dir.x : 0, z = dir ? dir.z : 0, now = MATCH.time, S = EFC_STG;
   const left = b.efcStg && now < b.efcStg.t0 + b.efcStg.dur ? b.efcStg.k * (1 - (now - b.efcStg.t0) / b.efcStg.dur) : 0;
   const sh = !!b.efcShwMade, over = !b.efcTip && !b.efcProne && Math.min(S.max, k + left) >= (sh ? S.shieldTipK : S.tipK);
-  const tip = over && Math.random() < (sh ? S.shieldTipChance : S.tipChance);
+  const up = !!b.efcTip && b.efcTip.phase === 'up', down = knock > 0 && (up || (!b.efcTip && Math.random() < knock));
+  if (down && b.efcProne) efcWardenProneEnd(b, now, 'knock'); // flat and firing back: the hit ends that too
+  const tip = down || (over && Math.random() < (sh ? S.shieldTipChance : S.tipChance));
   const spz = part !== 'head' && b.health < S.spzHealth && (tip || Math.random() < S.spzChance) ? 1 + Math.floor(Math.random() * 1e9) : 0;
   efcStgStart(b, k, x, z, part === 'legs', now, { tip, spz });
   if (!tip && typeof efcWardenProneHit === 'function') efcWardenProneHit(b, now); // S1: may drop prone and fire back (40e-efc-warden-prone.js)
@@ -173,7 +186,7 @@ function efcTipBegin(e, x, z, k, legs, now) {
 function efcTipPush(e, x, z, k) {
   const T = e.efcTip; if (!T) return;
   if (T.phase === 'up') return; // already getting up: the stagger spring takes it
-  T.phase = 'fall'; T.at = MATCH.time; T.R.sleep = false; T.R.still = 0; T.R.t = Math.min(T.R.t, 0.5);
+  T.phase = 'fall'; T.at = T.t0 = MATCH.time; T.R.sleep = false; T.R.still = 0; T.R.t = Math.min(T.R.t, 0.5);
   for (let i = 0; i < T.R.n; i++) { T.R.v[i].x += x * k * 1.2; T.R.v[i].z += z * k * 1.2; }
 }
 /* Strength of the pull toward the animated pose (1/s2): a moment of resistance, then the body goes; legs keep more */
