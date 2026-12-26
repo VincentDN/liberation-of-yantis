@@ -12,9 +12,16 @@ try {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true;
     const op = { id: 'p1', region: 'oros', op: 'checkpoint', map: 'claudov', night: false, seed: 42, rebel: { id: 'niko', name: 'Niko', perks: {} },
       allies: ['Mila', 'Petar'].map((name) => ({ id: name.toLowerCase(), name, class: 'insurgent', level: 2 })) };
-    efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; startMatch({});
+    efcCall('loya:start', { op, rebel: op.rebel }); canvas.requestPointerLock = () => Promise.reject(new DOMException('refused', 'NotAllowedError')); // as a browser does when the last click is too long ago
+    startMatch({}); LOCK.quiet = false; showLockPrompt(true);
     for (const e of entities) if (!e.off && e.alive && !allied(e, PL.ent)) { e.off = true; e.alive = false; e.respawnT = Infinity; }
   });
+  // 0. "Click to play" is up before the first picture: the first moments run, so the raid is seen through the player's eyes, then it waits
+  await page.waitForFunction(() => MATCH.time >= EFC_PAUSE.first);
+  const start = await ev(() => ({ time: MATCH.time, gun: VM.lower, shown: $('lockPrompt').classList.contains('show'), off: Math.hypot(camera.position.x - PL.ent.pos.x, camera.position.z - PL.ent.pos.z), up: camera.position.y - PL.ent.pos.y }));
+  console.log('start', JSON.stringify(start));
+  assert.equal(start.shown, true); assert.ok(start.time < 0.7, 'the first moments and no more'); assert.ok(start.off < 1 && start.up > 1 && start.up < 2.2, 'the view is at the eyes of the player'); assert.ok(Math.abs(start.gun) < 0.02, 'the gun is up');
+  assert.equal(await moved(), false, 'it waits for the click'); await ev(() => { showLockPrompt(false); LOCK.fallback = true; });
   assert.equal(await moved(), true, 'the raid runs');
   const first = await ev(() => JSON.parse(localStorage.getItem('loya-left')));
   assert.deepEqual([first.opId, first.outcome, first.left, Object.keys(first.allies), first.fallen], ['p1', 'timeout', true, ['mila', 'petar'], undefined]);

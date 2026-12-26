@@ -5,13 +5,17 @@
    2. Quit asks first, and says who comes home wounded and who is left to die.
    3. A raid that is quit, reloaded or closed costs what walking out costs: whoever lies there is left behind. From raid:begin the key
       'loya-left' holds what that would be, for the island to use when no result comes (takeResult in island/loya/bridge.js; docs/loya/BRIDGE.md). */
-const EFC_PAUSE = { on: true, quiet: false };
+const EFC_PAUSE = { on: true, quiet: false, first: 0.6 };
 
 /* Asked by frame() (09-game.js) before every step of a match */
 function efcPauseHold() {
   const P = EFC_PAUSE, solo = P.on && !MATCH.online, menu = solo && MATCH.state === 'paused';
   if (menu !== P.quiet) { P.quiet = menu; if (AU.ready && (menu || MATCH.state === 'playing')) efcPauseHush(menu); }
-  return menu || (solo && MATCH.state === 'playing' && (EFC_LOYA_FOCUS.away || $('lockPrompt').classList.contains('show')));
+  const hold = menu || (solo && MATCH.state === 'playing' && (EFC_LOYA_FOCUS.away || $('lockPrompt').classList.contains('show')));
+  // The first moments of a match always run (P.first, s): they put the eye in the player's head, the soldiers on their feet and the gun up.
+  // Held before that, the picture behind "Click to play" was drawn from the middle of the map, on the ground. (Escape at once: one step.)
+  if (hold && (menu ? !MATCH.time : MATCH.time < P.first)) return false;
+  return hold;
 }
 /* The raid's own sounds, as sfxGate (05-audio.js) closes them for the menus; the menu's clicks and the music go past these */
 function efcPauseHush(off) {
