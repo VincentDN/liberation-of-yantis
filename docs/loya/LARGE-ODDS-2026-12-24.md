@@ -1,5 +1,17 @@
 # How often the campaign's large battles are won (24 Dec 2026)
 
+**In the game since 26 Dec** (Vincent: "Easier, then on"): `EFC_LARGE.sizes` and `EFC_LARGE.hurt` in `99ze-efc-loya-large.js`, `LARGE.sizes` on the island. Large 22 Occupiers at once,
+Heavy 12 with ten rebels, and you take half the damage. Totals, Front's size, `toughDef` and the test battles are unchanged. The same stand-in now wins 22 of 34:
+
+| Now | Heavy (slow PC) | Large |
+| --- | --- | --- |
+| Yantov | 2 of 5 | 2 of 5 |
+| Fort Orion | 3 of 4 | 3 of 4 |
+| Holding a town | 4 of 4 | 3 of 4 |
+| Armoured column | 3 of 4 | 2 of 4 |
+
+## Before, and what was tried
+
 Headless, muted, full damage, the average stand-in player (`play-bot.js`, half a second before the first shot at a man), four allies, day and night in turn.
 Tool: `LARGE=1 node tools/dev/loya/play-odds.mjs <out.jsonl> [n]`, with `ONLY=` (a cell such as `fort heavy` or `core2$`), `WHATIF=`, `TOUGH=`. About four battles of a kind,
 so a cell says "nearly never" or "about half", not more. The stand-in storms with the squads and dies young: compare kinds, don't read the rates as a person's.
@@ -15,7 +27,7 @@ so a cell says "nearly never" or "about half", not more. The stand-in storms wit
 For comparison, ordinary raids of the same kinds (RAID-ODDS-2026-12-22.md, day, four allies or one): the fort 1 of 8, Yantov 13 of 56, the fort's defence 5 of 8.
 So the size a computer allows decides more than the player does: fewer rebels fight beside you on a slow computer, while as many Occupiers come in all.
 
-**Easier numbers tried** (nothing of this is in the game; difficulty is Vincent's choice):
+**Easier numbers tried** (before Vincent chose):
 
 | Tried | Heavy | Large |
 | --- | --- | --- |
