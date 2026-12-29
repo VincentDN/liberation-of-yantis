@@ -3,7 +3,7 @@
    ========================================================================== */
 const MATCH = { state: 'loading', mode: 'raid', time: 0, timeLeft: 600, score: [0, 0], limit: 75, uav: [0, 0], uavPing: [null, null], sat: [0, 0], iem: [0, 0], events: [], winner: -1 };
 const $ = (id) => document.getElementById(id);
-const LOCK = { rawNo: false, fallback: false, pending: false, manual: false, fails: 0, inputT: -1e9, resumeT: -1e9, escArmed: false, quiet: false, scriptExit: false, kbLock: false, fsPending: null };
+const LOCK = { rawNo: false, fallback: false, pending: false, manual: false, fails: 0, inputT: -1e9, resumeT: -1e9, escArmed: false, quiet: false, got: false, exitT: -1e9, retry: 0, scriptExit: false, kbLock: false, fsPending: null };
 function pointerActive() { return document.pointerLockElement === canvas || LOCK.fallback || TOUCH.on || PAD.drive; } // au doigt ou à la manette, pas de capture de la souris : toujours actif
 
 /* ---------- Dégâts et éliminations ---------- */
@@ -520,7 +520,7 @@ function startMatch(opt = {}) {
   uiHide(); menuBgShow(false); $('end').classList.remove('show'); $('pause').classList.remove('show'); $('hud').classList.remove('hidden');
   HUD.lastAmmo = '';
   // le passage en plein écran (demandé au clic de déploiement) fait refuser une capture demandée pendant la transition : on l'attend
-  if (LOCK.fsPending) { const fs = LOCK.fsPending; LOCK.fsPending = null; LOCK.quiet = true; fs.then(() => setTimeout(() => { if (MATCH.state === 'playing') requestLock(); }, 80)); }
+  if (LOCK.fsPending) { const fs = LOCK.fsPending; LOCK.fsPending = null; LOCK.quiet = true; fs.then(() => setTimeout(() => { LOCK.quiet = false; if (MATCH.state === 'playing') requestLock(); }, 80)); }
   else requestLock();
   hudText($('scLim'), MATCH.mode === 'dom' ? _t('Premier à {0} points', MATCH.limit) : _t('Premier à {0}', MATCH.limit));
   PL.hsKills = 0; arsSessionReset(); acctMatchStart(); // jeton de partie du compte (09j-compte.js)
@@ -587,7 +587,9 @@ function pauseGame() {
 function resumeGame() {
   if (MATCH.state !== 'paused') return;
   MATCH.state = 'playing'; $('pause').classList.remove('show');
-  LOCK.resumeT = performance.now(); LOCK.quiet = true; // reprise : pas d'invite, la première touche ou le premier clic redonne la souris
+  LOCK.resumeT = performance.now(); LOCK.quiet = false;
+  // LoYa (29 Dec 2026): the browser gives the mouse back only for a click or a key other than Escape, and not in the first 1.25 s after Escape let go of it.
+  // Until then "Click to resume" stands and the raid waits (efcPauseHold): never a running raid with a free mouse.
   requestLock(); lanePump(); trackpadNote(); // la détection a basculé souris ou pavé pendant la pause (09qe-pavetactile.js)
   // arme équipée pendant la pause : elle sort maintenant, devant le joueur (voir giveLoadout)
   if (PL.pendingDraw) { PL.pendingDraw = false; VM.raiseRate = 7; VM.lowerTarget = 0; sfxMech('draw'); VM.rec.vy += 0.5; VM.rec.vrx -= 0.9; VM.rec.vz += 0.15; }
@@ -663,10 +665,11 @@ function lockFailed() {
   // la promesse rejetée et l'événement pointerlockerror signalent le même refus : on ne le compte qu'une fois
   if (!LOCK.pending || document.pointerLockElement === canvas) return;
   LOCK.pending = false;
-  if (!LOCK.manual) {
+  // LoYa: a browser that gave the mouse once can give it again (LOCK.got): a click or key it refuses just after Escape says "not yet", never "aim with the free cursor"
+  if (!LOCK.manual || LOCK.got) {
     // refus automatique (reprise avec Échap) : l'invite s'affiche, et une nouvelle tentative suit quand le délai du navigateur est passé
-    if (!LOCK.quiet) showLockPrompt(true);
-    setTimeout(() => { if (MATCH.state === 'playing' && !pointerActive()) requestLock(); }, 1400);
+    LOCK.quiet = false; showLockPrompt(true);
+    clearTimeout(LOCK.retry); LOCK.retry = setTimeout(() => { if (MATCH.state === 'playing' && !pointerActive() && $('lockPrompt').classList.contains('show')) requestLock(); }, Math.max(400, LOCK.exitT + 1350 - performance.now()));
     return;
   }
   if (++LOCK.fails < 2) { showLockPrompt(true); return; }
@@ -674,18 +677,19 @@ function lockFailed() {
   $('lockNote').classList.add('show');
   setTimeout(() => $('lockNote').classList.remove('show'), 7000);
 }
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) LOCK.exitT = performance.now(); }, true); // (before the guards of the raid panels)
 document.addEventListener('pointerlockchange', () => {
-  if (document.pointerLockElement === canvas) { LOCK.pending = false; LOCK.fails = 0; LOCK.quiet = false; LOCK.scriptExit = false; showLockPrompt(false); PL.noFireT = Math.max(PL.noFireT, performance.now() + 300); return; }
+  if (document.pointerLockElement === canvas) { LOCK.pending = false; LOCK.got = true; LOCK.fails = 0; LOCK.quiet = false; LOCK.scriptExit = false; showLockPrompt(false); PL.noFireT = Math.max(PL.noFireT, performance.now() + 300); return; }
   if (MATCH.state !== 'playing' || LOCK.fallback) return;
   // capture perdue à l'instant d'une reprise : le navigateur a défait la capture demandée, ce n'est pas un Échap du joueur
-  if (performance.now() - LOCK.resumeT < 500) return;
+  if (performance.now() - LOCK.resumeT < 500) { showLockPrompt(true); return; }
   pauseGame();
 });
 document.addEventListener('pointerlockerror', lockFailed);
 $('lockPrompt').addEventListener('click', () => { LOCK.inputT = performance.now(); requestLock(true); });
 // « Cliquez pour jouer » : une touche (hors Échap, qui ne compte pas comme un geste) redonne aussi la capture
 addEventListener('keydown', (e) => {
-  if (e.code !== 'Escape' && MATCH.state === 'playing' && ($('lockPrompt').classList.contains('show') || LOCK.quiet) && !pointerActive()) { LOCK.inputT = performance.now(); requestLock(true); }
+  if (e.code !== 'Escape' && !e.repeat && MATCH.state === 'playing' && ($('lockPrompt').classList.contains('show') || LOCK.quiet) && !pointerActive()) { LOCK.inputT = performance.now(); requestLock(true); }
 });
 addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' && MATCH.state === 'playing') { if (document.pointerLockElement) { LOCK.scriptExit = true; document.exitPointerLock(); } else pauseGame(); }

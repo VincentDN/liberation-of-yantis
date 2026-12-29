@@ -220,6 +220,7 @@ run node tools/dev/loya/test-old-saves.mjs
 run node tools/dev/efc/test-loya-kill-skull.mjs
 run node tools/dev/efc/test-loya-check-osd.mjs
 run node tools/dev/efc/test-loya-lockprompt.mjs
+run node tools/dev/efc/test-loya-mouse-back.mjs
 run node tools/dev/efc/test-loya-focus.mjs
 run node tools/dev/efc/test-loya-changelog.mjs
 run node tools/dev/efc/test-loya-broken-settings.mjs

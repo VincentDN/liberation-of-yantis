@@ -85,7 +85,7 @@ function efcDoRack() {
 function efcDoRackShut() {
   const D = EFC_DO; if (!D.open) return false; D.open = false;
   uiHide(); document.body.classList.remove('efc-home-rack'); [$('scr-hideout').querySelector('h2').textContent, $('efcHoSub').textContent] = D.was; UI.screen = 'main'; $('ui').dataset.screen = 'main'; $('scr-hideout').classList.remove('on');
-  MATCH.state = 'playing'; LOCK.resumeT = performance.now(); LOCK.quiet = true; requestLock(); return true; // as after the pause menu: the first key or click takes the mouse
+  MATCH.state = 'playing'; LOCK.resumeT = performance.now(); LOCK.quiet = false; requestLock(); return true; // as after the pause menu
 }
 const efcDoBack0 = uiBack, efcDoMusic0 = efcMenuMusicWant;
 uiBack = function () {
