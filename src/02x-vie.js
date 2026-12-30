@@ -5,15 +5,21 @@
    l'horloge du vent (LIVE_U.uLvT, avancée par floraUpdate) : rien à mettre à jour par image côté JavaScript, un appel de rendu par essaim
    (les carpes, elles, sont de petits maillages que koiUpdate déplace).
    ========================================================================== */
-const VIE = { mats: [], uScale: { value: 600 } };
+const VIE = { mats: [], uScale: { value: 600 }, uLit: { value: 1 } };
+/* These points and the carp carry their own colour: it follows the strength of the sun, or at night and in rain they shine like lamps */
+function vieLight() { // the sun by day, dusk and night; the sky's own brightness in rain and fog, when there is hardly any sun
+  const A = CURMAP && CURMAP.def.atmo; if (!A || A.sunI === undefined) return VIE.uLit.value = 1;
+  const h = A.hemi ? A.hemi[0] : 0xffffff, sky = ((h >> 16 & 255) + (h >> 8 & 255) + (h & 255)) / 765;
+  return VIE.uLit.value = Math.min(1, Math.max(Math.pow(A.sunI / 3.2, 1.2), 0.4 * sky));
+}
 /* Essaim : un point par position d'attache (x, y, z), quatre tirages par point (aRnd) et sa couleur (aCol, sRGB) */
 function vieSwarm(anchors, colors, vert, frag, o = {}) {
   const n = anchors.length, R = rngOf(o.seed || 1), p = new Float32Array(n * 3), rn = new Float32Array(n * 4), col = new Float32Array(n * 3);
   anchors.forEach((a, i) => { p.set(a, i * 3); for (let k = 0; k < 4; k++) rn[i * 4 + k] = R(); col.set(colors[i % colors.length], i * 3); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aRnd', new THREE.BufferAttribute(rn, 4)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.ShaderMaterial({ uniforms: { uT: LIVE_U.uLvT, uScale: VIE.uScale }, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending });
+  const m = new THREE.ShaderMaterial({ uniforms: { uT: LIVE_U.uLvT, uScale: VIE.uScale, uLit: VIE.uLit }, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; pts.userData.noPrepass = true; pts.userData.noAO = true;
-  mapAdd(pts); VIE.mats.push(m); return pts;
+  pts.onBeforeRender = vieLight; mapAdd(pts); VIE.mats.push(m); return pts;
 }
 const VIE_HEAD = 'uniform float uT, uScale; attribute vec4 aRnd; attribute vec3 aCol; varying vec3 vCol;';
 /* Papillons : vol en boucles lentes autour de leur massif, battement d'ailes dans le shader (les ailes se resserrent vers le corps) */
@@ -29,7 +35,7 @@ void main() {
   vCol = aCol; vFlap = 0.5 + 0.5 * sin(t * (14.0 + aRnd.z * 6.0));
 }`;
 const VIE_BF_FRAG = `
-varying vec3 vCol; varying float vFlap;
+uniform float uLit; varying vec3 vCol; varying float vFlap;
 void main() {
   vec2 p = (gl_PointCoord - 0.5) * 2.0; float fl = mix(0.3, 1.0, vFlap); vec2 q = vec2(abs(p.x) / fl, p.y);
   float up = length((q - vec2(0.5, -0.2)) / vec2(0.5, 0.42)), lo = length((q - vec2(0.36, 0.42)) / vec2(0.34, 0.3));
@@ -37,7 +43,7 @@ void main() {
   float body = (1.0 - smoothstep(0.05, 0.09, abs(p.x))) * (1.0 - smoothstep(0.5, 0.58, abs(p.y + 0.05)));
   float a = max(wing, body); if (a < 0.04) discard;
   vec3 c = mix(vCol, vCol * 0.35, smoothstep(0.55, 1.0, min(up, lo))); c = mix(c, vec3(0.06, 0.05, 0.04), body); c *= c;
-  gl_FragColor = vec4(c * 1.15, a);
+  gl_FragColor = vec4(c * 1.15 * uLit, a);
 }`;
 /* Pétales : chute de 7 m en une dizaine de secondes, dérive, rotation et retournement */
 const VIE_PE_VERT = `
@@ -53,11 +59,11 @@ void main() {
   vA = smoothstep(0.0, 0.05, f) * (1.0 - smoothstep(0.94, 1.0, f));
 }`;
 const VIE_PE_FRAG = `
-varying vec3 vCol; varying float vRot, vFlip, vA;
+uniform float uLit; varying vec3 vCol; varying float vRot, vFlip, vA;
 void main() {
   vec2 q = gl_PointCoord - 0.5; float c = cos(vRot), s = sin(vRot); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * 2.0; q.y /= vFlip;
   float a = (1.0 - smoothstep(0.7, 1.0, length(q * vec2(1.0, 0.62)))) * vA; if (a < 0.04) discard;
-  vec3 col = vCol * vCol * (0.9 + 0.2 * q.x); gl_FragColor = vec4(col, a);
+  vec3 col = vCol * vCol * (0.9 + 0.2 * q.x); gl_FragColor = vec4(col * uLit, a);
 }`;
 /* Pollen : grains qui dérivent et scintillent, visibles seulement de près */
 const VIE_PO_VERT = `
@@ -137,6 +143,7 @@ function koiAdd(poly, y, n, libre, seed) {
 }
 /* Nage : cap vers le point de passage (virage borné), nouveau point à l'arrivée ou près de la berge */
 function koiUpdate(t, dt) {
+  if (KOI.mat) KOI.mat.color.setScalar(vieLight());
   const cam = camera.position;
   for (const k of KOI.list) {
     const m = k.m; if (Math.abs(m.position.x - cam.x) > 55 || Math.abs(m.position.z - cam.z) > 55) continue;

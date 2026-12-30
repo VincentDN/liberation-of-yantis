@@ -75,12 +75,7 @@ const efcLoyaOccBoots = soldierBoots;
 soldierBoots = function (B, skin, hi) { if (!efcLoyaOccOn(skin) || EFC_LOYA_OCC_HEAD.includes(skin)) efcLoyaOccBoots(B, skin, hi); };
 const efcLoyaOccVest = soldierVest;
 // eslint-disable-next-line no-global-assign
-soldierVest = function (B, skin, hi) { 
-  const on = efcLoyaOccOn(skin), v0 = B.count; if (on && !EFC_LOYA_OCC_HEAD.includes(skin)) return;
-  efcLoyaOccVest(B, skin, hi); if (!on) return;
-  // the drag handle on his back: placed for a backpack he does not wear, it floated in the air behind the plate
-  for (let v = v0; v < B.count; v++) if (B.si[v * 4] === SB.CHE && Math.abs(B.p[v * 3]) < 0.045 && B.p[v * 3 + 1] > 1.385 && B.p[v * 3 + 1] < 1.425 && B.p[v * 3 + 2] > 0.14) B.p[v * 3 + 2] -= 0.026;
-};
+soldierVest = function (B, skin, hi) { if (!efcLoyaOccOn(skin) || EFC_LOYA_OCC_HEAD.includes(skin)) efcLoyaOccVest(B, skin, hi); };
 const efcLoyaOccTags = skinTags;
 // eslint-disable-next-line no-global-assign
 skinTags = function (B, skin, hi) {

@@ -31,7 +31,7 @@ const EFC_YV_STATION = {
   ground: { base: 'dirt', l1: 'cobble', l2: 'ashlar', l3: 'asphalt', pom: [0, 0.035, 0, 0], dirt: [0.72, 0.66, 0.56] }, // dusty earth, cobbled lanes and yards, limestone flags before the station, tarmac street
   // light: a clear summer morning, the sun over the business district to the east (the harbour's bearing, a little higher: the streets are narrow)
   sun: [0.7, 0.5, -0.263],
-  atmo: { sunColor: 0xffdcae, sunI: 3.0, vmSun: 0xffdcae, fogD: 0.0045, lit: false, interior: [2.0, 0.7, 0.65], lamps: 1.3, winLit: 0.08, snow: null, coat: null, snowfall: 0 },
+  atmo: { sunColor: 0xffdcae, sunI: 3.0, vmSun: 0xffdcae, fogD: 0.0045, lit: false, interior: [2.0, 0.7, 0.65], lamps: 0.5, winLit: 0.08, snow: null, coat: null, snowfall: 0 },
 };
 /* ---------- Pieces that take the place of the winter ones ---------- */
 /* Stone pine or cypress of height h, by seed (82d-efc-simoun-coast.js, plain low-poly crowns) */
@@ -86,32 +86,6 @@ function efcYvStHouse(x0, x1, z0, z1, o = {}) {
   portHouse(x0, x1, z0, z1, { h: o.h || 6.6, faces: o.faces || 'nsew', door: o.door, g0: o.hollow ? o.g0 : 0, stone: o.stone, alongX: o.ridge ? o.ridge === 'x' : undefined, chimneys: o.chimney === false ? 0 : 1 });
   if (o.pile) inFrame(facadeFrame(o.pile, x0, x1, z0, z1), (M) => { const len = o.pile === 'n' || o.pile === 's' ? x1 - x0 : z1 - z0; M.place(PF.woodpile(Math.round(Math.min(len - 1.2, 3.2) * 2) / 2, 1.3, 0.55), len / 2, 0, 0.3, 0, { nocol: !o.pileCol }); });
 }
-/* The gable walls from inside: the roof kit (alpineRoof, 02i-hiver.js) draws them for the street only, so from a loft you looked through them at the sky */
-function efcYvStGables(x0, x1, z0, z1, y, o) {
-  const M = DECOR, alongX = o.alongX !== undefined ? o.alongX : x1 - x0 >= z1 - z0, h = ((alongX ? z1 - z0 : x1 - x0) / 2) * Math.tan(Math.min(o.pitch || 1, EFC_YV_STATION.roof.pitch));
-  M.save().color(EFC_YANTOV.wash[1]).world(1);
-  if (alongX) for (const [x, d] of [[x0, 1], [x1, -1]]) M.tri3('plaster', [x, y, z0], [x, y, z1], [x, y + h, (z0 + z1) / 2], [d, 0, 0]);
-  else for (const [z, d] of [[z0, 1], [z1, -1]]) M.tri3('plaster', [x0, y, z], [x1, y, z], [(x0 + x1) / 2, y + h, z], [0, 0, d]);
-  M.restore();
-}
-/* Lamps where the winter station had stoves and snow light: over the saws, in the train shed, in the goods halls and under the lofts. Their light is
-   baked with the map's own lanterns (atmo.lamps), so it costs nothing in a raid. [x, height of the ceiling, z, workshop lamp, length of the cable] */
-function efcYvStLamps() {
-  // could be walked through: the loaded baggage trolleys beside the platform and the end beams of the tank wagons
-  for (const s of [1, -1]) for (const [x0, x1, y0, y1, a, b, m] of [[-13.4, -12.3, 0.2, 0.95, 28.3, 30.5, 'wood'], [-20.9, -18.3, 0.53, 1.4, 24.05, 24.6, 'metal']]) {
-    const [z0, z1] = s > 0 ? [a, b] : [-b, -a]; WORLD.col({ x0, x1, y0, y1, z0, z1 }, m, undefined, false);
-  }
-  const M = DECOR;
-  for (const s of [1, -1]) for (const [x, y, z, cool, len] of [
-    [15.2, 5.85, 0, true, 1.5], [21.4, 5.75, 3.6, true, 1.4], // timber yard: the log pile, the saw
-    [-18.2, 5.4, 6.2, true, 0.4], // train shed, between the tracks
-    [-6, 4.9, 17.6, false, 0.9], [-6.8, 2.35, 9.2, false, 0.1], // goods hall: the open half, under the storage floor
-    [14.4, 2.65, 28, false, 0.15], [19.2, 5.6, 25, false, 1.3], // warehouse: under the loft, by the door
-  ]) if (z || s > 0) M.place(PF.hangLamp(cool, len), x, y, s * z, 0, { nocol: true });
-  for (const z of [-6.9, 0, 6.9]) M.lamp(-23.1, 4.2, z, [1.0, 0.86, 0.62], 1.6, 6, 0.4); // the shed's three wall lamps were drawn lit but gave no light
-  // the posts under the warehouse loft stop you now (they were only drawn)
-  for (const s of [1, -1]) for (const z of [24.5, 28, 31.4]) M.col(15.45, 15.6, 0, 2.65, s * z - 0.08, s * z + 0.08, 'wood');
-}
 /* ---------- West side, tunnels and the blocks around ---------- */
 function efcYvStationPerimeter() {
   const M = DECOR, Y = EFC_YANTOV, H = EFC_YV_STATION.wallH, xf = -24, zE = 48.4;
@@ -162,11 +136,10 @@ function efcYvStationPerimeter() {
   }
   // town blocks along the back streets (east) and behind the two yards: same lots as the chalets they replace, two to three storeys
   const RB = rngOf(4747);
-  for (let z = -60, k = 0; z < 60; k ^= 1) { const w = RB.range(7.5, 11), z1 = Math.min(60, z + w); efcYvStHouse(24 + k * 0.03, 24 + RB.range(8, 10), z, z1, // every second house stands 3 cm back: the plinths of neighbours overlap, and flickered in one plane
-      { h: RB.pick([6.2, 8.9, 9.2]), ridge: RB() < 0.5 ? 'x' : 'z', faces: 'w' }); z += w; }
-  for (const s of [1, -1]) for (let x = -10, k = 0; x < 24; k ^= 1) {
+  for (let z = -60; z < 60;) { const w = RB.range(7.5, 11), z1 = Math.min(60, z + w); efcYvStHouse(24, 24 + RB.range(8, 10), z, z1, { h: RB.pick([6.2, 8.9, 9.2]), ridge: RB() < 0.5 ? 'x' : 'z', faces: 'w' }); z += w; }
+  for (const s of [1, -1]) for (let x = -10; x < 24;) {
     const w = Math.min(24 - x, RB.range(7, 10));
-    efcYvStHouse(x, x + w, s > 0 ? 48 + k * 0.03 : -57, s > 0 ? 57 : -48 - k * 0.03, { h: s > 0 ? RB.pick([6.2, 9.0]) : RB.pick([6.1, 6.4]), ridge: RB() < 0.5 ? 'x' : 'z', faces: s > 0 ? 'n' : 's' }); x += w; // low to the north: the citadel stands behind
+    efcYvStHouse(x, x + w, s > 0 ? 48 : -57, s > 0 ? 57 : -48, { h: s > 0 ? RB.pick([6.2, 9.0]) : RB.pick([6.1, 6.4]), ridge: RB() < 0.5 ? 'x' : 'z', faces: s > 0 ? 'n' : 's' }); x += w; // low to the north: the citadel stands behind
   }
 }
 /* The city around: the shared skyline, and flat dusty land out to the haze */
@@ -182,12 +155,11 @@ function efcYvStationBackdrop() {
 /* eslint-disable no-func-assign, no-global-assign */
 function efcYvStationDress(fn) {
   const S = EFC_YV_STATION, Y = EFC_YANTOV, none = () => {}, buf0 = WORLD.buf, col0 = WORLD.col, dyn0 = Object.prototype.hasOwnProperty.call(DECOR, 'dyn') ? DECOR.dyn : null, dynP = DECOR.dyn, trash = new GeoBuf(64, 64, true);
-  const f0 = { snowCap, snowBank, snowHeap, sandDrifts, chalet, alpineRoof, wallOpen, logPile, sign2Board, decal2Quad, skiRackAt, givrePerimeter, givreBackdrop }, mound = PF.snowMound;
+  const f0 = { snowCap, snowBank, snowHeap, sandDrifts, chalet, alpineRoof, wallOpen, sign2Board, decal2Quad, skiRackAt, givrePerimeter, givreBackdrop }, mound = PF.snowMound;
   const noDecal = new Set([DEC2.frost, DEC2.ice, DEC2.steps, DEC2.avalanche]);
   // whatever snow, ice or fir is left inside the pieces that stay is written to a buffer nobody draws; so are the lit stoves (it is summer)
   WORLD.buf = function (mat, cls, x, y, z) { return mat === 'snowmat' || mat === 'ice' || mat === 'conifer' || (mat === 'bulb' && y < 0.6) ? trash : buf0.call(this, mat, cls, x, y, z); };
-  // bullets raise dust, not snow; and the logs and the saw in the timber yard keep no light out: they lay inside their own shadow, black under the lamps
-  WORLD.col = function (b, m, ray, occ) { return col0.call(this, b, m === 'snow' ? 'dirt' : m, ray, b.x0 > 11 && b.y0 < 0.1 && b.y1 < 3.6 && Math.abs(b.z0 + b.z1) < 16 && (m === 'wood' || m === 'metal') ? false : occ); };
+  WORLD.col = function (b, m, ...r) { return col0.call(this, b, m === 'snow' ? 'dirt' : m, ...r); }; // bullets raise dust, not snow
   DECOR.dyn = function (type, x, y, z, ry, o) { // loose props: snowman, sled, hay
     if (type === 'snowman') return dynP.call(this, 'barrel', x, y, z, ry, { tint: [0.3, 0.42, 0.55] });
     if (type === 'sled') return dynP.call(this, 'cardboard', x, y, z, ry, { a: [0.5, 0.4, 0.4] });
@@ -195,15 +167,14 @@ function efcYvStationDress(fn) {
     return dynP.call(this, type, x, y, z, ry, o);
   };
   snowCap = none; snowHeap = none; sandDrifts = none; snowBank = efcYvStPlanter; chalet = efcYvStHouse; givrePerimeter = efcYvStationPerimeter; givreBackdrop = efcYvStationBackdrop;
-  alpineRoof = (x0, x1, z0, z1, y, o = {}) => { efcYvStGables(x0, x1, z0, z1, y, o); return f0.alpineRoof(x0, x1, z0, z1, y, Object.assign({}, o, { snowT: 0, chimney: false, pitch: Math.min(o.pitch || 1, S.roof.pitch), ovE: Math.min(o.ovE || 0.6, 0.8), ovG: Math.min(o.ovG || 0.4, 0.4) },
-    o.mat === 'corrugated' ? { wood: Y.wash[4], gable: 'plaster' } : { mat: 'rooftiles', tint: S.roof.tint, wood: Y.wash[1], gable: 'plaster' })); };
+  alpineRoof = (x0, x1, z0, z1, y, o = {}) => f0.alpineRoof(x0, x1, z0, z1, y, Object.assign({}, o, { snowT: 0, chimney: false, pitch: Math.min(o.pitch || 1, S.roof.pitch), ovE: Math.min(o.ovE || 0.6, 0.8), ovG: Math.min(o.ovG || 0.4, 0.4) },
+    o.mat === 'corrugated' ? { wood: Y.wash[4], gable: 'plaster' } : { mat: 'rooftiles', tint: S.roof.tint, wood: Y.wash[1], gable: 'plaster' }));
   // timber sheds become masonry: limewash for the goods halls and signal boxes, brick for the warehouses and the timber yard
   wallOpen = (key, axis, fixed, t, a0, a1, y0, h, ops, o = {}) => {
     if (key === 'boards') { const r = o.tint[0]; [key, o] = [r > 0.6 ? 'plaster' : 'brick', Object.assign({}, o, { m: undefined, tint: r > 0.8 ? Y.wash[2] : r > 0.6 ? Y.wash[1] : [0.9, 0.74, 0.62] })]; }
     else if (key === 'ashlar' || key === 'stone') o = Object.assign({}, o, { tint: Y.stone[key === 'ashlar' ? 2 : 0], frameTint: Y.shutter[0] });
     return f0.wallOpen(key, axis, fixed, t, a0, a1, y0, h, ops, o);
   };
-  logPile = (...a) => { f0.logPile(...a); DECOR.color([0.95, 0.9, 0.82]); }; // the log on the saw is painted with whatever colour was left: its ends came out green
   sign2Board = (M, xc, y, w, h, idx, fr) => f0.sign2Board(M, xc, idx === SIGNS2.hotel ? 2.5 : idx === SIGNS2.douane && y < 2.5 ? 2.55 : y, w, h, idx, fr); // clear of the town houses' windows
   decal2Quad = (M, i, ...r) => { if (!noDecal.has(i)) f0.decal2Quad(M, i, ...r); };
   skiRackAt = (M, x, z, ry) => { M.save().move(x, 0, z).rotY(ry); M.put(PF.skiRack()); M.color([1, 1, 1]); f0.decal2Quad(M, DEC2.poster, [-0.75, 1.05, -0.35], [-0.05, 1.05, -0.35], [-0.05, 1.85, -0.35], [-0.75, 1.85, -0.35], [0, 0, 1]); f0.decal2Quad(M, DEC2.poster2, [0.1, 1.05, -0.35], [0.8, 1.05, -0.35], [0.8, 1.85, -0.35], [0.1, 1.85, -0.35], [0, 0, 1]); M.restore(); }; // the ski rack: a notice board
@@ -215,7 +186,7 @@ function efcYvStationDress(fn) {
       [GV_TOWER, 'y0', S.wallH - 0.2], ...Object.entries(S.ground).map(([k, v]) => [GROUND_GIVRE, k, v])], fn);
   } finally {
     WORLD.buf = buf0; WORLD.col = col0; if (dyn0) DECOR.dyn = dyn0; else delete DECOR.dyn;
-    ({ snowCap, snowBank, snowHeap, sandDrifts, chalet, alpineRoof, wallOpen, logPile, sign2Board, decal2Quad, skiRackAt, givrePerimeter, givreBackdrop } = f0);
+    ({ snowCap, snowBank, snowHeap, sandDrifts, chalet, alpineRoof, wallOpen, sign2Board, decal2Quad, skiRackAt, givrePerimeter, givreBackdrop } = f0);
   }
 }
 /* eslint-enable no-func-assign, no-global-assign */
@@ -235,7 +206,7 @@ function efcYvStationText(max, fn) {
 if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.givre && EFC_YV_STATION.on) {
   const D = MAP_DEFS.givre, S = EFC_YV_STATION, Y = EFC_YANTOV, build0 = D.build, [ox, oz] = S.city.origin;
   D.textures = [...new Set([...D.textures, 'rooftiles', 'dirt', 'brick', 'cobble', 'pavers'])];
-  D.build = function () { efcYvStationDress(() => build0.call(this)); efcYvStLamps(); };
+  D.build = function () { efcYvStationDress(() => build0.call(this)); };
   D.kit = () => { // the winter atlases, painted again in Yantis (signs: 512 px boards; decals: posters 176 px wide)
     for (const [k, max, f] of [['signs2', 430, winterSignAtlas], ['decals2', 160, winterDecalAtlas]]) { const t = TEX[k]; if (t && t.map) t.map.dispose(); TEX[k] = efcYvStationText(max, f); }
   };

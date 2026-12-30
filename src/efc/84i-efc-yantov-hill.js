@@ -160,8 +160,6 @@ if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.sable && EFC_YV_HILL.on) {
   D.build = function () {
     efcYvSwap([[PAL, 'plaster', S.wash], [PAL, 'shutter', Y.shutter], [PAL, 'door', Y.door], [PAL, 'awning', S.awning], [GROUND_SABLE, 'base', 'pathgravel'], [GROUND_SABLE, 'dirt', S.earth],
       [PF, 'palm', palm], [PF, 'lantern', () => PF.hangLamp(false, 0.9)]], () => efcYvHillBuild(() => build0.call(this)));
-    // the crate on each forklift's forks: drawn, but it could be walked into
-    for (const s of [1, -1]) WORLD.col({ x0: 29.95, x1: 31.05, y0: 0.2, y1: 1.02, z0: s > 0 ? 37.05 : -38.1, z1: s > 0 ? 38.1 : -37.05 }, 'wood', undefined, false);
   };
   D.textures = [...new Set([...D.textures.filter((t) => t !== 'palmbark'), 'pathgravel', 'rock'])];
   D.surfaces = D.surfaces.filter((t) => t !== 'palmbark');

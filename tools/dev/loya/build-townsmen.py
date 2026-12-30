@@ -89,10 +89,8 @@ def build_body(name):
     if coat:  # from the waist down one cloth: each half goes with its own thigh, softly shared in the middle
         skirt[np.unique(W[np.isin(lab, coat) & (reg == REG['shirt']) & keep])] = True; arm = w[:, [B[a + s] for a in ('UA', 'EL', 'FA', 'TW', 'SHH') for s in 'LR']].sum(1)
         skirt &= (P[:, 1] < .22) & (arm < .02) & (np.abs(P[:, 0]) < .30)
-        yy = P[skirt, 1] + .9; d = S3(1.0, .74, yy) * .9; r = S3(-.20, .20, P[skirt, 0]); s = np.zeros((skirt.sum(), NB)); hi = S3(1.00, 1.10, yy)
-        s[:, B['SPI']] = hi * (1 - d); s[:, B['PEL']] = (1 - hi) * (1 - d); low = S3(.62, .42, yy) * .7  # below the knee it hangs along the shin: swung with the thigh alone the hem flew up and showed the leg
-        for a, q in (('L', 1 - r), ('R', r)): s[:, B['TH' + a]] = d * q * (1 - low); s[:, B['SH' + a]] = d * q * low
-        w[skirt] = s
+        yy = P[skirt, 1] + .9; d = S3(1.0, .74, yy) * .9; r = S3(-.13, .13, P[skirt, 0]); s = np.zeros((skirt.sum(), NB)); hi = S3(1.00, 1.10, yy)
+        s[:, B['SPI']] = hi * (1 - d); s[:, B['PEL']] = (1 - hi) * (1 - d); s[:, B['THL']] = d * (1 - r); s[:, B['THR']] = d * r; w[skirt] = s
     for i in knobs:  # buttons ride on the trunk
         v = np.unique(W[lab == i]); w[v] = bp.weights(P[v].mean(0)[None] * [0, 1, 1], 'leg')[0]
     out = bp.pose(P, w); out[skirt] = bp.torso(P[skirt])
@@ -106,6 +104,6 @@ if __name__ == '__main__':
     for h in HEADS: parts['head-' + h] = build_head(h, man)
     for b in BODIES: parts['body-' + b] = build_body(b)
     for k, p in parts.items():
-        hi = {r: KEEP.get(r, .97) for r in range(14)}; lo = {r: .04 if r == REG['eye'] else .12 if r == REG['leather'] else .24 if k == 'body-mcoat' else .2 for r in range(14)}
+        hi = {r: KEEP.get(r, .97) for r in range(14)}; lo = {r: .04 if r == REG['eye'] else .12 if r == REG['leather'] else .2 for r in range(14)}
         out[k + '-hi'] = bp.pack_mesh(*bp.simplify(*p, hi), deg=38); out[k + '-lo'] = bp.pack_mesh(*bp.simplify(*p, lo), deg=60)
     bp.write(out)

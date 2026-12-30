@@ -1,7 +1,8 @@
 // One slice raid from the title menu to the next one (?slice=1), headless and muted, on real clicks and the real raid logic: Quick raid on a
 // map, ready up, the rebel walks the nav mesh at running speed to a crate, takes what is in it, walks on to an open extract and waits it
 // out, then the summary, the level-up screen, the loot in the slice's stash, a perk bought, and a second raid that has it. The rebel
-// cannot be hurt (the way through is under test, not the fight; test-loya-quick-maps.mjs shoots a Warden). MAP=simoun for another map,
+// cannot be hurt (the way through is under test, not the fight; test-loya-quick-maps.mjs shoots a Warden). MAP=simoun for another map, INSERT=2 for its
+// third start,
 // SHOT=dir for screenshots. Usage: python3 build.py && node tools/dev/loya/test-slice-loop.mjs
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
@@ -22,6 +23,7 @@ async function deploy() {
 try {
   await page.evaluate(() => efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined)));
   await page.evaluate((id) => { const m = MAPS.find((q) => q.id === id); if (m) { m.campaignOnly = false; m.yantov = true; } }, MAP_ID); // a campaign map (river, roadblock...) is put on the quick list for this run
+  if (process.env.INSERT) await page.evaluate((n) => { EFC.cfg.insertForce = n; }, +process.env.INSERT);
   await deploy(); await shot('raid');
   const raid = await page.evaluate(() => {
     const me = PL.ent, dt = 1 / 30, at = (p) => new V3(p.x, groundHeight(p.x, p.z, (p.y ?? gy0(p.x, p.z)) + 0.5), p.z);

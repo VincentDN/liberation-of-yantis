@@ -42,7 +42,6 @@ function efcYvGardenWall(x0, x1, z0, z1, h = 1.8) {
   if (!tall) { M.color(EFC_YANTOV.stone[0]); M.boxB('stone', x0 - 0.04, x1 + 0.04, h, h + 0.06, z0 - 0.04, z1 + 0.04); M.restore(); return; }
   const o = 0.08, top = h + 0.2, X0 = x0 - o, X1 = x1 + o, Z0 = z0 - o, Z1 = z1 + o, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   M.color(S.roof);
-  M.quad('rooftiles', [X0, h - 0.02, Z0], [X1, h - 0.02, Z0], [X1, h - 0.02, Z1], [X0, h - 0.02, Z1], [0, -1, 0]); // the overhang from below: the wall is a head higher than you
   if (alongX) for (const [z, s] of [[Z0, -1], [Z1, 1]]) M.quad('rooftiles', [X0, h - 0.02, z], [X1, h - 0.02, z], [X1, top, cz], [X0, top, cz], [0, 0.9, s * 0.4]);
   else for (const [x, s] of [[X0, -1], [X1, 1]]) M.quad('rooftiles', [x, h - 0.02, Z0], [x, h - 0.02, Z1], [cx, top, Z1], [cx, top, Z0], [s * 0.4, 0.9, 0]);
   if (alongX) for (const [x, s] of [[X0, -1], [X1, 1]]) M.tri3('rooftiles', [x, h - 0.02, Z0], [x, h - 0.02, Z1], [x, top, cz], [s, 0, 0]);

@@ -229,26 +229,9 @@ function efcYqRoofs() {
   const M = DECOR, R = rngOf(8403);
   for (const s of [1, -1]) for (const [x0, x1, z0, z1, h] of [[-20, -8, 37, 44, 5], [8, 20, 37, 44, 5], [-29.45, -13, 55.5, 61.6, 4.2], [13, 31.6, 55.5, 61.6, 4.2], [9.5, 16.5, 28.5, 34.5, 3.5]]) {
     M.save().move((x0 + x1) / 2, 0, (s * (z0 + z1)) / 2).color(R.pick(EFC_YANTOV.roof)).world(1); const w = x1 - x0, d = z1 - z0, rise = d * 0.2, n = 6; efcYvHipRoof(M, w, d, h + 0.2, rise);
-    M.quad('plaster', [-w / 2 - 0.3, h + 0.19, -d / 2 - 0.3], [w / 2 + 0.3, h + 0.19, -d / 2 - 0.3], [w / 2 + 0.3, h + 0.19, d / 2 + 0.3], [-w / 2 - 0.3, h + 0.19, d / 2 + 0.3], [0, -1, 0]); // the eaves from below: without it the sky showed through them
     for (let i = 0; i < n; i++) { const q = (d / 2) * (i / n); M.col(-w / 2 + q, w / 2 - q, h, h + 0.2 + (rise * (i + 0.5)) / n, -d / 2 + q, d / 2 - q); }
     M.restore();
   }
-  // back wall of the bunkhouse and the generator room: the station used the yard wall there, a metre lower than the ceiling, and the sky showed over it
-  for (const s of [1, -1]) for (const [x0, x1] of [[-29.45, -13], [13, 31.6]]) { const [a, b] = s > 0 ? [61.5, 61.6] : [-61.6, -61.5]; box('panel', x0 + 0.05, x1 - 0.05, 0, 4.2, a, b, { tint: TP.white, m: 'concrete' }); }
-}
-
-/* The separator tanks are round, their collision was the square around them: bullets stopped in the air at its corners and the Marksman Warden
-   could stand on one, 7.5 m up beside the tank. Three crossed boxes follow the tank, a fourth its narrower top. */
-if (EFC_YQ.on) {
-  const sep0 = tpSeparator;
-  tpSeparator = (x, z, r, h) => {
-    const own = Object.prototype.hasOwnProperty.call(DECOR, 'col'), col0 = DECOR.col;
-    DECOR.col = (x0, x1, y0, y1, z0, z1, m) => {
-      for (const [a, b] of [[0.93, 0.38], [0.71, 0.71], [0.38, 0.93]]) col0.call(DECOR, x - r * a, x + r * a, y0, y1 - 0.5, z - r * b, z + r * b, m);
-      col0.call(DECOR, x - r * 0.6, x + r * 0.6, y1 - 0.5, y1 - 0.15, z - r * 0.6, z + r * 0.6, m);
-    };
-    try { sep0(x, z, r, h); } finally { if (own) DECOR.col = col0; else delete DECOR.col; }
-  };
 }
 
 /* ---------- The map definition ---------- */
