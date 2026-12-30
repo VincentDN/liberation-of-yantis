@@ -25,9 +25,9 @@ soldiers, vehicles, maps, battles and performance, so no card here changes those
 | --- | --- | --- | --- | --- | --- | --- |
 | G38 | A | [Test: rounds for auto-resolve](cards/38-test-auto-supplies.md) | campaign | S |  | **done** |
 | G39 | A | [Test: fighters look like what they wear](cards/39-test-band-looks.md) | campaign | XS |  | **done** |
-| G40 | A | [Test: loading, loading failed, and a second tab](cards/40-test-island-notices.md) | campaign | S |  | open |
-| G41 | A | [Test: focus goes back when a dialog closes](cards/41-test-island-dialogs.md) | campaign | S |  | open |
-| G42 | A | [Test: trade, talk and recruiting in a place](cards/42-test-village-services.md) | campaign | M |  | open |
+| G40 | A | [Test: loading, loading failed, and a second tab](cards/40-test-island-notices.md) | campaign | S |  | **done** |
+| G41 | A | [Test: focus goes back when a dialog closes](cards/41-test-island-dialogs.md) | campaign | S |  | **done** |
+| G42 | A | [Test: trade, talk and recruiting in a place](cards/42-test-village-services.md) | campaign | M |  | **done** |
 | G43 | A | [Test: marching on the island map](cards/43-test-travel.md) | campaign | M |  | open |
 | G44 | A | [Test: the map shows who holds what](cards/44-test-map-marks.md) | campaign | M |  | open |
 | G45 | A | [Test: the HUD in a large battle](cards/45-test-battle-hud.md) | raid | S |  | open |

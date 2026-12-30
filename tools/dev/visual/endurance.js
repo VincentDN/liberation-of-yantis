@@ -65,7 +65,7 @@ const MIN = +(process.argv[2] || 3);
       const m = renderer.info.memory;
       return Object.assign(out, {
         t: Math.round(MATCH.time), tex: m.textures, geo: m.geometries, prog: renderer.info.programs.length, meshes, vis, children: scene.children.length,
-        drops: DROP.list.length, physAwake: PHYS.awake ? PHYS.awake.length : -1, bend: BEND.act ? BEND.act.length : -1, rip: RIP.awake ? 1 : 0, ripIdle: Math.round(RIP.idle),
+        drops: DROP.list.length, physAwake: PHYS.awake ? PHYS.awake.length : -1, bend: BEND.on ? BEND.na : -1, rip: RIP.awake ? 1 : 0, ripIdle: Math.round(RIP.idle),
         kc: KC.count, events: MATCH.events.length, sounds: soundEvents.length, ent: entities.length, kills: MATCH.score.join('-'),
         heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0,
       });

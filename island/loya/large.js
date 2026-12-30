@@ -7,8 +7,7 @@ import {counterTarget, sendsVolunteers} from 'pp/shared/campaign/territory.js';
 import {CITY} from './districts.js';
 import {cityState} from './yantov.js';
 import {moodOf} from './moods.js';
-import {NEWCOMERS} from './people.js';
-import {NAMES} from 'pp/convoy/roster.js';
+import {NEWCOMERS, namesFrom} from './people.js';
 
 export const LARGE = {
   on: true, // THE switch (Vincent, 26 Dec 2026)
@@ -56,22 +55,20 @@ export function mourn(c, id) {
   (c.world.settlements[id] ||= {}).fell = {n: Math.min(LARGE.each.with, missing(c, id) + 1), at: now(c)};
 }
 
-/** The people of one place, each with an id of their own that stays theirs ('from-myrtia-7' is the seventh name there), none who died. */
-function peopleFrom(c, s) {
+/** The people of one place, each with an id of their own that stays theirs ('from-myrtia-7' has the seventh name of NEWCOMERS), none who died and
+ * none of a name in `taken`, those of the places before it; theirs are added. */
+function peopleFrom(c, s, taken) {
   const n = Math.max(LARGE.least, (LARGE.each[moodOf(c, s)] || 0) - missing(c, s.id)),
-    band = new Set(Object.entries(c.band.fighters).map(([id, f]) => f.name || NAMES[id] || id)),
-    dead = new Set((c.band.fallen || []).filter(f => f.home === s.id).map(f => f.name));
-  let i = c.seed >>> 0;
-  for (const ch of `${s.id}+`) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
-  const all = NEWCOMERS.map((_, k) => (i + k) % NEWCOMERS.length).filter(k => !band.has(NEWCOMERS[k])),
-    fresh = all.filter(k => !dead.has(NEWCOMERS[k]));
-  return [...fresh, ...all.filter(k => !fresh.includes(k))].slice(0, n).map(k => ({id: `from-${s.id}-${k + 1}`, name: NEWCOMERS[k], from: trueName(s.id), class: 'volunteer', level: 1}));
+    names = namesFrom(c, s.id, taken).slice(0, n);
+  for (const name of names) taken.add(name);
+  return names.map(name => ({id: `from-${s.id}-${NEWCOMERS.indexOf(name) + 1}`, name, from: trueName(s.id), class: 'volunteer', level: 1}));
 }
 /** Their trades, in turn: the ones of the test battles (EFC_BATTLE_CLASSES, 99z). */
 const TRADES = ['machinegunner', 'veteran', 'grenadier', 'medic', 'antiarmour', 'marksman', 'rifleman', 'engineer', 'breacher', 'rifleman'];
 /** Everybody who comes, in the order they step in: five of each place, then the next five of each. */
 function roster(c, first, most) {
-  const L = senders(c, first).map(s => peopleFrom(c, s)),
+  const taken = new Set(),
+    L = senders(c, first).map(s => peopleFrom(c, s, taken)),
     out = [];
   for (let at = 0; L.some(p => p.length > at); at += LARGE.squad) for (const p of L) out.push(...p.slice(at, at + LARGE.squad));
   return out.slice(0, most).map((v, i) => ({...v, class: TRADES[i % TRADES.length]}));

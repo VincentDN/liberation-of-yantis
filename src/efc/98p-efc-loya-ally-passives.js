@@ -5,7 +5,7 @@
      hp      health: as damage taken / hp  taken    damage he takes                spread   his aim error
      noise   how soon a hostile notices him, by eye, by his steps and by his shots
      recover how fast suppression wears off        range   how fast he makes a hostile out (Partisan has the number, its battle does not use it)
-   Allies only: the rebel you play has the perks you bought. Left out: 'Scavenger', 'Repair' and 'Light touch' (looting and repairs, which allies do not do). */
+   Allies only: the rebel you play has the perks you bought. 'Repair' is in 98e. Left out: 'Scavenger' and 'Light touch' (allies do not loot; their cards say so). */
 const EFC_AP = {
   mods: {
     'Local knowledge': { speed: 1.05 }, Hardy: { hp: 1.1 }, 'Rifle drill': { reload: 0.85 }, Ambusher: { damage: 1.1 }, 'Pack mule': { reload: 0.95 }, Armoured: { taken: 0.85, speed: 0.9 },

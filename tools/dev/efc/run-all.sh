@@ -82,6 +82,7 @@ run node tools/dev/efc/test-sks.mjs
 run node tools/dev/efc/test-mosin.mjs
 run node tools/dev/efc/test-warden-pace.mjs
 run node tools/dev/efc/test-warden-outfits.mjs
+run node tools/dev/efc/test-loya-far-bodies.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
@@ -97,6 +98,8 @@ run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
+run node tools/dev/efc/test-yantov-solid.mjs
+run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
@@ -177,6 +180,10 @@ run node tools/dev/island/test-felt.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-auto-supplies.mjs
 run node tools/dev/island/test-band-looks.mjs
+run node tools/dev/island/test-people-names.mjs
+run node tools/dev/island/test-island-notices.mjs dist
+run node tools/dev/island/test-island-dialogs.mjs dist
+run node tools/dev/island/test-village-services.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
@@ -385,6 +392,7 @@ run node tools/dev/efc/test-loya-post-music.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
+run node tools/dev/efc/test-loya-ally-moves.mjs
 run node tools/dev/efc/test-loya-raid-manners.mjs
 run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
@@ -416,6 +424,7 @@ run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-post-room.mjs
+run node tools/dev/loya/test-play-person.mjs
 run node tools/dev/loya/test-quick-operator.mjs
 run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist
