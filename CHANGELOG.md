@@ -9,7 +9,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 **The island campaign**
 - **A campaign on the island of Yantis.** Lead a band of eight over the map, ambush convoys, take roadblocks and free the towns. Yantov, the capital, falls last, district by district, and the campaign has its own ending.
 - **Raids decide the war.** Guns you carry out go to the band and pay for promotions, the kind you steal most becomes standard issue, and garrisons keep the losses you gave them. A card on the island says what each raid changed.
-- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are, and hear who they were before the war. Every place has a person of its own to talk to.
+- **People.** Volunteers come from freed places, towns choose sides, fighters can be wounded or die for good, and you can walk through your camp by the fire, where the stash and the workbench are, and hear who they were before the war. Every place has a person of its own to talk to. There are 240 names for volunteers, so nobody in your war, alive or dead, shares one.
 - **Large battles.** Late in the war Fort Orion, the armoured column, the last battle for Yantov and attacks on your towns are fought by everybody: volunteers from every free place against up to 90 Occupiers.
 - **The Occupier acts.** They counter-attack towns, look for your camp and answer a strong band with more men. Towns and the camp are defended in person, wherever the camp stands, and a town can be prepared before the column arrives. The map says when it does.
 - **What you do in a raid counts afterwards.** A silenced radio, a supply cache carried out or a quiet raid is felt on the island.
@@ -18,6 +18,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 
 **Raids**
 - **Wardens who no longer freeze.** A Warden in a fight could stand on one spot for many seconds, waiting to call out before he moved or pacing in front of his cover. He moves now.
+- **Bodies that hold together.** Soldiers and townspeople seen from a distance no longer show gaps at sleeves, armbands and coat hems. Fighters carry their gun with the elbow down, and coats and skirts close over the legs.
 - **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the forest road, the river checkpoint, Kastri outpost, the Oros crossroads and a village. Simoun is now a pine coast.
 - **Dusk, dawn, night, fog and rain,** which hide you as well as them. Thunder covers a shot, and leaves and smoke hide you on every map.
 - **Allies** who fight by class, take orders on hold F, use their abilities and carry the gun, armour and parts you give them.
@@ -27,6 +28,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **Quick raid,** 20 minutes with a free loadout. What you find goes to the campaign's stash and the experience to your Lead rebel.
 
 **Guns, looks and sound**
+- **Every part fits every gun.** Drums, clear magazines, sights, grips, pull loops, lights and muzzle parts sit where they belong on all 45 guns of the firing range, in any combination.
 - **Kit you can trust.** A fighter can be given one exact gun, the same things stack when you drag them together, a gun dropped on a full slot swaps, and P pauses the whole raid.
 - **Guns.** Mosin-Nagant, Draco, SAK-21, PP-19-01, a new StG 44 and the belt-fed PKM from the armoured column; a SPAS-12 that looks like one; the M4, SIG Spear, SKS, RPK and SAK-21 can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
 - **The picture fills the screen.** The round bodycam lens with its black corners is gone; the corners are only slightly darker.

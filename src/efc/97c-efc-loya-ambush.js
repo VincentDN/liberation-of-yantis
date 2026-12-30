@@ -9,8 +9,9 @@
    Vehicles are in 97, the launcher in 97b. The maps themselves (road, slopes, buildings, loot, posts) stay 94b's and 94g's; this file replaces the
    parked column and its opening. Host only (LoYa is solo). */
 const EFC_AMB = {
-  on: false, phase: 'off', t0: 0, goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], el: null, mark: null, paid: 0,
-  heard: -58, // x every turret must have passed before your shots stop the column
+  on: false, phase: 'off', t0: 0, goAt: Infinity, sprung: false, blown: false, run: false, veh: null, held: [], crates: [], left: [], el: null, mark: null, paid: 0,
+  heard: -58, // x every turret must have passed before your shots stop the column; sprung any other way before that, it drives on until they have (efcAmbRoll)
+  aside: 3.1, // m from the middle of the road to where a burning vehicle rolls, so that those behind it get past
   wait: 95, after: 9, speed: 9.5, from: -165, // s before it comes anyway, s after the RPG is taken, m/s, x of the lead truck at the start
   slots: { lead: 26, apc: 14, guns: 2, mrap: -10, rear: -24 }, block: 33.6, spot: 16, daze: 6, xp: 60, // daze: s the turrets stay silent after the charges
 };
@@ -42,7 +43,7 @@ efcCvColumn = function (road = 0x2f2e2b) {
 function efcAmbHere() { return efcRaidMode() && efcConvoyMap() && efcIsHost() && !MATCH.online; }
 function efcAmbClear() {
   const A = EFC_AMB; if (A.veh || EFC_VEH.list.length) efcVehClear();
-  Object.assign(A, { on: false, phase: 'off', goAt: Infinity, sprung: false, blown: false, veh: null, held: [], crates: [], left: [], paid: 0 }); efcAmbObjectives();
+  Object.assign(A, { on: false, phase: 'off', goAt: Infinity, sprung: false, blown: false, run: false, veh: null, held: [], crates: [], left: [], paid: 0 }); efcAmbObjectives();
 }
 function efcAmbBegin() {
   efcAmbClear();
@@ -111,11 +112,31 @@ function efcAmbBlow() {
 function efcAmbSpring(mined) {
   const A = EFC_AMB; if (A.sprung || !A.on) return;
   A.sprung = true; A.phase = 'fight'; A.outAt = MATCH.time + 1.6;
-  for (const V of Object.values(A.veh)) { V.want = A.blown ? A.speed : 0; if (!A.blown) V.stopAt = null; V.hold = false; }
+  const on = A.blown ? 0 : Math.max(0, ...efcAmbTurrets().filter((V) => V.hp > 0).map((V) => A.heard - V.x)); A.run = A.blown || on > 0;
+  for (const V of Object.values(A.veh)) { V.want = A.run ? A.speed : 0; if (!A.blown) V.stopAt = on > 0 ? V.x + Math.max(on, 8) : null; V.hold = false; }
   hudMsg(A.blown ? 'Charges blown. ' + efcAmbAim() : mined ? 'Your mine stopped the column. ' + efcAmbAim() : 'They have seen you. ' + efcAmbAim(), A.blown || mined ? 'ally' : 'enemy', 4);
   efcEmit('convoy:sprung', { blown: A.blown }); efcAmbObjectives();
 }
+/* Sprung early (seen, mined, a rocket at the lead truck) with a turret still off the map, the column used to stop where it was, and the turret could not be reached:
+   now it drives on until every turret is on the map. A vehicle that burns out on the way rolls to the side of the road, away from you if there is
+   room, else to yours; those behind it slow down, and stop, for a wreck that did not get clear */
+function efcAmbRoll() {
+  const A = EFC_AMB, L = Object.values(A.veh); if (!A.run) return;
+  for (const V of L) {
+    if (!V.alive || V.v <= 0 && V.stopAt !== null && V.stopAt - V.x < 0.1) continue;
+    let most = A.speed;
+    for (const W of L) if (!W.alive && W.x > V.x && Math.abs(W.z - V.z) < W.K.half[1] + V.K.half[1] + 0.05) most = Math.min(most, Math.max(0, W.v + Math.sqrt(10 * Math.max(0, W.x - V.x - W.K.half[0] - V.K.half[0] - 1)) - 0.05));
+    V.want = most;
+  }
+}
+function efcAmbAside(V) {
+  const A = EFC_AMB; if (A.blown || V.v < 3) return;
+  const away = PL.ent.pos.z > V.z ? -1 : 1, x1 = V.x + (V.v * V.v) / 10 + V.K.half[0], w = V.K.half[1];
+  const free = (s) => { const z = V.z + s * A.aside, hit = (b) => b.x0 < x1 && b.x1 > V.x && b.z0 < z + w && b.z1 > z - w && b.y1 > V.y + 0.35 && b.y0 < V.y + 2 && b.efcVeh !== V; return !COL.some(hit) && ![...EFC_RUNTIME_BOXES.values()].some((e) => hit(e.box)); };
+  const s = [away, -away].find(free); if (s) V.slide = V.z + s * A.aside;
+}
 function efcAmbFight() {
+  efcAmbRoll();
   const A = EFC_AMB; if (A.outAt && MATCH.time >= A.outAt && Object.values(A.veh).every((V) => V.v < 0.2)) { A.outAt = 0; efcAmbDismount(); }
 }
 /* Soldiers kept out of play get out beside these vehicles, on the side away from the player, and know where he is */
@@ -136,7 +157,8 @@ function efcAmbDismount() {
 }
 efcOn('vehicle:hit', (V, dmg, who, side) => { if (!EFC_AMB.on) return; if (who === PL.ent && dmg > 100 && V.hp > 0) hudMsg(side === 'front' ? V.K.name + ' hit in the front. Hit the side or the rear.' : V.K.name + ' hit', 'ally', 2.5); efcAmbSpring(side === 'mine'); });
 efcOn('vehicle:dead', (V, who) => {
-  const A = EFC_AMB; if (!A.on || V.role === 'lead') return;
+  const A = EFC_AMB; if (!A.on) return;
+  efcAmbAside(V); if (V.role === 'lead') return;
   if (who === PL.ent) { A.paid++; hudMsg(V.K.name + ' destroyed', 'ally', 3); }
   efcAmbObjectives(); if (efcAmbBeaten() && !A.done) { A.done = true; efcEmit('convoy:clear'); }
 });

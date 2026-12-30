@@ -155,6 +155,7 @@ function efcLoyaAkBuild(c) {
   if (A.stock === 'nostock') info.butt = [0, info.butt[1], EFC_LOYA_AK_FIT.cut];
   // magazine: the Zenitco's own, or one of ours around the magazine home; Claudov's extended magazine stretches the factory one
   const mag = fitted('mag'), home = info.magHome.clone().negate();
+  if (A.mag === 'ak_drum') home.z += 0.012; // its neck in the middle of the well
   if (mag) info.buildMag = (parent) => efcLoyaAkAdd(parent, mag[3], home);
 }
 function efcLoyaAkLoad() {

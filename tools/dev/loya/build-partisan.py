@@ -12,7 +12,7 @@ liberation-of-yantis/militia-redesign/source/, too heavy for the repo). What it 
   - moves the A-pose body onto the engine's rest pose (soldierRest, 06g-body.js) and writes the engine's bone weights
   - replaces the torn painted armband by a clean band cut from the sleeve
   - writes a full and a reduced level of detail per piece
-Needs numpy, scipy, pillow, trimesh, networkx, shapely, fast_simplification."""
+Needs numpy, scipy, pillow, trimesh, networkx, shapely, fast_simplification, meshoptimizer."""
 import json
 import struct
 import sys
@@ -205,13 +205,38 @@ def encode(col, reg):
     return out
 
 
+def far(P, F, reg, w, want, hold=(), pin=None):
+    """the far version of a piece: the whole surface at once, so garment borders move together and nothing tears open. Only original corners
+    survive, each with its own weights (as a mix of neighbours a sleeve would stretch when the arm moves); every copy of a corner has the same
+    ones. hold: regions that stay as they are; pin: points that stay (where the next piece begins). Returns the points, the faces, each face's region and the weights"""
+    import ctypes
+    from meshoptimizer.simplifier import lib
+    _, first, spot = np.unique(np.round(P * 5000).astype(int), axis=0, return_index=True, return_inverse=True); spot = spot.ravel(); W = np.zeros((len(first), w.shape[1]))
+    np.add.at(W, spot, w); W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+    f = spot[F]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, r = f[ok], reg[ok]
+    k, ix = np.unique(f.ravel() * 64 + np.repeat(r, 3), return_inverse=True); at, kr = k // 64, k % 64  # a corner per spot and region
+    pos, bones = np.ascontiguousarray(P[first][at], np.float32), np.argsort(-W.sum(0))[:31]; bones = bones[W[:, bones].sum(0) > 0]
+    extra, much = np.ascontiguousarray(W[at][:, bones], np.float32), np.full(len(bones), .12, np.float32)
+    lock = np.isin(at, at[np.isin(kr, hold)] if pin is None else np.r_[at[np.isin(kr, hold)], spot[pin]]).astype(np.uint8); ix = np.ascontiguousarray(ix.ravel(), np.uint32); out = np.zeros(len(ix), np.uint32)
+    fn, size, real, ptr = lib.meshopt_simplifyWithAttributes, ctypes.c_size_t, ctypes.c_float, ctypes.c_void_p
+    fn.restype, fn.argtypes = size, [ptr, ptr, size, ptr, size, size, ptr, size, ptr, size, ptr, size, real, ctypes.c_uint, ptr]
+    n = fn(out.ctypes.data, ix.ctypes.data, len(ix), pos.ctypes.data, len(pos), 12, extra.ctypes.data, 4 * len(bones), much.ctypes.data, len(bones), lock.ctypes.data, want * 3, 1., 8, None)  # (8: loose bits too small to see go)
+    g = out[:n].reshape(-1, 3); q = P[first]; u, i = np.unique(at[g], return_inverse=True)
+    return q[u], i.reshape(-1, 3), kr[g[:, 0]], W[u]
+
+
 def simplify(P, F, col, reg, w, keep):
     """fewer faces, region by region (garment borders stay put); colours from the nearest original facet of the region"""
+    if (max(keep.values()) if isinstance(keep, dict) else keep) < .6:
+        share = np.array([keep[r] for r in reg]).mean() if isinstance(keep, dict) else keep
+        q, g, R, W = far(P, F, reg, w, int(len(F) * share)); C = np.zeros((len(g), 3, 3))
+        for r in np.unique(R): m = R == r; o = F[reg == r]; near = cKDTree(P[o].mean(1)).query(q[g[m]].mean(1), min(3, len(o)))[1].reshape(m.sum(), -1); C[m] = col[reg == r].mean(1)[near].mean(1)[:, None]
+        return q, g, C, R, W
     Ps, Fs, Cs, Rs, n = [], [], [], [], 0
     for r in np.unique(reg):
         f = F[reg == r]; used, inv = np.unique(f, return_inverse=True); q, g = P[used], inv.reshape(-1, 3)
         target = max(8, int(len(g) * keep[r] if isinstance(keep, dict) else len(g) * keep))
-        if len(g) > 24:
+        if len(g) > 24 and target < .9 * len(g):  # (for a few facets less, a garment's edge would shrink away from the next one)
             a, b = fast_simplification.simplify(q.astype(np.float32), g.astype(np.int32), target_count=target, agg=4)
             if len(b): q, g = a.astype(float), b
         fc = col[reg == r].mean(1); near = cKDTree(P[f].mean(1)).query(q[g].mean(1), 3)[1]

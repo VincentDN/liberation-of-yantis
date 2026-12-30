@@ -49,8 +49,8 @@ PF.tree = (kind, h = 9, r = 3.4, seed = 1, o = {}) => prefab(`tree_${kind}_${h}_
   M.save().color(o.barkTint || [0.82, 0.76, 0.7]).local(1); M.aoFn = (x, y) => lerp(0.62, 1, smoothstep(0, 1.6, y));
   M.sweep('bark', circleShape(1, lod ? 6 : 9), path, { scale: (t) => tr * (1 + 1.1 * Math.pow(1 - t, 7)) * (1 - 0.4 * t), uAround: 0.7 });
   M.aoFn = null;
-  // charpente : branches maîtresses vers la périphérie de la couronne (arbre d'arrière-plan, lod : sans)
-  const nb = lod ? 0 : 4 + Math.floor(R() * 3);
+  // charpente : branches maîtresses vers la périphérie de la couronne (arbre d'arrière-plan, lod 1 : sans ; lod 2 : trois, pour un arbre vu d'assez près)
+  const nb = lod === 2 ? 3 : lod ? 0 : 4 + Math.floor(R() * 3);
   for (let i = 0; i < nb; i++) {
     const a = (i / nb) * TAU + R() * 0.7, d = rr * R.range(0.45, 0.8), y1 = th + ry * R.range(0.55, 1.15), y0 = th * R.range(0.78, 0.98);
     M.tube('bark', tr * 0.42, [[lx * 0.9, y0, lz * 0.9], [lx + Math.cos(a) * d * 0.5, (y0 + y1) / 2 + 0.3, lz + Math.sin(a) * d * 0.5], [lx + Math.cos(a) * d, y1, lz + Math.sin(a) * d]], 5, { scale: (t) => 1 - t * 0.75 });

@@ -438,8 +438,9 @@ function poseSoldier(e, dt) {
   }
   const elbowOut = 0.9 + 0.35 * run;
   _qW.copy(_qG).multiply(HF[1].q);
-  // coude droit : en visée il s'écarte à peine et reste plus bas que l'épaule (bras fléchi vers le bas, pas à l'horizontale)
-  armToGrip(L[J_SHR], wR, _tmpH.copy(S.grips.R).applyQuaternion(_qG).add(gunP), _qW, _pz.c.set(elbowOut - 0.1 * aw, -0.45 - 0.25 * aw, 0.12).applyQuaternion(_qT).add(L[J_SHR]), e.throwT > 0 ? 0 : checkRight ? 1 - check.reach : 1, L[J_ELR], L[J_HAR], lerp(0.75, 0.45, aw));
+  // coude droit : en visée il s'écarte à peine et reste plus bas que l'épaule (bras fléchi vers le bas, pas à l'horizontale) ;
+  // arme basse ou rechargement, il pend près du corps au lieu de suivre la main jusqu'à hauteur d'épaule
+  armToGrip(L[J_SHR], wR, _tmpH.copy(S.grips.R).applyQuaternion(_qG).add(gunP), _qW, _pz.c.set(lerp(0.4 + 0.5 * run, elbowOut - 0.1, aw), lerp(-0.95 + 0.4 * run, -0.7, aw), lerp(0.3, 0.12, aw)).applyQuaternion(_qT).add(L[J_SHR]), e.throwT > 0 ? 0 : checkRight ? 1 - check.reach : 1, L[J_ELR], L[J_HAR], lerp(0.2 + 0.4 * run, 0.45, aw));
   _qW.copy(_qG).multiply(HF[0].q);
   // coude gauche : sous le garde-main, plus bas que l'épaule
   const supportRelease = handL ? clamp(S.relAt || 0, 0, 1) : check && !checkRight ? check.reach : 0;

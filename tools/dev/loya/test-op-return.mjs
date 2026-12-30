@@ -58,7 +58,11 @@ const CASES = {
   },
   async 'load-fails'({ page }) {
     await operator(page);
-    await page.evaluate(() => { const real = mapBuild; mapBuild = async () => { if (UI.busy) mapBuild = real; throw new Error('test'); }; }); // (also behind the kit screen, 99zzb: that one is only tried again at Ready up)
+    assert.ok(await page.evaluate(async () => { // the map being built behind the kit screen (99zzb) is let go first: it fails there too, and once more at Ready up
+      const real = mapBuild, K = EFC_KITLOAD; clearTimeout(K.timer); efcKitDrop(); while (K.on) await new Promise((r) => setTimeout(r, 20));
+      let behind = 0; mapBuild = async () => { if (UI.busy) mapBuild = real; else behind++; throw new Error('test'); };
+      await efcKitBegin(); clearTimeout(K.timer); return behind === 1 && !K.on;
+    }), 'the loading behind the kit screen failed quietly');
     await ready(page); await page.waitForSelector('#mlBack:not(.hidden)'); await page.click('#mlBack'); await operator(page);
   },
   async 'gpu-in-loading'({ page }) {
