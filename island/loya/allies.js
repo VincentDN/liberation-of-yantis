@@ -5,7 +5,7 @@
 import {response} from 'pp/shared/campaign/response.js';
 import {NAMES} from 'pp/convoy/roster.js';
 import {levelOf} from './perks.js';
-import {NEWCOMERS, freeName} from './people.js';
+import {namesFrom} from './people.js';
 import {CITY} from './districts.js';
 import {MOOD, defendersOf, moodLine} from './moods.js';
 import {held, raidGear} from './gear.js';
@@ -37,24 +37,16 @@ export function cityVolunteers(c) {
   return SETTLEMENTS.filter(s => s.id !== CITY && s.faction !== 'resistance' && sendsVolunteers(c, s))
     .sort((a, b) => since(a) - since(b))
     .map(s => {
-      let i = c.seed >>> 0;
-      for (const ch of s.id) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
-      const name = freeName(c, i % NEWCOMERS.length, taken) || trueName(s.id); // (24 names, a band of 18 and five places: some are always left)
+      const [name] = namesFrom(c, s.id, taken);
       taken.add(name);
       return {id: `from-${s.id}`, name, from: trueName(s.id), class: 'volunteer', level: 1};
     });
 }
 /** `n` people of one place who fight beside the band there, as cityVolunteers gives them; the same ones each time. */
 function peopleOf(c, id, n) {
-  const from = trueName(id),
-    taken = new Set();
-  let i = c.seed >>> 0;
-  for (const ch of `${id}!`) i = (Math.imul(i, 31) + ch.charCodeAt(0)) >>> 0;
-  return Array.from({length: n}, (_, k) => {
-    const name = freeName(c, (i + k * 7) % NEWCOMERS.length, taken) || from;
-    taken.add(name);
-    return {id: `from-${id}${k ? `-${k + 1}` : ''}`, name, from, class: 'volunteer', level: 1};
-  });
+  return namesFrom(c, id)
+    .slice(0, n)
+    .map((name, k) => ({id: `from-${id}${k ? `-${k + 1}` : ''}`, name, from: trueName(id), class: 'volunteer', level: 1}));
 }
 /** W15: the people of an occupied place who fight beside the band when it is ready to rise (moods.js). */
 export const risers = (c, id) => peopleOf(c, id, MOOD.risers);

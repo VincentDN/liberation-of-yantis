@@ -27,7 +27,9 @@ try {
     const L = efcLoyaLookSave('lena', { ...efcLoyaLookFor({ id: 'lena' }), hat: 'boonie' }); o.kept = [efcLoyaSkinId(L), skin('lena'), efcLoyaLookFor({ id: 'lena' }).hat, JSON.parse(localStorage.getItem('loya-rebel-look')).lena.who];
     localStorage.removeItem('loya-rebel-look'); efcBandSet(false); o.again = all.map(skin); return o;
   }, NEWCOMERS);
-  assert.deepEqual(r.vol, NEWCOMERS.map((n) => ({ n, who: [NEWCOMER_WOMEN.includes(n) ? n : ''], ok: true })), 'the women among the volunteers, and only they'); assert.ok(r.town, 'townspeople keep their own bodies');
+  // the first twelve women have a body of their own, the others (U26) one of those twelve; no man has
+  const twelve = NEWCOMER_WOMEN.slice(0, 12), like = (n) => { const w = r.vol.find((v) => v.n === n).who[0]; return !NEWCOMER_WOMEN.includes(n) ? '' : twelve.includes(n) ? n : twelve.includes(w) ? w : 'a body of hers'; };
+  assert.deepEqual(r.vol, NEWCOMERS.map((n) => ({ n, who: [like(n)], ok: true })), 'the women among the volunteers, and only they'); assert.ok(r.town, 'townspeople keep their own bodies');
   assert.ok(r.row, 'the switch is a developer row'); assert.ok(r.off.every((s) => !/[wp]/.test(s.slice(5))) && !/p\d/.test(r.offPlain), 'off'); assert.deepEqual(r.first, r.on, 'on by default');
   assert.deepEqual(r.on.map((s) => (/w(\d+)$/.exec(s) || [])[1] || ''), ['10', '11', '12', '13', '', '', '', '', '']); assert.deepEqual(r.on.slice(4), r.off.slice(4)); assert.deepEqual(r.again, r.off);
   assert.match(r.plain, /p10$/); assert.match(r.home, /w13h$/);
@@ -48,7 +50,7 @@ try {
     }, [on, (process.env.WHO || 'mila,ivana,Ana,Vesna').split(',')]);
     assert.equal(a.filter((s) => /w\d+$/.test(s)).length, on ? 4 : 0, 'in the raid: ' + a);
     if (!shots) continue;
-    await page.evaluate(() => { for (let i = 0; i < 20; i++) for (const b of EFC_ALLY.on) animSoldier(b, 1 / 30); if (typeof VM !== 'undefined' && VM.root) VM.root.visible = false; for (let i = 0; i < 2; i++) { updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); renderer.info.reset(); renderFrame(0); } });
+    await page.evaluate(() => { for (let i = 0; i < 20; i++) for (const b of EFC_ALLY.on) animSoldier(b, 1 / 30); if (typeof VM !== 'undefined' && VM.root) VM.root.visible = false; for (let i = 0; i < 2; i++) { updateShadows(); for (const l of csm.lights) l.shadow.needsUpdate = true; updatePostFx(); const e = PL.ent.pos; camera.position.set(e.x, e.y + 1.5, e.z + 0.5); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld(true); renderer.info.reset(); renderFrame(0); } });
     await page.screenshot({ path: `${shots}_raid_${on ? 'on' : 'off'}.png`, timeout: 300000 });
   }
   assert.deepEqual(errors, []); console.log('test-loya-band-women ok');
