@@ -156,6 +156,10 @@ gloves and U10; U12 follows it.
 
 Nothing above waits for these.
 
+- **U60, for later: more AK barrel types.** Vincent, 30 Dec 2026: "add to roadmap for later - more AK barrel types; ask vincent for references,
+  this is only a rough mockup". Whoever starts it asks Vincent for references first. The mockup (project files,
+  `liberation-of-yantis/references/2026-12-30_ak-barrel-rough-mockup.png`) shows a long tan railed handguard with slots over the barrel, a rail along
+  the whole top, and a ported muzzle brake. The parts go in the "Barrel" slot (18ga), drawn as closed shapes like the wooden handguards (18gd).
 - Playing it: how hard and how good it feels. The numbers in U41 are prepared for that evening.
 - Wholly new systems: raids that cost campaign time, torches or night vision, small fights settled from the map.
 - Marezha's own map; Oros, the river bridge, Kastri and the village as Quick raids.

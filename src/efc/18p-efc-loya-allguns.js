@@ -314,6 +314,8 @@ function efcXgBuild(id, base, c) {
     rb(g, M.dark, 0, 0.055, -0.1075, 0.0305, 0.042, 0.05, 0.002);
     info.buildMag = (p) => curvedMag(p, M, 7, 0.19, 0.022, 0.042, 0.3, M.metal); info.magGrip = new V3(0, -0.09, -0.01);
   }
+  if (id === 'ak74m') efcAkMagFit(c, A.mag === 'xmag' ? 'banana' : 'plum30'); // the AK pattern's magazines are drawn in code (18gd)
+  if (id === 'ak15k') efcAkMagFit(c, A.mag === 'xmag' ? 'banana' : 'polymer');
   if (A.mag === 'spear_25') info.magExt = 1.22;
   if (A.mag === 'rpk_30') info.magExt = 0.78;
   if (A.mag === 'rifle_xmag' && glb) { const box = info.buildMag; info.buildMag = (p) => { box(p); const top = new THREE.Box3().setFromObject(p).max.y - p.getWorldPosition(new V3()).y; for (const k of p.children) { k.scale.y = 1.28; k.position.y -= top * 0.28; } }; } // the file's magazine has one length; its top stays in the well
@@ -377,6 +379,17 @@ for (const [key, guns] of Object.entries(EFC_XG_DRUMS)) {
     if (shift === undefined || !EFC_LOYA_AK.parts) return build(c);
     const home = efcLoyaAkTilted(EFC_LOYA_AK.model.mount.magazine), at = new V3(-home[0], (spec.model === 'rpk' ? 0.009 : 0) - home[1], shift - home[2]);
     info.buildMag = (parent) => { efcLoyaAkAdd(parent, 'mag-drum', at); if (spec.camo) parent.traverse((o) => { if (o.isMesh) o.material = c.M.dark; }); };
+  };
+}
+/* Partisan's curved spare magazines for the AK pattern: our shapes in the spare's own material (the translucent one stays so) */
+const EFC_XG_CURVED = { p4e8ac8ec9: { ak74m: 'plum30', ak15k: 'polymer' }, p6745857a5: { ak74m: 'plum45' }, p8bf7c160c: { ak74m: 'quad60', ak15k: 'quad60' }, pf051afab5: { ak15k: 'poly40' } };
+for (const [key, guns] of Object.entries(EFC_XG_CURVED)) {
+  const build = ATT_BUILD[key]; if (!build) continue;
+  ATT_BUILD[key] = (c) => {
+    build(c);
+    const kind = guns[c.spec.model]; if (!kind) return;
+    const own = new THREE.Group(); c.info.buildMag(own, 1); let mat = null; own.traverse((o) => { if (o.isMesh && !mat) mat = o.material; });
+    efcAkMagFit(c, kind, mat);
   };
 }
 efcOn('glbguns:ready', (id) => { if (id === 'ak47') for (const gun of ['ak74m', 'ak15k', 'rpk']) efcGlbGunReady(gun); }); // the drum has arrived
