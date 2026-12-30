@@ -50,7 +50,7 @@ try {
     // reload and nerves, in the running game
     const time = (b) => { const w = armsW(b); w.mag = 1; w.reserve = 90; b.arms.reload = null; ctlStartReload(b); const need = b.arms.reload.dur; let t = 0; while (b.arms.reload && t < 12) { matchTick(1 / 60, false); t += 1 / 60; } return t / need; };
     W.off = true; W.alive = false; out.reload = [time(vet), time(plain)];
-    const calm = (b) => { b.suppr = 1.2; for (let i = 0; i < 20; i++) matchTick(1 / 30, false); return 1.2 - b.suppr; }; out.nerve = [calm(vet), calm(plain)];
+    const calm = (b) => { for (const k of efcAcOf(b).has) efcAcOf(b).cd[k] = 1e9; efcAcOf(b).duck = undefined; b.suppr = 1.2; for (let i = 0; i < 20; i++) matchTick(1 / 30, false); return 1.2 - b.suppr; }; out.nerve = [calm(vet), calm(plain)];
     applyDamage(me, 500, sniper, WEAPONS.ak47, false, new V3(0, 0, 1)); out.downed = me.alive && !!me.efcDowned; // a friend's stray shot puts you down, it does not kill
     return out;
   });
