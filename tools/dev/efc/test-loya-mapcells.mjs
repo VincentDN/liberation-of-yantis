@@ -25,7 +25,7 @@ const r = await page.evaluate(async (map) => {
   const late = (off, turn, move) => { E.off = off; look(p.x, p.y + 1.65, p.z, 1, 0); shot(); camera.position.x += move * 0.95; camera.rotation.y += turn * 0.95; camera.updateMatrixWorld(); renderer.shadowMap.needsUpdate = false; const s = shot(true); E.off = false; return s; };
   out.late = []; for (const st of EFC_EASE.steps) { EFC_EASE.now = st; for (const k of [1, -1]) { const t = (st.turn || 0.026) * k, m = (st.move || 0.3) * k; out.late.push(diff(late(true, t, m), late(false, t, m))); } } EFC_EASE.now = EFC_EASE.steps[EFC_EASE.step];
   // the check sees a square that is missing
-  const vis = efcCellsIn; efcCellsIn = () => false; E.views.length = 0; const hole = shot(); efcCellsIn = vis; E.views.length = 0; out.hole = diff(whole(), hole); // eslint-disable-line no-func-assign
+  const vis = efcCellsIn, box = efcCellsTestBox; efcCellsIn = efcCellsTestBox = () => false; E.views.length = 0; const hole = shot(); efcCellsIn = vis; efcCellsTestBox = box; E.views.length = 0; out.hole = diff(whole(), hole); // eslint-disable-line no-func-assign
   // a loose thing from the far side of the map, put down in front of the camera
   const joined = new Set(); for (const V of PHYS.variants.values()) for (const G of V.groups.values()) if (EFC_SMALL.of.has(G)) joined.add(G);
   const l = PHYS.bodies.filter((b) => b.state && b.G && joined.has(b.G) && b.p.distanceTo(p) > 20).sort((x, y) => y.G.efcReach - x.G.efcReach); out.loose = l.length;

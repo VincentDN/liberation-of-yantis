@@ -498,6 +498,7 @@ const SOLDIER_STATE = {
   sroll: 0, srollV: 0, blade: 0, bladeV: 0, twist: 0, twistV: 0, gby: 0, gbyV: 0, gbw: 0, gbwV: 0, rk: 0, rkV: 0, runW: 0, sprW: 0, airW: 0, lastYaw: 0, turn: 0, t: 0, lastV: 0,
   fy: null, fyG: null, amp: 0, wasAir: false, gyL: 0, gyR: 0, aT: -1, airVy: 0, ampV: 0, wtClk: 0, wtT: 0, lkClk: 0, lkT: 0, lkP: 0, slT: 0, slOn: false, plant: null,
   stepSh: 0, stepDip: 0, plantOn: false, stepCd: 0, headQ: null, pdt: 0, lth: 0, hitKick: 0, hitHead: false, hitDir: null, hT: -1, hK: 0, hA: 0, relAt: 0, jmp: false, rT: -1, rK: 0,
+  efcRaise: 1, efcLR: 0, efcHR: 0, efcFresh: -1, efcBoneAt: null, efcGunAt: null, efcDn: 0, efcPr: 0, efcAt: null, efcShield: null, _cd: 0, // LoYa's own (89v-efc-loya-shapes.js)
 };
 function makeSoldier(skin, rel, weaponKey, opts = {}) {
   const R = soldierRest(), root = new THREE.Group(); scene.add(root);
@@ -508,7 +509,8 @@ function makeSoldier(skin, rel, weaponKey, opts = {}) {
   const addSkin = (geo) => { const m = new THREE.SkinnedMesh(geo, mat); m.bind(skel, _RIG_ID); m.customDepthMaterial = SKIN_DEPTH_MAT; m.userData.noPrepass = true; m.castShadow = true; m.receiveShadow = !opts.shadowOnly; bones[SB.PEL].add(m); return m; };
   if (opts.shadowOnly) { L.lo = addSkin(soldierGeometry(skin, 'lo')); L.lo.layers.mask = MASK_SHADOW; }
   else { L.hi = addSkin(soldierGeometry(skin, 'hi')); L.hi.castShadow = false; L.lo = addSkin(soldierGeometry(skin, 'lo')); setSoldierLod({ lod: L }, false); }
-  const model = { root, bones, P: { pelvis: bones[SB.PEL] }, J: [], Jp: [], phase: Math.random() * TAU, flinch: 0, rag: null, sink: 0, shadowOnly: !!opts.shadowOnly, lod: L, lastN: R.lastN.map((v) => v.clone()), fp: [0, 0], ...SOLDIER_STATE };
+  // LoYa U03: the state first. Copied in after other fields it made a slow table of the model, and every number written there a new object
+  const model = { ...SOLDIER_STATE, root, bones, P: { pelvis: bones[SB.PEL] }, J: [], Jp: [], phase: Math.random() * TAU, flinch: 0, rag: null, sink: 0, shadowOnly: !!opts.shadowOnly, lod: L, lastN: R.lastN.map((v) => v.clone()), fp: [0, 0] };
   for (let i = 0; i < 15; i++) { model.J.push(R.J[i].clone()); model.Jp.push(R.J[i].clone()); }
   setSoldierGun(model, weaponKey);
   clothSync(model, skin, mat); // poncho de la tenue Brèche : tissu simulé (06gb-tissu.js)

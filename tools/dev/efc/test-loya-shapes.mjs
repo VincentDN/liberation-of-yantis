@@ -23,4 +23,4 @@ await Promise.all(ids.map(async (id) => {
     ok(r.n > 40 && r.dead > 5, `${id}: a real fight`, r); ok(r.man.layouts === 1 && !r.man.came.length, `${id}: one layout for ${r.n} men`, r.man); ok(r.model.layouts === 1 && !r.model.came.length, `${id}: one layout for their models`, r.model); ok(!errors.length, `${id}: no errors`, errors.slice(0, 3));
   } finally { await browser.close(); }
 }));
-console.log(bad ? bad + ' FAILED (a field put on a soldier or his model later belongs in EFC_SHAPE, 89v-efc-loya-shapes.js)' : 'all ok'); process.exit(bad ? 1 : 0);
+console.log(bad ? bad + ' FAILED (a field put on a soldier or his model later belongs in EFC_SHAPE, 89v-efc-loya-shapes.js; one on his model in SOLDIER_STATE, 06g-body.js)' : 'all ok'); process.exit(bad ? 1 : 0);

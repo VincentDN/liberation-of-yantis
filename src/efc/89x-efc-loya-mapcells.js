@@ -10,7 +10,7 @@
    Faces of one material that lie on each other keep their order (efcCellsTies).
    Loose gravel and debris (class 3) keep their own squares and still end at their distance (updateMapDetail).
    EFC_CELLS.off = true draws every square and the pre-pass piece by piece (for comparing); split = true, set before a map loads, builds it the old way. */
-const EFC_CELLS = {
+const EFC_CELLS = { slot: 0, looks: 0,
   off: false, split: false, dry: 0, size: 10, rays: 24, least: 200, gap: 384, thick: 0.15, // least: triangles under which a piece stays whole; gap: points out of view worth drawing rather than starting a new run
   grid: null, views: [], pre: [], loose: [], P: { n: 0, count: new Int32Array(512), at: new Int32Array(512) }, geos: new WeakMap(),
   sun: { F: new THREE.Frustum(), key: new Float64Array(32), n: 0 },
@@ -158,6 +158,14 @@ function efcCellsTest(T, x, y, z, hx, hy, hz) {
   for (let i = 0; i < 48; i += 8) if (p[i] * x + p[i + 1] * y + p[i + 2] * z + p[i + 3] + p[i + 4] * hx + p[i + 5] * hy + p[i + 6] * hz + p[i + 7] * len < -room) return false;
   return true;
 }
+/* The same for box o of a list (its low corner, its high corner). It works the box out itself: handed over as seven numbers, each became an object, for every cell and view */
+function efcCellsTestBox(T, B, o) {
+  const d = T.d, p = T.p, x = (B[o] + B[o + 3]) / 2, y = (B[o + 1] + B[o + 4]) / 2, z = (B[o + 2] + B[o + 5]) / 2, hx = B[o + 3] - x, hy = B[o + 4] - y, hz = B[o + 5] - z; let len = 0, room = T.pad;
+  if (d) len = T.slope ? Math.min(600, Math.max(0, y + hy - EFC_CELLS.grid.low + 1) * T.slope) : 600;
+  if (T.turn) { const cp = camera.position, dx = x - cp.x, dy = y - cp.y, dz = z - cp.z; room += T.turn * (Math.sqrt(dx * dx + dy * dy + dz * dz) + len); }
+  for (let i = 0; i < 48; i += 8) if (p[i] * x + p[i + 1] * y + p[i + 2] * z + p[i + 3] + p[i + 4] * hx + p[i + 5] * hy + p[i + 6] * hz + p[i + 7] * len < -room) return false;
+  return true;
+}
 /* The six planes of a view as plain numbers: direction, distance, the direction without its sign, and how fast a shadow moves in through it */
 function efcCellsPlanes(T, m) {
   const d = T.d; T.F.setFromProjectionMatrix(m); if (!T.p) T.p = new Float64Array(48); let i = 0;
@@ -180,23 +188,24 @@ function efcCellsSun() {
 }
 /* What one camera takes, kept while it (and, for a shadow map, the player's too) has not moved: vis, the squares; bodies, the loose things, on demand */
 function efcCellsView(cam) {
-  const E = EFC_CELLS, G = E.grid, sun = !!csm && csm.lights.some((l) => l.shadow.camera === cam) ? efcCellsSun() : null, B = G.box;
-  let V = E.views.find((v) => v.cam === cam);
-  if (!V) { V = { cam, key: new Float64Array(32), vis: new Uint8Array(G.n), T: { F: new THREE.Frustum(), pad: 0.6 }, sun: null, n: -1, things: new Map(), moved: -1 }; if (E.views.length > 7) E.views.shift(); E.views.push(V); V.key[0] = NaN; }
+  const E = EFC_CELLS, G = E.grid, B = G.box; let far = false, V = null;
+  if (csm) for (let i = 0; i < csm.lights.length; i++) if (csm.lights[i].shadow.camera === cam) { far = true; break; }
+  const sun = far ? efcCellsSun() : null; for (let i = 0; i < E.views.length; i++) if (E.views[i].cam === cam) { V = E.views[i]; break; }
+  if (!V) { V = { cam, key: new Float64Array(32), vis: new Uint8Array(G.n), T: { F: new THREE.Frustum(), pad: 0.6 }, sun: null, n: -1, slot: E.slot = (E.slot + 1) % 8, at: 0, moved: -1 }; if (E.views.length > 7) E.views.shift(); E.views.push(V); V.key[0] = NaN; }
   const a = efcCellsKey(V.key, 0, cam.matrixWorldInverse.elements), b = efcCellsKey(V.key, 16, cam.projectionMatrix.elements), n = sun ? sun.n : 0;
   if (a && b && V.sun === sun && V.n === n) return V;
-  V.sun = sun; V.n = n; V.things.clear(); efcCellsPlanes(V.T, _clM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  V.sun = sun; V.n = n; V.at = ++E.looks; efcCellsPlanes(V.T, _clM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
   for (let q = 0, o = 0; q < G.n; q++, o += 6) {
     if (q === G.n - 1) { V.vis[q] = 1; break; } if (B[o] > B[o + 3]) { V.vis[q] = 0; continue; }
-    const x = (B[o] + B[o + 3]) / 2, y = (B[o + 1] + B[o + 4]) / 2, z = (B[o + 2] + B[o + 5]) / 2; V.vis[q] = efcCellsIn(V, x, y, z, B[o + 3] - x, B[o + 4] - y, B[o + 5] - z) ? 1 : 0;
+    V.vis[q] = efcCellsTestBox(V.T, B, o) && (!V.sun || efcCellsTestBox(V.sun, B, o)) ? 1 : 0;
   }
   return V;
 }
 function efcCellsIn(V, x, y, z, hx, hy, hz) { return efcCellsTest(V.T, x, y, z, hx, hy, hz) && (!V.sun || efcCellsTest(V.sun, x, y, z, hx, hy, hz)); }
 /* A loose thing (89j), where it is now */
 function efcCellsBody(V, b) {
-  let r = V.things.get(b); if (r !== undefined) return r;
-  const m = b.G.attr.array, o = b.vi * 16, k = Math.sqrt(m[o] * m[o] + m[o + 1] * m[o + 1] + m[o + 2] * m[o + 2]) * b.G.efcReach; r = k > 0 && efcCellsIn(V, m[o + 12], m[o + 13], m[o + 14], k, k, k); V.things.set(b, r); return r;
+  const S = b.efcSeen || (b.efcSeen = new Int32Array(8)), s = V.slot; if (S[s] >> 1 === V.at) return (S[s] & 1) === 1; // (looked at since this view last moved: its number, and yes or no)
+  const m = b.G.attr.array, o = b.vi * 16, k = Math.sqrt(m[o] * m[o] + m[o + 1] * m[o + 1] + m[o + 2] * m[o + 2]) * b.G.efcReach, r = k > 0 && efcCellsIn(V, m[o + 12], m[o + 13], m[o + 14], k, k, k); S[s] = V.at * 2 + (r ? 1 : 0); return r;
 }
 function efcCellsBodies(geo, l) {
   for (const b of l.of) if (b.G.efcReach === undefined) { let r = 0; for (const m of b.G.meshes) { const p = m.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) r = Math.max(r, hyp3(p[i], p[i + 1], p[i + 2])); } b.G.efcReach = r; }

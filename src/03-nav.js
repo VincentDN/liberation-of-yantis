@@ -27,7 +27,8 @@ function navLinkClear(x0, z0, h0, x1, z1, h1) {
   for (const c of queryBoxes(Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1))) {
     if (c.ray || c.y1 <= top + 0.3 || c.y0 >= low + 1.7) continue;
     let t0 = 0, t1 = 1;
-    for (const [o, d, lo, hi] of [[x0, dx, c.x0 + 0.005, c.x1 - 0.005], [z0, dz, c.z0 + 0.005, c.z1 - 0.005]]) {
+    for (let a = 0; a < 2; a++) { // (no lists here: called thousands of times a picture)
+      const o = a ? z0 : x0, d = a ? dz : dx, lo = (a ? c.z0 : c.x0) + 0.005, hi = (a ? c.z1 : c.x1) - 0.005;
       if (Math.abs(d) < 1e-9) { if (o <= lo || o >= hi) { t0 = 2; break; } continue; }
       const u = (lo - o) / d, v = (hi - o) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
     }

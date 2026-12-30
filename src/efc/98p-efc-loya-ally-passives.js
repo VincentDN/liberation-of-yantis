@@ -52,12 +52,13 @@ soundFoe = function (s, b) {
   if (!efcApFoe0(s, b)) return false;
   const n = efcApOf(s.who).noise; return n === 1 || s.pos.distanceTo(b.pos) < (s.quiet ? 9 : s.loud ? 60 : 34) * n;
 };
-/* Pace: the same step with a gun that weighs less, or more */
+/* Pace: the same step with a gun that weighs less, or more. The gun's own number, put back right after: a stand-in made with Object.create(def) at every step
+   turned the gun into a prototype, and each time the browser threw away the quick code of everything that reads soldiers (U03) */
 const efcApMove0 = ctlMove;
 ctlMove = function (ent, dt) {
   const k = efcApOf(ent).speed; if (k === 1) return efcApMove0(ent, dt);
-  const w = armsW(ent), def = w.def; w.def = Object.assign(Object.create(def), { move: def.move * k });
-  try { return efcApMove0(ent, dt); } finally { w.def = def; }
+  const def = armsW(ent).def, move = def.move; def.move = move * k;
+  try { return efcApMove0(ent, dt); } finally { def.move = move; }
 };
 /* Reloads run faster, suppression wears off faster (the engine takes 0.45 a second, 07b-tactics.js) */
 efcOn('tick', (dt) => {

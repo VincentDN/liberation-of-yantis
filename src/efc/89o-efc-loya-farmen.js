@@ -119,20 +119,23 @@ function efcOneShadow(body, guns) {
   const gone = () => { for (const x of guns) x.removeEventListener('dispose', gone); g.dispose(); C.delete(key); }; for (const x of guns) x.addEventListener('dispose', gone);
   C.set(key, g); return g;
 }
-const efcOneSceneShadow0 = efcSceneShadow, _oneOf = new Map();
+/* What is known of one man's shadow in this list, on his body and his gun. Kept from picture to picture: a Map emptied and filled for each shadow map was a fifth
+   of what the large memory cleanups had to collect (U03) */
+const efcOneSceneShadow0 = efcSceneShadow, _oneL = []; let _oneAt = 0;
+function efcOneOf(m) { const x = m.isSkinnedMesh ? m : m.parent, o = x && x.efcOne; return o && o.at === _oneAt && (o.lo === x || o.gun === x) ? o : null; }
 efcSceneShadow = function (far, put) { // eslint-disable-line no-func-assign
   const bag = efcOneSceneShadow0(far, put), list = bag.children; if (EFC_ONE.off) return bag;
-  _oneOf.clear();
-  for (const e of entities) { const M = e.model; if (e.isPlayer || !M || !M.gun || !M.gun.visible || !M.lod || !M.lod.lo || M.lod.lo.skeleton.bones[SOLDIER_NB] !== M.gun) continue; _oneOf.set(M.gun, { lo: M.lod.lo, body: false, sh: [], ok: true }); _oneOf.set(M.lod.lo, _oneOf.get(M.gun)); }
+  _oneAt++; _oneL.length = 0;
+  for (const e of entities) { const M = e.model; if (e.isPlayer || !M || !M.gun || !M.gun.visible || !M.lod || !M.lod.lo || M.lod.lo.skeleton.bones[SOLDIER_NB] !== M.gun) continue; const lo = M.lod.lo, o = lo.efcOne || (lo.efcOne = { at: 0, lo, gun: null, body: false, sh: [], ok: true, shadow: null }); o.at = _oneAt; o.gun = M.gun; o.body = false; o.sh.length = 0; o.ok = true; o.shadow = null; M.gun.efcOne = o; _oneL.push(o); }
   for (const m of list) {
-    const o = _oneOf.get(m.isSkinnedMesh ? m : m.parent); if (!o) continue;
+    const o = efcOneOf(m); if (!o) continue;
     if (m === o.lo) o.body = true; else if (m.userData.gunLod === 'sh') { o.sh.push(m); const p = m.position; if (p.x || p.y || p.z) o.ok = false; }
   }
   // (a shape that cannot be made, its points are gone from memory: body and gun stay two things. Decided before the list is rewritten: it only ever gets shorter)
-  for (const o of _oneOf.values()) if (o.body && o.ok && o.sh.length && !o.shadow && !(o.shadow = efcOneShadow(o.lo.geometry, o.sh.map((s) => s.geometry)))) o.ok = false;
+  for (const o of _oneL) if (o.body && o.ok && o.sh.length && !o.shadow && !(o.shadow = efcOneShadow(o.lo.geometry, o.sh.map((s) => s.geometry)))) o.ok = false;
   let n = 0;
   for (const m of list) {
-    const o = m.isSkinnedMesh || m.userData.gunLod === 'sh' ? _oneOf.get(m.isSkinnedMesh ? m : m.parent) : null;
+    const o = m.isSkinnedMesh || m.userData.gunLod === 'sh' ? efcOneOf(m) : null;
     if (o && o.body && o.ok && o.sh.length) { if (m !== o.lo) continue; put(m, o.shadow); }
     list[n++] = m;
   }
