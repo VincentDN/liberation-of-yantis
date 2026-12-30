@@ -286,6 +286,8 @@ run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
+run node tools/dev/loya/road-audit.mjs convoy 6
+run node tools/dev/loya/road-audit.mjs forest 6 mine,seen,two
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mine-silent.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest

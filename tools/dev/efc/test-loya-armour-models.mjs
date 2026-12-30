@@ -29,6 +29,11 @@ try {
       q.dark = Math.max(...G.wreck.attributes.color.array) < 0.5;
       efcVehClear();
     }
+    { // the driving truck wears the parked army truck's body (97p)
+      const V = efcVehMake({ kind: 'truck', x: -30, z: 0, dir: 1, hold: true }), G = (V.root.updateMatrixWorld(true), efcVehGeo('truck')), b = box(V.intact), w = V.axles.map(box), n = (g) => g.attributes.position.count / 3, hi = Math.max(...PF.truck('army').vcols.map((c) => c[3]));
+      out.truck = { tris: n(G.hull) + 3 * n(G.axle), size: [b.max.x - b.min.x, b.max.y - V.y - hi, b.max.z - b.min.z].map((q) => +q.toFixed(2)).join(), fits: b.max.x - b.min.x < 7.9 && b.max.z - b.min.z < 3.2 && Math.abs(b.max.y - V.y - hi) < 0.2, wheels: w.length === 3 && w.every((q) => Math.abs(q.min.y - V.y) < 0.06) };
+      efcVehHit(V, 999, me, 'side'); out.truck.wreck = V.wreck.visible && !V.intact.visible; efcVehClear();
+    }
     const P = efcLmApc(500, 500, 0);
     out.parked = P.intact.material === EFC_ARMOUR.mat && P.wreck.material === EFC_ARMOUR.mat && P.intact.visible && !P.wreck.visible && [P.intact, P.wreck].every((g) => { g.geometry.computeBoundingBox(); return g.geometry.boundingBox.min.y > -0.35; });
     P.root.parent.remove(P.root); COL.pop();
@@ -41,8 +46,9 @@ try {
     return out;
   });
   console.log(JSON.stringify(r));
-  for (const kind of ['mrap', 'apc']) for (const [k, v] of Object.entries(r[kind])) if (k !== 'tris') ok(v, `${kind}: ${k} is off`);
+  for (const kind of ['mrap', 'apc', 'truck']) for (const [k, v] of Object.entries(r[kind])) if (k !== 'tris') ok(v, `${kind}: ${k} is off`);
   ok(r.mrap.tris < 9000 && r.apc.tris < 10000, `too many triangles: ${r.mrap.tris}, ${r.apc.tris}`);
+  ok(r.truck.tris < 12000, `truck: ${r.truck.tris} triangles`);
   for (const k of ['map', 'hubs', 'tail', 'low']) ok(r.heli[k], `helicopter: ${k} is off`);
   ok(r.heli.tris < 8000, `helicopter: ${r.heli.tris} triangles`); ok(r.own, 'the parked APC draws the library\'s own geometry');
   ok(r.parked, 'the parked APC does not wear the model'); ok(r.fallback, 'no box APC without the file');
