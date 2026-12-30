@@ -171,6 +171,7 @@ export function gearSection({c, id, name, onChange}) {
             type: 'button',
             'data-gear': `${slot}:${g || ''}${m ? ':' + m : ''}`,
             'aria-pressed': String((h[slot] || null) === g && (slot !== 'gun' || !KINDS[g] || (m || modelOf(c, g)[0]) === model)),
+            ...(text === 'None' ? {'aria-label': `${S.label}: None`} : {}),
             onclick: () => {
               if (!give(c, id, slot, g, m)) return;
               draw();

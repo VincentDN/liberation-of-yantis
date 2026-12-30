@@ -55,7 +55,7 @@ export function perkSection({el, campaign, names, save, refresh, toast, loadout}
       'div',
       {class: 'loya-perks-row'},
       el('p', {class: 'loya-perks-who'}, `${name}${f.homeName ? `, of ${f.homeName}` : ''} · level ${levelOf(f)} · ${xpLine(f)} · ${pts} point${pts === 1 ? '' : 's'}`),
-      loadout && el('button', {class: 'loya-loadout', title: `Change ${name}'s kit and looks in the hideout`, onclick: () => loadout(id) || toast('The hideout could not open.')}, 'Loadout and looks'),
+      loadout && el('button', {class: 'loya-loadout', 'aria-label': `${name}: Loadout and looks`, title: `Change ${name}'s kit and looks in the hideout`, onclick: () => loadout(id) || toast('The hideout could not open.')}, 'Loadout and looks'),
       el(
         'div',
         {class: 'kit-buttons'},
@@ -65,6 +65,7 @@ export function perkSection({el, campaign, names, save, refresh, toast, loadout}
           return el(
             'button',
             {
+              'aria-label': `${name}: ${label}`,
               title: def.text,
               disabled: !canTakePerk(f, p),
               onclick: () => {
