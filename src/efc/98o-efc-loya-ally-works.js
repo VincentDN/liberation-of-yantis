@@ -17,6 +17,7 @@ const EFC_AW = {
   still: 3,              // s you stay crouched in one place before he builds for you
   gap: 2.2, row: 5, rows: 2, close: 6, // m between two mines (Partisan), a row this near will do, rows a man keeps laid, nearest to him
   back: 18, lead: 30,    // m from him to a mine he goes back for, and from you
+  short: 3,              // m short of the job at most from which he walks the rest by himself (the paths end up to 2.4 m short)
   calm: 5, late: 20, retry: 6, // s after a hit before he works, before he gives up the walk, before he tries again
   me: { x: 0, z: 0, t: 0 }, next: 0, warm: null,
 };

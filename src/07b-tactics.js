@@ -325,7 +325,8 @@ function updateBot(b, dt, now) {
     case 'cover': {
       const C = b.cover; if (!C) { b.tactic = 'fight'; break; }
       const dd = hyp(C.x - b.pos.x, C.z - b.pos.z);
-      if (dd > 0.8 && !b.atCover) {
+      // LoYa U04: the net's last point can lie up to 1.6 m from the cover with something in between; there he has arrived, or he walks to and fro in front of it and never looks out
+      if (dd > 0.8 && !b.atCover && !(dd < 1.6 && b.path && b.pathI >= b.path.length)) {
         const pd = follow(b.coverGoal); if (!pd) { wishX = (C.x - b.pos.x) / dd; wishZ = (C.z - b.pos.z) / dd; }
         sprint = dd > 3.5; speed = sprint ? 5.8 : 3.2; b.wantCrouch = dd < 2.2 && C.low;
         if (b.wantCrouch) speed = 2.2;

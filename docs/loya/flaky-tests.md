@@ -163,6 +163,9 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 ## 9. `tools/dev/efc/test-loya-minefields.mjs`, the sapper part
 
 - **Symptom** (22 Dec 2026): failed twice, then passed five times. Not found again in 8 runs. It prints what was there: read that first.
+- **U04, 30 Dec 2026: not found in 255 tries** with the test's own setting (response 1): 220 on the builds of 22 and 23 Dec, 35 on today's. No cause to show.
+  In a raid at response 3 he does stop now and then (3 of 21 at the roadblock): the enemy's APC is firing at him, and field work waits for quiet, as designed.
+  Paths can end up to 2.4 m short of a job; he walks the rest by himself, now with a limit of 3 m (`EFC_AW.short` was asked for and never given a value).
 - `test-loya-radio-operator.mjs` was here too. Cause found on 23 Dec: now and then every man who could be the Runner has a sniper rifle, and the raid
   has no Runner. The test now starts another raid.
 
@@ -170,7 +173,15 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 
 - **Symptom** (full run on 8177203c, 23 Dec 2026): the breach came after 12 s and did no damage (`hp` 100, `n` 1, `stun` 1); the smoke came
   (`clouds` 1) but never stood between the hostile and you (`block` false).
-- **Not found again**: breach 4 of 4 and smoke 8 of 8 pass alone, on several seeds. Cause not known.
+- **Not found again**: breach 4 of 4 and smoke 8 of 8 pass alone, on several seeds.
+- **U04, 30 Dec 2026, the breach.** On that build (8177203c) 7 of 200 breaches failed: 6 times he never got to the wall (his path ended 1.4 to 1.6 m short), once the charge
+  went off and hurt nobody. df0258b0 (23 Dec) cured the first. The second still came once in 48 in the village and once in the Suburbs: the check looked from
+  another point than the blast does, and that point could lie inside a low sill. The check now looks from where the blast looks (`efcAbWall`). After it 60 of 60, and
+  part `walls` of the test breaches ten walls in the Suburbs.
+- **Still open: a second, rarer failure.** Twice on 30 Dec the whole test failed at the breach on a busy machine (`hp` 100, `n` 1, no damage in 12 s, then in 22 s), the same
+  look as on 23 Dec. About 150 more breaches in the same place, 25 of them in full runs, some under the same load, passed. Not the cause: a glimpse of the enemy, after which he
+  starts again 6 s later (`n` would be 2, or the blast comes by 12 s). The test now prints every step he took and every blast when it fails: read that first.
+- The smoke was not looked into.
 
 ## Seen 24 Dec 2026 (pathfinding runs)
 
