@@ -208,5 +208,5 @@ function efcFolkChat() {
   const L = F.list.filter((e) => e.by && e.pose !== 'guitar'); if (L.length < 2) { F.nextChat = now + 30; return; }
   const W = efcCall('camp:warTalk', L); if (W) { F.convo = { ...W, i: 0, at: now }; return; } // this war (98p2), when there is something to say
   const a = L.splice(Math.floor(Math.random() * L.length), 1)[0], b = L[Math.floor(Math.random() * L.length)];
-  F.convo = { lines: efcBanterCard(), i: 0, who: [a, b], at: now };
+  F.convo = { lines: efcBanterCard([a, b]), i: 0, who: [a, b], at: now };
 }
