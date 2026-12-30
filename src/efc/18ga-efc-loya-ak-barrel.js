@@ -53,6 +53,12 @@ function efcLoyaAkBarrelModel(A) {
 const EFC_LOYA_AK_GUARDS = [['handguard-long', 'ak_long', 1, 1], ['handguard-heavy', 'ak_heavy', 1.2, 1.12]];
 function efcLoyaAkGuards(parts) {
   const { zen, wood } = EFC_LOYA_AK;
+  for (const { geo } of parts['handguard-wood']) { // the upper half down onto the lower one and level with the steel collars at its ends
+    const p = geo.attributes.position, root = efcLoyaAkPieces(geo), upper = new Set();
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > wood.split) upper.add(root[i]);
+    for (let i = 0; i < p.count; i++) if (upper.has(root[i])) p.setXYZ(i, p.getX(i), p.getY(i) - 0.0028, p.getZ(i) - 0.0026);
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+  }
   for (const [node, handguard, sx, sy] of EFC_LOYA_AK_GUARDS) {
     const guard = efcLoyaAkGuardShift({ handguard });
     parts[node] = parts['handguard-wood'].map(({ geo, mat }) => {
