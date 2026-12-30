@@ -1,7 +1,7 @@
 // Resolution sweep (card G13): every LoYa screen at the five window sizes AGENTS.md lists, as contact sheets plus a layout audit
 // (text outside the window, text cut off by its box, lines printed over each other, text under 12 px at 1440 high).
 // node tools/dev/efc/loya-screens-sheet.mjs out-dir [label]   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json
-// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
+// The groups do not depend on each other: run them as separate processes at the same time. PART=menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol,dev,pause,battle (default all; not GROUPS, which bash keeps for itself) and SCREENS=name,name pick a part. Needs a built dist/ and Pillow. Headless and
 // muted. The menu, stash and island in the campaign's own look are in loya-layout-sheet.mjs, every Settings tab in loya-settings-shots.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { homeSave } from './loya-home-save.mjs';
 import { SIZES, audit, contactSheet } from './loya-screens-lib.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'screens-shots'), LABEL = process.argv[3] || '';
-const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'menu,slice,result,raid,range,scout,town,ambush,camp,card,cache,hill,patrol,dev,pause,battle').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, { recursive: true });
 const CAMPAIGN = { version: 1, id: 'c1', world: { clock: { day: 10 } }, band: { fighters: { mila: { class: 'marksman', xp: 0, wounded: false, career: 90, homeName: 'Vrisi', joined: 1 } } } };
 const SEED = `if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(CAMPAIGN))}); localStorage.removeItem('loya-result'); }`;
@@ -94,7 +94,7 @@ const SCREENS = {
       document.activeElement.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyR', bubbles: true })); for (let i = 0; i < 90; i++) matchTick(1 / 60, true);
       window.__each = () => { efcHitXShow(false, true); efcSkullShow(); for (const a of document.getAnimations()) if (/^efc(Skull|HitX)/.test(a.animationName)) { a.pause(); a.currentTime = 420; } };
     }),
-    'click-to-play': (p) => p.evaluate(() => { window.__each = null; $('efcSkull')?.classList.remove('on'); $('efcHitX')?.classList.remove('kill', 'on'); LOCK.fallback = false; showLockPrompt(true); $('lockPrompt').classList.add('show'); efcLockPromptText(); }),
+    'click-to-play': (p) => p.evaluate(() => { window.__each = null; $('efcSkull')?.classList.remove('on'); $('efcHitX')?.classList.remove('kill', 'on'); LOCK.fallback = false; EFC_LOCKP.ev = null; showLockPrompt(true); $('lockPrompt').classList.add('show'); efcLockPromptText(); }),
     'execution': (p) => p.evaluate(() => {
       LOCK.fallback = true; showLockPrompt(false); EFC_LOYA_OP.rebel = { id: 'mila', name: 'Mila' }; EFC_EXH.shot = true; efcExhFlash(); EFC_EXH.flash.getAnimations().forEach((a) => a.finish());
       EFC_EXH.el.style.transition = EFC_EXH.mem ? 'none' : ''; efcExhMessage(); EFC_EXH.el.classList.add('show'); efcExhRemember(); EFC_EXH.mem.style.transition = 'none';
@@ -106,6 +106,10 @@ const SCREENS = {
       efcFoxTalk(); efcFoxTalkPick(EFC_FOX_TALK.topics.map((t, i) => [t.a.join('').length, i]).sort((a, b) => b[0] - a[0])[0][1]); // the longest answer
     }),
     'tuning-board': (p) => p.evaluate(() => { efcFoxTalkClose(true); LOCK.fallback = true; efcTuneOpen(); for (let k = 0; k < 10; k++) matchTick(1 / 30, false); }),
+    'pause-range': (p) => p.evaluate(() => {
+      efcTuneClose(true); LOCK.fallback = true; pauseGame();
+      if ($('quitBtn').firstElementChild.textContent !== 'Leave the range') throw new Error('expected Leave the range, got ' + $('quitBtn').firstElementChild.textContent);
+    }),
   },
   scout: {
     'scout-operator': async (p) => { await RAID(p, { scout: true, free: true, cover: 1, known: 0, region: 'agia-marina', place: 'Marezha', map: 'claudov', allies: [] }, true); await p.waitForFunction(() => UI.screen === 'loyaop', null, { timeout: 60000 }); await p.waitForTimeout(2000); },
@@ -191,6 +195,68 @@ const SCREENS = {
     'patrol-met': (p) => p.evaluate(() => { const m = EFC_PAT.men[0]; put(m.pos.x + EFC_PAT.dir * 14, 8); look(m.pos.x, 1.4, m.pos.z); step(0.3, true); efcPatContact(MATCH.time); step(0.2, true); }),
     'patrol-summary': SUMMARY,
   },
+  // G49: developer menu with large battles, pause menu & quit question, first-time tip, empty hands, and large battle HUD
+  dev: {
+    'dev-battles': async (p) => {
+      await p.evaluate(() => {
+        uiOpen('main');
+        EFC_DEV.taps = 0;
+        for (let i = 0; i < 7; i++) $('efcBuild').click();
+        if (!$('efcDevMenu').open || !$('efcBattles')) throw new Error('dev menu with large battles did not open');
+      });
+      await p.waitForSelector('#efcDevMenu[open] #efcBattles');
+    },
+  },
+  pause: {
+    'pause-raid': (p) => p.evaluate(() => {
+      for (const e of entities) if (!e.isPlayer) e.off = true;
+      EFC_LOYA_RAID.op = EFC_LOYA_RAID.op || { id: 'op-pause', op: 'depot', map: 'claudov', rebel: { id: 'mila', name: 'Mila' } };
+      for (let i = 0; i < 30; i++) matchTick(1 / 30, i === 29);
+      pauseGame();
+    }),
+    'pause-quit': async (p) => {
+      await p.click('#quitBtn');
+      await p.waitForSelector('#efcQuitAsk.on');
+    },
+    'first-tip': (p) => p.evaluate(() => {
+      resumeGame(); LOCK.fallback = true; showLockPrompt(false);
+      localStorage.removeItem('loya-met'); EFC_MET_PAGE.clear();
+      EFC_MET.on = true; EFC_MET.n = 0; EFC_MET.hideAt = 0; EFC_MET.checkT = MATCH.time + 30;
+      efcMetTell('mines');
+      matchTick(1 / 30, true);
+    }),
+    'empty-hands': (p) => p.evaluate(() => {
+      efcMetHide();
+      EFC.inv.slots.primary = null; EFC.inv.slots.sidearm = null;
+      efcEmit('inv:changed');
+      PL.ent.arms.cur = 0; PL.knifeOut = false;
+      for (let i = 0; i < 45; i++) matchTick(1 / 30, i === 44);
+      if (!efcBareHands()) throw new Error('expected empty hands (efcBareHands)');
+    }),
+  },
+  battle: {
+    'battle-pre': async (p) => {
+      await p.evaluate(() => {
+        efcCall('stash:setFreeKit', false);
+        LOCK.fallback = true; EFC_DEV.health = true;
+        efcBattleStart('suburbs', 'heavy');
+      });
+      await p.waitForFunction(() => MATCH.state === 'playing' && EFC_BATTLE.on && efcRaidLive(), null, { timeout: 600000, polling: 300 });
+      await p.evaluate(() => {
+        window.requestAnimationFrame = () => 0;
+        LOCK.fallback = true; EFC_DEV.health = true; EFC_BATTLE_FIGHT.next = 0;
+        for (let i = 0; i < 6; i++) matchTick(1 / 30, i === 5);
+        const line = efcObjLines()[0]?.[0] || '';
+        if (!line.startsWith('Your squads attack soon')) throw new Error('unexpected pre-battle line: ' + line);
+      });
+    },
+    'battle-live': (p) => p.evaluate(() => {
+      efcBattleGo(); EFC_BATTLE_FIGHT.next = 0;
+      for (let i = 0; i < 36; i++) matchTick(1 / 30, i === 35);
+      const line = efcObjLines()[0]?.[0] || '';
+      if (!line.startsWith('Occupiers:')) throw new Error('unexpected live-battle line: ' + line);
+    }),
+  },
 };
 
 const browser = await launchEfcBrowser(['--mute-audio']);
@@ -202,17 +268,20 @@ const OPEN = {
   camp: { noMap: true, hash: '#camp=The%20camp', settings: { map: 'simoun', quality: 'low', mode: 'raid' }, init: `localStorage.setItem('loya-campaign-v1', ${JSON.stringify(JSON.stringify(homeSave()))});` },
   cache: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } }, hill: { noMap: true, settings: { map: 'elatos', quality: 'low', mode: 'raid' } }, patrol: { noMap: true, settings: { map: 'forest', quality: 'low', mode: 'raid' } },
   range: { hash: '#range', noMap: true, settings: { map: 'claudov', mode: 'raid', quality: 'low' } },
+  dev: { noMap: true },
+  pause: { settings: { map: 'claudov', quality: 'low', mode: 'raid' } },
+  battle: { noMap: true, settings: { map: 'lotissement', quality: 'low', mode: 'raid' } },
 };
 try {
   for (const g of GROUPS) {
     const names = Object.keys(SCREENS[g]).filter((n) => !ONLY || ONLY.includes(n)); if (!names.length) continue;
     const { page, errors: errs } = await openGame({ browser, w: 1280, h: 720, init: SEED, ...OPEN[g] });
     page.setDefaultTimeout(120000);
-    const live = !['menu', 'slice', 'result'].includes(g);
+    const live = !['menu', 'slice', 'result', 'dev'].includes(g);
     if (g === 'range') await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 400000, polling: 500 });
     if (g === 'camp') { await page.waitForFunction(() => EFC_HOME.on && MATCH.state === 'playing' && EFC_RAID.state === 'live', null, { timeout: 400000, polling: 500 }); await RAID(page, null); }
-    if (live && g !== 'scout' && g !== 'patrol' && g !== 'card') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
-    if (g === 'raid') await startSolo(page);
+    if (live && g !== 'scout' && g !== 'patrol' && g !== 'card' && g !== 'battle') await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
+    if (g === 'raid' || g === 'pause') await startSolo(page);
     for (const name of names) {
       await SCREENS[g][name](page);
       for (const [w, h] of SIZES) {
