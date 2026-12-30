@@ -407,6 +407,7 @@ run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
+run node tools/dev/efc/test-loya-battle-hud.mjs
 run node tools/dev/efc/test-loya-large.mjs city
 run node tools/dev/efc/test-loya-large.mjs fort hold
 run node tools/dev/efc/test-loya-large.mjs column weak off
