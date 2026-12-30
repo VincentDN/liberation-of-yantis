@@ -16,7 +16,8 @@ const EFC_RAILS = {
     under: (part, att) => {
       const rear = { vgrip: 122, agrip: 98, bipod: 128, ak_rk1: 110, ak_handstop: 146 }[part] || 120;
       const mag = att.includes('ak_bakelite') || att.includes('ak_polymer') ? 54 : 19;
-      return [-Math.min(80, Math.floor((rear - mag - 10) / EFC_RAIL_STEP) * EFC_RAIL_STEP), 0];
+      const end = Math.max(mag + 10, att.includes('ak_railhg') || att.includes('ak_carbine') ? 0 : 66); // the short rail under the wood ends there (18gc)
+      return [-Math.min(80, Math.floor((rear - end) / EFC_RAIL_STEP) * EFC_RAIL_STEP), 0];
     },
     side: () => [-80, 20],
   },
@@ -73,10 +74,10 @@ function efcRailParts(info, slot) {
   const ak = info.model === 'ak47', zen = { under: 'foregrip' }[slot] || slot, geos = new Set();
   if (ak && EFC_LOYA_AK.parts) {
     const id = info.spec.A[slot], ours = EFC_LOYA_AK_PARTS.find((p) => p[0] === id);
-    const factory = { handguard: 'handguard-wood', grip: 'grip-wood', stock: 'stock-wood', muzzle: 'muzzle-slant' }[slot];
+    const factory = { handguard: 'handguard-wood', grip: 'grip-wood', stock: id === 'nostock' ? 'stock-cut' : 'stock-wood', muzzle: 'muzzle-slant' }[slot];
     for (const p of EFC_LOYA_AK.parts[ours && !EFC_LOYA_AK_ZEN[id] ? ours[3] : factory] || []) geos.add(p.geo);
   }
-  const model = ak ? EFC_LOYA_AK.model : EFC_EXT_WEAPON_MODELS.get(info.model);
+  const model = ak ? efcLoyaAkBarrelModel(info.spec.A) : EFC_EXT_WEAPON_MODELS.get(info.model);
   if (model) for (const p of efcPartisanGeometry(model).meshes) if (p.slot === zen) geos.add(p.geometry);
   const out = [];
   info.group.traverse((o) => { if (o.isMesh && geos.has(o.geometry)) out.push(o); });

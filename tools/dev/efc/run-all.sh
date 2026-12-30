@@ -102,6 +102,7 @@ run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
+run node tools/dev/efc/test-loya-ak-combos.mjs
 run node tools/dev/efc/test-loya-guns.mjs
 run node tools/dev/efc/test-loya-allguns.mjs
 run node tools/dev/efc/test-loya-m16.mjs
