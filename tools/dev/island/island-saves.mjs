@@ -172,3 +172,32 @@ export function voice(id, what) {
   mood(c, id, what === 'afraid' ? 25 : 80, '');
   return c;
 }
+/** `late` with the saves list full: six own saves plus raid and morning copies. {raw}: localStorage entries. */
+export function savesFull(lost = null) {
+  const c = late(),
+    text = JSON.stringify(c),
+    base = Date.UTC(2026, 11, 22, 18, 45);
+  const raw = {};
+  const list = [];
+  const push = (id, kind, name, day, hour, fighters, freed, i) => {
+    raw[`${KEY}-save-${id}`] = text;
+    list.push({id, kind, name, day, hour, fighters, freed, at: base - i * 3600000});
+  };
+  for (let i = 0; i < 6; i++) push(`own-${i}`, 'own', 'Saved by you', 12 - i, 10 + i, 12, 2, i);
+  push('raid-1', 'raid', 'Before the raid on Marezha', 11, 14, 12, 2, 6);
+  push('day-1', 'day', 'Start of day 10', 10, 6, 10, 1, 7);
+  if (lost) c.lost = lost;
+  raw[KEY] = JSON.stringify(c);
+  raw[`${KEY}-saves`] = JSON.stringify(list);
+  return {raw};
+}
+/** A lost campaign with earlier saves available to go back to (island/loya/defeat.js). */
+export const defeated = () => savesFull({day: 12, hour: 10, camp: 'oros-camp'});
+/** Late in the war at Fort Orion with every other place freed so the encounter is one of the four large battles. */
+export function largeBattle() {
+  const c = late('fort-orion', 0);
+  hold(c, ['korfos', 'myrtia', 'agia-marina', 'pelekas']);
+  for (const f of Object.values(c.band.fighters)) f.class = 'veteran';
+  return normalize(JSON.parse(JSON.stringify(c)));
+}
+
