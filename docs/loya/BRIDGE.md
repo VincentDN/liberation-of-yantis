@@ -122,7 +122,7 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   who never went in stays fit. Once the summary is open it holds the raid's real result. Used only when `opId` is the open deployment and `loya-result` is
   not for it (`leftOf`, `island/loya/bridge.js`); `efcLoyaFinish` removes it. Not written for a Quick raid or a walk unarmed.
 - `loya-result` (game writes; the island takes it on opening and deletes it only once the campaign holding it is saved, `resultSaved`):
-  `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...] }`
+  `{ opId, outcome: 'extracted'|'killed'|'timeout', kills, xp, carriedValue, items: [itemId...], rounds?: { [ammoId]: n } }`
   An operation's result also carries (22 Dec, W1 to W3; `src/efc/91e-efc-loya-objective.js`, read by `toPartisan` in `island/loya/bridge.js`):
   - `objective: { done, left, of }`. **Getting out wins only with `done: true`**: the target post cleared (or half its men down and the
     post held for 10 s), the convoy stopped, or, for `intent: 'raid'`, their supply cache carried out (`src/efc/91f-efc-loya-cache.js`; its contents stand in `spoils`). Out with `done: false` is a raid: loot and

@@ -1,8 +1,8 @@
 /* Raid weapons: the local player's engine weapons are built from EFC.inv (services 'inv:weapons', 'inv:weaponItems' of the items package),
    magazine and reserve kept in sync with the weapon items (Item.mag, Item.res), reserve topped up from ammo in the bag, service 'ammo:give'. */
-const EFC_KIT = { items: [], ref: [null, null], t: 0, again: false, bare: false }; // items: the weapon item of each engine slot ; ref: [primary, sidearm] items at the last build
+const EFC_KIT = { items: [], ref: [null, null], t: 0, again: false, bare: false, own: new Map() }; // items: the weapon item of each engine slot ; ref: [primary, sidearm] items at the last build
 
-function efcRaidKitReset() { EFC_KIT.bare = false; EFC_KIT.items = []; EFC_KIT.ref = [null, null]; EFC_KIT.t = 0; }
+function efcRaidKitReset() { EFC_KIT.bare = false; EFC_KIT.items = []; EFC_KIT.ref = [null, null]; EFC_KIT.t = 0; EFC_KIT.own.clear(); }
 function efcRaidWeaponItems() {
   const w = EFC.inv ? efcCall('inv:weaponItems', EFC.inv) : null;
   return Array.isArray(w) ? [w[0] || null, w[1] || null] : [null, null];
@@ -24,7 +24,25 @@ function efcRaidArmsApplied() {
     if (typeof it.res === 'number' && isFinite(it.res)) s.reserve = Math.max(0, Math.round(it.res));
   });
   efcRaidKitSync();
+  for (const it of EFC_KIT.items) if (it && !EFC_KIT.own.has(efcRaidKitKey(it))) EFC_KIT.own.set(efcRaidKitKey(it), { start: (it.mag || 0) + (it.res || 0), got: 0 });
   efcEmit('loadout');
+}
+/* The rounds each gun came with (own: gun -> { start, got }) and those the raid put in its reserve. By id, not by object: a gun put down and
+   picked up again is a copy */
+function efcRaidKitKey(it) { return it.id + (it.free ? '|free' : ''); }
+function efcRaidKitGot(s, n) {
+  const it = EFC_KIT.items[PL.ent.arms.slots.indexOf(s)], o = it && EFC_KIT.own.get(efcRaidKitKey(it)); if (o) o.got += n;
+}
+/* Getting out (Vincent, 30 Dec 2026): the rounds gained come out of the guns again and are brought home as ammunition, also out of an issued
+   gun, which is handed back. Rounds fired count against them. Past the raid nobody carries the bag, so it may hold more than its size. */
+function efcRaidKitUnload(inv) {
+  if (!inv || !inv.slots || !Array.isArray(inv.bag)) return;
+  for (const it of [...Object.values(inv.slots), ...inv.bag]) { // the items themselves: 'inv:all' gives copies
+    const o = it && EFC_KIT.own.get(efcRaidKitKey(it)), d = o && o.got > 0 && efcCall('item:def', it.id); if (!d || !d.weapon) continue;
+    const id = 'ammo_' + d.weapon.fam, n = Math.min(o.got, it.res || 0, (it.mag || 0) + (it.res || 0) - o.start);
+    if (n <= 0 || !efcCall('item:def', id)) continue;
+    it.res -= n; o.got -= n; efcStackInto(inv.bag, { id, n });
+  }
 }
 /* Engine weapons into their items (before any rebuild, on death, extraction and at raid end) */
 function efcRaidKitSync() {
@@ -53,7 +71,7 @@ function efcAmmoGive(fam, n) {
   for (const s of slots) {
     if (!n || s.def.fam !== fam) continue;
     const add = Math.min(n, Math.max(0, s.def.reserve - s.reserve));
-    s.reserve += add; n -= add;
+    s.reserve += add; n -= add; efcRaidKitGot(s, add);
   }
   efcRaidKitSync();
   return n;
@@ -76,7 +94,7 @@ function efcRaidKitTick(dt) {
       const got = efcCall('inv:remove', inv, i, take);
       if (!got) continue;
       const k = typeof got.n === 'number' ? got.n : take;
-      s.reserve += k; room -= k; moved = true;
+      s.reserve += k; room -= k; moved = true; efcRaidKitGot(s, k);
     }
   }
   if (moved) { efcRaidKitSync(); efcEmit('inv:changed'); }

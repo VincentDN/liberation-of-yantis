@@ -313,12 +313,21 @@ function takeOperation(c, r) {
   const result = toPartisan(d, r);
   writeResult(c, d.id, result);
   scoutHome(c, d, r); // W21
-  if (f && !r.left) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: lootWords(result.loot, r.outcome === 'extracted' ? gunsIn(r.spoils) : {}), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras)};
+  if (f && !r.left) report = {id: lead, name: NAMES[lead] || lead, xp: Math.max(0, r.xp | 0), career: f.career, before, after: levelOf(f), points: perkPoints(f), loot: lootWords(result.loot, r.outcome === 'extracted' ? gunsIn(r.spoils) : {}), goods: result.goods.length, cargo: describeManifest(d.result.cargo), extras: extrasIn(r.extras), rounds: roundWords(r.outcome === 'extracted' ? r.rounds : null)};
   if (r.left) report = null;
   const news = newsHome(c, r); // what was decoded on their radio (homecoming.js)
   if (news.length) report = {...report, news};
   return r;
 }
+
+/** Ammunition brought out, in the player's stash already: "45 rifle rounds, 10 pistol rounds". */
+const ROUNDS = {ammo_rifle: 'rifle round', ammo_smg: 'SMG round', ammo_sniper: 'marksman round', ammo_shotgun: 'buckshot shell', ammo_pistol: 'pistol round'};
+const roundWords = rounds =>
+  Object.entries(ROUNDS)
+    .map(([id, word]) => [Math.max(0, Math.floor(Number(rounds?.[id]) || 0)), word])
+    .filter(([n]) => n)
+    .map(([n, word]) => `${n} ${word}${n === 1 ? '' : 's'}`)
+    .join(', ');
 
 /** What was taken, the guns by their own names, with what each counts as in the stash when that is another: "2 MP7 (Submachine gun), 1 Medical kit". */
 function lootWords(loot, guns) {
@@ -349,7 +358,7 @@ function reportOne(e) {
   const up = e.after > e.before,
     next = e.after < MAX_LEVEL ? ` ${LEVEL_XP[e.after + 1] - e.career} XP to level ${e.after + 1}.` : '';
   const pts = e.points > 0 ? ` ${e.points} perk point${e.points === 1 ? '' : 's'} to spend in Rebel band (P).` : '';
-  const got = [e.loot, e.goods ? `${e.goods} thing${e.goods === 1 ? '' : 's'} to trade` : ''].filter(Boolean).join(', ');
+  const got = [e.loot, e.rounds, e.goods ? `${e.goods} thing${e.goods === 1 ? '' : 's'} to trade` : ''].filter(Boolean).join(', ');
   const taken = (got ? ` Taken for the band: ${got}.` : '') + (e.cargo ? ` From the convoy's crates: ${e.cargo}.` : '');
   return `${e.name} earned ${e.xp} XP${up ? ` and reached level ${e.after}!` : ` (level ${e.after}).`}${pts}${next}${taken}`;
 }

@@ -92,7 +92,7 @@ const gunsFirst = text => {
 };
 function taken(lead) {
   const goods = lead?.goods ? `${lead.goods} thing${lead.goods === 1 ? '' : 's'} to trade` : '',
-    own = [gunsFirst(lead?.loot), goods].filter(Boolean).join(', '),
+    own = [gunsFirst(lead?.loot), lead?.rounds, goods].filter(Boolean).join(', '),
     crates = gunsFirst(lead?.cargo);
   return [own && `${own}.`, crates && `From the convoy's crates: ${crates}.`].filter(Boolean).join(' ') || 'Nothing.';
 }
