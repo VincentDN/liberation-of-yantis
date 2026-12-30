@@ -165,13 +165,14 @@ function poseSoldier(e, dt) {
   for (let i = 0; i < 15; i++) S.Jp[i].copy(J[i]);
   if (dt > 0) S.pdt = dt; // durée de cette image : le ragdoll en déduit la vitesse des articulations
   if (S.cyc === undefined) { S.cyc = Math.random(); S.hipYaw = 0; S.aimW = 1; S.aimWV = 0; S.ld = 0; S.ldV = 0; S.wt = 0; S.wtV = 0; S.lk = 0; S.lkV = 0; S.lkp = 0; S.lkpV = 0; S.rg = 0; S.rgV = 0; S.hr = 0; S.hrV = 0; S.lean = 0; S.leanV = 0; S.sroll = 0; S.srollV = 0; S.blade = 0; S.bladeV = 0; S.twist = 0; S.twistV = 0; S.gby = 0; S.gbyV = 0; S.gbw = 0; S.gbwV = 0; S.rk = 0; S.rkV = 0; S.runW = 0; S.sprW = 0; S.airW = 0; S.lastYaw = e.yaw; S.turn = 0; S.t = Math.random() * 10; S.lastV = 0; S.fp = [0, 0]; S.fy = [0, 0]; S.fyG = [0, 0]; S.amp = 0; S.wasAir = false; S.gyL = 0; S.gyR = 0; }
-  S.t += dt;
+  const feetHold = EFC.cfg.feetHold !== false; // LoYa: feet that stay where they are put (src/efc/41b-efc-loya-feet.js)
+  S.t += dt; efcFeetCarry(e, S, dt);
   const v = hyp(e.vel.x, e.vel.z), c = e.crouchAmt || 0, K = S.kind || 'rifle', isP = K === 'pistol';
   // clips (06ac-loco.js)
   const clipOK = locoInit();
   const cy = Math.cos(e.yaw), sy = Math.sin(e.yaw);
   const lvx = e.vel.x * cy - e.vel.z * sy, lvz = e.vel.x * sy + e.vel.z * cy;
-  const dyaw = dt > 0 ? angDiff(S.lastYaw, e.yaw) / dt : 0; S.lastYaw = e.yaw;
+  const dyaw = dt > 0 ? angDiff(S.lastYaw, e.yaw) / dt : 0, turned = angDiff(S.lastYaw, e.yaw); S.lastYaw = e.yaw;
   S.turn = damp(S.turn, v < 0.8 ? clamp(Math.abs(dyaw) / 2.5, 0, 1) : 0, 8, dt);
   const sprinting = !!e.sprinting && v > 2.5;
   efcPoseStep(e, S, dt); const lr = S.efcLR || 0; // raid Warden posture (41-efc-warden-pose.js): lr, low ready; the raise; high ready
@@ -192,7 +193,7 @@ function poseSoldier(e, dt) {
   const acc = dt > 0 ? (v - S.lastV) / dt : 0; S.lastV = v;
   // amplitude globale du cycle (0 à l'arrêt, 1 en marche), lissée pour des départs et arrêts souples
   // (pivot sur place : debout, ce sont les pieds plantés qui font de vrais pas, voir footPlant ; accroupi, le cycle piétine)
-  S.amp = damp(S.amp, Math.max(clamp(v / 2.2, 0, 1), S.turn * 0.5 * c) * (1 - airW), 6, dt);
+  S.amp = damp(S.amp, Math.max(clamp(v / 2.2, 0, 1), feetHold ? 0 : S.turn * 0.5 * c) * (1 - airW), 6, dt);
   const amp = S.amp;
   // ---- déplacement par clips (06ac-loco.js) pour les bots au fusil : kc, part du clip ; ka, cette part fondue avec l'amplitude due à
   //      la vitesse (ampV : à l'arrêt, posture et pieds plantés restent procéduraux, comme le piétinement d'un pivot accroupi) ; ampP, ce
@@ -228,7 +229,7 @@ function poseSoldier(e, dt) {
   const rec = e.recoil || 0;
   // direction de déplacement dans le repère du corps
   let dx = 0, dz = -1;
-  if (v > 0.25) { dx = lvx / v; dz = lvz / v; S.lth = Math.atan2(-lvx, -lvz); } else if (S.turn > 0.05) { dx = Math.sign(dyaw) * -1; dz = 0; }
+  if (v > 0.25) { dx = lvx / v; dz = lvz / v; S.lth = efcFeetWay(S, Math.atan2(-lvx, -lvz), dt); } else if (S.turn > 0.05) { dx = Math.sign(dyaw) * -1; dz = 0; }
   const fwdc = -dz, back = smoothstep(-0.2, -0.6, fwdc);
   // foulée et cadence : le pied au sol recule exactement à la vitesse du corps
   const A = (lerp(0.17, 0.33, clamp(v / 4.5, 0, 1)) + run * 0.06) * (1 - c * 0.3) * (1 - back * 0.25) * Math.max(lr > 0 ? lerp(amp, Math.min(1, amp * 1.6), lr) : amp, 0.001); // (raid low ready: as ampS)
@@ -236,7 +237,7 @@ function poseSoldier(e, dt) {
   let rate = v > 0.25 ? (D * v) / Math.max(0.06, 2 * A) : (S.turn > 0.05 ? 1.3 : 0);
   // clips : la foulée est celle du clip (réduite avec l'amplitude), la cadence suit la vitesse
   const useC = ka > 1e-3;
-  if (useC) { locoSel(v, S.lth || 0, sw, c, isP); rate = lerp(rate, v / (LOCO.L * LOCO.k * Math.max(ampS, 0.15)), wf); }
+  if (useC) { locoSel(efcFeetPace(S, v, dt), S.lth || 0, sw, c, isP); rate = lerp(rate, v / (LOCO.L * LOCO.k * Math.max(ampS, 0.15)), wf); }
   S.cyc = (S.cyc + Math.min(rate, 2.7) * dt * (1 - airW)) % 1;
   const LM = useC ? locoPose(S.cyc, LOCO.m) : null;
   // saut : pose du clip en l'air (part kA), creux et flexion de la réception (REC) ; glissade (S.slT, temps depuis son début ; le
@@ -279,7 +280,8 @@ function poseSoldier(e, dt) {
   if (REC) pelY += S.rK * (REC.pel.y - LOCO.rec0.pel.y);
   // les pieds sur le sol réel (marches, trottoirs) : hauteur du sol sous chaque pied, le bassin descend pour la jambe la plus basse
   const gL = e.onGround !== false ? S.gyL : 0, gR = e.onGround !== false ? S.gyR : 0;
-  pelY += Math.min(0, Math.min(gL, gR)) * 0.95 + Math.max(0, Math.min(gL, gR)) * 0.5;
+  if (feetHold) pelY += e.onGround !== false ? efcFeetHip(S, dt) : 0;
+  else pelY += Math.min(0, Math.min(gL, gR)) * 0.95 + Math.max(0, Math.min(gL, gR)) * 0.5;
   // bassin vers la jambe porteuse, et en arrière des pieds en posture de combat (fesses en arrière, poids sur l'avant du pied)
   L[J_PEL].set(shift + idleSway + wt * 0.032 + (S.stepSh || 0) + (LM ? ka * LM.pel.x : 0), pelY - (S.stepDip || 0), st * (0.025 + 0.01 * aw) + (LM ? ka * LM.pel.z : 0));
   _eu.set(0, S.hipYaw + pYaw, pRoll); _qY.setFromEuler(_eu);
@@ -453,7 +455,7 @@ function poseSoldier(e, dt) {
     const u = (S.cyc + i * 0.5) % 1;
     let off, lift = 0, pitch = 0;
     if (u < D) { const k = u / D; off = A * (1 - 2 * k); pitch = k > 0.75 ? -((k - 0.75) / 0.25) * 0.55 : (k < 0.12 ? (1 - k / 0.12) * 0.25 : 0); }
-    else { const k = (u - D) / (1 - D), ks = k * k * (3 - 2 * k); off = -A + 2 * A * ks; lift = Math.sin(Math.PI * k) * lift0 * Math.min(1, amp * 1.5) + (run * 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.6))); pitch = k < 0.35 ? -0.5 * (1 - k / 0.35) : 0.25 * smoothstep(0.6, 1, k); }
+    else { const k = (u - D) / (1 - D), ks = k * k * (3 - 2 * k); off = -A + 2 * A * ks; lift = Math.sin(Math.PI * k) * lift0 * Math.min(1, amp * (feetHold ? 3.5 : 1.5)) + (run * 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.6))); pitch = k < 0.35 ? -0.5 * (1 - k / 0.35) : 0.25 * smoothstep(0.6, 1, k); }
     const moveC = Math.min(1, v / 1.5);
     // appuis : un peu plus larges que les épaules, pied gauche en avant, pied droit en arrière (plus en visée) ;
     // le pied libre (transfert de poids) s'avance et s'ouvre un peu
@@ -476,7 +478,7 @@ function poseSoldier(e, dt) {
     if (LM) {
       // pied du clip, posé sur le sol réel, qui s'écarte de sa place à l'arrêt avec l'amplitude du cycle (la levée du pied, elle, reste
       // entière dès les petites vitesses : il ne frotte pas le sol)
-      const yl = Math.min(1, ampV * 1.5);
+      const yl = Math.min(1, ampV * (feetHold ? 3.5 : 1.5)) /* (a slow, short step is lifted off the ground too) */;
       _tmpG.set(lerp(_tl[i].x, LM.ft[i].x, ampS), lerp(_tl[i].y, LM.ft[i].y + gy, yl), lerp(_tl[i].z, LM.ft[i].z, ampS)); _gl[i].lerp(_tmpG, wf);
       _fpG[i] = lerp(_fpG[i], LM.fp[i] * ampV, wf); _fyW[i] = lerp(S.fyG[i], LM.fy[i], ka);
     }
@@ -484,23 +486,26 @@ function poseSoldier(e, dt) {
   }
   // à l'arrêt : pieds plantés au sol (ils ne glissent plus), un vrai pas quand l'un s'écarte trop de sa place
   // (selon la vitesse réelle : dès qu'il freine, les pieds se plantent, sans attendre que la foulée retombe)
-  const pk = (1 - smoothstep(0.08, 0.35, clamp(v / 2.2, 0, 1))) * (1 - airW) * (1 - smoothstep(0.3, 0.6, c));
+  const pk = (1 - (feetHold ? smoothstep(0.03, 0.14, v / 2.2) : smoothstep(0.08, 0.35, clamp(v / 2.2, 0, 1)))) * (1 - airW) * (feetHold ? 1 : 1 - smoothstep(0.3, 0.6, c)); // (LoYa: a crouched man who turns takes real steps as well)
+  efcFeetPlant(S, pk, _gl, cy, sy);
   const PLT = footPlant(e, S, pk, dt, cy, sy, S.hipYaw + pYaw, _gl, _tl, S.fyG);
   for (let i = 0; i < 2; i++) {
     const side = i === 0 ? -1 : 1, hip = L[i === 0 ? J_HIL : J_HIR], knee = L[i === 0 ? J_KNL : J_KNR], foot = L[i === 0 ? J_FTL : J_FTR];
     hip.set(side * SD.hipX, SD.hipY, 0).applyQuaternion(_qY).add(L[J_PEL]);
     _tmpG.lerpVectors(_gl[i], PLT[i].l, pk);
+    const held = efcFootHold(e, S, i, _tmpG, cy, sy, dt, e.onGround === false || airW > 0.05 || kO > 0.01, turned * (1 - pk));
     _ft[i].copy(_tmpG);
-    S.fy[i] = lerp(_fyW[i], PLT[i].fy, pk);
+    S.fy[i] = lerp(_fyW[i], PLT[i].fy, pk) + held;
     // le genou suit la pointe du pied, un peu en dehors (clips : leur direction du genou, repère du bassin)
     _pz.c.set(side * (0.06 + 0.2 * st), -0.1, -1).applyAxisAngle(UP, S.fy[i]);
     if (LM) _pz.c.lerp(LM.kn[i], ka);
     if (OV) _pz.c.lerp(OV.kn[i], kO);
     ik2(hip, _tmpG, SD.thigh, SD.shin, _pz.c.applyQuaternion(_qY).add(hip), knee, foot);
-    S.fp[i] = damp(S.fp[i], lerp(_fpG[i], PLT[i].pitch, pk), 20 + 100 * Math.max(wf, kO), dt);
+    S.fp[i] = damp(S.fp[i], lerp(_fpG[i], PLT[i].pitch, pk) + (feetHold && S.efcFeet ? S.efcFeet[i].tilt : 0), 20 + 100 * Math.max(wf, kO), dt);
   }
   // hauteur du sol sous chaque pied (pour l'image suivante), lissée pour ne pas sauter d'une marche à l'autre
-  if (e.onGround !== false) for (let i = 0; i < 2; i++) {
+  if (e.onGround !== false && feetHold) efcFeetGround(e, S, _ft, cy, sy, dt);
+  else if (e.onGround !== false) for (let i = 0; i < 2; i++) {
     const f = _ft[i], wx = e.pos.x + f.x * cy + f.z * sy, wz = e.pos.z - f.x * sy + f.z * cy;
     const gh = groundHeight(wx, wz, e.pos.y + 0.35, 0.06), g = VOID.on && gh <= VOID.floor + 1 ? 0 : clamp(gh - e.pos.y, -0.4, 0.35); // au bord du vide, le pied reste à plat
     if (i === 0) S.gyL = damp(S.gyL, g, 18, dt); else S.gyR = damp(S.gyR, g, 18, dt);
