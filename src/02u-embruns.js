@@ -198,6 +198,8 @@ function embrunsCriee() {
   M.quad('corrugated', [xr, ylt + 0.45, Z0 - 0.3], [xr, ylt + 0.45, Z1 + 0.3], [lan[1] + 0.3, ylt, Z1 + 0.3], [lan[1] + 0.3, ylt, Z0 - 0.3], [0.45, 2.5, 0]);
   M.color([0.25, 0.28, 0.3]); M.local(1);
   for (const x of lan) for (let z = Z0; z <= Z1 + 0.01; z += 2.5) M.boxB('steel', x - 0.05, x + 0.05, yl - 0.05, ylt, z - 0.04, z + 0.04);
+  // LoYa U22 : la couverture arrête la vue et les tirs jusqu'au bout de ses débords (src/efc/94k-efc-loya-sight.js)
+  for (const s of [-1, 1]) { efcSlopeSkin(M, xr + s * (half + 0.3), H - 0.08, xr + s * 2.5, yl, Z0 - 0.3, Z1 + 0.3); efcSlopeSkin(M, xr + s * 2.8, ylt, xr, ylt + 0.45, Z0 - 0.3, Z1 + 0.3); }
   // pignons au-dessus des murs nord et sud (éventail depuis le milieu de l'arase)
   M.color(wall).world(1);
   const gab = [[X0, H], [lan[0], yl], [lan[0], ylt], [xr, ylt + 0.45], [lan[1], ylt], [lan[1], yl], [X1, H]];
@@ -261,7 +263,7 @@ function embrunsCriee() {
     M.place(PF.pallet(), -12.6, 0.02, s * 4.6, Math.PI / 2); M.place(PF.fishBinStackDyn(2, 3), -12.6, 0.14, s * 4.6, 0.05); // sur le sol de résine (2 cm), pas dedans
     pendantLamp(-12, 3.6, s * 8, yAt(-12) - 0.3);
   }
-  M.place(PF.forklift(), -11.6, 0, -8.2, 0.4, { tint: [0.95, 0.75, 0.15] }); WORLD.col({ x0: -12.4, x1: -10.8, y0: 0, y1: 2.2, z0: -10.2, z1: -7.0 }, 'metal');
+  M.place(PF.forklift(), -11.6, 0, -8.2, 0.4, { tint: [0.95, 0.75, 0.15] }); colShape(-11.6, 0, -8.2, 0.4, EFC_FORKLIFT_COL);
   WORLD.col({ x0: -14.6, x1: -14.5, y0: 0, y1: 3.2, z0: -3.5, z1: 3.5 }, 'metal'); // jour de 10 cm entre le mur ouest et la chambre froide : les balles y passaient
   /* ----- Mezzanine des mareyeurs (est), bureaux vitrés en dessous et dessus, escaliers aux deux bouts ----- */
   const mx0 = 4.6, mx1 = X1 - t, my = 3.8;
@@ -373,7 +375,7 @@ function embrunsQuayHalf(s) {
   M.place(PF.lobsterPots(3, 2, 2, s > 0 ? 3 : 4), -23.6, 0, Z(21.6), 0.1 * s);
   M.place(PF.lobsterPots(2, 3, 1, s > 0 ? 5 : 6), -17.3, 0, Z(37.5), Math.PI / 2);
   for (const [x, z, n, k] of [[-20.2, 15.4, 3, 0], [-19.4, 15.6, 2, 1], [-16.6, 20.2, 4, 2], [-24.4, 28.0, 2, 3], [-23.6, 28.2, 3, 0], [-26.0, 24.5, 1, 1]]) M.place(PF.fishBinStackDyn(n, k), x, 0, Z(z), R() * 0.4 - 0.2);
-  M.place(PF.forklift(), -21.0, 0, Z(25.0), rot(-Math.PI / 2), { tint: [0.95, 0.75, 0.15] }); WORLD.col({ x0: -22.3, x1: -19.3, y0: 0, y1: 2.2, z0: Z(25) - 0.7, z1: Z(25) + 0.7 }, 'metal');
+  M.place(PF.forklift(), -21.0, 0, Z(25.0), rot(-Math.PI / 2), { tint: [0.95, 0.75, 0.15] }); colShape(-21.0, 0, Z(25.0), rot(-Math.PI / 2), EFC_FORKLIFT_COL);
   M.place(PF.icePallet(), -16.6, 0, Z(16.9), 0.1);
   for (const [x, z] of [[-24.6, 15.0], [-26.8, 16.5], [-28.2, 37.0]]) { const c = R() < 0.5 ? [0.95, 0.42, 0.1] : [0.92, 0.92, 0.88]; M.dyn('buoy', x, 0, Z(z), R() * TAU, { a: [0.28, ...c] }); }
   M.place(PF.lifeRingStand(), -29.1, 0, Z(28.0), -Math.PI / 2);

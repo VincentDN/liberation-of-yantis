@@ -199,11 +199,12 @@ function efcGunshipWreck(spot) {
   const scar = mesh(M.disc, M.soot, W, false); scar.castShadow = false; scar.scale.set(3.4, 1, 5.2); scar.position.set(0, g0 - W.position.y + 0.04, 0.6);
   scene.add(W);
   W.updateMatrixWorld(true);
-  // collisions: boxes round points along the hull, from the nose to the fin (model space), in world space
+  // collisions: boxes along the hull as it lies (x, z beside its middle, half width, from and to above the ground there), from the nose to the raised
+  // tail: one sees, shoots and crawls under that. Turned with the wreck, never wider than what is drawn (U22: they stood up to a metre outside it)
   const boxes = [];
-  for (const [x, y, z, r] of [[0, 0.1, -3.0, 1.0], [0, 0.3, -1.2, 1.2], [0, 0.4, 0.8, 1.2], [0, 0.5, 2.8, 0.6], [0, 0.6, 4.6, 0.6], [0, 1.2, 6.2, 0.7]]) {
-    const p = new V3(x, y, z).applyMatrix4(hull.matrixWorld);
-    const gy = efcGunshipGround(p.x, p.z), box = { x0: p.x - r, x1: p.x + r, y0: gy - 0.2, y1: Math.max(gy + 0.4, p.y + r * 0.8), z0: p.z - r, z1: p.z + r, m: 'metal' };
+  for (const [x, z, r, a, b] of [[-0.2, -4.6, 0.5, 0, 1.2], [0, -3.7, 0.7, 0, 1.9], [0, -2.6, 0.85, 0, 2.4], [0.1, -1.5, 0.9, 0, 3.2], [0.1, -0.4, 0.9, 0, 3.4], [-0.1, 0.7, 0.9, 0, 3.4], [-0.1, 1.7, 0.8, 0.5, 2.9],
+    [-0.3, 2.7, 0.5, 1, 2.8], [-0.45, 3.6, 0.4, 1.5, 2.8], [-0.5, 4.4, 0.4, 1.4, 2.9], [-0.6, 5.3, 0.35, 1.5, 3.1]]) {
+    const [px, pz] = local(x, z), box = { x0: px - r, x1: px + r, y0: a ? g0 + a : Math.min(g0, efcGunshipGround(px, pz)) - 0.2, y1: g0 + b, z0: pz - r, z1: pz + r, m: 'metal' };
     efcRuntimeBoxAdd('gunship-wreck:' + boxes.length, box); boxes.push(box);
   }
   return { group: W, boxes, spot };
