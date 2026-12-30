@@ -21,7 +21,7 @@ const data = await page.evaluate((map) => {
     if (!navClear(p.x, p.z, g)) return what + ' blocked (no room for a soldier)';
     const n = navNode(p.x, g, p.z);
     if (n < 0) return what + ' has no nav node';
-    if (Math.hypot(NAV.nx[n] - p.x, NAV.nz[n] - p.z) > 1.3 || Math.abs(NAV.ny[n] - g) > 0.6) return what + ' nearest nav node too far';
+    if (Math.hypot(NAV.nx[n] - p.x, NAV.nz[n] - p.z) > (p.kind === 'locker' ? 1.7 : 1.3) || Math.abs(NAV.ny[n] - g) > 0.6) return what + ' nearest nav node too far';
     return null;
   };
   const i0 = D.inserts[0], s0 = navNode(i0.x, groundHeight(i0.x, i0.z, (i0.y || 0) + 0.5), i0.z);
@@ -36,7 +36,12 @@ const data = await page.evaluate((map) => {
   D.extracts.forEach((p) => all.push(['extract ' + p.name, p]));
   D.containers.forEach((p, i) => all.push([`container ${i} (${p.kind}/${p.table})`, p]));
   D.guards.forEach((p, i) => all.push(['guard ' + i, p]));
-  for (const [w, p] of all) { const e = check(w, p) || reach(w, p); if (e) out.fails.push(e); }
+  // a locker may stand with its back to a wall: then the place in front of its door is what must be free
+  for (const [w, p] of all) {
+    let e = check(w, p) || reach(w, p);
+    if (e && p.kind === 'locker') { const q = { ...p, x: p.x + Math.sin(p.yaw) * 0.8, z: p.z + Math.cos(p.yaw) * 0.8 }; e = check(w, q) || reach(w, q); }
+    if (e) out.fails.push(e);
+  }
   const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   if (D.inserts.length < 4) out.fails.push('at least 4 inserts expected');
   if (D.extracts.length !== 3 || D.extracts.filter((e) => e.openAt === 0).length !== 2 || !D.extracts.some((e) => e.openAt === 600)) out.fails.push('extract opening times');

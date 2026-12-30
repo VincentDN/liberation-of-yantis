@@ -191,7 +191,7 @@ const EFC_OP_RAID = {
   ],
   containers: [
     // the hamlet, first (tests stand the player at container 0, away from the compound)
-    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 52.5, 12.2], ['crate', 'medical', 39.7, 17.4, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.5, -11.5],
+    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 55.6, 13.15, 0, 0], ['crate', 'medical', 39.7, 17.4, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.5, -11.5],
     // HQ: the elite post, the best loot
     ['crate', 'weapons', 6, 12], ['crate', 'weapons', 17, 12], ['crate', 'weapons', 15, 7.5], ['locker', 'locker', 18.6, 10.5], ['crate', 'medical', 6, 6],
     // barracks
@@ -202,7 +202,7 @@ const EFC_OP_RAID = {
     ['bag', 'bag', 22.5, 12.5], ['crate', 'crate', -18.6, -20], ['crate', 'crate', 8, -26],
     // the grove pump house, the country
     ['crate', 'crate', -38, -23.6], ['bag', 'bag', -41.6, -30], ['crate', 'medical', -27.3, 42.7], ['bag', 'bag', 24, 51.6], ['crate', 'crate', 34, -32],
-  ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: (i * 2.39996) % 6.283 })),
+  ].map(([kind, table, x, z, up, yaw], i) => ({ kind, table, x, z, up: up || 0, yaw: yaw === undefined ? (i * 2.39996) % 6.283 : yaw })),
   // guard posts (n: the most Wardens it fields; the raid's Warden number decides, efcWardenNumber)
   guards: [
     { x: 12, z: 10, r: 9, n: 3, elite: true }, // HQ hall

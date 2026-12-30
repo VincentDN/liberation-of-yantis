@@ -4,7 +4,7 @@
    Everything is laid down between efcLcBegin and efcLcEnd. A house or a yard is built inside efcLcOn: it levels the ground, moves the
    Maker there and turns it by quarter turns, so the plan is written once around (0, 0) with its front towards +z.
    Occupied spots (houses, roads, loot, posts) are kept in EFC_LC.keep: the scattered plants and rocks stay out of them. */
-const EFC_LC = { R: null, keep: [] };
+const EFC_LC = { R: null, keep: [], floors: [] }; // floors: houses without a laid floor, trodden earth instead of grass
 const EFC_LC_TINT = {
   lime: [[1.0, 0.98, 0.93], [0.98, 0.94, 0.86], [1.0, 0.9, 0.74], [0.98, 0.84, 0.72], [0.93, 0.95, 0.93]], // limewash: white, cream, ochre, rose, pale blue-grey
   stone: [[0.98, 0.92, 0.82], [0.9, 0.85, 0.76], [0.96, 0.88, 0.76]],
@@ -16,10 +16,14 @@ const EFC_LC_TINT = {
 };
 
 /* ---------- Frame: start, end, levelled plots ---------- */
-function efcLcBegin(seed) { EFC_LC.R = EFC_LM.R = rngOf(seed); SR.rng = rngOf(seed + 2); EFC_LC.keep.length = 0; }
+function efcLcBegin(seed) { EFC_LC.R = EFC_LM.R = rngOf(seed); SR.rng = rngOf(seed + 2); EFC_LC.keep.length = EFC_LC.floors.length = 0; }
 /* Keep the scatter out of a rectangle (centre, half sides) */
 function efcLcKeep(x, z, hw, hd = hw) { EFC_LC.keep.push([x - hw, x + hw, z - hd, z + hd]); }
 const efcLcFree = (x, z, r = 0) => !EFC_LC.keep.some((k) => x > k[0] - r && x < k[1] + r && z > k[2] - r && z < k[3] + r);
+/* Trodden earth over a rectangle of the current plan (painted by efcLcGround) */
+function efcLcEarth(x0, x1, z0, z1) { const b = DECOR._aabb(x0, x1, 0, 1, z0, z1, true); EFC_LC.floors.push([b.x0, b.x1, b.z0, b.z1]); }
+/* Bunk bed against a wall, with its substance: PF.tpBunk alone can be walked through */
+function efcLcBunk(x, y, z, rot = 0) { DECOR.place(PF.tpBunk(), x, y, z, rot); DECOR.col(x - 1.03, x + 1.03, y, y + 1.75, z - 0.48, z + 0.48, 'metal'); }
 /* fn(M) with the Maker at (x, ground, z), turned by quarter turns (turn 1: the front, +z, faces +x). hw, hd: half size of the levelled
    plot in the plan's own axes. o: y (impose the height), keep (false: plants may stand on it). Returns the ground height */
 function efcLcOn(x, z, turn, hw, hd, fn, o = {}) {
@@ -101,6 +105,7 @@ function efcLcRoof(x0, x1, z0, z1, y, S, o = {}) {
   try {
     const { rise } = fdRoof(x0, x1, z0, z1, y, Object.assign({ mat: 'rooftiles', tint: S.roof, gable: S.tint, wallMat: S.key, pitch: 0.42, ov: 0.35, ovx: 0.25, col: false }, o));
     DECOR.save().move(x0, y, (z0 + z1) / 2); efcRoofCol(DECOR, x1 - x0, z1 - z0, rise); DECOR.restore();
+    if (o.chimney !== undefined) { const zm = (z0 + z1) / 2; DECOR.col(o.chimney - 0.38, o.chimney + 0.38, y + rise * 0.55, y + rise + 0.95, zm - 0.38, zm + 0.38, 'concrete'); }
     return rise;
   } finally { FDP.pvc = pvc; FDP.ridge = ridge; }
 }
@@ -151,6 +156,7 @@ function efcLcCottage(x, z, turn, o = {}) {
       box('stone', X1, X1 + 1.3, 0, H + 0.22, Z0, Z0 + 1.6, { tint: S.base, m: 'concrete' });
       efcLcRamp(X1, X1 + 1.3, Z0 + 1.6, Z0 + 6.9, 'z', H + 0.22, 0, 'stone', S.base);
       M.place(PF.solarHeater(), -2.6, H + 0.22, -1.4, 0); M.place(PF.waterTank(), 2.6, H + 0.22, -2.2, 0, { tint: { plastic: [0.86, 0.85, 0.8] } });
+      M.col(-3.65, -1.55, H + 0.22, H + 1.85, -2.05, -0.9, 'metal'); M.col(2.05, 3.15, H + 0.22, H + 1.64, -2.75, -1.65, 'metal');
       M.place(PF.efcLcClothesline(), 0, H + 0.22, 1.6, 0);
     } else efcLcRoof(X0, X1, Z0, Z1, H, S, { chimney: 3.5 });
     // furniture
@@ -165,7 +171,7 @@ function efcLcCottage(x, z, turn, o = {}) {
       M.place(PF.efcLcDresser(1), -0.75, 0, Z0 + t + 0.25, 0); M.place(PF.efcLcSink(), 2.6, 0, Z0 + t + 0.32, 0);
       M.dyn('table', 2.0, 0, 1.2, 0, { tint: T.oak }); for (const [a, b, r] of [[1.2, 1.2, Math.PI / 2], [2.8, 1.2, -Math.PI / 2], [2.0, 2.0, Math.PI]]) M.dyn('chair', a, 0, b, r, { tint: T.oak });
       M.dyn('bottle', 2.1, 0.8, 1.15, 0, { a: [0.3] });
-      if (kit === 'billet') { for (const b of [-2.2, 2.0]) M.place(PF.tpBunk(), X0 + t + 1.05, 0, b, b > 0 ? Math.PI : 0); M.place(PF.efcLcFootlocker(), px - 0.45, 0, -1.4, Math.PI / 2); } else {
+      if (kit === 'billet') { for (const b of [-2.2, 2.0]) efcLcBunk(X0 + t + 1.05, 0, b, b > 0 ? Math.PI : 0); M.place(PF.efcLcFootlocker(), px - 0.45, 0, -1.4, Math.PI / 2); } else {
         M.place(PF.efcLcBed(R.pick([0, 1, 2])), X0 + t + 0.75, 0, Z0 + t + 1.1, 0); M.place(PF.efcLcWardrobe(), X0 + t + 0.95, 0, Z1 - t - 0.32, Math.PI); M.place(PF.rugFloor(), -2.4, 0.015, 0.6, 0.1);
       }
     }
@@ -218,7 +224,7 @@ function efcLcFarmhouse(x, z, turn, o = {}) {
     if (cmd) {
       M.place(PF.efcLcMapTable(), -2.3, 0, 1.5, 0); M.place(PF.efcLcRadioDesk(), 1.6, 0, 1.2, -Math.PI / 2); M.place(PF.efcLcGunRack(), -1.4, 0, Z0 + t + 0.22, 0);
       M.place(PF.efcLcFootlocker(), 1.95, 0, -0.9, Math.PI / 2);
-      M.place(PF.tpBunk(), -3.4, F1, -2.95, 0); M.place(PF.tpBunk(), -3.4, F1, 3.0, Math.PI); M.place(PF.efcLcFootlocker(), -0.8, F1, Z1 - t - 0.35, 0); M.place(PF.efcLcRadioDesk(), 1.0, F1, 2.6, Math.PI);
+      efcLcBunk(-3.4, F1, -2.95); efcLcBunk(-3.4, F1, 3.0, Math.PI); M.place(PF.efcLcFootlocker(), -0.8, F1, Z1 - t - 0.35, 0); M.place(PF.efcLcRadioDesk(), 1.0, F1, 2.6, Math.PI);
     } else {
       M.dyn('table', -2.2, 0, 1.6, 0, { tint: T.oak }); for (const [a, b, r] of [[-3.05, 1.6, Math.PI / 2], [-1.35, 1.6, -Math.PI / 2], [-2.2, 0.8, 0], [-2.2, 2.4, Math.PI]]) M.dyn('chair', a, 0, b, r, { tint: T.oak });
       M.dyn('bottle', -2.3, 0.8, 1.5, 0, { a: [0.3] }); M.place(PF.efcLcDresser(2), -1.3, 0, Z0 + t + 0.25, 0); M.place(PF.efcLcSink(), -3.3, 0, Z0 + t + 0.32, 0); M.place(PF.efcLcShelf(1.4, 1), xs - 0.35, 0, 1.2, -Math.PI / 2);
@@ -246,7 +252,7 @@ function efcLcBarn(x, z, turn, o = {}) {
     efcLcRoof(X0, X1, Z0, Z1, H, S);
     for (const [a, y, b, r] of [[-4.0, L, 2.4, 0], [-4.0, L, 1.8, 0.05], [-4.0, L + 0.46, 2.1, 0], [-3.0, L, 2.6, 0.1], [-4.0, 0, 2.3, 0], [-3.0, 0, 2.35, 0], [-3.5, 0.46, 2.3, 0]]) M.dyn('hayBale', a, y, b, r);
     M.place(PF.efcLcTrough(), -3.6, 0, 0.2, Math.PI / 2, 0); M.place(PF.efcLcTools(), X1 - t, 0, 1.6, -Math.PI / 2); M.place(PF.wheelbarrow(), 3.6, 0, 2.0, 0.5); M.place(PF.efcLcSacks(1), 4.0, 0, -0.4, Math.PI / 2);
-    efcLcLamp(1.4, H - 0.2, 0.6, 1.7, 7);
+    efcLcLamp(1.4, H - 0.2, 0.6, 1.7, 7); efcLcEarth(X0, X1, Z0, Z1);
   });
 }
 /* Kafeneio, 10.4 x 7.2 m, one room: bar, shelves, tables; a pergola with a vine and more tables in front */
@@ -288,7 +294,7 @@ function efcLcChapel(x, z, turn, o = {}) {
     // bell gable on the front wall
     for (const [a, b] of [[-0.95, -0.45], [0.45, 0.95]]) box('stone', a, b, H + 0.9, H + 3.0, Z1 - 0.5, Z1, { tint: S.tint, m: 'concrete' });
     box('stone', -1.05, 1.05, H + 3.0, H + 3.3, Z1 - 0.55, Z1 + 0.05, { tint: T.sill, m: 'concrete' }); box('stone', -0.95, 0.95, H, H + 1.0, Z1 - 0.5, Z1, { tint: S.tint, m: 'concrete' });
-    M.save().move(0, H + 2.85, Z1 - 0.25).color([0.5, 0.36, 0.18]).local(1); M.lathe('steel', [[0, 0], [0.09, -0.03], [0.17, -0.26], [0.27, -0.6], [0.24, -0.63], [0, -0.6]], 12); M.restore();
+    M.save().move(0, H + 2.85, Z1 - 0.25).color([0.5, 0.36, 0.18]).local(1); M.lathe('steel', [[0, 0], [0.09, -0.03], [0.17, -0.26], [0.27, -0.6], [0.24, -0.63], [0, -0.6]], 12); M.restore(); M.col(-0.25, 0.25, H + 2.2, H + 2.9, Z1 - 0.48, Z1 - 0.02, 'metal');
     for (const b of [-0.6, 0.9, 2.4]) for (const s of [-1, 1]) M.place(PF.efcLcPew(), s * 1.6, 0, b, 0);
     efcLcBox('stone', -0.8, 0.8, 0, 0.95, Z0 + t + 0.3, Z0 + t + 1.0, T.sill, 'concrete'); M.save().color(T.linen).local(1); M.boxB('canvas', -0.86, 0.86, 0.94, 0.97, Z0 + t + 0.26, Z0 + t + 1.04); M.restore();
     for (const a of [-0.55, -0.4, 0.5]) { M.save().move(a, 0.97, Z0 + t + 0.6).color([0.95, 0.92, 0.82]); M.cyl('plastic', 0.03, 0.2, 7); M.color([1, 1, 1]); M.move(0, 0.2, 0); M.cyl('lamp', 0.012, 0.04, 5); M.restore(); }
@@ -305,7 +311,7 @@ function efcLcPostHut(x, z, turn, o = {}) {
     efcLcWall(S, 'z', X0 + t / 2, Z0 + t, Z1 - t, -1, 0, H, [efcLcWin(0.9, 1.3, { sh: null })]); efcLcWall(S, 'z', X1 - t / 2, Z0 + t, Z1 - t, 1, 0, H, [efcLcDoor(-0.9, 1.4)]);
     efcLcFloor('concrete', X0 + t, X1 - t, Z0 + t, Z1 - t, 0.012, [0.6, 0.6, 0.57]);
     box('concrete', X0 - 0.35, X1 + 0.35, H, H + 0.22, Z0 - 0.35, Z1 + 0.35, { tint: [0.58, 0.59, 0.54] });
-    M.place(PF.efcLcRadioDesk(), 1.2, 0, Z1 - t - 0.45, Math.PI); M.place(PF.tpBunk(), -1.75, 0, Z0 + t + 0.52, 0); M.col(-2.78, -0.72, 0, 1.75, Z0 + t, Z0 + t + 1, 'metal'); M.place(PF.efcLcGunRack(), 1.4, 0, Z0 + t + 0.22, 0);
+    M.place(PF.efcLcRadioDesk(), 1.2, 0, Z1 - t - 0.45, Math.PI); efcLcBunk(-1.75, 0, Z0 + t + 0.52); M.place(PF.efcLcGunRack(), 1.4, 0, Z0 + t + 0.22, 0);
     M.place(PF.antenna(), -2.4, H + 0.22, -1.6, 0); M.place(PF.acUnit(), 1.4, 1.9, Z0, Math.PI);
     M.save().color([1, 1, 1]); M.cls = 1; M.cyl('lampCool', 0.01, 0.01, 4); M.boxB('lampCool', -0.6, 0.6, H - 0.06, H - 0.02, -0.06, 0.06); M.restore(); M.lamp(0, H - 0.15, 0, [0.85, 0.94, 1.0], 1.7, 7, 0.5);
     M.save().move(0, 0, Z1); wallLamp(M, -0.5, 2.4, true); M.restore();
@@ -320,7 +326,7 @@ function efcLcHut(cx, cz, dx, dz) {
     for (const s of [-1, 1]) efcLcWall(S, 'z', s * (X1 - t / 2), Z0 + t, Z1 - t, s, 0, H, []);
     box('boards', X0 + t, X1 - t, H - 0.08, H, Z0 + t, Z1 - t, { tint: [0.5, 0.4, 0.3], m: 'wood' });
     efcLcRoof(X0, X1, Z0, Z1, H, S);
-    M.place(PF.efcLcSacks(2), -1.9, 0, -1.1, 0); M.place(PF.efcLcCot(), 1.75, 0, -0.4, Math.PI / 2); M.dyn('jerrycan', -2.0, 0, 0.9, 0.4); M.dyn('jar', 2.05, 0, 1.2, 0, { s: 0.8 });
+    M.place(PF.efcLcSacks(2), -1.9, 0, -1.1, 0); M.place(PF.efcLcCot(), 1.75, 0, -0.4, Math.PI / 2); M.dyn('jerrycan', -2.0, 0, 0.9, 0.4, { tint: [0.33, 0.37, 0.25] }); efcLcEarth(X0, X1, Z0, Z1); M.dyn('jar', 2.05, 0, 1.2, 0, { s: 0.8 });
     M.lamp(0, 2.0, -0.4, [1.0, 0.74, 0.44], 0.9, 4, 0.3); M.save().move(0, 2.1, -0.5).color([1, 1, 1]); M.cls = 1; M.cyl('lamp', 0.05, 0.09, 8); M.restore();
     M.place(PF.woodpile(2, 1.0, 0.5), X1 + 0.35, 0, -0.4, Math.PI / 2); M.dyn('cyPot', -1.5, 0, Z1 + 0.35, 0, { a: [1], s: 1.3 });
   });
@@ -599,12 +605,17 @@ function efcLcGround(paint, o = {}) {
   // grassy patches, painted pixel by pixel; faded at the rim, because the splat's edge pixels stretch to the horizon
   for (let j = 0; j < sp.H; j++) for (let i = 0; i < sp.W; i++) { const x = S.x0 + (i + 0.5) / S.ppm, z = S.z0 + (j + 0.5) / S.ppm; sp.px[(j * sp.W + i) * 4 + 2] = 0.85 * efcLcGrass(x, z) * (1 - smoothstep(71, 77, Math.max(Math.abs(x), Math.abs(z)))); }
   paint(sp);
+  for (const [x0, x1, z0, z1] of EFC_LC.floors) {
+    sp.rect(1, x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1, 0.2, 1, 0.1);
+    for (let j = Math.ceil((z0 - S.z0) * S.ppm); j < (z1 - S.z0) * S.ppm; j++) for (let i = Math.ceil((x0 - S.x0) * S.ppm); i < (x1 - S.x0) * S.ppm; i++) if (i >= 0 && j >= 0 && i < sp.W && j < sp.H) sp.px[(j * sp.W + i) * 4 + 2] = 0; // no grass
+  }
   EFC_LM.splat = sp;
   MAT.ground = groundMat(sp.finish(0.2), [S.x0, S.z0, S.w, S.d], o.ground || EFC_LM_GROUND);
   const U = MAT.ground.userData.wmU; if (U.tN2) U.tN2.value = U.tN3.value; // the gravel's own normals carry a gloss that turns slopes seen against the sun to white glare
   WORLD.force = 'g';
   const { scrub, dirt, dry, rock } = Object.assign({ scrub: [0.1, 0.135, 0.045], dirt: [0.3, 0.28, 0.225], dry: [0.27, 0.265, 0.135], rock: [0.3, 0.28, 0.25] }, o.tones);
   reliefMesh(100, 500, { ring: 30, seg: 176, tintAt: (x, z, y) => {
+    if (EFC_LC.floors.some((f) => x > f[0] - 0.8 && x < f[1] + 0.8 && z > f[2] - 0.8 && z < f[3] + 0.8)) return [dirt[0] * 0.8, dirt[1] * 0.7, dirt[2] * 0.62]; // bare earth indoors
     const r = hyp(x, z), g = efcLcGrass(x, z), n = efcLcNz(x, z, 42, 5), s = smoothstep(76, 110, r) * smoothstep(0.12, 0.48, n * 0.6 + efcLcNz(x, z, 13, 9) * 0.4), c = [0, 1, 2].map((i) => lerp(dirt[i], dry[i], g) * (0.9 + 0.2 * n) * (1 - 0.42 * Math.min(1, sp.at(1, clamp(x, S.x0 + 1, S.x0 + S.w - 1), clamp(z, S.z0 + 1, S.z0 + S.d - 1))))); // pale gravel burns out in this sun
     const hi = smoothstep(24, 44, y) * 0.6; return c.map((v, i) => lerp(lerp(v, scrub[i], s * 0.95), rock[i] * 0.8, hi));
   } });

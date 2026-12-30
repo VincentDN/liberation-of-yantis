@@ -102,6 +102,7 @@ run node tools/dev/efc/test-yantov-holes.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-yantov-solid.mjs
+run node tools/dev/efc/test-loya-u34-solid.mjs
 run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
@@ -323,6 +324,7 @@ run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-solid-things.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-missions.mjs village
