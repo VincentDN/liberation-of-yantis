@@ -100,6 +100,7 @@ def build_body(name):
         keep = ~np.isin(lab, [2, 4, 6, 7, 15, 16]); one, hands, boots, legs, knobs = lab == 1, [0, 17], [], [], [8, 9, 10, 11, 12, 13, 14]
         low = one & (y < -.035) & (np.abs(own[:, 0]) < .3) & (mid[:, 1] < mid[:, 2] * 1.16); reg[low | (one & (y < -.12))] = REG['pants']; reg[one & (y < -.68)] = REG['boot']
         reg[lab == 3] = REG['leather']; reg[lab == 5] = REG['neck']
+    if name == 'wskirt': keep &= ~(np.isin(lab, legs) & (c[:, 1] > -.45))  # her knees are never seen, and in a stride they came through the skirt
     sm = bp.smooth_labels(W, lab, reg); reg[one] = sm[one]
     reg[np.isin(lab, hands)] = REG['skin']; reg[np.isin(lab, boots)] = REG['boot']; reg[np.isin(lab, list(knobs))] = REG['metal']
     if name == 'wcoat':  # the top of the trousers, under the hem: all of it trousers, and none of the coat's light paint on it
@@ -118,8 +119,10 @@ def build_body(name):
     skirt = np.zeros(len(P), bool)
     if name == 'wskirt':  # from the waist down one cloth: each half goes with its own thigh, softly shared in the middle
         skirt[np.unique(W[(kd == 'skirt')])] = True; arm = w[:, [B[a + s] for a in ('UA', 'EL', 'FA', 'TW', 'SHH') for s in 'LR']].sum(1); skirt |= np.isin(np.arange(len(P)), np.unique(W[one])) & (P[:, 1] < .22) & (arm < .02)
-        yy = P[skirt, 1] + .9; d = S3(1.0, .74, yy) * .9; r = S3(-.13, .13, P[skirt, 0]); s = np.zeros((skirt.sum(), NB)); up = S3(1.00, 1.10, yy)
-        s[:, B['SPI']] = up * (1 - d); s[:, B['PEL']] = (1 - up) * (1 - d); s[:, B['THL']] = d * (1 - r); s[:, B['THR']] = d * r; w[skirt] = s
+        yy = P[skirt, 1] + .9; d = S3(1.0, .74, yy) * .9; r = S3(-.24, .24, P[skirt, 0]); s = np.zeros((skirt.sum(), NB)); up = S3(1.00, 1.10, yy)
+        s[:, B['SPI']] = up * (1 - d); s[:, B['PEL']] = (1 - up) * (1 - d); low = S3(.62, .42, yy) * .7  # below the knee it hangs along the shin: swung with the thigh alone the hem flew up and showed the leg
+        for a, q in (('L', 1 - r), ('R', r)): s[:, B['TH' + a]] = d * q * (1 - low); s[:, B['SH' + a]] = d * q * low
+        w[skirt] = s
     for ids in [[i] for i in knobs] + ([[3]] if name == 'wcoat' else []):  # buttons and belt ride on the trunk
         v = np.unique(W[np.isin(lab, ids)]); w[v] = bp.weights(P[v] * [0, 1, 1], 'leg') if len(ids) and ids[0] == 3 else bp.weights(P[v].mean(0)[None] * [0, 1, 1], 'leg')[0]
     out = bp.pose(P, w); out[skirt] = bp.torso(P[skirt])
