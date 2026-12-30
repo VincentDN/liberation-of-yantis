@@ -121,6 +121,9 @@ run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
+run node tools/dev/efc/sight-check.mjs optics --part=1/3 --jobs=2
+run node tools/dev/efc/sight-check.mjs optics --part=2/3 --jobs=2
+run node tools/dev/efc/sight-check.mjs optics --part=3/3 --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
 run node tools/dev/efc/test-loya-rails.mjs
 run node tools/dev/efc/test-loya-escalation.mjs
