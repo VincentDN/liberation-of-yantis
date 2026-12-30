@@ -23,7 +23,7 @@ soldiers, vehicles, maps, battles and performance, so no card here changes those
 
 | # | Track | Card | Lane | Size | After | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| G38 | A | [Test: rounds for auto-resolve](cards/38-test-auto-supplies.md) | campaign | S |  | open |
+| G38 | A | [Test: rounds for auto-resolve](cards/38-test-auto-supplies.md) | campaign | S |  | **done** |
 | G39 | A | [Test: fighters look like what they wear](cards/39-test-band-looks.md) | campaign | XS |  | open |
 | G40 | A | [Test: loading, loading failed, and a second tab](cards/40-test-island-notices.md) | campaign | S |  | open |
 | G41 | A | [Test: focus goes back when a dialog closes](cards/41-test-island-dialogs.md) | campaign | S |  | open |
