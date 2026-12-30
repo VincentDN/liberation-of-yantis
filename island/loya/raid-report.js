@@ -80,7 +80,8 @@ function theirLosses(c, was, e) {
   const dead = Math.min(was.men[place.id], (e.enemyLosses?.garrison || 0) + (e.enemyLosses?.militia || 0));
   if (e.district) return `${dead ? `${dead} dead. ` : ''}The rest fell back into the city. ${leftLine(cityState(c))}`; // LoYa (W22)
   if (ownerOf(c, place) !== 'invader') return dead ? dead < was.men[place.id] ? `${dead} of ${was.men[place.id]} dead, the rest pulled out of ${trueName(place.id)}.` : `All ${dead} dead.` : `None left in ${trueName(place.id)}.`;
-  return dead ? `${dead} dead, ${men(c, place)} left.` : `No losses, ${men(c, place)} men.`;
+  const left = men(c, place);
+  return dead ? `${dead} dead, ${left} left.` : `No losses, ${left} ${left === 1 ? 'man' : 'men'}.`;
 }
 
 const isGun = part => Object.values(GEAR).some(g => g.kind === 'weapon' && (part.endsWith(` ${g.label}`) || part.endsWith(` (${g.label})`)));
