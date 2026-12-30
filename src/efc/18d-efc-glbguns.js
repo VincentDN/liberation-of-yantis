@@ -56,7 +56,7 @@ const EFC_GLBGUNS = {
     file: 'm4a1', name: 'M4A1 Carbine', base: 'm4', rot: 90, s: 1, mass: 3.1, rpm: 800, mag: 30, dmg: 1,
     A: { gripR: [0, -0.065, 0.595], gripL: [0, -0.004, 0.3], mag: [0, -0.06, 0.48], tip: [0, 0, 0], eject: [0.02, 0.005, 0.5], butt: [0, -0.02, 0.82] },
     sight: { rear: [0.603, 0.0605], front: [0.19, 0.067] },
-    magBox: { min: [-0.03, -0.2, 0.42], max: [0.03, -0.05, 0.56], from: /\|Grey_Metal$/ }, hide: null,
+    magBox: { min: [-0.03, -0.2, 0.39], max: [0.03, -0.05, 0.495], from: /\|Grey_Metal$/ }, hide: null,
     roles: [[/\|(Grey|Black)_Plastic$/, 'tan'], [/\|Grey_Metal$/, 'steel']],
     role: 'black',
   },
