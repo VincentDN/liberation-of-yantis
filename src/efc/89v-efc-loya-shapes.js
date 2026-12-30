@@ -16,7 +16,7 @@ const EFC_SHAPE = {
   fpvSeeT fpvShotT holdAds holdCrouch holdLookP holdLookX holdT hurry inCoverT kcI lane lastDeath lastHitT lastShots leanX move moveT nadeType noWay
   off out pathRev protT recoil slideDx slideDz slideSpd spawnAt spawnPos sq squad suppr tactic voidDead`.trim().split(/\s+/),
   model: `
-  efcRaise efcLR efcHR efcFresh efcBoneAt efcGunAt efcDn efcPr efcAt efcShield _cd`.trim().split(/\s+/),
+  efcRaise efcLR efcHR efcFresh efcBoneAt efcGunAt efcDn efcPr efcAt efcShield efcLay efcLaid efcWall efcSun efcShade efcIdle efcTurn _cd`.trim().split(/\s+/),
 };
 if (/[?&]shapes=0\b/.test(location.search)) EFC_SHAPE.man.length = EFC_SHAPE.model.length = 0; // the old way, to compare (it cannot change once the men are made)
 for (const k of EFC_SHAPE.man) if (!(k in BOT_STATE)) BOT_STATE[k] = undefined;

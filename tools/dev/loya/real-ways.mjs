@@ -1,10 +1,11 @@
 // LoYa: how long the ways into a raid take on a real graphics card, an old build against a new one, in turns. Hidden, muted Chrome, a throwaway profile for every turn.
 // NEW=dist OLD=dist-old node real-ways.mjs [out.json]   env: REPS=2 (turns each)  MAPS=outpost,simoun,floreal  BATTLE=crossroads  SIZE=huge  READ=15000 (ms the battle's summary is open)
+// OLDPRE='EFC_KITLOAD.off = true': one build, the old way is that switch (leave OLD out)  HOLD=10000 (ms on the kit screen before Ready up; the longest gaps between two pictures there are noted)
 // Q=high  CAMP=1 (the camp too: camp-time.mjs beside it)  W,H  CHROME  ARGS  PORT=9377  PORT0=8791. Needs Node 22+, nothing to install.
 // raid: from Ready up to the raid's fifth picture, for the first time in this Chrome and once more in the same one (it remembers the shader programs). battle: from the click on the
 // battle to its fifth picture, and from "Fight again". The page's files were read once before, so the network is not in it.
 import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), DIR = { new: path.resolve(E.NEW || 'dist'), old: path.resolve(E.OLD || 'dist-old') }, W = +(E.W || 1920), H = +(E.H || 1080), PORT = +(E.PORT || 9377), PORT0 = +(E.PORT0 || 8791);
+const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), DIR = { new: path.resolve(E.NEW || 'dist'), old: path.resolve(E.OLDPRE ? E.NEW || 'dist' : E.OLD || 'dist-old') }, W = +(E.W || 1920), H = +(E.H || 1080), PORT = +(E.PORT || 9377), PORT0 = +(E.PORT0 || 8791);
 for (const d of Object.values(DIR)) if (!fs.existsSync(path.join(d, 'index.html'))) throw new Error('no index.html in ' + d);
 const CHROME = E.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', (E.LOCALAPPDATA || '') + '/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
@@ -35,7 +36,7 @@ async function chrome(what, who, run) {
     const url = `http://127.0.0.1:${PORT0}/${who}/`, go = async (u) => { await ev(() => { if (typeof PAGE_LEAVE !== 'undefined') PAGE_LEAVE.ok = true; }); /* or the game's "leave the raid?" holds the page for ever */ await send('Page.navigate', { url: url + 'version.json' }); await wait(500); await send('Page.navigate', { url: url + u }); };
     await send('Page.enable'); await send('Runtime.enable'); await send('Page.setBypassCSP', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
     const set = { quality: E.Q || 'high', sv: 7, dynres: false, eco: false, map: 'simoun', mode: 'raid', difficulty: 1, fpsMax: '0' };
-    await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(set))}); (${marks})();` });
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('dc_settings', ${JSON.stringify(JSON.stringify(set))}); (${marks})(); ${who === 'old' && E.OLDPRE ? `{ const t = setInterval(() => { if (typeof EFC_KITLOAD === 'undefined' || typeof EFC_AHEAD === 'undefined') return; clearInterval(t); ${E.OLDPRE}; }, 1); }` : ''}` });
     await go('index.html'); await until(() => typeof GPUX !== 'undefined' && GPUX.booted && MATCH.state === 'menu', 90, 'the menu never came'); await wait(4000);
     const r = await run({ ev, until, go }); results.push({ what, who, ...r, errors: errors.slice(0, 3) }); console.log(JSON.stringify(results.at(-1))); ws.close();
   } catch (e) { console.log(what, who, 'FAILED', e.message); results.push({ what, who, failed: e.message }); }
@@ -46,9 +47,10 @@ const raid = (map) => async ({ ev, until, go }) => {
   const op = { id: 'op-load', region: 'x', op: map === 'outpost' ? 'outpost' : 'checkpoint', map, seed: 11, night: false, weather: 'clear', response: 1, strength: 12, men: 12, force: 1, intent: 'capture', target: 'Oros', allies: [], rebel: { id: 'player', name: 'Lead rebel', level: 3, perks: {} } };
   const one = async () => {
     await ev((o) => localStorage.setItem('loya-op', o), JSON.stringify(op)); await go('index.html#loya-op');
-    await until(() => !!document.querySelector('#scr-loyaop.on [data-lo=ready]'), 90, 'no operator screen'); const screen = await ev(() => Math.round(performance.now())); await wait(1500);
+    await until(() => !!document.querySelector('#scr-loyaop.on [data-lo=ready]'), 90, 'no operator screen'); const screen = await ev(() => Math.round(performance.now())); if (E.HOLD) await ev(() => { const G = window.GAPS = []; let last = performance.now(); const f = () => { const n = performance.now(); if (n - last > 34) G.push(Math.round(n - last)); last = n; if (!WAY.t0) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await wait(+(E.HOLD || 1500)); const gaps = E.HOLD ? await ev(() => GAPS.slice().sort((a, b) => b - a).slice(0, 6)) : undefined;
     await ev(() => { LOCK.fallback = true; WAY.t0 = performance.now(); document.querySelector('#scr-loyaop [data-lo=ready]').click(); }); await until(() => WAY.fifth > 0, 150, 'the raid never came');
-    return { screen, ...await ev(() => ({ ms: Math.round(WAY.fifth - WAY.t0), map: MAPL.id, steps: MAPL.T.filter((x) => x[1] > 150), programs: renderer.info.programs.length })) };
+    return { screen, gaps, ...await ev(() => ({ ms: Math.round(WAY.fifth - WAY.t0), map: MAPL.id, steps: MAPL.T.filter((x) => x[1] > 150), programs: renderer.info.programs.length })) };
   };
   const first = await one(), again = await one(); return { first, again };
 };

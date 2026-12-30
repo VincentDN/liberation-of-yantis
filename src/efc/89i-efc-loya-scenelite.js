@@ -183,7 +183,7 @@ renderFrame = function (dt) { // eslint-disable-line no-func-assign
   if (S.off) { if (S.crates) { efcSceneCratesApart(); S.cratesOld = true; } return efcSceneRenderFrame(dt); }
   efcSceneMapCheck(); efcSceneCratesJoin(); R.length = 0; S.frame = ++S.tick;
   const one = (M, still) => { if (M && M.root && M.root.matrixWorldAutoUpdate && efcSceneBones(M, still)) { M.root.matrixWorldAutoUpdate = false; R.push(M.root); } };
-  for (const e of entities) one(e.model, e.alive && (e.efcAnimOwed > 0 || e.efcBotOwed > 0) && !e.efcSlid);
+  for (const e of entities) one(e.model, (e.model && e.model.efcIdle) || (e.alive && e.model && e.model.efcLaid !== EFC_UNSEEN.frame && (e.efcAnimOwed > 0 || e.efcBotOwed > 0) && !e.efcSlid)); // (idle: he is not drawn at all, 89y)
   one(KC.body);
   const composed = composer.render;
   composer.render = function (d) { // the matrices are done: the empty points leave the scene for the passes

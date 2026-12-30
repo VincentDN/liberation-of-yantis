@@ -1,5 +1,5 @@
 // LoYa: real frame times of the heaviest raids on a real graphics card. Opens the beta site in a hidden, muted Chrome with a throwaway profile.
-// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT  FLIP=0 (the joined pieces stay on)  BUSY=1 (doors, gun changes, grenades)  PRE='code run before the raid starts'  FIXED=1 (one clock and one set of dice: the fights begin alike and drift apart slowly)  STILL=1 with it (nobody moves, you turn round: the very same pictures in every run). Needs Node 22+, nothing to install.
+// node real-gpu.mjs [outdir], with play-bot.js beside it.   env: URL, MAPS=claudov,lotissement  QS=high  W,H  SECS=40  CHROME=path  ARGS=extra chrome flags  PORT  FLIP=0 (the joined pieces stay on)  BUSY=1 (doors, gun changes, grenades)  EARLY='code run before the map loads, such as initAudio()'  PRE='code run before the raid starts'  FIXED=1 (one clock and one set of dice: the fights begin alike and drift apart slowly)  TRACE=1 (records what each picture's time goes to, for late-why.mjs)  STILL=1 with FIXED (nobody moves, you turn round: the very same pictures in every run). Needs Node 22+, nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), OUT = process.argv[2] || here, URL0 = E.URL || 'https://vincentdn.github.io/liberation-of-yantis/beta/index.html', W = +(E.W || 1920), H = +(E.H || 1080), SECS = +(E.SECS || 40), WARM = +(E.WARM || 45);
 const CHROME = E.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', (E.LOCALAPPDATA || '') + '/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
@@ -10,8 +10,8 @@ async function one(map, quiet, q) {
   try {
     let t = null; for (let i = 0; i < 60 && !t; i++) { await wait(500); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch { /* not up yet */ } }
     const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-    let id = 0; const wq = new Map(), errors = [];
-    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { const p = wq.get(d.id); wq.delete(d.id); d.error ? p[1](new Error(d.error.message)) : p[0](d.result); } else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.slice(0, 200)); };
+    let id = 0, traced; const wq = new Map(), errors = [], trace = new Promise((ok) => { traced = ok; });
+    ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { const p = wq.get(d.id); wq.delete(d.id); d.error ? p[1](new Error(d.error.message)) : p[0](d.result); } else if (d.method === 'Tracing.tracingComplete') traced(d.params.stream); else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.slice(0, 200)); };
     const send = (method, params = {}) => new Promise((a, b) => { wq.set(++id, [a, b]); ws.send(JSON.stringify({ id, method, params })); });
     const ev = async (f, ...a) => { const r = await send('Runtime.evaluate', { expression: typeof f === 'string' ? f : `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     await send('Page.enable'); await send('Runtime.enable'); await send('Page.setBypassCSP', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
@@ -23,6 +23,7 @@ async function one(map, quiet, q) {
     const ally = (n, c) => ({ id: n, name: n, class: c, level: 5 }), all = [ally('mila', 'marksman'), ally('dragan', 'machinegunner'), ally('ivana', 'medic'), ally('petar', 'grenadier')];
     const op = { id: 'op-worst', region: 'kastro', seed: 11, night: !quiet, weather: quiet ? 'clear' : 'rain', allies: quiet ? all.slice(0, 1) : all, rebel: { id: 'player', name: 'Lead', level: 5, perks: { slowmo: 1 } }, news: [], response: quiet ? 0 : 3, op: 'depot', level: 'compound', map,
       volunteers: quiet ? [] : ['Khorava', 'Velekha', 'Marezha', 'Myrtia', 'Ghoravi'].map((from, i) => ({ id: 'from-' + i, name: from, from, class: 'volunteer', level: 1 })), strength: quiet ? 12 : 260, men: quiet ? 12 : 260, force: quiet ? 1 : 2.29 };
+    if (E.EARLY) await ev(E.EARLY + ';0');
     const info = await ev(async (op, warm, pre, fixed, still) => {
       UPD.busy = true; // a new build on the site must not reload the page in the middle of a run (09h-update.js)
       let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -40,8 +41,18 @@ async function one(map, quiet, q) {
       return { gpu: d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL), map: MAPL.id, load, men: entities.filter((e) => e.alive && !e.off).length, t: MATCH.time, night: efcCall('raid:night'), weather: efcCall('raid:weather'), size: [renderer.domElement.width, renderer.domElement.height], small: typeof EFC_SMALL !== 'undefined', state: MATCH.state };
     }, op, WARM, E.PRE || '', E.FIXED === '1', E.STILL === '1');
     const shot = async (n) => fs.writeFileSync(path.join(OUT, `${map}-${quiet ? 'quiet' : 'worst'}-${q}-${n}.jpg`), Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
+    // TRACE=1: Chrome's own recording of the measured part and a list of what every program on the PC used, for late-why.mjs
+    let other = null; const seen = [];
+    if (E.TRACE === '1') {
+      other = os.platform() === 'win32'
+        ? spawn('powershell', ['-NoProfile', '-Command', "while ($true) { $t = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); 'T ' + $t; Get-Process | Where-Object { $_.CPU } | ForEach-Object { '' + $_.Id + ' ' + [math]::Round($_.CPU * 1000) + ' ' + $_.ProcessName }; Start-Sleep -Milliseconds 500 }"], { stdio: ['ignore', 'pipe', 'ignore'] })
+        : spawn('sh', ['-c', 'while :; do echo "T $(date +%s%3N)"; for f in /proc/[0-9]*/stat; do awk \'{ n = $2; gsub(/[() ]/, "", n); print $1, ($14 + $15) * 10, n }\' $f 2>/dev/null; done; sleep 0.5; done'], { stdio: ['ignore', 'pipe', 'ignore'] });
+      let rest = ''; other.stdout.on('data', (b) => { const l = (rest + b).split(/\r?\n/); rest = l.pop(); for (const x of l) if (x.startsWith('T ')) seen.push([+x.slice(2), {}]); else if (seen.length) { const [id, ms, ...n] = x.split(' '); if (+ms > 0) seen[seen.length - 1][1][id + ' ' + n.join(' ')] = +ms; } });
+      await send('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { recordMode: 'recordUntilFull', traceBufferSizeInKb: 800000, includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', '__metadata', 'disabled-by-default-v8.cpu_profiler'], excludedCategories: ['*'] } });
+    }
     // the game's own loop, turning on the spot and shooting; every 2 s the joined pieces (89g, 89i, 89j) go off and on again
-    const r = await ev(async (secs, flip, busy, fixed, still) => {
+    const r = await ev(async (secs, flip, busy, fixed, still, trace) => {
+      const pic = [], laps = new Array(PFR_STEPS.length).fill(0); let gpu = 0; if (trace) { const rec = pfrFrame; pfrFrame = function () { for (let i = 0; i < laps.length; i++) laps[i] = PFR.lap[i]; return rec.apply(this, arguments); }; }
       const A = { now: [], old: [] }, js = { now: [], old: [] }, base = frame, bones = (old) => { for (const e of entities) if (e.model) for (const b of e.model.bones) b.quaternion._onChange(old ? () => b.rotation.setFromQuaternion(b.quaternion, undefined, false) : () => {}); };
       const calls = { now: 0, old: 0 }; let old = false, last = 0, t0 = 0, sw = 0, end;
       const done = new Promise((r) => { end = r; });
@@ -63,15 +74,20 @@ async function one(map, quiet, q) {
       }; else frame = function (t) { // eslint-disable-line no-global-assign
         const n = performance.now(); if (!t0) { t0 = n + 5000; sw = t0; }
         const k = old ? 'old' : 'now'; if (n > t0 && last && n - sw > 250) { A[k].push(n - last); }
-        if (left && last) { left--; watch[watch.length - 1] = Math.max(watch[watch.length - 1], +(n - last).toFixed(1)); } last = n; if (busy && n > t0) busyDo(n - t0); BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.apply(this, arguments);
-        if (n > t0 && n - sw > 250) { js[k].push(performance.now() - n); calls[k] += renderer.info.render.calls; }
+        if (left && last) { left--; watch[watch.length - 1] = Math.max(watch[watch.length - 1], +(n - last).toFixed(1)); } last = n; if (trace && n > t0) { performance.mark('efcpic'); gpu = DYN.gpu; } if (busy && n > t0) busyDo(n - t0); BOT.shoot(); PL.yaw = PL.ent.yaw += 0.006; const x = base.apply(this, arguments);
+        if (n > t0 && n - sw > 250) { js[k].push(performance.now() - n); if (trace) pic.push([Date.now(), +(performance.now() - n).toFixed(2), +(gpu || 0).toFixed(2), entities.filter((e) => e.alive && !e.off).length, laps.map((v) => +v.toFixed(2))]); calls[k] += renderer.info.render.calls; }
         if (flip && n > t0 && n - sw > 2000) { sw = n; old = !old; EFC_SCENE.off = EFC_LITE.off = old; bones(old); }
         if (n > t0 + secs * 1000) { frame = base; EFC_SCENE.off = EFC_LITE.off = false; bones(false); end(); } return x;
       };
       await Promise.race([done, new Promise((r) => setTimeout(r, secs * 1000 + 120000))]);
       const f = (l) => { const s = l.slice().sort((a, b) => a - b), n = s.length, at = (p) => +(s[Math.min(n - 1, Math.floor(n * p))] || 0).toFixed(2); return { frames: n, mean: +(l.reduce((a, b) => a + b, 0) / n).toFixed(2), p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), over16: +(100 * s.filter((v) => v > 16.7).length / n).toFixed(1), over22: +(100 * s.filter((v) => v > 22.2).length / n).toFixed(1) }; };
-      return { ...(fixed ? { pics, ours, sums } : {}), ...(busy ? { after } : {}), now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
-    }, SECS, E.FLIP !== '0', E.BUSY === '1', E.FIXED === '1', E.STILL === '1');
+      return { ...(trace ? { pic, steps: PFR_STEPS } : {}), ...(fixed ? { pics, ours, sums } : {}), ...(busy ? { after } : {}), now: f(A.now), old: f(A.old), jsNow: f(js.now), jsOld: f(js.old), calls: { now: Math.round(calls.now / js.now.length), old: Math.round(calls.old / js.old.length) }, tex: renderer.info.memory, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0, state: MATCH.state, men: entities.filter((e) => e.alive && !e.off).length };
+    }, SECS, E.FLIP !== '0', E.BUSY === '1', E.FIXED === '1', E.STILL === '1', E.TRACE === '1');
+    if (other) {
+      other.kill(); await send('Tracing.end'); const h = await trace, f = fs.openSync(path.join(OUT, `${map}-${q}-trace.json`), 'w');
+      for (;;) { const c = await send('IO.read', { handle: h, size: 1 << 20 }); fs.writeSync(f, c.base64Encoded ? Buffer.from(c.data, 'base64') : c.data); if (c.eof) break; }
+      fs.closeSync(f); await send('IO.close', { handle: h }); fs.writeFileSync(path.join(OUT, `${map}-${q}-pics.json`), JSON.stringify({ pic: r.pic, steps: r.steps, seen, own: ch.pid, cores: os.cpus().length })); r.pic = r.steps = undefined;
+    }
     await shot('view');
     const x = { map, quiet, q, menu, ...info, ...r, men: info.men, menEnd: r.men, errors: errors.slice(0, 3) }; results.push(x); console.log(JSON.stringify({ ...x, pics: undefined, ours: undefined })); ws.close();
   } catch (e) { console.log(map, quiet, q, 'FAILED', e.message); results.push({ map, quiet, q, failed: e.message }); }

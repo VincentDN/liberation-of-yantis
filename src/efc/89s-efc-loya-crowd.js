@@ -80,7 +80,7 @@ function efcCrowdGather() {
     const M = e.model, L = M && M.lod; if (e.isPlayer || C.n >= C.rows || !L || !L.far || L.hiOn || !L.lo || !M.root.visible || M.root.matrixWorldAutoUpdate || !M.gun) continue;
     const lo = L.lo, K = lo.skeleton; if (K.bones.length !== C.bones || lo.layers.mask !== 1 || !lo.visible) continue;
     K.update(); const row = C.n++; D.set(K.boneMatrices.length === S ? K.boneMatrices : K.boneMatrices.subarray(0, S), row * S); C.of.set(lo, row); C.of.set(M.gun, row);
-    _crB.center.copy(M.P.pelvis.position); const seen = _crF.intersectsSphere(_crB); hide(lo);
+    _crB.center.copy(M.P.pelvis.position); const seen = _crF.intersectsSphere(_crB) && !EFC_UNSEEN.cast.includes(M.root); hide(lo); // (89y: behind a wall)
     if (seen) { const m = efcCrowdBody(lo.geometry, lo.material); m.efcRow.array[use(m)] = row; C.drawn.men++; }
     for (const g of M.gun.children) {
       if (g.layers.mask !== 1 || !g.visible || g.material !== EFC_ONE.mat) continue; hide(g);
