@@ -147,13 +147,14 @@ BOT.person = function (level) {
   B.turrets = function () { return EFC_VEH.list.filter((V) => V.alive && V.K.gun && !V.hold && V.root.visible); };
   B.turretOn = function () { return this.turrets().some((V) => V.tgt === me() && V.lost < 0.4 && MATCH.time >= V.dazed); };
   /* a spot near by against that vehicle: out of its sight (see: false), or low behind something that he can fire over (see: true), its flank rather than its nose */
-  B.carSpot = function (V, see, r = 24, at = null) {
-    const p0 = at || me().pos, out = [], seen = new Set(), body = carBody(V), cars = this.turrets();
+  B.carSpot = function (V0, see, r = 24) {
+    const will = (c) => (c.stopAt === null || c.stopAt === undefined || Math.abs(c.v) < 0.5 || Math.abs(c.stopAt - c[c.axis]) > 80 ? c : { ...c, [c.axis]: c.stopAt }); // where it will stand once it has stopped
+    const V = will(V0), p0 = me().pos, out = [], seen = new Set(), body = carBody(V), cars = this.turrets().map(will);
     for (let dz = -r; dz <= r; dz += see ? 2 : 1.5) for (let dx = -r; dx <= r; dx += see ? 2 : 1.5) {
       const d = hyp(dx, dz); if (d > r) continue; const cx = Math.floor(p0.x + dx - NAV.x0), cz = Math.floor(p0.z + dz - NAV.z0); if (cx < 0 || cz < 0 || cx >= NAV.W || cz >= NAV.H) continue;
       for (const id of NAV.cells[cz * NAV.W + cx]) {
         if (seen.has(id) || NAV.comp[id] !== NAV.mainComp || Math.abs(NAV.ny[id] - p0.y) > 4) continue; seen.add(id); const x = NAV.nx[id], y = NAV.ny[id], z = NAV.nz[id], dv = flat(V, { x, z });
-        if (dv < 9) continue; const down = P3(x, y + 0.9, z), up = P3(x, y + 1.55, z), hid = !cars.some((c) => efcVehSees(c, down));
+        if (dv < 9 || (this.W && this.W.bad && this.W.bad.some((b) => flat(b, { x, z }) < 2.5))) continue; const down = P3(x, y + 0.9, z), up = P3(x, y + 1.55, z), hid = !cars.some((c) => efcVehSees(c, down));
         if (!see) { if (hid) out.push({ x, y, z, s: d + (cars.some((c) => efcVehSees(c, up)) ? 4 : 0) }); continue; }
         if (dv > 60 || !efcVehThrough(V, () => lineClear(up, body))) continue; const nose = ((x - V.x) * V.ux + (z - V.z) * V.uz) / dv, dir = body.clone().sub(up).normalize(); if (!lineClear(up, up.clone().addScaledVector(dir, 8))) continue;
         out.push({ x, y, z, s: d + (hid ? 0 : 12) + Math.max(0, 18 - dv) + Math.max(0, dv - 40) * 0.5 + (nose > 0.7 ? 5 : 0) });
@@ -167,19 +168,21 @@ BOT.person = function (level) {
     let V = has ? (this.hunt && cars.includes(this.hunt) ? this.hunt : cars.filter((c) => flat(c, e.pos) < 75).sort((a, b) => flat(a, e.pos) - flat(b, e.pos))[0]) : cars.find((c) => c.tgt === e && c.lost < 0.6) || (this.W && this.W.m === 'hide' && this.W.V.alive ? this.W.V : null);
     if (!V || near || this.leaving) { if (this.W) { this.W = null; this.path = null; } return false; }
     let W = this.W; if (!W || W.V !== V) { W = this.W = { V, m: !has ? 'hide' : slot.mag > 0 ? 'go' : 'load', t: now() }; this.path = null; this.took = 0; this.F = null; }
-    const to = (m) => { W.m = m; W.t = now(); W.spot = null; this.path = null; this.took = 0; }, find = (see) => { if (!W.spot && now() > (W.look || 0)) { W.look = now() + 1; W.spot = this.carSpot(V, see) || (see ? this.carSpot(V, see, 40) : null); this.path = null; } return W.spot; }, body = carBody(V);
+    const to = (m) => { this.say('tube', { from: W.m, to: m, took: Math.round(this.took), mag: slot ? slot.mag : null, s: +(now() - W.t).toFixed(1) }); W.m = m; W.t = now(); W.spot = null; this.path = null; this.took = 0; }, find = (see) => { if (!W.spot && now() > (W.look || 0)) { W.look = now() + 1; W.spot = this.carSpot(V, see) || (see ? this.carSpot(V, see, 40) : null); this.path = null; } return W.spot; }, body = carBody(V);
     if (W.m === 'hide' || W.m === 'load') {
       const c = find(false), there = c && flat(c, e.pos) < 0.6; if (c && !there) { this.walk(c, dt, 2); return true; } C.crouch = true; C.look = yawTo(V);
       if (W.m === 'hide') { if (e.health < 60 && this.heal()) return true; if (now() - W.t > 7) { this.W = null; } return !!this.W; }
       if (e.health < 60 && this.heal()) return true; if (A.cur !== i) { if (!(A.switching > 0) && !busy()) switchWeapon(i); return true; }
       if (slot.mag <= 0) { if (!A.reload && !(A.switching > 0)) startReload(); return true; } if (now() - W.t > 1.5) to('go'); return true;
     }
-    if (W.m === 'go') { const c = find(true); if (A.cur !== i && !(A.switching > 0) && !busy()) switchWeapon(i); if (!c) { if (!this.walk({ x: V.x, y: V.y, z: V.z }, dt, 1)) { this.W = null; return false; } return true; } if (flat(c, e.pos) < 0.5) { W.m = 'fire'; W.t = now(); W.on = 0; return true; } this.walk(c, dt, flat(c, e.pos) > 6 ? 2 : 1); if (now() - W.t > 25) to('go'); return true; }
+    if (W.m === 'go') { const c = find(true); if (A.cur !== i && !(A.switching > 0) && !busy()) switchWeapon(i); if (!c) { if (this.turretOn()) { to('load'); return true; } if (!this.walk({ x: V.x, y: V.y, z: V.z }, dt, 1)) { this.W = null; return false; } return true; } if (flat(c, e.pos) < 0.5) { W.m = 'fire'; W.t = now(); W.on = 0; return true; } this.walk(c, dt, flat(c, e.pos) > 6 ? 2 : 1); if (now() - W.t > 25) to('go'); else if (this.took > S.hurtOut) to('load'); return true; }
     // fire
-    const o = camera.position, d = body.distanceTo(o), y = Math.atan2(-(body.x - o.x), -(body.z - o.z)), p = Math.atan2(body.y - o.y, hyp(body.x - o.x, body.z - o.z)), off = S.err * 0.7 * Math.exp((-1.6 * W.on) / S.settle) + S.hold; W.on += dt;
+    const why = () => (!efcVehThrough(V, () => lineClear(camera.position, carBody(V))) ? 'something in between' : !this.muzzleFree(carBody(V)) ? 'too close to the muzzle' : '');
+    const o = camera.position, d = body.distanceTo(o), lead = d / 110 + 1 / S.mouse; body.x += V.ux * V.v * lead; body.z += V.uz * V.v * lead; const y = Math.atan2(-(body.x - o.x), -(body.z - o.z)), p = Math.atan2(body.y - o.y, hyp(body.x - o.x, body.z - o.z)), off = S.err * 0.7 * Math.exp((-1.6 * W.on) / S.settle) + S.hold; W.on += dt;
+    if (this.tickN % 5 === 0) { const w = why(); W.free = !w; if (w) W.why = w; }
     C.look = y + off * Math.sin(now() * 2.3); C.pitch = p + off * 0.5 * Math.sin(now() * 1.7); C.ads = true;
-    if (slot.mag <= 0) { this.did.rockets++; to('load'); return true; } if (this.took > S.hurtOut * 1.5 || now() - W.t > 5) { to('load'); return true; }
-    if (A.cur === i && !(A.switching > 0) && A.adsW > 0.8 && W.on > S.react + 0.3 && hyp(angDiff(PL.yaw, y), PL.pitch - p) < Math.max(0.01, 0.6 / d) && this.muzzleFree(body)) C.trig = true; return true;
+    if (slot.mag <= 0) { this.did.rockets++; to('load'); return true; } if (this.took > S.hurtOut * 1.5 || now() - W.t > 5) { if (this.took <= S.hurtOut * 1.5) { (W.bad = W.bad || []).push({ x: e.pos.x, z: e.pos.z }); this.say('no shot', { why: W.why, m: Math.round(d), miss: +hyp(angDiff(PL.yaw, y), PL.pitch - p).toFixed(3), ads: +A.adsW.toFixed(2) }); } to('load'); return true; } // from here it does not work: another place next time
+    if (A.cur === i && !(A.switching > 0) && A.adsW > 0.8 && W.on > S.react + 0.3 && hyp(angDiff(PL.yaw, y), PL.pitch - p) < Math.max(0.01, 0.9 / d) && W.free && this.muzzleFree(body)) C.trig = true; return true;
   };
   const hunts = async function (V, secs) { this.hunt = V; const rockets = () => { const i = efcRpgIndex(); return i >= 0 ? me().arms.slots[i].mag + me().arms.slots[i].reserve : 0; }; await this.step(secs, () => !V || !V.alive || !rockets()); this.hunt = null; };
   B.rocketFrom = async function (V) { if (V && V.alive) await hunts.call(this, V, 25); };
@@ -214,7 +217,7 @@ BOT.person = function (level) {
     if (this.flee(dt)) return true; if (this.throwing()) return true;
     if (this.tube(dt)) return true;
     const T = this.threats(this.F ? S.patience + 3 : S.patience), vis = T.filter((k) => k.vis), main = vis[0] || T[0]; if (!main) return this.calm();
-    if (this.leaving && flat(main, e.pos) > (main.vis ? 26 : 12)) { this.F = null; if (e.health < 45 && !vis.length && this.heal()) { C.crouch = true; return true; } return false; } // the job is done: nobody stays to trade shots across a field
+    if (this.leaving && now() - (this.hitT ?? -99) > 4 && flat(main, e.pos) > (main.vis && main.e.target === e ? 45 : main.vis ? 26 : 12)) { this.F = null; if (e.health < 45 && !vis.length && this.heal()) { C.crouch = true; return true; } return false; } // the job is done: nobody stays to trade shots across a field, unless they are hitting him
     let F = this.F; if (!F) { F = this.F = { m: 'new', t: now(), n: 0, spot: null, kills: e.kills }; this.took = 0; this.path = null; }
     const d = flat(main, e.pos), low = e.health < S.fallback, meds = EFC.inv.bag.some((it) => it && efcItemDef(it.id)?.kind === 'med');
     if (!T.some((k) => k.vis || now() - k.t < S.patience)) { this.F = null; this.path = null; return this.calm(); }
