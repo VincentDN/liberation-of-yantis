@@ -67,7 +67,7 @@ function efcPkmBuild(c) {
   };
   info.trigDef = { at: [0.004, -0.0215, -0.0085], xTip: -0.004, guard: [{ c: [0, -0.0425, -0.0195], h: [0.0065, 0.003, 0.034], r: 0.002 }] };
   info.muzzle.position.set(0, S.bore, S.tip - 0.004);
-  info.eject.position.set(-0.026, 0.03, -0.09); // to the left: the PKM is fed from the right
+  info.eject.position.set(-0.026, 0.03, -0.09); info.efcCase = [-1.8, 0.9, 0.4]; // to the left: the PKM is fed from the right
   info.butt = [0, 0.0, 0.401];
   const eye = efcSightSolve(S.sight);
   info.sightX = 0; info.sightY = eye.y; info.adsZ = eye.z; info.efcIron = { native: true, own: true, y: S.sight.rear[1] / 1000 };

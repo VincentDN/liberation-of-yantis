@@ -131,7 +131,7 @@ function efcLoyaAkBuild(c) {
   const mz = fitted('muzzle'), ahead = new V3(0, 0, shift);
   const onBore = (x) => { const p = efcLoyaAkPoint(x, EFC_LOYA_AK.bore); return efcLoyaAkTilted([p.x, p.y, p.z + shift]); }, bare = onBore(EFC_LOYA_AK.barrel);
   if (!A.muzzle) nodes.push('muzzle-slant');
-  info.muzzle.position.x = EFC_LOYA_AK.zen.x;
+  info.muzzle.position.x = EFC_LOYA_AK.zen.x; info.eject.position.set(0.01, 0.077, 0.084); // the port over the magazine (U14)
   if (A.muzzle !== 'ak_dtk1') {
     const tip = onBore(mz ? mz[8].tip : A.muzzle ? EFC_LOYA_AK.barrel : EFC_LOYA_AK.slant);
     info.muzzle.position.set(tip[0], tip[1], tip[2] - 0.004);

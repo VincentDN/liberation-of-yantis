@@ -171,6 +171,7 @@ function efcDrcBuild(c) {
     L: railed ? [{ c: [0, 0.08, full ? -0.17 : -0.15], h: [0.0208, 0.034, 0.06], r: 0.008 }] : [{ c: [0, 0.084, -0.168], h: [0.0205, 0.029, 0.045], r: 0.009 }],
   };
   const mz = full ? D.brake : D.tip;
+  info.eject.position.set(0.018, 0.084, -0.003); // the port over the magazine (U14)
   info.muzzle.position.set(0, D.bore, full && !A.muzzle ? -0.401 : full ? mz - 0.004 : A.muzzle ? mz - 0.004 : -0.297);
   info.mount.muzzle = { x: 0, y: D.bore, z: mz, r: full ? 0.0092 : 0.0085 };
   const fore = { red: -0.1685, holo: -0.1635, acog: -0.1305 }[A.optic] || -0.135; // no cover rail: a forward sight on the gas tube, between the leaf and the front sight

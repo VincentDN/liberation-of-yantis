@@ -369,16 +369,17 @@ function vmKick(def, ads) {
   VM.flashT = VM.flashT0 = def.silent ? 0 : def.pellets || def.bolt ? 0.065 : 0.05; VM.trigT = 0.085;
   VM.flash.rotation.z = Math.random() * TAU; const s = rand(0.85, 1.15) * F.flash; VM.flash.scale.set(s, s, s * rand(0.85, 1.25));
   // variantes du coup : une rosace au hasard, une flamme avec jets en travers si un frein de bouche ou un compensateur renvoie les gaz sur les côtés
-  const jet = !!def.att && (def.att.includes('brake') || def.att.includes('comp'));
+  const jet = !!def.att && def.att.some((id) => ATT[id]?.slot === 'muzzle' && /brake|comp|dtk/.test(id)); // LoYa U14 : tous les freins et compensateurs, plus seulement ceux du moteur
   FXT.flashF.offset.set(randi(0, 1) * 0.5, randi(0, 1) * 0.5); FXT.flashS.offset.set(jet ? 0.5 : 0, randi(0, 1) * 0.5);
   if (VM.cur && VM.cur.slide) VM.slideK = 1;
   vmFlash.intensity = def.silent ? 0.8 : 4.5 * Math.max(1, F.flash);
   if (efcRec0) efcVmKick(def, ads, efcRec0);
 }
 function vmShell(def) {
+  const way = VM.cur.efcCase; if (way === null) return; // LoYa U14 : revolver et lance-roquettes ne jettent pas de douille ; way : sens de sortie s'il n'est pas à droite
   const s = VM.shells[VM.shellIdx]; VM.shellIdx = (VM.shellIdx + 1) % VM.shells.length;
   VM.cur.eject.getWorldPosition(s.mesh.position);
-  s.v.set(rand(1.4, 2.2), rand(1.0, 1.8), rand(0.2, 0.6)); s.w.set(rand(-20, 20), rand(-20, 20), rand(-20, 20)); s.t = 0.7; s.mesh.visible = true;
+  if (way) s.v.set(way[0] * rand(0.8, 1.2), way[1] * rand(0.8, 1.2), way[2] * rand(0.8, 1.2)); else s.v.set(rand(1.4, 2.2), rand(1.0, 1.8), rand(0.2, 0.6)); s.w.set(rand(-20, 20), rand(-20, 20), rand(-20, 20)); s.t = 0.7; s.mesh.visible = true;
   if (def.shell === 'shotgun') s.mesh.scale.set(2.2, 2.4, 2.2); else if (def.shell === 'sniper') s.mesh.scale.set(1.3, 2.2, 1.3); else if (def.shell === 'pistol50') s.mesh.scale.set(1.4, 1.5, 1.4); else s.mesh.scale.set(1, 1, 1);
   s.mesh.material = def.shell === 'shotgun' ? SHELL_RED : GM.brass;
 }

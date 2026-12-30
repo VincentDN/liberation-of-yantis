@@ -20,7 +20,8 @@ defineGun('revolver', 'pistol', (c) => {
   for (const s of [-1, 1]) bx(g, M.blued, s * 0.0059, by + 0.0185, 0.009, 0.0072, 0.003, 0.008); // rear notch on the strap (V3: the hammer stood in the sight line)
   bx(g, M.blued, 0, by + 0.006, 0.021, 0.006, 0.014, 0.01, 0.5);      // hammer, below the sight line
   info.muzzle.position.set(0, by + 0.004, -0.226);
-  if (info.mount && info.mount.muzzle) info.mount.muzzle.z = -0.225;
+  if (info.mount && info.mount.muzzle) { info.mount.muzzle.z = -0.225; info.mount.muzzle.y = by + 0.004; } // on the barrel, not the M9's
+  info.efcCase = null; // the spent cases stay in the drum until the reload
   info.mount.optic = { y: by + 0.018, z: -0.04, len: 0.08, D: 0.4, slide: info.slide }; // on the strap, not on the M9's hidden slide
 });
 /* On the workbench (18p, Vincent 25 Dec 2026): a red dot on the top strap, a compensator, a laser or light. No suppressor: the gap at the drum is loud */
