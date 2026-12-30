@@ -51,6 +51,7 @@ run node tools/dev/efc/test-inventory-layout.mjs
 run node tools/dev/efc/test-grid-placement.mjs
 run node tools/dev/efc/test-inventory-keys.mjs
 run node tools/dev/efc/test-inventory-drag.mjs
+run node tools/dev/efc/test-loya-container-ui.mjs
 run node tools/dev/efc/test-weapon-check.mjs
 run node tools/dev/efc/test-panel-event.mjs
 run node tools/dev/efc/test-thumbs.mjs
