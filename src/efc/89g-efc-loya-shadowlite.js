@@ -9,7 +9,7 @@
    Thinning joins the points that share a small cube, a side of the surface (guns) and a bone (bodies), and drops what falls flat. */
 const EFC_LITE = {
   farPx: 55, // height of a man on screen, in pixels, under which the second step serves
-  gun: [0.008, 0.018], gunShadow: [0.014, 0.03], body: [0.028, 0.055], // metres: near, far
+  gun: [0.008, [0.013, 0.028]], gunShadow: [0.014, 0.03], body: [0.028, 0.055], // metres: near, far ([across, along the barrel]: a barrel is thinner than a cube of the far step and would vanish)
   map: 0.05, mapMin: 1500, // the map's pieces in the two far shadow maps
   small: 300, guns: new WeakMap(), shadows: new WeakMap(), whole: new WeakMap(), bodies: new WeakMap(),
 };
@@ -21,9 +21,9 @@ function efcThin(geo, cell, by, least = EFC_LITE.small) {
   const P = geo && geo.attributes.position, I = geo && geo.index;
   if (!P || !P.array || !P.array.length || (I && !I.array.length)) return geo;
   const nI = I ? I.count : P.count; if (nI / 3 <= least || P.count > 2097151) return geo;
-  const N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [], whole = by === 'side' ? new Map() : null;
+  const N = geo.attributes.normal, long = cell[1] || cell, wide = cell[0] || cell, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [], whole = by === 'side' ? new Map() : null;
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 16384) * 32768 + Math.round(y / cell) + 16384) * 32768 + Math.round(z / cell) + 16384; // (with the part, just what a number holds: 16384 cells each way, 1.3 km on a map)
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / wide) + 16384) * 32768 + Math.round(y / wide) + 16384) * 32768 + Math.round(z / long) + 16384; // (with the part, just what a number holds: 16384 cells each way, 1.3 km on a map)
     let part = 0;
     if (by === 'side' && N) { const a = N.getX(i), b = N.getY(i), d = N.getZ(i), A = Math.abs(a), B = Math.abs(b), D = Math.abs(d); part = A >= B && A >= D ? (a > 0 ? 1 : 2) : B >= D ? (b > 0 ? 3 : 4) : d > 0 ? 5 : 6; }
     if (by === 'bone' && SI) { let w = -1; for (let k = 0; k < SI.itemSize; k++) { const v = SW.array[i * SW.itemSize + k]; if (v > w) { w = v; part = SI.array[i * SI.itemSize + k]; } } }

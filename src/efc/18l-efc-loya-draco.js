@@ -11,7 +11,7 @@ const EFC_DRC = {
   brake: -0.33, // the AK-15K's muzzle brake is part of its barrel mesh: cut here when another device goes on
   // sight points in mm, as EFC_SIGHT_READ (18f)
   rear: { leaf: [0, 134, -88], cover: [0, 133.2, 140] }, eye: { leaf: 300, cover: 195 }, post: { micro: [0, 134, -224], ak15: [0, 127.9, -294] },
-  wood: null, world: false,
+  wood: null,
 };
 const EFC_DRC_AK15 = { drc_ak15: { rng: 1.3, adsAcc: 0.88, vrec: 0.92, ads: 1.1, hip: 1.1, mob: 0.96, flash: 0.75 }, drc_stock: { vrec: 0.78, hrec: 0.8, adsAcc: 0.85, ads: 1.05, mob: 0.97 }, drc_grip: { hip: 0.92, ads: 0.97 }, drc_cover: { adsAcc: 0.92 } };
 efcGunsParts([
@@ -124,7 +124,6 @@ function efcDrcMag(p, M, ext) {
 }
 function efcDrcWoodMat(c) {
   const paint = efcPaintOf(c.A);
-  if (EFC_DRC.world) return paint ? GM.woodB : c.spec.camo ? c.M.metal : GM.fde; // painted world wood: see efcPaintWorld
   if (c.spec.camo) return paint ? efcPaintMat(paint, c.M.metal) : c.M.metal;
   if (!EFC_DRC.wood) { EFC_DRC.wood = new THREE.MeshStandardMaterial({ roughness: 0.52, metalness: 0 }); EFC_DRC.wood.color.setRGB(0.29, 0.195, 0.08); }
   return paint ? efcPaintMat(paint, EFC_DRC.wood) : EFC_DRC.wood;
@@ -187,10 +186,3 @@ function efcDrcBuild(c) {
   }
 }
 defineGun('draco', 'rifle', efcDrcBuild);
-/* World models (soldiers, pickups, thumbnails) take the engine's plain colours: the blond wood as tan */
-const efcDrcWorldGeoBase = worldGunGeometry;
-worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
-  if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'draco') return efcDrcWorldGeoBase(key);
-  EFC_DRC.world = true;
-  try { return efcDrcWorldGeoBase(key); } finally { EFC_DRC.world = false; }
-};

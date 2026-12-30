@@ -59,11 +59,18 @@ function efcThumbGunMat(m) {
   let c = EFC_TH.gunMats.get(m);
   if (!c) {
     c = m.clone(); c.metalness = Math.min(m.metalness || 0, 0.2); c.roughness = Math.max(m.roughness == null ? 0.6 : m.roughness, 0.45);
-    if (c.color) { const hsl = c.color.getHSL({}); c.color.multiplyScalar(hsl.s > 0.3 ? 1.3 : hsl.l < 0.05 ? 2.4 : 1.6); } // coloured parts (wood) keep their tint
+    if (c.color) { const hsl = c.color.getHSL({}); k = clamp(2.7 - 6 * hsl.l, 1, 2.4); c.color.multiplyScalar(hsl.s > 0.3 ? Math.min(1.3, k) : k); } // the darker, the more; coloured parts (wood) and pale ones keep their tint
     EFC_TH.gunMats.set(m, c);
   }
   return c;
 }
+/* The name of an item's picture: the item, and for a gun with parts, paint or a finish on it the build ('w_ak47@ak47~holo'), so that it shows the
+   gun as it is (U15). Everything that asks for a picture may use such a name in the item's place */
+function efcThumbId(it) {
+  const wkey = it.mods && efcItemDef(it.id)?.weapon?.wkey, d = wkey && efcCall('weaponmods:definition', it);
+  return d && d.key !== wkey ? it.id + '@' + d.key : it.id;
+}
+const efcThumbItem = (tid) => tid.split('@')[0], efcThumbGun = (tid) => tid.split('@')[1] || null;
 /* The object to draw for an item: { obj, gun, muzzle, own } (own: geometries to dispose after the render) */
 function efcThumbObject(def, weaponKey) {
   if (def.kind === 'weapon') {
@@ -159,11 +166,11 @@ function efcThumbRState() {
 }
 const efcThumbKey = (id, v) => id + '|' + (EFC_TH_VAR[v] ? v : 'row');
 /* Draws one picture now; returns its url or '' on failure. done(url): the picture is encoded in the background and its url handed over later */
-function efcThumbRender(id, v, weaponKey, done) {
-  const def = efcCall('item:def', id), key = efcThumbKey(weaponKey || id, v); if (!def) { if (done) done(''); return ''; }
+function efcThumbRender(id, v, done) {
+  const def = efcCall('item:def', efcThumbItem(id)), key = efcThumbKey(id, v); if (!def) { if (done) done(''); return ''; }
   let o = null;
   try {
-    o = efcThumbObject(def, weaponKey); if (!o || !o.obj) throw new Error('no model');
+    o = efcThumbObject(def, efcThumbGun(id)); if (!o || !o.obj) throw new Error('no model');
     const S = efcThumbStudio(), [W, H] = efcThumbSize(def.kind, v, def), V = EFC_TH_VAR[v] || EFC_TH_VAR.row;
     S.scene.add(o.obj);
     const mirror = efcThumbFrame(o, W / H, V.tight);
@@ -183,19 +190,19 @@ function efcThumbRender(id, v, weaponKey, done) {
   return EFC_TH.url[key] || '';
 }
 /* LoYa: a gun whose meshes are still on their way (00b-efc-lazy.js) would be drawn empty and kept so. It waits, the silhouette stands in */
-function efcThumbHeld(id, weaponKey) {
-  const d = !EFC_LAZY.ready && efcCall('item:def', id), k = weaponKey || (d && d.weapon && d.weapon.wkey);
+function efcThumbHeld(id) {
+  const d = !EFC_LAZY.ready && efcCall('item:def', efcThumbItem(id)), k = efcThumbGun(id) || (d && d.weapon && d.weapon.wkey);
   return !!(d && d.kind === 'weapon' && k && efcLazyGunHit(k));
 }
 efcOn('lazy:ready', () => { const L = [...EFC_TH.held]; EFC_TH.held.clear(); for (const key of L) efcThumbWant(key); });
 // LoYa: a gun whose own file arrives after its picture was taken (the Mosin) had the stand-in model's picture for good: taken again
 efcOn('glbguns:ready', (wkey) => {
   for (const key of Object.keys(EFC_TH.url)) {
-    const d = efcCall('item:def', key.split('|')[0]);
+    const d = efcCall('item:def', efcThumbItem(key.split('|')[0]));
     if (d?.kind === 'weapon' && d.weapon?.wkey === wkey) { delete EFC_TH.url[key]; efcThumbWant(key); }
   }
 });
-efcProvide('thumb:weaponVariant', (id, key) => EFC_TH.url[efcThumbKey(key, 'big')] || (efcThumbHeld(id, key) ? '' : efcThumbRender(id, 'big', key)));
+efcProvide('thumb:weaponVariant', (item, key) => { const id = item + '@' + key; return EFC_TH.url[efcThumbKey(id, 'big')] || (efcThumbHeld(id) ? '' : efcThumbRender(id, 'big')); });
 
 /* ---------- Queue: one picture per animation frame (more if they are quick), never while a map loads ---------- */
 function efcThumbWant(key, first) {
@@ -216,7 +223,7 @@ function efcThumbStep() {
   do {
     const key = Q.shift(), [id, v] = key.split('|');
     EFC_TH.enc.add(key);
-    efcThumbRender(id, v, null, (url) => {
+    efcThumbRender(id, v, (url) => {
       EFC_TH.enc.delete(key);
       if (url) { EFC_TH.done++; efcEmit('thumb:ready', id, v); }
       else if ((EFC_TH.fail[key] || 0) < 2) efcThumbWant(key); // one more try later
@@ -229,7 +236,7 @@ efcProvide('thumb:get', (id, v, first) => {
   if (typeof id !== 'string') return null;
   const key = efcThumbKey(id, v);
   if (EFC_TH.url[key]) return EFC_TH.url[key];
-  if (efcCall('item:def', id)) efcThumbWant(key, !!first);
+  if (efcCall('item:def', efcThumbItem(id))) efcThumbWant(key, !!first);
   return null;
 });
 // a picture that arrives replaces the placeholder in every row on screen (no re-render: focus and scroll stay put)
@@ -243,13 +250,15 @@ function efcThumbImg(id, kind, v) {
   const url = efcCall('thumb:get', id, v), box = v === 'slot' || v === 'cell' ? 'slot' : kind === 'weapon' ? 'gun' : 'sq';
   return `<span class="efc-th ${box}" aria-hidden="true"><img alt="" draggable="false" data-efc-thumb="${esc(id)}" data-efc-var="${v}" src="${url || efcThumbSil(kind)}"${url ? '' : ' data-pend=""'}></span>`;
 }
+/* What is on a gun, for the card beside its row (52-efc-thumb-preview.js) */
+function efcThumbMods(it) { return it.mods ? ` data-efc-mods="${esc(JSON.stringify(it.mods))}"` : ''; }
 /* efcUiRow (50-efc-ui-menu.js) with the thumbnail as the first cell of the row button; slots (o.slot) get the larger one. The button
    carries the item (data-efc-id, -n, -mag, -res) for the preview */
 function efcThumbRow(it, o = {}) {
   const h = efcUiRow(it, o), at = h.indexOf('<button class="efc-it'), end = at < 0 ? -1 : h.indexOf('>', at);
   if (end < 0) return h;
-  const d = efcUiDef(it.id), th = efcThumbImg(it.id, d.kind, o.slot ? 'slot' : 'row');
-  const da = ` data-efc-id="${esc(it.id)}" data-efc-n="${+it.n || 1}"` + (it.mag != null ? ` data-efc-mag="${+it.mag}"` : '') + (it.res != null ? ` data-efc-res="${+it.res}"` : '');
+  const d = efcUiDef(it.id), th = efcThumbImg(efcThumbId(it), d.kind, o.slot ? 'slot' : 'row');
+  const da = ` data-efc-id="${esc(it.id)}" data-efc-n="${+it.n || 1}"` + (it.mag != null ? ` data-efc-mag="${+it.mag}"` : '') + (it.res != null ? ` data-efc-res="${+it.res}"` : '') + efcThumbMods(it);
   return h.slice(0, at) + `<button class="efc-it efc-thr ${d.kind === 'weapon' ? 'efc-gun' : 'efc-sq'}` + h.slice(at + 21, end) + da + '>' + th + h.slice(end + 1);
 }
 const EFC_TH_SLOTKIND = { primary: 'weapon', sidearm: 'weapon', armor: 'armor', pack: 'pack' };
