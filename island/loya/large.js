@@ -126,7 +126,7 @@ export function largeLines(c, e, allies) {
   return [
     `Large battle: ${own + L.people.length} rebels against ${L.men} Occupiers.`,
     L.people.length > L.more || L.men > L.foes
-      ? `At most ${own + Math.min(L.more, L.people.length)} and ${L.foes} of them fight at once, fewer on a slower computer. The rest come later.`
+      ? `At most ${own + Math.min(L.more, L.people.length)} rebels and ${L.foes} Occupiers fight at once, fewer on a slower computer. The rest come later.`
       : 'All of them fight at once, fewer on a slower computer.',
     `${listed(from)} send${from.length > 1 ? '' : 's'} ${L.people.length} volunteers.${LARGE.dead ? ' Whoever of them falls is gone for good.' : ''}`,
   ];

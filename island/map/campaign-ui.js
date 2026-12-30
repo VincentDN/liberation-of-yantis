@@ -684,7 +684,7 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       // LoYa: guns are modded on Claudov's workbench, on the game page (the AK-47 with its parts)
       el('h3', {}, 'Guns: the workbench'),
       el('div', {class: 'kit-buttons'}, el('a', {class: 'gun-open', href: 'index.html#workbench'}, 'Open the workbench')),
-      el('h3', {}, `Stash · ${gear.reduce((a, [, n]) => a + n, 0)} items`),
+      el('h3', {}, `Stash · ${gear.reduce((a, [, n]) => a + n, 0)} ${gear.reduce((a, [, n]) => a + n, 0) === 1 ? 'item' : 'items'}`),
       el(
         'ul',
         {class: 'stash-list'},

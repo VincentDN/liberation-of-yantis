@@ -70,10 +70,12 @@ export function firstHour(c) {
   return {steps, step, target: null, band: false, ...next(c, step.id)};
 }
 
+const an = s => `${/^[AEIOU]|^FPV\b/.test(s) ? 'an' : 'a'} ${s}`;
+
 function next(c, id) {
   const promotion = id === 'promotion' ? nextPromotion(c) : null;
   if (promotion && !promotion.xp && !promotion.kit.length)
-    return {text: `${NAMES[promotion.id] || promotion.id} is ready to become a ${TROOPS[promotion.to].label}. Open the band and promote them.`, band: true};
+    return {text: `${NAMES[promotion.id] || promotion.id} is ready to become ${an(TROOPS[promotion.to].label)}. Open the band and promote them.`, band: true};
   // everything else is won in a raid: the roadblock first, then the checkpoint, each while it stands
   const fit = Object.values(c.band.fighters).filter(f => !f.wounded).length,
     foe = (id === 'village' ? [FIRST_POST] : [FIRST_RAID, FIRST_POST]).find(s => !isGone(c, s));
@@ -86,17 +88,17 @@ function next(c, id) {
         ? foe === FIRST_RAID
           ? 'Ten guards hold the Oros roadblock, just down the road. Click it on the map and the band walks there.'
           : `The next post is ${where.name}. Click it on the map and the band walks there.`
-        : 'Find an enemy post or column on the map and walk to it.',
+        : 'Find an Occupier post or column on the map and walk to it.',
       target: where,
     };
   if (id === 'village')
     return {text: `${spot(FIRST_POST).name} keeps its guns on ${trueName(FIRST_VILLAGE)}. Break it, and the village is free.`, target: spot(FIRST_POST)};
   const at = where ? `at ${where.name}` : 'in the next raid';
-  if (id === 'gun') return {text: `The band needs better guns, and the enemy has them. Take one ${at} and get out with it.`, target: where};
+  if (id === 'gun') return {text: `The band needs better guns, and the Occupier has them. Take one ${at} and get out with it.`, target: where};
   if (!promotion) return {text: 'Open the band and look at your fighters.', band: true};
   const needs = [...promotion.kit.map(([g, n]) => `${n > 1 ? `${n} × ` : ''}${GEAR[g].label}`), ...(promotion.xp ? [`${promotion.xp} XP`] : [])];
   return {
-    text: `${NAMES[promotion.id] || promotion.id} is closest to a promotion. To become a ${TROOPS[promotion.to].label} they still need: ${list(needs)}. Win it ${at}.`,
+    text: `${NAMES[promotion.id] || promotion.id} is closest to a promotion. To become ${an(TROOPS[promotion.to].label)} they still need: ${list(needs)}. Win it ${at}.`,
     target: where,
   };
 }
