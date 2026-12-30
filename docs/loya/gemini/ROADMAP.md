@@ -33,7 +33,7 @@ soldiers, vehicles, maps, battles and performance, so no card here changes those
 | G45 | A | [Test: the HUD in a large battle](cards/45-test-battle-hud.md) | raid | S |  | **done** |
 | G46 | A | [Test: arranging a crate during a raid](cards/46-test-container-ui.md) | stash | S |  | **done** |
 | G47 | A | [Test: your own flag over your own places](cards/47-test-seahorse-flags.md) | raid | S |  | **done** |
-| G48 | B | [Island sweep: the screens added since 23 Dec](cards/48-sweep-island-new.md) | campaign | M |  | open |
+| G48 | B | [Island sweep: the screens added since 23 Dec](cards/48-sweep-island-new.md) | campaign | M |  | **done** (audit ok; visual faults for G50: `defeat-1024x640.png` clips heading at top and `Main menu` tight/clipped at bottom with 6 saves (`island/loya/theme.css:281,287`); `enc-large-1024x640.png` & `1280x720.png` translucent `.encounter` lets timebar/plates bleed through (`island/loya/theme.css:123`); `saves-full-1280x720.png` flex layout shifts `GO BACK` right on rows without `DELETE` (`island/loya/theme.css:290`); wording note for G54: `enc-large` says `At most 20 and 22 of them fight at once`) |
 | G49 | B | [Game sweep: the screens added since 23 Dec](cards/49-sweep-game-new.md) | core | M |  | open |
 | G50 | B | [Fix the layout faults the island sweep found](cards/50-fix-island-layout.md) | campaign | S | G48 | open |
 | G51 | B | [Keyboard and reduced motion on the new screens](cards/51-keyboard-motion-new.md) | core | M | G48, G49 | open |

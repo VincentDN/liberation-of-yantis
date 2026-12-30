@@ -2,17 +2,17 @@
 // AGENTS.md lists, with the layout audit of the game's own sweep (tools/dev/efc/loya-screens-sheet.mjs), then once round with Tab.
 //   python3 build.py; node tools/dev/island/island-screens.mjs out-dir [label]
 //   -> out-dir/<screen>-<w>x<h>.png, out-dir/sheet[-label]-<group>.png, out-dir/audit.json; exit code 1 when something is wrong
-// PART=map,cards,band,kit,fight,end,save,people (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
+// PART=map,cards,band,kit,fight,end,save,people,saves,defeat,large (default all; separate processes at the same time are fine) and SCREENS=name,name pick a part. SHOTS=0: the
 // checks without pictures (what CI runs). Headless, muted. The saves come from island-saves.mjs. A new panel gets one line in SCREENS.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed, damaged, voice, digging, atTheGates, geared} from './island-saves.mjs';
+import {KEY, first, late, hunted, besieged, yantov, yantovHeld, caught, report, walked, free, armed, damaged, voice, digging, atTheGates, geared, savesFull, defeated, largeBattle} from './island-saves.mjs';
 import {SIZES, audit, contactSheet, serve} from '../efc/loya-screens-lib.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
 const OUT = path.resolve(process.argv[2] || 'island-shots'), LABEL = process.argv[3] || '', SHOTS = process.env.SHOTS !== '0';
-const GROUPS = (process.env.PART || 'map,cards,band,kit,fight,end,save,people').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
+const GROUPS = (process.env.PART || 'map,cards,band,kit,fight,end,save,people,saves,defeat,large').split(','), ONLY = process.env.SCREENS ? process.env.SCREENS.split(',') : null;
 fs.mkdirSync(OUT, {recursive: true});
 
 /* ---------- The screens: [save, set-up in the page, root for the keyboard check (null: no keys)] ---------- */
@@ -118,6 +118,19 @@ const SCREENS = {
       await p.waitForFunction(() => document.querySelector('.village-portrait img').naturalWidth);
     }, '.village-dialogue']]),
   ),
+  // saves to go back to and questions before losing a campaign (G48)
+  saves: {
+    'saves-empty': [late, async p => { await p.evaluate(() => localStorage.removeItem('loya-campaign-v1-saves')); await band('#saves-title')(p); }, '.band-panel'],
+    'saves-full': [savesFull, band('#saves-title'), '.band-panel'],
+    'ask-back': [savesFull, async p => { await band('#saves-title')(p); await p.evaluate(() => { window.__each = null; document.querySelector('.save-back').click(); }); await p.waitForSelector('.save-rescue'); }, '.save-rescue'],
+    'ask-new': [late, null, '.save-rescue'],
+  },
+  defeat: {
+    'defeat': [defeated, p => p.waitForSelector('.save-rescue'), '.save-rescue'],
+  },
+  large: {
+    'enc-large': [largeBattle, meet, '.encounter'],
+  },
 };
 
 /* ---------- Once round with Tab ---------- */
@@ -168,12 +181,12 @@ try {
         for (const [q, v] of Object.entries(raw || {[k]: JSON.stringify(c)})) localStorage.setItem(q, v);
         if (r) localStorage.setItem('loya-result', JSON.stringify(r));
       }, [KEY, save || null, result || null, raw || null]);
-      await page.goto(`${srv.url}/island.html${name === 'last-shot' ? '#end' : ''}`, {timeout: 90000});
-      if (g === 'save') await page.waitForSelector('.save-rescue');
+      await page.goto(`${srv.url}/island.html${name === 'last-shot' ? '#end' : name === 'ask-new' ? '#start-over' : ''}`, {timeout: 90000});
+      if (g === 'save' || name === 'ask-new') await page.waitForSelector('.save-rescue');
       else await page.waitForFunction(() => window.PARP_MAP?.campaign && document.querySelector('#loading').hidden, null, {timeout: 90000});
       if (name === 'last-shot') { await page.waitForSelector('.loya-end[data-at="names"]'); await page.keyboard.press('Escape'); }
       if (setUp) await setUp(page);
-      if (g !== 'map' && g !== 'save') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
+      if (g !== 'map' && g !== 'save' && name !== 'ask-new') await page.evaluate(() => PARP_MAP.renderer.setAnimationLoop(null)); // the picture behind a panel may stand still
       for (const [w, h] of SIZES) {
         await page.setViewportSize({width: w, height: h});
         await page.waitForTimeout(g === 'map' ? 700 : name === 'last-shot' ? 2000 : 250);
