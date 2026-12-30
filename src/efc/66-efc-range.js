@@ -203,9 +203,9 @@ MAP_DEFS.range = {
 const _efcRangeBox = new THREE.Box3(), _efcRangeV = new THREE.Vector3();
 /* One weapon lying flat on its side: long axis from the muzzle, rolled 90 degrees, muzzle towards the wall, resting on the top */
 function efcRangeGunPlace(slot) {
-  const G = buildWorldGun(slot.wkey), g = G.group;
+  const G = efcOneWorldGun(slot.wkey), g = G.group;
   setGunLod(g, true);
-  for (const m of g.children) if (m.isMesh) { m.material = m.material.clone(); m.castShadow = m.userData.gunLod === 'sh'; m.receiveShadow = true; }
+  for (const m of g.children) if (m.isMesh) { m.material = m.material === EFC_ONE.mat ? efcOneMatNew() : m.material.clone(); m.castShadow = m.userData.gunLod === 'sh'; m.receiveShadow = true; }
   // the barrel axis of the model, from where its muzzle sits
   const mz = G.muzzle.position || G.muzzle, along = Math.abs(mz.x) > Math.abs(mz.z) ? 'x' : 'z', sign = Math.sign(along === 'x' ? mz.x : mz.z) || 1;
   const local = new THREE.Box3().setFromObject(g, true); // in the model's own frame (it has no parent yet)

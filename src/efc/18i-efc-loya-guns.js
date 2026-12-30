@@ -223,32 +223,8 @@ defineGun('sks', 'rifle', (c) => {
 });
 WEAPONS.sks.slots = WEAPONS.m4.slots.slice();
 
-/* ---------- Paint and the world model ---------- */
+/* ---------- Paint ---------- */
 /* The furniture paints (18gb) also cover the SKS's and the RPK's wood */
 for (const gun of ['sks', 'rpk']) WEAPONS[gun].slots.push('furniture');
-const efcGunsWood = (m) => m === GM.wood || m === GM.woodR || (m.color && !m.userData.camo && m.color.r - m.color.b > 0.05 && m.color.r > 2 * m.color.g);
-/* World models of the Partisan pair and of a painted SKS (see efcLoyaAkWorldWood, 18g): wood as red wood, tan as tan instead of olive, a
-   translucent magazine solid, as the engine leaves see-through meshes out of a world gun */
-let efcGunsWorld = false;
-const efcGunsWorldGeoBase = worldGunGeometry, efcGunsGunModelBase = buildGunModel;
-worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
-  if (WORLD_GUN_GEO[key]) return efcGunsWorldGeoBase(key);
-  efcGunsWorld = ['spear', 'rpk', 'sks'].includes(gunSpec(key).model) ? 'colours' : 'mag';
-  try { return efcGunsWorldGeoBase(key); } finally { efcGunsWorld = false; }
-};
-buildGunModel = function (key) { // eslint-disable-line no-func-assign
-  const info = efcGunsGunModelBase(key);
-  if (!efcGunsWorld) return info;
-  const engine = new Set(Object.values(GM));
-  if (info.mag) info.mag.traverse((o) => { if (o.isMesh && o.material.transparent) o.material = GM.fde; }); // on every gun
-  if (efcGunsWorld === 'mag') return info;
-  info.group.traverse((o) => {
-    const m = o.isMesh && o.material;
-    if (!m || !m.color || m.transparent || m.isMeshBasicMaterial || m.userData.camo) return;
-    if (efcPaintWorld(o)) return;
-    if (!engine.has(m) && m.color.r - m.color.b > 0.025) o.material = efcGunsWood(m) ? GM.woodR : GM.fde;
-  });
-  return info;
-};
 /* How far a gun's front post stands back with its short barrel (metres; the sight table's line, 18f) */
 function efcGunsPostShift(s) { return { rpk_short: EFC_RPK.short[2], sks_short: 0.115 }[s.A.handguard] || 0; }

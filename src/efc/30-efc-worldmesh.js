@@ -1,7 +1,7 @@
 /* WORLD meshes: low-poly crate, locker, duffel bag, body bag and pouch built by code, one static merged mesh per container. */
 /* Each kind has two merged geometries (full, emptied) with vertex colours, shared by every container of that kind. The emptied look:
    crate and locker open (lid tilted, door swung), bag and body flatter, all darker. Meshes are static (matrixAutoUpdate false). */
-const EFC_WM = { meshes: new Map(), geo: {}, mat: null, matEmpty: null };
+const EFC_WM = { meshes: new Map(), guns: new Set(), geo: {}, mat: null, matEmpty: null };
 
 /* Part list -> one non-indexed BufferGeometry with position, normal and color. part: [geometry, colour hex, matrix]. */
 function efcWmMerge(parts) {
@@ -88,6 +88,23 @@ function efcWorldCollisionSet(c) {
   efcRuntimeBoxAdd('loot:' + c.id, { x0: c.x - x, x1: c.x + x, y0: c.y, y1: c.y + h, z0: c.z - z, z1: c.z + z, m: material });
 }
 
+/* A gun put down in a raid lies there itself, on its side, with everything that is on it (the engine's way outside raids: dropTemplate, 08c), not
+   in a pouch. Near or small on screen as soldiers' guns are; out of sight past the engine's own distance (DROP.farR) */
+function efcWmGun(c, m) {
+  const it = c.kind === 'drop' && c.items.find((x) => efcItemDef(x.id)?.kind === 'weapon'), key = it && efcCall('weaponmods:definition', it)?.key;
+  if (!key || m.userData.efcGun === key) return;
+  if (m.children.length) m.remove(m.children[0]);
+  const g = efcOneWorldGun(key).group; g.rotation.z = Math.PI / 2; g.traverse((o) => { o.userData.efcShared = true; o.receiveShadow = true; });
+  g.position.y = 0.004 - new THREE.Box3().setFromObject(g, true).min.y; m.add(g); m.updateMatrixWorld(true);
+  if (!EFC_WM.geo.none) { EFC_WM.geo.none = efcWmGeo('drop', false).clone(); EFC_WM.geo.none.setDrawRange(0, 0); }
+  m.geometry = EFC_WM.geo.none; m.castShadow = false; m.userData.efcGun = key; EFC_WM.guns.add(m); efcWmGunLod(m);
+}
+function efcWmGunLod(m) {
+  const g = m.children[0], d = camera.position.distanceTo(m.position) * camera.fov / Settings.fov, hi = 1.8 * VIEW.h / (2 * Math.tan(Settings.fov * Math.PI / 360) * (d + 0.01)) > RQ.q.lodPx;
+  g.visible = d < DROP.farR; if (m.userData.efcHi !== hi) { m.userData.efcHi = hi; setGunLod(g, hi); }
+}
+efcOn('tick', () => { for (const m of EFC_WM.guns) efcWmGunLod(m); });
+
 /* Creates or refreshes the mesh of container c (after an add or an item change). */
 function efcWorldMeshSet(c) {
   if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
@@ -102,10 +119,11 @@ function efcWorldMeshSet(c) {
     scene.add(m); EFC_WM.meshes.set(c.id, m); efcWorldCollisionSet(c);
   } else { m.geometry = efcWmGeo(c.kind, open); m.material = open ? EFC_WM.matEmpty : EFC_WM.mat; }
   m.userData.efcOpen = open; m.userData.efcKind = c.kind;
+  efcWmGun(c, m);
 }
 function efcWorldMeshDel(id) {
   efcRuntimeBoxRemove('loot:' + id);
   const m = EFC_WM.meshes.get(id); if (!m) return;
-  scene.remove(m); EFC_WM.meshes.delete(id); // geometries and materials are shared and kept
+  scene.remove(m); EFC_WM.meshes.delete(id); EFC_WM.guns.delete(m); // geometries and materials are shared and kept
 }
 function efcWorldMeshClear() { for (const id of Array.from(EFC_WM.meshes.keys())) efcWorldMeshDel(id); }

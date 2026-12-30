@@ -144,8 +144,8 @@ const cz = (p, mat, x, y, z, r, len, geo = G_CYL) => part(p, geo, mat, x, y, z, 
 
 /* Armes vues de l'extérieur (tenues par les soldats, posées au sol) : la géométrie est construite une seule fois par
    arme montée (clé du modèle, des accessoires et du camouflage) et partagée par toutes les armes identiques (plus de reconstruction à chaque changement d'arme ni à
-   chaque arme lâchée). Teintes (garnitures olive, bois, sable, métal et polymère sombres) ou camouflage : de deux à quatre appels de rendu par
-   arme, et deux niveaux de détail choisis avec celui du soldat (setSoldierLod) ou la distance (armes au sol) :
+   chaque arme lâchée). Teintes : celles des matières du modèle lui-même, les plus proches réunies (gunLooks : GUN_LOOKS.max au plus), ou camouflage :
+   quelques appels de rendu par arme, et deux niveaux de détail choisis avec celui du soldat (setSoldierLod) ou la distance (armes au sol) :
    - « hi » : toutes les pièces du modèle de la vue subjective, avec leurs indices (le GPU réutilise les sommets) ;
    - « lo » : sans les petites pièces (dents de rail, vis, goupilles : invisibles au-delà de quelques mètres), avec
      des cylindres, sphères et arrondis simplifiés. Il sert de loin et projette toujours l'ombre. */
@@ -198,41 +198,87 @@ function gunPartSmall(o) {
   const d = [sz.x * sc.x, sz.y * sc.y, sz.z * sc.z].sort((a, b) => a - b);
   return d[1] < 0.0085 && d[2] < 0.035;
 }
+/* Teintes de l'arme extérieure : chaque matière du modèle garde sa couleur, sa rugosité et son métal, si bien qu'une arme au sol, dans les mains
+   d'un autre ou sur une vignette a les couleurs de l'atelier. Les teintes voisines (near, en 1/255 de couleur affichée) sont réunies, puis les
+   plus proches et les plus petites jusqu'à max : une matière, donc un appel de rendu, par teinte. */
+const GUN_LOOKS = { near: 9, max: 7, mats: new Map(), stats: new WeakMap() };
+const _look = { a: new V3(), b: new V3(), c: new V3() };
+/* Surface d'une géométrie (à l'échelle 1) et moyenne de ses couleurs de sommets, pesée par la surface */
+function gunGeoStats(geo) {
+  let S = GUN_LOOKS.stats.get(geo); if (S) return S;
+  const P = geo.attributes.position, C = geo.attributes.color, I = geo.index, n = I ? I.count : P.count, m = [0, 0, 0]; let area = 0;
+  for (let i = 0; i < n; i += 3) {
+    const q = I ? [I.getX(i), I.getX(i + 1), I.getX(i + 2)] : [i, i + 1, i + 2];
+    _look.a.fromBufferAttribute(P, q[0]); _look.b.fromBufferAttribute(P, q[1]).sub(_look.a); _look.c.fromBufferAttribute(P, q[2]).sub(_look.a);
+    const s = _look.b.cross(_look.c).length() / 2; area += s;
+    if (C) for (const k of q) { m[0] += C.getX(k) * s / 3; m[1] += C.getY(k) * s / 3; m[2] += C.getZ(k) * s / 3; }
+  }
+  S = { area, mean: C && area > 0 ? m.map((v) => v / area) : [1, 1, 1] };
+  GUN_LOOKS.stats.set(geo, S); return S;
+}
+/* Réunit les teintes voisines ; rend, pour chaque teinte de départ, celle qui la remplace */
+function gunLooks(list) {
+  const see = (v) => 255 * Math.pow(clamp(v, 0, 1), 1 / 2.2), L = list.map((l) => ({ ...l, of: [l] }));
+  const far = (a, b) => Math.hypot(see(a.c[0]) - see(b.c[0]), see(a.c[1]) - see(b.c[1]), see(a.c[2]) - see(b.c[2]), (a.r - b.r) * 40, (a.m - b.m) * 40);
+  for (;;) {
+    let best = null, bd = Infinity; const many = L.length > GUN_LOOKS.max;
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const f = far(L[i], L[j]); if (!many && f > GUN_LOOKS.near) continue;
+      const d = f * Math.sqrt(Math.min(L[i].area, L[j].area)); if (d < bd) { bd = d; best = [i, j]; }
+    }
+    if (!best) break;
+    const [a, b] = best.map((i) => L[i]), w = a.area + b.area || 1, mix = (x, y) => (x * a.area + y * b.area) / w;
+    L.splice(best[1], 1); L[best[0]] = { c: a.c.map((v, k) => mix(v, b.c[k])), r: mix(a.r, b.r), m: mix(a.m, b.m), area: w, of: a.of.concat(b.of) };
+  }
+  const to = new Map(); for (const l of L) { const mat = gunLookMat(l); for (const o of l.of) to.set(o, mat); }
+  return to;
+}
+/* La matière d'une teinte, partagée par toutes les armes qui l'ont */
+function gunLookMat(l) {
+  const q = l.c.map((v) => Math.round(Math.pow(clamp(v, 0, 1), 1 / 2.2) * 127)), r = Math.round(l.r * 20) / 20, m = Math.round(l.m * 20) / 20, id = q.join('.') + '/' + r + '/' + m;
+  let M = GUN_LOOKS.mats.get(id);
+  if (!M) { M = new THREE.MeshStandardMaterial({ roughness: r, metalness: m }); M.color.setRGB(...q.map((v) => Math.pow(v / 127, 2.2))); M.userData.look = id; GUN_LOOKS.mats.set(id, M); }
+  return M;
+}
 function worldGunGeometry(key) {
   if (WORLD_GUN_GEO[key]) return WORLD_GUN_GEO[key];
   const info = buildGunModel(key);
   info.group.updateMatrixWorld(true);
-  const L = { hi: {}, lo: {} };
-  const magParts = { hi: {}, lo: {} };
-  for (const lv of ['hi', 'lo']) for (const k of WORLD_GUN_KEYS) { L[lv][k] = []; magParts[lv][k] = []; }
+  const all = [], looks = new Map();
   const visit = (o, inMag = false) => {
     if (!o.visible) return; // pièce cachée du modèle (chargeur interne du fusil à pompe)
-    const movingMag = inMag || (o === info.mag && !info.tubeFed);
-    const parts = movingMag ? magParts : L;
-    if (o.isMesh && !o.material.transparent && !o.material.isMeshBasicMaterial && o.geometry.attributes.normal) {
-      /* camouflage : une matière à part ; sinon teinte chaude (olive, sable ; couleurs en espace linéaire) : garnitures
-         claires ; métal et polymère gris : sombre */
-      const c = o.material.color, k = o.material.userData.camo ? 'camo' : o.material === GM.wood ? 'wood' : o.material === GM.woodR ? 'woodR' : o.material === GM.woodB ? 'woodB' : o.material === GM.taupe ? 'taupe' : o.material === GM.gray ? 'gray' : o.material === GM.tan || o.material === GM.fde ? 'tan' : o.material === GM.drab ? 'light' : o.material === GM.steel ? 'steel' : c.r - c.b > 0.025 ? 'light' : 'dark';
-      parts.hi[k].push({ geo: o.geometry, m: o.matrixWorld });
-      if (!gunPartSmall(o)) parts.lo[k].push({ geo: lowPolyGeometry(o.geometry), m: o.matrixWorld });
+    const mag = inMag || (o === info.mag && !info.tubeFed), M = o.material;
+    // (un chargeur translucide est plein, vu de l'extérieur)
+    if (o.isMesh && (!M.transparent || mag) && !M.isMeshBasicMaterial && o.geometry.attributes.normal) {
+      const S = gunGeoStats(o.geometry), area = S.area * Math.pow(Math.abs(o.matrixWorld.determinant()), 2 / 3); let k;
+      if (M.userData.camo) k = 'camo';
+      else if (M.userData.paint) k = 'paint:' + M.userData.paint; // peinture de garniture (18gb-efc-loya-paint.js)
+      else {
+        const v = M.vertexColors ? S.mean : [1, 1, 1], c = [M.color.r * v[0], M.color.g * v[1], M.color.b * v[2]], id = c.map((x) => x.toFixed(4)).join() + '/' + M.roughness + '/' + M.metalness;
+        k = looks.get(id); if (!k) looks.set(id, (k = { c, r: M.roughness, m: M.metalness, area: 0 })); k.area += area;
+      }
+      all.push({ o, mag, k });
     }
-    for (const c of o.children) visit(c, movingMag);
+    for (const c of o.children) visit(c, mag);
   };
   visit(info.group);
-  const G = { muzzle: info.muzzle.position.clone(), kind: info.kind, grips: gunGrips(info), hi: {}, lo: {}, mag: { hi: {}, lo: {} } };
-  for (const lv of ['hi', 'lo']) for (const k of WORLD_GUN_KEYS) {
-    G[lv][k] = mergeGunParts(L[lv][k]);
-    G.mag[lv][k] = mergeGunParts(magParts[lv][k]);
+  const to = gunLooks([...looks.values()]), camo = gunSpec(key).camo, of = (k) => (typeof k !== 'string' ? to.get(k) : k === 'camo' ? camoWorldMaterial(camo) : efcPaintSet(k.slice(6)).world);
+  const G = { muzzle: info.muzzle.position.clone(), kind: info.kind, grips: gunGrips(info), mats: {}, hi: {}, lo: {}, mag: { hi: {}, lo: {} } }, names = new Map();
+  for (const p of all) { p.mat = of(p.k); if (!names.has(p.mat)) { const n = 'm' + names.size; names.set(p.mat, n); G.mats[n] = p.mat; } }
+  for (const mag of [false, true]) for (const [mat, n] of names) {
+    const P = all.filter((p) => p.mag === mag && p.mat === mat), T = mag ? G.mag : G;
+    T.hi[n] = mergeGunParts(P.map((p) => ({ geo: p.o.geometry, m: p.o.matrixWorld })));
+    T.lo[n] = mergeGunParts(P.filter((p) => !gunPartSmall(p.o)).map((p) => ({ geo: lowPolyGeometry(p.o.geometry), m: p.o.matrixWorld })));
   }
   return (WORLD_GUN_GEO[key] = G);
 }
 /* Arme prête à poser dans la scène : un maillage par matière et par niveau de détail, dont les calques sont réglés par setGunLod */
 function buildWorldGun(key) {
-  const G = worldGunGeometry(key), out = new THREE.Group(), camo = gunSpec(key).camo;
+  const G = worldGunGeometry(key), out = new THREE.Group();
   const magParts = [];
-  for (const parts of [G, G.mag]) for (const lv of ['hi', 'lo']) for (const k of WORLD_GUN_KEYS) {
+  for (const parts of [G, G.mag]) for (const lv of ['hi', 'lo']) for (const k in parts[lv]) {
     if (!parts[lv][k]) continue;
-    const mesh = new THREE.Mesh(parts[lv][k], k === 'camo' ? camoWorldMaterial(camo) : WORLD_GUN_MATS[k]);
+    const mesh = new THREE.Mesh(parts[lv][k], G.mats[k]);
     mesh.castShadow = lv === 'lo'; mesh.userData.noPrepass = true; mesh.userData.gunLod = lv;
     out.add(mesh);
     if (parts === G.mag) magParts.push(mesh);
@@ -249,15 +295,7 @@ function setGunLod(group, hi, shadowOnly) {
     else m.layers.mask = hi || shadowOnly ? MASK_SHADOW : MASK_SCREEN;
   }
 }
-const WORLD_GUN_MATS = {
-  dark: new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.5, metalness: 0.6 }), light: new THREE.MeshStandardMaterial({ color: 0x4d5236, roughness: 0.7 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.58 }), woodR: new THREE.MeshStandardMaterial({ color: 0x3a1c17, roughness: 0.46 }),
-  woodB: new THREE.MeshStandardMaterial({ color: 0x393223, roughness: 0.56 }), taupe: new THREE.MeshStandardMaterial({ color: 0x2e3138, roughness: 0.66 }),
-  gray: new THREE.MeshStandardMaterial({ color: 0x343c48, roughness: 0.55, metalness: 0.35 }),
-  tan: new THREE.MeshStandardMaterial({ color: 0x4d4a3a, roughness: 0.68 }),
-  steel: new THREE.MeshStandardMaterial({ color: 0x9ea4aa, roughness: 0.35, metalness: 0.75 }),
-};
-const WORLD_GUN_KEYS = ['light', 'dark', 'wood', 'woodR', 'woodB', 'taupe', 'gray', 'tan', 'steel', 'camo']; // une matière de l'arme extérieure par famille de teintes (camo : peinture)
+const WORLD_GUN_MATS = { dark: new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.5, metalness: 0.6 }) }; // l'ombre des armes (89g)
 
 /* ---------- Vue subjective ---------- */
 /* Champ de la vue de l'arme, de la hanche (base) à la visée (44°). Une optique qui grossit (ACOG : info.vmFov) resserre la vue de l'arme

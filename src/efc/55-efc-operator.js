@@ -140,7 +140,7 @@ function efcOperatorItemAttrs(item) {
   return ` data-efc-id="${esc(item.id)}" data-efc-n="${+item.n || 1}"`
     + (item.mag != null ? ` data-efc-mag="${+item.mag}"` : '')
     + (item.res != null ? ` data-efc-res="${+item.res}"` : '')
-    + (Number.isFinite(item.condition) ? ` data-efc-condition="${+item.condition}"` : '');
+    + (Number.isFinite(item.condition) ? ` data-efc-condition="${+item.condition}"` : '') + efcThumbMods(item);
 }
 
 function efcOperatorGrid(grid, name, target, source, container, area = target, page = 0) {
@@ -157,7 +157,7 @@ function efcOperatorGrid(grid, name, target, source, container, area = target, p
       const d = efcUiDef(item.id), count = item.n > 1 ? ' ×' + item.n : '';
       return `<button type="button" class="efc-op-item" data-tone="${efcOperatorTone(d)}"${efcOperatorItemAttrs(item)} data-op-source="${source}" data-op-key="${index}" data-key="${source}-${index}" aria-pressed="false"
         data-op-x="${x}" data-op-y="${y}" data-op-rotated="${rotated ? '1' : '0'}" ${container ? `data-op-container="${esc(container.id)}" data-op-rev="${container.rev}"` : ''}
-        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(d.name + count)}">${efcThumbImg(item.id, d.kind, 'cell')}<span>${esc(d.name + count)}</span></button>`;
+        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(d.name + count)}">${efcThumbImg(efcThumbId(item), d.kind, 'cell')}<span>${esc(d.name + count)}</span></button>`;
     }).join('')}</div></section>`;
 }
 
@@ -169,7 +169,7 @@ function efcOperatorEquipment(id, inv) {
     const editable = EFC_OPERATOR_EDITABLE.has(slot);
     return `<button type="button" class="efc-op-slot"${d ? ` data-tone="${efcOperatorTone(d)}"` : ''} data-op-target="slot" data-op-key="${slot}" data-key="operator-slot-${slot}"${editable ? '' : ' disabled'}
       ${item ? 'data-op-source="slot" aria-pressed="false"' : ''}${efcOperatorItemAttrs(item)} aria-label="${esc(label + ' · ' + (d?.name || (editable ? 'Empty' : 'Unavailable')))}">
-      <span>${esc(label)}</span>${d ? efcThumbImg(item.id, d.kind, 'cell') : ''}<b>${esc(d?.name || (editable ? 'Empty' : '—'))}</b></button>`;
+      <span>${esc(label)}</span>${d ? efcThumbImg(efcThumbId(item), d.kind, 'cell') : ''}<b>${esc(d?.name || (editable ? 'Empty' : '—'))}</b></button>`;
   }).join('');
   const primary = slots.primary;
   const attachments = primary ? efcCall('weaponmods:slots', primary) : null;

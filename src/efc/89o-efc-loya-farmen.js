@@ -5,12 +5,13 @@
    - A man's shadow is one piece, body and gun: the gun hangs from a 32nd bone of his skeleton. While he pulls his magazine they are apart again.
    - A far man in the picture is posed every other step, with the time of both, and thinks, walks and shoots every other step too while that stays
      within the engine's longest step (EFC_ANIML.think). In between he moves on with his pose, so that he does not jerk.
-   EFC_ONE.off = true builds and draws the old way from then on (for comparing). Guns on the ground, on the range and on racks are as they were. */
+   EFC_ONE.off = true builds and draws the old way from then on (for comparing). Guns on the ground, on the range and on racks are one piece too
+   (efcOneWorldGun, U15: they have a piece per colour of the real gun, up to nine). */
 const EFC_ONE = { off: false, building: false, mat: null, guns: new WeakMap(), men: new WeakMap(), minDt: 1 / 30, slid: 0, waited: 0 };
 
 /* ---------- The gun ---------- */
-function efcOneMat() {
-  if (EFC_ONE.mat) return EFC_ONE.mat;
+function efcOneMat() { return EFC_ONE.mat || (EFC_ONE.mat = efcOneMatNew()); }
+function efcOneMatNew() { // one of its own, for a gun that lights up when you look at it (66)
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 1 });
   m.defines.EFC_ONE_GUN = ''; // (its own programs: the cache key of patched materials is the same text for all, see csmSetup)
   m.userData.patch = m.onBeforeCompile = (s) => {
@@ -19,7 +20,7 @@ function efcOneMat() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vEfcPbr;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vEfcPbr.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vEfcPbr.y;');
   };
-  return (EFC_ONE.mat = csmMaterial(m));
+  return csmMaterial(m);
 }
 /* A plain colour: nothing but colour, roughness and metal to carry over (a camouflage paints by itself) */
 function efcOnePlain(m) {
@@ -75,6 +76,7 @@ function efcOneJoin(geos) {
 }
 const efcOneBuild0 = buildWorldGun;
 buildWorldGun = function (key) { const G = efcOneBuild0(key); return EFC_ONE.building && !EFC_ONE.off ? efcOneGun(G) : G; }; // eslint-disable-line no-func-assign
+function efcOneWorldGun(key) { const was = EFC_ONE.building; EFC_ONE.building = true; try { return buildWorldGun(key); } finally { EFC_ONE.building = was; } }
 const efcOneSet0 = setSoldierGun;
 setSoldierGun = function (model, key) { // eslint-disable-line no-func-assign
   EFC_ONE.building = true; try { efcOneSet0(model, key); } finally { EFC_ONE.building = false; }

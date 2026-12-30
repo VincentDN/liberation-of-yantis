@@ -210,6 +210,7 @@ function efcRpkCustom() {
 function efcRpkModel(short) {
   return efcGunsVariant(EFC_PARTISAN_MODELS.rpk, short ? 'rpk short' : 'rpk', 'LoYa RPK', (p) => (short && p.slot !== 'magazine' ? efcGunsStretch(p.geometry, ...EFC_RPK.short) : null));
 }
+const efcGunsWood = (m) => m === GM.wood || m === GM.woodR || (m.color && !m.userData.camo && m.color.r - m.color.b > 0.05 && m.color.r > 2 * m.color.g); // warm brown: wood and bakelite
 defineGun('rpk', 'rifle', (c) => {
   const { g, M, info, A, spec } = c, R = EFC_RPK, short = A.handguard === 'rpk_short', d = short ? R.short[2] : 0;
   const K0 = efcRpkcMaterials(), K = spec.camo ? Object.fromEntries(Object.keys(K0).map((k) => [k, k === 'rubber' || k === 'black' ? M.dark : M.metal])) : K0;

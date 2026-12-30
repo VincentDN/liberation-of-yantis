@@ -23,7 +23,7 @@ function efcPaintNorm(wkey, raw) {
 }
 function efcPaintSet(id) {
   let S = EFC_PAINT_MATS.get(id);
-  if (!S) {
+  if (!S) { // world: on the gun other people see (worldGunGeometry, 06)
     const { color, rough: roughness } = EFC_PAINTS[id];
     S = { mats: new Map(), plain: new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.03 }), world: new THREE.MeshStandardMaterial({ color, roughness }) };
     S.plain.userData.paint = id;
@@ -48,15 +48,6 @@ function efcPaintMat(id, mat) {
 function efcPaintMeshes(root, id, which) {
   if (id) root.traverse((o) => { if (o.isMesh && which(o)) o.material = efcPaintMat(id, o.material); });
 }
-/* World model: the engine merges a gun into flat colour families. Painted meshes go in the pale wood family (GM.woodB), which none of
-   these guns uses, and that family then gets the paint's own colour. */
-function efcPaintWorld(o) { if (o.material.userData.paint) o.material = GM.woodB; return o.material === GM.woodB; }
-const efcPaintWorldGunBase = buildWorldGun;
-buildWorldGun = function (key) { // eslint-disable-line no-func-assign
-  const G = efcPaintWorldGunBase(key), id = efcPaintOf(gunSpec(key).A);
-  if (id) for (const m of G.group.children) if (m.material === WORLD_GUN_MATS.woodB) m.material = efcPaintSet(id).world;
-  return G;
-};
 efcProvide('weaponmods:paintOptions', (item) => {
   const wkey = typeof item?.id === 'string' && !item.free ? item.id.replace(/^w_/, '') : '';
   return EFC_PAINT_GUNS.includes(wkey) ? { '': EFC_PAINT_FACTORY[wkey] || 'Wood (factory)', ...Object.fromEntries(Object.entries(EFC_PAINTS).map(([id, p]) => [id, p.name])) } : null;

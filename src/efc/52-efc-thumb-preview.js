@@ -40,13 +40,13 @@ function efcPvEl() {
 /* The item a row carries (set by efcThumbRow) */
 function efcPvItem(row) {
   const ds = row.dataset; if (!ds.efcId) return null;
-  return { id: ds.efcId, n: +ds.efcN || 1, mag: ds.efcMag != null ? +ds.efcMag : null, res: ds.efcRes != null ? +ds.efcRes : null, condition: ds.efcCondition != null ? +ds.efcCondition : null };
+  return { id: ds.efcId, n: +ds.efcN || 1, mag: ds.efcMag != null ? +ds.efcMag : null, res: ds.efcRes != null ? +ds.efcRes : null, condition: ds.efcCondition != null ? +ds.efcCondition : null, ...(ds.efcMods && { mods: JSON.parse(ds.efcMods) }) };
 }
 function efcPvStats(it, d) {
   const out = [['Weight', efcUiKg(efcUiItemW(it))], ['Value', efcUiVal(efcUiItemV(it)), 'v']];
   if (it.condition !== null && Number.isFinite(it.condition)) out.push(['Condition', String(it.condition)]);
   if (d.kind === 'weapon' && d.weapon) {
-    const W = typeof WEAPONS !== 'undefined' ? WEAPONS[d.weapon.wkey] : null, am = efcUiDef('ammo_' + d.weapon.fam);
+    const W = typeof WEAPONS !== 'undefined' ? (it.mods && efcCall('weaponmods:definition', it)) || WEAPONS[d.weapon.wkey] : null, am = efcUiDef('ammo_' + d.weapon.fam);
     out.push(['Calibre', EFC_PV_CAL[d.weapon.wkey] || am.name || '?'], ['Ammunition', am.name || d.weapon.fam]);
     out.push(['Magazine', W ? W.mag + ' rounds' : '?'], ['Loaded', it.mag != null ? it.mag + (it.res != null ? ' + ' + it.res + ' spare' : '') : '?']);
   } else if (d.kind === 'ammo') out.push(['Rounds', String(it.n)], ['Box holds', String(d.stack || 1)]);
@@ -58,12 +58,12 @@ function efcPvStats(it, d) {
 }
 function efcPvShow(row) {
   const it = row && row.getClientRects().length && efcPvItem(row); if (!it) { efcPvHide(); return; }
-  const el = efcPvEl(), d = efcUiDef(it.id), img = el.querySelector('img');
+  const el = efcPvEl(), d = efcUiDef(it.id), pic = efcThumbId(it), img = el.querySelector('img');
   EFC_PV.row = row;
-  const url = efcCall('thumb:get', it.id, 'big', true);
-  img.dataset.efcThumb = it.id;
+  const url = efcCall('thumb:get', pic, 'big', true);
+  img.dataset.efcThumb = pic;
   if (url) { img.src = url; img.removeAttribute('data-pend'); }
-  else { img.src = efcCall('thumb:get', it.id, 'slot') || efcCall('thumb:get', it.id) || efcThumbSil(d.kind); img.dataset.pend = ''; }
+  else { img.src = efcCall('thumb:get', pic, 'slot') || efcCall('thumb:get', pic) || efcThumbSil(d.kind); img.dataset.pend = ''; }
   el.querySelector('.efc-prev-h b').textContent = d.name;
   el.querySelector('.efc-prev-h span').textContent = EFC_PV_KIND[d.kind] || '';
   const desc = el.querySelector('.efc-prev-desc');

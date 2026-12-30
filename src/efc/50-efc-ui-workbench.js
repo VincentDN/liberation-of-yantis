@@ -282,7 +282,7 @@ function efcBenchShow(dialog, item) {
   } else if (efcCall('bench3d:mount', stage, { slots: () => (efcCall('weaponmods:slots', session.item) || []).map(r => r.slot), pick: efcBenchPick,
     label: slot => (efcCall('weaponmods:slots', session.item) || []).find(r => r.slot === slot)?.label || '',
     travel: efcBenchTravel, pos: slot => session.pos[slot] || 0, slide: efcBenchSlide })) EFC_BENCH.live = true;
-  else stage.innerHTML = efcThumbImg(item.id, def.kind, 'big');
+  else stage.innerHTML = efcThumbImg(efcThumbId(item), def.kind, 'big');
   efcBenchOptions();
   efcBenchPreview();
   dialog.showModal();
