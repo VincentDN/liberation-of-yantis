@@ -151,6 +151,30 @@ test('cooldown queues wait for an actual bark and cancel stale or duplicate acti
   assert.deepEqual(actions, [7.6]);
 });
 
+/* U04: a hunter stood still for up to two minutes, because his decision to move waited behind the calls of the others */
+test('a decision to move waits 1.5 s at most for its call, then happens unspoken; one that is called keeps its lead', () => {
+  const { context, warden, elite, bark, events, hooks } = fixture();
+  const tick = () => hooks.get('tick').forEach((listener) => listener());
+  const moved = [];
+  assert.ok(bark(elite, 'move_up'));
+  context.efcBarkAction(warden, 'move_up', () => moved.push(context.MATCH.time), () => true, 'tactic');
+  context.MATCH.time = 1.49;
+  tick();
+  assert.deepEqual(moved, []);
+  context.MATCH.time = 1.5;
+  tick();
+  assert.deepEqual(moved, [1.5]);
+  assert.equal(events.length, 1); // unspoken
+  context.MATCH.time = 12;
+  context.efcBarkAction(warden, 'fall_back', () => moved.push(context.MATCH.time), () => true, 'tactic');
+  context.MATCH.time = 12.59;
+  tick();
+  assert.deepEqual(moved, [1.5]);
+  context.MATCH.time = 12.6;
+  tick();
+  assert.deepEqual(moved, [1.5, 12.6]);
+});
+
 test('an audible firing burst waits for the warning while other modes are unaffected', () => {
   const { context, warden, events } = fixture();
   assert.equal(context.efcBarkFireReady(warden), false);

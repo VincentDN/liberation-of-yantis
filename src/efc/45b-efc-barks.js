@@ -25,6 +25,9 @@ const EFC_BARKS = {
 };
 const EFC_BARK_BOT_COOLDOWN = 4;
 const EFC_BARK_WARNING_PRIORITY = 4;
+// s a decision to move waits for a free moment to be called out. The calls are shared by every soldier, so without a limit
+// a hunter stood where he was for up to two minutes (U04); after this he goes without a word.
+const EFC_BARK_PATIENCE = { tactic: 1.5 };
 let efcBarkSpeakers = new WeakMap();
 const efcBarkKinds = new Map();
 
@@ -76,7 +79,7 @@ function efcBarkAction(bot, kind, action, valid = () => true, slot = kind, data 
   if (!efcBarkEligible(bot) || !efcBarkAudible(bot, EFC_BARKS[kind].range)) return action();
   if (!actions) efcBarkActions.set(bot, actions = new Map());
   const bark = efcBark(bot, kind, Object.assign({ actionWarning: kind === 'reload' }, data));
-  actions.set(slot, { kind, action, valid, data, life: bot.spawnAt, at: bark ? bark.at + EFC_BARKS[kind].lead : null });
+  actions.set(slot, { kind, action, valid, data, life: bot.spawnAt, since: MATCH.time, at: bark ? bark.at + EFC_BARKS[kind].lead : null });
   return false;
 }
 
@@ -91,7 +94,7 @@ function efcBarkActionTick() {
       if (pending.at === null && efcBarkAudible(bot, EFC_BARKS[pending.kind].range)) {
         const bark = efcBark(bot, pending.kind, pending.data || {});
         if (bark) pending.at = bark.at + EFC_BARKS[pending.kind].lead;
-        continue;
+        if (bark || MATCH.time - pending.since < (EFC_BARK_PATIENCE[slot] ?? Infinity)) continue;
       }
       if (pending.at !== null && MATCH.time < pending.at) continue;
       actions.delete(slot);

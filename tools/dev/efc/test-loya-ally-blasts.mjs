@@ -2,7 +2,7 @@
 // The numbers are Partisan's. A grenade goes over cover at somebody the group knows of, never near you; a breach goes through a wall and stuns; a charge
 // wrecks or cripples a parked vehicle once you are clear; the radio set too; a sapper mines the road for a vehicle only; the drone finds its vehicle and
 // falls with its pilot; the jammer holds HQ's calls for 30 s and drops enemy drones.
-// Headless and muted: node tools/dev/efc/test-loya-ally-blasts.mjs [rules lob safe breach charge road radio drone jam none: only these]; SEED=n
+// Headless and muted: node tools/dev/efc/test-loya-ally-blasts.mjs [rules lob safe walls breach charge road radio drone jam none: only these]; SEED=n
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
@@ -71,6 +71,22 @@ try {
       TB.foes[0].x = 0; TB.fight(5, () => { TB.know(); a.visible = true; a.target = TB.foes[0].e; TB.foes[0].e.health = 100; }); out.seen = TB.did('Lob'); TB.fight(5, () => TB.know(true)); out.clear = TB.did('Lob'); return out;
     });
     console.log('safe', JSON.stringify(r)); assert.deepEqual(r, { beside: 0, close: 0, seen: 0, clear: 1 });
+  }
+  if (want('walls')) { // U04: at ten walls all over the Suburbs, every breach that goes off hurts the man behind it (one blast there began inside a low sill and hurt nobody)
+    const r = await ev(async () => {
+      const [a] = await TB.start(['breacher'], 'lotissement'), me = PL.ent, out = { n: 0, bad: [] }, y0 = (x, z, y) => groundHeight(x, z, y + 0.6, 0.1), free = (x, z, y) => botSpotFree(x, z, y0(x, z, y), false) && Math.abs(y0(x, z, y) - y) < 0.4;
+      const e = TB.foe(0, 0), F = TB.foes[0], used = [], order = [...Array(NAV.count).keys()].map((i) => [Math.random(), i]).sort((p, q) => p[0] - q[0]);
+      for (const [, i] of order) {
+        if (out.n >= 10) break; const x = NAV.nx[i], y = NAV.ny[i], z = NAV.nz[i]; if (NAV.comp[i] !== NAV.mainComp || used.some((u) => hyp(u[0] - x, u[1] - z) < 3)) continue;
+        const t = Math.random() * TAU, dx = Math.sin(t), dz = Math.cos(t), w = rayWorld(x, y + 1.1, z, dx, 0, dz, 5, 1); if (!w || w.prop || w.t < 1.2 || w.t > 3 || !free(x - dx * 2, z - dz * 2, y)) continue;
+        const f = 1 + Math.random() * 1.2, fx = x + dx * (w.t + f), fz = z + dz * (w.t + f); if (!free(fx, fz, y)) continue; const fy = y0(fx, fz, y), n = navNode(fx, fy, fz); if (n < 0 || NAV.comp[n] !== NAV.mainComp || hyp(NAV.nx[n] - fx, NAV.nz[n] - fz) > 0.8) continue;
+        if (!e.alive) spawnEntity(e); Object.assign(F, { x: fx, z: fz, y: fy }); e.efcArmor = null; e.protT = 0; e.health = 100; e.efcDowned = null; a.health = 100; a.pos.set(x, y, z); a.vel.set(0, 0, 0); a.path = a.goal = null; TB.pin = [[me, x - dx * 2, z - dz * 2]]; me.pos.y = y;
+        for (const c of EFC_AB.charges.slice()) efcAbDrop(c); const K = efcAcOf(a); K.task = null; K.cd = {}; K.lookW = 0; efcAllyOrder({ type: 'hold', at: a.pos.clone() }); TB.hold(); TB.know(true); if (!efcAbWall(a, MATCH.time)) continue;
+        used.push([x, z]); out.n++; EFC_ALLY.log = []; const s = TB.fight(14, () => { TB.know(true); a.lastHitT = -99; me.health = 100; return e.health < 100 || !e.alive; }); if (s >= 14) out.bad.push({ x: +x.toFixed(1), z: +z.toFixed(1), blasts: TB.blasts('Breach').length, d: +hyp(a.pos.x - x, a.pos.z - z).toFixed(1) });
+      }
+      return out;
+    });
+    console.log('walls', JSON.stringify(r)); assert.equal(r.n, 10); assert.deepEqual(r.bad, []);
   }
   if (want('breach')) {
     const r = await ev(async () => {

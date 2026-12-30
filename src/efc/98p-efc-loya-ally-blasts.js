@@ -109,6 +109,7 @@ function efcAbShellsTick(dt) {
 }
 
 /* ---------- Charges: on a wall, a vehicle, the radio set ---------- */
+function efcAbSolid(x, y, z) { return queryBoxes(x - 0.05, z - 0.05, x + 0.05, z + 0.05).some((c) => c.y0 < y && c.y1 > y && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1); }
 /* A hostile behind a wall from him: { at: the wall, out: just behind it, stand } or null */
 function efcAbWall(b, now) {
   const S = EFC_AC.act.Breach;
@@ -119,8 +120,9 @@ function efcAbWall(b, now) {
     if (![0.5, -0.5].every((s) => { const v = rayWorld(b.pos.x - d.z * s, y, b.pos.z + d.x * s, d.x, 0, d.z, L, 1); return v && Math.abs(v.t - w.t) < 0.8; })) continue; // a trunk or a post is no wall
     const at = new V3(b.pos.x + d.x * w.t, y, b.pos.z + d.z * w.t); let out = null;
     if (efcVehAt(at) || hyp(p.x - at.x, p.z - at.z) > S.r) continue;
-    for (let s = 0.15; s <= EFC_AB.wall && !out; s += 0.1) { const x = at.x + d.x * s, z = at.z + d.z * s; if (!queryBoxes(x - 0.05, z - 0.05, x + 0.05, z + 0.05).some((c) => c.y0 < y && c.y1 > y && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)) out = new V3(x + d.x * 0.15, y - 0.2, z + d.z * 0.15); }
-    if (!out || !lineClear(out, _abB.set(p.x, p.y + 1.1, p.z))) continue; // (something behind it would take the blast)
+    for (let s = 0.15; s <= EFC_AB.wall && !out; s += 0.1) { const x = at.x + d.x * s, z = at.z + d.z * s, x2 = x + d.x * 0.15, z2 = z + d.z * 0.15; if (!efcAbSolid(x, y, z) && !efcAbSolid(x2, y - 0.2, z2) && !efcAbSolid(x2, y + 0.15, z2)) out = new V3(x2, y - 0.2, z2); }
+    if (!out) continue; _abA.set(out.x, out.y + 0.35, out.z); // where the engine's blast looks from (explode), at his chest or his head
+    if (!lineClear(_abA, _abB.set(p.x, p.y + 1.1, p.z)) || !lineClear(_abA, _abB.set(p.x, p.y + 0.8, p.z))) continue; // (something behind it would take the blast, also when he crouches)
     const stand = new V3(at.x - d.x * 0.75, b.pos.y, at.z - d.z * 0.75); stand.y = groundHeight(stand.x, stand.z, b.pos.y + 0.6, 0.1);
     if (Math.abs(stand.y - b.pos.y) < 0.6 && botSpotFree(stand.x, stand.z, stand.y, false)) return { at, out, stand };
   }

@@ -17,6 +17,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 - **A start that teaches.** The opening mission, This is Yantis, then a first hour with one short line at a time, and a handbook in the game.
 
 **Raids**
+- **Wardens who no longer freeze.** A Warden in a fight could stand on one spot for many seconds, waiting to call out before he moved or pacing in front of his cover. He moves now.
 - **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the forest road, the river checkpoint, Kastri outpost, the Oros crossroads and a village. Simoun is now a pine coast.
 - **Dusk, dawn, night, fog and rain,** which hide you as well as them. Thunder covers a shot, and leaves and smoke hide you on every map.
 - **Allies** who fight by class, take orders on hold F, use their abilities and carry the gun, armour and parts you give them.
