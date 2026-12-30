@@ -4,11 +4,14 @@
 // Results: out/<step>/, out/run.log, and out/SUMMARY.txt (the lines that count). Hidden, muted Chrome with throwaway profiles; nothing else on the PC is touched. ../BUSY.txt says that it runs.
 import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const E = process.env, here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, 'out'), T = E.TRIAL === '1'; fs.mkdirSync(out, { recursive: true });
-const dist = path.resolve(E.DIST || path.join(here, 'dist')), parts = fs.readdirSync(here).filter((f) => /^dist\.tar\.\d+$/.test(f)).sort();
-if (!fs.existsSync(path.join(dist, 'index.html'))) { // the build came over in pieces
-  if (!parts.length) throw new Error('no build in ' + dist); const tar = path.join(here, 'dist.tar'); fs.writeFileSync(tar, ''); for (const p of parts) fs.appendFileSync(tar, fs.readFileSync(path.join(here, p)));
-  const r = spawnSync('tar', ['-xf', 'dist.tar'], { cwd: here, encoding: 'utf8' }); if (r.status) throw new Error('unpacking failed: ' + r.stderr); fs.rmSync(tar);
+const dist = path.resolve(E.DIST || path.join(here, 'dist'));
+/* A build that came over in pieces, <name>.tar.00 and on */
+function unpack(name, has) {
+  if (fs.existsSync(path.join(here, has))) return; const parts = fs.readdirSync(here).filter((f) => f.startsWith(name + '.tar.')).sort(); if (!parts.length) throw new Error('no ' + has);
+  const tar = path.join(here, name + '.tar'); fs.writeFileSync(tar, ''); for (const p of parts) fs.appendFileSync(tar, fs.readFileSync(path.join(here, p)));
+  const r = spawnSync('tar', ['-xf', name + '.tar'], { cwd: here, encoding: 'utf8' }); if (r.status) throw new Error('unpacking failed: ' + r.stderr); fs.rmSync(tar);
 }
+if (!E.DIST) unpack('dist', 'dist/index.html');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const srv = http.createServer((q, r) => {
   const f = path.join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(dist + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; }
@@ -52,6 +55,12 @@ const STEPS = [
     const G = {}, names = T ? ['none', 'unseen'] : Object.keys(LEVERS); for (const n of names) G[n] = await lever(n, '2', 'first'); const noise = Math.abs(G.none?.gain ?? 99);
     for (const n of names.slice(1)) if (G[n] && G[n].gain > noise && G[n].p95 >= 0) { const again = await lever(n, '2', 'again'), normal = await lever(n, '1', 'normal'); sum(`easing ${n}: gain first ${G[n].gain.toFixed(1)}, again ${again?.gain.toFixed(1)}, at normal speed ${normal?.gain.toFixed(1)} points; control ${noise.toFixed(1)}`); }
     else sum(`easing ${n}: no gain beyond the control (${G[n]?.gain.toFixed(1)} against ${noise.toFixed(1)} points)`); }],
+  ['memory', 'the memory pause (U03): beta 738b5bf4 against the same with it', async () => {
+    unpack('memory', 'memory/new/index.html'); const env = { NEW: path.join(here, 'memory', 'new'), OLD: path.join(here, 'memory', 'old'), MAPS: 'lotissement', CASES: 'worst', QS: 'high', WARM: 3, PRE: 'EFC_DEV.health = true' };
+    const t = await node('memory', 'times', 'real-old-new.mjs', [dirOf('memory', 'times')], { ...env, TRACE: 0, SECS: T ? 3 : 60, REPS: R(3) }); sum(t.split('\n').filter((l) => /[│┌├└]/.test(l)).join('\n'));
+    for (let i = 1; i <= R(2); i++) { // one pair at a time: a recording is 1 to 3 GB
+      const d = dirOf('memory', 'trace-' + i); await node('memory', 'trace-' + i, 'real-old-new.mjs', [d], { ...env, TRACE: 1, SECS: T ? 3 : 20, REPS: 1 });
+      for (const who of ['old', 'new']) { sum(`memory, recorded ${i}, ${who}`); sum(await node('memory', `why-${i}-${who}`, 'late-why.mjs', [path.join(d, '1-' + who)])); for (const f of fs.readdirSync(path.join(d, '1-' + who))) if (f.endsWith('-trace.json')) fs.rmSync(path.join(d, '1-' + who, f)); } } }],
 ];
 const doneFile = path.join(out, 'done.json'), done = fs.existsSync(doneFile) ? JSON.parse(fs.readFileSync(doneFile)) : {}, busy = path.join(here, '..', 'BUSY.txt'), only = E.ONLY?.split(','), names = STEPS.map((s) => s[0]);
 for (const n of [...(only || []), ...(E.FROM ? [E.FROM] : [])]) if (!names.includes(n)) throw new Error(`no step "${n}": ${names.join(' ')}`);

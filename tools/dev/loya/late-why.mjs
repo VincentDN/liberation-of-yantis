@@ -29,7 +29,7 @@ function cover(l, a, b) {
 const union = (l) => { l.sort((a, b) => a[0] - b[0]); const o = []; for (const [a, b] of l) if (o.length && a <= o[o.length - 1][1]) o[o.length - 1][1] = Math.max(o[o.length - 1][1], b); else o.push([a, b]); return o; };
 for (const name of base) {
   const { pic, steps, seen, cores } = JSON.parse(fs.readFileSync(path.join(dir, name + '-pics.json'), 'utf8')), marks = [], by = new Map(), names = new Map(), procs = new Map(), prof = new Map(); let page = null;
-  const th = (e) => { const k = e.pid + ':' + e.tid; let t = by.get(k); if (!t) by.set(k, t = { task: [], js: [], gc: [], web: [], gpu: [], kinds: new Map() }); return t; };
+  const th = (e) => { const k = e.pid + ':' + e.tid; let t = by.get(k); if (!t) by.set(k, t = { task: [], js: [], gc: [], web: [], gpu: [], kinds: new Map(), count: new Map() }); return t; };
   const WEB = /^(Layout|UpdateLayoutTree|RecalculateStyles|PrePaint|Paint|Layerize|Commit|UpdateLayer|CompositeLayers|HitTest|EventDispatch|IntersectionObserverController::computeIntersections|ParseHTML|XHR|Decode Image|TimerFire|ResourceReceived.*)$/;
   for (const e of events(path.join(dir, name + '-trace.json'))) {
     if (e.ph === 'M') { if (e.name === 'thread_name') names.set(e.pid + ':' + e.tid, e.args.name); if (e.name === 'process_name') procs.set(e.pid, e.args.name); continue; }
@@ -39,7 +39,7 @@ for (const name of base) {
     if (e.ph !== 'X' || !e.dur) continue; const t = th(e), s = [e.ts, e.ts + e.dur];
     if (/RunTask$|::RunTask/.test(e.name)) t.task.push([...s, e.tdur ?? null]);
     else if (e.name === 'FireAnimationFrame') t.js.push([...s, e.tdur ?? null]);
-    else if (/^(MinorGC|MajorGC|V8\.GC_(SCAVENGER|MARK_COMPACTOR|MC_|MINOR|FINALIZE|INCREMENTAL).*)/.test(e.name)) { t.gc.push(s); t.kinds.set(e.name, Math.max(t.kinds.get(e.name) || 0, e.dur)); }
+    else if (/^(MinorGC|MajorGC|V8\.GC_(SCAVENGER|MARK_COMPACTOR|MC_|MINOR|FINALIZE|INCREMENTAL).*)/.test(e.name)) { t.gc.push(s); t.kinds.set(e.name, Math.max(t.kinds.get(e.name) || 0, e.dur)); t.count.set(e.name, (t.count.get(e.name) || 0) + 1); }
     else if (e.name === 'GPUTask') t.gpu.push(s); else if (WEB.test(e.name)) t.web.push([...s, e.name]);
   }
   if (!marks.length) { console.log(name, 'no pictures in the recording'); continue; }
@@ -67,7 +67,7 @@ for (const name of base) {
   console.log('functions, own time in a late picture and in an average one, ms:'); for (const [k, v] of [...A].sort((x, y) => (y[1] - (B.get(y[0]) || 0)) - (x[1] - (B.get(x[0]) || 0))).slice(0, 25)) console.log(`  ${f1(v).toString().padStart(5)} ${f1(B.get(k) || 0).toString().padStart(5)}  ${k}`);
   const off = Math.min(0, pic.length - marks.length), lateP = late.map((x) => pic[x.i + off]).filter(Boolean); if (lateP.length) console.log('steps, late / average, ms: ' + steps.map((n, i) => `${n} ${f1(sum(lateP.map((p) => p[4][i])) / lateP.length)} / ${f1(sum(pic.map((p) => p[4][i])) / pic.length)}`).join('   '));
   console.log('do they come in a row? late pictures with another late one right before: ' + late.filter((x, i) => i && late[i - 1].i === x.i - 1).length + ' of ' + late.length + '; the ten longest at s: ' + late.slice().sort((a, b) => b.all - a.all).slice(0, 10).map((x) => `${f1((x.a - marks[0]) / 1e6)} (${f1(x.all)}, ${x.why})`).join('  '));
-  console.log('memory cleanup, longest of each kind, ms: ' + [...M.kinds].filter(([, v]) => v > 1000).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k + ' ' + f1(v / 1000)).join('  '));
+  console.log('memory cleanup, longest of each kind, ms (how many): ' + [...M.kinds].filter(([, v]) => v > 1000).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${f1(v / 1000)} (${M.count.get(k)})`).join('  '));
   // every other program on the PC: cores used while the raid ran, and whether late pictures fall where it is busy
   const rows = new Map(), rate = []; for (let i = 1; i < seen.length; i++) { const [t1, p1] = seen[i], [t0, p0] = seen[i - 1], in1 = pic.filter((p) => p[0] > t0 && p[0] <= t1); if (!in1.length) continue; let tot = 0; const u = {}; for (const k in p1) if (k in p0) { const c = (p1[k] - p0[k]) / (t1 - t0); if (c > 0.02) { u[k] = c; tot += c; } } rate.push({ late: in1.filter((p) => p[1] > LATE).length / in1.length, u, tot, t0, t1 }); }
   const t00 = pic[0][0], lateAt = late.map((x) => t00 + (x.a - marks[0]) / 1000); for (const r of rate) r.n = lateAt.filter((t) => t > r.t0 && t <= r.t1).length; const lateSum = sum(rate.map((r) => r.n)) || 1;
