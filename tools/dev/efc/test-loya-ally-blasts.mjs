@@ -101,10 +101,13 @@ try {
         }
       }
       if (!S) return { none: true }; const e = TB.foes[0].e; e.health = 100; let blind = 0; efcAcOf(a).lookW = 0; a.vel.set(0, 0, 0); TB.pin = [[me, S.x - S.dx * 2, S.z - S.dz * 2]]; me.pos.y = S.y; a.efcAlly.order = { type: 'hold', at: a.pos.clone(), t: MATCH.time }; let shut = 0;
-      out.t = TB.fight(22, () => { TB.know(true); shut = Math.max(shut, (e.blindT || 0) - MATCH.time); return e.health < 100 || !e.alive; }); out.hp = e.alive ? Math.round(e.health) : 0; out.stun = +((e.blindT || 0) - MATCH.time).toFixed(1); out.pin = +(e.suppr || 0).toFixed(1);
-      out.n = TB.did('Breach'); TB.run(1); out.me = me.health; out.a = Math.round(a.health); return out;
+      out.log = []; let was = ''; const ex0 = explode; // what he did, printed when it fails (docs/loya/flaky-tests.md, 10)
+      explode = function (p, ...q) { const h0 = e.health, ch = entChest(e, new V3()), c = new V3(p.x, p.y + 0.35, p.z); ex0(p, ...q); out.log.push(['blast', q[1], q[2], h0, e.health, 'far ' + ch.distanceTo(c).toFixed(2), lineClear(c, ch), 'prot ' + e.protT, p.toArray().map((v) => +v.toFixed(2)).join(), ch.toArray().map((v) => +v.toFixed(2)).join()].join(' ')); };
+      const note = () => { const K = efcAcOf(a), Q = K.task, j = Q && Q.jobs[0], c = EFC_AB.charges[0], w = [Q ? Q.name + Q.jobs.length + (Q.work > 0 ? ' works' : '') : 'no task', j ? 'off ' + Math.round(hyp(a.pos.x - j.stand.x, a.pos.z - j.stand.z)) : '', c ? 'charge' + (MATCH.time >= c.blowAt ? ' due' : '') : '', a.tactic, a.visible ? 'sees' : '', a.efcAlly.order.type, MATCH.time - a.lastHitT < 0.5 ? 'hit' : '', a.pos.toArray().map(Math.round).join()].join(' | '); if (w !== was && out.log.length < 60) out.log.push(MATCH.time.toFixed(1) + ' ' + w); was = w; };
+      out.t = TB.fight(22, () => { TB.know(true); note(); shut = Math.max(shut, (e.blindT || 0) - MATCH.time); return e.health < 100 || !e.alive; }); out.hp = e.alive ? Math.round(e.health) : 0; out.stun = +((e.blindT || 0) - MATCH.time).toFixed(1); out.pin = +(e.suppr || 0).toFixed(1);
+      explode = ex0; out.n = TB.did('Breach'); TB.run(1); out.me = me.health; out.a = Math.round(a.health); return out;
     });
-    console.log('breach', JSON.stringify(r)); assert.ok(!r.none, 'a wall'); assert.ok(r.n >= 1 && r.n <= 2 && r.t > 3 && r.t < 20 && r.hp < 70); // (about 5 s; when he catches sight of the man he breaks off, fights, and is back at the wall 6 s later) assert.ok(!r.hp || r.stun > 1.5); assert.equal(r.me, 100); assert.equal(r.a, 100);
+    const how = r.log; delete r.log; console.log('breach', JSON.stringify(r)); if (r.t > 9 || r.hp > 70) console.log(how.join('\n')); assert.ok(!r.none, 'a wall'); assert.ok(r.n >= 1 && r.n <= 2 && r.t > 3 && r.t < 20 && r.hp < 70); // (about 5 s; when he catches sight of the man he breaks off, fights, and is back at the wall 6 s later) assert.ok(!r.hp || r.stun > 1.5); assert.equal(r.me, 100); assert.equal(r.a, 100);
   }
   if (want('charge')) { // he walks up to the parked MRAP, sets it, comes away; it waits for you; the truck is left alone unless you send him
     const r = await ev(async () => {
