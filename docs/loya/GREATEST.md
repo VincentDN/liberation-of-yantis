@@ -3,6 +3,7 @@
 22 December 2026 · asked by Vincent De Nil: "Lay out a full new roadmap that takes this game to becoming the greatest insurgency
 warfare simulator meets extraction shooter to ever release." This file is the vision and the order. Day-to-day cards, bugs and owner
 fixes stay in [ROADMAP.md](ROADMAP.md); what Yantis is and why it hurts stays in [YANTIS.md](YANTIS.md).
+What Claude works through on his own since 30 December is in [CLAUDE-ROADMAP.md](CLAUDE-ROADMAP.md) (U cards).
 
 ## The game in five lines
 
