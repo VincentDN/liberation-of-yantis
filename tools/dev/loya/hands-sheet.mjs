@@ -2,7 +2,7 @@
    Usage: node tools/dev/loya/hands-sheet.mjs out.png gun,gun moment,moment [view,view] [cell width]
    Moments: hip, aim, inspect@0.4, norm@0.3 or empty@0.5 (share of the reload);
    knife@0.1, nade@0.3 and band@1.5 (seconds). Magazine check: ../efc/magcheck-sheet.mjs. Views: fp, rside, rback, lside, lunder, ltop (r, l: which hand).
-   A gun may carry parts: ak47+ak_long. Run after python3 build.py; one row per gun and moment, or with one view a strip per gun. */
+   A gun may carry parts: ak47+ak_long, and its foregrip may be slid: ak47+vgrip+at_-40 (mm). Run after python3 build.py; one row per gun and moment, or with one view a strip per gun. */
 import fs from 'node:fs';
 import { openGame, startSolo } from '../efc/harness.mjs';
 const [out = 'hands.png', guns = 'ak47', moments = 'hip', views = 'fp,rside,rback,lside,lunder', cw = '480'] = process.argv.slice(2);
@@ -19,7 +19,7 @@ try {
       Settings.efcBodycam = false; Settings.efcLens = false; EFC_FINGERS.next = 1e9;
       let hp = 100; window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyH' }));
       const tick = (n) => { for (let i = 0; i < n; i++) { PL.ent.health = hp; matchTick(1 / 60, hp < 100); } };
-      const [g, ...parts] = id.split('+'), [kind, at] = mo.split('@'), d = weaponDef(g, parts);
+      const [g, ...parts] = id.split('+'), [kind, at] = mo.split('@'), slid = parts.find((p) => p.startsWith('at_')), d0 = weaponDef(g, parts.filter((p) => p !== slid)), d = slid ? efcRailDef(d0, { under: +slid.slice(3) }) : d0;
       PL.nadeState = null; PL.knifeT = 0; PL.reload = null; VM.action = null; PL.adsWant = false; PL.ent.arms = makeArms([d]); vmEquip(curW().def); tick(60);
       const w = curW(); w.reserve = 200;
       if (kind === 'aim') { PL.adsWant = true; tick(60); }

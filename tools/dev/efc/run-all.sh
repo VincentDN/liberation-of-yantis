@@ -119,6 +119,10 @@ run node tools/dev/efc/test-loya-gun-combos.mjs 4/4
 run node tools/dev/efc/test-loya-m16.mjs
 run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
+run node tools/dev/efc/test-loya-hands-parts.mjs 1/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 2/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 3/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 4/4
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/sight-check.mjs optics --part=1/3 --jobs=2
@@ -414,6 +418,7 @@ run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
 run node tools/dev/efc/test-loya-battle-hud.mjs
+run node tools/dev/efc/test-loya-seahorse.mjs
 run node tools/dev/efc/test-loya-large.mjs city
 run node tools/dev/efc/test-loya-large.mjs fort hold
 run node tools/dev/efc/test-loya-large.mjs column weak off
