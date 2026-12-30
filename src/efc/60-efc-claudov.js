@@ -84,21 +84,23 @@ for (let i = 0; i < 7; i++) CLV_SPAWNS.push([1.5 + i * 3, 70]);
 /* ---------- Raid data (docs/contracts/CONTRACT.md, MapData) ---------- */
 /* Hidden inserts: inside an insertion shelter (clvShelter, built by clvInserts) whose doors face the perimeter wall, the quay edge or
    the open south end, at least EFC.cfg.insertPost m from every guard post centre and EFC.cfg.insertExtract m from every extract; nothing
-   inside can see a post area or another insert (tools/dev/efc/test-map.mjs checks it). [x, z, door direction x, z]: the insert point is
-   1.2 m inside the doors, the squad lines up behind it, facing out. */
+   inside can see a post area or another insert (tools/dev/efc/test-map.mjs checks it). [x, z, door direction x, z, turn]: x, z is 1.2 m
+   inside the doors and places the shelter. The leader starts in the doorway, looking along the open lane outside (turn: 1 or -1, the side
+   with room to walk), not at the wall two steps ahead; the squad lines up behind, inside. */
 const CLV_INSERTS = [
-  [-21, 76.2, 0, 1], // north road, against the perimeter wall
-  [76.3, 8, 1, 0], // landward, against the east wall
-  [76.3, 38, 1, 0], // housing yard, against the east wall
-  [-58, -76.3, 0, -1], // south end of the quay
-  [-60.3, -54.5, -1, 0], // quay, south of the dry dock, doors to the sea
-  [-41.5, -76.3, 0, -1], // fuel depot, against the south wall
+  [-21, 76.2, 0, 1, 1], // north road, against the perimeter wall
+  [76.3, 8, 1, 0, 1], // landward, against the east wall
+  [76.3, 38, 1, 0, 1], // housing yard, against the east wall
+  [-58, -76.3, 0, -1, -1], // south end of the quay
+  [-60.3, -54.5, -1, 0, 1], // quay, south of the dry dock, doors to the sea
+  [-41.5, -76.3, 0, -1, 1], // fuel depot, against the south wall
 ];
 function clvInserts() {
   CLV_INSERTS.forEach(([x, z, dx, dz], i) => clvShelter(x - dx * 1.83, z - dz * 1.83, dx, dz, CLV_TINT.boxes[(i * 3 + 1) % CLV_TINT.boxes.length]));
 }
 const CLV_RAID = {
-  inserts: CLV_INSERTS.map(([x, z, dx, dz]) => ({ x, z, yaw: Math.atan2(dx, dz), line: [-dx, -dz], door: true })),
+  noPerch: [[-51.5, -25, 9], [-67.4, 52, 8]], // the Marksman keeps off the two boats' wheelhouses (efcMkRoofs)
+  inserts: CLV_INSERTS.map(([x, z, dx, dz, turn]) => ({ x: x + dx, z: z + dz, yaw: Math.atan2(dx, dz) + turn * 1.32, line: [-dx, -dz], door: true })),
   extracts: [
     { id: 'x0', name: 'Pilot boat', x: -60, z: 52, r: 4.5, openAt: 0 },
     { id: 'x1', name: 'Checkpoint gate', x: 75, z: -52, r: 4.5, openAt: 0 },

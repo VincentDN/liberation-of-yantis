@@ -348,7 +348,7 @@ ATT_BUILD.acog = (c) => {
   const arm = (s) => { const gm = new THREE.PlaneGeometry(t, al); gm.rotateZ(s * ang); return [gm, s * cw / 4, -ch / 2]; };
   info.dot = optMarks(c, p, [arm(1), arm(-1)], yA, zl + 0.0004);
   const lw = f(0.0035), bl = f(0.15), el = rl * 0.18;
-  optMarks(c, p, [[new THREE.PlaneGeometry(lw, bl), 0, -ch * 1.08 - bl / 2], [new THREE.PlaneGeometry(el, lw), rl - el / 2, 0], [new THREE.PlaneGeometry(el, lw), -rl + el / 2, 0]], yA, zl + 0.0004, M.ink);
+  info.dotInk = optMarks(c, p, [[new THREE.PlaneGeometry(lw, bl), 0, -ch * 1.08 - bl / 2], [new THREE.PlaneGeometry(el, lw), rl - el / 2, 0], [new THREE.PlaneGeometry(el, lw), -rl + el / 2, 0]], yA, zl + 0.0004, M.ink);
 };
 
 /* Dispositifs de bouche : posés au bout du canon (info.mount.muzzle), le point d'émission du flash recule d'autant */

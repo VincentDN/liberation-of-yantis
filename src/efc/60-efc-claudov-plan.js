@@ -43,7 +43,7 @@ function clvQuayLane() {
   // luffing cranes on the quay (their mast is the collision)
   for (const z of [-60, -2, 66]) M.place(PF.quayCrane(10), -59, 0, z, Math.PI / 2 + R.range(-0.4, 0.4));
   // the pilot boat, moored by the north steps (extract)
-  const pilot = { L: 14, B: 4.6, name: 1, hull: [0.86, 0.34, 0.08], boot: [0.12, 0.12, 0.12], house: [0.92, 0.92, 0.9], seed: 41, bins: [] };
+  const pilot = { L: 14, B: 4.6, name: 1, hull: [0.86, 0.34, 0.08], boot: [0.12, 0.12, 0.12], seed: 41, bins: [] };
   M.place(PF.trawler(pilot), c - 3.4, CLV.wl, 52, 0);
   waterObstacle(hullOutline(HULL_TRAWLER, pilot.L, pilot.B, c - 3.4, 52, 0), 2.6, [0.86, 0.34, 0.08], 0.3);
   M.place(PF.quayLadder(1.6), c, 0, 46.5, -Math.PI / 2);
@@ -58,6 +58,7 @@ function clvQuayLane() {
   vehicle(PF.truck('cargo'), -49.5, 0, -9, 0, { tint: [0.3, 0.36, 0.42] });
   vehicle(PF.truck('cargo'), -48, 0, 44, Math.PI, { tint: [0.52, 0.18, 0.12] });
   M.place(PF.forklift(), -50, 0, -56, 0.7); WORLD.col({ x0: -51.1, x1: -48.9, y0: 0, y1: 2.1, z0: -57.1, z1: -54.9 }, 'metal');
+  WORLD.col({ x0: -51.75, x1: -50.55, y0: 0.2, y1: 1.02, z0: -57.95, z1: -56.75 }, 'wood'); // the crate on its forks
   // lamp posts on the landward side of the lane
   for (let z = -70; z <= 70; z += 20) M.place(PF.lampPost(), -45.5, 0, z, -Math.PI / 2);
   // a long low wall of jersey blocks splits the lane from the yard road at its north end
@@ -81,7 +82,7 @@ function clvDryDock() {
   waterObstacle([c, CLV.caisson, D.z0, D.z1], -CLV.wl, [0.4, 0.3, 0.26], 0.6);
   clvRail(CLV.caisson - 0.1, CLV.caisson, D.z0, D.z1, 0); clvRail(c, c + 0.1, D.z0, D.z1, 0);
   // the hulk: an old trawler sitting low in the basin, bow to the gate
-  const hulk = { L: 16, B: 5.2, name: 2, hull: [0.2, 0.22, 0.24], boot: [0.4, 0.18, 0.12], house: [0.6, 0.62, 0.6], seed: 77, bins: [] };
+  const hulk = { L: 16, B: 5.2, name: 2, hull: [0.2, 0.22, 0.24], boot: [0.4, 0.18, 0.12], seed: 77, bins: [] };
   M.place(PF.trawler(hulk), -51.5, CLV.wl - 0.25, -25, -Math.PI / 2);
   waterObstacle(hullOutline(HULL_TRAWLER, hulk.L, hulk.B, -51.5, -25, -Math.PI / 2), 2.4, [0.2, 0.22, 0.24], 0.25);
   // dock furniture: capstans (bitts), ladders, a warning sign, a pump house on the north side
@@ -146,6 +147,7 @@ function clvWarehouseA() {
   // racks on the floor (their shelves carry loose crates)
   for (const x of [2, 7, 12]) { M.place(PF.rack(10), x, 0, -28, 0); WORLD.col({ x0: x - 0.5, x1: x + 0.5, y0: 0, y1: 3.2, z0: -33, z1: -23 }, 'metal'); }
   M.place(PF.forklift(), 16.5, 0, -23.5, -Math.PI / 2); WORLD.col({ x0: 15.4, x1: 17.6, y0: 0, y1: 2.1, z0: -24.6, z1: -22.4 }, 'metal');
+  WORLD.col({ x0: 17.75, x1: 18.65, y0: 0.2, y1: 1.02, z0: -24.05, z1: -22.95 }, 'wood'); // the crate on its forks
   clvCrates(23, -27, 3); clvCrates(-1.5, -20, 2);
   clvBench(4, -44.9, 0, Y); clvBench(12, -44.9, 0, Y); clvLockers(-2.9, -42, Math.PI / 2, 3, Y);
   clvBench(14, -43.5, 0); clvLockers(25.4, -42, -Math.PI / 2, 4);
@@ -202,12 +204,12 @@ function clvRailSpur() {
 function clvHousing() {
   const M = DECOR, F = 3.2, t = 0.3, x0 = 50, x1 = 70, z0 = 40, z1 = 50, wt = { tint: CLV_TINT.brick, frameTint: [0.3, 0.32, 0.3] };
   const win = (a) => ({ a0: a, a1: a + 1.4, b0: 1.0, b1: 2.2 });
-  // ground floor (walls end under the slab: no top face)
+  // ground floor: the outer walls carry the first floor's (the slab lies between them), the partition ends under the slab; no top faces
   const g = Object.assign({ top: false }, wt);
-  wallOpen('brick', 'x', z0 + t / 2, t, x0, x1, 0, F - 0.22, [win(52.5), { a0: 63, a1: 64.2, b0: 0, b1: 2.2 }, win(66.5)], g);
-  wallOpen('brick', 'x', z1 - t / 2, t, x0, x1, 0, F - 0.22, [{ a0: 55, a1: 56.2, b0: 0, b1: 2.2 }, win(61.5), win(66.5)], g);
-  wallOpen('brick', 'z', x0 + t / 2, t, z0 + t, z1 - t, 0, F - 0.22, [win(44.3)], g);
-  wallOpen('brick', 'z', x1 - t / 2, t, z0 + t, z1 - t, 0, F - 0.22, [win(44.3)], g);
+  wallOpen('brick', 'x', z0 + t / 2, t, x0, x1, 0, F, [win(52.5), { a0: 63, a1: 64.2, b0: 0, b1: 2.2 }, win(66.5)], g);
+  wallOpen('brick', 'x', z1 - t / 2, t, x0, x1, 0, F, [{ a0: 55, a1: 56.2, b0: 0, b1: 2.2 }, win(61.5), win(66.5)], g);
+  wallOpen('brick', 'z', x0 + t / 2, t, z0 + t, z1 - t, 0, F, [win(44.3)], g);
+  wallOpen('brick', 'z', x1 - t / 2, t, z0 + t, z1 - t, 0, F, [win(44.3)], g);
   wallOpen('plaster', 'z', 60, 0.2, z0 + t, z1 - t, 0, F - 0.22, [{ a0: 46, a1: 47.2, b0: 0, b1: 2.2 }], Object.assign({ top: false }, { tint: [0.8, 0.78, 0.72] }));
   // first floor slab with the stairwell hole over the stair (x 51..57.5 along the south wall)
   clvSlab(x0 + t, x1 - t, z0 + t, z1 - t, F, [50.5, 57.5, 40.2, 42.6], [0.72, 0.7, 0.66]);
@@ -248,7 +250,7 @@ function clvCheckpoint() {
   // barrier arm, jersey chicane, sandbag nests, a parked army truck
   for (const [x, z] of [[70, -54.5], [66, -50], [72, -48.5]]) { M.place(PF.jersey(4), x, 0, z, Math.PI / 2, { nocol: true }); WORLD.col({ x0: x - 1.95, x1: x + 1.95, y0: 0, y1: 0.87, z0: z - 0.3, z1: z + 0.3 }, 'concrete'); }
   box('concrete', 77.2, 77.8, 0, 1.0, -47.4, -46.8, { tint: [0.6, 0.6, 0.58] });
-  M.save().color([0.9, 0.85, 0.2]).local(1); M.boxB('paint', 77.4, 77.6, 0.92, 1.04, -57, -47.4); M.restore();
+  M.save().move(77.5, 0.98, -47.1).rotX(1.15).color([0.9, 0.85, 0.2]).local(1); M.boxB('paint', -0.1, 0.1, -0.06, 0.06, -9.9, 0.5); M.restore(); // the arm, up: the way out lies under it
   sandbagWall(70, -40.5, 3.5, 0); sandbagWall(60, -60, 3.5, Math.PI / 2);
   vehicle(PF.truck('army'), 58, 0, -44, Math.PI / 2, { tint: [0.34, 0.38, 0.3] });
   M.place(PF.lampPost(), 74, 0, -46, Math.PI); M.place(PF.lampPost(), 74, 0, -58, 0);
@@ -261,7 +263,7 @@ function clvSouth() {
   building(42, 52, -36, -26, 7, { key: 'plaster', tint: [0.7, 0.68, 0.62], style: 'colonial', pitched: false, faces: 'nw' }); // customs office
   for (const [x, z] of [[-13, -73], [-5.5, -73]]) {
     M.save().move(x, 0, z).color([0.8, 0.8, 0.78]).local(1); M.cyl('paint', 3.2, 7, 20); M.restore();
-    WORLD.col({ x0: x - 2.9, x1: x + 2.9, y0: 0, y1: 7, z0: z - 2.9, z1: z + 2.9 }, 'metal');
+    for (const [a, b] of [[0.93, 0.38], [0.71, 0.71], [0.38, 0.93]]) WORLD.col({ x0: x - 3.2 * a, x1: x + 3.2 * a, y0: 0, y1: 7, z0: z - 3.2 * b, z1: z + 3.2 * b }, 'metal'); // round: three crossed boxes
   }
   for (const [x, z] of [[-12, -58], [6, -52], [24, -60]]) { M.place(PF.barrel(), x, 0, z, 0); WORLD.col({ x0: x - 0.35, x1: x + 0.35, y0: 0, y1: 0.9, z0: z - 0.35, z1: z + 0.35 }, 'metal'); }
   clvContainer(-2, 0, -60, 'x', [0.6, 0.34, 0.16]); clvContainer(14, 0, -58, 'z', [0.16, 0.3, 0.46]);

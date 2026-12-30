@@ -4,7 +4,8 @@
 //   mesh: the depth picture agrees with the table: the post tip is really there, with nothing in front of it and open air above it.
 // sight-calibrate.mjs measures and solves; this one only judges, so a sight solved on the wrong part (a wing, a hood, a hole below the
 // aperture) fails here.
-// Usage: node tools/dev/efc/sight-check.mjs [ids comma-separated|all] [--jobs=3] [--tiles=<dir>] [--json=<file>]
+// Usage: node tools/dev/efc/sight-check.mjs [ids comma-separated|all|optics] [--jobs=3] [--tiles=<dir>] [--json=<file>]
+//   optics (U13): every sight that fits every gun of the range, in the middle and at both ends of its rail, and the guns with a scope of their own; --part=1/3 takes a third.
 //   --tiles: one zoomed picture of the aimed sight per gun (red cross: screen centre, green ring: the shot). Exit code 1 on a failure.
 //   --read='{"pp19":{"rear":[..],"post":[..],"eye":300}}': try EFC_SIGHT_READ entries (18f) on a build that does not have them yet.
 //   EFC_TEST_URL=https://vincentdn.github.io/liberation-of-yantis/beta/ checks the deployed site, the only build that has the PP-19-01.
@@ -15,17 +16,17 @@ import { spawn } from 'node:child_process';
 import { REPO } from './harness.mjs';
 
 const args = process.argv.slice(2), opt = (k) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const want = args.find((a) => !a.startsWith('--')) || 'all', shard = opt('shard'), tiles = opt('tiles'), json = opt('json'), read = opt('read');
+const want = args.find((a) => !a.startsWith('--')) || 'all', shard = opt('shard'), tiles = opt('tiles'), json = opt('json'), read = opt('read'), part = (opt('part') || '1/1').split('/').map(Number);
 const MAX = 1; // px at 1080p
 
 if (!shard) { // one browser per shard, side by side
   const jobs = Math.max(1, Number(opt('jobs') || 3)), rows = [];
   const codes = await Promise.all(Array.from({ length: jobs }, (_, i) => new Promise((res) => {
-    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), want, `--shard=${i}/${jobs}`, ...(tiles ? [`--tiles=${tiles}`] : []), ...(read ? [`--read=${read}`] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), want, `--shard=${i}/${jobs}`, `--part=${part.join('/')}`, ...(tiles ? [`--tiles=${tiles}`] : []), ...(read ? [`--read=${read}`] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
     let buf = ''; p.stdout.on('data', (d) => { buf += d; }); p.on('close', (c) => { for (const l of buf.split('\n')) if (l.startsWith('{')) rows.push(JSON.parse(l)); else if (l) console.log(l); res(c); });
   })));
   rows.sort((a, b) => a.n - b.n);
-  for (const r of rows) console.log(`${r.id.padEnd(23)} ${r.sight.padEnd(6)} shot ${JSON.stringify(r.shot).padEnd(12)}${r.rear ? ` rear ${JSON.stringify(r.rear)} post ${JSON.stringify(r.post)} ${r.swing ? ` moving ${r.moving} (gun swings ${r.swing})` : ''}` : r.post ? ` reticle ${JSON.stringify(r.post)}` : ''}  ${r.bad.length ? 'FAIL ' + r.bad.join('; ') : 'ok'}`);
+  for (const r of rows) console.log(`${r.id.padEnd(23)} ${r.sight.padEnd(6)} shot ${JSON.stringify(r.shot).padEnd(12)}${r.rear ? ` rear ${JSON.stringify(r.rear)} post ${JSON.stringify(r.post)} ${r.swing ? ` moving ${r.moving} (gun swings ${r.swing})` : ''}` : r.post ? ` mark ${JSON.stringify(r.post)}${r.swing ? ` moving ${r.moving} (gun swings ${r.swing})` : ''}` : ''}  ${r.bad.length ? 'FAIL ' + r.bad.join('; ') : 'ok'}`);
   if (json) fs.writeFileSync(json, JSON.stringify(rows, null, 1));
   const bad = rows.filter((r) => r.bad.length).length;
   console.log(`${rows.length} guns, ${bad} failed`);
@@ -76,7 +77,15 @@ try {
   });
   if (read) await page.evaluate((o) => { for (const k in o) EFC_SIGHT_CAL[k] = efcSightSolve(o[k]); }, JSON.parse(read));
   const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'sks~sks_short', 'rpk~rpk_short', 'rpk~rpk_rail', 'm4~m4_quad', 'spear~red', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
-  const ids = (want === 'all' ? all : want.split(',')).map((id, n) => ({ id, n })).filter((o) => o.n % sn === si);
+  const optics = want !== 'optics' ? [] : await page.evaluate(() => EFC_LOYA_MOD_GUNS.filter((g) => WEAPONS[g] && GUN_MODELS[WEAPONS[g].model]).flatMap((g) => {
+    const fit = efcCall('weaponmods:parts').filter((d) => efcCall('weaponmods:fit', { id: 'w_' + g, n: 1 }, d.id)).map((d) => d.part.key), out = [];
+    for (const k of fit.filter((k) => ATT[k].slot === 'optic')) {
+      out.push(weaponDef(g, [k]).key);
+      for (const mm of (Object.hasOwn(EFC_RAILS, g) && efcRailTravel(g, 'optic', [k])) || []) if (mm) out.push(efcRailDef(weaponDef(g, [k]), { optic: mm }).key); // both ends of the rail
+    }
+    return out;
+  }).concat(Object.keys(WEAPONS).filter((k) => WEAPONS[k].scope)));
+  const ids = (want === 'all' ? all : want === 'optics' ? optics.filter((_, i) => i % part[1] === part[0] - 1) : want.split(',')).map((id, n) => ({ id, n })).filter((o) => o.n % sn === si);
   if (tiles) fs.mkdirSync(tiles, { recursive: true });
   for (const { id, n } of ids) {
     const r = await page.evaluate(([id, wantTile, MAX]) => {
@@ -105,6 +114,25 @@ try {
           off = Math.max(off, Math.hypot(w.x * innerWidth / 2 - q[0], -w.y * innerHeight / 2 - q[1])); far = Math.max(far, Math.hypot(q[0] - aim[0], q[1] - aim[1]));
         }
         out.moving = rd(off); out.swing = rd(far); if (far < 0.5) bad.push('the kick did not move the gun'); if (off > MAX) bad.push(`shot leaves the post by ${rd(off)} px while the gun moves`);
+        for (const k of Object.keys(VM.rec)) VM.rec[k] = 0; VM.swayTX = VM.swayTY = 0; C.settle();
+      } else if (m.dot) { // a sight with a drawn mark: the bullet goes to the mark, held still and on the move, and nothing stands before or behind it
+        const g = m.dot.geometry; g.computeBoundingBox(); const bb = g.boundingBox, tip = [(bb.min.x + bb.max.x) / 2, m.ocular ? bb.max.y : (bb.min.y + bb.max.y) / 2, 0]; // the 4x aims with the tip of its chevron
+        const mark = () => { m.dot.updateWorldMatrix(true, false); vmCamera.updateMatrixWorld(); const v = m.dot.localToWorld(new THREE.Vector3(...tip)), d = -v.clone().applyMatrix4(vmCamera.matrixWorldInverse).z; v.project(vmCamera); return [v.x * innerWidth / 2, -v.y * innerHeight / 2, d]; };
+        const hit = (dist) => { camera.updateMatrixWorld(); const w = camera.position.clone().addScaledVector(efcAimDir(camFwd(new THREE.Vector3()), 1), dist).project(camera); return [w.x * innerWidth / 2, -w.y * innerHeight / 2]; };
+        const cm = (px, dist) => rd(px / (innerHeight / 2) * Math.tan(camera.getEffectiveFOV() * Math.PI / 360) * dist * 100), gap = (dist) => { const a = mark(), b = hit(dist); return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+        const q = mark(); out.post = [rd(q[0] - aim[0]), rd(q[1] - aim[1])]; out.still = [25, 100].map(gap).map(rd);
+        if (Math.max(...out.still) > MAX) bad.push('mark off the shot by ' + out.still + ' px at 25 and 100 m');
+        if (Math.hypot(...out.post) > MAX) bad.push('mark off the centre');
+        const hid = [m.dot, m.ocular].filter(Boolean).map((o) => [o, o.visible]); hid.forEach(([o]) => { o.visible = false; });
+        const D = C.depth(120), at = []; hid.forEach(([o, v]) => { o.visible = v; });
+        for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (Math.hypot(x, y) <= 8) { const d = D(q[0] + x, q[1] + y); if (d && (!m.ocular || d < q[2] - 0.001)) at.push(d); }
+        if (at.length) bad.push(`blocked: ${at.length} of 197 px round the mark, nearest ${Math.round(Math.min(...at) * 100)} cm, mark ${Math.round(q[2] * 100)} cm`);
+        // six shots at the gun's own pace after a look to the side: the mark stays on the shot in every picture, and is still in the glass at each shot
+        const rest = m.dot.userData.efcRest || m.dot.position, home = () => { const v = m.dot.parent.localToWorld(rest.clone()).project(vmCamera); return Math.hypot(v.x * innerWidth / 2, v.y * innerHeight / 2); };
+        VM.swayTX = 0.03; VM.swayTY = -0.02; let off = 0, far = 0, lost = m.dot.visible ? 0 : 1;
+        for (let i = 0; i < 6; i++) { vmKick(def, true); for (let j = 0; j < Math.min(40, Math.round(3600 / def.rpm)); j++) { C.settle(1); if (m.dot.visible) off = Math.max(off, gap(100)); far = Math.max(far, home()); } if (!m.dot.visible) lost++; }
+        if (lost) bad.push(`no mark in the glass at ${lost} of 7 shots`);
+        out.moving = rd(off); out.swing = rd(far); out.cm = cm(off, 100); if (off > MAX) bad.push(`shot leaves the mark by ${rd(off)} px while the gun moves (${out.cm} cm at 100 m)`);
         for (const k of Object.keys(VM.rec)) VM.rec[k] = 0; VM.swayTX = VM.swayTY = 0; C.settle();
       } else if (m.efcReticle) {
         const q = C.px(m.efcReticle); out.post = [rd(q[0] - aim[0]), rd(q[1] - aim[1])];

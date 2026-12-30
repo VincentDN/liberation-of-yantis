@@ -138,7 +138,7 @@ function efcStg44Build(c) {
   info.muzzle.position.set(0, S.bore, S.muzzle + dz - 0.006);
   info.eject.position.set(0.02, 0.0586, -0.105);
   info.butt = [0, 0.0, A.stock === 'stg_skel' ? S.butt.skeleton : S.butt.factory];
-  info.mount.optic = { y: 0.0995, z: -0.098, len: 0.16, D: 0.24 };
+  info.mount.optic = { y: 0.101, z: -0.098, len: 0.16, D: 0.24 };
   info.mount.under = { y: 0.0155, z: -0.2415, len: 0.066 };
   info.mount.side = { x: -0.0258, y: 0.041, z: -0.241 };
   info.mount.muzzle = { x: 0, y: S.bore, z: S.muzzle + dz + 0.002, r: 0.0085 };
