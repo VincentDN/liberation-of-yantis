@@ -185,6 +185,7 @@ run node tools/dev/island/test-people-names.mjs
 run node tools/dev/island/test-island-notices.mjs dist
 run node tools/dev/island/test-island-dialogs.mjs dist
 run node tools/dev/island/test-village-services.mjs dist
+run node tools/dev/island/test-travel.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
