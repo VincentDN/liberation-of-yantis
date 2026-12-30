@@ -13,7 +13,7 @@ const {recruit} = await import('pp/shared/campaign/village.js');
 const {toPartisan, takeResult, takeReport, resultSaved} = await import('pp/loya/bridge.js');
 const {squadMin, fallenLine} = await import('pp/loya/fallen.js');
 const {cityVolunteers} = await import('pp/loya/allies.js');
-const {NEWCOMERS, freeName} = await import('pp/loya/people.js');
+const {NEWCOMERS, namesFrom} = await import('pp/loya/people.js');
 const {raidReport, lookBefore} = await import('pp/loya/raid-report.js');
 const {journalEntry} = await import('pp/shared/campaign/journal.js');
 const {firstHour} = await import('pp/loya/first-hour.js');
@@ -89,9 +89,9 @@ assert.notEqual(cityVolunteers(d).find(x => x.id === v.id)?.name, v.name);
 fight(d = newCampaign({id: 'nocity', seed: 5}), 'myrtia', six, {...out, allies: {}, fallen: [{id: v.id, name: v.name, how: 'left'}]}); assert.equal(d.band.fallen.length, 0);
 
 // names: a dead one's is only given again once every other has been used, to somebody with an id of their own
-d = newCampaign({id: 'names', seed: 0}); d.band.fallen = NEWCOMERS.slice(0, 23).map(name => ({id: name, name, day: 1, home: null})); assert.equal(freeName(d, 0), NEWCOMERS[23]);
-d.band.fallen.push({id: NEWCOMERS[23], name: NEWCOMERS[23], day: 1, home: null});
-const s = SETTLEMENTS.find(x => x.id === 'vrisi'); d.world.party = {x: s.x, z: s.z}; const id = recruit(d, s); assert.equal(id, `${NEWCOMERS[0]} 2`); assert.equal(reload(d).band.fighters[id].name, NEWCOMERS[0]);
+d = newCampaign({id: 'names', seed: 0}); const last = namesFrom(d, 'vrisi').at(-1); d.band.fallen = NEWCOMERS.filter(n => n !== last).map(name => ({id: name, name, day: 1, home: null})); assert.equal(namesFrom(d, 'vrisi')[0], last);
+d.band.fallen.push({id: last, name: last, day: 1, home: null}); const [again] = namesFrom(d, 'vrisi');
+const s = SETTLEMENTS.find(x => x.id === 'vrisi'); d.world.party = {x: s.x, z: s.z}; const id = recruit(d, s); assert.equal(id, `${again} 2`); assert.equal(reload(d).band.fighters[id].name, again);
 for (const x of c.band.fallen) assert.doesNotMatch(fallenLine(x), /undefined|null|NaN/);
 console.log('rules ok');
 
