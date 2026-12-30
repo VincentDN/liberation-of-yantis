@@ -238,17 +238,18 @@ function efcGripSolve(u, f, A0, shapes, M, S) {
   const th = f === 4, lim = th ? EFC_GRIPS.limT : EFC_GRIPS.lim, wA = th ? [0.25, 0.25, 0.25, 0.2, 0.1] : [0.12, 0.12, 0.12];
   // a gun just taken in hand: searching all ten fingers at once was one long picture (10 to 20 ms). Two a picture; the others start from the hand's rest pose
   if (EFC_GRIPS.turns !== null && (!S.a || S.cold)) { if (EFC_GRIPS.turns > 0) EFC_GRIPS.turns--; else { if (!S.a) { S.a = A0.slice(); S.cold = true; } efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.12], 1); return S.a; } }
+  let had = 1e9;
   if (S.a && !S.cold) { // a finger left in a poor place as the hand settled looks round afresh, now and then
     const c = efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.05, 0.015], 2);
-    S.n = c > 0.45 ? (S.n || 0) + 1 : 0; if (S.n < Math.min(S.wait || 10, c > 1.2 ? 40 : 600)) return S.a; // one that is in the gun does not wait long
-    S.n = 0; S.wait = Math.min(600, (S.wait || 10) * 3);
+    S.n = c > 0.3 ? (S.n || 0) + 1 : 0; if (S.n < Math.min(S.wait || 10, c > 1.2 ? 40 : 600)) return S.a; // one that is in the gun does not wait long
+    S.n = 0; S.wait = Math.min(600, (S.wait || 10) * 2); had = c; // and keeps the better of the two
   }
   const tries = [], a = _egA; a.length = th ? 5 : 3;
   if (th) for (const x of [0.05, 0.45]) for (const y of [-0.3, 0.1, 0.5, 0.9]) for (const z of [-0.1, 0.35, 0.8, 1.1]) for (const w of [-1.4, -0.7, 0, 0.7, 1.4]) tries.push([x, x * 0.8, y, z, w]);
   else for (const x of [-0.1, 0.25, 0.6, 0.95, 1.3]) for (const y of [0.15, 0.6, 1.05, 1.5]) tries.push([x, y, y * 0.62]);
   tries.push(A0.slice());
   const T = tries.map((t) => [efcGripCost(u, f, t, A0, shapes, M, wA), t]).sort((x, y) => x[0] - y[0]).slice(0, th ? 8 : 4);
-  let best = 1e9;
+  let best = had - 0.01;
   for (const [, t] of T) { const c = efcGripDescend(u, f, t, A0, shapes, M, wA, lim, [0.12, 0.05, 0.02], 5); if (c < best) { best = c; S.a = t; } }
   S.c = best; S.cold = false;
   return S.a;
@@ -383,8 +384,16 @@ function efcGripMag(m) {
   X = { F: null, pose: null }; E.mags.set(m, X);
   const B = HAND_FRAMES.Lp.base || HAND_FRAMES.Lp, own = new THREE.Group(); if (!m.buildMag || m.tubeFed) return X;
   m.buildMag(own);
-  const G = vmSetMag(m).clone().sub(m.magHome), P = efcGripPoints(own, G); if (P.length < 90) return X;
-  const field = efcGripField(P, G), F = Object.assign({}, B, { base: B, off: B.off.clone() }), L = efcGripLift(field, G, F, 3);
+  const G = vmSetMag(m).clone().sub(m.magHome), F = Object.assign({}, B, { base: B, off: B.off.clone() }), up = new V3(0, 0.01, 0).applyQuaternion(B.q);
+  let P = efcGripPoints(own, G), field, L, lo = 9, hi = -9;
+  for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - G.y) < 0.012) { lo = Math.min(lo, P[i + 2]); hi = Math.max(hi, P[i + 2]); }
+  if (m.kind !== 'pistol' && hi > lo && hi - lo < 0.09 && Math.abs((lo + hi) / 2 - G.z) > 0.012) G.z = (lo + hi) / 2; // the hold was before the magazine (Mk 14)
+  for (let k = 0; k < 12; k++) { // a drum is wider than the hand is deep: the hold moves out to the side of it, a centimetre at a time
+    P = efcGripPoints(own, G); if (P.length < 90) return X;
+    field = efcGripField(P, G); L = efcGripLift(field, G, F, 3); if (L.v[1] < 0.06) break;
+    G.add(up);
+  }
+  m.magGrip = G.clone();
   F.off.y = -L.v[1]; X.F = F;
   const u = VM.arms.L.hand.userData, M = new THREE.Matrix4().compose(G.clone().sub(F.off.clone().applyQuaternion(F.q)), F.q, new V3(1, 1, 1));
   const R = handGrasp(u, HAND_POSES.mag, [{ field, key: m.key + '#' + ++E.count + 'mag' }], M, {});
@@ -408,6 +417,7 @@ placeHands = function (m, gR, gL) {
   if (!E.on) return efcGripPlaceBase(m, gR, gL);
   HAND_FRAMES[n] = efcGripRight(m);
   const X = VM.rlT ? efcGripMag(m) : null; if (X?.F) { HAND_FRAMES.Lp = X.F; HAND_POSES.efcMag = X.pose; } else HAND_POSES.efcMag = HAND_POSES.mag;
+  if (VM.rlD?.spare && m.spare && !m.spare.visible) VM.arms.L.hand.userData.init = false; // out of the pouch, the fingers are round the fresh magazine already
   const RA = VM_BODY.RA, z = RA.z;
   if (m.kind !== 'pistol' && VM.ads > 0) { VM.holder.updateMatrix(); RA.z = Math.max(z, _egS.copy(gR).applyMatrix4(VM.holder.matrix).z + EFC_GRIP_BACK); }
   E.turns = 2; try { return efcGripPlaceBase(m, gR, gL); } finally { RA.z = z; E.turns = null; HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
@@ -434,7 +444,7 @@ vmLeftHand = function (m, toGun) {
   const h = efcGripLeftBase(m, toGun);
   if (h && VM.action === 'raidCheck' && VM.actionData?.kind === 'pump' && !m.pump) h.G.copy(m.gripL); // a self-loading shotgun's forend does not slide
   const check = VM.action === 'raidCheck' && /^mag/.test(VM.actionData?.kind || ''); // the magazine check's own tables (10-efc-weapon-check.js)
-  if (h && EFC_GRIPS.on && (check || (VM.rlT?.efc && !VM.rlT.item)) && (h.pose === 'grip' || h.pose === 'mag') && h.fb > 0.8) h.pose = 'efcMag';
+  if (h && EFC_GRIPS.on && (check || (VM.rlT?.efc && !VM.rlT.item)) && (h.pose === 'grip' || h.pose === 'mag') && h.fb > 0.8 || h && EFC_GRIPS.on && VM.rlT && !VM.rlT.item && h.carry && /^(grip|mag)$/.test(h.pose) && h.fb > 0.8) h.pose = 'efcMag';
   return h;
 };
 for (const r of EFC_WEAPON_CHECK_TIMELINES.pump.lh) r[5] = 0; // checking a pump gun, the hand keeps its hold on the pump instead of turning to a fist beside it
