@@ -67,7 +67,7 @@ function efcGunLite(geo) {
   return efcLiteOf(EFC_LITE.guns, geo, () => EFC_LITE.gun.map((c) => efcThin(geo, c, 'side')));
 }
 function efcGunLiteShadow(meshes) {
-  return efcLiteOf(EFC_LITE.shadows, meshes[0].geometry, () => { const all = mergeGunParts(meshes.map((m) => ({ geo: m.geometry, m: m.matrix }))); return EFC_LITE.gunShadow.map((c) => efcThin(all, c, null)); });
+  return efcLiteOf(EFC_LITE.shadows, meshes[0].geometry, () => { const all = mergeGunParts(meshes.map((m) => ({ geo: m.geometry, m: m.matrix }))); return EFC_LITE.gunShadow.map((c) => efcThin(all, c, null, 100)); });
 }
 function efcGunLiteWhole(meshes) {
   return efcLiteOf(EFC_LITE.whole, meshes[0].geometry, () => [efcThin(mergeGunParts(meshes.map((m) => ({ geo: m.geometry, m: m.matrix }))), EFC_LITE.gunShadow[1], null)])[0];
