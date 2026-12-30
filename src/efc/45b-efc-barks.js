@@ -30,11 +30,11 @@ const EFC_BARK_WARNING_PRIORITY = 4;
 // else has just said the same, he goes without a word.
 const EFC_BARK_PATIENCE = { tactic: 1.5 };
 let efcBarkSpeakers = new WeakMap();
-const efcBarkKinds = new Map();
+const efcBarkKinds = new Map(), efcBarkLast = new Map(); // kind -> when, and the words
 
 efcOn('raid:begin', () => {
   efcBarkSpeakers = new WeakMap();
-  efcBarkKinds.clear();
+  efcBarkKinds.clear(); efcBarkLast.clear();
 });
 
 function efcBarkEligible(bot) {
@@ -60,7 +60,9 @@ function efcBark(bot, kind, data = {}) {
 
   const rng = data.rng ?? Math.random;
   const call = typeof data.call === 'string' ? data.call : null;
-  const line = rule.captions[Math.floor(rng() * rule.captions.length)].replace('{c}', call || 'he');
+  const other = rule.captions.filter((t) => t !== efcBarkLast.get(kind)), words = other.length && now - lastKind < 10 ? other : rule.captions; // U25: not in the same words as the man before him
+  const said = words[Math.floor(rng() * words.length)], line = said.replace('{c}', call || 'he');
+  efcBarkLast.set(kind, said);
   const voice = bot.efcBarkVoice ?? (bot.efcElite ? 'x' : 'w'); // elite Warden posts speak as specials (C16-7)
   const bark = { id: bot.id, kind, line, voice, pos: bot.pos.toArray(), at: now };
   if (call) bark.call = call;

@@ -11,7 +11,7 @@ function efcElatosLevel() {
   efcElTrunk(-78.6, 6, Math.PI / 2 + 0.12, 8, 0.4, 2); efcElRock(-79.4, 3.4, [2.0, 1.5, 1.5], 901, { sink: 0.3 }); efcElRock(-79.6, 8.6, [2.2, 1.7, 1.6], 902, { sink: 0.3 });
   efcElTrunk(78.8, -57.5, Math.PI / 2 - 0.15, 8, 0.42, 3); efcElRock(79.9, -61, [2.1, 1.6, 1.6], 903, { sink: 0.3 }); efcElRock(80, -54, [2.0, 1.6, 1.5], 904, { sink: 0.3 });
   efcElGroundMat();
-  reliefMesh(110, 760, { ring: 44, seg: 220, tintAt: efcElTint });
+  reliefMesh(110, 760, { ring: 32, seg: 176, tintAt: efcElTint });
 }
 /* Sloping porch or lean-to roof: eaves at y0 along the low side, y1 against the wall; axis-aligned, falling towards out (+1/-1) along z or x */
 function efcElLean(x0, x1, z0, z1, y1, y0, side) {
@@ -46,7 +46,7 @@ function efcElHq() {
   efcElDesk(10.4, y, 31.2, 0, 'map', 2.2); DECOR.dyn('efcElChair', 9.0, y, 32.1, 2.4); DECOR.dyn('efcElChair', 12.1, y, 31.0, -1.7);
   efcElBench(9.0, y, 28.75, 0, 1.0); efcElPegs(14.9, y, 33.0, -Math.PI / 2, 3, 3); efcElShelf(15.1, y, 29.2, -Math.PI / 2, 1.3, 5);
   efcElStove(19.35, y, 33.0, -Math.PI / 2, 2.9);
-  DECOR.place(PF.rack(2.2), 17.7, y, 35.35, 0); efcElShelf(19.45, y, 28.95, -Math.PI / 2, 1.1, 6); DECOR.dyn('crate', 16.3, y, 35.0, 0.1, { a: [0.7] });
+  for (const x of [16.6, 18.3]) DECOR.place(PF.efcLcGunRack(), x, y, 35.45, Math.PI); efcElShelf(19.45, y, 28.95, -Math.PI / 2, 1.1, 6); DECOR.dyn('crate', 16.3, y, 35.0, 0.1, { a: [0.7] });
   efcElLamp(11.4, y, 31.2, 2.75); efcElLamp(17.6, y, 32, 2.75, 0, true);
   // upstairs: the commander's desk, bed, shelves, banner
   efcElDesk(17.8, y2, 29.6, Math.PI, 'radio', 1.7); DECOR.dyn('efcElChair', 17.8, y2, 30.5, Math.PI); efcElBed(19.0, y2, 31.9, 0, [0.42, 0.12, 0.1]);
@@ -219,7 +219,7 @@ function efcElRoadblock() {
 /* Shrine at the hairpin, an abandoned pickup at the valley exit, a cairn on the ridge, a cart bridge over the dry stream */
 function efcElWayside() {
   const M = DECOR; { const x = -41.4, z = -2.6, y = smFlat(x, z, 0.7, 0.7); M.save().move(x, y, z).rotY(Math.PI / 2 - 0.4).local(1); M.color([0.82, 0.79, 0.72]); M.boxB('stone', -0.42, 0.42, -0.3, 0.3, -0.36, 0.36, { bevel: 0.03 }); M.boxB('plaster', -0.28, 0.28, 0.3, 1.25, -0.24, 0.24); M.boxB('plaster', -0.36, 0.36, 1.25, 1.32, -0.32, 0.32); for (const s of [-1, 1]) M.boxB('plaster', s * 0.33 - 0.04, s * 0.33 + 0.04, 1.32, 1.8, -0.3, 0.28); M.boxB('plaster', -0.36, 0.36, 1.32, 1.8, -0.3, -0.24); M.color([0.5, 0.3, 0.24]); for (const s of [-1, 1]) { M.save().move(s * 0.2, 1.93, 0).rotZ(-s * 0.55); M.boxB('slate', -0.28, 0.28, -0.025, 0.025, -0.38, 0.38); M.restore(); } M.color([0.3, 0.24, 0.16]); M.boxB('wood', -0.02, 0.02, 2.05, 2.45, -0.02, 0.02); M.boxB('wood', -0.12, 0.12, 2.26, 2.3, -0.02, 0.02); M.color([0.75, 0.2, 0.14]); M.save().move(0.1, 1.32, 0.02); M.cyl('plastic', 0.04, 0.09, 8); M.restore(); M.color([0.6, 0.5, 0.3]); M.boxB('wood', -0.12, 0.08, 1.34, 1.62, -0.22, -0.2); M.lamp(0, 1.5, 0.3, [1, 0.5, 0.2], 0.35, 1.6); M.col(-0.42, 0.42, 0, 1.9, -0.36, 0.36, 'concrete'); M.restore(); EFC_EL.keep.push([x, z, 1.6]); }
-  smPlace(PF.car('offroad', { dust: true, rack: true }), 72.6, -59.4, 1.2, { tint: [0.24, 0.34, 0.42] }); // the rebels' pickup, by the valley exit
+  EFC_EL.keep.push([72.6, -59.4, 2.8]); // the rebels' pickup, by the valley exit (94j)
   for (const [x, z, s] of [[24.4, 74.6, 1], [-75.4, 9.2, 0.8]]) { const y = smY(x, z, 0.6); M.save().move(x, y, z).scl(s); for (let i = 0, h = 0; i < 6; i++) { const q = 0.62 - i * 0.09; M.save().move(0, h, 0).rotY(i * 1.3); M.put(PF.boulder(1 + i, q, q * 0.42, q * 0.85)); M.restore(); h += q * 0.5; } M.col(-0.4, 0.4, 0, 1.3, -0.4, 0.4, 'concrete'); M.restore(); EFC_EL.keep.push([x, z, 1.4]); }
   // plank footbridge on the west path
   { const x = -55, z = 4, yb = Math.max(gy0(-58.5, z), gy0(-51.5, z)) + 0.12; box('boards', -58.6, -51.4, yb - 0.12, yb, z - 0.9, z + 0.9, { tint: [0.55, 0.47, 0.38], ao: false, m: 'wood' }); efcElRail('x', z - 0.86, -58.4, -51.6, yb); efcElRail('x', z + 0.86, -58.4, -51.6, yb); void x; }
@@ -320,7 +320,7 @@ function efcElUndergrowth() {
 function efcElBackdrop(open = (x, z) => x > 78 && Math.abs(z + 60) < 6) {
   const R = EFC_EL.R, M = DECOR, near = [];
   WORLD.force = 'far';
-  for (let i = 0; i < 4000 && near.length < 110; i++) { const x = R.range(-104, 104), z = R.range(-100, 104), d = Math.max(Math.abs(x), Math.abs(z)); if (d < 83 || open(x, z) || near.some((t) => hyp(t[0] - x, t[1] - z) < 5)) continue; near.push([x, z]); const k = R.range(0.75, 1); M.save().move(x, gy0(x, z) - 0.4, z).rotY(R() * TAU).scl(R.range(0.9, 1.2)); M.put(PF.efcElFir(R() < 0.5 ? 12 : 15, 1 + Math.floor(R() * 3), 2.5 + (R() < 0.5 ? 0.9 : 0)), { cls: 1, nocol: true, tint: [k, k, k] }); M.restore(); }
+  for (let i = 0; i < 4000 && near.length < 110; i++) { const x = R.range(-104, 104), z = R.range(-100, 104), d = Math.max(Math.abs(x), Math.abs(z)); if (d < 83 || open(x, z) || near.some((t) => hyp(t[0] - x, t[1] - z) < 5)) continue; near.push([x, z]); const k = R.range(0.75, 1); M.save().move(x, gy0(x, z) - 0.4, z).rotY(R() * TAU).scl(R.range(0.9, 1.2)); M.put(PF.efcElFir(R() < 0.5 ? 12 : 15, 1 + Math.floor(R() * 3), 2.5 + (R() < 0.5 ? 0.9 : 0), d > 90), { cls: 1, nocol: true, tint: [k, k, k] }); M.restore(); }
   for (let i = 0; i < 2200; i++) { const a = R() * TAU, r = 100 + 420 * Math.pow(R(), 1.5), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.max(Math.abs(x), Math.abs(z)) < 100 || open(x, z)) continue; const h = RELIEF.fn(x, z); if (h > 100 + R() * 40) continue; const k = R.range(0.6, 0.95) * lerp(1, 0.8, r / 500); M.color([k, k, k]); M.cls = 1; farTree(M, x, h, z, R.range(9, 16) * lerp(1, 1.5, r / 500), R() * TAU); }
   M.cls = 0; M.color([1, 1, 1]); WORLD.force = null;
 }

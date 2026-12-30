@@ -76,10 +76,10 @@ function efcElForestMaterials(M) {
 }
 
 /* ---------- Rocks ---------- */
-/* Boulder with collision, sunk to the lowest ground under it: r = [rx, ry, rz], three stepped boxes that follow its shape */
+/* Boulder with collision (small ones in the lighter shape), sunk to the lowest ground under it: r = [rx, ry, rz], three stepped boxes that follow its shape */
 function efcElRock(x, z, r, seed, o = {}) {
   const [rx, ry, rz] = r, rot = o.rot !== undefined ? o.rot : EFC_EL.R() * TAU, y = smY(x, z, Math.min(rx, rz) * 0.75) - ry * (o.sink !== undefined ? o.sink : 0.18), k = EFC_EL.R.range(0.82, 1);
-  DECOR.place(PF.boulder(1 + (seed % 6), rx, ry, rz), x, y, z, rot, { tint: [k, k * 0.98, k * 0.93] });
+  DECOR.place(PF.boulder(1 + (seed % 6), rx, ry, rz, Math.max(rx, ry, rz) < 1 ? 1 : 0), x, y, z, rot, { tint: [k, k * 0.98, k * 0.93] });
   if (o.col === false) return;
   colShape(x, y, z, rot, [[-0.66 * rx, 0.66 * rx, 0, ry * 0.95, -0.66 * rz, 0.66 * rz], [-0.5 * rx, 0.5 * rx, ry * 0.95, ry * 1.25, -0.5 * rz, 0.5 * rz]], 'concrete');
   EFC_EL.keep.push([x, z, Math.max(rx, rz) * 0.8]);
@@ -91,8 +91,9 @@ function efcElRocks(x, z, s, n, seed) {
 }
 
 /* PF.spruce (02i-hiver.js) for a whole forest: same trunk, crown and sway, a third fewer whorls and wider branches, so 400 of them
-   cost the graphics card what 230 did */
-PF.efcElFir = (h = 9, seed = 1, base = 0) => prefab(`efcElFir${h}_${seed}${base ? '_' + base : ''}`, (M) => {
+   cost the graphics card what 230 did. A branch is two crossed cards; one wider card in the top of a tall tree, which is never seen from near, and in
+   the whole of a far one (nobody comes closer than 12 m) */
+PF.efcElFir = (h = 9, seed = 1, base = 0, far = false) => prefab(`efcElFir${h}_${seed}${base ? '_' + base : ''}${far ? '_far' : ''}`, (M) => {
   const R = rngOf(seed * 31 + 7), r0 = 0.1 + h * 0.017;
   M.swFn = swCrown(0, 0, 0, h, h * 0.28, 0.75); // branch tips and top sway (02md-vent.js)
   M.color([0.62, 0.55, 0.48]).local(1);
@@ -106,8 +107,8 @@ PF.efcElFir = (h = 9, seed = 1, base = 0) => prefab(`efcElFir${h}_${seed}${base 
     M.color([R.range(0.88, 1), R.range(0.92, 1.02), R.range(0.9, 1)]);
     for (let j = 0; j < k; j++) {
       const a = off + (j / k) * TAU + (R() - 0.5) * 0.45, ca = Math.cos(a), sa = Math.sin(a), droop = L * R.range(0.25, 0.42);
-      const c0 = [ca * rt, y, sa * rt], c1 = [c0[0] + ca * L, y + 0.12 * L - droop, c0[2] + sa * L], hw = L * 0.42 + 0.1;
-      for (const roll of [0.5, -0.5]) {
+      const c0 = [ca * rt, y, sa * rt], c1 = [c0[0] + ca * L, y + 0.12 * L - droop, c0[2] + sa * L], one = far || (h > 10 && t > 0.3), hw = (L * 0.42 + 0.1) * (one ? 1.12 : 1);
+      for (const roll of one ? [(i + j) % 2 ? 0.32 : -0.32] : [0.5, -0.5]) {
         const px = -sa * Math.cos(roll) * hw, py = Math.sin(roll) * hw, pz = ca * Math.cos(roll) * hw;
         foliageQuad(M, [c0[0] - px, c0[1] - py, c0[2] - pz], [c0[0] + px, c0[1] + py, c0[2] + pz], [c1[0] + px, c1[1] + py, c1[2] + pz], [c1[0] - px, c1[1] - py, c1[2] - pz],
           R() < 0.5 ? CONIF.branch : CONIF.branch2, 0.5, 'conifer');

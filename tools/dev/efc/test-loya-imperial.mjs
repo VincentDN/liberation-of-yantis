@@ -115,7 +115,7 @@ try {
     hold();
     const bark = efcBark(bot, 'spot', { actionWarning: true });
     if (!bark) throw new Error('efcBark returned null');
-    efcEmit('radio:lostContact', { post: 0, call: EFC_CALLSIGNS[0], at: MATCH.time, pos: [12, 0, -34] });
+    efcEmit('radio:lostContact', { post: 0, call: EFC_CALLSIGNS[0], at: MATCH.time, pos: [12, 0, -34] }); efcRadioQueue();
     EFC_RADIO_UI.queue.length = 0;
     for (let i = 0; i < 3; i++) { hold(); matchTick(1 / 30, false); }
 

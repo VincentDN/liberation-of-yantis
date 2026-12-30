@@ -44,7 +44,7 @@ function efcRbPost() {
   M.save().local(1); for (let i = 0; i < 9; i++) { M.color(i % 2 ? [0.9, 0.88, 0.84] : [0.72, 0.14, 0.1]); M.boxB('paint', 1.93, 2.07, 0.98, 1.12, -4 + i * 0.86, -4 + (i + 1) * 0.86); } M.color([0.2, 0.2, 0.2]); M.boxB('steel', 1.8, 2.2, 0.8, 1.3, -5.1, -4.7); M.restore();
   WORLD.col({ x0: 1.9, x1: 2.1, y0: 0.95, y1: 1.15, z0: -4, z1: 3.7 }, 'metal');
   box('steel', 1.95, 2.05, 0, 1.0, 3.65, 3.75, { tint: [0.3, 0.3, 0.3], m: 'metal' });
-  for (const [x, z] of [[-9, 1.7], [-15, -1.7], [12, -1.7], [18, 1.7]]) { M.place(PF.jersey(3), x, 0, z, Math.PI / 2); M.dyn('tire', x + 0.9, 0, z, 0.4); }
+  for (const [x, z] of [[-9, 1.7], [-15, -1.7], [12, -1.7], [18, 1.7]]) { M.place(PF.jersey(3), x, 0, z, Math.PI / 2, { nocol: true }); WORLD.col({ x0: x - 1.45, x1: x + 1.45, y0: 0, y1: 0.87, z0: z - 0.3, z1: z + 0.3 }, 'concrete'); M.dyn('tire', x + 0.9, 0, z, 0.4); }
   for (const [x, z, l, r] of [[-5.4, 5.2, 4, 0], [8.5, 5.2, 4, 0], [-1.2, -5.4, 2.4, 0], [7.2, -5.4, 3.6, 0], [24, -5.6, 3, 0.2]]) sandbagWall(x, z, l, r, { deep: 2, rows: 5, ground: gy0 });
   efcLcPostHut(-6.5, -9.6, 0);
   reliefFlat(15, 9.4, 7, 2.6, 0, { y: 0 }); efcLmTower(11.4, 9.4, 3.6, 3.6, 1); efcLcKeep(15, 9.4, 7, 2.4);
@@ -98,7 +98,7 @@ function efcRbStation() {
     M.place(PF.efcLcPump(1), -1.6, 0, 0, 0); M.place(PF.efcLcPump(0), 1.6, 0, 0, 0); efcLcBox('concrete', -2.6, 2.6, 0, 0.12, -0.6, 0.6, [0.7, 0.68, 0.64], 'concrete');
     for (const x of [-3, 3]) { M.save().color([1, 1, 1]); M.cls = 1; M.boxB('lampCool', x - 0.6, x + 0.6, 3.64, 3.7, -0.08, 0.08); M.restore(); M.lamp(x, 3.5, 0, [0.9, 0.95, 1.0], 1.8, 8, 0.7); }
     for (const [x, z, k] of [[4.8, -2.6, 0], [5.1, -2.2, 1], [4.9, -2.5, 2]]) M.dyn('tire', x, k * 0.2, z, k);
-    M.dyn('jerrycan', -2.9, 0.0, -1.4, 0.4); 
+    M.dyn('jerrycan', -2.9, 0.0, -1.4, 0.4, { tint: [0.6, 0.15, 0.1] }); 
   });
   efcLcVehicle(PF.car('mpv'), -45.6, -14.6, 0.9, { tint: [0.52, 0.5, 0.46] }); efcLcVehicle(PF.car('sedan', { wreck: true }), -29.5, -17, 2.3, { tint: null });
 }
@@ -131,16 +131,16 @@ const EFC_RB_RAID = {
     // the ruin first (tests stand the player at container 0, away from the post)
     ['crate', 'crate', -17, -34.6], ['bag', 'bag', -21.5, -30],
     // the command post: weapons in the yard, below and upstairs
-    ['crate', 'weapons', 10.2, -10.3], ['crate', 'weapons', 14.5, -16.1, 2.85], ['crate', 'weapons', 18, -7.4], ['locker', 'locker', 10, -14.7, 2.85], ['crate', 'medical', 19.6, -19.6],
+    ['crate', 'weapons', 10.2, -10.3], ['crate', 'weapons', 14.5, -16.1, 2.85], ['crate', 'weapons', 18, -7.4], ['locker', 'locker', 9.7, -14.05, 2.85, Math.PI], ['crate', 'medical', 19.6, -19.6],
     // barrier, guard hut, tower
-    ['crate', 'crate', 5.4, 7], ['locker', 'locker', -6.6, -9.4], ['bag', 'bag', -8.6, 6.4], ['crate', 'crate', 22, 10.6],
+    ['crate', 'crate', 5.4, 7], ['locker', 'locker', -6.7, -7.75, 0, Math.PI], ['bag', 'bag', -8.6, 6.4], ['crate', 'crate', 22, 10.6],
     // the hamlet
-    ['bag', 'bag', -21.5, 16.9], ['crate', 'crate', -23.9, 13.4], ['bag', 'bag', 4.4, 20.4], ['locker', 'locker', -15.7, 30.7], ['crate', 'medical', -4.4, 49], ['bag', 'bag', 9.4, 37.4, 2.85],
+    ['bag', 'bag', -21.5, 16.9], ['crate', 'crate', -23.9, 13.4], ['bag', 'bag', 4.4, 20.4], ['locker', 'locker', -17.7, 32.45, 0, Math.PI], ['crate', 'medical', -4.4, 49], ['bag', 'bag', 9.4, 37.4, 2.85],
     // the farm
     ['crate', 'crate', 47.9, 23.2], ['bag', 'bag', 35.5, 27.4], ['crate', 'medical', 33.4, 26.3, 2.85], ['crate', 'crate', 38, 20.4],
     // the filling station, the country
-    ['locker', 'locker', -36.4, -20.2], ['crate', 'crate', -43.4, -10.4], ['bag', 'bag', 45.7, -23.3], ['crate', 'crate', 27, -34], ['bag', 'bag', -40, 40],
-  ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: ((i * 2.39996) % 6.283) })),
+    ['locker', 'locker', -38.5, -20.3, 0, Math.PI / 2], ['crate', 'crate', -43.4, -10.4], ['bag', 'bag', 45.7, -23.3], ['crate', 'crate', 27, -34], ['bag', 'bag', -40, 40],
+  ].map(([kind, table, x, z, up, yaw], i) => ({ kind, table, x, z, up: up || 0, yaw: yaw === undefined ? (i * 2.39996) % 6.283 : yaw })),
   guards: [
     { x: 14, z: -6.6, r: 10, n: 3, elite: true }, // the command post
     { x: -2, z: 5.6, r: 8, n: 2, elite: false }, // the barrier

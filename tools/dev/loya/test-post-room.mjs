@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { openGame } from '../efc/harness.mjs';
 const SPOTS = 3; // fewer free spots than this: the post stands empty
-// The roadblock on Elatos ridge is empty when it is itself the target. The island sends no operation to that map yet (bridge.js): move start 2 before it does.
-const KNOWN = ['elatos checkpoint', 'elatos column'];
+// Operations known to be too tight, as '<map> <operation>' (none since U33)
+const KNOWN = [];
 const only = process.argv.slice(2);
 const bad = [], JOBS = 3; // browsers side by side: building a map is most of the work
 const open = () => openGame({ settings: { map: 'claudov', mode: 'raid' }, w: 320, h: 180 });

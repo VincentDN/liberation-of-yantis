@@ -51,6 +51,7 @@ run node tools/dev/efc/test-inventory-layout.mjs
 run node tools/dev/efc/test-grid-placement.mjs
 run node tools/dev/efc/test-inventory-keys.mjs
 run node tools/dev/efc/test-inventory-drag.mjs
+run node tools/dev/efc/test-loya-container-ui.mjs
 run node tools/dev/efc/test-weapon-check.mjs
 run node tools/dev/efc/test-panel-event.mjs
 run node tools/dev/efc/test-thumbs.mjs
@@ -94,6 +95,7 @@ run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-loya-harbour-edge.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-loya-elatos.mjs
+run node tools/dev/efc/test-loya-u33-solid.mjs
 run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-holes.mjs
@@ -190,6 +192,7 @@ run node tools/dev/island/test-island-notices.mjs dist
 run node tools/dev/island/test-island-dialogs.mjs dist
 run node tools/dev/island/test-village-services.mjs dist
 run node tools/dev/island/test-travel.mjs dist
+run node tools/dev/island/test-map-marks.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
@@ -321,6 +324,7 @@ run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-solid-things.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-missions.mjs village
@@ -349,6 +353,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-war-talk.mjs
+run node tools/dev/efc/test-loya-line-moments.mjs
 run node tools/dev/efc/test-loya-camp-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-armour-models.mjs
@@ -405,6 +410,7 @@ run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
+run node tools/dev/efc/test-loya-battle-hud.mjs
 run node tools/dev/efc/test-loya-large.mjs city
 run node tools/dev/efc/test-loya-large.mjs fort hold
 run node tools/dev/efc/test-loya-large.mjs column weak off

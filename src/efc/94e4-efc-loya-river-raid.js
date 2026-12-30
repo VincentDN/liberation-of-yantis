@@ -19,20 +19,20 @@ const EFC_RV_RAID = {
   ],
   containers: [
     // customs hall: armoury, public hall, upstairs, cellar (the elite post)
-    ['crate', 'weapons', 5.06, -22, 14.6], ['crate', 'weapons', 1.62, -23.6, 15.6], ['crate', 'weapons', 8.8, -36.4, 9.4], ['locker', 'locker', 8.8, -31.0, 17.2], ['crate', 'medical', 8.8, -25.6, 18.1], ['bag', 'bag', 5.06, -31, 21.6], ['crate', 'crate', 1.62, -20.6, 18.6],
+    ['crate', 'weapons', 5.06, -22, 14.6], ['crate', 'weapons', 1.62, -23.6, 15.6], ['crate', 'weapons', 8.8, -36.4, 9.4], ['locker', 'locker', 8.8, -30.6, 16.65, 0], ['crate', 'medical', 8.8, -25.6, 18.1], ['bag', 'bag', 5.06, -31, 21.6], ['crate', 'crate', 1.62, -20.6, 18.6],
     // holding cells, search lanes, tower, yard
-    ['bag', 'bag', 5.06, -38.2, -21.2], ['crate', 'medical', 5.06, -31.9, -21.4], ['locker', 'locker', 5.06, -36.9, -19.4], ['crate', 'crate', 5, -21.4, -4.4], ['crate', 'crate', 5, -47.2, 28.4], ['bag', 'bag', 5, -53.6, 19.4],
+    ['bag', 'bag', 5.06, -38.2, -21.2], ['crate', 'medical', 5.06, -31.9, -21.4], ['locker', 'locker', 5.06, -36.9, -20.25, Math.PI], ['crate', 'crate', 5, -21.4, -4.4], ['crate', 'crate', 5, -47.2, 28.4], ['bag', 'bag', 5, -53.6, 19.4],
     // mill
     ['crate', 'crate', 0.66, -9, 49.4], ['crate', 'medical', 0.66, -13.4, 50], ['bag', 'bag', 5, -10, 52.2], ['crate', 'crate', 5, -8.6, 53.2],
     // inn
     ['crate', 'crate', 5.06, 19.05, 18.95], ['bag', 'bag', 8.2, 25.6, 10.8], ['crate', 'medical', 8.2, 25.4, 19.9],
     // garage and shop
-    ['crate', 'crate', 5.06, 29.8, -22.4], ['locker', 'locker', 5.06, 30.2, -14.6], ['crate', 'medical', 5.06, 35.6, -21.8],
+    ['crate', 'crate', 5.06, 29.8, -22.4], ['locker', 'locker', 5.06, 30.9, -13.65, -Math.PI / 2], ['crate', 'medical', 5.06, 35.6, -21.8],
     // houses and barn
     ['bag', 'bag', 5.06, 48.4, 13], ['crate', 'crate', 8, 44.4, 18.4], ['crate', 'crate', 5.06, 43.8, -20.4], ['crate', 'medical', 5.06, 48.4, -21.3], ['crate', 'crate', 5.06, 43, -47.6 + 0.2], ['bag', 'bag', 7.55, 50.6, -48.6],
     // the queue, the riverbed
     ['bag', 'bag', 5, 41.6, -2.6], ['bag', 'bag', null, 9.2, 1.6], ['crate', 'crate', null, -8.4, -10.6], ['bag', 'bag', null, 7.4, 55.4],
-  ].map(([kind, table, y, x, z], i) => Object.assign({ kind, table, x, z, yaw: (i * 2.39996) % 6.283 }, y === null ? {} : { y })),
+  ].map(([kind, table, y, x, z, yaw], i) => Object.assign({ kind, table, x, z, yaw: yaw === undefined ? (i * 2.39996) % 6.283 : yaw }, y === null ? {} : { y })),
   guards: [
     { x: -29, z: 14, y: 5.06, r: 9, n: 3, elite: true }, // the customs hall
     { x: 16.6, z: 0.4, y: 5, r: 6, n: 2, elite: false }, // the outer barrier on the bridge

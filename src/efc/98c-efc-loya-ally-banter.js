@@ -4,8 +4,12 @@
    43 s, each conversation once before any repeats; a shot ends it and nobody chats for 20 s after one. In a fight they bark; an order is
    answered (convoy/sim-orders.js).
    They speak Yantesian, the player's own language, so it is plain text, never the Imperial runes of the Wardens' barks. With one ally, the
-   rebel you play is the other half of the conversation. What they say about this campaign is 98o and 98p. Shown with the Settings row for captions (efcBarkCaptions). No voices yet. */
-const EFC_BANTER = { quiet: 20, pair: 14, near: 25, root: null, feed: null, rows: [], said: new Map(), deck: [], convo: null, nextChat: 1e9, shotT: -99, log: null };
+   rebel you play is the other half of the conversation. What they say about this campaign is 98o and 98p. Shown with the Settings row for captions (efcBarkCaptions). No voices yet.
+   U25 (30 Dec 2026), when a line may be said: nobody shouts what another just shouted (again), two at a time are enough (crowd), a squad calls the same
+   thing once (gap), a line said in between makes a conversation wait, and a conversation fits the place, the weather and the two who have it (EFC_BANTER_FIT). */
+const EFC_BANTER = { quiet: 20, pair: 14, near: 25, root: null, feed: null, rows: [], said: new Map(), deck: [], convo: null, nextChat: 1e9, shotT: -99, log: null,
+  again: 12, crowd: 2, clear: 0.8, gap: { contact: 6, pinned: 6, reload: 3, hurt: 2, kill: 2 }, // s before the same words, others speaking at once, s after another's line, s before anybody calls that kind again
+  heard: new Map(), kinds: new Map(), voices: [] };
 const EFC_BANTER_ACK = { hold: 'Holding.', follow: 'On you.', move: 'Moving.', attack: 'Engaging.', cover: 'Watching that sector.' };
 function efcBanterRead(text) { return Math.min(9, Math.max(3, 1.6 + text.length * 0.055)); } // seconds a line stays: long enough to read
 
@@ -14,7 +18,8 @@ function efcBanterName(e) { return e === PL.ent ? (EFC_LOYA_RAID.rebel && EFC_LO
 function efcBanterSay(e, text, key, every, dur = 2.6) {
   const B = EFC_BANTER, now = MATCH.time, k = e.id + ':' + key;
   if (!e.alive || now - (B.said.get(k) ?? -1e9) < every || B.rows.some((r) => r.text === text)) return false;
-  B.said.set(k, now);
+  B.said.set(k, now); B.heard.set(text, now); B.voices = B.voices.filter((v) => v.e !== e && now < v.until); B.voices.push({ e, at: now, until: now + dur });
+  if (B.convo && key !== 'chat') B.convo.at = Math.max(B.convo.at, now + dur + 0.3);
   if (B.log) B.log.push({ t: +now.toFixed(1), who: efcBanterName(e), key, text });
   for (const r of B.rows) if (r.e === e) r.until = 0;
   if (B.root && Settings.efcBarkCaptions) {
@@ -32,14 +37,35 @@ function efcBanterSound(text, dur) {
 }
 efcOn('raid:thunder', (d) => efcBanterSound('Thunder', d.secs)); // stays as long as the clap covers a shot (96c)
 function efcBanterBark(e, kind, every, name) {
-  const L = EFC_BANTER_LINES.BARKS.militia[kind].filter((t) => !/truck/.test(t) || (typeof EFC_VEH !== 'undefined' && EFC_VEH.list.some((V) => V.root.visible && hyp(V.x - PL.ent.pos.x, V.z - PL.ent.pos.z) < 90))); // trucks only while there are some
-  return !!e && efcBanterSay(e, pick(L).replace('{name}', name || ''), 'bark-' + kind, every);
+  const B = EFC_BANTER, now = MATCH.time; if (!e) return false;
+  if (kind !== 'mateDown') { // (a friend who goes down is always called)
+    const O = B.voices.filter((v) => v.e !== e && now < v.until); if (O.length >= B.crowd || O.some((v) => now - v.at < B.clear) || now - (B.kinds.get(kind) ?? -1e9) < (B.gap[kind] || 0)) return false;
+  }
+  const tube = !!(e.weapon && e.weapon.tube), L = EFC_BANTER_LINES.BARKS.militia[kind].map((t) => t.replace('{name}', name || '')).filter((t) => now - (B.heard.get(t) ?? -1e9) >= B.again && !(tube && /mag/i.test(t))).filter((t) => !/truck/.test(t) || (typeof EFC_VEH !== 'undefined' && EFC_VEH.list.some((V) => V.root.visible && hyp(V.x - PL.ent.pos.x, V.z - PL.ent.pos.z) < 90))); // trucks only while there are some
+  if (!L.length || !efcBanterSay(e, pick(L), 'bark-' + kind, every)) return false;
+  B.kinds.set(kind, now); return true;
 }
-function efcBanterCard() {
-  const B = EFC_BANTER, L = EFC_BANTER_LINES.MILITIA, town = efcBanterTown(); let c, n = 0;
-  if (!B.deck.length) { B.deck = L.map((_, i) => i); for (let i = B.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [B.deck[i], B.deck[j]] = [B.deck[j], B.deck[i]]; } }
-  do c = L[B.deck.pop()]; while (town && B.deck.length && n++ < 9 && c && c.some(([, t]) => /hillside|thyme/i.test(t)));
-  return c;
+/* Is she one of the band's women (93n)? Allies, the people of the camp and the rebel you play */
+function efcBanterWoman(e) { const p = e && (e === PL.ent ? EFC_LOYA_RAID.rebel : e.efcAlly || e.p); return !!p && efcBandOn() && efcBandNo(p.id, p.name) >= 0; }
+/* Partisan's conversations that are not true everywhere: [what is in it, when it may be said (who: speakers 0 and 1)] */
+const EFC_BANTER_TOWERS = new Set(['roadblock', 'outpost', 'elatos', 'river', 'meltem', 'floreal', 'givre', 'sable']); // maps with a tower to point at
+const EFC_BANTER_FIT = [
+  [/hillside|thyme|up here/i, () => !efcBanterTown()],
+  [/that tower/, () => EFC_BANTER_TOWERS.has(Settings.map)],
+  [/cicadas/i, () => (EFC_HOME.on ? EFC_HOME.wx : efcWxNow()) !== 'rain'],
+  [/Oros camp/, () => !EFC_HOME.on],
+  [/a man who smells/, (who) => !efcBanterWoman(who[1])],
+  [/farm boys like us/, (who) => !who.some(efcBanterWoman)],
+];
+function efcBanterFits(card, who) {
+  const text = card.map((l) => l[1]).join(' '), here = [EFC_HOME.on ? '' : (EFC_LOYA_RAID.op || {}).place, efcBanterTown() ? 'Yantov' : ''];
+  return !here.some((n) => n && text.includes(n)) && EFC_BANTER_FIT.every(([re, ok]) => !re.test(text) || ok(who)); // nobody talks of the place he stands in as if it were far away
+}
+/* The next conversation that fits; one that doesn't keeps its place in the deck */
+function efcBanterCard(who = []) {
+  const B = EFC_BANTER, L = EFC_BANTER_LINES.MILITIA, next = () => B.deck.findLastIndex((k) => efcBanterFits(L[k], who));
+  if (next() < 0) { B.deck = L.map((_, i) => i); for (let i = B.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [B.deck[i], B.deck[j]] = [B.deck[j], B.deck[i]]; } }
+  return L[B.deck.splice(next(), 1)[0]];
 }
 /* Yantov and the harbour: no hills, no thyme */
 function efcBanterTown() { return Settings.map === 'claudov' || !!(mapById(Settings.map) || {}).yantov; }
@@ -55,8 +81,8 @@ function efcBanterStart() {
   if (!pairs.length) return false;
   const W = efcCall('ally:warTalk', pairs, L); // this war (W64, 98p), when there is something to say
   if (W) { EFC_BANTER.convo = { ...W, i: 0, at: MATCH.time }; return true; }
-  const p = pick(pairs);
-  EFC_BANTER.convo = { lines: efcBanterCard(), i: 0, who: Math.random() < 0.5 ? p : [p[1], p[0]], at: MATCH.time };
+  const p = pick(pairs), who = Math.random() < 0.5 ? p : [p[1], p[0]];
+  EFC_BANTER.convo = { lines: efcBanterCard(who), i: 0, who, at: MATCH.time };
   return true;
 }
 function efcBanterTalk(now) {
@@ -102,7 +128,7 @@ function efcBanterDraw(now) {
     hudStyle(r.el, 'left', on ? `${((p.x + 1) * 50).toFixed(1)}%` : ''); hudStyle(r.el, 'top', on ? `${((1 - p.y) * 50).toFixed(1)}%` : '');
   }
 }
-function efcBanterClear() { const B = EFC_BANTER; for (const r of B.rows) r.el.remove(); B.rows.length = 0; B.convo = null; }
+function efcBanterClear() { const B = EFC_BANTER; for (const r of B.rows) r.el.remove(); B.rows.length = 0; B.voices.length = 0; B.convo = null; }
 efcOn('ui:init', () => {
   const B = EFC_BANTER, st = document.createElement('style');
   st.textContent = `
@@ -117,7 +143,7 @@ efcOn('ui:init', () => {
   B.feed = document.createElement('div'); B.feed.id = 'efcTalkFeed'; B.root.append(B.feed); $('hud').append(B.root);
 });
 /* The first conversation waits for the briefing line to go */
-efcOn('raid:begin', () => { const B = EFC_BANTER; efcBanterClear(); B.said.clear(); B.shotT = -99; B.nextChat = MATCH.time + 5.5 + Math.random() * 4.5; });
+efcOn('raid:begin', () => { const B = EFC_BANTER; efcBanterClear(); B.said.clear(); B.heard.clear(); B.kinds.clear(); B.shotT = -99; B.nextChat = MATCH.time + 5.5 + Math.random() * 4.5; });
 efcOn('tick', efcBanterTick);
 for (const ev of ['raid:over', 'match:left']) efcOn(ev, efcBanterClear);
 efcOn('ally:order', (type, L) => { for (const b of L) efcBanterSay(b, EFC_BANTER_ACK[type], 'ack', 0); });

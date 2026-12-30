@@ -22,8 +22,8 @@ function efcWarGun() {
 function efcWarFacts(near) {
   const op = EFC_LOYA_RAID.op || {}, W = op.war && typeof op.war === 'object' ? op.war : {}, out = [], L = (k) => (Array.isArray(W[k]) ? W[k].filter((x) => x && x.name) : []);
   const dead = L('fallen'); if (dead.length) out.push({ on: 'fallen', fact: { ...dead[0], other: dead[1] ? dead[1].name : '' } });
-  for (const k of ['freed', 'lost', 'held']) for (const s of L(k)) out.push({ on: k, fact: { ...s, town: s.name, more: !!W.more } });
-  for (const b of near) { const h = W.homes && W.homes[b.efcAlly.id]; if (h && h.name) out.push({ on: 'home', who: b, fact: { ...h, town: h.name } }); }
+  for (const k of ['freed', 'lost', 'held']) for (const s of L(k)) out.push({ on: k, fact: { ...s, here: s.here || s.name === op.place, town: s.name, more: !!W.more } });
+  for (const b of near) { const h = W.homes && W.homes[b.efcAlly.id]; if (h && h.name) out.push({ on: 'home', who: b, fact: { ...h, here: h.here || h.name === op.place, town: h.name } }); }
   const g = efcWarGun(); if (g) out.push({ on: 'gun', fact: g });
   const sky = efcWxNow(); if (sky !== 'clear') out.push({ on: sky, fact: {} });
   if (efcNightOn()) out.push({ on: 'night', fact: { clear: sky === 'clear' } });

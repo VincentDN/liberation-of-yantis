@@ -112,10 +112,10 @@ const EFC_FR_RAID = {
     // the yard first (tests stand the player at container 0, away from the column)
     ['crate', 'crate', -20.5, -35], ['bag', 'bag', -35.3, -41], ['crate', 'medical', -37.9, -43.5], ['bag', 'bag', -18.5, -43],
     // the lookout
-    ['crate', 'crate', 5.6, 34], ['bag', 'bag', 15.6, 34], ['locker', 'locker', 9.5, 42.3], ['crate', 'medical', 12.6, 40.6],
+    ['crate', 'crate', 5.6, 34], ['bag', 'bag', 15.6, 34], ['locker', 'locker', 11.2, 39.2, 0], ['crate', 'medical', 12.6, 40.6],
     // the clearing, the forester's house, the hunter's hut, the ruins
     ['bag', 'bag', -42, 37], ['crate', 'crate', -43.5, 39.4], ['bag', 'bag', 44, -46], ['crate', 'medical', 42.4, -48], ['crate', 'crate', 44.8, 33.3], ['bag', 'bag', 31, -28], ['crate', 'crate', -50.6, -20],
-  ].map(([kind, table, x, z], i) => ({ kind, table, x, z, up: 0, yaw: (i * 2.39996) % 6.283 }))
+  ].map(([kind, table, x, z, yaw], i) => ({ kind, table, x, z, up: 0, yaw: yaw === undefined ? (i * 2.39996) % 6.283 : yaw }))
     .concat(EFC_CV_RAID.containers.filter((c) => Math.abs(c.z) < 6).map((c) => ({ ...c }))), // what lies by the road is the column's: as on Lykos
   guards: [
     ...EFC_CV_RAID.guards.slice(0, 3).map((g) => ({ ...g })), // the column's crews
