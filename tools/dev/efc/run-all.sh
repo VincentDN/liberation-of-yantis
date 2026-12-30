@@ -94,6 +94,7 @@ run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-loya-harbour-edge.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-loya-elatos.mjs
+run node tools/dev/efc/test-loya-u33-solid.mjs
 run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-holes.mjs
