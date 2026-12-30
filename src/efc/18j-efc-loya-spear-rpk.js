@@ -121,7 +121,7 @@ EFC_RAILS.rpk = {
 
 /* ---------- SIG Spear ---------- */
 const EFC_SPEAR = {
-  x: -0.0043, tan: 0x80613e, bare: -0.3393, // bore x, furniture colour, bare barrel end
+  x: -0.0043, bore: 0.0372, port: [0.019, 0.035, 0.074], tan: 0x80613e, bare: -0.3393, // bore x and height, where the cases leave, furniture colour, bare barrel end
   can: { min: -0.4793, shift: 0.09 }, // the file has its suppressor drawn apart, ahead of the brake: this brings it onto the barrel
   barrel: { spear_short: [-0.25, -0.05, 0.055], spear_long: [-0.335, -0.283, -0.1] }, // stretch: z0, z1, d
   cutBrake: -0.41, // mesh 10 holds both the brake (behind this z) and the suppressor's collar (ahead of it)
@@ -150,12 +150,12 @@ defineGun('spear', 'rifle', (c) => {
   const fix = EFC_PARTISAN_SIGHTS['loya spear'];
   fix.drop = ['muzzle']; if (A.optic) fix.drop.push('optic'); if (A.stock) fix.drop.push('stock');
   efcGunsCentred(model, c, S.x, 'scarh');
-  const by = info.mount.muzzle.y, tip = S.bare + d, tan = spec.camo ? M.metal : efcPartisanMaterial(S.tan);
+  const by = S.bore, tip = S.bare + d, tan = spec.camo ? M.metal : efcPartisanMaterial(S.tan);
   const mz = efcSpearMuzzle(), put = ([geo, mat], dz) => efcGunsMeshAt(g, geo, spec.camo ? M.metal : mat, -S.x, 0, d + dz);
   let end = tip;
   if (!A.muzzle || A.muzzle === 'spear_slx') { for (const m of mz.brake) put(m, 0); end = tip - 0.052; }
   if (A.muzzle === 'spear_slx') { for (const m of mz.can) put(m, S.can.shift); end = -0.6047 + S.can.shift + d; }
-  info.muzzle.position.set(0, by, end - 0.006);
+  info.muzzle.position.set(0, by, end - 0.006); info.eject.position.set(...S.port);
   info.mount.muzzle = { x: 0, y: by, z: tip, r: 0.0095 };
   if (A.optic) info.mount.optic = { y: 0.0885, z: 0.075, len: 0.13, D: 0.22 };
   // underside and left flank of the handguard, with short rails for what clamps there
@@ -180,6 +180,7 @@ defineGun('spear', 'rifle', (c) => {
 /* ---------- RPK ---------- */
 const EFC_RPK = {
   x: -0.0098, short: [-0.44, -0.27, 0.13], post: [-0.506, 0.1454], tip: [0.0945, -0.5262], // centre, short barrel stretch, front post, muzzle
+  bore: 0.0985, port: [0.02, 0.089, 0.146], // the bore's height once the model is levelled, and where the cases leave
 };
 EFC_PARTISAN_SIGHTS['loya rpk'] = { ...EFC_PARTISAN_SIGHTS['rpk (7.62×39)'] };
 /* The RPK Custom's file (18c) cut into its furniture by where each triangle lies: { handguard, stock, grip } -> [role, geometry] */
@@ -232,8 +233,8 @@ defineGun('rpk', 'rifle', (c) => {
   if (A.stock === 'rpk_none') { rb(at, M.dark, 0, 0.066, 0.328, 0.034, 0.066, 0.036, 0.004); info.butt = [0, 0.06, 0.348]; }
   if (A.grip === 'rpk_grip') { put('grip', efcRpkcGrip); info.gripDef = info.gripDef || null; }
   const y = R.tip[0], z = R.tip[1] + d;
-  info.muzzle.position.set(0, info.muzzle.position.y, z - 0.006);
-  info.mount.muzzle = { x: 0, y: info.mount.muzzle.y, z, r: 0.0085 };
+  info.muzzle.position.set(0, R.bore, z - 0.006); info.eject.position.set(...R.port);
+  info.mount.muzzle = { x: 0, y: R.bore, z, r: 0.0085 };
   if (A.muzzle === 'rpk_brake') {
     const b = new THREE.Group(); b.position.set(0, y - EFC_RPKC.bore, z - EFC_RPKC.brake[0] + 0.008); at.add(b);
     efcRpkcBrake(b, K, M); info.muzzle.position.z = z - 0.05;
@@ -256,7 +257,7 @@ defineGun('rpk', 'rifle', (c) => {
   };
   if (railed) info.gripL.set(0, 0.074, -0.18);
   if (A.mag === 'rpk_waffle') { const magAt = EFC_PARTISAN_MODELS.rpk.mount.magazine; info.buildMag = (p, ext) => { const m = new THREE.Group(); p.add(m); efcRpkcMag(m, ext, magAt); }; }
-  if (A.mag === 'rpk_30') info.magExt = 0.78;
+  else efcAkMagFit(c, A.mag === 'rpk_30' ? 'steel30' : 'steel40'); // 18gd
   info.efcGunsFit = { 'stock cnc': [0.07, 0.535], 'handguard mlok': [0.09, -0.052], 'magazine clear': [EFC_PARTISAN_MODELS.rpk.mount.magazine[1], EFC_PARTISAN_MODELS.rpk.mount.magazine[2], 'clear'] };
 });
 ATT_BUILD.rpk_dot = (c) => {

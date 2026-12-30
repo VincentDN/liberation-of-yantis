@@ -38,7 +38,8 @@ function efcRpgBuild(c) {
   info.magHome.set(0, y, T.front + 0.06); info.magGrip = new V3(0, -0.02, 0.03);
   info.buildMag = (parent) => { parent.position.copy(info.magHome); efcRpgRocketBuild(parent, M); }; // in place before the hands are measured against the gun
   info.gripR.set(0, -0.024, 0.066); info.gripL.set(0, y, -0.2);
-  info.muzzle.position.set(0, y, T.front - 0.02); info.eject.position.set(0, y, T.back); info.butt = [0, y, T.back];
+  info.muzzle.position.set(0, y, T.front - 0.02); info.eject.position.set(0, y, T.back); info.efcCase = null; // no brass
+  info.butt = [0, y, T.back];
   info.sightX = sx; info.sightY = sy; info.adsZ = 0.17; info.efcIron = { own: true, y: sy }; info.efcHip = { x: 0.03, y: -0.005, z: -0.06 };
   info.mount.muzzle = { x: 0, y, z: T.front, r: T.r };
   info.gripDef = { R: [{ c: [0, -0.012, 0.066], h: [0.013, 0.043, 0.018], r: 0.008, rx: 0.25 }], L: [{ c: [0, y, -0.205], h: [0.03, 0.03, 0.065], r: 0.028 }] };

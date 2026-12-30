@@ -92,7 +92,8 @@ function efcTracerUpdate(dt) {
     const col = T.col[tr.side], h = Math.min(tr.t, tr.d), tail = Math.max(T.skip, tr.t - T.trail), mid = Math.max(tail, h - T.head);
     const burn = tr.t > tr.d ? Math.max(0, 1 - (tr.t - tr.d) / T.trail) : 1, B = T.bright * burn;
     for (let c = 0; c < 3; c++) {
-      cH[c] = (T.hot[c] * 0.15 + col[c] * 0.85) * B; // the faction colour must survive the bodycam grade cM[c] = col[c] * B * 0.8; cT[c] = col[c] * B * T.trailA;
+      cH[c] = (T.hot[c] * 0.15 + col[c] * 0.85) * B; // the faction colour must survive the bodycam grade
+      cM[c] = col[c] * B * 0.8; cT[c] = col[c] * B * T.trailA;
       hA[c] = col[c] * B * T.haloA; hB[c] = col[c] * B * T.haloA * 0.3;
     }
     const Hp = _efcTrA.copy(tr.a).addScaledVector(tr.dir, h), Mp = _efcTrB.copy(tr.a).addScaledVector(tr.dir, mid);

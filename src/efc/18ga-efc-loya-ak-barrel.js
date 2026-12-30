@@ -48,33 +48,16 @@ function efcLoyaAkBarrelModel(A) {
   return model;
 }
 
-/* The wooden handguards of the long and heavy barrels, made from the factory one (gun metres): stretched with the metal round them;
-   the heavy one's lower half is also wider round the bore: [node, part, width, height] */
-const EFC_LOYA_AK_GUARDS = [['handguard-long', 'ak_long', 1, 1], ['handguard-heavy', 'ak_heavy', 1.2, 1.12]];
+/* The wooden handguards, drawn in code (18gd): the factory one, and those of the long and heavy barrels, which go forward with the metal
+   round them; the heavy one's lower half is also wider round the bore and has no tongue (it would stand out beside the receiver).
+   The gun file keeps giving the wood's material; its magazines and drum give theirs to ours */
 function efcLoyaAkGuards(parts) {
-  const { zen, wood } = EFC_LOYA_AK;
-  for (const { geo } of parts['handguard-wood']) { // the upper half down onto the lower one and level with the steel collars at its ends
-    const p = geo.attributes.position, root = efcLoyaAkPieces(geo), upper = new Set();
-    for (let i = 0; i < p.count; i++) if (p.getY(i) > wood.split) upper.add(root[i]);
-    for (let i = 0; i < p.count; i++) if (upper.has(root[i])) p.setXYZ(i, p.getX(i), p.getY(i) - 0.0028, p.getZ(i) - 0.0026);
-    geo.computeBoundingBox(); geo.computeBoundingSphere();
-  }
-  for (const [node, handguard, sx, sy] of EFC_LOYA_AK_GUARDS) {
-    const guard = efcLoyaAkGuardShift({ handguard });
-    parts[node] = parts['handguard-wood'].map(({ geo, mat }) => {
-      const g = geo.clone(), p = g.attributes.position, root = efcLoyaAkPieces(geo), upper = new Set(); // pieces that reach above the split
-      for (let i = 0; i < p.count; i++) if (p.getY(i) > wood.split) upper.add(root[i]);
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), low = !upper.has(root[i]), z = efcLoyaAkBarrelZ(low && sx > 1 ? Math.min(p.getZ(i), -0.0092) : p.getZ(i), guard, guard); // the wide one has no tongue: it would stand out beside the receiver
-        p.setXYZ(i, low ? zen.x + (x - zen.x) * sx : x, low ? zen.bore + (y - zen.bore) * sy : y, z);
-      }
-      const n = g.attributes.normal, long = 1 - guard / (EFC_LOYA_AK_BARREL.guard.rear - EFC_LOYA_AK_BARREL.guard.front), v = new V3(); // the file's own normals: some of its faces are wound the wrong way round
-      if (n) for (let i = 0; i < n.count; i++) { const low = !upper.has(root[i]); v.set(n.getX(i) / (low ? sx : 1), n.getY(i) / (low ? sy : 1), n.getZ(i) / long).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
-      g.computeBoundingBox(); g.computeBoundingSphere();
-      return { geo: g, mat };
-    });
-  }
-  for (const node of ['handguard-wood', ...EFC_LOYA_AK_GUARDS.map((r) => r[0])]) parts[node].push(efcLoyaAkGuardCap(parts[node]));
+  const guard = (handguard) => efcLoyaAkGuardShift({ handguard }), wood = parts['handguard-wood'][0].mat;
+  parts['handguard-wood'] = efcAkWoodGuard(wood, {});
+  parts['handguard-long'] = efcAkWoodGuard(wood, { guard: guard('ak_long') });
+  parts['handguard-heavy'] = efcAkWoodGuard(wood, { guard: guard('ak_heavy'), sx: 1.2, sy: 1.12, tongue: false });
+  parts['stock-wood'] = efcAkWoodStock(parts['stock-wood'][0].mat);
+  parts['mag-drum'] = [{ geo: efcAkDrumGeometry(), mat: parts['mag-drum'][0].mat }];
   return parts;
 }
 /* The heavy barrel: a thick ten-sided sleeve over the exposed barrel, thinner ahead of the gas block, with cooling ribs */

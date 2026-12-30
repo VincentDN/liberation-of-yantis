@@ -30,6 +30,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 **Guns, looks and sound**
 - **Every part fits every gun.** Drums, clear magazines, sights, grips, pull loops, lights and muzzle parts sit where they belong on all 45 guns of the firing range, in any combination.
 - **Sights tell the truth.** The mark of every red dot, holographic sight and 4x stays where the bullet goes while you walk, turn and fire; the sight's housing moves around it. The setting for reticle lag is gone.
+- **Shots leave from the barrel.** Flash, smoke and tracer start at the end of whatever barrel, brake or suppressor is fitted, on every gun; empty cases leave from the port, and tracers draw their trail.
 - **Kit you can trust.** A fighter can be given one exact gun, the same things stack when you drag them together, a gun dropped on a full slot swaps, and P pauses the whole raid.
 - **Guns.** Mosin-Nagant, Draco, SAK-21, PP-19-01, a new StG 44 and the belt-fed PKM from the armoured column; a SPAS-12 that looks like one; the M4, SIG Spear, SKS, RPK and SAK-21 can be modded; new hands, reloads and iron sights on every gun; a 3D workbench.
 - **The picture fills the screen.** The round bodycam lens with its black corners is gone; the corners are only slightly darker.

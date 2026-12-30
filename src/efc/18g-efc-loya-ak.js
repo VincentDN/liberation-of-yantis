@@ -131,7 +131,7 @@ function efcLoyaAkBuild(c) {
   const mz = fitted('muzzle'), ahead = new V3(0, 0, shift);
   const onBore = (x) => { const p = efcLoyaAkPoint(x, EFC_LOYA_AK.bore); return efcLoyaAkTilted([p.x, p.y, p.z + shift]); }, bare = onBore(EFC_LOYA_AK.barrel);
   if (!A.muzzle) nodes.push('muzzle-slant');
-  info.muzzle.position.x = EFC_LOYA_AK.zen.x;
+  info.muzzle.position.x = EFC_LOYA_AK.zen.x; info.eject.position.set(0.01, 0.077, 0.084); // the port over the magazine (U14)
   if (A.muzzle !== 'ak_dtk1') {
     const tip = onBore(mz ? mz[8].tip : A.muzzle ? EFC_LOYA_AK.barrel : EFC_LOYA_AK.slant);
     info.muzzle.position.set(tip[0], tip[1], tip[2] - 0.004);
@@ -153,10 +153,12 @@ function efcLoyaAkBuild(c) {
     info.gripL.set(p[0], p[1] - 0.04, p[2] + 0.01); info.lFrame = 'Lv';
   }
   if (A.stock === 'nostock') info.butt = [0, info.butt[1], EFC_LOYA_AK_FIT.cut];
-  // magazine: the Zenitco's own, or one of ours around the magazine home; Claudov's extended magazine stretches the factory one
+  // magazine: drawn in code (18gd), the file's ones with the file's material; the drum hangs around the magazine home
   const mag = fitted('mag'), home = info.magHome.clone().negate();
   if (A.mag === 'ak_drum') home.z += 0.012; // its neck in the middle of the well
-  if (mag) info.buildMag = (parent) => efcLoyaAkAdd(parent, mag[3], home);
+  const curved = { ak_bakelite: 'bakelite', ak_polymer: 'polymer' }[A.mag];
+  if (mag && !curved) info.buildMag = (parent) => efcLoyaAkAdd(parent, mag[3], home);
+  else efcAkMagFit(c, curved || (A.mag === 'xmag' ? 'banana' : 'steel30'), curved && EFC_LOYA_AK.parts[mag[3]][0].mat);
 }
 function efcLoyaAkLoad() {
   const url = efcGlbGunUrls()[EFC_LOYA_AK.file];
@@ -164,7 +166,7 @@ function efcLoyaAkLoad() {
   EFC_LOYA_AK.state = 'loading';
   new THREE.GLTFLoader().load(url, (gltf) => {
     try {
-      EFC_LOYA_AK.parts = efcLoyaAkGuards(efcLoyaAkBake(gltf)); EFC_LOYA_AK.parts['stock-cut'] = EFC_LOYA_AK.parts['stock-wood'].map(({ geo, mat }) => ({ geo: efcLoyaAkSaw(geo, EFC_LOYA_AK_FIT.cut), mat })); EFC_LOYA_AK.state = 'ready';
+      EFC_LOYA_AK.parts = efcLoyaAkGuards(efcLoyaAkBake(gltf)); EFC_LOYA_AK.parts['stock-cut'] = EFC_LOYA_AK.parts['stock-wood'].slice(0, 1).map(({ geo, mat }) => ({ geo: efcLoyaAkSaw(geo, EFC_LOYA_AK_FIT.cut), mat })); EFC_LOYA_AK.state = 'ready';
       efcGlbGunReady('ak47');
     } catch (e) { EFC_LOYA_AK.state = 'failed'; console.error('[efc] AK-47: could not bake the gun', e); }
   }, undefined, (e) => { EFC_LOYA_AK.state = 'failed'; console.warn('[efc] AK-47: ' + (e && e.message)); });

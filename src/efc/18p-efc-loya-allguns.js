@@ -32,14 +32,21 @@ const EFC_XG = {
     cut: { optic: [[[-1, 0.1428, -0.13], [1, 1, 0.03]]], muzzle: [[[-1, -1, -1], [1, 1, -0.5165]]] } },
   // the test table (18d), and the two of our own files
   vz58a: { o: { y: 0.0525, z: 0.03, rail: 0.11 }, m: { y: 0.0225, z: -0.517, r: 0.0085 }, u: { y: -0.0055, z: -0.25, rail: 0.09 }, s: { x: -0.0155, y: 0.02, z: -0.25, rail: 0.07 } },
-  vz58b: { o: { y: 0.0635, z: 0.05, rail: 0.11 }, m: { y: 0.0335, z: -0.466, r: 0.0085 }, u: { y: 0.0065, z: -0.21, rail: 0.09 }, s: { x: -0.0195, y: 0.034, z: -0.21, rail: 0.07 } },
+  vz58b: { o: { y: 0.0635, z: 0.05, rail: 0.11 }, m: { y: 0.0335, z: -0.466, end: -0.4827, r: 0.0085 }, u: { y: 0.0065, z: -0.21, rail: 0.09 }, s: { x: -0.0195, y: 0.034, z: -0.21, rail: 0.07 } },
   ia2: { o: { y: 0.0725, z: -0.01, len: 0.3 }, m: { y: 0.033, z: -0.5, r: 0.0085 }, u: { y: 0.003, z: -0.29, len: 0.09 }, s: { x: -0.0235, y: 0.035, z: -0.27 }, cut: { under: [[[-0.05, -0.2, -0.36], [0.05, 0.0015, -0.27]]] } },
   m4a1lp: { o: { y: 0.0925, z: -0.04, rail: 0.1 }, m: { y: 0.028, z: -0.532, r: 0.0085 }, u: { y: 0.005, z: -0.25, rail: 0.09 }, s: { x: -0.026, y: 0.033, z: -0.25, rail: 0.07 } },
   g3m: { o: { y: 0.0895, z: -0.02, len: 0.13 }, m: { y: 0.0425, z: -0.613, r: 0.0085 }, u: { y: 0.0225, z: -0.29, rail: 0.1 }, s: { x: -0.0205, y: 0.05, z: -0.3, rail: 0.07 } },
-  bren805: { cut: { optic: [[[-0.03, 0.0882, 0.085], [0.03, 0.2, 0.16]], [[-0.03, 0.0882, -0.3], [0.03, 0.2, -0.23]]] }, o: { y: 0.0875, z: -0.05, len: 0.24 }, m: { y: 0.037, z: -0.528, r: 0.0085 }, u: { y: 0.007, z: -0.2, len: 0.1 }, s: { x: -0.0235, y: 0.045, z: -0.2 } },
+  bren805: { cut: { optic: [[[-0.03, 0.0882, 0.085], [0.03, 0.2, 0.16]], [[-0.03, 0.0882, -0.3], [0.03, 0.2, -0.23]]] }, o: { y: 0.0875, z: -0.05, len: 0.24 }, m: { y: 0.037, z: -0.528, end: -0.53, r: 0.0085 }, u: { y: 0.007, z: -0.2, len: 0.1 }, s: { x: -0.0235, y: 0.045, z: -0.2 } },
   qhb: { o: { y: 0.0715, z: -0.03, rail: 0.11 }, m: { y: 0.039, z: -0.39, r: 0.0085 }, u: { y: 0.0185, z: -0.24, rail: 0.1 }, s: { x: -0.0195, y: 0.045, z: -0.25, rail: 0.07 }, saw: -0.388, cut: { optic: [[[-0.03, 0.0725, 0.03], [0.03, 0.2, 0.09]], [[-0.03, 0.0725, -0.385], [0.03, 0.2, -0.32]]] } },
   mosin: { o: { y: 0.0655, z: -0.33, rail: 0.12, D: 0.36 }, m: { y: 0.05, z: -0.889, r: 0.0085 }, u: { y: 0.0225, z: -0.6, rail: 0.07 }, s: { x: -0.0115, y: 0.042, z: -0.52, rail: 0.07 } },
   pkm: { o: { y: 0.1055, z: -0.06, rail: 0.1 }, m: { y: 0.058, z: -0.73, r: 0.0095 }, s: { x: -0.0125, y: 0.045, z: -0.4, rail: 0.07 }, cut: { muzzle: [[[-1, 0.03, -1], [1, 0.0855, -0.735]]] } },
+};
+/* Where the empty cases leave (U14): on the port the model shows, a hair off the surface; way: which way they fly when it is not to the right
+   (vmShell, 06-weapons.js) */
+const EFC_XG_PORT = {
+  ak74m: [0.01, 0.077, 0.084], ak15k: [0.009, 0.084, -0.009], g3: [0.012, 0.063, 0.024], m16: [0.015, 0.045, 0.107], mk14: [0.004, 0.067, 0.07],
+  ppsh41: [0.006, 0.08, -0.024, [0.35, 1.6, 0.5]], bren: [-0.004, -0.045, 0.11, [0.15, -1.2, 0.4]], chauchat: [0.015, 0.055, 0.003], spearretro: [0.015, 0.035, 0.074],
+  rpkc: [0.013, 0.1, 0.095], famas: [0.026, 0.042, 0.152],
 };
 const EFC_XG_ENGINE = ['mp5', 'scarh', 'famas', 'mp7', 'ump45', 'vector', 'aa12', 'm1014', 'rem870', 'spas12', 'l96', 'svd', 'm82', 'm9', 'usp', 'glock18', 'deagle'];
 const EFC_XG_PARTISAN = ['ak74m', 'ak15k', 'g3', 'm16', 'mk14', 'ppsh41', 'bren', 'chauchat', 'spearretro'];
@@ -263,13 +270,16 @@ function efcXgBuild(id, base, c) {
   const glb = typeof EFC_GLBGUNS !== 'undefined' && EFC_GLBGUNS[id], native = glb && glb.native;
   if (A.optic && native) glb.native = false; // our rear aperture on the G3 stands where the optic looks
   try { base(c); } finally { c.A = A; if (model && R.drop) { if (fix) EFC_PARTISAN_SIGHTS[key] = fix; else delete EFC_PARTISAN_SIGHTS[key]; } if (native) glb.native = native; }
+  if (id === 'famas') info.eject.position.set(...EFC_XG_PORT.famas); // over its magazine, behind the grip
   if (EFC_XG_ENGINE.includes(id) || !efcXgReady(id)) return;
   if (R.saw && A.muzzle) efcXgSaw(info, R.saw);
   for (const slot in R.cut) if (A[slot]) for (const box of R.cut[slot]) efcXgCut(info, box);
   const mid = new THREE.Group(); mid.position.x = X; g.add(mid);
   const { o, m, u, s } = R, mt = info.mount;
   if (id === 'spearretro') efcXgMcxMuzzle(c, mid, m);
-  if (m && A.muzzle) { mt.muzzle = { x: X, y: m.y, z: m.z, r: m.r }; info.muzzle.position.x = X; info.muzzle.position.y = m.y; }
+  if (m) { info.muzzle.position.x = X; info.muzzle.position.y = m.y; if (m.end) info.muzzle.position.z = m.end - 0.004; } // on the bore with nothing fitted too (U14)
+  if (m && A.muzzle) mt.muzzle = { x: X, y: m.y, z: m.z, r: m.r };
+  if (EFC_XG_PORT[id]) { const [x, y, z, way] = EFC_XG_PORT[id]; info.eject.position.set(x, y, z); if (way) info.efcCase = way; }
   if (id === 'qhb' && A.muzzle) cy(mid, M.metal, 0, m.y, m.z + 0.02, m.r, 0.06); // the bare barrel under its suppressor
   if (o) {
     const at = A.optic === 'acog' && o.acog ? o.acog : o.z;
@@ -304,6 +314,8 @@ function efcXgBuild(id, base, c) {
     rb(g, M.dark, 0, 0.055, -0.1075, 0.0305, 0.042, 0.05, 0.002);
     info.buildMag = (p) => curvedMag(p, M, 7, 0.19, 0.022, 0.042, 0.3, M.metal); info.magGrip = new V3(0, -0.09, -0.01);
   }
+  if (id === 'ak74m') efcAkMagFit(c, A.mag === 'xmag' ? 'banana' : 'plum30'); // the AK pattern's magazines are drawn in code (18gd)
+  if (id === 'ak15k') efcAkMagFit(c, A.mag === 'xmag' ? 'banana' : 'polymer');
   if (A.mag === 'spear_25') info.magExt = 1.22;
   if (A.mag === 'rpk_30') info.magExt = 0.78;
   if (A.mag === 'rifle_xmag' && glb) { const box = info.buildMag; info.buildMag = (p) => { box(p); const top = new THREE.Box3().setFromObject(p).max.y - p.getWorldPosition(new V3()).y; for (const k of p.children) { k.scale.y = 1.28; k.position.y -= top * 0.28; } }; } // the file's magazine has one length; its top stays in the well
@@ -367,6 +379,17 @@ for (const [key, guns] of Object.entries(EFC_XG_DRUMS)) {
     if (shift === undefined || !EFC_LOYA_AK.parts) return build(c);
     const home = efcLoyaAkTilted(EFC_LOYA_AK.model.mount.magazine), at = new V3(-home[0], (spec.model === 'rpk' ? 0.009 : 0) - home[1], shift - home[2]);
     info.buildMag = (parent) => { efcLoyaAkAdd(parent, 'mag-drum', at); if (spec.camo) parent.traverse((o) => { if (o.isMesh) o.material = c.M.dark; }); };
+  };
+}
+/* Partisan's curved spare magazines for the AK pattern: our shapes in the spare's own material (the translucent one stays so) */
+const EFC_XG_CURVED = { p4e8ac8ec9: { ak74m: 'plum30', ak15k: 'polymer' }, p6745857a5: { ak74m: 'plum45' }, p8bf7c160c: { ak74m: 'quad60', ak15k: 'quad60' }, pf051afab5: { ak15k: 'poly40' } };
+for (const [key, guns] of Object.entries(EFC_XG_CURVED)) {
+  const build = ATT_BUILD[key]; if (!build) continue;
+  ATT_BUILD[key] = (c) => {
+    build(c);
+    const kind = guns[c.spec.model]; if (!kind) return;
+    const own = new THREE.Group(); c.info.buildMag(own, 1); let mat = null; own.traverse((o) => { if (o.isMesh && !mat) mat = o.material; });
+    efcAkMagFit(c, kind, mat);
   };
 }
 efcOn('glbguns:ready', (id) => { if (id === 'ak47') for (const gun of ['ak74m', 'ak15k', 'rpk']) efcGlbGunReady(gun); }); // the drum has arrived
