@@ -4,16 +4,53 @@ Work for Gemini agents, as ready-to-paste card prompts in [cards/](cards/). One 
 the card's line. Each card branches `neon/g<NN>-...` from `beta`, lists the only files it may change, merges into `beta` when its
 checks are green (never `main`, no pull requests), and ends with a five-sentence report to Vincent.
 
+**From batch 3 on** a card is short, the common rules are in [RULES.md](RULES.md), and one session works through many cards.
+
 **How to pick the next card:** take the first row whose status is open and whose "after" cards have merged. Mark a card done here
-only with its merge commit on `beta` (card G17 catches up any row left open). If a card turns out to be done already, or blocked,
+only when it is merged into `beta` (batch 3: in the same merge). If a card turns out to be done already, or blocked,
 write that in its status.
 
-**22 Dec: every card here is done. Gemini: nothing to pick up until new cards
-(G38 and on) are added.**
+**30 Dec: batch 3 (G38 to G65) is open.** One prompt works through all of it: [RUN-BATCH-3.md](RUN-BATCH-3.md). Batches 1 and 2 are done.
 
-Cards are chosen to stay out of the way of: the Claude thread on the AK grip and the workbench (`18*`, `06*`, `22-efc-stash-mods.js`,
+Batches 1 and 2 were chosen to stay out of the way of: the Claude thread on the AK grip and the workbench (`18*`, `06*`, `22-efc-stash-mods.js`,
 `50-efc-ui-workbench.js`, `50b-efc-loya-bench3d.js`, `66-efc-range-workbench.js`), the Gemini stutter job (`neon/s50-action-stutter`:
 `89b`, `89c`, `05a-sfx.js`, `09a-loading.js`, `PERF-S50.md`), the own-name release (N1-N3) and everything waiting on Vincent.
+
+## Batch 3 (30 Dec, from `beta` b81df065)
+
+Prompt: [RUN-BATCH-3.md](RUN-BATCH-3.md). Rules for every card: [RULES.md](RULES.md). Claude threads work at the same time on guns, hands, the workbench,
+soldiers, vehicles, maps, battles and performance, so no card here changes those. Tracks: A = tests for finished systems; B = screens; C = text and promises; D = the playtest of 23 Dec, checked again; E = documents.
+
+| # | Track | Card | Lane | Size | After | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| G38 | A | [Test: rounds for auto-resolve](cards/38-test-auto-supplies.md) | campaign | S |  | open |
+| G39 | A | [Test: fighters look like what they wear](cards/39-test-band-looks.md) | campaign | XS |  | open |
+| G40 | A | [Test: loading, loading failed, and a second tab](cards/40-test-island-notices.md) | campaign | S |  | open |
+| G41 | A | [Test: focus goes back when a dialog closes](cards/41-test-island-dialogs.md) | campaign | S |  | open |
+| G42 | A | [Test: trade, talk and recruiting in a place](cards/42-test-village-services.md) | campaign | M |  | open |
+| G43 | A | [Test: marching on the island map](cards/43-test-travel.md) | campaign | M |  | open |
+| G44 | A | [Test: the map shows who holds what](cards/44-test-map-marks.md) | campaign | M |  | open |
+| G45 | A | [Test: the HUD in a large battle](cards/45-test-battle-hud.md) | raid | S |  | open |
+| G46 | A | [Test: arranging a crate during a raid](cards/46-test-container-ui.md) | stash | S |  | open |
+| G47 | A | [Test: your own flag over your own places](cards/47-test-seahorse-flags.md) | raid | S |  | open |
+| G48 | B | [Island sweep: the screens added since 23 Dec](cards/48-sweep-island-new.md) | campaign | M |  | open |
+| G49 | B | [Game sweep: the screens added since 23 Dec](cards/49-sweep-game-new.md) | core | M |  | open |
+| G50 | B | [Fix the layout faults the island sweep found](cards/50-fix-island-layout.md) | campaign | S | G48 | open |
+| G51 | B | [Keyboard and reduced motion on the new screens](cards/51-keyboard-motion-new.md) | core | M | G48, G49 | open |
+| G52 | B | [Screen reader names on the island page](cards/52-aria-island.md) | campaign | M | G48 | open |
+| G53 | B | [No French on the new screens](cards/53-english-new.md) | core | S | G49 | open |
+| G54 | C | [One word per thing, on every screen](cards/54-wording-sweep.md) | campaign | M |  | open |
+| G55 | C | [Two loading tips the key check does not know](cards/55-tip-topics.md) | core | XS |  | open |
+| G56 | C | [Is the handbook still true?](cards/56-handbook-check.md) | core | M |  | open |
+| G57 | C | [What do the class cards promise that a raid does not do?](cards/57-ability-audit.md) | campaign | M |  | open |
+| G58 | D | [Go back through the campaign report](cards/58-recheck-campaign.md) | core | L |  | open |
+| G59 | D | [Go back through the raids and combat report](cards/59-recheck-raids.md) | core | L |  | open |
+| G60 | D | [Go back through the allies and defence report](cards/60-recheck-allies.md) | core | L |  | open |
+| G61 | D | [Fix the small island faults that are left](cards/61-fix-island-small.md) | campaign | M | G58 | open |
+| G62 | E | [Status: the days from 23 to 30 Dec](cards/62-status-catchup.md) | core | S |  | open |
+| G63 | E | [Roadmap rows against what is on beta](cards/63-roadmap-truth.md) | core | M |  | open |
+| G64 | E | [README and the owners of new files](cards/64-readme-lanes.md) | core | S |  | open |
+| G65 | E | [Changelog, code map and controls, made again](cards/65-generated-docs.md) | core | S | all other cards | open |
 
 ## Batch 1 (20 Dec morning, from `beta` ed48d02)
 
