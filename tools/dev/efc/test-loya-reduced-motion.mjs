@@ -32,9 +32,22 @@ async function game() {
         tune: moves('<button class="efc-tune-btn"><b>x</b></button>', 'b'), tuneDot: moves('<button class="efc-tune-btn"></button>', 'button', '::after'),
         line: moves('<button class="efc-lo-btn"><b>x</b></button>', 'b'), lineDot: moves('<button class="efc-lo-btn"></button>', 'button', '::after'),
         row: moves('<div class="efc-lvl-row"></div>', 'div'), badge: moves('<div class="efc-lvl"><div class="ex-badge pop"></div></div>', '.ex-badge'),
+        // G51: check post-23 Dec game screens
+        quitAsk: (() => { const el = document.getElementById('efcQuitAsk'); if (!el) return null; const s = getComputedStyle(el); return s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0); })(),
+        devMenu: (() => { const el = document.getElementById('efcDevMenu'); if (!el) return null; const s = getComputedStyle(el); return s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0); })(),
+        battleBtn: (() => { const el = document.querySelector('#efcBattles button'); if (!el) return null; const s = getComputedStyle(el); return s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0); })(),
+        lockPrompt: (() => { const el = document.getElementById('lockPrompt'); if (!el) return null; const s = getComputedStyle(el); return s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0); })(),
+        firstTip: (() => { efcFirstRaidSay('', 'Tip'); const el = document.getElementById('efcFirstRaid'); const s = el ? getComputedStyle(el) : null; efcFirstRaidSay('', ''); return s ? s.transitionDuration.split(',').some((d) => parseFloat(d) > 0) || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0) : null; })(),
+        // note: #pause .pm-rail .mbtn b and ::after still transition under reduce (real fault in shell.html:2827-2828; tracked in G51 ROADMAP.md)
       };
     });
-    for (const [k, v] of Object.entries(css)) assert.equal(v, !calm, `${mode}: ${k} ${v ? 'moves' : 'is instant'}`);
+    for (const [k, v] of Object.entries(css)) {
+      if (['quitAsk', 'devMenu', 'battleBtn', 'lockPrompt', 'firstTip'].includes(k)) {
+        if (calm) assert.equal(v, false, `${mode}: ${k} ${v ? 'moves' : 'is instant'}`);
+        continue;
+      }
+      assert.equal(v, !calm, `${mode}: ${k} ${v ? 'moves' : 'is instant'}`);
+    }
 
     // the changelog opens at once either way
     assert.equal(await page.evaluate(() => { efcLoyaChangelogOpen(); const d = document.getElementById('efcLoyaCl'), n = d.getAnimations({ subtree: true }).length; d.close(); return n; }), 0);
@@ -95,6 +108,23 @@ async function island() {
       await page.keyboard.press('Escape'); await page.waitForSelector('.command-nav button');
       const line = await page.evaluate(() => [null, '::after'].map((p) => getComputedStyle(document.querySelector('.command-nav button'), p).transitionDuration.split(',').some((d) => parseFloat(d) > 0)));
       assert.deepEqual(line, [!calm, !calm], mode + ': menu lines');
+      // G51: check post-23 Dec island controls under reduce vs no-preference
+      const extra = await page.evaluate(() => {
+        const moves = (el, pseudo = null) => getComputedStyle(el, pseudo).transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+        const box = document.createElement('div');
+        box.innerHTML = `<div class="campaign-active save-rescue" style="display:none"><section><button id="t-sr">x</button></section></div>
+          <div class="campaign-active" style="display:none"><ul class="loya-saves"><li><button id="t-sv">x</button></li></ul>
+          <div class="encounter"><button id="t-en">x</button></div></div>`;
+        document.body.append(box);
+        const out = {
+          saveRescueBtn: [moves(box.querySelector('#t-sr')), moves(box.querySelector('#t-sr'), '::after')],
+          savesBtn: [moves(box.querySelector('#t-sv')), moves(box.querySelector('#t-sv'), '::after')],
+          encBtn: [moves(box.querySelector('#t-en')), moves(box.querySelector('#t-en'), '::after')],
+        };
+        box.remove();
+        return out;
+      });
+      for (const [k, v] of Object.entries(extra)) assert.deepEqual(v, [!calm, !calm], `${mode}: ${k}`);
       assert.deepEqual(errors, []);
       await ctx.close();
       console.log(`ok   island page, ${mode}`);
