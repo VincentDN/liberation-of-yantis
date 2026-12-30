@@ -108,20 +108,6 @@ function efcDrcGrip(p, M) {
   rb(p, M.poly, 0, -0.067, 0.1475, 0.0285, 0.006, 0.044, 0.002, -0.28);
   prof(p, M.metal, [[0.026, 0.037, 0.001], [0.0285, 0.037, 0.001], [0.031, 0.0035, 0.004], [0.086, 0.0015, 0.01], [0.0995, 0.024, 0.003], [0.102, 0.022, 0.003], [0.089, -0.0015, 0.012], [0.0285, 0.0005, 0.006]], 0.0135, 0, 0.0006, 0.002);
 }
-/* Steel thirty: the AK curve with the three long pressed ribs on each side */
-function efcDrcMag(p, M, ext) {
-  const len = 0.187 * ext, curve = 0.62, w = 0.0255;
-  curvedMag(p, M, 9, len, w, 0.066, curve, M.dark);
-  for (const off of [-0.019, 0, 0.019]) for (const s of [-1, 1]) {
-    const a = [], b = [], ds = len / 20; let y = 0, z = 0;
-    for (let i = 0; i <= 20; i++) { // the same arc as curvedMag
-      const t = curve * i / 20;
-      if (i >= 3 && i <= 18) { const k = [z - Math.cos(t) * off, y + Math.sin(t) * off]; a.push([k[0] - 0.0032, k[1], 0]); b.unshift([k[0] + 0.0032, k[1], 0]); }
-      y -= Math.cos(t + curve / 40) * ds; z -= Math.sin(t + curve / 40) * ds;
-    }
-    prof(p, M.dark, a.concat(b), 0.0016, s * (w / 2 + 0.0004), 0.0005, 0.0005);
-  }
-}
 function efcDrcWoodMat(c) {
   const paint = efcPaintOf(c.A);
   if (c.spec.camo) return paint ? efcPaintMat(paint, c.M.metal) : c.M.metal;
@@ -162,7 +148,7 @@ function efcDrcBuild(c) {
   if (!cover) piece('rail', () => { efcDrcCover(g, MC); efcDrcLeaf(g, c); });
   if (!A.grip) piece('grip', () => efcDrcGrip(g, M));
   if (!A.stock) piece('stock', () => { rb(g, M.dark, 0, 0.058, 0.1735, 0.03, 0.044, 0.006, 0.0015); part(g, G_TOR, M.metal, 0, 0.0385, 0.182, 0.0075, 0.0075, 0.0075, 0, Math.PI / 2, 0); });
-  if (!A.mag) info.buildMag = (p, ext) => efcDrcMag(p, MC, ext);
+  efcAkMagFit(c, A.mag ? 'polymer' : 'steel30'); // 18gd
   // hands, muzzle, mounts
   info.gripL.set(0, 0.046, full ? -0.18 : railed ? -0.15 : -0.17);
   info.gripDef = {

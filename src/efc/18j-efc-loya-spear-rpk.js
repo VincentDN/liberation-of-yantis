@@ -258,7 +258,7 @@ defineGun('rpk', 'rifle', (c) => {
   };
   if (railed) info.gripL.set(0, 0.074, -0.18);
   if (A.mag === 'rpk_waffle') { const magAt = EFC_PARTISAN_MODELS.rpk.mount.magazine; info.buildMag = (p, ext) => { const m = new THREE.Group(); p.add(m); efcRpkcMag(m, ext, magAt); }; }
-  if (A.mag === 'rpk_30') info.magExt = 0.78;
+  else efcAkMagFit(c, A.mag === 'rpk_30' ? 'steel30' : 'steel40'); // 18gd
   info.efcGunsFit = { 'stock cnc': [0.07, 0.535], 'handguard mlok': [0.09, -0.052], 'magazine clear': [EFC_PARTISAN_MODELS.rpk.mount.magazine[1], EFC_PARTISAN_MODELS.rpk.mount.magazine[2], 'clear'] };
 });
 ATT_BUILD.rpk_dot = (c) => {
