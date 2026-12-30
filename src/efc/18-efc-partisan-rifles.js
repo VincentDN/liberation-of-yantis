@@ -69,6 +69,7 @@ function efcPartisanGeometry(model) {
     geometry.userData.efcExtLow = efcPartisanLowGeometry;
     return { slot, geometry, material: efcPartisanMaterial(color) };
   });
+  if (model.refine) model.refine(meshes);
   const set = { meshes, magAt, min, max };
   EFC_PARTISAN_GEOMETRY.set(model, set);
   return set;
@@ -151,6 +152,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
     pivot.add(body);
     g.add(pivot);
   }
+  info.efcBody = body; // the model's own frame, for what is fitted to it (18g)
   meshes.forEach((part, i) => {
     if (part.slot === 'magazine' || replaced.has(part.slot) || drop.has(part.slot)) return;
     const recolor = fix.recolor?.[i], cut = fix.recolorBox?.find(r => r.mesh === i);

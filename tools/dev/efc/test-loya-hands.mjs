@@ -14,11 +14,11 @@ try {
     const g = handGeometry(1, null, null), lo = efcHandGeometryBase !== handGeometry;
     return { tris: g.index.count / 3, uv: !!g.attributes.uv, skin: !!g.attributes.skinWeight, lo, hip: VM_HIP.rifle.join(), ak: EFC_HOLD.ak.hip.join(), table: Object.keys(EFC_GUNWORK).filter((k) => !GUN_MODELS[k] && (k !== 'mosin' || typeof EFC_MOSIN !== 'undefined') && (k !== 'pp19' || efcPp19Url())) }; // the Mosin's model comes with its own file (18i)
   });
-  check(S.tris > 1500 && S.tris < 4000 && S.uv && S.skin && S.lo, 'sculpted hand in use', '');
+  check(S.tris > 400 && S.tris < 1500 && S.uv && S.skin && S.lo, 'low-poly glove in use', '');
   check(S.hip === '0.13,-0.15,-0.28,0.07,0.12,-0.04' && S.ak !== S.hip, 'resting pose: shared one as before 10 Dec, AKs keep theirs');
   check(!S.table.length, 'every line of EFC_GUNWORK names a gun', S.table.join());
-  const builds = ['ak47~ak_heavy.paint_grey', 'ak47~ak_long', 'sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip', 'stg44~red.stg_short.vgrip.stg_poly.stg_groove', 'draco~drc_rail.vgrip', 'draco~drc_ak15.drc_cover.drc_grip.drc_stock.drc_mag', 'sak21~holo.sak_rubber.sak_prs.sak_drum', 'sak21~acog.agrip.sak_cnc.sak_40']; // workbench guns (18i to 18m) are held and loaded like the plain ones
-  for (const id of all.concat(builds).filter((id, i) => only ? only.includes(id) : i % parts === part - 1)) {
+  const builds = ['ak47~ak_heavy.paint_grey', 'ak47~ak_long', 'ak47~agrip', 'ak47~ak_railhg.agrip', 'ak47~ak_long.vgrip', 'sks~sks_30.sks_pistol.sks_fold', 'm4~m4_drum.m4_quad.vgrip', 'spear~spear_25.spear_short.agrip', 'rpk~red.rpk_rail.vgrip.rpk_waffle.rpk_grip', 'stg44~red.stg_short.vgrip.stg_poly.stg_groove', 'draco~drc_rail.vgrip', 'draco~drc_ak15.drc_cover.drc_grip.drc_stock.drc_mag', 'sak21~holo.sak_rubber.sak_prs.sak_drum', 'sak21~acog.agrip.sak_cnc.sak_40']; // workbench guns (18i to 18m) are held and loaded like the plain ones
+  for (const id of only || all.concat(builds).filter((id, i) => i % parts === part - 1)) {
     const r = await page.evaluate((id) => {
       for (const e of entities) if (!e.isPlayer) e.off = true;
       Settings.efcBodycam = false;

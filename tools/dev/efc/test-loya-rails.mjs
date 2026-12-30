@@ -26,7 +26,7 @@ try {
   ok('the gun key carries the places and reads back to the same gun, with the same numbers');
 
   const moved = await page.evaluate(() => {
-    const at = (key, slot) => { const I = buildGunModel(key); I.group.updateMatrixWorld(true); const b = new THREE.Box3(); efcRailParts(I, slot).forEach((o) => b.expandByObject(o)); return { z: b.min.z, x: b.min.x, ads: I.adsZ, dot: I.dot && I.dot.position.z, hand: I.gripL.z, laser: I.laser && I.laser.z, rail: I.mount.optic.y, y: b.min.y }; };
+    const at = (key, slot) => { const I = buildGunModel(key); I.group.updateMatrixWorld(true); const b = new THREE.Box3(); efcRailParts(I, slot).forEach((o) => b.expandByObject(o)); return { z: b.min.z, x: b.min.x, ads: I.adsZ, dot: I.dot && I.dot.getWorldPosition(new THREE.Vector3()).z, hand: I.gripL.z, laser: I.laser && I.laser.z, rail: I.mount.optic.y, y: b.min.y }; };
     return { red: [at('ak47~red', 'optic'), at('ak47~red.at_ob2', 'optic')], grip: ['vgrip', 'ak_rk1'].map((p) => [at('ak47~' + p, 'under'), at('ak47~' + p + '.at_ub3', 'under')]),
       laser: [at('ak47~laser', 'side'), at('ak47~laser.at_sf1', 'side')], b33: at('ak47~red.ak_b33', 'optic'),
       flank: ((I) => { I.group.updateMatrixWorld(true); const b = new THREE.Box3(); efcRailParts(I, 'side').forEach((o) => b.expandByObject(o)); return { side: I.mount.side.x, beam: I.laser.x, out: b.max.x }; })(buildGunModel('ak47~laser')) };

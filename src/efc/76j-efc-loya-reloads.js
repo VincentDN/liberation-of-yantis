@@ -25,8 +25,8 @@ const EFC_RL_POSE = { // how the gun is presented while the magazine is out, by 
 function efcRlGun(t, P, d = [0, 0, 0, 0, 0, 0], k = 1) { return [t, ...P.map((v, i) => v * k + d[i])]; }
 
 /* Magazine out, a fresh one from the belt, magazine in. s0: when the hand leaves the handguard. Returns rows and the time it is seated */
-function efcRlMagazine(fam, s0, heavy) {
-  const P = EFC_RL_POSE[fam] || EFC_RL_POSE.mag, w = heavy ? 1.18 : 1, t = (x) => s0 + x * w, up = fam === 'top' ? 1 : -1;
+function efcRlMagazine(fam, s0, heavy, pose) {
+  const P = pose || EFC_RL_POSE[fam] || EFC_RL_POSE.mag, w = heavy ? 1.18 : 1, t = (x) => s0 + x * w, up = fam === 'top' ? 1 : -1;
   const gun = [], lh = [], tilt = [], ev = [[Math.max(0.02, s0 - 0.02), 'leve']];
   gun.push(efcRlGun(t(0.17), P, [0, 0.004, 0, 0.02, 0, 0.04]), efcRlGun(t(0.3), P));
   lh.push([t(0.03), 0, 0.004, 0.012, 3, 0.1, 3, 0], [t(0.17), -0.035, up * 0.02, 0.01, 1, 0.9, 3, 0], [t(0.25), 0, 0, 0, 1, 1, 1, 0]);
@@ -111,7 +111,7 @@ function efcRlTable(H, empty) {
     T.gun.push(efcRlGun(0.16, P, [0.02, -0.02, 0, -0.12, 0, 0.16], 0.8), efcRlGun(0.36, P, [0.02, -0.016, 0.018, -0.08, 0, 0.12], 0.85));
     T.ev.push([0.25, 'boltsnd']);
   }
-  const A = efcRlMagazine(H.fam, s0, H.heavy);
+  const A = efcRlMagazine(H.fam, s0, H.heavy, H.pose);
   T.gun.push(...A.gun); T.lh.push(...(s0 > 0.1 ? A.lh.slice(1) : A.lh)); T.tilt.push(...A.tilt); T.ev.push(...A.ev);
   if (empty) efcRlFinish(T, A, H); else efcRlHome(T, A.end);
   return efcRlSorted(T);
@@ -298,6 +298,28 @@ vmChoreo = function (name, tFrac, D, def, m) {
   if (T.charge) { if (m.efcCharge) m.efcCharge.position.z = c; if (m.efcCheckHandle) m.efcCheckHandle.position.z = c; }
   if (T.drum && m.efcDrum) { const u = keyM(T.drum, ts)[0]; m.efcDrum.position.set(-0.03 * u, -0.004 * u, 0); }
   if (H?.at) for (const [r, x, y, z] of T.hook) { r[1] = x + H.at[0]; r[2] = y + H.at[1]; r[3] = z + H.at[2] + c; }
+  return go;
+};
+/* The gun shows the part being worked (Vincent's Ravenfield reference, 7 Dec 2026): while the magazine is changed the gun is held up just
+   enough for its magazine well to stand clear of the bottom of the view, so the glove is seen bringing the magazine in. Many guns were worked
+   below the screen. Never more than max, so most of the view stays open (V2). y: height of the well on the screen, -1 bottom, 0 middle */
+const EFC_PRESENT = { y: -0.5, max: 0.085, lift: 0, m: null, on: true, p: new V3() };
+const efcPresentChoreoBase = vmChoreo;
+// eslint-disable-next-line no-global-assign
+vmChoreo = function (name, tFrac, D, def, m) {
+  const go = efcPresentChoreoBase(name, tFrac, D, def, m), E = EFC_PRESENT, dt = EFC_GUNWORK_STATE.dt || 1 / 60;
+  if (E.m !== m) { E.m = m; E.lift = 0; }
+  if (!go || !E.on) return go;
+  const ev = name === 'reload' && !D.magazine && !m.tubeFed && VM.rlT?.ev, at = (k) => ev.find((e) => e[1] === k)?.[0], a = ev && at('magout'), b = ev && at('insert');
+  let want = 0;
+  if (a != null && b != null && VM.rlS > a - 0.22 && VM.rlS < b + 0.12) {
+    // where the well stood on the last picture, the lift of that picture included
+    m.group.updateWorldMatrix(true, false); E.p.copy(m.magHome).applyMatrix4(m.group.matrixWorld).applyMatrix4(vmCamera.matrixWorldInverse);
+    const h = -E.p.z * Math.tan(vmCamera.fov * Math.PI / 360);
+    want = h > 0.02 ? clamp(E.lift + E.y * h - E.p.y, 0, E.max) : E.lift;
+  }
+  E.lift = damp(E.lift, want, want > E.lift ? 9 : 7, dt);
+  go[1] += E.lift;
   return go;
 };
 /* The frame a hand is in: ours take the slot the engine keeps for the pistol slide, for as long as they are used */
