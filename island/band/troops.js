@@ -76,6 +76,7 @@ const LOOK = {
   medium: {shirt: 'ShirtBasic', shirtColor: '#6c7354', shell: 'FlakVest', shellColor: '#5f6a4a', hat: 'SimpleHelmet', hatColor: '#4f553e'},
   light: {shirt: 'ShirtBasic', shirtColor: '#6e7660', shell: 'Parka', shellColor: '#6a5a40', hat: 'Hood', hatColor: '#5d644b'},
 };
+// (raid: false on an ability: LoYa's raids leave it out, tools/dev/efc/test-loya-ally-classes.mjs)
 const P = (name, text) => ({name, kind: 'passive', text});
 const A = (name, text) => ({name, kind: 'active', text});
 
@@ -121,7 +122,7 @@ const DEFS = {
     note: 'Blooded in ambushes. Ready to specialise.',
     abilities: [
       P('Ambusher', '+20% damage in the first 5 s after the ambush is sprung.'),
-      P('Scavenger', 'Loots bodies and crates 30% faster.'),
+      {...P('Scavenger', 'Loots bodies and crates 30% faster. Not in raids, where you do the looting.'), raid: false},
     ],
   },
   // ---------- builds (tier 4) ----------
@@ -367,7 +368,7 @@ const DEFS = {
     needs: {medkit: 2},
     gun: 'set-smg',
     look: {hat: 'Tuque', hatColor: '#8e2b25'},
-    abilities: [A('Patch up', 'Stops bleeding and restores 30 health in 4 s.'), A('Drag', 'Pulls a downed ally 10 m into cover.')],
+    abilities: [A('Patch up', 'Stops bleeding and restores 30 health in 4 s.'), A('Drag', 'Pulls you up to 10 m into cover when you are down; you get up with 15 more health.')],
   },
   surgeon: {
     label: 'Field Surgeon',
@@ -459,7 +460,7 @@ const DEFS = {
     needs: {radio: 1, vest: 1},
     gun: 'ak74m',
     look: {hat: 'ReconHelmet', hatColor: '#4f553e'},
-    abilities: [A('Call for help', 'Brings a reserve squad of the band in 60 s.'), P('Relay', 'Doubles the range of every ally’s radio.')],
+    abilities: [A('Call for help', 'Rallies every ally within 40 m over the radio; the worst hurt gets 25 health back.'), P('Relay', 'Doubles the range of every ally’s radio.')],
   },
   ewspecialist: {
     label: 'EW Specialist',
@@ -471,7 +472,7 @@ const DEFS = {
     look: {hat: 'ReconHelmet', hatColor: '#3a3f30'},
     abilities: [
       A('Jam', 'Army radios and drones within 80 m go dead for 30 s.'),
-      A('Spoof', 'Sends a false callout: an enemy squad moves where you want.'),
+      A('Spoof', 'Sends a false callout: enemies within 50 m go looking behind their own lines.'),
     ],
   },
   // ---------- light ----------
@@ -503,7 +504,7 @@ const DEFS = {
     gun: 'ak74m',
     look: {shell: 'ReconArmor', hat: 'ReconHelmet', hatColor: '#3f4a32'},
     abilities: [
-      A('Lead in', 'The band follows its route unseen until the first shot.'),
+      A('Lead in', 'Hides the whole band for 12 s, until the first shot or an enemy within 4 m.'),
       P('Forward observer', 'Its marks reach every ally and every drone.'),
     ],
   },
@@ -517,7 +518,7 @@ const DEFS = {
     look: {shell: 'Cape', shellColor: '#4c5737', hat: 'Hood', hatColor: '#3f4a32'},
     abilities: [
       P('Vanish', 'Breaking line of sight makes the army lose it entirely.'),
-      A('Silent kill', 'Takes down an unaware soldier without a sound.'),
+      A('Silent kill', 'Takes down an unaware soldier without a sound. Send it with an Attack order.'),
     ],
   },
   marksman: {
@@ -574,7 +575,7 @@ const DEFS = {
     look: {hat: 'ClothMask', hatColor: '#3a3a30'},
     abilities: [
       A('Sabotage', 'Disables a vehicle, generator or radio mast in 6 s, unheard.'),
-      P('Light touch', 'Steals from crates 50% faster and silently.'),
+      {...P('Light touch', 'Steals from crates 50% faster and silently. Not in raids, where you do the looting.'), raid: false},
     ],
   },
   infiltrator: {
@@ -586,7 +587,7 @@ const DEFS = {
     gun: 'set-smg',
     look: {hat: 'ClothMask', hatColor: '#2f2f28'},
     abilities: [
-      A('Disguise', 'Passes as a soldier until it acts or comes within 5 m.'),
+      A('Disguise', 'Passes as a soldier for 15 s, until it shoots or comes within 4 m.'),
       A('Smoke out', 'Smoke screen across 15 m for 20 s.'),
     ],
   },
@@ -599,8 +600,8 @@ const DEFS = {
     gun: 'set-smg',
     look: {shell: 'Cape', shellColor: '#2f2f28', hat: 'ClothMask', hatColor: '#2a2a24'},
     abilities: [
-      A('Behind the lines', 'Starts a mission inside the enemy position, unseen.'),
-      A('Cut the wires', 'The army loses its radio net until the alarm is raised.'),
+      A('Behind the lines', 'Walks unseen among the enemy for 20 s, until it shoots or comes within 4 m.'),
+      A('Cut the wires', 'The army loses its radio net for 60 s, the moment it would call for help.'),
     ],
   },
 };
