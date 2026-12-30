@@ -14,13 +14,14 @@ const EFC_LITE = {
   small: 300, guns: new WeakMap(), shadows: new WeakMap(), whole: new WeakMap(), bodies: new WeakMap(),
 };
 
-/* geo thinned to `cell` metres. by: 'side' keeps surfaces that face different ways apart, 'bone' keeps bones apart. geo itself when it is
+/* geo thinned to `cell` metres. by: 'side' gives surfaces that face different ways normals of
+   their own (their points still move together: apart, every edge of the gun opened and its triangles came loose), 'bone' keeps bones apart. geo itself when it is
    small already, or its points are only on the graphics card any more */
 function efcThin(geo, cell, by, least = EFC_LITE.small) {
   const P = geo && geo.attributes.position, I = geo && geo.index;
   if (!P || !P.array || !P.array.length || (I && !I.array.length)) return geo;
   const nI = I ? I.count : P.count; if (nI / 3 <= least || P.count > 2097151) return geo;
-  const N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [];
+  const N = geo.attributes.normal, SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight, ids = new Map(), to = new Uint32Array(P.count), cube = [], sum = [], first = [], whole = by === 'side' ? new Map() : null;
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i), y = P.getY(i), z = P.getZ(i), c = ((Math.round(x / cell) + 16384) * 32768 + Math.round(y / cell) + 16384) * 32768 + Math.round(z / cell) + 16384; // (with the part, just what a number holds: 16384 cells each way, 1.3 km on a map)
     let part = 0;
@@ -30,6 +31,7 @@ function efcThin(geo, cell, by, least = EFC_LITE.small) {
     if (id === undefined) { id = sum.length; ids.set(key, id); sum.push([0, 0, 0, 0, 0, 0, 0]); cube.push(c); first.push(i); }
     const s = sum[id]; s[0] += x; s[1] += y; s[2] += z; s[6]++; if (N) { s[3] += N.getX(i); s[4] += N.getY(i); s[5] += N.getZ(i); }
     to[i] = id;
+    if (whole) { let w = whole.get(c); if (!w) whole.set(c, (w = [0, 0, 0, 0])); w[0] += x; w[1] += y; w[2] += z; w[3]++; }
   }
   const idx = [], seen = new Set();
   for (let i = 0; i < nI; i += 3) {
@@ -40,7 +42,7 @@ function efcThin(geo, cell, by, least = EFC_LITE.small) {
     idx.push(a, b, c);
   }
   const n = sum.length, out = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
-  sum.forEach((s, i) => { pos[i * 3] = s[0] / s[6]; pos[i * 3 + 1] = s[1] / s[6]; pos[i * 3 + 2] = s[2] / s[6]; });
+  sum.forEach((s, i) => { const w = whole && whole.get(cube[i]), n = w ? w[3] : s[6]; for (let k = 0; k < 3; k++) pos[i * 3 + k] = (w || s)[k] / n; });
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   if (N) { const nor = new Float32Array(n * 3); sum.forEach((s, i) => { const l = Math.hypot(s[3], s[4], s[5]) || 1; nor[i * 3] = s[3] / l; nor[i * 3 + 1] = s[4] / l; nor[i * 3 + 2] = s[5] / l; }); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); }
   for (const [name, A] of [['skinIndex', SI], ['skinWeight', SW]]) if (A) {

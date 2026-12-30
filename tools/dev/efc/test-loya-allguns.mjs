@@ -19,7 +19,7 @@ try {
     const item = { id: 'w_' + gun, n: 1 }, bad = [], per = {}, box = new THREE.Box3();
     const look = (key) => {
       const I = buildGunModel(key), ids = [I.magExt || 1]; I.group.updateMatrixWorld(true);
-      I.group.traverse((o) => { if (o.isMesh) { box.setFromObject(o); ids.push(...box.min.toArray(), ...box.max.toArray(), o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count); } });
+      I.group.traverse((o) => { if (o.isMesh) { box.setFromObject(o); ids.push(o.material.color ? o.material.color.getHex() : 0, o.material.opacity, ...box.min.toArray(), ...box.max.toArray(), o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count); } });
       return ids.map((n) => n.toFixed(4)).join();
     };
     const factory = look(gun), base = WEAPONS[gun];

@@ -26,33 +26,29 @@ function efcPartisanMaterial(color) {
   return EFC_PARTISAN_MATERIALS.get(color);
 }
 
+/* The light level of an imported gun: points within 5 mm of each other become one, for every side of the surface at once, so no edge opens
+   and no triangle comes loose; the sides keep normals of their own, so flat faces stay flat (efcThin, 89g) */
 function efcPartisanLowGeometry(source) {
-  const { array, count } = source.attributes.position, index = source.index.array;
-  const remap = new Uint32Array(count), cells = new Map(), positions = [], triangles = [], faces = new Set();
-  const cellsPerMeter = 200;
-  for (let i = 0, p = 0; i < count; i++, p += 3) {
-    const x = array[p], y = array[p + 1], z = array[p + 2];
-    const key = [x, y, z].map(value => Math.round(value * cellsPerMeter)).join(',');
-    if (!cells.has(key)) {
-      cells.set(key, positions.length / 3);
-      positions.push(x, y, z);
-    }
-    remap[i] = cells.get(key);
+  const low = efcThin(source, 0.005, 'side', 0);
+  return low.index && low.index.count ? low : source;
+}
+
+/* Shells drawn from the outside only: through the handguard's vent holes, or up the empty magazine well, one looked straight through the
+   gun. The faces inside these boxes also get a back, by model name */
+const EFC_PARTISAN_BACKS = { m16a1: [
+  { min: [-0.04, -0.03, -0.4], max: [0.04, 0.09, -0.02] }, // handguard, its cap and the front sight's lugs
+  { min: [-0.03, -0.06, 0.03], max: [0.03, 0.075, 0.15] }, // magazine well and receiver above it
+] };
+function efcPartisanBacks(geometry, boxes) {
+  const P = geometry.attributes.position, I = geometry.index.array, v = new V3(), c = new V3(), pos = [], back = [];
+  for (let t = 0; t < I.length; t += 3) {
+    c.set(0, 0, 0); for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(P, I[t + k])); c.multiplyScalar(1 / 3);
+    if (!boxes.some((b) => [0, 1, 2].every((k) => c.getComponent(k) >= b.min[k] && c.getComponent(k) <= b.max[k]))) continue;
+    for (const k of [0, 2, 1]) { v.fromBufferAttribute(P, I[t + k]); back.push(P.count + pos.length / 3); pos.push(v.x, v.y, v.z); }
   }
-  for (let i = 0; i < index.length; i += 3) {
-    const a = remap[index[i]], b = remap[index[i + 1]], c = remap[index[i + 2]];
-    if (a === b || b === c || c === a) continue;
-    const key = [a, b, c].sort((x, y) => x - y).join(',');
-    if (faces.has(key)) continue;
-    faces.add(key);
-    triangles.push(a, b, c);
-  }
-  if (!triangles.length) return source;
-  const low = new THREE.BufferGeometry();
-  low.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  low.setIndex(triangles);
-  low.computeVertexNormals();
-  return low;
+  if (!back.length) return;
+  geometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([...P.array, ...pos]), 3));
+  geometry.setIndex([...I, ...back]);
 }
 
 function efcPartisanGeometry(model) {
@@ -67,6 +63,7 @@ function efcPartisanGeometry(model) {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setIndex(new THREE.BufferAttribute(new IndexArray(efcPartisanBytes(indices)), 1));
     if (slot === 'magazine') geometry.translate(...magAt.map(n => -n));
+    else if (EFC_PARTISAN_BACKS[model.name.toLowerCase()]) efcPartisanBacks(geometry, EFC_PARTISAN_BACKS[model.name.toLowerCase()]);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     geometry.userData.efcExtLow = efcPartisanLowGeometry;
@@ -115,6 +112,20 @@ function efcPartisanSplit(geometry, cut) {
   EFC_PARTISAN_SPLITS.set(key, parts);
   return parts;
 }
+/* A longer (or shorter) magazine: only what hangs under its mount point changes, so its top stays under the bolt (cached) */
+const EFC_PARTISAN_MAGS = new Map();
+function efcPartisanMagLength(geometry, k) {
+  if (k === 1) return geometry;
+  const key = geometry.uuid + k;
+  if (!EFC_PARTISAN_MAGS.has(key)) {
+    const out = geometry.clone(), p = out.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) p.setY(i, p.getY(i) * k);
+    out.computeVertexNormals(); out.computeBoundingBox(); out.computeBoundingSphere();
+    out.userData = { efcExtLow: efcPartisanLowGeometry };
+    EFC_PARTISAN_MAGS.set(key, out);
+  }
+  return EFC_PARTISAN_MAGS.get(key);
+}
 function efcPartisanBuild(model, context, template = 'stg44') {
   const { g, info, M, spec, A } = context;
   const { meshes, magAt, min, max } = efcPartisanGeometry(model);
@@ -128,7 +139,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
   const muzzle = T(muzzle0);
   const hand = T(fix.hand || mount.foregrip || [0, max[1] * 0.16, min[2] + length * 0.3]);
   const side = T(mount.side || [min[0], sight[1] * 0.75, hand[2]]);
-  info.efcPartisanMount = mount;
+  info.efcPartisanMount = { ...mount }; // the gun's own copy: a fitted part moves its point (18j), which must not move the next gun's magazine
   const replaced = new Set(Object.values(A).map(key => ATT[key]?.extPart?.slot));
   let body = g;
   if (tilt) {
@@ -150,9 +161,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
   });
   info.buildMag = (parent, extension) => {
     for (const part of meshes) if (part.slot === 'magazine') {
-      const mesh = new THREE.Mesh(part.geometry, spec.camo ? M.dark : part.material);
-      mesh.scale.y = extension;
-      parent.add(mesh);
+      parent.add(new THREE.Mesh(efcPartisanMagLength(part.geometry, extension), spec.camo ? M.dark : part.material));
     }
   };
   info.magHome.set(...T(magAt));

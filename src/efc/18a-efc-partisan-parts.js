@@ -53,7 +53,7 @@ for (const part of Object.values(EFC_PARTISAN_PARTS)) {
   ATT_BUILD[id] = ({ g, info, M }) => {
     const geometry = efcPartisanPartMesh(part), point = info.efcPartisanMount?.[part.slot];
     if (slot === 'mag') {
-      info.buildMag = parent => parent.add(new THREE.Mesh(geometry, M.dark));
+      info.buildMag = parent => { const mesh = new THREE.Mesh(geometry, M.dark); mesh.scale.z = info.efcMagDepth || 1; parent.add(mesh); };
       if (point) info.magHome.set(...point);
       return;
     }

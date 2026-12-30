@@ -20,7 +20,7 @@ const EFC_XG = {
   ak74m: { x: -0.0044, o: { y: 0.0975, z: 0.13, rail: 0.13 }, m: { y: 0.058, z: -0.399, r: 0.0085 }, u: { y: 0.0405, z: -0.19, len: 0.1 }, side: 40 },
   ak15k: { x: -0.0091, o: { y: 0.1205, z: 0, len: 0.2 }, m: { y: 0.079, z: -0.362, r: 0.0085 }, u: { y: 0.052, z: -0.19, len: 0.1 }, side: 30 },
   g3: { x: 0.001, o: { y: 0.0845, z: 0.06, rail: 0.13 }, m: { y: 0.0495, z: -0.461, r: 0.0085 }, u: { y: 0.029, z: -0.22, rail: 0.1 }, s: { x: -0.0145, y: 0.055, z: -0.24, rail: 0.07 }, drop: { muzzle: 'muzzle' } },
-  m16: { o: { y: 0.1125, z: 0.115, rail: 0.1 }, m: { y: 0.0435, z: -0.456, r: 0.0085 }, u: { y: 0.0195, z: -0.215, rail: 0.1 }, s: { x: -0.0265, y: 0.045, z: -0.23, rail: 0.07 } },
+  m16: { o: { y: 0.1125, z: 0.115, rail: 0.1 }, m: { y: 0.0435, z: -0.456, r: 0.0085 }, u: { y: 0.0225, z: -0.215, rail: 0.1 }, s: { x: -0.0265, y: 0.045, z: -0.23, rail: 0.07 } },
   mk14: { x: -0.0078, o: { y: 0.082, z: -0.075, len: 0.2 }, m: { y: 0.06, z: -0.402, r: 0.0085 }, u: { y: 0.0165, z: -0.17, len: 0.09 }, s: { x: -0.031, y: 0.05, z: -0.17 } },
   ppsh41: { o: { y: 0.0975, z: -0.03, rail: 0.1 }, m: { y: 0.076, z: -0.522, r: 0.0098 }, u: { y: 0.065, z: -0.34, rail: 0.09 }, s: { x: -0.0165, y: 0.076, z: -0.34, rail: 0.07 } },
   bren: { x: -0.0036, o: { x: -0.066, y: -0.012, z: 0.03, rail: 0.1, arm: true }, m: { y: -0.0245, z: -0.51, r: 0.011 }, u: { y: -0.079, z: -0.235, rail: 0.08 }, s: { x: -0.0225, y: -0.03, z: 0, rail: 0.07 } },
@@ -228,8 +228,9 @@ function efcXgBuild(id, base, c) {
     const at = model.mount, grip = { ak74m: [0.0175, 0.217], ak15k: [0.031, 0.131], spearretro: [-0.03, 0.238] }[id], cnc = { ak74m: [0.031, 0.208], ak15k: [0.044, 0.12], spearretro: [-0.012, 0.224] }[id];
     const stock = { ak74m: [0.062, 0.455], ak15k: [0.053, 0.372], spearretro: [0.045, 0.535] }[id], mag = at.magazine.slice(1);
     info.efcGunsFit = { ...(grip && { 'grip classic': grip, 'grip cnc': [...cnc, 'metal'], 'stock cnc': stock }), 'magazine clear': [...({ spearretro: [-0.064, 0.101], mk14: [-0.045, 0.02] }[id] || mag), 'clear'],
-      'magazine drum': { spearretro: [0.0156, 0.113], m16: [-0.008, 0.088], mk14: [0.022, 0.02] }[id] || mag };
+      'magazine drum': { spearretro: [0.0156, 0.113], m16: [0.006, 0.1046], mk14: [0.022, 0.02] }[id] || mag };
   }
+  if (id === 'm16' && A.mag === 'p1b607c424') info.efcMagDepth = 0.8; // the drum's neck is made for the longer 7.62 well: at full depth it stood out in front of the M16's
   if (A.mag === 'ppsh_35') { info.buildMag = (p) => curvedMag(p, M, 7, 0.19, 0.022, 0.042, 0.3, M.metal); info.magGrip = new V3(0, -0.09, -0.01); }
   if (A.mag === 'spear_25') info.magExt = 1.22;
   if (A.mag === 'rpk_30') info.magExt = 0.78;
