@@ -13,7 +13,7 @@
    Figures: metres, seconds, radians. One entry per kind; level: per AI preset (efcAiBase: Easy, Casual, Gamer Dad, Skynet).
    Another file may add a kind (EFC_VEH_KINDS.x = {...}) with its own model and movement:
      geo()            its merged geometries, nose along +z, wheels on y 0: { hull, wreck, base, gun, axle, axleW } (base and gun only with
-                      a gun, axle and axleW only with `wheels`); without it efcVehGeo builds one of the three below
+                      a gun, axle and axleW only with `wheels`); without it efcVehGeo builds one of the two below; the truck's is in 97p
      material()       its own material (default: the maps' vertex-colour one)
      onMake(V)        add own parts to V.body (moves with the suspension) or V.root (does not)
      onTick(V, dt)    every step, alive or not: V.v speed, V.rolled metres driven so far (less what it backed up), V.steer radians (0 on the straight road),
@@ -27,7 +27,7 @@ const EFC_VEH_KINDS = {
     gun: { name: '30 mm cannon', sound: 'sniper50', range: 150, slew: 0.75, see: 1.1, settle: 0.75, rpm: 190, burst: [4, 7], pause: [1.7, 2.6], speed: 190, spread: 0.011, dmg: 62, blast: 2.6, splash: 46 } },
   apc: { name: 'APC', hp: 300, half: [3.75, 1.5], h: 2.45, wheels: [-2.55, -1.35, 1.25, 2.45], wheelR: 0.55, wheelX: 1.25, turretAt: [0, 2.45, 0.6], barrel: 2.75, gunY: 0.3,
     gun: { name: 'APC machine gun', sound: 'battle', range: 120, slew: 1.1, see: 1.4, settle: 0.5, rpm: 480, burst: [7, 14], pause: [1.3, 2.4], speed: 0, spread: 0.02, dmg: 15, blast: 0, splash: 0 } },
-  truck: { name: 'Truck', hp: 150, half: [3.6, 1.25], h: 2.7, wheels: [-2.3, -1.15, 2.2], wheelR: 0.55, wheelX: 1.0 },
+  truck: { name: 'Truck', hp: 150, half: [3.75, 1.25], h: 2.95, wheels: [-2.6, -1.2, 2.55], wheelR: 0.6, wheelX: 0.98 },
 };
 const EFC_VEH_LEVEL = { see: [1.7, 1.3, 1, 0.7], spread: [1.6, 1.25, 1, 0.75], dmg: [0.7, 0.85, 1, 1.15] };
 /* The player's AI preset; on routine patrols and in small convoys (99b, efcRespRoutine) the gunner is one preset easier, as his men are (99b, W39) */
@@ -35,7 +35,7 @@ function efcVehLv() { return clamp((typeof efcAiBase === 'function' ? efcAiBase(
 const EFC_VEH_ROCKET = { front: 200, side: 330, rear: 420 };
 const EFC_VEH_FIRE = { share: 0.4, at: 0.4, tick: 0.5 }; // of a whole vehicle's health per Molotov, m from the hull a pool still counts, s between two losses
 const EFC_VEH = { list: [], shells: [], geo: {}, next: 1, log: null };
-const EFC_VEH_COL = { glass: 0x1a2328, canvas: 0x4c4a38, canvasDark: 0x3a3829, steel: 0x33352f };
+const EFC_VEH_COL = { glass: 0x1a2328, steel: 0x33352f };
 
 /* ---------- Models: nose along +z, wheels on y 0 ---------- */
 function efcVehTools(wreck, lo = 0) {
@@ -91,21 +91,6 @@ function efcVehApcParts() {
   const tur = all.slice(-5).map(([g, hex, m]) => [g, hex, m.premultiply(back)]);
   return { hull: all.slice(8, -5), base: [tur[0], tur[1], tur[4]], gun: [tur[2], tur[3]].map(([g, hex, m]) => [g, hex, m.premultiply(efcWmM(0, -EFC_VEH_KINDS.apc.gunY, 0))]) };
 }
-/* Army truck: cab, flat bed under a canvas tilt */
-function efcVehTruckHull(wreck) {
-  const T = efcVehTools(wreck, wreck ? -0.18 : 0), { B, C, hull, dark, red } = T, V = EFC_VEH_COL, cloth = wreck ? C.char : V.canvas;
-  B(1.0, 0.26, 6.6, dark, 0, 0.9, -0.1);
-  B(2.3, 1.15, 1.7, hull, 0, 1.72, 2.25); B(2.2, 0.62, 1.2, hull, 0, 2.4, 2.0); B(2.1, 0.5, 0.08, wreck ? C.char : V.glass, 0, 2.38, 2.64, -0.16); B(2.35, 0.4, 0.2, dark, 0, 1.05, 3.2);
-  for (const sx of [-1, 1]) { B(0.06, 0.42, 0.62, wreck ? C.char : V.glass, sx * 1.13, 2.4, 2.05); B(0.06, 0.34, 0.6, red, sx * 1.17, 1.72, 2.1); B(0.2, 0.2, 0.08, wreck ? C.char : 0xb8b08c, sx * 0.9, 1.5, 3.12); }
-  B(2.45, 0.5, 4.3, hull, 0, 1.42, -1.2);
-  if (wreck) for (const z of [-3.2, -2.1, -0.9, 0.7]) { for (const sx of [-1, 1]) B(0.06, 1.1, 0.06, C.char, sx * 1.15, 2.2, z); B(2.3, 0.06, 0.06, C.rust, 0, 2.75, z); }
-  else {
-    B(2.42, 0.95, 4.2, cloth, 0, 2.12, -1.2); B(1.9, 0.3, 4.2, cloth, 0, 2.68, -1.2);
-    for (const z of [-3.1, -2.0, -0.8, 0.5]) B(2.48, 1.0, 0.07, V.canvasDark, 0, 2.12, z);
-    B(1.5, 0.8, 0.05, V.canvasDark, 0, 2.1, -3.32);
-  }
-  return T.P;
-}
 function efcVehAxle(K, wreck) {
   const C = EFC_LM_APC, P = [];
   for (const sx of [-1, 1]) {
@@ -122,7 +107,6 @@ function efcVehGeo(kind) {
   const o = { axle: efcWmMerge(efcVehAxle(K, false)), axleW: efcWmMerge(efcVehAxle(K, true)) };
   if (kind === 'apc') { const A = efcVehApcParts(); o.hull = efcWmMerge(A.hull); o.base = efcWmMerge(A.base); o.gun = efcWmMerge(A.gun); o.wreck = efcWmMerge(efcLmApcParts(true).slice(8)); }
   else if (kind === 'mrap') { o.hull = efcWmMerge(efcVehMrapHull(false)); o.base = efcWmMerge(efcVehMrapTurret('base')); o.gun = efcWmMerge(efcVehMrapTurret('gun')); o.wreck = efcWmMerge(efcVehMrapHull(true)); }
-  else { o.hull = efcWmMerge(efcVehTruckHull(false)); o.wreck = efcWmMerge(efcVehTruckHull(true)); }
   for (const g of Object.values(o)) g.userData.efcKeep = true;
   return (G[kind] = o);
 }
@@ -133,7 +117,7 @@ function efcVehMake(o) {
   const K = EFC_VEH_KINDS[o.kind], G = efcVehGeo(o.kind), root = new THREE.Group(), body = new THREE.Group(), mat = K.material ? K.material() : efcLmMaterial();
   const mk = (geo, parent) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   root.name = 'vehicle:' + o.kind; root.add(body);
-  const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, axis: o.axis || 'x', dir: o.dir || 1, ux: 0, uz: 0, gear: 1, v: 0, want: 0, stopAt: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
+  const V = { id: EFC_VEH.next++, kind: o.kind, K, x: o.x, z: o.z, y: 0, axis: o.axis || 'x', dir: o.dir || 1, ux: 0, uz: 0, gear: 1, v: 0, want: 0, stopAt: null, slide: null, hp: K.hp, alive: true, root, body, hold: !!o.hold, lean: 0, roll: 0, dust: 0, burnT: 0,
     intact: mk(G.hull, body), wreck: mk(G.wreck, body), axles: (K.wheels || []).map((z) => { const a = mk(G.axle, root); a.position.set(0, K.wheelR, z); return a; }),
     turret: null, gun: null, yaw: 0, pitch: 0, tgt: null, seen: 0, lost: 99, onT: 0, burst: 0, fireAt: 0, aim: new V3(), rec: 0, box: null, snd: null, rolled: 0, steer: 0, shots: 0, dazed: 0, fires: [] };
   V[V.axis === 'z' ? 'uz' : 'ux'] = V.dir; V.wreck.visible = false;
@@ -181,6 +165,10 @@ function efcVehDrive(V, dt) {
   V.body.rotation.x = -V.lean + V.rec * 0.012; V.body.position.y = V.v > 0.5 && V.alive ? Math.sin(MATCH.time * 11 + V.id) * 0.012 * Math.min(1, V.v / 6) : 0;
   if (was <= 0 && V.v <= 0) return;
   V.x += V.v * gx * dt; V.z += V.v * gz * dt; V.rolled += V.v * V.gear * dt;
+  if (V.slide !== null) { // a wreck that rolls off to the side of its road (97c)
+    const c = V.axis === 'z' ? 'x' : 'z', left = V.slide - V[c], s = clamp(left, -0.42 * V.v * dt, 0.42 * V.v * dt), turn = Math.abs(left) > 0.05 ? Math.sign(left) * 0.3 * (V.axis === 'z' ? V.uz : -V.ux) : 0;
+    V[c] += s; V.root.rotation.y = damp(V.root.rotation.y, Math.atan2(V.ux, V.uz) + turn, 4, dt);
+  }
   for (const a of V.axles) a.rotation.x += (V.v * V.gear * dt) / V.K.wheelR;
   efcVehPlace(V, V.v === 0);
   if (V.v > 2 && (V.dust -= dt) <= 0) { // dust off the back wheels

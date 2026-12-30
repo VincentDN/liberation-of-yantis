@@ -45,14 +45,20 @@ ATT_BUILD.laser = (c) => { efcSideRail(c); return efcLaserNew(c); };
 function efcSideRail({ g, M, info, A }) {
   const s = info.mount.side, at = (EFC_SIDE_WOOD[info.model] || (() => 0))(A);
   if (!at || s.under) return;
-  rb(g, M.metal, s.x + at / 2 - 0.001, s.y, s.z - 0.004, at + 0.002, 0.012, 0.07, 0.001);
-  for (let i = -3; i <= 3; i++) rb(g, M.metal, s.x - 0.0015, s.y, s.z - 0.004 + i * 0.0095, 0.004, 0.019, 0.005, 0.0008);
+  rb(g, M.dark, s.x + at / 2 - 0.001, s.y, s.z - 0.004, at + 0.002, 0.012, 0.07, 0.001);
+  for (let i = -3; i <= 3; i++) rb(g, M.dark, s.x - 0.0015, s.y, s.z - 0.004 + i * 0.0095, 0.004, 0.019, 0.005, 0.0008);
 }
 /* How far the side mount stands off the wood (m), 0 where a railed handguard is fitted */
-const EFC_SIDE_WOOD = { ak47: (A) => (A.handguard ? 0 : 0.006) };
+const EFC_SIDE_WOOD = { ak47: (A) => (efcLoyaAkRailed(A) ? 0 : 0.006) };
 ATT_BUILD.scout = (c) => {
   const { g, M, info } = c, s = info.mount.side;
   efcSideRail(c);
+  if (s.under) { // a pistol: a short light in the middle, on the rail under the frame
+    rb(g, M.dark, 0, s.y - 0.0045, s.z, 0.016, 0.009, 0.03, 0.0015);
+    cz(g, M.dark, 0, s.y - 0.0155, s.z, 0.0105, 0.044);
+    cz(g, M.metal, 0, s.y - 0.0155, s.z - 0.02, 0.0125, 0.013);
+    return;
+  }
   cz(g, M.dark, s.x - 0.014, s.y, s.z, 0.012, 0.09);
   cz(g, M.metal, s.x - 0.014, s.y, s.z - 0.042, 0.017, 0.023);
 };

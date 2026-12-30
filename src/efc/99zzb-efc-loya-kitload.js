@@ -66,11 +66,9 @@ if (!EFC_CORE2.worker) {
   const ensure = mapEnsure, compile = mapCompile;
   // eslint-disable-next-line no-global-assign
   mapEnsure = function (...a) {
-    const K = EFC_KITLOAD; if (K.asking || !K.on) return ensure(...a);
-    // on its way out already, and the same map is asked for: a new job after it, not a share in one that ends as "not wanted" (Ready up said the loading had failed)
-    if (K.drop && MAPL.job === K.job) MAPL.jobId = null;
-    const r = ensure(...a);
-    if (MAPL.job === K.job) { if (!K.go && K.last) K.last.ready = Math.round(MAPL.p * 100); K.go = true; } else efcKitDrop();
+    const K = EFC_KITLOAD; if (K.on && K.drop && !K.asking && MAPL.job === K.job) MAPL.jobId = null; // on its way out already: a new job after it, or this raid would fail with the one let go
+    const r = ensure(...a); if (K.asking || !K.on) return r;
+    if (MAPL.job === K.job) { if (!K.go && K.last) K.last.ready = Math.round(MAPL.p * 100); K.go = true; } else { efcKitDrop(); efcKitDoff(); } // (doff: nothing to take off once Ready up was pressed)
     return r;
   };
   /* What stands is kept here until Ready up; meanwhile the guns and soldiers of the raid that are known already (89y) are made, one in a quiet moment */

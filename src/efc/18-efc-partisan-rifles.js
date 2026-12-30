@@ -51,6 +51,10 @@ function efcPartisanBacks(geometry, boxes) {
   geometry.setIndex([...I, ...back]);
 }
 
+/* A magazine's mesh that also holds bits of the gun (the Mk 14's handguard screws and charger guide went out with every magazine): the box,
+   from the magazine's own point, that is really magazine; the rest stays on the gun */
+const EFC_PARTISAN_MAG_ONLY = { 'mk 14 ebr': { min: [-1, -1, 0.01], max: [1, 0.05, 1] } };
+
 function efcPartisanGeometry(model) {
   if (EFC_PARTISAN_GEOMETRY.has(model)) return EFC_PARTISAN_GEOMETRY.get(model);
   const [min, max] = model.bounds;
@@ -69,6 +73,13 @@ function efcPartisanGeometry(model) {
     geometry.userData.efcExtLow = efcPartisanLowGeometry;
     return { slot, geometry, material: efcPartisanMaterial(color) };
   });
+  const only = EFC_PARTISAN_MAG_ONLY[model.name.toLowerCase()], mag = only && meshes.find((m) => m.slot === 'magazine');
+  if (mag) {
+    const [rest, own] = efcPartisanSplit(mag.geometry, only), stay = rest.clone();
+    stay.translate(...magAt); stay.computeBoundingSphere(); stay.userData.efcExtLow = efcPartisanLowGeometry;
+    mag.geometry = own; meshes.push({ slot: '', geometry: stay, material: mag.material });
+  }
+  if (model.refine) model.refine(meshes);
   const set = { meshes, magAt, min, max };
   EFC_PARTISAN_GEOMETRY.set(model, set);
   return set;
@@ -151,6 +162,7 @@ function efcPartisanBuild(model, context, template = 'stg44') {
     pivot.add(body);
     g.add(pivot);
   }
+  info.efcBody = body; // the model's own frame, for what is fitted to it (18g)
   meshes.forEach((part, i) => {
     if (part.slot === 'magazine' || replaced.has(part.slot) || drop.has(part.slot)) return;
     const recolor = fix.recolor?.[i], cut = fix.recolorBox?.find(r => r.mesh === i);

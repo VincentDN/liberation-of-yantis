@@ -193,6 +193,8 @@ function embrunsCriee() {
   for (const x of lan) M.quad('glass', [x, yl - 0.05, Z0 - 0.3], [x, yl - 0.05, Z1 + 0.3], [x, ylt, Z1 + 0.3], [x, ylt, Z0 - 0.3], [x < xr ? -1 : 1, 0, 0]);
   M.cls = 0; M.color([0.6, 0.6, 0.58]);
   M.quad('corrugated', [lan[0] - 0.3, ylt, Z0 - 0.3], [lan[0] - 0.3, ylt, Z1 + 0.3], [xr, ylt + 0.45, Z1 + 0.3], [xr, ylt + 0.45, Z0 - 0.3], [-0.45, 2.5, 0]);
+  // its underside, or the hall looks straight into the sky
+  for (const s of [-1, 1]) { const xe = xr + s * 2.8; M.quad('corrugated', [xe, ylt - 0.06, Z0 - 0.3], [xe, ylt - 0.06, Z1 + 0.3], [xr, ylt + 0.39, Z1 + 0.3], [xr, ylt + 0.39, Z0 - 0.3], [-s * 0.45, -2.5, 0]); }
   M.quad('corrugated', [xr, ylt + 0.45, Z0 - 0.3], [xr, ylt + 0.45, Z1 + 0.3], [lan[1] + 0.3, ylt, Z1 + 0.3], [lan[1] + 0.3, ylt, Z0 - 0.3], [0.45, 2.5, 0]);
   M.color([0.25, 0.28, 0.3]); M.local(1);
   for (const x of lan) for (let z = Z0; z <= Z1 + 0.01; z += 2.5) M.boxB('steel', x - 0.05, x + 0.05, yl - 0.05, ylt, z - 0.04, z + 0.04);
@@ -200,6 +202,7 @@ function embrunsCriee() {
   M.color(wall).world(1);
   const gab = [[X0, H], [lan[0], yl], [lan[0], ylt], [xr, ylt + 0.45], [lan[1], ylt], [lan[1], yl], [X1, H]];
   for (const s of [1, -1]) { const zz = s * Z1; for (let i = 0; i < gab.length - 1; i++) M.tri3('concrete', [xr, H, zz], [gab[i][0], gab[i][1], zz], [gab[i + 1][0], gab[i + 1][1], zz], [0, 0, s]); }
+  for (const s of [1, -1]) { const zz = s * (Z1 - t); for (let i = 0; i < gab.length - 1; i++) M.tri3('concrete', [xr, H, zz], [gab[i][0], gab[i][1], zz], [gab[i + 1][0], gab[i + 1][1], zz], [0, 0, -s]); } // and from inside the hall
   M.restore();
   // fermes : arbalétriers, entrait, montants et diagonales, poteaux le long des murs
   M.save().color([0.3, 0.42, 0.5]).local(1);
@@ -213,7 +216,7 @@ function embrunsCriee() {
   M.restore();
   // collisions de la toiture (tirs vers le haut), occlusion du ciel sauf au lanterneau
   for (const [xa, xb] of [[X0, lan[0]], [lan[1], X1]]) for (let k = 0; k < 4; k++) { const a = lerp(xa, xb, k / 4), b = lerp(xa, xb, (k + 1) / 4), y = Math.min(yAt(a), yAt(b)); WORLD.col({ x0: Math.min(a, b), x1: Math.max(a, b), y0: y - 0.1, y1: y + 0.2, z0: Z0, z1: Z1 }, 'metal'); }
-  for (const [xa, xb] of [[lan[0] - 0.3, xr], [xr, lan[1] + 0.3]]) WORLD.col({ x0: xa, x1: xb, y0: ylt + 0.05, y1: ylt + 0.3, z0: Z0, z1: Z1 }, 'metal'); // le toit du lanterneau
+  for (const [xa, xb] of [[lan[0] - 0.3, xr], [xr, lan[1] + 0.3]]) WORLD.col({ x0: xa, x1: xb, y0: ylt - 0.12, y1: ylt + 0.3, z0: Z0, z1: Z1 }, 'metal'); // le toit du lanterneau (its edge low enough that no marksman stands with his head in it)
   M.occ(X0, lan[0], H, yl, Z0, Z1, 1); M.occ(lan[1], X1, H, yl, Z0, Z1, 1); M.occ(lan[0], lan[1], ylt, ylt + 0.4, Z0, Z1, 0.6);
   // sol de résine mouillée, rigoles, taches
   box('resin', X0 + t, X1 - t, 0, 0.02, Z0 + t, Z1 - t, { collide: false, ao: false, tint: [0.6, 0.64, 0.63] });
@@ -419,7 +422,7 @@ function embrunsMareyage(s) {
   // coffre des rideaux : son dessous 1,5 cm sous le linteau (dans son plan, il scintillait)
   for (const [x0, x1, z] of [[-6, -2, Z(20)], [-3, 1, Z(33)]]) { M.save().color([0.6, 0.62, 0.62]).local(1); M.boxB('rollshutter', x0, x1, 3.0, 3.6, z - 0.02, z + 0.02); M.boxB('steel', x0 - 0.1, x1 + 0.1, 3.585, 3.95, z - 0.2, z + 0.2, { bevel: 0.02 }); M.restore(); }
   box('resin', X0 + t, X1 - t, 0, 0.02, zA + t, zB - t, { collide: false, ao: false, tint: [0.64, 0.66, 0.64] });
-  slateRoof(X0, X1, zA, zB, H, { alongX: true, pitch: 0.32, mat: 'corrugated', tint: [0.66, 0.66, 0.64], gable: tint, gableMat: 'concrete', rampants: false, chimneys: 0, R });
+  slateRoof(X0, X1, zA, zB, H, { alongX: true, pitch: 0.32, mat: 'corrugated', tint: [0.66, 0.66, 0.64], gable: tint, gableMat: 'concrete', hall: t, rampants: false, chimneys: 0, R });
   ceilingJoists(X0 + t, X1 - t, zA + t, zB - t, H);
   // enseigne, affiches
   inFrame(facadeFrame(s > 0 ? 'n' : 's', X0, X1, zA, zB), (MM) => { sign3Board(MM, s > 0 ? 12.5 : 4.5, H - 1.0, 3.6, 0.9, SIGNS3.mareyage, [0.3, 0.3, 0.3]); });

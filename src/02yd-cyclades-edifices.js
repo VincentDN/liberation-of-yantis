@@ -92,7 +92,7 @@ function cyChurch() {
   {
     M.save().move(XN, 0, 0).color(CY_WHITE).world(1);
     M.cyl('chaux', 2.4, 4.0, 18, { a0: -Math.PI / 2, a1: Math.PI / 2, caps: '' });
-    M.lathe('chaux', [[2.5, 4.0], [2.46, 4.14], [2.0, 4.9], [1.2, 5.5], [0.4, 5.85], [0, 5.95]], 18, { a0: -Math.PI / 2, a1: Math.PI / 2, sharp: 0.9 });
+    M.lathe('chaux', [[2.38, 3.98], [2.5, 4.0], [2.46, 4.14], [2.0, 4.9], [1.2, 5.5], [0.4, 5.85], [0, 5.95]], 18, { a0: -Math.PI / 2, a1: Math.PI / 2, sharp: 0.9 });
     M.restore();
     M.save().move(XN + 2.42, 1.4, 0).rotY(Math.PI / 2).color([0.03, 0.04, 0.06]).local(1); M.extrude('dark', cyArchShape(0.5, 1.2), 0.01); M.restore();
     DECOR.col(XN, XN + 2.4, 0, 4.2, -1.0, 1.0, 'concrete'); DECOR.col(XN, XN + 2.0, 0, 4.2, 1.0, 1.9, 'concrete'); DECOR.col(XN, XN + 2.0, 0, 4.2, -1.9, -1.0, 'concrete');

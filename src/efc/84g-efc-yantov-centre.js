@@ -166,9 +166,10 @@ function efcYvCentreOutside() {
   // vistas left open in the trees: north to the cathedral, south to the library, west to the bell tower
   const vista = (x, z) => (z < -40 && Math.abs(x - cx) < 15) || (z > 40 && Math.abs(x) < 14) || (x < -40 && Math.abs(z - bz) < 9);
   // lawn belt: broad park trees, lower than the old ones, with cypresses between them; planes on the pavements
-  const tree = (x, z, h, r, kind) => { if (!vista(x, z)) M.place(PF.tree(kind, h, r, 1 + Math.floor(R() * 8), { th: h * 0.36, lod: 1 }), x + R.range(-1, 1), 0, z + R.range(-1, 1), R() * TAU, { nocol: true, cls: 1 }); };
+  // (lod 2: with limbs, or the crowns hang in the air over bare stumps, seen from the bamboo terrace and the orangery roofs)
+  const trunks = [], tree = (x, z, h, r, kind) => { if (vista(x, z)) return; const p = PF.tree(kind, h, r, 1 + Math.floor(R() * 8), { th: h * 0.36, lod: 2 }), tx = x + R.range(-1, 1), tz = z + R.range(-1, 1); trunks.push([tx, tz]); M.place(p, tx, 0, tz, R() * TAU, { nocol: true, cls: 1 }); };
   parisRing(46, 57, 12, (x, z) => tree(x, z, R.range(10.5, 13), R.range(4, 5), R.pick(['oak', 'linden', 'maple'])));
-  parisRing(48.5, 60, 7, (x, z) => { if (!vista(x, z) && R() < 0.7) M.place(PF.efcMedTree('cypress', R.pick([9, 11, 12.5]), 1 + Math.floor(R() * 5)), x + R.range(-0.8, 0.8), 0, z + R.range(-0.8, 0.8), R() * TAU, { nocol: true, cls: 1 }); });
+  parisRing(48.5, 60, 7, (x, z) => { if (vista(x, z) || R() >= 0.7) return; const p = PF.efcMedTree('cypress', R.pick([9, 11, 12.5]), 1 + Math.floor(R() * 5)), tx = x + R.range(-0.8, 0.8), tz = z + R.range(-0.8, 0.8), yaw = R() * TAU; if (trunks.every(([a, b]) => Math.hypot(a - tx, b - tz) > 4.2)) M.place(p, tx, 0, tz, yaw, { nocol: true, cls: 1 }); }); // never inside another tree's crown
   parisRing(64.5, 76.5, 13, (x, z) => tree(x, z, R.range(8, 9.5), R.range(2.8, 3.4), 'linden'));
   parisRing(54.2, 66.2, 18, (x, z) => M.place(PF.efcYvLamp(), x, 0, z, 0, { nocol: true, cls: 1 }));
   parisRing(63.8, 75.8, 18, (x, z, side) => { const o = side === 'N' || side === 'S'; M.place(PF.efcYvLamp(), x + (o ? 9 : 0), 0, z + (o ? 0 : 9), 0, { nocol: true, cls: 1 }); });
