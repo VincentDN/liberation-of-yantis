@@ -104,14 +104,14 @@ function efcPronePose(e, dt) {
   if (!on && S.efcPr < 0.002) { S.efcPr = 0; return; }
   const k = S.efcPr, a = k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), J = S.J;
   const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), px = e.pos.x, pz = e.pos.z, py0 = e.pos.y + 0.95, py1 = e.pos.y + lerp(0.95, 0.18, k);
-  _efcPrC.copy(J[J_CHE]);
+  _efcPrC.copy(J[J_CHE]); efcLieStep(e, S, dt); // (he follows the ground on a slope or a ridge: 41b-efc-loya-feet.js)
   for (const i of EFC_PRONE_LOW) {
     const Q = J[i], rx = Q.x - px, rz = Q.z - pz, u = Q.y - py0, fo = rx * fx + rz * fz, sx = rx - fx * fo, sz = rz - fz * fo;
     const u2 = u * ca - fo * sa, f2 = fo * ca + u * sa; // tipped forward as the downed pose does: chest ahead of the hips, legs behind
-    Q.set(px + sx + fx * f2, Math.max(e.pos.y + 0.06, py1 + u2 + (i === J_CHE ? 0.14 * k : 0)), pz + sz + fz * f2);
+    Q.set(px + sx + fx * f2, Math.max(e.pos.y + 0.06, py1 + u2 + (i === J_CHE ? 0.14 * k : 0)) + efcLieTilt(e, f2) * k, pz + sz + fz * f2);
   }
   // the chest lies ahead of the hips, a little raised; the upper body follows it as it was posed
   const dx = J[J_CHE].x - _efcPrC.x, dy = J[J_CHE].y - _efcPrC.y, dz = J[J_CHE].z - _efcPrC.z;
-  for (const i of EFC_PRONE_UP) { const Q = J[i]; Q.set(Q.x + dx, Math.max(e.pos.y + 0.08, Q.y + dy), Q.z + dz); }
+  for (const i of EFC_PRONE_UP) { const Q = J[i]; const x = Q.x + dx, z = Q.z + dz; Q.set(x, Math.max(e.pos.y + 0.08 + efcLieTilt(e, (x - px) * fx + (z - pz) * fz) * k, Q.y + dy), z); }
   if (S.gun) { S.gun.position.x += dx; S.gun.position.y += dy; S.gun.position.z += dz; S.gun.visible = true; }
 }

@@ -148,7 +148,7 @@ const EFC_DN_HB = [{ f: 0.78, y: 0.2, r: 0.15, part: 'head' }, { f: 0.38, y: 0.2
   { f: -0.45, y: 0.13, r: 0.17, part: 'legs' }, { f: -0.85, y: 0.1, r: 0.15, part: 'legs' }];
 function efcDownedSpheres(e, HS) {
   const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw);
-  for (let i = 0; i < EFC_DN_HB.length; i++) { const h = EFC_DN_HB[i]; HS[i].c.set(e.pos.x + fx * h.f, e.pos.y + h.y, e.pos.z + fz * h.f); HS[i].r = h.r; HS[i].part = h.part; }
+  for (let i = 0; i < EFC_DN_HB.length; i++) { const h = EFC_DN_HB[i]; HS[i].c.set(e.pos.x + fx * h.f, e.pos.y + h.y + efcLieTilt(e, h.f), e.pos.z + fz * h.f); HS[i].r = h.r; HS[i].part = h.part; }
   return EFC_DN_HB.length;
 }
 /* kind: 'eye' | 'chest' | 'head' */
@@ -165,12 +165,13 @@ function efcDownedPose(e, dt) {
   const on = !!(e.efcDowned && e.alive); // downed only: prone has its own pose (efcPronePose, 10-efc-raid-prone.js)
   S.efcDn = damp(S.efcDn || 0, on ? 1 : 0, on ? 6 : 4, dt || 0);
   if (!on && S.efcDn < 0.002) { S.efcDn = 0; return; }
+  efcLieStep(e, S, dt);
   const k = S.efcDn, a = k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
   const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), px = e.pos.x, pz = e.pos.z, py0 = e.pos.y + 0.95, py1 = e.pos.y + lerp(0.95, 0.2, k);
   for (let i = 0; i < 15; i++) {
     const J = S.J[i], rx = J.x - px, rz = J.z - pz, u = J.y - py0, fo = rx * fx + rz * fz, sx = rx - fx * fo, sz = rz - fz * fo;
     const u2 = u * ca - fo * sa, f2 = fo * ca + u * sa;
-    J.set(px + sx + fx * f2, Math.max(e.pos.y + 0.05, py1 + u2), pz + sz + fz * f2);
+    J.set(px + sx + fx * f2, Math.max(e.pos.y + 0.05, py1 + u2) + efcLieTilt(e, f2) * k, pz + sz + fz * f2);
   }
   efcDnAxis.set(fz, 0, -fx); // up x forward: tips the head forward and the chest down
   efcDnQ.setFromAxisAngle(efcDnAxis, a);
