@@ -191,9 +191,8 @@ Every outside gun model is listed here with its author, licence and source page 
   own model sheets, then cut, simplified and recoloured by `tools/dev/loya/build-armour.py`. No third-party model or texture in it.
 - `assets/scenery/loya-village.glb` (tractor, pickup, harbour statue, donkey, goat, dog, hen, 23 Dec 2026): made the same way, by
   `tools/dev/loya/build-village-props.py`. No third-party model or texture in it.
-- `src/efc/76g-efc-loya-hands-data.js` (first-person hands, 21 Dec 2026): starts from the left hand of the WebXR Input Profiles
-  `generic-hand` (npm `@webxr-input-profiles/assets` 1.0.20, MIT, immersive-web; source kept in `tools/dev/loya/src-hands/`), made into a
-  work glove, re-rigged to the engine's hand bones and painted by `tools/dev/loya/build-hands.py`. Sleeve and gauntlet are our own code.
+- `src/efc/76g-efc-loya-glove.js` and `76h-efc-loya-hands.js` (first-person gloves and sleeves, 30 Dec 2026): our own code, no outside model.
+  Ravenfield was looked at for the style only; nothing from it is used.
 
 **PKM** (`assets/guns/pkm.glb`, 23 Dec 2026): our own model (MIT, with the rest of the code), built in code by `tools/dev/loya/build-pkm.py` after a drawing generated for this
 project in Magnific. No outside mesh or texture.

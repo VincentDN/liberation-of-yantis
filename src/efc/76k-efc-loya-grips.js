@@ -20,7 +20,7 @@ const EFC_GRIP_AT = {
   famas: { r: [-0.036, 0.043], rake: 0.33, turn: 0.5 },
   mp7: { r: [-0.0498, 0.0266], rake: 0.33, turn: 0 },
   ump45: { r: [-0.0572, 0.051], rake: 0.33, turn: 0.25 },
-  vector: { r: [-0.082, 0.082], rake: 0.33, turn: 0.25 },
+  vector: { r: [-0.0725, 0.0668], rake: 0.33, turn: 0.25 },
   svd: { r: [-0.0358, 0.0671], rake: 0.33, turn: 0.25 },
   m82: { r: [-0.0751, 0.1242], rake: 0.33, turn: 0.25 },
   rem870: { r: [-0.0256, 0.0787], rake: 0.33, turn: 0.25 },
@@ -152,12 +152,15 @@ gripSdf = function (shapes, p) {
 /* Points of the glove's palm (side +1), away from the thumb's own flesh, which follows the thumb */
 function efcGripPalm() {
   if (EFC_GRIPS.palm) return EFC_GRIPS.palm;
-  const g = efcHandGeometry(1), P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, seen = new Set(), out = [];
-  for (let i = 0; i < P.count; i++) {
-    let w = 0; for (let j = 0; j < 4; j++) if (I.array[i * 4 + j] === 0) w += W.array[i * 4 + j];
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = Math.round(x * 250) + ',' + Math.round(z * 250);
-    if (w < 0.8 || y > -0.008 || z > 0.05 || seen.has(k)) continue;
-    seen.add(k); out.push(x, y, z);
+  const g = efcHandGeometry(1), P = g.attributes.position, I = g.attributes.skinIndex, seen = new Set(), out = [], a = new V3(), b = new V3(), c = new V3();
+  for (let i = 0; i < P.count; i += 3) { // the faces of the hand itself (bone 0), every 3 mm: they are large and flat, their corners alone say little
+    if (I.array[i * 4] || I.array[i * 4 + 4] || I.array[i * 4 + 8] || g.attributes.skinWeight.getX(i + 2) < 1 || g.attributes.skinWeight.getX(i + 1) < 1) continue;
+    a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1); c.fromBufferAttribute(P, i + 2);
+    triSamples(a, b, c, 0.003, (p) => {
+      const k = Math.round(p.x * 250) + ',' + Math.round(p.z * 250);
+      if (p.y > -0.008 || p.z > 0.05 || p.z < -0.052 || seen.has(k)) return;
+      seen.add(k); out.push(p.x, p.y, p.z);
+    });
   }
   return (EFC_GRIPS.palm = out);
 }
@@ -189,7 +192,7 @@ function efcGripCost(u, f, a, A0, shapes, M, wA) {
     if (l === 1 && (i === 0 || (th && i === 1))) continue; // the root of each digit is in the palm's flesh
     _egW.lerpVectors(_egP[l - 1], _egP[l], EFC_GRIP_T[i]).applyMatrix4(M);
     const small = f === 3 ? 0.0012 : 0, g = gripSdf(shapes, _egW) - (th ? R[l - 1] : R[l - 1] - small) + (i === 2 && l === 3 ? 0.002 : 0);
-    if (g < 0) c += Math.min(4, g * g * (l === 1 ? 6e4 : 1.6e5)); else { const h = Math.min(g, 0.03); c += h * h * (l === 1 ? 300 : l === 2 ? 1500 : 2600); }
+    if (g < 0) c += Math.min(4, g * g * (l === 1 ? 6e4 : th ? 3e5 : 1.6e5)); else { const h = Math.min(g, 0.03); c += h * h * (l === 1 ? 300 : l === 2 ? 1500 : 2600); }
   }
   if (th) { // the pad of the thumb to the gun, not its side or its nail
     thumbQ(u.side, _egB, u.tq, _egQ); _egN.set(0, -1, 0).applyQuaternion(_egQ);
@@ -338,7 +341,7 @@ gripShapes = function (m) {
   const out = { R: field(m.gripR, 'R'), L: m.kind === 'pistol' ? null : field(m.gripL, 'L') };
   out.R[0].over = m.gripR.x - 0.004;
   if (!out.L) { out.L = [{ field: out.R[0].field, key: id + 'L', ahead: 0.04, side: m.gripR.x - 0.012 }]; out.R[0].ahead = 0.03; out.R[0].side = m.gripR.x - 0.01; }
-  else if (m.lFrame !== 'Lv') out.L[0].along = true; else out.L[0].low = true;
+  else if (m.lFrame !== 'Lv' && m.lFrame !== 'La') out.L[0].along = true; else out.L[0].low = true;
   m.mag.position.copy(mag[0]); m.mag.quaternion.copy(mag[1]); m.mag.visible = mag[2]; if (m.pump) m.pump.position.z = pump;
   const at = EFC_GRIP_AT[m.model]?.t, T = m.trigDef;
   if (at) out.R.trig = { at: new V3(m.gripR.x + 0.004, at[0], at[1]), xTip: m.gripR.x - 0.006, shapes: out.R };
@@ -370,6 +373,7 @@ lHandFrame = function (m, G = m.gripL, tag = '', soft = PG.soft) {
   if (!EFC_GRIPS.on || soft !== PG.soft || tag || G !== m.gripL || m.kind === 'pistol' || !m.group || VM.models[m.key] !== m) return efcGripLeftFrameBase(m, G, tag, soft);
   const had = L_FRAMES[m.key]; if (had?.efcOf === m) return had;
   const B = HAND_FRAMES[m.lFrame || 'L'], F = Object.assign({}, B, { off: B.off.clone(), efcOf: m });
+  if (m.lFrame === 'La') { F.range = 0.35; F.range2 = 0.2; } // an angled grip: the fist keeps to its lean, aiming too, or the little finger comes off it
   F.lift = efcGripLift(gripShapes(m).L[0].field, G, F); F.off.y = -liftAt(F.lift, 0);
   return (L_FRAMES[m.key] = F);
 };

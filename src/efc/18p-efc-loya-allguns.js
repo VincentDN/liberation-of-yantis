@@ -17,7 +17,7 @@ const EFC_XG = {
   aa12: { o: { len: 0.148 }, u: { len: 0.1 }, side: 20 }, m1014: { o: { len: 0.115 } }, rem870: { o: { len: 0.155 } }, spas12: { o: { len: 0.13 } },
   l96: {}, svd: {}, m82: {}, m9: {}, usp: {}, glock18: {}, deagle: {},
   // Partisan's
-  ak74m: { x: -0.0044, o: { y: 0.0975, z: 0.13, rail: 0.13 }, m: { y: 0.058, z: -0.399, r: 0.0085 }, u: { y: 0.0405, z: -0.19, len: 0.1 }, side: 40 },
+  ak74m: { x: -0.0044, o: { y: 0.0975, z: 0.13, rail: 0.13 }, m: { y: 0.0638, z: -0.399, r: 0.0085 }, u: { y: 0.0405, z: -0.19, len: 0.1 }, side: 40 },
   ak15k: { x: -0.0091, o: { y: 0.1205, z: 0, len: 0.2 }, m: { y: 0.079, z: -0.362, r: 0.0085 }, u: { y: 0.052, z: -0.19, len: 0.1 }, side: 30 },
   g3: { x: 0.001, o: { y: 0.0845, z: 0.06, rail: 0.13 }, m: { y: 0.0495, z: -0.461, r: 0.0085 }, u: { y: 0.029, z: -0.22, rail: 0.1 }, s: { x: -0.0145, y: 0.055, z: -0.24, rail: 0.07 }, drop: { muzzle: 'muzzle' } },
   m16: { o: { y: 0.1125, z: 0.115, rail: 0.1 }, m: { y: 0.0435, z: -0.456, r: 0.0085 }, u: { y: 0.0225, z: -0.215, rail: 0.1 }, s: { x: -0.0265, y: 0.045, z: -0.23, rail: 0.07 } },
@@ -261,7 +261,7 @@ efcRpkcRedDot = function (c, u, K, glb) { if (c.spec.model !== EFC_RPKC.id || !c
 /* Parts are drawn about x = 0. On a gun whose bore lies beside it they go into a group on that line, with their aim point, muzzle and hand shapes */
 function efcXgShift(slot, build) {
   return (c) => {
-    const R = Object.hasOwn(EFC_XG, c.spec.model) && EFC_XG[c.spec.model], { g, info } = c;
+    const R = c.spec.model === 'ak47' ? EFC_LOYA_AK.zen : Object.hasOwn(EFC_XG, c.spec.model) && EFC_XG[c.spec.model], { g, info } = c;
     if (!R || !efcXgReady(c.spec.model)) return build(c);
     const X = slot === 'optic' && R.o && R.o.x !== undefined ? R.o.x : R.x || 0, cover = slot === 'optic' && info.efcPkm && info.efcPkm.cover;
     if (!X && !cover) return build(c);
@@ -279,7 +279,7 @@ function efcXgShift(slot, build) {
   };
 }
 for (const [key, a] of Object.entries(ATT)) {
-  if (!ATT_BUILD[key] || !['optic', 'muzzle', 'under', 'grip', 'stock', 'mag'].includes(a.slot) || (a.extPart && !EFC_XG_SPARES[key])) continue;
+  if (!ATT_BUILD[key] || !['optic', 'muzzle', 'under', 'grip', 'stock', 'mag'].includes(a.slot) || (a.extPart && !EFC_XG_SPARES[key]) || (a.loyaAk && a.slot === 'optic')) continue; // the tube sight is drawn on the AK's own line
   if (a.slot === 'mag' && !a.extPart) continue; // magazines of our own hang from the gun's magazine place already
   const build = ATT_BUILD[key], fitted = a.extPart && a.extPart.slot + ' ' + a.extPart.option, moved = efcXgShift(a.slot, build);
   ATT_BUILD[key] = !a.extPart ? moved : (c) => (c.info.efcGunsFit && c.info.efcGunsFit[fitted] ? moved : build)(c); // Partisan's parts without a fit of ours sit on its own mount points
