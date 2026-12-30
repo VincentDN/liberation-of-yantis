@@ -40,7 +40,7 @@ function efcMkRoofs() {
     const i = Math.floor(rnd() * N); if (NAV.comp[i] !== NAV.mainComp || hi[i]) continue;
     if (NAV.ny[i] - gy0(NAV.nx[i], NAV.nz[i]) < 0.6) ground.push(new V3(NAV.nx[i], NAV.ny[i] + 1.2, NAV.nz[i]));
   }
-  const comp = new Int32Array(N).fill(-1), roofs = [], eye = new V3();
+  const comp = new Int32Array(N).fill(-1), roofs = [], eye = new V3(), no = (efcCall('map:data') || {}).noPerch || []; // noPerch: [x, z, radius], places a map rules out
   for (let s = 0; s < N; s++) {
     if (!hi[s] || comp[s] >= 0) continue;
     const nodes = [], st = [s]; comp[s] = roofs.length;
@@ -60,7 +60,8 @@ function efcMkRoofs() {
     }
     if (edges.length > 14) { const step = edges.length / 14; edges = Array.from({ length: 14 }, (_, k) => edges[Math.floor(k * step)]); }
     for (const e of edges) {
-      const x = NAV.nx[e.n], y = NAV.ny[e.n], z = NAV.nz[e.n], len = Math.hypot(e.ox, e.oz) || 1, ox = e.ox / len, oz = e.oz / len;
+      const x = NAV.nx[e.n], y = NAV.ny[e.n], z = NAV.nz[e.n]; if (no.some((q) => hyp(x - q[0], z - q[1]) < q[2])) continue;
+      const len = Math.hypot(e.ox, e.oz) || 1, ox = e.ox / len, oz = e.oz / len;
       eye.set(x, y + 1.6, z);
       let view = 0;
       for (const g of ground) {

@@ -102,6 +102,7 @@ run node tools/dev/efc/test-yantov-holes.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-yantov-solid.mjs
+run node tools/dev/efc/test-loya-u34-solid.mjs
 run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
