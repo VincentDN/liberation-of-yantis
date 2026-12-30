@@ -3,7 +3,7 @@
   const h = (x, z) => efcElH(x, z), F = EFC_EL_F, F2 = EFC_EL_F + 3;
   MAP_DEFS.elatos.efc = {
     // each start faces an open flank of its boulder screen (efcElRockwork), not the rock
-    inserts: [[-64, -66, 0.8, -0.5], [12, -71, 1, -0.1], [71, -20, 0, -1], [-64, 62, 0.7, 0.7]].map(([x, z, dx, dz]) => { const l = hyp(dx, dz); return { x, z, yaw: Math.atan2(dx, dz), line: [-dx / l, -dz / l] }; }),
+    inserts: [[-64, -66, 0.8, -0.5], [-20, 74, -1, 0.1], [72, -2, 0, -1], [-64, 62, 0.7, 0.7]].map(([x, z, dx, dz]) => { const l = hyp(dx, dz); return { x, z, yaw: Math.atan2(dx, dz), line: [-dx / l, -dz / l] }; }),
     extracts: [
       { id: 'x0', name: 'Valley track', x: 74, z: -56.4, r: 4, openAt: 0 },
       { id: 'x1', name: 'Stream path', x: -74, z: 6, r: 4, openAt: 0 },
@@ -15,7 +15,7 @@
       // bunkhouse, radio hut, garage, yard
       ['locker', 'locker', 31.0, F, 17.2], ['locker', 'locker', 25.7, F, 16.1], ['bag', 'bag', 28.4, F, 17.0], ['crate', 'medical', 27.0, F, 34.8], ['locker', 'locker', 26.7, F, 30.8], ['crate', 'crate', -3.2, F, 35.4], ['crate', 'crate', 24.6, 3.6, 29.4], ['crate', 'medical', 6.9, 3.6, 12.4], ['crate', 'crate', -10.6, 3.6, 28.6],
       // sawmill and its office
-      ['crate', 'crate', -18.6, 0.5, -46.3], ['crate', 'crate', -9.2, 0.5, -43.4], ['locker', 'locker', -4.8, 0.57, -42.4], ['bag', 'bag', -2.0, 0.57, -46.3],
+      ['crate', 'crate', -18.8, 0.5, -46.5], ['crate', 'crate', -9.2, 0.5, -43.4], ['locker', 'locker', -4.8, 0.57, -42.4], ['bag', 'bag', -2.0, 0.57, -46.3],
       // cabin, shepherd's hut, forester's house
       ['locker', 'locker', -49.0, 4.25, 39.4], ['bag', 'bag', -43.2, 4.25, 36.6], ['crate', 'medical', 49.8, 2.65, 5.0], ['bag', 'bag', 54.4, 2.65, 1.6], ['locker', 'locker', 38.2, 1.45, -20.6], ['crate', 'medical', 36.0, 1.45, -17.4], ['bag', 'bag', 32.6, 1.45, -23.2],
       // lookout, roadblock, wayside

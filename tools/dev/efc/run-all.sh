@@ -51,6 +51,7 @@ run node tools/dev/efc/test-inventory-layout.mjs
 run node tools/dev/efc/test-grid-placement.mjs
 run node tools/dev/efc/test-inventory-keys.mjs
 run node tools/dev/efc/test-inventory-drag.mjs
+run node tools/dev/efc/test-loya-container-ui.mjs
 run node tools/dev/efc/test-weapon-check.mjs
 run node tools/dev/efc/test-panel-event.mjs
 run node tools/dev/efc/test-thumbs.mjs
@@ -94,12 +95,14 @@ run node tools/dev/efc/test-yantov-harbour.mjs
 run node tools/dev/efc/test-loya-harbour-edge.mjs
 run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-loya-elatos.mjs
+run node tools/dev/efc/test-loya-u33-solid.mjs
 run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
 run node tools/dev/efc/test-yantov-holes.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-yantov-solid.mjs
+run node tools/dev/efc/test-loya-u34-solid.mjs
 run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
@@ -109,9 +112,17 @@ run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-ak-combos.mjs
 run node tools/dev/efc/test-loya-guns.mjs
 run node tools/dev/efc/test-loya-allguns.mjs
+run node tools/dev/efc/test-loya-gun-combos.mjs 1/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 2/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 3/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 4/4
 run node tools/dev/efc/test-loya-m16.mjs
 run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
+run node tools/dev/efc/test-loya-hands-parts.mjs 1/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 2/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 3/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 4/4
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
@@ -185,6 +196,8 @@ run node tools/dev/island/test-people-names.mjs
 run node tools/dev/island/test-island-notices.mjs dist
 run node tools/dev/island/test-island-dialogs.mjs dist
 run node tools/dev/island/test-village-services.mjs dist
+run node tools/dev/island/test-travel.mjs dist
+run node tools/dev/island/test-map-marks.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
@@ -315,6 +328,7 @@ run node tools/dev/efc/test-loya-listen.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs
+run node tools/dev/efc/test-loya-solid-things.mjs
 run node tools/dev/efc/test-loya-missions.mjs convoy
 run node tools/dev/efc/test-loya-missions.mjs roadblock
 run node tools/dev/efc/test-loya-missions.mjs village
@@ -343,6 +357,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-war-talk.mjs
+run node tools/dev/efc/test-loya-line-moments.mjs
 run node tools/dev/efc/test-loya-camp-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-armour-models.mjs
@@ -399,6 +414,7 @@ run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha
 run node tools/dev/efc/test-loya-battles.mjs ridge column
 run node tools/dev/efc/test-loya-battles.mjs win
+run node tools/dev/efc/test-loya-battle-hud.mjs
 run node tools/dev/efc/test-loya-large.mjs city
 run node tools/dev/efc/test-loya-large.mjs fort hold
 run node tools/dev/efc/test-loya-large.mjs column weak off

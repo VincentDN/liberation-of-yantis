@@ -114,7 +114,7 @@ EFC_RAILS.spear = {
   side: (part, att) => (att.includes('spear_short') ? [-60, 20] : [-100, 20]),
 };
 EFC_RAILS.rpk = {
-  optic: (part) => ({ red: [-20, 40], holo: [-20, 0], rpk_dot: [-10, 20] }[part] || null),
+  optic: (part) => ({ red: [-20, 40], holo: [-20, 0], rpk_dot: [-10, 0] }[part] || null),
   under: (part, att) => (part !== 'rpk_bipod' && att.includes('rpk_rail') ? [-60, 40] : null),
   side: (part, att) => (att.includes('rpk_rail') ? [-100, 20] : [-60, 0]),
 };
@@ -160,8 +160,8 @@ defineGun('spear', 'rifle', (c) => {
   if (A.optic) info.mount.optic = { y: 0.0885, z: 0.075, len: 0.13, D: 0.22 };
   // underside and left flank of the handguard, with short rails for what clamps there
   const u = info.mount.under;
-  info.mount.under = { y: 0.0005, z: A.handguard === 'spear_short' ? -0.135 : -0.165, len: 0.1 };
-  if (A.under) rail(g, M, 0, 0.0045, efcGunsRailZ(c, 'under', info.mount.under.z), 0.1);
+  info.mount.under = { y: 0.004, z: A.handguard === 'spear_short' ? -0.135 : -0.165, len: 0.1 };
+  if (A.under) rail(g, M, 0, 0.008, efcGunsRailZ(c, 'under', info.mount.under.z), 0.1);
   info.mount.side = { x: -0.0275, y: 0.037, z: A.handguard === 'spear_short' ? -0.17 : -0.215 };
   if (A.side) rail(g, M, -0.0235, 0.037, efcGunsRailZ(c, 'side', info.mount.side.z), 0.07, true);
   info.gripDef = {
@@ -173,7 +173,8 @@ defineGun('spear', 'rifle', (c) => {
     efcGunsPrsStock(g, M, tan, 0.335, 0.592, 0.045, 0.122); info.butt = [0, 0.03, 0.6];
   } else if (A.stock === 'spear_none') { rb(g, M.dark, 0, 0.04, 0.326, 0.03, 0.055, 0.014, 0.004); info.butt = [0, 0.03, 0.335]; }
   if (A.mag === 'spear_25') info.magExt = 1.22;
-  info.efcGunsFit = { 'grip classic': [-0.03, 0.238], 'magazine drum': [0.0156, 0.113], 'grip cnc': [-0.012, 0.224, 'metal'], 'stock cnc': [0.045, 0.535], 'magazine clear': [-0.064, 0.101, 'clear'] };
+  if (A.mag === 'p34fe4bdb1') info.efcMagDepth = 1.28; // the 7.62 well is longer than this magazine
+  info.efcGunsFit = { 'grip classic': [-0.03, 0.238], 'magazine drum': [0.0156, 0.113], 'grip cnc': [-0.021, 0.224, 'metal'], 'stock cnc': [0.045, 0.535], 'magazine clear': [-0.064, 0.101, 'clear'] };
 });
 
 /* ---------- RPK ---------- */
@@ -239,9 +240,10 @@ defineGun('rpk', 'rifle', (c) => {
   }
   // rail on the dust cover, under Claudov's optics; the custom tube dot has a bracket of its own
   if (A.optic) {
-    rail(g, M, 0, 0.1315, 0.14, 0.13);
+    rail(g, M, 0, 0.1315, 0.1405, 0.139);
     for (const zz of [0.085, 0.195]) rb(g, M.dark, 0, 0.1245, zz, 0.03, 0.011, 0.018, 0.002);
-    info.mount.optic = { y: 0.1365, z: 0.13, len: 0.12, D: 0.22 };
+    const long = A.optic === 'acog' || A.optic === 'rpk_dot'; // these two stand further back, clear of the rear sight's base
+    info.mount.optic = { y: 0.1365, z: long ? 0.151 : 0.13, len: 0.12, D: long ? 0.199 : 0.22 };
   }
   const railed = A.handguard === 'rpk_rail', wide = railed ? 0.0311 : 0.0195, bottom = railed ? EFC_RPKC.hg.yB : A.handguard ? 0.0605 : 0.0585, zu = railed ? -0.205 : -0.085;
   info.mount.under = { y: bottom - 0.004, z: zu, len: 0.09 };

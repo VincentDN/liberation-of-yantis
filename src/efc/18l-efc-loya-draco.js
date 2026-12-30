@@ -73,9 +73,10 @@ function efcDrcWood(p, mat) {
     [-0.166, 0.0555, 0.018], [-0.193, 0.049, 0.014], [-0.206, 0.0205, 0.008], [-0.236, 0.0175, 0.006], [-0.2365, 0.078, 0.008], [-0.222, 0.098, 0.008]], 0.0415, 0, 0.0085, 0.005);
 }
 /* Gas tube rail: a low bridge with Picatinny teeth */
-function efcDrcTubeRail(p, M) {
-  rb(p, M.metal, 0, 0.1155, -0.128, 0.022, 0.006, 0.062, 0.0015);
-  rail(p, M, 0, 0.1205, -0.128, 0.06);
+function efcDrcTubeRail(p, M, sight) {
+  const z = sight ? -0.165 : -0.128, len = sight ? 0.095 : 0.06; // under a sight as long as there is room between the leaf and the front sight
+  rb(p, M.metal, 0, 0.1155, z, 0.022, 0.006, len + 0.002, 0.0015);
+  rail(p, M, 0, 0.1205, z, len);
 }
 /* Rear leaf on the front of the receiver: a block, the slanted leaf and a U notch between two shoulders */
 function efcDrcLeaf(p, c) {
@@ -157,7 +158,7 @@ function efcDrcBuild(c) {
   const meshes = efcPartisanGeometry(efcDrcModel(full, !!A.muzzle)).meshes; // the AK-15K pieces of a slot, for the bench camera (18h)
   body.traverse((o) => { const p = o.isMesh && meshes.find((q) => q.geometry === o.geometry); if (p && p.slot !== 'receiver') { const s = p.slot === 'barrel' ? 'handguard' : p.slot; (own[s] = own[s] || []).push(o); } });
   if (!full) piece('handguard', () => efcDrcBarrel(g, c, !!A.muzzle));
-  if (!railed) piece('handguard', () => { efcDrcWood(g, efcDrcWoodMat(c)); efcDrcTubeRail(g, M); });
+  if (!railed) piece('handguard', () => { efcDrcWood(g, efcDrcWoodMat(c)); efcDrcTubeRail(g, M, !!A.optic); });
   const MC = spec.camo ? { ...M, dark: M.metal } : M; // a camouflage covers the dust cover and the magazine too
   if (!cover) piece('rail', () => { efcDrcCover(g, MC); efcDrcLeaf(g, c); });
   if (!A.grip) piece('grip', () => efcDrcGrip(g, M));
@@ -172,7 +173,9 @@ function efcDrcBuild(c) {
   const mz = full ? D.brake : D.tip;
   info.muzzle.position.set(0, D.bore, full && !A.muzzle ? -0.401 : full ? mz - 0.004 : A.muzzle ? mz - 0.004 : -0.297);
   info.mount.muzzle = { x: 0, y: D.bore, z: mz, r: full ? 0.0092 : 0.0085 };
-  info.mount.optic = cover ? { y: 0.1177, z: 0.03, len: 0.13, D: 0.22 } : { y: railed ? 0.1177 : 0.1262, z: railed ? -0.135 : -0.128, len: 0.06, D: 0.34 }; // no cover rail: a forward sight on the gas tube
+  const fore = { red: -0.1685, holo: -0.1635, acog: -0.1305 }[A.optic] || -0.135; // no cover rail: a forward sight on the gas tube, between the leaf and the front sight
+  info.mount.optic = cover ? { y: 0.1177, z: 0.03, len: 0.13, D: 0.22 } : { y: railed ? 0.1187 : 0.1262, z: fore, len: 0.095, D: 0.205 - fore };
+  if (!cover && railed && A.optic) efcXgTopRail(g, M, { y: 0.1072, z: -0.165, rail: 0.095 });
   info.mount.under = { y: 0.0455, z: full ? -0.18 : -0.15, len: 0.09 };
   info.mount.side = { x: -0.0255, y: D.bore, z: full ? -0.205 : -0.165 };
   if (A.side) rail(g, M, -0.0215, D.bore, efcGunsRailZ(c, 'side', info.mount.side.z), 0.06, true);

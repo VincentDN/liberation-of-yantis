@@ -27,7 +27,7 @@ const EFC_VPROP_AT = {
     ['tractor', -11, -34.5, 0.5], ['donkey', -6.5, -37, -0.2], ['goat', -28.5, -31.5, 2], ['goat', -28.5, -34.5, 0.7, 0.88], ['hen', -21.5, -37.5, 0.5], ['hen', -20.5, -37.5, -1.7, 0.94], ['dog', -19.5, -29.5, 0.3]],
   forest: [['pickup', -18.5, -38, 0.5], ['donkey', -30.5, -35, 2.9], ['dog', -34, -38, 0.6]], // the woodcutters' yard
   outpost: [['pickup', 41, -1, 1.7], ['goat', 36, 23.5, 1.2], ['goat', 38, 24, -2.2, 0.9], ['hen', 52.5, 8, 0.6], ['hen', 53.3, 7, -1.4, 0.94], ['dog', 41, 6, -2.4]], // Kastri's hamlet
-  elatos: [['goat', 50, -2, 0.8], ['goat', 52, -1, -2.2, 0.92], ['goat', 53.5, -2.6, 1.7, 0.8], ['dog', 50, 1, 2.6]], // the shepherd's pen
+  elatos: [['pickup', 72.6, -59.4, 1.2], ['goat', 50, -2, 0.8], ['goat', 52, -1, -2.2, 0.92], ['goat', 53.5, -2.6, 1.7, 0.8], ['dog', 50, 1, 2.6]], // the rebels' pickup at the valley exit, the shepherd's pen
   embruns: [['statue', -14, -17, -1.5708]], // the woman of the harbour looks out to sea
 };
 function efcVpropPlace(id) {

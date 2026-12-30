@@ -21,6 +21,7 @@ const EFC_RADIO_UI = {
   listen: 1.8, // voice gain while 1 is held
   out: null, // { node, base } of the call that plays now
   queue: [], // [{ t, text, secs }] captions waiting for their line's voice (S52 exchanges)
+  calls: [], // [{ stage, start, end, lines }] the exchanges on the net, in MATCH.time
   gap: 2.4, // s between captions when no voice plays
 };
 
@@ -194,21 +195,26 @@ function efcRadioSound(d) {
   return end - t + 0.4;
 }
 
-/* One exchange on the net (S52): its sound, then each line's caption as its voice starts (every EFC_RADIO_UI.gap s without voices) */
+/* One exchange on the net (S52): its sound, then each line's caption as its voice starts (every EFC_RADIO_UI.gap s without voices).
+   U25: calls that overlap were written through each other, line by line. Now the captions follow the voices' own order (50c): only the call in
+   front is written, the most urgent and among equals the first. An equal one is written from where it comes to the front; one a more urgent call cuts into is not taken up again. */
 function efcRadioPlayExchange(ex, d = {}) {
   const R = EFC_RADIO_UI, secs = efcRadioSound({ ...d, exchange: ex });
   if (R.log) R.log.push({ t: MATCH.time, call: d.call, secs, exchange: ex.id, stage: ex.stage });
   if (typeof Settings !== 'undefined' && Settings.efcBarkCaptions === false) return secs;
+  const now = MATCH.time, call = { stage: ex.stage || 1, start: now, end: now + Math.max(secs, ex.lines.length * R.gap), lines: [] };
   ex.lines.forEach((l, i) => {
     const at = ex.at && ex.at[i] !== undefined ? ex.at[i] : i * R.gap, next = ex.at && ex.at[i + 1] !== undefined ? ex.at[i + 1] : at + R.gap;
-    R.queue.push({ t: MATCH.time + at, text: l.text, secs: Math.max(1, (secs || next) - at) });
+    call.lines.push({ t: now + at, text: l.text, secs: Math.max(1, (secs || next) - at) });
   });
-  efcRadioQueue();
+  const over = (o, c, t) => o !== c && t >= o.start && (o.stage > c.stage || (o.stage === c.stage && R.calls.indexOf(o) < R.calls.indexOf(c) && t < o.end)); // o keeps c's line at t off the screen
+  R.calls = R.calls.filter((c) => now < c.end).concat(call);
+  R.queue = R.calls.flatMap((c) => c.lines.filter((l) => !l.shown && !R.calls.some((o) => over(o, c, l.t)))).sort((a, b) => a.t - b.t); // shown from the next tick on: another loss may be called in this one
   return secs;
 }
 function efcRadioQueue() {
   const R = EFC_RADIO_UI;
-  while (R.queue.length && R.queue[0].t <= MATCH.time) { const q = R.queue.shift(); efcRadioShow(q.text, q.secs); }
+  while (R.queue.length && R.queue[0].t <= MATCH.time) { const q = R.queue.shift(); q.shown = true; efcRadioShow(q.text, q.secs); }
 }
 efcOn('radio:lostContact', (d) => {
   if (!efcRaidMode() || !d) return;
@@ -227,7 +233,7 @@ efcOn('tick', (dt) => {
   efcRadioDecode(dt || 0);
   efcRadioListen();
 });
-function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.queue = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen', 'idle'); efcRadioTicker(); } R.t = 0; R.out = null; }
+function efcRadioUiHide() { const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.queue = []; R.calls = []; R.y = null; if (R.root) { R.root.classList.remove('show', 'listen', 'idle'); efcRadioTicker(); } R.t = 0; R.out = null; }
 efcOn('raid:begin', efcRadioUiHide);
 efcOn('raid:over', efcRadioUiHide);
 efcOn('match:left', efcRadioUiHide);

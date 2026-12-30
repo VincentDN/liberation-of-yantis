@@ -232,15 +232,16 @@ const efcGunsWood = (m) => m === GM.wood || m === GM.woodR || (m.color && !m.use
 let efcGunsWorld = false;
 const efcGunsWorldGeoBase = worldGunGeometry, efcGunsGunModelBase = buildGunModel;
 worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
-  if (WORLD_GUN_GEO[key] || !['spear', 'rpk', 'sks'].includes(gunSpec(key).model)) return efcGunsWorldGeoBase(key);
-  efcGunsWorld = true;
+  if (WORLD_GUN_GEO[key]) return efcGunsWorldGeoBase(key);
+  efcGunsWorld = ['spear', 'rpk', 'sks'].includes(gunSpec(key).model) ? 'colours' : 'mag';
   try { return efcGunsWorldGeoBase(key); } finally { efcGunsWorld = false; }
 };
 buildGunModel = function (key) { // eslint-disable-line no-func-assign
   const info = efcGunsGunModelBase(key);
   if (!efcGunsWorld) return info;
   const engine = new Set(Object.values(GM));
-  if (info.mag) info.mag.traverse((o) => { if (o.isMesh && o.material.transparent) o.material = GM.fde; });
+  if (info.mag) info.mag.traverse((o) => { if (o.isMesh && o.material.transparent) o.material = GM.fde; }); // on every gun
+  if (efcGunsWorld === 'mag') return info;
   info.group.traverse((o) => {
     const m = o.isMesh && o.material;
     if (!m || !m.color || m.transparent || m.isMeshBasicMaterial || m.userData.camo) return;

@@ -53,7 +53,7 @@ function efcSmPlantOk(x, z) {
   if (smPondQ(x, z) < 1.2 || hyp((x - SM_PAN[0]) / SM_PAN[1], z / SM_PAN[2]) < 1.05) return false;
   const az = Math.abs(z);
   if (SM_PADS.some((p) => hyp((x - p[0]) / (p[2] + 1.5), (az - p[1]) / (p[3] + 1.5)) < 1)) return false;
-  return !EFC_SM_INSERTS.some((s) => hyp(x - s[0], z - s[1]) < 5);
+  return !EFC_SM_INSERTS.some((s) => hyp(x - s[0], z - s[1]) < 5) && !EFC_SM_COVER.some((c) => hyp(x - c[0] - c[2] / 2, az - c[1] - c[3] / 2) < 3);
 }
 /* Land past the ring, at least m metres inland from the waterline, and outside the map's square bounds (the S47 gunship wreck searches
    that square, corners past the ring included: the scenery stays clear of it) */

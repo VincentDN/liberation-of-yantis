@@ -44,7 +44,7 @@ function efcOpCompound() {
   // gate: sandbag nests both sides outside, a barrier arm, the jersey chicane down the road
   sandbagWall(-6, W.z0 - 2.5, 3, 0, { deep: 2 }); sandbagWall(6, W.z0 - 2.5, 3, 0, { deep: 2 });
   box('concrete', 3.2, 3.8, 0, 1.0, W.z0 - 0.6, W.z0, { tint: EFC_LM_TINT.conc });
-  M.save().color([0.85, 0.18, 0.14]).local(1); M.boxB('paint', -3, 3.4, 0.92, 1.04, W.z0 - 0.4, W.z0 - 0.2); M.restore(); // the red arm
+  M.save().move(3.5, 0.98, W.z0 - 0.3).rotZ(-1.22).local(1); for (let i = 0; i < 6; i++) { M.color(i % 2 ? [0.8, 0.78, 0.72] : [0.85, 0.18, 0.14]); M.boxB('paint', -1.1 * i - 1.1, -1.1 * i, -0.06, 0.06, -0.1, 0.1); } M.color([0.3, 0.31, 0.29]); M.boxB('steel', 0, 0.6, -0.2, 0.2, -0.14, 0.14); M.restore(); // the arm, raised: everybody walks in here
   for (const [x, z] of [[-2.5, -31], [2.5, -36]]) { M.place(PF.jersey(4), x, 0, z, Math.PI / 2, { nocol: true }); WORLD.col({ x0: x - 1.95, x1: x + 1.95, y0: 0, y1: 0.87, z0: z - 0.3, z1: z + 0.3 }, 'concrete'); }
   // watchtowers: north-east (stair down to the west) and south-west (stair down to the east)
   efcLmTower(22, 18, 3.6, 3.6, -1); efcLmTower(-22, -18, 3.6, 3.6, 1);
@@ -72,11 +72,13 @@ function efcOpHallTrim(x0, x1, z0, z1, h, walls) {
   M.color([0.4, 0.42, 0.38]); for (let x = x0 + 3; x < x1 - 1; x += 5) { const z = (z0 + z1) / 2; M.boxB('steel', x - 0.35, x + 0.35, h + 0.2, h + 0.6, z - 0.35, z + 0.35); M.boxB('steel', x - 0.48, x + 0.48, h + 0.6, h + 0.66, z - 0.48, z + 0.48); }
   M.restore();
 }
+/* The halls' lamps, two rows between the trusses (clvHall hangs one row, and the ends were black) */
+function efcOpLamps(xs, zs, h) { for (const x of xs) for (const z of zs) { DECOR.place(PF.hangLamp(true, 0.8), x, h, z); DECOR.lamp(x, h - 1.1, z, [1.0, 0.9, 0.74], 1.5, 11, 0.7); } }
 /* HQ hall (the elite post): corrugated hall with a south door and a west door: map table, radio desks, gun racks, the duty cots */
 function efcOpHq() {
   const M = DECOR, W = efcOpWin;
   const ops = { s: [W(5.4), W(7.8), { a0: 10.5, a1: 12.5, b0: 0, b1: 2.6 }, W(14), W(16.6)], n: [W(5)], w: [W(5.6), { a0: 9, a1: 11, b0: 0, b1: 2.6 }, W(12.8)], e: [W(10), W(12.8)] };
-  clvHall(4, 20, 4, 16, { h: 4, tint: [0.5, 0.53, 0.45], ops });
+  clvHall(4, 20, 4, 16, { h: 4, tint: [0.5, 0.53, 0.45], ops, noLamp: () => true }); efcOpLamps([6.4, 9.6, 14.4, 17.6], [7, 13], 4);
   efcOpHallTrim(4, 20, 4, 16, 4, ops);
   efcLcFloor('boards', 4.3, 19.7, 4.3, 15.7, 0.012, [0.5, 0.47, 0.42]);
   M.place(PF.efcLcMapTable(), 13, 0, 12.9, 0); for (const [x, z, a] of [[11.7, 14.2, 2.6], [14.5, 14.2, -2.7], [12.4, 11.5, 0.2]]) M.dyn('chair', x, 0, z, a, { tint: [0.3, 0.34, 0.27] });
@@ -90,11 +92,12 @@ function efcOpHq() {
 function efcOpBarracks() {
   const M = DECOR, W = efcOpWin, T = EFC_LC_TINT;
   const ops = { s: [W(-18.2), { a0: -15, a1: -13, b0: 0, b1: 2.4 }, W(-11.8)], n: [W(-17.6), W(-14.4), W(-11.2)], e: [W(7.4), { a0: 11, a1: 13, b0: 0, b1: 2.4 }, W(14.4)], w: [W(8), W(14.6)] };
-  clvHall(-22, -6, 6, 18, { h: 3.6, tint: [0.52, 0.53, 0.44], ops });
+  clvHall(-22, -6, 6, 18, { h: 3.6, tint: [0.52, 0.53, 0.44], ops, noLamp: () => true }); efcOpLamps([-19.6, -16.4, -11.6, -8.4], [9, 15], 3.6);
   efcOpHallTrim(-22, -6, 6, 18, 3.6, ops);
   efcLcFloor('boards', -21.7, -6.3, 6.3, 17.7, 0.012, [0.62, 0.52, 0.42]);
   for (const x of [-19.4, -16.2, -13, -9.8]) { M.place(PF.tpBunk(), x, 0, 17.1, Math.PI); M.place(PF.efcLcFootlocker(), x + 1.6, 0, 17.3, Math.PI); }
   for (const x of [-19.4, -9.2]) M.place(PF.tpBunk(), x, 0, 6.9, 0);
+  for (const [x, z] of [[-19.4, 17.1], [-16.2, 17.1], [-13, 17.1], [-9.8, 17.1], [-19.4, 6.9], [-9.2, 6.9]]) WORLD.col({ x0: x - 1, x1: x + 1, y0: 0, y1: 1.75, z0: z - 0.47, z1: z + 0.47 }, 'metal');
   clvLockers(-21.2, 11, Math.PI / 2, 3);
   M.dyn('table', -15.4, 0, 12.2, 0, { tint: T.oak }); for (const [x, z, a] of [[-16.6, 12.1, 1.5], [-14.2, 12.4, -1.7], [-15.5, 13.2, 3.1]]) M.dyn('chair', x, 0, z, a, { tint: [0.3, 0.34, 0.27] }); M.dyn('bottle', -15.2, 0.8, 12.1, 0, { a: [0.3] });
   M.place(PF.efcLcHanging('orders'), -11.4, 1.7, 6.32, 0);
@@ -188,7 +191,7 @@ const EFC_OP_RAID = {
   ],
   containers: [
     // the hamlet, first (tests stand the player at container 0, away from the compound)
-    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 52.5, 12.2], ['crate', 'medical', 39.7, 17.4, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.5, -11.5],
+    ['crate', 'crate', 48.6, 18.5], ['bag', 'bag', 38.7, 18.1], ['locker', 'locker', 55.6, 13.15, 0, 0], ['crate', 'medical', 39.7, 17.4, 2.85], ['bag', 'bag', 39, -11.3], ['crate', 'crate', 54.5, -11.5],
     // HQ: the elite post, the best loot
     ['crate', 'weapons', 6, 12], ['crate', 'weapons', 17, 12], ['crate', 'weapons', 15, 7.5], ['locker', 'locker', 18.6, 10.5], ['crate', 'medical', 6, 6],
     // barracks
@@ -199,7 +202,7 @@ const EFC_OP_RAID = {
     ['bag', 'bag', 22.5, 12.5], ['crate', 'crate', -18.6, -20], ['crate', 'crate', 8, -26],
     // the grove pump house, the country
     ['crate', 'crate', -38, -23.6], ['bag', 'bag', -41.6, -30], ['crate', 'medical', -27.3, 42.7], ['bag', 'bag', 24, 51.6], ['crate', 'crate', 34, -32],
-  ].map(([kind, table, x, z, up], i) => ({ kind, table, x, z, up: up || 0, yaw: (i * 2.39996) % 6.283 })),
+  ].map(([kind, table, x, z, up, yaw], i) => ({ kind, table, x, z, up: up || 0, yaw: yaw === undefined ? (i * 2.39996) % 6.283 : yaw })),
   // guard posts (n: the most Wardens it fields; the raid's Warden number decides, efcWardenNumber)
   guards: [
     { x: 12, z: 10, r: 9, n: 3, elite: true }, // HQ hall

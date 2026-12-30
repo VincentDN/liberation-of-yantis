@@ -18,7 +18,7 @@ async function open(save) {
     ${save ? "Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } });" : ''}` + seedScript());
   await page.goto(url); await page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu', null, { timeout: 120000 });
   await page.waitForTimeout(1500); const before = sent.length;
-  const want = await page.evaluate(() => { efcEmit('loya:op', { type: 'raid', map: 'simoun', region: 'khorava', quick: true }); return { screen: UI.screen, keys: efcAheadKeys(MAP_DEFS.simoun) }; });
+  const want = await page.evaluate(() => { EFC_KITLOAD.off = true; /* the map built behind this screen (99zzb) fetches the same files: 89z alone here */ efcEmit('loya:op', { type: 'raid', map: 'simoun', region: 'khorava', quick: true }); return { screen: UI.screen, keys: efcAheadKeys(MAP_DEFS.simoun) }; });
   await page.waitForTimeout(save ? 2500 : 6000); return { page, ctx, bad, want, got: sent.slice(before) };
 }
 try {

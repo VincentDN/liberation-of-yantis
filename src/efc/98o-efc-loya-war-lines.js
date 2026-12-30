@@ -15,15 +15,15 @@ const EFC_WAR_LINES = [
   { id: 'both', on: 'fallen', raid: true, if: (f) => f.other, talk: [[0, '{other}. And now {name}.'], [1, 'Not here.'], [0, 'No. After.']] },
 
   // a place you freed in the last week
-  { id: 'lamps', on: 'freed', if: (f) => f.days > 0, talk: [[0, '{town} had its lamps lit last night. All of them.'], [1, 'You could see that from the hills.'], [0, 'Good.']] },
-  { id: 'cloth', on: 'freed', talk: [[0, 'Green cloth on every door in {town}.'], [1, 'Where did they find so much?'], [0, 'They had it hidden. Every one of them had it hidden.']] },
+  { id: 'lamps', on: 'freed', if: (f) => f.days > 0 && !f.here, talk: [[0, '{town} had its lamps lit last night. All of them.'], [1, 'You could see that from the hills.'], [0, 'Good.']] },
+  { id: 'cloth', on: 'freed', if: (f) => !f.here, talk: [[0, 'Green cloth on every door in {town}.'], [1, 'Where did they find so much?'], [0, 'They had it hidden. Every one of them had it hidden.']] },
   { id: 'true', on: 'freed', talk: [[0, 'An old woman in {town} asked me if it was true.'], [1, 'What did you say?'], [0, 'I said, go outside and look.']] },
-  { id: 'sign', on: 'freed', if: (f) => f.held, talk: [[0, 'They took down the sign that said {held}.'], [1, 'What does it say now?'], [0, 'Nothing. Everybody knows it is {town}.']] },
+  { id: 'sign', on: 'freed', if: (f) => f.held && !f.here, talk: [[0, 'They took down the sign that said {held}.'], [1, 'What does it say now?'], [0, 'Nothing. Everybody knows it is {town}.']] },
   { id: 'again', on: 'freed', if: (f) => f.more && !f.here, talk: [[0, 'They will want {town} back.'], [1, 'They can want.']] },
 
   // a place they took back, a place that held
-  { id: 'backin', on: 'lost', talk: [[0, 'They are back in {town}.'], [1, 'I know.'], [0, 'We told those people it was over.'], [1, 'Then we go and tell them again.']] },
-  { id: 'hidecloth', on: 'lost', talk: [[0, 'They will be taking down the green cloth in {town}.'], [1, 'Taking it down is not throwing it away.']] },
+  { id: 'backin', on: 'lost', if: (f) => !f.here, talk: [[0, 'They are back in {town}.'], [1, 'I know.'], [0, 'We told those people it was over.'], [1, 'Then we go and tell them again.']] },
+  { id: 'hidecloth', on: 'lost', if: (f) => !f.here, talk: [[0, 'They will be taking down the green cloth in {town}.'], [1, 'Taking it down is not throwing it away.']] },
   { id: 'ours', on: 'held', talk: [[0, '{town} is still ours. I keep saying it.'], [1, 'Say it quieter.']] },
   { id: 'bread', on: 'held', talk: [[0, 'The morning after, {town} baked for all of us.'], [1, 'Is there any left?'], [0, 'There was.']] },
 
