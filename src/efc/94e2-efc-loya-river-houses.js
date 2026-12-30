@@ -79,7 +79,7 @@ function efcRvPart(axis, fixed, a0, a1, y, h, doors = [], o = {}) {
 }
 /* Ceiling lamp, lit */
 function efcRvLamp(x, y, z, p = 1.5, r = 6.5, cool = false, len = 0.6) {
-  DECOR.place(PF.hangLamp(cool, len), x, y, z); DECOR.lamp(x, y - len - 0.25, z, cool ? [0.86, 0.93, 1.0] : [1.0, 0.8, 0.55], p * 2.2, r * 1.25, 0.4);
+  DECOR.place(PF.hangLamp(cool, len), x, y, z); DECOR.lamp(x, y - len - 0.25, z, cool ? [0.86, 0.93, 1.0] : [1.0, 0.8, 0.55], p * (cool ? 0.8 : 1.75), r * 1.25, 0.4); // the night turns lamps up 1.8 times: any more and the walls burn out
 }
 
 /* ---------- Furniture (local frame: back against z 0, front towards +z) ---------- */
@@ -329,7 +329,7 @@ function efcRvGarage() {
     for (const [x, z, t] of [[27.2, -23, [0.5, 0.16, 0.12]], [26.6, -22.7, [0.2, 0.32, 0.42]], [25.4, -11.9, [0.4, 0.42, 0.36]]]) M.dyn('barrel', x, 0.06, z, x, { tint: t }); M.dyn('jerrycan', 26.6, 0.06, -20.5, 0.4, { tint: [0.4, 0.14, 0.1] }); M.dyn('gasBottle', 30.9, 0.06, -17.4, 0, { tint: [0.3, 0.42, 0.5] });
     M.dyn('cardboard', 35.8, 0.06, -20.2, 0.2, { a: [0.5, 0.4, 0.4] }); M.dyn('cardboard', 33, 0.06, -20.6, 0.6, { a: [0.6, 0.4, 0.45] }); M.dyn('chair', 34.4, 0.06, -22, Math.PI, { tint: EFC_RV.tint.chair });
     efcRvBottles([[35.4, -16.5], [35.6, -16.45]], 1.16);
-    M.save().color([0.1, 0.09, 0.08]).local(1); M.cls = 1; for (const [x, z, r] of [[27.6, -16, 0.9], [23, -14, 0.6], [28.6, -20, 0.5]]) { M.save().move(x, 0.066, z); M.cyl('dark', r, 0.004, 14); M.restore(); } M.restore();
+    M.save().color([0.24, 0.23, 0.21]).local(1); M.cls = 1; for (const [x, z, r] of [[27.6, -16, 0.42], [27.1, -15.5, 0.16], [23, -14, 0.3], [28.6, -20, 0.26], [28.9, -19.65, 0.1]]) { M.save().move(x, 0.066, z); M.cyl('concrete', r, 0.004, 14); M.restore(); } M.restore();
     for (const [x, z] of [[23, -20.8], [23, -13.4], [28.4, -20.4], [28.4, -14]]) efcRvLamp(x, 4, z, 1.7, 8, true, 0.5); for (const [x, z] of [[34.6, -14.6], [34.6, -21.2]]) efcRvLamp(x, 4, z, 1.5, 6.5, false, 0.8);
     // forecourt: canopy on two columns, two pumps on an island, price board, air bottle
     for (const x of [24, 34]) box('paint', x - 0.14, x + 0.14, 0, 3.7, -7.44, -7.16, { tint: [0.7, 0.68, 0.62], m: 'metal' });

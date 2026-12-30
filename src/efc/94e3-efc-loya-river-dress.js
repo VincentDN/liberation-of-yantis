@@ -56,7 +56,7 @@ function efcRvQueue() {
     car(25.4, -0.6, E + 0.05, [0.66, 0.6, 0.46], false, 'hatch', { rack: true }); M.place(PF.busWreck(), 34.4, 0, -0.7, E); WORLD.col({ x0: 28.7, x1: 40.1, y0: 0, y1: 1.3, z0: -1.95, z1: 0.55 }, 'metal'); car(43.2, -0.3, E - 0.12, [0.3, 0.42, 0.5], false, 'sedan'); car(48.6, -1.0, E + 0.1, [0.5, 0.17, 0.13], false, 'sedan', { dust: true });
     vehicle(PF.truck('army', { wreck: true }), 55.6, 0, -0.6, E); car(38.8, 5.6, E + 0.4, null, true, 'hatch');
     for (const [x, z, r, t] of [[24.8, 1.9, 0.3, 0], [44.6, 1.7, 1.1, 1], [50.4, 1.6, 0.2, 0], [47, 1.4, 0.8, 1]]) M.dyn('cardboard', x, 0, z, r, { a: t ? [0.6, 0.4, 0.45] : [0.5, 0.3, 0.35] });
-    M.dyn('bicycle', 41, 0, 2.6, 0.4, { tint: [0.2, 0.36, 0.3] }); M.dyn('fdBallon', 27.6, 0, 2.6, 0, { a: [0.75, 0.6, 0.2] }); M.dyn('jerrycan', 51.6, 0, 1.4, 0.9); M.dyn('tire', 37.4, 0, 4.2, 0);
+    M.dyn('bicycle', 41, 0, 2.6, 0.4, { tint: [0.2, 0.36, 0.3] }); M.dyn('fdBallon', 27.6, 0, 2.6, 0, { a: [0.75, 0.6, 0.2] }); M.dyn('jerrycan', 51.6, 0, 1.4, 0.9, { tint: [0.6, 0.15, 0.1] }); M.dyn('tire', 37.4, 0, 4.2, 0);
   });
 }
 /* The yard of seized cars behind its fence */
