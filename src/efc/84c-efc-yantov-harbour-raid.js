@@ -19,12 +19,12 @@ const EFC_YV_HARBOUR_RAID = {
     // the quays and the dock
     ['crate', 'crate', -24, 35], ['bag', 'bag', -24, -35], ['crate', 'crate', -26.5, 22.8], ['locker', 'locker', -26.5, -22.8], ['bag', 'bag', -22.5, 13.8], ['crate', 'medical', -22.5, -13.8],
     // the fish market: the elite post, the best loot
-    ['crate', 'weapons', -6.2, 8], ['crate', 'weapons', -6.2, -8], ['crate', 'weapons', 2.6, 11], ['locker', 'locker', 2.6, -11], ['crate', 'medical', -13.4, 9],
+    ['crate', 'weapons', -6.2, 8], ['crate', 'weapons', -6.2, -8], ['crate', 'weapons', 2.6, 10.5], ['locker', 'locker', 2.6, -10.5], ['crate', 'medical', -13.4, 9],
     // the market square and the fish traders
     ['bag', 'bag', -4, 17.5], ['crate', 'crate', -4, -17.5], ['locker', 'locker', -4, 26.6], ['crate', 'crate', -4, -26.6], ['bag', 'bag', 1, 36.5], ['crate', 'medical', 1, -36.5],
     // harbour street, the café, the ice works, the back lane
     ['crate', 'crate', 12, 20], ['bag', 'bag', 12, -20], ['locker', 'locker', 18.4, 15.6], ['crate', 'medical', 18.4, -15.6], ['crate', 'crate', -8, -4], ['locker', 'locker', 20.5, -4.4],
-    ['bag', 'bag', 25.5, 20], ['crate', 'crate', 25.5, -20], ['crate', 'crate', 19, 36], ['bag', 'bag', 19, -36], ['locker', 'locker', 11, 33], ['crate', 'crate', 11, -33],
+    ['bag', 'bag', 25.5, 20], ['crate', 'crate', 25.5, -20], ['crate', 'crate', 21.6, 35.9], ['bag', 'bag', 19, -36], ['locker', 'locker', 11, 33], ['crate', 'crate', 11, -33],
     // the car parks
     ['crate', 'crate', 0.5, 42.6], ['bag', 'bag', -1, -42.6],
   ].map(([kind, table, x, a, b], i) => ({ kind, table, x, ...(b === undefined ? { z: a } : { y: a, z: b }), yaw: (i * 2.39996) % 6.283 })),

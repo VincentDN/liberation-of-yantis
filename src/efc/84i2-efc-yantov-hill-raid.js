@@ -23,7 +23,7 @@ const EFC_YV_HILL_RAID = {
     ['crate', 'medical', 10.5, 16.5], ['locker', 'locker', 12.5, -16.5], ['bag', 'bag', 17.5, 15.5], ['crate', 'crate', 17.5, -15.5],
     // the container yard and the packing sheds
     ['crate', 'crate', 26.5, 7.5], ['locker', 'locker', 26.5, -5.5], ['bag', 'bag', 31.5, 14.5], ['crate', 'crate', 31.5, -14.5],
-    ['crate', 'crate', 23.5, 32.5], ['crate', 'crate', 23.5, -30.5], ['crate', 'medical', 29.5, 25.5], ['locker', 'locker', 29.5, -23.5], ['bag', 'bag', 31.5, 37.5], ['bag', 'bag', 30.5, -37.5],
+    ['crate', 'crate', 23.5, 32.5], ['crate', 'crate', 23.5, -30.5], ['crate', 'medical', 29.5, 25.5], ['locker', 'locker', 29.5, -23.5], ['bag', 'bag', 31.5, 37.5], ['bag', 'bag', 28, -37.5],
     // the balcony houses, ground floor and upstairs
     ['locker', 'locker', -23.5, 27.5], ['crate', 'crate', -23.5, -27.5], ['crate', 'medical', -22.5, -20.5], ['bag', 'bag', -15.5, 3.5, 26.5], ['crate', 'crate', -15.5, 3.5, -26.5], ['locker', 'locker', -24.5, 3.5, 21.5], ['bag', 'bag', -24.5, 3.5, -21.5],
     // Long street, the alley

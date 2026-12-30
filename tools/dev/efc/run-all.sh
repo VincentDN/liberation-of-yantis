@@ -96,8 +96,11 @@ run node tools/dev/efc/test-yantov-quarry.mjs
 run node tools/dev/efc/test-loya-elatos.mjs
 run node tools/dev/efc/test-yantov-hill.mjs
 run node tools/dev/efc/test-yantov-oldtown.mjs
+run node tools/dev/efc/test-yantov-holes.mjs
 run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
+run node tools/dev/efc/test-yantov-solid.mjs
+run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
@@ -292,6 +295,8 @@ run node tools/dev/efc/test-inventory-carry.mjs
 run node tools/dev/efc/test-loya-body-loot.mjs
 run node tools/dev/efc/test-loya-convoy.mjs
 run node tools/dev/efc/test-loya-convoy.mjs forest
+run node tools/dev/loya/road-audit.mjs convoy 6
+run node tools/dev/loya/road-audit.mjs forest 6 mine,seen,two
 run node tools/dev/efc/test-loya-mines.mjs
 run node tools/dev/efc/test-loya-mine-silent.mjs
 run node tools/dev/efc/test-loya-mines.mjs forest
@@ -421,6 +426,7 @@ run node tools/dev/loya/test-op-return.mjs
 run node tools/dev/loya/test-changelog.mjs
 run node tools/dev/loya/test-op-flow.mjs
 run node tools/dev/loya/test-post-room.mjs
+run node tools/dev/loya/test-play-person.mjs
 run node tools/dev/loya/test-quick-operator.mjs
 run node tools/dev/island/test-flow.mjs dist
 run node tools/dev/island/test-island-sizes.mjs dist
