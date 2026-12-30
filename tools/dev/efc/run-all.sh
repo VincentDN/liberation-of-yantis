@@ -119,6 +119,10 @@ run node tools/dev/efc/test-loya-gun-combos.mjs 4/4
 run node tools/dev/efc/test-loya-m16.mjs
 run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
+run node tools/dev/efc/test-loya-hands-parts.mjs 1/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 2/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 3/4
+run node tools/dev/efc/test-loya-hands-parts.mjs 4/4
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/test-loya-bench3d.mjs
