@@ -82,6 +82,7 @@ run node tools/dev/efc/test-sks.mjs
 run node tools/dev/efc/test-mosin.mjs
 run node tools/dev/efc/test-warden-pace.mjs
 run node tools/dev/efc/test-warden-outfits.mjs
+run node tools/dev/efc/test-loya-far-bodies.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
@@ -179,6 +180,7 @@ run node tools/dev/island/test-felt.mjs
 run node tools/dev/island/test-relief.mjs
 run node tools/dev/island/test-auto-supplies.mjs
 run node tools/dev/island/test-band-looks.mjs
+run node tools/dev/island/test-people-names.mjs
 run node tools/dev/island/test-island-notices.mjs dist
 run node tools/dev/island/test-island-dialogs.mjs dist
 run node tools/dev/island/test-war.mjs dist
@@ -387,6 +389,7 @@ run node tools/dev/efc/test-loya-post-music.mjs
 run node tools/dev/efc/test-loya-ally-cache.mjs
 run node tools/dev/efc/test-loya-ally-works.mjs
 run node tools/dev/efc/test-loya-ally-blasts.mjs
+run node tools/dev/efc/test-loya-ally-moves.mjs
 run node tools/dev/efc/test-loya-raid-manners.mjs
 run node tools/dev/efc/test-loya-battles.mjs suburbs orion
 run node tools/dev/efc/test-loya-battles.mjs crossroads marezha

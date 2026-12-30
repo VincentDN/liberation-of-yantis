@@ -107,7 +107,7 @@ export function recruit(c, s) {
   if (stock.recruits < 1) throw new Error('No volunteers remain this week.');
   if (stock.food < 1) throw new Error('One meal is needed to welcome a volunteer.');
   const state = c.world.settlements[s.id];
-  const name = newcomerName(c),
+  const name = newcomerName(c, s.id),
     id = newcomerId(c, name); // LoYa: a person with a name and a home, never "Vrisi volunteer 3" (YANTIS.md hook 3)
   c.band.fighters[id] = {class: 'volunteer', xp: 0, wounded: false, healIn: 0, kit: starterKit(`${c.id}-${id}`), home: s.id, joined: c.world.clock.day, ...(id === name ? {} : {name})};
   rememberPeople(c);

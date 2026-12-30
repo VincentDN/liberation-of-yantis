@@ -7,7 +7,7 @@
    The skin id is the look's own with 'w' and the person's number behind it, 'p' and that number in plain clothes (93k). */
 const EFC_BAND_KEY = 'loya-women', EFC_BAND_HEAD = { size: 0.94, y: 1.5, z: -0.02, hat: 0.014 }; // the townswomen's heads were made for a shorter figure
 let efcBandOn = () => { try { return localStorage.getItem(EFC_BAND_KEY) !== 'off'; } catch { return true; } };
-/* The women among the names of those who join: NEWCOMER_WOMEN in island/loya/people.js, in that order (test-loya-band-women.mjs compares them).
+/* The women among the names of those who join: the first of NEWCOMER_WOMEN in island/loya/people.js, in that order (test-loya-band-women.mjs compares them).
    Name, head, hair, skin. Until the player gives her a hat, one with a bun goes bareheaded (under a brim none of her hair shows) and 'scarf'
    wears a headscarf */
 const EFC_BAND_NEW = [
@@ -15,8 +15,16 @@ const EFC_BAND_NEW = [
   ['Elira', 'wbob', '#3a1e11'], ['Irina', 'wbun', '#3f2d19'], ['Lyuba', 'wbun', '#3a3937', 0.94, 'scarf'], ['Sofi', 'wbob', '#1d120c', 0.92], ['Daria', 'wbun', '#3a1e11'], ['Nino', 'wbob', '#120d0b', 0.86],
 ];
 EFC_BAND_NEW.forEach(([id, face, tint, skin = 1, scarf], i) => EFC_PEOPLE.push({ id, torso: 0.79 + (i % 4) * 0.012, arm: 0.76, leg: 0.86, face, tint, skin, ...(scarf ? { bare: 'wscarf' } : {}), ...(scarf || face === 'wbun' ? { wear: { hat: 'none', bandana: 'none' } } : {}) }));
+/* The other women's names, in the order of NEWCOMER_WOMEN: each has the head and build of one of the twelve above, so a large battle has no more bodies
+   to make. The threes keep the women of one place apart, whose names are eight on from each other */
+const EFC_BAND_MORE = `
+  Zornitsa Zinaida Smilja Albena Paraskeva Ornela Lada Yulia Blaga Dobra Dunya Zlata Teuta Olga Martina Violeta Danica Bojana Darina Plamena Krasimira Antonina Rusudan Salome Marika Tanya Jana Vera
+  Kosara Biljana Rumyana Mirjana Stana Malina Hana Ksenia Grozda Sanja Aneta Galina Nevena Manana Natela Kalina Teodora Neda Veselina Evdokia Ruzha Magda Vasilka Ilinka Jasna Raisa Vanya Katya Raina
+  Maia Aurela Tinatin Mara Ekaterina Rozalia Ketevan Nela Medea Valeria Polina Dafina Simona Senka Iskra Bisera Zhenya Oksana Liliana Zdravka Lora Hristina Flora Ljubica Zoya Eteri Desislava Svetla
+  Lidia Asya Gordana Gergana Drita Desanka Snezhana Kamelia Mirela Vida Rositsa Liri Silvana Tsveta Doina Besa Zora Rada Mira Nana Zaira Yordanka Arta`.trim().split(/\s+/);
+const EFC_BAND_LIKE = Object.fromEntries(EFC_BAND_MORE.map((n, i) => [n, EFC_BAND_NEW[(i + 3 * Math.floor(i / 8)) % EFC_BAND_NEW.length][0]]));
 /* Her number in EFC_PEOPLE, -1 for everybody else. A founder goes by her id, a volunteer by her name ("Ana 2" is an Ana too) */
-const efcBandNo = (id, name) => { const n = String(name || id || '').replace(/ \d+$/, ''); return EFC_PEOPLE.findIndex((W) => W && W.face && (W.id === id || W.id === n)); };
+const efcBandNo = (id, name) => { const own = String(name || id || '').replace(/ \d+$/, ''), n = EFC_BAND_LIKE[own] || own; return EFC_PEOPLE.findIndex((W) => W && W.face && (W.id === id || W.id === n)); };
 Settings.efcWomen = efcBandOn() ? 'on' : 'off';
 for (const [, rows] of typeof OPT_TABS !== 'undefined' ? OPT_TABS : []) { // with the other developer rows (56c, 97l)
   const i = rows ? rows.findIndex((r) => r[1] === 'efcGore') : -1; if (i < 0) continue;

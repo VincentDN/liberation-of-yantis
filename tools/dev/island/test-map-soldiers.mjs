@@ -30,6 +30,19 @@ assert.deepEqual(army.map(b => b.name), ['grenadier', 'assault', 'sentry', 'smg'
 for (const b of [...rebels, ...army]) assert.ok(b.tris < 7000, `${b.name}: ${b.tris} triangles is too many for the map`);
 for (const f of ['rebel-militia.glb', 'occupier.glb']) assert.deepEqual(glb(f).animations.map(a => a.name), ['idle', 'walk']);
 
+/** The mean brightness (0 to 255) of the first body's rifle: the corners on the last bone. */
+const rifleShade = f => {
+  const b = fs.readFileSync(path.join(REPO, 'island/assets/models', f)), j = glb(f), bin = 28 + b.readUInt32LE(12), A = j.meshes[0].primitives[0].attributes;
+  const at = k => { const a = j.accessors[A[k]], v = j.bufferViews[a.bufferView]; return {o: bin + (v.byteOffset || 0) + (a.byteOffset || 0), s: v.byteStride || 4, n: a.count}; };
+  const J = at('JOINTS_0'), C = at('COLOR_0'), bone = j.skins[0].joints.findIndex(n => j.nodes[n].name === 'rifle');
+  let sum = 0, n = 0;
+  for (let i = 0; i < J.n; i++) if (b[J.o + i * J.s] === bone) for (let k = 0; k < 3; k++) (sum += b[C.o + i * C.s + k]), n++;
+  assert.ok(bone > 0 && n > 300, `${f} has a rifle`);
+  return sum / n;
+};
+// (30 Dec: the guns carry their colours per corner since they are merged; a bake that missed them gave everybody a white rifle)
+for (const f of ['rebel-militia.glb', 'occupier.glb', 'ending-band.glb']) assert.ok(rifleShade(f) < 130, `${f}: the rifle is dark (${rifleShade(f).toFixed(0)})`);
+
 assert.equal(bodyFor(rebels, {base: lookBase('player')}), 'r1', 'the lead in their first clothes');
 assert.equal(bodyFor(rebels, {base: lookBase('mila')}), 'mila');
 assert.equal(bodyFor(rebels, {base: 'mila', look: looks.dragan}), 'dragan', 'dressed as somebody else');
