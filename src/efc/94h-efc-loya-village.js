@@ -45,7 +45,7 @@ function efcVlSquare() {
   M.save().move(-5.4, 0, 8.6).color(T.sill).local(1); for (let i = 0; i < 10; i++) { M.save().rotY((i / 10) * TAU); M.boxB('stone', -0.45, 0.45, 0, 0.42, 1.15, 1.5, { bevel: 0.03 }); M.restore(); } M.col(-1.35, 1.35, 0, 0.42, -1.35, 1.35, 'concrete'); M.restore();
   efcLcTree(PF.cyPlane(8, 2), -5.4, 8.6, 2.2, [0.52, 0.56, 0.44]); M.place(PF.efcLcBench(), -5.4, 0, 6.4, 0); M.place(PF.efcLcBench(), -3.0, 0, 9.0, Math.PI / 2);
   // the market: three stalls and what stands round them
-  for (const [x, z, r, c] of [[-6.4, -4.4, 0, [0.5, 0.15, 0.1]], [-2.6, -4.7, 0, [0.5, 0.44, 0.33]], [1.0, -4.3, 0.05, [0.15, 0.26, 0.28]]]) M.place(PF.stall(c), x, 0, z, r);
+  for (const [x, z, r, c] of [[-6.4, -4.4, 0, [0.5, 0.15, 0.1]], [-2.6, -4.7, 0, [0.5, 0.44, 0.33]], [1.0, -4.3, 0.05, [0.15, 0.26, 0.28]]]) { M.place(PF.stall(c), x, 0, z, r); WORLD.col({ x0: x - 1.2, x1: x + 1.2, y0: 0, y1: 0.95, z0: z - 0.6, z1: z + 0.6 }, 'wood'); }
   for (const [x, z, k] of [[-4.5, -4.9, 0], [-4.4, -4.2, 1], [-0.8, -5.0, 1], [2.8, -4.5, 0]]) M.dyn('crate', x, 0, z, k * 0.4, { s: 0.5 });
   for (const [x, z, t] of [[-7.9, -3.2, [0.85, 0.3, 0.12]], [-7.6, -3.7, [0.9, 0.72, 0.2]], [2.7, -3.6, [0.45, 0.3, 0.2]]]) M.dyn('spiceSack', x, 0, z, x, { tint: t });
   for (const [x, z] of [[-1.1, -3.5], [-4.9, -3.5]]) M.dyn('jar', x, 0, z, 0, { s: 0.8 });
@@ -56,7 +56,7 @@ function efcVlSquare() {
   efcLcFlag(8.6, -9.4); for (const [x, z, r] of [[-9.8, -2.2, 0], [17.8, 6.2, Math.PI], [2.2, 13.2, Math.PI / 2]]) M.place(PF.lampPost(true), x, gy0(x, z), z, r);
   efcLcVehicle(PF.truck('army'), 22, 7.0, Math.PI / 2 + 0.04, { tint: [0.34, 0.37, 0.31] }, 1.4, 3.6); efcLcVehicle(PF.car('offroad'), -14.5, -3.4, Math.PI / 2 - 0.08, { tint: [0.34, 0.37, 0.31] });
   // what they put across the street at both ends of the village; cleared once the place is yours to defend (98d)
-  if (!EFC_DEF.built) for (const [x, z] of [[-42, 0.2], [-46, 3.9], [46, 3.8], [50, 0.2]]) { M.place(PF.jersey(3), x, gy0(x, z), z, Math.PI / 2); M.dyn('tire', x + 0.9, gy0(x, z), z, 0.4); }
+  if (!EFC_DEF.built) for (const [x, z] of [[-42, 0.2], [-46, 3.9], [46, 3.8], [50, 0.2]]) { const y = gy0(x, z), t = z + (z < EFC_VL.street ? -0.8 : 0.8); M.place(PF.jersey(3), x, y, z, Math.PI / 2); WORLD.col({ x0: x - 1.45, x1: x + 1.45, y0: y - 0.2, y1: y + 0.87, z0: z - 0.28, z1: z + 0.28 }, 'concrete'); M.dyn('tire', x + 0.9, gy0(x + 0.9, t), t, 0.4); }
   sandbagWall(-41, 6.6, 3.6, 0, { deep: 2, rows: 5, ground: gy0 }); sandbagWall(45, -1.9, 3.6, 0, { deep: 2, rows: 5, ground: gy0 });
 }
 /* ---------- The houses: all open, all furnished ---------- */
