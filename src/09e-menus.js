@@ -288,7 +288,6 @@ const OPT_TABS = [
     ['head', _t('Interface')],
     ['check', 'efcHudMinimal', _t('ATH minimal en raid'), efcUirHudSync],
     ['check', 'efcRecoilV4R', 'V4R recoil feel in raids (soft push, ringing twist)'],
-    ['check', 'efcReticleLag', 'Reticle lag while aiming (red dot and holographic)'],
     ['check', 'efcVmPoses', 'V4R run and sprint poses in raids (low ready, port arms)'],
     ['check', 'efcReloadClose', 'Close-up, loud reloads (gun pulled to the lens, close-mic foley)'],
     ['check', 'efcOwnShot', 'Intense own gunshots (M4, AK, MP5: long open-air or street echo, louder, more reverb)'],

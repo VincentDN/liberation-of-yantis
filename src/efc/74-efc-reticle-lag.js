@@ -1,43 +1,47 @@
-/* C25-3d (V4R drill): the reflex sight's reticle trails its housing slightly while aiming. In V4R the dot lags the sight a few
-   pixels in the walk loop and on turns; a collimated dot sits at infinity, so it follows the gun's aim, not every jolt of the
-   housing. Each frame the dot's direction from the eye is low-passed and the dot is drawn at the smoothed direction, the gap
-   capped at EFC_RETICLE_LAG.max radians so it never leaves the window. Red dot and holographic sights only (info.dot without a
-   magnified ocular); scaled by the aim blend. Raids only. Setting (Game): "Reticle lag while aiming". */
-Settings.efcReticleLag ??= true;
-const EFC_RETICLE_LAG = { rate: 16, max: 0.0035, sx: null, sy: null, dot: null, off: [0, 0] };
-const _efcRlP = new THREE.Vector3(), _efcRlA = new THREE.Vector3(), _efcRlB = new THREE.Vector3(), _efcRlQ = new THREE.Quaternion();
+/* U13 (30 Dec 2026): every sight's mark is where the bullet goes. The mark of a red dot, holographic sight or the 4x (info.dot, and the 4x's
+   black lines info.dotInk) stands on the shot's line while aiming, like a collimated dot at infinity: walking, turning and the gun's kick move
+   the housing round it, never the mark off the shot (until then the mark was fixed to the glass and shots landed up to 2 m beside it at
+   100 m in a burst). Where shots go did not change. Outside the glass there is no mark to see. Replaces C25-3d's capped lag: the mark still
+   trails its housing, now by exactly what the housing moves. Irons are the other way round: the shot follows the post (18f).
+   Checked on every gun by tools/dev/efc/sight-check.mjs optics. */
+const EFC_RETICLE_LAG = { from: 0.7, to: 0.97, glass: 0.0125, glassPistol: 0.0085, m: null, dot: null };
+const _efcRlP = new THREE.Vector3(), _efcRlA = new THREE.Vector3(), _efcRlB = new THREE.Vector3(), _efcRlC = new THREE.Vector3();
 
-/* Pure: one smoothing step of the aim direction (ax, ay in rad); returns the smoothed direction and the capped lag gap */
-function efcReticleLagStep(S, ax, ay, dt) {
-  if (S.sx === null || dt > 0.2) { S.sx = ax; S.sy = ay; }
-  const k = 1 - Math.exp(-S.rate * dt);
-  S.sx += (ax - S.sx) * k; S.sy += (ay - S.sy) * k;
-  const gx = S.sx - ax, gy = S.sy - ay, l = Math.hypot(gx, gy), c = l > S.max ? S.max / l : 1;
-  return [gx * c || 0, gy * c || 0];
+/* The point of the mark that aims, in its own frame: the middle, or the tip of the 4x's chevron */
+function efcReticleTip(m, out) {
+  const g = m.dot.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox; return out.set((b.min.x + b.max.x) / 2, m.ocular ? b.max.y : (b.min.y + b.max.y) / 2, 0);
 }
 
 function efcReticleLagReset() {
   const L = EFC_RETICLE_LAG;
-  if (L.dot && L.dot.userData.efcRest) L.dot.position.copy(L.dot.userData.efcRest);
-  L.dot = null; L.sx = L.sy = null; L.off = [0, 0];
+  if (L.m) for (const o of [L.m.dot, L.m.dotInk]) if (o && o.userData.efcRest) { o.position.copy(o.userData.efcRest); o.visible = true; }
+  L.m = L.dot = null;
+}
+
+/* The point of the weapon's own view drawn over the shot's line, at depth d from the eye (the way back of efcVmToWorld, 67b) */
+function efcShotInVm(d, out) {
+  camera.updateMatrixWorld(); vmCamera.updateMatrixWorld();
+  out.copy(camFwd(out)).transformDirection(camera.matrixWorldInverse);
+  const k = d * Math.tan(vmCamera.getEffectiveFOV() * Math.PI / 360) / Math.tan(camera.getEffectiveFOV() * Math.PI / 360) / -out.z;
+  return out.set(out.x * k, out.y * k, -d).applyMatrix4(vmCamera.matrixWorld);
 }
 
 /* Called at the end of updateViewmodel (src/06-weapons.js) */
-function efcReticleLag(dt) {
-  const L = EFC_RETICLE_LAG, m = VM.cur, dot = m && !m.ocular ? m.dot : null;
-  if (dot !== L.dot) efcReticleLagReset();
-  if (!dot || Settings.efcReticleLag === false || !efcRaidLive() || VM.ads < 0.05) { if (L.dot) efcReticleLagReset(); return; }
-  L.dot = dot;
-  const rest = dot.userData.efcRest || (dot.userData.efcRest = dot.position.clone());
-  dot.position.copy(rest);
-  VM.root.updateMatrixWorld(true); vmCamera.updateMatrixWorld();
-  dot.getWorldPosition(_efcRlP);
-  _efcRlA.copy(_efcRlP).applyMatrix4(vmCamera.matrixWorldInverse); // camera space, the eye looks down -z
-  const depth = Math.max(0.02, -_efcRlA.z), g = efcReticleLagStep(L, _efcRlA.x / depth, _efcRlA.y / depth, dt), a = clamp(VM.ads, 0, 1);
-  L.off = [g[0] * a, g[1] * a];
-  // the gap, as a camera-space shift at the dot's depth, into the dot's parent space
-  _efcRlB.set(L.off[0] * depth, L.off[1] * depth, 0).applyQuaternion(vmCamera.getWorldQuaternion(_efcRlQ)).add(_efcRlP);
-  dot.parent.worldToLocal(_efcRlB); dot.parent.worldToLocal(_efcRlP);
-  dot.position.add(_efcRlB.sub(_efcRlP));
+function efcReticleLag() {
+  const L = EFC_RETICLE_LAG, m = VM.cur, dot = m && m.dot;
+  if (!dot || m !== L.m) efcReticleLagReset();
+  const w = dot ? smoothstep(L.from, L.to, VM.ads) : 0;
+  if (!w || EFC_FREE_LOOK.active) { if (L.m) efcReticleLagReset(); return; }
+  L.m = m; L.dot = dot;
+  const rest = dot.userData.efcRest || (dot.userData.efcRest = dot.position.clone()), ink = m.dotInk;
+  dot.position.copy(rest); VM.root.updateMatrixWorld(true);
+  dot.localToWorld(efcReticleTip(m, _efcRlP)); vmCamera.updateMatrixWorld();
+  const depth = -_efcRlA.copy(_efcRlP).applyMatrix4(vmCamera.matrixWorldInverse).z;
+  if (depth < 0.02) { dot.visible = false; if (ink) ink.visible = false; return; } // the kick pushed the sight past the eye
+  dot.parent.worldToLocal(efcShotInVm(depth, _efcRlB)); dot.parent.worldToLocal(_efcRlC.copy(_efcRlP));
+  const off = _efcRlB.sub(_efcRlC).multiplyScalar(w), seen = Math.hypot(off.x, off.y) < (m.kind === 'pistol' ? L.glassPistol : L.glass);
+  dot.position.add(off); dot.visible = seen;
+  if (ink) { ink.position.copy(ink.userData.efcRest || (ink.userData.efcRest = ink.position.clone())).add(off); ink.visible = seen; }
 }
 efcOn('raid:over', efcReticleLagReset);

@@ -23,6 +23,11 @@ What the failures of 24 Dec were, and what to avoid in a new test:
 | Work the game finishes behind the screen (a soldier's crease shading, `SOLDIER_AO`) | operator look | wait until its queue is empty |
 | Something the rules allow, now and then: a drone shot down, an ally watching the rear | ally drones, sharpshooter | rule it out in that check (`d.hp`, turn him to his target) |
 | The test throws away what the game still uses (a second `kit()` call disposes the map's sign picture) | hill district | keep the game's own aside |
+| Something else at work on the same page: the map built behind the kit screen (99zzb) had begun, or not | ways back from a raid, fetching ahead | `EFC_KITLOAD.off = true`, or drop it and wait until `K.on` is false |
+| Counting the fallen when the other side may win the fight | forest ambush | count the men hit as well |
+
+**Last full green run: 30 Dec 2026, run 52756286398, `beta` 59dfdb8a, 416 checks (card U01).** Before it: 25 Dec, 9b724a7b. A red check after this is a
+new change until shown otherwise.
 
 To run a few checks alone on GitHub: start `checks.yml` with `only` = a grep pattern, such as `test-loya-operator` (about 5 minutes instead of an hour).
 
