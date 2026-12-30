@@ -7,14 +7,16 @@
 const EFC_FILL = { off: false, slice: 24, jobs: [], ms: 0, done: 0 };
 async function efcFillWhile(wait) {
   const F = EFC_FILL; let over = false;
-  const kept = Promise.resolve(wait).finally(() => { over = true; });
+  const kept = Promise.resolve(wait).finally(() => { over = true; }); kept.catch(() => {}); // (told to whoever asked, below: not twice)
   if (!F.off && F.jobs.length) await (async () => {
     await new Promise((r) => setTimeout(r, 0));
+    const from = performance.now();
     while (!over && F.jobs.length) {
-      const t0 = performance.now();
-      do { const job = F.jobs.shift(); try { job(); F.done++; } catch (e) { console.warn('efcFill', e); } } while (F.jobs.length && performance.now() - t0 < F.slice);
+      const t0 = performance.now(), kit = efcKitSlow(); // behind the kit screen (99zzb): one job in a quiet moment, none while the player's hands move
+      if (kit && !efcKitQuiet(from)) { await efcKitSleep(30); continue; }
+      do { const job = F.jobs.shift(); try { job(); F.done++; } catch (e) { console.warn('efcFill', e); } } while (!kit && F.jobs.length && performance.now() - t0 < F.slice);
       F.ms += performance.now() - t0;
-      await new Promise((r) => setTimeout(r, 0));
+      await (kit ? efcKitPicture() : new Promise((r) => setTimeout(r, 0)));
     }
   })();
   return kept;
