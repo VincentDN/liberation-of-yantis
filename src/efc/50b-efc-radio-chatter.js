@@ -7,7 +7,9 @@
    loss, a calmer holding exchange plays once. The lines are in the older bark language until S57 re-records them in Imperial (pack barks, banks radio_<exchange>_<line>, two takes each,
    tools/sfx/c52_radio_chatter.py; script in docs/audio/c52/plan.json) and decode into the English below while the player listens
    (hold 1). [area] becomes the named place nearest the lost post (EFC_RADIO_AREAS per map, else 'their post'). Radio processing gets
-   rougher with the stage (efcRadioSound in 50-efc-ui-radio.js). */
+   rougher with the stage (efcRadioSound in 50-efc-ui-radio.js).
+   U25 (30 Dec 2026): an exchange is only dealt where it is true (efcRadioFits), and with nobody alive to answer only Actual is heard. Of calls that
+   overlap, only the one in front is written out (efcRadioPlayExchange). Off Claudov [area] is the lost post by its callsign. */
 const EFC_RADIO_CHATTER = {
   lost: 0, // squads lost this raid
   last: 0, // MATCH.time of the last loss call
@@ -44,31 +46,42 @@ const EFC_RADIO_AREAS = {
     ['the checkpoint gate', 62, -58], ['the pilot boat', -60, 52], ['the rail tunnel', 37, 71], ['the fuel depot', -41.5, -76.3]],
 };
 
-function efcRadioArea(pos) {
+function efcRadioArea(pos, call) {
   const list = typeof MAPL !== 'undefined' && EFC_RADIO_AREAS[MAPL.id];
-  if (!list || !pos) return 'their post';
+  if (!list || !pos) return call ? `${call}'s post` : 'their post';
   let best = null, bd = Infinity;
   for (const [name, x, z] of list) { const d = Math.hypot(pos[0] - x, pos[2] - z); if (d < bd) { bd = d; best = name; } }
   return best;
 }
-/* Next exchange id of a stage: a shuffled deck, refilled when empty, never the same id twice in a row across refills */
+/* The Wardens still there to answer, and whether an exchange is true with so many of them, here */
+function efcRadioLeft() { return entities.filter((b) => b.alive && !b.off && b.squad === 'w').length; }
+function efcRadioFits(id, left) {
+  if (!left) return EFC_RADIO_EXCHANGES[id][0][0] === 'actual';
+  if (id === 's2a') return left > 1; // two posts report
+  if (id === 's2b') return left > 3; // four are moving
+  if (id !== 'hold_a') return true; // Myrtia is still theirs, and elsewhere
+  const op = EFC_LOYA_RAID.op || {}, W = op.war || {}; return op.place !== 'Myrtia' && !(W.freed || []).concat(W.held || []).some((s) => s && s.name === 'Myrtia');
+}
+/* Next exchange id of a stage: a shuffled deck, refilled when it has none that fits, never the same id twice in a row across refills */
 function efcRadioDeal(stage) {
-  const C = EFC_RADIO_CHATTER, ids = EFC_RADIO_STAGES[stage];
+  const C = EFC_RADIO_CHATTER, ids = EFC_RADIO_STAGES[stage], left = efcRadioLeft(), next = () => deck.findLastIndex((k) => efcRadioFits(k, left));
   let deck = C.decks[stage];
-  if (!deck || !deck.length) {
+  if (!deck || next() < 0) {
     deck = ids.slice();
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     if (deck.length > 1 && deck[deck.length - 1] === C.decks['last' + stage]) deck.unshift(deck.pop());
     C.decks[stage] = deck;
   }
-  const id = deck.pop(); C.decks['last' + stage] = id;
+  const at = next(), id = deck.splice(at < 0 ? deck.length - 1 : at, 1)[0]; C.decks['last' + stage] = id;
   return id;
 }
 /* One exchange as lines { who, text, bank }; the callsign call first at stages 1 and 2 */
 function efcRadioExchange(stage, d) {
-  const C = EFC_RADIO_CHATTER, id = efcRadioDeal(stage), area = C.area;
+  const C = EFC_RADIO_CHATTER, last = C.decks['last' + stage], id = efcRadioDeal(stage), area = C.area, alone = !efcRadioLeft();
   const lines = EFC_RADIO_EXCHANGES[id].map(([who, text], i) => ({ who, text: text.split('[area]').join(area), bank: `radio_${id}_${i + 1}` }));
-  if (d && d.call && (stage === 1 || stage === 2)) lines.unshift({ who: 'actual', text: `${d.call}, respond.`, bank: 'radio_call_' + String(d.call).split(' ')[0].toLowerCase() });
+  if (alone) { const n = lines.findIndex((l) => l.who !== 'actual'); if (n > 0) lines.length = n; } // Actual talks to nobody
+  const again = alone && id === last && !!(d && d.call); if (again) lines.length = 0; // he has said that already: only the squad's name
+  if (d && d.call && (again || stage === 1 || stage === 2)) lines.unshift({ who: 'actual', text: `${d.call}, respond.`, bank: 'radio_call_' + String(d.call).split(' ')[0].toLowerCase() });
   if (C.log) C.log.push({ t: MATCH.time, stage, id });
   return { id, stage, lines };
 }
@@ -76,14 +89,14 @@ function efcRadioExchange(stage, d) {
 function efcRadioEscalate(d) {
   const C = EFC_RADIO_CHATTER;
   C.lost++; C.last = MATCH.time; C.held = false;
-  C.area = efcRadioArea(d && d.pos);
+  C.area = efcRadioArea(d && d.pos, d && d.call);
   return efcRadioExchange(Math.min(4, C.lost), d);
 }
 function efcRadioChatterReset() { const C = EFC_RADIO_CHATTER; C.lost = 0; C.last = 0; C.held = false; C.decks = {}; C.area = 'their post'; }
 efcOn('tick', () => {
   const C = EFC_RADIO_CHATTER;
   if (!C.lost || C.held || !efcRaidLive() || MATCH.time - C.last < C.quiet) return;
-  C.held = true;
+  C.held = true; if (!efcRadioLeft()) return; // "Quiet here", said by nobody
   efcRadioPlayExchange({ ...efcRadioExchange('hold'), stage: Math.min(4, C.lost) });
 });
 efcOn('raid:begin', efcRadioChatterReset);

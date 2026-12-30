@@ -110,6 +110,10 @@ run node tools/dev/efc/test-loya-ak.mjs
 run node tools/dev/efc/test-loya-ak-combos.mjs
 run node tools/dev/efc/test-loya-guns.mjs
 run node tools/dev/efc/test-loya-allguns.mjs
+run node tools/dev/efc/test-loya-gun-combos.mjs 1/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 2/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 3/4
+run node tools/dev/efc/test-loya-gun-combos.mjs 4/4
 run node tools/dev/efc/test-loya-m16.mjs
 run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
@@ -345,6 +349,7 @@ run env QUICK_MAPS=3/4 node tools/dev/efc/test-loya-quick-maps.mjs
 run node tools/dev/efc/test-range-fox.mjs
 run node tools/dev/efc/test-loya-allies.mjs
 run node tools/dev/efc/test-loya-war-talk.mjs
+run node tools/dev/efc/test-loya-line-moments.mjs
 run node tools/dev/efc/test-loya-camp-talk.mjs
 run node tools/dev/efc/test-loya-armour.mjs
 run node tools/dev/efc/test-loya-armour-models.mjs
