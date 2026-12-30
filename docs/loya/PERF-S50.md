@@ -844,3 +844,33 @@ Rocinante, 1080p High, average of two runs each, 25 Dec (beta ca3b605e against 9
 
 Tools: `real-ways.mjs` (old against new on a PC), `load-profile.mjs` (island button to raid, where the time goes), `replay-time.mjs` ("Fight again"), `page-time.mjs` (both pages over an acted line). Compare builds in turns with
 `DIST=`, one run at a time. Chrome keeps no files from a server with a home-made certificate, so "again" in `page-time.mjs` is a second visit with nothing kept but the service worker's files.
+
+## The memory pause (U03, 30 Dec)
+
+Once or twice a minute the browser stops the game to clean up memory. Two numbers matter, and they are not the same: how much a picture throws away (cheap, collected about once a second in 1 to
+2 ms), and how much of that lives long enough to pile up until a **large** cleanup is needed, which is the pause. `slow-frames.mjs` now tells them apart: `ALLOC=1` and `ALLOC=old`; `WHO=next,set`
+names who called a function.
+
+Suburbs, heaviest raid, headless, High, before and after:
+
+| | Before | After |
+|---|---|---|
+| Piles up until a large cleanup, a picture (40 s) | 43 KB | 23 KB |
+| Large cleanups in the same 60 s raid (one run each) | 5, one in 7 to 15 s | 3, about 25 s apart at the end |
+| Time spent cleaning up in 20 s (one run each) | 116 ms, longest 14 ms | 43 ms, longest 7 ms |
+| Thrown away a picture (20 s) | 875 KB | 657 KB |
+
+The card asked for half of the last number; it is a quarter. The pause does not follow that number but the first one, which is about half. **Not measured on Rocinante yet.**
+
+- **Two tables emptied and filled at every picture** (`89o`, `89x`) were 23 of the 43 KB. An emptied `Map` gets a new table and the old one keeps pointing at it; once one of them counts as old, all
+  that follow are kept until the next large cleanup. **Rule: never `clear()` a long-lived Map or Set at every picture.** A number on the thing itself says when it was last looked at.
+- **See-through things with two sides** (`89za-efc-loya-litter.js`, `EFC_LITTER.off = true`): three.js draws them back then front and worked out the whole program anew each time, 14 times a picture,
+  and again when one material was drawn on plain and on skinned or instanced things in turn. What it found is now kept for each kind.
+- **Matrices and places sent to the card** were compared by one function for every kind of value, which wraps each number in an object. Matrices and places have their own now.
+- **An ally who walks faster or slower** got a stand-in gun, `Object.create(def)`, at every step. That makes the gun a prototype, and the browser throws away the quick code that reads it.
+  The gun's own number is changed for the step and put back.
+- **A soldier's model** was a slow table (`...SOLDIER_STATE` copied in last, then a dozen fields added in a loop). It is a plain object now; a new field on `e.model` goes in `SOLDIER_STATE` (06g).
+- Tried without gain: the number helpers (`lerp`, `clamp`, `damp`) written out in full in the pose code by the build; uniform caches as typed arrays (more, not less).
+- Left: `poseSoldier` (about 110 KB a picture) and `updateBot` (60). The browser keeps throwing away and remaking their quick code; the cause is not found. three.js binding shared shapes (20).
+
+Test: `test-loya-litter.mjs` (picture the same to the last point with and without, also right after a material changes). For Rocinante: `real-old-new.mjs` with `TRACE=1`, then `late-why.mjs`, which lists the large cleanups.

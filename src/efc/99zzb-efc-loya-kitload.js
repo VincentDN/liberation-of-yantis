@@ -79,7 +79,7 @@ if (!EFC_CORE2.worker) {
       const t0 = performance.now(), J = EFC_FILL.jobs; K.held = true; MAPL.state = 'held'; let sound = false;
       if (EFC_LAZY.ready && !EFC_FILL.off) J.push(() => { // what lies in the containers: the guns, then the pictures of the raid's panels
         const loot = efcFillLoot(); J.push(...efcGunWarmDefs(loot, true).map(efcFillGun));
-        for (const k of efcThumbWarmKeys(loot)) if (!EFC_TH.url[k]) J.push(() => { const [id, v] = k.split('|'); efcThumbRender(id, v, null, () => {}); });
+        for (const k of efcThumbWarmKeys(loot)) if (!EFC_TH.url[k]) J.push(() => { const [id, v] = k.split('|'); efcThumbRender(id, v, () => {}); });
       });
       try {
         while (!K.go) {

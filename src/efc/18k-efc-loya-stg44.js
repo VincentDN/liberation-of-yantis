@@ -56,8 +56,6 @@ function efcStg44Camo(id) {
   }
   return EFC_STG44.camo[id];
 }
-/* A world model is sorted into the engine's flat colour families by material (06-weapons.js) */
-function efcStg44WorldMat(role) { return role === 'olive' ? GM.drab : role === 'bright' ? GM.steel : role === 'red' ? GM.woodR : GM.dark; }
 
 /* ---------- The file ---------- */
 /* Per node: [{ role, geo }], in gun metres. The file stores whole numbers (16-bit places, 8-bit normals and colours): read out here. Also reads
@@ -95,7 +93,7 @@ function efcStg44Build(c) {
   const mat = (role) => {
     if (spec.camo && EFC_STG44_CAMO.includes(role)) return world ? camoMaterials(spec.camo).metal : efcStg44Camo(spec.camo);
     const r = olive && EFC_STG44_OLIVE.includes(role) ? 'olive' : role;
-    return world ? efcStg44WorldMat(r) : mats[r];
+    return mats[r];
   };
   const add = (parent, ...names) => {
     const out = [];
@@ -165,7 +163,7 @@ function efcStg44Load() {
     } catch (e) { S.state = 'failed'; S.parts = null; console.error('[efc] stg44: could not bake the gun', e); }
   }, undefined, (e) => { S.state = 'failed'; console.warn('[efc] stg44: ' + (e && e.message)); });
 }
-/* World models (soldiers, pickups, thumbnails) take the engine's plain colours */
+/* World models (soldiers, pickups, thumbnails) leave out what is inside the gun */
 const efcStg44WorldGeoBase = worldGunGeometry;
 worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
   if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'stg44') return efcStg44WorldGeoBase(key);

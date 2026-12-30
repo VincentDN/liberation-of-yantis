@@ -119,6 +119,7 @@ run node tools/dev/efc/test-loya-gun-combos.mjs 2/4
 run node tools/dev/efc/test-loya-gun-combos.mjs 3/4
 run node tools/dev/efc/test-loya-gun-combos.mjs 4/4
 run node tools/dev/efc/test-loya-muzzle-end.mjs
+run node tools/dev/efc/test-loya-gun-places.mjs
 run node tools/dev/efc/test-loya-m16.mjs
 run node tools/dev/efc/test-loya-draco.mjs
 run node tools/dev/efc/test-loya-hands.mjs
@@ -167,6 +168,7 @@ run node tools/dev/efc/test-loya-lowcost.mjs
 run node tools/dev/efc/test-loya-ease.mjs
 run node tools/dev/efc/test-loya-order.mjs
 run node tools/dev/efc/test-loya-mapcells.mjs
+run node tools/dev/efc/test-loya-litter.mjs
 run node tools/dev/efc/test-loya-readback.mjs
 run node tools/dev/efc/test-loya-behind.mjs
 run node tools/dev/efc/test-loya-slow-moments.mjs

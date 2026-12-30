@@ -4,7 +4,7 @@
    its slots stay in 18b; its reload is the engine's for tube-fed shotguns. The bolt follows the forend back. A sight on the rail takes
    the rear sight's place. Until the file has loaded the Remington stands in. */
 const EFC_SPAS = {
-  file: 'spas12', state: 'none', parts: null, pivots: {}, mats: null, camo: {}, world: false,
+  file: 'spas12', state: 'none', parts: null, pivots: {}, mats: null, camo: {},
   bore: 0.041, tip: -0.7024, tube: 0.0112, // bore height, muzzle, height of the magazine tube (m)
   sight: { rear: [0, 71.6, -208], post: [0, 71.6, -644], eye: 310 }, // mm, as EFC_SIGHT_READ (18f): the middle of the notch, the front blade's tip
 };
@@ -17,12 +17,10 @@ const EFC_SPAS_CAMO = ['body', 'shield', 'poly'];
 EFC_SIGHT_READ.spas12 = EFC_SPAS.sight;
 
 function efcSpasMat(role, camo) {
-  const S = EFC_SPAS, worldMat = { shield: GM.taupe, bright: GM.steel }[role] || GM.dark;
+  const S = EFC_SPAS;
   if (camo && EFC_SPAS_CAMO.includes(role)) {
-    if (S.world) return camoMaterials(camo).metal;
     return (S.camo[camo] = S.camo[camo] || efcStg44Camo(camo));
   }
-  if (S.world) return worldMat;
   if (!S.mats) {
     S.mats = {};
     for (const [name, [c, roughness, metalness, wear]] of Object.entries(EFC_SPAS_ROLES)) {
@@ -78,13 +76,6 @@ function efcSpasLoad() {
     } catch (e) { S.state = 'failed'; S.parts = null; console.error('[efc] spas12: could not bake the gun', e); }
   }, undefined, (e) => { S.state = 'failed'; console.warn('[efc] spas12: ' + (e && e.message)); });
 }
-/* World models (soldiers, pickups, thumbnails) take the engine's plain colours */
-const efcSpasWorldGeoBase = worldGunGeometry;
-worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
-  if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'spas12') return efcSpasWorldGeoBase(key);
-  EFC_SPAS.world = true;
-  try { return efcSpasWorldGeoBase(key); } finally { EFC_SPAS.world = false; }
-};
 /* The bolt goes back with the forend, the trigger with the finger */
 const efcSpasUpdateBase = updateViewmodel;
 updateViewmodel = function (dt, S) { // eslint-disable-line no-func-assign

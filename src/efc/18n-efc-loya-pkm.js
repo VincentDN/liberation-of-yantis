@@ -5,7 +5,7 @@
    Warden and no trader has one. A box of a hundred rounds, automatic fire only, on its bipod when you crouch and stand still (45).
    The feed cover, the belt and the reload are in 76l. Until the file has loaded the engine's AK stands in. */
 const EFC_PKM = {
-  file: 'pkm', state: 'none', parts: null, pivots: {}, mats: null, world: false,
+  file: 'pkm', state: 'none', parts: null, pivots: {}, mats: null,
   bore: 0.058, tip: -0.7903, pitch: 0.0116, // bore height, end of the flash hider, distance between two rounds of the belt (m)
   mag: [0.008, -0.004, -0.157], // where the belt box hangs
   sight: { rear: [0, 115.6, -54], post: [0, 115.6, -716], eye: 195 }, // mm, as EFC_SIGHT_READ (18f): notch shoulders, front post tip
@@ -44,10 +44,9 @@ function efcPkmMats() {
 function efcPkmBuild(c) {
   const S = EFC_PKM;
   if (!S.parts) return GUN_MODELS.ak47engine.build(c);
-  const { g, info } = c, world = S.world, mats = efcPkmMats();
-  const plain = { wood: GM.wood, box: GM.drab, boxdark: GM.drab, brass: GM.brass, copper: GM.brass };
+  const { g, info } = c, mats = efcPkmMats();
   const add = (parent, name, at) => S.parts[name].map((p) => {
-    const m = new THREE.Mesh(p.geo, world ? plain[p.role] || GM.dark : mats[p.role]); if (at) m.position.set(-at[0], -at[1], -at[2]);
+    const m = new THREE.Mesh(p.geo, mats[p.role]); if (at) m.position.set(-at[0], -at[1], -at[2]);
     parent.add(m); return m;
   });
   for (const name of ['receiver', 'barrel', 'handle', 'bipod', 'stock', 'grip']) add(g, name);
@@ -85,12 +84,5 @@ function efcPkmLoad() {
     } catch (e) { S.state = 'failed'; S.parts = null; console.error('[efc] pkm: could not bake the gun', e); }
   }, undefined, (e) => { S.state = 'failed'; console.warn('[efc] pkm: ' + (e && e.message)); });
 }
-/* World models (soldiers, pickups, thumbnails) take the engine's plain colours */
-const efcPkmWorldGeoBase = worldGunGeometry;
-worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
-  if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'pkm') return efcPkmWorldGeoBase(key);
-  EFC_PKM.world = true;
-  try { return efcPkmWorldGeoBase(key); } finally { EFC_PKM.world = false; }
-};
 defineGun('pkm', 'rifle', efcPkmBuild);
 efcPkmLoad();

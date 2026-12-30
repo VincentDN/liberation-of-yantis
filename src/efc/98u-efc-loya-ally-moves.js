@@ -44,8 +44,8 @@ function efcAmDashing(b) { const K = b.efcAlly && b.efcAlly.ac; return K && K.da
 const efcAmMove0 = ctlMove;
 ctlMove = function (ent, dt) {
   const D = efcAmDashing(ent); if (!D || !ent.input.sprint) return efcAmMove0(ent, dt);
-  const w = armsW(ent), def = w.def; w.def = Object.assign(Object.create(def), { move: def.move * D.k });
-  try { return efcAmMove0(ent, dt); } finally { w.def = def; }
+  const def = armsW(ent).def, move = def.move; def.move = move * D.k; // (as in 98p: never a stand-in gun)
+  try { return efcAmMove0(ent, dt); } finally { def.move = move; }
 };
 function efcAmCover(b, K, now) {
   if (!efcAcReady(b, 'Take cover') || now < (K.lookC || 0) || !b.onGround || !(efcAmPinned(b) || now - b.lastHitT < EFC_AM.hit) || !efcAllyFree(b) || !efcAmIdle(b, K) || (b.tactic === 'cover' && b.atCover)) return;

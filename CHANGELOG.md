@@ -18,6 +18,7 @@ The game is now Liberation of Yantis. Every change, day by day, is in the game: 
 
 **Raids**
 - **Wardens who no longer freeze.** A Warden in a fight could stand on one spot for many seconds, waiting to call out before he moved or pacing in front of his cover. He moves now.
+- **Fewer short stops in a raid.** The game leaves less behind for the browser to clean up, so it stops for that less often.
 - **Bodies that hold together.** Soldiers and townspeople seen from a distance no longer show gaps at sleeves, armbands and coat hems. Fighters carry their gun with the elbow down, and coats and skirts close over the legs.
 - **Feet that stay on the ground.** Soldiers no longer skate over the floor when they walk slowly, turn, dodge or stop, they climb stairs without jumping up at every step, and a man lying on a slope or a ridge lies along it.
 - **New maps.** Seven districts of Yantov, Elatos ridge, Lykos pass, the forest road, the river checkpoint, Kastri outpost, the Oros crossroads and a village. Simoun is now a pine coast.

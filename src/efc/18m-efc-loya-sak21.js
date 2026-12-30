@@ -82,7 +82,6 @@ function efcSakBuild(c) {
   const { g, M, info, A, spec } = c, mats = efcSakMats(), paint = efcPaintOf(A), world = S.world, d = S.barrel[A.handguard] || 0;
   const mat = (role) => {
     const tan = EFC_SAK_TAN.includes(role);
-    if (world) return tan ? (paint ? GM.woodB : spec.camo ? M.metal : GM.fde) : spec.camo && role === 'black' ? M.metal : GM.dark; // painted: efcPaintWorld (18gb)
     if (tan && paint) return efcPaintMat(paint, spec.camo ? M.metal : mats[role]);
     return spec.camo && (tan || role === 'black') ? M.metal : mats[role];
   };
@@ -137,7 +136,7 @@ function efcSakLoad() {
     } catch (e) { S.state = 'failed'; S.parts = null; console.error('[efc] sak21: could not bake the gun', e); }
   }, undefined, (e) => { S.state = 'failed'; console.warn('[efc] sak21: ' + (e && e.message)); });
 }
-/* World models (soldiers, pickups, thumbnails) take the engine's plain colours: the tan as tan */
+/* World models (soldiers, pickups, thumbnails) leave out what is inside the gun */
 const efcSakWorldGeoBase = worldGunGeometry;
 worldGunGeometry = function (key) { // eslint-disable-line no-func-assign
   if (WORLD_GUN_GEO[key] || gunSpec(key).model !== 'sak21') return efcSakWorldGeoBase(key);

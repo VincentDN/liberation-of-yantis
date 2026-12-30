@@ -64,7 +64,7 @@ function efcYardMeals(c) {
 /* ---------- Placing it ---------- */
 /* A gun upright against the rail, its side half turned to the yard */
 function efcYardGun(id, x, y, z, grp) {
-  const W = buildWorldGun(efcItemDef(id).weapon.wkey), g = W.group, mz = W.muzzle, ax = Math.abs(mz.x) > Math.abs(mz.z) ? new V3(Math.sign(mz.x), 0, 0) : new V3(0, 0, Math.sign(mz.z) || -1);
+  const W = efcOneWorldGun(efcItemDef(id).weapon.wkey), g = W.group, mz = W.muzzle, ax = Math.abs(mz.x) > Math.abs(mz.z) ? new V3(Math.sign(mz.x), 0, 0) : new V3(0, 0, Math.sign(mz.z) || -1);
   g.traverse((m) => { m.userData.efcShared = true; }); // the geometry and materials belong to every gun of its kind
   const turn = new THREE.Group(), lean = new THREE.Group(); g.quaternion.setFromUnitVectors(ax, UP);
   const top = new V3(0, 1, 0).applyQuaternion(g.quaternion); turn.rotation.y = angDiff(Math.atan2(top.x, top.z), 1.95); // the sights to the right and a little back
