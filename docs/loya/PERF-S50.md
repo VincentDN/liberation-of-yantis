@@ -779,6 +779,8 @@ Speed, Huge in the Suburbs on one core, headless, the build of 24 Dec 22:32 UTC 
 our own code 10.4 -> 7.1 and 11.1 -> 8.6. The battles are not quite the same ones, so take it as "not slower, our code about a quarter cheaper". **Not measured on Rocinante.**
 
 The soldier "standing still for 8 seconds while hunting" came back once with his state logged: he was lying flat, pinned by fire (40h), as he should.
+The others had two causes, found on 30 Dec (U04) and gone: he waited for a free moment to call out before he moved, up to two minutes in a loud fight (45b,
+now 1.5 s at most, then the call), and he walked to and fro in front of a cover he could not quite reach, once for 23 s (07b-tactics, `cover`). Test: `test-loya-standing.mjs`.
 
 ## Load times (25 Dec)
 
