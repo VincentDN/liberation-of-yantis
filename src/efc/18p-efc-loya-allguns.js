@@ -9,25 +9,26 @@
 
 /* Where parts go, gun metres. x: the bore and the middle of the gun, where it is not 0. o: optic { x, y, z, D eye distance, rail: length of the
    rail this gun needs for it, len: how much rail there is }, m: muzzle { y, z, r }, u: underside { y, z, rail, len }, s: left flank { x, y, z, rail }.
+   acog: the longer 4x scope's own z, where it stands clear of a rear sight; saw: under a muzzle device the model ends here (a flash cone or suppressor of its own);
    cut: boxes of the model [min, max] that make room for a part, by slot; drop: Partisan mesh slots likewise. */
 const EFC_XG = {
   // the engine's
-  mp5: { o: { len: 0.18 }, u: { len: 0.1 }, side: 20 }, scarh: { o: { len: 0.4 }, u: { len: 0.18 }, side: 30 }, famas: { o: { len: 0.16 }, u: { len: 0.1 }, side: 20 },
+  mp5: { o: { len: 0.18 }, u: { len: 0.1 }, side: 20 }, scarh: { o: { len: 0.4 }, u: { len: 0.18 }, side: 30 }, famas: { o: { len: 0.16 }, u: { len: 0.1 }, side: 20, sideF: 10 },
   mp7: { o: { len: 0.3 }, u: { len: 0.08 }, side: 10 }, ump45: { o: { len: 0.3 }, u: { len: 0.1 }, side: 20 }, vector: { o: { len: 0.28 }, side: 10 },
   aa12: { o: { len: 0.148 }, u: { len: 0.1 }, side: 20 }, m1014: { o: { len: 0.115 } }, rem870: { o: { len: 0.155 } }, spas12: { o: { len: 0.13 } },
   l96: {}, svd: {}, m82: {}, m9: {}, usp: {}, glock18: {}, deagle: {},
   // Partisan's
-  ak74m: { x: -0.0044, o: { y: 0.0975, z: 0.13, rail: 0.13 }, m: { y: 0.0638, z: -0.399, r: 0.0085 }, u: { y: 0.0405, z: -0.19, len: 0.1 }, side: 40 },
+  ak74m: { x: -0.0044, o: { y: 0.0975, z: 0.13, rail: 0.13 }, m: { y: 0.0638, z: -0.399, r: 0.0085 }, u: { y: 0.0365, z: -0.13, len: 0.09 }, side: 40, sideF: 20 },
   ak15k: { x: -0.0091, o: { y: 0.1205, z: 0, len: 0.2 }, m: { y: 0.079, z: -0.362, r: 0.0085 }, u: { y: 0.052, z: -0.19, len: 0.1 }, side: 30 },
   g3: { x: 0.001, o: { y: 0.0845, z: 0.06, rail: 0.13 }, m: { y: 0.0495, z: -0.461, r: 0.0085 }, u: { y: 0.029, z: -0.22, rail: 0.1 }, s: { x: -0.0145, y: 0.055, z: -0.24, rail: 0.07 }, drop: { muzzle: 'muzzle' } },
   m16: { o: { y: 0.1125, z: 0.115, rail: 0.1 }, m: { y: 0.0435, z: -0.456, r: 0.0085 }, u: { y: 0.0225, z: -0.215, rail: 0.1 }, s: { x: -0.0265, y: 0.045, z: -0.23, rail: 0.07 } },
-  mk14: { x: -0.0078, o: { y: 0.082, z: -0.075, len: 0.2 }, m: { y: 0.06, z: -0.402, r: 0.0085 }, u: { y: 0.0165, z: -0.17, len: 0.09 }, s: { x: -0.031, y: 0.05, z: -0.17 } },
-  ppsh41: { o: { y: 0.0975, z: -0.03, rail: 0.1 }, m: { y: 0.076, z: -0.522, r: 0.0098 }, u: { y: 0.065, z: -0.34, rail: 0.09 }, s: { x: -0.0165, y: 0.076, z: -0.34, rail: 0.07 } },
-  bren: { x: -0.0036, o: { x: -0.066, y: -0.012, z: 0.03, rail: 0.1, arm: true }, m: { y: -0.0245, z: -0.51, r: 0.011 }, u: { y: -0.079, z: -0.235, rail: 0.08 }, s: { x: -0.0225, y: -0.03, z: 0, rail: 0.07 } },
+  mk14: { x: -0.0078, o: { y: 0.0775, z: -0.075, len: 0.2 }, m: { y: 0.06, z: -0.402, r: 0.0085 }, u: { y: 0.0165, z: -0.17, len: 0.09 }, s: { x: -0.031, y: 0.05, z: -0.17 } },
+  ppsh41: { o: { y: 0.0975, z: -0.03, rail: 0.1, acog: -0.055 }, m: { y: 0.076, z: -0.522, r: 0.0098 }, u: { y: 0.065, z: -0.34, rail: 0.09 }, s: { x: -0.0165, y: 0.076, z: -0.34, rail: 0.07 } },
+  bren: { x: -0.0036, o: { x: -0.066, y: -0.012, z: 0.03, rail: 0.1, arm: true }, m: { y: -0.0245, z: -0.51, r: 0.011 }, u: { y: -0.079, z: -0.235, rail: 0.08 }, s: { x: -0.0225, y: -0.03, z: 0, rail: 0.07 }, saw: -0.5105 },
   chauchat: { x: -0.0075, o: { y: 0.074, z: 0.03, rail: 0.13, lift: 0.009 }, m: { y: 0.0555, z: -0.545, r: 0.0125 }, u: { y: 0.0395, z: -0.32, rail: 0.09 }, s: { x: -0.0225, y: 0.055, z: -0.28, rail: 0.07 } },
-  spearretro: { x: -0.0043, o: { y: 0.0885, z: 0.075, len: 0.24 }, m: { y: 0.037, z: -0.3393, r: 0.0095 }, u: { y: 0.0025, z: -0.2, rail: 0.1 }, s: { x: -0.0268, y: 0.037, z: -0.215, rail: 0.07 },
+  spearretro: { x: -0.0043, o: { y: 0.0885, z: 0.075, len: 0.24 }, m: { y: 0.037, z: -0.3393, r: 0.0095 }, u: { y: 0.0095, z: -0.2, rail: 0.1 }, s: { x: -0.0268, y: 0.037, z: -0.215, rail: 0.07 },
     drop: { always: 'muzzle', optic: 'optic' }, cut: { grip: [[[-1, -1, 0.2], [1, -0.1, 1]]] } },
-  rpkc: { x: -0.0098, o: { y: 0.1435, z: -0.05, len: 0.1 }, m: { y: 0.095, z: -0.516, r: 0.0095 }, u: { y: 0.0591, z: -0.2, rail: 0.1 }, s: { x: -0.0409, y: 0.0905, z: -0.21, rail: 0.07 },
+  rpkc: { x: -0.0098, o: { y: 0.1435, z: -0.078, len: 0.1, acog: -0.05 }, m: { y: 0.095, z: -0.516, r: 0.0095 }, u: { y: 0.0591, z: -0.2, rail: 0.1 }, s: { x: -0.0409, y: 0.0905, z: -0.21, rail: 0.07 },
     cut: { optic: [[[-1, 0.1428, -0.13], [1, 1, 0.03]]], muzzle: [[[-1, -1, -1], [1, 1, -0.5165]]] } },
   // the test table (18d), and the two of our own files
   vz58a: { o: { y: 0.0525, z: 0.03, rail: 0.11 }, m: { y: 0.0225, z: -0.517, r: 0.0085 }, u: { y: -0.0055, z: -0.25, rail: 0.09 }, s: { x: -0.0155, y: 0.02, z: -0.25, rail: 0.07 } },
@@ -36,7 +37,7 @@ const EFC_XG = {
   m4a1lp: { o: { y: 0.0925, z: -0.04, rail: 0.1 }, m: { y: 0.028, z: -0.532, r: 0.0085 }, u: { y: 0.005, z: -0.25, rail: 0.09 }, s: { x: -0.026, y: 0.033, z: -0.25, rail: 0.07 } },
   g3m: { o: { y: 0.0895, z: -0.02, len: 0.13 }, m: { y: 0.0425, z: -0.613, r: 0.0085 }, u: { y: 0.0225, z: -0.29, rail: 0.1 }, s: { x: -0.0205, y: 0.05, z: -0.3, rail: 0.07 } },
   bren805: { cut: { optic: [[[-0.03, 0.0882, 0.085], [0.03, 0.2, 0.16]], [[-0.03, 0.0882, -0.3], [0.03, 0.2, -0.23]]] }, o: { y: 0.0875, z: -0.05, len: 0.24 }, m: { y: 0.037, z: -0.528, r: 0.0085 }, u: { y: 0.007, z: -0.2, len: 0.1 }, s: { x: -0.0235, y: 0.045, z: -0.2 } },
-  qhb: { o: { y: 0.0715, z: -0.03, rail: 0.11 }, m: { y: 0.039, z: -0.39, r: 0.0085 }, u: { y: 0.0185, z: -0.24, rail: 0.1 }, s: { x: -0.0195, y: 0.045, z: -0.25, rail: 0.07 }, cut: { muzzle: [[[-1, -1, -1], [1, 1, -0.388]]], optic: [[[-0.03, 0.0725, 0.03], [0.03, 0.2, 0.09]], [[-0.03, 0.0725, -0.385], [0.03, 0.2, -0.32]]] } },
+  qhb: { o: { y: 0.0715, z: -0.03, rail: 0.11 }, m: { y: 0.039, z: -0.39, r: 0.0085 }, u: { y: 0.0185, z: -0.24, rail: 0.1 }, s: { x: -0.0195, y: 0.045, z: -0.25, rail: 0.07 }, saw: -0.388, cut: { optic: [[[-0.03, 0.0725, 0.03], [0.03, 0.2, 0.09]], [[-0.03, 0.0725, -0.385], [0.03, 0.2, -0.32]]] } },
   mosin: { o: { y: 0.0655, z: -0.33, rail: 0.12, D: 0.36 }, m: { y: 0.05, z: -0.889, r: 0.0085 }, u: { y: 0.0225, z: -0.6, rail: 0.07 }, s: { x: -0.0115, y: 0.042, z: -0.52, rail: 0.07 } },
   pkm: { o: { y: 0.1055, z: -0.06, rail: 0.1 }, m: { y: 0.058, z: -0.73, r: 0.0095 }, s: { x: -0.0125, y: 0.045, z: -0.4, rail: 0.07 }, cut: { muzzle: [[[-1, 0.03, -1], [1, 0.0855, -0.735]]] } },
 };
@@ -101,33 +102,49 @@ efcXgParts([
 }
 ATT_BUILD.gun_choke = ATT_BUILD.choke;
 /* A band round the magazine a little above its foot and a loop under it. The engine's own (06p fmag) goes by the whole magazine's box, which
-   hung beside a curved one: this one measures the magazine where the band sits. */
+   hung beside a curved one: this one follows the way the magazine leans at its foot, and measures it square to that. */
 ATT_BUILD.gun_loop = (c) => {
   const { M, info } = c, raw = info.buildMag;
   if (!raw) return;
   info.buildMag = (parent, ext) => {
     raw(parent, ext);
-    const low = new THREE.Box3().setFromObject(parent).min.y - parent.getWorldPosition(new V3()).y, at = efcXgSlice(parent, low + 0.03), foot = efcXgSlice(parent, low + 0.006);
-    if (!at.isEmpty()) rb(parent, M.rubber, (at.min.x + at.max.x) / 2, low + 0.03, (at.min.z + at.max.z) / 2, at.max.x - at.min.x + 0.003, 0.009, at.max.z - at.min.z + 0.003, 0.001);
-    if (foot.isEmpty()) return;
-    const x = (foot.min.x + foot.max.x) / 2, z = (foot.min.z + foot.max.z) / 2;
-    for (const s of [-1, 1]) rb(parent, M.rubber, x, low - 0.007, z + s * 0.011, 0.012, 0.018, 0.003, 0.001);
-    rb(parent, M.rubber, x, low - 0.0165, z, 0.012, 0.003, 0.025, 0.001);
+    const { lean, z0, slices } = efcXgFoot(parent), band = slices[1], foot = slices[0], p = new THREE.Group();
+    if (!band || !foot) return;
+    p.rotation.x = lean; p.position.set(0, 0, z0); parent.add(p); // from here on y runs along the magazine
+    rb(p, M.rubber, (band.min.x + band.max.x) / 2, band.y, (band.min.z + band.max.z) / 2, band.max.x - band.min.x + 0.003, 0.009, band.max.z - band.min.z + 0.003, 0.001);
+    const x = (foot.min.x + foot.max.x) / 2, z = (foot.min.z + foot.max.z) / 2, low = foot.low;
+    for (const s of [-1, 1]) rb(p, M.rubber, x, low - 0.006, z + s * 0.011, 0.012, 0.02, 0.003, 0.001);
+    rb(p, M.rubber, x, low - 0.0165, z, 0.012, 0.003, 0.025, 0.001);
   };
 };
-/* The box, in x and z, of what lies at height y of a group standing at the origin */
-function efcXgSlice(group, y) {
-  const out = new THREE.Box3(), v = [new V3(), new V3(), new V3()], q = new V3(), back = group.matrixWorld.clone();
+/* The foot of a magazine standing at the group's origin: how far it leans (about x), and its box square to that near the end and a little
+   higher. The lean is the one that gives the foot the flattest end */
+function efcXgFoot(group) {
+  const v = new V3(), back = new THREE.Matrix4(), tri = [];
   group.updateWorldMatrix(true, true); back.copy(group.matrixWorld).invert();
   group.traverse((o) => {
     if (!o.isMesh) return;
-    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, T = back.clone().multiply(o.matrixWorld);
-    for (let t = 0; t < n; t += 3) {
-      for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I ? I.getX(t + k) : t + k).applyMatrix4(T);
-      for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3]; if ((a.y < y) !== (b.y < y)) out.expandByPoint(q.lerpVectors(a, b, (y - a.y) / (b.y - a.y))); }
-    }
+    const P = o.geometry.attributes.position, I = o.geometry.index, T = back.clone().multiply(o.matrixWorld);
+    for (let t = 0, n = I ? I.count : P.count; t < n; t++) { v.fromBufferAttribute(P, I ? I.getX(t) : t).applyMatrix4(T); tri.push(v.x, v.y, v.z); }
   });
-  return out;
+  const at = (lean) => { // the corners turned by -lean: [y, z] along and across the magazine
+    const s = Math.sin(lean), k = Math.cos(lean), q = new Float32Array(tri.length); let low = 9;
+    for (let i = 0; i < tri.length; i += 3) { q[i] = tri[i]; q[i + 1] = tri[i + 1] * k + tri[i + 2] * s; q[i + 2] = tri[i + 2] * k - tri[i + 1] * s; low = Math.min(low, q[i + 1]); }
+    return { q, low };
+  };
+  const cut = ({ q, low }, up) => {
+    const y = low + up, b = { min: { x: 9, z: 9 }, max: { x: -9, z: -9 }, y, low };
+    for (let t = 0; t < q.length; t += 9) for (let k = 0; k < 3; k++) {
+      const i = t + k * 3, j = t + ((k + 1) % 3) * 3; if ((q[i + 1] < y) === (q[j + 1] < y)) continue;
+      const f = (y - q[i + 1]) / (q[j + 1] - q[i + 1]), x = q[i] + (q[j] - q[i]) * f, z = q[i + 2] + (q[j + 2] - q[i + 2]) * f;
+      b.min.x = Math.min(b.min.x, x); b.max.x = Math.max(b.max.x, x); b.min.z = Math.min(b.min.z, z); b.max.z = Math.max(b.max.z, z);
+    }
+    return b.max.x > b.min.x ? b : null;
+  };
+  let best = 0, wide = 0;
+  for (let i = -4; i <= 18; i++) { const b = cut(at(i * 0.05), 0.004), w = b ? b.max.z - b.min.z : 0; if (w > wide + 0.001) { wide = w; best = i * 0.05; } }
+  const turned = at(best);
+  return { lean: best, z0: 0, slices: [cut(turned, 0.004), cut(turned, 0.026)] };
 }
 for (const k of ['rifle_xmag', 'smg_xmag', 'sniper_xmag', 'pistol_xmag', 'gun_tube', 'aa12_drum']) ATT_BUILD[k] = ATT_BUILD.xmag;
 
@@ -149,6 +166,7 @@ for (const [, def] of EFC_EXT_ITEM_PARTS) {
 
 /* ---------- The models ---------- */
 /* Takes the triangles inside a box (gun space) off the model, so a part has room: a built-in grip, brake or sight */
+const EFC_XG_FOOT = { acog: -0.0835, ak_tube: -0.08 }; // how far ahead of its place the foot of a long sight reaches
 const EFC_XG_CUTS = new WeakMap();
 function efcXgCut(info, [min, max]) {
   const g = info.group, v = new V3(), q = new V3(), box = new THREE.Box3(new V3(...min), new V3(...max)), whole = new THREE.Box3(), gone = [];
@@ -173,9 +191,54 @@ function efcXgCut(info, [min, max]) {
   });
   for (const o of gone) if (o.parent) o.parent.remove(o);
 }
+/* The model sawn off at z: what lies ahead goes, triangles across the plane are cut through (whole triangles left spikes) */
+const EFC_XG_SAWN = new WeakMap();
+function efcXgSaw(info, z) {
+  const g = info.group, gone = [];
+  g.updateMatrixWorld(true);
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const G = o.geometry; if (!G.boundingBox) G.computeBoundingBox();
+    const whole = new THREE.Box3().copy(G.boundingBox).applyMatrix4(o.matrixWorld);
+    if (whole.min.z >= z) return;
+    if (whole.max.z <= z) return void gone.push(o);
+    const byKey = EFC_XG_SAWN.get(G) || new Map(), key = z + '|' + o.matrixWorld.elements.map((n) => n.toFixed(4));
+    EFC_XG_SAWN.set(G, byKey);
+    if (!byKey.has(key)) byKey.set(key, efcXgSawn(G, o.matrixWorld, z));
+    o.geometry = byKey.get(key);
+  });
+  for (const o of gone) if (o.parent) o.parent.remove(o);
+}
+function efcXgSawn(G, T, z0, side = 1) {
+  const z = z0 * side;
+  const names = Object.keys(G.attributes), I = G.index, n = I ? I.count : G.attributes.position.count, out = Object.fromEntries(names.map((k) => [k, []])), v = new V3(), left = new THREE.BufferGeometry();
+  const read = (i) => ({ z: v.fromBufferAttribute(G.attributes.position, i).applyMatrix4(T).z * side, a: names.map((k) => { const A = G.attributes[k]; return Array.from({ length: A.itemSize }, (_, j) => [A.getX, A.getY, A.getZ, A.getW][j].call(A, i)); }) });
+  const push = (q) => names.forEach((k, i) => out[k].push(...q.a[i]));
+  for (let t = 0; t < n; t += 3) {
+    const tri = [0, 1, 2].map((k) => read(I ? I.getX(t + k) : t + k)), poly = [];
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k], b = tri[(k + 1) % 3], f = (z - a.z) / (b.z - a.z);
+      if (a.z >= z) poly.push(a);
+      if ((a.z >= z) !== (b.z >= z)) poly.push({ a: a.a.map((A, i) => A.map((w, j) => w + (b.a[i][j] - w) * f)) });
+    }
+    for (let k = 1; k + 1 < poly.length; k++) for (const q of [poly[0], poly[k], poly[k + 1]]) push(q);
+  }
+  for (const k of names) left.setAttribute(k, new THREE.Float32BufferAttribute(out[k], G.attributes[k].itemSize));
+  if (I) left.setIndex([...Array(out.position.length / 3).keys()]);
+  if (!G.attributes.normal) left.computeVertexNormals();
+  left.computeBoundingBox(); left.computeBoundingSphere(); left.userData = G.userData;
+  return left;
+}
+/* The other half: what lies ahead of z and above y (cached) */
+function efcXgAhead(G, z, y) {
+  const key = 'ahead' + z, byKey = EFC_XG_SAWN.get(G) || new Map(); EFC_XG_SAWN.set(G, byKey);
+  if (!byKey.has(key)) byKey.set(key, efcXgSawn(efcXgSawn(G, new THREE.Matrix4(), z, -1), new THREE.Matrix4().makeRotationX(Math.PI / 2), y)); // turned so that y reads as z
+  return byKey.get(key);
+}
 /* A rail on feet over a rounded or bare top, from the surface y up; lift: longer feet, to look over a sight; arm: reaching across to the
-   receiver, for sights that stand beside it (the Bren) */
-function efcXgTopRail(p, M, { y, z, rail: len, arm, lift = 0 }) {
+   receiver, for sights that stand beside it (the Bren). front: where the sight's own foot ends, when that is ahead of the rail */
+function efcXgTopRail(p, M, { y, z: z0, rail: len0, arm, lift = 0 }, front = 0) {
+  const from = Math.min(z0 - len0 / 2, front), len = z0 + len0 / 2 - from, z = from + len / 2;
   rail(p, M, 0, y + lift + 0.0065, z, len);
   for (const s of [-1, 1]) rb(p, M.dark, 0, y + lift / 2 + 0.001, z + s * (len / 2 - 0.014), 0.024, 0.009 + lift, 0.02, 0.002);
   if (arm) for (const s of [-1, 1]) rb(p, M.dark, 0.026, y - 0.004, z + s * (len / 2 - 0.014), 0.06, 0.008, 0.018, 0.002);
@@ -201,6 +264,7 @@ function efcXgBuild(id, base, c) {
   if (A.optic && native) glb.native = false; // our rear aperture on the G3 stands where the optic looks
   try { base(c); } finally { c.A = A; if (model && R.drop) { if (fix) EFC_PARTISAN_SIGHTS[key] = fix; else delete EFC_PARTISAN_SIGHTS[key]; } if (native) glb.native = native; }
   if (EFC_XG_ENGINE.includes(id) || !efcXgReady(id)) return;
+  if (R.saw && A.muzzle) efcXgSaw(info, R.saw);
   for (const slot in R.cut) if (A[slot]) for (const box of R.cut[slot]) efcXgCut(info, box);
   const mid = new THREE.Group(); mid.position.x = X; g.add(mid);
   const { o, m, u, s } = R, mt = info.mount;
@@ -208,10 +272,11 @@ function efcXgBuild(id, base, c) {
   if (m && A.muzzle) { mt.muzzle = { x: X, y: m.y, z: m.z, r: m.r }; info.muzzle.position.x = X; info.muzzle.position.y = m.y; }
   if (id === 'qhb' && A.muzzle) cy(mid, M.metal, 0, m.y, m.z + 0.02, m.r, 0.06); // the bare barrel under its suppressor
   if (o) {
-    mt.optic = { y: o.rail ? o.y + 0.0115 + (o.lift || 0) : o.y + 0.001, z: o.z, len: o.len || o.rail, D: o.D || 0.22 };
+    const at = A.optic === 'acog' && o.acog ? o.acog : o.z;
+    mt.optic = { y: o.rail ? o.y + 0.0115 + (o.lift || 0) : o.y + 0.001, z: at, len: o.len || o.rail, D: (o.D || 0.22) + o.z - at };
     if (A.optic && o.rail) {
       const top = new THREE.Group(), cover = id === 'pkm' && info.efcPkm.cover; // the PKM's sits on its feed cover and opens with it (76l)
-      top.position.x = o.x !== undefined ? o.x : X; efcXgTopRail(top, M, o);
+      top.position.x = o.x !== undefined ? o.x : X; efcXgTopRail(top, M, o, at + (EFC_XG_FOOT[A.optic] || 0) - Math.max(0, (c.spec.pos && c.spec.pos.optic) || 0) / 1000);
       if (cover) { top.position.sub(cover.position); cover.add(top); } else g.add(top);
     }
   }
@@ -225,16 +290,23 @@ function efcXgBuild(id, base, c) {
     if (A.side && s.rail) rail(g, M, s.x - 0.001, s.y, efcGunsRailZ(c, 'side', s.z), s.rail, true);
   }
   if (model) {
-    const at = model.mount, grip = { ak74m: [0.0175, 0.217], ak15k: [0.031, 0.131], spearretro: [-0.03, 0.238] }[id], cnc = { ak74m: [0.031, 0.208], ak15k: [0.044, 0.12], spearretro: [-0.012, 0.224] }[id];
+    const at = model.mount, grip = { ak74m: [0.0175, 0.217], ak15k: [0.031, 0.131], spearretro: [-0.03, 0.238] }[id], cnc = { ak74m: [0.031, 0.208], ak15k: [0.044, 0.12], spearretro: [-0.021, 0.224] }[id];
     const stock = { ak74m: [0.062, 0.455], ak15k: [0.053, 0.372], spearretro: [0.045, 0.535] }[id], mag = at.magazine.slice(1);
-    info.efcGunsFit = { ...(grip && { 'grip classic': grip, 'grip cnc': [...cnc, 'metal'], 'stock cnc': stock }), 'magazine clear': [...({ spearretro: [-0.064, 0.101], mk14: [-0.045, 0.02] }[id] || mag), 'clear'],
-      'magazine drum': { spearretro: [0.0156, 0.113], m16: [0.006, 0.1046], mk14: [0.022, 0.02] }[id] || mag };
+    info.efcGunsFit = { ...(grip && { 'grip classic': grip, 'grip cnc': [...cnc, 'metal'], 'stock cnc': stock }), 'magazine clear': [...({ spearretro: [-0.064, 0.101], mk14: [-0.015, 0.0835] }[id] || mag), 'clear'],
+      'magazine drum': { spearretro: [0.0156, 0.113], m16: [0.006, 0.1046], mk14: [0.052, 0.104], g3: [0.041, 0.0355] }[id] || mag };
   }
   if (id === 'm16' && A.mag === 'p1b607c424') info.efcMagDepth = 0.8; // the drum's neck is made for the longer 7.62 well: at full depth it stood out in front of the M16's
-  if (A.mag === 'ppsh_35') { info.buildMag = (p) => curvedMag(p, M, 7, 0.19, 0.022, 0.042, 0.3, M.metal); info.magGrip = new V3(0, -0.09, -0.01); }
+  if (id === 'spearretro' && A.mag === 'p34fe4bdb1') info.efcMagDepth = 1.28; // as on the Spear (18j)
+  if (id === 'ak15k' && A.grip) { // its trigger guard is drawn with the grip: it stays
+    for (const p of efcPartisanGeometry(model).meshes) if (p.slot === 'grip') info.efcBody.add(new THREE.Mesh(efcXgAhead(p.geometry, 0.113, -0.004), c.spec.camo ? M.metal : p.material));
+  }
+  if (A.mag === 'ppsh_35') { // the well is as wide as the drum: a housing fills it round the narrow magazine
+    rb(g, M.dark, 0, 0.055, -0.1075, 0.0305, 0.042, 0.05, 0.002);
+    info.buildMag = (p) => curvedMag(p, M, 7, 0.19, 0.022, 0.042, 0.3, M.metal); info.magGrip = new V3(0, -0.09, -0.01);
+  }
   if (A.mag === 'spear_25') info.magExt = 1.22;
   if (A.mag === 'rpk_30') info.magExt = 0.78;
-  if (A.mag === 'rifle_xmag' && glb) { const box = info.buildMag; info.buildMag = (p) => { box(p); for (const k of p.children) k.scale.y = 1.28; }; } // the file's magazine has one length
+  if (A.mag === 'rifle_xmag' && glb) { const box = info.buildMag; info.buildMag = (p) => { box(p); const top = new THREE.Box3().setFromObject(p).max.y - p.getWorldPosition(new V3()).y; for (const k of p.children) { k.scale.y = 1.28; k.position.y -= top * 0.28; } }; } // the file's magazine has one length; its top stays in the well
   if (A.mag === 'pkm_200') { const box = info.buildMag; info.buildMag = (p) => { box(p); for (const k of p.children) { k.scale.set(1.18, 1.22, 1.12); k.position.y *= 1.22; k.position.z *= 1.12; k.position.x *= 1.18; } }; }
 }
 /* The SIG MCX's file has its suppressor drawn apart, ahead of the brake, as the Spear's (18j): the brake is what the gun comes with, the
@@ -285,6 +357,25 @@ for (const [key, a] of Object.entries(ATT)) {
   ATT_BUILD[key] = !a.extPart ? moved : (c) => (c.info.efcGunsFit && c.info.efcGunsFit[fitted] ? moved : build)(c); // Partisan's parts without a fit of ours sit on its own mount points
 }
 
+/* Partisan's drums for the AK pattern lie flat along the gun, through the trigger guard: these rifles take the AKMS's own drum (18g), whose neck
+   goes up the well. shift: how far behind the AKMS's place it hangs, clear of each gun's magazine catch */
+const EFC_XG_DRUMS = { pc7b6bd1c9: { ak74m: 0.012 }, pcc3ce2a13: { ak15k: 0.02 }, p6c0f56a3d: { rpk: -0.019 } };
+for (const [key, guns] of Object.entries(EFC_XG_DRUMS)) {
+  const build = ATT_BUILD[key]; if (!build) continue;
+  ATT_BUILD[key] = (c) => {
+    const { info, spec } = c, shift = guns[spec.model];
+    if (shift === undefined || !EFC_LOYA_AK.parts) return build(c);
+    const home = efcLoyaAkTilted(EFC_LOYA_AK.model.mount.magazine), at = new V3(-home[0], (spec.model === 'rpk' ? 0.009 : 0) - home[1], shift - home[2]);
+    info.buildMag = (parent) => { efcLoyaAkAdd(parent, 'mag-drum', at); if (spec.camo) parent.traverse((o) => { if (o.isMesh) o.material = c.M.dark; }); };
+  };
+}
+efcOn('glbguns:ready', (id) => { if (id === 'ak47') for (const gun of ['ak74m', 'ak15k', 'rpk']) efcGlbGunReady(gun); }); // the drum has arrived
+/* The bipod's block hung 1 to 2 mm under the rail it clamps on */
+{
+  const bipod = ATT_BUILD.bipod;
+  ATT_BUILD.bipod = (c) => { const { mount } = c.info, u = mount.under; mount.under = { ...u, y: u.y + 0.0025 }; try { bipod(c); } finally { mount.under = u; } };
+}
+
 /* ---------- Numbers ---------- */
 /* A rifle that comes with a scope aims like any rifle once another sight is on it */
 const efcXgDeriveBase = deriveDef;
@@ -300,5 +391,5 @@ for (const [id, R] of Object.entries(EFC_XG)) {
   const spots = (EFC_RAILS[id] = {}), side = R.side || (R.s ? 30 : 0);
   if (R.o && id !== 'pkm') spots.optic = (part) => (EFC_XG_LEN[part] ? reach(R.o.len || R.o.rail, part) : null);
   if (R.u) spots.under = (part) => (EFC_XG_LEN[part] ? reach(R.u.len || R.u.rail, part) : null);
-  if (side) spots.side = () => [-side, side];
+  if (side) spots.side = () => [-side, R.sideF || side]; // sideF: the flank ends sooner in front
 }
