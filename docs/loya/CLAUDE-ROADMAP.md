@@ -106,7 +106,7 @@ be walked or shot through; fix, and play one raid to extraction from each start.
 | Card | Maps | Known already | Files | After | Size |
 |---|---|---|---|---|---|
 | **U30** | Yantov Harbour, Old Town, Classical Centre | Bright roof edges the Marksman can't use on the Harbour | 84, 84a (the shared city files), 84b to 84d2, 84g, 84g2 | nothing | L |
-| **U31** | Yantov Suburbs, Central Station, Quarry, Outskirts | Central Station's rooms are dark and need lamps | 84e, 84f, 84h, 84i and their raid files | nothing | L |
+| **U31** | Yantov Suburbs, Central Station, Quarry, Outskirts | Central Station's rooms are dark and need lamps. **Done 30 Dec:** Station lit and its roof ends closed, Quarry bunkhouses walled, Suburbs' wall tiles closed from below, no more marksman beside the Quarry tanks, loads solid; all 16 starts get out. Test: `test-yantov-solid.mjs`. Tools for the next maps: `map-rooms.mjs`, `map-seams.mjs`, `map-starts.mjs` | 84e, 84f, 84h, 84i and their raid files | nothing | L |
 | **U32** | Lykos pass, forest road, river checkpoint, Oros crossroads | A soldier seemed to stand inside a bunk bed at Oros (seen once) | 94b, 94e river files, 94f, 94g | nothing | L |
 | **U33** | Fort Orion (Kastri), village, Elatos ridge | Elatos is the heaviest map at Low, because of its firs; start 2 lies badly for a checkpoint raid; the rebels' pickup there is still the old car although 94j has a pickup model | 94a, 94h, 94h2, 94e elatos files, 94i | nothing | L |
 | **U34** | Claudov, Simoun, the firing range, the five camps | Claudov starts facing a wall one or two metres away: turn to the nearest open way | 60*, 82*, 66*, 98i to 98m5 | U30 to U33 have shown what to look for | L |
