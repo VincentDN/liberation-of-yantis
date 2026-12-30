@@ -10,22 +10,22 @@
    Partisan's suppression runs 0 to 1 and the engine's (b.suppr) 0 to 1.5: SUPP converts. In Partisan the player presses the button; here the ally
    picks the moment. An ally with an order other than Follow keeps its post and helps only within reach. Rockets and scouting are in 98g, on the
    same tables; sandbags and mines are in 98o, grenade launchers, charges, strike
-   drones and jamming in 98p. Not carried over: the blast of 'Fire mission'. */
+   drones and jamming in 98p, moves and stealth in 98u. Not carried over: the blast of 'Fire mission'. */
 const EFC_AC = {
   SUPP: 1.5,
   // class: [the class it comes from, its abilities used here]
   tree: {
-    volunteer: [null], fighter: ['volunteer'], insurgent: ['fighter'], heavy: ['insurgent'], guerrilla: ['insurgent', 'Covering fire'], skirmisher: ['insurgent'],
+    volunteer: [null], fighter: ['volunteer', 'Take cover'], insurgent: ['fighter'], heavy: ['insurgent'], guerrilla: ['insurgent', 'Covering fire'], skirmisher: ['insurgent'],
     machinegunner: ['heavy', 'Deploy bipod', 'Beaten zone'], heavygunner: ['machinegunner', 'Hose down'], gunteamleader: ['heavygunner', 'Fire mission', 'Interlocking fire'],
     grenadier: ['heavy', 'Lob', 'Flush out'], breacher: ['grenadier', 'Breach'], demolitionist: ['breacher', 'Shaped charge', 'Chain reaction'], antiarmour: ['heavy', 'Rocket'], tankhunter: ['antiarmour', 'Weak spots', 'Tandem round'], atgmteam: ['tankhunter', 'Guided missile'],
-    rifleman: ['guerrilla'], veteran: ['rifleman'], squadleader: ['veteran'], shocktrooper: ['veteran'],
+    rifleman: ['guerrilla', 'Bound'], veteran: ['rifleman'], squadleader: ['veteran', 'Rally'], shocktrooper: ['veteran', 'Assault'],
     engineer: ['guerrilla', 'Dig in', 'Clear mines'], sapper: ['engineer', 'Lay mines', 'Improvised charge'], mastersapper: ['sapper', 'Kill zone', 'Remote detonation'], fortifier: ['engineer', 'Bunker', 'Repair'],
-    medic: ['guerrilla', 'Patch up'], surgeon: ['medic', 'Revive'], combatdoctor: ['surgeon', 'Nobody left behind', 'Adrenaline'],
+    medic: ['guerrilla', 'Patch up', 'Drag'], surgeon: ['medic', 'Revive'], combatdoctor: ['surgeon', 'Nobody left behind', 'Adrenaline'],
     droneop: ['guerrilla', 'Recon drone', 'Spotter'], fpvpilot: ['droneop', 'FPV strike', 'Fast hands'], swarmcommander: ['fpvpilot', 'Swarm', 'Hardened link'], overwatchop: ['droneop', 'Overwatch', 'Laser mark'],
-    signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay'], ewspecialist: ['radioman', 'Jam'],
-    scout: ['skirmisher', 'Scout ahead'], recon: ['scout', 'Mark route'], pathfinder: ['recon', 'Forward observer'], ghost: ['recon'],
-    marksman: ['skirmisher', 'Hold breath'], sharpshooter: ['marksman', 'Suppressing marksman'], sniper: ['sharpshooter'], countersniper: ['sharpshooter'],
-    saboteur: ['skirmisher', 'Sabotage'], infiltrator: ['saboteur', 'Smoke out'], shadow: ['infiltrator'],
+    signaller: ['guerrilla', 'Radio net', 'Listen in'], radioman: ['signaller', 'Relay', 'Call for help'], ewspecialist: ['radioman', 'Jam', 'Spoof'],
+    scout: ['skirmisher', 'Scout ahead'], recon: ['scout', 'Mark route'], pathfinder: ['recon', 'Forward observer', 'Lead in'], ghost: ['recon', 'Silent kill'],
+    marksman: ['skirmisher', 'Hold breath'], sharpshooter: ['marksman', 'Suppressing marksman'], sniper: ['sharpshooter'], countersniper: ['sharpshooter', 'Return fire'],
+    saboteur: ['skirmisher', 'Sabotage'], infiltrator: ['saboteur', 'Smoke out', 'Disguise'], shadow: ['infiltrator', 'Behind the lines', 'Cut the wires'],
   },
   // cd: seconds; range: metres to the point aimed at; r: radius; amount: health, or suppression 0 to 1; dur: seconds of fire or treatment
   act: {
@@ -46,6 +46,11 @@ const EFC_AC = {
     Lob: { cd: 10, range: 55, lob: 'gp' }, Breach: { cd: 16, range: 10, works: 3, r: 4, amount: 1, blast: [3, 60] }, 'Shaped charge': { cd: 30, range: 6, works: 3, charge: 420 },
     Sabotage: { cd: 30, range: 5, works: 6, charge: 300 }, 'FPV strike': { cd: 20, range: 150, drones: 1 }, Swarm: { cd: 45, range: 150, drones: 3 }, Jam: { cd: 45, range: 0, jam: 30 },
     'Smoke out': { cd: 20, range: 30 }, 'Hold breath': { cd: 8, range: 0 }, 'Deploy bipod': { cd: 1, range: 0 },
+    // moves, stealth and nerve (98u): dash = seconds, mult = Partisan's pace, rally = metres in which nerves come back, hide = seconds unseen, kill and hear = metres, cut = seconds
+    'Take cover': { cd: 10, range: 0, dash: 1.5, mult: 1.8 }, Bound: { cd: 8, range: 0, dash: 2, mult: 1.7 }, Assault: { cd: 25, range: 0, dash: 5, mult: 1.4, rally: 3 },
+    Rally: { cd: 25, range: 0, rally: 20 }, 'Call for help': { cd: 60, range: 0, rally: 40, amount: 25 }, Drag: { cd: 10, range: 0, haul: 10, amount: 15 },
+    'Lead in': { cd: 50, range: 0, hide: 12 }, Disguise: { cd: 45, range: 0, hide: 15 }, 'Behind the lines': { cd: 60, range: 0, hide: 20 },
+    'Silent kill': { cd: 12, range: 0, kill: 3 }, 'Return fire': { cd: 30, range: 0, back: 20 }, Spoof: { cd: 40, range: 90, hear: 50 }, 'Cut the wires': { cd: 60, range: 0, cut: 60 },
   },
   // passives: cool = the cooldown multiplier, supp = how much harder its rounds suppress, veh = damage to vehicles, work = how fast he builds (98o)
   pass: {
@@ -249,9 +254,14 @@ function efcAcCareTick(b, K, dt, now) {
   if (!Q.work) efcAllyLog('treat', { who: b.name, name: Q.name, whom: e === PL.ent ? 'you' : e.name });
   if ((Q.work += dt) < S.dur) return;
   efcAcUse(b, Q.name);
-  if (up) efcAcRise(e, S.amount); else { e.health = Math.min(efcAcMax(e), e.health + S.amount); if (e.suppr) e.suppr = 0; }
+  if (up) efcAcRise(e, S.amount); else efcAcGive(e, S.amount);
   if (e === PL.ent) hudMsg(`Patched up by ${b.name}`, 'ally', 2);
   efcAcDrop(b);
+}
+/* Health for a friend. In a large battle (99zx) your own health is kept on the page, so it is told */
+function efcAcGive(e, n) {
+  e.health = Math.min(efcAcMax(e), e.health + n); if (e.suppr) e.suppr = 0;
+  if (e === PL.ent && EFC_CORE2.worker) efcC2Call('efcAcGive', [e, n]);
 }
 /* A fallen ally gets up where he fell */
 function efcAcRise(e, health) {
@@ -294,7 +304,7 @@ efcAllyRescueTick = function (dt) {
 };
 efcOn('downed', (e, on) => {
   const r = EFC_ALLY.rescuer;
-  if (!on && e === PL.ent && e.alive && r && r.alive && efcAcOf(r).has.has('Revive')) e.health = Math.max(e.health, EFC_AC.act.Revive.amount);
+  if (!on && e === PL.ent && e.alive && r && r.alive && efcAcOf(r).has.has('Revive')) efcAcGive(e, Math.max(0, EFC_AC.act.Revive.amount - e.health));
 });
 
 /* ---------- Smoke ---------- */
