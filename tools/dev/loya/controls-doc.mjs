@@ -114,7 +114,7 @@ const SOURCES = [
 /* Loading tips: a topic, and the key(s) a tip about it must name (bind ids, or a fixed key) */
 const TIP_TOPICS = [
   [/magazine/i, ['reload']], [/\bprone\b/i, ['crouchT']], [/slow-mo/i, ['=T']], [/patch wounds|\bheal/i, ['heal']], [/fire modes?/i, ['raidFireMode']],
-  [/^Search\b/, ['knife']], [/orders/i, ['knife']], [/is down/i, ['knife']], [/lay a mine/i, ['mine']], [/radio set/i, ['knife']], [/\blean\b/i, ['leanL', 'leanR']], [/\blisten/i, ['w1']], [/steady/i, ['sprint']], [/takedown/i, ['knife']], [/inventory/i, ['board']],
+  [/^Search\b/, ['knife']], [/\bsearch fallen\b/i, ['knife']], [/orders/i, ['knife']], [/is down/i, ['knife']], [/lay a mine/i, ['mine']], [/lift (?:one|a mine)/i, ['mine']], [/radio set/i, ['knife']], [/\blean\b/i, ['leanL', 'leanR']], [/\blisten/i, ['w1']], [/steady/i, ['sprint']], [/takedown/i, ['knife']], [/inventory/i, ['board']],
 ];
 
 for (const [rule, file, text] of SOURCES)
@@ -194,6 +194,6 @@ console.log(`${game.tips.length} loading tips read, ${wrong} disagree with the k
 if (process.argv.includes('--check')) {
   const same = readFileSync(OUT, 'utf8') === md;
   console.log(same ? 'CONTROLS.md is up to date' : 'CONTROLS.md is out of date: run node tools/dev/loya/controls-doc.mjs');
-  process.exit(same ? 0 : 1);
+  process.exit(same && !wrong ? 0 : 1);
 }
 writeFileSync(OUT, md); console.log(`wrote docs/loya/CONTROLS.md (${game.binds.length} binds)`);
