@@ -27,7 +27,7 @@ try {
       return {title: r.title, note: r.note, their: row('Their losses'), taken: row('Taken'), wounded: row('Wounded'), xp: row('Experience'), extras: row('Extras'), felt: row('On the island'), next: row('What they do next'), log: J.journalEntry(c.log.filter(x => x.kind === 'result').at(-1)).text, again: W.raidReport(c, W.lookBefore(c))};
     }
     const left = {outcome: 'extracted', objective: {done: false}}, done = {outcome: 'extracted', objective: {done: true}}, gun = (id, cat) => ({id, name: id, kind: 'weapon', cat, value: 4900}), heat = n => c => { c.world.heat = n; };
-    R.raid = fight('myrtia', {...left, losses: 10, kills: 4, xp: 160, spoils: [{id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, gun('w_ak47', 'ar'), {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}], allies: {mila: {down: true, kills: 1}}});
+    R.raid = fight('myrtia', {...left, losses: 10, kills: 4, xp: 160, rounds: {ammo_rifle: 45, ammo_shotgun: 1, junk: 5}, spoils: [{id: 'armor_t2', name: 'x', kind: 'armor', value: 1}, gun('w_ak47', 'ar'), {id: 'loot_x', name: 'Watch', kind: 'loot', value: 9000}], allies: {mila: {down: true, kills: 1}}});
     R.free = fight('myrtia', {...done, losses: 9, extras: [{id: 'radio', done: true, xp: 40}, {id: 'armour', kind: 'apc', done: false, xp: 0}, {id: 'home', done: true, xp: 40}, {id: 'nonsense', done: true}]});
     R.felt = fight('myrtia', {...left, losses: 3, kills: 3, alarm: false, extras: [{id: 'radio', done: true, xp: 40}, {id: 'armour', kind: 'halftrack', done: true, xp: 40}]});
     R.supply = fight('myrtia', {...done, losses: 4}, {intent: 'raid'});
@@ -54,7 +54,7 @@ try {
   const {save, ...told} = out; if (process.env.VERBOSE) console.log(JSON.stringify(told, null, 1));
   assert.equal(out.last.next, 'Nothing. Every place on the island is free.', 'nobody marches on the camp once the island is free'); assert.match(out.notLast.next, /is marching on /);
   assert.equal(out.raid.title, 'Station Myrtia still stands.'); assert.equal(out.raid.their, '10 dead, 6 left.');
-  assert.equal(out.raid.taken, '1 AK-74, 1 Plate carrier, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
+  assert.equal(out.raid.taken, '1 AK-74, 1 Plate carrier, 45 rifle rounds, 1 buckshot shell, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
   assert.match(out.raid.next, /The fuel convoy will bring Station Myrtia new men\./); assert.doesNotMatch(out.raid.next, /raiding party/, 'heat 10: no hunters');
   assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74/); assert.equal(out.raid.again, null, 'said once');
   assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '9 of 16 dead, the rest pulled out of Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');

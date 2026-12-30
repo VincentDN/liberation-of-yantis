@@ -107,10 +107,11 @@ function efcLoyaResultOf(S) {
     if (n > take) kept.push(take ? { ...it, n: n - take } : it);
   }
   const value = Math.max(0, Math.round(dropped && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
-  const X = EFC_LOYA_XP, items = kept.map((it) => it.id); // one id per stack (ammo counts stay in the stash)
+  const X = EFC_LOYA_XP, items = kept.map((it) => it.id), rounds = {}; // items: one id per stack ; rounds: how many of each ammunition
+  for (const it of kept) if (efcItemDef(it.id)?.kind === 'ammo') rounds[it.id] = (rounds[it.id] || 0) + (it.n || 1);
   const earned = kills * X.kill + (outcome === 'extracted' ? X.extracted + Math.min(X.valueCap, Math.round(value * X.perValue)) : 0);
   const xp = L.op && L.op.quick ? Math.max(X.quickMin, earned) : earned;
-  return { opId: L.op ? L.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items };
+  return { opId: L.op ? L.op.id : null, outcome, kills, xp, carriedValue: outcome === 'extracted' ? value : 0, items, rounds };
 }
 efcOn('raid:over', (S) => {
   const L = EFC_LOYA_RAID;

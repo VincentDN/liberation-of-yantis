@@ -136,6 +136,7 @@ function efcRaidEnd(result, delay) {
   const R = EFC_RAID;
   efcRaidKitSync();
   R.state = result === 'extracted' ? 'out' : result; R.hold = 0; R.holdId = '';
+  if (result === 'extracted') efcRaidKitUnload(EFC.inv);
   R.summary = efcRaidSummary(result);
   efcCall('raid:commit', result, EFC.inv);
   efcNetToHost('raid:done', { r: result });
