@@ -884,7 +884,8 @@ function slateRoof(x0, x1, z0, z1, y, o = {}) {
   M.color(gt).world(1);
   for (const [xx, dir] of [[0, -1], [len, 1]]) {
     M.tri3(o.gableMat || 'stone', [xx, 0, -span / 2], [xx, 0, span / 2], [xx, rise, 0], [dir, 0, 0]);
-    if (o.rampants !== false) for (const s of [1, -1]) { const dy = rise + drop, dz = -s * hs, L = hyp(dy, dz); M.save().move(xx - dir * 0.12, (rise - drop) / 2 + 0.07, (s * hs) / 2).rotX(Math.atan2(-dy, dz)); M.box('stone', 0.4, 0.16, L); M.restore(); }
+    if (o.hall) { const xi = xx - dir * o.hall; M.tri3(o.gableMat || 'stone', [xi, 0, -span / 2], [xi, 0, span / 2], [xi, rise, 0], [-dir, 0, 0]); } // the gable seen from an open hall (o.hall: thickness of its walls)
+    if (o.rampants !== false) for (const s of [1, -1]) { const dy = rise + drop, dz = -s * hs, L = hyp(dy, dz); M.save().move(xx - dir * 0.12, (rise - drop) / 2 + 0.07, (s * hs) / 2).rotX(Math.atan2(-dy, dz)); if (s < 0) M.move(0, -0.16, 0); M.box('stone', 0.4, 0.16, L); M.restore(); } // the turn stands the s = 1 coping on its head: without the step down the other one hung 7 cm over the roof
   }
   const nc = o.chimneys !== undefined ? o.chimneys : 2;
   for (const [k, xx] of [[0, 0.3], [1, len - 0.3]]) if (k < nc) {

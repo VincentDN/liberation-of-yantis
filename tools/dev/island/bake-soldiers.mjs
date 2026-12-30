@@ -89,8 +89,7 @@ const raw = await page.evaluate(async ([clips, ending]) => {
         P.push(p.x, p.y, p.z);
         p.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(nm).normalize();
         N.push(p.x, p.y, p.z);
-        const v = m.material.vertexColors && g.attributes.color, k = v ? [v.getX(i), v.getY(i), v.getZ(i)] : [1, 1, 1]; // (a gun merged into one mesh keeps its colours per corner)
-        C.push(toSrgb(c.r * k[0]), toSrgb(c.g * k[1]), toSrgb(c.b * k[2]), 255);
+        C.push(toSrgb(c.r), toSrgb(c.g), toSrgb(c.b), 255);
         I.push(base + i);
       }
     }
@@ -167,8 +166,7 @@ const raw = await page.evaluate(async ([clips, ending]) => {
   const women = [];
   if (!clips) {
     efcBandOn = () => true;
-    // (only the founders: the volunteers' women, EFC_BAND_NEW, borrow the nearest of these four on the map, rebel-looks.js)
-    for (const W of EFC_PEOPLE.filter(W => W?.face && D[W.id])) {
+    for (const W of EFC_PEOPLE.filter(W => W?.face)) {
       const look = efcLoyaLookFor({id: W.id});
       looks[`${W.id}-w`] = efcLoyaLookClean(look, W.id);
       women.push({name: `${W.id}-w`, ...body(efcLoyaSkinId(look), 0)});
@@ -330,7 +328,7 @@ const band = (v, nrm, col) => {
   const [r, g, b] = col.subarray(v * 4, v * 4 + 3);
   return r > 150 && r > g * 2.2 && r > b * 2.2 ? 1 : g > 150 && g > r * 1.5 && g > b * 1.5 ? 2 : 0;
 };
-const CELL = Number(process.env.BAKE_CELL || 0.021),
+const CELL = Number(process.env.BAKE_CELL || 0.02),
   RIFLE_CELL = Number(process.env.BAKE_RIFLE_CELL || 0.02);
 for (const d of [raw.rebel, raw.occupier]) {
   console.log(`rifle ${d.rifle.tris} tris, bodies ${d.bodies.map(b => b.tris).join(', ')}`);

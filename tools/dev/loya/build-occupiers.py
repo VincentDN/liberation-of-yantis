@@ -214,20 +214,16 @@ def head(name, cfg, was, ring):
     return q, W, own(col * np.where(reg == GLOW, 1, cfg['tune'][1])[:, None, None]), reg, w
 
 
-def simplify(P, F, C, R, W, keep, seam=None):  # seam: (the far version) the points where the next piece begins
+def simplify(P, F, C, R, W, keep):
     """still in the A-pose, arms well off the trunk: in the rest pose a sleeve would pick up the weights of a pouch it nearly touches. A new
     facet takes the colour of the nearest old ones that face the same way: a helmet's rim never picks up its dark inside"""
-    used, inv = np.unique(F, return_inverse=True); P, F, W = P[used], inv.reshape(-1, 3), W[used]; pin = np.flatnonzero(np.isin(used, () if seam is None else seam))
+    used, inv = np.unique(F, return_inverse=True); P, F, W = P[used], inv.reshape(-1, 3), W[used]
     if keep >= 1: return P, F, C, R, W
     if keep < .4:  # far away: rivets, buckles and rounds go first, so the large surfaces stay closed
         cc = bp.trimesh.graph.connected_component_labels(np.r_[F[:, :2], F[:, 1:]], len(P))[F[:, 0]]; n = cc.max() + 1; c = P[F]
         lo, hi = np.full((n, 3), 9.), np.full((n, 3), -9.); np.minimum.at(lo, cc, c.min(1)); np.maximum.at(hi, cc, c.max(1))
         k = ((hi - lo).max(1) > .06)[cc] | (R == TAG) | (R == GLOW) | (R == BAND); keep *= len(F) / k.sum(); F, C, R = F[k], C[k], R[k]
     facing = lambda p, f: (lambda n: n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None])(np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]))
-    if seam is not None:
-        q, i, r, w = bp.far(P, F, R, W, int(len(F) * keep), (BAND,), pin); c = np.zeros((len(i), 3, 3)); key = lambda p, f: np.c_[p[f].mean(1), facing(p, f) * .03]
-        for x in np.unique(r): m, o = r == x, R == x; near = bp.cKDTree(key(P, F[o])).query(key(q, i[m]), min(2, o.sum()))[1].reshape(m.sum(), -1); c[m] = C[o].mean(1)[near].mean(1)[:, None]
-        return q, i, c, r, w
     Ps, Fs, Cs, Rs, n = [], [], [], [], 0
     G = np.where((R == TAG) | (R == GLOW) | (R == BAND), R, -1)  # cloth, leather and steel often share one surface: cut there it would tear open
     for r in np.unique(G):
@@ -248,11 +244,10 @@ def main():
         if ONLY and name not in ONLY: continue
         bp.torso = lambda p, x=cfg.get('trunk', .94): p * [x, 1, 1] + [0, .9, -.004]
         print(name); P, F, C, R, W, legs, was, ring = body(name, cfg)
-        spot = np.unique(np.round(P * 5000), axis=0, return_inverse=True)[1].ravel(); seam = np.flatnonzero(np.isin(spot, np.intersect1d(spot[F[legs]], spot[F[~legs]]))); print('  seam between legs and body', len(seam))
         for part, p in dict(legs=(P, F[legs], C[legs], R[legs], W), body=(P, F[~legs], C[~legs], R[~legs], W), head=head(name, cfg, was, ring)).items():
             if cfg.get('only', part) != part: continue
             for lod, keep, deg in (('hi', .65 if part == 'head' else 1, 38), ('lo', (LO[part] if 'only' not in cfg else 480) / len(p[1]), 60)):
-                q, f, c, r, w = simplify(*p, keep, None if lod == 'hi' else () if part == 'head' else seam); out[f'{name}-{part}-{lod}'] = bp.pack_mesh(q if part == 'head' else bp.pose(q, w), f, c, r, w, deg=deg)
+                q, f, c, r, w = simplify(*p, keep); out[f'{name}-{part}-{lod}'] = bp.pack_mesh(q if part == 'head' else bp.pose(q, w), f, c, r, w, deg=deg)
     bp.write(out)
 
 
