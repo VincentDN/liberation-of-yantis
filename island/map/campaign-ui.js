@@ -582,7 +582,14 @@ export function mountCampaign({travel, parties, townLabels, setSpeed, getSpeed =
       hurt.length
         ? el('p', {class: 'hurt'}, hurt.map(([id, f]) => `${NAMES[id] || id} is wounded (${Math.ceil(f.healIn)} h)`).join(' · '))
         : null,
-      camp.squadCards({}),
+      (() => {
+        const cards = camp.squadCards({});
+        for (const card of cards.querySelectorAll('.squad-card[data-squad]')) {
+          const who = NAMES[card.dataset.squad] || card.dataset.squad;
+          for (const b of card.querySelectorAll('button[data-promote]')) b.setAttribute('aria-label', `${who}: ${b.textContent.trim()}`);
+        }
+        return cards;
+      })(),
       // LoYa: perks (slow-mo ranked, 2 points a rank)
       perkSection({el, campaign, names: NAMES, save, refresh: () => (renderBand(), renderCard()), toast, loadout: id => openLoadout(campaign, id)}),
       ...beamSection(el, campaign), // LoYa (W14): those who died for good

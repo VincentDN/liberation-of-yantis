@@ -36,7 +36,7 @@ export function savesSection({el, c, travel, save, refresh, toast}) {
           'li',
           {},
           el('div', {}, el('b', {}, saveWhen(s)), el('small', {}, saveLine(s))),
-          el('button', {class: 'save-back', 'data-id': s.id, 'aria-label': `Go back to ${saveWhen(s)}`, onclick: () => back(s)}, 'Go back'),
+          el('button', {class: 'save-back', 'data-id': s.id, 'aria-label': `Go back to ${saveWhen(s)}, ${s.name}`, onclick: () => back(s)}, 'Go back'),
           s.kind === 'own' ? el('button', {class: 'save-drop', 'data-id': s.id, 'aria-label': `Delete the save of ${saveWhen(s)}`, onclick: () => drop(s)}, 'Delete') : null,
         ),
       ),
