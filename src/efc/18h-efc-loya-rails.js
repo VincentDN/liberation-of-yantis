@@ -15,7 +15,7 @@ const EFC_RAILS = {
     // back until 10 mm from the magazine: how far back the part reaches (mm ahead of the gun's origin), and the magazine's front
     under: (part, att) => {
       const rear = { vgrip: 122, agrip: 98, bipod: 128, ak_rk1: 110, ak_handstop: 146 }[part] || 120;
-      const mag = att.includes('ak_bakelite') || att.includes('ak_polymer') ? 54 : 19;
+      const mag = att.includes('ak_drum') ? 0 : att.includes('xmag') ? 40 : 35; // where a grip hangs beside it (18gd)
       const end = Math.max(mag + 10, att.includes('ak_railhg') || att.includes('ak_carbine') ? 0 : 66); // the short rail under the wood ends there (18gc)
       return [-Math.min(80, Math.floor((rear - end) / EFC_RAIL_STEP) * EFC_RAIL_STEP), 0];
     },
