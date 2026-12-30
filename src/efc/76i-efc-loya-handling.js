@@ -11,10 +11,11 @@
    ready: catch (palm on the bolt catch), right (right hand on a handle on the right), left (left hand on a handle on the left), slap (HK:
    handle pulled back first, slapped down last), over (left hand on a handle on top)
    mag: the box a magazine is cut from, where the model has none; scoped: a long optic or a tall magazine in the way; heavy: slower hands
+   pose: how the gun is held up while its magazine is out, in place of its family's (EFC_RL_POSE, 76j): a bullpup is held further forward
    at: the handle, gun metres; box: half sizes of the piece of mesh that moves with it; run: how far it travels; auto: it runs back at each shot */
 const EFC_GUNWORK = {
   m4: { fam: 'mag', ready: 'catch' }, m16: { fam: 'mag', ready: 'catch' }, m4a1lp: { fam: 'mag', ready: 'catch' }, qhb: { fam: 'mag', ready: 'catch' },
-  spear: { fam: 'mag', ready: 'catch' }, spearretro: { fam: 'mag', ready: 'catch' }, mp7: { fam: 'grip', ready: 'catch' },
+  spear: { fam: 'mag', ready: 'catch' }, spearretro: { fam: 'mag', ready: 'catch' }, mp7: { fam: 'grip', ready: 'catch', pose: [-0.1, 0.03, -0.16, 0.34, 0.22, -0.46] },
   bren805: { fam: 'mag', ready: 'left', at: [-0.036, 0.064, -0.128], box: [0.03, 0.007, 0.006], run: 0.06, auto: true },
   ia2: { fam: 'mag', ready: 'left', at: [-0.026, 0.031, -0.066], box: [0.012, 0.013, 0.013], run: 0.06, auto: true },
   scarh: { fam: 'mag', ready: 'left', at: [-0.036, 0.047, -0.29], run: 0.07 },
@@ -24,8 +25,8 @@ const EFC_GUNWORK = {
   ump45: { fam: 'mag', ready: 'slap', at: [-0.03, 0.058, -0.265], run: 0.06 },
   g3: { fam: 'rock', ready: 'slap', at: [-0.022, 0.07, -0.245], run: 0.07 },
   g3m: { fam: 'rock', ready: 'slap', at: [-0.026, 0.067, -0.33], run: 0.07 },
-  famas: { fam: 'mag', ready: 'over', at: [0, 0.066, -0.075], run: 0.05 },
-  aa12: { fam: 'mag', ready: 'over', at: [0, 0.088, -0.205], run: 0.06 },
+  famas: { fam: 'mag', ready: 'over', at: [0, 0.066, -0.075], run: 0.05, pose: [-0.1, 0.045, -0.2, 0.3, 0.3, -0.5] },
+  aa12: { fam: 'mag', ready: 'over', at: [0, 0.088, -0.205], run: 0.06, pose: [-0.09, 0, -0.1, 0.28, 0.24, -0.48] },
   ak47: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak74m: { fam: 'rock', ready: 'right', at: [0.04, 0.079, 0.022], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
   ak15k: { fam: 'rock', ready: 'right', at: [0.034, 0.086, -0.07], box: [0.022, 0.012, 0.022], run: 0.075, auto: true },
@@ -170,7 +171,7 @@ const _efcHoldHip = [0, 0, 0, 0, 0, 0], _efcHoldArm = { L: new V3(), poleL: new 
 // eslint-disable-next-line no-global-assign
 updateViewmodel = function (dt, S) {
   const m = VM.cur, H = EFC_HOLD, X = EFC_GUNWORK_STATE;
-  X.shot = Math.max(0, X.shot - dt / 0.09);
+  X.dt = dt; X.shot = Math.max(0, X.shot - dt / 0.09);
   if (m) {
     const run = EFC_GUNWORK[m.model]?.run || 0;
     if (m.efcCharge) m.efcCharge.position.z = EFC_GUNWORK[m.model].auto ? run * 0.8 * Math.sin(Math.PI * X.shot) : 0;

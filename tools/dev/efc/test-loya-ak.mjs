@@ -22,7 +22,7 @@ try {
       others: Object.keys(WEAPONS).filter((k) => k !== 'ak47' && efcCall('weaponmods:slots', { id: 'w_' + k, n: 1 })?.length), loot: efcCall('weaponmods:parts').filter((d) => efcCall('weaponmods:fit', { id: 'w_ak47', n: 1 }, d.id)).length };
   });
   assert.equal(gun.state, 'ready', 'the AK file loaded');
-  assert.equal(gun.nodes, 21, 'base, rail, every part node, and the long and heavy handguards made from the wood one');
+  assert.equal(gun.nodes, 22, 'base, rail, every part node, the long and heavy handguards made from the wood one, and the sawn-off stock');
   for (const [key, row] of Object.entries(gun.rows)) assert.ok(row.fits && row.meshes, key + ' ' + JSON.stringify(row));
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
   assert.equal(gun.others.length, 44, 'every other gun of the range (test-loya-allguns.mjs)');

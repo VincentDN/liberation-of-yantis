@@ -25,10 +25,16 @@ try {
     assert.equal(from, TROOPS[id].from, id);
     assert.deepEqual([...own].sort(), TROOPS[id].abilities.map((a) => a.name).filter((n) => known.has(n)).sort(), id);
   }
+  // U20: whatever a card promises works in a raid, or the card says that it does not
+  const mods = await ev(() => Object.keys(EFC_AP.mods));
+  for (const [id, T] of Object.entries(TROOPS)) for (const a of T.abilities) {
+    const built = known.has(a.name) || mods.includes(a.name);
+    assert.equal(built, a.raid !== false, `${id}: ${a.name}`); if (a.raid === false) assert.match(a.text, /Not in raids/, a.name);
+  }
   for (const [n, p] of Object.entries(PASSIVES)) assert.deepEqual([R.pass[n]?.cool, R.pass[n]?.supp], [p.cooldown, p.suppOut], n);
   for (const [n, a] of Object.entries(R.act)) {
     assert.deepEqual([a.cd, a.range], [ACTIVES[n].cd, ACTIVES[n].range], n);
-    if (a.spot || a.load || a.works || a.lob || a.drones || a.jam) continue; // test-loya-ally-rockets.mjs, test-loya-ally-works.mjs, test-loya-ally-blasts.mjs
+    if (a.spot || a.load || a.works || a.lob || a.drones || a.jam || a.dash || a.rally || a.haul || a.hide || a.kill || a.back || a.hear || a.cut) continue; // test-loya-ally-moves.mjs, test-loya-ally-rockets.mjs, test-loya-ally-works.mjs, test-loya-ally-blasts.mjs
     // what it does to a friend a step away, and to soldiers in and out of its circle
     const u = { side: 'partisan', x: 0, z: 0, alive: true, hp: 100, id: 'u' }, mate = { side: 'partisan', x: 1, z: 0, alive: n !== 'Revive', hp: 0, id: 'm' };
     const inside = { side: 'army', x: 50 + (a.r || 0) - 0.1, z: 0, alive: true, supp: 0 }, out = { side: 'army', x: 50 + (a.r || 0) + 0.1, z: 0, alive: true, supp: 0 };
