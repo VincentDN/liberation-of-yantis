@@ -102,6 +102,7 @@ run node tools/dev/efc/test-spawns.mjs
 run node tools/dev/efc/test-operator.mjs
 run node tools/dev/efc/test-weaponmods.mjs
 run node tools/dev/efc/test-loya-ak.mjs
+run node tools/dev/efc/test-loya-ak-combos.mjs
 run node tools/dev/efc/test-loya-guns.mjs
 run node tools/dev/efc/test-loya-allguns.mjs
 run node tools/dev/efc/test-loya-m16.mjs
@@ -174,6 +175,10 @@ run node tools/dev/island/test-map-rest.mjs
 run node tools/dev/island/test-counter-pace.mjs
 run node tools/dev/island/test-felt.mjs
 run node tools/dev/island/test-relief.mjs
+run node tools/dev/island/test-auto-supplies.mjs
+run node tools/dev/island/test-band-looks.mjs
+run node tools/dev/island/test-island-notices.mjs dist
+run node tools/dev/island/test-island-dialogs.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
