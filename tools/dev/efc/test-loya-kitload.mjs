@@ -48,10 +48,14 @@ try {
     T.open({ map: 'outpost' }); let last = 0; const hand = setInterval(() => { dispatchEvent(new PointerEvent('pointermove')); last = performance.now(); }, 100);
     await T.until(() => K.on && MAPL.p >= 0.3); await T.sleep(2000); out.moving = built; clearInterval(hand); await T.until(() => built); out.still = built - last > 500; await T.until(() => K.held);
     // the camp, or anything else that asks for a map, comes first
-    const p = mapEnsure('claudov'); await p; out.asked = [MAPL.id, MAPL.state, K.on, MAPL.fail]; return out;
+    const p = mapEnsure('claudov'); await p; out.asked = [MAPL.id, MAPL.state, K.on, MAPL.fail];
+    // dropped half way, and the same map asked for before it is gone (Ready up at once): built anew, not "loading failed"
+    T.open({ map: 'outpost' }); await T.until(() => K.on && !K.held && MAPL.id === 'outpost' && MAPL.p >= 0.3); efcKitDrop(); out.dropped = [K.on, K.drop, MAPL.job === K.job];
+    out.again = await mapEnsure('outpost').then(() => [MAPL.id, MAPL.state, K.on, MAPL.fail], (e) => e.message); return out;
   });
   console.log(JSON.stringify(r)); assert.deepEqual(errors, []);
   assert.ok(r.worn && r.off, 'the operation is put on, and off again'); assert.deepEqual(r.gone, ['none', null, null, null]); assert.ok(r.kept && r.waits && r.back); assert.ok(r.pictures > 0, 'item pictures are drawn meanwhile');
   assert.deepEqual(r.night, ['night', 'outpost']); assert.deepEqual(r.other, ['day', 'simoun']); assert.deepEqual(r.left, ['none', null]); assert.equal(r.moving, 0); assert.ok(r.still); assert.deepEqual(r.asked, ['claudov', 'ready', false, null]);
+  assert.deepEqual(r.dropped, [true, true, true]); assert.deepEqual(r.again, ['outpost', 'ready', false, null], 'dropped, then asked for again');
   console.log('loading behind the kit screen: OK');
 } finally { await browser.close(); }
