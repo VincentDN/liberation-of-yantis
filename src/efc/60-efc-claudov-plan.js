@@ -57,7 +57,7 @@ function clvQuayLane() {
   for (const [x, z] of [[-60.5, -48], [-61, 30], [-60.5, 74]]) M.place(PF.netPile(Math.round(x * z) % 5 + 1), x, 0, z, R.range(0, 3));
   vehicle(PF.truck('cargo'), -49.5, 0, -9, 0, { tint: [0.3, 0.36, 0.42] });
   vehicle(PF.truck('cargo'), -48, 0, 44, Math.PI, { tint: [0.52, 0.18, 0.12] });
-  M.place(PF.forklift(), -50, 0, -56, 0.7); WORLD.col({ x0: -51.1, x1: -48.9, y0: 0, y1: 2.1, z0: -57.1, z1: -54.9 }, 'metal');
+  M.place(PF.forklift(), -50, 0, -56, 0.7); colShape(-50, 0, -56, 0.7, EFC_FORKLIFT_COL);
   WORLD.col({ x0: -51.75, x1: -50.55, y0: 0.2, y1: 1.02, z0: -57.95, z1: -56.75 }, 'wood'); // the crate on its forks
   // lamp posts on the landward side of the lane
   for (let z = -70; z <= 70; z += 20) M.place(PF.lampPost(), -45.5, 0, z, -Math.PI / 2);
@@ -89,7 +89,7 @@ function clvDryDock() {
   for (const x of [-58, -50, -44.5]) { M.place(PF.bitt(), x, 0, D.z1 + 0.8, 0); M.place(PF.bitt(), x, 0, D.z0 - 0.8, Math.PI); }
   M.place(PF.quayLadder(1.6), -47, 0, D.z1, Math.PI); M.place(PF.quayLadder(1.6), -55, 0, D.z0, 0);
   building(-40.5, -35.5, -15, -10, 4.2, { key: 'brick', tint: CLV_TINT.brick, style: 'colonial', faces: 'sw', pitched: false });
-  M.place(PF.generator(), -44, 0, -40, Math.PI / 2); WORLD.col({ x0: -45.2, x1: -42.8, y0: 0, y1: 1.7, z0: -41.5, z1: -38.5 }, 'metal');
+  M.place(PF.generator(), -44, 0, -40, Math.PI / 2); WORLD.col({ x0: -44.55, x1: -43.45, y0: 0, y1: 1.36, z0: -40.95, z1: -39.05 }, 'metal');
 }
 
 /* ---------- Crane base platform (x -57..-49, z 20..30, 3.2 m high) with its stair; a crane on top ---------- */
@@ -146,7 +146,7 @@ function clvWarehouseA() {
   clvFence(-3.7, 8, -38.4, -38.3, 3.1, 3.3);
   // racks on the floor (their shelves carry loose crates)
   for (const x of [2, 7, 12]) { M.place(PF.rack(10), x, 0, -28, 0); WORLD.col({ x0: x - 0.5, x1: x + 0.5, y0: 0, y1: 3.2, z0: -33, z1: -23 }, 'metal'); }
-  M.place(PF.forklift(), 16.5, 0, -23.5, -Math.PI / 2); WORLD.col({ x0: 15.4, x1: 17.6, y0: 0, y1: 2.1, z0: -24.6, z1: -22.4 }, 'metal');
+  M.place(PF.forklift(), 16.5, 0, -23.5, -Math.PI / 2); colShape(16.5, 0, -23.5, -Math.PI / 2, EFC_FORKLIFT_COL);
   WORLD.col({ x0: 17.75, x1: 18.65, y0: 0.2, y1: 1.02, z0: -24.05, z1: -22.95 }, 'wood'); // the crate on its forks
   clvCrates(23, -27, 3); clvCrates(-1.5, -20, 2);
   clvBench(4, -44.9, 0, Y); clvBench(12, -44.9, 0, Y); clvLockers(-2.9, -42, Math.PI / 2, 3, Y);

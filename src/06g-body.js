@@ -498,7 +498,8 @@ const SOLDIER_STATE = {
   sroll: 0, srollV: 0, blade: 0, bladeV: 0, twist: 0, twistV: 0, gby: 0, gbyV: 0, gbw: 0, gbwV: 0, rk: 0, rkV: 0, runW: 0, sprW: 0, airW: 0, lastYaw: 0, turn: 0, t: 0, lastV: 0,
   fy: null, fyG: null, amp: 0, wasAir: false, gyL: 0, gyR: 0, aT: -1, airVy: 0, ampV: 0, wtClk: 0, wtT: 0, lkClk: 0, lkT: 0, lkP: 0, slT: 0, slOn: false, plant: null,
   stepSh: 0, stepDip: 0, plantOn: false, stepCd: 0, headQ: null, pdt: 0, lth: 0, hitKick: 0, hitHead: false, hitDir: null, hT: -1, hK: 0, hA: 0, relAt: 0, jmp: false, rT: -1, rK: 0,
-  efcRaise: 1, efcLR: 0, efcHR: 0, efcFresh: -1, efcBoneAt: null, efcGunAt: null, efcDn: 0, efcPr: 0, efcAt: null, efcShield: null, _cd: 0, // LoYa's own (89v-efc-loya-shapes.js)
+  efcRaise: 1, efcLR: 0, efcHR: 0, efcFresh: -1, efcBoneAt: null, efcGunAt: null, efcDn: 0, efcPr: 0, efcAt: null, efcShield: null, _cd: 0,
+  efcFeet: null, efcGyAt: undefined, efcHipG: 0, efcPace: 0, efcLie: null, // LoYa's own (89v-efc-loya-shapes.js)
 };
 function makeSoldier(skin, rel, weaponKey, opts = {}) {
   const R = soldierRest(), root = new THREE.Group(); scene.add(root);

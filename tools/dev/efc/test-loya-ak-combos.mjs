@@ -1,4 +1,4 @@
-// The AKMS in any combination of parts (Vincent, 30 Dec 2026; 18g, 18ga, 18gc): every pair of parts, and some hundreds of full builds drawn at
+// The AKMS in any combination of parts (Vincent, 30 Dec 2026; 18g, 18ga, 18gc, 18gd): every pair of parts, and some hundreds of full builds drawn at
 // random. In each one every part is there, sits on its mount (muzzle devices on the bore, sights on the rail, grips against the handguard,
 // clear of the magazine at both ends of the slider), the barrel you picked is the barrel you see, and the build survives a save.
 // Run after python3 build.py, over http: EFC_TEST_URL=http://127.0.0.1:8000/index.html node tools/dev/efc/test-loya-ak-combos.mjs [full builds, 300]
@@ -41,7 +41,10 @@ try {
         const b = boxOf(efcRailParts(I, 'under')), z = (b.min.z + b.max.z) / 2, F = EFC_LOYA_AK_FIT;
         const low = efcLoyaAkTilted([X, F.railY - efcLoyaAkUnderDrop(A), z])[1], mag = I.mag ? boxOf([I.mag]) : null;
         say(Math.abs((b.min.x + b.max.x) / 2 - X) < 0.0015, 'grip beside the rail'); say(b.max.y > low && b.max.y < low + 0.012, 'grip off its rail: ' + (b.max.y - low).toFixed(4));
-        if (mag && !mag.isEmpty()) say(b.max.z < mag.min.z || b.max.z < 0.008 - 0.02, 'grip in the magazine');
+        if (mag && !mag.isEmpty()) { // the curved magazine reaches forward under the gun: how far beside this grip
+          let z = 9; I.mag.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y > b.min.y - 0.012) z = Math.min(z, v.z); } });
+          say(b.max.z < z - 0.002, 'grip in the magazine: ' + ((b.max.z - z) * 1000).toFixed(1) + ' mm');
+        }
         if (wood) say(b.max.z < F.rail.z[1] + 0.012, 'grip behind the end of its rail: ' + b.max.z.toFixed(4));
       }
       if (A.side) { const b = boxOf(efcRailParts(I, 'side')); say(b.min.x < 0.022 && b.max.x > 0.02 && b.max.x < 0.05, 'side part off the flank: ' + [b.min.x, b.max.x].map((n) => n.toFixed(4))); }
@@ -52,6 +55,23 @@ try {
     };
     window.efcAkCombos = { slots, faults };
   });
+  // what 18gd draws is closed: every edge of a face is met by a neighbour running the other way, near and far version alike
+  const open = await page.evaluate(() => {
+    const bad = [], check = (name, g) => {
+      const p = g.attributes.position, at = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((n) => Math.round(n * 1e6)).join(), edges = new Map(); let volume = 0;
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      for (let i = 0; i < p.count; i += 3) {
+        for (let k = 0; k < 3; k++) { const s = at(i + k), t = at(i + (k + 1) % 3); if (s === t) continue; const flip = s > t, e = flip ? t + '/' + s : s + '/' + t; edges.set(e, (edges.get(e) || 0) + (flip ? -1 : 1)); }
+        volume += a.fromBufferAttribute(p, i).dot(b.fromBufferAttribute(p, i + 1).cross(c.fromBufferAttribute(p, i + 2)));
+      }
+      const n = [...edges.values()].filter(Boolean).length; if (n || !(volume > 0)) bad.push(name + ': ' + n + ' open edges, volume ' + volume);
+    };
+    const both = (name, g) => { check(name, g); if (g.userData.efcExtLow) check(name + ' far', g.userData.efcExtLow()); };
+    for (const kind in EFC_AK_MAG) { const m = efcAkMagGeometry(kind); both(kind, m.body); both(kind + ' round', m.round); }
+    for (const node of ['handguard-wood', 'handguard-long', 'handguard-heavy', 'stock-wood', 'mag-drum']) EFC_LOYA_AK.parts[node].forEach((q, i) => { if (!q.geo.index && !q.geo.parameters) both(node + ' ' + i, q.geo); });
+    return bad;
+  });
+  assert.deepEqual(open, []); console.log('ok   magazines, drum, wooden handguards and stock are closed all round, near and far');
   const slots = await page.evaluate(() => efcAkCombos.slots), parts = Object.entries(slots).flatMap(([slot, ids]) => ids.map((id) => [slot, id]));
   assert.equal(Object.keys(slots).length, 9, 'nine slots: ' + Object.keys(slots));
   const pairs = parts.flatMap(([s, a], i) => [[a], ...parts.slice(i + 1).filter(([t]) => t !== s).map(([, b]) => [a, b])]);

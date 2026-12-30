@@ -33,7 +33,7 @@ efcCvColumn = function (road = 0x2f2e2b) {
     efcLmPart(efcWmCyl(r, l, 7), bark, x + dx, y, z, along, yaw, 0);
     for (const s of [-1, 1]) efcLmPart(efcWmCyl(r * 0.94, 0.05, 7), cut, x + dx + Math.sin(yaw) * s * (l / 2 + 0.01), y, z + Math.cos(yaw) * s * (l / 2 + 0.01), along, yaw, 0);
   }
-  for (const [dx, z, s] of [[1.9, -3.6, 1.3], [2.3, -1.8, 1.5], [2, 0.4, 1.2], [2.4, 2.4, 1.5], [1.7, 3.9, 1.1]]) efcLmPart(new THREE.IcosahedronGeometry(0.8 * s, 0), [0x3d4a28, 0x46522e, 0x354226][Math.abs(Math.round(z)) % 3], x + dx, 0.55 * s, z, z, dx, 0, [0.9, 0.8, 1.1]);
+  for (const [dx, z, s] of [[1.9, -3.6, 1.3], [2.3, -1.8, 1.5], [2, 0.4, 1.2], [2.4, 2.4, 1.5], [1.7, 3.9, 1.1]]) { efcVeilCrown(x + dx, 0.55 * s, z, 0.72 * s, 0.6 * s); efcLmPart(new THREE.IcosahedronGeometry(0.8 * s, 0), [0x3d4a28, 0x46522e, 0x354226][Math.abs(Math.round(z)) % 3], x + dx, 0.55 * s, z, z, dx, 0, [0.9, 0.8, 1.1]); } // the crowns hide a man, shots go through (94k)
   WORLD.col({ x0: x - 0.35, x1: x + 1.15, y0: 0, y1: 1.1, z0: -4.6, z1: 4.7 }, 'wood');
   EFC_LM.far.push([efcWmBox(150, 0.02, 7), road, efcWmM(-155, 0.0, 0)]);
 };

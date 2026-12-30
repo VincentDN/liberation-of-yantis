@@ -300,25 +300,35 @@ vmChoreo = function (name, tFrac, D, def, m) {
   if (H?.at) for (const [r, x, y, z] of T.hook) { r[1] = x + H.at[0]; r[2] = y + H.at[1]; r[3] = z + H.at[2] + c; }
   return go;
 };
-/* The gun shows the part being worked (Vincent's Ravenfield reference, 7 Dec 2026): while the magazine is changed the gun is held up just
-   enough for its magazine well to stand clear of the bottom of the view, so the glove is seen bringing the magazine in. Many guns were worked
-   below the screen. Never more than max, so most of the view stays open (V2). y: height of the well on the screen, -1 bottom, 0 middle */
-const EFC_PRESENT = { y: -0.5, max: 0.085, lift: 0, m: null, on: true, p: new V3() };
+/* The gun shows the part being worked (Vincent's Ravenfield reference, 7 Dec 2026) and leaves the middle of the view open (V2). While it is worked
+   on, the gun is held at arm's length, a little lower and to the right (away, by kind of gun: x, y, z in m). While the magazine is changed its well is
+   kept between y and top (height on the screen, -1 bottom, 0 middle), so the glove is seen bringing the magazine in: many guns were worked below
+   the screen, others across the crosshair. Never more than max up or min down */
+const EFC_PRESENT = { y: -0.5, top: -0.32, max: 0.085, min: -0.07, away: { long: [0.05, -0.04, -0.16], pistol: [0.02, -0.02, -0.16] },
+  more: { m82: 1.5, svd: 1.5, l96: 1.55, vector: 1.4, stg44: 1.35, sak21: 1.25, pkm: 1.3, mp7: 1.3, ump45: 1.2, scarh: 1.2, m16: 1.2 }, lift: 0, push: 0, m: null, on: true, p: new V3() };
 const efcPresentChoreoBase = vmChoreo;
 // eslint-disable-next-line no-global-assign
 vmChoreo = function (name, tFrac, D, def, m) {
   const go = efcPresentChoreoBase(name, tFrac, D, def, m), E = EFC_PRESENT, dt = EFC_GUNWORK_STATE.dt || 1 / 60;
-  if (E.m !== m) { E.m = m; E.lift = 0; }
-  if (!go || !E.on) return go;
+  if (E.m !== m) { E.m = m; E.lift = E.push = 0; }
+  if (!go || !E.on) { E.push = E.lift = 0; return go; }
+  // back in good time for the end of the action. A gun with a reload pose of its own (76i) is far off already
+  let far = 0;
+  if (name === 'reload') far = smoothstep(0, 0.05, tFrac) * (1 - smoothstep(0.8, 0.96, tFrac)) * (EFC_GUNWORK[m.model]?.pose ? 0.7 : 1);
+  else if (name === 'inspect') far = smoothstep(0, 0.05, tFrac) * (1 - smoothstep(0.8, 0.95, tFrac));
+  else if (name === 'shellStart' || name === 'shell' || name === 'clip' || (name === 'raidCheck' && D.returnStart === undefined)) far = 1;
+  else if (name === 'shellEnd' && D.empty) far = 1 - smoothstep(0.5, 0.8, tFrac); // the bolt is still to be worked
+  E.push = damp(E.push, far, name === 'shellEnd' ? 14 : far > E.push ? 16 : 10, dt);
+  const V = m.kind === 'pistol' ? E.away.pistol : E.away.long, k = E.push * (E.more[m.model] || 1); for (let i = 0; i < 3; i++) go[i] += V[i] * k;
   const ev = name === 'reload' && !D.magazine && !m.tubeFed && VM.rlT?.ev, at = (k) => ev.find((e) => e[1] === k)?.[0], a = ev && at('magout'), b = ev && at('insert');
   let want = 0;
   if (a != null && b != null && VM.rlS > a - 0.22 && VM.rlS < b + 0.12) {
-    // where the well stood on the last picture, the lift of that picture included
+    // where the well stood on the last picture, less the lift of that picture
     m.group.updateWorldMatrix(true, false); E.p.copy(m.magHome).applyMatrix4(m.group.matrixWorld).applyMatrix4(vmCamera.matrixWorldInverse);
-    const h = -E.p.z * Math.tan(vmCamera.fov * Math.PI / 360);
-    want = h > 0.02 ? clamp(E.lift + E.y * h - E.p.y, 0, E.max) : E.lift;
+    const h = -E.p.z * Math.tan(vmCamera.fov * Math.PI / 360), y = E.p.y - E.lift;
+    want = h > 0.02 ? clamp(clamp(y, E.y * h, E.top * h) - y, E.min, E.max) : E.lift;
   }
-  E.lift = damp(E.lift, want, want > E.lift ? 9 : 7, dt);
+  E.lift = damp(E.lift, want, Math.abs(want) > Math.abs(E.lift) ? 9 : 7, dt);
   go[1] += E.lift;
   return go;
 };

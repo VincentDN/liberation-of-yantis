@@ -112,6 +112,33 @@ function efcHandlingMagazine(m, box) {
   m.buildMag = (parent) => { own?.(parent); add(parent); };
   add(m.mag);
 }
+/* The M4A1's magazine was cut out of a mesh merged with the rifle, triangle by triangle: above the well only spikes of its sides were left, and
+   the hand carried those. Cut level at the well's mouth, with a plain body above it (cut, top: heights in the magazine's frame, m) */
+const EFC_MAG_LEVEL = { m4a1lp: { cut: -0.032, top: 0.022 } };
+const efcMagLevelBase = efcGlbGunBuild;
+// eslint-disable-next-line no-global-assign
+efcGlbGunBuild = function (id, c) {
+  const L = EFC_MAG_LEVEL[id], P = EFC_GLBGUN.parts[id];
+  if (L && P && !L.done) { L.done = true; P.mag = P.mag.map((p) => Object.assign({}, p, { geo: efcMagLevel(p.geo, L) })); }
+  return efcMagLevelBase(id, c);
+};
+function efcMagLevel(geo, { cut, top }) {
+  const g = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(g.attributes), A = names.map((k) => g.attributes[k]), out = names.map(() => []), P = g.attributes.position, box = new THREE.Box3(), v = new V3();
+  const at = (i) => A.map((a) => Array.from({ length: a.itemSize }, (_, j) => a.array[i * a.itemSize + j])), py = names.indexOf('position');
+  for (let t = 0; t < P.count; t += 3) {
+    const T = [at(t), at(t + 1), at(t + 2)], poly = [];
+    for (let i = 0; i < 3; i++) {
+      const a = T[i], b = T[(i + 1) % 3], ya = a[py][1] - cut, yb = b[py][1] - cut;
+      if (ya <= 0) poly.push(a);
+      if (ya * yb < 0) { const k = ya / (ya - yb); poly.push(a.map((q, n) => q.map((x, j) => x + (b[n][j] - x) * k))); }
+    }
+    for (let i = 2; i < poly.length; i++) for (const q of [poly[0], poly[i - 1], poly[i]]) { q.forEach((x, n) => out[n].push(...x)); if (q[py][1] > cut - 0.012) box.expandByPoint(v.fromArray(q[py])); }
+  }
+  const body = new THREE.BoxGeometry(box.max.x - box.min.x - 0.0006, top - cut + 0.002, box.max.z - box.min.z - 0.0006).toNonIndexed(), n = body.attributes.position.count;
+  body.translate((box.min.x + box.max.x) / 2, (top + cut) / 2 - 0.001, (box.min.z + box.max.z) / 2);
+  names.forEach((k, i) => { const size = A[i].itemSize, b = body.attributes[k]; for (let j = 0; j < n * size; j++) out[i].push(b && b.itemSize === size ? b.array[j] : k === 'color' ? 1 : 0); });
+  const r = new THREE.BufferGeometry(); names.forEach((k, i) => r.setAttribute(k, new THREE.Float32BufferAttribute(out[i], A[i].itemSize))); return r;
+}
 /* Six rounds in a holder, for the revolver */
 function efcHandlingSpeedloader(parent) {
   const M = gunMaterials(), y = -0.092, z = 0.018;

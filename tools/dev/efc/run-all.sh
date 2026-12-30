@@ -84,6 +84,7 @@ run node tools/dev/efc/test-mosin.mjs
 run node tools/dev/efc/test-warden-pace.mjs
 run node tools/dev/efc/test-warden-outfits.mjs
 run node tools/dev/efc/test-loya-far-bodies.mjs
+run node tools/dev/efc/test-loya-feet.mjs
 run node tools/dev/efc/test-lean.mjs
 run node tools/dev/efc/test-music.mjs
 run node tools/dev/efc/test-map.mjs
@@ -103,6 +104,7 @@ run node tools/dev/efc/test-yantov-suburbs.mjs
 run node tools/dev/efc/test-yantov-station.mjs
 run node tools/dev/efc/test-yantov-solid.mjs
 run node tools/dev/efc/test-loya-u34-solid.mjs
+run node tools/dev/efc/test-loya-see-through.mjs
 run node tools/dev/efc/map-starts.mjs lotissement,givre,tephra,sable
 run node tools/dev/efc/test-loya-districts.mjs
 run node tools/dev/efc/test-spawns.mjs
@@ -124,6 +126,10 @@ run node tools/dev/efc/test-loya-hands-parts.mjs 1/4
 run node tools/dev/efc/test-loya-hands-parts.mjs 2/4
 run node tools/dev/efc/test-loya-hands-parts.mjs 3/4
 run node tools/dev/efc/test-loya-hands-parts.mjs 4/4
+run node tools/dev/efc/test-loya-reload-parts.mjs 1/4
+run node tools/dev/efc/test-loya-reload-parts.mjs 2/4
+run node tools/dev/efc/test-loya-reload-parts.mjs 3/4
+run node tools/dev/efc/test-loya-reload-parts.mjs 4/4
 run node tools/dev/efc/test-loya-reload-angle.mjs
 run node tools/dev/efc/sight-check.mjs all --jobs=2
 run node tools/dev/efc/sight-check.mjs optics --part=1/3 --jobs=2
