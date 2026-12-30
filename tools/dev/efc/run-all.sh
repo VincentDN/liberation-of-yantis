@@ -179,6 +179,7 @@ run node tools/dev/island/test-auto-supplies.mjs
 run node tools/dev/island/test-band-looks.mjs
 run node tools/dev/island/test-island-notices.mjs dist
 run node tools/dev/island/test-island-dialogs.mjs dist
+run node tools/dev/island/test-village-services.mjs dist
 run node tools/dev/island/test-war.mjs dist
 run node tools/dev/island/test-homecoming.mjs dist
 run node tools/dev/island/test-ahead.mjs dist
