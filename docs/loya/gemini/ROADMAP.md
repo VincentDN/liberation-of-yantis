@@ -32,7 +32,7 @@ soldiers, vehicles, maps, battles and performance, so no card here changes those
 | G44 | A | [Test: the map shows who holds what](cards/44-test-map-marks.md) | campaign | M |  | **done** |
 | G45 | A | [Test: the HUD in a large battle](cards/45-test-battle-hud.md) | raid | S |  | **done** |
 | G46 | A | [Test: arranging a crate during a raid](cards/46-test-container-ui.md) | stash | S |  | **done** |
-| G47 | A | [Test: your own flag over your own places](cards/47-test-seahorse-flags.md) | raid | S |  | open |
+| G47 | A | [Test: your own flag over your own places](cards/47-test-seahorse-flags.md) | raid | S |  | **done** |
 | G48 | B | [Island sweep: the screens added since 23 Dec](cards/48-sweep-island-new.md) | campaign | M |  | open |
 | G49 | B | [Game sweep: the screens added since 23 Dec](cards/49-sweep-game-new.md) | core | M |  | open |
 | G50 | B | [Fix the layout faults the island sweep found](cards/50-fix-island-layout.md) | campaign | S | G48 | open |

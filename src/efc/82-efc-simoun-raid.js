@@ -73,12 +73,30 @@ const EFC_SIMOUN_RAID = {
   ],
   // the hidden-insert distances this map is checked at (the ring is 140 m across: the default 55 m from posts leaves no edge)
   rule: { post: 40, extract: 40 },
+  noPerch: [[61.5, -9.5, 1.5]], // a corner of the great rock's collision with no rock drawn under it (efcMkRoofs)
 };
 /* window.EFC_SIMOUN_DERIVED = true before the game loads keeps the engine's Simoun (no shacks, no cover, raid data derived by
    efcMapFallback, players spawning in the open): the Warden, downed and cover tests were written against that layout. */
 const EFC_SM_DERIVED = typeof window !== 'undefined' && window.EFC_SIMOUN_DERIVED === true;
 if (typeof MAP_DEFS !== 'undefined' && MAP_DEFS.simoun && !EFC_SM_DERIVED) {
-  const efcSmBuild = MAP_DEFS.simoun.build;
-  MAP_DEFS.simoun.build = function () { efcSmBuild.call(this); efcSmShelters(); efcSmCover(); };
+  /* The shacks and corners level the ground under them, so they are built just before the grass and the sand's mesh (the last steps of
+     simounLevel): built after it, the drawn sand kept its old height and feet sank or floated up to 1.7 m around them (U34). While the
+     engine's grass is placed, their ground counts as levelled (SM_PADS), so none grows indoors. */
+  /* The baked light has cells of 0.75 m here: a rock's collision filled the cells its wall is drawn in, so the foot of a sunlit rock went
+     black in patches. The volume that stops the light now stays 0.75 m inside the rock; what stops bodies and bullets does not change (U34). */
+  const efcSmMassif0 = smMassif;
+  smMassif = function (I) {
+    const n = OCC.length, O = efcSmMassif0(I);
+    for (let k = n; k < OCC.length; k++) { const b = OCC[k]; if (b.y1 !== I.top) continue; if (Math.min(b.x1 - b.x0, b.z1 - b.z0) < 2) b.k = 0; else { b.x0 += 0.75; b.x1 -= 0.75; b.z0 += 0.75; b.z1 -= 0.75; } }
+    return O;
+  };
+  const efcSmDressRaid0 = smDress;
+  smDress = function (R) {
+    efcSmShelters(); efcSmCover();
+    const n = SM_PADS.length, pad = (x, z, r) => SM_PADS.push([x, Math.abs(z), r, r, 1, smY(x, z)]);
+    for (const [x, z] of EFC_SM_INSERTS) pad(x, z, 2);
+    for (const [x, z, lx, lz] of EFC_SM_COVER) pad(x + lx / 2, z + lz / 2, 1.5);
+    try { efcSmDressRaid0(R); } finally { SM_PADS.length = n; }
+  };
   MAP_DEFS.simoun.efc = EFC_SIMOUN_RAID;
 }

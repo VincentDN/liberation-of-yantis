@@ -172,7 +172,7 @@ function efcGripLift(field, G, F, n = 9, soft = 0.0025) {
     let d = 0.07;
     for (; d > 0.02; d -= 0.001) {
       let hit = 0;
-      for (let i = 0; i < P.length; i += 3) { p.set(P[i] * S - F.off.x, P[i + 1] + d, P[i + 2] - F.off.z).applyQuaternion(Q).add(G); if (efcGripFieldAt(field, p) < 0.0015) hit++; }
+      for (let i = 0; i < P.length; i += 3) { p.set(P[i] * S - F.off.x, P[i + 1] + d, P[i + 2] - F.off.z).applyQuaternion(Q).add(G); const g = efcGripFieldAt(field, p); if (g < 0.0015) hit += g < -0.001 ? 3 : 1; }
       if (hit > 2) break;
     }
     v[k] = d - soft;
@@ -240,7 +240,7 @@ function efcGripSolve(u, f, A0, shapes, M, S) {
   if (EFC_GRIPS.turns !== null && (!S.a || S.cold)) { if (EFC_GRIPS.turns > 0) EFC_GRIPS.turns--; else { if (!S.a) { S.a = A0.slice(); S.cold = true; } efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.12], 1); return S.a; } }
   if (S.a && !S.cold) { // a finger left in a poor place as the hand settled looks round afresh, now and then
     const c = efcGripDescend(u, f, S.a, A0, shapes, M, wA, lim, [0.05, 0.015], 2);
-    S.n = c > 0.45 ? (S.n || 0) + 1 : 0; if (S.n < (S.wait || 10)) return S.a;
+    S.n = c > 0.45 ? (S.n || 0) + 1 : 0; if (S.n < Math.min(S.wait || 10, c > 1.2 ? 40 : 600)) return S.a; // one that is in the gun does not wait long
     S.n = 0; S.wait = Math.min(600, (S.wait || 10) * 3);
   }
   const tries = [], a = _egA; a.length = th ? 5 : 3;
@@ -398,6 +398,9 @@ Object.assign(HAND_POSES.open, { f: [0.36, 0.5, 0.34], i: [0.22, 0.4, 0.28], m: 
 Object.assign(HAND_POSES.relaxed, { i: [0.42, 0.62, 0.42], m: [0.54, 0.72, 0.48], r: [0.62, 0.78, 0.5], p: [0.68, 0.8, 0.5], t: [0.32, 0.4, 0.5, 0.45], spread: 0.04 });
 Object.assign(HAND_POSES.slap, { f: [0.14, 0.24, 0.18], i: [0.1, 0.2, 0.15], p: [0.2, 0.28, 0.2], t: [0.25, 0.3, 0.3, 0.6], spread: 0.02 });
 HAND_POSES.efcMag = HAND_POSES.mag; // the magazine in hand, set per gun
+/* Aiming, a grip close to the eye left no room for the arm: the wrist hit its stop and turned the hand off the grip (up to 70 degrees on the
+   modern RPK). The shoulder, out of sight, stays this far behind the grip */
+const EFC_GRIP_BACK = 0.42, _egS = new V3();
 const efcGripPlaceBase = placeHands;
 // eslint-disable-next-line no-global-assign
 placeHands = function (m, gR, gL) {
@@ -405,7 +408,9 @@ placeHands = function (m, gR, gL) {
   if (!E.on) return efcGripPlaceBase(m, gR, gL);
   HAND_FRAMES[n] = efcGripRight(m);
   const X = VM.rlT ? efcGripMag(m) : null; if (X?.F) { HAND_FRAMES.Lp = X.F; HAND_POSES.efcMag = X.pose; } else HAND_POSES.efcMag = HAND_POSES.mag;
-  E.turns = 2; try { return efcGripPlaceBase(m, gR, gL); } finally { E.turns = null; HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
+  const RA = VM_BODY.RA, z = RA.z;
+  if (m.kind !== 'pistol' && VM.ads > 0) { VM.holder.updateMatrix(); RA.z = Math.max(z, _egS.copy(gR).applyMatrix4(VM.holder.matrix).z + EFC_GRIP_BACK); }
+  E.turns = 2; try { return efcGripPlaceBase(m, gR, gL); } finally { RA.z = z; E.turns = null; HAND_FRAMES[n] = keepR; HAND_FRAMES.Lp = keepL; }
 };
 /* A bolt knob or charging handle, taken as a ball where the hand's frame F holds things: the fingers' angles, worked out once per frame */
 function efcGripKnob(F, side) {
@@ -440,5 +445,11 @@ vmGunModel = function (key) {
   const m = efcGripModelBase(key), D = EFC_GRIP_AT[m.model];
   if (D?.r) { if (m.kind === 'pistol') { m.gripL.y += D.r[0] - m.gripR.y; m.gripL.z += D.r[1] - m.gripR.z; } m.gripR.set(m.gripR.x, D.r[0], D.r[1]); }
   if (m.lFrame === 'Lcc') m.lFrame = null; // the AKs' flat hand on the side of the handguard: held from below like every other rifle
+  const u = m.mount?.under; // a bipod or a hand stop is no handle: the hand goes behind it, on the handguard, as far as the magazine leaves room
+  if (u && !m.lFrame && /bipod|handstop/.test(m.key)) {
+    const at = /at_(?:[a-z]+\d+)*?u([bf])(\d+)/.exec(m.key), z = u.z + (at ? (at[1] === 'b' ? 1 : -1) * at[2] * EFC_RAIL_STEP / 1000 : 0), room = m.magHome.z - 0.075;
+    if (z + 0.05 > room && /handstop/.test(m.key)) m.gripL.z = Math.min(m.gripL.z, z - 0.05); // slid back against the magazine: the hand goes before it
+    else if (Math.abs(m.gripL.z - z) < 0.12) m.gripL.z = Math.max(m.gripL.z, Math.min(z + 0.06, room));
+  }
   return m;
 };
