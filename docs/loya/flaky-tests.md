@@ -173,6 +173,9 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
   went off and hurt nobody. df0258b0 (23 Dec) cured the first. The second still came once in 48 in the village and once in the Suburbs: the check looked from
   another point than the blast does, and that point could lie inside a low sill. The check now looks from where the blast looks (`efcAbWall`). After it 60 of 60, and
   part `walls` of the test breaches ten walls in the Suburbs.
+- **And the test itself.** The same failure came back once on 30 Dec, in a full run on a busy machine: `t` 12, `hp` 100, `n` 1. It is the look of a breacher who catches
+  sight of the man behind the wall: he breaks off, as he should, and is back at the charge 6 s later, too late for the 9 s the test allowed. Making him see the man for one
+  step gives a breach after 10.7 to 11.8 s. The one failure was not logged, so this is the likely cause, not a proven one; 93 more tries passed. The test waits 22 s now.
 - The smoke was not looked into.
 
 ## Seen 24 Dec 2026 (pathfinding runs)

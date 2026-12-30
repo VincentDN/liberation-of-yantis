@@ -173,6 +173,16 @@ test('a decision to move waits 1.5 s at most for its call, then happens unspoken
   context.MATCH.time = 12.6;
   tick();
   assert.deepEqual(moved, [1.5, 12.6]);
+  context.MATCH.time = 20; // he spoke himself a moment ago and nobody has said this: after 1.5 s he says it, then goes
+  assert.ok(bark(warden, 'spot'));
+  context.efcBarkAction(warden, 'fall_back', () => moved.push(context.MATCH.time), () => true, 'tactic');
+  context.MATCH.time = 21.5;
+  tick();
+  assert.equal(events.at(-1)[1].kind, 'fall_back');
+  assert.equal(moved.length, 2);
+  context.MATCH.time = 22.1;
+  tick();
+  assert.deepEqual(moved, [1.5, 12.6, 22.1]);
 });
 
 test('an audible firing burst waits for the warning while other modes are unaffected', () => {
