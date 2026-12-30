@@ -718,7 +718,7 @@ PF.portique = (w = 11, L = 25, H = 10) => prefab(`portique${w}_${L}_${H}`, (M) =
   for (const z of [-4.5, 4.5]) M.tube('canvas', 0.05, sagPath([-w / 2 + 0.6, 2.6, z], [w / 2 - 0.6, 2.6, z], 1.8, 12), 5);
   M.cls = 0;
   M.color([0.95, 0.95, 0.92]); M.boxB('paint', -w / 2 - 0.46, -w / 2 - 0.44, H + 0.15, H + 1.15, -3, 3);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) M.col(sx * w / 2 - 0.6, sx * w / 2 + 0.6, 0, H, sz * L / 2 - 1.1, sz * L / 2 + 1.1, 'metal');
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { M.col(sx * w / 2 - 0.6, sx * w / 2 + 0.6, 0, 1, sz * L / 2 - 1.1, sz * L / 2 + 1.1, 'metal'); M.col(sx * w / 2 - 0.35, sx * w / 2 + 0.35, 1, H, sz * L / 2 - 0.35, sz * L / 2 + 0.35, 'metal'); } // le châssis des roues, puis la jambe seule (LoYa U22 : on voyait et tirait dans le vide autour)
   M.occ(-w / 2 - 0.5, w / 2 + 0.5, H, H + 1.3, -L / 2, L / 2, 0.35);
 });
 /* Machine à glace en écailles (d'après photos de machines de criée) : pieds, bac à glace en inox à panneaux et trappe, tambour évaporateur

@@ -526,14 +526,26 @@ function efcLcStoneWall(pts, h = 1.05) {
   }
 }
 /* A rock on the ground (sunk a little); s size */
-function efcLcRock(x, z, s, sq = 0.7) { const R = EFC_LC.R, q = Math.round(s * 5) / 5; DECOR.place(PF.efcLcRock(q, 1 + Math.floor(R() * 7), sq), x, gy0(x, z) - q * 0.08, z, R() * TAU); efcLcKeep(x, z, s * 0.6); }
+/* What `place` puts down keeps its boxes for whoever walks (the ways of the map stay as they are), while looks and shots meet `shape` instead: a box
+   turned with a round trunk or rock grows corners nobody sees (U22) */
+function efcLcShaped(place, shape) { const n = COL.length; place(); const own = COL.length > n; for (let i = n; i < COL.length; i++) COL[i].noRay = true; if (own) shape(); }
+/* An upright oval (half lengths a and b, turned by `rot`) as n boxes side by side along x, for looks and shots only */
+function efcLcOval(x, z, a, b, rot, y0, y1, n, m) {
+  const c = Math.cos(rot), s = Math.sin(rot), A = c * c / (a * a) + s * s / (b * b), B = c * s * (1 / (b * b) - 1 / (a * a)) * -1, C = s * s / (a * a) + c * c / (b * b), X = Math.sqrt(C / (A * C - B * B)); // the oval: A x2 + 2 B x z + C z2 = 1
+  for (let i = 0; i < n; i++) { const p = -X + (2 * X * i) / n, q = p + (2 * X) / n, u = (p + q) / 2, h = Math.sqrt(Math.max(0, B * B * u * u - C * (A * u * u - 1))) / C, w = -B * u / C; WORLD.col({ x0: x + p, x1: x + q, y0, y1, z0: z + w - h, z1: z + w + h }, m, true); }
+}
+function efcLcRock(x, z, s, sq = 0.7) { const R = EFC_LC.R, q = Math.round(s * 5) / 5; const pf = PF.efcLcRock(q, 1 + Math.floor(R() * 7), sq), y = gy0(x, z) - q * 0.08, a = R() * TAU; efcLcShaped(() => DECOR.place(pf, x, y, z, a), () => { for (const [y0, y1, k] of [[0, 0.66, 1], [0.66, 0.92, 0.7]]) efcLcOval(x, z, q * 0.52 * k, q * 0.45 * k, a, y + q * sq * y0, y + q * sq * y1, q > 2 ? 6 : 4, 'concrete'); }); efcLcKeep(x, z, s * 0.6); }
 /* An outcrop: a big rock, two or three beside it and stones at its foot */
 function efcLcOutcrop(x, z, s) {
   const R = EFC_LC.R, a0 = R() * TAU; efcLcRock(x, z, s, 0.85);
   for (let i = 0, n = 2 + Math.floor(R() * 2); i < n; i++) { const a = a0 + i * 2.1, d = s * R.range(0.62, 0.85); efcLcRock(x + Math.cos(a) * d, z + Math.sin(a) * d, s * R.range(0.4, 0.62), 0.65); }
   for (let i = 0; i < 7; i++) { const a = R() * TAU, d = s * R.range(0.8, 1.5), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; DECOR.place(PF.efcLcRock(0.4, 1 + (i % 5)), px, gy0(px, pz) - 0.05, pz, a, { nocol: true, cls: 2 }); }
 }
-const efcLcTree = (pf, x, z, r = 0.9, tint = [0.74, 0.74, 0.66]) => { DECOR.place(pf, x, gy0(x, z) - 0.08, z, EFC_LC.R() * TAU, { tint }); efcLcKeep(x, z, r); };
+const efcLcTree = (pf, x, z, r = 0.9, tint = [0.74, 0.74, 0.66]) => {
+  const y = gy0(x, z) - 0.08, a = EFC_LC.R() * TAU, c = Math.cos(a), s = Math.sin(a);
+  efcLcShaped(() => DECOR.place(pf, x, y, z, a, { tint }), () => { for (const b of pf.cols) { const u = (b.x0 + b.x1) / 2, w = (b.z0 + b.z1) / 2, h = Math.min(b.x1 - b.x0, b.z1 - b.z0) * 0.45, px = x + u * c + w * s, pz = z - u * s + w * c; WORLD.col({ x0: px - h, x1: px + h, y0: y + b.y0, y1: y + b.y1 + 0.05, z0: pz - h, z1: pz + h }, b.m, true); } });
+  efcLcKeep(x, z, r);
+};
 /* Meltem's olive and Simoun's stone pine with a second, darker layer of leaf cards inside, so the crown stays full at range */
 PF.efcLcOlive = (h = 4.4, seed = 1) => prefab(`efcLcOlive${h}_${seed}`, (M) => {
   const R = rngOf(seed * 23 + 3), dark = [[0.5, 0.56, 0.44], [0.42, 0.48, 0.36], [0.58, 0.62, 0.5]]; M.put(PF.cyOlive(h, seed)); M.swFn = swCrown(0, 0, h * 0.5, h + 0.8, 2.8, 0.75);

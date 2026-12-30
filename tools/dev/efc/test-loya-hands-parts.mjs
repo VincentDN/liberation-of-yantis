@@ -29,7 +29,7 @@ try {
         PL.reload = null; VM.action = null; PL.adsWant = false; PL.ent.arms = makeArms([d]); vmEquip(curW().def);
         const o = { gun, name, m: {} };
         for (const ads of [false, true]) {
-          PL.adsWant = ads; tick(45); vmScene.updateMatrixWorld(true);
+          PL.adsWant = ads; tick(ads ? 45 : 80); vmScene.updateMatrixWorld(true);
           const m = VM.cur, inv = m.group.matrixWorld.clone().invert(), G = gripShapes(m), at = (h, x, y, z) => h.localToWorld(new V3(x, y, z)).applyMatrix4(inv);
           for (const n of ['R', 'L']) {
             const arm = VM.arms[n], u = arm.hand.userData, f = G[n][G[n].length - 1].field, gap = (p) => efcGripFieldAt(f, p) * 1000, pistol = m.kind === 'pistol', q = {};
