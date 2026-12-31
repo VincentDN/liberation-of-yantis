@@ -114,6 +114,14 @@ try {
   assert.equal(await pg.evaluate(() => document.activeElement.textContent), 'Carry on from day 12'); await pg.keyboard.press('Enter'); await ready(pg); assert.equal((await saved(pg)).id, 'old'); await pg.close();
   pg = await open(old, '#start-over', {'loya-result': '{"opId":"x"}'}); await pg.getByRole('button', {name: 'Start a new campaign'}).click(); await ready(pg);
   got = await saved(pg); assert.notEqual(got.id, 'old'); assert.equal(got.world.clock.day, 1); assert.equal(await pg.evaluate(() => localStorage.getItem('loya-result')), null); await pg.close();
+  // kit screen: Old kit copy states In a raid overrides the rifle kept there (G61 #13)
+  pg = await open(old); await ready(pg);
+  await pg.keyboard.press('p'); await pg.waitForSelector('.band-panel:not([hidden])');
+  await pg.locator('.kit-open').first().click(); await pg.waitForSelector('.kit-spare');
+  const spareText = await pg.textContent('.kit-spare');
+  assert.match(spareText, /Any gun chosen under In a raid above overrides the rifle kept here/);
+  assert.doesNotMatch(spareText, /Primary slot here is the one they carry in a raid/);
+  await pg.close();
   assert.deepEqual(errs, []); console.log('ok');
 } catch (e) { console.log('FAIL', e.stack, errs); process.exitCode = 1; }
 await b.close(); srv.close();
