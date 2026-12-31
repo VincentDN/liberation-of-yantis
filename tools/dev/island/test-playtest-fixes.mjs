@@ -16,7 +16,7 @@ const {autoPreview, resolveAuto} = await import('pp/shared/campaign/auto-resolve
 const {recruit} = await import('pp/shared/campaign/village.js');
 const {rest} = await import('pp/shared/campaign/operations.js');
 const {createWorld} = await import('pp/shared/campaign/world.js');
-const {lookBefore, nextMoves} = await import('pp/loya/raid-report.js');
+const {lookBefore, nextMoves, raidReport} = await import('pp/loya/raid-report.js');
 const {cityState} = await import('pp/loya/yantov.js');
 const {startOf} = await import('pp/shared/campaign/convoys.js');
 const {describeManifest} = await import('pp/shared/campaign/cargo.js');
@@ -73,6 +73,16 @@ const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 }
 { const c = fresh('hold'); for (const s of SETTLEMENTS) if (s.faction === 'invader' && s.id !== 'kastro') c.world.settlements[s.id] = {owner: 'resistance'}; c.world.settlements.kastro = {districts: ['x'], holdUntil: hours(c) + 1e-9}; assert.equal(cityState(c).hold, 0); }
 assert.ok(sourceFor(fresh('x'), 'raiders') && normalize(JSON.parse(JSON.stringify(fresh('y')))));
+// lost hunter ambush: title says raiding party is still out there, so next moves must not say no hunters are looking yet (G61 #19)
+{
+  const c = fresh('hunt-lost'); c.world.heat = 0; c.world.hunters = {}; c.world.settlements = {};
+  const was = lookBefore(c);
+  c.log.push({seq: was.seen + 1, kind: 'result', source: 'raiders', outcome: 'lost', kills: 1, down: 1, men: 16, wounded: ['player'], fallen: [{id: 'lena', name: 'Lena', home: 'vrisi', homeName: 'Vrisi', how: 'all'}]});
+  const r = raidReport(c, was);
+  assert.equal(r.title, 'The raiding party is still out there.');
+  const next = r.rows.find(([k]) => k === 'What they do next')?.[1];
+  assert.equal(next, 'Nothing you know of.');
+}
 console.log('rules ok');
 if (process.env.RULES) process.exit(0);
 
