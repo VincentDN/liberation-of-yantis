@@ -16,17 +16,24 @@ function efcCapSwitch() {
   const R = EFC_RADIO_UI; for (const l of R.lines) l.el.remove(); R.lines = []; R.queue = []; R.t = 0;
   if (R.root) { R.root.classList.remove('show'); efcRadioTicker(); }
 }
-/* Where things are is read at the start of a picture, before anything on the page has changed: there the browser has it at hand. Read in the middle, after the
-   HUD has moved, it made the browser lay the page out on the spot, up to 15 ms in one picture. So during a picture (C.live) what is not known yet is asked for (C.want) and read
-   at the start of the next; a caption nobody has measured stays unseen for that one picture. Outside a picture (tests, the logic alone) it is read at once, as before */
+/* Where things are is read once the browser has laid the page out for the picture just made: a ResizeObserver is called right then, and asking costs next to nothing.
+   Read in the middle of a picture, after the HUD has moved, it made the browser lay the page out on the spot, up to 15 ms. Read at the start of one it still did: the page's
+   own animations had moved on by then, so the page was laid out twice (Rocinante, 31 Dec: 2 to 5 ms in the late pictures). During a picture (C.live) what is not known yet
+   waits, and a caption nobody has measured stays unseen for that one picture. A page that is not drawn (tests) never answers: then it is read at the start of the next.
+   Outside a picture (the logic alone) it is read at once */
 const efcCapFrame = frame;
+function efcCapRead() {
+  try { efcCapHud(); efcCapCorner(); for (const r of [...EFC_BARK_CAPTIONS.rows, ...EFC_BANTER.rows]) { const el = r.el || r.element; if (el.__rect && !el.isConnected) continue; if (el.classList.contains('over') || el.dataset.mode === 'speaker') efcCapRect(el); } } catch (e) { console.warn('efcCap', e); }
+}
+function efcCapLaid() { const C = EFC_CAP; if (!C.asked) return; C.asked = false; C.after = true; try { efcCapRead(); } finally { C.after = false; } }
 // eslint-disable-next-line no-global-assign
 frame = function (now) {
-  const C = EFC_CAP;
-  if (MATCH.state === 'playing' && (EFC_BARK_CAPTIONS.rows.length || EFC_BANTER.rows.length)) {
-    try { efcCapHud(); efcCapCorner(); for (const r of [...EFC_BARK_CAPTIONS.rows, ...EFC_BANTER.rows]) { const el = r.el || r.element; if (el.__rect && !el.isConnected) continue; if (el.classList.contains('over') || el.dataset.mode === 'speaker') efcCapRect(el); } } catch (e) { console.warn('efcCap', e); }
+  const C = EFC_CAP, up = () => MATCH.state === 'playing' && (EFC_BARK_CAPTIONS.rows.length || EFC_BANTER.rows.length);
+  if (C.asked) { C.asked = false; if (up()) efcCapRead(); }
+  C.live = true; try { return efcCapFrame(now); } finally {
+    C.live = false; // (watched anew, it is told at the end of this very picture)
+    if (up()) { C.asked = true; const R = C.watch ||= new ResizeObserver(efcCapLaid); R.unobserve(document.documentElement); R.observe(document.documentElement); }
   }
-  C.live = true; try { return efcCapFrame(now); } finally { C.live = false; }
 };
 /* The box of a text on screen, or null. Text only: some of the HUD's rows are as wide as the window */
 function efcCapBox(el) {
@@ -47,13 +54,15 @@ function efcCapHud() {
    and four times a second; in between only its anchor (left and top, in %) has moved */
 function efcCapRect(el) {
   const s = el.style, left = parseFloat(s.left), m = /(-?[\d.]+)%/.exec(s.top), top = m ? +m[1] : NaN, key = `${el.textContent}|${el.className}|${el.dataset.mode}|${s.top.replace(/-?[\d.]+%/, '')}|${innerWidth}|${innerHeight}`, now = performance.now(); let c = el.__rect;
-  if (EFC_CAP.live && (c?.key !== key || !(left === left && top === top))) { // new, or changed: measured at the start of the next picture
+  if (EFC_CAP.live && (c?.key !== key || !(left === left && top === top))) { // new, or changed: measured when this picture is laid out
     if (!c || !(left === left && top === top)) { hudStyle(el, 'visibility', 'hidden'); return null; }
   } else if (!EFC_CAP.live && (!c || c.key !== key || now - c.at > 250 || !(left === left && top === top))) {
+    if (EFC_CAP.after && !(left === left && top === top)) return null; // not put anywhere yet
     const q = el.getBoundingClientRect(), [x, y] = el.__cap || [0, 0], P = el.offsetParent || document.documentElement;
-    c = el.__rect = { key, at: now, left, top, l: q.left - x, t: q.top - y, w: q.width, h: q.height, pw: P.clientWidth, ph: P.clientHeight }; hudStyle(el, 'visibility', '');
+    c = el.__rect = { key, at: now, left, top, l: q.left - x, t: q.top - y, w: q.width, h: q.height, pw: P.clientWidth, ph: P.clientHeight }; if (!EFC_CAP.after) hudStyle(el, 'visibility', ''); // (after a picture: shown once it is in its place, in the next)
     return { el, l: c.l, t: c.t, w: c.w, h: c.h };
   }
+  if (!EFC_CAP.after) hudStyle(el, 'visibility', '');
   return { el, l: c.l + (left - c.left) / 100 * c.pw, t: c.t + (top - c.top) / 100 * c.ph, w: c.w, h: c.h };
 }
 /* The allies' corner and the radio: boxes too, and the corner moves up when it must; at the same moments, or when a line comes or goes */

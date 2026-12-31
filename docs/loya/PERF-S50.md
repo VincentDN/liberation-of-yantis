@@ -874,3 +874,16 @@ The card asked for half of the last number; it is a quarter. The pause does not 
 - Left: `poseSoldier` (about 110 KB a picture) and `updateBot` (60). The browser keeps throwing away and remaking their quick code; the cause is not found. three.js binding shared shapes (20).
 
 Test: `test-loya-litter.mjs` (picture the same to the last point with and without, also right after a material changes). For Rocinante: `real-old-new.mjs` with `TRACE=1`, then `late-why.mjs`, which lists the large cleanups.
+
+## The check on Rocinante, and the captions' reads (31 Dec)
+
+One run of about two hours, nine comparisons (raw lines in the project files, `perf/roci-check/SUMMARY-2026-12-31.txt`). Pictures a second, old against new:
+
+- **Soldier layout (`89v`, on):** Huge battle on one core, Suburbs 60 to 66 against 69 to 88, Crossroads 52 to 56 against 66 to 73. On two cores no clear difference.
+- **Loading behind the kit screen (on):** Ready up to the raid about 10 s against 4 to 5 s. Stops of up to 0.5 s remain on that screen.
+- **The second core in ordinary raids (`EFC_CORE2.all`, off):** harbour 118 to 141 against 153 to 170, Suburbs no gain. Stays off until the full test run passes both ways.
+- **Map cells (on), unseen soldiers (off), easing (off):** no difference that stands out from the runs' own spread. Nothing changed.
+- **The memory pause (U03, on):** late pictures 1.1 to 3.3 % old, 3.0 to 5.7 % new. No gain shown; to be measured again.
+- **Late pictures:** `checkVisibility` and `getBoundingClientRect` led our own work in them, 2 to 5 ms together. Both came from the captions (`98r`), which read at the start of a picture,
+  where the page's own animations had already moved on: the page was laid out twice. They now read when the browser has just laid the page out (a ResizeObserver).
+  Test: `test-loya-caption-reads.mjs`. The gain has not been measured on Rocinante yet.

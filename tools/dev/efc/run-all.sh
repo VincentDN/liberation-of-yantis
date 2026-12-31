@@ -172,6 +172,7 @@ run node tools/dev/efc/test-loya-litter.mjs
 run node tools/dev/efc/test-loya-readback.mjs
 run node tools/dev/efc/test-loya-behind.mjs
 run node tools/dev/efc/test-loya-slow-moments.mjs
+run node tools/dev/efc/test-loya-caption-reads.mjs
 run node tools/dev/efc/test-loya-old-thumbs.mjs
 run node tools/dev/efc/test-loya-op-loot.mjs
 run node tools/dev/efc/test-loya-ammo-home.mjs
