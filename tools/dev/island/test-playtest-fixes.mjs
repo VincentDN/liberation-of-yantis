@@ -16,7 +16,7 @@ const {autoPreview, resolveAuto} = await import('pp/shared/campaign/auto-resolve
 const {recruit} = await import('pp/shared/campaign/village.js');
 const {rest} = await import('pp/shared/campaign/operations.js');
 const {createWorld} = await import('pp/shared/campaign/world.js');
-const {lookBefore, nextMoves} = await import('pp/loya/raid-report.js');
+const {lookBefore, nextMoves, raidReport} = await import('pp/loya/raid-report.js');
 const {cityState} = await import('pp/loya/yantov.js');
 const {startOf} = await import('pp/shared/campaign/convoys.js');
 const {describeManifest} = await import('pp/shared/campaign/cargo.js');
@@ -73,6 +73,16 @@ const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
 }
 { const c = fresh('hold'); for (const s of SETTLEMENTS) if (s.faction === 'invader' && s.id !== 'kastro') c.world.settlements[s.id] = {owner: 'resistance'}; c.world.settlements.kastro = {districts: ['x'], holdUntil: hours(c) + 1e-9}; assert.equal(cityState(c).hold, 0); }
 assert.ok(sourceFor(fresh('x'), 'raiders') && normalize(JSON.parse(JSON.stringify(fresh('y')))));
+// lost hunter ambush: title says raiding party is still out there, so next moves must not say no hunters are looking yet (G61 #19)
+{
+  const c = fresh('hunt-lost'); c.world.heat = 0; c.world.hunters = {}; c.world.settlements = {};
+  const was = lookBefore(c);
+  c.log.push({seq: was.seen + 1, kind: 'result', source: 'raiders', outcome: 'lost', kills: 1, down: 1, men: 16, wounded: ['player'], fallen: [{id: 'lena', name: 'Lena', home: 'vrisi', homeName: 'Vrisi', how: 'all'}]});
+  const r = raidReport(c, was);
+  assert.equal(r.title, 'The raiding party is still out there.');
+  const next = r.rows.find(([k]) => k === 'What they do next')?.[1];
+  assert.equal(next, 'Nothing you know of.');
+}
 console.log('rules ok');
 if (process.env.RULES) process.exit(0);
 
@@ -114,6 +124,14 @@ try {
   assert.equal(await pg.evaluate(() => document.activeElement.textContent), 'Carry on from day 12'); await pg.keyboard.press('Enter'); await ready(pg); assert.equal((await saved(pg)).id, 'old'); await pg.close();
   pg = await open(old, '#start-over', {'loya-result': '{"opId":"x"}'}); await pg.getByRole('button', {name: 'Start a new campaign'}).click(); await ready(pg);
   got = await saved(pg); assert.notEqual(got.id, 'old'); assert.equal(got.world.clock.day, 1); assert.equal(await pg.evaluate(() => localStorage.getItem('loya-result')), null); await pg.close();
+  // kit screen: Old kit copy states In a raid overrides the rifle kept there (G61 #13)
+  pg = await open(old); await ready(pg);
+  await pg.keyboard.press('p'); await pg.waitForSelector('.band-panel:not([hidden])');
+  await pg.locator('.kit-open').first().click(); await pg.waitForSelector('.kit-spare');
+  const spareText = await pg.textContent('.kit-spare');
+  assert.match(spareText, /Any gun chosen under In a raid above overrides the rifle kept here/);
+  assert.doesNotMatch(spareText, /Primary slot here is the one they carry in a raid/);
+  await pg.close();
   assert.deepEqual(errs, []); console.log('ok');
 } catch (e) { console.log('FAIL', e.stack, errs); process.exitCode = 1; }
 await b.close(); srv.close();

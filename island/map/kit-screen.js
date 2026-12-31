@@ -49,7 +49,7 @@ export function createKitScreen({campaign, save, names = {}, onClose = () => {}}
     spare = el('div', 'raid-gear kit-spare'),
     root = el('div', 'inv');
   head.append(title, status, close);
-  spare.append(el('h3', '', 'Kept at the camp'), el('p', '', 'Old kit and loose rounds, beside the band’s armoury. A rifle you move into the Primary slot here is the one they carry in a raid. Medicine used here shortens a wound.'));
+  spare.append(el('h3', '', 'Kept at the camp'), el('p', '', 'Old kit and loose rounds, beside the band’s armoury. Any gun chosen under In a raid above overrides the rifle kept here. Medicine used here shortens a wound.'));
   box.append(head, raid, spare, root);
   document.body.append(box);
   let isOpen = false,
