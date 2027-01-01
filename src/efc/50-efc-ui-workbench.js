@@ -43,6 +43,18 @@ function efcBenchPart(slot) {
   const { session } = EFC_BENCH;
   return session.parts.find(id => efcCall('weaponmods:fit', session.item, id) === slot);
 }
+/* The colors of guns with furniture to paint (18gb): a swatch and a name each. The factory one follows the barrel in the build. */
+function efcBenchPaints() {
+  const { dialog, session } = EFC_BENCH, paints = efcCall('weaponmods:paintOptions', session.item, session.parts, true);
+  dialog.querySelector('.efc-bench-paint-row').hidden = !paints;
+  dialog.querySelector('.efc-bench-paint').replaceChildren(...Object.entries(paints || {}).map(([id, [label, color]]) => {
+    const row = document.createElement('label'), radio = document.createElement('input'), swatch = document.createElement('span');
+    Object.assign(radio, { type: 'radio', name: 'efcBenchPaint', value: id, checked: id === session.paint });
+    swatch.className = 'efc-bench-swatch'; swatch.style.background = color;
+    row.append(radio, swatch, label);
+    return row;
+  }));
+}
 /* One row per slot: its parts, and for a part on a rail the -10 / +10 slider (Partisan's stepper; positions: 18h-efc-loya-rails.js) */
 function efcBenchOptions() {
   const { dialog, session } = EFC_BENCH;
@@ -70,6 +82,7 @@ function efcBenchOptions() {
     return row;
   }));
   dialog.querySelector('.efc-bench-find').hidden = !bare;
+  efcBenchPaints();
 }
 /* The camera goes to a slot once, not again on every focus of the same row */
 function efcBenchLook(slot) {
@@ -167,7 +180,7 @@ function efcBenchDialog() {
   dialog.setAttribute('aria-labelledby', 'efcBenchTitle');
   dialog.innerHTML = '<header><h2 id="efcBenchTitle">Workbench</h2><button type="button" class="btn efc-bench-close">Close</button></header>' +
     '<div class="efc-bench-content"><div class="efc-bench-stage"></div><section class="efc-bench-controls"><div class="efc-bench-options"><div class="efc-bench-slots"></div>' +
-    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label>' +
+    '<label>Finish<select class="efc-bench-finish"></select></label><fieldset class="efc-bench-paint-row"><legend>Color</legend><div class="efc-bench-paint"></div></fieldset>' +
     '<p class="efc-bench-find" hidden>You find parts in raids, in crates and on the enemy. Carry them out and they show up here.</p></div>' +
     '<p class="efc-bench-stats" aria-live="polite"></p><p role="status"></p><button type="button" class="btn primary efc-bench-save">Save build</button></section></div>';
   const style = document.createElement('style');
@@ -204,6 +217,14 @@ function efcBenchDialog() {
 .efc-bench label { display:grid;gap:4px;margin:0 0 10px; }
 .efc-bench label[hidden] { display:none; }
 .efc-bench select { min-width:0;padding:8px;color:var(--paper);background:var(--panel);border:1px solid var(--line-2);font:inherit; }
+.efc-bench-paint-row { min-width:0;margin:0 0 10px;padding:0;border:0; } .efc-bench-paint-row[hidden] { display:none; }
+.efc-bench-paint-row legend { margin:0 0 4px;padding:0; }
+.efc-bench-paint { display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5em),1fr));gap:4px; }
+.efc-bench .efc-bench-paint label { position:relative;display:flex;align-items:center;gap:8px;min-width:0;margin:0;padding:6px 8px;background:var(--panel);border:1px solid var(--line-2);cursor:pointer; }
+.efc-bench .efc-bench-paint label:hover,.efc-bench .efc-bench-paint label:has(:checked) { border-color:var(--paper); }
+.efc-bench .efc-bench-paint label:has(:focus-visible) { outline:2px solid var(--acc);outline-offset:1px; }
+.efc-bench-paint input { position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer; }
+.efc-bench-swatch { flex:none;width:1.35em;height:1.35em;border:1px solid rgba(242,238,227,.5); }
 .efc-bench-find { margin:0 0 10px;color:rgba(242,238,227,.62); } .efc-bench-find[hidden] { display:none; }
 .efc-bench [role=status] { color:var(--acc);margin:0; }
 .efc-bench [role=status]:empty { display:none; }
@@ -271,10 +292,6 @@ function efcBenchShow(dialog, item) {
   const finish = dialog.querySelector('.efc-bench-finish');
   finish.replaceChildren(...Object.entries(efcCall('weaponmods:finishOptions')).map(([id, label]) => efcBenchOption(id, label)));
   finish.value = session.finish;
-  const paint = dialog.querySelector('.efc-bench-paint'), paints = efcCall('weaponmods:paintOptions', item); // guns with furniture to paint (18gb)
-  dialog.querySelector('.efc-bench-paint-row').hidden = !paints;
-  paint.replaceChildren(...Object.entries(paints || {}).map(([id, label]) => efcBenchOption(id, label)));
-  paint.value = session.paint;
   const stage = dialog.querySelector('.efc-bench-stage');
   EFC_BENCH.live = false;
   const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || EFC_LOYA_MOD_GUNS.includes(def.weapon.wkey) || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);

@@ -64,7 +64,7 @@ try {
       off: efcModApply(item({ parts: [], finish: 'stock', paint: 'grey' }), [], 'stock', undefined, '').mods };
   });
   assert.deepEqual([s27.std, s27.short, s27.heavy], [[38, 600], [30, 780], [49, 432]], 'damage and rounds a minute: Short fires faster and lighter, Heavy slower and harder');
-  assert.deepEqual(s27.names, ['Wood (factory)', 'Bakelite', 'Feldgrau', 'Khaki green', 'Black', 'Grey', 'Sand']);
+  assert.deepEqual(s27.names, ['Wood (factory)', 'Bakelite', 'Feldgrau', 'Khaki green', 'Black', 'Grey', 'Sand', 'Pale Wood']);
   assert.deepEqual([s27.m4, s27.free], [null, null], 'no paint for a gun without wood, nor for the free kit gun');
   assert.deepEqual(s27.ak, [3, 1], 'all three wooden pieces; the one warm mesh left is the copper of the top round');
   assert.ok(s27.full[0] >= 3 && s27.sks[0] > 0 && s27.sks[1] === 0 && s27.rpk[0] > 0, 'railed furniture, the SKS and the RPK take it too: ' + JSON.stringify([s27.full, s27.sks, s27.rpk]));
@@ -87,7 +87,7 @@ try {
   await dlg.locator('[data-part-slot=optic]').selectOption('part_red');
   await dlg.locator('[data-part-slot=mag]').selectOption('part_ak_drum');
   await dlg.locator('[data-part-slot=stock]').selectOption('part_ak_pt1');
-  await dlg.locator('.efc-bench-paint').selectOption('grey');
+  await dlg.locator('.efc-bench-paint input[value=grey]').check();
   assert.match(await dlg.locator('.efc-bench-stats').textContent(), /^75 rounds · Damage 38 · .*· 600 rpm/);
   await dlg.locator('.efc-bench-save').click();
   // a dialog's close event comes a task after dialog.close(), and it is what hides the overlay: wait for it

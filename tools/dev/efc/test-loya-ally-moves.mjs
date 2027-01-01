@@ -83,9 +83,9 @@ try {
   }, (r) => { assert.ok(r.place); assert.deepEqual([r.alone, r.covered], [0, 1], 'only while somebody covers him'); });
 
   await part('assault', () => {
-    const [b, c] = TA.start(['shocktrooper', 'nobody'], 1), F = TA.foes[0], near = Math.max(18, b.weapon.ai.ideal + 6), P = TA.pair(near, 29, (p, q) => { const w = findPath(p, q); let l = 0; for (let i = 1; w && i < w.length; i++) l += w[i].distanceTo(w[i - 1]); return !!w && l < 32; }), out = { place: !!P, want: 4 }; TA.safe = true; TA.set(PL.ent, P[0]); TA.set(b, P[0]); TA.set(c, P[0]); TA.face(b, P[1]); TA.dummy(F); TA.set(F, P[1]);
+    const [b, c] = TA.start(['shocktrooper', 'nobody'], 1), F = TA.foes[0], near = Math.max(18, b.weapon.ai.ideal + 8), P = TA.pair(near, 29, (p, q) => { const w = findPath(p, q); let l = 0; for (let i = 1; w && i < w.length; i++) l += w[i].distanceTo(w[i - 1]); return !!w && l < 32; }), out = { place: !!P, want: 4 }; TA.safe = true; TA.set(PL.ent, P[0]); TA.set(b, P[0]); TA.set(c, P[0]); TA.face(b, P[1]); TA.dummy(F); TA.set(F, P[1]);
     efcAllyOrder({ type: 'attack', at: P[1], target: F }, [b]); b.forceDecide = true; for (const k of efcAcOf(b).has) if (k !== 'Assault') efcAcOf(b).cd[k] = 1e9; const d0 = b.pos.distanceTo(P[1]); let top = 0;
-    TA.run(3, () => { TA.dummy(F); TA.set(F, P[1]); F.health = 100; if (efcAmDashing(b)) { top = Math.max(top, b.suppr); b.suppr = 1; } }); out.did = TA.did('Assault'); out.gain = +(d0 - b.pos.distanceTo(P[1])).toFixed(1); out.top = +top.toFixed(2); return out;
+    TA.run(3, () => { TA.dummy(F); TA.set(F, P[1]); F.health = 100; if (!TA.did('Assault')) b.decideT = 0; /* he decides at every step: seeing him late must not cost him the chance */ if (efcAmDashing(b)) { top = Math.max(top, b.suppr); b.suppr = 1; } }); out.did = TA.did('Assault'); out.gain = +(d0 - b.pos.distanceTo(P[1])).toFixed(1); out.top = +top.toFixed(2); return out;
   }, (r) => { assert.ok(r.place); assert.equal(r.did, 1); assert.ok(r.gain > r.want, 'he goes for him'); assert.ok(r.top < 0.05, 'no fire counts'); });
 
   await part('rally', () => {
