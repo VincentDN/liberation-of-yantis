@@ -215,7 +215,7 @@ export function stepCampHunt(c, dtHours, {homes = {}, hunts = [], resting = null
 function fall(c, camp, tell) {
   const o = overrun(c, SETTLEMENTS, {away: true}),
     items = Object.values(o.lost).reduce((a, b) => a + b, 0);
-  tell('fallen', {camp: camp.id, to: o.to?.id || null, items, troops: o.troops});
+  tell('fallen', {camp: camp.id, to: o.to?.id || null, items, troops: o.troops, ...(c.lost ? {last: true} : {})});
   done(c);
 }
 function burn(c, s) {
@@ -264,7 +264,7 @@ export function campHuntNews(e) {
     led: `You led ${the(by || 'raiders')} away from ${camp}. They will have to look for it again.`,
     empty: `${upper(the(by || 'raiders'))} found only cold ashes at ${trueName(e.camp)}. The camp was gone.`,
     broken: `The men who knew where ${camp} is are dead. The Occupier has to start again.`,
-    fallen: `${upper(camp)} has fallen while the band was away. ${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash lost. If the camp falls again, the war is lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`,
+    fallen: `${upper(camp)} has fallen while the band was away. ${e.last ? 'It was the second camp, and the war is lost.' : `${e.items || 0} item${e.items === 1 ? '' : 's'} of the stash lost. If the camp falls again, the war is lost. ${e.to ? `The camp is at ${trueName(e.to)} now and needs three days.` : 'There is nowhere left to move it to.'}`}`,
   }[String(e.kind).replace(/^camp-/, '')];
 }
 

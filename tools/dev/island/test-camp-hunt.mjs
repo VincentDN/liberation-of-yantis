@@ -97,6 +97,7 @@ function start(at, clues, more = {}) {
   const n = g.all.length; g.rest(48); assert.equal(g.all.length, n); assert.equal(campHuntStatus(g.c).level, 0);
 }
 for (const kind of ['asking', 'searching', 'found', 'drawn', 'marching', 'siege', 'led', 'empty', 'broken', 'fallen']) assert.doesNotMatch(campHuntNews({kind, camp: 'lithia', by: 'raiders'}), /undefined|null/);
+assert.match(campHuntNews({kind: 'fallen', camp: 'lithia', last: true}), /the war is lost\.$/); assert.doesNotMatch(campHuntNews({kind: 'fallen', camp: 'lithia', last: true}), /falls again/); // the second camp: nothing is left to warn about
 console.log('camp hunt rules: ok');
 if (process.argv[2] === 'rules') process.exit(0);
 
