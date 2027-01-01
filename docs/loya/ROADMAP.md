@@ -96,10 +96,14 @@ all five sizes, with a column out, a siege, and a column while the camp is hunte
 (`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
 Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 
-## P2 — Retire the AK-74M Zenitco, one or two attachments for your gun a raid (Vincent, 1 Jan 2027; plan only)
+## P2 — Guns and attachments: retire the Zenitco, fewer parts a raid, strip, take and name (Vincent, 1 Jan 2027; plan only)
 
 > "AK Zenitco can now be deprecated as it is part of the AKMS upgrade tree. I would tune the amount of attachments you can find for the gun you are
 > carrying to 1-2 per raid. And unrelated attachments 1-2 as well"
+>
+> "we will also need some kind of Strip Weapon feature, where you can take all attachments and release them to inventory. When selecting attachments, you
+> should also be able to take them from other weapons, with a small mention of 'take from [other gun]'. You should be able to name guns and pre-save gun
+> builds with names as well"
 
 **Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
 
@@ -149,18 +153,52 @@ A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin o
 - **Watch:** seven classes need a scope, suppressor or bipod to be promoted, and a raid will hold about half the parts it does now. So the unrelated draw leans
   towards those three while the band lacks them. Measure with the campaign simulator before and after; promotions may not come later.
 
+### ZN3 Strip weapon (S)
+
+- **Where:** a "Strip weapon" button in the workbench, and the same line in the right-click menu of any gun with parts, worn or in the stash (`92e`, beside Workbench).
+- **What:** every part comes off and goes loose into the stash. The stash adds pages by itself, so there is always room. Paint, finish and the gun's name stay.
+- In the workbench it changes the draft only: the gun shows bare, and nothing moves before "Save build". From the menu it happens at once, with a short line
+  ("5 parts from AKMS are in your stash"). Rounds that no longer fit go to the gun's spare rounds, as today when a bigger magazine comes off.
+- At the hideout only. In a raid only sights and side parts can be swapped, as today.
+
+### ZN4 Take a part from another gun (M)
+
+- Each slot's list shows loose parts first, as now. Below them come parts on your other guns, each with a small grey mention: "Holographic sight, take from
+  AKMS" (or the gun's own name, ZN5). If a loose one lies in the stash, that is used and the other gun is not offered for it.
+- Nothing moves before "Save build". Then both guns change in one go or not at all: `efcStashModSave` (`22-efc-stash-mods.js`) already works on a copy of the
+  stash and checks that the gun is unchanged; it does the same for the gun that gives.
+- The line under the numbers says what the save will do: "Takes the holographic sight from AKMS".
+- Counted in: guns worn, in the backpack and in the stash. Not counted: free kit guns, and what fighters hold (the island counts those apart from the stash).
+- The list is a plain browser menu today, which cannot show a small grey line. It becomes our own list in the main-menu look, working with the keyboard as now.
+
+### ZN5 Name guns, save builds by name (M)
+
+- **A gun's name:** click the title in the workbench, or "Name" in the right-click menu; up to 24 characters, empty takes it off. It shows with the model:
+  "Night owl (AKMS)", in the stash, the workbench, the loadout, "take from" and the raid's ammunition corner. It belongs to that one gun: it goes into the
+  raid with it, comes home with it, and is gone when the gun is lost.
+- **A build:** "Save as a build" in the workbench keeps parts, rail positions, finish and paint under a name, per gun model, up to 20 each. "Builds" lists
+  them: use, rename, delete. A build is a recipe and holds no parts, so losing the gun does not lose the build.
+- **Using a build:** it fills the draft from loose parts first, then from other guns with the same "take from" mention. What you don't own is named: "Missing: PT-1
+  stock", and the rest still goes on. Builds work at the firing range too, where every part is at hand. Using a build never renames the gun.
+- **Trap:** every loader rebuilds an item from the fields it knows and would drop a name without a word: `efcItemNorm` (20), `efcWorldItem` (30), the stash load
+  (22, which drops an unknown list of builds too). All need it, and a name is player text, so it is always escaped. Old saves need nothing.
+
 ### Order, files and check
 
-ZN1 first, then ZN2, so parts are drawn for the final list of guns. Changes `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
+ZN1 first, then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4 and ZN5 come after in that order (each uses the one before); they do not wait for ZN2, and
+matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-mods`, `30`, `50-efc-ui-workbench`, `92e` and the handbook. ZN1 and ZN2 change `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
 `standard.js`, `island/shared/campaign/cargo.js`, `island/band/troops.js`. The easier first raids (`97e`) touch the same roll: their sure vest stays.
 
 1. All old saves in `tools/dev/loya/fixtures/` load with as many guns as before, no Zenitco, the same kinds and counts; a second load changes nothing.
 2. `w_ak74m` cannot be rolled, issued, bought or lie on a table, and every class can still be reached (`test-loya-class-reach`).
 3. `part-odds.mjs` for six guns on all sixteen maps: always 1 or 2 that fit and 1 or 2 that do not. Same seed, same loot.
 4. About 29 tests name the gun and change with it. `test-loya-gun-combos` runs for the AKMS build, and allies and grenadiers are looked at close up and far away.
+5. ZN3 to ZN5: after any strip, take or build, the number of each part owned is the same as before, also after a reload of the page. Cancel changes nothing. A named gun
+   keeps its name through a raid and home. Extend `test-weaponmods.mjs` and `test-loya-inventory.mjs`; the workbench at all five screen sizes, by mouse and by keyboard.
 
 **Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring M4A1s; enemies and allies keep the look as an AKMS; bodies count
-towards the 1 or 2; the gun carried in decides, not one picked up.
+towards the 1 or 2; the gun carried in decides, not one picked up; stripping keeps paint and name;
+builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest.
 
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
