@@ -6,10 +6,9 @@ PvE extraction shooter by Vincent De Nil (stealth build), built on Escape From C
 
 # Escape From Claudov
 
-**Loot. Extract. Fork it.**
+**Loot. Survive. Extract.**
 
-Escape From Claudov is a free, open-source extraction shooter template. It's PvE-first, built for casual players, and runs in
-the browser. Raid, loot and extract, then fork the whole thing under MIT and make it your own.
+Escape From Claudov is an extraction shooter. It's PvE-first, built for casual players, and runs in the browser.
 
 An extraction shooter played in the browser, on desktop. Pick a loadout from your stash, insert into the sealed port town of
 Claudov alone or as a squad of up to three, fight the Wardens and other squads, loot bodies and containers, and reach an extraction
@@ -48,5 +47,5 @@ and steps the game logic. `test-e2e.mjs` plays a whole solo raid; `test-e2e-net.
 ## Credits and license
 
 Built on the source code of [Riposte: Frontline 5.6.0](https://github.com/BenDBSS/Riposte-Frontline-Source), published by its author
-under the MIT License (`LICENSE`). This is a separate game and is not the official Riposte: Frontline. What is not under the MIT
-License, and what was removed for that reason, is listed in [NOTICE.md](NOTICE.md).
+under the MIT License (`LICENSE`). This is a separate game and is not the official Riposte: Frontline. Liberation of Yantis' own
+work is all rights reserved. Third-party files and their terms, and what was removed from Riposte, are listed in [NOTICE.md](NOTICE.md).

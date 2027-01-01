@@ -1,4 +1,4 @@
-# Escape From Claudov: credits and what is not under the MIT License
+# Escape From Claudov: credits and third-party terms
 
 Escape From Claudov is built on the source code of **Riposte: Frontline 5.6.0** (https://github.com/BenDBSS/Riposte-Frontline-Source),
 which its author published under the MIT License. The `LICENSE` file keeps that license and copyright notice. This game is a separate
@@ -138,7 +138,7 @@ attachment. No animation or arms from the files are used.
   vendored, `island/vendor/LICENSE`.
 - `island/assets/terrain/*.jpg`: Poly Haven aerial textures, CC0.
 - `island/assets/models/occupier-truck.glb`, `occupier-truck-wreck.glb`: baked from Escape From Claudov's own procedural army truck
-  (`src/02g-vehicles.js`), MIT.
+  (`src/02g-vehicles.js`).
 - `island/assets/audio/*.mp3`: from Partisan Project `assets/audio` (countryside ambience, gravel footstep, radio chatter, voices), cleared by the owner.
 - `island/assets/models/rebel-militia.glb`, `occupier.glb`: baked by `tools/dev/island/bake-soldiers.mjs` from Claudov's soldier body
   (Riposte MIT body builder, our heavy build, LoYa militia cosmetics / Warden Sentry), procedural motion, no Mixamo data.
