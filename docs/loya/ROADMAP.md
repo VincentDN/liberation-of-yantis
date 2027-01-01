@@ -188,6 +188,12 @@ system and no outside asset.
 | --- | --- | --- |
 | V3 | **Built 21 Dec, waits for Vincent's look.** 16 guns corrected (exact sight points in `EFC_SIGHT_READ`, `18f`; real notches on the USP and Glock; own irons on the G3 and Chauchat; revolver sights; Spear reticle), and in aim every gun with irons shoots at its drawn front post. Check: `node tools/dev/efc/sight-check.mjs` (all guns, about a minute). Not checked: the PP-19-01, whose sealed file the cloud cannot open (**Update 30 Dec:** U13 `c6025eca` checked 270 optic builds and 56 iron-sight builds; PP-19-01 remains unverified in the cloud until checked on the live site). **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
 
+## P5 — Co-op raids for up to three players (Vincent, 1 Jan 2027; plan only)
+
+Play raids with one or two friends in the same squad. The plan, what works today and the eleven cards (CO1 to CO11): [COOP.md](COOP.md). Stage 1 is a
+Quick raid for three, stage 2 the campaign together. **Nothing starts before Vincent says go**; P5 is its place in line, behind P1 and the cards above.
+His picks are in COOP.md, "How it would play": whose war it is, what a friend's war can do to a guest's rebel, and our own relay server or the free service.
+
 ## 0. What changed (8 Dec, 20:33)
 
 Vincent lifted the "no reused code" jam rule, then asked to restart from the top: the first lanes had rebuilt systems Claudov
@@ -502,7 +508,7 @@ Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card li
 
 ## 4. Cut list
 
-Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
+Out of the demo: multiplayer, lobbies and the online relay (hidden, not deleted; co-op for three is planned as P5, [COOP.md](COOP.md)); Stratus (the other retired maps come back as Yantov districts, S56); omnimovement; weapon
 modding beyond the AK-47, M4A1, SIG Spear, SKS, RPK (P0-2b) and StG 44 (S65) (**Note 30 Dec:** superseded by F11 Draco, F23 SAK-21 `0f5ea227` and F25 all 45 range guns `affc366a`, all on `beta`); Bannerlord free travel, lords and diplomacy beyond what Partisan's map already does.
 Deferred (no date pressure, Vincent decides when): (1) ~~night variant~~ **done 21 Dec on beta** (`96b-efc-loya-night.js`, `test-loya-night.mjs`): every raid map has a moonlit night, ported from the engine's own (Val-Blanc) and Partisan's night sight rule (hostiles see 0.6 as well, the Marksman's night vision excepted); the island's clock decides it for operations, a Day / Night row for Quick raids, (2) Occupier counter-attacks on the island: **done 22 Dec on beta**, Partisan's system (`island/shared/campaign/territory.js`), one column 24 h after each liberation; the wait is `COUNTER_DELAY`, (3) perks beyond
 slow-mo and one more, (4) a third map in the campaign. Never cut: the P0s, the full loop.
