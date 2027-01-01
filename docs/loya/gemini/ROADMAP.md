@@ -10,11 +10,41 @@ checks are green (never `main`, no pull requests), and ends with a five-sentence
 only when it is merged into `beta` (batch 3: in the same merge). If a card turns out to be done already, or blocked,
 write that in its status.
 
-**30 Dec: batch 3 (G38 to G65) is open.** One prompt works through all of it: [RUN-BATCH-3.md](RUN-BATCH-3.md). Batches 1 and 2 are done.
+**1 Jan 2027: batch 4 (G66 to G86) is open.** One prompt works through all of it: [RUN-BATCH-4.md](RUN-BATCH-4.md). Batches 1 to 3 are done.
 
 Batches 1 and 2 were chosen to stay out of the way of: the Claude thread on the AK grip and the workbench (`18*`, `06*`, `22-efc-stash-mods.js`,
 `50-efc-ui-workbench.js`, `50b-efc-loya-bench3d.js`, `66-efc-range-workbench.js`), the Gemini stutter job (`neon/s50-action-stutter`:
 `89b`, `89c`, `05a-sfx.js`, `09a-loading.js`, `PERF-S50.md`), the own-name release (N1-N3) and everything waiting on Vincent.
+
+## Batch 4 (1 Jan 2027, from `beta` 07a12532)
+
+Prompt: [RUN-BATCH-4.md](RUN-BATCH-4.md). Rules for every card: [RULES.md](RULES.md). Claude works at the same time on loot, the workbench, gun sounds, part pictures,
+soldiers, raid odds and the campaign simulator. Cards 71, 72 and 77 may change the files they name in `src/` and `shell.html`; 86 makes 88a again; no other card may. Tracks: A = faults left from batch 3;
+B = screens; C = words; D = long checks; E = documents.
+
+| # | Track | Card | Lane | Size | After | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| G66 | A | [Escape closes the question about a save](cards/66-save-question-escape.md) | campaign | S |  | open |
+| G67 | A | [The camp warning speaks of troops nobody can see](cards/67-camp-stakes-troops.md) | campaign | XS |  | open |
+| G68 | A | [Names of Yantov's districts from far away](cards/68-district-labels-far.md) | campaign | S |  | open |
+| G69 | A | [The island flow test gives up too early](cards/69-flow-test-wait.md) | campaign | XS |  | open |
+| G70 | A | [Does a promotion say which gun was given up?](cards/70-promotion-message.md) | campaign | S |  | open |
+| G71 | B | [The item card covers the list at 1280x720](cards/71-item-preview-place.md) | stash | S |  | open |
+| G72 | B | [The list of test battles at every size](cards/72-dev-battles-sizes.md) | core | S |  | open |
+| G73 | B | [The loadout screen with its new Workbench button](cards/73-loadout-sweep.md) | stash | M |  | open |
+| G74 | B | [Marks at the edge of the screen](cards/74-edge-marks.md) | raid | M |  | open |
+| G75 | B | [Screen reader names on the game's own screens](cards/75-names-game-screens.md) | core | M | G73 | open |
+| G76 | C | [British spelling and one word per thing, the rest](cards/76-english-spelling.md) | core | S |  | open |
+| G77 | C | [Make the handbook true again](cards/77-handbook-true.md) | core | M |  | open |
+| G78 | C | [A check that keeps the handbook's numbers true](cards/78-handbook-numbers.md) | core | M | G77 | open |
+| G79 | C | [Ability cards that say what happens: words ready for a yes](cards/79-ability-cards-proposal.md) | campaign | M |  | open |
+| G80 | C | [Changelog lines a player understands](cards/80-changelog-clean.md) | core | S |  | open |
+| G81 | D | [Campaign saves from before still open](cards/81-saves-since-22dec.md) | campaign | M |  | open |
+| G82 | D | [Every button on the island, pressed](cards/82-two-weeks-clicks.md) | campaign | L |  | open |
+| G83 | D | [Which tests are not steady](cards/83-flaky-night.md) | core | L |  | open |
+| G84 | E | [Links and paths in the documents](cards/84-doc-links.md) | core | S |  | open |
+| G85 | E | [What is open, once more](cards/85-open-list-2.md) | core | S | all but G86 | open |
+| G86 | E | [Changelog, code map, controls and owners, made again](cards/86-generated-docs-2.md) | core | S | all other cards | open |
 
 ## Batch 3 (30 Dec, from `beta` b81df065)
 
