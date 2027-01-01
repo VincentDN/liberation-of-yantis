@@ -9,9 +9,9 @@ try {
   const R = await page.evaluate(() => {
     EFC.loya.test = true; EFC_LOYA_RAID.test = true; const heard = []; efcOn('radio:intercept', (d) => heard.push(d.text));
     const step = (s) => { for (let i = 0; i < s * 30 && MATCH.state === 'playing'; i++) { PL.ent.health = 100; matchTick(1 / 30, false); } };
-    const run = (response) => {
+    const run = (response, early = null) => {
       efcSumHide(); EFC_LOYA_RAID.result = null; Math.random = efcRng(3); EFC_ESC.log = []; EFC_RTO.off = true;
-      const op = { id: 'r' + response, region: 'x', op: 'checkpoint', map: 'elatos', night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, response, force: 1.6 };
+      const op = { id: 'r' + response, region: 'x', op: 'checkpoint', map: 'elatos', night: false, seed: 5, rebel: { id: 'player', name: 'Ana', perks: {} }, response, early, force: 1.6 };
       efcCall('loya:start', { op, rebel: op.rebel }); LOCK.fallback = true; BOT_ARM.map = null; botArmForMap(); BOT_ARM.map = MAPL.id; startMatch({}); step(0.5);
       const W = entities.filter((b) => b.squad === 'w' && !b.off), posts = efcCall('warden:posts'), reg = W.find((b) => !b.efcElite && !b.efcMarksman), D = efcAiDiff(reg);
       const o = { tier: efcCall('raid:response'), n: W.length, elite: posts.filter((p) => p.elite).length, eliteMen: W.filter((b) => b.efcElite).length, target: posts[efcCall('raid:target')].elite, shields: W.filter((b) => b.efcShw).length, mk: W.filter((b) => b.efcMarksman).length,
@@ -20,20 +20,20 @@ try {
       EFC_ESC.log = []; efcEscHeat(1, 'wipe', posts[1]); o.after = { heat: EFC_ESC.heat, tier: EFC_ESC.tier, squads: EFC_ESC.squads };
       return o;
     };
-    const out = [undefined, 0, 1, 2, 3].map(run);
-    // W38: six posts lost in a row on routine patrols, in a campaign that has won nothing yet and in one that has, and at tiers 1 and 3
-    const lose = (response, won) => {
-      localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { won } }, ledger: [], stash: {} })); run(response); efcEmit('raid:begin'); EFC_ESC.log = [];
+    const out = [undefined, 0, 1, 2, 3].map((t) => run(t));
+    // W38: six posts lost in a row on routine patrols, in the campaign's first raid, its second and after its easy start, and at tiers 1 and 3
+    const lose = (response, early) => {
+      run(response, early); efcEmit('raid:begin'); EFC_ESC.log = [];
       const P = efcCall('warden:posts'), r = {}; efcEscHeat(1, 'wipe', P[1]); r.once = EFC_ESC.heat; efcEscHeat(1, 'wipe', P[1]); r.twice = EFC_ESC.heat; for (let i = 10; i < 15; i++) efcEscHeat(1, 'wipe', { ...P[1], i }); r.soon = [EFC_ESC.tier, EFC_ESC.squads];
       step(61); if (response !== 1) efcEscHeat(1, 'wipe', { ...P[1], i: 15 }); r.later = [EFC_ESC.tier, EFC_ESC.squads]; if (response === 1) { step(60); r.last = EFC_ESC.tier; } return r;
     };
-    out.push({ first: lose(0, 0), calm: lose(0, 1), search: lose(1, 1), full: lose(3, 1) }); localStorage.removeItem('loya-campaign-v1');
+    out.push({ first: lose(0, 0), second: lose(0, 1), calm: lose(0, null), search: lose(1, null), full: lose(3, null) });
     return out;
   });
   R.forEach((r) => console.log(JSON.stringify(r)));
   const W = R.pop(), at = (w) => [w.soon, w.later]; console.log(JSON.stringify(W));
   for (const w of Object.values(W)) assert.equal(w.twice, w.once, 'a post goes silent once a raid (W42)');
-  assert.deepEqual(at(W.first), [[1, 1], [1, 1]], 'the first raid: one squad'); assert.deepEqual(at(W.calm), [[1, 2], [2, 2]], 'routine patrols: two squads, mortars after a minute');
+  assert.deepEqual(at(W.first), [[0, 0], [0, 0]], 'the first raid: HQ sends nobody'); assert.deepEqual(at(W.second), [[1, 1], [1, 1]], 'the next two: one squad'); assert.deepEqual(at(W.calm), [[1, 2], [2, 2]], 'routine patrols: two squads, mortars after a minute');
   assert.equal(W.search.soon[0], 1); assert.equal(W.search.later[0], 2, 'an active search: a minute from level to level'); assert.equal(W.search.last, 3); assert.ok(W.full.soon[0] >= 3);
   const [N, A, B, C, D] = R, has = (r, k) => r.guns.includes(k);
   assert.equal(N.tier, null); assert.deepEqual([A, B, C, D].map((r) => r.tier), [0, 1, 2, 3]);

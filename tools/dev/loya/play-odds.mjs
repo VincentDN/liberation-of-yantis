@@ -33,7 +33,7 @@ function operation([kind, tier, id, x = {}], night, allies, seed) {
   let source = x.counter ? counterSource(c, id) : byId(id) ? C.settlementSource(byId(id), c) : C.sourceFor(c, id); if (x.camp) source = campFight(c, source, at) || source;
   const e = C.encounterFor(c, id, source, { ground: 'plain', nearCamp: !!x.camp }); if (x.level) e.level = x.level; if (x.district && e.variant.settlement) e.variant.settlement.district = x.district;
   e.variant.weather = 'clear'; e.variant.response = { ...e.variant.response, tier }; e.fighters = Object.keys(c.band.fighters).slice(0, source.kind === 'roadblock' ? 4 : 6); deploy(c, { ...e, at }); enter(c, e.id);
-  const op = opFor(c); return { ...op, allies: TEAM.slice(0, allies).map(([a, cls]) => ({ id: a, name: a[0].toUpperCase() + a.slice(1), class: cls, level: 1 + tier * 2 })), rebel: { ...op.rebel, perks: {} } };
+  const op = opFor(c); return { ...op, response: tier, early: null /* the numbers of the whole war, not the easy start */, allies: TEAM.slice(0, allies).map(([a, cls]) => ({ id: a, name: a[0].toUpperCase() + a.slice(1), class: cls, level: 1 + tier * 2 })), rebel: { ...op.rebel, perks: {} } };
 }
 const LARGES = [['city', 'front'], ['city', 'large'], ['city', 'heavy'], ['fort', 'large'], ['fort', 'heavy'], ['hold', 'large'], ['hold', 'heavy'], ['column', 'large'], ['column', 'heavy'], ['city', 'front', true], ['fort', 'large', true], ['hold', 'large', true], ['column', 'large', true]], CITY = ['harbour', 'oldtown', 'centre', 'suburbs', 'station', 'outskirts', 'quarry'];
 const large = env.LARGE && (await import('../efc/large-ops.mjs'));

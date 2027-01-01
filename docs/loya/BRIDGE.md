@@ -54,9 +54,12 @@ Two pages at the root of `dist/`, each with its own three.js; they share only `l
   has sandbags towards its ways in and mines across two of them (`src/efc/99i-efc-loya-dug-in.js`, the camp included).
   `response` (W18): the Occupation response tier 0 to 3, or null (`src/efc/99b-efc-loya-response.js`). 0: no elite post, shield or Marksman,
   slower reactions, wider shots, and HQ lets the first silent post pass, sends two squads at most and
-  nothing above mortars, a minute after its first call (one squad and nothing else until the campaign has won something, W38); 1: the raid as tuned, HQ taking a minute from
+  nothing above mortars, a minute after its first call; 1: the raid as tuned, HQ taking a minute from
   each level to the next (W42); 2 and 3: the target post is elite, machine
   gunners, faster and straighter shots, HQ answers sooner (3: one more shield where there is a post for it). It adds no men: `force` does that.
+  `early` (Vincent, 1 Jan 2027): raids won so far, 0 to 2, while the campaign's easy start lasts, else null (`EARLY_RAIDS`, `earlyOf` in `island/loya/bridge.js`). Then
+  `response` is always 0, HQ sends nobody in the first raid and one squad at most in the next two (99b), and hits hurt less, fewer extra Wardens come for your
+  allies and a downed rebel has longer (`EFC_ODDS.early`, `src/efc/99zzc-efc-loya-odds.js`). A lost raid does not use one up.
   On the maps of EFC_ARM_MAPS (Oros crossroads, Claudov and Yantov's Suburbs, Outskirts, Harbour, Classical Centre and Central Station) it also brings armour (W20, W49, `src/efc/97l-efc-loya-armour.js`): at 2 an APC or half-track parked
   in the street in every other raid (even `seed`), at 3 one that patrols it in every raid (Station street is too short: always parked); not with `defend` or `prepared`.
   `allies: [{ id, name, level, class, cosmetics }]` (22 Dec): the deployed fighters who go in beside the lead, 1 to 4 by the Occupation

@@ -9,7 +9,8 @@
      containment on, and at suppression the post next to it too (while that leaves half the men regulars), with one more shield;
    - HQ (96): on routine patrols the first post that goes silent is put down to a bad radio; from containment on it already watches the
      sector, so the first loss brings the heavier answer. On routine patrols it also never goes past mortars, sends two squads at most and
-     waits a minute between its first squad and anything heavier; until the campaign has won something, one squad is all it sends (W38). In an
+     waits a minute between its first squad and anything heavier. In the campaign's first raid it sends nobody, and until three are won (op.early,
+     island/loya/bridge.js) one squad is all it sends (Vincent, 1 Jan 2027). In an
      active search it takes a minute from each level to the next. A post goes silent once a raid: the end of the squad sent there is no news (W42).
    No op.response (Quick raids, older saves): nothing changes. Service 'raid:response': the tier, or null. */
 const EFC_RESP = {
@@ -18,7 +19,7 @@ const EFC_RESP = {
   // HQ's highest wanted level, squads in a whole raid, s between one level and the next, counted from its first call: routine patrols (W38) and,
   // with no other limit, an active search (W42; late: what the wait held back comes when it is over, if there is still reason for it). A post at the Oros
   // roadblock is one or two men, so the heat alone went from the first squad to mortars in 3 s and to drones in 20
-  calm: { level: 2, squads: 2, pace: 60 }, first: { level: 1, squads: 1, pace: 60 }, search: { level: 4, squads: 9, pace: 60, late: true }, opening: false, calledAt: Infinity, silent: new Set(),
+  calm: { level: 2, squads: 2, pace: 60 }, none: { level: 0, squads: 0, pace: 60 }, first: { level: 1, squads: 1, pace: 60 }, search: { level: 4, squads: 9, pace: 60, late: true }, calledAt: Infinity, silent: new Set(),
   say: ['Actual: routine patrol today. Nothing to report.', 'Actual: keep looking. They were seen in this sector.', 'Actual: containment order stands. Special forces are with you.', 'Actual: suppression order. Anything that moves is a rebel.'],
 };
 function efcRespTier() {
@@ -75,10 +76,10 @@ efcOn('raid:begin', () => {
   const t = efcRespTier(); if (t === null || EFC_LOYA_RAID.op.defend) return;
   EFC_ESC.heat = EFC_RESP.heat[t]; // no answer yet: 96 only looks at it when something happens
   EFC_RESP.sayAt = MATCH.time + 14;
-  EFC_RESP.calledAt = Infinity; EFC_RESP.silent.clear(); EFC_RESP.opening = efcFirstRaidNeed(efcLoyaRead(EFC_LOYA_KEYS.campaign)) === 'raid';
+  EFC_RESP.calledAt = Infinity; EFC_RESP.silent.clear();
 });
-function efcRespPace() { const t = efcRespTier(), R = EFC_RESP; return t === 0 ? (R.opening ? R.first : R.calm) : t === 1 ? R.search : null; }
-function efcRespLevel(C) { return clamp(1 + Math.floor(Math.max(0, MATCH.time - EFC_RESP.calledAt) / C.pace), 1, C.level); }
+function efcRespPace() { const t = efcRespTier(), R = EFC_RESP, e = t === null ? null : EFC_LOYA_RAID.op.early; return Number.isInteger(e) ? (e ? R.first : R.none) : t === 0 ? R.calm : t === 1 ? R.search : null; }
+function efcRespLevel(C) { return Math.min(C.level, 1 + Math.floor(Math.max(0, MATCH.time - EFC_RESP.calledAt) / C.pace)); }
 const efcRespEsc0 = efcEscD;
 efcEscD = function () {
   const D = efcRespEsc0(), C = efcRespPace(); if (!C) return D;

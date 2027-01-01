@@ -37,7 +37,7 @@ try {
   c.world.party = {x: -60, z: 40, route: null}; c.world.hunters = {raiders: {x: -54, z: 40, hunting: true, seen: {x: -60, z: 40}}};
   const [plain, dug] = await Promise.all([meet(c, false), meet(c, true)]);
   assert.equal(plain.op.prepared, false); assert.equal(dug.op.prepared, true); assert.equal(dug.op.op, 'ambush'); assert.equal(dug.op.defend, null);
-  for (const r of [plain, dug]) { assert.ok([0, 1, 2, 3].includes(r.op.response), `response ${r.op.response}`); assert.equal(r.op.response, r.save.deployment.variant.response.tier); }
+  for (const r of [plain, dug]) { assert.ok([0, 1, 2, 3].includes(r.op.response), `response ${r.op.response}`); assert.equal(r.op.early, 0, 'nothing won yet: the easy start'); assert.equal(r.op.response, 0); }
   assert.ok(dug.save.world.clock.hour >= 12, 'two hours spent');
   // the Orion patrol, met where it walks (W87): the same choice, a raid on its road
   const o = structuredClone(c); o.world.hunters = {}; o.world.party = {x: 72, z: 52, route: null};

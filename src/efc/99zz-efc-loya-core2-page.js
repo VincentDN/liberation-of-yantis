@@ -6,7 +6,7 @@ const EFC_C2P = { w: null, ready: null, done: null, op: null, snaps: [], calls: 
 /* These stay on one core: a walk through a town unarmed and the first raid with its intro are about you and a handful of men, watched every moment */
 function efcC2Alone(op) { return !!(op.scout || efcCall('intro:active')); }
 function efcC2For(op) { return op.battle ? EFC_CORE2.on : op.large ? EFC_CORE2.on || EFC_CORE2.all : EFC_CORE2.all && !efcC2Alone(op); }
-function efcC2Job(op, rebel) { return { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice(), odds: Settings.efcOdds }; }
+function efcC2Job(op, rebel) { return { op: structuredClone(op), large: op.large ? { ...efcLargeSize(op) } : null, rebel: structuredClone(rebel || op.rebel || null), outfits: EFC_WARDEN_OUTFITS.slice(), apcs: EFC_VEH_APCS.slice(), odds: efcOddsOf(op) }; }
 /* A worker on its way with a job: { w, job, t0, info: what it said when it was ready, ready: that as a promise, done } */
 function efcC2Make(job) {
   const q = (s) => [...document.querySelectorAll(s)]; let store = {}; try { store = { ...localStorage }; } catch (e) { /* storage blocked */ }

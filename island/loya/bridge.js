@@ -11,6 +11,7 @@ import {daysIn} from './people.js';
 import {CITY, DISTRICT_MAPS, districtOf} from './districts.js';
 import {NAMES} from 'pp/convoy/camp.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
+import {operation} from 'pp/shared/campaign/operations.js';
 import {alliesOf, cityVolunteers, defenders, risers} from './allies.js';
 import {moodOf} from './moods.js';
 import {largeFight, markLarge} from './large.js';
@@ -72,6 +73,11 @@ const write = (k, v) => {
   }
 };
 
+/** The first raids of a campaign are easier (Vincent, 1 Jan 2027): until this many are won. The same three as the first hour's (first-hour.js). */
+export const EARLY_RAIDS = 3;
+/** How many raids the campaign has won, 0 to EARLY_RAIDS - 1, or null once its easy start is over. */
+export const earlyOf = c => (w => (w < EARLY_RAIDS ? w : null))(operation(c).victories);
+
 /** The op the game page reads for a deployment Partisan has just written (c.deployment). */
 export function opFor(c) {
   const d = c.deployment,
@@ -93,7 +99,8 @@ export function opFor(c) {
     camp: camp?.camp ?? null, // the settlement that is the camp now (defend set too)
     hill: camp?.hill || false, // hunters have caught the band in the open: the high ground it holds, 'ridge' | 'coast' | 'country' (W59, W113, defend set too)
     prepared: !!d.variant?.prepared, // two hours spent digging in (stances.js): the raid starts in position (src/efc/99-efc-loya-prepared.js)
-    response: d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js)
+    response: d.variant?.response && earlyOf(c) !== null ? 0 : d.variant?.response?.tier ?? null, // the Occupation response, 0 to 3 (src/efc/99b-efc-loya-response.js); routine patrols while the campaign starts
+    early: earlyOf(c), // raids won so far while the start is easy, else null (99b: HQ's squads; 99zzc: damage, extra Wardens, time to be picked up)
     map: mapOf(d),
     // how many men the band meets, and Partisan's measure of them against the usual fight there (0.6 to 2.4, contacts.js). `men`: all there are
     // at a place, a post or in a party, which the raid cannot outnumber (W37); a settlement's losses come back (enemyLosses)
