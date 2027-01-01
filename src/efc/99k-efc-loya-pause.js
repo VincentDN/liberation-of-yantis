@@ -56,7 +56,7 @@ function efcQuitWord() {
 function efcQuitText() {
   const op = EFC_LOYA_RAID.op, C = efcLeaveCost();
   if (!C) return [op && op.scout ? 'What was seen so far is lost.' : 'Everything found in this raid is lost.'];
-  const out = [op.defend ? 'The fight ends here, without you.' : 'The operation ends here, and what you found is lost.', `${efcLossNames(C.home)} ${C.home.length > 1 ? 'come' : 'comes'} home wounded.`];
+  const out = [op.defend ? 'The fight ends here, without you.' : 'The raid ends here, and what you found is lost.', `${efcLossNames(C.home)} ${C.home.length > 1 ? 'come' : 'comes'} home wounded.`];
   const D = C.dead.filter((f) => f.how !== 'battle').map((f) => f.name); if (D.length) out.push(`${efcLossNames(D)} ${D.length > 1 ? 'die' : 'dies'} here.`);
   return out;
 }
@@ -74,8 +74,9 @@ body:has(#pause.show) #hud { opacity: 0; } /* nothing moves behind the menu: its
 #efcQuitAsk { max-width: 620px; }
 #efcQuitAsk p { margin: 0 0 10px; font-size: 20px; line-height: 1.4; color: var(--paper, #eee); }
 #efcQuitAsk .btns { display: flex; gap: 14px; margin-top: 26px; }
-@media (min-height: 1200px) and (min-width: 1800px) { #efcQuitAsk { zoom: 1.333; } }
-@media (min-height: 2000px) and (min-width: 3000px) { #efcQuitAsk { zoom: 2; } }`; document.head.appendChild(st);
+@media (min-height: 1200px) and (min-width: 1800px) { #efcQuitAsk, #pause .pm-rail > * { zoom: 1.333; } }
+@media (min-height: 2000px) and (min-width: 3000px) { #efcQuitAsk, #pause .pm-rail > * { zoom: 2; } }
+@media (prefers-reduced-motion: reduce) { #pause .pm-rail .mbtn::after, #pause .pm-rail .mbtn b { transition: none; } }`; document.head.appendChild(st);
   const v = document.createElement('div'); v.className = 'pm-view'; v.id = 'efcQuitAsk';
   v.innerHTML = '<h3 class="pm-h">Leave the raid?</h3><div id="efcQuitWhy"></div><div class="btns"><button id="efcQuitStay" class="btn primary" type="button">Stay</button><button id="efcQuitGo" class="btn" type="button">Leave</button></div>';
   $('pause').querySelector('.pm-panel').appendChild(v);

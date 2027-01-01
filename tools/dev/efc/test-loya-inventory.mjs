@@ -53,7 +53,7 @@ try {
   // hideout: buttons, ammo highlight, right-click menu
   await page.evaluate(() => uiOpen('hideout'));
   await page.locator('[data-lo-inv="basic"]').waitFor();
-  assert.deepEqual(await page.locator('.efc-lo-invacts [data-lo-inv] b').allTextContents(), ['Sort stash', 'Stash loot', 'Equip basic loadout', 'Equip ammo']);
+  assert.deepEqual(await page.locator('.efc-lo-invacts [data-lo-inv] b').allTextContents(), ['Sort stash', 'Workbench', 'Stash loot', 'Equip basic loadout', 'Equip ammo']);
   // tooltips: hidden until hover, then shown under the button
   const tip = page.locator('[data-lo-inv="ammo"] .efc-lo-tip');
   assert.ok((await tip.boundingBox()).width <= 1);
@@ -73,6 +73,26 @@ try {
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.efc-lo-ctx').count(), 0);
+  // U62: Workbench from the stash, by right-click, by the menu key and from the button that lists every gun taking parts; the parts land on that very gun
+  const labels = () => page.locator('.efc-lo-ctx .efc-lo-btn b').allTextContents(), bench = () => page.evaluate(() => document.querySelector('.efc-bench[open], dialog[open]') && EFC_BENCH.session.where);
+  const m9 = page.locator('#efcOpStash [data-efc-id="w_m9"]').first(), at = await page.evaluate(() => efcCall('stash:get').items.findIndex((it) => it.id === 'w_m9'));
+  await page.locator('#efcOpStash [data-efc-id="ammo_pistol"]').first().click({ button: 'right' }); assert.deepEqual(await labels(), ['Inspect'], 'rounds have no workbench'); await page.keyboard.press('Escape');
+  await m9.click({ button: 'right' }); assert.deepEqual(await labels(), ['Workbench', 'Inspect']);
+  await page.locator('.efc-lo-ctx [data-ctx="bench"]').click(); assert.equal(await bench(), at);
+  assert.ok(await page.evaluate((i) => { const S = EFC_BENCH.session; return S.save([], 'black', {}, '') !== false || S.expected === JSON.stringify(efcCall('stash:get').items[i]); }, at), 'the session is on the stash gun');
+  await page.evaluate(() => document.querySelector('dialog[open]').close());
+  await page.locator('#efcOpStash [data-efc-id="w_m9"]').first().focus(); await page.keyboard.press('Shift+F10'); assert.deepEqual(await labels(), ['Workbench', 'Inspect'], 'by keyboard'); await page.keyboard.press('Escape');
+  await page.locator('[data-lo-inv="bench"]').click(); assert.deepEqual(await labels(), ['AKMS, carried', 'M9, in the stash']);
+  await page.locator('.efc-lo-ctx [data-ctx="0"]').click(); assert.equal(await bench(), 'primary'); await page.evaluate(() => document.querySelector('dialog[open]').close());
+  // U64: the operator holds the gun of the loadout with its parts on, not the class gun (Vincent, 30 Dec 2026: a SAK-21 shown as an M4)
+  assert.deepEqual(await page.evaluate(() => {
+    const keep = efcLoyaOpInv, out = [];
+    for (const id of ['w_sak21', 'w_ak47', 'w_spas12']) {
+      const gun = { id, n: 1, mag: 5, res: 0 }, part = efcCall('weaponmods:parts').find((p) => efcCall('weaponmods:fit', gun, p.id)), lo = { slots: { primary: efcModApply(gun, [part.id], 'stock', {}, '') }, bag: [] };
+      efcLoyaOpInv = () => lo; out.push(gunSpec(efcLoyaOpGun()).model, gunSpec(efcLoyaOpGun()).att.length);
+    }
+    efcLoyaOpInv = keep; return out;
+  }), ['sak21', 1, 'ak47', 1, 'spas12', 1]);
   // Quick raid screen: clicking the weapon or any slot of the Free loadout panel opens the loadout (Vincent 16 Dec); Back returns
   for (const n of [0, 2]) {
     await page.evaluate(() => uiGo('raid'));

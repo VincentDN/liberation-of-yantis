@@ -106,7 +106,7 @@ function efcLoyaOpGun() {
   const lo = efcLoyaOpInv(), it = lo && (lo.slots.primary || lo.slots.sidearm);
   if (lo && !it) return null;
   const key = it && (efcCall('weaponmods:definition', it)?.key || efcUiDef(it.id).weapon?.wkey);
-  return key && WEAPONS[key] ? key : skinPvGunKey();
+  return key && WEAPONS[gunSpec(key).model] ? key : skinPvGunKey(); // (a gun with parts on is 'sak21~red', which WEAPONS does not list: it became the class gun, an M4; U64)
 }
 function efcLoyaOpDraw() {
   const S = EFC_LOYA_OP;

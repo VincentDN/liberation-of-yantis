@@ -126,7 +126,7 @@ efcOn('raid:over', (S) => {
   if (O.el) O.el.innerHTML = ''; if (O.mark) O.mark.style.display = 'none';
   if (!r || !r.objective || !box) return;
   const out = S && S.result === 'extracted';
-  box.insertAdjacentHTML('beforeend', `<div class="st"><span>Operation</span><b>${r.objective.done ? (out ? 'Won' : 'Target cleared') : out ? 'Raid only, target stands' : 'Target stands'}</b></div>`);
+  box.insertAdjacentHTML('beforeend', `<div class="st"><span>Raid</span><b>${r.objective.done ? (out ? 'Won' : 'Target cleared') : out ? 'Raid only, target stands' : 'Target stands'}</b></div>`);
 });
 efcOn('match:left', () => { EFC_OBJ.on = false; if (EFC_OBJ.el) EFC_OBJ.el.innerHTML = ''; if (EFC_OBJ.mark) EFC_OBJ.mark.style.display = 'none'; });
 
@@ -154,7 +154,17 @@ body #hud.efc-raid.efc-hud-bodycam > :is(#efcObj, #efcObjMark) { visibility: vis
   }
   O.el.innerHTML = L.map(([t, ok]) => `<div class="${ok ? 'ok' : ''}">${esc(t)}</div>`).join('');
 }
-const _objP = new V3();
+const _objP = new V3(), _edgeP = new V3();
+/* A mark of the HUD over the point p of the world; out of view it waits at the edge of the screen on the side to turn to, with an arrow */
+function efcEdgeMark(el, p, text) {
+  _edgeP.copy(p).applyMatrix4(camera.matrixWorldInverse); const behind = _edgeP.z >= 0, side = _edgeP.x < 0 ? -1 : 1;
+  _edgeP.applyMatrix4(camera.projectionMatrix);
+  let x = _edgeP.x, y = _edgeP.y; const out = behind || Math.abs(x) > 0.92;
+  if (out) { x = side * 0.92; y = behind ? 0 : y; }
+  y = clamp(y, -0.7, 0.8);
+  el.style.display = 'block'; el.textContent = !out ? text : side < 0 ? '\u2039 ' + text : text + ' \u203a';
+  el.style.transform = `translate(calc(${((x + 1) * 50).toFixed(2)}vw - 50%), calc(${((1 - y) * 50).toFixed(2)}vh - 50%))`;
+}
 function efcObjMark() {
   const O = EFC_OBJ, el = O.mark, P = O.post, me = PL.ent; if (!el) return;
   const d = P ? hyp(P.x - me.pos.x, P.z - me.pos.z) : 0;

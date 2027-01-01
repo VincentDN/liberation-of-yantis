@@ -1,12 +1,13 @@
 /* LoYa inventory improvements, the hideout side (card S3): the quick buttons with hover tooltips (STASH LOOT, EQUIP BASIC LOADOUT,
-   EQUIP AMMO above the loadout, Vincent 11 Dec; SORT STASH above the stash), the right-click menu of items (Equip ammo and Workbench on
-   a worn weapon, Inspect on any item; also the context-menu key or Shift+F10), and the ammo highlight while pointing at or focusing an
+   EQUIP AMMO above the loadout, Vincent 11 Dec; SORT STASH above the stash), the right-click menu of items (Equip ammo on a worn weapon, Workbench
+   on any gun that takes parts, worn or in the stash, Inspect on any item; also the context-menu key or Shift+F10), and the ammo highlight while pointing at or focusing an
    item. Claudov's hideout markup is left as it is: the buttons are added once beside its panels. */
 const EFC_LOYA_INV_BTNS = {
   loot: ['Stash loot', 'Move everything in your backpack to the stash. The stash sorts itself afterwards.'],
   basic: ['Equip basic loadout', 'Wear the cheapest armour you own and top your backpack up to two healing items.'],
   ammo: ['Equip ammo', 'Load your equipped weapons to four magazines each from matching rounds in the stash, then the backpack.'],
   sort: ['Sort stash', 'Ammo first, then medical, then small items, then the rest by size. Stacks are merged.'],
+  bench: ['Workbench', 'Fit sights, barrels, grips and magazines. Pick one of your guns here, or right-click it.'],
 };
 function efcLoyaInvBtn(k) {
   const [label, tip] = EFC_LOYA_INV_BTNS[k];
@@ -27,12 +28,13 @@ function efcLoyaInvRun(act) {
 function efcLoyaInvMount() {
   const ho = $('scr-hideout'); if (!ho || ho.querySelector('.efc-lo-invacts')) return;
   const bar = (keys) => { const d = document.createElement('div'); d.className = 'efc-lo-invacts'; d.innerHTML = keys.map(efcLoyaInvBtn).join(''); return d; };
-  $('efcOpStash')?.before(bar(['sort']));
+  $('efcOpStash')?.before(bar(['sort', 'bench']));
   $('efcOpHideoutGrids')?.before(bar(['loot', 'basic', 'ammo']));
   ho.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-lo-inv]');
     if (b) {
       e.stopPropagation();
+      if (b.dataset.loInv === 'bench') { efcLoyaBenchMenu(b); return; }
       const act = b.dataset.loInv, [ok, note] = efcLoyaInvRun(act);
       EFC_HO.note = note; efcHoRender();
       const foley = ok && typeof efcInvFoleyRummage === 'function' && efcInvFoleyRummage(act === 'sort' || act === 'loot' ? 'sort' : act);
@@ -74,35 +76,55 @@ function efcLoyaCtxSlot(el) {
   const s = el.dataset.opKey || el.dataset.slot;
   return (s === 'primary' || s === 'sidearm') && efcCall('stash:get')?.loadout.slots[s] ? s : null;
 }
+/* The guns that take parts: worn first, then the stash. [slot or stash index, label] */
+function efcLoyaBenchGuns() {
+  const st = efcCall('stash:get'), out = [];
+  if (!st || !efcHas('weaponmods:open')) return out;
+  const takes = (it) => it && efcCall('weaponmods:slots', it)?.length;
+  for (const s of ['primary', 'sidearm']) if (takes(st.loadout.slots[s])) out.push([s, efcUiDef(st.loadout.slots[s].id).name + ', carried']);
+  st.items.forEach((it, i) => { if (takes(it)) out.push([i, efcUiDef(it.id).name + ', in the stash']); });
+  return out;
+}
+/* U62: the Workbench button above the stash lists every gun that can be worked on */
+function efcLoyaBenchMenu(b) {
+  const guns = efcLoyaBenchGuns();
+  if (!guns.length) { EFC_HO.note = 'None of your guns takes parts.'; efcHoRender(); return; }
+  const r = b.getBoundingClientRect();
+  efcLoyaCtxShow(b, r.left, r.bottom + 4, guns.map(([, name], i) => [i, esc(name)]), (k) => efcCall('weaponmods:open', guns[k][0]));
+}
 function efcLoyaCtxOpen(e) {
   const el = e.target.closest && e.target.closest('[data-efc-id], [data-op-key], [data-slot]');
   if (!el || !el.closest('#scr-hideout')) return;
   e.preventDefault();
-  const slot = efcLoyaCtxSlot(el), acts = [];
-  if (slot) {
-    acts.push(['ammo', 'Equip ammo']);
-    if (efcHas('weaponmods:open') && efcCall('weaponmods:slots', efcCall('stash:get').loadout.slots[slot])?.length) acts.push(['bench', 'Workbench']);
-  }
+  const slot = efcLoyaCtxSlot(el), where = slot || (el.dataset.opSource === 'stash' ? +el.dataset.opKey : null), acts = [];
+  if (slot) acts.push(['ammo', 'Equip ammo']);
+  if (where !== null && efcLoyaBenchGuns().some(([w]) => w === where)) acts.push(['bench', 'Workbench']);
   if (el.dataset.efcId) acts.push(['inspect', 'Inspect']);
   if (!acts.length) return;
+  const r = el.getBoundingClientRect(), key = el.dataset.opKey, src = el.dataset.opSource;
+  efcLoyaCtxShow(el, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2, acts, (k, back) => {
+    if (k === 'ammo') { const n = efcCall('loya:equipAmmo', slot); EFC_HO.note = n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or bag, or already full.'; efcHoRender(); back(); }
+    else if (k === 'bench') efcCall('weaponmods:open', where);
+    else if (k === 'inspect') el.focus({ preventScroll: true });
+  }, () => document.querySelector(`#scr-hideout [data-op-key="${key}"]${src ? `[data-op-source="${src}"]` : ''}`));
+}
+/* The menu itself, at x, y: acts [key, label]; run(key, back) on a pick. el gets the focus back, or what again() finds once the screen was redrawn */
+function efcLoyaCtxShow(el, x, y, acts, run, again) {
   efcLoyaCtxClose();
   if (typeof sfxUi === 'function') sfxUi('click');
   const m = document.createElement('div');
   m.className = 'efc-lo-ctx'; m.setAttribute('role', 'menu');
   m.innerHTML = acts.map(([k, t]) => `<button type="button" role="menuitem" class="efc-lo-btn" data-ctx="${k}"><b>${t}</b></button>`).join('');
   document.body.appendChild(m);
-  const r = el.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
   m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px';
-  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
+  m.style.top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8)) + 'px';
   m.addEventListener('click', (ev) => {
     const k = ev.target.closest('[data-ctx]')?.dataset.ctx; if (!k) return;
     efcLoyaCtxClose();
-    const back = () => { if (!ev.detail) (el.isConnected ? el : document.querySelector(`#scr-hideout [data-op-key="${slot}"]`))?.focus({ preventScroll: true }); };
+    const back = () => { if (!ev.detail) (el.isConnected ? el : again && again())?.focus({ preventScroll: true }); };
     back(); // picked with the keyboard: the focus returns to the item (and again after the redraw)
     if (typeof sfxUi === 'function') sfxUi('click');
-    if (k === 'ammo') { const n = efcCall('loya:equipAmmo', slot); EFC_HO.note = n ? `Loaded ${n} rounds.` : 'No matching ammo in the stash or bag, or already full.'; efcHoRender(); back(); }
-    else if (k === 'bench') efcCall('weaponmods:open', slot);
-    else if (k === 'inspect') el.focus({ preventScroll: true });
+    run(k, back);
   });
   m.addEventListener('keydown', (ev) => {
     const items = [...m.querySelectorAll('button')], i = items.indexOf(document.activeElement);
@@ -130,10 +152,11 @@ function efcLoyaCtxClose() { for (const m of document.querySelectorAll('.efc-lo-
   overflow: visible; clip: auto; white-space: normal; padding: 9px 13px; background: rgba(8,9,8,.94); border: 1px solid rgba(242,238,227,.14);
   font: 400 15px/1.35 "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .03em; text-transform: none;
   color: rgba(242,238,227,.78); text-align: left; pointer-events: none; z-index: 20; animation: efcTip .18s ease both; }
-.efc-lo-invacts .efc-lo-tipbtn:last-child:not(:first-child) .efc-lo-tip { left: auto; right: 0; }
+.efc-lo-invacts .efc-lo-tipbtn:last-child:not(:first-child, [data-lo-inv="bench"]) .efc-lo-tip { left: auto; right: 0; }
+body:has(.efc-lo-ctx) .efc-lo-tipbtn .efc-lo-tip { display: none; }
 @media (prefers-reduced-motion: reduce) { .efc-lo-tip { animation: none !important; } }
 .efc-lo-ammo { outline: 2px solid #1a6b5e; outline-offset: -2px; }
-.efc-lo-ctx { position: fixed; z-index: 60; min-width: 180px; padding: 6px 0; background: rgba(12,14,12,.96); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+.efc-lo-ctx { position: fixed; z-index: 60; min-width: 180px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 6px 0; background: rgba(12,14,12,.96); box-shadow: 0 8px 28px rgba(0,0,0,.55); }
 .efc-lo-ctx .efc-lo-btn { padding: 7px 18px 7px 24px; }
 .efc-lo-ctx .efc-lo-btn b { font-size: 15px; }
 /* F18 (Vincent 10 Dec): grid icons fill their box (the 'cell' pictures are framed tight); the name sits small along the bottom edge */

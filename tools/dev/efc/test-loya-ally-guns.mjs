@@ -38,7 +38,9 @@ try {
     let spot = null; const me = PL.ent.pos;
     for (let d = 10; d >= 4 && !spot; d--) for (let i = 0; i < 40 && !spot; i++) {
       const a = i / 40 * TAU, x = me.x + Math.sin(a) * d, z = me.z + Math.cos(a) * d, id = navNode(x, me.y, z); if (id < 0 || Math.abs(NAV.ny[id] - me.y) > 0.6) continue;
-      const dx = NAV.nx[id] - me.x, dz = NAV.nz[id] - me.z, L = hyp(dx, dz); if (L > 3 && !rayWorld(me.x, me.y + 1.4, me.z, dx / L, 0, dz / L, L, 1)) spot = [NAV.nx[id], NAV.ny[id], NAV.nz[id]];
+      const dx = NAV.nx[id] - me.x, dz = NAV.nz[id] - me.z, L = hyp(dx, dz); // open to the eye as well as to a shot: cloth and dark glass stop a look (U22)
+      const sees = (h, s) => lineClear(new V3(me.x + dz / L * s, me.y + h, me.z - dx / L * s), new V3(NAV.nx[id] + dz / L * s, NAV.ny[id] + h, NAV.nz[id] - dx / L * s));
+      if (L > 3 && !rayWorld(me.x, me.y + 1.4, me.z, dx / L, 0, dz / L, L, 1) && [1, 1.4, 1.75].every((h) => [-0.3, 0, 0.3].every((s) => sees(h, s)))) spot = [NAV.nx[id], NAV.ny[id], NAV.nz[id]];
     }
     R.spot = spot; if (!spot) return R;
     const at = me.clone(), aside = EFC_ALLY.on.map((b) => b.pos.clone());

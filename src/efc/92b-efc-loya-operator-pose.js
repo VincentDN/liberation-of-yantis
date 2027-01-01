@@ -29,6 +29,7 @@ const EFC_LOYA_GUN_HOLD = {
   ak47: { pos: [0.0044, -0.0162, -0.1639], rot: [0, 0, 0] },
 };
 
+efcOn('glbguns:ready', (id) => { for (const k of Object.keys(EFC_LOYA_IDLE_BASE)) if (k === id || k.startsWith(id + '~')) delete EFC_LOYA_IDLE_BASE[k]; }); // solved on its stand-in
 /* The base pose for gun key: the engine's preview pose solved at EFC_LOYA_IDLE.aim (its cached pose and SK_POSE are put back) */
 function efcLoyaIdleBase(key) {
   if (EFC_LOYA_IDLE_BASE[key]) return EFC_LOYA_IDLE_BASE[key];

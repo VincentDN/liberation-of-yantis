@@ -38,7 +38,7 @@ efcOn('died', (v) => {
   const L = efcLossOf(v), name = v.efcAlly.name;
   if (efcLossVol(v)) { if (!L.gone) { L.gone = true; L.n = EFC_LOSS.downs; EFC_LOSS.men.push({ id: v.efcAlly.id, name, from: v.efcAlly.from, how: 'battle', gun: false }); efcAllyLog('gone', { who: name }); } return; }
   if (!L.n++) L.t = MATCH.time;
-  if (L.n >= EFC_LOSS.downs) { L.gone = true; hudMsg(`${name} is gone`, 'enemy', 6); } else hudMsg(`${name} is down. Get to them before you leave`, 'enemy', 5);
+  if (L.n >= EFC_LOSS.downs) { L.gone = true; hudMsg(`${name} is gone`, 'enemy', 6); } else hudMsg(PL.ent.efcDowned ? `${name} is down too` : `${name} is down. Get to them before you leave`, 'enemy', 5); // (nobody on the ground himself is told to help)
   efcAllyLog(L.gone ? 'gone' : 'down', { who: name });
 });
 

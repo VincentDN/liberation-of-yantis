@@ -33,7 +33,7 @@ try {
   if (want('save')) {
   const save = await ev(() => {
     const [a] = TA.start(2), out = {}; TA.kill(a); out.down = !a.alive; out.left = TA.who(TA.end('extracted'));
-    PL.ent.pos.set(a.pos.x + 6, a.pos.y, a.pos.z); TA.run(0.1); out.far = !!efcReviveTarget();
+    PL.ent.pos.set(a.pos.x + 6, a.pos.y, a.pos.z); /* no tick here: the start's container would push him back beside her */ out.far = !!efcReviveTarget();
     TA.beside(a); out.ask = $('efcRevive').textContent; out.hold = TA.hold(3); out.early = a.alive; out.doing = TA.text; TA.run(3, () => a.alive); out.up = a.alive; out.health = Math.round(a.health);
     const r = TA.end('extracted'); out.saved = TA.who(r); out.wounded = r.allies.mila.down; out.other = r.allies.petar.down;
     TA.kill(a); out.surgeon = efcAcFallen(a); out.gone = TA.who(TA.end('dead')); TA.beside(a); out.askGun = $('efcRevive').textContent;

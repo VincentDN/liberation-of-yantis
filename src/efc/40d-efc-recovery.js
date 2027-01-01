@@ -98,3 +98,18 @@ efcProvide('raid:recoverable', () => EFC_RECOVERY.offer && efcRecoverable());
 efcProvide('raid:recover', efcRecoveryStart);
 efcProvide('recovery:state', () => ({ used: EFC_RECOVERY.used, offer: EFC_RECOVERY.offer, body: EFC_RECOVERY.body, insert: EFC_RECOVERY.insert,
   squads: EFC_RECOVERY.squads.map((q) => q.map((b) => b.name)), tip: EFC_RECOVERY_TIP }));
+
+/* Where the body lies, as long as it holds something: without a mark nobody found it again (playtest of 23 Dec 2026, 9) */
+efcOn('tick', () => {
+  const R = EFC_RECOVERY; let el = R.mark;
+  const at = R.used && R.body && efcRaidLive() && PL.ent.alive ? (efcCall('world:list') || []).find((c) => c.kind === 'body' && c.items.length && hyp(c.x - R.body.x, c.z - R.body.z) < 3) : null;
+  const d = at ? hyp(at.x - PL.ent.pos.x, at.z - PL.ent.pos.z) : 0;
+  if (!at || d < 2.5) { if (el) el.style.display = 'none'; return; }
+  if (!el) {
+    const css = document.createElement('style'); css.textContent = `body #hud.efc-raid.efc-hud-bodycam > #efcBodyMark { visibility: visible; }
+#efcBodyMark { position: absolute; left: 0; top: 0; font: 600 calc(13 * var(--hu, 1px))/1.2 var(--hud, sans-serif); color: var(--paper, #eee); text-shadow: 0 1px 2px rgba(0,0,0,.85); text-align: center; pointer-events: none; white-space: nowrap; }
+#efcBodyMark::before { content: ''; display: block; width: .6em; height: .6em; margin: 0 auto .25em; border-radius: 50%; background: var(--ally, #8fd06b); }`; document.head.appendChild(css);
+    el = R.mark = document.createElement('div'); el.id = 'efcBodyMark'; $('hud').appendChild(el);
+  }
+  efcEdgeMark(el, { x: at.x, y: at.y + 1, z: at.z }, `Your body ${Math.round(d)} m`);
+});

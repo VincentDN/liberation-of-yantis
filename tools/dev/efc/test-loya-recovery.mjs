@@ -23,7 +23,7 @@ const r = await page.evaluate(async (op) => {
   for (let i = 0; i < 150 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false);
   out.label = $('efcSumAgain').textContent; out.tip = $('efcSumAgain').title;
   out.resultBefore = !!EFC_LOYA_RAID.result;
-  const elapsed = efcRaidTime();
+  const elapsed = efcRaidTime(), mark = () => { const m = $('efcBodyMark'); return m && m.style.display !== 'none' ? m.textContent : ''; };
   $('efcSumAgain').click();
   out.state = EFC_RAID.state; out.alive = PL.ent.alive; out.sumHidden = $('efcSum').classList.contains('hidden');
   out.resultAfter = EFC_LOYA_RAID.result; out.left = MATCH.timeLeft; out.elapsedKept = Math.abs(efcRaidTime() - elapsed) < 0.5;
@@ -36,7 +36,8 @@ const r = await page.evaluate(async (op) => {
   out.carried = carried;
   // victim stays dead through a long wait
   for (let i = 0; i < 30 * 40; i++) matchTick(1 / 30, false);
-  out.victimAlive = victim.alive;
+  out.victimAlive = victim.alive; out.mark = mark(); out.marks = [0, Math.PI / 2, Math.PI, -Math.PI / 2].map((a) => { const el = document.createElement('div'), b = rs.body; // (the camera turns only with a picture: turned here) ahead, left, behind, right of the body
+    camera.position.set(b.x, b.y + 1, b.z + 20); camera.rotation.set(0, a, 0, 'YXZ'); camera.updateMatrixWorld(true); efcEdgeMark(el, { x: b.x, y: b.y + 1, z: b.z }, 'B'); return el.textContent; });
   // the body is still there: walk to it and take the first item
   const body = efcCall('world:list').find((c) => c.kind === 'body' && Math.hypot(c.x - rs.body.x, c.z - rs.body.z) < 2);
   out.bodyItems = body ? body.items.map((it) => it.id) : null;
@@ -56,6 +57,7 @@ if (r.label !== 'Recovery raid' || !/loot your body/.test(r.tip)) fails.push('no
 if (r.state !== 'live' || !r.alive || !r.sumHidden) fails.push('recovery did not put the player back in');
 if (r.resultAfter) fails.push('result kept after recovery');
 if (r.left < 599 || !r.elapsedKept) fails.push('timer floor wrong: ' + r.left);
+if (!/Your body \d+ m/.test(r.mark) || r.marks[0] !== 'B' || r.marks[1] !== 'B ›' || !/^‹ B$|^B ›$/.test(r.marks[2]) || r.marks[3] !== '‹ B') fails.push('the body has no mark all round: ' + [r.mark, ...r.marks]);
 if (r.dist < 100) fails.push('respawned too close to the body: ' + r.dist.toFixed(0));
 if (!r.kit.includes('w_mosin')) fails.push('no free kit: ' + r.kit);
 if (r.squads.length !== 2 || r.squads.some((n) => n !== 3)) fails.push('recovery squads: ' + JSON.stringify(r.squads));

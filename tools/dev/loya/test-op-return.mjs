@@ -52,6 +52,15 @@ const CASES = {
     await page.click('#efcLoActs [data-lo="island"]'); await island(page);
     assert.equal(await page.evaluate(() => localStorage.getItem('loya-op-began')), null, 'no raid began: the island undoes the operation');
   },
+  async loadout({ page }) { // U61 (Vincent, 30 Dec 2026): Start raid at the bottom of Edit loadout goes on with the operation, never to the Quick raid screen
+    await operator(page); await page.click('#efcLoActs [data-lo="loadout"]'); await page.waitForFunction(() => UI.screen === 'hideout');
+    await page.reload(); await operator(page); await page.click('#efcLoActs [data-lo="loadout"]');
+    await page.evaluate(() => efcCall('weaponmods:open', 'primary')); await page.waitForSelector('dialog[open]'); await page.evaluate(() => document.querySelector('dialog[open]').close());
+    await page.click('#scr-hideout [data-back]'); await page.waitForFunction(() => UI.screen === 'loyaop');
+    await page.click('#efcLoActs [data-lo="loadout"]'); assert.equal(await page.textContent('#efcHoGo'), 'Start raid');
+    await page.click('#efcHoGo'); await raid(page);
+    assert.deepEqual(await page.evaluate(() => [EFC_LOYA_RAID.op?.id, !!EFC_LOYA_RAID.op?.quick, EFC_LOYA_RAID.op?.rebel.id]), [OP.id, false, 'mila']);
+  },
   async reload({ page }) {
     await operator(page); await page.reload(); await operator(page);
     await dropGpu(page); await operator(page); // the graphics card drops the page on the operator screen: it reloads by itself

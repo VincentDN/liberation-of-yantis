@@ -59,6 +59,7 @@ function efcHoRender() {
   }
   efcOperatorEquipment('efcOpHideoutGrids', st?.loadout);
   $('efcHoNote').textContent = EFC_HO.note;
+  $('efcHoGo').textContent = efcHoOp()?.loadout ? 'Done' : 'Start raid';
   const first = root.querySelector('[data-lo-inv="sort"]') || root.querySelector('#efcHoGo') || root.querySelector('[data-back]');
   if (first) first.dataset.focus = ''; // where uiGo puts the focus on arrival (src/09e-menus.js)
   efcUiFocusBack(root, mark);
@@ -103,8 +104,17 @@ efcOn('ui:screen', (name, fresh) => {
   if (name === 'hideout') { if (fresh) EFC_HO.note = ''; efcHoRender(); }
   else if (EFC_HO.filter) EFC_HO.filter = null;
 });
+/* Opened from a campaign operation (Edit loadout on the operator screen), the button at the bottom goes on with that operation: it never opens
+   the Quick raid screen (U61, Vincent 30 Dec 2026). Looks and loadout only (op.loadout): back to the operator screen, there is no raid to start. */
+const efcHoOp = () => (typeof efcLoyaCampaignOp === 'function' ? efcLoyaCampaignOp() : null);
+function efcHoGo() {
+  const op = efcHoOp();
+  if (!op) uiGo('raid');
+  else if (op.loadout || typeof efcLoyaOpReady !== 'function' || EFC_LOYA_OP.op !== op) uiGo('loyaop');
+  else efcLoyaOpReady();
+}
 efcOn('ui:init', () => {
   $('scr-hideout').addEventListener('click', efcHoClick);
-  $('efcHoGo').addEventListener('click', () => uiGo('raid'));
+  $('efcHoGo').addEventListener('click', efcHoGo);
 });
 for (const ev of ['inv:changed', 'stash:changed']) efcOn(ev, () => { if (typeof UI !== 'undefined' && UI.screen === 'hideout' && MATCH.state === 'menu') efcHoRender(); });

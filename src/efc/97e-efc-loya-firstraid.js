@@ -42,7 +42,7 @@ function efcFirstRaidSay(key, text) {
   if (!el) {
     if (!text || !$('hud')) return;
     el = EFC_FR.el = document.createElement('div'); el.id = 'efcFirstRaid'; el.className = 'efc-prompt'; el.setAttribute('aria-live', 'polite'); el.style.top = '74%'; $('hud').appendChild(el);
-    const css = document.createElement('style'); css.textContent = 'body #hud.efc-raid.efc-hud-bodycam > #efcFirstRaid { visibility: visible; }'; document.head.appendChild(css);
+    const css = document.createElement('style'); css.textContent = 'body #hud.efc-raid.efc-hud-bodycam > #efcFirstRaid { visibility: visible; } @media (min-height: 1200px) and (min-width: 1800px) { #efcFirstRaid > span { zoom: 1.333; } } @media (min-height: 2000px) and (min-width: 3000px) { #efcFirstRaid > span { zoom: 2; } }'; document.head.appendChild(css);
   }
   const t = text ? `<span>${key ? `<b>${esc(key)}</b>` : ''}${esc(text)}</span>` : '';
   if (el.dataset.t !== t) { el.dataset.t = t; if (t) el.innerHTML = t; }

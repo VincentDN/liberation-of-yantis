@@ -7,7 +7,7 @@
    One switch (Settings.efcBarkCaptions, the row it always was) and one text size (Settings.efcCapSize, --cap on the page) for all of them,
    the words of the man who kills you (50 downed) and of the friend in the intro (97d) included. */
 Settings.efcCapSize ??= '1';
-const EFC_CAP = { gap: 4, edge: 10, hud: ['msg', 'efcObj', 'efcAmbObj', 'efcCompass', 'efcRaidMsg', 'efcDownedSay', 'efcPrompt', 'efcTakedown', 'efcCutPrompt', 'efcRpgPrompt', 'efcFirstRaid', 'efcRtoMark', 'efcCutMark', 'efcObjMark', 'efcAmbMark'] };
+const EFC_CAP = { gap: 4, edge: 10, hud: ['msg', 'efcObj', 'efcAmbObj', 'efcCompass', 'efcRaidMsg', 'efcDownedSay', 'efcPrompt', 'efcTakedown', 'efcCutPrompt', 'efcRpgPrompt', 'efcFirstRaid', 'efcRtoMark', 'efcCutMark', 'efcObjMark', 'efcAmbMark', 'efcBodyMark'] };
 function efcCapSize() { const k = +Settings.efcCapSize; document.documentElement.style.setProperty('--cap', String(k >= 0.5 && k <= 2 ? k : 1)); }
 /* Switched off: what is up goes at once */
 function efcCapSwitch() {

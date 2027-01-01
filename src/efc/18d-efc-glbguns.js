@@ -226,6 +226,12 @@ function efcGlbGunReady(id) {
   const ours = (k) => k === id || k.startsWith(id + '~');
   for (const cache of [VM.models, typeof WORLD_GUN_GEO !== 'undefined' ? WORLD_GUN_GEO : {}, typeof GRIP_SHAPES !== 'undefined' ? GRIP_SHAPES : {}, typeof PALM_GRIDS !== 'undefined' ? PALM_GRIDS : {}])
     for (const k of Object.keys(cache)) if (ours(k)) delete cache[k];
+  // the gun in the operator's hands on the menu screens too: drawn before the file came, it stayed the stand-in (an M4 for the SAK-21; Vincent, 30 Dec 2026)
+  if (typeof SKV !== 'undefined') {
+    for (const cache of [SKV.guns, SKV.lguns || {}]) for (const k of Object.keys(cache)) if (ours(k)) delete cache[k];
+    if (SKV.pose && ours(SKV.pose.key)) SKV.pose = null;
+    for (const set of [SKV.models, SKV.lmodels || {}]) for (const M of Object.values(set)) if (M.key && ours(M.key)) M.key = '';
+  }
   if (VM.curDef && VM.curDef.id === id && typeof vmEquip === 'function') vmEquip(VM.curDef);
   if (typeof efcEmit === 'function') efcEmit('glbguns:ready', id);
 }

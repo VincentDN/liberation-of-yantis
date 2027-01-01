@@ -158,7 +158,7 @@ function efcBattleTaken() {
 
 /* ---------- The battle ---------- */
 function efcBattleGo() {
-  const F = EFC_BATTLE_FIGHT; F.go = true; F.heat = [MATCH.time + 25, MATCH.time + 80]; // HQ knows from the start; the drones come a minute later
+  const F = EFC_BATTLE_FIGHT; F.go = true; F.line = ''; /* the objective line is drawn again */ F.heat = [MATCH.time + 25, MATCH.time + 80]; // HQ knows from the start; the drones come a minute later
   efcAllyHeat('battle'); if (!efcConvoyMap()) hudMsg('The attack begins. Go!', 'ally', 4);
 }
 efcOn('convoy:sprung', () => { if (efcBattleOp() && !EFC_BATTLE_FIGHT.go) efcBattleGo(); });
