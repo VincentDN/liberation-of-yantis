@@ -96,7 +96,7 @@ all five sizes, with a column out, a siege, and a column while the camp is hunte
 (`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
 Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 
-## P2 — Guns and attachments: retire the Zenitco, fewer parts a raid, strip, take and name (Vincent, 1 Jan 2027; plan only)
+## P2 — Guns and attachments: retire the Zenitco, fewer parts a raid, strip, take, name and color (Vincent, 1 Jan 2027; plan only)
 
 > "AK Zenitco can now be deprecated as it is part of the AKMS upgrade tree. I would tune the amount of attachments you can find for the gun you are
 > carrying to 1-2 per raid. And unrelated attachments 1-2 as well"
@@ -104,6 +104,9 @@ Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 > "we will also need some kind of Strip Weapon feature, where you can take all attachments and release them to inventory. When selecting attachments, you
 > should also be able to take them from other weapons, with a small mention of 'take from [other gun]'. You should be able to name guns and pre-save gun
 > builds with names as well"
+>
+> "add an option to set color per part as well. You should also be able to color your magazine. So when done, you can separately color your stock,
+> handguard, small attachments, grip, magazine and silencer"
 
 **Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
 
@@ -183,9 +186,26 @@ A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin o
 - **Trap:** every loader rebuilds an item from the fields it knows and would drop a name without a word: `efcItemNorm` (20), `efcWorldItem` (30), the stash load
   (22, which drops an unknown list of builds too). All need it, and a name is player text, so it is always escaped. Old saves need nothing.
 
+### ZN6 A color for each part (M, then L for the other guns)
+
+- **Today:** one Paint setting colors handguard, grip and stock together, on five guns only (AKMS, SKS, RPK, Draco, SAK-21; `18gb-efc-loya-paint.js`).
+  The magazine, the suppressor and the other attachments can't be colored.
+- **Then six colors, each set by itself:** stock, handguard, grip, magazine, silencer (any muzzle part), and small attachments together (sight, foregrip, side
+  part). Glass, lasers and lamps are never painted. The gun's own body keeps the Finish setting (factory or camouflage).
+- **In the workbench:** a row of color swatches under each of those parts, and "Color everything" on top, which does what Paint does now and adds the rest.
+  Small attachments share one color, shown once. Colors stay free. To choose from: factory, the five of today, and three new ones: tan, olive and white.
+- **The color belongs to the place on the gun, not to the loose part.** Swap the magazine and the new one is the same color. A part that is stripped (ZN3) or
+  taken by another gun (ZN4) goes over in its factory color, so equal parts still stack in the stash. Builds (ZN5) remember all six.
+- **How:** `mods.paint` becomes one color per place; an old save's single color is read as stock, handguard and grip. Each place gets its own hidden slot in the gun's
+  key, as paint has now, so the same colors show on the soldier, on the ground, in pictures and on the magazine in the hand during a reload.
+- **Two steps.** First the five guns above, all six places. Then the other guns: added attachments and magazines are pieces of their own on most of them, but
+  factory stocks, handguards and grips are often one piece with the gun and have to be cut loose per gun. Where that can't be done cleanly the row is left out.
+- **Watch:** guns seen on others and on the ground keep at most seven colors (`GUN_LOOKS.max`, 06) and merge the closest; six colors plus metal and glass can pass that.
+  Measure the cost of a higher limit with a full raid of men before raising it. Magazines drawn with the gun's metal on them (18p) must not color the gun.
+
 ### Order, files and check
 
-ZN1 first, then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4 and ZN5 come after in that order (each uses the one before); they do not wait for ZN2, and
+ZN1 first, then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4, ZN6 and ZN5 come after in that order (builds come last, so that they remember the colors); they do not wait for ZN2, and
 matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-mods`, `30`, `50-efc-ui-workbench`, `92e` and the handbook. ZN1 and ZN2 change `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
 `standard.js`, `island/shared/campaign/cargo.js`, `island/band/troops.js`. The easier first raids (`97e`) touch the same roll: their sure vest stays.
 
@@ -195,10 +215,13 @@ matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-
 4. About 29 tests name the gun and change with it. `test-loya-gun-combos` runs for the AKMS build, and allies and grenadiers are looked at close up and far away.
 5. ZN3 to ZN5: after any strip, take or build, the number of each part owned is the same as before, also after a reload of the page. Cancel changes nothing. A named gun
    keeps its name through a raid and home. Extend `test-weaponmods.mjs` and `test-loya-inventory.mjs`; the workbench at all five screen sizes, by mouse and by keyboard.
+6. ZN6: each place in a different color, seen close up, on an ally, on the ground, in the stash picture and during a reload; only that place changes. Old painted guns
+   look as before. `test-loya-gun-combos`, `test-loya-gun-places` and `test-loya-crowd-cost` stay green.
 
 **Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring M4A1s; enemies and allies keep the look as an AKMS; bodies count
 towards the 1 or 2; the gun carried in decides, not one picked up; stripping keeps paint and name;
-builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest.
+builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest;
+a color stays with the gun, not the part; the three new colors.
 
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
