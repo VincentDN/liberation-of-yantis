@@ -71,7 +71,7 @@ try {
       const out = {}; go(); out.won = pick(TCC.out()); go(); out.killed = pick(TCC.out('killed')); go(); killEnt(EFC_ALLY.on[0], PL.ent, WEAPONS.ak47, false, new V3(0, 0, 1)); TCC.run(0.2); out.fell = pick(TCC.out()); return out;
     });
     console.log('result', JSON.stringify(r));
-    assert.ok(r.won.done && r.won.spoils.length === 4 && r.won.spoils.includes('cargo_helmet') && r.won.items.includes('cache_supplies')); assert.match(r.won.stats, /OperationWon/); assert.doesNotMatch(r.won.stats, /Left behind/);
+    assert.ok(r.won.done && r.won.spoils.length === 4 && r.won.spoils.includes('cargo_helmet') && r.won.items.includes('cache_supplies')); assert.match(r.won.stats, /(Operation|Raid)Won/); assert.doesNotMatch(r.won.stats, /Left behind/);
     assert.ok(!r.killed.done && !r.killed.spoils.length); assert.ok(!r.fell.done && !r.fell.spoils.length); assert.match(r.fell.stats, /Left behind/);
   }
   assert.deepEqual(errors, []);

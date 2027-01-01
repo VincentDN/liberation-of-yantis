@@ -51,10 +51,10 @@ function efcDaySkin(id, p) {
   if (!SKINS[own]) SKINS[own] = Object.assign({}, SKINS[id], { loya: none ? Object.assign({}, L, { backpack: EFC_LOYA_COSMETICS.backpack.find((b) => b.id === EFC_DAY.pack) }) : L });
   return own;
 }
-/* Beside a bed, where there is room: at its foot, else along it */
+/* Beside a bed, where there is room: at its foot, else along it, else close to it between two beds (the outpost's bunk room) */
 function efcDayBeside(e) {
   const h = Math.sign(Math.sin(e.yaw)) || 1, { x, z } = e.pos, y = e.pos.y;
-  return [[x - h * 1.3, z], [x - h * 0.35, z - 0.85], [x - h * 0.35, z + 0.85]].find(([a, b]) => Math.abs(gy0(a, b) - y) < 0.1 && botSpotFree(a, b, y, false)) || null;
+  return [[x - h * 1.3, z], [x - h * 0.35, z - 0.85], [x - h * 0.35, z + 0.85], [x - h * 0.35, z - 0.7], [x - h * 0.35, z + 0.7]].find(([a, b]) => Math.abs(gy0(a, b) - y) < 0.1 && botSpotFree(a, b, y, false)) || null;
 }
 function efcDayPlace(D) {
   const L = EFC_FOLK.list; let spot = null;

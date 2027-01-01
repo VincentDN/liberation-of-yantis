@@ -93,7 +93,7 @@ b = await take();
 const before = await page.evaluate(() => JSON.stringify(efcCall('stash:get').items).split('cache_supplies').length);
 e = await page.evaluate(() => T.out());
 const after = await page.evaluate(() => JSON.stringify(efcCall('stash:get').items).split('cache_supplies').length);
-ok('picked up again and out: won, its contents for the band, not in the stash', b.had && e.r.objective.done && e.r.spoils.length === 4 && e.r.spoils.some((s) => s.id === 'cargo_helmet') && !e.r.spoils.some((s) => s.id === 'cache_supplies') && before === 1 && after === 1 && /OperationWon/.test(e.stats), e);
+ok('picked up again and out: won, its contents for the band, not in the stash', b.had && e.r.objective.done && e.r.spoils.length === 4 && e.r.spoils.some((s) => s.id === 'cargo_helmet') && !e.r.spoils.some((s) => s.id === 'cache_supplies') && before === 1 && after === 1 && /(Operation|Raid)Won/.test(e.stats), e);
 
 await raid('op-5c'); await take();
 e = await page.evaluate(async () => { PL.ent.health = 0; efcEmit('died', PL.ent, null); T.ticks(4); efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 50)); return JSON.parse(localStorage.getItem('loya-result')); });

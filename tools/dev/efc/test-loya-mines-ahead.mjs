@@ -32,9 +32,11 @@ try {
   if (!part || part === 1) {
     const s = await page.evaluate(async () => {
       const out = {}; await GO({ region: 'agia-marina', map: 'claudov', op: 'depot', level: 'settlement', scout: true, free: true, response: 2 }); efcAiSee = () => 0;
-      const me = PL.ent, look = (F, d) => { const [x, z] = efcMfXZ(F, 0, d); me.pos.set(x, groundHeight(x, z, F.y + 1, 0.1), z); PL.yaw = me.yaw = Math.atan2(-(F.x - x), -(F.z - z)); PL.pitch = me.pitch = -0.05; };
+      const me = PL.ent, look = (F, d, at) => { const [x, z] = at || efcMfXZ(F, 0, d); me.pos.set(x, groundHeight(x, z, F.y + 1, 0.1), z); PL.yaw = me.yaw = Math.atan2(-(F.x - x), -(F.z - z)); PL.pitch = me.pitch = -0.05; };
       const L = EFC_MF.fields; out.n = L.length; out.before = EFC_SCT.mines.size; out.F = [L[1].i, L[1].x, L[1].z];
-      for (let i = 0; i < 90 && !EFC_SCT.mines.size; i++) { look(L[1], L[1].hd + 5); matchTick(1 / 30, true); } out.seen = [...EFC_SCT.mines]; out.reach = !!efcMfReach(me);
+      const clear = Array.from({ length: 32 }, (_, k) => [L[1].x + Math.cos(k * TAU / 16) * (k < 16 ? 7 : 11), L[1].z + Math.sin(k * TAU / 16) * (k < 16 ? 7 : 11)]).filter(([x, z]) => { const y = groundHeight(x, z, L[1].y + 1, 0.1); return botSpotFree(x, z, y, false) && lineClear(new V3(x, y + 1.54, z), new V3(L[1].x, L[1].y + 1, L[1].z)); });
+      out.clear = clear.length; const at = clear[0]; // a place to stand with nothing in the way
+      for (let i = 0; i < 90 && !EFC_SCT.mines.size && at; i++) { look(L[1], 0, at); matchTick(1 / 30, true); } out.seen = [...EFC_SCT.mines]; out.reach = !!efcMfReach(me);
       EFC_SCT.mines.add(L[0].i); const r = {}; efcRaidExtract(efcCall('map:data').extracts[0]); for (let i = 0; i < 90 && !EFC_LOYA_RAID.result; i++) matchTick(1 / 30, false); out.result = EFC_LOYA_RAID.result && EFC_LOYA_RAID.result.scout;
       await GO({ region: 'agia-marina', map: 'claudov', op: 'depot', level: 'settlement', response: 2, scouted: { seen: [], radio: false, ways: [], mines: [1] } });
       const F = EFC_MF.fields.find((f) => f.i === 1); out.same = Math.abs(F.x - out.F[1]) + Math.abs(F.z - out.F[2]) < 0.01; out.marks = efcCall('scouted:state').marks;

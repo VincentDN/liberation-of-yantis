@@ -192,7 +192,7 @@ body #hud.efc-raid.efc-hud-bodycam > :is(#efcAmbObj, #efcAmbMark) { visibility: 
 function efcAmbMarkAt(p, text) { if (EFC_AMB.mark) efcEdgeMark(EFC_AMB.mark, p, text); }
 function efcAmbMark() {
   const C = EFC_AMB.crates[0], me = PL.ent; if (!EFC_AMB.mark) return;
-  if (!C || EFC_RPG.slot || EFC_RPG.near || !me.alive) { EFC_AMB.mark.style.display = 'none'; return; }
+  if (!C || EFC_RPG.slot || EFC_RPG.near || EFC_AMB.done || !me.alive) { EFC_AMB.mark.style.display = 'none'; return; }
   efcAmbMarkAt(new V3(C.x, C.y + 1.1, C.z), `RPG ${Math.round(hyp(C.x - me.pos.x, C.z - me.pos.z))} m`);
 }
 efcOn('rpg:taken', efcAmbObjectives);

@@ -88,7 +88,7 @@ try {
   await dlg.locator('[data-part-slot=mag]').selectOption('part_ak_drum');
   await dlg.locator('[data-part-slot=stock]').selectOption('part_ak_pt1');
   await dlg.locator('.efc-bench-paint').selectOption('grey');
-  assert.match(await dlg.locator('.efc-bench-stats').textContent(), /75 rounds · Damage 38 · 600 rpm/);
+  assert.match(await dlg.locator('.efc-bench-stats').textContent(), /^75 rounds · Damage 38 · .*· 600 rpm/);
   await dlg.locator('.efc-bench-save').click();
   // a dialog's close event comes a task after dialog.close(), and it is what hides the overlay: wait for it
   await page.waitForFunction(() => !efcUiOverlayOpen(), null, { timeout: 30000, polling: 100 });

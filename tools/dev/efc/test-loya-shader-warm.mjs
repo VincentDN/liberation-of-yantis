@@ -3,7 +3,7 @@
 // real desktop path runs, and any read that would make a PC wait for an unfinished program is caught. Counted, with who asked (call stack):
 // programs linked by the satellite picture, water probes, warm-up picture, shadow warm-up, startMatch, the first 10 s of the raid and a picture with everything in it: none.
 // The generated textures' programs (02b-texlab.js) are made once each, in the background while the photos download.
-// Not covered, still compiled on the spot: the sky's reflection cube (buildEnvCubes, 1 program), Simoun's water simulation (waterReady, 1), the item pictures (efcThumbRender, 2), the loot panel's operator (efcGunWarmOperator, 89d).
+// Not covered, still compiled on the spot: the sky's reflection cube (buildEnvCubes, 1 program), Simoun's water simulation (waterReady, 1), the item pictures (efcThumbRender, 2 and since the gun parts have their own pictures 2 more, all at loading), the loot panel's operator (efcGunWarmOperator, 89d).
 // MAP and QUALITY choose another map or preset; MINES=1 an operation with the Occupier's minefields (97n).
 import assert from 'node:assert/strict';
 import { openGame, launchEfcBrowser } from './harness.mjs';
@@ -53,7 +53,8 @@ try {
   assert.ok(r.loaded.gpuCompileScene > 50 && r.loaded.gpuDryWarm + r.loaded.gpuDryRun > 10, 'the background compiles did the work');
   assert.ok(r.loaded.texLabWarm > 40 && r.loaded.texLabWarm < 90, 'the textures\' programs are made once each, ahead');
   for (const n of ['buildTextures', 'buildSatelliteMap', 'waterProbes', 'ripplePrime', 'warmupRender', 'shadowWarm', 'efcLateWarm', 'startMatch', 'raid']) assert.equal(r.links[n] || 0, 0, `${n} compiled ${r.links[n]} programs on the spot`);
-  assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 2, 'no more programs than the known four are made on the spot');
+  assert.ok((r.waits.waterReady || 0) <= 1 && (r.waits.buildEnvCubes || 0) <= 1 && (r.waits.efcThumbRender || 0) <= 4, 'no more programs than the known six are made on the spot');
+  assert.equal(r.links.efcThumbRender || 0, r.loaded.efcThumbRender || 0, 'the item pictures make theirs behind the loading screen, none in the raid');
   for (const n of ['texLabWarm', 'buildTextures', 'buildEnvironment', 'other', 'gpuDryWarm', 'gpuCompileScene', 'gpuDefer', 'gpuProgramsReady', 'warmupRender', 'shadowWarm', 'buildSatelliteMap', 'startMatch', 'raid']) assert.equal(r.waits[n] || 0, 0, `${n} waited for ${r.waits[n]} unfinished programs`);
   assert.deepEqual(r.bad, []); assert.equal(r.late, 0); assert.equal(r.blank, 0);
   assert.deepEqual(errors, []);
