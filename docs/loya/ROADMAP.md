@@ -198,7 +198,7 @@ Quick raid for three, stage 2 the campaign together. **Nothing starts before Vin
 
 Talk to your fighters on the island map, without loading; visit the camp now and then, for a workbench, a shooting lane and a headset with small combat
 simulations; lift your fighters' morale. The plan, what exists today and the twelve cards (CM1 to CM12): [CAMP.md](CAMP.md). **Nothing starts before Vincent
-says go.** Filed beside co-op; which of the two goes first is his to say. His four picks are in CAMP.md, "Vincent's picks".
+says go.** Filed beside co-op; which of the two goes first is his to say. He approved the ideas on 1 Jan (CAMP.md, "Decided").
 
 ## 0. What changed (8 Dec, 20:33)
 
