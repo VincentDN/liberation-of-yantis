@@ -16,6 +16,15 @@
 > 22 Dec: the vision, the five pillars, the six phases and the W cards (from W1) are in [GREATEST.md](GREATEST.md). This file keeps
 > the S, F and N cards, bugs and owner fixes.
 
+## P1 — The "Free Yantis" opener (Vincent, 1 Jan 2027)
+
+The playable opening (`src/efc/97d-efc-loya-intro.js`, "This is Yantis"). **On `beta` 1 Jan 2027, waits for Vincent's look:**
+
+- No sniper: the truck's crew is five riflemen, never the rooftop Marksman, a shield or a launcher, and nobody carries a long-range rifle.
+- The player takes a fifth of a hit, heals all the time and never drops under 45 health. He cannot die here (that was already so).
+- The title waits for the last man, however long it takes. He falls in slow motion, the picture blurs out, then the title comes.
+- After 20 s a line says how many soldiers are left, and they come looking for the player. Numbers are Claude's, not confirmed.
+
 ## P1 — Soldiers that never get stuck (Vincent, 24 Dec 2026)
 
 Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). **On `beta` 24 Dec:** all eleven steps; waits for Vincent's look.

@@ -2,13 +2,18 @@
    comes on, a friend whispers, the two walk down to the road past the words in the sky, duck under a helicopter fleet, check the
    magazine, kick a crate open, load the rocket, and take the APC on the road; the fight runs into the title.
    It is a raid on Lykos pass with its own kit and no way to lose: nothing is taken from or banked in the stash, and the player cannot
-   die. It plays the first time Campaign is pressed on a browser without a campaign, then goes on to the island; "This is Yantis" in the
+   die. The title waits for the last man of the crew: he falls in slow motion, the picture blurs out, then it comes (Vincent, 1 Jan 2027). It plays the first time Campaign is pressed on a browser without a campaign, then goes on to the island; "This is Yantis" in the
    main menu plays it again. Enter skips it. Other systems ask efcCall('intro:active').
    The steps are EFC_INTRO_BEATS below, in order: start() once, step(dt) until it returns true. */
 const EFC_INTRO = {
   on: false, opening: false, from: '', beat: -1, t: 0, prev: null, pal: null, helis: [], texts: [], song: null, swell: null, point: null, veh: [], crew: [], crate: null, ui: null, bird: 2, key: 'loya-intro-seen',
   // where it happens (x, z): the friend's way down from the olive grove to the gap in the ridge above the road
-  start: [-45, 37], walk: [[-31, 30], [-20, 25], [1.5, 25]], crateAt: [3.4, 24.4], fire: [3.2, 13.6], palFire: [-0.4, 14.2], stop: -3, floor: 25,
+  start: [-45, 37], walk: [[-31, 30], [-20, 25], [1.5, 25]], crateAt: [3.4, 24.4], fire: [3.2, 13.6], palFire: [-0.4, 14.2], stop: -3,
+  // the player: share of a hit that counts, health he never drops under, health back per second, under fire too
+  hurt: 0.2, floor: 45, heal: 12,
+  // the last man: world speed, real seconds to ease into it, when the blur starts, when the title comes; endT is the real time since he fell (-1: not yet)
+  slow: 0.22, slowIn: 0.25, blurAt: 1.1, titleAt: 2.9, endT: -1,
+  hunt: 20, // seconds into the fight from which men still standing are told where the player is, so nobody waits out of sight
 };
 efcProvide('intro:active', () => EFC_INTRO.on);
 function efcIntroSeen() { try { return !!localStorage.getItem(EFC_INTRO.key); } catch (e) { return true; } }
@@ -43,7 +48,7 @@ async function efcIntroOpen(from) {
   } catch (e) { console.error('[efc] the intro could not start', e); efcIntroSongsStop(); UI.busy = false; UI.flow = null; if (MATCH.state === 'menu') toMenu('main'); return false; } finally { I.opening = false; }
 }
 function efcIntroStart() {
-  const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = I.swelling = false; I.voiced = [];
+  const I = EFC_INTRO; I.on = true; I.beat = -1; I.t = 0; I.done = I.swelling = false; I.voiced = []; I.endT = -1; I.n2 = I.opened = false; I.magT = I.halt = 0; // played again in the same page
   try { localStorage.setItem(I.key, '1'); } catch (e) { /* storage unavailable */ } // seen once it starts: leaving half-way never traps the player in it
   I.prev = { map: Settings.map, mode: Settings.mode, op: EFC_LOYA_RAID.op, perk: null };
   EFC_LOYA_RAID.op = null; Settings.map = 'convoy'; Settings.mode = 'raid';
@@ -59,7 +64,7 @@ function efcIntroFinish() {
   if (island) { if (EFC.loya.test) I.went = 'intro'; else efcLoyaToIsland('intro'); }
 }
 function efcIntroClear() {
-  const I = EFC_INTRO; if (!I.on) return; I.on = false; I.beat = -1;
+  const I = EFC_INTRO; if (!I.on) return; I.on = false; I.beat = -1; I.endT = -1;
   document.body.classList.remove('efc-intro'); if (I.ui) { I.ui.root.remove(); I.ui = null; }
   for (const T of I.texts) { scene.remove(T.mesh); T.tex.dispose(); T.mesh.geometry.dispose(); T.mesh.material.dispose(); } I.texts.length = 0;
   for (const h of I.helis) { heliSoundStop(h); scene.remove(h.mesh); } I.helis.length = 0;
@@ -76,13 +81,21 @@ for (const [name, own] of [
   ['raid:commit', () => true], // the stash never hears about it
   ['raid:insertPick', () => 0],
 ]) { const base = EFC.services[name]; efcProvide(name, (...a) => (EFC_INTRO.on ? own(...a) : base ? base(...a) : undefined)); }
+/* Five riflemen for the truck: never the rooftop Marksman, a shield or a launcher, and nobody keeps a long-range rifle (he would hang back out of sight) */
+function efcIntroCrew(bots) {
+  const odd = (b) => b.efcMarksman || b.efcShw || b.efcLauncher || b.efcGunner, L = bots.filter((b) => b.squad === 'w' && !odd(b));
+  return L.sort((a, b) => !!a.weapon.ai.sniper - !!b.weapon.ai.sniper).slice(0, 5);
+}
+function efcIntroCrewArm() {
+  for (const b of EFC_INTRO.crew) if (b.weapon.ai.sniper) { b.weapon = WEAPONS.ak47; b.mag = b.weapon.mag; b.skin = 'assault'; setSoldierGun(b.model, b.weapon.key); soldierLook(b.model, b.skin, skinRel(b)); }
+}
 /* Nobody is on the map but the friend; the column's crew is kept aside for the truck */
 efcOn('raid:placed', () => {
   const I = EFC_INTRO; if (!I.on) return;
   const bots = entities.filter((e) => !e.isPlayer && !e.isRemote);
   for (const b of bots) { b.efcOff = true; b.off = true; b.alive = false; b.respawnT = Infinity; b.target = null; b.model.rag = null; b.model.root.visible = false; }
   EFC_GUNSHIP.at = -1; // no chance fly-over in the middle of the fleet
-  efcIntroPal(bots[0]); I.crew = bots.filter((b) => b.squad === 'w' && b !== bots[0]).slice(0, 5);
+  efcIntroPal(bots[0]); I.crew = efcIntroCrew(bots.slice(1));
 });
 efcOn('raid:begin', () => {
   const I = EFC_INTRO, me = PL.ent; if (!I.on) return;
@@ -99,9 +112,27 @@ function efcIntroSpot([x, z]) { const y = gy0(x, z), id = navNode(x, y, z); retu
 function efcIntroDamage(dmg, victim) {
   const I = EFC_INTRO; if (!I.on) return undefined;
   if (I.pal && victim === I.pal.b) return 0;
-  return victim === PL.ent ? Math.max(0, Math.min(dmg, PL.ent.health - I.floor)) : undefined;
+  if (victim !== PL.ent) return undefined;
+  return Math.max(0, Math.min(dmg, PL.ent.health - I.floor));
 }
-{ const L = EFC.hooks.damage || (EFC.hooks.damage = []); L.unshift((dmg, victim) => efcIntroDamage(dmg * 0.6, victim)); L.push(efcIntroDamage); }
+function efcIntroHeal(dt) { const I = EFC_INTRO, me = PL.ent; if (me.alive) me.health = Math.min(efcHealthMax(), me.health + I.heal * (I.endT >= 0 ? 12 : 1) * dt); }
+{ const L = EFC.hooks.damage || (EFC.hooks.damage = []); L.unshift((dmg, victim) => efcIntroDamage(dmg * EFC_INTRO.hurt, victim)); L.push(efcIntroDamage); }
+
+/* The end of the fight: the world slows as the last man falls and stays slow behind the title. Runs on real time, and waits while paused */
+{ const base = EFC.services['time:scale']; efcProvide('time:scale', (dt) => {
+  const I = EFC_INTRO, k = base ? base(dt) : 1; if (!I.on || I.endT < 0) return k;
+  if (MATCH.state !== 'paused') I.endT += dt;
+  return Math.min(k, 1 - (1 - I.slow) * clamp(I.endT / I.slowIn, 0, 1));
+}); }
+/* Men still standing after a while learn where the player is, a line says how many, and the friend's shots start to count */
+function efcIntroHunt(dt) {
+  const I = EFC_INTRO, me = PL.ent, now = MATCH.time, n = I.crew.filter((b) => b.alive).length;
+  for (const w of me.arms.slots) if (w && w.def.key === 'ak47') w.reserve = Math.max(60, w.reserve); // never out of rounds with a man still up
+  if (I.t < I.hunt) return;
+  if (!I.crateKey) efcIntroKey(String(n), n === 1 ? 'soldier left' : 'soldiers left');
+  if ((I.huntT -= dt) > 0) return; I.huntT = 4;
+  for (const b of I.crew) if (b.alive && !b.off) { b.lastKnown.copy(me.pos); b.lastSeenT = now - 1; b.chaseE = me; b.contactT = now; }
+}
 
 /* ---------- The friend: a rebel walked by the script, who shoots once the APC is dead ---------- */
 function efcIntroPal(b) {
@@ -128,7 +159,7 @@ function efcIntroPalStep(dt, now) {
       if (now > P.shot && b.arms.fireCd <= 0) { I.firePressed = true; if (++P.n % 4 === 0) P.shot = now + rand(0.8, 1.6); else P.shot = now + 0.14; }
     }
   }
-  b.yaw += clamp(angDiff(b.yaw, yaw), -5 * dt, 5 * dt); b.pitch = damp(b.pitch, pitch, 10, dt); b.lookYaw = b.yaw; b.dmgMul = 0.3;
+  b.yaw += clamp(angDiff(b.yaw, yaw), -5 * dt, 5 * dt); b.pitch = damp(b.pitch, pitch, 10, dt); b.lookYaw = b.yaw; b.dmgMul = P.fight && EFC_INTRO.t > EFC_INTRO.hunt ? 1 : 0.3;
   I.mx = 0; I.mz = dir ? (P.run ? 1 : 0.72) : 0; I.sprint = !!dir && P.run; I.crouch = P.duck && !dir;
   b.arms.slots[0].reserve = 90; I.reload = b.arms.slots[0].mag === 0;
   ctlMove(b, dt); ctlWeapon(b, dt, now); b.weapon = armsW(b).def; b.mag = armsW(b).mag; animSoldier(b, dt); efcIntroPalWave(b, dt);
@@ -226,10 +257,11 @@ function efcIntroFleetTick(dt) {
 /* ---------- On screen: eyelids, what the friend whispers, the key to press, skip, the title ---------- */
 function efcIntroUi() {
   const U = EFC_INTRO.ui = { root: document.createElement('div') }, r = U.root; r.id = 'efcIntro';
-  r.innerHTML = `<i class="lid a"></i><i class="lid b"></i><p class="say" aria-live="polite"></p><p class="key" aria-live="polite"></p><p class="live" aria-live="polite"></p><p class="skip"><b>Enter</b> Skip</p>
+  r.innerHTML = `<i class="blur"></i><i class="lid a"></i><i class="lid b"></i><p class="say" aria-live="polite"></p><p class="key" aria-live="polite"></p><p class="live" aria-live="polite"></p><p class="skip"><b>Enter</b> Skip</p>
 <section class="ttl" role="dialog" aria-label="Liberation of Yantis" hidden><div class="logo" role="img" aria-label="Liberation of Yantis"></div><p>A Vincent De Nil game</p><button type="button">Continue</button></section>
 <style>#efcIntro { position: fixed; inset: 0; z-index: 29; pointer-events: none; color: #f2eee3; font: 600 clamp(15px, 2.1vh, 26px)/1.3 "Barlow Condensed", sans-serif; }
 #efcIntro p { margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+#efcIntro .blur { position: absolute; inset: 0; opacity: 0; backdrop-filter: blur(0); transition: backdrop-filter 1.8s ease-in, opacity .3s linear; } #efcIntro .blur.on { opacity: 1; backdrop-filter: blur(14px); }
 #efcIntro .lid { position: absolute; left: 0; right: 0; height: 51%; background: #000; } #efcIntro .lid.a { top: 0; } #efcIntro .lid.b { bottom: 0; }
 #efcIntro .say { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: calc(1.25em * var(--cap, 1)); font-weight: 500; font-style: italic; width: max-content; max-width: 90vw; text-align: center; padding: .2em .8em; background: rgba(10,12,12,.62); } #efcIntro .say:empty { display: none; }
 #efcIntro .key { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: .35em .8em; background: rgba(10,12,12,.62); white-space: nowrap; } #efcIntro .key:empty { display: none; }
@@ -242,9 +274,9 @@ function efcIntroUi() {
 #efcIntro .ttl button:focus-visible { outline: 2px solid #f2eee3; outline-offset: 4px; }
 /* under the pause menu (30) and the click-to-play prompt (31), which stay in charge */
 body.efc-intro #hud, body.efc-intro #msg { visibility: hidden !important; } body.efc-intro #hud * { visibility: hidden !important; }
-@media (prefers-reduced-motion: reduce) { #efcIntro .ttl { transition: none; } }</style>`;
+@media (prefers-reduced-motion: reduce) { #efcIntro .ttl, #efcIntro .blur { transition: none; } }</style>`;
   document.body.appendChild(r);
-  for (const k of ['say', 'key', 'live', 'skip', 'ttl']) U[k] = r.querySelector('.' + k); U.lids = [...r.querySelectorAll('.lid')];
+  for (const k of ['say', 'key', 'live', 'skip', 'ttl', 'blur']) U[k] = r.querySelector('.' + k); U.lids = [...r.querySelectorAll('.lid')];
   U.ttl.querySelector('button').addEventListener('click', efcIntroFinish);
 }
 /* How far the eyes are open, 0 to 1: dark, two blinks, then open */
@@ -312,17 +344,21 @@ const EFC_INTRO_BEATS = [
     } },
   { id: 'free',
     start(I) {
-      efcIntroKey('', ''); if (I.swell && !I.swell.dead) { I.songVol = 0; I.swelling = true; efcLoopPlay(I.swell); } else I.songVol = 1; I.pal.fight = true; I.pal.seek = 0; I.pal.n = 0;
+      efcIntroKey('', ''); if (I.swell && !I.swell.dead) { I.songVol = 0; I.swelling = true; efcLoopPlay(I.swell); } else I.songVol = 1; I.pal.fight = true; I.pal.seek = 0; I.pal.n = 0; I.huntT = 0;
       efcIntroText(['FREE YANTIS!'], { to: [I.stop, -20], up: 17, d: 58, wait: 0.5, hold: 60, w: 46 }); efcIntroSay('Free Yantis!');
       const W = I.veh[1]; W.want = 0; I.outAt = I.t + 1.2;
     },
     step(dt, I) {
-      if (I.outAt && I.t > I.outAt && I.veh[1].v < 0.2) { I.outAt = 0; efcAmbOut(I.crew, [I.veh[1]]); I.crewN = I.crew.length; }
-      return !I.outAt && (I.t > 30 || (I.t > 12 && I.crew.every((b) => !b.alive)));
+      if (I.outAt && I.t > I.outAt && I.veh[1].v < 0.2) { I.outAt = 0; efcAmbOut(I.crew, [I.veh[1]]); efcIntroCrewArm(); I.crewN = I.crew.length; }
+      if (!I.outAt) efcIntroHunt(dt);
+      return !I.outAt && I.crew.every((b) => !b.alive); // however long it takes: the title never comes over a man still fighting
     } },
-  { id: 'title', // over the fight; it goes on behind
+  { id: 'last', // the last man falls in slow motion and the picture blurs out
+    start(I) { I.endT = 0; I.pal.fight = false; efcIntroKey('', ''); },
+    step(dt, I) { if (I.endT > I.blurAt) I.ui.blur.classList.add('on'); return I.endT > I.titleAt; } },
+  { id: 'title', // over the blurred, slowed picture
     start(I) { const U = I.ui; LOCK.quiet = false; showLockPrompt(false); U.skip.hidden = true; U.skip.textContent = ''; U.ttl.hidden = false; void U.ttl.offsetWidth; U.ttl.classList.add('on'); if (document.exitPointerLock) document.exitPointerLock(); U.ttl.querySelector('button').focus({ preventScroll: true }); },
-    step(dt, I) { return I.t > 16; } },
+    step(dt, I) { return I.endT > I.titleAt + 16; } },
 ];
 function efcIntroNext() {
   const I = EFC_INTRO, B = EFC_INTRO_BEATS[++I.beat]; I.t = 0; if (!B) { efcIntroFinish(); return; }
@@ -336,7 +372,7 @@ efcOn('tick', (dt) => {
   if (paused) { I.t -= dt; return; } // the raid goes on behind the pause menu; the steps wait, so the title never comes up under it
   if (I.sayT > 0 && (I.sayT -= dt) <= 0) I.ui.say.textContent = '';
   if ((I.bird -= dt) <= 0) { const p = PL.ent.pos, a = rand(0, TAU), near = I.quiet; I.bird = near ? rand(0.7, 1.8) : rand(2.5, 6); if (I.beat < 6 && !I.helis.length) sfxBird(new V3(p.x + Math.cos(a) * rand(8, 18), p.y + rand(3, 7), p.z + Math.sin(a) * rand(8, 18))); }
-  efcIntroTextsTick(dt); efcIntroPointTick(dt); efcIntroFleetTick(dt);
+  efcIntroTextsTick(dt); efcIntroPointTick(dt); efcIntroFleetTick(dt); efcIntroHeal(dt);
   if (EFC_INTRO_BEATS[I.beat].step(dt, I)) efcIntroNext();
 });
 function efcIntroTitled() { const B = EFC_INTRO_BEATS[EFC_INTRO.beat]; return EFC_INTRO.on && !EFC_INTRO.done && !!B && B.id === 'title'; }
