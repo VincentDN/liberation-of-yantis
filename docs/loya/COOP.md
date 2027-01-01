@@ -2,7 +2,7 @@
 
 > "Yes build a plan for co-op up to three players. Plan only for now, to be filed to roadmap as P5"
 
-**The ideas and the three choices below are approved (Vincent, 1 Jan 2027, 09:58 UTC). No card starts before he says go to build.** Until then the rule in `AGENTS.md` stands: LoYa is solo, multiplayer entries stay hidden.
+**The ideas and the three choices below are approved (Vincent, 1 Jan 2027, 09:58 UTC). No card starts before he says go to build.** It comes before the new camp ([CAMP.md](CAMP.md)), he said at 15:04 UTC; both are on hold. Until then the rule in `AGENTS.md` stands: LoYa is solo, multiplayer entries stay hidden.
 
 **Port, never reinvent:** co-op uses the lobby, squads, revive and shared loot that came with Claudov (`src/09c-net.js`, `35-efc-netlobby.js`,
 `23a-efc-downed.js`, `30-efc-world.js`). What is new is teaching LoYa's own systems, all built for one player, that there are three.

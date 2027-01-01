@@ -20,7 +20,8 @@
 
 ## Plans of 1 January 2027: start here
 
-Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 11:48 UTC: no card below starts before he says go.** His own words stand at the top of each plan.
+Everything Vincent asked for on 1 January, in his priorities. **His go of 15:04 UTC: "do P0, and then the P1-AKMS
+family work today. [...] Hold the others for now."** Being built: EX1, then the AKMS family work; [GUNS.md](GUNS.md) says which cards that covers. Every other card waits for his go. His own words stand at the top of each plan.
 
 ### Built that day, on `beta`
 
@@ -37,7 +38,7 @@ Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 
 | Priority | Cards | What | Size | Plan |
 | --- | --- | --- | --- | --- |
 | **P0** | EX1 | Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-plan-only) |
-| **P0** | RA1 to RA4 | Rifle ammo: say where the rounds went and which gun they feed; three times the Marksman rounds | S | [below](#p0--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-plan-only) |
+| **P0** | RA1 to RA4 | **On hold:** works as intended, he says. Rifle ammo: say where the rounds went and which gun they feed; three times the Marksman rounds | S | [below](#p0--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-plan-only) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
 | **P1** | FG1 to FG4 | Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
@@ -48,31 +49,32 @@ Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 
 | **P2** | MN1 to MN3 | Simpler campaign menu: one Loadout and stash button, the fluff gone, a bright red counterattack bar | S, M, S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P2** | BM1 to BM3 | Black Market Dealer: turns up around the island, buys your valuables, sells parts and special guns | M, M, M | [DEALER.md](DEALER.md) |
 | **P3** | NL1 to NL4 | No loading screens between stash and campaign map | M, S, M, S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
-| **P5** | CO1 to CO11 | Co-op raids for up to three. Ideas approved 1 Jan | 11 cards | [COOP.md](COOP.md) |
+| **P5** | CO1 to CO11 | Co-op raids for up to three. Ideas approved 1 Jan. **Comes before the new camp** | 11 cards | [COOP.md](COOP.md) |
 | **P5** | CM1 to CM12 | The new camp: talks on the map, rare visits, workbench, lane, headset fights, morale, a contest with banter and no stakes. Ideas approved 1 Jan | 12 cards | [CAMP.md](CAMP.md) |
 
-### Build order (Claude's proposal)
+### Build order
 
-1. **EX1, RA1 to RA4.** Small, and the only P0s.
-2. **SF1, SF2, then WB1.** The save file comes before the guns change, so there is a way back, and it helps his testing at once.
+Vincent's word comes first: EX1, then the AKMS family work, the rest on hold. The order of what is on hold is Claude's proposal.
+
+1. **EX1.** RA1 to RA4 only if he asks for them again.
+2. **(On hold)** **SF1, SF2, then WB1.** The guns now change first, without the save file as a way back.
 3. **The guns in one go: FG1 with ZN1 and ZN7, then FG3, FG4, FG2, ZN2.** ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice.
 4. **BN1, MN1, MN3, MN2.** The map's messages and menu.
 5. **ZN3, ZN4, ZN6, ZN5.** Builds last, so that they remember the colors.
 6. **BM1 to BM3,** after ZN2 (prices) and MN1 (the way into the stash).
 7. **NL1, NL2.** He plays them, then NL3 and NL4.
-8. **P5:** CO1 and CO2, or CM1 and CM2.
+8. **P5:** co-op (CO1, CO2), then the new camp.
 
-### Still Vincent's to choose
+### Answered by Vincent (1 Jan, 15:04 UTC)
 
-None of these holds up steps 1 and 2.
-
-1. Are ZN1 and ZN7 built together with FG1, ahead of the other P2 cards? Claude: yes.
-2. Does the summary after a raid stay? "Remove all the fluff and reports" was read as the field reports and the journal; the summary stays in the plan.
-3. Is the StG family of 1 January (StGMS as the wooden starter, Kurze, STGK) to become guns in the game? It is pictures only and **not a card**. It would change FG1, where the StG 44 is a rare find and the Mosin the free rifle.
-4. Which gun did he carry when rifle ammo seemed missing? With an AK or the Mosin, RA1 to RA4 cover it; with another gun there is more to find.
-5. Co-op or the new camp first? Both are P5.
-6. What the AKMS family is called. Vincent, 13:58 UTC: "I would like to redub the AKMS so it lists it as 'Kalashnikov Platform' or something to that effect. I have this notion that we should denote
-   weapons with a lot of parts as Platforms." Being talked through with him; no card until he picks a name. It would go into FG1 and ZN1, which rename guns anyway.
+| Question | Answer |
+| --- | --- |
+| The summary after a raid | Stays |
+| The StG family (StGMS, Kurze, STGK) | "Not right now. I kept it for concept only." Pictures only, no card |
+| Rifle ammo that seemed missing | "ignore WAI": works as intended |
+| Co-op or the new camp first | Co-op |
+| What the AKMS family is called | **AK Platform.** The build names itself, with the platform in smaller text after it: "AKMS", "Railed AKMS", "Super Heavy AKMS" or the player's own name, then "AK Platform". A Platform is a gun whose barrel and furniture can turn it into another kind of weapon |
+| The Draco and the AK-15K | Both belong to the AK Platform. "the Draco is a barrel type with sawn off stock basically, and the AK15K is an upgraded Draco short barrel" |
 
 Numbers and smaller picks are listed at the end of each plan ("Claude's picks"). Older open questions: the end of [CLAUDE-ROADMAP.md](CLAUDE-ROADMAP.md).
 

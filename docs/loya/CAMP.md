@@ -9,7 +9,7 @@
 > 09:58 UTC, on the four suggestions: "Good ideas, they are all approved. The shooting minigame should have some playful banter, a moment to engage in
 > no stakes combat"
 
-**Filed as P5 next to co-op ([COOP.md](COOP.md)). The ideas are approved; no card below starts before Vincent says go.** Numbers, wording and the order of the
+**Filed as P5 next to co-op ([COOP.md](COOP.md)). The ideas are approved; no card below starts before Vincent says go.** Co-op comes first (Vincent, 1 Jan, 15:04 UTC). Numbers, wording and the order of the
 cards are still Claude's proposal.
 
 **The loop in one line:** talk to your people on the map, every day, in seconds; go to the camp now and then, to tune a gun, try something new and lift the band.
