@@ -37,7 +37,7 @@ Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 
 | Priority | Cards | What | Size | Plan |
 | --- | --- | --- | --- | --- |
 | **P0** | EX1 | Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-plan-only) |
-| **P0** | RA1 to RA4 | Rifle ammo: say where the rounds went and which gun they feed; three times the Marksman rounds | S | [below](#p0--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-plan-only) |
+| **On hold** | RA1 to RA4 | Rifle ammo in loot: works as intended, says Vincent (1 Jan). Do not build | S | [below](#on-hold--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-works-as-intended) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
 | **P1** | FG1 to FG4 | Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
@@ -53,7 +53,7 @@ Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 
 
 ### Build order (Claude's proposal)
 
-1. **EX1, RA1 to RA4.** Small, and the only P0s.
+1. **EX1.** Small, and the only P0.
 2. **SF1, SF2, then WB1.** The save file comes before the guns change, so there is a way back, and it helps his testing at once.
 3. **The guns in one go: FG1 with ZN1 and ZN7, then FG3, FG4, FG2, ZN2.** ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice.
 4. **BN1, MN1, MN3, MN2.** The map's messages and menu.
@@ -69,7 +69,7 @@ None of these holds up steps 1 and 2.
 1. Are ZN1 and ZN7 built together with FG1, ahead of the other P2 cards? Claude: yes.
 2. Does the summary after a raid stay? "Remove all the fluff and reports" was read as the field reports and the journal; the summary stays in the plan.
 3. Is the StG family of 1 January (StGMS as the wooden starter, Kurze, STGK) to become guns in the game? It is pictures only and **not a card**. It would change FG1, where the StG 44 is a rare find and the Mosin the free rifle.
-4. Which gun did he carry when rifle ammo seemed missing? With an AK or the Mosin, RA1 to RA4 cover it; with another gun there is more to find.
+4. Answered 1 Jan: the rifle ammo works as intended, so RA1 to RA4 are on hold.
 5. Co-op or the new camp first? Both are P5.
 6. What the AKMS family is called. Vincent, 13:58 UTC: "I would like to redub the AKMS so it lists it as 'Kalashnikov Platform' or something to that effect. I have this notion that we should denote
    weapons with a lot of parts as Platforms." Being talked through with him; no card until he picks a name. It would go into FG1 and ZN1, which rename guns anyway.
