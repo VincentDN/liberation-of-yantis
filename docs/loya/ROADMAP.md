@@ -194,6 +194,12 @@ Play raids with one or two friends in the same squad. The plan, what works today
 Quick raid for three, stage 2 the campaign together. **Nothing starts before Vincent says go**; P5 is its place in line, behind P1 and the cards above.
 His picks are in COOP.md, "How it would play": whose war it is, what a friend's war can do to a guest's rebel, and our own relay server or the free service.
 
+## P5 — The new camp (Vincent, 1 Jan 2027; plan only)
+
+Talk to your fighters on the island map, without loading; visit the camp now and then, for a workbench, a shooting lane and a headset with small combat
+simulations; lift your fighters' morale. The plan, what exists today and the twelve cards (CM1 to CM12): [CAMP.md](CAMP.md). **Nothing starts before Vincent
+says go.** Filed beside co-op; which of the two goes first is his to say. His four picks are in CAMP.md, "Vincent's picks".
+
 ## 0. What changed (8 Dec, 20:33)
 
 Vincent lifted the "no reused code" jam rule, then asked to restart from the top: the first lanes had rebuilt systems Claudov

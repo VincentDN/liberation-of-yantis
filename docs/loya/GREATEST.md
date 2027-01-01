@@ -141,6 +141,7 @@ Claude's, not confirmed by Vincent; keep the numbers easy to change. His order: 
 4. An empty place stays empty: the seat of a fighter who died is not filled for a while.
 5. What you did shows: stolen guns on the rack, a freed place's green cloth, fewer people after a bad week.
 6. You can speak to people for one or two lines each. They speak of the last raid, of home, of who is missing. No quest marks.
+   (Vincent, 1 Jan 2027: fighters with something to say do get a "!". Planned, not built: [CAMP.md](CAMP.md).)
 7. The camp is acoustic and quiet: guitar, fire, wind. No menus open by themselves, no score, no tasks.
 8. It loads as fast as a raid map or faster, and costs the raid nothing.
 
