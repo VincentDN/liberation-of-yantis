@@ -66,7 +66,7 @@ These go before the open cards of the waves when work resumes.
 the pause menu's lines and the first-raid hint were small at 2560 and up (G49), and the pause lines moved under reduced motion (G51); the rocket crate's mark showed only
 when already in view, now it waits at the edge of the screen with an arrow; a recovery raid marks your body; nobody who is down himself is told to help somebody else
 (G58, 8, 9 and 30). `test-loya-ally-guns` and `test-loya-loss` were red since the Claudov starts moved into the container's doorway: both tests measured from a spot that
-was no longer open. Still open: outward hut doors on Simoun, outpost, convoy and forest road (G59, 13); the item preview covers the list at 1280x720 (G59, 17); the
+was no longer open. Still open: (the outward hut doors of G59, 13 are meant: no post sees you come in, `efcLcHut`; the item preview of G59, 17 stands over the operator's picture in the real bag, not over the list, measured 1 Jan at 1280x720); the
 developer battles list at small and very large screens (G49).
 
 ## Wave 0: running now
@@ -187,6 +187,9 @@ Nothing above waits for these.
 - The larger rewrites from the code review.
 - Voices: his own takes for pain and spotting (S19), and ElevenLabs credits for allies and soldiers.
 - Going live, and whether search engines may find it.
+- From the work of 1 Jan 2027: the look of the Workbench button and its list; how many gun parts lie in a raid (about six, a good one in three raids
+  of four); far gunshots getting quieter with distance, by ear; the class cards, where 49 abilities do something else in a raid than they say
+  (change the words or the raid); the Honey Badger, drawn with a suppressor but loud; the revolver's own sound.
 
 ## Results
 
