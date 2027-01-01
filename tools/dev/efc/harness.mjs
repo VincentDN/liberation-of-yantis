@@ -52,6 +52,9 @@ export async function openGame(o = {}) {
   await page.route('**/*', (r) => ((GAME_URL.startsWith('file:') ? r.request().url().startsWith('file:') : new URL(r.request().url()).origin === new URL(GAME_URL).origin) ? r.continue() : r.abort()));
   await page.goto(o.hash ? new URL(o.hash, GAME_URL).href : GAME_URL);
   await page.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu', null, { timeout: 300000, polling: 300 });
+  // Above 175 pictures a second the game moves half of the soldiers in each picture (HF.k, src/01-core.js), by the picture's number. A test that steps
+  // the raid itself draws none, so that number stands still and one half would never move. A quick machine reaches that speed on the menu.
+  await page.evaluate(() => { HF.k = 1; hfUpdate = () => {}; }); // eslint-disable-line no-func-assign, no-undef
   if (!o.noMap) await page.evaluate(() => mapEnsure(Settings.map));
   return { browser, page, errors };
 }

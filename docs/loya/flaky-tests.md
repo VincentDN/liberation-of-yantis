@@ -194,6 +194,9 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 
 Full run 53095037027 on 2a7ea249: every check passed, two only at the second try.
 
-- `test-loya-ally-blasts.mjs` (the breach, number 10 above): this time the log has it. The charge went off at 7.5, -65.4 while the man
-  the test watches stood at -29.8, -16.8, 61 m away. First thing to check: whether the watched man walked off or the charge was set at another post.
+- `test-loya-ally-blasts.mjs` (the breach, number 10 above): found, and it was the test. Above 175 pictures a second the game moves half of
+  the soldiers in each picture, by the picture's number (`HF.k`). The test steps the raid without drawing, so that number stood still and
+  half of the men never moved: the watched man's body stayed at his old post, 61 m from the charge. It needs a machine that draws the menu
+  that fast, so it was rare. With `HF.k = 2` set by hand it failed the same way. `harness.mjs` now keeps it at 1, for every test that
+  steps the raid itself.
 - `test-loya-soldier-drop.mjs`: 169 textures after the third walk against 168 after the second; one late picture, not seen before.
