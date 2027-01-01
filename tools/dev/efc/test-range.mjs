@@ -61,7 +61,7 @@ try {
       dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF', key: 'f', bubbles: true }));
       for (let k = 0; k < 45; k++) matchTick(1 / 30, false);
       const w = curW();
-      if (!w || w.def.id !== gun.wkey) out.push([gun.wkey, 'held ' + (w && w.def.id)]);
+      if (!w || w.def.key !== efcGunOf('w_' + gun.wkey).def.key) out.push([gun.wkey, 'held ' + (w && w.def.id)]);
       else if (w.reserve < w.def.reserve) out.push([gun.wkey, 'reserve ' + w.reserve]);
     }
     return out;

@@ -1,7 +1,7 @@
-// Low-poly test rifles (src/efc/18d-efc-glbguns.js): every file loads and bakes, each gun lies on the range's new-guns table and not
-// on the main one, never loot, can be taken, fires and reloads (the magazine refills) with no NaN; the G3's optic is split off.
-// Needs python3 build.py; serves dist/ itself. node tools/dev/efc/test-glbguns.mjs [sheet.png [sides.png]]:
-// contact sheet (hip and aimed per gun) and a side view of every gun with its anchors (magenta: grips, magazine, muzzle, sight line).
+// Low-poly test rifles (src/efc/18d-efc-glbguns.js), retired on 1 Jan 2027: every file still loads and bakes for whoever needs the model, and none
+// can be had any more; the G3's optic is split off.
+// Needs python3 build.py; serves dist/ itself. node tools/dev/efc/test-glbguns.mjs [sides.png]:
+// a side view of every gun with its anchors (magenta: grips, magazine, muzzle, sight line).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -13,7 +13,7 @@ const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.
 await new Promise((r) => setTimeout(r, 800));
 process.env.EFC_TEST_URL = `http://127.0.0.1:${PORT}/index.html`;
 const { openGame } = await import('./harness.mjs');
-const W = 960, H = 540, [sheet, sides] = process.argv.slice(2);
+const W = 960, H = 540, [sides] = process.argv.slice(2);
 const { browser, page, errors } = await openGame({ hash: '#range', noMap: true, w: W, h: H, keepCsp: true, settings: { map: 'claudov', mode: 'raid', quality: 'medium', efcLens: false } });
 const ok = (s) => console.log('ok   ' + s);
 try {
@@ -35,36 +35,10 @@ try {
   });
   console.log(JSON.stringify(lay));
   assert.ok(lay.state.every((s) => s === 'ready'), 'every file baked');
-  for (const id of ids) assert.ok(lay.test.find((t) => t.wkey === id && t.on), id + ' rests on the test table');
-  assert.deepEqual(lay.main, [], 'the main table leaves test guns out'); assert.ok(lay.loot.every((x) => x === true), 'never loot');
+  assert.deepEqual([lay.test, lay.main], [[], []], 'they lie on no table any more (Vincent, 1 Jan 2027)'); assert.ok(ids.every((id) => !lay.loot[ids.indexOf(id)]), 'and are no items');
   assert.ok(lay.optic > 500, 'the G3 optic is kept apart');
-  ok('every low-poly rifle lies on the new-guns table, not on the main table, never loot; G3 optic split off');
+  ok('every file bakes, the seven guns are on no table and no item; G3 optic split off');
 
-  const snap = () => page.evaluate(() => { renderer.info.reset(); renderer.info.render.frame++; renderFrame(0); return renderer.domElement.toDataURL('image/png'); });
-  const tiles = [];
-  for (const id of ids) {
-    const r = await page.evaluate((id) => {
-      const tick = (n) => { for (let i = 0; i < n; i++) matchTick(1 / 30, false); };
-      PL.ent.pos.set(0, 0, 14); PL.ent.vel.set(0, 0, 0); PL.yaw = Math.PI; PL.pitch = 0;
-      efcRangeTake(id); tick(60);
-      const w = curW(); return { held: w && w.def.id };
-    }, id);
-    if (sheet) tiles.push([id + ' hip', await snap()]);
-    if (sheet) {
-      await page.evaluate(() => { const st = { ads: true, sprint: false, speed: 0, grounded: true, crouch: false, empty: false, lat: 0, fwd: 0, fire: false, wall: 0, slide: 0 }; for (let i = 0; i < 90; i++) { VM.ads = 1; updateViewmodel(1 / 60, st); } });
-      tiles.push([id + ' aimed', await snap()]);
-      await page.evaluate(() => { const st = { ads: false, sprint: false, speed: 0, grounded: true, crouch: false, empty: false, lat: 0, fwd: 0, fire: false, wall: 0, slide: 0 }; for (let i = 0; i < 60; i++) { VM.ads = 0; updateViewmodel(1 / 60, st); } });
-    }
-    const r2 = await page.evaluate(() => {
-      const tick = (n) => { for (let i = 0; i < n; i++) matchTick(1 / 30, false); };
-      const w = curW(); w.mag = 10; vmKick(w.def, false); tick(20); w.mag = 0; w.reserve = 120; ctlStartReload(PL.ent);
-      let nan = false; for (let i = 0; i < 400 && (VM.action || PL.ent.arms.reload || w.mag < w.def.mag); i++) { tick(1); const e = VM.root.matrixWorld.elements; if (!e.every(Number.isFinite)) nan = true; }
-      return { mag: w.mag, full: w.def.mag, nan };
-    });
-    console.log(id, JSON.stringify({ ...r, ...r2 }));
-    assert.equal(r.held, id); assert.equal(r2.nan, false); assert.equal(r2.mag, r2.full, id + ' reload refills the magazine');
-  }
-  ok('each rifle is taken, fires and reloads');
   const sheetPng = async (tiles, cols, tw, th) => page.evaluate(async ([tiles, cols, tw, th]) => {
     const L = 22, cv = document.createElement('canvas'); cv.width = tw * cols; cv.height = (th + L) * Math.ceil(tiles.length / cols);
     const g = cv.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, cv.width, cv.height);
@@ -74,7 +48,6 @@ try {
     }
     return cv.toDataURL('image/png');
   }, [tiles, cols, tw, th]);
-  if (sheet) fs.writeFileSync(sheet, Buffer.from((await sheetPng(tiles, 4, W / 2, H / 2)).split(',')[1], 'base64'));
   if (sides) {
     const st = [];
     for (const id of ids) {
