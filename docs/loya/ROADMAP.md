@@ -85,6 +85,42 @@ either to `EFC_PAGES_SHARED`: live and beta would then share one stash. The volu
 a beta build (as `tools/dev/loya/test-pages-handoff.mjs` makes one). Also a damaged file, a newer one, full storage, a second open tab, and a file with page code in a rebel's name (it must show as text).
 Run `test-saves` and `test-save-rescue` again.
 
+## P1 — Pan and zoom freely in the workbench (Vincent, 1 Jan 2027; plan only)
+
+> "in workbench you should be able to pan and zoom on the gun freely. Changing an attachment will always bring you back to the normal camera view for that part"
+
+**Nothing is built; it starts when Vincent says go.** One card, **WB1 (S)**. Today you can turn the gun and zoom, but only towards the middle of the view: nothing pans. Every mouse button turns it.
+
+| What you do | What happens |
+| --- | --- |
+| Drag with the right or middle mouse button, or Shift + drag | Pans: the gun follows the pointer one to one, at any zoom |
+| Mouse wheel | Zooms towards the pointer, not the middle. Same limits as today. A touchpad zooms by how far you move, not a full step per tick |
+| Left drag, or a click on a part | As today: turns the gun (round the spot you look at), slides the part in view on its rail, or picks the part |
+| Shift + arrow keys, + and -, Home | Pan, zoom and the whole gun by keyboard |
+| Change an attachment | The camera always snaps to that part's normal view, wherever you were |
+
+**Rules**
+
+1. **Every change of an attachment snaps back**, also "As it came" and also when that slot was already picked. A part with no view of its own (furniture) goes to the whole gun; today that
+   change leaves the turn and zoom as they were.
+2. **Nothing else takes your view away.** Finish and paint leave the camera alone. Sliding a part on its rail follows the part as today, until you have moved the camera yourself; then it stays put.
+   Picking another slot, or clicking a part, still goes to that part, as today.
+3. The middle of the view always stays on the gun, so it can't be lost off screen. "Whole gun" shows as soon as you have moved the camera, not only when a part is picked.
+
+**How.** In `50c-efc-loya-bench-cam.js`: panning moves `S.look` across the screen plane, turned back into the gun's own frame and held inside the gun's box. A flag `S.free` is set by pan, zoom and turn and
+cleared by `efcB3Focus` and `efcB3Hero`. `efcB3Glide` must be told whether a part changed or only slid, since both arrive there through `bench3d:show`. The snap itself (`EFC_B3_VIEWS`, `efcB3MoveTo`) stays as it is.
+
+**Traps.** A right click must not pick a part or start a turn. Without a picked slot, `efcB3Glide` pulls the view back to the middle of the gun on every new build, finish and paint included: that would undo a pan.
+
+**Fits with the P2 guns plan** (below), which changes the same screen; either can be built first. Taking a part from another gun (ZN4) snaps to that part. Strip (ZN3) and using a build (ZN5) change many parts
+at once, so they show the whole gun. Colors (ZN6) leave the camera alone, so you can paint up close. ZN4's own list snaps on a choice, not while you move through it.
+
+**Files:** `50c-efc-loya-bench-cam.js`, `50b-efc-loya-bench3d.js` (button, spoken label), `50-efc-ui-workbench.js`; the key list in `tools/dev/loya/controls-doc.mjs`, which writes CONTROLS.md.
+**Check:** extend `test-loya-bench3d.mjs`: pan, zoom at the pointer, then change each slot from a far-off view and compare with the view that slot has on a fresh bench; the same part changed twice; finish, paint
+and a rail slide keep the view; a right click picks nothing; all of it by keyboard and with reduced motion. At the stash bench and the range bench, on the AKMS, a pistol and the PKM.
+
+**Claude's picks, for Vincent to overrule:** right drag to pan, zoom towards the pointer, and rule 2.
+
 ## P2 — "Khorava is free" runs through the other messages (Vincent, 1 Jan 2027; plan only)
 
 Back from the raid that frees a place, the banner (flag, "Khorava is free.", two lines) is drawn over the after-raid report and the texts run through
