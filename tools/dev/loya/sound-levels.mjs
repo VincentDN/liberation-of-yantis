@@ -8,6 +8,7 @@
 // Or: ... maps=claudov,meltem (maps=all: every raid map, about five minutes, or four runs at once with a quarter of the maps each): each map's own wind for its whole loop, dry, in rain, and with its
 // single gusts, against a Warden walking 8 m away on the grounds of that map. "Least" is what is left of his step in the worst moment, "covered"
 // the share of the time under -4 dB.
+// Or: ... guns=1 (guns=rifle,ak: only these): every gun's sound as the player's own shot, at eight distances, suppressed, and two seconds of full fire (U17).
 // Writes levels.json and one WAV per sound. The list is ROWS; a new sound is one line.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -159,6 +160,22 @@ if (maps.length) {
     }
   }
   fs.writeFileSync(path.join(OUT, 'wind.json'), JSON.stringify(rows, null, 1)); await browser.close(); process.exit(0);
+}
+const gunArg = (args.find((a) => a.startsWith('guns=')) || '').slice(5);
+if (gunArg) { // one row a sound: who uses it, loudness at each distance, the loudest sample and the clicks of full fire
+  const kinds = await page.evaluate(() => { const K = {}; for (const [id, d] of Object.entries(WEAPONS)) if (d.sound) { const k = K[d.sound] || (K[d.sound] = { ids: [], rpm: 0, auto: false }); k.ids.push(id); k.rpm = Math.max(k.rpm, d.rpm || 0); k.auto ||= !!d.auto; } efcRaidLive = () => true; efcRaidMode = () => true; return K; });
+  const rows = [], pick = gunArg === '1' ? null : gunArg.split(','), lev = async (name, secs, code) => { const L = []; let keep; for (let seed = 1; seed <= 3; seed++) { const pcm = await take(name, secs, code, seed), T = split(pcm); L.push([lufs(T), 20 * Math.log10(T[0].reduce((m, v) => Math.max(m, Math.abs(v)), 1e-6)), pcm]); } L.sort((a, b) => a[0] - b[0]); keep = L[L.length >> 1]; wav(path.join(OUT, `gun-${name}.wav`), keep[2]); return keep; };
+  const DS = [8, 25, 39, 41, 70, 119, 121, 200], bank = (k, d) => page.evaluate(([k, d]) => { const S = gunSndOf(k), B = d ? efcGunBank(S, d) : null; return B ? B.id : d ? (d < GUN_NEAR ? 'g_' + S.bank + '_near' : 'g_far_' + S.cls) : ''; }, [k, d]);
+  console.log('sound'.padEnd(14) + '    own' + DS.map((d) => (d + ' m').padStart(7)).join('') + ' | suppressed own, 8 m | full fire, peak | guns');
+  for (const [k, K] of Object.entries(kinds)) {
+    if (pick && !pick.includes(k)) continue; const r = { sound: k, ids: K.ids, at: {}, bank: {} };
+    r.own = r1((await lev(`${k}-own`, 1.2, `sfxGun('${k}', null)`))[0]);
+    for (const d of DS) { r.at[d] = r1((await lev(`${k}-${d}m`, 1 + d / 343, `sfxGun('${k}', P(${d}))`))[0]); r.bank[d] = await bank(k, d); }
+    for (const [c, a] of [['sOwn', 'null'], ['s8', 'P(8)']]) r[c] = r1((await lev(`${k}-${c}`, 1.2, `sfxGun('${k}_s', ${a})`))[0]);
+    const f = await lev(`${k}-full`, 2, `for (let t = 0; t < 1.5; t += ${60 / (K.rpm || 60)}) { T(t); sfxGun('${k}', null); }`); r.full = r1(f[0]); r.peak = r1(f[1]);
+    rows.push(r); console.log(k.padEnd(14) + [r.own, ...Object.values(r.at)].map((v) => String(v).padStart(7)).join('') + ' |' + [r.sOwn, r.s8].map((v) => String(v).padStart(7)).join('') + '      |' + String(r.full).padStart(6) + String(r.peak).padStart(7) + '   | ' + K.ids.join(' ') + ' | ' + [...new Set(Object.values(r.bank))].join(' '));
+  }
+  fs.writeFileSync(path.join(OUT, 'guns.json'), JSON.stringify(rows, null, 1)); await browser.close(); process.exit(0);
 }
 const missing = await page.evaluate(() => LV.packs); if (missing.length) console.log('packs not loaded:', missing.join(', '));
 const cues = {}, out = []; let air = null;
