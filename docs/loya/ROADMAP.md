@@ -96,6 +96,72 @@ all five sizes, with a column out, a siege, and a column while the camp is hunte
 (`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
 Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 
+## P2 — Retire the AK-74M Zenitco, one or two attachments for your gun a raid (Vincent, 1 Jan 2027; plan only)
+
+> "AK Zenitco can now be deprecated as it is part of the AKMS upgrade tree. I would tune the amount of attachments you can find for the gun you are
+> carrying to 1-2 per raid. And unrelated attachments 1-2 as well"
+
+**Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
+
+**His screenshot** is the Zenitco held at the hip. The pale spots that look like holes are its bare-metal stock latch and pins. The AKMS with the railed
+barrel, PT-1 stock, RK-3 grip and DTK-1 brake looks the same from there without them (18gc blackened those pieces), so the fault goes with the gun.
+
+### ZN1 The Zenitco goes, its model stays (M)
+
+The AKMS is built on the Zenitco's model (`18g`), so the model, its file and its credit stay. What goes is the gun as a thing of its own.
+
+| Where | Today | Then |
+| --- | --- | --- |
+| Loot (`24`) and the firing range (`66`) | in the rifle pool; on the table | in neither |
+| Guns players own (stash, loadout, fighters' guns) | `w_ak74m` | becomes an AKMS with those four parts, through `efcItemNorm` (20), where retired guns are already renamed. The player's own parts win over the four; what does not fit the AKMS goes loose into the stash (two Zenitco-only magazines become the AKMS 45-round magazine and 75-round drum) |
+| Enemy grenadiers (`96f`), allies (`98`, `99c`), rebels at home (`98l`) | carry it | carry that same AKMS build: the same look |
+| Supply convoy (`97j`, `cargo.js`) | 2 of them | 2 M4A1 |
+| Campaign kind `ak74m` (promotions, 8 stolen guns make a standard gun) | "AK-74M", counts 12 guns | the kind and every count in the save stay, only its name changes to "Modern rifle". The other 11 guns (M4, SCAR, M16...) go on counting. Its default model (`standard.js`) and a saved standard `w_ak74m` become the M4A1 |
+
+- **The one trap:** an AKMS counts as the older kind (`ak74`). The swap must happen on the game's side only and never recount what a save holds, or a band
+  would lose modern rifles it needs for its first promotions (Guerrilla asks for one). A Zenitco still in a raid's result when the update lands counts as modern.
+- What an owner notices: 600 rounds a minute instead of 640, and a heavier gun (3.15 kg before parts, was 2.55). Damage, magazine and rounds are the same.
+- Nine parts fit the Zenitco but not the AKMS, besides the two magazines (two magazines, two grips, a folding stock, three muzzle parts, a pull loop). They stay for the AK-15K and the retro Spear.
+
+### ZN2 One or two parts for your gun, one or two for others (M)
+
+Counted today with the built game's own tables (ten maps, 150 or 300 rolls each, every container and eight bodies):
+
+| Gun carried | Parts that fit it, a raid | None at all | 1 or 2 | 3 or more |
+| --- | --- | --- | --- | --- |
+| AKMS | 3.2 | 2 % | 34 % | 64 % |
+| M4A1 | 1.7 | 18 % | 58 % | 24 % |
+| SKS | 1.5 | 21 % | 60 % | 19 % |
+| MP5 | 1.4 | 24 % | 59 % | 17 % |
+| Remington 870 | 0.7 | 50 % | 47 % | 3 % |
+| Mosin | 0.6 | 54 % | 43 % | 3 % |
+
+A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin often none.
+
+- **The rule:** each raid draws 1 or 2 parts that fit the main gun the player walks in with, never one already on it, and 1 or 2 that do not fit it. Half the
+  raids have one, half two. Containers and bodies together hold exactly these, 2 to 4 in all. The good parts (2,000 and up, U63) stay in the draw, rarer by price.
+- **How:** the tables (`24`) stop rolling loose parts for containers and Wardens. Once all containers are rolled, `efcWorldRollList` (30) adds the drawn parts,
+  from the same seed, so the gun warm-up (89d) and load (89y) still see the same loot. The gun is read before that roll and kept, also after picking up another.
+- **Where they lie:** weapons crates first, then crates, in different places, and at least one fitting part in a weapons crate. They lie in the raid; nobody is
+  promised to find them without searching.
+- **No main gun, or one that takes no parts:** the pistol or second gun counts; if nothing takes a part, only the 1 or 2 others.
+- **Not counted:** a scope or suppressor in a convoy's load, and what the trader sells. The opener and the camp have no loot and stay so.
+- **Watch:** seven classes need a scope, suppressor or bipod to be promoted, and a raid will hold about half the parts it does now. So the unrelated draw leans
+  towards those three while the band lacks them. Measure with the campaign simulator before and after; promotions may not come later.
+
+### Order, files and check
+
+ZN1 first, then ZN2, so parts are drawn for the final list of guns. Changes `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
+`standard.js`, `island/shared/campaign/cargo.js`, `island/band/troops.js`. The easier first raids (`97e`) touch the same roll: their sure vest stays.
+
+1. All old saves in `tools/dev/loya/fixtures/` load with as many guns as before, no Zenitco, the same kinds and counts; a second load changes nothing.
+2. `w_ak74m` cannot be rolled, issued, bought or lie on a table, and every class can still be reached (`test-loya-class-reach`).
+3. `part-odds.mjs` for six guns on all sixteen maps: always 1 or 2 that fit and 1 or 2 that do not. Same seed, same loot.
+4. About 29 tests name the gun and change with it. `test-loya-gun-combos` runs for the AKMS build, and allies and grenadiers are looked at close up and far away.
+
+**Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring M4A1s; enemies and allies keep the look as an AKMS; bodies count
+towards the 1 or 2; the gun carried in decides, not one picked up.
+
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
 Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
