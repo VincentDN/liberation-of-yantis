@@ -651,11 +651,15 @@ map page means two stashes to keep the same (port, never reinvent). Merging both
 The same on a beta build, with F5 and Back on each screen, and with a new build published while the map is open. `test-op-return`, `test-full-loop`, `test-pages-handoff`, `test-walk-camp`, `test-music` and `test-updates` again. `evening.mjs` with the map opened between
 raids: memory must level off. On Rocinante, with Vincent's go: the switch, the memory, and a raid's frame rate before and after.
 
-## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
+## On hold: Yantis under Vincent's own name (Vincent, 17 Dec; stealth mode since 1 Jan 2027)
 
-Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
+> **1 Jan 2027, Vincent:** "I would like all that taken out for now as we make it a stealth mode project". The open source release is off
+> for now: LoYa's own code is all rights reserved, and the pages, link previews, app manifest and Credits no longer offer the code. The
+> credit line and the credits for other people's work stay. Where the rows below say MIT or open source for our own code, that no longer holds.
+
+The 17 Dec plan was to release Yantis under Vincent's own name, open source. **22 Dec 09:05 UTC:
 Vincent reversed the 17 Dec no-alias rule:** Credits say "Made by Vincent 'Kaiser Cat' De Nil.", the range developer becomes Kaiser
-Cat and Neuralfox references flip to Kaiser Cat (that rename is the Neuralfox thread's). Ahead of everything else, including the 17 Dec card waves. **Vincent, 22 Dec: yes to N2 and N3**, so his
+Cat and Neuralfox references flip to Kaiser Cat (that rename is the Neuralfox thread's). **Vincent, 22 Dec: yes to N2 and N3**, so his
 17 Dec "do not execute yet" no longer applies to them. `main` still waits for his word. Full plan, inventory and open questions: [RELEASE-OWN-NAME.md](RELEASE-OWN-NAME.md).
 
 | # | Item | Lane |

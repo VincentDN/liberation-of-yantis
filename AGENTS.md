@@ -14,6 +14,10 @@ The v1 build (new code, 8 Dec) is kept on `archive/loya-v1-*` branches: take pie
 
 ## Hard rules
 
+- **Stealth project (Vincent, 1 Jan 2027).** Nothing the game, its pages, link previews, credits or docs say may present LoYa as open source,
+  MIT licensed, or free to fork, mod or reuse, and nothing in the game links to this repository. LoYa's own work is all rights reserved
+  (`LICENSE`). This replaces the open source release of 17 and 22 Dec. Keep the licence notices and credits of other people's work (Riposte's MIT
+  notice, CC BY models and sounds, libraries): those licences require them. `tools/dev/loya/test-credit-line.mjs` checks the pages.
 - **Branches (Claudov setup, Vincent 8 Dec).** Lanes work on `claude/loya2-<lane>` from `beta` and push there; the core thread merges
   lanes into `beta` (`--no-ff`). `main` gets only tested builds from `beta` (what Vincent plays); never commit to `main` directly.
   Gemini agents also commit (`neon/<task>` branches into `beta`): read new non-Claude commits before each task and build on them.

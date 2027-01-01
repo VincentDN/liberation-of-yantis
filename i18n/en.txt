@@ -784,7 +784,6 @@ Options ⇒ Options
 Jeu, audio, vidéo, commandes ⇒ Game, audio, video, controls
 Nouveautés ⇒ What's new
 Confidentialité et conditions ⇒ Privacy and terms
-Code source ⇒ Source code
 Vibe codé avec Claude Code par BenDBS ⇒ Vibe coded with Claude Code by BenDBS
 Textures et ciels : Poly Haven et ambientCG. Éclairage : HDRI Poly Haven via @pmndrs/assets. Toutes sous licence CC0. ⇒ Textures and skies: Poly Haven and ambientCG. Lighting: Poly Haven HDRI via @pmndrs/assets. All under the CC0 license.
 Carte ⇒ Map
@@ -1750,9 +1749,6 @@ Impulse responses from Conner's Impulse Response Library (itsmusician), Copyrigh
 Wood pigeon song by Oona Räisänen (Mysid), public domain. ⇒ =
 Gun models ⇒ =
 These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game. ⇒ =
-Source code ⇒ =
-github.com/VincentDN/liberation-of-yantis ⇒ =
-Open the repository ⇒ =
 Inventory ⇒ =
 Tab or Esc to close ⇒ =
 Container ⇒ =

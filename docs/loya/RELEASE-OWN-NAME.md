@@ -1,5 +1,9 @@
 # Release Yantis under Vincent's own name: plan
 
+> **On hold since 1 Jan 2027.** Vincent: "I would like all that taken out for now as we make it a stealth mode project". LoYa is not open
+> source: its own code is all rights reserved (`LICENSE`). What this file says about MIT or an open source release of our own code is
+> history. The credits and licences of other people's work still hold.
+
 17 Dec 2026, from `origin/unstable` e2b01bc · owner: Vincent De Nil · **status: the credit line and the alias sweep (section 0, Q1, Q2) are on `beta` since 22 Dec; the rest is still a plan.** Vincent
 (17 Dec, 09:14 UTC): "Dont execute yet, plan and roadmap only." Work starts on his go.
 

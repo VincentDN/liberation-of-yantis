@@ -2,7 +2,7 @@
  "about": "Gun and gun-part models from outside the game: one row per source model. Feeds NOTICE.md (tools/dev/loya/models-credits.py), the Credits screen and the firing range credit signs (src/efc/66-efc-range-credits.js). Licences as each source states them; check: page = the source page states it, file = only the downloaded file states it (page gone).",
  "checked": "2026-12-22",
  "in_code": {
-  "line": "Every other gun is built in code: Riposte: Frontline engine (MIT) and Liberation of Yantis (MIT).",
+  "line": "Every other gun is built in code: Riposte: Frontline engine (MIT) and Liberation of Yantis.",
   "weapons": [
    "deagle",
    "glock18",

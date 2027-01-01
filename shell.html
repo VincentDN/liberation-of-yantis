@@ -17,13 +17,13 @@
 <!-- Aperçu d'un lien partagé (Discord, WhatsApp, réseaux) et adresse de référence : adresse et image posées par build.py (SITE, assets/apercu.jpg).
      Référencement (README « Référencement ») : le nom du jeu en tête du titre, la fiche structurée plus bas, robots.txt et sitemap.xml faits par build.py -->
 <meta name="application-name" content="Liberation of Yantis">
-<meta name="description" content="Free, open-source PvE extraction shooter that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.">
-<meta name="keywords" content="extraction shooter, PvE, browser game, open source, MIT license, moddable, three.js">
+<meta name="description" content="PvE extraction shooter that runs in your browser. Casual-friendly, no install. Loot, survive, extract.">
+<meta name="keywords" content="extraction shooter, PvE, browser game, insurgency, singleplayer">
 <link rel="canonical" href="__SITE__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Liberation of Yantis">
 <meta property="og:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
-<meta property="og:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
+<meta property="og:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. Loot, survive, extract.">
 <meta property="og:url" content="__HERE__/">
 <meta property="og:image" content="__HERE__/__APERCU__">
 <meta property="og:image:width" content="1200">
@@ -32,15 +32,15 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Liberation of Yantis | Insurgency Warfare Simulator">
-<meta name="twitter:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. MIT licensed, so fork it, mod it, ship your own.">
+<meta name="twitter:description" content="Browser-first PvE extraction shooter. No install, no wipe stress, no paywall. Loot, survive, extract.">
 <!-- Fiche structurée (schema.org) : dit aux moteurs de recherche que « Liberation of Yantis » est ce jeu et ce site.
      Bloc de données, jamais exécuté (hors CSP) ; build.py vérifie que le JSON est valide -->
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
   {"@type": "WebSite", "@id": "__SITE__/#site", "url": "__SITE__/", "name": "Liberation of Yantis", "inLanguage": "en"},
   {"@type": "VideoGame", "@id": "__SITE__/#jeu", "name": "Liberation of Yantis", "url": "__SITE__/", "image": "__SITE__/__APERCU__",
-   "description": "Free, open-source PvE extraction shooter that runs in your browser. MIT licensed, casual-friendly, and free to fork and mod. Loot, survive, extract.",
-   "genre": ["First-person shooter", "Extraction shooter"], "keywords": "extraction shooter, PvE, browser game, open source, moddable", "gamePlatform": ["Desktop web browser"],
+   "description": "PvE extraction shooter that runs in your browser. Casual-friendly, no install. Loot, survive, extract.",
+   "genre": ["First-person shooter", "Extraction shooter"], "keywords": "extraction shooter, PvE, browser game, insurgency, singleplayer", "gamePlatform": ["Desktop web browser"],
    "applicationCategory": "Game", "operatingSystem": "Windows, macOS, Linux", "playMode": "SinglePlayer",
    "inLanguage": "en", "isAccessibleForFree": true, "isPartOf": {"@id": "__SITE__/#site"},
    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "__SITE__/"}}
@@ -2952,7 +2952,6 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
       <button class="link" id="fsBtn" type="button" data-lm-extra>Plein écran</button>
       <button class="link" id="efcCreditsBtn" type="button" data-go="credits" data-lm-extra>Credits</button>
       <button class="link efc-off" type="button" data-go="legal">Confidentialité et conditions</button>
-      <button class="link efc-off" id="srcBtn" type="button">Code source</button>
       <span id="verTag"></span>
       <span class="lic efc-off"><span>Textures et ciels : Poly Haven et ambientCG. Éclairage : HDRI Poly Haven via @pmndrs/assets. Toutes sous licence CC0.</span></span>
       <span class="credit efc-off">Vibe codé avec Claude Code par BenDBS</span>
@@ -3149,9 +3148,6 @@ var t=document.getElementById("loyaTips"),c=s.dataset.campaignTips.split(",").ma
         <p>These gun and gun-part models come from Sketchfab, each under CC BY 4.0 (creativecommons.org/licenses/by/4.0). We reduced, recoloured and refitted them for the game.</p>
         <ul class="efc-cr" id="efcCrGuns"></ul>
         <p id="efcCrGunsCode"></p></div>
-      <div class="card"><p class="lbl">Source code</p>
-        <p>github.com/VincentDN/liberation-of-yantis</p>
-        <div class="btns"><button class="btn" id="efcCrSrc" type="button">Open the repository</button></div></div>
     </div>
   </section>
 

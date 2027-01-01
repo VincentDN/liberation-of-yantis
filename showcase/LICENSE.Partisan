@@ -1,8 +1,7 @@
-Copyright (c) 2026 Vincent De Nil (Atelier Vincent De Nil BV)
+Copyright (c) 2026 Vincent De Nil (Atelier Vincent De Nil BV). All rights reserved.
 
-The Partisan Project code and original assets in this repository (island/ and showcase/) are released here by their copyright
-holder under the MIT License, as written in the LICENSE file at the root of this repository (Vincent De Nil, 22 December 2026:
-"it's all open source").
+The Partisan Project code and original assets in this repository (island/ and showcase/) are not offered under an open licence
+(Vincent De Nil, 1 January 2027; this replaces the MIT notice of 22 December 2026). See the LICENSE file at the root.
 
 Third-party components keep their own licences: see NOTICE.md, showcase/asset-credits.json and vendor/three/LICENSE.
 This notice covers the copies in this repository only; Partisan Project's own repository keeps its own terms.

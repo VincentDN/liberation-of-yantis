@@ -5,7 +5,6 @@ const EFC_UI = { map: null, raidL: null, depTitle: '' };
 const EFC_UI_KINDS = [['weapon', 'Weapons'], ['ammo', 'Ammunition'], ['armor', 'Armour'], ['pack', 'Packs'], ['med', 'Medical'], ['attachment', 'Attachments'], ['loot', 'Valuables']];
 const EFC_UI_SLOTS = [['primary', 'Long rifle'], ['sidearm', 'Second gun'], ['armor', 'Armour'], ['pack', 'Pack']];
 const EFC_UI_EQUIP = { weapon: 1, armor: 1, pack: 1 }; // kinds that go into a slot
-const EFC_UI_SRC = 'https://github.com/VincentDN/liberation-of-yantis';
 
 /* ---------- Shared helpers ---------- */
 function efcUiDef(id) { return efcCall('item:def', id) || { id, name: String(id), kind: 'loot', w: 0, value: 0 }; }
@@ -152,7 +151,6 @@ efcOn('ui:init', () => {
   EFC_UI.raidL = lmMount($('scr-raid'), { pages: EFC_RAID_PAGES, home: 'raid', col: $('efcRaidList'), stage: $('efcRaidStage'), panel: $('efcRaidPanel'),
     preview: $('efcRaidPrev'), preview2: $('efcRaidPrev2'), title: $('scr-raid').querySelector('h2'), sub: $('efcRaidSub'), screen: 'raid' });
   $('efcRaidGo').addEventListener('click', () => efcUiRaidLaunch());
-  $('efcCrSrc').addEventListener('click', () => window.open(EFC_UI_SRC, '_blank', 'noopener'));
   $('efcMmStash').textContent = efcUiStashLine();
   // one lit line at a time: the line under the pointer takes the focus from the one the keys or the pad had lit
   $('scr-main').querySelector('.mlist')?.addEventListener('pointermove', (ev) => {

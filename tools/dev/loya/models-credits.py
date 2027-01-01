@@ -22,7 +22,7 @@ def line(m):
 
 
 def section(ledger):
-    out = [BEGIN, '', '## Gun and gun-part models (CC BY 4.0, not under the MIT License)', '',
+    out = [BEGIN, '', '## Gun and gun-part models (CC BY 4.0)', '',
            f'Every outside gun model is listed here with its author, licence and source page (licences read on each source page on '
            f'{ledger["checked"]}). The Credits screen and the firing range credit signs are built from the same ledger, '
            '`assets/models-credits.json`. ' + ledger['in_code']['line'], '', '### Guns', '']

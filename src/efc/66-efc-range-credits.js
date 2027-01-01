@@ -52,7 +52,7 @@ function efcRangeCreditTex(S, title, R) {
   });
   if (foot) {
     g.fillStyle = K.sub; g.textAlign = 'center';
-    const line = R.code.length + ' more ' + (R.code.length === 1 ? 'gun is' : 'guns are') + ' built in code for the game (MIT).';
+    const line = R.code.length + ' more ' + (R.code.length === 1 ? 'gun is' : 'guns are') + ' built in code for the game.';
     fit(line, 500, 40, W - 140); g.fillText(line, W / 2, H - 62);
   }
   // the enamel's wear, as on the range's other signs (lighter here, so the small type stays clean)

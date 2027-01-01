@@ -91,8 +91,8 @@ try {
   await page.screenshot({ path: SHOTS + '/efc-ui-hideout.png', timeout: 300000 });
 
   // ---------- Credits ----------
-  const cr = await page.evaluate(() => { uiGo('credits'); const t = $('scr-credits').innerText; uiBack(); return { riposte: /Riposte: Frontline 5\.6\.0/.test(t) && /MIT/.test(t), three: /three\.js/.test(t), repo: /github\.com\/VincentDN\/liberation-of-yantis/.test(t), back: UI.screen }; });
-  check(cr.riposte && cr.three && cr.repo, 'credits screen', cr);
+  const cr = await page.evaluate(() => { uiGo('credits'); const t = $('scr-credits').innerText; uiBack(); return { riposte: /Riposte: Frontline 5\.6\.0/.test(t) && /MIT/.test(t), three: /three\.js/.test(t), stealth: !/github\.com\/VincentDN|Source code/.test(t), back: UI.screen }; });
+  check(cr.riposte && cr.three && cr.stealth, 'credits screen', cr);
 
   // ---------- Raid: map choice, loading, deploy ----------
   await page.evaluate(() => { uiOpen('main'); uiGo('raid'); });

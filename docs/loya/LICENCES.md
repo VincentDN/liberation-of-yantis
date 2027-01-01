@@ -1,5 +1,9 @@
 # Licence check for the open source release (N2)
 
+> **On hold since 1 Jan 2027.** Vincent: "I would like all that taken out for now as we make it a stealth mode project". LoYa is not open
+> source: its own code is all rights reserved (`LICENSE`). What this file says about MIT or an open source release of our own code is
+> history. The credits and licences of other people's work still hold.
+
 22 Dec 2026, on `beta` · part of [RELEASE-OWN-NAME.md](RELEASE-OWN-NAME.md) · nothing here is marked cleared on a guess: each licence
 below is what the source itself states, read on the date given.
 
@@ -32,7 +36,7 @@ The old notice also listed `stg44.glb` (D_U, CC BY 4.0 on its page); the game's 
 All CC BY 4.0, read from the page and the file: AK-74M Zenitco and AK-15K (D_U), AKMN and AKMN ZENITCO (suspensy, the AKMS wood),
 Mosin Nagant 1891/30 (D_U), and the seven new-guns table rifles: CZ 805 Bren and vz.58 (TastyTony), Modernized G3 (notcplkerry),
 Q Honey Badger and Sa vz.58 (D_U), IMBEL IA2 (BixFeo), Colt M4A1 (puresaltt). The 14 gun-part sources (D_U, notcplkerry, GoldbergR,
-8sianDude, aayushsahaywork) are CC BY 4.0 too. 21 guns are built in code (Riposte engine and our own), MIT.
+8sianDude, aayushsahaywork) are CC BY 4.0 too. 21 guns are built in code: Riposte's (MIT) and our own.
 
 CC BY 4.0 fits an open source release: anyone may copy and change the models, commercially too, as long as the author is credited,
 the licence is linked and changes are indicated. The notice, the Credits screen and the range signs now do that.
@@ -49,7 +53,7 @@ the licence is linked and changes are indicated. The notice, the Credits screen 
 | # | Item | Why it is unclear | Options |
 | --- | --- | --- | --- |
 | Q-A | HK G3A3 model (D_U) | The downloaded file says CC BY 4.0, but its page is gone; a page with the same title by the same author is up under CC BY 4.0 | Keep with the credit as is (the licence travels with the file and CC BY cannot be withdrawn), or swap to the live page's file |
-| Q-B | `island/` and `showcase/` code (Partisan Project) | **Answered 22 Dec (Vincent: "yes it's all open source").** Under the repository's MIT License; `showcase/LICENSE.Partisan` says so for the copies here | Done |
+| Q-B | `island/` and `showcase/` code (Partisan Project) | **Answered 22 Dec (Vincent: "yes it's all open source").** **Reversed 1 Jan 2027 (stealth project): all rights reserved, `showcase/LICENSE.Partisan`** | Done |
 | Q-C | Who holds the copyright line in `LICENSE` | "Copyright (c) 2026 Vincent De Nil" beside BenDBSS; Vincent did not ask for the BV, so it stays | Change only if he asks |
 | Q-D | Four StG 44 (2044) files in `showcase/assets/models/weapons/` | **Answered 24 Dec (Vincent: "the stg44 rebuilds are all mine, made them with codex and earlier claude").** Not used by the game. Two are Tripo meshes made through Magnific, one (A) is built in code after a Magnific base, one (B) keeps that base's hull and adds parts from two Sketchfab models. Those two are CC BY 4.0 on their pages (read 24 Dec 2026) and in the files: ["AK-47 4K RIFLE many pieces"](https://sketchfab.com/3d-models/ak-47-4k-rifle-many-pieces-8a764a84c90b40a98999b05e79a34e52) by Stonaaa, ["Low-Poly AKB-15"](https://sketchfab.com/3d-models/low-poly-akb-15-3d085c97637c46ce8f15c173430de971) by TastyTony | Done; B carries their credit in NOTICE.md |
 | Q-E | Mixamo clips inside the built game | Allowed in a game; the raw files stay sealed in the repo | Keep as is, or replace with CC0 / own animations later |

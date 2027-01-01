@@ -4,7 +4,7 @@
 
 A PvE extraction shooter that runs in the browser, on desktop. You are the Resistance on the island of Yantis: raid, loot what the
 Occupier leaves behind, extract, grow your band and take back your land. It is built on Escape From Claudov, Vincent's earlier
-open-source extraction shooter, itself a fork of the Riposte: Frontline engine. Plan: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md).
+extraction shooter, itself built on the Riposte: Frontline engine. **Stealth project:** not announced, not open source. Plan: [docs/loya/ROADMAP.md](docs/loya/ROADMAP.md).
 
 ## Build and play
 
@@ -39,16 +39,16 @@ Each check opens the built game in headless Chromium and steps the game logic. `
 - `island/`: the island campaign page (`dist/island.html`), talking to the game page through `localStorage` ([docs/loya/BRIDGE.md](docs/loya/BRIDGE.md)). Lane file ownership: [docs/loya/LANES.md](docs/loya/LANES.md).
 - Agents: read [AGENTS.md](AGENTS.md).
 
-## What is open source and what is not
+## Rights
 
-- **Code: MIT.** All the code is under the MIT License (`LICENSE`): the game code in `src/`, `tools/`, `build.py` and the HTML
-  pages, the island campaign in `island/` and the workbench in `showcase/` (both from Vincent De Nil's Partisan Project, released
-  here under MIT on 22 December 2026, `showcase/LICENSE.Partisan`), and the Riposte: Frontline 5.6.0 engine by BenDBSS, which its
-  author published under MIT. This is a separate game and is not the official Riposte: Frontline.
+- **The game: all rights reserved.** Liberation of Yantis' own code, art and writing, `island/` and `showcase/` included, are not
+  offered under an open licence (`LICENSE`, `showcase/LICENSE.Partisan`; Vincent, 1 January 2027).
+- **Engine: MIT.** The Riposte: Frontline 5.6.0 engine by BenDBSS stays under the MIT License its author gave it, and its notice stays
+  in `LICENSE`. This is a separate game and is not the official Riposte: Frontline.
 - **Third-party assets: their own terms.** Gun and gun-part models (CC BY 4.0, each credited with its author and source page),
   sounds (mostly CC0, some CC BY), textures and skies (CC0), fonts (SIL OFL 1.1) and libraries (three.js and PeerJS, MIT). The full
   list is [NOTICE.md](NOTICE.md); the gun models come from one ledger, `assets/models-credits.json`, which also feeds the in-game
-  Credits screen and the credit signs on the firing range. If you reuse a CC BY model, credit its author as NOTICE.md does.
+  Credits screen and the credit signs on the firing range.
 - **Sealed assets.** The Mixamo soldier animations (`assets/anim-sealed.enc`) cannot be redistributed raw, so the repository holds
   them encrypted and the official build opens them with `EFC_ANIM_KEY`; a build without the key runs on procedural poses. The
   PP-19-01 model (`assets/fppack-sealed.enc`, CC BY 4.0) is also kept sealed by owner choice and opened with `EFC_FPPACK_KEY` on
