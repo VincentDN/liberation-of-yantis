@@ -191,6 +191,7 @@ function efcRpkSightPieces(flat) {
   for (let i = 0; i < p.count; i++) { const r = root[i], y = p.getY(i); low.set(r, Math.min(low.get(r) ?? 9, y)); high.set(r, Math.max(high.get(r) ?? -9, y)); }
   return (i) => low.get(root[i]) > 0.1453 || (low.get(root[i]) > 0.14 && high.get(root[i]) > 0.16);
 }
+const EFC_RPK_DOT_SEAT = 0.0028; // on any other rail: its foot ends this far above the rail it is drawn for
 const EFC_RPK_DOT_LIFT = 0.0043; // the foot stands on the riser's top, 4 mm higher than the file drew it
 /* The RPK Custom's file (18c) cut into its furniture by where each triangle lies: { handguard, stock, grip } -> [role, geometry] */
 const EFC_RPK_CUSTOM = { from: null, parts: null };
@@ -272,7 +273,7 @@ defineGun('rpk', 'rifle', (c) => {
   info.efcGunsFit = { 'stock cnc': [0.07, 0.535], 'handguard mlok': [0.09, -0.052], 'magazine clear': [EFC_PARTISAN_MODELS.rpk.mount.magazine[1], EFC_PARTISAN_MODELS.rpk.mount.magazine[2], 'clear'] };
 });
 ATT_BUILD.rpk_dot = (c) => {
-  const u = new THREE.Group(), D = EFC_RPKC.dot, o = c.info.mount.optic, dy = o.y - EFC_RPKC.rail, dz = o.z - D.z, custom = efcRpkCustom(), K = efcRpkcMaterials();
+  const u = new THREE.Group(), D = EFC_RPKC.dot, o = c.info.mount.optic, dy = o.y - EFC_RPKC.rail - (c.A.handguard === 'rpk_rail' ? 0 : EFC_RPK_DOT_SEAT), dz = o.z - D.z, custom = efcRpkCustom(), K = efcRpkcMaterials();
   u.position.set(0, dy, dz); c.g.add(u);
   if (custom) for (const [role, geo] of custom.optic) u.add(new THREE.Mesh(geo, c.spec.camo ? c.M.metal : K[role] || K.tan));
   efcRpkcRedDot(c, u, K, !!custom);

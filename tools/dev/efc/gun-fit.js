@@ -17,7 +17,7 @@ window.FIT = (() => {
   }
   function meshes(I) {
     const own = new Map(), out = {}; I.group.updateMatrixWorld(true);
-    for (const s of Object.keys(I.spec.A)) { if (s === 'mag' || s === 'furniture') continue; for (const o of efcRailParts(I, s) || []) o && o.traverse((m) => m.isMesh && own.set(m, s)); }
+    for (const s of Object.keys({ ...I.spec.A, ...(I.spec.own || I.spec).A })) { if (s === 'mag' || s === 'furniture') continue; for (const o of efcRailParts(I, s) || []) o && o.traverse((m) => m.isMesh && own.set(m, s)); }
     if (I.mag) I.mag.traverse((m) => m.isMesh && own.set(m, 'mag'));
     I.group.traverse((m) => { if (m.isMesh && !I.keep.includes(m)) { let v = m; while (v && v.visible) v = v.parent; if (!v) (out[own.get(m) || 'body'] ||= []).push(m); } });
     return out;

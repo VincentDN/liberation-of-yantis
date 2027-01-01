@@ -163,7 +163,7 @@ function efcAkpFinish(c) {
   const gr = A.grip;
   if (gr && !(home ? !EFC_LOYA_AK.guest[gr] : gr === (body === 'rpk' ? 'rpk_grip' : 'drc_grip'))) {
     if (body === 'draco') for (const o of info.efcOwnParts.grip.splice(0, info.efcOwnParts.grip.length - 1)) o.parent.remove(o); // its plain grip goes, the trigger guard stays
-    const from = gr === 'rpk_grip' ? EFC_AKP.at.rpk : EFC_AKP.at[F.grip[gr][1]], dy = gr === 'rpk_grip' ? at.under - from.under : at.grip[0] - from.grip[0], dz = at.grip[1] - from.grip[1];
+    const from = gr === 'rpk_grip' ? EFC_AKP.at.rpk : EFC_AKP.at[F.grip[gr][1]], dy = gr !== 'ak_rk3' ? at.under - from.under + (body === 'rpk' && gr === 'drc_grip' ? 0.002 : 0) : at.grip[0] - from.grip[0], dz = at.grip[1] - from.grip[1];
     if (gr === 'rpk_grip') efcAkpFurniture(c, 'grip', dy, dz);
     else efcAkpPut(c, 'grip', gr === 'drc_grip' ? efcAkpNoGuard(lift('grip', gr)) : lift('grip', gr), dy, dz);
   }
@@ -187,7 +187,7 @@ function efcAkpFinish(c) {
     const was = EFC_PARTISAN_MODELS.rpk.mount.magazine, W = EFC_AK_WELL.rpk, h = info.magHome;
     info.buildMag = (p, ext) => { const m = new THREE.Group(); m.position.set(well[0] - h.x, well[1] - h.y - (W[1] - was[1]), well[2] - h.z - (W[2] - was[2])); p.add(m); efcRpkcMag(m, ext, was); };
   } else if (!home && A.mag === 'ak_drum' && EFC_LOYA_AK.parts) {
-    const h = info.magHome, from = EFC_AK_WELL.ak47, d = new V3(well[0] - from[0] - h.x, well[1] - from[1] - h.y, well[2] - from[2] - h.z + 0.012);
+    const h = info.magHome, from = EFC_AK_WELL.ak47, d = new V3(well[0] - from[0] - h.x, well[1] - from[1] - h.y, well[2] - from[2] - h.z + 0.0105);
     info.buildMag = (p) => { efcLoyaAkAdd(p, 'mag-drum', d); if (camo) p.traverse((o) => { if (o.isMesh) o.material = c.M.dark; }); };
   } else if (!home && A.mag !== 'rpk_waffle') {
     const file = { ak_bakelite: 'mag-bakelite', ak_polymer: 'mag-polymer' }[A.mag], P = EFC_LOYA_AK.parts;
