@@ -156,6 +156,8 @@ and a rail slide keep the view; a right click picks nothing; all of it by keyboa
 >
 > "take out al the guns on the special table in the firing range, keep the PPSH and MP5 and vektor, reduce sniper rifle to Mosin Nagant (once you get the scope and heavy ammo upgrade) and one
 > heavy anti amterial rifle"
+>
+> (on the guns he had not named, 14:07 Brussels time) "A but make the Draco a normal find, STG44 a rarer find". A was the short list below, with special guns only at the dealer.
 
 **Nothing is built; it starts when Vincent says go.** Measured on `beta` `ebf62972` with the built game (roadblock and Suburbs, 100 rolls of every container each).
 
@@ -163,11 +165,11 @@ and a rail slide keep the view; a right click picks nothing; all of it by keyboa
 One in ten carries a gun from the special table, for that draw never asks whether a gun is meant for the range only, and his body drops it. Three in a hundred carry a Barrett.
 In containers the AKMS turns up about once in 50 raids, the SKS about three times in every raid.
 
-**Then: 11 guns in raids, 5 more only from the Black Market Dealer, 29 gone.** Bold is what Vincent said; the rest is Claude's suggestion, waiting for his yes.
+**Then: 13 guns in raids, 3 more only from the Black Market Dealer, 29 gone.** The list is confirmed by Vincent, 1 Jan.
 
 | | In raids | Dealer only | Gone |
 | --- | --- | --- | --- |
-| Rifles | **AKMS**, AK-15K (elites) | M4A1, StG 44, Draco, SAK-21 | SKS, M16A1, SCAR-H, FAMAS, G3A3, SIG Spear, SIG MCX; **AK-74M Zenitco** (ZN1) |
+| Rifles | **AKMS**, **Draco**, **StG 44** (rare), AK-15K (elites) | M4A1, SAK-21 | SKS, M16A1, SCAR-H, FAMAS, G3A3, SIG Spear, SIG MCX; **AK-74M Zenitco** (ZN1) |
 | The new-guns table | | | **Honey Badger, CZ 805, IMBEL IA2, M4A1 Carbine, G3 Modernized, both vz. 58s**, and the table itself |
 | Submachine guns | **MP5, PPSh-41, Vector** | | **MP7, UMP-45** |
 | Snipers | **Mosin, Barrett M82** | | **L96A1, SVD, Mk 14** |
@@ -175,7 +177,7 @@ In containers the AKMS turns up about once in 50 raids, the SKS about three time
 | Shotguns | Remington 870 | SPAS-12 | M1014, AA-12 |
 | Pistols | M9, Revolver (the Shield Warden's) | | USP .45, Glock 18, Desert Eagle |
 
-StG 44, Draco, SAK-21 and SPAS-12 were made or brought in at Vincent's own request, so they move to the dealer instead of going. The firing range's main table shows the 16 guns that are left.
+SAK-21 and SPAS-12 were brought in at Vincent's own request, so they move to the dealer instead of going. The firing range's main table shows the 16 guns that are left.
 
 ### FG1 The guns go, and owners keep a gun (L)
 
@@ -198,17 +200,19 @@ StG 44, Draco, SAK-21 and SPAS-12 were made or brought in at Vincent's own reque
 
 ### FG2 The AKMS everywhere, better with rank (M)
 
-**In containers:** as many guns a raid as now, 4 to 5, but 2 to 3 of them AKMS, where the SKS was. The rest is one of the three submachine guns, the shotgun or the M9. AK-15K and M82 in weapons crates only, the M82 about once in 25 raids, and no enemy carries one any more.
+**In containers:** as many guns a raid as now, 4 to 5, but 2 to 3 of them AKMS, where the SKS was. The rest is a Draco (about every other raid), one of the three submachine guns, the shotgun or the M9.
+The StG 44 lies in crates and weapons crates about once in 12 raids. AK-15K and M82 in weapons crates only, the M82 about once in 25 raids, and no enemy carries one any more.
 
 **On enemies,** by how hard the Occupier is looking for you (`response`, 0 to 3), with six fixed AKMS builds so that few models need loading:
 
 | Who | Carries |
 | --- | --- |
-| Ordinary soldier, routine patrol | Plain AKMS in wood. One in five a PPSh-41 |
-| Active search | Plain AKMS, half with one part (red dot or bigger magazine). One in five an MP5 |
+| Ordinary soldier, routine patrol | Plain AKMS in wood. One in ten a Draco, one in ten a PPSh-41 |
+| Active search | Plain AKMS, half with one part (red dot or bigger magazine). One in ten a Draco, one in ten an MP5 |
 | Containment | Railed AKMS with two parts. One in five a Vector |
 | Suppression | Railed AKMS with three or four parts; some suppressed |
 | Elite post | AK-15K or a full AKMS build |
+| One man in about 100, any rank | StG 44 |
 | Specialists | Grenadier: railed AKMS. Machine gunner: Super Heavy AKMS. Breacher: Remington 870. Marksman: scoped Mosin. Shield Warden: Revolver |
 
 Quick raids and large battles use the same table at active search. The opener keeps its AKMS crew.
@@ -232,7 +236,7 @@ Kinds and counts in the save stay, as ZN1 and ZN7 decided; only names and what f
 
 | Kind | Name then | Filled by |
 | --- | --- | --- |
-| `ak74` | AKMS | plain or lightly fitted AKMS |
+| `ak74` | AKMS and older rifles | plain or lightly fitted AKMS, Draco, StG 44, as now |
 | `ak74m` | Railed AKMS | an AKMS with the railed barrel |
 | `rpk` | Light machine gun | an AKMS with the Super Heavy Barrel |
 | `hunting` | Mosin | any other Mosin taken from the enemy, never the free one; also the M82 |
@@ -253,14 +257,14 @@ Kinds and counts in the save stay, as ZN1 and ZN7 decided; only names and what f
 | Plan | What changed in it today |
 | --- | --- |
 | P2 Guns and attachments | ZN1: convoys bring railed AKMS, not M4A1s, and "Modern rifle" is the railed AKMS. ZN2: loose parts only. ZN7: the Bren and Chauchat no longer count as light machine guns, they are gone |
-| P2 Black Market Dealer | Its special guns were the seven from the table. Now M4A1, StG 44, Draco, SAK-21, SPAS-12 and the M82 |
+| P2 Black Market Dealer | Its special guns were the seven from the table. Now M4A1, SAK-21, SPAS-12 and the M82 |
 | P0 Rifle ammo | No change to its numbers. Marksman rounds then feed only the Mosin and the M82, and rifle rounds nearly everything else |
 
 **Check.** Every old save in `tools/dev/loya/fixtures/`, and one made with all 45 guns in stash, backpack, loadout and fighters' hands: same number of guns, none retired, nothing lost, and a second load changes nothing. 200 rolls on all sixteen
 maps: no retired gun in any container, body, convoy, ally or standard issue, and 2 to 3 AKMS in containers. Every class reachable (`test-loya-class-reach`), promotions no later (simulator). Raid odds and load time before and after.
 Mosin with and without scope: sight line, clip, allies. 38 test and tool files name a gun that goes and change with it. One sheet of the six AKMS builds and the scoped Mosin for Vincent to judge.
 
-**Claude's picks, for Vincent to overrule:** everything not bold in the first table; what owned guns turn into; the enemy table; mounted parts do not count towards the 1 or 2; the Mosin's numbers; retired guns leave Quick raids and the range too, not only the campaign.
+**Claude's picks, for Vincent to overrule:** how often the Draco and StG 44 turn up; what owned guns turn into; the enemy table; mounted parts do not count towards the 1 or 2; the Mosin's numbers; retired guns leave Quick raids and the range too, not only the campaign.
 
 ## P2 — "Khorava is free" runs through the other messages (Vincent, 1 Jan 2027; plan only)
 
@@ -537,7 +541,7 @@ New is only the dealer: when and where they stand, and what they sell.
 **Why 3 days.** Measured on the island's own paths: a march between two places takes 28 hours in the middle case and 51 at most. A shorter stay would often be out of reach.
 An average war lasts 15 to 25 days in simulation, so about 3 to 5 visits; a novice's is longer and sees more.
 
-**Special guns** (changed 1 Jan by "Fewer guns in the campaign", P1): the M4A1, StG 44, Draco, SAK-21 and SPAS-12, which leave raids and can then be had nowhere else, and the Barrett M82, rare in raids.
+**Special guns** (changed 1 Jan by "Fewer guns in the campaign", P1): the M4A1, SAK-21 and SPAS-12, which leave raids and can then be had nowhere else, and the Barrett M82, rare in raids.
 The seven guns of the range's special table are gone for good and are never sold. (This plan first said they lie in no raid; that holds for containers only, some enemies carry them today.) The PKM is not sold either: it stays a gun you take from the Occupier.
 
 **Prices, a first guess**
