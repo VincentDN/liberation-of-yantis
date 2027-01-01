@@ -39,6 +39,34 @@ and it still works: run on `beta` `8f3db2be`, Claudov map. Holding 1 (listening)
 **Check:** extend `tools/dev/efc/test-loya-listen.mjs`: hold 1 and the arrow shows, points at the nearest open extract after a turn, and goes on release, on aim and when downed; the same with empty hands; none on the range; the radar stays hidden.
 Run `test-loya-check-osd`, `test-bodycam-hud` and `test-loya-bare-hands` again. One picture over a bright sky and one at night, since listening darkens the world.
 
+## P0 — Rifle ammo you can see in loot (Vincent, 1 Jan 2027; plan only)
+
+> "p0 roadmap, rifle ammo doesnt seem to appear in loot anywhere"
+
+**Nothing is built; it starts when Vincent says go.** Size S. Measured on `beta` `f2de6e72`.
+
+**It does drop.** Rifle rounds lie in 4 to 6 of the 26 to 35 containers of each map tried (roadblock, outpost, village, convoy, suburbs, Claudov; 250 rolls each), 125 to 175 rounds a raid, and on
+every Occupier who carried a rifle. At most 2 raids in 100 have none in containers. Two things hide it:
+
+1. **They leave the backpack within a second.** With an AK in hand, 40 rifle rounds taken from a crate were in the backpack, then gone: `efcRaidKitTick` (`10-efc-raidkit.js`) moves matching rounds into the gun's spare rounds
+   (60 to 100 in the run), up to the gun's limit (120 for the AK). Nothing on the screen says so, and the gun's tile does not show its spare rounds. Other rounds stay in the backpack, so only the ones you need seem missing.
+2. **The Mosin does not use them.** The free rifle takes "Marksman rounds", which are rare: about 8 to 13 rounds in a whole raid, in 1 or 2 containers, and 19 to 34 raids in 100 have none. Rifle rounds do nothing for it, and no text says so.
+
+Which of the two Vincent met depends on the gun he carried; the fix covers both. The easier first three raids (`4a25ef92`) do not touch loot.
+
+**Fix.**
+
+- **RA1, say where the rounds went.** When the tick moves rounds, one line: "40 rifle rounds loaded for your AKMS". One line per take, all stacks added up. It must also be readable while the loot or backpack screen is open, where the raid's own messages are covered.
+- **RA2, show the count on the gun.** The gun's tile in the loot, backpack and kit screens shows loaded and spare rounds ("30 + 100"), from `mag` and `res` on the item. Today that is only in the hover card. It follows the magazine check setting: with exact counts off, no number in a raid.
+- **RA3, say which gun it feeds.** The ammo's hover card says "For your AKMS" or "None of your guns use this", the way attachments already do (`efcPartFits`, `52-efc-thumb-preview.js`), instead of "Replenishes matching weapons."
+- **RA4, more Marksman rounds.** In `24-efc-loot-tables.js`: crates from weight 5 (4 to 10 rounds) to 10 (5 to 12), weapons crates from 4 to 8, and new in bags at 4 (4 to 10). Tried on the roadblock, 500 rolls: 8 rounds a raid become 24, in 2.7 containers
+  instead of 1.1, and raids with none go from 34 to 6 in 100. Rifle rounds stay about the same (133 to 130). Numbers are Claude's, not confirmed.
+
+Rounds keep loading themselves into the gun, and what is left still comes home as ammunition (30 Dec). Not in this card: rounds that stay in the backpack until you reload, which would be a new system.
+
+**Check:** extend `test-loya-ammo-home.mjs` (the line names the gun and the count, comes once per take, and never for rounds that fit no gun), and a loot test for RA4 over the small maps. Run `test-items`, `test-world`, `test-loya-part-loot`, `test-loya-class-reach`
+and `test-loya-container-ui` again. One picture of the loot screen right after taking rounds.
+
 ## P1 — The "Free Yantis" opener (Vincent, 1 Jan 2027)
 
 The playable opening (`src/efc/97d-efc-loya-intro.js`, "This is Yantis"). **On `beta` 1 Jan 2027, waits for Vincent's look:**
