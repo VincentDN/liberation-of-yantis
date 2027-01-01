@@ -3,13 +3,15 @@
 // through its own buttons. It is a look at how the systems fit together, not a pass/fail test: read the log. About a minute and a half a raid.
 // Usage: python3 build.py; node tools/dev/loya/play-campaign.mjs [dist] [out dir] ; SHOT=1 a picture per step, OPS=n at most n raids,
 // FROM=save.json carries on from a save the script wrote, TOUGH=0.12 the share of damage the player takes.
+// PLAYER=person the stand-in who plays like a person (play-person.js, U40), SKILL=novice|average|good; PROMPTS=1 writes down every line of text on the screen in a raid, when it
+// came and how long it stood (prompts-<n>.json), and says which were gone before they could be read or stood over each other (U44).
 // LARGE=1 with the campaign's large battles (SC7), CORE2=1 every raid on the second processor core (SC8), PC=weak a slow computer's sizes (else a normal one's).
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = process.argv[2] || 'dist', out = process.argv[3] || '/tmp/loya-play', KEY = 'loya-campaign-v1', OPS = +(process.env.OPS || 40);
 fs.mkdirSync(out, { recursive: true });
-const BOT_SRC = fs.readFileSync(new URL('./play-bot.js', import.meta.url), 'utf8');
+const PERSON = process.env.PLAYER === 'person', BOT_SRC = fs.readFileSync(new URL('./play-bot.js', import.meta.url), 'utf8') + (PERSON ? fs.readFileSync(new URL('./play-person.js', import.meta.url), 'utf8') : '');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0]) || 'index.html'); fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
 const U = `http://localhost:${srv.address().port}`, t0 = Date.now(), at = () => `${((Date.now() - t0) / 1000).toFixed(0)}s`;
@@ -53,6 +55,23 @@ async function band(fn) { if (await panel()) { await pg.locator('#enc-leave, #en
 const promote = () => band(async () => { const did = []; for (let i = 0; i < 12 && (await pg.locator('.band-panel .path.ready button').count()); i++) { did.push(await pg.locator('.band-panel .path.ready button').first().evaluate((x) => { const t = x.closest('.path')?.innerText.replace(/\s+/g, ' ').slice(0, 60); x.click(); return t; })); await pg.waitForTimeout(150); } return did; });
 const recruit = () => band(async () => { let k = 0; for (; k < 4 && (await pg.locator('#village-recruit:not([disabled])').count()); k++) { await pg.locator('#village-recruit').evaluate((x) => x.click()); await pg.waitForTimeout(150); } return k; });
 const restHere = (h) => band(async () => { const q = pg.getByRole('button', { name: `Rest ${h} h` }); if (await q.isDisabled()) return false; await q.evaluate((x) => x.click()); await pg.waitForTimeout(200); return true; });
+/* In the page: what stands on the screen, five times a second of the raid's own time. One entry a text, its changing figures aside */
+function watchPrompts() {
+  const on = new Map(), L = []; let next = 0; const shown = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.3) return false; } return true; };
+  const look = () => { const now = MATCH.time, seen = new Set(), me = PL.ent;
+    for (const e of document.querySelectorAll('#hud *')) { if (e.childElementCount > 3) continue; const own = [...e.childNodes].some((n) => n.nodeType === 3 && /[a-z]{3}/i.test(n.data)); if (!own || (e.parentElement.closest('span,p') && e.tagName === 'B')) continue; const t = e.textContent.replace(/\s+/g, ' ').trim(); if (t.split(' ').length < 3 || !shown(e)) continue;
+      const k = (e.closest('[id]')?.id || '') + '|' + t.replace(/\d+/g, '#'); seen.add(k); if (!on.has(k)) { const b = e.getBoundingClientRect(); const r = { at: +now.toFixed(1), box: e.closest('[id]')?.id, text: t, y: Math.round(b.top), x: Math.round(b.left), w: Math.round(b.width), h: Math.round(b.height), down: !!(me.efcDowned || !me.alive), hp: Math.round(me.health), foes: BOT.foes().filter((f) => f.target === me).length }; on.set(k, r); L.push(r); } }
+    for (const [k, r] of on) if (!seen.has(k)) { r.for = +(now - r.at).toFixed(1); on.delete(k); } };
+  efcOn('tick', () => { if (MATCH.time >= next && MATCH.state === 'playing') { next = MATCH.time + 0.2; look(); } });
+  window.PROMPTS = { end: () => { for (const r of on.values()) r.for = +(MATCH.time - r.at).toFixed(1); return { secs: Math.round(MATCH.time), L }; } };
+}
+/* A line needs about 0.25 s a word and a second to notice it */
+function judgePrompts({ secs, L }, note) {
+  const words = (t) => t.split(' ').length, short = L.filter((r) => r.for < 1 + 0.25 * words(r.text) - 0.3), over = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.text === b.text || a.text.includes(b.text) || b.text.includes(a.text)) continue; const t = Math.min(a.at + a.for, b.at + b.for) - Math.max(a.at, b.at); if (t > 0.5 && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h - 2 && b.y < a.y + a.h - 2) over.push([a.at, a.box, a.text.slice(0, 60), b.box, b.text.slice(0, 60), +t.toFixed(1)]); }
+  const first = L.filter((r) => r.box === 'efcFirstRaid').map((r) => [r.at, r.for, r.text, r.foes ? 'shot at' : '']), said = L.map((r) => r.at).sort((a, b) => a - b); let gap = 0; for (let i = 1; i < said.length; i++) gap = Math.max(gap, said[i] - said[i - 1]);
+  log('prompts ' + note, { secs, lines: L.length, longestSilence: Math.round(gap), lessons: first, tooShort: short.map((r) => [r.at, r.for, r.box, r.text.slice(0, 70)]), over: over.slice(0, 12) });
+}
 /* The fight on the open panel: the game page, the raid, the way back */
 const raids = [];
 async function fight(note, before) {
@@ -62,7 +81,8 @@ async function fight(note, before) {
   await pg.waitForFunction(() => typeof MATCH !== 'undefined' && MATCH.state === 'menu' && UI.screen === 'loyaop', null, { timeout: 300000, polling: 200 });
   const op = await pg.evaluate(() => { const { rebel, allies, ...o } = EFC.loya.op; return { ...o, lead: rebel.id, allies: allies.map((a) => a.id + ':' + a.class) }; }); log('operation', op);
   await pg.evaluate(BOT_SRC); // (the page's own rules block an added script tag)
-  await pg.evaluate((t) => { BOT.hook(); BOT.tough = t; }, +(process.env.TOUGH || 0.12));
+  await pg.evaluate(([t, person]) => { BOT.hook(); BOT.tough = t; if (person) { BOT.careful = true; BOT.person(person); } }, [+(process.env.TOUGH || (PERSON ? 1 : 0.12)), PERSON && (process.env.SKILL || 'average')]);
+  if (process.env.PROMPTS) await pg.evaluate(watchPrompts);
   // (nothing is drawn here, so this machine's own few threads and low quality say nothing about the size of a battle)
   await pg.evaluate(([core2, weak]) => { EFC_CORE2.all = core2; EFC_CORE2.wait = 180000; EFC_CORE2.lost = 60000; efcLargeWeak = () => weak; window.CORE2N = 0; }, [!!process.env.CORE2, process.env.PC === 'weak']); // eslint-disable-line no-undef await shot(`${note}-operator`);
   await pg.click('#efcLoActs [data-lo="ready"]');
@@ -75,6 +95,7 @@ async function fight(note, before) {
   await pg.evaluate(() => { for (let i = 0; i < 400 && !EFC_RAID.overSent; i++) matchTick(1 / 30, false); });
   const rep = await pg.evaluate(() => ({ ...BOT.report(), result: efcCall('loya:raidState').result, sum: $('efcSumStats')?.innerText.replace(/\s+/g, ' '), title: $('efcSumTitle')?.textContent, log: BOT.log, core2: EFC_C2P.info ? { live: EFC_CORE2.live, fail: EFC_C2P.fail, errs: (EFC_C2P.errs || []).slice(0, 5), ...EFC_C2P.stats, lag: BOT.lag || 0, ms: EFC_C2P.info.ms } : null, battle: efcBattleOp() ? { lost: EFC_BATTLE_FIGHT.lost, fallen: EFC_BATTLE_FIGHT.fallen, fresh: EFC_BATTLE_FIGHT.fresh } : null }));
   await pg.evaluate(() => BOT.still(false));
+  if (process.env.PROMPTS) { const P = await pg.evaluate(() => PROMPTS.end()); fs.writeFileSync(path.join(out, `prompts-${raids.length + 1}.json`), JSON.stringify(P, null, 1)); judgePrompts(P, note); }
   fs.writeFileSync(path.join(out, `raid-${raids.length + 1}-${note}.json`), JSON.stringify(rep, null, 1)); const { log: L, ...short } = rep; log('raid', short); raids.push({ note, ...short }); await shot(`${note}-summary`);
   if (!rep.result) { log('STUCK', 'the raid has no result'); throw new Error('no result'); }
   await pg.locator('#efcSumAgain:visible, #efcSumHide:visible').first().click();

@@ -5,7 +5,7 @@
    And one certainty: until the band has promoted somebody, the first Warden to fall at the Oros roadblock wears a vest, which the first
    promotion needs (EFC_FR.VEST_AT = '' turns it off).
    Never in Quick raids, a defence, a walk unarmed (99d: staying low is what gives a scout away), the opening or a campaign that is well under way. */
-const EFC_FR = { on: false, first: false, step: '', t: 0, el: null, guns: null, vest: false, VEST_AT: 'oros-roadblock' };
+const EFC_FR = { on: false, first: false, step: '', t: 0, el: null, guns: null, vest: false, exit: '', side: '', sideAt: 0, VEST_AT: 'oros-roadblock' };
 /* Partisan's weapon ids (island/band/troops.js GEAR), to know a gun in the campaign's ledger */
 const EFC_FR_GUNS = new Set(['ak74', 'ak74m', 'ak15k', 'rpk', 'pkm', 'hunting', 'svd', 'mk14', 'smg', 'shotgun', 'rpg', 'atgm']);
 
@@ -48,13 +48,23 @@ function efcFirstRaidSay(key, text) {
   if (el.dataset.t !== t) { el.dataset.t = t; if (t) el.innerHTML = t; }
   el.classList.toggle('show', !!t);
 }
+/* Somebody has the player in his sights, or had within the last three seconds; looked up three times a second */
+function efcFirstRaidHot(dt) {
+  const F = EFC_FR; F.look = (F.look || 0) - dt; F.hot = Math.max(0, (F.hot || 0) - dt);
+  if (F.look <= 0) { F.look = 0.33; if (entities.some((b) => b.alive && !b.isPlayer && b.target === PL.ent && b.visible && !allied(b, PL.ent))) F.hot = 3; }
+  return F.hot > 0;
+}
 function efcFirstRaidStep(step) { EFC_FR.step = step; EFC_FR.t = 0; }
 /* The nearest way out that is open (else the first to open), and where it lies from where the player looks */
 function efcFirstRaidExit() {
-  const L = efcRaidExtracts(), open = L.filter((x) => x.open), x = (open.length ? open : L).sort((a, b) => (open.length ? a.d - b.d : a.openAt - b.openAt))[0];
+  const L = efcRaidExtracts(), open = L.filter((x) => x.open), F = EFC_FR; let x = (open.length ? open : L).sort((a, b) => (open.length ? a.d - b.d : a.openAt - b.openAt))[0];
   if (!x) return '';
-  const p = PL.ent.pos, a = Math.abs(angDiff(PL.yaw, Math.atan2(-(x.x - p.x), -(x.z - p.z)))), left = angDiff(PL.yaw, Math.atan2(-(x.x - p.x), -(x.z - p.z))) > 0;
-  const where = a < 0.5 ? 'ahead' : a > 2.4 ? 'behind you' : left ? 'to your left' : 'to your right';
+  // U44: turning round, or walking halfway between two ways out, changed this line up to three times a second. It keeps to one way out until another
+  // is 15 m nearer, and the side it names for two seconds
+  const was = F.exit && (open.length ? open : L).find((e) => e.id === F.exit); if (was && was.open === x.open && was.d < x.d + 15) x = was;
+  const p = PL.ent.pos, d = angDiff(PL.yaw, Math.atan2(-(x.x - p.x), -(x.z - p.z))), a = Math.abs(d), side = a < 0.5 ? 'ahead' : a > 2.4 ? 'behind you' : d > 0 ? 'to your left' : 'to your right';
+  if (F.exit !== x.id || side === F.side || MATCH.time - F.sideAt > 2) { F.side = side; F.sideAt = MATCH.time; F.exit = x.id; }
+  const where = F.side;
   return `${x.name}, ${Math.round(x.d / 10) * 10} m ${where}${x.open ? '' : `, opens in ${fmtTime(x.openAt - efcRaidTime())}`}`;
 }
 
@@ -62,7 +72,7 @@ efcOn('raid:begin', () => {
   const F = EFC_FR, op = EFC_LOYA_RAID.op; F.on = F.vest = false; efcFirstRaidSay('', '');
   if (!op || op.quick || op.defend || op.scout || EFC_SLICE || efcCall('intro:active') || MATCH.online) return;
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), need = efcFirstRaidNeed(c); F.vest = efcFirstRaidVest(c); if (!need) return;
-  F.on = true; F.first = need === 'raid'; F.guns = efcFirstRaidGuns(); F.killed = false; efcFirstRaidStep(F.first ? 'brief' : 'fight');
+  F.on = true; F.first = need === 'raid'; F.guns = efcFirstRaidGuns(); F.killed = false; F.exit = ''; efcFirstRaidStep(F.first ? 'brief' : 'fight');
 });
 efcOn('match:left', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
 efcOn('raid:over', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
@@ -82,7 +92,8 @@ efcOn('tick', (dt) => {
   else if (F.step === 'low') {
     key = keyLabel(bindOf('crouchT')); text = 'Stay low. They have not seen you yet.';
     if (PL.ent.crouch || F.t > 12) efcFirstRaidStep('fight');
-  } else if (F.step === 'search') { key = 'Hold ' + keyLabel(bindOf('knife')); text = 'Search the one who fell'; }
+  } else if (F.step === 'search' && efcFirstRaidHot(dt)) { /* nobody searches a body under fire: the line waits (U44) */ }
+  else if (F.step === 'search') { key = 'Hold ' + keyLabel(bindOf('knife')); text = 'Search the one who fell'; }
   else if (F.step === 'gun') { text = 'Take his gun home. The band needs it.'; if (F.t > 25) text = ''; }
   else if (F.step === 'out' && (efcCall('loya:objective') || { done: true }).done) { const x = efcFirstRaidExit(); if (x) text = `The gun is yours when you get out: ${x}`; }
   const quiet = !PL.ent.alive || PL.ent.efcDowned || EFC_UIR.panel || EFC_RAID.state !== 'live' || EFC_RAID.holdId;
