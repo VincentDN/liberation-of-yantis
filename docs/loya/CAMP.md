@@ -99,7 +99,7 @@ S, M and L are sizes, not dates. Each stage is worth having without the next.
 | Card | What | Done when | After | Size |
 | --- | --- | --- | --- | --- |
 | CM1 One store of talks | One data file both pages read: who, when it is true, lines, answers, what an answer does. What was said is kept in the campaign save. Old saves open unchanged | A test proves each talk can happen, and that none claims something untrue | go | M |
-| CM2 Talk on the map | "!" on the band card and in the band panel; the town talk screen, ported for fighters, with their own face. Keyboard, every window size. The band card becomes one line in the simpler campaign menu (ROADMAP.md, P2), so there the "!" stands on "Rebel band" | From "!" to the first line in one click, without loading | CM1 | M |
+| CM2 Talk on the map | "!" on the band card and in the band panel; the town talk screen, ported for fighters, with their own face. Keyboard, every window size. The band card becomes one line in the simpler campaign menu ([CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md), P2), so there the "!" stands on "Rebel band" | From "!" to the first line in one click, without loading | CM1 | M |
 | CM3 The first thirty talks | Ten causes, three talks each, in the band's voice. Captions only. New names and words go to Vincent first | Vincent has read them | CM1 | M |
 | CM4 Visit for a reason | The button leaves the raid report; the reasons above; one line on the card says why | Ten simulated wars: a reason every two to three days, never two days running | CM2 | S |
 

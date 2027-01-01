@@ -16,6 +16,66 @@
 > 22 Dec: the vision, the five pillars, the six phases and the W cards (from W1) are in [GREATEST.md](GREATEST.md). This file keeps
 > the S, F and N cards, bugs and owner fixes.
 
+> 1 Jan 2027: the newest plans stand first. What follows them, from "Soldiers that never get stuck" on, is older work, nearly all of it on `beta`.
+
+## Plans of 1 January 2027: start here
+
+Everything Vincent asked for on 1 January, in his priorities. **Plan mode since 11:48 UTC: no card below starts before he says go.** His own words stand at the top of each plan.
+
+### Built that day, on `beta`
+
+| What he asked for | State |
+| --- | --- |
+| **P1, the "Free Yantis" opener:** no sniper, generous health, an ending that waits for the last man | Waits for his look ([details](#p1--the-free-yantis-opener-vincent-1-jan-2027)) |
+| **Opening roadblock:** no reinforcement squad | Done (`4a25ef92`) |
+| **First three raids easier,** until three are won: hits hurt less, more time when downed, fewer extra enemies, one reinforcement squad at most, no elites, minefields or parked armour | Done (`4a25ef92`). How hard they play was not measured, on his word. Numbers are Claude's |
+| **First mission opens with the Resistance card** and its keys, slow motion and listening largest; the "search the body" lesson is gone | Done (`47a77487`) |
+| **Stealth wording:** no MIT, open source or fork offer on the live, beta and unstable sites or in the repo | Done. The repo stays public on GitHub Free, his choice. Riposte's MIT notice stays, its licence asks for it. The live Credits keep a button to Claudov's repository until `beta` is promoted |
+
+### Planned
+
+| Priority | Cards | What | Size | Plan |
+| --- | --- | --- | --- | --- |
+| **P0** | EX1 | Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-plan-only) |
+| **P0** | RA1 to RA4 | Rifle ammo: say where the rounds went and which gun they feed; three times the Marksman rounds | S | [below](#p0--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-plan-only) |
+| **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
+| **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
+| **P1** | FG1 to FG4 | Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
+| **P2** | ZN1, ZN7 | The Zenitco and the RPK retire into the AKMS family: Super Heavy Barrel (RPK mod), Super Heavy Ammo (RPK), sand as a standard color, solid magazine, sight no longer in the furniture, his RPK rebuilt exactly | M, L | [GUNS.md](GUNS.md) |
+| **P2** | ZN2 | 1 or 2 loose parts a raid for your gun, 1 or 2 for others | M | [GUNS.md](GUNS.md) |
+| **P2** | ZN3 to ZN6 | Strip weapon; "take from [other gun]"; named guns and saved builds; a color for each part | S, M, M, M to L | [GUNS.md](GUNS.md) |
+| **P2** | BN1 | "Khorava is free" no longer runs through other messages | S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
+| **P2** | MN1 to MN3 | Simpler campaign menu: one Loadout and stash button, the fluff gone, a bright red counterattack bar | S, M, S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
+| **P2** | BM1 to BM3 | Black Market Dealer: turns up around the island, buys your valuables, sells parts and special guns | M, M, M | [DEALER.md](DEALER.md) |
+| **P3** | NL1 to NL4 | No loading screens between stash and campaign map | M, S, M, S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
+| **P5** | CO1 to CO11 | Co-op raids for up to three. Ideas approved 1 Jan | 11 cards | [COOP.md](COOP.md) |
+| **P5** | CM1 to CM12 | The new camp: talks on the map, rare visits, workbench, lane, headset fights, morale, a contest with banter and no stakes. Ideas approved 1 Jan | 12 cards | [CAMP.md](CAMP.md) |
+
+### Build order (Claude's proposal)
+
+1. **EX1, RA1 to RA4.** Small, and the only P0s.
+2. **SF1, SF2, then WB1.** The save file comes before the guns change, so there is a way back, and it helps his testing at once.
+3. **The guns in one go: FG1 with ZN1 and ZN7, then FG3, FG4, FG2, ZN2.** ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice.
+4. **BN1, MN1, MN3, MN2.** The map's messages and menu.
+5. **ZN3, ZN4, ZN6, ZN5.** Builds last, so that they remember the colors.
+6. **BM1 to BM3,** after ZN2 (prices) and MN1 (the way into the stash).
+7. **NL1, NL2.** He plays them, then NL3 and NL4.
+8. **P5:** CO1 and CO2, or CM1 and CM2.
+
+### Still Vincent's to choose
+
+None of these holds up steps 1 and 2.
+
+1. Are ZN1 and ZN7 built together with FG1, ahead of the other P2 cards? Claude: yes.
+2. Does the summary after a raid stay? "Remove all the fluff and reports" was read as the field reports and the journal; the summary stays in the plan.
+3. Is the StG family of 1 January (StGMS as the wooden starter, Kurze, STGK) to become guns in the game? It is pictures only and **not a card**. It would change FG1, where the StG 44 is a rare find and the Mosin the free rifle.
+4. Which gun did he carry when rifle ammo seemed missing? With an AK or the Mosin, RA1 to RA4 cover it; with another gun there is more to find.
+5. Co-op or the new camp first? Both are P5.
+6. What the AKMS family is called. Vincent, 13:58 UTC: "I would like to redub the AKMS so it lists it as 'Kalashnikov Platform' or something to that effect. I have this notion that we should denote
+   weapons with a lot of parts as Platforms." Being talked through with him; no card until he picks a name. It would go into FG1 and ZN1, which rename guns anyway.
+
+Numbers and smaller picks are listed at the end of each plan ("Claude's picks"). Older open questions: the end of [CLAUDE-ROADMAP.md](CLAUDE-ROADMAP.md).
+
 ## P0 — Listening mode points to the nearest way out (Vincent, 1 Jan 2027; plan only)
 
 > "in listening mode, the arrow pointing to your nearest extract is gone from beta, this should be restored"
@@ -62,7 +122,7 @@ Which of the two Vincent met depends on the gun he carried; the fix covers both.
 - **RA4, more Marksman rounds.** In `24-efc-loot-tables.js`: crates from weight 5 (4 to 10 rounds) to 10 (5 to 12), weapons crates from 4 to 8, and new in bags at 4 (4 to 10). Tried on the roadblock, 500 rolls: 8 rounds a raid become 24, in 2.7 containers
   instead of 1.1, and raids with none go from 34 to 6 in 100. Rifle rounds stay about the same (133 to 130). Numbers are Claude's, not confirmed.
 
-Rounds keep loading themselves into the gun, and what is left still comes home as ammunition (30 Dec). Once "Fewer guns in the campaign" (P1) is built, Marksman rounds feed only the Mosin and the M82; RA4 stays as it is. Not in this card: rounds that stay in the backpack until you reload, which would be a new system.
+Rounds keep loading themselves into the gun, and what is left still comes home as ammunition (30 Dec). Once "Fewer guns in the campaign" (P1, [GUNS.md](GUNS.md)) is built, Marksman rounds feed only the Mosin and the M82; RA4 stays as it is. Not in this card: rounds that stay in the backpack until you reload, which would be a new system.
 
 **Check:** extend `test-loya-ammo-home.mjs` (the line names the gun and the count, comes once per take, and never for rounds that fit no gun), and a loot test for RA4 over the small maps. Run `test-items`, `test-world`, `test-loya-part-loot`, `test-loya-class-reach`
 and `test-loya-container-ui` again. One picture of the loot screen right after taking rounds.
@@ -79,577 +139,6 @@ The playable opening (`src/efc/97d-efc-loya-intro.js`, "This is Yantis"). **On `
 ## P1 — Soldiers that never get stuck (Vincent, 24 Dec 2026)
 
 Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). **On `beta` 24 Dec:** all eleven steps; waits for Vincent's look.
-
-## P1 — Save the campaign to a file and load it in another window (Vincent, 1 Jan 2027; plan only)
-
-> "is there a way to save campaign progress to a disk and load it on an incognito window when I am testing?" · "P1 roadmap yes"
-
-**Nothing is built; it starts when Vincent says go.** Today every save stays in the browser it was made in, so an incognito window starts empty.
-
-| Card | What | Size |
-| --- | --- | --- |
-| SF1 Save to file | Rebel band, under Saves: "Save to file" next to "Save the campaign". It saves the campaign as it is now and downloads one small file, `yantis-day-12.json` | S |
-| SF2 Load from file | "Load from file" in the same place, and on the main menu beside Campaign, because a new window has no campaign and so no Rebel band yet. The file is read first, then one question says what is in it and what it replaces, then the page opens on that campaign | M |
-
-**In the file:** the campaign, the stash with its guns and builds, the rebels' looks, and the settings (volume, mouse speed, keys, graphics; Vincent said yes, 1 Jan). **Not in it:** the list of earlier saves, and a raid under way.
-
-**Rules**
-
-1. Nothing is written until the file has been read whole and the player has said yes. A damaged file, another kind of file, or one from a newer version gets one plain line, and the campaign stays as it was.
-2. The campaign that was there is kept as a save, as "Go back" does today. The stash and the settings **are** replaced, unlike with "Go back", and have no copy in the browser. The question says so and offers "Save to file" first.
-3. If storage runs out halfway, everything goes back to how it was: never a new campaign with the old stash or settings.
-4. An incognito window forgets everything when it is closed. To keep what was played there, save to a file again.
-
-**How.** Reuse what is there: `store.goBack` (its revision stops an open tab from writing over the loaded campaign), `keepSave`, `forgetRaid`, `ask`, `normalize` with
-`save-check.js`. The main menu button opens `island.html#load-file`, which asks before the map is built, where `#start-over` is handled today, so there is one way in.
-
-**Trap.** On /beta/ the game page stores the stash as `claudov-beta:efc_stash_v1` and the settings as `claudov-beta:dc_settings`; the island page does not know which channel it is on. `build.py` has to tell it. Do not add
-either to `EFC_PAGES_SHARED`: live and beta would then share one stash. The volume (`loya-volume`) and the island's sound switches (`loya-island-music`, `parp-sfx`) have keys of their own. The file uses the plain names, so a beta file also loads on the live game.
-
-**Fits with the P2 campaign menu** (below): Rebel band stays there, so both buttons keep their place. Either can be built first.
-
-**Files:** new `island/loya/save-file.js`; `island/loya/saves-panel.js`, `save-rescue.js`; `src/efc/50-efc-ui-menu.js`, `90-efc-loya-bridge.js`; `build.py`; BRIDGE.md, the handbook.
-**Check:** new `tools/dev/island/test-save-file.mjs`: save in one browser profile, load in an empty one, and the day, band, stash, looks, volume and mouse speed are the same; on a normal build and on
-a beta build (as `tools/dev/loya/test-pages-handoff.mjs` makes one). Also a damaged file, a newer one, full storage, a second open tab, and a file with page code in a rebel's name (it must show as text).
-Run `test-saves` and `test-save-rescue` again.
-
-## P1 — Pan and zoom freely in the workbench (Vincent, 1 Jan 2027; plan only)
-
-> "in workbench you should be able to pan and zoom on the gun freely. Changing an attachment will always bring you back to the normal camera view for that part"
-
-**Nothing is built; it starts when Vincent says go.** One card, **WB1 (S)**. Today you can turn the gun and zoom, but only towards the middle of the view: nothing pans. Every mouse button turns it.
-
-| What you do | What happens |
-| --- | --- |
-| Drag with the right or middle mouse button, or Shift + drag | Pans: the gun follows the pointer one to one, at any zoom |
-| Mouse wheel | Zooms towards the pointer, not the middle. Same limits as today. A touchpad zooms by how far you move, not a full step per tick |
-| Left drag, or a click on a part | As today: turns the gun (round the spot you look at), slides the part in view on its rail, or picks the part |
-| Shift + arrow keys, + and -, Home | Pan, zoom and the whole gun by keyboard |
-| Change an attachment | The camera always snaps to that part's normal view, wherever you were |
-
-**Rules**
-
-1. **Every change of an attachment snaps back**, also "As it came" and also when that slot was already picked. A part with no view of its own (furniture) goes to the whole gun; today that
-   change leaves the turn and zoom as they were.
-2. **Nothing else takes your view away.** Finish and paint leave the camera alone. Sliding a part on its rail follows the part as today, until you have moved the camera yourself; then it stays put.
-   Picking another slot, or clicking a part, still goes to that part, as today.
-3. The middle of the view always stays on the gun, so it can't be lost off screen. "Whole gun" shows as soon as you have moved the camera, not only when a part is picked.
-
-**How.** In `50c-efc-loya-bench-cam.js`: panning moves `S.look` across the screen plane, turned back into the gun's own frame and held inside the gun's box. A flag `S.free` is set by pan, zoom and turn and
-cleared by `efcB3Focus` and `efcB3Hero`. `efcB3Glide` must be told whether a part changed or only slid, since both arrive there through `bench3d:show`. The snap itself (`EFC_B3_VIEWS`, `efcB3MoveTo`) stays as it is.
-
-**Traps.** A right click must not pick a part or start a turn. Without a picked slot, `efcB3Glide` pulls the view back to the middle of the gun on every new build, finish and paint included: that would undo a pan.
-
-**Fits with the P2 guns plan** (below), which changes the same screen; either can be built first. Taking a part from another gun (ZN4) snaps to that part. Strip (ZN3) and using a build (ZN5) change many parts
-at once, so they show the whole gun. Colors (ZN6) leave the camera alone, so you can paint up close. ZN4's own list snaps on a choice, not while you move through it.
-
-**Files:** `50c-efc-loya-bench-cam.js`, `50b-efc-loya-bench3d.js` (button, spoken label), `50-efc-ui-workbench.js`; the key list in `tools/dev/loya/controls-doc.mjs`, which writes CONTROLS.md.
-**Check:** extend `test-loya-bench3d.mjs`: pan, zoom at the pointer, then change each slot from a far-off view and compare with the view that slot has on a fresh bench; the same part changed twice; finish, paint
-and a rail slide keep the view; a right click picks nothing; all of it by keyboard and with reduced motion. At the stash bench and the range bench, on the AKMS, a pistol and the PKM.
-
-**Claude's picks, for Vincent to overrule:** right drag to pan, zoom towards the pointer, and rule 2.
-
-## P1 — Fewer guns in the campaign (Vincent, 1 Jan 2027; plan only)
-
-> "reduce the amount of weapons in the campaign so there is less loot type dispersement. AKMS family becomes the main gun you find often in various attachments configurations. Low tier
-> enemies have basic AK,s higher tier have better gear, naturally"
->
-> "take out al the guns on the special table in the firing range, keep the PPSH and MP5 and vektor, reduce sniper rifle to Mosin Nagant (once you get the scope and heavy ammo upgrade) and one
-> heavy anti amterial rifle"
->
-> (on the guns he had not named, 14:07 Brussels time) "A but make the Draco a normal find, STG44 a rarer find". A was the short list below, with special guns only at the dealer.
-
-**Nothing is built; it starts when Vincent says go.** Measured on `beta` `ebf62972` with the built game (roadblock and Suburbs, 100 rolls of every container each).
-
-**Today: 45 guns.** Each enemy draws his at random from nearly all of them, with no thought for rank (`botArmForMap`, `07-bots.js`; 200 draws of the roadblock's eleven men): ten different guns a raid, and one man in a hundred has an AKMS.
-One in ten carries a gun from the special table, for that draw never asks whether a gun is meant for the range only, and his body drops it. Three in a hundred carry a Barrett.
-In containers the AKMS turns up about once in 50 raids, the SKS about three times in every raid.
-
-**Then: 13 guns in raids, 3 more only from the Black Market Dealer, 29 gone.** The list is confirmed by Vincent, 1 Jan.
-
-| | In raids | Dealer only | Gone |
-| --- | --- | --- | --- |
-| Rifles | **AKMS**, **Draco**, **StG 44** (rare), AK-15K (elites) | M4A1, SAK-21 | SKS, M16A1, SCAR-H, FAMAS, G3A3, SIG Spear, SIG MCX; **AK-74M Zenitco** (ZN1) |
-| The new-guns table | | | **Honey Badger, CZ 805, IMBEL IA2, M4A1 Carbine, G3 Modernized, both vz. 58s**, and the table itself |
-| Submachine guns | **MP5, PPSh-41, Vector** | | **MP7, UMP-45** |
-| Snipers | **Mosin, Barrett M82** | | **L96A1, SVD, Mk 14** |
-| Machine guns | PKM (armoured column), AKMS with the Super Heavy Barrel (ZN7) | | Bren, Chauchat; **both RPKs** (ZN7) |
-| Shotguns | Remington 870 | SPAS-12 | M1014, AA-12 |
-| Pistols | M9, Revolver (the Shield Warden's) | | USP .45, Glock 18, Desert Eagle |
-
-SAK-21 and SPAS-12 were brought in at Vincent's own request, so they move to the dealer instead of going. The firing range's main table shows the 16 guns that are left.
-
-**Open:** the StG family Vincent had drawn the same day (StGMS as a plain starter gun, Kurze, STGK) is pictures only. It is not in this list; if he wants it built, it needs its own places here, for this list makes the StG 44 a rare find.
-
-### FG1 The guns go, and owners keep a gun (L)
-
-- **Out of:** loot (`24`), what enemies carry (`BOT_WEAPONS` and `botArmForMap` in `07-bots.js`, the sharpshooter and SKS roles in `82` and `99b`), allies and rebels (`98`, `98l`, `99c`), convoys (`97j`, `cargo.js`), both range tables (`66`).
-  The dealer-only guns leave loot and enemies, nothing else.
-- **A gun you own becomes the nearest one that stays**, through `efcItemNorm` (20), as ZN1 does it: one gun in, one gun out, never fewer.
-
-| Owned | Becomes |
-| --- | --- |
-| SKS, both vz. 58s | AKMS |
-| M16A1, SCAR-H, FAMAS, G3s, Spear, MCX, CZ 805, IA2, Honey Badger, M4A1 Carbine | AKMS with the railed barrel, PT-1 stock, RK-3 grip and DTK-1 brake (ZN1's build) |
-| Bren, Chauchat | AKMS with the Super Heavy Barrel and Ammo |
-| L96A1, SVD, Mk 14 | Mosin with scope and heavy ammo (FG3) |
-| MP7, UMP-45 · M1014, AA-12 · USP, Glock 18, Desert Eagle | MP5 · Remington 870 · M9 |
-
-- Parts on it that fit the new gun stay, the others go loose into the stash. A part that fits none of the 16 guns is no longer found, and one you own becomes a thing of the same value to sell.
-- **Traps.** A swapped gun can be larger than its place in the stash or backpack and must be laid again, never dropped. Retired ids also sit in fighters' own guns (`a.model`), the standard gun (`c.arms.models`, `issue`, `carry`)
-  and a raid's result still on its way home. Rounds for a retired gun's family must not vanish.
-- **Files:** retired models leave the download (the seven table guns alone are 3.4 MB) once nothing draws them. Code and credits stay in the repo.
-
-### FG2 The AKMS everywhere, better with rank (M)
-
-**In containers:** as many guns a raid as now, 4 to 5, but 2 to 3 of them AKMS, where the SKS was. The rest is a Draco (about every other raid), one of the three submachine guns, the shotgun or the M9.
-The StG 44 lies in crates and weapons crates about once in 12 raids. AK-15K and M82 in weapons crates only, the M82 about once in 25 raids, and no enemy carries one any more.
-
-**On enemies,** by how hard the Occupier is looking for you (`response`, 0 to 3), with six fixed AKMS builds so that few models need loading:
-
-| Who | Carries |
-| --- | --- |
-| Ordinary soldier, routine patrol | Plain AKMS in wood. One in ten a Draco, one in ten a PPSh-41 |
-| Active search | Plain AKMS, half with one part (red dot or bigger magazine). One in ten a Draco, one in ten an MP5 |
-| Containment | Railed AKMS with two parts. One in five a Vector |
-| Suppression | Railed AKMS with three or four parts; some suppressed |
-| Elite post | AK-15K or a full AKMS build |
-| One man in about 100, any rank | StG 44 |
-| Specialists | Grenadier: railed AKMS. Machine gunner: Super Heavy AKMS. Breacher: Remington 870. Marksman: scoped Mosin. Shield Warden: Revolver |
-
-Quick raids and large battles use the same table at active search. The opener keeps its AKMS crew.
-
-**You take the gun he carried, parts and all.** Today a body drops it bare. This meets ZN2, which allows 1 or 2 fitting parts a raid: that count stays for **loose** parts, and parts on a gun do not count, for you must carry the
-whole gun home to strip it (ZN3). Else a raid could not hold AKMS in various builds. Measure what the stand-in player brings home; if it is more than two fitting parts a raid on average, containment and suppression builds lose a part.
-
-**Difficulty.** An AKMS hits for 38, a submachine gun for 22 to 34, so men who carried one hit harder; the one-shot rifles (L96A1, M82) leave at the same time. Which way it tips is not known. Run the raid odds (`play-odds.mjs`) before and after at routine and active search and correct with spread, not with the gun.
-
-### FG3 The Mosin becomes the sniper rifle (M)
-
-- **Two new Mosin parts:** the **PU scope** (3.5x, on a side mount, drawn in code) and **Heavy ammo** (damage 84 to 110, what the L96 did: one body hit for a man without plates; still five rounds and the same slow bolt). Heavy ammo is a part you own,
-  like Super Heavy Ammo (ZN7), and uses the same Marksman rounds. The knockdown stays.
-- **Where:** while you carry a Mosin and lack them, ZN2's fitting part is one of these two half of the time, the scope first. The enemy Marksman carries a scoped Mosin, half of them with heavy ammo, and drops it as it is.
-- The iron sights stay usable under the scope, and clip loading must still work: a real PU scope blocks the clip, so with it on, rounds go in one by one. That is the price of the scope.
-- **The M82** is the one heavy rifle: rare, 12.9 kg, one hit. Claude's addition: it can hurt an APC's wheels and optics, or "anti-materiel" is only a name. Small, and can be left out.
-
-### FG4 Promotions and standard guns keep working (M)
-
-Kinds and counts in the save stay, as ZN1 and ZN7 decided; only names and what fills them change. The raid's result has to send the parts on a gun along, not just its id.
-
-| Kind | Name then | Filled by |
-| --- | --- | --- |
-| `ak74` | AKMS and older rifles | plain or lightly fitted AKMS, Draco, StG 44, as now |
-| `ak74m` | Railed AKMS | an AKMS with the railed barrel |
-| `rpk` | Light machine gun | an AKMS with the Super Heavy Barrel |
-| `hunting` | Mosin | any other Mosin taken from the enemy, never the free one; also the M82 |
-| `svd` | Scoped Mosin | a Mosin with the scope |
-| `mk14` | Heavy Mosin | a Mosin with scope and heavy ammo |
-| `smg`, `shotgun`, `ak15k`, `pkm` | as now | MP5, PPSh-41, Vector; 870; AK-15K; PKM |
-
-- A better gun may pay for a lesser one (Heavy for Scoped for plain Mosin; railed AKMS for AKMS), or a Marksman could not be promoted for want of a worse rifle.
-- **First promotion:** it asks for a railed AKMS, which routine patrols do not carry. So the post's leader in the first raids always has one, until the first promotion. Same idea as the sure vest (`97e`).
-- **Standard gun:** eight of a kind makes one. With an AKMS on nearly every body that comes after a raid or two instead of 40 % into the war. Measure with the campaign simulator and raise the number for `ak74` alone.
-- Ghost Sniper also needs a suppressor, but the Mosin takes none. The class keeps the cost and a suppressed Mosin is allowed for that class only, or the cost becomes binoculars. Decide when building.
-- Suppliers: the supply convoy brings 2 railed AKMS, and its scope fits the Mosin too.
-
-### Order and how it fits the other plans
-
-**FG1 with ZN1 and ZN7 in one go**, for all three swap guns in saves, loot, allies and convoys, so those two move up from P2 with this card. Then FG3, FG4, FG2. Then ZN2, counted for the new list. FG2 is not released before FG4.
-
-| Plan | What changed in it today |
-| --- | --- |
-| P2 Guns and attachments | ZN1: convoys bring railed AKMS, not M4A1s, and "Modern rifle" is the railed AKMS. ZN2: loose parts only. ZN7: the Bren and Chauchat no longer count as light machine guns, they are gone |
-| P2 Black Market Dealer | Its special guns were the seven from the table. Now M4A1, SAK-21, SPAS-12 and the M82 |
-| P0 Rifle ammo | No change to its numbers. Marksman rounds then feed only the Mosin and the M82, and rifle rounds nearly everything else |
-
-**Check.** Every old save in `tools/dev/loya/fixtures/`, and one made with all 45 guns in stash, backpack, loadout and fighters' hands: same number of guns, none retired, nothing lost, and a second load changes nothing. 200 rolls on all sixteen
-maps: no retired gun in any container, body, convoy, ally or standard issue, and 2 to 3 AKMS in containers. Every class reachable (`test-loya-class-reach`), promotions no later (simulator). Raid odds and load time before and after.
-Mosin with and without scope: sight line, clip, allies. 38 test and tool files name a gun that goes and change with it. One sheet of the six AKMS builds and the scoped Mosin for Vincent to judge.
-
-**Claude's picks, for Vincent to overrule:** how often the Draco and StG 44 turn up; what owned guns turn into; the enemy table; mounted parts do not count towards the 1 or 2; the Mosin's numbers; retired guns leave Quick raids and the range too, not only the campaign.
-
-## P2 — "Khorava is free" runs through the other messages (Vincent, 1 Jan 2027; plan only)
-
-Back from the raid that frees a place, the banner (flag, "Khorava is free.", two lines) is drawn over the after-raid report and the texts run through
-each other. **Nothing is built; it starts when Vincent says go.** Causes read from the code and his screenshot, not replayed.
-
-**Cause.** `map/campaign-ui.js` starts the banner (`celebrate`, `loya/victory.js`) and the report (`showReport`, `loya/raid-report.js`) at the same moment.
-The report waits for the banner only on windows up to 1000 px high (last `#raid-report` rule in `loya/theme.css`). On a taller window both show, and a full
-report reaches up into the banner. It happens for every freed place. The same banner can also meet:
-
-- the result panel after Auto-resolve, and any panel opened in the ten seconds the banner stays (it is drawn above them, and no rule covers them);
-- the short messages, which move to the top of the map while a report is open, and can reach the banner on a low window;
-- a second banner, when a village rises by itself while the first still shows: both stand in the same spot.
-
-Also found: while the report is hidden and waiting, Escape closes it, so it can be lost unread.
-
-**Fix.** One at a time: the banner first, then the rest.
-
-1. The report, the Auto-resolve result and short messages wait until the banner is gone, on every window size. The map stays paused behind a report, as today.
-2. A click or any key ends the banner at once, so nobody has to sit out the ten seconds. That press does nothing else. The song plays on.
-3. The report then appears, and Escape only closes it once it can be seen. The Auto-resolve panel gets its keyboard focus then too.
-4. A second banner waits for the first. The war's ending still follows the last banner (`yantisIsFree`, timed in `loya/ending.js`, must follow an early end too).
-
-**Files:** `island/loya/victory.js`, `raid-report.js`, `ending.js`, `theme.css`; `island/map/campaign-ui.js`, `map-runtime.js` (short messages).
-**Check:** extend `tools/dev/island/test-victory.mjs`: free Khorava with a long report at 1024x640, 1920x1080, 2560x1440 and 3440x1440, by raid and by Auto-resolve;
-no two message boxes may be visible together, and the report is there after the banner. Run `test-raid-report`, `test-names`, `test-first-hour` and `test-ending` again.
-
-## P2 — A campaign menu you can read at a glance (Vincent, 1 Jan 2027; plan only)
-
-> "campaign menu needs a bigger rework, its very messy and hard to know what to click. There should be one prominent Loadout and Stash button that drops
-> you into stash, no separate workbench, and remove all the fluff and reports for now." On the foot of the panel: "remove all this, theres no point".
-> "counterattacks should have a bright red bar so it is very clear"
-
-**Nothing is built; it starts when Vincent says go.** Mock-up: project files, `liberation-of-yantis/campaign-menu/2027-01-01_campaign-menu-before-after.png`.
-
-**The left panel becomes four things:** "Your band: 10 of 12 fit", one big green **Loadout and stash** button, Rebel band, Walk the camp.
-
-| Card | What | Size |
-| --- | --- | --- |
-| MN1 One button to the stash | "Loadout and stash" opens the game's stash screen for the lead rebel at once. Today "Loadout and looks" stops at the operator screen first, and "Stash" only scrolls the band panel to another list. Done, Back and Escape return to the map. The workbench stays inside that screen, on each gun; its links in the top bar and in Rebel band go. Looks stay on each rebel in Rebel band | S |
-| MN2 Clear the panel | Gone: the eight numbers, Overview, Stash, Operations, Intelligence, Journal, the travel text, Map key, Controls, Ambience and Music; on the right, Field reports and Operation progress; in the top bar, Shooting range. The right keeps one small card: the next goal and "Show on the map" | M |
-| MN3 The red bar | While a column is out: one solid bright red bar at the top of the map, white text, "Khorava: counterattack, 11 hours" (until it arrives; under siege, until the place falls) and "Show". The label over the column turns the same red and says "20 men", not a bare "20". The whole bar is red, no coloured edge | S |
-
-**Where the removed things are still found**
-
-- Wounds, levels, perk points, rounds, the band's spare equipment, the Occupier's response and heat: Rebel band, as today. That equipment is for fighters and is
-  not the stash behind the big button, so it is called "Band supplies" there.
-- Sound: Settings in the main menu. The island's music follows it already; the ambience must start to. An old "off" from the removed switches is
-  forgotten, or those players would have no way to turn it on again.
-- Keys and how things work: Settings, Handbook. Travel: the line on the map and "Stop travel" in the clock bar.
-- The reports: the log is still written to the save, only not shown, so it can come back. New events still pass as short messages.
-
-**What must not get lost.** The goal card also carries the warning that the camp is being hunted, and "Prepare the defence (2 h)". The warning stays in the card.
-The button moves onto the red bar with whether the band can be there in time, for it is only offered during a counterattack.
-
-**Fits with the other plans**
-
-- *"Khorava is free"* (above): the red bar waits while that banner shows, like every other message. The report after a raid stays; this plan does not touch it.
-- *The new camp* ([CAMP.md](CAMP.md), P5): Walk the camp keeps its place and later lights up only for a reason (CM4). The "!" of CM2 goes on "Rebel band", because
-  the band card it was planned for becomes one line.
-
-**Files:** `island/map/campaign-shell.js`, `campaign-hud.js`, `campaign-ui.js`, `campaign-ambience.js`, `parties.js`, `campaign-world.js`; `island/shared/topbar.js`;
-`island/loya/bridge.js`, `music.js`, `perks.js`, `theme.css`; `src/efc/50-efc-ui-hideout.js`, `90-efc-loya-bridge.js`, `90e-efc-loya-return.js`.
-**Check:** a new player finds the stash in one click, and it is the lead rebel's. Change a gun, go back, and the map has it. `island-screens.mjs` (`PART=map,cards,band`) at
-all five sizes, with a column out, a siege, and a column while the camp is hunted. Ten island tests read the log, the switches or the old buttons and change with it
-(`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
-Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
-
-## P2 — Guns and attachments: retire the Zenitco and the RPK, fewer parts a raid, strip, take, name and color (Vincent, 1 Jan 2027; plan only)
-
-> "AK Zenitco can now be deprecated as it is part of the AKMS upgrade tree. I would tune the amount of attachments you can find for the gun you are
-> carrying to 1-2 per raid. And unrelated attachments 1-2 as well"
->
-> "we will also need some kind of Strip Weapon feature, where you can take all attachments and release them to inventory. When selecting attachments, you
-> should also be able to take them from other weapons, with a small mention of 'take from [other gun]'. You should be able to name guns and pre-save gun
-> builds with names as well"
->
-> "add an option to set color per part as well. You should also be able to color your magazine. So when done, you can separately color your stock,
-> handguard, small attachments, grip, magazine and silencer"
->
-> "the RPK should also be fully deprecated and its parts pulled into the AKMS family. the special RPK furniture should all become AKMS high tier upgrades, its
-> sand color should become a default option for [cut off; he confirmed: every AKMS part]. Call the barrel and furniture 'Super Heavy Barrel (RPK mod)'. Call the magazine 'Super
-> Heavy Ammo (RPK)'. The magazine on this build should not be transparent. the micro dot sight currently clips into the furniture"
->
-> "make sure that this RPK can be rebuilt exactly (within the AKMS family, and with the fixes I asked for above) after the restructuring"
-
-**Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
-
-**Updated the same day for "Fewer guns in the campaign" (P1, above),** which retires most other guns too. ZN1 and ZN7 are built together with it, and ZN2 after it. Where this plan still names a retired gun as it is today, that card decides.
-
-**His screenshot** is the Zenitco held at the hip. The pale spots that look like holes are its bare-metal stock latch and pins. The AKMS with the railed
-barrel, PT-1 stock, RK-3 grip and DTK-1 brake looks the same from there without them (18gc blackened those pieces), so the fault goes with the gun.
-
-### ZN1 The Zenitco goes, its model stays (M)
-
-The AKMS is built on the Zenitco's model (`18g`), so the model, its file and its credit stay. What goes is the gun as a thing of its own.
-
-| Where | Today | Then |
-| --- | --- | --- |
-| Loot (`24`) and the firing range (`66`) | in the rifle pool; on the table | in neither |
-| Guns players own (stash, loadout, fighters' guns) | `w_ak74m` | becomes an AKMS with those four parts, through `efcItemNorm` (20), where retired guns are already renamed. The player's own parts win over the four; what does not fit the AKMS goes loose into the stash (two Zenitco-only magazines become the AKMS 45-round magazine and 75-round drum) |
-| Enemy grenadiers (`96f`), allies (`98`, `99c`), rebels at home (`98l`) | carry it | carry that same AKMS build: the same look |
-| Supply convoy (`97j`, `cargo.js`) | 2 of them | 2 of that same AKMS build |
-| Campaign kind `ak74m` (promotions, 8 stolen guns make a standard gun) | "AK-74M", counts 12 guns | the kind and every count in the save stay, only its name changes to "Railed AKMS". An AKMS taken with the railed barrel on counts as one; the other 11 guns go (FG1, FG4). Its default model (`standard.js`) and a saved standard `w_ak74m` become that AKMS build |
-
-- **The one trap:** an AKMS without the railed barrel counts as the older kind (`ak74`). The swap must happen on the game's side only and never recount what a save holds, or a band
-  would lose modern rifles it needs for its first promotions (Guerrilla asks for one). A Zenitco still in a raid's result when the update lands counts as modern.
-- What an owner notices: 600 rounds a minute instead of 640, and a heavier gun (3.15 kg before parts, was 2.55). Damage, magazine and rounds are the same.
-- Nine parts fit the Zenitco but not the AKMS, besides the two magazines (two magazines, two grips, a folding stock, three muzzle parts, a pull loop). They stay for the AK-15K; what fits no gun that is left goes by FG1's rule.
-
-### ZN2 One or two parts for your gun, one or two for others (M)
-
-Counted today with the built game's own tables (ten maps, 150 or 300 rolls each, every container and eight bodies):
-
-| Gun carried | Parts that fit it, a raid | None at all | 1 or 2 | 3 or more |
-| --- | --- | --- | --- | --- |
-| AKMS | 3.2 | 2 % | 34 % | 64 % |
-| M4A1 | 1.7 | 18 % | 58 % | 24 % |
-| SKS | 1.5 | 21 % | 60 % | 19 % |
-| MP5 | 1.4 | 24 % | 59 % | 17 % |
-| Remington 870 | 0.7 | 50 % | 47 % | 3 % |
-| Mosin | 0.6 | 54 % | 43 % | 3 % |
-
-A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin often none.
-
-- **The rule:** each raid draws 1 or 2 parts that fit the main gun the player walks in with, never one already on it, and 1 or 2 that do not fit it. Half the
-  raids have one, half two. Containers and bodies together hold exactly these loose parts, 2 to 4 in all. Parts mounted on a gun an enemy carried do not count (FG2). The good parts (2,000 and up, U63) stay in the draw, rarer by price.
-- **How:** the tables (`24`) stop rolling loose parts for containers and Wardens. Once all containers are rolled, `efcWorldRollList` (30) adds the drawn parts,
-  from the same seed, so the gun warm-up (89d) and load (89y) still see the same loot. The gun is read before that roll and kept, also after picking up another.
-- **Where they lie:** weapons crates first, then crates, in different places, and at least one fitting part in a weapons crate. They lie in the raid; nobody is
-  promised to find them without searching.
-- **No main gun, or one that takes no parts:** the pistol or second gun counts; if nothing takes a part, only the 1 or 2 others.
-- **Not counted:** a scope or suppressor in a convoy's load, and what the trader sells. The opener and the camp have no loot and stay so.
-- **Watch:** seven classes need a scope, suppressor or bipod to be promoted, and a raid will hold about half the parts it does now. So the unrelated draw leans
-  towards those three while the band lacks them. Measure with the campaign simulator before and after; promotions may not come later.
-
-### ZN3 Strip weapon (S)
-
-- **Where:** a "Strip weapon" button in the workbench, and the same line in the right-click menu of any gun with parts, worn or in the stash (`92e`, beside Workbench).
-- **What:** every part comes off and goes loose into the stash. The stash adds pages by itself, so there is always room. Paint, finish and the gun's name stay.
-- In the workbench it changes the draft only: the gun shows bare, and nothing moves before "Save build". From the menu it happens at once, with a short line
-  ("5 parts from AKMS are in your stash"). Rounds that no longer fit go to the gun's spare rounds, as today when a bigger magazine comes off.
-- At the hideout only. In a raid only sights and side parts can be swapped, as today.
-
-### ZN4 Take a part from another gun (M)
-
-- Each slot's list shows loose parts first, as now. Below them come parts on your other guns, each with a small grey mention: "Holographic sight, take from
-  AKMS" (or the gun's own name, ZN5). If a loose one lies in the stash, that is used and the other gun is not offered for it.
-- Nothing moves before "Save build". Then both guns change in one go or not at all: `efcStashModSave` (`22-efc-stash-mods.js`) already works on a copy of the
-  stash and checks that the gun is unchanged; it does the same for the gun that gives.
-- The line under the numbers says what the save will do: "Takes the holographic sight from AKMS".
-- Counted in: guns worn, in the backpack and in the stash. Not counted: free kit guns, and what fighters hold (the island counts those apart from the stash).
-- The list is a plain browser menu today, which cannot show a small grey line. It becomes our own list in the main-menu look, working with the keyboard as now.
-
-### ZN5 Name guns, save builds by name (M)
-
-- **A gun's name:** click the title in the workbench, or "Name" in the right-click menu; up to 24 characters, empty takes it off. It shows with the model:
-  "Night owl (AKMS)", in the stash, the workbench, the loadout, "take from" and the raid's ammunition corner. It belongs to that one gun: it goes into the
-  raid with it, comes home with it, and is gone when the gun is lost.
-- **A build:** "Save as a build" in the workbench keeps parts, rail positions, finish and paint under a name, per gun model, up to 20 each. "Builds" lists
-  them: use, rename, delete. A build is a recipe and holds no parts, so losing the gun does not lose the build.
-- **Using a build:** it fills the draft from loose parts first, then from other guns with the same "take from" mention. What you don't own is named: "Missing: PT-1
-  stock", and the rest still goes on. Builds work at the firing range too, where every part is at hand. Using a build never renames the gun.
-- **Trap:** every loader rebuilds an item from the fields it knows and would drop a name without a word: `efcItemNorm` (20), `efcWorldItem` (30), the stash load
-  (22, which drops an unknown list of builds too). All need it, and a name is player text, so it is always escaped. Old saves need nothing.
-
-### ZN6 A color for each part (M, then L for the other guns)
-
-- **Today:** one Paint setting colors handguard, grip and stock together, on five guns only (AKMS, SKS, RPK, Draco, SAK-21; `18gb-efc-loya-paint.js`).
-  The magazine, the suppressor and the other attachments can't be colored.
-- **Then six colors, each set by itself:** stock, handguard, grip, magazine, silencer (any muzzle part), and small attachments together (sight, foregrip, side
-  part). Glass, lasers and lamps are never painted. The gun's own body keeps the Finish setting (factory or camouflage).
-- **In the workbench:** a row of color swatches under each of those parts, and "Color everything" on top, which does what Paint does now and adds the rest.
-  Small attachments share one color, shown once. Colors stay free. To choose from: factory, the five of today, and three new ones:
-  **sand** (the RPK furniture's own color), olive and white. Sand is a standard color for every AKMS part (Vincent, 1 Jan), and is offered on the other guns too.
-- **The color belongs to the place on the gun, not to the loose part.** Swap the magazine and the new one is the same color. A part that is stripped (ZN3) or
-  taken by another gun (ZN4) goes over in its factory color, so equal parts still stack in the stash. Builds (ZN5) remember all six.
-- **How:** `mods.paint` becomes one color per place; an old save's single color is read as stock, handguard and grip. Each place gets its own hidden slot in the gun's
-  key, as paint has now, so the same colors show on the soldier, on the ground, in pictures and on the magazine in the hand during a reload.
-- **Two steps.** First the guns above (four once the RPK is gone, ZN7), all six places. Then the other guns: added attachments and magazines are pieces of their own on most of them, but
-  factory stocks, handguards and grips are often one piece with the gun and have to be cut loose per gun. Where that can't be done cleanly the row is left out.
-- **Watch:** guns seen on others and on the ground keep at most seven colors (`GUN_LOOKS.max`, 06) and merge the closest; six colors plus metal and glass can pass that.
-  Measure the cost of a higher limit with a full raid of men before raising it. Magazines drawn with the gun's metal on them (18p) must not color the gun.
-
-### ZN7 The RPK goes, its furniture becomes the AKMS's best parts (L)
-
-Both RPKs go: the plain one, and the RPK Custom that enemy machine gunners carry and his picture shows. Model file and credits stay, for the parts use them.
-
-**The card is done when this is true (Vincent):** the gun in his picture, an RPK Custom, can be built on the workbench from an AKMS and is the same gun, but for the two
-fixes below. Picture to match: project files, `liberation-of-yantis/zenitco/2027-01-01_vincent-rpk-to-rebuild.png`. The build: Super Heavy Barrel, Super Heavy Ammo,
-RPK folding stock, RPK grip, RPK tube red dot, RPK slotted brake, all sand with black metal as they come. It is also there as a ready-made build (ZN5) named "RPK".
-
-- **So the Super Heavy Barrel brings the RPK's own receiver, sights and trigger along.** The AKMS's receiver has another shape; with the barrel alone it would be close, not the same.
-  The gun is still an AKMS in the stash, and taking the barrel off gives the AKMS body back. Every other AKMS part must then fit both bodies.
-
-| Part on the AKMS | Comes from | Notes |
-| --- | --- | --- |
-| **Super Heavy Barrel (RPK mod)**, Barrel slot | the RPK's long barrel, receiver and sights, the long sand handguard with riser and the black gas tube cover, as one part | Shoots like the RPK: 40 damage, 570 a minute, 1.25 kg heavier than an AKMS. To earn its place at the top: a fifth more range and steadier aim. That extra is Claude's pick |
-| **Super Heavy Ammo (RPK)**, Magazine slot | the 40-round waffle magazine | 40 rounds, quick to change, as now. A magazine only: it does not change the damage |
-| RPK folding stock, RPK grip, RPK tube red dot, RPK slotted brake, RPK bipod | the same parts today | Separate parts, so they mix with the rest and each takes its own color |
-
-All of them count as good parts (2,000 and up): rare, from crates and weapons crates. They come in sand and take any color (ZN6).
-
-**Two faults in his picture, found and to be fixed here**
-
-- **See-through magazine:** the waffle's pockets are made of smoky plastic on purpose (`clear` in `18c-efc-rpk-custom.js`, 82 % solid). They become solid, in the
-  magazine's color, and the rounds drawn inside go. The "translucent" RPK magazine goes too.
-- **Sight in the furniture:** the furniture is one file, cut into parts by height (`efcRpkCustom`, `18j`), and the cut runs under the riser's top. So that top plate belongs
-  to the sight: the sight's foot stands in the handguard, any other sight leaves a hole in the riser, and on the receiver the sight brings the plate along. Cut it
-  where the sight's foot meets the riser, and set the foot on top. Picture: project files, `liberation-of-yantis/zenitco/2027-01-01_rpk-sight-and-riser.png`.
-
-**What happens to what exists**
-
-- An owned RPK becomes an AKMS with the Super Heavy Barrel and Ammo; an RPK Custom one with all the parts above. The player's own parts win, as in ZN1.
-- Loose RPK parts: the railed handguard and waffle magazine are the two renamed parts; the translucent magazine becomes Super Heavy Ammo; the short barrel, M-LOK handguard,
-  drum and 30-round magazine become the AKMS's own. Sight, brake, bipod, grip and stock stay. Parts shared with other guns stay as they are.
-- Enemy machine gunners (`96f`, `99b`) and allied ones (`98`, `99c`) carry that full AKMS build: the look stays. Rules that know a machine gun by the name "rpk" (pinning
-  `40h`, tracers `67c`, allies `98`, gunners `96f`) must ask for the barrel instead, and the PKM, which copies the RPK's numbers (`18n`), gets its own.
-- **The campaign:** a Machine Gunner needs one gun of kind `rpk`, and eight of them make a standard gun. The kind stays, called "Light machine gun". An AKMS taken with the Super
-  Heavy Barrel on counts as one (the raid's result must say so, today it sends only the gun's id). The Bren and the Chauchat, which count today, go (FG1). The armoured column's two RPKs become two such AKMS.
-
-### Order, files and check
-
-ZN1 first, ZN7 right behind it (the same swap of guns in saves, loot, allies and convoys), then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4, ZN6 and ZN5 come after in that order (builds come last, so that they remember the colors); they do not wait for ZN2, and
-matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-mods`, `30`, `50-efc-ui-workbench`, `92e` and the handbook. ZN1 and ZN2 change `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
-`standard.js`, `island/shared/campaign/cargo.js`, `island/band/troops.js`. The easier first raids (`97e`) touch the same roll: their sure vest stays.
-
-1. All old saves in `tools/dev/loya/fixtures/` load with as many guns as before, no Zenitco, the same kinds and counts; a second load changes nothing.
-2. `w_ak74m` cannot be rolled, issued, bought or lie on a table, and every class can still be reached (`test-loya-class-reach`).
-3. `part-odds.mjs` for the AKMS, AK-15K, Mosin, MP5, Remington 870 and PKM on all sixteen maps: always 1 or 2 that fit and 1 or 2 that do not. Same seed, same loot.
-4. About 29 tests name the gun and change with it. `test-loya-gun-combos` runs for the AKMS build, and allies and grenadiers are looked at close up and far away.
-5. ZN3 to ZN5: after any strip, take or build, the number of each part owned is the same as before, also after a reload of the page. Cancel changes nothing. A named gun
-   keeps its name through a raid and home. Extend `test-weaponmods.mjs` and `test-loya-inventory.mjs`; the workbench at all five screen sizes, by mouse and by keyboard.
-6. ZN6: each place in a different color, seen close up, on an ally, on the ground, in the stash picture and during a reload; only that place changes. Old painted guns
-   look as before. `test-loya-gun-combos`, `test-loya-gun-places` and `test-loya-crowd-cost` stay green.
-7. ZN7: no `w_rpk` or `w_rpkc` can be rolled, issued or found, old saves keep as many guns, and a Machine Gunner can still be promoted from raids alone. The new parts with every
-   other AKMS part (`test-loya-ak-combos`), the irons and every sight on the long barrel (`sight-check`), shots from its end (`test-loya-muzzle-end`). Magazine solid from all sides;
-   each sight on the riser photographed up close: no overlap, no gap, no hole.
-8. **The rebuild test:** the old RPK Custom is photographed before it goes, from six sides, in the hand, on a soldier and on the ground. The AKMS build is laid over those pictures:
-   the only differences may be the magazine's pockets and the sight's foot. Damage, rate of fire, rounds and weight are compared too. Vincent gets the pair to judge.
-
-**Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring that build too; enemies and allies keep the look as an AKMS; bodies count
-towards the 1 or 2; the gun carried in decides, not one picked up; stripping keeps paint and name;
-builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest;
-a color stays with the gun, not the part; the three new colors;
-the RPK's barrel and handguard are one part while stock and grip stay separate; the Super Heavy Barrel's extra range and steadiness.
-
-## P2 — The Black Market Dealer (Vincent, 1 Jan 2027; plan only)
-
-> "the random loot should be sellable at a black market dealer (randomly spawns somewhere on island at certain intervals) that can also sell parts to the player and special guns"
-
-**Nothing is built; it starts when Vincent says go.** His picture is the Boiler pressure gauge in the stash: one of the 13 valuables (tobacco, wrench roll, ship's chronometer...) that fill the
-stash today and can't be sold there.
-
-**In play.** Every few days the dealer turns up somewhere in the country and is marked on the map. March there, press Trade, sell your valuables for money, and buy gun parts or a gun that lies
-in no raid. Then the dealer is gone, and comes back somewhere else with other things.
-
-**What is there already, and is used**
-
-| From | What |
-| --- | --- |
-| Claudov | the stash, its valuables with their prices, its pictures and drag and drop; every gun and part has a price too. Claudov itself never had a trader |
-| Partisan | selling for money and buying (`sellGoods`, `buy`, `convoy/loot.js`), its word for money ("scrip"), weekly stock drawn from the campaign's seed (`village.js`), figures with a name plate on the map (`parties.js`) |
-| LoYa | the way from the map to the stash and back (`openLoadout`) |
-
-New is only the dealer: when and where they stand, and what they sell.
-
-| Card | What | Size |
-| --- | --- | --- |
-| BM1 The dealer on the map | A figure with a name plate, "Black market", on open ground beside a road, never at a town, a post or your camp. First on day 3, stays 3 days, then away for 2, then another spot. A short message says it: "The black market dealer is near Myrtia. Gone in 3 days." The day before, the field log's rumour hints at it. Near them, the panel has one button: **Trade** | M |
-| BM2 Sell | Trade opens the stash screen with the dealer on one side. Each valuable shows what they pay; click or drag to sell, and "Sell all valuables" with the sum. Money shows at the top of the stash | M |
-| BM3 Buy | Six parts and two special guns a visit, one of each. Three or more parts fit the long rifle you carry at your first look; one of the six is a good part (2,000 and up). Each shows its price, and a gun can be looked at in 3D before you pay. Sold is sold: no new stock until the next visit | M |
-
-**Why 3 days.** Measured on the island's own paths: a march between two places takes 28 hours in the middle case and 51 at most. A shorter stay would often be out of reach.
-An average war lasts 15 to 25 days in simulation, so about 3 to 5 visits; a novice's is longer and sees more.
-
-**Special guns** (changed 1 Jan by "Fewer guns in the campaign", P1): the M4A1, SAK-21 and SPAS-12, which leave raids and can then be had nowhere else, and the Barrett M82, rare in raids.
-The seven guns of the range's special table are gone for good and are never sold. (This plan first said they lie in no raid; that holds for containers only, some enemies carry them today.) The PKM is not sold either: it stays a gun you take from the Occupier.
-
-**Prices, a first guess**
-
-| | |
-| --- | --- |
-| The dealer pays | the item's own price: gauge 1,300, tobacco 450, chronometer 11,000, sealed dispatch 16,000 |
-| A part costs | three times its price: most about 4,500, the best drum 19,000 |
-| A special gun costs | twelve times: 44,000 (SPAS-12) to 59,000, the M82 94,000 |
-
-Measured with the built game's own tables (five maps, 200 rolls each, every container and six bodies): a raid holds 36,000 to 56,000 in valuables, 22 to 33 things. Nobody finds them all. **Assumed, not measured:** a player brings
-home a third, about 15,000. At about one raid a day that is some 75,000 between two visits: one special gun, or a handful of parts. Before the prices are fixed, measure what the stand-in player really carries out.
-
-**Rules**
-
-1. **The dealer buys valuables only, not guns, parts or armour.** Every body drops a gun worth 3,000 to 5,000, so a few rifles would be worth more than all the valuables of a raid, and nobody would pick up a gauge again.
-2. **What you buy is yours, not the band's.** It goes into the stash and counts for no promotion and no standard gun: those ask for stolen guns. Otherwise money would replace raiding.
-3. **Money is only for the dealer.** Villages go on trading thing for thing.
-4. The dealer takes no side and can't be attacked or robbed. Hunters can still catch you on the way.
-
-**Two traps in today's code**
-
-- **Each valuable exists twice.** What you carry out goes into the stash (`raid:commit`), and a copy goes on the campaign's list of things to trade with villages (`spoils.js`, `c.goods`). With a dealer the same gauge could be sold
-  twice. So valuables get one home, the stash, and villages no longer take them, only equipment. That costs little: a gauge is worth 1 to a village, a rifle 30, a meal 6. The list in old saves is no longer used, for its things lie in the stash.
-  The wrench roll and the radio valves also count as the band's tools and radio; the band keeps those, as it does for a gun.
-- **Where the money is kept.** The stash is shared by all campaigns and is not part of a saved campaign. Money in the campaign's save would make "Go back" a cheat: buy a gun, go back, have the gun and the money. So money and
-  what was bought at this visit are kept inside the stash (`efc_stash_v1`), and every sale is one write, all or nothing, as `efcStashModSave` does it. `efcStashLoad` (22) drops fields it does not know and must learn these. The `scrip` in old campaign saves is not used.
-
-**How.** Spot, time and stock all follow from the campaign's seed and the day, so the island saves nothing new and a reload never changes them; the three fitting parts are fixed at the first look, so swapping guns brings no new ones.
-Trade sends the visit along in `loya-op`, as the loadout does, and Back returns to the map.
-
-**Fits with the other plans**
-
-- *Guns and attachments* (above): raids go down to 1 or 2 parts for your gun, and the dealer is the sure, paid way to the part you miss. Dealer parts do not count towards those numbers. Retired guns and parts (ZN1, ZN7, FG1) are never sold.
-  Best built after ZN2, so that prices are set on the new numbers.
-- *Campaign menu* (above): nothing is added to the left panel; the dealer is a label on the map and a button when you are there. The red bar stays for counterattacks only. Trade uses MN1's one-step way into the stash, so MN1 goes first.
-- *Save to a file* (P1): the money travels with the stash.
-
-**Files:** new `island/loya/dealer.js` (when, where, stock number), new `src/efc/92f-efc-loya-dealer.js` (or the next free number); `island/map/parties.js`, `campaign-ui.js`, `village-services.js`, `island/shared/campaign/village.js`, `island/loya/rumours.js`, `bridge.js`;
-`src/efc/22-efc-stash.js`, `50-efc-ui-hideout.js`, `92e`, the handbook (its "There is no money" goes), BRIDGE.md, `CONTROLS.md`, `LANES.md`.
-**Check:** 200 seeds: always a spot that can be walked to, never at a town, post or camp, and the same after a reload. Sell and buy: money and things add up after every step, with full storage, a second open tab and "Go back"; nothing can be sold twice
-or for more than it cost. A bought gun taken into a raid and home again counts for no promotion. Old saves load with all their things. The stash at all five screen sizes, by mouse and by keyboard. Village trade in the campaign simulator (`TRADE=all`) before and after.
-Order: BM1, BM2, BM3; BM1 is not released alone.
-
-**Claude's picks, for Vincent to overrule:** marked on the map rather than searched for; day 3, 3 days there, 2 away; the special guns; all prices; money called "scrip", shared by all campaigns like the stash; valuables only; villages stop taking valuables.
-
-## P3 — No loading between the stash and the campaign map (Vincent, 1 Jan 2027; plan only)
-
-> "there are too many loading screens in campaign, when we switch between stash and campaign map, it should be smooth with no loading screens. loading screens for dropping into a raid are acceptable"
-
-**Nothing is built; it starts when Vincent says go.**
-
-**Cause.** The campaign map (`island.html`) and the game with the stash (`index.html`) are two web pages. Every switch throws one away and builds the other from nothing.
-
-**Every loading screen outside a raid**
-
-| When | Today | After this plan |
-| --- | --- | --- |
-| Map to the stash, the workbench or looks | 3.7 to 4.3 s | None (NL1) |
-| Stash back to the map | 1.4 to 1.5 s | None (NL1) |
-| Main menu to the campaign, and back | One page load | None once the map is ready behind the menu; the normal screen if he clicks before that (NL1) |
-| After a raid, and after the opening, to the map | One page load | None: the map is built behind the raid summary (NL2) |
-| Map to a mission's ready screen, and back without a raid | One page load | None (NL3) |
-| Walk the camp; the shooting range; and back | Page load, then the place itself. The camp: 8.4 s on Rocinante (23 Dec) | One shorter screen going in, because a 3D place is loaded; none coming back (NL4) |
-| Go back to a save, start a new campaign, reload with F5 | One page load | Stays: rare, and the map really is a different one |
-
-Times with a unit are from the cloud machine on 1 Jan, files already there, except the camp. They compare the ways; they are not what a PC takes.
-
-**Fix.** The game page stays open all the time and the map opens inside it, in a frame that fills the window. A switch then only shows one and hides the other. Nothing is rewritten: same stash, same map, same saves.
-
-Tried on 1 Jan in a throwaway test, no game code changed: **15 to 31 ms a switch** once both had been shown. The first stash took 1.0 s, so its guns and pictures must be made ready beforehand too.
-That was a small window with software graphics, from the main menu. Coming home from a real raid (NL2) and a real graphics card were not tried.
-Memory with both open was 756 to 824 MB, against about 240 MB for the map alone and 790 to 950 MB for the stash page today. A raid must not pay for that: the map is let go when one starts.
-
-| Card | What | Size |
-| --- | --- | --- |
-| NL1 Stash and map side by side | The map opens in the game page; menu, stash, workbench and looks switch to it and back with a short fade (none with reduced motion) | M |
-| NL2 Home from a raid | The map is built while the summary shows, with the raid already booked, so "To the island" opens it at once | S |
-| NL3 The ready screen | "Launch operation" opens the ready screen in the same page. Then only Ready up loads anything | M |
-| NL4 Camp and range | Opened in the same page: the page load goes, the loading of the place stays | S |
-
-**Smaller step or all of it.** NL1 alone gives what Vincent asked for. NL2 is small and takes away the next most frequent one. NL3 carries the most risk: today every operation starts on a fresh page, which also
-clears the memory of the raid before. Claude's pick: NL1 and NL2 first, he plays them, then NL3 and NL4.
-
-**Why not the other ways.** The game hidden inside the map page is the same trick the other way round, but the game then loads behind a map in use: in the trial the map stood still for up to 2.2 s. Building the stash a second time on the
-map page means two stashes to keep the same (port, never reinvent). Merging both into one program is a large rebuild and feels no smoother.
-
-**Traps**
-
-1. A page that is fully invisible is never drawn by the browser: its first showing then took 6 to 11 s in the trial. Drawn once at 1 % opacity behind the screen, it took 26 ms. So "ready" means drawn, not loaded.
-2. The hidden page keeps running: the game drew 152 pictures in 4 s behind the map. The hidden one must stop its drawing, its music and, for the map, the campaign clock.
-3. The game reloads itself for a new build when it believes it is on the main menu (`updSafe`, `09h-update.js`). It must not do that under an open map.
-4. The map reads looks, a raid's result, Quick raid experience, the volume and an undone operation only when it opens (`takeResult`, `takeBack`, `rebel-looks.js`). It must read them each time it is shown.
-5. The map and a raid never run side by side: an old map could write over the campaign the raid has changed.
-6. Every way out of the map goes through `leaveFor`, also the plain links in `topbar.js`, `campaign-ui.js`, `ending.js` and `defeat.js`. Escape, the browser's Back and F5 must land on the screen he was on, never on the main menu or the Quick raid screen.
-7. `island.html` opened by itself, from an old link, goes on working. So does the old way, behind one switch (`EFC_ONEPAGE.off`), for a graphics card that refuses both.
-8. On /beta/ each page keeps its own storage names, so nothing changes there. No new shared keys.
-
-**Fits with the other plans.** *Campaign menu* (P2, MN1): its one big "Loadout and stash" button is what this makes instant; MN1 first, then NL1. *Save to a file* (P1, SF2): loading a file replaces the stash, so the whole page must then reload, not only the map.
-*The new camp* (P5) gets NL4.
-
-**Files:** new `src/efc/90f-efc-loya-onepage.js`; `90-efc-loya-bridge.js`, `90e-efc-loya-return.js`, `91` (summary), `98i-efc-loya-home.js`, `66-efc-range.js`, `src/09h-update.js`; `island/loya/leave.js`, `bridge.js`, `music.js`, `walk-camp.js`,
-`island/map/map-runtime.js`, `campaign-ui.js`, `island/shared/topbar.js`; BRIDGE.md (Navigation).
-**Check:** new `tools/dev/loya/test-one-page.mjs`: menu, map, stash, change a gun, map, ten times over: no loading screen is ever painted, each switch is under 100 ms, the hidden page draws nothing, one song plays, and a changed look shows on the map.
-The same on a beta build, with F5 and Back on each screen, and with a new build published while the map is open. `test-op-return`, `test-full-loop`, `test-pages-handoff`, `test-walk-camp`, `test-music` and `test-updates` again. `evening.mjs` with the map opened between
-raids: memory must level off. On Rocinante, with Vincent's go: the switch, the memory, and a raid's frame rate before and after.
 
 ## On hold: Yantis under Vincent's own name (Vincent, 17 Dec; stealth mode since 1 Jan 2027)
 
@@ -676,7 +165,7 @@ full story of each card; this is the short view. Vincent, 21 Dec: burndown mode,
 | State | Cards |
 | --- | --- |
 | **In progress (22 Dec, evening)** | None of these cards. Running work is in [GREATEST.md](GREATEST.md), "The queue" (**Update 31 Dec:** that queue is done; active Claude cards U61–U63 and open U-cards are in [CLAUDE-ROADMAP.md](CLAUDE-ROADMAP.md), Gemini batch 3 finishes at G65) |
-| **Ready, nothing needed from Vincent** | None of the S/N cards (**Update 31 Dec:** F30–F32 are logged as U61–U63, plus open U-cards and playtest leftovers; see [qa/2026-12-open-list.md](qa/2026-12-open-list.md)) |
+| **Ready, nothing needed from Vincent** | **1 Jan 2027:** plan mode, nothing starts before his go; what is planned stands at the top of this file. None of the S/N cards (**Update 31 Dec:** F30–F32 are logged as U61–U63, plus open U-cards and playtest leftovers; see [qa/2026-12-open-list.md](qa/2026-12-open-list.md)) |
 | **Waits for Vincent's answer** | See "Questions for Vincent" below |
 | **Waits for his look** | S27 barrel types and paint · S83 self-made sounds (listen) · S65 modern STG44 · V3 iron sights · V4 bodycam feel · S24 Mosin · S63 new militia and wardrobe (island map figure done in W62 `7bd95be`) · S64 workbench camera · night raids · counter-attacks · **Added 23–30 Dec:** F11 Draco, F23 SAK-21, F24 PKM and SPAS-12, F25 all 45 guns moddable, F26 Mosin knockdown, F27–F29 M16/AK/lofted mags, S62 third pass gloves (`95e7e8cf`), U10–U15, U23–U24, U30–U34, P1 pathfinding (`4956b86c`) |
 | **Landed 21-22 Dec** | S84 Khamsin as Yantov's Outskirts · S78 beta site check · S79 lighter build · S81 song with a voice missing · S74 no lost raid results (b386c1f) · S73 loading lines and "taken back" summary · S76 Harbour signs (dd74b1b) · N1 credits line (eeb53ee) · S69 slow-mo bar (c6c6164) · S13, S24 to S26, S48, S50 part 3, S61, S62 first pass, S64, V1 to V4, P0-2b · S56: six districts, one city, district picker, slice mode, districts on the island map · YANTIS.md hooks 3, 5, 9 with their names · night raids · counter-attacks · every Gemini card · full suite green on 5ae0994. Commits: [STATUS.md](STATUS.md) |
@@ -698,7 +187,7 @@ Khamsin becomes an outskirt of Yantov (S84, done).
 | Bench | Run `#bench` on his PC once: nobody has a real frame rate yet | |
 | Release | When does `beta` go to `main`? | On his word |
 
-## Top priority — Viewmodel fixes after the AK angle change (Vincent, 14 Dec; A/B round run, nothing merged)
+## Viewmodel fixes after the AK angle change (Vincent, 14 Dec; built, was top priority then)
 
 **Status 21 Dec:** V1 and V2 are built with S62 (`EFC_HOLD` in `76i-efc-loya-handling.js`); S62 has a second pass running on the grips (**Update 30 Dec:** third pass glove hands landed in `95e7e8cf`, with U11 `3a482780` and U12 `a57d72fc`). Neither A/B
 branch was merged ([ab/v1v2.md](ab/v1v2.md)). Every gun but the AKs rests as before 10 Dec; the AKs (AK-47, AKMS, AK-74M, AK-15K, RPK)
@@ -823,18 +312,6 @@ system and no outside asset.
 | --- | --- | --- |
 | V3 | **Built 21 Dec, waits for Vincent's look.** 16 guns corrected (exact sight points in `EFC_SIGHT_READ`, `18f`; real notches on the USP and Glock; own irons on the G3 and Chauchat; revolver sights; Spear reticle), and in aim every gun with irons shoots at its drawn front post. Check: `node tools/dev/efc/sight-check.mjs` (all guns, about a minute). Not checked: the PP-19-01, whose sealed file the cloud cannot open (**Update 30 Dec:** U13 `c6025eca` checked 270 optic builds and 56 iron-sight builds; PP-19-01 remains unverified in the cloud until checked on the live site). **Iron-sight check pass on all guns:** aim down the irons on every gun and check that the rear and front sights line up with the point of impact and sit right on screen (sight calibration in `18f-efc-sight-cal.js`, per-gun `own` sight data in `18-efc-partisan-rifles.js`). Do it after V1 and V2 | workbench |
 
-## P5 — Co-op raids for up to three players (Vincent, 1 Jan 2027; plan only)
-
-Play raids with one or two friends in the same squad. The plan, what works today and the eleven cards (CO1 to CO11): [COOP.md](COOP.md). Stage 1 is a
-Quick raid for three, stage 2 the campaign together. **Nothing starts before Vincent says go**; P5 is its place in line, behind P1 and the cards above.
-**Ideas approved 1 Jan 2027:** it is the host's war, a guest's rebel can be wounded but never lost for good, and we start on the free connection service.
-
-## P5 — The new camp (Vincent, 1 Jan 2027; plan only)
-
-Talk to your fighters on the island map, without loading; visit the camp now and then, for a workbench, a shooting lane and a headset with small combat
-simulations; lift your fighters' morale. The plan, what exists today and the twelve cards (CM1 to CM12): [CAMP.md](CAMP.md). **Nothing starts before Vincent
-says go.** Filed beside co-op; which of the two goes first is his to say. He approved the ideas on 1 Jan (CAMP.md, "Decided").
-
 ## 0. What changed (8 Dec, 20:33)
 
 Vincent lifted the "no reused code" jam rule, then asked to restart from the top: the first lanes had rebuilt systems Claudov
@@ -850,7 +327,7 @@ already solved. So:
 - The 8 Dec v1 build is on `archive/loya-v1-main` and `archive/loya-v1-loya-<lane>`. Its AKM GLB, rebel bodies, idle pose,
   cosmetics data and island logic may be reused where Claudov and Partisan have nothing.
 
-## P0 owner items (never cut; we call it a "demo")
+## The first P0 items (8 Dec, all done; we call it a "demo")
 
 | # | Item | How, on the Claudov base | Lane |
 | --- | --- | --- | --- |
@@ -1133,6 +610,8 @@ flips, rebel XP, wounds, perks. Loot goes to Claudov's stash, which is the Resis
 overrun. Range and workbench from the title and from the camp.
 
 ## 3. Order of work (replaces the jam day plan)
+
+**Since 1 Jan 2027 the order is the one at the top of this file.** Kept for reference:
 
 Order from 21 Dec (Vincent: burndown, `beta` is the working branch). The card list is "Where the work stands" at the top.
 

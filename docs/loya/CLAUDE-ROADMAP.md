@@ -194,6 +194,7 @@ Nothing above waits for these.
 - From the work of 1 Jan 2027: the look of the Workbench button and its list; how many gun parts lie in a raid (about six, a good one in three raids
   of four); far gunshots getting quieter with distance, by ear; the class cards, where 49 abilities do something else in a raid than they say
   (change the words or the raid); the Honey Badger, drawn with a suppressor but loud; the revolver's own sound.
+  **Settled the same day by Vincent's plans ([ROADMAP.md](ROADMAP.md), top):** parts in a raid go down to 1 or 2 for your gun and 1 or 2 others (ZN2), and the Honey Badger retires (FG1).
 
 ## Results
 
