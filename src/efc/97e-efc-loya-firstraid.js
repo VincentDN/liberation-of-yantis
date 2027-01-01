@@ -48,12 +48,6 @@ function efcFirstRaidSay(key, text) {
   if (el.dataset.t !== t) { el.dataset.t = t; if (t) el.innerHTML = t; }
   el.classList.toggle('show', !!t);
 }
-/* Somebody has the player in his sights, or had within the last three seconds; looked up three times a second */
-function efcFirstRaidHot(dt) {
-  const F = EFC_FR; F.look = (F.look || 0) - dt; F.hot = Math.max(0, (F.hot || 0) - dt);
-  if (F.look <= 0) { F.look = 0.33; if (entities.some((b) => b.alive && !b.isPlayer && b.target === PL.ent && b.visible && !allied(b, PL.ent))) F.hot = 3; }
-  return F.hot > 0;
-}
 function efcFirstRaidStep(step) { EFC_FR.step = step; EFC_FR.t = 0; }
 /* The nearest way out that is open (else the first to open), and where it lies from where the player looks */
 function efcFirstRaidExit() {
@@ -73,6 +67,7 @@ efcOn('raid:begin', () => {
   if (!op || op.quick || op.defend || op.scout || EFC_SLICE || efcCall('intro:active') || MATCH.online) return;
   const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), need = efcFirstRaidNeed(c); F.vest = efcFirstRaidVest(c); if (!need) return;
   F.on = true; F.first = need === 'raid'; F.guns = efcFirstRaidGuns(); F.killed = false; F.exit = ''; efcFirstRaidStep(F.first ? 'brief' : 'fight');
+  if (F.first) efcFirstCardOpen(); // what this is about, and the keys (00e)
 });
 efcOn('match:left', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
 efcOn('raid:over', () => { EFC_FR.on = EFC_FR.vest = false; efcFirstRaidSay('', ''); });
@@ -80,21 +75,19 @@ efcOn('died', (v) => { if (EFC_FR.on && v && !v.isPlayer && PL.ent && v.team !==
 efcOn('ui:panel', (on, kind, id) => {
   if (!EFC_FR.on || !on || kind !== 'loot') return;
   const c = (efcCall('world:list') || []).find((x) => x.id === id);
-  if (c && c.kind === 'body' && EFC_FR.step === 'search') efcFirstRaidStep('gun');
+  if (c && c.kind === 'body' && EFC_FR.step !== 'out') efcFirstRaidStep('gun');
 });
 efcOn('tick', (dt) => {
   const F = EFC_FR; if (!F.on || MATCH.state !== 'playing') return;
   F.t += dt;
   if (F.step !== 'brief' && F.step !== 'out' && efcFirstRaidHasGun()) efcFirstRaidStep('out');
-  if (F.killed && (F.step === 'brief' || F.step === 'low' || F.step === 'fight')) efcFirstRaidStep('search');
+  if (F.killed && (F.step === 'brief' || F.step === 'low')) efcFirstRaidStep('fight');
   let key = '', text = '';
   if (F.step === 'brief') { if (F.t > 6) efcFirstRaidStep('low'); } // the operation's own line speaks first
   else if (F.step === 'low') {
     key = keyLabel(bindOf('crouchT')); text = 'Stay low. They have not seen you yet.';
     if (PL.ent.crouch || F.t > 12) efcFirstRaidStep('fight');
-  } else if (F.step === 'search' && efcFirstRaidHot(dt)) { /* nobody searches a body under fire: the line waits (U44) */ }
-  else if (F.step === 'search') { key = 'Hold ' + keyLabel(bindOf('knife')); text = 'Search the one who fell'; }
-  else if (F.step === 'gun') { text = 'Take his gun home. The band needs it.'; if (F.t > 25) text = ''; }
+  } else if (F.step === 'gun') { text = 'Take his gun home. The band needs it.'; if (F.t > 25) text = ''; }
   else if (F.step === 'out' && (efcCall('loya:objective') || { done: true }).done) { const x = efcFirstRaidExit(); if (x) text = `The gun is yours when you get out: ${x}`; }
   const quiet = !PL.ent.alive || PL.ent.efcDowned || EFC_UIR.panel || EFC_RAID.state !== 'live' || EFC_RAID.holdId;
   efcFirstRaidSay(quiet ? '' : key, quiet ? '' : text);

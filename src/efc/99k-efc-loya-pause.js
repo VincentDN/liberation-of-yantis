@@ -11,7 +11,7 @@ const EFC_PAUSE = { on: true, quiet: false, first: 0.6 };
 function efcPauseHold() {
   const P = EFC_PAUSE, solo = P.on && !MATCH.online, menu = solo && MATCH.state === 'paused';
   if (menu !== P.quiet) { P.quiet = menu; if (AU.ready && (menu || MATCH.state === 'playing')) efcPauseHush(menu); }
-  const hold = menu || (solo && MATCH.state === 'playing' && (EFC_LOYA_FOCUS.away || $('lockPrompt').classList.contains('show')));
+  const hold = menu || (solo && MATCH.state === 'playing' && (efcFirstCardOn() || EFC_LOYA_FOCUS.away || $('lockPrompt').classList.contains('show')));
   // The first moments of a match always run (P.first, s): they put the eye in the player's head, the soldiers on their feet and the gun up.
   // Held before that, the picture behind "Click to play" was drawn from the middle of the map, on the ground. (Escape at once: one step.)
   if (hold && (menu ? !MATCH.time : MATCH.time < P.first)) return false;

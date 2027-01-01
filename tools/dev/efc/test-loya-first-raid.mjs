@@ -1,4 +1,4 @@
-// The first raid's prompts (97e, GREATEST.md W25): stay low, search him, take his gun, the way out, in a campaign that has not won yet;
+// The first raid's card (00e) and prompts (97e, GREATEST.md W25): stay low, take his gun once his body is open, the way out, in a campaign that has not won yet;
 // only the last ones while the band has no stolen gun; nothing in Quick raids and later. Headless, muted.
 // node tools/dev/efc/test-loya-first-raid.mjs ; SHOT_DIR=dir writes PNGs.
 import { openGame } from './harness.mjs';
@@ -27,6 +27,14 @@ try {
     window.said = () => { const e = document.getElementById('efcFirstRaid'); return e && e.classList.contains('show') ? e.textContent : ''; };
     efcOn('damage', (d, v) => (v === PL.ent ? 0 : undefined));
   });
+  // the card: the raid waits behind it, keys do nothing but begin, the keys on it are the player's own; a later raid has none
+  const card = await page.evaluate(async () => {
+    const o = {}, key = (code) => document.body.dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    Settings.binds = { leanL: 'KeyJ' }; bindRebuild(); go(); step(1); const el = document.getElementById('efcFirstCard'); o.text = el.innerText.replace(/\s+/g, ' '); o.held = efcPauseHold(); const low = PL.crouchToggle;
+    EFC_FC.at = performance.now(); key('Space'); o.early = efcFirstCardOn(); await wait(700); key('KeyC'); key('Escape'); o.still = efcFirstCardOn(); o.crouch = PL.crouchToggle !== low;
+    key('Space'); o.open = efcFirstCardOn(); o.gone = !document.getElementById('efcFirstCard'); Settings.binds = {}; bindRebuild(); return o;
+  });
+  assert.match(card.text, /You are the Resistance\..*Use 1 \(listen\).*Free Yantis!.*J E.*Settings, Controls/i); assert.ok(card.held && card.early && card.still && !card.crouch && !card.open && card.gone, JSON.stringify(card));
   const a = await page.evaluate(() => { const o = {}; go(); step(3); o.brief = said(); step(4); o.low = said(); return o; });
   assert.equal(a.brief, ''); assert.match(a.low, /Stay low/); await shot('raid-1-low');
   const b = await page.evaluate(() => {
@@ -38,7 +46,7 @@ try {
     const vests = () => efcCall('loot:roll', 'warden', () => 0.99).filter((i) => i.id === 'armor_t1').length; o.next = vests(); EFC_FR.vest = true; efcCall('loot:roll', 'crate'); o.owed = EFC_FR.vest; EFC_FR.vest = false; return o;
   });
   assert.equal(b.body.filter((i) => i === 'armor_t1').length, 1, 'the first to fall wears a vest'); assert.ok(b.body.some((i) => i.startsWith('w_'))); assert.equal(b.next, 0, 'only the first'); assert.equal(b.owed, true, 'a crate does not use it up');
-  assert.equal(b.after, ''); assert.match(b.search, /^Hold F.*Search/); assert.equal(b.panel, '', 'quiet over an open panel'); assert.match(b.gun, /Take his gun/); await shot('raid-2-gun');
+  assert.equal(b.after, ''); assert.equal(b.search, '', 'nothing tells you to search a body (Vincent, 1 Jan 2027)'); assert.equal(b.panel, '', 'quiet over an open panel'); assert.match(b.gun, /Take his gun/); await shot('raid-2-gun');
   const c = await page.evaluate(() => {
     const i = body.items.findIndex((x) => efcItemDef(x.id).kind === 'weapon'); efcCall('world:take', body.id, i); const o = { i }; let done = false;
     efcProvide('loya:objective', () => ({ done })); step(0.3); o.early = said(); done = true; step(0.3); o.out = said(); return o;
@@ -49,9 +57,9 @@ try {
     const o = {}; const leave = async () => { efcRaidExtract(efcCall('map:data').extracts[0]); step(3); o.over = said(); efcSumLeave('hideout'); await new Promise((r) => setTimeout(r, 60)); };
     await leave(); go({ quick: true }); step(8); o.quick = said(); await leave();
     localStorage.setItem('loya-campaign-v1', JSON.stringify({ record: { roadblock: { played: 1, won: 1 } }, ledger: [{ gear: 'ak74m', n: 1, from: 'Oros roadblock' }], band: { fighters: { player: {} } } }));
-    go({ id: 'op-2' }); step(8); o.later = said(); o.on = EFC_FR.on; return o;
+    go({ id: 'op-2' }); o.card = efcFirstCardOn(); step(8); o.later = said(); o.on = EFC_FR.on; return o;
   });
-  assert.deepEqual(d, { over: '', quick: '', later: '', on: false });
+  assert.deepEqual(d, { over: '', quick: '', later: '', on: false, card: false });
   assert.deepEqual(errors, []);
   console.log('first raid prompts: ok', JSON.stringify({ a, b, c }));
 } finally { await browser.close(); }
