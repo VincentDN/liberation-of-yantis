@@ -179,6 +179,8 @@ In containers the AKMS turns up about once in 50 raids, the SKS about three time
 
 SAK-21 and SPAS-12 were brought in at Vincent's own request, so they move to the dealer instead of going. The firing range's main table shows the 16 guns that are left.
 
+**Open:** the StG family Vincent had drawn the same day (StGMS as a plain starter gun, Kurze, STGK) is pictures only. It is not in this list; if he wants it built, it needs its own places here, for this list makes the StG 44 a rare find.
+
 ### FG1 The guns go, and owners keep a gun (L)
 
 - **Out of:** loot (`24`), what enemies carry (`BOT_WEAPONS` and `botArmForMap` in `07-bots.js`, the sharpshooter and SKS roles in `82` and `99b`), allies and rebels (`98`, `98l`, `99c`), convoys (`97j`, `cargo.js`), both range tables (`66`).
