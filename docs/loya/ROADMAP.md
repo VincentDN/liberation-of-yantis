@@ -62,7 +62,7 @@ Which of the two Vincent met depends on the gun he carried; the fix covers both.
 - **RA4, more Marksman rounds.** In `24-efc-loot-tables.js`: crates from weight 5 (4 to 10 rounds) to 10 (5 to 12), weapons crates from 4 to 8, and new in bags at 4 (4 to 10). Tried on the roadblock, 500 rolls: 8 rounds a raid become 24, in 2.7 containers
   instead of 1.1, and raids with none go from 34 to 6 in 100. Rifle rounds stay about the same (133 to 130). Numbers are Claude's, not confirmed.
 
-Rounds keep loading themselves into the gun, and what is left still comes home as ammunition (30 Dec). Not in this card: rounds that stay in the backpack until you reload, which would be a new system.
+Rounds keep loading themselves into the gun, and what is left still comes home as ammunition (30 Dec). Once "Fewer guns in the campaign" (P1) is built, Marksman rounds feed only the Mosin and the M82; RA4 stays as it is. Not in this card: rounds that stay in the backpack until you reload, which would be a new system.
 
 **Check:** extend `test-loya-ammo-home.mjs` (the line names the gun and the count, comes once per take, and never for rounds that fit no gun), and a loot test for RA4 over the small maps. Run `test-items`, `test-world`, `test-loya-part-loot`, `test-loya-class-reach`
 and `test-loya-container-ui` again. One picture of the loot screen right after taking rounds.
@@ -148,6 +148,119 @@ at once, so they show the whole gun. Colors (ZN6) leave the camera alone, so you
 and a rail slide keep the view; a right click picks nothing; all of it by keyboard and with reduced motion. At the stash bench and the range bench, on the AKMS, a pistol and the PKM.
 
 **Claude's picks, for Vincent to overrule:** right drag to pan, zoom towards the pointer, and rule 2.
+
+## P1 — Fewer guns in the campaign (Vincent, 1 Jan 2027; plan only)
+
+> "reduce the amount of weapons in the campaign so there is less loot type dispersement. AKMS family becomes the main gun you find often in various attachments configurations. Low tier
+> enemies have basic AK,s higher tier have better gear, naturally"
+>
+> "take out al the guns on the special table in the firing range, keep the PPSH and MP5 and vektor, reduce sniper rifle to Mosin Nagant (once you get the scope and heavy ammo upgrade) and one
+> heavy anti amterial rifle"
+
+**Nothing is built; it starts when Vincent says go.** Measured on `beta` `ebf62972` with the built game (roadblock and Suburbs, 100 rolls of every container each).
+
+**Today: 45 guns.** Each enemy draws his at random from nearly all of them, with no thought for rank (`botArmForMap`, `07-bots.js`; 200 draws of the roadblock's eleven men): ten different guns a raid, and one man in a hundred has an AKMS.
+One in ten carries a gun from the special table, for that draw never asks whether a gun is meant for the range only, and his body drops it. Three in a hundred carry a Barrett.
+In containers the AKMS turns up about once in 50 raids, the SKS about three times in every raid.
+
+**Then: 11 guns in raids, 5 more only from the Black Market Dealer, 29 gone.** Bold is what Vincent said; the rest is Claude's suggestion, waiting for his yes.
+
+| | In raids | Dealer only | Gone |
+| --- | --- | --- | --- |
+| Rifles | **AKMS**, AK-15K (elites) | M4A1, StG 44, Draco, SAK-21 | SKS, M16A1, SCAR-H, FAMAS, G3A3, SIG Spear, SIG MCX; **AK-74M Zenitco** (ZN1) |
+| The new-guns table | | | **Honey Badger, CZ 805, IMBEL IA2, M4A1 Carbine, G3 Modernized, both vz. 58s**, and the table itself |
+| Submachine guns | **MP5, PPSh-41, Vector** | | **MP7, UMP-45** |
+| Snipers | **Mosin, Barrett M82** | | **L96A1, SVD, Mk 14** |
+| Machine guns | PKM (armoured column), AKMS with the Super Heavy Barrel (ZN7) | | Bren, Chauchat; **both RPKs** (ZN7) |
+| Shotguns | Remington 870 | SPAS-12 | M1014, AA-12 |
+| Pistols | M9, Revolver (the Shield Warden's) | | USP .45, Glock 18, Desert Eagle |
+
+StG 44, Draco, SAK-21 and SPAS-12 were made or brought in at Vincent's own request, so they move to the dealer instead of going. The firing range's main table shows the 16 guns that are left.
+
+### FG1 The guns go, and owners keep a gun (L)
+
+- **Out of:** loot (`24`), what enemies carry (`BOT_WEAPONS` and `botArmForMap` in `07-bots.js`, the sharpshooter and SKS roles in `82` and `99b`), allies and rebels (`98`, `98l`, `99c`), convoys (`97j`, `cargo.js`), both range tables (`66`).
+  The dealer-only guns leave loot and enemies, nothing else.
+- **A gun you own becomes the nearest one that stays**, through `efcItemNorm` (20), as ZN1 does it: one gun in, one gun out, never fewer.
+
+| Owned | Becomes |
+| --- | --- |
+| SKS, both vz. 58s | AKMS |
+| M16A1, SCAR-H, FAMAS, G3s, Spear, MCX, CZ 805, IA2, Honey Badger, M4A1 Carbine | AKMS with the railed barrel, PT-1 stock, RK-3 grip and DTK-1 brake (ZN1's build) |
+| Bren, Chauchat | AKMS with the Super Heavy Barrel and Ammo |
+| L96A1, SVD, Mk 14 | Mosin with scope and heavy ammo (FG3) |
+| MP7, UMP-45 · M1014, AA-12 · USP, Glock 18, Desert Eagle | MP5 · Remington 870 · M9 |
+
+- Parts on it that fit the new gun stay, the others go loose into the stash. A part that fits none of the 16 guns is no longer found, and one you own becomes a thing of the same value to sell.
+- **Traps.** A swapped gun can be larger than its place in the stash or backpack and must be laid again, never dropped. Retired ids also sit in fighters' own guns (`a.model`), the standard gun (`c.arms.models`, `issue`, `carry`)
+  and a raid's result still on its way home. Rounds for a retired gun's family must not vanish.
+- **Files:** retired models leave the download (the seven table guns alone are 3.4 MB) once nothing draws them. Code and credits stay in the repo.
+
+### FG2 The AKMS everywhere, better with rank (M)
+
+**In containers:** as many guns a raid as now, 4 to 5, but 2 to 3 of them AKMS, where the SKS was. The rest is one of the three submachine guns, the shotgun or the M9. AK-15K and M82 in weapons crates only, the M82 about once in 25 raids, and no enemy carries one any more.
+
+**On enemies,** by how hard the Occupier is looking for you (`response`, 0 to 3), with six fixed AKMS builds so that few models need loading:
+
+| Who | Carries |
+| --- | --- |
+| Ordinary soldier, routine patrol | Plain AKMS in wood. One in five a PPSh-41 |
+| Active search | Plain AKMS, half with one part (red dot or bigger magazine). One in five an MP5 |
+| Containment | Railed AKMS with two parts. One in five a Vector |
+| Suppression | Railed AKMS with three or four parts; some suppressed |
+| Elite post | AK-15K or a full AKMS build |
+| Specialists | Grenadier: railed AKMS. Machine gunner: Super Heavy AKMS. Breacher: Remington 870. Marksman: scoped Mosin. Shield Warden: Revolver |
+
+Quick raids and large battles use the same table at active search. The opener keeps its AKMS crew.
+
+**You take the gun he carried, parts and all.** Today a body drops it bare. This meets ZN2, which allows 1 or 2 fitting parts a raid: that count stays for **loose** parts, and parts on a gun do not count, for you must carry the
+whole gun home to strip it (ZN3). Else a raid could not hold AKMS in various builds. Measure what the stand-in player brings home; if it is more than two fitting parts a raid on average, containment and suppression builds lose a part.
+
+**Difficulty.** An AKMS hits for 38, a submachine gun for 22 to 34, so men who carried one hit harder; the one-shot rifles (L96A1, M82) leave at the same time. Which way it tips is not known. Run the raid odds (`play-odds.mjs`) before and after at routine and active search and correct with spread, not with the gun.
+
+### FG3 The Mosin becomes the sniper rifle (M)
+
+- **Two new Mosin parts:** the **PU scope** (3.5x, on a side mount, drawn in code) and **Heavy ammo** (damage 84 to 110, what the L96 did: one body hit for a man without plates; still five rounds and the same slow bolt). Heavy ammo is a part you own,
+  like Super Heavy Ammo (ZN7), and uses the same Marksman rounds. The knockdown stays.
+- **Where:** while you carry a Mosin and lack them, ZN2's fitting part is one of these two half of the time, the scope first. The enemy Marksman carries a scoped Mosin, half of them with heavy ammo, and drops it as it is.
+- The iron sights stay usable under the scope, and clip loading must still work: a real PU scope blocks the clip, so with it on, rounds go in one by one. That is the price of the scope.
+- **The M82** is the one heavy rifle: rare, 12.9 kg, one hit. Claude's addition: it can hurt an APC's wheels and optics, or "anti-materiel" is only a name. Small, and can be left out.
+
+### FG4 Promotions and standard guns keep working (M)
+
+Kinds and counts in the save stay, as ZN1 and ZN7 decided; only names and what fills them change. The raid's result has to send the parts on a gun along, not just its id.
+
+| Kind | Name then | Filled by |
+| --- | --- | --- |
+| `ak74` | AKMS | plain or lightly fitted AKMS |
+| `ak74m` | Railed AKMS | an AKMS with the railed barrel |
+| `rpk` | Light machine gun | an AKMS with the Super Heavy Barrel |
+| `hunting` | Mosin | any other Mosin taken from the enemy, never the free one; also the M82 |
+| `svd` | Scoped Mosin | a Mosin with the scope |
+| `mk14` | Heavy Mosin | a Mosin with scope and heavy ammo |
+| `smg`, `shotgun`, `ak15k`, `pkm` | as now | MP5, PPSh-41, Vector; 870; AK-15K; PKM |
+
+- A better gun may pay for a lesser one (Heavy for Scoped for plain Mosin; railed AKMS for AKMS), or a Marksman could not be promoted for want of a worse rifle.
+- **First promotion:** it asks for a railed AKMS, which routine patrols do not carry. So the post's leader in the first raids always has one, until the first promotion. Same idea as the sure vest (`97e`).
+- **Standard gun:** eight of a kind makes one. With an AKMS on nearly every body that comes after a raid or two instead of 40 % into the war. Measure with the campaign simulator and raise the number for `ak74` alone.
+- Ghost Sniper also needs a suppressor, but the Mosin takes none. The class keeps the cost and a suppressed Mosin is allowed for that class only, or the cost becomes binoculars. Decide when building.
+- Suppliers: the supply convoy brings 2 railed AKMS, and its scope fits the Mosin too.
+
+### Order and how it fits the other plans
+
+**FG1 with ZN1 and ZN7 in one go**, for all three swap guns in saves, loot, allies and convoys, so those two move up from P2 with this card. Then FG3, FG4, FG2. Then ZN2, counted for the new list. FG2 is not released before FG4.
+
+| Plan | What changed in it today |
+| --- | --- |
+| P2 Guns and attachments | ZN1: convoys bring railed AKMS, not M4A1s, and "Modern rifle" is the railed AKMS. ZN2: loose parts only. ZN7: the Bren and Chauchat no longer count as light machine guns, they are gone |
+| P2 Black Market Dealer | Its special guns were the seven from the table. Now M4A1, StG 44, Draco, SAK-21, SPAS-12 and the M82 |
+| P0 Rifle ammo | No change to its numbers. Marksman rounds then feed only the Mosin and the M82, and rifle rounds nearly everything else |
+
+**Check.** Every old save in `tools/dev/loya/fixtures/`, and one made with all 45 guns in stash, backpack, loadout and fighters' hands: same number of guns, none retired, nothing lost, and a second load changes nothing. 200 rolls on all sixteen
+maps: no retired gun in any container, body, convoy, ally or standard issue, and 2 to 3 AKMS in containers. Every class reachable (`test-loya-class-reach`), promotions no later (simulator). Raid odds and load time before and after.
+Mosin with and without scope: sight line, clip, allies. 38 test and tool files name a gun that goes and change with it. One sheet of the six AKMS builds and the scoped Mosin for Vincent to judge.
+
+**Claude's picks, for Vincent to overrule:** everything not bold in the first table; what owned guns turn into; the enemy table; mounted parts do not count towards the 1 or 2; the Mosin's numbers; retired guns leave Quick raids and the range too, not only the campaign.
 
 ## P2 — "Khorava is free" runs through the other messages (Vincent, 1 Jan 2027; plan only)
 
@@ -236,6 +349,8 @@ Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 
 **Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
 
+**Updated the same day for "Fewer guns in the campaign" (P1, above),** which retires most other guns too. ZN1 and ZN7 are built together with it, and ZN2 after it. Where this plan still names a retired gun as it is today, that card decides.
+
 **His screenshot** is the Zenitco held at the hip. The pale spots that look like holes are its bare-metal stock latch and pins. The AKMS with the railed
 barrel, PT-1 stock, RK-3 grip and DTK-1 brake looks the same from there without them (18gc blackened those pieces), so the fault goes with the gun.
 
@@ -248,13 +363,13 @@ The AKMS is built on the Zenitco's model (`18g`), so the model, its file and its
 | Loot (`24`) and the firing range (`66`) | in the rifle pool; on the table | in neither |
 | Guns players own (stash, loadout, fighters' guns) | `w_ak74m` | becomes an AKMS with those four parts, through `efcItemNorm` (20), where retired guns are already renamed. The player's own parts win over the four; what does not fit the AKMS goes loose into the stash (two Zenitco-only magazines become the AKMS 45-round magazine and 75-round drum) |
 | Enemy grenadiers (`96f`), allies (`98`, `99c`), rebels at home (`98l`) | carry it | carry that same AKMS build: the same look |
-| Supply convoy (`97j`, `cargo.js`) | 2 of them | 2 M4A1 |
-| Campaign kind `ak74m` (promotions, 8 stolen guns make a standard gun) | "AK-74M", counts 12 guns | the kind and every count in the save stay, only its name changes to "Modern rifle". The other 11 guns (M4, SCAR, M16...) go on counting. Its default model (`standard.js`) and a saved standard `w_ak74m` become the M4A1 |
+| Supply convoy (`97j`, `cargo.js`) | 2 of them | 2 of that same AKMS build |
+| Campaign kind `ak74m` (promotions, 8 stolen guns make a standard gun) | "AK-74M", counts 12 guns | the kind and every count in the save stay, only its name changes to "Railed AKMS". An AKMS taken with the railed barrel on counts as one; the other 11 guns go (FG1, FG4). Its default model (`standard.js`) and a saved standard `w_ak74m` become that AKMS build |
 
-- **The one trap:** an AKMS counts as the older kind (`ak74`). The swap must happen on the game's side only and never recount what a save holds, or a band
+- **The one trap:** an AKMS without the railed barrel counts as the older kind (`ak74`). The swap must happen on the game's side only and never recount what a save holds, or a band
   would lose modern rifles it needs for its first promotions (Guerrilla asks for one). A Zenitco still in a raid's result when the update lands counts as modern.
 - What an owner notices: 600 rounds a minute instead of 640, and a heavier gun (3.15 kg before parts, was 2.55). Damage, magazine and rounds are the same.
-- Nine parts fit the Zenitco but not the AKMS, besides the two magazines (two magazines, two grips, a folding stock, three muzzle parts, a pull loop). They stay for the AK-15K and the retro Spear.
+- Nine parts fit the Zenitco but not the AKMS, besides the two magazines (two magazines, two grips, a folding stock, three muzzle parts, a pull loop). They stay for the AK-15K; what fits no gun that is left goes by FG1's rule.
 
 ### ZN2 One or two parts for your gun, one or two for others (M)
 
@@ -272,7 +387,7 @@ Counted today with the built game's own tables (ten maps, 150 or 300 rolls each,
 A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin often none.
 
 - **The rule:** each raid draws 1 or 2 parts that fit the main gun the player walks in with, never one already on it, and 1 or 2 that do not fit it. Half the
-  raids have one, half two. Containers and bodies together hold exactly these, 2 to 4 in all. The good parts (2,000 and up, U63) stay in the draw, rarer by price.
+  raids have one, half two. Containers and bodies together hold exactly these loose parts, 2 to 4 in all. Parts mounted on a gun an enemy carried do not count (FG2). The good parts (2,000 and up, U63) stay in the draw, rarer by price.
 - **How:** the tables (`24`) stop rolling loose parts for containers and Wardens. Once all containers are rolled, `efcWorldRollList` (30) adds the drawn parts,
   from the same seed, so the gun warm-up (89d) and load (89y) still see the same loot. The gun is read before that roll and kept, also after picking up another.
 - **Where they lie:** weapons crates first, then crates, in different places, and at least one fitting part in a weapons crate. They lie in the raid; nobody is
@@ -365,7 +480,7 @@ All of them count as good parts (2,000 and up): rare, from crates and weapons cr
 - Enemy machine gunners (`96f`, `99b`) and allied ones (`98`, `99c`) carry that full AKMS build: the look stays. Rules that know a machine gun by the name "rpk" (pinning
   `40h`, tracers `67c`, allies `98`, gunners `96f`) must ask for the barrel instead, and the PKM, which copies the RPK's numbers (`18n`), gets its own.
 - **The campaign:** a Machine Gunner needs one gun of kind `rpk`, and eight of them make a standard gun. The kind stays, called "Light machine gun". An AKMS taken with the Super
-  Heavy Barrel on counts as one (the raid's result must say so, today it sends only the gun's id), beside the Bren and the Chauchat. The armoured column's two RPKs become two such AKMS.
+  Heavy Barrel on counts as one (the raid's result must say so, today it sends only the gun's id). The Bren and the Chauchat, which count today, go (FG1). The armoured column's two RPKs become two such AKMS.
 
 ### Order, files and check
 
@@ -375,7 +490,7 @@ matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-
 
 1. All old saves in `tools/dev/loya/fixtures/` load with as many guns as before, no Zenitco, the same kinds and counts; a second load changes nothing.
 2. `w_ak74m` cannot be rolled, issued, bought or lie on a table, and every class can still be reached (`test-loya-class-reach`).
-3. `part-odds.mjs` for six guns on all sixteen maps: always 1 or 2 that fit and 1 or 2 that do not. Same seed, same loot.
+3. `part-odds.mjs` for the AKMS, AK-15K, Mosin, MP5, Remington 870 and PKM on all sixteen maps: always 1 or 2 that fit and 1 or 2 that do not. Same seed, same loot.
 4. About 29 tests name the gun and change with it. `test-loya-gun-combos` runs for the AKMS build, and allies and grenadiers are looked at close up and far away.
 5. ZN3 to ZN5: after any strip, take or build, the number of each part owned is the same as before, also after a reload of the page. Cancel changes nothing. A named gun
    keeps its name through a raid and home. Extend `test-weaponmods.mjs` and `test-loya-inventory.mjs`; the workbench at all five screen sizes, by mouse and by keyboard.
@@ -387,7 +502,7 @@ matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-
 8. **The rebuild test:** the old RPK Custom is photographed before it goes, from six sides, in the hand, on a soldier and on the ground. The AKMS build is laid over those pictures:
    the only differences may be the magazine's pockets and the sight's foot. Damage, rate of fire, rounds and weight are compared too. Vincent gets the pair to judge.
 
-**Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring M4A1s; enemies and allies keep the look as an AKMS; bodies count
+**Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring that build too; enemies and allies keep the look as an AKMS; bodies count
 towards the 1 or 2; the gun carried in decides, not one picked up; stripping keeps paint and name;
 builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest;
 a color stays with the gun, not the part; the three new colors;
@@ -422,8 +537,8 @@ New is only the dealer: when and where they stand, and what they sell.
 **Why 3 days.** Measured on the island's own paths: a march between two places takes 28 hours in the middle case and 51 at most. A shorter stay would often be out of reach.
 An average war lasts 15 to 25 days in simulation, so about 3 to 5 visits; a novice's is longer and sees more.
 
-**Special guns:** the seven that lie only on the firing range today, never in a raid: Honey Badger, CZ 805 BREN, IMBEL IA2, M4A1 Carbine, G3 Modernized and the two vz. 58s. The SPAS-12, rare in raids, can come too.
-The PKM does not: it stays a gun you take from the Occupier. If ZN1 puts the M4A1 Carbine in convoys, it leaves this list.
+**Special guns** (changed 1 Jan by "Fewer guns in the campaign", P1): the M4A1, StG 44, Draco, SAK-21 and SPAS-12, which leave raids and can then be had nowhere else, and the Barrett M82, rare in raids.
+The seven guns of the range's special table are gone for good and are never sold. (This plan first said they lie in no raid; that holds for containers only, some enemies carry them today.) The PKM is not sold either: it stays a gun you take from the Occupier.
 
 **Prices, a first guess**
 
@@ -431,7 +546,7 @@ The PKM does not: it stays a gun you take from the Occupier. If ZN1 puts the M4A
 | --- | --- |
 | The dealer pays | the item's own price: gauge 1,300, tobacco 450, chronometer 11,000, sealed dispatch 16,000 |
 | A part costs | three times its price: most about 4,500, the best drum 19,000 |
-| A special gun costs | twelve times: 54,000 to 61,000 |
+| A special gun costs | twelve times: 44,000 (SPAS-12) to 59,000, the M82 94,000 |
 
 Measured with the built game's own tables (five maps, 200 rolls each, every container and six bodies): a raid holds 36,000 to 56,000 in valuables, 22 to 33 things. Nobody finds them all. **Assumed, not measured:** a player brings
 home a third, about 15,000. At about one raid a day that is some 75,000 between two visits: one special gun, or a handful of parts. Before the prices are fixed, measure what the stand-in player really carries out.
@@ -456,7 +571,7 @@ Trade sends the visit along in `loya-op`, as the loadout does, and Back returns 
 
 **Fits with the other plans**
 
-- *Guns and attachments* (above): raids go down to 1 or 2 parts for your gun, and the dealer is the sure, paid way to the part you miss. Dealer parts do not count towards those numbers. Retired guns and parts (ZN1, ZN7) are never sold.
+- *Guns and attachments* (above): raids go down to 1 or 2 parts for your gun, and the dealer is the sure, paid way to the part you miss. Dealer parts do not count towards those numbers. Retired guns and parts (ZN1, ZN7, FG1) are never sold.
   Best built after ZN2, so that prices are set on the new numbers.
 - *Campaign menu* (above): nothing is added to the left panel; the dealer is a label on the map and a button when you are there. The red bar stays for counterattacks only. Trade uses MN1's one-step way into the stash, so MN1 goes first.
 - *Save to a file* (P1): the money travels with the stash.
