@@ -17,7 +17,7 @@ Played from a new save in the built game, headless, by `tools/dev/loya/play-camp
 
 ## For Vincent to choose
 
-- **The second camp can be doomed from the start.** In the careful war Oros Camp fell on day 40 and the camp moved to Marezha, the last place
+- **The second camp can be doomed from the start.** In the careful war Oros Camp fell on day 40 and the camp moved to Marezha, one
   freed, while the Occupier was about to strike back there. Marezha fell on day 42 and ended a war of 41 raids with four places freed. Should the camp move to a
   place nobody marches on, when there is one?
 - **The saves do not reach back far enough after a long defeat.** All six offered in the losing war were from days 55 to 59, with one fighter

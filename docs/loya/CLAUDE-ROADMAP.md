@@ -146,7 +146,7 @@ be walked or shot through; fix, and play one raid to extraction from each start.
 |---|---|---|---|---|---|
 | **U50 The full run after each wave** | One thread owns the full suite: runs it when a wave closes, finds the change that broke it, sends it back or fixes it | Green number per wave in this file | tests | each wave | M |
 | **U51 Bug hunt with the new things** | The random player on every screen and kind of raid, with random gun builds, on saves from early to late war **Partly done 1 Jan 2027:** 88 raids of every kind by the person-like stand-in, a new random gun build in his hands every 25 s (`random-builds.js`): no game error, 60 won (61 with his own gun). `test-loya-random-builds.mjs` fires and reloads 150 builds. Left: the random player on every screen, saves from late in the war | 100 raids without an error; report | what it finds | waves 2, 3 | L |
-| **U52 Four hours without a reload** | Raids, camp, range, large battles and the island in one sitting: memory, speed, sound and saves at the end as at the start | Numbers at each half hour, flat | 89l, 90 | U03, U05 | M |
+| **U52 Four hours without a reload** | Raids, camp, range, large battles and the island in one sitting: memory, speed, sound and saves at the end as at the start **Memory done 1 Jan 2027:** sixteen raids and camp visits in one tab (`ROUNDS=3 evening.mjs`): after the second evening 85.8, 84.8, after the third 84.1, 84.4 MB of objects for the same maps, pictures and sound the same to the megabyte, no listener more. Left: speed at the end against the start (the cloud machine was busy with other runs) | Numbers at each half hour, flat | 89l, 90 | U03, U05 | M |
 | **U53 Lighter to download** | Sounds are 35 MB of the source files, characters 17, textures 13. Doubled takes, sounds nobody can hear, over-large textures. Same ear, same eye | First raid downloads less than today's figure in `qa/dist-size.md`; picture and sound compared | build.py packs, tools/sfx | U17, U23 | M |
 | **U54 Other browsers and screens** | Chrome, Edge and Firefox on Rocinante, 1080p to 4K, Low to High, muted: starts, plays a raid, keeps its save | Table of what works; faults fixed | what it finds | U02 | M |
 | **U55 The public slice again** | The slice mode with the new AK, gloves, parts and maps; nothing of the campaign shows **Done 1 Jan 2027:** `test-slice-loop.mjs` on all eight maps, menu to extraction, summary, level-up, a second raid; `test-slice.mjs` green in the full run | All eight maps to extraction | 90d | waves 2, 4 | S |
@@ -188,7 +188,7 @@ Nothing above waits for these.
 - Voices: his own takes for pain and spotting (S19), and ElevenLabs credits for allies and soldiers.
 - Going live, and whether search engines may find it.
 - Difficulty (RAID-ODDS-2027-01-01.md): keep the numbers or make the easier set the standard; the patrol post and the armoured column easier, or named as the hard ones.
-- When the camp falls it moves to the next freed place, even one the Occupier is already marching on: in a whole war played on 1 Jan the second
+- When the camp falls it moves to another freed place, also one the Occupier strikes at next: in a whole war played on 1 Jan the second
   camp (Marezha) fell a day and a half after the first and ended the war. Should it choose a place nobody marches on?
 - After a long defeat all six saves offered are from the last few days: keep one from before the first camp fell?
 - From the work of 1 Jan 2027: the look of the Workbench button and its list; how many gun parts lie in a raid (about six, a good one in three raids
