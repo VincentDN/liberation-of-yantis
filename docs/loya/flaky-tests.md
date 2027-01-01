@@ -189,3 +189,11 @@ Report-only triage against `origin/beta` (`3146ba2`, build `224467e4f7d0`, serve
 - `test-loya-keyboard.mjs`, "waiting for .efc-hb": failed now and then on every build. The menu puts the focus on its first tab a frame after it opens, sometimes after the test had put it on Handbook. The test waits for that now: 3 of 3.
 - `test-music.mjs`, "currentTime ... non-finite": the test read a song's length before the song had loaded. It waits now.
 - `test-warden.mjs` (c): a guard 45 m or more away who holds his post may see a player who stands in the open. The test now asks that the post in front of the player sees him first.
+
+## 1 Jan 2027
+
+Full run 53095037027 on 2a7ea249: every check passed, two only at the second try.
+
+- `test-loya-ally-blasts.mjs` (the breach, number 10 above): this time the log has it. The charge went off at 7.5, -65.4 while the man
+  the test watches stood at -29.8, -16.8, 61 m away. First thing to check: whether the watched man walked off or the charge was set at another post.
+- `test-loya-soldier-drop.mjs`: 169 textures after the third walk against 168 after the second; one late picture, not seen before.
