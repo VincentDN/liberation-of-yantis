@@ -38,7 +38,7 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 | Priority | Cards | What | Size | Plan |
 | --- | --- | --- | --- | --- |
 | **P0** | EX1 | Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-plan-only) |
-| **P0** | RA1 to RA4 | **On hold:** works as intended, he says. Rifle ammo: say where the rounds went and which gun they feed; three times the Marksman rounds | S | [below](#p0--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-plan-only) |
+| **On hold** | RA1 to RA4 | Rifle ammo in loot: works as intended, says Vincent (1 Jan). Do not build | S | [below](#on-hold--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-works-as-intended) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
 | **P1** | FG1 to FG4 | Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
@@ -54,13 +54,16 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 
 ### Build order
 
-Vincent's word comes first: EX1, then the AKMS family work, the rest on hold. The order of what is on hold is Claude's proposal.
+**Now, on his word:**
 
-1. **EX1.** RA1 to RA4 only if he asks for them again.
-2. **(On hold)** **SF1, SF2, then WB1.** The guns now change first, without the save file as a way back.
-3. **The guns in one go: FG1 with ZN1 and ZN7, then FG3, FG4, FG2, ZN2.** ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice.
+1. **EX1.**
+2. **The AKMS family work,** in one go where it changes the guns players own: FG1 with ZN1 and ZN7 first. ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice. Which cards it covers and their order: [GUNS.md](GUNS.md).
+
+**On hold until he says go** (order is Claude's proposal):
+
+3. **SF1, SF2, then WB1.**
 4. **BN1, MN1, MN3, MN2.** The map's messages and menu.
-5. **ZN3, ZN4, ZN6, ZN5.** Builds last, so that they remember the colors.
+5. **What is left in GUNS.md,** saved builds (ZN5) last, so that they remember the colors.
 6. **BM1 to BM3,** after ZN2 (prices) and MN1 (the way into the stash).
 7. **NL1, NL2.** He plays them, then NL3 and NL4.
 8. **P5:** co-op (CO1, CO2), then the new camp.
