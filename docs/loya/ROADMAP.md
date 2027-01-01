@@ -40,6 +40,7 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 | **P0** | EX1 | **On `beta` 1 Jan.** Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-on-beta) |
 | **On hold** | RA1 to RA4 | Rifle ammo in loot: works as intended, says Vincent (1 Jan). Do not build | S | [below](#on-hold--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-works-as-intended) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
+| **P1** | IV1, IV2 | Raid inventory: the attachments list goes; drop an item by right-click, Drop, or by dragging it out | S, M | [below](#p1--a-cleaner-raid-inventory-and-dropping-items-vincent-1-jan-2027-plan-only) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
 | **P1** | FG1 to FG4 | **On `beta` 1 Jan; frame rate on Rocinante still to check.** Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
 | **P2** | ZN1, ZN7 | **On `beta` 1 Jan, with the AK Platform names and the Draco and AK-15K as its barrels.** The Zenitco and the RPK retire into the AKMS family: Super Heavy Barrel (RPK mod), Super Heavy Ammo (RPK), sand as a standard color, solid magazine, sight no longer in the furniture, his RPK rebuilt exactly | M, L | [GUNS.md](GUNS.md) |
@@ -61,7 +62,7 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 
 **On hold until he says go** (order is Claude's proposal):
 
-3. **SF1, SF2, then WB1.**
+3. **SF1, SF2, then IV1 with IV2, then WB1.** IV1 and IV2 go together: the list is the only way to change a sight in a raid, and IV2 brings the new way.
 4. **BN1, MN1, MN3, MN2.** The map's messages and menu.
 5. **What is left in GUNS.md,** saved builds (ZN5) last, so that they remember the colors.
 6. **BM1 to BM3,** after ZN2 (prices) and MN1 (the way into the stash).
@@ -103,6 +104,45 @@ and it still works: run on `beta` `8f3db2be`, Claudov map. Holding 1 (listening)
 **Also:** one sentence in the handbook's "Listening" entry (`88d-efc-loya-handbook.js`) and in `CONTROLS.md`.
 **Check:** extend `tools/dev/efc/test-loya-listen.mjs`: hold 1 and the arrow shows, points at the nearest open extract after a turn, and goes on release, on aim and when downed; the same with empty hands; none on the range; the radar stays hidden.
 Run `test-loya-check-osd`, `test-bodycam-hud` and `test-loya-bare-hands` again. One picture over a bright sky and one at night, since listening darkens the world.
+
+## P1 — A cleaner raid inventory, and dropping items (Vincent, 1 Jan 2027; plan only)
+
+> "remove all this stuff from inventory screen, it serves no purpose. you currently cant throw away items in your inventory by right clicking them (context menu, drop) , or by dragging them out of your inventory"
+
+**Nothing is built; it starts when Vincent says go.** "All this stuff" in his picture is the block "Long rifle attachments", the rows Optic to Stock. It shows in a raid only, on the inventory (Tab) and while searching a crate or body.
+
+**What is there today** (played headless on `beta` `9c367a39`, 1920x1080):
+
+- The block takes some 300 px and pushes the backpack down. Of its rows only Optic and Side rail do anything in a raid (`EFC_MOD_FIELD`); the others can only be changed at the workbench.
+- **It is also the only way to put a sight or side part on, or take one off, during a raid.**
+- Right-click does nothing in a raid. The menu of `92e` is for the hideout only.
+- Dragging an item out does nothing either. The code for it exists (`pick.outside`, `55-efc-operator.js`), but it waits for a spot outside the inventory's box, and that box fills the whole screen. Let go over the left edge, the top bar or the
+  rebel's picture: 0 of 3 dropped. Only the thin strip "Drop here to leave it on the ground" under the rebel works, and the small Drop buttons in the list far down the right column (Tab screen only).
+
+| Card | What | Size |
+| --- | --- | --- |
+| IV1 The attachments list goes | The whole block is gone from both raid screens, and the backpack moves up into its place. What is on a gun shows in its picture and its card, as now | S |
+| IV2 Drop, by right-click or by dragging out | **Right-click** an item in the backpack, the pockets or a worn slot: Equip or Use where it applies, then **Drop**. **Drag** it out and let go: it falls at your feet | M |
+
+**Rules**
+
+1. **Where a drag drops:** the whole middle column (the rebel's picture and the strip), the top bar and the edges of the screen. Let go over a grid, a slot, the quick slots or anywhere else in the left and right columns and it goes back, as today: a near miss must
+   never throw a gun away. While you drag, the middle column lights up and says "Drop on the ground".
+2. No question first. The item lies at your feet, under "On the ground" on the left, and one click takes it back. Allies and the save treat it like anything dropped today.
+3. A stack drops whole; Ctrl + drag drops half, as today.
+4. **Sights in a raid stay possible, without the list:** drag a sight or side part onto the gun, or right-click it, "Put on AKMS". Right-click the gun, "Take off Micro red dot". Still only sights and side parts, and only on the long rifle, as today.
+5. By keyboard: the context-menu key or Shift + F10 opens the same menu, Esc closes the menu first and the inventory second.
+
+**How.** `55-efc-operator.js`: drop the `mounts` section from `efcOperatorEquipment`; let `pick.outside` go by the zones of rule 1 instead of `.efc-box`; let the long rifle's slot take a part that fits (`weaponmods:fit`, `mountCarried`, `detachCarried` are there).
+`92e`: `efcLoyaCtxOpen` also serves `#efcInv` and `#efcLoot`, with the same look. Dropping is `inv:sendGridItem` and `world:put`, the same two calls as the strip, so nothing new reaches the host. Both files belong to the inventory lane.
+
+**Traps.** The raid runs on behind the menu: look the item up again by place and id when Drop is picked, and close the menu when the inventory closes or the rebel goes down. Esc is caught early in a raid (`50-efc-ui-raid.js`) and would close the whole inventory.
+The rows in the list under the grids (`data-slot`, `data-bag`) have other markers than the grid items; the menu must know both.
+
+**Check.** `test-inventory-drag.mjs` uses the optic row: change that step to dropping the sight on the gun. Add: right-click Drop from backpack, pocket and slot; a drag to each place of rule 1 drops once, and a near miss drops nothing; the item can be taken back; take a sight off with a full
+backpack (it must stay on the gun). Both screens, by mouse and keyboard, at the five window sizes (`loya-inventory-shots.mjs`). Run `test-inventory-layout`, `test-operator` and `test-weaponmods` again. One entry in the handbook and two lines in `CONTROLS.md`.
+
+**Claude's picks, for Vincent to overrule:** no question before a drop; rule 4; and no Drop at the hideout, where things go to the stash and the Black Market Dealer (BM2) will buy what you do not want.
 
 ## P1 — The "Free Yantis" opener (Vincent, 1 Jan 2027)
 
