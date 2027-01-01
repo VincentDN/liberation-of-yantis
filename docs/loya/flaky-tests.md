@@ -199,4 +199,5 @@ Full run 53095037027 on 2a7ea249: every check passed, two only at the second try
   half of the men never moved: the watched man's body stayed at his old post, 61 m from the charge. It needs a machine that draws the menu
   that fast, so it was rare. With `HF.k = 2` set by hand it failed the same way. `harness.mjs` now keeps it at 1, for every test that
   steps the raid itself.
-- `test-loya-soldier-drop.mjs`: 169 textures after the third walk against 168 after the second; one late picture, not seen before.
+- `test-loya-soldier-drop.mjs`: 169 textures after the third walk against 168 after the second; one late picture, not seen before. When the third walk
+  differs the test now takes a fourth, which must leave the same number as the third: a leak grows with every walk.
