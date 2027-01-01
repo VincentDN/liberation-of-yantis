@@ -453,7 +453,6 @@ Classe en cours : {0}. ⇒ Current class: {0}.
 Vous venez d'apparaître. La classe {0} peut être équipée tout de suite{1}. ⇒ You just spawned. Class {0} can be equipped right away{1}.
 La classe {0} sera équipée à votre prochaine réapparition. ⇒ Class {0} will be equipped at your next respawn.
 Classe {0} équipée ⇒ Class {0} equipped
-Changer de langue recharge le jeu. Vous quittez le salon. Continuer ? ⇒ Changing the language reloads the game. You will leave the lobby. Continue?
 Jeu ⇒ Game
 Automatique ⇒ Automatic
 Sensibilité ⇒ Sensitivity

@@ -187,6 +187,7 @@ run node tools/dev/efc/test-loya-class-reach.mjs
 run node tools/dev/efc/test-loya-part-loot.mjs
 run node tools/dev/efc/test-loya-bench-numbers.mjs
 run node tools/dev/efc/test-loya-odds-switch.mjs
+run node tools/dev/efc/test-loya-random-builds.mjs
 run node tools/dev/efc/test-loya-part-thumbs.mjs
 run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
