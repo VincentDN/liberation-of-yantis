@@ -39,6 +39,7 @@ function efcC2Begin() {
   const J = self.EFC_CORE2_JOB; if (J.apcs.some((k) => !EFC_VEH_APCS.includes(k)) && (J.late = (J.late || 0) + 1) < 200) { setTimeout(efcC2Begin, 50); return; } // a vehicle's model is still on its way
   try {
     EFC_C2W.took.map = Math.round(performance.now()); // ms since the worker began: menu, models, map, all
+    if (J.odds) efcOddsApply(J.odds); // easier or harder numbers (99zzc)
     EFC_WARDEN_OUTFITS.splice(0, 99, ...J.outfits); EFC_VEH_APCS.splice(0, 99, ...J.apcs); EFC.cfg.lootSeed = J.op.seed; // the looks and vehicles the page has loaded
     efcC2StartSame(J.op.seed, () => startMatch());
     const print = efcC2Print(), s = efcC2Strip();
