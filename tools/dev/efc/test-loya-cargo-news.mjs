@@ -47,7 +47,7 @@ const a = await page.evaluate(async (m) => {
   const r = T.end('out'); o.cargo = r.cargo; o.dead = T.end('dead').cargo.length; o.sum = await T.leave(); o.gone = efcCall('cargo:state').on; return o;
 }, SUPPLY);
 console.log('cargo', JSON.stringify(a));
-assert.equal(a.left, 0); assert.ok(a.down && a.clear); assert.equal(a.all.length, 15); assert.equal(tally(a.all).w_ak47, 4); assert.equal(a.found, 1); assert.equal(a.shut, 0);
+assert.equal(a.left, 0); assert.ok(a.down && a.clear); assert.equal(a.all.length, 15); assert.equal(tally(a.all).w_ak47, 6, 'four AKMS and two Railed AKMS, one gun item (20b)'); assert.equal(a.found, 1); assert.equal(a.shut, 0);
 assert.equal(a.took, true); assert.equal(a.after.length, a.first.length - 1);
 assert.deepEqual(a.cargo.map((x) => x.id).sort(), [...a.after].sort(), 'the band brings what is left in the open crate'); assert.equal(a.dead, 0);
 assert.match(a.lines.join('|'), /crates \(1 of \d\)/); assert.match(a.mark, /Crate \d+ m/); assert.match(a.sum, /Convoy crates opened1 of/); assert.equal(a.gone, false);
@@ -59,7 +59,7 @@ const b = await page.evaluate(async ([m, m2]) => {
   T.begin(null); o.plain = [efcCall('cargo:state').on, EFC_AMB.left.filter((c) => c.kind === 'crate' && c.x > -5 && c.x < 9).length, 'cargo' in T.end('out')]; await T.leave(); return o;
 }, [SUPPLY, ARMOUR]);
 console.log('burnt', JSON.stringify(b));
-assert.deepEqual(tally(b.burnt), { w_ak47: 2, w_ak74m: 1, cargo_grenades: 1, med_kit: 1, pack_s: 1, cargo_helmet: 1 });
+assert.deepEqual(tally(b.burnt), { w_ak47: 3, cargo_grenades: 1, med_kit: 1, pack_s: 1, cargo_helmet: 1 });
 assert.deepEqual(b.keep[0], b.keep[1]); { const t = tally(b.shut[0]), k = tally(b.shut[1]); for (const id in t) assert.equal(k[id] || 0, Math.floor(t[id] / 2), id); }
 assert.deepEqual(b.plain, [false, 3, false]);
 

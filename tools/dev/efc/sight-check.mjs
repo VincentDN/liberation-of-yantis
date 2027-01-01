@@ -76,7 +76,7 @@ try {
     };
   });
   if (read) await page.evaluate((o) => { for (const k in o) EFC_SIGHT_CAL[k] = efcSightSolve(o[k]); }, JSON.parse(read));
-  const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'sks~sks_short', 'rpk~rpk_short', 'rpk~rpk_rail', 'm4~m4_quad', 'spear~red', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
+  const all = await page.evaluate(() => Object.keys(WEAPONS).filter((k) => WEAPONS[k].model && GUN_MODELS[WEAPONS[k].model] && k !== 'ak47engine').concat(['ak47~ak_b33', 'ak47~ak_dtk1.ak_railhg', 'ak47~ak_carbine', 'sks~sks_short', 'rpk~rpk_short', 'rpk~rpk_rail', 'ak47~ak_rpk', 'ak47~ak_draco', 'ak47~ak_15k',  'm4~m4_quad', 'spear~red', 'ak47~ak_long', 'ak47~ak_b33.ak_tube'])); // and the AK with parts: irons under a rail, another muzzle, a red dot
   const optics = want !== 'optics' ? [] : await page.evaluate(() => EFC_LOYA_MOD_GUNS.filter((g) => WEAPONS[g] && GUN_MODELS[WEAPONS[g].model]).flatMap((g) => {
     const fit = efcCall('weaponmods:parts').filter((d) => efcCall('weaponmods:fit', { id: 'w_' + g, n: 1 }, d.id)).map((d) => d.part.key), out = [];
     for (const k of fit.filter((k) => ATT[k].slot === 'optic')) {

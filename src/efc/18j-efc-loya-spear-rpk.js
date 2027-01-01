@@ -189,7 +189,8 @@ EFC_PARTISAN_SIGHTS['loya rpk'] = { ...EFC_PARTISAN_SIGHTS['rpk (7.62×39)'], re
 function efcRpkSightPieces(flat) {
   const root = efcLoyaAkPieces(flat), p = flat.attributes.position, low = new Map(), high = new Map();
   for (let i = 0; i < p.count; i++) { const r = root[i], y = p.getY(i); low.set(r, Math.min(low.get(r) ?? 9, y)); high.set(r, Math.max(high.get(r) ?? -9, y)); }
-  return (i) => low.get(root[i]) > 0.1453 || (low.get(root[i]) > 0.14 && high.get(root[i]) > 0.16);
+  const sight = (i) => low.get(root[i]) > 0.1453 || (low.get(root[i]) > 0.14 && high.get(root[i]) > 0.16);
+  return (i) => (sight(i) ? 'optic' : low.get(root[i]) > 0.12 ? 'riser' : 'handguard'); // the riser: the block on the handguard that only the tube dot stands on
 }
 const EFC_RPK_DOT_SEAT = 0.0028; // on any other rail: its foot ends this far above the rail it is drawn for
 const EFC_RPK_DOT_LIFT = 0.0043; // the foot stands on the riser's top, 4 mm higher than the file drew it
@@ -199,12 +200,12 @@ function efcRpkCustom() {
   const src = EFC_RPKC_GLB.parts;
   if (!src) return null;
   if (EFC_RPK_CUSTOM.from === src) return EFC_RPK_CUSTOM.parts;
-  const out = { handguard: [], stock: [], grip: [], optic: [] }, v = new V3(), k = new V3();
+  const out = { handguard: [], stock: [], grip: [], optic: [], riser: [] }, v = new V3(), k = new V3();
   for (const { role, geo } of src) {
-    const flat = geo.index ? geo.toNonIndexed() : geo, p = flat.attributes.position, n = flat.attributes.normal, sight = efcRpkSightPieces(flat), bins = {};
+    const flat = geo.index ? geo.toNonIndexed() : geo, p = flat.attributes.position, n = flat.attributes.normal, piece = efcRpkSightPieces(flat), bins = {};
     for (let t = 0; t < p.count; t += 3) {
       k.set(0, 0, 0); for (let i = 0; i < 3; i++) k.add(v.fromBufferAttribute(p, t + i)); k.multiplyScalar(1 / 3);
-      const slot = k.z > 0.314 && (k.y > 0.012 || k.z > 0.36) ? 'stock' : k.z > 0.1 ? 'grip' : sight(t) ? 'optic' : 'handguard', b = (bins[slot] = bins[slot] || [[], []]);
+      const slot = k.z > 0.314 && (k.y > 0.012 || k.z > 0.36) ? 'stock' : k.z > 0.1 ? 'grip' : piece(t), b = (bins[slot] = bins[slot] || [[], []]);
       for (let i = 0; i < 3; i++) { b[0].push(p.getX(t + i), p.getY(t + i), p.getZ(t + i)); if (n) b[1].push(n.getX(t + i), n.getY(t + i), n.getZ(t + i)); }
     }
     for (const [slot, [pos, nor]] of Object.entries(bins)) {
@@ -239,7 +240,10 @@ defineGun('rpk', 'rifle', (c) => {
   const ours = body.children[0]?.isGroup ? body.children[0].children[0] : body; // inside the model's tilt, so the parts line up with it
   const at = new THREE.Group(); at.position.x = R.x; ours.add(at);
   const put = (slot, build) => { if (custom && custom[slot].length) for (const [role, geo] of custom[slot]) at.add(new THREE.Mesh(geo, K[role] || K.tan)); else build(at, K); };
-  if (A.handguard === 'rpk_rail') { put('handguard', efcRpkcHandguard); efcRpkcRiser(at, K, M, !!custom); }
+  if (A.handguard === 'rpk_rail') {
+    put('handguard', efcRpkcHandguard);
+    const dot = A.optic === 'rpk_dot'; efcRpkcRiser(at, K, M, !!custom || !dot); if (custom && dot) put('riser'); // without the dot the riser would stand in the iron sights
+  }
   if (A.stock === 'rpk_fold') { put('stock', efcRpkcStock); info.butt = [0, 0.05, 0.55]; }
   if (A.stock === 'rpk_none') { rb(at, M.dark, 0, 0.0705, 0.323, 0.034, 0.057, 0.034, 0.004); info.butt = [0, 0.06, 0.348]; }
   if (A.grip === 'rpk_grip') { put('grip', efcRpkcGrip); info.gripDef = info.gripDef || null; }

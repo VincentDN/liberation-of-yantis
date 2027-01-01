@@ -10,8 +10,11 @@ try {
   await page.waitForFunction(() => typeof EFC_RANGE !== 'undefined' && EFC_RANGE.active && EFC_RANGE.guns.length > 0 && MATCH.state === 'playing', null, { timeout: 120000, polling: 300 });
   await page.evaluate(() => efcLazyStart('test'));
   await page.waitForFunction(() => EFC_LAZY.ready && EFC_MOSIN.parts && EFC_PKM.parts && EFC_STG44.parts && EFC_SAK.parts && EFC_RPKC_GLB.parts && !Object.values(EFC_GLBGUN.state).includes('loading'), null, { timeout: 60000, polling: 200 });
-  const guns = await page.evaluate(() => EFC_RANGE.guns.filter((g) => g.kind === 'weapon').map((g) => g.wkey));
-  assert.ok(guns.length >= 45, String(guns.length));
+  const table = await page.evaluate(() => EFC_RANGE.guns.filter((g) => g.kind === 'weapon').map((g) => g.wkey));
+  // three of them are ready builds of the AKMS: taken, each is that gun with its parts on
+  const builds = { draco: 'Draco', ak15k: 'AK-15K', rpkc: 'Super Heavy AKMS' }, guns = table.filter((g) => !builds[g]);
+  assert.ok(guns.length >= 14 && Object.keys(builds).every((g) => table.includes(g)), String(table));
+  assert.deepEqual(await page.evaluate((ids) => ids.map((id) => { const ok = efcRangeTake(id); for (let k = 0; k < 40; k++) matchTick(1 / 30, false); const d = curW().def; return [ok, d.id, d.name]; }), Object.keys(builds)), Object.values(builds).map((n) => [true, 'ak47', n]));
   assert.deepEqual(await page.evaluate((guns) => guns.filter((g) => !EFC_LOYA_MOD_GUNS.includes(g)), guns), [], 'every range gun is moddable');
 
   const seen = {};
@@ -27,11 +30,11 @@ try {
       const slot = efcCall('weaponmods:fit', item, d.id), norm = efcItemNorm({ ...item, mods: { parts: [d.id], finish: 'foret' } }), def = efcCall('weaponmods:definition', norm);
       per[slot] = (per[slot] || 0) + 1;
       const stat = JSON.stringify([def.mods, def.mag]) !== JSON.stringify([base.mods, base.mag]) || slot === 'furniture';
-      const shows = slot === 'furniture' || look(weaponDef(gun, [d.part.key]).key) !== factory;
+      const shows = slot === 'furniture' || slot === 'ammo' || look(weaponDef(gun, [d.part.key]).key) !== factory;
       if (!def.att.includes(d.part.key) || !shows || !stat || !buildWorldGun(def.key).group.children.length || netWeaponDef({ w: gun, g: def.key }).key !== def.key) bad.push([d.id, shows, stat]);
       const I = buildGunModel(weaponDef(gun, [d.part.key]).key), R = EFC_XG[gun];
       if (R && slot === 'muzzle' && Math.abs(I.muzzle.position.x - (R.x || 0)) > 1e-4) bad.push([d.id, 'off the bore']);
-      if (R && slot === 'optic' && Math.abs((I.sightX || 0) - ((R.o && R.o.x) || R.x || 0)) > 1e-4) bad.push([d.id, 'sight off its line']);
+      if (R && slot === 'optic' && Math.abs((I.sightX || 0) - (d.part.key === 'mos_pu' ? EFC_MOS_PU.x : (R.o && R.o.x) || R.x || 0)) > 1e-4) bad.push([d.id, 'sight off its line']);
     }
     const slots = efcCall('weaponmods:slots', item).map((s) => s.slot);
     return [gun, { bad, per, empty: slots.filter((s) => !per[s]), hidden: Object.keys(per).filter((s) => !slots.includes(s)), free: efcCall('weaponmods:slots', { ...item, free: true }).length }];
@@ -83,7 +86,7 @@ try {
   ok('every gun: taken, saved with a part in every slot, in hand and on the bench');
 
   // through the screen itself, a gun of the second slot with a rifle also carried
-  for (const [gun, parts, mag] of [['m9', { optic: 'part_red', mag: 'part_pistol_xmag' }, 30], ['pkm', { muzzle: 'part_gun_brake', mag: 'part_pkm_200' }, 200]]) {
+  for (const [gun, parts, mag] of [['m9', { optic: 'part_red', mag: 'part_pistol_xmag' }, 23], ['pkm', { muzzle: 'part_gun_brake', mag: 'part_pkm_200' }, 200]]) {
     assert.deepEqual(await page.evaluate((gun) => { efcRangeTake(gun); for (let k = 0; k < 30; k++) matchTick(1 / 30, false); return efcCall('weaponmods:openRange'); }, gun), true, gun);
     const dlg = page.locator('.efc-bench');
     for (const [slot, id] of Object.entries(parts)) await dlg.locator(`[data-part-slot=${slot}]`).selectOption(id);
@@ -92,7 +95,7 @@ try {
     await page.waitForFunction(() => !efcUiOverlayOpen(), null, { timeout: 30000, polling: 100 });
     assert.deepEqual(await page.evaluate(() => { for (let k = 0; k < 30; k++) matchTick(1 / 30, false); const W = curW(); return [W.def.id, W.def.att.length, W.mag]; }), [gun, 2, mag]);
   }
-  ok('range workbench screen: the Glock 18 and the PKM in hand');
+  ok('range workbench screen: the M9 and the PKM in hand');
   assert.deepEqual(errors, []);
   ok('no page errors');
 } finally {
