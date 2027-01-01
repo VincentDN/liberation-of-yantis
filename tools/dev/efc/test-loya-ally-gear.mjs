@@ -26,9 +26,9 @@ try {
     return R;
   });
   console.log(JSON.stringify(r));
-  assert.deepEqual(r.quick, [['mila', 'ak74m', ['suppressor'], 'm4'], ['dragan', null, null, 'rpk']]);
-  assert.deepEqual(r.guns.map((g) => g[0]), ['ak74m', 'smg', 'ak74', 'pkm']); assert.deepEqual([r.guns[0][1], r.guns[2][1], r.guns[3][1]], ['m4', 'ak15k', 'pkm'], 'given, standard for a class gun, given');
-  assert.deepEqual(r.guns.map((g) => g[2].split(',').sort().join()), ['acog,bipod,sil', '', 'red,sil', '']); assert.deepEqual(r.guns.map((g) => g[3]), [true, false, true, false]);
+  assert.deepEqual(r.quick, [['mila', 'ak74m', ['suppressor'], 'w_m4'], ['dragan', null, null, 'w_rpk']]);
+  assert.deepEqual(r.guns.map((g) => g[0]), ['ak74m', 'smg', 'ak74', 'pkm']); assert.deepEqual([r.guns[0][1], r.guns[2][1], r.guns[3][1]], ['m4', 'ak47', 'pkm'], 'given, standard for a class gun, given');
+  assert.deepEqual(r.guns.map((g) => g[2].split(',').sort().join()), ['acog,bipod,sil', '', 'ak_15k,ak_polymer,drc_grip,drc_stock,red,sil', '']); assert.deepEqual(r.guns.map((g) => g[3]), [true, false, true, false]);
   assert.ok(r.guns.every((g) => g[4] && g[5]), 'the model and the hands hold the same gun');
   assert.deepEqual(r.err, [0.675, 1, 0.88, 1]); assert.equal(r.again, 0.675, 'once'); assert.equal(r.aim, 0.675); assert.deepEqual(r.supp, [1.15, 1, 1, 1]); assert.deepEqual(r.mg, [false, false, false, true]);
   assert.ok(r.heard[3] > 9 && r.heard[3] < 28, 'no place for it on the model: Partisan\'s share'); assert.deepEqual(r.quiet, [true, false], 'the shot itself');

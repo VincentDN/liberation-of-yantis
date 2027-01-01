@@ -39,7 +39,7 @@ botArmForMap = function () { // eslint-disable-line no-func-assign
   for (const b of entities) {
     if (b.isPlayer || b.isRemote) continue;
     const def = efcArmDef(efcPickW(Math.random, rows)[1]); b.efcEliteArm = efcPickW(Math.random, EFC_ARMS_ELITE)[1];
-    efcArmGive(b, def); b.skin = skinOfWeapon(def); if (def.cat === 'ar' && Math.random() < 0.25) b.skin = 'smg'; // two looks among the riflemen
+    efcArmGive(b, def); if (b.efcMkWas) b.efcMkWas = def; b.skin = skinOfWeapon(def); if (def.cat === 'ar' && Math.random() < 0.25) b.skin = 'smg'; // two looks among the riflemen
     soldierLook(b.model, b.skin, skinRel(b));
   }
 };

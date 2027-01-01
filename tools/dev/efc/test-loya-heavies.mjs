@@ -17,7 +17,7 @@ try {
     const men = () => entities.filter((e) => e.alive && efcBrkMan(e)), get = (k) => men().find((e) => e[k]);
     for (let i = 0; i < 12 && !(get('efcGunner') && get('efcLauncher')); i++) { efcSumHide(); toMenu(); startMatch({}); }
     const G = get('efcGunner'), L = get('efcLauncher'), R = men().find((e) => !e.efcHvyWas && !e.efcRto && !e.efcRunner);
-    out.who = { all: men().map((e) => [e.name, e.weapon.key, e.skin]), g: [G.name, G.weapon.key, G.skin, G.model.lod.skin], l: [L.name, L.weapon.cat, L.skin, L.model.lod.skin, L.efcLauncher.rounds], guns: men().filter((e) => e.weapon.key === EFC_HVY.gun).length, both: men().some((e) => (e.efcGunner || e.efcLauncher) && (e.efcRunner || e.efcRto || e.efcShwMade)) };
+    out.who = { all: men().map((e) => [e.name, e.weapon.key, e.skin]), g: [G.name, G.weapon.key, G.skin, G.model.lod.skin], l: [L.name, L.weapon.cat, L.skin, L.model.lod.skin, L.efcLauncher.rounds], guns: men().filter((e) => e.weapon === efcArmDef(EFC_HVY.gun)).length, both: men().some((e) => (e.efcGunner || e.efcLauncher) && (e.efcRunner || e.efcRto || e.efcShwMade)) };
     // --- alone in a street: a man at A, the place he last saw his enemy at B, D m apart and in the open
     step(1.5); Object.assign(EFC.cfg, { wDodge: false, wProneChance: 0, wardenRespawn: 1e6, graceTime: 0 }); EFC_ESC.off = EFC_RUN.off = EFC_BND.off = true; EFC_RTO.off = true;
     for (const e of entities) if (!e.isPlayer && ![G, L, R].includes(e)) { e.alive = false; e.off = true; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
@@ -60,7 +60,7 @@ try {
   console.log(JSON.stringify(r));
   ok(r.tiers.join(' ') === '0,0 2,0 1,1 1,1', 'the campaign response', r.tiers); ok(r.quick.join(' ') === '0,0 1,1', 'a Quick raid', r.quick);
   ok(r.one.every((w) => w === '1,0' || w === '0,1') && new Set(r.one).size === 2, 'a small garrison has one of the two', r.one); ok(r.not.every((w) => w === '0,0'), 'a defence or a prepared ambush has them', r.not);
-  ok(r.who.g[0].startsWith('Gunner ') && r.who.g[1] === 'rpkc' && r.who.g[2] === 'gunner' && r.who.g[3] === 'gunner' && r.who.guns === 1, 'the machine gunner', r.who);
+  ok(r.who.g[0].startsWith('Gunner ') && /ak_rpk/.test(r.who.g[1]) && r.who.g[2] === 'gunner' && r.who.g[3] === 'gunner' && r.who.guns === 1, 'the machine gunner', r.who);
   ok(r.who.l[0].startsWith('Grenadier ') && r.who.l[1] === 'ar' && r.who.l[2] === 'launcher' && r.who.l[3] === 'launcher' && r.who.l[4] === 4 && !r.who.both, 'the grenadier', r.who);
   for (const h of r.hose) ok(h.starts >= 2 && h.shots > 15 && h.moved < 0.8 && h.off < 2, 'he does not keep firing at the place', h);
   ok(r.hose[0].gap > r.hose[2].gap + 2, 'the presets do not change his pause', r.hose.map((h) => h.gap));
@@ -68,7 +68,7 @@ try {
   for (const l of [...r.lob, r.far]) ok(l.left <= 1 && l.off.length >= 3 && l.off.every((d) => d < 6), 'the grenades', l);
   const gap = (l) => l.at[1] - l.at[0]; ok(gap(r.lob[0]) >= 13.5 && gap(r.lob[2]) >= 6 && gap(r.lob[2]) < gap(r.lob[1]) && gap(r.lob[1]) < gap(r.lob[0]), 'the time between two rounds', r.lob.map(gap));
   ok(Object.values(r.lobNot).every((n) => !n), 'he fires when he should not', r.lobNot); ok(r.dmg >= 65 && r.dmg <= 95, 'the damage at the centre', r.dmg);
-  ok(r.back.every((b) => !b[0] && !b[1] && !['gunner', 'launcher'].includes(b[2]) && b[3] === 'Warden' && b[4] !== 'rpkc'), 'who comes back is not an ordinary rifleman', r.back);
+  ok(r.back.every((b) => !b[0] && !b[1] && !['gunner', 'launcher'].includes(b[2]) && b[3] === 'Warden' && !/ak_rpk/.test(b[4])), 'who comes back is not an ordinary rifleman', r.back);
   ok(!errors.length, 'page errors', errors.slice(0, 3));
 } finally { await browser.close(); }
 if (fails.length) { console.error('FAIL\n' + fails.join('\n')); process.exit(1); }

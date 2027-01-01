@@ -83,7 +83,7 @@ try {
   ok('every gun: taken, saved with a part in every slot, in hand and on the bench');
 
   // through the screen itself, a gun of the second slot with a rifle also carried
-  for (const [gun, parts, mag] of [['glock18', { optic: 'part_red', mag: 'part_pistol_xmag' }, 30], ['pkm', { muzzle: 'part_gun_brake', mag: 'part_pkm_200' }, 200]]) {
+  for (const [gun, parts, mag] of [['m9', { optic: 'part_red', mag: 'part_pistol_xmag' }, 30], ['pkm', { muzzle: 'part_gun_brake', mag: 'part_pkm_200' }, 200]]) {
     assert.deepEqual(await page.evaluate((gun) => { efcRangeTake(gun); for (let k = 0; k < 30; k++) matchTick(1 / 30, false); return efcCall('weaponmods:openRange'); }, gun), true, gun);
     const dlg = page.locator('.efc-bench');
     for (const [slot, id] of Object.entries(parts)) await dlg.locator(`[data-part-slot=${slot}]`).selectOption(id);

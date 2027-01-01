@@ -22,8 +22,8 @@ try {
     const R = {}, save = (guns) => localStorage.setItem('loya-campaign-v1', JSON.stringify({ band: { fighters: {} }, arms: guns ? { issue: { gun: null, guns } } : undefined }));
     const guns = () => Object.fromEntries(classes.map((c) => [c, efcAllyGun({ id: 'x', class: c }, 0)]));
     save(); R.kinds = Object.fromEntries(classes.map((c) => [c, efcAllyKind(c)])); R.own = guns(); R.nobody = [efcAllyKind(undefined), efcAllyKind('gone')];
-    R.missing = Object.values(EFC_ALLY_GUNS).flat().filter((k) => !WEAPONS[k]); R.named = Object.values(EFC_ALLY_KINDS).join(' ').split(' ');
-    save({ smg: 'w_ump45' }); R.smg = guns(); save({ ak15k: 'w_ak15k', rpk: 'w_rpkc' }); R.ak15k = guns(); save();
+    R.missing = Object.values(EFC_ALLY_GUNS).flat().filter((k) => !efcGunOf(k)); R.named = Object.values(EFC_ALLY_KINDS).join(' ').split(' ');
+    save({ smg: 'w_mp5' }); R.smg = guns(); save({ ak15k: 'w_ak15k', rpk: 'w_rpkc' }); R.ak15k = guns(); save();
     // a raid with four of them: the gun in hand, in the model and in the magazine
     EFC.loya.test = true; EFC_LOYA_RAID.test = true;
     const allies = [['a', 'marksman'], ['b', 'heavygunner'], ['c', 'medic'], ['d', 'breacher']].map(([id, c]) => ({ id, name: id, class: c, level: 3 }));
@@ -58,8 +58,8 @@ try {
   assert.deepEqual(r.kinds, want, 'the gun of the soldier card'); assert.deepEqual(r.nobody, ['ak74', 'ak74']); assert.deepEqual(r.missing, []);
   assert.deepEqual(r.named.filter((c) => !TROOPS[c]), [], 'no class the band does not have'); assert.equal(new Set(r.named).size, r.named.length, 'each class once');
   for (const [c, kind] of Object.entries(want)) {
-    assert.equal(r.smg[c], kind === 'smg' ? 'ump45' : r.own[c], `${c} with standard submachine guns`);
-    assert.equal(r.ak15k[c], /^ak/.test(kind) ? 'ak15k' : kind === 'rpk' ? 'rpkc' : r.own[c], `${c} with the AK-15K and the RPK standard`);
+    assert.equal(r.smg[c], kind === 'smg' ? 'w_mp5' : r.own[c], `${c} with standard submachine guns`);
+    assert.equal(r.ak15k[c], /^ak/.test(kind) ? 'w_ak15k' : kind === 'rpk' ? 'w_rpkc' : r.own[c], `${c} with the AK-15K and the RPK standard`);
   }
   console.log('ok   every class has the gun of its card,', Object.keys(want).length, 'classes; the standard gun only for its own kind');
   assert.deepEqual(r.raid.map((a) => a.kind), ['hunting', 'pkm', 'smg', 'shotgun']); assert.deepEqual(r.raid.map((a) => a.mg), [false, true, false, false]);

@@ -35,7 +35,8 @@ function efcHvyWant(n) {
 const efcHvyArm0 = botArmForMap;
 // eslint-disable-next-line no-func-assign
 botArmForMap = function () {
-  efcHvyArm0(); if (EFC_HVY.off || !efcRunRaid()) return; const t = efcRespTier();
+  efcHvyArm0(); for (const b of entities) if (b.efcHvyWas) b.efcHvyWas.gun = b.weapon.key; // what he goes back to is this raid's gun, not the last one's
+  if (EFC_HVY.off || !efcRunRaid()) return; const t = efcRespTier();
   const L = efcWardenBots(), give = (b, key) => { const def = efcArmDef(key); if (b && def && b.weapon !== def) { b.weapon = def; b.mag = def.mag; setSoldierGun(b.model, def.key); } };
   if (t === 0 || (t === null && L.length < EFC_HVY.min)) return;
   if (t === null) give(L[1], EFC_HVY.gun); give(L[2], EFC_HVY.rifle); // (in the campaign 99b hands out the gunner's)
