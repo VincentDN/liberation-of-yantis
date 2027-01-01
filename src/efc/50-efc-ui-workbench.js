@@ -6,17 +6,22 @@ function efcBenchOption(value, label) {
   opt.textContent = label;
   return opt;
 }
+/* The gun's numbers in words, one for everything a part can change (test-loya-bench-numbers.mjs holds them against real shots) */
+function efcBenchLine(def) {
+  const ten = (v) => Math.round(v * 10000) / 10;
+  return [
+    def.mag + ' rounds', 'Damage ' + Math.round(def.dmg[0]), 'Full damage to ' + Math.round(def.range[0]) + ' m', Math.round(def.rpm / 10) * 10 + ' rpm', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
+    def.reload ? 'Reload ' + def.reload.toFixed(2) + ' s' : '', 'Spread ' + Math.round(def.spread[1] * 1e5) / 100 + ' aimed, ' + ten(def.spread[0]) + ' from the hip',
+    'Recoil ' + ten(def.recoil.v) + ' up, ' + ten(def.recoil.h) + ' sideways', def.bipod ? 'Bipod: half the recoil crouched and still' : '', 'Moving speed ' + Math.round(def.move * 100) + ' %',
+    def.silent ? 'Suppressed sound' : 'Standard sound',
+  ].filter(Boolean).join(' · ');
+}
 /* slot: the one that just changed, so its part glides into place on the 3D bench */
 function efcBenchPreview(slot) {
   const { dialog, session } = EFC_BENCH;
   if (!session) return;
   const def = efcCall('weaponmods:definition', { ...session.item, mods: efcBenchMods(session) });
-  dialog.querySelector('.efc-bench-stats').textContent = def ? [
-    def.mag + ' rounds', 'Damage ' + Math.round(def.dmg[0]), Math.round(def.rpm / 10) * 10 + ' rpm', 'Aim ' + Math.round(def.adsTime * 1000) + ' ms',
-    'Spread ' + Math.round(def.spread[1] * 10000) / 10 + ' aimed, ' + Math.round(def.spread[0] * 10000) / 10 + ' from the hip',
-    'Recoil ' + Math.round(def.recoil.v * 10000) / 10,
-    def.silent ? 'Suppressed sound' : 'Standard sound',
-  ].join(' · ') : '';
+  dialog.querySelector('.efc-bench-stats').textContent = def ? efcBenchLine(def) : '';
   const parts = Object.fromEntries(session.parts.map(id => {
     const d = efcUiDef(id);
     const slot = d.part.bench === 'peq15' || d.part.bench === 'peq2' ? 'laser' :
@@ -162,9 +167,9 @@ function efcBenchDialog() {
   dialog.setAttribute('aria-labelledby', 'efcBenchTitle');
   dialog.innerHTML = '<header><h2 id="efcBenchTitle">Workbench</h2><button type="button" class="btn efc-bench-close">Close</button></header>' +
     '<div class="efc-bench-content"><div class="efc-bench-stage"></div><section class="efc-bench-controls"><div class="efc-bench-options"><div class="efc-bench-slots"></div>' +
-    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label><p class="efc-bench-stats" aria-live="polite"></p>' +
+    '<label>Finish<select class="efc-bench-finish"></select></label><label class="efc-bench-paint-row">Paint<select class="efc-bench-paint"></select></label>' +
     '<p class="efc-bench-find" hidden>You find parts in raids, in crates and on the enemy. Carry them out and they show up here.</p></div>' +
-    '<p role="status"></p><button type="button" class="btn primary efc-bench-save">Save build</button></section></div>';
+    '<p class="efc-bench-stats" aria-live="polite"></p><p role="status"></p><button type="button" class="btn primary efc-bench-save">Save build</button></section></div>';
   const style = document.createElement('style');
   style.textContent = `
 .efc-bench { position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;

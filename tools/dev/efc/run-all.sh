@@ -185,6 +185,7 @@ run node tools/dev/efc/test-loya-cache-maps.mjs
 run node tools/dev/efc/test-loya-cargo-news.mjs
 run node tools/dev/efc/test-loya-class-reach.mjs
 run node tools/dev/efc/test-loya-part-loot.mjs
+run node tools/dev/efc/test-loya-bench-numbers.mjs
 run node tools/dev/efc/test-loya-convoy-light.mjs
 run node tools/dev/efc/test-range-signs.mjs
 run node tools/dev/efc/test-loya-exec-horror.mjs
