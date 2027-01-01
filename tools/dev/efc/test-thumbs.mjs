@@ -63,11 +63,11 @@ try {
   }, VARS);
   const bad = (f) => pics.filter(f).map((p) => p.id + '|' + p.v);
   // Thin Partisan parts (folded bipod, sling strap) cannot reach 4 % of a 440 x 168 frame without clipping: at least 1.5 % for them.
-  const THIN = new Set(['part_p35123218a', 'part_pca7a0599d']);
+  const THIN = new Set(['part_p35123218a', 'part_pca7a0599d', 'part_m4_long', 'part_spear_long', 'part_gun_tube']) // rails and bare barrels;
   const coverOk = (p) => p.cover <= 0.85 && p.cover >= (THIN.has(p.id) ? 0.015 : 0.04);
   check(bad((p) => !p.url).length === 0, 'every item has a picture in every size', bad((p) => !p.url));
   check(bad((p) => { const s = SIZE[p.v][p.kind === 'weapon' ? 'weapon' : 'other']; return p.url && (p.w !== s[0] || p.h !== s[1]); }).length === 0, 'picture sizes (row 256x96 / 128x128, slot 440x168, preview 840x320)');
-  check(bad((p) => !coverOk(p)).length === 0, '4 to 85 % opaque pixels (1.5 % for the two thin parts)', pics.filter((p) => !coverOk(p)).map((p) => [p.id, p.v, +p.cover.toFixed(3)]));
+  check(bad((p) => !coverOk(p)).length === 0, '4 to 85 % opaque pixels (1.5 % for rails and bare barrels)', pics.filter((p) => !coverOk(p)).map((p) => [p.id, p.v, +p.cover.toFixed(3)]));
   check(bad((p) => p.sd < 6).length === 0, 'no picture is one flat colour', pics.filter((p) => p.sd < 6).map((p) => [p.id, p.v, p.sd]));
   check(bad((p) => p.kind === 'weapon' && !(p.bw > p.bh)).length === 0, 'guns are wider than tall', pics.filter((p) => p.kind === 'weapon' && !(p.bw > p.bh)).map((p) => [p.id, p.v, p.bw, p.bh]));
   check(bad((p) => p.edge).length === 0, 'nothing touches the picture edge (not clipped)', bad((p) => p.edge));

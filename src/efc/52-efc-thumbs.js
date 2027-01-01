@@ -59,7 +59,7 @@ function efcThumbGunMat(m) {
   let c = EFC_TH.gunMats.get(m);
   if (!c) {
     c = m.clone(); c.metalness = Math.min(m.metalness || 0, 0.2); c.roughness = Math.max(m.roughness == null ? 0.6 : m.roughness, 0.45);
-    if (c.color) { const hsl = c.color.getHSL({}); k = clamp(2.7 - 6 * hsl.l, 1, 2.4); c.color.multiplyScalar(hsl.s > 0.3 ? Math.min(1.3, k) : k); } // the darker, the more; coloured parts (wood) and pale ones keep their tint
+    if (c.color) { const hsl = c.color.getHSL({}), k = clamp(2.7 - 6 * hsl.l, 1, 2.4); c.color.multiplyScalar(hsl.s > 0.3 ? Math.min(hsl.l < 0.1 ? 2.2 : 1.3, k) : k); } // the darker, the more; coloured parts (wood) and pale ones keep their tint
     EFC_TH.gunMats.set(m, c);
   }
   return c;
@@ -81,7 +81,8 @@ function efcThumbObject(def, weaponKey) {
     for (const m of G.group.children) if (m.isMesh) { m.material = efcThumbGunMat(m.material); m.castShadow = false; }
     return { obj: G.group, gun: true, muzzle: G.muzzle, own: false };
   }
-  return { obj: efcThumbProp(def), gun: false, own: true };
+  const part = def.kind === 'attachment' && efcThumbPartModel(def); // 52b
+  return { obj: part || efcThumbProp(def), gun: false, own: true };
 }
 const _efcThV = new THREE.Vector3();
 /* Places the orthographic camera (side view for guns, three-quarter for props) for a picture of aspect A, fits it to what it sees, aims
@@ -199,7 +200,7 @@ efcOn('lazy:ready', () => { const L = [...EFC_TH.held]; EFC_TH.held.clear(); for
 efcOn('glbguns:ready', (wkey) => {
   for (const key of Object.keys(EFC_TH.url)) {
     const d = efcCall('item:def', efcThumbItem(key.split('|')[0]));
-    if (d?.kind === 'weapon' && d.weapon?.wkey === wkey) { delete EFC_TH.url[key]; efcThumbWant(key); }
+    if (d?.kind === 'weapon' ? d.weapon?.wkey === wkey : d?.kind === 'attachment' && efcThumbPartGun(d) === wkey) { delete EFC_TH.url[key]; efcThumbWant(key); }
   }
 });
 efcProvide('thumb:weaponVariant', (item, key) => { const id = item + '@' + key; return EFC_TH.url[efcThumbKey(id, 'big')] || (efcThumbHeld(id) ? '' : efcThumbRender(id, 'big')); });
