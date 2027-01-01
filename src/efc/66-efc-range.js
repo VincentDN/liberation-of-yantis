@@ -21,7 +21,9 @@ const EFC_RANGE_CAT = ['pistol', 'smg', 'ar', 'shotgun', 'sniper']; // table ord
 function efcRangeWeaponKeys() {
   if (typeof WEAPONS === 'undefined') return [];
   const rank = (k) => { const i = EFC_RANGE_CAT.indexOf(WEAPONS[k].cat); return i < 0 ? 2 : i; };
-  return Object.keys(WEAPONS).filter((k) => efcCall('item:def', 'w_' + k) && !WEAPONS[k].efcTest).sort((a, b) => rank(a) - rank(b) || WEAPONS[a].name.localeCompare(WEAPONS[b].name));
+  // every gun there is, and the AK Platform's three other kinds of gun by the name of the gun each was (18s: the item, its name and its parts come from efcGunOf)
+  const name = (k) => efcGunOf('w_' + k).def.name;
+  return Object.keys(WEAPONS).filter((k) => efcGunOf('w_' + k) && !WEAPONS[k].efcTest && (!EFC_RETIRED[k] || ['draco', 'ak15k', 'rpkc'].includes(k))).sort((a, b) => rank(a) - rank(b) || name(a).localeCompare(name(b)));
 }
 /* Slots along the table: pistols two deep (front and back row, 0.62 m apart along the table), long guns one per 0.72 m, laid at an angle.
    Returns { slots: [{ wkey, x, z, pistol }], len } where len is the table length the slots need. */
@@ -203,7 +205,7 @@ MAP_DEFS.range = {
 const _efcRangeBox = new THREE.Box3(), _efcRangeV = new THREE.Vector3();
 /* One weapon lying flat on its side: long axis from the muzzle, rolled 90 degrees, muzzle towards the wall, resting on the top */
 function efcRangeGunPlace(slot) {
-  const G = efcOneWorldGun(slot.wkey), g = G.group;
+  const G = efcOneWorldGun(efcGunOf('w_' + slot.wkey).def.key), g = G.group;
   setGunLod(g, true);
   for (const m of g.children) if (m.isMesh) { m.material = m.material === EFC_ONE.mat ? efcOneMatNew() : m.material.clone(); m.castShadow = m.userData.gunLod === 'sh'; m.receiveShadow = true; }
   // the barrel axis of the model, from where its muzzle sits
@@ -228,7 +230,7 @@ function efcRangeGunPlace(slot) {
   hit.visible = false; hit.userData.efcRangeHit = true;
   roll.add(hit);
   holder.name = 'range gun ' + slot.wkey;
-  return { wkey: slot.wkey, name: WEAPONS[slot.wkey].name, pistol: slot.pistol, obj: holder, hit, meshes: g.children.filter((m) => m.isMesh) };
+  return { wkey: slot.wkey, name: efcGunOf('w_' + slot.wkey).def.name, pistol: slot.pistol, obj: holder, hit, meshes: g.children.filter((m) => m.isMesh) };
 }
 /* A grenade or a knife lying on the top: the engine's own hand models (06c-models.js), materials cloned for the highlight */
 function efcRangeExtraPlace([kind, id, name, x, z, yaw]) {
@@ -306,11 +308,11 @@ function efcRangePick() {
 /* Takes a weapon from the table: a fresh full weapon item in the primary slot (sidearm for a pistol), then held */
 function efcRangeTake(wkey) {
   if (!EFC.inv || !WEAPONS[wkey]) return false;
-  const d = efcCall('item:def', 'w_' + wkey); if (!d) return false;
-  const slot = d.weapon.slot, item = efcWeaponFill({ id: d.id, n: 1 });
+  const { item, idef: d, def } = efcGunOf('w_' + wkey) || {}; if (!d) return false;
+  const slot = d.weapon.slot;
   EFC.inv.slots[slot] = item;
   efcEmit('inv:changed');
-  const i = PL.ent.arms.slots.findIndex((s) => s.def.id === wkey);
+  const i = PL.ent.arms.slots.findIndex((s) => s.def.key === def.key);
   if (i >= 0 && PL.ent.arms.cur !== i) switchWeapon(i);
   efcRangeAmmo();
   if (typeof sfxUi === 'function') sfxUi('click');

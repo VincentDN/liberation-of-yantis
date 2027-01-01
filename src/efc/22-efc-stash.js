@@ -14,7 +14,7 @@ function efcStashStarter() {
   for (const it of [{ id: 'w_ak47', n: 1 }, { id: 'w_mp5', n: 1 }, { id: 'armor_t1', n: 1 }, { id: 'pack_s', n: 1 },
     { id: 'ammo_rifle', n: 60 }, { id: 'ammo_smg', n: 60 }, { id: 'med_bandage', n: 2 }]) efcInvAdd(loadout, it);
   const items = [];
-  for (const it of [{ id: 'w_m9', n: 1 }, { id: 'w_usp', n: 1 }, { id: 'ammo_rifle', n: 30 }, { id: 'ammo_pistol', n: 66 },
+  for (const it of [{ id: 'w_m9', n: 1 }, { id: 'ammo_rifle', n: 30 }, { id: 'ammo_pistol', n: 66 },
     { id: 'med_bandage', n: 3 }, { id: 'med_kit', n: 1 }]) { const n = efcItemNorm(it); if (n) efcStackInto(items, n); }
   return { v: 2, items, loadout };
 }
@@ -38,6 +38,10 @@ function efcStashLoad() {
   if (!raw || typeof raw !== 'object' || ![1, 2].includes(raw.v) || !Array.isArray(raw.items)) return efcStashStarter();
   const st = { v: 2, items: [], loadout: efcInvSanitize(raw.loadout), freeKit: raw.freeKit === true };
   efcGridStoredItems(st.items, raw.items);
+  { // parts that were on a gun that is gone and do not fit the one it became (18s)
+    const L = raw.loadout && typeof raw.loadout === 'object' ? raw.loadout : {}, all = [...raw.items, ...Object.values(L.slots && typeof L.slots === 'object' ? L.slots : {}), ...(Array.isArray(L.bag) ? L.bag : [])];
+    for (const it of all) for (const id of it && !it.free ? efcRetire(it).loose : []) { const n = efcItemNorm({ id, n: 1 }); if (n) efcStackInto(st.items, n); }
+  }
   efcStashBankOverflow(st);
   if (raw.v === 1) efcStashWrite(st);
   return st;

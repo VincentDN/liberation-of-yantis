@@ -2,7 +2,7 @@
    and the blind fire, convoy/ai.js). Until now a few men threw more hand grenades or carried an RPK (99b), and nobody could tell them apart.
    - The grenadier: a launcher under his rifle. An enemy he has lost from sight, 12 to 55 m away: a shout, the aim, and a round over the cover at
      where he last saw him, three or four rounds a life. The round, its arc and the tube are the allied grenadier's (98p).
-   - The machine gunner: an RPK Custom. He holds his place (no push, no flank, no bounding: 40i), fires long bursts, and when his enemy ducks he
+   - The machine gunner: a Super Heavy AKMS (the RPK Custom until 1 Jan 2027). He holds his place (no push, no flank, no bounding: 40i), fires long bursts, and when his enemy ducks he
      keeps firing at that spot. His near misses shake the player harder (Partisan's 0.34 against a rifle's 0.22).
    How many: in the campaign they are the specialists the occupier's response already sends (efcRespRole, 99b; two of each at most): nobody on
    routine patrols, grenadiers in an active search, a machine gunner too from containment on. From five men on there is always a grenadier, at
@@ -11,7 +11,7 @@
    One who comes back (respawn) is an ordinary rifleman. AI presets (efcAiBase): time between two bursts or rounds, and how wide the round falls.
    State: b.efcGunner, b.efcLauncher { rounds, next }, b.efcHose, b.efcLob. Looks: 'gunner' and 'launcher' (93i). Host (or solo). */
 const EFC_HVY = {
-  min: 5, two: 8, gun: 'rpkc', rifle: 'ak74m',
+  min: 5, two: 8, gun: 'gunner', rifle: 'grenadier', // names in EFC_ARMS (40j): the Super Heavy AKMS, a Railed AKMS
   hose: 3.2, gap: [7, 5, 3.5, 2.5], fresh: 9, near: 9, range: 65, on: 0.62, cycle: 0.95, spread: 0.022, burst: [8, 14], shake: 0.55, // s, s, s, m, m, s of fire in each cycle, s, rad, rounds, share more
   rounds: 4, lobGap: [14, 10, 8, 6], lobAge: [1.2, 9], lobMin: 12, lobRange: 55, raise: 0.7, wide: [3.2, 2.2, 1.5, 0.8], // s (Partisan: 6), s since he was seen, m, m, s, m
   off: false, next: 0, log: null,
@@ -36,13 +36,13 @@ const efcHvyArm0 = botArmForMap;
 // eslint-disable-next-line no-func-assign
 botArmForMap = function () {
   efcHvyArm0(); if (EFC_HVY.off || !efcRunRaid()) return; const t = efcRespTier();
-  const L = efcWardenBots(), give = (b, key) => { const def = WEAPONS[key]; if (b && def && b.weapon !== def) { b.weapon = def; b.mag = def.mag; setSoldierGun(b.model, def.key); } };
+  const L = efcWardenBots(), give = (b, key) => { const def = efcArmDef(key); if (b && def && b.weapon !== def) { b.weapon = def; b.mag = def.mag; setSoldierGun(b.model, def.key); } };
   if (t === 0 || (t === null && L.length < EFC_HVY.min)) return;
   if (t === null) give(L[1], EFC_HVY.gun); give(L[2], EFC_HVY.rifle); // (in the campaign 99b hands out the gunner's)
 };
 function efcHvyGun(b, key) {
-  const def = WEAPONS[key]; if (b.weapon === def) return;
-  b.weapon = def; b.mag = def.mag; b.arms = makeArms([def.id], 60); b.lastShots = 0; b.burstLeft = 0; setSoldierGun(b.model, def.key);
+  const def = efcArmDef(key); if (b.weapon === def) return;
+  b.weapon = def; b.mag = def.mag; b.arms = makeArms([def], 60); b.lastShots = 0; b.burstLeft = 0; setSoldierGun(b.model, def.key);
 }
 function efcHvyPick() {
   const posts = efcCall('warden:posts') || [], men = entities.filter((b) => b.alive && !b.off && efcBrkMan(b) && b.efcPost >= 0), [ng, nm] = efcHvyWant(men.length);
@@ -50,17 +50,17 @@ function efcHvyPick() {
   const make = (n, mark, rank, skin, name) => {
     for (const b of free.slice().sort((p, q) => rank(p) - rank(q) || p.id - q.id)) {
       if (n <= 0) return; if (b.efcHvyWas) continue; n--; had.add(b.efcPost);
-      b.efcHvyWas = { skin: b.skin, name: b.name, gun: b.weapon.key === EFC_HVY.gun ? EFC_HVY.rifle : b.weapon.key }; b.name = b.name.replace(/^Warden /, name + ' '); mark(b); efcRtoDress(b, skin);
+      b.efcHvyWas = { skin: b.skin, name: b.name, gun: b.weapon === efcArmDef(EFC_HVY.gun) ? EFC_HVY.rifle : b.weapon.key }; b.name = b.name.replace(/^Warden /, name + ' '); mark(b); efcRtoDress(b, skin);
     }
   };
   const alone = (b) => (had.has(b.efcPost) ? 4 : 0) + (posts[b.efcPost].members.length > 1 ? 0 : 2) + (b.efcElite ? 1.5 : 0);
-  make(nm, (b) => { b.efcGunner = true; efcHvyGun(b, EFC_HVY.gun); }, (b) => alone(b) + (/^rpk/.test(b.weapon.key) ? 0 : 5), 'gunner', 'Gunner');
+  make(nm, (b) => { b.efcGunner = true; efcHvyGun(b, EFC_HVY.gun); }, (b) => alone(b) + (efcMgGun(b.weapon) ? 0 : 5), 'gunner', 'Gunner');
   make(ng, (b) => {
     b.efcLauncher = { rounds: EFC_HVY.rounds, next: 0 }; b.nades = 0; b.efcGrenadier = false;
     if (b.weapon.cat !== 'ar') efcHvyGun(b, EFC_HVY.rifle);
   }, (b) => alone(b) + (b.efcGrenadier ? 0 : 5) + (b.weapon.cat === 'ar' ? 0 : 0.5), 'launcher', 'Grenadier');
   for (const b of men) if (b.efcGrenadier) { b.efcGrenadier = false; b.nades = Math.min(b.nades, 1); } // the launcher takes the place of 99b's four hand grenades
-  for (const b of men) if (!b.efcGunner && b.weapon.key === EFC_HVY.gun) efcHvyGun(b, EFC_HVY.rifle); // that gun is his alone
+  for (const b of men) if (!b.efcGunner && b.weapon === efcArmDef(EFC_HVY.gun)) efcHvyGun(b, EFC_HVY.rifle); // that gun is his alone
 }
 function efcHvyClear() { if (typeof entities !== 'undefined') for (const b of entities) { b.efcGunner = false; b.efcLauncher = b.efcHose = b.efcLob = b.efcHvyWas = null; } EFC_HVY.next = 0; }
 efcOn('raid:placed', efcHvyClear);

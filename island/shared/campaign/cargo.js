@@ -18,9 +18,9 @@ export const MANIFESTS = {
 /** The manifest of a contact (a copy), or null for anything that is not a convoy with cargo. */
 export const manifestFor = sourceId => (MANIFESTS[sourceId] ? {...MANIFESTS[sourceId]} : null);
 
-/** LoYa: "2 Submachine guns", "2 Medical kits"; a model's name and what is already a plural stay as they are ("2 AK-74", "2 Grenades (x4)"). */
-export const many = label => (/[A-Z0-9)s]$|^Night vision$/.test(label) ? label : `${label}s`);
-/** A manifest as words: "4 AK-74, 2 AK-74M, 3 Grenades (x4)". */
+/** LoYa: "2 Submachine guns", "2 Medical kits"; a model's name and what is already a plural stay as they are ("2 AKMS", "2 Grenades (x4)"). */
+export const many = label => (/[A-Z0-9)s]$|^Night vision$|Mosin$/.test(label) ? label : `${label}s`);
+/** A manifest as words: "4 AKMS, 2 Railed AKMS, 3 Grenades (x4)". */
 export const describeManifest = m =>
   Object.entries(m || {})
     .filter(([g, n]) => GEAR[g] && n > 0)

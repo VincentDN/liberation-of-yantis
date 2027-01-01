@@ -284,7 +284,7 @@ function efcXgBuild(id, base, c) {
   if (o) {
     const at = A.optic === 'acog' && o.acog ? o.acog : o.z;
     mt.optic = { y: o.rail ? o.y + 0.0115 + (o.lift || 0) : o.y + 0.001, z: at, len: o.len || o.rail, D: (o.D || 0.22) + o.z - at };
-    if (A.optic && o.rail) {
+    if (A.optic && o.rail && A.optic !== 'mos_pu') { // (the PU scope has its own mount, 18r)
       const top = new THREE.Group(), cover = id === 'pkm' && info.efcPkm.cover; // the PKM's sits on its feed cover and opens with it (76l)
       top.position.x = o.x !== undefined ? o.x : X; efcXgTopRail(top, M, o, at + (EFC_XG_FOOT[A.optic] || 0) - Math.max(0, (c.spec.pos && c.spec.pos.optic) || 0) / 1000);
       if (cover) { top.position.sub(cover.position); cover.add(top); } else g.add(top);

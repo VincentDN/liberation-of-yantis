@@ -42,13 +42,14 @@ efcAiDiff = function (b) {
 };
 
 /* ---------- Specialists ---------- */
-function efcRespRole(i, t) { const s = i % 8; return !t || (s && s !== 4) ? null : s ? (t >= 3 ? 'sks' : 'grenadier') : t >= 2 ? 'rpk' : 'grenadier'; }
+function efcRespRole(i, t) { const s = i % 8; return !t || (s && s !== 4) ? null : s ? (t >= 3 ? 'scoped' : 'grenadier') : t >= 2 ? 'rpk' : 'grenadier'; }
 const efcRespArm0 = botArmForMap;
 botArmForMap = function () { // with the map's draw, so the loading screen builds the guns
   efcRespArm0(); const t = efcRespTier();
   efcWardenBots().forEach((b, i) => {
-    const role = t === null ? null : efcRespRole(i, t), def = role && role !== 'grenadier' ? WEAPONS[role === 'rpk' && !EFC_HVY.off && efcRunRaid() ? EFC_HVY.gun : role] : null; b.efcGrenadier = role === 'grenadier';
-    if (def && b.weapon !== def) { b.weapon = def; b.mag = def.mag; setSoldierGun(b.model, def.key); }
+    const role = t === null ? null : efcRespRole(i, t), def = role && role !== 'grenadier' ? efcArmDef(role === 'rpk' ? EFC_HVY.gun : role) : null; b.efcGrenadier = role === 'grenadier';
+    if (def) efcArmGive(b, def);
+    if (role === 'scoped') { b.skin = 'sniper'; soldierLook(b.model, b.skin, skinRel(b)); }
   });
 };
 efcOn('scav:spawned', (b) => { if (b.efcGrenadier && b.squad === 'w' && efcRespTier()) { b.nades = Math.max(b.nades, 4); b.nadeType = 'frag'; b.nadeOn = true; } });

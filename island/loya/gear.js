@@ -23,11 +23,11 @@ export const SLOTS = {
   head: {label: 'Head', of: ['helmet']},
 };
 const ON_GUN = ['sight', 'muzzle', 'under'];
-/** Parts that do not go on a kind of gun: the two marksman rifles have their own scope, a Mosin and a PKM take no suppressor. */
+/** Parts that do not go on a kind of gun: the scoped and heavy Mosin have their own scope, no Mosin and no PKM takes a suppressor. */
 const NOT_ON = {
   scope: ['svd', 'mk14', 'shotgun'],
   reddot: ['svd', 'mk14', 'hunting'],
-  suppressor: ['hunting', 'pkm', 'shotgun'],
+  suppressor: ['hunting', 'svd', 'mk14', 'pkm', 'shotgun'],
   bipod: ['smg', 'shotgun'],
 };
 const ROCKET = 'set-rocket';

@@ -10,14 +10,14 @@
 
 /** Equipment in the stash. gun: a gun sprite id; icon: an image path in the placeholder set. */
 export const GEAR = {
-  ak74: {label: 'AK-74', kind: 'weapon', gun: 'set-assault'},
-  ak74m: {label: 'AK-74M', kind: 'weapon', gun: 'ak74m'},
+  ak74: {label: 'AKMS', kind: 'weapon', gun: 'set-assault'},
+  ak74m: {label: 'Railed AKMS', kind: 'weapon', gun: 'ak74m'},
   ak15k: {label: 'AK-15K', kind: 'weapon', gun: 'ak15k'},
-  rpk: {label: 'RPK', kind: 'weapon', gun: 'rpk'},
+  rpk: {label: 'Super Heavy AKMS', kind: 'weapon', gun: 'rpk'},
   pkm: {label: 'PKM', kind: 'weapon', gun: 'set-lmg'},
-  hunting: {label: 'Hunting rifle', kind: 'weapon', gun: 'set-bolt'},
-  svd: {label: 'SVD', kind: 'weapon', gun: 'set-sniper'},
-  mk14: {label: 'Mk 14 EBR', kind: 'weapon', gun: 'mk14'},
+  hunting: {label: 'Mosin rifle', kind: 'weapon', gun: 'set-bolt'},
+  svd: {label: 'Scoped Mosin', kind: 'weapon', gun: 'set-sniper'},
+  mk14: {label: 'Heavy Mosin', kind: 'weapon', gun: 'mk14'},
   smg: {label: 'Submachine gun', kind: 'weapon', gun: 'set-smg'},
   shotgun: {label: 'Shotgun', kind: 'weapon', gun: 'set-shotgun'},
   rpg: {label: 'RPG-7', kind: 'weapon', gun: 'set-rocket'},

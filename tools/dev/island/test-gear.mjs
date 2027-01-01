@@ -21,7 +21,7 @@ assert.deepEqual(G.raidGear(c, 'mila'), {gun: 'ak74m', model: 'w_ak74m', parts: 
 assert.equal(G.give(c, 'dragan', 'muzzle', 'suppressor'), false, 'a part is on one gun only'); assert.equal(G.free(c, 'ak74m', 'dragan'), 0); assert.equal(G.free(c, 'ak74m', 'mila'), 1);
 assert.deepEqual(G.held(again(c)), G.held(c)); assert.equal(G.give(c, 'mila', 'gun', 'vest'), false); assert.equal(G.give(c, 'nobody', 'gun', 'svd'), false);
 // another gun: what does not go on it is free again
-assert.ok(G.give(c, 'mila', 'gun', 'svd')); assert.deepEqual(G.raidGear(c, 'mila').parts, ['suppressor', 'bipod']); assert.equal(G.free(c, 'scope', 'dragan'), 1); assert.equal(G.give(c, 'mila', 'sight', 'scope'), false);
+assert.ok(G.give(c, 'mila', 'gun', 'svd')); assert.deepEqual(G.raidGear(c, 'mila').parts, ['bipod']); assert.equal(G.free(c, 'scope', 'dragan'), 1); assert.equal(G.give(c, 'mila', 'sight', 'scope'), false);
 // used up by a promotion: back to the class gun; taken back by hand: nothing left on the fighter
 delete c.stash.svd; assert.equal(op(c).gun, undefined); for (const s of Object.keys(G.SLOTS)) G.give(c, 'mila', s, null); assert.equal(c.band.fighters.mila.build, undefined);
 // a rifle swapped on the grid counts, their own starter and a pistol do not
@@ -48,7 +48,7 @@ try {
   await pg.goto(`http://localhost:${srv.address().port}/island.html`, {timeout: 90000}); await pg.waitForFunction(() => window.PARP_MAP?.ready, null, {timeout: 90000});
   const save = () => pg.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY), on = g => pg.getAttribute(`[data-gear="${g}"]`, 'aria-pressed');
   await pg.keyboard.press('p'); await pg.click('.kit-open[data-id=mila]'); await pg.waitForSelector('#raid-gear');
-  assert.equal(await on('gun:'), 'true'); assert.match(await pg.textContent('[data-gear="gun:"]'), /^Own gun: Hunting rifle$/); assert.equal(await pg.textContent('[data-gear="gun:ak74m"]'), 'M4'); assert.equal(await pg.locator('[data-gear="muzzle:suppressor"]').count(), 0, 'none on a Mosin');
+  assert.equal(await on('gun:'), 'true'); assert.match(await pg.textContent('[data-gear="gun:"]'), /^Own gun: Mosin rifle$/); assert.equal(await pg.textContent('[data-gear="gun:ak74m"]'), 'M4A1'); assert.equal(await pg.locator('[data-gear="muzzle:suppressor"]').count(), 0, 'none on a Mosin');
   for (const g of ['gun:ak74m', 'sight:scope', 'muzzle:suppressor', 'body:vest']) { await pg.click(`[data-gear="${g}"]`); assert.equal(await on(g), 'true', g); }
   assert.match(await pg.textContent('.kit-screen .search-status'), /Mila takes the Flak vest/); const s = await save(); assert.deepEqual(s.gear.mila, {gun: 'ak74m', model: 'w_m4', parts: ['scope', 'suppressor'], wear: ['vest']}); assert.equal(s.stash.ak74m, 2);
   if (process.env.SHOT) await pg.screenshot({path: process.env.SHOT});

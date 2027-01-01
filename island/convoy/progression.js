@@ -88,11 +88,25 @@ export function award(squad, earned, mission = null) {
   return s;
 }
 
+/** LoYa (docs/loya/GUNS.md, FG4): a better gun of the same family may pay for a lesser one, when there is none of those left: the AKMS a man
+ * carries mostly has something on it. The cheapest first. */
+const BETTER = {ak74: ['ak74m', 'ak15k'], hunting: ['svd', 'mk14'], svd: ['mk14']};
+/** What `n` of `gear` is paid with from this stash: {paid: {gear id: n}, short}. */
+function pay(stash, gear, n) {
+  const paid = {};
+  for (const g of [gear, ...(BETTER[gear] || [])]) {
+    const k = Math.min(n, Math.max(0, stash?.[g] || 0));
+    if (k) paid[g] = k;
+    n -= k;
+  }
+  return {paid, short: n};
+}
+
 /** Equipment class `to` needs that the stash lacks: [[gear id, short by]] (empty: it can be paid for). */
 export function missingFor(squad, to) {
   return Object.entries(TROOPS[to]?.needs || {})
     .filter(([g]) => !squad.standard?.includes(g)) // LoYa (W13): standard issue is never short (loya/standard.js)
-    .map(([g, n]) => [g, n - (squad.stash?.[g] || 0)])
+    .map(([g, n]) => [g, pay(squad.stash, g, n).short])
     .filter(([, short]) => short > 0);
 }
 /** Does rebel `id` have the experience to step up (`to` given: and the equipment for that class)? */
@@ -115,6 +129,7 @@ export function promote(squad, id, to) {
   const t = TROOPS[squad.classes[id]];
   if (!canPromote(squad, id, to)) return null;
   const stash = {...squad.stash};
-  for (const [g, n] of Object.entries(TROOPS[to].needs)) if (!squad.standard?.includes(g) && !(stash[g] -= n)) delete stash[g];
+  for (const [need, n] of Object.entries(TROOPS[to].needs))
+    if (!squad.standard?.includes(need)) for (const [g, k] of Object.entries(pay(stash, need, n).paid)) if (!(stash[g] -= k)) delete stash[g];
   return {...squad, classes: {...squad.classes, [id]: to}, xp: {...squad.xp, [id]: squad.xp[id] - t.xp}, stash};
 }

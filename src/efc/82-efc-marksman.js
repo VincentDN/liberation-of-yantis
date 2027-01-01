@@ -18,7 +18,7 @@ EFC.cfg.mkReNotice = 0.35;  // share of the notice time for someone he remembers
 EFC.cfg.mkShots = 2;        // shots before he relocates
 EFC.cfg.mkHit = [0, 0.45, 0.65]; // (7 Dec 2026, was 0.35, 0.7, 0.85: the first shot is always a warning) chance that his 1st, 2nd, 3rd+ shot of an engagement is on target (a miss passes close: near-miss cue)
 EFC.cfg.mkSkin = 'marksman'; // hooded storm cloak + red-lens quad GPNVG-18 (82c-efc-marksman-look.js)
-EFC.cfg.mkWeapon = 'l96';
+EFC.cfg.mkWeapon = 'mosin'; // with the PU scope, every second one with heavy ammo too (efcArmMarksman, 40j)
 
 EFC_BARKS.marksman = { lead: 0.6, cooldown: 0, priority: 4, range: 160, captions: ['Target in my sights.', 'I have you.', 'Hold still.', 'Got one in the open.'] };
 const EFC_MK = { roofs: null, map: null, posts: null, log: null };
@@ -138,7 +138,7 @@ efcProvide('mk:spawn', (b) => {
   const perch = roof.perches.find(ok) || roof.perches[0];
   const M = b.efcMk; M.roof = roof; M.perch = perch; M.state = 'scan'; M.target = null; M.shots = 0; M.move = false; M.hideT = 0; M.yaw0 = perch.yaw;
   if (!b.efcMkWas) b.efcMkWas = b.weapon;
-  b.weapon = WEAPONS[EFC.cfg.mkWeapon] || b.weapon;
+  b.weapon = EFC.cfg.mkWeapon === 'mosin' ? efcArmMarksman(b) : WEAPONS[EFC.cfg.mkWeapon] || b.weapon;
   if (b.model.gunKey !== b.weapon.key) setSoldierGun(b.model, b.weapon.key);
   b.skin = SKINS[EFC.cfg.mkSkin] ? EFC.cfg.mkSkin : 'sniper';
   soldierLook(b.model, b.skin, skinRel(b));
@@ -293,7 +293,7 @@ efcProvide('mk:make', (b) => {
   b.efcMarksman = true;
   b.efcMk = { roof, perch, state: 'scan', target: null, seenFor: 0, seenAt: -99, readyAt: 0, shots: 0, shots0: 0, hideT: 0, next: 0, bark: null, yaw0: b.yaw };
   if (!b.efcMkWas) b.efcMkWas = b.weapon;
-  b.weapon = WEAPONS[EFC.cfg.mkWeapon] || b.weapon; b.arms = makeArms([b.weapon.id], 60);
+  b.weapon = EFC.cfg.mkWeapon === 'mosin' ? efcArmMarksman(b) : WEAPONS[EFC.cfg.mkWeapon] || b.weapon; b.arms = makeArms([b.weapon], 60);
   if (b.model.gunKey !== b.weapon.key) setSoldierGun(b.model, b.weapon.key);
   b.skin = SKINS[EFC.cfg.mkSkin] ? EFC.cfg.mkSkin : 'sniper'; soldierLook(b.model, b.skin, skinRel(b));
   return true;

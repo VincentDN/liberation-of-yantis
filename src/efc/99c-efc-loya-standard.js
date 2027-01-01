@@ -12,8 +12,8 @@ function efcIssue() {
 }
 /* A gun of that id to hand out, or null when the game has no such weapon */
 function efcIssueItem(id) {
-  const d = efcItemDef(id); if (!d || d.kind !== 'weapon') return null;
-  const w = efcItemNorm({ id, n: 1 }); w.free = true; return w;
+  const g = efcGunOf(id); if (!g) return null;
+  g.item.free = true; return g.item;
 }
 function efcIssueGun() { const I = efcIssue(); return I ? efcIssueItem(I.gun) : null; }
 
@@ -26,7 +26,7 @@ efcFreeKit = function () {
 efcProvide('raid:freeKit', () => efcFreeKit());
 /* "Mosin-Nagant and 30 rounds", for the menus */
 function efcFreeKitWords() {
-  const it = efcInvAll(efcFreeKit())[0]; return `${efcItemDef(it.id).name} and ${it.res} rounds`;
+  const it = efcInvAll(efcFreeKit())[0]; return `${efcItemTitle(it)} and ${it.res} rounds`;
 }
 
 /* ---------- An operation's empty rifle slot ---------- */
@@ -61,6 +61,6 @@ const EFC_ISSUE_KINDS = { ak74: ['ak15k', 'ak74m', 'ak74'], ak74m: ['ak15k', 'ak
 const efcIssueAlly0 = efcAllyGun;
 efcAllyGun = function (a, k) {
   const own = efcIssueAlly0(a, k), I = efcIssue(); if (a.gun || !I || !I.guns) return own; // a gun you gave them stays theirs (W100)
-  const kind = (EFC_ISSUE_KINDS[efcAllyKind(a.class)] || []).find((g) => I.guns[g]), d = kind && efcItemDef(I.guns[kind]);
-  return d && d.weapon && WEAPONS[d.weapon.wkey] ? d.weapon.wkey : own;
+  const kind = (EFC_ISSUE_KINDS[efcAllyKind(a.class)] || []).find((g) => I.guns[g]), g = kind && efcGunOf(I.guns[kind]);
+  return g ? I.guns[kind] : own;
 };

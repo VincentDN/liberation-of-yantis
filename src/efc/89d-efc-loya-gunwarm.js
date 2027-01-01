@@ -17,7 +17,7 @@ function efcGunWarmDefs(containers, lootOnly) {
   if (!lootOnly) {
     const later = efcDefWant(); // a town defence: its men are off until their wave comes (98d)
     for (const e of entities) if (!e.isPlayer && !e.isRemote && (later || !e.efcOff)) add(e.weapon);
-    for (const k of ['revolver', EFC.cfg.mkWeapon]) add(WEAPONS[k]); // Shield Warden, Marksman: armed after loading
+    for (const k of ['revolver', 'scoped', 'heavyMosin']) add(efcArmDef(k)); // Shield Warden, Marksman: armed after loading
   }
   for (const c of containers || []) for (const en of (c.grid && c.grid.entries) || []) {
     const it = en.item || en, d = it && efcCall('item:def', it.id); if (!d || d.kind !== 'weapon') continue;
@@ -73,7 +73,7 @@ function efcThumbWarmKeys(loot) {
   const st = efcStash(), kit = st && (st.freeKit === true || !efcHasWeapon(efcInvAll(st.loadout)) ? efcFreeKit() : efcInvSanitize(st.loadout));
   if (kit) for (const it of efcInvAll(kit)) want(it, 'cell', 'row', 'slot', 'big');
   for (const c of loot) for (const en of c.grid.entries) { const it = en.item || en; want(it, 'row', 'big'); if (['weapon', 'armor', 'pack'].includes(efcCall('item:def', it.id)?.kind)) want(it, 'cell', 'slot'); }
-  for (const e of entities) if (!e.isPlayer && !e.efcOff && e.weapon) want({ id: 'w_' + e.weapon.id }, 'row', 'big');
+  for (const e of entities) if (!e.isPlayer && !e.efcOff && e.weapon) { const it = efcItemOfGun(e.weapon.key); if (it) want(it, 'row', 'big'); }
   return keys;
 }
 async function efcThumbWarm(loot, cap = 1500) {

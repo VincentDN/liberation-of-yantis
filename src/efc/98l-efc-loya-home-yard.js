@@ -41,7 +41,7 @@ function efcYardBuild(y) {
 function efcYardGuns(c) {
   const Y = EFC_YARD, S = c && c.stash && typeof c.stash === 'object' ? c.stash : {}, models = c && c.arms && c.arms.models && typeof c.arms.models === 'object' ? c.arms.models : {};
   const L = Object.keys(Y.kinds).filter((k) => S[k] >= 1).map((k) => {
-    const own = Object.entries(models).filter(([id, m]) => m && m.kind === k && m.n > 0 && (efcItemDef(id) || {}).kind === 'weapon').sort((a, b) => b[1].n - a[1].n).flatMap(([id, m]) => Array(Math.min(Y.rack.max, m.n)).fill(id));
+    const own = Object.entries(models).filter(([id, m]) => m && m.kind === k && m.n > 0 && efcGunOf(id)).sort((a, b) => b[1].n - a[1].n).flatMap(([id, m]) => Array(Math.min(Y.rack.max, m.n)).fill(id));
     return { ids: own.length ? own : [Y.kinds[k]], n: Math.floor(S[k]), show: 1 };
   });
   L.sort((a, b) => b.n - a.n); L.length = Math.min(L.length, Y.rack.max);
@@ -64,7 +64,7 @@ function efcYardMeals(c) {
 /* ---------- Placing it ---------- */
 /* A gun upright against the rail, its side half turned to the yard */
 function efcYardGun(id, x, y, z, grp) {
-  const W = efcOneWorldGun(efcItemDef(id).weapon.wkey), g = W.group, mz = W.muzzle, ax = Math.abs(mz.x) > Math.abs(mz.z) ? new V3(Math.sign(mz.x), 0, 0) : new V3(0, 0, Math.sign(mz.z) || -1);
+  const W = efcOneWorldGun(efcGunOf(id).def.key), g = W.group, mz = W.muzzle, ax = Math.abs(mz.x) > Math.abs(mz.z) ? new V3(Math.sign(mz.x), 0, 0) : new V3(0, 0, Math.sign(mz.z) || -1);
   g.traverse((m) => { m.userData.efcShared = true; }); // the geometry and materials belong to every gun of its kind
   const turn = new THREE.Group(), lean = new THREE.Group(); g.quaternion.setFromUnitVectors(ax, UP);
   const top = new V3(0, 1, 0).applyQuaternion(g.quaternion); turn.rotation.y = angDiff(Math.atan2(top.x, top.z), 1.95); // the sights to the right and a little back

@@ -154,10 +154,10 @@ function efcOperatorGrid(grid, name, target, source, container, area = target, p
     <div class="efc-op-grid" aria-label="${esc(name)}" data-op-target="${target}" data-op-area="${area}" data-op-page="${page}"
       data-op-cols="${grid.cols}" data-op-rows="${grid.rows}" style="--cols:${grid.cols};--rows:${grid.rows}">
     ${items.map(({ item, w, h, x, y, rotated, index }) => {
-      const d = efcUiDef(item.id), count = item.n > 1 ? ' ×' + item.n : '';
+      const d = efcUiDef(item.id), count = item.n > 1 ? ' ×' + item.n : '', name = efcItemTitle(item);
       return `<button type="button" class="efc-op-item" data-tone="${efcOperatorTone(d)}"${efcOperatorItemAttrs(item)} data-op-source="${source}" data-op-key="${index}" data-key="${source}-${index}" aria-pressed="false"
         data-op-x="${x}" data-op-y="${y}" data-op-rotated="${rotated ? '1' : '0'}" ${container ? `data-op-container="${esc(container.id)}" data-op-rev="${container.rev}"` : ''}
-        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(d.name + count)}">${efcThumbImg(efcThumbId(item), d.kind, 'cell')}<span>${esc(d.name + count)}</span></button>`;
+        style="grid-area:${y + 1}/${x + 1}/span ${h}/span ${w}" aria-label="${esc(name + count)}">${efcThumbImg(efcThumbId(item), d.kind, 'cell')}<span>${esc(name + count)}</span></button>`;
     }).join('')}</div></section>`;
 }
 
@@ -168,8 +168,8 @@ function efcOperatorEquipment(id, inv) {
     const item = slots[slot], d = item && efcUiDef(item.id);
     const editable = EFC_OPERATOR_EDITABLE.has(slot);
     return `<button type="button" class="efc-op-slot"${d ? ` data-tone="${efcOperatorTone(d)}"` : ''} data-op-target="slot" data-op-key="${slot}" data-key="operator-slot-${slot}"${editable ? '' : ' disabled'}
-      ${item ? 'data-op-source="slot" aria-pressed="false"' : ''}${efcOperatorItemAttrs(item)} aria-label="${esc(label + ' · ' + (d?.name || (editable ? 'Empty' : 'Unavailable')))}">
-      <span>${esc(label)}</span>${d ? efcThumbImg(efcThumbId(item), d.kind, 'cell') : ''}<b>${esc(d?.name || (editable ? 'Empty' : '—'))}</b></button>`;
+      ${item ? 'data-op-source="slot" aria-pressed="false"' : ''}${efcOperatorItemAttrs(item)} aria-label="${esc(label + ' · ' + (d ? efcItemTitle(item) : editable ? 'Empty' : 'Unavailable'))}">
+      <span>${esc(label)}</span>${d ? efcThumbImg(efcThumbId(item), d.kind, 'cell') : ''}<b>${d ? efcItemTitleHtml(item) : editable ? 'Empty' : '—'}</b></button>`;
   }).join('');
   const primary = slots.primary;
   const attachments = primary ? efcCall('weaponmods:slots', primary) : null;

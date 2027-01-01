@@ -21,7 +21,7 @@ function efcTracerEvery(d) {
   if (!d || d.silent || d.pellets) return 0;
   if (d.tracerEvery != null) return d.tracerEvery;
   if (d.cat === 'pistol' || d.cat === 'shotgun' || d.pump) return 0;
-  if (d.bipod || /rpk|bren|lmg|m249|pkm|chauchat/i.test(d.id || '')) return EFC_TRACER.every.lmg;
+  if (d.bipod || efcMgGun(d)) return EFC_TRACER.every.lmg;
   if (d.cat === 'smg') return EFC_TRACER.every.smg;
   return EFC_TRACER.every.def;
 }

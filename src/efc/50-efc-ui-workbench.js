@@ -266,7 +266,7 @@ function efcBenchOpen(where) {
 function efcBenchShow(dialog, item) {
   const def = efcUiDef(item.id), session = EFC_BENCH.session, available = session.available;
   session.start = efcBenchDraft(session);
-  dialog.querySelector('h2').textContent = def.name + ' workbench';
+  dialog.querySelector('h2').innerHTML = efcItemTitleHtml(item) + ' workbench';
   dialog.querySelector('[role=status]').textContent = '';
   const finish = dialog.querySelector('.efc-bench-finish');
   finish.replaceChildren(...Object.entries(efcCall('weaponmods:finishOptions')).map(([id, label]) => efcBenchOption(id, label)));
@@ -280,7 +280,7 @@ function efcBenchShow(dialog, item) {
   const useRaidPreview = !EFC_EXT.benchPreview || def.weapon.wkey === 'stg44' || EFC_LOYA_MOD_GUNS.includes(def.weapon.wkey) || EFC_EXT_WEAPON_MODELS.has(def.weapon.wkey) || [...available].some(id => ATT[efcUiDef(id).part.key]?.extPart);
   if (location.protocol !== 'file:' && !useRaidPreview) {
     const frame = document.createElement('iframe');
-    frame.title = def.name + ' workbench preview';
+    frame.title = efcItemTitle(item) + ' workbench preview';
     frame.addEventListener('load', () => efcBenchPreview());
     frame.src = EFC_EXT.benchPreview + '?model=' + def.weapon.wkey;
     stage.replaceChildren(frame);

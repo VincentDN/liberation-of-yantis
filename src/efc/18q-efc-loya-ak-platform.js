@@ -228,3 +228,16 @@ for (const id of ['ak47', 'rpk', 'draco']) {
   };
 }
 efcOn('glbguns:ready', (id) => { if (id === EFC_RPKC.id) efcGlbGunReady('ak47'); }); // the Super Heavy furniture has arrived
+
+/* ---------- Names (Vincent's yes, 1 Jan 2027) ---------- */
+/* The build names itself, and "AK Platform" stands after it in smaller text (efcItemTitleHtml, 20b). A Platform is a gun whose barrel and
+   furniture can turn it into another kind of weapon: only the AK is one */
+const EFC_AKP_NAME = { ak_rpk: 'Super Heavy AKMS', ak_15k: 'AK-15K', ak_draco: 'Draco', ak_railhg: 'Railed AKMS', ak_carbine: 'Railed AKMS' };
+const EFC_PLATFORMS = { ak47: 'AK Platform' };
+const efcAkpDeriveBase = deriveDef;
+deriveDef = function (base, att, camo, key) { // eslint-disable-line no-func-assign
+  const d = efcAkpDeriveBase(base, att, camo, key); if (base.id !== 'ak47') return d;
+  const name = att.map((id) => EFC_AKP_NAME[id]).find(Boolean); if (name) d.name = name;
+  return d;
+};
+for (const name of Object.values(EFC_AKP_NAME)) WEAPON_ID_BY_NAME[name] = 'ak47';

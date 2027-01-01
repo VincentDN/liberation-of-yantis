@@ -29,6 +29,10 @@ const at = (c) => firstHour(c)?.step.id ?? null;
   const { gearOf } = await import(island + 'loya/spoils.js'), as = (id) => gearOf({ id, kind: 'weapon', cat: 'ar' });
   for (const id of ['w_m4', 'w_m4a1lp', 'w_m16', 'w_bren805', 'w_ia2', 'w_qhb']) assert.equal(as(id), 'ak74m', id);
   assert.equal(as('w_ak47'), 'ak74'); assert.equal(as('w_sks'), 'ak74');
+  // one AKMS or Mosin is many guns: its parts say which (GUNS.md FG4)
+  const built = (id, ...parts) => gearOf({ id, kind: 'weapon', cat: id === 'w_mosin' ? 'sniper' : 'ar', parts: parts.map((p) => `part_${p}`) });
+  assert.deepEqual([built('w_ak47', 'red'), built('w_ak47', 'nostock', 'ak_draco'), built('w_ak47', 'red', 'ak_railhg'), built('w_ak47', 'ak_15k'), built('w_ak47', 'ak_rpk', 'rpk_waffle'), built('w_mosin', 'bipod'), built('w_mosin', 'mos_pu'), built('w_mosin', 'mos_heavy', 'mos_pu')],
+    ['ak74', 'ak74', 'ak74m', 'ak15k', 'rpk', 'hunting', 'svd', 'mk14']);
 }
 { // without loot from operations (LOOT_COMES_HOME off) nobody is asked for a gun they cannot bring home
   const c = newCampaign(); LESSON.LOOT_COMES_HOME = false;

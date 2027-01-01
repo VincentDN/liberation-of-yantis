@@ -19,11 +19,11 @@ function efcRangeCreditRows(keys) {
   const rows = [], code = [];
   for (const k of keys) {
     const ms = efcModelCreditsFor(k);
-    if (!ms.length) { (efcModelCreditBuiltInCode(k) ? code : rows).push(efcModelCreditBuiltInCode(k) ? k : { wkey: k, name: WEAPONS[k].name, credit: 'credit missing', missing: true }); continue; }
+    if (!ms.length) { (efcModelCreditBuiltInCode(k) ? code : rows).push(efcModelCreditBuiltInCode(k) ? k : { wkey: k, name: efcGunOf('w_' + k).def.name, credit: 'credit missing', missing: true }); continue; }
     const by = new Map(); // models grouped by author and licence: the AKMS is two files by the same author
     for (const m of ms) { const key = m.author + '|' + m.licence; if (!by.has(key)) by.set(key, []); by.get(key).push(m); }
     const credit = [...by.values()].map((g) => g.map((m) => '"' + m.title + '"').join(', ') + ' by ' + g[0].author + (g[0].licence ? ', ' + g[0].licence : '')).join('; ');
-    rows.push({ wkey: k, name: WEAPONS[k].name, credit, models: ms.map((m) => m.id) });
+    rows.push({ wkey: k, name: efcGunOf('w_' + k).def.name, credit, models: ms.map((m) => m.id) });
   }
   return { rows, code };
 }

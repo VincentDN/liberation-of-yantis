@@ -28,7 +28,7 @@ function efcFillStart(id) {
   if (F.off || EFC_CORE2.worker || COARSE || GFX_SAFE || !renderer || id === 'range' || !efcCall('map:raidable', id) || !EFC_LAZY.ready || efcHomeQuick()) return;
   for (const s of efcSoldierWarmSkins()) F.jobs.push(() => soldierGeometry(s, 'hi'), () => efcBodyShadowGeo(soldierGeometry(s, 'lo')), () => soldierMaterial(s, 1), () => soldierMaterial(s, 0));
   for (const w of efcStartWarmArms() || []) F.jobs.push(efcFillGun(typeof w === 'string' ? WEAPONS[w] : w));
-  for (const k of ['revolver', EFC.cfg.mkWeapon]) F.jobs.push(efcFillGun(WEAPONS[k]));
+  for (const k of ['revolver', 'scoped', 'heavyMosin']) F.jobs.push(efcFillGun(efcArmDef(k)));
 }
 const efcFillBuild0 = mapBuild;
 // eslint-disable-next-line no-global-assign

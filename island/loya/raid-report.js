@@ -85,7 +85,7 @@ function theirLosses(c, was, e) {
 }
 
 const isGun = part => Object.values(GEAR).some(g => g.kind === 'weapon' && (part.endsWith(` ${g.label}`) || part.endsWith(` (${g.label})`)));
-/** "2 AK-74, 1 Plate carrier", the guns first. */
+/** "2 AKMS, 1 Plate carrier", the guns first. */
 const gunsFirst = text => {
   const parts = (text || '').split(', ').filter(Boolean);
   return [...parts.filter(isGun), ...parts.filter(p => !isGun(p))].join(', ');

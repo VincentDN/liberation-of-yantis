@@ -119,7 +119,7 @@ efcLoyaResultOf = function (S) {
   if (r.outcome !== 'extracted' || !r.objective || !r.objective.done) return r;
   for (const c of C.crates) {
     const w = c.open ? efcCargoWorld(c) : null; if (!w) continue;
-    for (const it of w.items) { const d = efcItemDef(it.id); if (d) r.cargo.push({ id: d.id, name: d.name, kind: d.kind, cat: d.weapon ? d.weapon.cat : null }); }
+    for (const it of w.items) { const o = efcItemReport(it); if (o) r.cargo.push(o); }
   }
   return r;
 };

@@ -8,7 +8,7 @@
 const EFC_SHAPE = {
   man: `
   aggr atCover burstLeft caps comboN comboT cover decideT efcAlly efcAnimOwed efcBarkVoice efcBeat efcBndLine efcBndOk efcBndT efcBotOwed efcBound
-  efcC2Alert efcCallsign efcDeaths efcDefT efcDefWait efcDefWay efcDgH efcDgS efcDodge efcDodgeAt efcDowned efcElite efcEsc efcExec efcExecGlint
+  efcC2Alert efcCallsign efcDeaths efcDefT efcDefWait efcDefWay efcDgH efcDgS efcDodge efcDodgeAt efcDowned efcElite efcEliteArm efcEsc efcExec efcExecGlint
   efcFall efcFarOwed efcFetched efcGrace efcGrenadier efcGunner efcHeld efcHose efcHoseT efcHvyWas efcIntroPal efcLauncher efcLeanLogged efcLeanW
   efcLeanWant efcLob efcLong efcMarch efcMarksman efcMined efcMk efcMkGlint efcMkWas efcName efcNerve efcOff efcPatrol efcPeekAt efcPeekCover
   efcPeekMax efcPeekOn efcPeeks efcPinned efcPlate efcPlateAt efcPost efcPrepOrder efcProne efcProneUp efcRallied efcRallyT efcRecovery efcRout efcRto

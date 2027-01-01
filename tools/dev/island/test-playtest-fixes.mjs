@@ -55,9 +55,9 @@ const hours = c => c.world.clock.day * 24 + c.world.clock.hour;
   const c = fresh('guns'), e = encounterFor(c, 'oros-roadblock'); deploy(c, {...e, at: {x: 0, z: 0}}); c.deployment.entered = true;
   const gun = (id, name, cat) => ({id, name, kind: 'weapon', cat});
   mem['loya-result'] = JSON.stringify({opId: e.id, outcome: 'extracted', objective: {done: true}, kills: 4, xp: 50, spoils: [gun('w_mp7', 'MP7', 'smg'), gun('w_mp7', 'MP7', 'smg'), gun('w_scarh', 'SCAR-H', 'ar'), {id: 'med_kit', name: 'Medkit', kind: 'med'}]});
-  takeResult(c); assert.equal(takeReport().loot, '2 MP7 (Submachine gun), 1 SCAR-H (AK-74M), 1 Medical kit');
+  takeResult(c); assert.equal(takeReport().loot, '2 MP7 (Submachine gun), 1 SCAR-H (Railed AKMS), 1 Medical kit');
   assert.deepEqual(toPartisan({...c.deployment, result: null}, JSON.parse(mem['loya-result'])).loot, {smg: 2, ak74m: 1, medkit: 1}); delete mem['loya-result'];
-  assert.equal(describeManifest({smg: 2, ak74: 2, plates: 1, grenades: 2, tools: 2, medkit: 2}), '2 Submachine guns, 2 AK-74, 1 Plate carrier, 2 Grenades (x4), 2 Engineer tools, 2 Medical kits');
+  assert.equal(describeManifest({smg: 2, ak74: 2, plates: 1, grenades: 2, tools: 2, medkit: 2}), '2 Submachine guns, 2 AKMS, 1 Plate carrier, 2 Grenades (x4), 2 Engineer tools, 2 Medical kits');
   assert.deepEqual(['Insurgent', 'Medic', 'FPV Pilot', 'Anti-Armour Gunner'].map(aOr), ['an Insurgent', 'a Medic', 'an FPV Pilot', 'an Anti-Armour Gunner']);
 }
 // the island is free: no convoy, no new one, no step up; before that a new convoy starts from a seat they still have

@@ -24,7 +24,7 @@ function efcContainerDraw(container) {
   const tiles = Array(cols * rows).fill(null);
   for (const [idx, entry] of entries.entries()) {
     const [width, height] = efcCall('grid:size', entry.item, entry.rotated);
-    const name = efcUiDef(entry.item.id).name + (entry.item.n > 1 ? ' ×' + entry.item.n : '');
+    const name = efcItemTitle(entry.item) + (entry.item.n > 1 ? ' ×' + entry.item.n : '');
     for (let y = entry.y; y < entry.y + height; y++) {
       for (let x = entry.x; x < entry.x + width; x++) {
         tiles[y * cols + x] = { idx, name, first: x === entry.x && y === entry.y };

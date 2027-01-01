@@ -102,7 +102,7 @@ function efcObjSupplied(items) { return items.length > 0; }
 /* The items not brought in: 91's own count, on any list */
 function efcObjTaken(items) {
   const left = Object.assign(Object.create(null), EFC_LOYA_RAID.kit), out = [];
-  for (const it of items) {
+  for (const it of efcLoyaOwnFirst(items)) {
     if (!it || !it.id || it.free) continue;
     const n = it.n > 0 ? it.n : 1, own = Math.min(left[it.id] || 0, n);
     left[it.id] -= own; if (n > own) out.push(it);
@@ -115,7 +115,7 @@ const efcObjResult0 = efcLoyaResultOf;
 efcLoyaResultOf = function (S) {
   const r = efcObjResult0(S), O = EFC_OBJ, op = EFC_LOYA_RAID.op;
   if (!op || op.quick) return r;
-  r.spoils = r.items.map((id) => { const d = efcItemDef(id); return d ? { id, name: d.name, kind: d.kind, cat: d.weapon ? d.weapon.cat : null, value: d.value } : null; }).filter(Boolean);
+  r.spoils = (EFC_LOYA_RAID.kept || []).map((it) => { const o = efcItemReport(it); return o && { ...o, value: efcItemDef(it.id).value }; }).filter(Boolean);
   if (!O.on) return r;
   if (O.rule === 'supplies') O.done = efcObjSupplied(r.items);
   r.losses = O.losses; r.objective = { done: O.done, left: O.foes.length - O.down.size, of: O.foes.length };
