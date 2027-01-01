@@ -9,6 +9,7 @@ const EFC_PAINTS = { // colours as seen (sRGB)
   khaki: { name: 'Khaki green', color: 0x3d4727, rough: 0.75 },
   black: { name: 'Black', color: 0x17181a, rough: 0.68 },
   grey: { name: 'Grey', color: 0x3e4043, rough: 0.68 },
+  sand: { name: 'Sand', color: 0x76623f, rough: 0.66 }, // the Super Heavy furniture's own tan (18c): Vincent, 1 Jan 2027, a standard color for every AKMS part
 };
 const EFC_PAINT_GUNS = ['ak47', 'sks', 'rpk'];
 const EFC_PAINT_FACTORY = {}; // what a gun without a paint wears, where that is not wood

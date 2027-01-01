@@ -101,8 +101,9 @@ function efcLoyaAkBuild(c) {
   const fitted = (slot) => A[slot] && !EFC_LOYA_AK_ZEN[A[slot]] && EFC_LOYA_AK_PARTS.find(p => p[0] === A[slot]);
   const nodes = [];
   if (!keep.has('handguard')) { nodes.push((fitted('handguard') || [])[3] || 'handguard-wood'); efcLoyaAkBlock(body, 'front', black); if (A.under) efcLoyaAkWoodRail(body, A, black); }
-  if (!keep.has('grip')) nodes.push('grip-wood');
-  if (!keep.has('stock')) nodes.push(A.stock === 'nostock' ? 'stock-cut' : 'stock-wood');
+  const guest = EFC_LOYA_AK.guest || {}; // pieces of the RPK and the AK-15K: 18q puts them on
+  if (!keep.has('grip') && !guest[A.grip]) nodes.push('grip-wood');
+  if (!keep.has('stock') && !guest[A.stock]) nodes.push(A.stock === 'nostock' ? 'stock-cut' : 'stock-wood');
   for (const slot of ['under', 'muzzle']) { const p = fitted(slot); if (p) nodes.push(p[3]); }
   // muzzle: the factory slant brake, one of ours, the Zenitco's DTK-1 (its own tip), or a Claudov part on the bare barrel
   const mz = fitted('muzzle'), ahead = new V3(0, 0, shift);

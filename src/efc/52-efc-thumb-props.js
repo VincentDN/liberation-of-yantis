@@ -292,6 +292,7 @@ function efcThumbProp(def) {
   else if (k === 'armor') efcTpArmor(g, (def.armor && def.armor.tier) || 1);
   else if (k === 'pack') efcTpPack(g, def.id);
   else if (k === 'med') efcTpMed(g, def.id);
+  else if (k === 'attachment' && ATT[def.part?.key]?.slot === 'ammo') efcTpAmmo(g, 'sniper');
   else if (k === 'attachment') efcTpAttachment(g, def);
   else efcTpLoot(g, def && def.id);
   return g;

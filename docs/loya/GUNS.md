@@ -1,6 +1,29 @@
 # Guns: fewer of them, one AKMS family, and a better workbench (Vincent, 1 Jan 2027)
 
-**Plan only. No card starts before Vincent says go.** Order and priority of all plans: [ROADMAP.md](ROADMAP.md). Three plans that touch the same files:
+**FG1 to FG4, ZN1 and ZN7 are built (1 Jan 2027, Vincent's go 15:04 UTC).** WB1 and ZN2 to ZN6 are on hold until he says go. Order and priority of all plans: [ROADMAP.md](ROADMAP.md).
+
+## What was built (1 Jan 2027)
+
+One gun, `w_ak47`, is the **AK Platform**; what is mounted on it names the build, with "AK Platform" in smaller text after it (`18q-efc-loya-ak-platform.js`).
+
+| Build | Parts | Replaces |
+| --- | --- | --- |
+| AKMS | none | SKS, both vz. 58s |
+| Railed AKMS | `ak_railhg`, `ak_pt1`, `ak_rk3`, `ak_dtk1` | AK-74M Zenitco and the other modern rifles |
+| Super Heavy AKMS | `ak_rpk` Super Heavy Barrel (RPK mod), `rpk_waffle` Super Heavy Ammo (RPK); with `rpk_dot`, `rpk_brake`, `rpk_fold`, `rpk_grip` it is the RPK in Vincent's picture | both RPKs, Bren, Chauchat |
+| Draco | `ak_draco` barrel, `nostock` | Draco |
+| AK-15K | `ak_15k` barrel, `ak_polymer`, `drc_stock`, `drc_grip` | AK-15K |
+
+- **Rebuild test:** `test-loya-ak-platform.mjs` holds the RPK, Draco and AK-15K builds against the old models (same triangles, same shape; the sight sits 4.3 mm higher so that it clears the furniture, the magazine is solid).
+- **Measured** (`tools/dev/loya/gun-odds.mjs`, all 16 maps): 4.0 guns in containers a raid, of them AKMS 1.8, Draco 0.6, Railed AKMS, M9 and Remington 870 1 in 3 raids each, MP5 and Vector 1 in 6, PPSh 1 in 7,
+  StG 44 1 in 13, AK-15K 1 in 16, Barrett M82 1 in 34. No retired gun on any map. Men: 79 % plain AKMS when HQ is calm, 91 % Railed AKMS at full response; elite posts 54 % Railed, 46 % AK-15K. A body drops the very gun it carried.
+- **Campaign** (`campaign-sim.mjs`, 12 wars before and after): won as often (92 %), 19 raids became 20, first promotion on day 3 instead of 4.6. A plain AKMS becomes standard issue at 16 taken, other guns still at 8.
+- **Claude's picks, not confirmed by Vincent:** the barrel's numbers (a fifth more range, steadier aim), sand on the magazine too, what retired guns turn into, the shares above, half the Marksmen with heavy ammo, the Mosin's scope as a full-screen scope
+  with rounds loaded singly, a better gun pays for a lesser one in a promotion, the first target post's leader always carries a Railed AKMS until the first promotion.
+- **Every pair of parts on every body** is checked for floating and cutting by `test-loya-gun-combos.mjs` (857 pairs on the AK Platform) and, on the AKMS's own body, `test-loya-ak-combos.mjs`.
+- **Not done:** the frame rate on Rocinante (she was asleep).
+
+The plans as they were written follow. Three plans that touch the same files:
 
 | Priority | Plan | Cards |
 | --- | --- | --- |
@@ -10,7 +33,7 @@
 
 **Order:** WB1 any time. Then FG1 with ZN1 and ZN7, FG3, FG4, FG2, ZN2. Then ZN3, ZN4, ZN6, ZN5. **Before the RPK goes, photograph it** (the rebuild test, ZN7).
 
-## P1 — Fewer guns in the campaign (Vincent, 1 Jan 2027; plan only)
+## P1 — Fewer guns in the campaign (Vincent, 1 Jan 2027; built the same day)
 
 > "reduce the amount of weapons in the campaign so there is less loot type dispersement. AKMS family becomes the main gun you find often in various attachments configurations. Low tier
 > enemies have basic AK,s higher tier have better gear, naturally"
@@ -20,7 +43,7 @@
 >
 > (on the guns he had not named, 14:07 Brussels time) "A but make the Draco a normal find, STG44 a rarer find". A was the short list in the table here, with special guns only at the dealer.
 
-**Nothing is built; it starts when Vincent says go.** Measured on `beta` `ebf62972` with the built game (roadblock and Suburbs, 100 rolls of every container each).
+Measured before the work on `beta` `ebf62972` with the built game (roadblock and Suburbs, 100 rolls of every container each).
 
 **Today: 45 guns.** Each enemy draws his at random from nearly all of them, with no thought for rank (`botArmForMap`, `07-bots.js`; 200 draws of the roadblock's eleven men): ten different guns a raid, and one man in a hundred has an AKMS.
 One in ten carries a gun from the special table, for that draw never asks whether a gun is meant for the range only, and his body drops it. Three in a hundred carry a Barrett.

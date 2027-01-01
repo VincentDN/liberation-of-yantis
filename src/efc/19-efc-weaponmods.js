@@ -73,7 +73,7 @@ function efcModFit(item, id) {
 }
 function efcModNorm(item, raw) {
   const base = efcModBase(item);
-  if (!base || item.free || !raw || typeof raw !== 'object') return null;
+  if (!base || !raw || typeof raw !== 'object') return null; // (an issued gun, free, keeps the parts it comes with: efcModSlots offers none to take)
   const ids = Array.isArray(raw.parts) ? raw.parts.slice(0, base.slots.length) : [];
   const parts = attNormalize(base, ids.filter(id => efcModFit(item, id)).map(id => EFC_MOD_PARTS[id].part.key)).map(key => 'part_' + key);
   const finish = typeof raw.finish === 'string' && Object.hasOwn(EFC_MOD_FINISHES, raw.finish) ? raw.finish : 'stock';

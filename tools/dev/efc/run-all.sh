@@ -79,7 +79,6 @@ run node tools/dev/efc/test-fire-modes.mjs
 run node tools/dev/efc/test-slowmo-net.mjs
 run node tools/dev/efc/test-bench.mjs
 run node tools/dev/efc/test-artlab.mjs
-run node tools/dev/efc/test-sks.mjs
 run node tools/dev/efc/test-mosin.mjs
 run node tools/dev/efc/test-warden-pace.mjs
 run node tools/dev/efc/test-warden-outfits.mjs
@@ -276,7 +275,7 @@ run node tools/dev/loya/test-credit-line.mjs
 run node tools/dev/loya/test-models-credits.mjs
 run node tools/dev/loya/test-slice-loop.mjs
 run node tools/dev/efc/test-partisan-rifles.mjs
-run node tools/dev/efc/test-rpk-custom.mjs
+run node tools/dev/efc/test-loya-ak-platform.mjs
 run node tools/dev/efc/test-glbguns.mjs
 run node tools/dev/efc/test-muzzle-tracers.mjs
 run node tools/dev/efc/test-stg44.mjs

@@ -93,14 +93,11 @@ function wardens(allies, force, men = Infinity) {
 }
 const LOOT = process.env.LOOT !== '0';
 /** Assumed: what a player carries out: one gun in each of the two weapon slots, off the bodies of eight Wardens, and sometimes armour, a trauma
- * kit or a part, at about the odds of src/efc/24-efc-loot-tables.js for them. Wardens carry any gun of their kind of weapon with equal odds
- * (botArmForMap, src/07-bots.js); how often each kind comes was counted on 275 of them in the game. LOOT=best: the player always looks for a
- * rifle that promotes somebody, else they take any gun. */
-const KINDS = {ar: 0.36, sniper: 0.26, shotgun: 0.15, smg: 0.14, pistol: 0.09};
-const GUNS = {
-  ar: 'm4 ak74m stg44 m16 ak15k m4a1lp vz58a vz58b chauchat rpk rpkc bren spear spearretro ia2 g3 g3m sks bren805 ak47 famas draco sak21 qhb scarh'.split(' '),
-  sniper: 'l96 svd m82 mosin mk14'.split(' '), shotgun: 'spas12 rem870 aa12 m1014'.split(' '), smg: 'ppsh41 vector mp5 ump45 mp7'.split(' '), pistol: ['revolver'],
-};
+ * kit or a part, at about the odds of src/efc/24-efc-loot-tables.js for them. What they carry is the game's own table for the response
+ * (src/efc/40j-efc-loya-enemy-guns.js, 1 Jan 2027); one in eight stands at an elite post, every second raid has a gunner, every third a marksman.
+ * LOOT=best: the player always looks for a rifle that promotes somebody, else they take any gun. */
+const ARMS = GAME('40j-efc-loya-enemy-guns.js'), ROWS = new Function(`${ARMS.match(/const EFC_ARMS_BY = [\s\S]*?\n\];\nconst EFC_ARMS_ELITE = .*/)[0]}; return [...EFC_ARMS_BY, EFC_ARMS_ELITE];`)();
+const SMG = ['mp5', 'ppsh41', 'vector'], BUILD = {railed: 'ak_railhg', braked: 'ak_railhg', full: 'ak_railhg', quiet: 'ak_railhg', draco: 'ak_draco', ak15k: 'ak_15k', gunner: 'ak_rpk'};
 const VEST = {id: 'armor_t1', kind: 'armor', name: 'Vest', value: 3000};
 const EXTRAS = [[0.5, VEST], [0.25, {id: 'armor_t2', kind: 'armor', name: 'Plate carrier', value: 9000}],
   [0.5, {id: 'med_kit', kind: 'med', name: 'Trauma kit', value: 2400}], [0.25, {id: 'part_dot', kind: 'attachment', name: 'Red dot', value: 1500}], [0.1, {id: 'part_can', kind: 'attachment', name: 'Suppressor', value: 2500}]];
@@ -108,13 +105,23 @@ const EXTRAS = [[0.5, VEST], [0.25, {id: 'armor_t2', kind: 'armor', name: 'Plate
 const RARE = [[0.17, 'mine_at', 'mine', 'Land mine'], [0.12, 'cargo_surgical', 'cargo', 'Surgical kit'], [0.09, 'part_acog', 'attachment', 'Scope'], [0.05, 'cargo_gp25', 'cargo', 'GP-25'], [0.05, 'cargo_fpv', 'cargo', 'Strike drone'],
   [0.04, 'cargo_jammer', 'cargo', 'Jammer'], [0.04, 'cargo_quad', 'cargo', 'Quadcopter'], [0.04, 'cargo_finder', 'cargo', 'Rangefinder']].map(([p, id, kind, name]) => [p, {id, kind, name, value: 2500}]);
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
-function gun(rand) {
-  let r = rand();
-  const cat = Object.keys(KINDS).find(k => (r -= KINDS[k]) < 0) || 'ar', id = `w_${pick(GUNS[cat], rand)}`;
-  return {id, name: id, kind: 'weapon', cat, value: 4900};
+function gun(rand, row) {
+  let r = rand() * row.reduce((n, [w]) => n + w, 0);
+  return armed(row.find(([w]) => (r -= w) < 0)?.[1] || 'plain');
 }
-function spoils(rand, firstVest, luck) {
-  const bodies = Array.from({length: 8}, () => gun(rand)), long = bodies.filter(g => g.cat === 'ar' || g.cat === 'sniper'), short = bodies.filter(g => !long.includes(g));
+function armed(k) {
+  const g = {kind: 'weapon', value: 4900, name: k};
+  if (k === 'scoped' || k === 'heavyMosin') return {...g, id: 'w_mosin', cat: 'sniper', parts: ['part_mos_pu', ...(k === 'scoped' ? [] : ['part_mos_heavy'])]};
+  if (SMG.includes(k)) return {...g, id: `w_${k}`, cat: 'smg'};
+  if (k === 'rem870' || k === 'stg44') return {...g, id: `w_${k}`, cat: k === 'stg44' ? 'ar' : 'shotgun'};
+  return {...g, id: 'w_ak47', cat: 'ar', ...(BUILD[k] && {parts: [`part_${BUILD[k]}`]})};
+}
+function spoils(rand, firstVest, luck, tier, leader) {
+  const bodies = Array.from({length: 8}, (_, i) => gun(rand, i ? ROWS[tier] : ROWS.at(-1)));
+  if (rand() < 0.5) bodies[1] = armed('gunner');
+  if (rand() < 0.33) bodies[2] = armed(rand() < 0.5 ? 'scoped' : 'heavyMosin');
+  if (leader) bodies[3] = armed('railed'); // until somebody is promoted (97e)
+  const long = bodies.filter(g => g.cat === 'ar' || g.cat === 'sniper'), short = bodies.filter(g => !long.includes(g));
   const wanted = process.env.LOOT === 'best' && long.find(g => gearOf(g) === 'ak74m');
   const extras = EXTRAS.filter(([p, item]) => rand() < p || (firstVest && item === VEST)).map(([, item]) => item); // the roadblock's vest (97e, W25)
   return [wanted || pick(long, rand), pick(short, rand), ...extras, ...RARE.filter(([p]) => luck() < p).map(([, item]) => item)].filter(Boolean);
@@ -268,7 +275,7 @@ export function simulate({seed, player = 'steady', skill = 0.7, clear = CLEARS, 
     if (k.id === CAPITAL) m.cityRaids++, (m.cityFrom ??= {hours: elapsed(c), raids: m.raids}), m.cityForces.push(force);
     if (k.source.kind === 'settlement') m.forces[force] = (m.forces[force] || 0) + 1;
     writeResult(c, e.id, toPartisan(c.deployment, {opId: e.id, outcome: home ? 'extracted' : 'killed', kills, xp: kills * 20 + (home ? 75 : 0), allies, fallen,
-      losses: big ? Math.round(big.men * (won ? 1 : 0.3 + 0.5 * die())) : kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions, luck) : [], ...noticed(home, supplies), ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
+      losses: big ? Math.round(big.men * (won ? 1 : 0.3 + 0.5 * die())) : kills + Object.keys(allies).length, spoils: home && LOOT ? spoils(rand, k.id === 'oros-roadblock' && !c.stash.vest && !m.promotions, luck, response(c).tier, !c.stash.ak74m && !m.promotions) : [], ...noticed(home, supplies), ...(defence ? {defence: won ? 'held' : 'fallen'} : {objective: {done: won}})}));
     const before = counted(), result = settle(c, e.id);
     if (['post', 'convoy'].includes(k.source.kind)) fought(k, false, before, result);
     m.deaths += c.band.fallen.length - before.fallen - fallen.filter(f => f.how === 'battle').length, m.fewest = Math.min(m.fewest, Object.keys(c.band.fighters).length);

@@ -58,8 +58,9 @@ function efcPvStats(it, d) {
 }
 /* U63: what a loose part goes on: the guns you carry first, then the others it was made for */
 function efcPartFits(id, inv = MATCH.state === 'menu' ? efcCall('stash:get')?.loadout : EFC.inv) {
-  const mine = ['primary', 'sidearm'].map((s) => inv?.slots[s]).filter((w) => w && efcCall('weaponmods:fit', w, id)).map((w) => efcUiDef(w.id).name);
-  const all = EFC_MOD_PARTS[id] ? EFC_LOYA_MOD_GUNS.filter((k) => efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, id)).map((k) => WEAPONS[k].name) : [];
+  const mine = ['primary', 'sidearm'].map((s) => inv?.slots[s]).filter((w) => w && efcCall('weaponmods:fit', w, id)).map(efcItemTitle);
+  const have = ['primary', 'sidearm'].map((s) => inv?.slots[s]?.id);
+  const all = EFC_MOD_PARTS[id] ? EFC_LOYA_MOD_GUNS.filter((k) => !(mine.length && have.includes('w_' + k) && efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, id)) && efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, id)).map((k) => WEAPONS[k].name) : [];
   return { mine, others: all.filter((n) => !mine.includes(n)) };
 }
 function efcPartFitsText(id) {
@@ -78,7 +79,7 @@ function efcPvShow(row) {
   img.dataset.efcThumb = pic;
   if (url) { img.src = url; img.removeAttribute('data-pend'); }
   else { img.src = efcCall('thumb:get', pic, 'slot') || efcCall('thumb:get', pic) || efcThumbSil(d.kind); img.dataset.pend = ''; }
-  el.querySelector('.efc-prev-h b').textContent = d.name;
+  el.querySelector('.efc-prev-h b').innerHTML = efcItemTitleHtml(it);
   el.querySelector('.efc-prev-h span').textContent = EFC_PV_KIND[d.kind] || '';
   const desc = el.querySelector('.efc-prev-desc');
   desc.textContent = (EFC_MOD_PARTS[it.id] && efcPartFitsText(it.id)) || d.desc || EFC_PV_DESC[d.kind] || '';

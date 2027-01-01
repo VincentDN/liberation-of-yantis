@@ -31,7 +31,7 @@ function efcUiRow(it, o = {}) {
   const head = o.slot ? `<span class="k">${esc(o.slot)}</span>` : '';
   const acts = (o.acts || []).map(([a, label, dis]) => `<button class="efc-act" type="button" data-act="${a}" data-key="${esc(o.key || '')}"${data}${dis ? ' disabled' : ''}>${esc(label)}</button>`).join('');
   return `<div class="efc-row" role="listitem"><button class="efc-it${o.slot ? '' : ' noslot'}${o.sel ? ' sel' : ''}" type="button" data-key="${esc(o.key || '')}"${data}${o.title ? ` title="${esc(o.title)}"` : ''}>`
-    + `${head}<span class="nm">${esc(d.name)}${esc(ammo)}</span><span class="n">${(it.n || 1) > 1 ? it.n : ''}</span><span class="w">${efcUiKg(efcUiItemW(it))}</span><span class="v">${efcUiVal(efcUiItemV(it))}</span></button>${acts}</div>`;
+    + `${head}<span class="nm">${efcItemTitleHtml(it)}${esc(ammo)}</span><span class="n">${(it.n || 1) > 1 ? it.n : ''}</span><span class="w">${efcUiKg(efcUiItemW(it))}</span><span class="v">${efcUiVal(efcUiItemV(it))}</span></button>${acts}</div>`;
 }
 function efcUiTotHtml(inv) {
   const t = efcUiInvTotals(inv);

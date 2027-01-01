@@ -29,7 +29,7 @@ function efcBrkLog(k, o) { if (EFC_BRK.log) EFC_BRK.log.push(Object.assign({ k, 
 
 /* ---------- Suppression ---------- */
 function efcBrkPress(b, n) { b.efcSupp = Math.min(1, (b.efcSupp || 0) + n / Math.sqrt(efcWardenAiK(b))); }
-function efcBrkWeight(def) { const S = EFC_BRK.supp; return !def ? S.ar : /^(rpk|pkm)/.test(def.key) ? S.lmg : S[def.cat] || S.ar; }
+function efcBrkWeight(def) { const S = EFC_BRK.supp; return !def ? S.ar : efcMgGun(def) ? S.lmg : S[def.cat] || S.ar; }
 const efcBrkRay0 = suppressAlongRay;
 // the engine finds who a bullet passes close to; this adds the weapon's own weight
 suppressAlongRay = function (shooter, origin, dir, endT, hitEnt) {

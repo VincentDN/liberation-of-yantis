@@ -11,6 +11,7 @@ function efcTestGunKeys() {
 }
 /* the cabinet, called from efcRangeLevel: same build as the main row, mirrored, plus the hazard edge along its front top */
 function efcTestTableLevel() {
+  if (!efcTestGunKeys().length) return; // (empty since 1 Jan 2027: its guns are gone, 18s; a new efcTest gun brings the table back)
   const C = EFC_TESTGUNS, T = EFC_RANGE_TINT, h = EFC_RANGE.cab.h, n = Math.max(1, Math.ceil((efcTestGunKeys().length * C.step + 0.6) / C.len));
   for (let i = 0; i < n; i++) {
     const za = C.z0 + i * C.len, zb = za + C.len - 0.02;

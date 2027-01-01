@@ -21,7 +21,7 @@ try {
     EFC_LOYA_RAID.op = null; for (const k of ['empty', 'own', 'short', 'quick']) delete R[k].inv; return R;
   });
   assert.deepEqual([r.none, r.mosin, r.unknown], [['w_mosin*'], ['w_mosin*'], ['w_mosin*']]); assert.equal(r.words0, 'Mosin-Nagant and 30 rounds'); assert.equal(r.smg, 'w_mp5'); assert.deepEqual(r.allies0, r.allies1);
-  assert.deepEqual(r.free.slice(0, 2), ['w_m4', 30]); assert.ok(r.free[2] >= 30 && r.free[3] === true); assert.match(r.words, /^M4.* and \d+ rounds$/); assert.deepEqual(r.allies, ['m4', 'rpkc', 'svd']);
+  assert.deepEqual(r.free.slice(0, 2), ['w_m4', 30]); assert.ok(r.free[2] >= 30 && r.free[3] === true); assert.match(r.words, /^M4.* and \d+ rounds$/); assert.deepEqual(r.allies, ['w_m4', 'w_rpkc', 'w_svd']);
   assert.deepEqual(r.empty.got, ['w_m4*', 'armor_t1']); assert.deepEqual(r.empty.shown, r.empty.got); assert.deepEqual(r.empty.left, []);
   assert.deepEqual(r.own.got, ['w_ak47', 'armor_t1']); assert.deepEqual(r.short.got, ['w_m4*', 'w_mp5']); assert.deepEqual(r.quick.got, ['w_m4*']); assert.deepEqual(r.quick.left, ['armor_t1']);
   assert.deepEqual(r.items, ['w_m4']); assert.deepEqual(r.spoils, ['w_m4']); assert.deepEqual(errors, []);

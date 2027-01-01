@@ -85,12 +85,14 @@ function efcLoyaKitSnap(inv) {
 efcOn('raid:begin', () => {
   const L = EFC_LOYA_RAID;
   if (!L.op || L.result) { L.kit = null; return; }
-  L.kit = efcLoyaKitSnap(EFC.inv);
+  L.kit = efcLoyaKitSnap(EFC.inv); L.kitGuns = efcInvAll(EFC.inv).filter((it) => it && !it.free && (efcItemDef(it.id) || {}).kind === 'weapon').map(efcItemTitle);
   const who = L.rebel && L.rebel.name ? L.rebel.name + ': ' : '';
   if (typeof hudMsg === 'function') hudMsg(who + efcLoyaBrief(L.op), 'ally', 5);
 });
 
 /* ---------- Result ---------- */
+/* Two AKMS can be very different guns: what you went in with is taken off the one that is still built like yours, not off the one you found */
+function efcLoyaOwnFirst(items) { const G = EFC_LOYA_RAID.kitGuns || [], own = (it) => (it && G.includes(efcItemTitle(it)) ? 0 : 1); return items.slice().sort((a, b) => own(a) - own(b)); }
 function efcLoyaResultOf(S) {
   const L = EFC_LOYA_RAID;
   const outcome = EFC_LOYA_RESULT[S && S.result] || 'killed', kills = (S && S.kills) | 0;
@@ -98,7 +100,7 @@ function efcLoyaResultOf(S) {
   const left = L.kit ? Object.assign(Object.create(null), L.kit) : null;
   const kept = [];
   let dropped = false;
-  for (const it of (outcome === 'extracted' && S && S.items) || []) {
+  for (const it of efcLoyaOwnFirst((outcome === 'extracted' && S && S.items) || [])) {
     if (!it || !it.id) continue;
     if (it.free) { dropped = true; continue; }
     const n = it.n > 0 ? it.n : 1;
@@ -106,6 +108,7 @@ function efcLoyaResultOf(S) {
     if (take) { left[it.id] -= take; dropped = true; }
     if (n > take) kept.push(take ? { ...it, n: n - take } : it);
   }
+  L.kept = kept; // the things themselves, for 91e
   const value = Math.max(0, Math.round(dropped && typeof efcRaidValue === 'function' ? efcRaidValue(kept) : (S && S.value) || 0));
   const X = EFC_LOYA_XP, items = kept.map((it) => it.id), rounds = {}; // items: one id per stack ; rounds: how many of each ammunition
   for (const it of kept) if (efcItemDef(it.id)?.kind === 'ammo') rounds[it.id] = (rounds[it.id] || 0) + (it.n || 1);

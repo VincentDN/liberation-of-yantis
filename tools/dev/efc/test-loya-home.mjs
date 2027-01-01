@@ -36,7 +36,7 @@ try {
   const y = await page.evaluate(() => {
     const c = EFC_FOLK.c, w = (o) => ({ world: { clock: { day: 12 }, settlements: {} }, ...o });
     return {
-      guns: EFC_YARD.guns.map((g) => g.id), cloth: EFC_YARD.cloths.map((o) => o.userData.name), loaves: EFC_YARD.loaves, free: efcYardFreed(c), meals: efcYardMeals(c), noModel: Object.values(EFC_YARD.kinds).filter((id) => (efcItemDef(id) || {}).kind !== 'weapon'),
+      guns: EFC_YARD.guns.map((g) => g.id), cloth: EFC_YARD.cloths.map((o) => o.userData.name), loaves: EFC_YARD.loaves, free: efcYardFreed(c), meals: efcYardMeals(c), noModel: Object.values(EFC_YARD.kinds).filter((id) => !efcGunOf(id)),
       up: EFC_YARD.guns.map((q) => { const b = new THREE.Box3().setFromObject(q.g, true); return [b.min.y - gy0(EFC_YARD.rack.x, 24), b.max.y - b.min.y, b.max.x - b.min.x]; }), places: Object.fromEntries(Object.entries(EFC_YARD.places)),
       none: [efcYardGuns(null), efcYardFreed(null), efcYardMeals(null)], many: efcYardGuns(w({ stash: { ak74: 400, svd: 1, pkm: 9, medkit: 50 } })), lost: efcYardFreed(w({ world: { clock: { day: 3 }, settlements: { korfos: { owner: 'invader' }, vrisi: { owner: 'invader' } } } })), stale: efcYardMeals(w({ world: { clock: { day: 20 }, settlements: { vrisi: { provisions: { week: 1, food: 0 } } } } })),
     };

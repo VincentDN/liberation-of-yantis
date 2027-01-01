@@ -46,7 +46,7 @@ try {
     const C = efcTracerMesh().geometry.attributes.color.array, trail = Math.max(C[24], C[25], C[26]); EFC_TRACER.list.length = 0; // quad 3: the trail's front end
     return { bad, builds, c, trail };
   });
-  assert.deepEqual(r.bad, []); assert.ok(r.builds > 300, 'builds: ' + r.builds);
+  assert.deepEqual(r.bad, []); assert.ok(r.builds > 150, 'builds: ' + r.builds);
   console.log('ok   ' + r.builds + ' builds: shots start on the bore at the fitted end, suppressors silence, cases leave from the port');
   assert.ok(r.c.ak.shell && r.c.ak.v[0] > 1, 'AK cases go right'); assert.ok(r.c.pkm.v[0] < -1, 'PKM cases go left'); assert.ok(r.c.bren.v[1] < -0.5, 'Bren cases drop');
   assert.ok(!r.c.rev.shell && !r.c.rpg.shell, 'no case from the revolver or the RPG'); assert.ok(r.c.brake.jet === 0.5 && r.c.hider.jet === 0, 'side jets with a brake only');

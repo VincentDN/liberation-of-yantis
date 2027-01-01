@@ -81,8 +81,8 @@ function efcLoyaBenchGuns() {
   const st = efcCall('stash:get'), out = [];
   if (!st || !efcHas('weaponmods:open')) return out;
   const takes = (it) => it && efcCall('weaponmods:slots', it)?.length;
-  for (const s of ['primary', 'sidearm']) if (takes(st.loadout.slots[s])) out.push([s, efcUiDef(st.loadout.slots[s].id).name + ', carried']);
-  st.items.forEach((it, i) => { if (takes(it)) out.push([i, efcUiDef(it.id).name + ', in the stash']); });
+  for (const s of ['primary', 'sidearm']) if (takes(st.loadout.slots[s])) out.push([s, efcItemTitle(st.loadout.slots[s]) + ', carried']);
+  st.items.forEach((it, i) => { if (takes(it)) out.push([i, efcItemTitle(it) + ', in the stash']); });
   return out;
 }
 /* U62: the Workbench button above the stash lists every gun that can be worked on */

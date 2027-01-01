@@ -25,7 +25,7 @@ try {
   assert.equal(gun.nodes, 22, 'base, rail, every part node, the long and heavy handguards made from the wood one, and the sawn-off stock');
   for (const [key, row] of Object.entries(gun.rows)) assert.ok(row.fits && row.meshes, key + ' ' + JSON.stringify(row));
   assert.deepEqual(gun.full, [8, 75, true, true], 'a full eight-part build: drum, hex can, laser');
-  assert.equal(gun.others.length, 44, 'every other gun of the range (test-loya-allguns.mjs)');
+  assert.ok(gun.others.length === 13 && !['ak74m', 'rpk', 'rpkc', 'draco', 'ak15k', 'sks'].some((k) => gun.others.includes(k)), 'every other gun of the range (test-loya-allguns.mjs)');
   assert.ok(!gun.others.includes('rpg'), 'the launcher stays fixed');
   assert.equal(gun.loot, Object.keys(gun.rows).length);
   ok(`AKMS (Zenitco base, wood from the gun file), ${gun.loot} parts each with its own mesh, eight at once`);
@@ -64,7 +64,7 @@ try {
       off: efcModApply(item({ parts: [], finish: 'stock', paint: 'grey' }), [], 'stock', undefined, '').mods };
   });
   assert.deepEqual([s27.std, s27.short, s27.heavy], [[38, 600], [30, 780], [49, 432]], 'damage and rounds a minute: Short fires faster and lighter, Heavy slower and harder');
-  assert.deepEqual(s27.names, ['Wood (factory)', 'Bakelite', 'Feldgrau', 'Khaki green', 'Black', 'Grey']);
+  assert.deepEqual(s27.names, ['Wood (factory)', 'Bakelite', 'Feldgrau', 'Khaki green', 'Black', 'Grey', 'Sand']);
   assert.deepEqual([s27.m4, s27.free], [null, null], 'no paint for a gun without wood, nor for the free kit gun');
   assert.deepEqual(s27.ak, [3, 1], 'all three wooden pieces; the one warm mesh left is the copper of the top round');
   assert.ok(s27.full[0] >= 3 && s27.sks[0] > 0 && s27.sks[1] === 0 && s27.rpk[0] > 0, 'railed furniture, the SKS and the RPK take it too: ' + JSON.stringify([s27.full, s27.sks, s27.rpk]));

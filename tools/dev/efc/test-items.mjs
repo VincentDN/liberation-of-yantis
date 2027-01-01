@@ -24,7 +24,12 @@ function makeCtx(store) {
   };
   ctx.hudMsg = (t) => ctx.msgs.push(t);
   vm.createContext(ctx);
-  const src = FILES.map((f) => fs.readFileSync(path.join(REPO, 'src/efc', f), 'utf8')).join('\n')
+  // what these files ask of the guns' own files (18s, 19, 20b, 40j): no gun is retired here, every AKMS is a plain one; the game page below has the real ones
+  const guns = `var EFC_RETIRED = {}, EFC_DEALER_ONLY = [], EFC_LOYA_MOD_GUNS = [];
+    var efcRetiredKey = () => null, efcPartNow = (id) => id, efcPartGone = () => null, efcRetire = (item) => ({ item, loose: [] });
+    var EFC_ARMS_BY = [[[1, 'ak47']], [[3, 'ak47'], [1, 'mp5']]], EFC_ARMS_ELITE = [[1, 'm4']], efcArmDef = (k) => ({ key: WEAPONS[k] ? k : k === 'rem870' ? 'm1014' : 'ak47' });
+    var efcItemOfGun = (key) => efcItemNorm({ id: 'w_' + key, n: 1 });\n`;
+  const src = guns + FILES.map((f) => fs.readFileSync(path.join(REPO, 'src/efc', f), 'utf8')).join('\n')
     + '\nEFC_CARRY.off = true;' // these checks cover Claudov's kg carry rule; LoYa's squares-by-level rule (B3) is test-inventory-carry.mjs
     + '\nglobalThis.EFC = EFC; globalThis.call = efcCall; globalThis.emit = efcEmit; globalThis.filter = efcFilter; globalThis.provide = efcProvide; globalThis.rngOf = efcRng;';
   vm.runInContext(src, ctx, { filename: 'efc-items-bundle.js' });
@@ -150,7 +155,7 @@ function makeCtx(store) {
   const { ctx, ls } = makeCtx(), C = ctx.call;
   const st = C('stash:get');
   const ws = (l) => l.filter((i) => i.id.startsWith('w_'));
-  ok(ws(st.items).length + ws(C('inv:all', st.loadout)).length === 4, 'starter: four weapons');
+  ok(ws(st.items).length + ws(C('inv:all', st.loadout)).length === 3, 'starter: three weapons');
   ok(st.loadout.slots.primary && st.loadout.slots.sidearm && st.loadout.slots.armor.id === 'armor_t1' && st.loadout.slots.pack.id === 'pack_s', 'starter loadout equipped');
   ok(st.items.some((i) => i.id === 'med_kit') && C('inv:all', st.loadout).some((i) => i.id === 'med_bandage'), 'starter meds');
   st.items.length = 0; ok(C('stash:get').items.length > 0, 'stash:get returns a copy');
@@ -249,23 +254,20 @@ function makeCtx(store) {
   const { ctx } = makeCtx(), C = ctx.call;
   const tables = ['crate', 'locker', 'bag', 'weapons', 'medical', 'warden', 'warden_elite'];
   let allValid = true, armourT3 = 0, n = 0;
-  const counts = {}, sksBy = {}, gunsBy = {};
+  const counts = {}, akBy = {};
   for (const t of tables) for (let s = 1; s <= 300; s++) {
     const items = C('loot:roll', t, ctx.rngOf(s));
     for (const it of items) {
       const d = C('item:def', it.id); n++;
       if (!d || !(it.n >= 1) || it.n > (d.stack || 1) || (d.kind === 'weapon' && !(it.mag >= 1 && it.res >= 0))) { allValid = false; console.error('bad', t, it); }
       counts[it.id] = (counts[it.id] || 0) + 1; if (it.id === 'armor_t3') armourT3++;
-      if (it.id === 'w_sks') sksBy[t] = (sksBy[t] || 0) + 1;
-      if (d && d.kind === 'weapon') gunsBy[t] = (gunsBy[t] || 0) + 1;
+      if (it.id === 'w_ak47') akBy[t] = (akBy[t] || 0) + 1;
     }
     if (t.startsWith('warden')) ok(items.some((i) => i.id.startsWith('w_')), t + ' carries a weapon');
   }
   ok(allValid && n > 1000, 'loot rolls give valid items (' + n + ')');
-  // S24a (Vincent, 16 Dec): the SKS is a cheap rifle found often in crates and weapon cases, never rolled on a Warden
-  ok(sksBy.crate >= 30 && sksBy.weapons >= 60 && !sksBy.warden && !sksBy.warden_elite && !sksBy.bag && !sksBy.medical, 'the SKS turns up often in crates and weapon cases, never on a rolled Warden ' + JSON.stringify(sksBy));
-  ok(sksBy.weapons > (gunsBy.weapons - sksBy.weapons) / 4, 'the SKS is the most common single gun in weapon cases ' + JSON.stringify({ sks: sksBy.weapons, guns: gunsBy.weapons }));
-  ok(C('item:def', 'w_sks') && C('item:def', 'w_sks').noLoot && C('item:def', 'w_sks').value <= 1000, 'w_sks: low value, noLoot');
+  // Vincent, 1 Jan 2027: the AKMS is the gun you find most (which builds, and how often on each map: tools/dev/loya/gun-odds.mjs)
+  ok(akBy.crate >= 10 && akBy.weapons >= 60 && akBy.warden >= 150 && !akBy.bag && !akBy.medical, 'the AKMS turns up in crates, weapon cases and on most Wardens ' + JSON.stringify(akBy));
   ok(JSON.stringify(C('loot:roll', 'crate', ctx.rngOf(42))) === JSON.stringify(C('loot:roll', 'crate', ctx.rngOf(42))), 'deterministic for a seeded rng');
   ok(JSON.stringify(C('loot:roll', 'warden_elite', ctx.rngOf(7))) === JSON.stringify(C('loot:roll', 'warden_elite', ctx.rngOf(7))), 'warden deterministic');
   ok((counts.ammo_rifle || 0) > armourT3 * 5 && (counts.med_bandage || 0) > (counts.loot_dispatch || 0) * 5, 'common ammo and bandages, rare tier 3 and top valuables');
@@ -285,7 +287,6 @@ function makeCtx(store) {
   ok(medAll, 'every Warden body carries at least one health item');
   ok(gunAll, 'a Warden body drops the gun he fought with, and only that gun');
   ok(magOk && bare, 'with the rounds left in it, no part mounted');
-  ok(C('loot:roll', 'warden', ctx.rngOf(3), { weapon: 'sks', mag: 4 }).some((i) => i.id === 'w_sks'), 'a Warden fighting with the SKS drops it');
 }
 
 /* ---------- vitals ---------- */
@@ -322,12 +323,17 @@ if (!process.env.NO_BROWSER) {
   const { openGame } = await import('./harness.mjs');
   const { browser, page, errors } = await openGame({ noMap: true });
   const r = await page.evaluate(() => {
-    const out = { missing: [], nWeapons: Object.keys(WEAPONS).filter((k) => k !== 'rpg').length, items: 0, arms: [], throwErr: null };
+    const out = { missing: [], nWeapons: Object.keys(WEAPONS).filter((k) => k !== 'rpg' && !EFC_RETIRED[k]).length, items: 0, arms: [], throwErr: null };
     const ws = efcCall('item:all').filter((d) => d.kind === 'weapon'); out.items = ws.length;
     for (const d of ws) if (!WEAPONS[d.weapon.wkey] || d.id !== 'w_' + d.weapon.wkey) out.missing.push(d.id);
     // the RPG is mission equipment (97b-efc-loya-rpg.js): found in a crate, left behind at the end, so it must never be an item
     if (efcCall('item:def', 'w_rpg')) out.missing.push('the RPG is an item');
-    for (const k of Object.keys(WEAPONS)) if (k !== 'rpg' && !efcCall('item:def', 'w_' + k)) out.missing.push('no item for ' + k);
+    for (const k of Object.keys(WEAPONS)) if (k !== 'rpg' && !!efcCall('item:def', 'w_' + k) === !!EFC_RETIRED[k]) out.missing.push('no item for ' + k);
+    // the guns that are gone (18s): each becomes a gun that stays with parts that fit it, one in, one out, its rounds kept
+    for (const k of Object.keys(EFC_RETIRED)) {
+      const it = efcItemNorm({ id: 'w_' + k, n: 1, mag: 7, res: 11 }), d = it && efcItemDef(it.id), D = d && efcCall('weaponmods:definition', it);
+      if (!d || EFC_RETIRED[d.weapon.wkey] || it.mag + it.res !== 18 || (D ? D.att.length : 0) !== EFC_RETIRED[k].length - 1) out.missing.push('retired ' + k + ' ' + JSON.stringify(it));
+    }
     try {
       for (const pair of [['w_ak47', 'w_m9'], ['w_l96', null], [null, 'w_deagle'], [null, null], ['w_aa12', 'w_glock18']]) {
         const inv = efcCall('inv:new'); for (const id of pair) if (id) efcCall('inv:add', inv, { id, n: 1 });

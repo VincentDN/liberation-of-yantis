@@ -66,7 +66,7 @@ ok(a.bots.every((b) => b.alive), '(a) every Warden is alive');
 // the Marksman (82-efc-marksman.js) holds a perch, not a guard post (efcPost -1); any guard-post Warden must have a valid post
 ok(a.bots.every((b) => (b.marksman && b.post < 0 && /^Marksman /.test(b.name)) || (!b.marksman && b.post >= 0 && b.d !== null && b.d <= b.r + 3)), '(a) every posted Warden within its post radius + 3 m', a.bots.map((b) => b.d));
 const mks = a.bots.filter((b) => b.marksman);
-ok(mks.length === 1 && mks[0].post === -1 && mks[0].weapon === a.mkCfg.weapon && mks[0].perch && mks[0].perch.roofH >= a.mkCfg.roofH - 0.1 && mks[0].perch.d <= 2, '(a) Marksman holds an elevated rooftop perch with his bolt rifle (no guard post)', mks);
+ok(mks.length === 1 && mks[0].post === -1 && (mks[0].weapon || '').split('~')[0] === a.mkCfg.weapon && mks[0].perch && mks[0].perch.roofH >= a.mkCfg.roofH - 0.1 && mks[0].perch.d <= 2, '(a) Marksman holds an elevated rooftop perch with his bolt rifle (no guard post)', mks);
 ok(a.posts.every((p) => p.m >= 1) && a.bots.some((b) => b.elite) === a.posts.some((p) => p.elite), '(a) every post manned, elite flag follows the post');
 // (b) player parked far away, invulnerable, 60 s
 const park = await page.evaluate(() => {

@@ -8,15 +8,15 @@
 const EFC_WAR = {
   often: 0.6, keep: 24, key: 'loya-war-said',
   weight: { fallen: 6, home: 4, freed: 4, lost: 4, held: 3, gun: 2, rain: 2, fog: 2, night: 1, convoy: 6, patrol: 6, hilltop: 6, shut: 5 },
-  old: ['mosin', 'stg44', 'ppsh41', 'bren', 'chauchat'],
+  old: ['mosin', 'stg44', 'ppsh41'],
   topics: new Set(), first: true,
 };
 function efcWarSaid() { const L = efcLoyaRead(EFC_WAR.key); return Array.isArray(L) ? L.filter((x) => typeof x === 'string') : []; }
 /* The gun in your hands, or null for a pistol, a rocket launcher or one with no proper name */
 function efcWarGun() {
-  const W = curW(), w = W && W.def; if (!w || !w.name || /Pistol|Rocket/.test(w.type || '') || w.key === 'spearretro') return null;
-  const I = efcIssueGun(), d = I && efcItemDef(I.id);
-  return { gun: w.name.replace(/\s*\(.*\)$/, ''), old: EFC_WAR.old.includes(w.key), issue: !!(d && d.weapon && d.weapon.wkey === w.key) };
+  const W = curW(), w = W && W.def; if (!w || !w.name || /Pistol|Rocket/.test(w.type || '')) return null;
+  const I = efcIssueGun();
+  return { gun: w.name.replace(/\s*\(.*\)$/, ''), old: EFC_WAR.old.includes((w.base || w).id), issue: !!I && efcItemTitle(I) === w.name };
 }
 /* [{ on, fact, who }]: everything there is to talk about, with the words for the lines; who: the ally who has to be the one speaking */
 function efcWarFacts(near) {

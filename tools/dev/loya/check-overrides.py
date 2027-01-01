@@ -12,6 +12,7 @@ import glob, os, re, sys
 
 # file -> functions it replaces outright, on purpose
 REPLACES = {
+    "40j-efc-loya-enemy-guns.js": {"botArmForMap"},  # 1 Jan 2027: the Occupier's guns by rank, in place of the engine's draw from every gun
     "76h-efc-loya-hands.js": {"armGeometry", "vmGearMats", "placeWatch"},  # S62: new first-person hands, sleeves and no wristwatch
     "76i-efc-loya-handling.js": {"vmGunModel"},  # S62: the gun model is rebuilt with its moving parts kept apart
     "97c-efc-loya-ambush.js": {"efcCvColumn"},  # the parked convoy of the Lykos pass is now one that drives in

@@ -5,33 +5,48 @@
 // Bought and bartered guns do not count, nor does Quick raid loot (it never reaches the band's stash). Pure, no DOM except standardSection.
 import {GEAR} from 'pp/band/troops.js';
 import {logEvent} from 'pp/shared/campaign/state.js';
-import {gearOf} from './spoils.js';
+import {buildOf, gearOf} from './spoils.js';
 
 export const NEED = 8;
+/** Nearly every man of the Occupier's carries a plain AKMS now, so of those it takes more (GUNS.md, FG4); the number is not Vincent's yet. */
+const NEED_OF = {ak74: 16};
+export const needOf = kind => NEED_OF[kind] || NEED;
 /** The kinds that can become standard: {name: how the band speaks of it, model: the game's gun when no model was noted (older saves)}.
  * Not in it: what only convoys carry (PKM, RPG-7, ATGM), attachments and armour, which stay scarce. */
 export const KINDS = {
-  ak74: {name: 'AK-74 and older rifles', model: ['w_ak47', 'AK-47']},
-  ak74m: {name: 'AK-74M and modern rifles', model: ['w_ak74m', 'AK-74M']},
+  ak74: {name: 'AKMS and older rifles', model: ['w_ak47', 'AKMS']},
+  ak74m: {name: 'Railed AKMS', model: ['w_ak74m', 'Railed AKMS']},
   ak15k: {name: 'AK-15K', model: ['w_ak15k', 'AK-15K']},
   smg: {name: 'Submachine guns', model: ['w_mp5', 'MP5']},
   shotgun: {name: 'Shotguns', model: ['w_rem870', 'Remington 870']},
-  rpk: {name: 'RPK and light machine guns', model: ['w_rpk', 'RPK']},
+  rpk: {name: 'Light machine guns', model: ['w_rpk', 'Super Heavy AKMS']},
   hunting: {name: 'Bolt-action rifles', model: ['w_mosin', 'Mosin-Nagant']},
-  svd: {name: 'SVD', model: ['w_svd', 'SVD']},
-  mk14: {name: 'Mk 14 EBR', model: ['w_mk14', 'Mk 14 EBR']},
+  svd: {name: 'Scoped Mosins', model: ['w_svd', 'Scoped Mosin']},
+  mk14: {name: 'Heavy Mosins', model: ['w_mk14', 'Heavy Mosin']},
 };
 /** The free rifle of the first morning, always there to go back to. */
 export const FIRST_GUN = ['w_mosin', 'Mosin-Nagant'];
+/** The guns the game still has, by the names it gives them (src/efc/18q, 18r). A save's other models went on 1 Jan 2027 and count as their kind's own. */
+const MODELS = {
+  ...Object.fromEntries(Object.values(KINDS).map(k => k.model)),
+  w_draco: 'Draco',
+  w_stg44: 'StG 44',
+  w_ppsh41: 'PPSh-41',
+  w_vector: 'Vector',
+  w_m82: 'Barrett M82',
+  w_m4: 'M4A1',
+  w_sak21: 'SAK-21',
+  w_spas12: 'SPAS-12',
+};
 /** Too heavy a thing to hand to everybody, however many were taken. */
 const NOT_ISSUED = ['w_m82'];
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const count = n => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
-export const newArms = () => ({taken: {}, models: {}, carry: null, issue: null});
+export const newArms = () => ({taken: {}, models: {}, carry: null, issue: null, kept: []});
 
 /** Is this kind standard issue now? */
-export const isStandard = (c, kind) => !!KINDS[kind] && (c.arms?.taken[kind] || 0) >= NEED;
+export const isStandard = (c, kind) => !!KINDS[kind] && ((c.arms?.taken[kind] || 0) >= needOf(kind) || !!c.arms?.kept?.includes(kind));
 /** The standard kinds, the most stolen first. */
 export const standardKinds = c =>
   Object.keys(KINDS)
@@ -70,14 +85,23 @@ export function carry(c, id) {
   issue(c);
 }
 
+/** So many more guns of a model in the band's count; a model that is gone is its kind's own. */
+function note(a, id, m) {
+  const k = MODELS[id] ? id : KINDS[m.kind].model[0];
+  a.models[k] ||= {kind: m.kind, name: MODELS[k], n: 0};
+  a.models[k].n += count(m.n);
+}
+
 /** A save's own, repaired. An older save starts from what it can still show: the guns its ledger says were taken, or those it holds. */
 export function cleanArms(raw, c) {
   const a = (c.arms = newArms());
   if (isObj(raw) && isObj(raw.taken)) {
     for (const k of Object.keys(KINDS)) if (count(raw.taken[k])) a.taken[k] = count(raw.taken[k]);
     for (const [id, m] of Object.entries(isObj(raw.models) ? raw.models : {}))
-      if (/^w_\w+$/.test(id) && isObj(m) && KINDS[m.kind] && count(m.n)) a.models[id] = {kind: m.kind, name: (typeof m.name === 'string' && m.name || id).slice(0, 40), n: count(m.n)};
-    if (typeof raw.carry === 'string') a.carry = raw.carry;
+      if (/^w_\w+$/.test(id) && isObj(m) && KINDS[m.kind] && count(m.n)) note(a, id, m);
+    if (typeof raw.carry === 'string') a.carry = MODELS[raw.carry] ? raw.carry : KINDS[raw.models?.[raw.carry]?.kind]?.model[0] || null;
+    // what was standard stays standard, whatever it takes today
+    a.kept = Object.keys(KINDS).filter(k => a.taken[k] < needOf(k) && ((isObj(raw.issue) && isObj(raw.issue.guns) && raw.issue.guns[k]) || (Array.isArray(raw.kept) && raw.kept.includes(k))));
   } else {
     for (const e of c.ledger || []) if (KINDS[e.gear] && !/barter$|^the trader$/.test(e.from)) a.taken[e.gear] = (a.taken[e.gear] || 0) + count(e.n);
     for (const k of Object.keys(KINDS)) if (count(c.stash[k]) > (a.taken[k] || 0)) a.taken[k] = count(c.stash[k]);
@@ -91,8 +115,9 @@ export function gunsIn(...lists) {
   const out = {};
   for (const e of lists.flatMap(l => (Array.isArray(l) ? l : []))) {
     if (e?.kind !== 'weapon' || !KINDS[gearOf(e)]) continue;
-    out[e.id] ||= {kind: gearOf(e), name: String(e.name || e.id), n: 0};
-    out[e.id].n++;
+    const id = buildOf(e);
+    out[id] ||= {kind: gearOf(e), name: MODELS[id] || String(e.name || id), n: 0};
+    out[id].n++;
   }
   return out;
 }
@@ -103,8 +128,7 @@ export function countGuns(c, {loot, cargo, guns} = {}) {
   for (const bag of [loot, cargo]) for (const [g, n] of Object.entries(bag || {})) if (KINDS[g] && count(n)) c.arms.taken[g] = (c.arms.taken[g] || 0) + count(n);
   for (const [id, m] of Object.entries(isObj(guns) ? guns : {})) {
     if (!isObj(m) || !KINDS[m.kind] || !count(m.n)) continue;
-    c.arms.models[id] ||= {kind: m.kind, name: m.name, n: 0};
-    c.arms.models[id].n += count(m.n);
+    note(c.arms, id, m);
   }
   issue(c);
   for (const k of standardKinds(c)) if (!was.includes(k)) logEvent(c, {kind: 'standard', gear: k, text: standardLine(c, k)});
@@ -128,14 +152,14 @@ export function standardSection({el, c, save, refresh, toast}) {
     pick = choices(c);
   return [
     el('h3', {}, 'Standard issue'),
-    el('p', {class: 'note'}, `Bring home ${NEED} guns of one kind and it is standard: promotions no longer use one up, and your people carry it.`),
+    el('p', {class: 'note'}, `Bring home ${NEED} guns of one kind (${NEED_OF.ak74} of the plain AKMS) and it is standard: promotions no longer use one up, and your people carry it.`),
     kinds.length
       ? el(
           'ul',
           {id: 'standard-kinds', class: 'stash-list'},
           kinds.map(k => {
             const top = Object.values(c.arms.models).some(m => m.kind === k) ? `, mostly ${modelOf(c, k)[1]}` : '';
-            return el('li', {'data-kind': k}, KINDS[k].name, el('small', {class: 'from'}, isStandard(c, k) ? `Standard issue, ${c.arms.taken[k]} taken${top}` : `${c.arms.taken[k]} of ${NEED} taken${top}`));
+            return el('li', {'data-kind': k}, KINDS[k].name, el('small', {class: 'from'}, isStandard(c, k) ? `Standard issue, ${c.arms.taken[k]} taken${top}` : `${c.arms.taken[k]} of ${needOf(k)} taken${top}`));
           }),
         )
       : el('p', {class: 'note'}, 'No guns taken yet.'),

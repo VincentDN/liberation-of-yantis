@@ -44,7 +44,7 @@ try {
   assert.deepEqual(out.round, [], 'every piece of every manifest has its item, and back');
   assert.deepEqual(out.some.along.cargo, {ak74: 4, ak74m: 2, grenades: 3, medkit: 2, rig: 2, helmet: 2, surgical: 1, gp25: 1, scope: 1}); assert.equal(out.some.along.news.length, 2); assert.ok(out.some.along.news.every(n => n.id !== 'supply-convoy' && /^Actual: .* on the road to /.test(n.text)));
   assert.deepEqual(out.some.loot, {ak74: 1}); assert.deepEqual(out.some.cargo, {ak74: 3, helmet: 2}); assert.ok(out.some.from.includes('helmet:Supply convoy’s cargo'));
-  assert.match(out.some.said, /From the convoy's crates: 3 AK-74, 2 Helmets\./); assert.match(out.some.said, /Heard on their radio: The fuel convoy is on the road to /); assert.equal(out.some.log.length, 1); assert.equal(out.some.log[0].source, 'Heard on their radio');
+  assert.match(out.some.said, /From the convoy's crates: 3 AKMS, 2 Helmets\./); assert.match(out.some.said, /Heard on their radio: The fuel convoy is on the road to /); assert.equal(out.some.log.length, 1); assert.equal(out.some.log[0].source, 'Heard on their radio');
   assert.deepEqual(out.many.cargo, {ak74: 4}); assert.deepEqual(out.none.cargo, {}); assert.equal(out.old.cargo.ak74, 4); assert.deepEqual(out.raid.cargo, {}); assert.deepEqual(out.raid.loot, {ak74m: 1}); assert.deepEqual([out.dead.cargo, out.dead.loot], [{}, {}]);
   assert.equal(out.hunted.along.cargo, null); assert.deepEqual(out.hunted.along.news.map(n => n.id), ['raiders', 'orion-hunters']); assert.match(out.hunted.said, /The raiding party is searching near /); assert.equal(out.cold.log.length, 0);
   assert.deepEqual(out.known, [true, false, false, false]);

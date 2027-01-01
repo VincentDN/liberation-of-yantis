@@ -74,7 +74,7 @@ try {
   assert.deepEqual(['ak74', 'ak74m', 'plates', 'suppressor'].map(g => gained(out.raid, g)), [2, 1, 1, 1]);
   assert.equal(Object.values(out.raid.stash).reduce((a, n) => a + n, 0) - Object.values(out.raid.before).reduce((a, n) => a + n, 0), 5, 'each thing once');
   assert.deepEqual(out.raid.goods.slice(-1).map(g => [g.name, g.price]), [["Ship's chronometer", 110000]]);
-  assert.match(out.raid.lines.join(), /raided, and it still stands/); assert.match(out.raid.said, /Taken for the band: 2 AK-74, 1 AK-74M/);
+  assert.match(out.raid.lines.join(), /raided, and it still stands/); assert.match(out.raid.said, /Taken for the band: 2 AKMS, 1 M4A1 \(Railed AKMS\)/);
   assert.equal(out.free.owner, 'resistance'); assert.equal(out.free.won, out.raid.won + 1); assert.equal(out.old.owner, 'resistance');
   assert.equal(out.dead.owner, 'invader'); assert.equal(out.dead.garrison + out.dead.militia, 8); assert.equal(gained(out.dead, 'ak74'), 0); assert.ok(out.dead.wounded > 1);
   assert.equal(out.lostWith.wounded, 2); assert.equal(out.lateWith.wounded, 2);

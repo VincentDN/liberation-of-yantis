@@ -81,7 +81,7 @@ function efcThumbObject(def, weaponKey) {
     for (const m of G.group.children) if (m.isMesh) { m.material = efcThumbGunMat(m.material); m.castShadow = false; }
     return { obj: G.group, gun: true, muzzle: G.muzzle, own: false };
   }
-  const part = def.kind === 'attachment' && efcThumbPartModel(def); // 52b
+  const part = def.kind === 'attachment' && ATT[def.part.key]?.slot !== 'ammo' && efcThumbPartModel(def); // 52b; an ammo upgrade has no piece on the gun: its box
   return { obj: part || efcThumbProp(def), gun: false, own: true };
 }
 const _efcThV = new THREE.Vector3();

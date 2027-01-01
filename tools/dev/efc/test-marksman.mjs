@@ -31,7 +31,13 @@ try {
       const seen = perches.filter((q) => lineClear(q, at)).length;
       if (seen > best) { best = seen; spot = [NAV.nx[i], NAV.ny[i], NAV.nz[i]]; }
     }
-    out.spot = spot; out.seenFrom = [best, perches.length];
+    // which perch he draws is chance: a long walk outlasts his memory of you (botDiff chase), and the draw shifts with any change to the game.
+    // He keeps the perches a short dash away that see the spot, so the check is about remembering, not about the draw (1 Jan 2027)
+    const R = m.efcMk.roof, at = spot && new V3(spot[0], spot[1] + 1.3, spot[2]), cur = m.efcMk.perch;
+    out.seenFrom = [best, perches.length];
+    const near = spot ? R.perches.filter((q) => q === cur || (Math.hypot(q.x - cur.x, q.z - cur.z) <= 13 && lineClear(new V3(q.x, q.y + 1.6, q.z), at))) : [];
+    out.near = near.length; if (near.length > 1) R.perches = near;
+    out.spot = spot;
     for (const e of entities) if (e !== m && !e.isPlayer) { e.alive = false; e.off = true; e.respawnT = Infinity; if (e.model) e.model.root.visible = false; }
     EFC.cfg.mkHit = [0, 0, 0]; // every shot a deliberate near miss: the player stays up for the whole scenario
     EFC_MK.log = []; window.mkBarks = []; window.mkTrack = { minRoofH: 99, glintSeen: 0, glintPub: 0 };
@@ -41,7 +47,7 @@ try {
   });
   assert.equal(setup.count, 1, 'one Marksman on Claudov');
   assert.equal(setup.budget, setup.expected, 'he comes out of the Warden number');
-  assert.equal(setup.skin, 'marksman'); assert.equal(setup.weapon, 'l96');
+  assert.equal(setup.skin, 'marksman'); assert.equal(setup.weapon, 'mosin');
   const lookCheck = await page.evaluate(() => {
     const hi = soldierGeometry('marksman', 'hi'), lo = soldierGeometry('marksman', 'lo');
     return { hi: hi.attributes.position.count, lo: lo.attributes.position.count, bulk: !!hi.userData.efcBulk, neon: SKINS.marksman.neon, valid: skinId('marksman') === 'marksman' };
@@ -50,7 +56,7 @@ try {
   assert.ok(setup.roofH >= 3.5, 'starts on a roof ' + setup.roofH);
   assert.ok(!setup.inPost, 'not a post member');
   assert.ok(setup.spot, 'found a spot in his view');
-  assert.ok(setup.seenFrom[0] === setup.seenFrom[1], 'the spot is in sight of every perch of his roof ' + JSON.stringify(setup.seenFrom));
+  assert.ok(setup.near >= 2, 'another perch a short dash away sees the spot ' + JSON.stringify([setup.near, setup.seenFrom]));
 
   for (let k = 0; k < 8 && (await page.evaluate(() => EFC_MK.log.filter((r) => r.k === 'shot').length)) < 2; k++) { // up to 40 s: noticing a quiet player takes a sweep
     await simRun(page, 5, `

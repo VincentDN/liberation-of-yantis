@@ -6,8 +6,9 @@
 import {GEAR} from 'pp/band/troops.js';
 
 /**
- * Guns with a class of their own in the band; every other one goes by its kind. The occupier's modern service rifles count as the band's
- * modern rifle (AK-74M): the Wardens rarely carry an AK-74M itself, and a fresh band's first promotion (Guerrilla) asks for one.
+ * Guns with a class of their own in the band; every other one goes by its kind. Since 1 Jan 2027 (docs/loya/GUNS.md) one AKMS is many guns: its
+ * parts say which, and so do a Mosin's. The ids of the guns that are gone stay here as the names of those builds (src/efc/20b-efc-loya-builds.js:
+ * w_ak74m is a Railed AKMS, w_rpk a Super Heavy one), and for a raid that was under way when they went.
  */
 const GUNS = {
   w_ak74m: 'ak74m',
@@ -31,6 +32,18 @@ const GUNS = {
   w_mk14: 'mk14',
   w_pkm: 'pkm',
 };
+/** What a gun is with these parts on it, the first that fits: [the gun, its parts, the build's id]. */
+const BUILDS = [
+  ['w_ak47', ['ak_rpk'], 'w_rpk'],
+  ['w_ak47', ['ak_15k'], 'w_ak15k'],
+  ['w_ak47', ['ak_draco'], 'w_draco'],
+  ['w_ak47', ['ak_railhg'], 'w_ak74m'],
+  ['w_ak47', ['ak_carbine'], 'w_ak74m'],
+  ['w_mosin', ['mos_pu', 'mos_heavy'], 'w_mk14'],
+  ['w_mosin', ['mos_pu'], 'w_svd'],
+];
+/** The build an item brought home is, by the id the campaign knows it by: its own for a gun as it left the factory. */
+export const buildOf = e => BUILDS.find(([gun, parts]) => e.id === gun && Array.isArray(e.parts) && parts.every(p => e.parts.includes(`part_${p}`)))?.[2] || e.id;
 const BY_CAT = {ar: 'ak74', smg: 'smg', shotgun: 'shotgun', sniper: 'hunting'};
 const THINGS = {
   armor_t1: 'vest',
@@ -69,13 +82,13 @@ const PARTS = [
   [/scope/i, 'scope'],
   [/\bdot\b|holographic/i, 'reddot'],
   [/light|laser/i, 'taclight'],
-  [/drum|extended magazine|(40|45|60|75|95)-(rnd|round)/i, 'extmag'],
+  [/drum|extended magazine|super heavy ammo|(40|45|60|75|95)-(rnd|round)/i, 'extmag'],
 ];
 
 /** The GEAR id of one item the game page describes ({id, name, kind, cat}), or null. */
 export function gearOf(e) {
   if (!e || typeof e.id !== 'string') return null;
-  if (e.kind === 'weapon') return GUNS[e.id] || BY_CAT[e.cat] || null;
+  if (e.kind === 'weapon') return GUNS[buildOf(e)] || BY_CAT[e.cat] || null;
   if (e.kind === 'attachment') return PARTS.find(([re]) => re.test(e.name || ''))?.[1] || null;
   return THINGS[e.id] || null;
 }

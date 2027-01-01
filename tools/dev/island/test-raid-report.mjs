@@ -54,9 +54,9 @@ try {
   const {save, ...told} = out; if (process.env.VERBOSE) console.log(JSON.stringify(told, null, 1));
   assert.equal(out.last.next, 'Nothing. Every place on the island is free.', 'nobody marches on the camp once the island is free'); assert.match(out.notLast.next, /is marching on /);
   assert.equal(out.raid.title, 'Station Myrtia still stands.'); assert.equal(out.raid.their, '10 dead, 6 left.');
-  assert.equal(out.raid.taken, '1 AK-74, 1 Plate carrier, 45 rifle rounds, 1 buckshot shell, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
+  assert.equal(out.raid.taken, '1 AKMS, 1 Plate carrier, 45 rifle rounds, 1 buckshot shell, 1 thing to trade.', 'the guns first'); assert.equal(out.raid.wounded, 'Mila (fit in a day).'); assert.match(out.raid.xp, /^Lead rebel earned 160 XP and reached level 2\. 1 perk point/);
   assert.match(out.raid.next, /The fuel convoy will bring Station Myrtia new men\./); assert.doesNotMatch(out.raid.next, /raiding party/, 'heat 10: no hunters');
-  assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-74/); assert.equal(out.raid.again, null, 'said once');
+  assert.match(out.raid.log, /^Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AKMS/); assert.equal(out.raid.again, null, 'said once');
   assert.equal(out.free.title, 'Station Myrtia is Myrtia again.'); assert.equal(out.free.their, '9 of 16 dead, the rest pulled out of Myrtia.'); assert.equal(out.free.wounded, 'Nobody.'); assert.equal(out.free.taken, 'Nothing.');
   assert.equal(out.free.extras, 'Their radio silenced, everyone brought home (80 XP). Not done: knock out the APC.'); assert.equal(out.raid.extras, null, 'an older result has none');
   assert.equal(out.felt.felt, 'The radio in Myrtia is silent: for a day it gets no new men and sends no column. The half-track you burnt is missing from the next fight there. They never raised the alarm: 4 heat instead of 10.');
@@ -67,7 +67,7 @@ try {
   assert.equal(out.dead.taken, 'Nothing.'); assert.match(out.dead.wounded, /^Lead rebel \(fit in two days\), Mila \(fit in a day\)\.$/);
   assert.equal(out.gone.title, 'Station Myrtia still stands.'); assert.equal(out.gone.xp, null); assert.match(out.gone.wounded, /Lead rebel/);
   assert.equal(out.post.title, 'Checkpoint Khorava is gone. Khorava is free.'); assert.match(out.post.next, /take Khorava back in about three days/); assert.equal(out.postLeft.their, '3 down. They will be replaced.'); assert.equal(out.postLeft.next, 'No hunters are looking for you yet.');
-  assert.equal(out.convoy.title, 'The supply convoy is broken.'); assert.equal(out.convoy.taken, "From the convoy's crates: 1 AK-74."); assert.match(out.convoy.next, /another convoy in two days/); assert.equal(out.convoyLeft.title, 'The supply convoy got away.');
+  assert.equal(out.convoy.title, 'The supply convoy is broken.'); assert.equal(out.convoy.taken, "From the convoy's crates: 1 AKMS."); assert.match(out.convoy.next, /another convoy in two days/); assert.equal(out.convoyLeft.title, 'The supply convoy got away.');
   assert.equal(out.camp.title, 'Oros Camp held. The raiding party is broken.'); assert.equal(out.campLost.title, 'Oros Camp has fallen.'); assert.match(out.campLost.note, /3 items of the stash/);
   assert.equal(out.held.title, "Marezha held. The Occupier's column is broken."); assert.equal(out.held.their, '9 down.'); assert.equal(out.fallen.title, 'Marezha has fallen to the Occupier.');
   assert.match(out.marched.next, /A column is at the gates of Marezha\./);
@@ -75,7 +75,7 @@ try {
 
   const p = await (await b.newContext({viewport: {width: 1280, height: 720}, deviceScaleFactor: process.env.SHOT_DPR ? +process.env.SHOT_DPR : 1})).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(([k, c, r]) => { if (sessionStorage.getItem('in')) return; sessionStorage.setItem('in', 1); localStorage.setItem(k, JSON.stringify(c)); localStorage.setItem('loya-result', JSON.stringify(r)); },
-    [KEY, save, {opId: save.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 10, kills: 4, xp: 160, items: [], spoils: [{id: 'w_ak47', name: 'AK-47', kind: 'weapon', cat: 'ar', value: 4900}], allies: {mila: {down: true, kills: 1}}, heard: ['supply-convoy']}]);
+    [KEY, save, {opId: save.deployment.id, outcome: 'extracted', objective: {done: false}, losses: 10, kills: 4, xp: 160, items: [], spoils: [{id: 'w_ak47', name: 'AKMS', kind: 'weapon', cat: 'ar', value: 4900}], allies: {mila: {down: true, kills: 1}}, heard: ['supply-convoy']}]);
   await p.goto(`${U}/island.html#result`, {timeout: 90000}); await ready(p); const card = p.locator('#raid-report'); await card.waitFor({timeout: 60000});
   assert.equal(await p.locator('#toast').isVisible(), false, 'not said twice');
   for (const [w, h] of [[1024, 640], [1280, 720], [1920, 1080], [2560, 1440], [3440, 1440]]) {
@@ -87,7 +87,7 @@ try {
   }
   await p.keyboard.press('Escape'); assert.equal(await card.count(), 0, 'Escape closes it');
   await p.reload({timeout: 90000}); await ready(p); await p.waitForSelector('.journal-recent li');
-  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AK-47 \(AK-74\)\. Wounded: Mila/);
+  assert.equal(await card.count(), 0, 'a reload does not say it again'); assert.match(await p.locator('#campaign-journal').textContent(), /Station Myrtia still stands\. 10 dead, 6 left\. Taken: 1 AKMS\. Wounded: Mila/);
   // a fight the map resolves itself (a fresh band, away from every contact) says the same above its recovery report
   await p.evaluate(k => localStorage.removeItem(k), KEY); await p.setViewportSize({width: 1280, height: 720});
   await p.goto(`${U}/island.html#new`); await p.reload({timeout: 90000}); await ready(p); await p.click('.opening-skip', {timeout: 15000}).catch(() => {});

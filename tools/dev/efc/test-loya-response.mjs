@@ -35,12 +35,16 @@ try {
   for (const w of Object.values(W)) assert.equal(w.twice, w.once, 'a post goes silent once a raid (W42)');
   assert.deepEqual(at(W.first), [[0, 0], [0, 0]], 'the first raid: HQ sends nobody'); assert.deepEqual(at(W.second), [[1, 1], [1, 1]], 'the next two: one squad'); assert.deepEqual(at(W.calm), [[1, 2], [2, 2]], 'routine patrols: two squads, mortars after a minute');
   assert.equal(W.search.soon[0], 1); assert.equal(W.search.later[0], 2, 'an active search: a minute from level to level'); assert.equal(W.search.last, 3); assert.ok(W.full.soon[0] >= 3);
-  const [N, A, B, C, D] = R, has = (r, k) => r.guns.includes(k);
+  const [N, A, B, C, D] = R;
   assert.equal(N.tier, null); assert.deepEqual([A, B, C, D].map((r) => r.tier), [0, 1, 2, 3]);
   assert.equal(new Set(R.map((r) => r.n)).size, 1, 'the response adds no men');
   assert.deepEqual([A.elite, B.elite, C.elite], [0, N.elite, N.elite + 1]); assert.ok(D.elite >= C.elite); assert.ok(C.target && D.target && !A.target);
   assert.equal(A.eliteMen, 0); assert.deepEqual([A.shields, A.mk], [0, 0]); assert.equal(B.shields, N.shields); assert.equal(D.shields, N.shields + 1); assert.equal(D.mk, N.mk);
-  assert.deepEqual([A, B, C, D].map((r) => [r.gren > 0, r.mg > 0, r.old]), [[false, false, 0], [true, false, 0], [true, true, 0], [true, true, 0]], 'the specialists are the grenadier and the machine gunner of 96f'); assert.ok(has(C, 'rpkc') && has(D, 'rpkc') && has(D, 'sks'));
+  assert.deepEqual([A, B, C, D].map((r) => [r.gren > 0, r.mg > 0, r.old]), [[false, false, 0], [true, false, 0], [true, true, 0], [true, true, 0]], 'the specialists are the grenadier and the machine gunner of 96f'); 
+  // what they carry rises with the response (Vincent, 1 Jan 2027, GUNS.md FG2): plain AKMS first, railed ones from containment on, three or four parts at suppression
+  const share = (r, re) => r.guns.filter((k) => re.test(k)).length / r.guns.length, plain = /^ak47$/, railed = /ak_railhg|ak_15k/, heavy = /ak_rpk/;
+  console.log('guns', JSON.stringify([A, B, C, D].map((r) => [plain, railed, heavy].map((re) => +share(r, re).toFixed(2)))));
+  assert.ok(share(A, plain) > 0.5 && !share(A, railed) && share(B, plain) < share(A, plain) && !share(C, plain) && share(C, railed) > 0.4 && share(D, railed) > 0.4); assert.ok(share(C, heavy) && share(D, heavy));
   assert.ok(A.react > B.react && B.react > C.react && C.react > D.react && B.react === N.react); assert.ok(A.err > B.err && C.err > D.err && B.err === N.err); assert.equal(A.dmg, D.dmg);
   assert.deepEqual([N, A, B, C, D].map((r) => r.heat), [0, -1, 0, 1, 2]); assert.ok(R.every((r) => r.quietTier === 0), 'nothing is sent before something happens');
   assert.equal(A.after.squads, 0, 'the first silent post is not answered'); assert.equal(B.after.tier, 1); assert.equal(C.after.tier, 2); assert.ok(D.after.tier >= 2 && D.after.heat === 3);

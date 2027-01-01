@@ -71,9 +71,9 @@ const EFC_ALLY_KINDS = {
   svd: 'sharpshooter countersniper',
   mk14: 'sniper',
 };
-/* The game's guns of each kind; with two, half the band has the one and half the other. There is no AK-74 in the game: the older
-   7.62 rifles stand in for it (as in island/loya/standard.js) */
-const EFC_ALLY_GUNS = { ak74: ['ak47', 'vz58a'], ak74m: ['ak74m'], ak15k: ['ak15k'], rpk: ['rpk'], pkm: ['pkm'], smg: ['mp5', 'ppsh41'], shotgun: ['rem870', 'm1014'], hunting: ['mosin'], svd: ['svd'], mk14: ['mk14'] };
+/* The game's guns of each kind, as item ids (20b: 'w_ak74m' is a Railed AKMS, with all its parts); with two, half the band has the one and
+   half the other (as in island/loya/standard.js) */
+const EFC_ALLY_GUNS = { ak74: ['w_ak47'], ak74m: [EFC_BUILDS.railed], ak15k: [EFC_BUILDS.ak15k], rpk: [EFC_BUILDS.heavy], pkm: ['w_pkm'], smg: ['w_mp5', 'w_ppsh41'], shotgun: ['w_rem870'], hunting: ['w_mosin'], svd: [EFC_BUILDS.scoped], mk14: [EFC_BUILDS.heavyMosin] };
 function efcAllyKind(cls) { return Object.keys(EFC_ALLY_KINDS).find((k) => EFC_ALLY_KINDS[k].split(' ').includes(cls)) || 'ak74'; }
 /* W100: a gun you gave them (a.gun: its kind, a.model: the item, a.parts: what is on it; island/loya/gear.js) comes before the class's. Of two
    models, one that takes the parts. */
@@ -81,8 +81,8 @@ const EFC_ALLY_ATT = { reddot: 'red', scope: 'acog', suppressor: 'sil', bipod: '
 function efcAllyKindOf(a) { return Object.hasOwn(EFC_ALLY_GUNS, a.gun || '') ? a.gun : efcAllyKind(a.class); }
 function efcAllyAtt(a) { return (Array.isArray(a.parts) ? a.parts : []).map((p) => EFC_ALLY_ATT[p]).filter(Boolean); }
 function efcAllyGun(a, k) {
-  const it = a.gun && a.model && efcItemDef(a.model); if (it && it.weapon && WEAPONS[it.weapon.wkey]) return it.weapon.wkey;
-  const all = EFC_ALLY_GUNS[efcAllyKindOf(a)], att = efcAllyAtt(a), fit = all.filter((w) => att.every((p) => attFits(WEAPONS[w], p))), G = fit.length ? fit : all;
+  if (a.gun && a.model && efcGunOf(a.model)) return a.model;
+  const all = EFC_ALLY_GUNS[efcAllyKindOf(a)], att = efcAllyAtt(a), fit = all.filter((w) => att.every((p) => attFits(efcGunOf(w).def.base, p))), G = fit.length ? fit : all;
   return G[(efcStrHash(a.id) + k) % G.length];
 }
 function efcAllyMg(b) { return !!b && !!b.efcAlly && /^(rpk|pkm)$/.test(b.efcAlly.kind); } // a machine gun, whichever model
@@ -105,10 +105,15 @@ function efcAllyDress(b) {
   if (b.model.gunKey !== def.key) setSoldierGun(b.model, def.key);
   soldierLook(b.model, b.skin, 0);
 }
+/* That gun for the engine: { gun, att }. What you gave them comes before the build's own part in the same place */
+function efcAllyArm(a, k) {
+  const { def } = efcGunOf(efcAllyGun(a, k)), base = def.base, given = efcAllyAtt(a).map((p) => (base.id === 'mosin' && p === 'acog' ? 'mos_pu' : p)).filter((p) => attFits(base, p));
+  return { gun: base.id, att: attNormalize(base, [...given, ...(def.att || [])]) };
+}
 /* Who an ally is: what of efcAlly follows from the person (the k-th of them), and nothing of the raid */
 function efcAllyIs(a, k) {
   const level = clamp(a.level | 0 || 1, 1, 10);
-  return { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKindOf(a), gun: efcAllyGun(a, k), att: efcAllyAtt(a), parts: a.parts || [], wear: a.wear || [], skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
+  return { k, id: a.id, name: a.name || 'Rebel', from: a.from || '', cls: a.class, kind: efcAllyKindOf(a), ...efcAllyArm(a, k), parts: a.parts || [], wear: a.wear || [], skin: efcLoyaSkinId(efcLoyaLookFor({ id: a.id, name: a.name, cosmetics: a.cosmetics })),
     diff: Object.assign({}, DIFF[2], { head: 0.05, dmg: 0.55 + level * 0.03, nade: 1 }) };
 }
 /* The bots a raid with these allies needs: the allies, and enough others for the bigger enemy force and its reinforcements. Made when the

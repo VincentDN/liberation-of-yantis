@@ -22,11 +22,11 @@ try {
     const clip = new THREE.Box3().setFromObject(i.mag), d = WEAPONS.mosin, cal = EFC_SIGHT_CAL.mosin; let tris = 0;
     buildGunModel('mosin').group.traverse((o) => { if (o.isMesh) tris += o.geometry.attributes.position.count / 3; });
     return { state: EFC_MOSIN.state, boltTurns: b.y, slideStays: s.y, pulled: sz - z0, clip: clip.getSize(new V3()).toArray(), tris, level: Math.abs(cal.rear[1] - cal.post[1]),
-      len: new THREE.Box3().setFromObject(i.group).getSize(new V3()).z, item: efcCall('item:def', 'w_mosin'), bots: BOT_WEAPONS.includes('mosin') || EFC.cfg.mkWeapon === 'mosin', shots: Math.ceil(100 / propDamage(d, 25)), modes: efcFireModes(d) };
+      len: new THREE.Box3().setFromObject(i.group).getSize(new V3()).z, item: efcCall('item:def', 'w_mosin'), bots: BOT_WEAPONS.includes('mosin'), shots: Math.ceil(100 / propDamage(d, 25)), modes: efcFireModes(d) };
   });
   assert.equal(m.state, 'ready'); assert.ok(m.boltTurns < 0.5 && m.slideStays > 0.999 && Math.abs(m.pulled - 0.09) < 1e-6, 'the handle turns, the cocking piece only slides ' + JSON.stringify(m));
   assert.ok(m.len > 1.2 && m.len < 1.35 && m.clip[1] > 0.06 && m.clip[1] < 0.09, 'real size ' + JSON.stringify(m)); assert.ok(m.tris < 30000 && m.level < 1e-6);
-  assert.ok(m.item.noLoot && m.item.value <= 1000 && !m.bots && m.shots === 2); assert.deepEqual(m.modes, ['bolt']);
+  assert.ok(m.item.noLoot && m.item.value <= 1000 && !m.bots && m.shots === 2, 'only the Marksman carries one (1 Jan 2027) ' + JSON.stringify(m)); assert.deepEqual(m.modes, ['bolt']);
   ok('model baked: 1.23 m, bolt and clip separate, level sights; low value, never loot nor a Warden gun; two body hits at 25 m');
 
   await page.evaluate(() => { efcCall('stash:setFreeKit', true); efcOn('damage', (dmg, v) => (v && v.isPlayer ? 0 : dmg)); });

@@ -3,7 +3,8 @@
    itself. Until the band has a stolen gun, the lines about the gun and the way out come back in the next raids too.
    While the operation's own objective is open ('loya:objective', { done }) the way out is not shown: leaving early wins nothing.
    And one certainty: until the band has promoted somebody, the first Warden to fall at the Oros roadblock wears a vest, which the first
-   promotion needs (EFC_FR.VEST_AT = '' turns it off).
+   promotion needs (EFC_FR.VEST_AT = '' turns it off). And since most of them carry a plain AKMS (40j, 1 Jan 2027), until then the leader of the
+   post the raid is about has a Railed AKMS in every raid, which that promotion asks for too.
    Never in Quick raids, a defence, a walk unarmed (99d: staying low is what gives a scout away), the opening or a campaign that is well under way. */
 const EFC_FR = { on: false, first: false, step: '', t: 0, el: null, guns: null, vest: false, exit: '', side: '', sideAt: 0, VEST_AT: 'oros-roadblock' };
 /* Partisan's weapon ids (island/band/troops.js GEAR), to know a gun in the campaign's ledger */
@@ -18,10 +19,18 @@ function efcFirstRaidNeed(c) {
   return won < 3 && !gun ? 'gun' : '';
 }
 /* Whether this operation owes the band its first vest: at the roadblock, with none in the stash and everyone still what they started as */
-function efcFirstRaidVest(c) {
-  if (!c || !c.deployment || c.deployment.source !== EFC_FR.VEST_AT || (c.stash && c.stash.vest > 0)) return false;
+function efcFirstRaidVest(c) { return !!c && !!c.deployment && c.deployment.source === EFC_FR.VEST_AT && !(c.stash && c.stash.vest > 0) && efcFirstRaidNobody(c); }
+/* Nobody has been promoted yet */
+function efcFirstRaidNobody(c) {
   const start = { mila: 'marksman', dragan: 'machinegunner' }; // as in island/convoy/roster.js DEFAULT_SQUAD; the others start as insurgents
   return Object.entries((c.band && c.band.fighters) || {}).every(([id, f]) => !f || !f.class || f.class === (start[id] || 'insurgent') || f.class === 'volunteer');
+}
+/* The leader's gun, while nobody has been promoted and the band has none like it. He keeps what makes him a grenadier, gunner or marksman */
+function efcFirstRaidLeader(c) {
+  if (!c || (c.stash && c.stash.ak74m > 0) || !efcFirstRaidNobody(c)) return null;
+  const b = EFC_OBJ.foes.find((q) => q.alive && !q.efcGunner && !q.efcLauncher && !q.efcMarksman && !q.efcShwMade && !q.efcAlly) || null;
+  if (b) efcArmGive(b, efcArmDef('railed'));
+  return b || null;
 }
 const EFC_FR_ROLL = EFC.services['loot:roll'];
 efcProvide('loot:roll', (table, ...a) => {
@@ -63,9 +72,9 @@ function efcFirstRaidExit() {
 }
 
 efcOn('raid:begin', () => {
-  const F = EFC_FR, op = EFC_LOYA_RAID.op; F.on = F.vest = false; efcFirstRaidSay('', '');
+  const F = EFC_FR, op = EFC_LOYA_RAID.op; F.on = F.vest = false; F.lead = 0; efcFirstRaidSay('', '');
   if (!op || op.quick || op.defend || op.scout || EFC_SLICE || efcCall('intro:active') || MATCH.online) return;
-  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), need = efcFirstRaidNeed(c); F.vest = efcFirstRaidVest(c); if (!need) return;
+  const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), need = efcFirstRaidNeed(c); F.vest = efcFirstRaidVest(c); F.lead = 1; if (!need) return;
   F.on = true; F.first = need === 'raid'; F.guns = efcFirstRaidGuns(); F.killed = false; F.exit = ''; efcFirstRaidStep(F.first ? 'brief' : 'fight');
   if (F.first) efcFirstCardOpen(); // what this is about, and the keys (00e)
 });
@@ -78,7 +87,8 @@ efcOn('ui:panel', (on, kind, id) => {
   if (c && c.kind === 'body' && EFC_FR.step !== 'out') efcFirstRaidStep('gun');
 });
 efcOn('tick', (dt) => {
-  const F = EFC_FR; if (!F.on || MATCH.state !== 'playing') return;
+  const F = EFC_FR; if (F.lead && MATCH.state === 'playing' && ++F.lead > 3) { F.lead = 0; efcFirstRaidLeader(efcLoyaRead(EFC_LOYA_KEYS.campaign)); } // once everybody has his part (99b)
+  if (!F.on || MATCH.state !== 'playing') return;
   F.t += dt;
   if (F.step !== 'brief' && F.step !== 'out' && efcFirstRaidHasGun()) efcFirstRaidStep('out');
   if (F.killed && (F.step === 'brief' || F.step === 'low')) efcFirstRaidStep('fight');

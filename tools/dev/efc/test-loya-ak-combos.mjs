@@ -1,6 +1,7 @@
 // The AKMS in any combination of parts (Vincent, 30 Dec 2026; 18g, 18ga, 18gc, 18gd): every pair of parts, and some hundreds of full builds drawn at
 // random. In each one every part is there, sits on its mount (muzzle devices on the bore, sights on the rail, grips against the handguard,
 // clear of the magazine at both ends of the slider), the barrel you picked is the barrel you see, and the build survives a save.
+// The Draco, AK-15K and Super Heavy barrels bring a receiver of their own: test-loya-gun-combos.mjs and test-loya-ak-platform.mjs have those.
 // Run after python3 build.py, over http: EFC_TEST_URL=http://127.0.0.1:8000/index.html node tools/dev/efc/test-loya-ak-combos.mjs [full builds, 300]
 import assert from 'node:assert/strict';
 import { openGame } from './harness.mjs';
@@ -12,7 +13,7 @@ try {
   await page.waitForFunction(() => EFC_LAZY.ready && EFC_LOYA_AK.state === 'ready', null, { timeout: 90000, polling: 200 });
   await page.evaluate(() => {
     const X = EFC_LOYA_AK.zen.x, v = new THREE.Vector3(), slots = {};
-    for (const d of efcCall('weaponmods:parts')) if (d.part.weapons.includes('ak47')) (slots[ATT[d.part.key].slot] ||= []).push(d.part.key);
+    for (const d of efcCall('weaponmods:parts')) if (d.part.weapons.includes('ak47') && !EFC_AKP.body[d.part.key]) (slots[ATT[d.part.key].slot] ||= []).push(d.part.key);
     const boxOf = (objs, only) => { const b = new THREE.Box3(); for (const o of objs) o.traverse((m) => { if (!m.isMesh || (only && !only(m))) return; const p = m.geometry.attributes.position, ix = m.geometry.index; for (let i = 0, n = ix ? ix.count : p.count; i < n; i++) b.expandByPoint(v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(m.matrixWorld)); }); return b; };
     /* what is wrong with one build */
     const faults = (att, pos) => {

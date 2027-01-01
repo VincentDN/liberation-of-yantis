@@ -20,7 +20,7 @@ try {
   assert.equal(g.state, 'ready'); assert.deepEqual(g.parts, ['barrel', 'belt', 'bipod', 'bolt', 'cover', 'grip', 'handle', 'mag', 'receiver', 'stock', 'trigger']);
   assert.ok(g.len > 1.15 && g.len < 1.25 && g.tri > 5000 && g.tri < 11000 && g.world, JSON.stringify(g)); ok(`model: ${g.len.toFixed(2)} m, ${g.tri} triangles, a world model of its own`);
   assert.deepEqual([g.slot, g.w, g.mag, g.bipod, g.modes], ['primary', 7.5, 100, true, ['auto']]);
-  assert.equal(g.found, false, 'never in a crate'); assert.deepEqual(g.ally, ['pkm']); assert.deepEqual(g.column, ['w_pkm', 'w_pkm']); assert.ok(g.old && g.rate); ok('scarce: no crate has one, the armoured column and the PKM classes do; an old save\'s cargo PKM still reads');
+  assert.equal(g.found, false, 'never in a crate'); assert.deepEqual(g.ally, ['w_pkm']); assert.deepEqual(g.column, ['w_pkm', 'w_pkm']); assert.ok(g.old && g.rate); ok('scarce: no crate has one, the armoured column and the PKM classes do; an old save\'s cargo PKM still reads');
   const r = await page.evaluate(() => {
     for (const e of entities) if (!e.isPlayer) e.off = true;
     const tick = () => { PL.ent.health = 100; matchTick(1 / 60, false); }, out = [];

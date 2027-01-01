@@ -44,7 +44,7 @@ const EFC_ITEM_LIST = [
 ];
 
 /* Weapons of the free loadout only (P6): their own weight and low value, never in a loot table nor on a Warden (noLoot) */
-const EFC_FREE_ONLY = { mosin: { w: 4.0, value: 500 }, sks: { w: 3.9, value: 600 } };
+const EFC_FREE_ONLY = { mosin: { w: 4.0, value: 500 } };
 
 const EFC_SHORT_CATS = new Set(['pistol', 'smg', 'shotgun']);
 /* Display names of the weapon slots (keys kept for saved stashes) */
@@ -54,6 +54,7 @@ function efcWeaponItems() {
   const out = [];
   if (typeof WEAPONS === 'undefined') return out;
   for (const wkey of Object.keys(WEAPONS)) {
+    if (EFC_RETIRED[wkey]) continue; // no longer a thing to own (18s)
     const W = WEAPONS[wkey], cat = EFC_AMMO_BY_CAT[W.cat] ? W.cat : 'ar', base = EFC_WEAPON_BASE[cat];
     const dmg = W.stats && Number.isFinite(W.stats.dmg) ? W.stats.dmg : 0.5;
     const w = W.mass ?? (wkey === 'm82' ? 12.9 : wkey === 'stg44' ? 4.6 : base[0]);
@@ -64,7 +65,7 @@ function efcWeaponItems() {
       weapon: { wkey, fam: EFC_AMMO_BY_CAT[cat], slot: EFC_SHORT_CATS.has(cat) ? 'sidearm' : 'primary', short: EFC_SHORT_CATS.has(cat), cat },
     };
     if (EFC_FREE_ONLY[wkey]) Object.assign(d, EFC_FREE_ONLY[wkey], { noLoot: true });
-    if (W.efcTest) d.noLoot = true; // test guns lie on the range's new-guns table only (18c-efc-pp19.js)
+    if (W.efcTest || EFC_DEALER_ONLY.includes(wkey)) d.noLoot = true; // test guns lie on the range's new-guns table only (18c-efc-pp19.js)
     out.push(d);
   }
   return out;
@@ -80,7 +81,7 @@ const EFC_GRID_STORAGE = {
   pack_s: [4, 4], pack_m: [5, 5], pack_l: [6, 6],
 };
 const EFC_ITEMS = {};
-for (const d of efcWeaponItems().concat(EFC_ITEM_LIST, efcCall('weaponmods:parts') || [])) {
+for (const d of efcWeaponItems().concat(EFC_ITEM_LIST, (efcCall('weaponmods:parts') || []).filter((d) => EFC_LOYA_MOD_GUNS.some((k) => d.part.weapons.includes(k) && attFits(WEAPONS[k], d.part.key))))) { // (a part that fits no gun that is left is gone too: 18s)
   d.size ||= d.weapon ? (d.weapon.cat === 'pistol' ? [2, 1] : [5, 2]) : EFC_GRID_ITEM_SIZES[d.id] || EFC_GRID_ITEM_SIZES[d.kind];
   if (EFC_GRID_STORAGE[d.id]) d.storage = EFC_GRID_STORAGE[d.id];
   EFC_ITEMS[d.id] = d;
@@ -95,6 +96,8 @@ const EFC_ITEM_ALIAS = { part_ak_khaki: 'loot_tobacco', /* S27: khaki is a workb
 function efcItemNorm(item) {
   if (!item || typeof item !== 'object') return null;
   if (EFC_ITEM_ALIAS[item.id]) item = { ...item, id: EFC_ITEM_ALIAS[item.id] };
+  if (efcRetiredKey(item.id)) item = efcRetire(item).item; // a gun that is gone is the nearest one that stays (18s)
+  else if (!efcItemDef(item.id)) { const now = efcPartNow(item.id); item = { ...item, id: efcPartGone(now) || now }; }
   const d = efcItemDef(item.id); if (!d) return null;
   const out = { id: d.id, n: Math.max(1, Math.floor(Number.isFinite(+item.n) ? +item.n : 1)) };
   if (d.stack > 1) out.n = Math.min(out.n, 1e6); else out.n = 1;
