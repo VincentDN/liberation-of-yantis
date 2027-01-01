@@ -34,7 +34,7 @@ efcGunsParts([
 for (const id of ['gun_comp', 'gun_brake', 'gun_prong']) if (!ATT[id].models.includes('sak21')) ATT[id].models.push('sak21'); // the stash item shares this list
 EFC_LOYA_MOD_GUNS.push('sak21');
 EFC_PAINT_GUNS.push('sak21'); // the tan takes the furniture paints (18gb)
-EFC_PAINT_FACTORY.sak21 = 'Tan (factory)';
+EFC_PAINT_FACTORY.sak21 = ['Tan (factory)', 0x5b4a35];
 /* Rail sliders (18h), [back, forward] in mm */
 EFC_RAILS.sak21 = { optic: (part) => (part === 'acog' ? [-30, 50] : [-50, 60]), under: () => [-20, 20], side: () => [-30, 20] };
 

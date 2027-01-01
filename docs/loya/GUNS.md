@@ -14,6 +14,7 @@ One gun, `w_ak47`, is the **AK Platform**; what is mounted on it names the build
 | Draco | `ak_draco` barrel, `nostock` | Draco |
 | AK-15K | `ak_15k` barrel, `ak_polymer`, `drc_stock`, `drc_grip` | AK-15K |
 
+- **Colors (Vincent, 1 Jan, evening):** the Draco's wood is called Pale Wood and is a color for every gun that takes one. The workbench lists the colors as a swatch and a name; the factory one follows the barrel (Draco Pale Wood, AK-15K Black, Super Heavy Sand). The DTK-1 on a Railed AKMS is a part: off, the plain AKMS muzzle is there.
 - **Rebuild test:** `test-loya-ak-platform.mjs` holds the RPK, Draco and AK-15K builds against the old models (same triangles, same shape; the sight sits 4.3 mm higher so that it clears the furniture, the magazine is solid).
 - **Measured** (`tools/dev/loya/gun-odds.mjs`, all 16 maps): 4.0 guns in containers a raid, of them AKMS 1.8, Draco 0.6, Railed AKMS, M9 and Remington 870 1 in 3 raids each, MP5 and Vector 1 in 6, PPSh 1 in 7,
   StG 44 1 in 13, AK-15K 1 in 16, Barrett M82 1 in 34. No retired gun on any map. Men: 79 % plain AKMS when HQ is calm, 91 % Railed AKMS at full response; elite posts 54 % Railed, 46 % AK-15K. A body drops the very gun it carried.

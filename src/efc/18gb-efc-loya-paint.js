@@ -10,9 +10,15 @@ const EFC_PAINTS = { // colours as seen (sRGB)
   black: { name: 'Black', color: 0x17181a, rough: 0.68 },
   grey: { name: 'Grey', color: 0x3e4043, rough: 0.68 },
   sand: { name: 'Sand', color: 0x76623f, rough: 0.66 }, // the Super Heavy furniture's own tan (18c): Vincent, 1 Jan 2027, a standard color for every AKMS part
+  palewood: { name: 'Pale Wood', color: 0x937a50, rough: 0.52 }, // the Draco's own wood (18l): Vincent named it on 1 Jan 2027 and wants it on the list
 };
 const EFC_PAINT_GUNS = ['ak47', 'sks', 'rpk'];
-const EFC_PAINT_FACTORY = {}; // what a gun without a paint wears, where that is not wood
+const EFC_PAINT_FACTORY = {}; // what a gun without a paint wears, where that is not wood: [name, color]
+const EFC_PAINT_WOOD = ['Wood (factory)', 0x643216];
+/* The same for a part that brings furniture of its own: on the AKMS, its barrel */
+const EFC_PAINT_FACTORY_PART = { part_ak_draco: ['Pale Wood (factory)', 0x937a50], part_ak_15k: ['Black (factory)', 0x17181a], part_ak_rpk: ['Sand (factory)', 0x76623f] };
+/* A paint as the workbench's lights show it, for the swatch beside its name: 2.3 times the light */
+function efcPaintSwatch(color) { const c = new THREE.Color(color).multiplyScalar(2.3); for (const k of ['r', 'g', 'b']) c[k] = Math.min(1, c[k]); return '#' + c.getHexString(); }
 const EFC_PAINT_MATS = new Map(); // paint -> { mats: source material -> painted copy, plain, world }
 for (const [id, p] of Object.entries(EFC_PAINTS)) ATT['paint_' + id] = { id: 'paint_' + id, slot: 'furniture', name: p.name, lvl: 1, fam: ['rifle'], models: EFC_PAINT_GUNS, mods: {}, paint: id };
 
@@ -49,7 +55,10 @@ function efcPaintMat(id, mat) {
 function efcPaintMeshes(root, id, which) {
   if (id) root.traverse((o) => { if (o.isMesh && which(o)) o.material = efcPaintMat(id, o.material); });
 }
-efcProvide('weaponmods:paintOptions', (item) => {
+/* id -> name, or with swatches -> [name, css color]; parts: a build in the making, whose barrel can change the factory color */
+efcProvide('weaponmods:paintOptions', (item, parts, swatches) => {
   const wkey = typeof item?.id === 'string' && !item.free ? item.id.replace(/^w_/, '') : '';
-  return EFC_PAINT_GUNS.includes(wkey) ? { '': EFC_PAINT_FACTORY[wkey] || 'Wood (factory)', ...Object.fromEntries(Object.entries(EFC_PAINTS).map(([id, p]) => [id, p.name])) } : null;
+  if (!EFC_PAINT_GUNS.includes(wkey)) return null;
+  const own = (parts || item.mods?.parts || []).map((id) => EFC_PAINT_FACTORY_PART[id]).find(Boolean) || EFC_PAINT_FACTORY[wkey] || EFC_PAINT_WOOD;
+  return Object.fromEntries([['', own], ...Object.entries(EFC_PAINTS).map(([id, p]) => [id, [p.name, p.color]])].map(([id, [name, color]]) => [id, swatches ? [name, efcPaintSwatch(color)] : name]));
 });
