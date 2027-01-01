@@ -55,6 +55,47 @@ Also found: while the report is hidden and waiting, Escape closes it, so it can 
 **Check:** extend `tools/dev/island/test-victory.mjs`: free Khorava with a long report at 1024x640, 1920x1080, 2560x1440 and 3440x1440, by raid and by Auto-resolve;
 no two message boxes may be visible together, and the report is there after the banner. Run `test-raid-report`, `test-names`, `test-first-hour` and `test-ending` again.
 
+## P2 — A campaign menu you can read at a glance (Vincent, 1 Jan 2027; plan only)
+
+> "campaign menu needs a bigger rework, its very messy and hard to know what to click. There should be one prominent Loadout and Stash button that drops
+> you into stash, no separate workbench, and remove all the fluff and reports for now." On the foot of the panel: "remove all this, theres no point".
+> "counterattacks should have a bright red bar so it is very clear"
+
+**Nothing is built; it starts when Vincent says go.** Mock-up: project files, `liberation-of-yantis/campaign-menu/2027-01-01_campaign-menu-before-after.png`.
+
+**The left panel becomes four things:** "Your band: 10 of 12 fit", one big green **Loadout and stash** button, Rebel band, Walk the camp.
+
+| Card | What | Size |
+| --- | --- | --- |
+| MN1 One button to the stash | "Loadout and stash" opens the game's stash screen for the lead rebel at once. Today "Loadout and looks" stops at the operator screen first, and "Stash" only scrolls the band panel to another list. Done, Back and Escape return to the map. The workbench stays inside that screen, on each gun; its links in the top bar and in Rebel band go. Looks stay on each rebel in Rebel band | S |
+| MN2 Clear the panel | Gone: the eight numbers, Overview, Stash, Operations, Intelligence, Journal, the travel text, Map key, Controls, Ambience and Music; on the right, Field reports and Operation progress; in the top bar, Shooting range. The right keeps one small card: the next goal and "Show on the map" | M |
+| MN3 The red bar | While a column is out: one solid bright red bar at the top of the map, white text, "Khorava: counterattack, 11 hours" (until it arrives; under siege, until the place falls) and "Show". The label over the column turns the same red and says "20 men", not a bare "20". The whole bar is red, no coloured edge | S |
+
+**Where the removed things are still found**
+
+- Wounds, levels, perk points, rounds, the band's spare equipment, the Occupier's response and heat: Rebel band, as today. That equipment is for fighters and is
+  not the stash behind the big button, so it is called "Band supplies" there.
+- Sound: Settings in the main menu. The island's music follows it already; the ambience must start to. An old "off" from the removed switches is
+  forgotten, or those players would have no way to turn it on again.
+- Keys and how things work: Settings, Handbook. Travel: the line on the map and "Stop travel" in the clock bar.
+- The reports: the log is still written to the save, only not shown, so it can come back. New events still pass as short messages.
+
+**What must not get lost.** The goal card also carries the warning that the camp is being hunted, and "Prepare the defence (2 h)". The warning stays in the card.
+The button moves onto the red bar with whether the band can be there in time, for it is only offered during a counterattack.
+
+**Fits with the other plans**
+
+- *"Khorava is free"* (above): the red bar waits while that banner shows, like every other message. The report after a raid stays; this plan does not touch it.
+- *The new camp* ([CAMP.md](CAMP.md), P5): Walk the camp keeps its place and later lights up only for a reason (CM4). The "!" of CM2 goes on "Rebel band", because
+  the band card it was planned for becomes one line.
+
+**Files:** `island/map/campaign-shell.js`, `campaign-hud.js`, `campaign-ui.js`, `campaign-ambience.js`, `parties.js`, `campaign-world.js`; `island/shared/topbar.js`;
+`island/loya/bridge.js`, `music.js`, `perks.js`, `theme.css`; `src/efc/50-efc-ui-hideout.js`, `90-efc-loya-bridge.js`, `90e-efc-loya-return.js`.
+**Check:** a new player finds the stash in one click, and it is the lead rebel's. Change a gun, go back, and the map has it. `island-screens.mjs` (`PART=map,cards,band`) at
+all five sizes, with a column out, a siege, and a column while the camp is hunted. Ten island tests read the log, the switches or the old buttons and change with it
+(`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
+Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
+
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
 Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
