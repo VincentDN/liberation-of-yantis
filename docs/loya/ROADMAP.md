@@ -29,6 +29,32 @@ The playable opening (`src/efc/97d-efc-loya-intro.js`, "This is Yantis"). **On `
 
 Enemies and allies get stuck on the map. Causes, measurements and the eleven steps (PF1 to PF11): [PATHFINDING.md](PATHFINDING.md). **On `beta` 24 Dec:** all eleven steps; waits for Vincent's look.
 
+## P2 — "Khorava is free" runs through the other messages (Vincent, 1 Jan 2027; plan only)
+
+Back from the raid that frees a place, the banner (flag, "Khorava is free.", two lines) is drawn over the after-raid report and the texts run through
+each other. **Nothing is built; it starts when Vincent says go.** Causes read from the code and his screenshot, not replayed.
+
+**Cause.** `map/campaign-ui.js` starts the banner (`celebrate`, `loya/victory.js`) and the report (`showReport`, `loya/raid-report.js`) at the same moment.
+The report waits for the banner only on windows up to 1000 px high (last `#raid-report` rule in `loya/theme.css`). On a taller window both show, and a full
+report reaches up into the banner. It happens for every freed place. The same banner can also meet:
+
+- the result panel after Auto-resolve, and any panel opened in the ten seconds the banner stays (it is drawn above them, and no rule covers them);
+- the short messages, which move to the top of the map while a report is open, and can reach the banner on a low window;
+- a second banner, when a village rises by itself while the first still shows: both stand in the same spot.
+
+Also found: while the report is hidden and waiting, Escape closes it, so it can be lost unread.
+
+**Fix.** One at a time: the banner first, then the rest.
+
+1. The report, the Auto-resolve result and short messages wait until the banner is gone, on every window size. The map stays paused behind a report, as today.
+2. A click or any key ends the banner at once, so nobody has to sit out the ten seconds. That press does nothing else. The song plays on.
+3. The report then appears, and Escape only closes it once it can be seen. The Auto-resolve panel gets its keyboard focus then too.
+4. A second banner waits for the first. The war's ending still follows the last banner (`yantisIsFree`, timed in `loya/ending.js`, must follow an early end too).
+
+**Files:** `island/loya/victory.js`, `raid-report.js`, `ending.js`, `theme.css`; `island/map/campaign-ui.js`, `map-runtime.js` (short messages).
+**Check:** extend `tools/dev/island/test-victory.mjs`: free Khorava with a long report at 1024x640, 1920x1080, 2560x1440 and 3440x1440, by raid and by Auto-resolve;
+no two message boxes may be visible together, and the report is there after the banner. Run `test-raid-report`, `test-names`, `test-first-hour` and `test-ending` again.
+
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
 Yantis is released under Vincent's own name, open source (all code MIT, `island/` and `showcase/` included). **22 Dec 09:05 UTC:
