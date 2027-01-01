@@ -40,25 +40,25 @@ Enemies and allies get stuck on the map. Causes, measurements and the eleven ste
 | SF1 Save to file | Rebel band, under Saves: "Save to file" next to "Save the campaign". It saves the campaign as it is now and downloads one small file, `yantis-day-12.json` | S |
 | SF2 Load from file | "Load from file" in the same place, and on the main menu beside Campaign, because a new window has no campaign and so no Rebel band yet. The file is read first, then one question says what is in it and what it replaces, then the page opens on that campaign | M |
 
-**In the file:** the campaign, the stash with its guns and builds, and the rebels' looks. **Not in it:** settings, the list of earlier saves, and a raid under way.
+**In the file:** the campaign, the stash with its guns and builds, the rebels' looks, and the settings (volume, mouse speed, keys, graphics; Vincent said yes, 1 Jan). **Not in it:** the list of earlier saves, and a raid under way.
 
 **Rules**
 
 1. Nothing is written until the file has been read whole and the player has said yes. A damaged file, another kind of file, or one from a newer version gets one plain line, and the campaign stays as it was.
-2. The campaign that was there is kept as a save, as "Go back" does today. The stash **is** replaced, unlike with "Go back", and has no copy in the browser. The question says so and offers "Save to file" first.
-3. If storage runs out halfway, everything goes back to how it was: never a new campaign with the old stash.
+2. The campaign that was there is kept as a save, as "Go back" does today. The stash and the settings **are** replaced, unlike with "Go back", and have no copy in the browser. The question says so and offers "Save to file" first.
+3. If storage runs out halfway, everything goes back to how it was: never a new campaign with the old stash or settings.
 4. An incognito window forgets everything when it is closed. To keep what was played there, save to a file again.
 
 **How.** Reuse what is there: `store.goBack` (its revision stops an open tab from writing over the loaded campaign), `keepSave`, `forgetRaid`, `ask`, `normalize` with
 `save-check.js`. The main menu button opens `island.html#load-file`, which asks before the map is built, where `#start-over` is handled today, so there is one way in.
 
-**Trap.** On /beta/ the game page stores the stash as `claudov-beta:efc_stash_v1`; the island page does not know which channel it is on. `build.py` has to tell it. Do not add
-the stash to `EFC_PAGES_SHARED`: live and beta would then share one stash. The file uses the plain names, so a beta file also loads on the live game.
+**Trap.** On /beta/ the game page stores the stash as `claudov-beta:efc_stash_v1` and the settings as `claudov-beta:dc_settings`; the island page does not know which channel it is on. `build.py` has to tell it. Do not add
+either to `EFC_PAGES_SHARED`: live and beta would then share one stash. The volume (`loya-volume`) and the island's sound switches (`loya-island-music`, `parp-sfx`) have keys of their own. The file uses the plain names, so a beta file also loads on the live game.
 
 **Fits with the P2 campaign menu** (below): Rebel band stays there, so both buttons keep their place. Either can be built first.
 
 **Files:** new `island/loya/save-file.js`; `island/loya/saves-panel.js`, `save-rescue.js`; `src/efc/50-efc-ui-menu.js`, `90-efc-loya-bridge.js`; `build.py`; BRIDGE.md, the handbook.
-**Check:** new `tools/dev/island/test-save-file.mjs`: save in one browser profile, load in an empty one, and the day, band, stash and looks are the same; on a normal build and on
+**Check:** new `tools/dev/island/test-save-file.mjs`: save in one browser profile, load in an empty one, and the day, band, stash, looks, volume and mouse speed are the same; on a normal build and on
 a beta build (as `tools/dev/loya/test-pages-handoff.mjs` makes one). Also a damaged file, a newer one, full storage, a second open tab, and a file with page code in a rebel's name (it must show as text).
 Run `test-saves` and `test-save-rescue` again.
 
