@@ -130,6 +130,7 @@ try {
     const did = await promote(); if (did.length) { log('promoted', did); await shot('promoted'); } const got = await recruit(); if (got) log('recruited', got);
     s = await heal(await see());
     const siege = !process.env.ONLY && s.counter.find((a) => ['marching', 'besieging'].includes(a[1])), next = siege ? siege[0].replace('retake-', '') : PLAN.find((i) => (s.own[i] ? s.own[i] === 'invader' : !s.gone.includes(i)) && (tries[i] || 0) < (i === 'kastro' ? 16 : 4)); // (Yantov falls district by district, W22)
+    const gone = await pg.evaluate(() => PARP_MAP.travel.campaign.lost || null); if (gone) { log('THE WAR IS LOST', gone); await shot('lost'); break; } // the camp fell a second time
     if (!next) { log('nothing left on the plan'); break; }
     // a freed district of Yantov is held for a while before the next (CITY_RULE.hours): the world runs on until then, or until he strikes
     if (next === 'kastro' && !siege) {

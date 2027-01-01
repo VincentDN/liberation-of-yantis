@@ -1,4 +1,21 @@
 {
+ "novice": {
+  "roadblock": [0.75, 0.75],
+  "checkpoint": [0.75, 0.5],
+  "patrol post": [0.25, 0.5],
+  "raiders in the hills": [0.75, 0.75],
+  "hunter column": [0.75, 0.75],
+  "village": [0.25, 0.5],
+  "town": [0.25, 0.25],
+  "fort": [0.25, 0.75],
+  "town defence": [0.75, 0.75],
+  "fort defence": [0.75, 0.5],
+  "camp defence": [0.75, 0.75],
+  "Yantov": [0.25, 0.69],
+  "supply convoy": [0.5, 0.83],
+  "fuel convoy": [0.25, 0.75],
+  "armoured column": [0.25, 0.25]
+ },
  "average": {
   "roadblock": [0.75, 0.75],
   "checkpoint": [0.75, 0.75],
@@ -13,6 +30,23 @@
   "camp defence": [0.75, 0.75],
   "Yantov": [0.5, 0.75],
   "supply convoy": [0.33, 0.83],
+  "fuel convoy": [0.5, 0.75],
+  "armoured column": [0.25, 0.5]
+ },
+ "good": {
+  "roadblock": [0.75, 0.75],
+  "checkpoint": [0.75, 0.75],
+  "patrol post": [0.25, 0.5],
+  "raiders in the hills": [0.75, 0.75],
+  "hunter column": [0.75, 0.75],
+  "village": [0.75, 0.5],
+  "town": [0.5, 0.75],
+  "fort": [0.25, 0.75],
+  "town defence": [0.75, 0.75],
+  "fort defence": [0.5, 0.75],
+  "camp defence": [0.75, 0.75],
+  "Yantov": [0.69, 0.94],
+  "supply convoy": [0.83, 0.83],
   "fuel convoy": [0.5, 0.75],
   "armoured column": [0.25, 0.5]
  }
