@@ -6,6 +6,7 @@
 //   battle  one of the large battles of the developer menu, SIZE=heavy|large|huge (the map id is then the battle's), the player stands where he starts
 // Numbers are per soldier-minute of wanting to move: `stuck` seconds without getting anywhere (under 0.4 m in 1.5 s), `loop` seconds of going to and
 // fro (under 1.5 m from where he was 6 s ago after walking 6 m), `rub` seconds pushed against something (b.bump over a half),
+// `standing inside another`: share of standing time with another standing man under half a metre away (U21), PAIRS=1 lists who;
 // `idle` seconds standing with somewhere to go and no way there, `free` calls of botUnstick; `nopath` setPath calls that found no way.
 import fs from 'node:fs';
 import { openGame, launchEfcBrowser } from '../efc/harness.mjs';
@@ -21,13 +22,16 @@ async function audit([map, kind, secs, seed]) {
   Math.random = efcRng(seed);
   if (kind !== 'battle') { efcEmit('loya:op', op); efcCall('loya:start', { op, rebel: op.rebel }); Settings.map = map; await mapEnsure(map); startMatch({}); }
   EFC_DEV.aggro = kind === 'walk' || kind === 'follow'; EFC_DEV.health = kind !== 'fight'; if (kind === 'battle' && efcConvoyMap()) EFC_AMB.goAt = 0;
-  const W = new Map(), at = {}, T = { want: 0, stuck: 0, loop: 0, free: 0, rub: 0, idle: 0, nopath: 0, paths: 0, worst: 0, legs: 0, done: 0, gap: [], ported: 0, slow: 0 }, me = PL.ent; let on = true;
+  const W = new Map(), at = {}, T = { want: 0, stuck: 0, loop: 0, free: 0, rub: 0, idle: 0, nopath: 0, paths: 0, worst: 0, legs: 0, done: 0, gap: [], ported: 0, slow: 0, stand: 0, shared: 0, eyes: 0, pairs: {} }, me = PL.ent; let on = true;
   const place = (b, k, n) => { const key = Math.round(b.pos.x / 2) * 2 + ',' + Math.round(b.pos.y) + ',' + Math.round(b.pos.z / 2) * 2, a = at[key] || (at[key] = { n: 0, k: {}, who: {}, t: {} }); a.n += k === 'rub' ? 0 : n; a.k[k] = (a.k[k] || 0) + n; a.who[b.name] = 1; a.t[b.tactic] = (a.t[b.tactic] || 0) + 1; };
   const u0 = botUnstick; botUnstick = function (b, now) { if (on) { T.free++; } return u0(b, now); };
   const s0 = setPath; setPath = function (b, t) { s0(b, t); if (on) { T.paths++; if (!b.path) { T.nopath++; const w = W.get(b); if (w) w.no = MATCH.time; place(b, 'nopath', 0.1); } } };
   const c0 = efcAllyLog; efcAllyLog = function (k, o) { if (k === 'catchUp') T.ported++; return c0(k, o); };
   const men = () => entities.filter((b) => !b.isPlayer && !b.isRemote && b.alive && !b.off && !b.efcMarksman);
-  const watch = (dt) => { const now = MATCH.time;
+  const still = (b) => hyp(b.vel.x, b.vel.z) < 0.35, kindOf = (b) => (b.isPlayer ? 'player' : (b.efcAlly ? 'ally ' + b.efcAlly.order.type : 'warden') + ' ' + b.tactic + (b.downed || b.efcDown ? ' down' : ''));
+  const watch = (dt) => { const now = MATCH.time, L = men().filter(still); if (me.alive && still(me)) L.push(me);
+    if (me.alive && men().some((b) => Math.abs(b.pos.y - me.pos.y) < 1 && hyp(b.pos.x - me.pos.x, b.pos.z - me.pos.z) < 0.4)) T.eyes += dt;
+    for (const b of L) { if (b !== me) T.stand += dt; for (const o of L) if (o !== b && Math.abs(o.pos.y - b.pos.y) < 1 && hyp(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 0.5) { if (b !== me) T.shared += dt; const k = [kindOf(b), kindOf(o)].sort().join(' + '); T.pairs[k] = (T.pairs[k] || 0) + dt / 2; break; } }
     for (const b of men()) {
       let w = W.get(b); if (!w || w.life !== b.spawnAt) W.set(b, w = { life: b.spawnAt, h: [], walked: 0, s: 0, x: b.pos.x, z: b.pos.z });
       const wants = hyp(b.input.mx, b.input.mz) > 0.12 && b.tactic !== 'fight' && !(b.tactic === 'cover' && b.atCover) && now >= (b.blindT || 0);
@@ -83,8 +87,9 @@ for (const map of maps) for (const kind of kinds) {
     if (kind === 'battle') { await page.evaluate(([id, size]) => { LOCK.fallback = true; efcBattleStart(id, size); }, [map, process.env.SIZE || 'large']); await page.waitForFunction(() => MATCH.state === 'playing', null, { timeout: 200000, polling: 300 }); }
     const r = await page.evaluate(audit, [map, kind, secs, +(process.env.SEED || 1)]), T = r.T, m = T.want / 60 || 1, f = (v) => (v / m).toFixed(2);
     r.per = { stuck: +f(T.stuck), loop: +f(T.loop), rub: +f(T.rub), idle: +f(T.idle), free: +f(T.free) }; r.errors = errors; res.push(r);
-    console.log(`${map} ${kind}: ${r.secs} s, ${r.men} men, ${m.toFixed(0)} min walked | per min: stuck ${f(T.stuck)} s, to and fro ${f(T.loop)} s, rubbing ${f(T.rub)} s, idle ${f(T.idle)} s, freed ${f(T.free)} | longest ${T.worst.toFixed(1)} s | no path ${T.nopath}/${T.paths}` +
+    console.log(`${map} ${kind}: ${r.secs} s, ${r.men} men, ${m.toFixed(0)} min walked | per min: stuck ${f(T.stuck)} s, to and fro ${f(T.loop)} s, rubbing ${f(T.rub)} s, idle ${f(T.idle)} s, freed ${f(T.free)} | longest ${T.worst.toFixed(1)} s | no path ${T.nopath}/${T.paths} | standing inside another ${((T.shared / (T.stand || 1)) * 100).toFixed(2)} % of ${(T.stand / 60).toFixed(0)} min, in the player's face ${T.eyes.toFixed(1)} s` +
       (kind === 'walk' ? ` | arrived ${T.done}/${T.legs}` : kind === 'follow' ? ` | gap ${T.gapMed.toFixed(1)} m, 90 % ${T.gap90.toFixed(1)} m, carried ${T.ported}` : ''));
+    if (process.env.PAIRS) console.log('    ' + Object.entries(T.pairs).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k + ' ' + v.toFixed(1) + ' s').join('\n    '));
     if (process.env.AT) for (const a of r.at) console.log('   ', JSON.stringify(a)); if (process.env.AT && T.late) console.log('    late', JSON.stringify(T.late));
     if (errors.length) console.log('    errors', errors.slice(0, 2));
   } catch (e) { console.log(map, kind, 'CRASH', e.message.split('\n').slice(0, 4).join(' | ')); process.exitCode = 1; }

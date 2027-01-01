@@ -14,6 +14,8 @@ const r = await page.evaluate(() => {
   EFC_THRU.off = true; out.off = look(0); EFC_THRU.off = false;
   const sq = a.squad; a.squad = 'w'; out.enemy = look(0); a.squad = sq; // the same man on the other side
   a.model.root.visible = false; out.gone = look(0); a.model.root.visible = true;
+  const at = me.pos.clone(); a.pos.copy(at); for (let i = 0; i < 20; i++) { a.goal = null; a.path = null; matchTick(1 / 30, false); } // U21: he gives way, you don't
+  out.gap = Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z); out.moved = Math.hypot(me.pos.x - at.x, me.pos.z - at.z);
   renderer.render = draw0; camera.position.set(a.pos.x, a.pos.y + 1.62, a.pos.z); renderFrame(0); return out;
 });
 if (process.argv[2]) await page.screenshot({ path: process.argv[2], type: 'jpeg', quality: 85, timeout: 300000 });
@@ -22,4 +24,5 @@ ok(r.inside.after && r.brim.after, 'after the picture he is as he was', JSON.str
 ok(r.beside.drawn && r.off.drawn, 'beside you he is drawn, and with the switch off', JSON.stringify(r));
 ok(r.enemy.drawn, 'an enemy is always drawn', JSON.stringify(r));
 ok(!r.gone.drawn && !r.gone.after, 'one who was hidden already stays hidden', JSON.stringify(r));
+ok(r.gap > 0.55 && r.moved < 0.05, 'an ally put in your place steps out of you', JSON.stringify([r.gap, r.moved]));
 ok(!errors.length, 'no errors', errors.slice(0, 3).join('\n')); console.log(bad ? bad + ' FAILED' : 'ally through ok'); await browser.close(); process.exit(bad ? 1 : 0);

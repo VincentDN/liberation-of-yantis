@@ -105,6 +105,7 @@ function ctlMove(ent, dt) {
   if (!ent.crouch && ent.onGround && ceilingAbove(ent.pos.x, ent.pos.z, ent.pos.y + 0.3, 0.3) < ent.pos.y + 1.77) ent.crouch = true;
   const height = ent.crouch ? 1.2 : 1.75;
   if (MATCH.time - (ent.spawnAt || -99) < 3) spawnPush(ent, dt);
+  if (!ent.isPlayer) efcFacePush(ent, dt);
   collideCircle(ent.pos, ent.isPlayer ? 0.36 : 0.34, height);
   // bot au bord du vide (îles flottantes) : un pas sans appui, ou qui en manquera un quart de mètre plus loin, est refusé, axe par axe
   // pour longer le bord. Toutes ses manœuvres finissent ici (chemin, pas chassés, couverts, fuite d'une grenade, séparation) ; seul
@@ -142,6 +143,13 @@ function ctlMove(ent, dt) {
 /* Pendant ses 3 premières secondes, un soldat qui se trouve dans un autre (deux alliés apparus au même endroit) s'en écarte, même à l'arrêt,
    avant la collision avec le décor ; ensuite les soldats se traversent comme avant. Deux soldats exactement superposés partent chacun dans
    une direction tirée de leur emplacement de killcam (kcI), donc différente. */
+/* LoYa U21: a bot of the player's side never stands in the player's face: he gives way on his own feet, the player is never moved */
+function efcFacePush(ent, dt) {
+  const P = PL.ent; if (!P || ent === P || ent.isPlayer || !P.alive || !allied(ent, P) || Math.abs(P.pos.y - ent.pos.y) > 1.2) return;
+  let dx = ent.pos.x - P.pos.x, dz = ent.pos.z - P.pos.z; const d = hyp(dx, dz); if (d >= 0.7) return;
+  if (d < 1e-3) { dx = Math.cos(P.yaw); dz = -Math.sin(P.yaw); } else { dx /= d; dz /= d; }
+  const step = Math.min(0.7 - d, 4 * dt); ent.pos.x += dx * step; ent.pos.z += dz * step;
+}
 function spawnPush(ent, dt) {
   for (const o of entities) {
     if (o === ent || !o.alive || Math.abs(o.pos.y - ent.pos.y) > 1.2) continue;
