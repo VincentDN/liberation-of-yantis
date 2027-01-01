@@ -42,6 +42,7 @@ function efcRpkcMaterials() {
     brass: mk(0xb58f3e, 0.32, 0.95, 'smooth'),
     tip: mk(0x8a4b2a, 0.42, 0.75, 'smooth'), // copper bullet tips
     clear: new THREE.MeshStandardMaterial({ color: 0x8a7552, roughness: 0.4, metalness: 0.0, transparent: true, opacity: 0.82, depthWrite: false }), // tan smoke polymer (owner 7 Dec: more opaque, tan like the grip)
+    pocket: mk(0x4b3e28, 0.72, 0.03, 'paint'), // the floor of the waffle's pockets: solid (Vincent, 1 Jan 2027: "the magazine should not be transparent")
     clearRib: mk(0x76623f, 0.6, 0.04, 'paint'), // the waffle ribs and baseplate: the grip's tan, solid
   });
   return EFC_RPKC_MATS;
@@ -203,8 +204,8 @@ function efcRpkcBrake(u, K, M) {
   }
 }
 
-/* Translucent 40-round magazine in the magazine's own frame (origin at the magazine catch, magAt): a curved body, a waffle frame over
-   it (its pockets show the body under), the full double stack of rounds, a clear baseplate; extension stretches it like the original */
+/* Solid 40-round magazine in the magazine's own frame (origin at the magazine catch, magAt): a curved body, a waffle frame over
+   it (its pockets show the darker body under), the two top rounds, a thick baseplate; extension stretches it like the original */
 function efcRpkcMag(parent, extension, magAt) {
   const K = efcRpkcMaterials(), R = 0.3, top = [0.112 - magAt[2], 0.09 - magAt[1]], th1 = -0.86;
   const at = (th, off) => [top[0] - R + (R + off) * Math.cos(th), top[1] + (R + off) * Math.sin(th)];
@@ -213,7 +214,7 @@ function efcRpkcMag(parent, extension, magAt) {
   for (let i = 0; i <= N; i++) { const t = i / N, th = th1 * t; rear.push([...at(th, hw(t)), 0.003]); front.push([...at(th, -hw(t)), 0.003]); }
   const outline = rear.concat(front.reverse());
   const g = new THREE.Group(); g.scale.y = extension; parent.add(g);
-  prof(g, K.clear, outline, 0.022, 0, 0.003, 0.004);
+  prof(g, K.pocket, outline, 0.022, 0, 0.003, 0.004);
   const holes = []; // waffle pockets: rows along the curve, two columns across
   for (let i = 0; i < 9; i++) {
     const ta = 0.15 + i * 0.092, tb = ta + 0.074, a = th1 * ta, b = th1 * tb;
@@ -222,8 +223,8 @@ function efcRpkcMag(parent, extension, magAt) {
     }
   }
   prof(g, K.clearRib, outline, 0.028, 0, 0.0016, 0.004, holes);
-  // rounds: a staggered double stack along the whole curve, bullets forward
-  for (let i = 0; i < 26; i++) {
+  // the two top rounds, which show when the magazine is out of the gun
+  for (let i = 0; i < 2; i++) {
     const th = th1 * (0.02 + i * 0.034), [z, y] = at(th, 0.004), sx = i % 2 ? 1 : -1;
     const rd = new THREE.Group(); rd.position.set(sx * 0.0048, y, z); rd.rotation.x = -th; g.add(rd);
     cy(rd, K.brass, 0, 0, 0.004, 0.0055, 0.03);
