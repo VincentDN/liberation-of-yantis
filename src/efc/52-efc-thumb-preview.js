@@ -56,6 +56,20 @@ function efcPvStats(it, d) {
   else if (it.n > 1) out.push(['Count', String(it.n)]);
   return out;
 }
+/* U63: what a loose part goes on: the guns you carry first, then the others it was made for */
+function efcPartFits(id, inv = MATCH.state === 'menu' ? efcCall('stash:get')?.loadout : EFC.inv) {
+  const mine = ['primary', 'sidearm'].map((s) => inv?.slots[s]).filter((w) => w && efcCall('weaponmods:fit', w, id)).map((w) => efcUiDef(w.id).name);
+  const all = EFC_MOD_PARTS[id] ? EFC_LOYA_MOD_GUNS.filter((k) => efcCall('weaponmods:fit', { id: 'w_' + k, n: 1 }, id)).map((k) => WEAPONS[k].name) : [];
+  return { mine, others: all.filter((n) => !mine.includes(n)) };
+}
+function efcPartFitsText(id) {
+  const { mine, others } = efcPartFits(id), some = others.length > 4 ? `${others.slice(0, 3).join(', ')} and ${others.length - 3} more` : others.join(', ');
+  return mine.length ? `Fits your ${mine.join(' and your ')}${others.length ? `, and ${some}` : ''}.` : others.length ? `Fits ${some}. You carry none of these.` : '';
+}
+efcOn('loot:give', (it) => { // taken in a raid: said once, when it goes on a gun in hand
+  if (!it || !EFC_MOD_PARTS[it.id] || !efcRaidMode() || typeof hudMsg !== 'function') return;
+  const { mine } = efcPartFits(it.id); if (mine.length) hudMsg(`${efcUiDef(it.id).name}: fits your ${mine.join(' and your ')}`, 'ally', 4);
+});
 function efcPvShow(row) {
   const it = row && row.getClientRects().length && efcPvItem(row); if (!it) { efcPvHide(); return; }
   const el = efcPvEl(), d = efcUiDef(it.id), pic = efcThumbId(it), img = el.querySelector('img');
@@ -67,7 +81,7 @@ function efcPvShow(row) {
   el.querySelector('.efc-prev-h b').textContent = d.name;
   el.querySelector('.efc-prev-h span').textContent = EFC_PV_KIND[d.kind] || '';
   const desc = el.querySelector('.efc-prev-desc');
-  desc.textContent = d.desc || EFC_PV_DESC[d.kind] || '';
+  desc.textContent = (EFC_MOD_PARTS[it.id] && efcPartFitsText(it.id)) || d.desc || EFC_PV_DESC[d.kind] || '';
   desc.hidden = !desc.textContent;
   el.querySelector('dl').innerHTML = efcPvStats(it, d).map(([k, v, c]) => `<dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ''}>${esc(v)}</dd>`).join('');
   el.classList.add('show');
