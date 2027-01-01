@@ -129,7 +129,7 @@ all five sizes, with a column out, a siege, and a column while the camp is hunte
 (`test-counterattack`, `test-prepared`, `test-music`, `test-raid-report`, `test-scatter`, `test-homecoming`, `test-names`, `test-island-names`, `test-volunteers`, `island-screens`).
 Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 
-## P2 — Guns and attachments: retire the Zenitco, fewer parts a raid, strip, take, name and color (Vincent, 1 Jan 2027; plan only)
+## P2 — Guns and attachments: retire the Zenitco and the RPK, fewer parts a raid, strip, take, name and color (Vincent, 1 Jan 2027; plan only)
 
 > "AK Zenitco can now be deprecated as it is part of the AKMS upgrade tree. I would tune the amount of attachments you can find for the gun you are
 > carrying to 1-2 per raid. And unrelated attachments 1-2 as well"
@@ -140,6 +140,12 @@ Handbook and `CONTROLS.md` follow. Order: MN1, MN3, MN2.
 >
 > "add an option to set color per part as well. You should also be able to color your magazine. So when done, you can separately color your stock,
 > handguard, small attachments, grip, magazine and silencer"
+>
+> "the RPK should also be fully deprecated and its parts pulled into the AKMS family. the special RPK furniture should all become AKMS high tier upgrades, its
+> sand color should become a default option for [cut off; he confirmed: every AKMS part]. Call the barrel and furniture 'Super Heavy Barrel (RPK mod)'. Call the magazine 'Super
+> Heavy Ammo (RPK)'. The magazine on this build should not be transparent. the micro dot sight currently clips into the furniture"
+>
+> "make sure that this RPK can be rebuilt exactly (within the AKMS family, and with the fixes I asked for above) after the restructuring"
 
 **Nothing is built; it starts when Vincent says go.** Pictures: project files, `liberation-of-yantis/zenitco/2027-01-01_zenitco-and-akms-same-view.png`.
 
@@ -226,19 +232,57 @@ A raid holds 6 to 7 loose parts in all. So an AKMS finds too many, and a Mosin o
 - **Then six colors, each set by itself:** stock, handguard, grip, magazine, silencer (any muzzle part), and small attachments together (sight, foregrip, side
   part). Glass, lasers and lamps are never painted. The gun's own body keeps the Finish setting (factory or camouflage).
 - **In the workbench:** a row of color swatches under each of those parts, and "Color everything" on top, which does what Paint does now and adds the rest.
-  Small attachments share one color, shown once. Colors stay free. To choose from: factory, the five of today, and three new ones: tan, olive and white.
+  Small attachments share one color, shown once. Colors stay free. To choose from: factory, the five of today, and three new ones:
+  **sand** (the RPK furniture's own color), olive and white. Sand is a standard color for every AKMS part (Vincent, 1 Jan), and is offered on the other guns too.
 - **The color belongs to the place on the gun, not to the loose part.** Swap the magazine and the new one is the same color. A part that is stripped (ZN3) or
   taken by another gun (ZN4) goes over in its factory color, so equal parts still stack in the stash. Builds (ZN5) remember all six.
 - **How:** `mods.paint` becomes one color per place; an old save's single color is read as stock, handguard and grip. Each place gets its own hidden slot in the gun's
   key, as paint has now, so the same colors show on the soldier, on the ground, in pictures and on the magazine in the hand during a reload.
-- **Two steps.** First the five guns above, all six places. Then the other guns: added attachments and magazines are pieces of their own on most of them, but
+- **Two steps.** First the guns above (four once the RPK is gone, ZN7), all six places. Then the other guns: added attachments and magazines are pieces of their own on most of them, but
   factory stocks, handguards and grips are often one piece with the gun and have to be cut loose per gun. Where that can't be done cleanly the row is left out.
 - **Watch:** guns seen on others and on the ground keep at most seven colors (`GUN_LOOKS.max`, 06) and merge the closest; six colors plus metal and glass can pass that.
   Measure the cost of a higher limit with a full raid of men before raising it. Magazines drawn with the gun's metal on them (18p) must not color the gun.
 
+### ZN7 The RPK goes, its furniture becomes the AKMS's best parts (L)
+
+Both RPKs go: the plain one, and the RPK Custom that enemy machine gunners carry and his picture shows. Model file and credits stay, for the parts use them.
+
+**The card is done when this is true (Vincent):** the gun in his picture, an RPK Custom, can be built on the workbench from an AKMS and is the same gun, but for the two
+fixes below. Picture to match: project files, `liberation-of-yantis/zenitco/2027-01-01_vincent-rpk-to-rebuild.png`. The build: Super Heavy Barrel, Super Heavy Ammo,
+RPK folding stock, RPK grip, RPK tube red dot, RPK slotted brake, all sand with black metal as they come. It is also there as a ready-made build (ZN5) named "RPK".
+
+- **So the Super Heavy Barrel brings the RPK's own receiver, sights and trigger along.** The AKMS's receiver has another shape; with the barrel alone it would be close, not the same.
+  The gun is still an AKMS in the stash, and taking the barrel off gives the AKMS body back. Every other AKMS part must then fit both bodies.
+
+| Part on the AKMS | Comes from | Notes |
+| --- | --- | --- |
+| **Super Heavy Barrel (RPK mod)**, Barrel slot | the RPK's long barrel, receiver and sights, the long sand handguard with riser and the black gas tube cover, as one part | Shoots like the RPK: 40 damage, 570 a minute, 1.25 kg heavier than an AKMS. To earn its place at the top: a fifth more range and steadier aim. That extra is Claude's pick |
+| **Super Heavy Ammo (RPK)**, Magazine slot | the 40-round waffle magazine | 40 rounds, quick to change, as now. A magazine only: it does not change the damage |
+| RPK folding stock, RPK grip, RPK tube red dot, RPK slotted brake, RPK bipod | the same parts today | Separate parts, so they mix with the rest and each takes its own color |
+
+All of them count as good parts (2,000 and up): rare, from crates and weapons crates. They come in sand and take any color (ZN6).
+
+**Two faults in his picture, found and to be fixed here**
+
+- **See-through magazine:** the waffle's pockets are made of smoky plastic on purpose (`clear` in `18c-efc-rpk-custom.js`, 82 % solid). They become solid, in the
+  magazine's color, and the rounds drawn inside go. The "translucent" RPK magazine goes too.
+- **Sight in the furniture:** the furniture is one file, cut into parts by height (`efcRpkCustom`, `18j`), and the cut runs under the riser's top. So that top plate belongs
+  to the sight: the sight's foot stands in the handguard, any other sight leaves a hole in the riser, and on the receiver the sight brings the plate along. Cut it
+  where the sight's foot meets the riser, and set the foot on top. Picture: project files, `liberation-of-yantis/zenitco/2027-01-01_rpk-sight-and-riser.png`.
+
+**What happens to what exists**
+
+- An owned RPK becomes an AKMS with the Super Heavy Barrel and Ammo; an RPK Custom one with all the parts above. The player's own parts win, as in ZN1.
+- Loose RPK parts: the railed handguard and waffle magazine are the two renamed parts; the translucent magazine becomes Super Heavy Ammo; the short barrel, M-LOK handguard,
+  drum and 30-round magazine become the AKMS's own. Sight, brake, bipod, grip and stock stay. Parts shared with other guns stay as they are.
+- Enemy machine gunners (`96f`, `99b`) and allied ones (`98`, `99c`) carry that full AKMS build: the look stays. Rules that know a machine gun by the name "rpk" (pinning
+  `40h`, tracers `67c`, allies `98`, gunners `96f`) must ask for the barrel instead, and the PKM, which copies the RPK's numbers (`18n`), gets its own.
+- **The campaign:** a Machine Gunner needs one gun of kind `rpk`, and eight of them make a standard gun. The kind stays, called "Light machine gun". An AKMS taken with the Super
+  Heavy Barrel on counts as one (the raid's result must say so, today it sends only the gun's id), beside the Bren and the Chauchat. The armoured column's two RPKs become two such AKMS.
+
 ### Order, files and check
 
-ZN1 first, then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4, ZN6 and ZN5 come after in that order (builds come last, so that they remember the colors); they do not wait for ZN2, and
+ZN1 first, ZN7 right behind it (the same swap of guns in saves, loot, allies and convoys), then ZN2, so parts are drawn for the final list of guns. ZN3, ZN4, ZN6 and ZN5 come after in that order (builds come last, so that they remember the colors); they do not wait for ZN2, and
 matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-mods`, `30`, `50-efc-ui-workbench`, `92e` and the handbook. ZN1 and ZN2 change `20`, `24`, `30`, `66`, `96f`, `97j`, `98`, `98l`, `99c` in `src/efc/`; `island/loya/spoils.js`,
 `standard.js`, `island/shared/campaign/cargo.js`, `island/band/troops.js`. The easier first raids (`97e`) touch the same roll: their sure vest stays.
 
@@ -250,11 +294,17 @@ matter more once parts are scarcer. They change `19`, `20`, `22`, `22-efc-stash-
    keeps its name through a raid and home. Extend `test-weaponmods.mjs` and `test-loya-inventory.mjs`; the workbench at all five screen sizes, by mouse and by keyboard.
 6. ZN6: each place in a different color, seen close up, on an ally, on the ground, in the stash picture and during a reload; only that place changes. Old painted guns
    look as before. `test-loya-gun-combos`, `test-loya-gun-places` and `test-loya-crowd-cost` stay green.
+7. ZN7: no `w_rpk` or `w_rpkc` can be rolled, issued or found, old saves keep as many guns, and a Machine Gunner can still be promoted from raids alone. The new parts with every
+   other AKMS part (`test-loya-ak-combos`), the irons and every sight on the long barrel (`sight-check`), shots from its end (`test-loya-muzzle-end`). Magazine solid from all sides;
+   each sight on the riser photographed up close: no overlap, no gap, no hole.
+8. **The rebuild test:** the old RPK Custom is photographed before it goes, from six sides, in the hand, on a soldier and on the ground. The AKMS build is laid over those pictures:
+   the only differences may be the magazine's pockets and the sight's foot. Damage, rate of fire, rounds and weight are compared too. Vincent gets the pair to judge.
 
 **Claude's picks, for Vincent to overrule:** owners get the built-up AKMS, not a plain one; convoys bring M4A1s; enemies and allies keep the look as an AKMS; bodies count
 towards the 1 or 2; the gun carried in decides, not one picked up; stripping keeps paint and name;
 builds are shared by all campaigns, like the stash; a build with missing parts still fits the rest;
-a color stays with the gun, not the part; the three new colors.
+a color stays with the gun, not the part; the three new colors;
+the RPK's barrel and handguard are one part while stock and grip stay separate; the Super Heavy Barrel's extra range and steadiness.
 
 ## TOP OF ROADMAP — Release Yantis under Vincent's own name (Vincent, 17 Dec; go given 22 Dec)
 
