@@ -2,7 +2,7 @@
 
 > "Yes build a plan for co-op up to three players. Plan only for now, to be filed to roadmap as P5"
 
-**Plan only. No card below starts before Vincent says go.** Until then the rule in `AGENTS.md` stands: LoYa is solo, multiplayer entries stay hidden.
+**The ideas and the three choices below are approved (Vincent, 1 Jan 2027, 09:58 UTC). No card starts before he says go to build.** Until then the rule in `AGENTS.md` stands: LoYa is solo, multiplayer entries stay hidden.
 
 **Port, never reinvent:** co-op uses the lobby, squads, revive and shared loot that came with Claudov (`src/09c-net.js`, `35-efc-netlobby.js`,
 `23a-efc-downed.js`, `30-efc-world.js`). What is new is teaching LoYa's own systems, all built for one player, that there are three.
@@ -38,17 +38,17 @@ goals in small messages. CO6 reuses those descriptions. Running co-op and the se
 
 ## How it would play
 
-These are proposals. The three marked **Vincent** are his to pick before the stage that needs them.
+The three marked **Decided** are Vincent's picks of 1 Jan 2027.
 
 - **One squad of up to three, no rival players.** Friends by invite link only: no public list, no accounts, no matchmaking.
 - **Players take ally places.** A raid has five places on our side: with three players, up to two allies come along. Volunteers stay extra.
 - **Going down** works as now: a friend has 30 s to hold F. Out of the raid means watching the others until it ends.
 - **Each player leaves with what they carry.** The raid ends when everybody is out, dead or out of time.
 - **The pause menu does not stop the raid**; slow-mo stays off, as it is online today.
-- **Vincent, before stage 2: whose war is it?** Recommended: the host's. The place falls on the host's island; guests play their own rebel and take loot and XP home to
-  their own campaign. Alternative: guests play fighters of the host's band and take nothing home (simpler, but nothing to keep).
-- **Vincent, before stage 2: can a guest's rebel be wounded or die for good in a friend's war?** Recommended: wounded yes, lost for good no.
-- **Vincent, before CO2: our own small relay server or the free service?** Recommended: start on the free service, and decide from what CO2 measures. A relay hides
+- **Decided: it is the host's war.** The place falls on the host's island; guests play their own rebel and take loot and XP home to
+  their own campaign.
+- **Decided: a guest's rebel can be wounded in a friend's war, never lost for good.**
+- **Decided: start on the free connection service.** Whether we need our own small relay server is looked at again with what CO2 measures. A relay hides
   IP addresses and gets through strict networks, but is something to run and pay for. The relay client is in the game; its server code is not in this repository.
 
 ## The cards
@@ -60,7 +60,7 @@ S, M and L are sizes, not dates. Every card keeps solo raids exactly as they are
 | Card | What | Done when | After | Size |
 | --- | --- | --- | --- | --- |
 | CO1 Three-player test rig | `net2.mjs` opens three pages; the three-player run above becomes a check; `test-downed-net` goes back into the suite; messages are delayed and dropped on purpose | Three players, 150 ms delay and 2 % loss, green ten times in a row | go | S |
-| CO2 Connect for real | Two and three PCs on different home networks: does it connect, how long does it take, what delay. Plain words when it fails | A table of real connections, and the server question ready to answer | CO1 | M |
+| CO2 Connect for real | Two and three PCs on different home networks: does it connect, how long does it take, what delay. Plain words when it fails | A table of real connections, and whether the free service is good enough | CO1 | M |
 | CO3 The way in | "Play with friends" under Quick raid: one squad of three, invite link, map, day or night, ready. Claudov's menu look, English. The `beta` and live sites cannot mix | A friend goes from the link to the raid without help | CO1 | M |
 | CO4 Start, leave, end | Three separate starting spots; the host leaving gives every guest a summary and what they carry; a dropped guest can come back to the same body; watching when out | Every way to leave a raid ends in a right summary, on each side | CO1 | M |
 | CO5 LoYa's raid for three | Night and weather for everybody, allies as allies, and who gives them orders (the host; a guest's allies if the host is out). Enemies look at all three players, not only the host | Each of the eight Quick raid maps played to extraction by three automatic players | CO3, CO4 | L |
@@ -73,7 +73,7 @@ S, M and L are sizes, not dates. Every card keeps solo raids exactly as they are
 
 | Card | What | Done when | After | Size |
 | --- | --- | --- | --- | --- |
-| CO8 The host's operation reaches the guests | The island's operation (goal, place, hour, weather, response, allies) goes to the lobby; "Invite friends" on the operation screen | Roadblock, checkpoint, patrol post, village, town and fort: same goal and same result for all three | Gate 1, Vincent's pick | L |
+| CO8 The host's operation reaches the guests | The island's operation (goal, place, hour, weather, response, allies) goes to the lobby; "Invite friends" on the operation screen | Roadblock, checkpoint, patrol post, village, town and fort: same goal and same result for all three | Gate 1 | L |
 | CO9 Results for each player | The host's island gets the won or lost place once; each guest's campaign gets only their loot, XP and wounds. Nothing counts twice after a lost connection or a reload | Every ending, for host and guests, leaves correct saves; old saves untouched | CO8 | L |
 | CO10 The special missions | Town and camp defence, convoys, prepared ambush, then Yantov's seven districts. Each is its own piece of work | Each played to the end by three automatic players | CO9 | L |
 | CO11 Smooth for three | Frame rate and traffic on real PCs in the heaviest raids; fewer updates for far soldiers if needed | Host keeps the 60 fps target; a guest needs at most 100 KB/s | CO10 | M |

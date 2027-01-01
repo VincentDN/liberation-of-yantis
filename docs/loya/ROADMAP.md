@@ -192,7 +192,7 @@ system and no outside asset.
 
 Play raids with one or two friends in the same squad. The plan, what works today and the eleven cards (CO1 to CO11): [COOP.md](COOP.md). Stage 1 is a
 Quick raid for three, stage 2 the campaign together. **Nothing starts before Vincent says go**; P5 is its place in line, behind P1 and the cards above.
-His picks are in COOP.md, "How it would play": whose war it is, what a friend's war can do to a guest's rebel, and our own relay server or the free service.
+**Ideas approved 1 Jan 2027:** it is the host's war, a guest's rebel can be wounded but never lost for good, and we start on the free connection service.
 
 ## P5 — The new camp (Vincent, 1 Jan 2027; plan only)
 
