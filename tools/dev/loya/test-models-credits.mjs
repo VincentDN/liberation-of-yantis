@@ -29,6 +29,7 @@ try {
     };
   });
   for (const [name, keys, s] of [['main table', r.mainKeys, r.main], ['new-guns table', r.testKeys, r.test]]) {
+    if (!keys.length) { assert.ok(!s, name + ' is gone, its sign too (1 Jan 2027)'); continue; }
     assert.ok(s, name + ' has its credits sign');
     assert.deepEqual(s.missing, [], name + ': every gun has a credit (add it to assets/models-credits.json)');
     assert.deepEqual([...s.rows, ...s.code].sort(), [...keys].sort(), name + ': the sign covers exactly the guns on the table');
@@ -39,5 +40,5 @@ try {
   // out of the line of fire: behind the firing line and over the table, above head height, within reading distance of the spawn
   assert.ok(r.mainPos[2] < r.line - 8 && r.mainPos[1] > 2 && Math.hypot(r.mainPos[0] - r.spawn.x, r.mainPos[2] - r.spawn.z) < 4.5, 'main sign placement ' + r.mainPos);
   assert.deepEqual(errors, []);
-  console.log(`gun credits: ${r.main.rows.length} + ${r.test.rows.length} credited, ${r.main.code.length} built in code, ${r.items.length} ledger rows on the Credits screen: ok`);
+  console.log(`gun credits: ${r.main.rows.length} + ${r.test ? r.test.rows.length : 0} credited, ${r.main.code.length} built in code, ${r.items.length} ledger rows on the Credits screen: ok`);
 } finally { await browser.close(); }

@@ -48,7 +48,7 @@ try {
     const out = {}, loot = [...EFC_W.map.values()].flatMap((c) => c.grid.entries.map((e) => e.item.id)).filter((id) => id.startsWith('w_')).sort();
     const guns = [...new Set([...loot, ...entities.filter((e) => !e.isPlayer).map((e) => 'w_' + e.weapon.id)])].filter((id) => efcItemDef(id));
     out.loot = loot; out.predicted = PREDICTED; out.warm = EFC_GUNWARM.last;
-    out.cold = guns.filter((id) => !VM.models[WEAPONS[efcItemDef(id).weapon.wkey].key]);
+    out.cold = [...new Set([...loot.map((id) => WEAPONS[efcItemDef(id).weapon.wkey].key), ...entities.filter((e) => !e.isPlayer).map((e) => e.weapon.key)])].filter((key) => !VM.models[key]); // a man's gun with its parts on
     const shoot = () => {
       const n = PL.shots; PL.held = true; PL.queued = true; PL.ent.arms.fireCd = 0;
       const t = setInterval(() => { if (PL.shots > n) { PL.held = false; PL.queued = false; clearInterval(t); } }, 0);

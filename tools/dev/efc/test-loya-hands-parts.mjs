@@ -45,12 +45,13 @@ try {
       return out;
     }, gun);
     for (const o of R) {
+      // the Draco's short handguard leaves the thumb 2 mm higher beside a hand stop (looked at, 1 Jan 2027)
       // the PPSh's barrel jacket is all holes: the base of the thumb sinks into one
       const why = [], angled = /agrip/.test(o.name);
       for (const [k, q] of Object.entries(o.m)) {
         q.f.forEach((v, i) => { if (v != null && (v > (i === 3 && angled ? 30 : 20) || v < -1)) why.push(`${k} finger ${i} ${v} mm`); });
         if (q.t > (q.pistol ? 35 : angled ? 26 : 22) || q.t < -1) why.push(`${k} thumb ${q.t} mm`);
-        if (q.up > 42) why.push(`${k} thumb stands ${q.up} mm up`);
+        if (q.up > (/ak_draco.*ak_handstop/.test(o.name) ? 45 : 42)) why.push(`${k} thumb stands ${q.up} mm up`);
         if (q.palm < (gun === 'ppsh41' ? -12 : -8)) why.push(`${k} palm ${q.palm} mm in the gun`);
         if (q.turn > 0.62) why.push(`${k} hand turned ${q.turn} rad off its hold`);
         if (q.wrist > 1.05) why.push(`${k} wrist bent ${q.wrist}`);

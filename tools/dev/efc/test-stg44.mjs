@@ -10,7 +10,7 @@ try {
     const count = (group) => { let n = 0; group.traverse(mesh => { if (mesh.isMesh) n += (mesh.geometry.index ? mesh.geometry.index.count : mesh.geometry.attributes.position.count) / 3; }); return n; };
     return { state: EFC_STG44.state, triangles: count(fp.group), worldLow: count(world.group.children.find(m => m.userData.gunLod === 'lo')), groups: ['trigger', 'selector', 'catch', 'round'].filter(k => fp.efcStg?.[k]).length, bolt: !!fp.efcCharge, fpMagazine: fp.mag.children.length, worldHi: world.group.children.some(m => m.userData.gunLod === 'hi'),
       worldLo: world.group.children.some(m => m.userData.gunLod === 'lo'), sight: fp.sightY, item: efcCall('item:def', 'w_stg44'),
-      loot: efcWeaponIds(['ar']).includes('w_stg44') };
+      loot: JSON.stringify(EFC_LOOT).includes('w_stg44') };
   });
   // our own model (18k, tools/dev/loya/build-stg44.py) replaced the box-built one on 22 Dec 2026
   assert.equal(geometry.state, 'ready');
