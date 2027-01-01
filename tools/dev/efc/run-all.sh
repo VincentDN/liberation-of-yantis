@@ -346,6 +346,7 @@ run node tools/dev/efc/test-loya-gunship.mjs
 run node tools/dev/efc/test-loya-inventory.mjs
 run node tools/dev/efc/test-loya-levelup.mjs
 run node tools/dev/efc/test-loya-listen.mjs
+run node tools/dev/efc/test-loya-listen-way.mjs
 run node tools/dev/efc/test-loya-loading.mjs
 run node tools/dev/efc/test-loya-keys.mjs
 run node tools/dev/efc/test-loya-missions.mjs

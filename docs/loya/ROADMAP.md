@@ -37,7 +37,7 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 
 | Priority | Cards | What | Size | Plan |
 | --- | --- | --- | --- | --- |
-| **P0** | EX1 | Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-plan-only) |
+| **P0** | EX1 | **On `beta` 1 Jan.** Arrow to the nearest way out while you hold 1 to listen | S | [below](#p0--listening-mode-points-to-the-nearest-way-out-vincent-1-jan-2027-on-beta) |
 | **On hold** | RA1 to RA4 | Rifle ammo in loot: works as intended, says Vincent (1 Jan). Do not build | S | [below](#on-hold--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-works-as-intended) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
@@ -81,11 +81,11 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 
 Numbers and smaller picks are listed at the end of each plan ("Claude's picks"). Older open questions: the end of [CLAUDE-ROADMAP.md](CLAUDE-ROADMAP.md).
 
-## P0 — Listening mode points to the nearest way out (Vincent, 1 Jan 2027; plan only)
+## P0 — Listening mode points to the nearest way out (Vincent, 1 Jan 2027; on beta)
 
 > "in listening mode, the arrow pointing to your nearest extract is gone from beta, this should be restored"
 
-**Nothing is built; it starts when Vincent says go.** Size S.
+**Built 1 Jan 2027, on `beta`, waits for Vincent's look.** Test: `tools/dev/efc/test-loya-listen-way.mjs`. The line is drawn at full brightness while listening (dimmer on R). Size S.
 
 **Cause.** The arrow exists, but only on the other key. Holding R (magazine check) shows it bottom right, before the name and distance of the nearest open extract (S14, 16 Dec, `64-efc-bodycam-hud.js`),
 and it still works: run on `beta` `8f3db2be`, Claudov map. Holding 1 (listening) shows nothing there, because that corner opens only for the magazine check or the fire selector
