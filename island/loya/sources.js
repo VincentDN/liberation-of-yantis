@@ -15,17 +15,19 @@ export const IN_RAIDS = {
   quad: 'lockers',
   designator: 'lockers',
 };
+/** Guns that only some of the enemy carry (src/efc/40j-efc-loya-enemy-guns.js): a body drops the gun its man held. */
+export const IN_HANDS = {rpk: 'machine gunners', svd: 'rooftop marksmen', mk14: 'rooftop marksmen', ak15k: 'elite posts'};
 /** Always in the cache a supply raid is after (W60, src/efc/91f-efc-loya-cache.js). */
 export const IN_CACHE = ['helmet', 'grenades'];
 /** In the weekly stock of the free places; the cloak in villages only. */
 export const IN_TRADE = ['grenades', 'smoke', 'binoculars', 'bipod', 'ghillie'];
 const CONVOY = {'supply-convoy': 'supply convoys', 'armoured-column': 'armoured columns', 'fuel-convoy': 'fuel convoys'};
-const HARD = new Set([...Object.keys(IN_RAIDS), ...IN_TRADE, 'helmet', 'nvg', 'explosives', 'rockets', 'rpg', 'pkm', 'atgm']);
+const HARD = new Set([...Object.keys(IN_RAIDS), ...Object.keys(IN_HANDS), ...IN_TRADE, 'helmet', 'nvg', 'explosives', 'rockets', 'rpg', 'pkm', 'atgm']);
 
 /** "medical crates, supply convoys", or '' for kit that needs no telling. */
 export const whereFrom = gear =>
   !HARD.has(gear)
     ? ''
-    : [IN_RAIDS[gear], IN_CACHE.includes(gear) && 'supply raids', (gear === 'ghillie' ? 'village trade' : IN_TRADE.includes(gear) && 'trade'), ...Object.keys(MANIFESTS).map(id => MANIFESTS[id][gear] && CONVOY[id])]
+    : [IN_RAIDS[gear], IN_HANDS[gear], IN_CACHE.includes(gear) && 'supply raids', (gear === 'ghillie' ? 'village trade' : IN_TRADE.includes(gear) && 'trade'), ...Object.keys(MANIFESTS).map(id => MANIFESTS[id][gear] && CONVOY[id])]
         .filter(Boolean)
         .join(', ');
