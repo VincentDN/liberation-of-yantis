@@ -563,11 +563,3 @@ function smoothPath(pts) {
   }
   return out;
 }
-function randomNavPoint(x0, x1, z0, z1) {
-  for (let k = 0; k < 40; k++) {
-    const x = rand(x0, x1), z = rand(z0, z1);
-    const id = navNode(x, gy0(x, z), z);
-    if (id >= 0 && Math.abs(NAV.nx[id] - x) < 2 && Math.abs(NAV.nz[id] - z) < 2) return new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]);
-  }
-  return null;
-}

@@ -4,7 +4,7 @@
 All src/**/*.js is one script, and the game layer changes behaviour by assigning a new function to an existing name, usually a wrapper
 that keeps the old one (`const efcXBase = soldierBase; soldierBase = function (...) { ... efcXBase(...) }`). Load order decides who
 wins, so a later file that replaces a function WITHOUT calling the one it found silently switches off every earlier override of it
-(76c-efc-fps-arms-bulk.js has had no effect since 76h replaced armGeometry). This check lists the overrides and fails when one drops
+(76c-efc-fps-arms-bulk.js had no effect from the day 76h replaced armGeometry, and was removed on 1 Jan 2027). This check lists the overrides and fails when one drops
 its predecessor and is not in REPLACES below: add it there, with the reason, when the replacement is meant.
 
 Usage: python3 tools/dev/loya/check-overrides.py [-v]   (from the repo root; -v lists every override chain)"""

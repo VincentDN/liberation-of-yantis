@@ -98,12 +98,6 @@ function rigArm(a, S, T, pole, pose, roll, flex = 0) {
   placeArm(a, S, T, 0.34, 0.34, pole, 0.05, 0.043, roll, flex); a.hand.userData.set(pose);
 }
 const _nv = (x, y, z) => new V3(x, y, z);
-function keyLerp(keys, t) {
-  // interpolation douce entre positions clés [temps, x, y, z]
-  if (t <= keys[0][0]) return _nv(keys[0][1], keys[0][2], keys[0][3]);
-  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const a = keys[i - 1], b = keys[i], u = smoothstep(0, 1, (t - a[0]) / (b[0] - a[0])); return _nv(lerp(a[1], b[1], u), lerp(a[2], b[2], u), lerp(a[3], b[3], u)); }
-  const k = keys[keys.length - 1]; return _nv(k[1], k[2], k[3]);
-}
 /* Courbe de Catmull-Rom par positions clés [temps, x, y, z] : contrairement à keyLerp, la main ne
    s'arrête pas à chaque clé, la vitesse est continue (indispensable pour un geste de lancer) */
 function keySpline(keys, t) {

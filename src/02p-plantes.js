@@ -11,7 +11,6 @@ function leafBasis(n) {
   _va.set(...n); _vb.set(Math.abs(n[1]) < 0.9 ? 0 : 1, Math.abs(n[1]) < 0.9 ? 1 : 0, 0); _vc.crossVectors(_va, _vb).normalize();
   const u = [_vc.x, _vc.y, _vc.z]; _vb.crossVectors(_va, _vc).normalize(); return [u, [_vb.x, _vb.y, _vb.z]];
 }
-const HX = (name) => HERB[name];
 /* Carte carrée de côté s centrée en c, normale n, tournée de rot, dans la région reg. o : voir leafQuadUV */
 function leafPatch(M, mat, reg, c, n, s, rot, o = {}) {
   const [u, v] = leafBasis(n), cs = Math.cos(rot), sn = Math.sin(rot), h = s / 2, w = o.aspect ? s * o.aspect : s;

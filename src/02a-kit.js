@@ -538,14 +538,6 @@ function profileRows(prof, sharp, ext) {
 }
 function circleShape(r, n) { const s = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; s.push([Math.cos(a) * r, Math.sin(a) * r]); } return s; }
 function rectShape(w, h, cx = 0, cy = 0) { return [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]]; }
-/* Rectangle aux coins arrondis */
-function roundRectShape(w, h, r, n = 3, cx = 0, cy = 0) {
-  const s = [], hw = w / 2, hh = h / 2; r = Math.min(r, hw, hh);
-  for (const [qx, qy, a0] of [[1, -1, -Math.PI / 2], [1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI]]) {
-    for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * (Math.PI / 2); s.push([cx + qx * (hw - r) + Math.cos(a) * r, cy + qy * (hh - r) + Math.sin(a) * r]); }
-  }
-  return s;
-}
 /* Arc de points [x, y, z] (courbe de chaînette pour les câbles) */
 function sagPath(a, b, sag, n = 12) {
   const p = [];
@@ -669,5 +661,3 @@ function rngOf(seed) {
   r.chance = (p) => r() < p;
   return r;
 }
-/* Occlusion de contact près d'un sol en y0 : sombre au pied, neutre au-dessus de h */
-function aoGround(y0 = 0, k = 0.55, h = 0.6) { return (x, y) => lerp(k, 1, smoothstep(y0, y0 + h, y)); }

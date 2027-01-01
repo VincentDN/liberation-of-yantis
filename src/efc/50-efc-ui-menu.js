@@ -34,20 +34,6 @@ function efcUiRow(it, o = {}) {
   return `<div class="efc-row" role="listitem"><button class="efc-it${o.slot ? '' : ' noslot'}${o.sel ? ' sel' : ''}" type="button" data-key="${esc(o.key || '')}"${data}${o.title ? ` title="${esc(o.title)}"` : ''}>`
     + `${head}<span class="nm">${esc(d.name)}${esc(ammo)}</span><span class="n">${(it.n || 1) > 1 ? it.n : ''}</span><span class="w">${efcUiKg(efcUiItemW(it))}</span><span class="v">${efcUiVal(efcUiItemV(it))}</span></button>${acts}</div>`;
 }
-function efcUiEmptySlot(label) {
-  return `<div class="efc-row" role="listitem"><div class="efc-it empty"><span class="k">${esc(label)}</span><span class="nm">Empty</span><span class="n"></span><span class="w"></span><span class="v"></span></div></div>`;
-}
-/* Rows of an inventory: the four slots, then the bag. o.slotActs(slot, item) and o.bagActs(idx, item) give the action buttons */
-function efcUiInvHtml(inv, o = {}) {
-  let h = '';
-  for (const [s, label] of EFC_UI_SLOTS) {
-    const it = inv && inv.slots ? inv.slots[s] : null;
-    h += it ? efcUiRow(it, { slot: label, key: 'slot-' + s, data: { slot: s }, acts: o.slotActs ? o.slotActs(s, it) : null }) : efcUiEmptySlot(label);
-  }
-  const bag = (inv && inv.bag) || [];
-  h += `<p class="efc-gh">Bag</p>` + (bag.length ? bag.map((it, i) => efcUiRow(it, { key: 'bag-' + i, data: { bag: i }, acts: o.bagActs ? o.bagActs(i, it) : null })).join('') : '<p class="efc-none">The bag is empty.</p>');
-  return h;
-}
 function efcUiTotHtml(inv) {
   const t = efcUiInvTotals(inv);
   return `<span>In the bag <b class="${t.w > t.cap ? 'over' : ''}">${efcUiKg(t.w)}</b> of ${efcUiKg(t.cap)}</span><span>Total value <b>${efcUiVal(t.v)}</b></span>`;

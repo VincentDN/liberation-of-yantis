@@ -15,7 +15,6 @@ const CYP = {
   frame: [[0.95, 0.95, 0.93], [0.07, 0.3, 0.62], [0.95, 0.95, 0.93]],
   stone: [0.9, 0.88, 0.83],
 };
-const CY_FLOOR = 3.3;
 const CY_H = { 1: 3.4, 2: 6.6, 3: 9.9, t: 3.4, a: 6.4, k: 3.0, X: 4.0 };
 const CY_ARCH_Y = 2.7; // sous une arche : dégagement
 
@@ -31,7 +30,6 @@ function cyPlan(rows, x0 = -30, z0 = -48, c = 2) {
   P.cx = (i) => x0 + i * c; P.cz = (k) => z0 + k * c;
   return P;
 }
-const cyIsBuilding = (ch) => ch === '1' || ch === '2' || ch === '3' || ch === 't' || ch === 'a' || ch === 'k' || ch === 'X';
 
 /* Découpe un nombre de cases en maisons de 2 à 4 cases */
 function cySplit(n, R) {

@@ -284,23 +284,6 @@ function restMatrix(bone, root) {
   while (o && o !== root) { o.updateMatrix(); m.premultiply(o.matrix); o = o.parent; }
   return m;
 }
-/* Occlusion ambiante cuite dans les couleurs de sommets : chaque sphère { x, y, z, r } assombrit les surfaces qui la
-   regardent (facteur de forme d'une sphère), ce qui creuse les plis entre les pièces (sous le gilet, les poches, le casque). */
-function skinBakeAO(B, spheres, k = 1, from = 0, to = B.count) {
-  const P = B.p, N = B.n, C = B.c;
-  for (let i = from; i < to; i++) {
-    const px = P[i * 3], py = P[i * 3 + 1], pz = P[i * 3 + 2], nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2];
-    let occ = 0;
-    for (const s of spheres) {
-      const dx = s.x - px, dy = s.y - py, dz = s.z - pz, d2 = dx * dx + dy * dy + dz * dz, r2 = s.r * s.r;
-      if (d2 < r2 * 1.03) continue;
-      const d = Math.sqrt(d2), c = (dx * nx + dy * ny + dz * nz) / d;
-      if (c > 0) occ += c * r2 / d2;
-    }
-    const f = 1 - k * Math.min(1, occ) * 0.85;
-    C[i * 3] *= f; C[i * 3 + 1] *= f; C[i * 3 + 2] *= f;
-  }
-}
 /* Poids d'une chaîne d'os le long d'une abscisse s (membre droit au repos) : autour de chaque articulation j (s, h, a, m, b),
    l'os a cède la place à l'os b sur ±h, l'os d'aide m (orienté à mi-chemin) prenant jusqu'à la moitié du poids. */
 function chainW(s, J, first) {

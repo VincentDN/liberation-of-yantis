@@ -418,14 +418,6 @@ function pathDir(b) {
   }
   return null;
 }
-function moveBody(e, vx, vz, dt) {
-  e.vel.x = damp(e.vel.x, vx, 9, dt); e.vel.z = damp(e.vel.z, vz, 9, dt);
-  e.pos.x += e.vel.x * dt; e.pos.z += e.vel.z * dt;
-  collideCircle(e.pos, 0.34, e.crouch ? 1.2 : 1.75);
-  const g = groundHeight(e.pos.x, e.pos.z, e.pos.y, 0.3);
-  e.vy -= 19 * dt; e.pos.y += e.vy * dt;
-  if (e.pos.y <= g) { e.pos.y = g; e.vy = 0; }
-}
 
 /* ---------- Grenades ----------
    Base : valeurs publiques du fichier d'arme frag_grenade_mp de CoD4 (outils de mod officiels), mèche 3,5 s.

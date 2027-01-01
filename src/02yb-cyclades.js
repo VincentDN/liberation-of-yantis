@@ -200,10 +200,6 @@ function cyDecalAtlas() {
 }
 /* Décalque de la carte sur un mur (repère de façade) et au sol */
 function cyWallDecal(M, i, xc, y, w, h, z = 0.008, sub) { decal3Quad(M, i, [xc - w / 2, y, z], [xc + w / 2, y, z], [xc + w / 2, y + h, z], [xc - w / 2, y + h, z], [0, 0, 1], sub, 'decals4'); }
-function cyGroundDecal(i, x, z, w, d, rot = 0, y = 0.014) {
-  const c = Math.cos(rot), s = Math.sin(rot), P = (a, b) => [x + a * c - b * s, y, z + a * s + b * c];
-  decal3Quad(DECOR, i, P(-w / 2, d / 2), P(w / 2, d / 2), P(w / 2, -d / 2), P(-w / 2, -d / 2), [0, 1, 0], [0, 0, 1, 1], 'decals4');
-}
 
 /* ---------- Flore méditerranéenne (1024², grille 4 x 4 de 256 px, alpha) ----------
    0 olivier (feuilles argentées), 1 cyprès (vert sombre dense), 2 figuier et platane (grandes feuilles lobées), 3 tamaris (plumeaux bleu-vert),

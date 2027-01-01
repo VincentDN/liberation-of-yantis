@@ -29,7 +29,6 @@ const EFC_LOOT = {
 };
 
 function efcRand(rng) { const x = +rng(); return Number.isFinite(x) ? Math.min(0.999999, Math.max(0, x)) : 0; }
-function efcPick(rng, list) { return list[Math.floor(efcRand(rng) * list.length)]; }
 function efcPickW(rng, entries) {
   let tot = 0; for (const e of entries) tot += e[0];
   let r = efcRand(rng) * tot;

@@ -842,7 +842,6 @@ function netLeaveMatch(silent) {
   if (!silent) { if (NET.role === 'client') netSend({ t: 'leave' }); else if (NET.role === 'host') netMatchEnded(); }
   netRender();
 }
-function netOnline() { return NET.on; }
 
 /* ---------- Identités ---------- */
 function netIsLocal(e) { return e === PL.ent || !!e.netBot; }

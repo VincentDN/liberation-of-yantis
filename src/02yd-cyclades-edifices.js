@@ -302,12 +302,3 @@ function cyStair(x0, x1, z0, z1, axis, h0, h1, o = {}) {
   ramp(x0, x1, z0, z1, axis, h0, h1, 'chaux', o.tint || [0.96, 0.95, 0.92], { mat: 'chaux' });
   rampGuard(x0, x1, z0, z1, axis, h0, h1, o.sides || [0, 1], CY_BLUE);
 }
-/* Passerelle de pierre entre deux toits : dalle de x0..x1 par z0..z1 à la hauteur y, parapets sur les deux grands côtés, arche dessous */
-function cyBridge(x0, x1, z0, z1, y, tint = CY_WHITE) {
-  const M = DECOR, alongX = x1 - x0 >= z1 - z0;
-  box('chaux', x0, x1, y - 0.35, y, z0, z1, { tint, bevel: 0.03 });
-  for (const s of [0, 1]) {
-    if (alongX) { const a = s ? z1 - 0.22 : z0, b = s ? z1 : z0 + 0.22; M.save().color(tint).world(1); M.boxB('chaux', x0, x1, y, y + 1.05, a, b, { skip: 'y' }); M.restore(); M.save().color(CY_WHITE).local(1); M.boxB('chaux', x0, x1, y + 1.05, y + 1.12, a - 0.03, b + 0.03, { bevel: 0.03 }); M.restore(); DECOR.col(x0, x1, y, y + 1.1, a, b, 'concrete'); }
-    else { const a = s ? x1 - 0.22 : x0, b = s ? x1 : x0 + 0.22; M.save().color(tint).world(1); M.boxB('chaux', a, b, y, y + 1.05, z0, z1, { skip: 'y' }); M.restore(); M.save().color(CY_WHITE).local(1); M.boxB('chaux', a - 0.03, b + 0.03, y + 1.05, y + 1.12, z0, z1, { bevel: 0.03 }); M.restore(); DECOR.col(a, b, y, y + 1.1, z0, z1, 'concrete'); }
-  }
-}

@@ -123,10 +123,6 @@ function efcRpgGive(n = EFC_RPG.carry, empty = false) {
   switchWeapon(efcRpgIndex());
   efcEmit('rpg:taken', S);
 }
-function efcRpgTake() {
-  const S = EFC_RPG.slot, i = efcRpgIndex(); EFC_RPG.slot = null; if (!S || i < 0) return;
-  const A = PL.ent.arms; if (A.cur === i) { A.cur = 0; A.switching = 0; A.reload = null; vmEquip(A.slots[0].def); } A.slots.splice(i, 1);
-}
 efcOn('loadout', () => { if (EFC_RPG.slot && efcRpgIndex() < 0) PL.ent.arms.slots.push(EFC_RPG.slot); }); // the guns were built again from the bag
 const efcRpgSwapBase = quickSwap;
 // eslint-disable-next-line no-global-assign

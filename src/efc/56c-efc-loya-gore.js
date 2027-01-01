@@ -132,7 +132,6 @@ updateFx = function (dt) { // eslint-disable-line no-func-assign
 };
 efcOn('raid:begin', () => { EFC_LGORE.q = []; });
 /* Developer mode (seven taps on the build number, 56-efc-devmenu.js) shows the tuning rows; it stays on across reloads until left */
-function efcGoreDevOn() { return typeof EFC_DEV !== 'undefined' && !!EFC_DEV.on; }
 function efcGoreTuneRows() {
   const pct = (v) => Math.round(v * 100) + '%';
   return [['head', 'Blood tuning (developer)'], ...EFC_GORE_TUNE.map(([k, label]) => ['range', k, label, 0, 3, 0.05, pct, null, 'dev']),

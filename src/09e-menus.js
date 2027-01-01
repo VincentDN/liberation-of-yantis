@@ -101,7 +101,6 @@ function setMapArt(el, m) {
 const PICKERS = [];
 /* Emplacement (ni choisi, ni disponible) affiché en détail dans le menu : emplacement verrouillé ou libre ; confirm : suppression à confirmer */
 const CPV = { view: -1, confirm: -1 };
-const cname = (i) => esc(cls(i).name);
 function mountClassPicker(root, mode) {
   root.className = 'cp'; root.innerHTML = '<div class="cp-list" role="listbox" aria-label="Classes"></div><div class="cp-detail" aria-live="polite"></div>';
   const P = { root, mode, list: root.firstChild, detail: root.lastChild };
@@ -230,11 +229,6 @@ const OPTS = [];
 function toggleFullscreen() {
   const r = document.documentElement;
   if (!document.fullscreenElement && r.requestFullscreen) r.requestFullscreen().catch(() => {}); else if (document.exitFullscreen) document.exitFullscreen();
-}
-/* Changement de langue : la page se recharge (les textes se choisissent au chargement, voir src/00-i18n.js) ; hors partie seulement */
-function langApply() {
-  if (netInLobby() && !confirm(_t('Changer de langue recharge le jeu. Vous quittez le salon. Continuer ?'))) { Settings.lang = LANG_PREF; saveSettings(); syncOptions(true); return; }
-  location.reload();
 }
 /* Mode graphique économique : lu au chargement, la page se recharge (comme la langue) ; hors partie seulement */
 function gfxApply() {
@@ -494,7 +488,6 @@ function mountOptions(root) {
 }
 /* Met à jour les autres instances (menu et pause) après un changement */
 function syncOptions() { for (const O of OPTS) for (const f of O.syncs) f(); }
-function syncSettings() { syncOptions(); }
 
 /* ---------- Solo ---------- */
 /* Paramètres d'une partie, communs au Solo et au salon (sous-menu « Paramètres de partie ») : mode et son explication, joueurs, bots et leur

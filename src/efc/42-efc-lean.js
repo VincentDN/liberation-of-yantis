@@ -34,8 +34,6 @@ function efcLeanBlocked(e) { return !e.alive || !!e.sprinting || (e.slideT || 0)
 function efcLeanReset() { EFC_LEAN.w = 0; EFC_LEAN.tog = 0; PL.ent.leanX = 0; vmCamera.rotation.z = 0; }
 /* Full eye shift for this entity's posture (m) */
 function efcLeanMax(e) { return lerp(EFC_LEAN.eye, EFC_LEAN.eyeCrouch, clamp(e.crouchAmt || 0, 0, 1)); }
-/* Right of the view, flat */
-function efcLeanRight(e, out) { return out.set(Math.cos(e.yaw), 0, -Math.sin(e.yaw)); }
 /* Per frame, from updatePlayer before the camera: eases the lean and shortens it against geometry */
 function efcLeanTick(dt) {
   const e = PL.ent, L = EFC_LEAN;

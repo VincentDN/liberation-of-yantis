@@ -244,7 +244,6 @@ function drawTabletScreen() {
 }
 
 /* ---------- Déclenchement ---------- */
-function ksBusy() { return !!KS.mode; }
 function ksStart(mode) {
   if (KS.mode || !PL.ent.alive || PL.knifeT > 0 || PL.nadeState || PL.switching > 0) return false;
   KS.mode = mode; KS.stage = 'raise'; KS.t = 0; KS.st = 0; KS.pressT = -1; KS.drawn = false;

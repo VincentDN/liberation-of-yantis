@@ -333,10 +333,6 @@ function posterSpot(len, ops, y0, y1, w, u) {
 }
 /* Décalque d'hiver sur une façade (repère de façade) ou au sol (monde) */
 function wallDecal2(M, i, xc, y, w, h, z = 0.008) { decal2Quad(M, i, [xc - w / 2, y, z], [xc + w / 2, y, z], [xc + w / 2, y + h, z], [xc - w / 2, y + h, z], [0, 0, 1]); }
-function groundDecal2(i, x, z, w, d, rot = 0) {
-  const c = Math.cos(rot), s = Math.sin(rot), P = (a, b) => [x + a * c - b * s, 0.014, z + a * s + b * c];
-  decal2Quad(DECOR, i, P(-w / 2, d / 2), P(w / 2, d / 2), P(w / 2, -d / 2), P(-w / 2, -d / 2), [0, 1, 0]);
-}
 /* Enseigne de l'atlas d'hiver posée à plat (repère de façade), avec son cadre */
 function sign2Board(M, xc, y, w, h, idx, frame = [0.3, 0.25, 0.2]) {
   const [u0, v0, du, dv] = sign2UV(idx), B = M.buf('signs2', xc, y, 0.05), z = 0.06;

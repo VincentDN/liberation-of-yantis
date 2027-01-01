@@ -180,8 +180,6 @@ function lmScrollTo(el) {
     return;
   }
 }
-/* Rafraîchit les valeurs sans toucher au focus (un réglage change ailleurs) */
-function lmRefresh(L) { if (L.stack.length) lmRender(L); }
 
 function lmRowEl(L, r) {
   if (r.k === 'sep') { const h = document.createElement('h4'); h.className = 'lsep'; h.textContent = r.label || ''; return h; }

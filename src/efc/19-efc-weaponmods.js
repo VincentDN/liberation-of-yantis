@@ -1,7 +1,6 @@
 /* A9 attachment items use the same game keys for stats, first-person models and network snapshots. */
 const EFC_A9_WEAPONS = ['stg44', 'ak47'];
 const EFC_MOD_WEAPONS = [...EFC_A9_WEAPONS, ...EFC_EXT_WEAPON_MODELS.keys()];
-const EFC_MOD_SLOTS = { optic: 'Optic', muzzle: 'Muzzle', under: 'Underbarrel', side: 'Side rail', mag: 'Magazine' };
 const EFC_MOD_FINISHES = { stock: 'Factory finish', foret: 'Forest', urbain: 'Urban', desert: 'Desert' };
 const EFC_MOD_FIELD = ['optic', 'side'];
 
