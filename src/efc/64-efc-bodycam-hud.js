@@ -5,7 +5,8 @@
    script (EFC Yantis) and decodes to English letter by letter, while digits and key caps are never encoded.
    Layout: the compass sits at the top centre and a key hint ("R CHECK") bottom left. Holding R for a magazine check (C15) adds the
    raid clock and the nearest extract top right, health bottom left, and weapon, fire mode, ammunition and extract distance bottom
-   right. Prompts (search, extraction) show in the centre, healing bottom left. Health also shows when it is critical. The source
+   right. Listening (hold 1, 78b) shows that last line alone: an arrow to the nearest extract, its name and distance. Prompts (search,
+   extraction) show in the centre, healing bottom left. Health also shows when it is critical. The source
    elements other packages own (#efcPrompt, #efcHeal, #efcMagCheck, #efcRaidBar) are read, hidden and redrawn here, never edited.
    Settings, Game, Interface: "Bodycam HUD"; off gives back the C15 Minimal HUD or the full one. Reduced motion: no decode.
    Fonts: tools/build_osd_fonts.py. North is the map's -z axis. */
@@ -39,6 +40,7 @@ body:has(#tacmap.show) #hud.efc-raid.efc-hud-bodycam > #efcRaidHud { visibility:
 .efc-osd > div { height: calc(14 * var(--p)); display: flex; align-items: center; gap: calc(3 * var(--p)); }
 .efc-osd > div:empty, .efc-osd > div.off { display: none; }
 .efc-osd .efcb-f { opacity: .58; }
+#efcOsdBR.efcb-way .efcb-f { opacity: 1; }
 .efc-osd .efcb-y { font-family: "EFC Yantis", "EFC OSD", monospace; }
 .efc-osd .efcb-g { opacity: .7; }
 .efc-osd .efcb-k { display: inline-block; min-width: calc(7 * var(--p)); height: calc(11 * var(--p)); padding: 0 calc(2 * var(--p)); line-height: calc(11 * var(--p)); text-align: center;
@@ -197,11 +199,14 @@ function efcBhudUpdate() {
   efcBhudBar(O.stateBar, healing ? efcBhudScale($('efcHealBar')) : null);
   if (O.hp.__hp !== hp) { O.hp.__hp = hp; O.hp.innerHTML = `<span class="efcb-bat"><i style="height:${Math.max(0, Math.min(100, hp))}%"></i></span><span></span>`; }
   efcBhudText(O.hp.lastChild, hpText ? `${hp} HP` : '', EFC_BHUD.stagger * 2);
-  const sel = !check && EFC_BHUD.sel > 0 && EFC_BHUD.selW;
+  const way = !check && !!ex && typeof efcListenOn === 'function' && efcListenOn(); // EX1 (Vincent, 1 Jan 2027): listening points to the nearest way out
+  const sel = !check && !way && EFC_BHUD.sel > 0 && EFC_BHUD.selW;
+  for (const n of [O.wpn, O.ammo, O.ticks]) hudCls(n, 'off', way);
+  hudCls(O.dist, 'off', !!sel); hudCls($('efcOsdBR'), 'efcb-way', way);
   if (sel) { // fire selector: weapon and mode alone, bottom right
     const def = sel.def || {};
     efcBhudText(O.wpn, `${String(def.name || def.id || '').toUpperCase()}  ${efcFireModeLabel(sel)}`, 0);
-    efcBhudText(O.ammo, '', 0); efcBhudText(O.dist, '', 0);
+    efcBhudText(O.ammo, '', 0);
     if (O.ticks.__h) { O.ticks.__h = ''; O.ticks.innerHTML = ''; }
   }
   if (check) {
@@ -211,8 +216,10 @@ function efcBhudUpdate() {
     efcBhudText(O.ammo, exact ? (Number.isFinite(check.res) ? `${check.mag}/${check.res}` : `${check.mag}`) : rough.toUpperCase(), EFC_BHUD.stagger);
     const tk = exact && n ? `<span class="efcb-ticks" style="width:calc(${3 * m} * var(--p))"></span><span class="efcb-ticks e" style="width:calc(${3 * (n - m)} * var(--p))"></span>` : '';
     if (O.ticks.__h !== tk) { O.ticks.__h = tk; O.ticks.innerHTML = tk; }
-    efcBhudArrow(O.dist, ex, efcBhudHeading(typeof efcFreeLookYaw === 'function' ? efcFreeLookYaw() : PL.yaw)); // S14: arrow to it
-    efcBhudText(O.dist.lastChild, ex ? `${ex.name.split(' ').pop().toUpperCase()} ${Math.round(ex.d)}m` : '', EFC_BHUD.stagger * 2);
+  }
+  if (check || way) { // S14: the nearest extract and an arrow to it
+    efcBhudArrow(O.dist, ex, efcBhudHeading(typeof efcFreeLookYaw === 'function' ? efcFreeLookYaw() : PL.yaw));
+    efcBhudText(O.dist.lastChild, ex ? `${ex.name.split(' ').pop().toUpperCase()} ${Math.round(ex.d)}m` : '', check ? EFC_BHUD.stagger * 2 : 0);
   }
   const pr = $('efcPrompt'), promptOn = !!pr && pr.classList.contains('show');
   if (extracting) {
@@ -231,7 +238,7 @@ function efcBhudUpdate() {
   efcBhudShow('efcOsdTR', check || extracting || late);
   efcBhudShow('efcOsdBL', check || healing || low);
   hudCls(O.hp, 'off', !(check || low));
-  efcBhudShow('efcOsdBR', check || sel);
+  efcBhudShow('efcOsdBR', check || way || sel);
   efcBhudShow('efcOsdC', promptOn || extracting);
 }
 
@@ -250,6 +257,7 @@ efcOn('tick', (dt) => {
   EFC_BHUD.headN.data = String(Math.round(deg) % 360).padStart(3, '0');
 });
 efcOn('mag:readout', (weapon) => { EFC_BHUD.check = weapon || null; EFC_BHUD.t = 0; });
+efcOn('listen:change', () => { EFC_BHUD.t = 0; });
 efcOn('fire:mode', (weapon) => { EFC_BHUD.selW = weapon; EFC_BHUD.sel = EFC_BHUD.selSecs; EFC_BHUD.t = 0; });
 efcOn('raid:begin', () => {
   efcBhudSync(); EFC_BHUD.deg = null; EFC_BHUD.size = null; EFC_BHUD.check = null; EFC_BHUD.sel = 0; EFC_BHUD.selW = null; EFC_BHUD.seen.clear(); EFC_BHUD.dec.clear();

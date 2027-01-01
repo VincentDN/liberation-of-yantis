@@ -16,5 +16,5 @@ efcRaidMagCheckReady = function () { return !efcBareHands() && efcBareCheck0(); 
 efcOn('tick', () => { const h = $('hud'); if (h) hudCls(h, 'efc-bare', efcBareHands()); });
 efcOn('match:left', () => { EFC_KIT.bare = false; const h = $('hud'); if (h) h.classList.remove('efc-bare'); });
 efcOn('ui:init', () => {
-  const st = document.createElement('style'); st.textContent = '#hud.efc-bare :is(#efcOsdBR, #efcOsdTL, .ammo) { visibility: hidden !important; }'; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = '#hud.efc-bare :is(#efcOsdBR:not(.efcb-way), #efcOsdTL, .ammo) { visibility: hidden !important; }'; document.head.appendChild(st);
 });
