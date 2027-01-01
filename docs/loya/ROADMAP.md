@@ -16,6 +16,29 @@
 > 22 Dec: the vision, the five pillars, the six phases and the W cards (from W1) are in [GREATEST.md](GREATEST.md). This file keeps
 > the S, F and N cards, bugs and owner fixes.
 
+## P0 — Listening mode points to the nearest way out (Vincent, 1 Jan 2027; plan only)
+
+> "in listening mode, the arrow pointing to your nearest extract is gone from beta, this should be restored"
+
+**Nothing is built; it starts when Vincent says go.** Size S.
+
+**Cause.** The arrow exists, but only on the other key. Holding R (magazine check) shows it bottom right, before the name and distance of the nearest open extract (S14, 16 Dec, `64-efc-bodycam-hud.js`),
+and it still works: run on `beta` `8f3db2be`, Claudov map. Holding 1 (listening) shows nothing there, because that corner opens only for the magazine check or the fire selector
+(`efcBhudShow('efcOsdBR', check || sel)`). No commit since LoYa began (8 Dec) ever drew it while listening, so no change removed it and there is nothing to revert: it has to be added to hold 1.
+
+**Fix (EX1).** While 1 is held, the bottom right shows the same line as the magazine check: arrow, name, distance. R keeps it too.
+
+1. `efcBhudUpdate` in `64-efc-bodycam-hud.js`: when `efcListenOn()` and no magazine check, empty the weapon, ammunition and tick rows, draw the line with the code that is there (`efcBhudArrow` and the distance text,
+   moved out of the `check` branch so both use it) and show the corner. Listening goes before the fire selector's readout. `listen:change` sets `EFC_BHUD.t = 0`, so it appears and goes at once.
+2. Same choice of extract as today: the nearest open one, else the nearest. The arrow turns with the camera. No extracts (the range): no line.
+3. Empty hands: `23c-efc-loya-bare-hands.js` hides that whole corner. It must stay visible while listening, because a player without a gun needs the way out most. Scouting unarmed (`99d`) keeps its own rules.
+4. Only the arrow line. The small radar, the clock and the health stay on R.
+5. With the Bodycam HUD setting off nothing changes: that HUD lists the extracts all the time.
+
+**Also:** one sentence in the handbook's "Listening" entry (`88d-efc-loya-handbook.js`) and in `CONTROLS.md`.
+**Check:** extend `tools/dev/efc/test-loya-listen.mjs`: hold 1 and the arrow shows, points at the nearest open extract after a turn, and goes on release, on aim and when downed; the same with empty hands; none on the range; the radar stays hidden.
+Run `test-loya-check-osd`, `test-bodycam-hud` and `test-loya-bare-hands` again. One picture over a bright sky and one at night, since listening darkens the world.
+
 ## P1 — The "Free Yantis" opener (Vincent, 1 Jan 2027)
 
 The playable opening (`src/efc/97d-efc-loya-intro.js`, "This is Yantis"). **On `beta` 1 Jan 2027, waits for Vincent's look:**
