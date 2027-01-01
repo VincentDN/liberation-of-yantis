@@ -41,8 +41,8 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 | **On hold** | RA1 to RA4 | Rifle ammo in loot: works as intended, says Vincent (1 Jan). Do not build | S | [below](#on-hold--rifle-ammo-you-can-see-in-loot-vincent-1-jan-2027-works-as-intended) |
 | **P1** | SF1, SF2 | Save the campaign to a file, load it in another window, settings included | S, M | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
 | **P1** | WB1 | Pan and zoom freely in the workbench; changing a part snaps back to its view | S | [GUNS.md](GUNS.md) |
-| **P1** | FG1 to FG4 | Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
-| **P2** | ZN1, ZN7 | The Zenitco and the RPK retire into the AKMS family: Super Heavy Barrel (RPK mod), Super Heavy Ammo (RPK), sand as a standard color, solid magazine, sight no longer in the furniture, his RPK rebuilt exactly | M, L | [GUNS.md](GUNS.md) |
+| **P1** | FG1 to FG4 | **On `beta` 1 Jan; frame rate on Rocinante still to check.** Fewer guns: 45 become 13 in raids and 3 at the dealer. AKMS first, better with rank; Draco a normal find, StG 44 a rare one; Mosin with scope and heavy ammo; one heavy rifle, the Barrett M82 | L, M, M, M | [GUNS.md](GUNS.md) |
+| **P2** | ZN1, ZN7 | **On `beta` 1 Jan, with the AK Platform names and the Draco and AK-15K as its barrels.** The Zenitco and the RPK retire into the AKMS family: Super Heavy Barrel (RPK mod), Super Heavy Ammo (RPK), sand as a standard color, solid magazine, sight no longer in the furniture, his RPK rebuilt exactly | M, L | [GUNS.md](GUNS.md) |
 | **P2** | ZN2 | 1 or 2 loose parts a raid for your gun, 1 or 2 for others | M | [GUNS.md](GUNS.md) |
 | **P2** | ZN3 to ZN6 | Strip weapon; "take from [other gun]"; named guns and saved builds; a color for each part | S, M, M, M to L | [GUNS.md](GUNS.md) |
 | **P2** | BN1 | "Khorava is free" no longer runs through other messages | S | [CAMPAIGN-SCREENS.md](CAMPAIGN-SCREENS.md) |
@@ -57,7 +57,7 @@ family work today. [...] Hold the others for now."** Being built: EX1, then the 
 **Now, on his word:**
 
 1. **EX1.**
-2. **The AKMS family work,** in one go where it changes the guns players own: FG1 with ZN1 and ZN7 first. ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice. Which cards it covers and their order: [GUNS.md](GUNS.md).
+2. **The AKMS family work (built 1 Jan),** in one go where it changes the guns players own: FG1 with ZN1 and ZN7 first. ZN1 and ZN7 are P2, but they change the same saves, loot, allies and convoys as FG1; apart, owned guns would be converted twice. Which cards it covers and their order: [GUNS.md](GUNS.md).
 
 **On hold until he says go** (order is Claude's proposal):
 

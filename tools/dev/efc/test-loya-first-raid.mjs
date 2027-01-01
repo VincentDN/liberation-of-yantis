@@ -37,6 +37,12 @@ try {
   assert.match(card.text, /You are the Resistance\..*Use 1 \(listen\).*Free Yantis!.*J E.*Settings, Controls/i); assert.ok(card.held && card.early && card.still && !card.crouch && !card.open && card.gone, JSON.stringify(card));
   const a = await page.evaluate(() => { const o = {}; go(); step(3); o.brief = said(); step(4); o.low = said(); return o; });
   assert.equal(a.brief, ''); assert.match(a.low, /Stay low/); await shot('raid-1-low');
+  // somebody of the target post carries the Railed AKMS a promotion asks for, until the first promotion or until the band has one (1 Jan 2027)
+  const lead = await page.evaluate(() => {
+    const c = efcLoyaRead(EFC_LOYA_KEYS.campaign), key = efcArmDef('railed').key;
+    return { n: EFC_OBJ.foes.filter((b) => b.weapon.key === key && armsW(b).def.key === key).length, has: efcFirstRaidLeader({ ...c, stash: { ak74m: 1 } }), up: efcFirstRaidLeader({ ...c, band: { fighters: { player: { class: 'guerrilla' } } } }) };
+  });
+  assert.ok(lead.n >= 1, 'the leader carries a Railed AKMS ' + JSON.stringify(lead)); assert.equal(lead.has, null); assert.equal(lead.up, null);
   const b = await page.evaluate(() => {
     const o = {}; PL.ent.crouch = true; EFC_FR.t = 13; step(0.2); o.after = said();
     const foe = entities.find((e) => !e.isPlayer && e.alive && !e.off && e.team !== PL.ent.team); killEnt(foe, PL.ent, WEAPONS.ak47, false, new V3(0, 0, 1)); step(0.5); o.search = said();
